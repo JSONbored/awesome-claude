@@ -14,6 +14,7 @@ const SERVER_ONLY_STUBS: Record<string, string> = {
     export const getCategorySummaries = fail;
     export const getRegistryChangelog = fail;
     export const getSearchIndex = fail;
+    export const applySearchSourceRepoSignals = fail;
     export const getEntryLlmsText = fail;
     export const isSafeContentPathPart = () => false;
     export const getEntry = fail;
