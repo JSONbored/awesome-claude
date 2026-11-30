@@ -9,6 +9,17 @@ import {
 
 export type { BriefIssue, BriefIssueRow, BriefIssueStatus };
 
+// The public pages (/brief, /brief/<n>, the sitemap) read published issues. When D1 refuses a query (its daily
+// free-tier read limit, error 7500, or an outage) they show no issue instead of answering 500; the maintainer
+// and cron paths below still surface every fault.
+function publicReadFailed(reader: string, error: unknown) {
+  if (isMissingBriefIssuesInfra(error)) return;
+  console.warn(
+    `[brief-issues] ${reader} unavailable`,
+    error instanceof Error ? error.message : String(error),
+  );
+}
+
 /**
  * Persist a freshly generated weekly brief as a draft. Idempotent on the
  * period (a re-fired generation cron will not burn a second issue number or
@@ -52,8 +63,8 @@ export async function getLatestPublishedBrief(): Promise<BriefIssue | null> {
       .first<BriefIssueRow>();
     return parseBriefIssueRow(row);
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return null;
-    throw error;
+    publicReadFailed("getLatestPublishedBrief", error);
+    return null;
   }
 }
 
@@ -70,8 +81,8 @@ export async function getBriefByNumber(number: number): Promise<BriefIssue | nul
       .first<BriefIssueRow>();
     return parseBriefIssueRow(row);
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return null;
-    throw error;
+    publicReadFailed("getBriefByNumber", error);
+    return null;
   }
 }
 
@@ -92,8 +103,8 @@ export async function listPublishedBriefs(limit = 24): Promise<BriefIssue[]> {
       .map(parseBriefIssueRow)
       .filter((issue): issue is BriefIssue => issue !== null);
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return [];
-    throw error;
+    publicReadFailed("listPublishedBriefs", error);
+    return [];
   }
 }
 
