@@ -5,49 +5,36 @@ name: scheduled-jobs
 # (apps/web/src/lib/scheduled-jobs.server.ts) through apps/web/scripts/scheduled-job.ts, and reach D1 over its REST
 # API with the repository's CLOUDFLARE_API_TOKEN, which needs Account > D1 > Edit. The Weekly Brief preview and send
 # stay on the Worker's crons (apps/web/plugins/newsletter-digest-scheduled.ts), where the Resend secrets are.
+# Called by scheduled-source-repo-signals.yml, scheduled-indexnow.yml and scheduled-brief-draft.yml, each with its
+# own schedule and a fixed job name.
 on:
-  schedule:
-    - cron: "17 */6 * * *" # source-repo signals (GitHub stars/forks cached in D1)
-    - cron: "0 5 * * *" # IndexNow push of the entries changed in the last ~26 h
-    - cron: "0 14 * * 5" # Fridays: the next Weekly Brief draft
-  workflow_dispatch:
+  workflow_call:
     inputs:
       job:
-        description: Job to run
-        type: choice
-        options:
-          - source-repo-signals
-          - indexnow
-          - brief-generate
+        description: source-repo-signals, indexnow or brief-generate
+        type: string
+        required: true
 
 permissions:
   contents: read
-
-concurrency:
-  group: scheduled-jobs-${{ github.event.schedule || inputs.job }}
-  cancel-in-progress: false
 
 jobs:
   run:
     name: scheduled job
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: scheduled-jobs-${{ inputs.job }}
+      cancel-in-progress: false
     steps:
-      - name: Choose the job
-        id: job
+      - name: Check the job
         env:
-          SCHEDULE: ${{ github.event.schedule }}
-          INPUT_JOB: ${{ inputs.job }}
+          JOB: ${{ inputs.job }}
         run: |
-          case "$SCHEDULE" in
-            "17 */6 * * *") job=source-repo-signals ;;
-            "0 5 * * *") job=indexnow ;;
-            "0 14 * * 5") job=brief-generate ;;
-            "") job="$INPUT_JOB" ;;
-            *) echo "::error::no job for schedule '$SCHEDULE'"; exit 1 ;;
+          case "$JOB" in
+            source-repo-signals | indexnow | brief-generate) echo "job: $JOB" ;;
+            *) echo "::error::unknown job '$JOB'"; exit 1 ;;
           esac
-          echo "name=$job" >> "$GITHUB_OUTPUT"
-          echo "job: $job"
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -63,9 +50,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build the registry artifacts
         run: pnpm --filter web run generate:registry
-      - name: Run ${{ steps.job.outputs.name }}
+      - name: Run ${{ inputs.job }}
         env:
-          JOB: ${{ steps.job.outputs.name }}
+          JOB: ${{ inputs.job }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
           # Source-repo signals read public repository metadata from the GitHub API.

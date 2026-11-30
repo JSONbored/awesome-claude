@@ -42,7 +42,11 @@ vi.mock("@/lib/newsletter-send.server", () => ({
   recordUmamiEvent: mocks.recordUmamiEvent,
 }));
 vi.mock("@/lib/brief-email", () => ({
-  buildBriefEmail: () => ({ subject: "Weekly Brief", html: "<p>brief</p>", text: "brief" }),
+  buildBriefEmail: () => ({
+    subject: "Weekly Brief",
+    html: "<p>brief</p>",
+    text: "brief",
+  }),
 }));
 vi.mock("@heyclaude/registry/weekly-brief", () => ({
   buildWeeklyBrief: mocks.buildWeeklyBrief,

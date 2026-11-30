@@ -27,8 +27,8 @@ registry data and are left to the daily cron's window.
 
 ## Automated daily submission (changed URLs only)
 
-The `scheduled-jobs` workflow (`.github/workflows/scheduled-jobs.yml`, job
-`indexnow`, daily 05:00 UTC; code in `apps/web/src/lib/scheduled-jobs.server.ts`)
+The `scheduled-indexnow` workflow (`.github/workflows/scheduled-indexnow.yml`,
+daily 05:00 UTC; code in `apps/web/src/lib/scheduled-jobs.server.ts`)
 submits **only the entry URLs added or updated in the last 26h**, derived from
 each entry's `contentUpdatedAt` / `dateAdded`. It deliberately does **not** resubmit the whole sitemap —
 resubmitting unchanged URLs gives no benefit and reads as spam.
