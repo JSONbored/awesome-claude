@@ -46,8 +46,20 @@ async function warmServerModules(): Promise<Response> {
     import("./router"),
     import("./data/entries"),
     // The MCP server's modules and its first requests, likewise startup work (src/lib/mcp-server-modules.server.ts).
-    import("@/lib/mcp-server-modules.server")
-      .then(({ warmMcpServer }) => warmMcpServer())
+    // The registry-wide artifacts are parsed into the shared cache first (src/lib/registry-bundled-artifacts.server.ts),
+    // so the MCP warm-up can also run one search over them.
+    import("@/lib/registry-bundled-artifacts.server")
+      .then(({ primeBundledRegistryArtifacts }) => primeBundledRegistryArtifacts())
+      .catch(() => 0)
+      .then(async (primed) => {
+        const [{ warmMcpServer }, { createMcpArtifactReaders }] = await Promise.all([
+          import("@/lib/mcp-server-modules.server"),
+          import("@/lib/mcp-artifact-readers-lib"),
+        ]);
+        return warmMcpServer(
+          primed > 0 ? createMcpArtifactReaders("https://heyclau.de") : undefined,
+        );
+      })
       .catch(() => 0),
   ]);
   // The normalized registry (lib/lazy-value.ts builds it on first read) is pure CPU over bundled data, so it is

@@ -113,6 +113,22 @@ const SHARED_JSON_ARTIFACTS = new Set([
 ]);
 const sharedJsonArtifacts = new Map<string, Promise<unknown>>();
 
+/**
+ * Hand the shared cache values parsed while the Worker started
+ * (src/lib/registry-bundled-artifacts.server.ts), so no request parses them.
+ * Only a registry-wide artifact is taken, and one already loaded is kept.
+ */
+export function primeSharedJsonArtifacts(values: Readonly<Record<string, unknown>>) {
+  let primed = 0;
+  for (const [fileName, value] of Object.entries(values)) {
+    const safePath = safeDataArtifactPath(fileName);
+    if (!SHARED_JSON_ARTIFACTS.has(safePath) || sharedJsonArtifacts.has(safePath)) continue;
+    sharedJsonArtifacts.set(safePath, Promise.resolve(value));
+    primed += 1;
+  }
+  return primed;
+}
+
 export function isSharedJsonArtifact(fileName: string) {
   return SHARED_JSON_ARTIFACTS.has(safeDataArtifactPath(fileName));
 }
