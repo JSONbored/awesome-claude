@@ -107,3 +107,28 @@ describe("which pages stay on the Worker", () => {
     }
   });
 });
+
+describe("pages a rendered page links to", () => {
+  it("keeps same-origin page paths and leaves out queries, files, assets and dynamic routes", async () => {
+    const { pageLinks } =
+      await import("../apps/web/scripts/prerender-static.mjs");
+    const html = [
+      '<a href="/tags/music-production">',
+      '<a class="x" href="/tags/notion/">',
+      '<a href="https://heyclau.de/contributors/xeroapi?ref=1#top">',
+      '<a href="https://example.com/tags/elsewhere">',
+      '<a href="/og/p/abc.png">',
+      '<a href="/assets/app.js">',
+      '<a href="/api/registry/search?q=x">',
+      '<a href="/jobs/some-listing">',
+      '<a href="/feeds/all.xml">',
+      '<a href="//evil.example/x">',
+      '<link href="/tags/from-a-link-tag">',
+    ].join("\n");
+    expect([...pageLinks(html, "https://heyclau.de")].sort()).toEqual([
+      "/contributors/xeroapi",
+      "/tags/music-production",
+      "/tags/notion",
+    ]);
+  });
+});
