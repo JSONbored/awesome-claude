@@ -1,8 +1,8 @@
 name: IndexNow on publish
 
 # Fire an IndexNow submission the moment content lands on main, for near-instant
-# Bing/Yandex/Seznam/Naver pickup. Complements the daily Worker cron
-# (apps/web/plugins/indexnow-scheduled.ts), which is the catch-all safety net —
+# Bing/Yandex/Seznam/Naver pickup. Complements the daily scheduled-indexnow run
+# (.github/workflows/scheduled-indexnow.yml), which is the catch-all safety net —
 # IndexNow dedupes, so overlap is harmless. No secrets: the IndexNow key is
 # public (served from the site root + committed), so this runs on the runner and
 # POSTs straight to api.indexnow.org.

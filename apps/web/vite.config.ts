@@ -108,16 +108,11 @@ function serverOnlyClientStubs(): Plugin {
 // but it forwards unknown Nitro options at runtime. This registers the Cloudflare
 // scheduled Worker plugin without changing the wrapper package.
 // All scheduled Worker plugins must be listed explicitly — Nitro does NOT
-// auto-discover plugins/**, so an unlisted plugin silently never runs. Each
-// scheduled plugin gates on its own cron string, so registering all three is safe;
+// auto-discover plugins/**, so an unlisted plugin silently never runs. The
+// registry-wide jobs run in GitHub Actions (.github/workflows/scheduled-jobs.yml);
 // warm-ssr.ts evaluates the SSR modules while the Worker starts.
 const nitroOptions = {
-  plugins: [
-    "./plugins/warm-ssr.ts",
-    "./plugins/source-repo-signals-scheduled.ts",
-    "./plugins/newsletter-digest-scheduled.ts",
-    "./plugins/indexnow-scheduled.ts",
-  ],
+  plugins: ["./plugins/warm-ssr.ts", "./plugins/newsletter-digest-scheduled.ts"],
 } as unknown as true;
 
 const tanstackStartOptions = {
