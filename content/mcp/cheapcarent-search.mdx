@@ -6,17 +6,27 @@ description: Official hosted MCP server for car rental search at 15,000 pickup p
 cardDescription: Read-only car rental search MCP. No API key.
 author: aleksandrjefimov4-crypto
 authorProfileUrl: "https://github.com/aleksandrjefimov4-crypto"
-dateAdded: 2026-11-18
+dateAdded: "2026-11-18"
 submittedBy: aleksandrjefimov4-crypto
 submittedByUrl: https://github.com/aleksandrjefimov4-crypto
 repoUrl: https://github.com/aleksandrjefimov4-crypto/cheapcarent-mcp
 documentationUrl: "https://cheapcarent.com/developers"
 brandName: CheapCarRent
 brandDomain: cheapcarent.com
+disclosure: "CheapCarRent is a commercial car rental marketplace. The MCP server is officially maintained by CheapCarRent."
 installable: true
 installCommand: "claude mcp add cheapcarent-search --transport http https://cheapcarent.com/mcp"
 usageSnippet: |-
   claude mcp add cheapcarent-search --transport http https://cheapcarent.com/mcp
+copySnippet: |-
+  {
+    "mcpServers": {
+      "cheapcarent-search": {
+        "type": "http",
+        "url": "https://cheapcarent.com/mcp"
+      }
+    }
+  }
 configSnippet: |-
   {
     "mcpServers": {
