@@ -1,0 +1,74 @@
+name: web-deploy
+
+# Builds heyclau.de (apps/web) on every pull request that touches it, and
+# deploys main's build to the heyclaude-prod Worker. GitHub Actions is free for
+# this public repository, so this replaces Workers Builds as the deploy path:
+# its runs failed without a readable log, and nothing has deployed since
+# 2026-08. The deploy step runs only on main and only when the
+# CLOUDFLARE_API_TOKEN secret (Workers Scripts edit on this account) exists.
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "content/**"
+      - "packages/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - ".github/workflows/web-deploy.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/**"
+      - "content/**"
+      - "packages/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - ".github/workflows/web-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.17.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --filter web build
+      - name: Build output
+        run: |
+          du -sh apps/web/dist/client apps/web/dist/server
+          find apps/web/dist/client -type f | wc -l
+      - name: Deploy heyclaude-prod
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN is not set; built but not deployed"
+            exit 0
+          fi
+          cd apps/web && pnpm exec wrangler deploy --config wrangler.jsonc --env ""
