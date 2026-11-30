@@ -44,6 +44,15 @@ const WARMUP_MESSAGES = [
   { jsonrpc: "2.0", id: 4, method: "resources/templates/list" },
 ];
 
+// Run once the registry artifacts are primed (src/lib/registry-bundled-artifacts.server.ts): a search builds the
+// ranking's per-entry text for the whole index, so the first real search pays only for its own query.
+const WARMUP_SEARCH = {
+  jsonrpc: "2.0",
+  id: 5,
+  method: "tools/call",
+  params: { name: "registry.search", arguments: { query: "mcp server" } },
+};
+
 const noArtifacts = {
   readJsonArtifact: async () => {
     throw new Error("The MCP warm-up reads no registry artifact");
@@ -53,16 +62,22 @@ const noArtifacts = {
   },
 };
 
-export async function warmMcpServer(): Promise<number> {
+export async function warmMcpServer(
+  artifacts: Parameters<
+    typeof import("@heyclaude/mcp/server").createHeyClaudeMcpServer
+  >[0] = noArtifacts,
+): Promise<number> {
   const [{ createHeyClaudeMcpServer }, { WebStandardStreamableHTTPServerTransport }] =
     await loadMcpServerModules();
   let answered = 0;
-  for (const message of WARMUP_MESSAGES) {
+  const messages =
+    artifacts === noArtifacts ? WARMUP_MESSAGES : [...WARMUP_MESSAGES, WARMUP_SEARCH];
+  for (const message of messages) {
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    const server = createHeyClaudeMcpServer(noArtifacts);
+    const server = createHeyClaudeMcpServer(artifacts);
     await server.connect(transport);
     const response = await transport.handleRequest(
       new Request(`${WARMUP_ORIGIN}/api/mcp`, {
