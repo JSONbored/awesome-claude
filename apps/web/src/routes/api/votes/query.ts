@@ -8,6 +8,7 @@ import {
   getFallbackVoteCounts,
   getVotesDb,
   isValidEntryKey,
+  lastGoodVoteCounts,
   queryVoteCounts,
   queryVotesByClient,
 } from "@/lib/votes";
@@ -72,7 +73,7 @@ export const POST = createApiHandler("votes.query", async ({ request, body }) =>
     logApiWarn(request, "votes.query.unavailable", { keyCount: keys.length });
     return apiJson(
       {
-        counts: getFallbackVoteCounts(keys),
+        counts: lastGoodVoteCounts(keys),
         voted: getFallbackClientVotes(keys),
         available: false,
       },

@@ -26,6 +26,7 @@ export {
   normalizeCommunityTargetKind,
 } from "@/lib/community-signals-lib";
 
+import { lastGood, rememberGood } from "@/lib/last-good";
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
 import { chunk, targetPairConditions } from "@/lib/d1-batch";
 import {
@@ -77,6 +78,21 @@ export async function queryCommunitySignalCounts(
     }
   }
 
+  for (const target of uniqueTargets) {
+    const id = communitySignalTargetId(target);
+    rememberGood(`community-signals:${id}`, counts[id]);
+  }
+  return counts;
+}
+
+/** Each target's last counts read from D1 in this isolate, or zeros: what a reader shows while D1 refuses. */
+export function lastGoodCommunitySignalCounts(targets: CommunitySignalTarget[]) {
+  const counts = getFallbackCommunitySignalCounts(targets);
+  for (const target of targets) {
+    const id = communitySignalTargetId(target);
+    const kept = lastGood<(typeof counts)[string]>(`community-signals:${id}`);
+    if (kept) counts[id] = kept;
+  }
   return counts;
 }
 
@@ -99,7 +115,7 @@ export async function safeCommunitySignalCounts(targets: CommunitySignalTarget[]
     }
     return {
       available: false,
-      counts: getFallbackCommunitySignalCounts(targets),
+      counts: lastGoodCommunitySignalCounts(targets),
     };
   }
 }

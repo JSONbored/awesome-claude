@@ -1,4 +1,5 @@
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
+import { lastGood, rememberGood } from "@/lib/last-good";
 import { chunk, inPlaceholders } from "@/lib/d1-batch";
 import {
   getFallbackClientVotes,
@@ -40,6 +41,14 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
     for (const row of results) counts[row.entry_key] = Number(row.upvote_count ?? 0);
   }
 
+  for (const key of keys) rememberGood(`votes:${key}`, counts[key]);
+  return counts;
+}
+
+/** Each key's last vote count read from D1 in this isolate, or 0: what a reader shows while D1 refuses. */
+export function lastGoodVoteCounts(keys: string[]) {
+  const counts = getFallbackVoteCounts(keys);
+  for (const key of keys) counts[key] = lastGood<number>(`votes:${key}`) ?? counts[key];
   return counts;
 }
 
@@ -63,7 +72,7 @@ export async function safeVoteCounts(keys: string[]) {
     }
     return {
       available: false,
-      counts: getFallbackVoteCounts(keys),
+      counts: lastGoodVoteCounts(keys),
     };
   }
 }
