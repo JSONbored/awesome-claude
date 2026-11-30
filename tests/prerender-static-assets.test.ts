@@ -33,9 +33,10 @@ describe("pageAssetRefs", () => {
     expect([...pageAssetRefs("/tags/x", html, site)]).toEqual([]);
   });
 
-  it("names an entry page's README badge", () => {
+  it("names an entry page's README badge and registry API answer", () => {
     expect([...pageAssetRefs("/entry/skills/demo", "", site)]).toEqual([
       "/badge/skills/demo.svg",
+      "/api/registry/entries/skills/demo",
     ]);
     expect([...pageAssetRefs("/entry/skills", "", site)]).toEqual([]);
   });
@@ -52,6 +53,15 @@ describe("static image headers", () => {
   it("serves the extensionless /og/<category>/<slug> cards as PNG", () => {
     expect(block("/og/*")).toContain("! Content-Type");
     expect(block("/og/*")).toContain("Content-Type: image/png");
+  });
+
+  it("keeps the registry API and api-catalog types once they are static files", () => {
+    expect(block("/api/registry/*")).toContain(
+      "Content-Type: application/json; charset=utf-8",
+    );
+    expect(block("/.well-known/api-catalog")).toContain(
+      "Content-Type: application/linkset+json; charset=utf-8",
+    );
   });
 
   it("keeps the feeds' own types once they are static files", () => {
