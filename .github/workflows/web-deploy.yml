@@ -128,6 +128,8 @@ jobs:
         with:
           name: prerender-${{ matrix.shard }}
           path: ${{ runner.temp }}/prerendered
+          # The discovery documents live under .well-known/, which upload-artifact drops by default.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
@@ -170,6 +172,7 @@ jobs:
           echo "static files: $(find apps/web/dist/client -type f | wc -l)"
           echo "prerendered pages: $(find apps/web/dist/client -name '*.html' | wc -l)"
           test -s apps/web/dist/client/index.html
+          test -s apps/web/dist/client/.well-known/api-catalog
       - name: Deploy heyclaude-prod
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
