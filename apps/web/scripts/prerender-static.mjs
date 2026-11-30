@@ -270,6 +270,23 @@ async function main() {
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
 
+  // The not-found page, for the scanner probes src/server.ts answers from the static assets (/404).
+  if (shardIndex === 0 && !(await exists(join(clientDir, "404.html")))) {
+    const response = await fetch(new URL("/heyclaude-not-found-page", origin), {
+      redirect: "manual",
+    });
+    const body = Buffer.from(await response.arrayBuffer());
+    if (
+      response.status === 404 &&
+      (response.headers.get("content-type") ?? "").includes("text/html")
+    ) {
+      await writeFile(join(outDir, "404.html"), body);
+      console.log("prerender: wrote 404.html");
+    } else {
+      console.log(`prerender: no 404.html (the not-found probe answered ${response.status})`);
+    }
+  }
+
   console.log(`prerender: ${pages.length} sitemap pages, ${JSON.stringify(counts)}`);
   console.log(`prerender: ${assetRefs.size} assets named, ${JSON.stringify(assetCounts)}`);
   for (const line of failures.slice(0, 40)) console.log(`  not prerendered: ${line}`);

@@ -5,6 +5,7 @@ import { runWithCloudflareRuntime } from "./lib/cloudflare-env.server";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { withEdgeCache } from "./lib/edge-cache";
 import { renderErrorPage } from "./lib/error-page";
+import { isProbePath } from "./lib/probe-path-lib";
 import { applyEdgeCacheHeaders, applySecurityHeaders } from "./lib/security-headers";
 
 type ServerEntry = {
@@ -43,6 +44,42 @@ async function warmServerModules(): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+// Scanners probe paths no route of the site can serve (lib/probe-path-lib.ts). Rendering the not-found page for each
+// costs about 4 ms of CPU locally, over Workers Free's 10 ms a request at times, so these get the prerendered
+// not-found page (/404, written by scripts/prerender-static.mjs) from the static assets.
+type AssetsBinding = { fetch: (request: Request) => Promise<Response> };
+
+async function probeNotFound(request: Request, env: unknown): Promise<Response | null> {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  if (!isProbePath(new URL(request.url).pathname)) return null;
+  let body: BodyInit | null = "Not found";
+  let type = "text/plain; charset=utf-8";
+  // Nitro hands the request on without `env`; the bindings ride on the request (augmentReq).
+  const bindings =
+    env ?? (request as { runtime?: { cloudflare?: { env?: unknown } } }).runtime?.cloudflare?.env;
+  const assets = (bindings as { ASSETS?: AssetsBinding } | null | undefined)?.ASSETS;
+  if (assets) {
+    try {
+      const page = await assets.fetch(new Request(new URL("/404", request.url)));
+      if (page.ok) {
+        body = page.body;
+        type = page.headers.get("content-type") ?? "text/html; charset=utf-8";
+      } else {
+        await page.body?.cancel();
+      }
+    } catch {
+      // the plain-text answer stands
+    }
+  }
+  return withSecurityHeaders(
+    new Response(request.method === "HEAD" ? null : body, {
+      status: 404,
+      headers: { "content-type": type, "cache-control": "public, max-age=300" },
+    }),
+    request,
+  );
+}
+
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 function withSecurityHeaders(response: Response, request: Request): Response {
@@ -75,6 +112,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     if (isWarmup(request)) return warmServerModules();
+    const probe = await probeNotFound(request, env);
+    if (probe) return probe;
     // Best-effort AI-citation signal tap (crawler hits + AI-referral landings). Synchronous,
     // never throws, no-ops without the AI_SIGNALS Analytics Engine binding.
     logAiSignals(request, env);
