@@ -313,12 +313,13 @@ async function main() {
     .sort()
     .slice(0, MAX_LINKED)
     .map((path) => [path, true]);
+  const linkedQueued = linkedQueue.length; // drain() empties the queue
   const linkedCounts = { written: 0, kept: 0, failed: 0, skipped: 0 };
   const sitemapCounts = { ...counts };
   await drain(linkedQueue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
   for (const key of Object.keys(linkedCounts)) linkedCounts[key] = counts[key] - sitemapCounts[key];
   console.log(
-    `prerender: ${linked.size} linked pages found, ${linkedQueue.length} outside the sitemap, ${JSON.stringify(linkedCounts)}`,
+    `prerender: ${linked.size} linked pages found, ${linkedQueued} outside the sitemap, ${JSON.stringify(linkedCounts)}`,
   );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
