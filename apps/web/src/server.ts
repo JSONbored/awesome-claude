@@ -29,10 +29,11 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry
-// and the router's module graph (route tree, registry data modules) are evaluated as startup work (Workers allow
-// 1 s of it) instead of inside the first request an isolate serves (Workers Free allow 10 ms of CPU a request; the
-// import measured 60-90 ms locally). Only that one object is the warm-up: no request a client sends can equal it.
+// plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry,
+// the router's module graph (route tree, registry data modules) and the normalized registry are built as startup
+// work (Workers allow 1 s of it) instead of inside the first request an isolate serves (Workers Free allow 10 ms of
+// CPU a request; the import measured 60-90 ms locally, the registry 10-15 ms). Only that one object is the
+// warm-up: no request a client sends can equal it.
 const SSR_WARMUP = Symbol.for("heyclaude.ssr-warmup");
 
 function isWarmup(request: Request): boolean {
@@ -40,14 +41,18 @@ function isWarmup(request: Request): boolean {
 }
 
 async function warmServerModules(): Promise<Response> {
-  await Promise.all([
+  const [, , registry] = await Promise.all([
     getServerEntry(),
     import("./router"),
+    import("./data/entries"),
     // The MCP server's modules and its first requests, likewise startup work (src/lib/mcp-server-modules.server.ts).
     import("@/lib/mcp-server-modules.server")
       .then(({ warmMcpServer }) => warmMcpServer())
       .catch(() => 0),
   ]);
+  // The normalized registry (lib/lazy-value.ts builds it on first read) is pure CPU over bundled data, so it is
+  // built here too: the trending API and feed, badges and entry OG fallbacks read it on their first request.
+  void registry.ENTRIES.length;
   return new Response(null, { status: 204 });
 }
 
