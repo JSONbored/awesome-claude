@@ -1,6 +1,6 @@
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
 import { lastGood, rememberGood } from "@/lib/last-good";
-import { chunk, inPlaceholders } from "@/lib/d1-batch";
+import { chunk, D1_WHOLE_TABLE_KEY_THRESHOLD, inPlaceholders } from "@/lib/d1-batch";
 import {
   getFallbackClientVotes,
   getFallbackVoteCounts,
@@ -28,6 +28,18 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
 
   const counts: Record<string, number> = {};
   for (const key of keys) counts[key] = 0;
+
+  if (keys.length > D1_WHOLE_TABLE_KEY_THRESHOLD) {
+    const { results } = await db
+      .prepare("SELECT entry_key, upvote_count FROM votes_entries")
+      .bind()
+      .all<{ entry_key: string; upvote_count: number }>();
+    for (const row of results) {
+      if (row.entry_key in counts) counts[row.entry_key] = Number(row.upvote_count ?? 0);
+    }
+    for (const key of keys) rememberGood(`votes:${key}`, counts[key]);
+    return counts;
+  }
 
   for (const batch of chunk(keys)) {
     const placeholders = inPlaceholders(batch.length);

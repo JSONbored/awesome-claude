@@ -28,7 +28,7 @@ export {
 
 import { lastGood, rememberGood } from "@/lib/last-good";
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
-import { chunk, targetPairConditions } from "@/lib/d1-batch";
+import { chunk, D1_WHOLE_TABLE_KEY_THRESHOLD, targetPairConditions } from "@/lib/d1-batch";
 import {
   COMMUNITY_SIGNAL_TYPES,
   ZERO_COMMUNITY_SIGNAL_COUNTS,
@@ -56,6 +56,32 @@ export async function queryCommunitySignalCounts(
   ];
   const counts = getFallbackCommunitySignalCounts(uniqueTargets);
   if (!uniqueTargets.length) return counts;
+
+  if (uniqueTargets.length > D1_WHOLE_TABLE_KEY_THRESHOLD) {
+    const wanted = new Set(
+      uniqueTargets.map((target) => `${target.targetKind}\u0000${target.targetKey}`),
+    );
+    const { results } = await db
+      .prepare(
+        `SELECT target_kind, target_key, signal_type, COUNT(*) AS count
+         FROM community_signals
+         GROUP BY target_kind, target_key, signal_type`,
+      )
+      .bind()
+      .all<SignalRow>();
+    for (const row of results || []) {
+      if (!wanted.has(`${row.target_kind}\u0000${row.target_key}`)) continue;
+      if (!COMMUNITY_SIGNAL_TYPES.includes(row.signal_type)) continue;
+      const key = row.target_key;
+      counts[key] = counts[key] || { ...ZERO_COMMUNITY_SIGNAL_COUNTS };
+      counts[key][row.signal_type] = Number(row.count) || 0;
+    }
+    for (const target of uniqueTargets) {
+      const id = communitySignalTargetId(target);
+      rememberGood(`community-signals:${id}`, counts[id]);
+    }
+    return counts;
+  }
 
   for (const batch of chunk(uniqueTargets)) {
     const where = targetPairConditions(batch.length, "target_kind", "target_key");
