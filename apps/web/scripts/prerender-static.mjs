@@ -8,7 +8,11 @@
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-const [originList, clientDir] = process.argv.slice(2);
+const [originList, clientDir, outArg] = process.argv.slice(2);
+// Where pages are written: the client dir itself, or a separate directory a sharded CI job uploads on its own.
+const outDir = outArg ?? clientDir;
+// PRERENDER_SHARD=i/N renders every Nth sitemap page from i, so N runners share one crawl.
+const [shardIndex, shardCount] = (process.env.PRERENDER_SHARD ?? "0/1").split("/").map(Number);
 const origins = (originList ?? "").split(",").filter(Boolean);
 const origin = origins[0];
 if (!origin || !clientDir) {
@@ -82,7 +86,10 @@ async function main() {
       // a malformed <loc> is skipped; the floor below catches a sitemap that yields nothing
     }
   }
-  const pages = [...paths].filter((path) => !dynamic(path));
+  const pages = [...paths]
+    .filter((path) => !dynamic(path))
+    .sort()
+    .filter((_, index) => index % shardCount === shardIndex);
   const isText = (path) => /\.(xml|txt|json)$/.test(path);
   const counts = { written: 0, kept: 0, skipped: 0, failed: 0 };
   const failures = [];
@@ -102,8 +109,8 @@ async function main() {
       counts.skipped += 1;
       return;
     }
-    const file = join(clientDir, relative);
-    if (await exists(file)) {
+    const file = join(outDir, relative);
+    if (await exists(join(clientDir, relative))) {
       counts.kept += 1; // the client build already ships this path; never overwrite it
       await response.body?.cancel();
       return;
@@ -123,7 +130,10 @@ async function main() {
 
   const queue = [
     ...pages.map((path) => [path, !isText(path)]),
-    ...TEXT_ROUTES.filter((path) => !paths.has(path)).map((path) => [path, false]),
+    ...(shardIndex === 0 ? TEXT_ROUTES.filter((path) => !paths.has(path)) : []).map((path) => [
+      path,
+      false,
+    ]),
   ];
   // Each workerd renders one request at a time, so the queue is shared across origins, a few in flight on each; a
   // request that fails to connect is tried once more on the next origin before it counts as a failure.
@@ -153,11 +163,11 @@ async function main() {
 
   console.log(`prerender: ${pages.length} sitemap pages, ${JSON.stringify(counts)}`);
   for (const line of failures.slice(0, 40)) console.log(`  not prerendered: ${line}`);
-  if (!(await exists(join(clientDir, "index.html")))) {
+  if (shardIndex === 0 && !(await exists(join(outDir, "index.html")))) {
     console.error("prerender: the home page was not written");
     process.exit(1);
   }
-  if (counts.written + counts.kept < FLOOR) {
+  if (counts.written + counts.kept < FLOOR / shardCount) {
     console.error(
       `prerender: only ${counts.written + counts.kept} pages, under the floor of ${FLOOR}`,
     );
