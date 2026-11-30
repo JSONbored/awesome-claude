@@ -8,7 +8,7 @@ import {
   type RegistrySearchFilterState,
 } from "@/lib/api/registry-search-filters";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
-import { getSearchIndex } from "@/lib/content.server";
+import { applySearchSourceRepoSignals, getSearchIndex } from "@/lib/content.server";
 import { cachedJsonResponse } from "@/lib/http-cache";
 
 const MAX_OFFSET = 10_000;
@@ -43,8 +43,10 @@ export const GET = createApiHandler("registry.search", async ({ request, query: 
   const entries = await getSearchIndex();
   const matched = filterEntries(entries, filters);
   const ranked = rankSearchEntries(matched, query);
-  const results = ranked.slice(offset, offset + limit).map((item) => ({
-    ...item.entry,
+  const page = ranked.slice(offset, offset + limit);
+  const pageEntries = await applySearchSourceRepoSignals(page.map((item) => item.entry));
+  const results = page.map((item, index) => ({
+    ...pageEntries[index],
     searchScore: item.score,
     searchReasons: item.reasons,
   }));
