@@ -122,11 +122,14 @@ const loadDirectoryIndexOnce = createResettablePromiseCache(
 
 const loadDirectoryIndex = cache(loadDirectoryIndexOnce);
 
-const loadSearchIndex = cache(async () => {
-  return loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<SearchDocument>>(
-    "search-index.json",
-  ).then(normalizeRegistryEntries);
-});
+// Kept for the isolate's life like the directory index: React's cache() outside a render keeps nothing, so every
+// /api/registry/search query fetched and parsed the 2.3 MB index again.
+const loadSearchIndex = createResettablePromiseCache(
+  (): Promise<SearchDocument[]> =>
+    loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<SearchDocument>>(
+      "search-index.json",
+    ).then(normalizeRegistryEntries),
+);
 
 async function loadEntryDetail(category: string, slug: string) {
   if (!isSafeContentPathPart(category) || !isSafeContentPathPart(slug)) {
@@ -235,8 +238,23 @@ export const getRegistryTrustReport = cache(async () => {
   return loadJsonDataFile<RegistryTrustReport>("registry-trust-report.json");
 });
 
-export async function getSearchIndex() {
-  return applySourceRepoSignals(await loadSearchIndex());
+// The search API ranks every document on each query. Reusing the signal-applied index for a few minutes (the
+// window /api/registry/search already caches its answers for) reads D1's source-repo signals once per window
+// instead of once per query, and keeps the same document objects, whose prepared search text the ranking
+// (@heyclaude/mcp/search-ranking) reuses instead of rebuilding.
+const SEARCH_INDEX_TTL_MS = 5 * 60 * 1000;
+let searchIndexWindow: { since: number; documents: Promise<SearchDocument[]> } | undefined;
+
+export async function getSearchIndex(now = Date.now()) {
+  if (!searchIndexWindow || now - searchIndexWindow.since > SEARCH_INDEX_TTL_MS) {
+    const documents = loadSearchIndex().then((index) => applySourceRepoSignals(index));
+    const window = { since: now, documents };
+    searchIndexWindow = window;
+    documents.catch(() => {
+      if (searchIndexWindow === window) searchIndexWindow = undefined;
+    });
+  }
+  return searchIndexWindow.documents;
 }
 
 export async function getEntriesByCategory(category: string) {

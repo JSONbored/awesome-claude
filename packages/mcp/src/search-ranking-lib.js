@@ -248,18 +248,27 @@ export function entrySourceUrls(entry) {
   );
 }
 
+// An entry's prepared search text, kept per entry object: registry entries are not mutated, and a caller that
+// ranks the same documents on every query (the site's search API keeps its index) then tokenizes each one once.
+const ENTRY_SEARCH_SIGNALS = new WeakMap();
+
 function buildEntrySearchSignals(entry) {
+  const cacheable = entry !== null && typeof entry === "object";
+  const cached = cacheable ? ENTRY_SEARCH_SIGNALS.get(entry) : undefined;
+  if (cached) return cached;
   const haystack = normalizedRegistrySearchText(entry);
-  return {
-    title: text(entry.title),
-    slug: text(entry.slug),
-    category: text(entry.category),
-    tags: normalizedSet(entry.tags),
-    keywords: normalizedSet(entry.keywords),
-    platforms: normalizedSet(entry.platforms),
+  const signals = {
+    title: text(entry?.title),
+    slug: text(entry?.slug),
+    category: text(entry?.category),
+    tags: normalizedSet(entry?.tags),
+    keywords: normalizedSet(entry?.keywords),
+    platforms: normalizedSet(entry?.platforms),
     haystack,
     words: wordSet(haystack),
   };
+  if (cacheable) ENTRY_SEARCH_SIGNALS.set(entry, signals);
+  return signals;
 }
 
 function scoreIntentProfile(entry, signals, profile) {
@@ -397,8 +406,7 @@ export function matchesRegistryQuery(entry, query) {
   const tokens = tokenizeRegistrySearchQuery(normalizedQuery);
   if (!tokens.length) return false;
 
-  const haystack = normalizedRegistrySearchText(entry);
-  const words = wordSet(haystack);
+  const { haystack, words } = buildEntrySearchSignals(entry);
   if (
     normalizedQuery.length > 2
       ? haystack.includes(normalizedQuery)
