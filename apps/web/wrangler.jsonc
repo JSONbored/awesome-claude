@@ -20,6 +20,10 @@
     },
   },
   "logpush": false,
+  // heyclau.de is served from its custom domain alone. The workers.dev address and per-version preview URLs only let
+  // crawlers reach old versions, which spend the account's 100,000 Workers Free requests a day on stale code.
+  "workers_dev": false,
+  "preview_urls": false,
   "placement": {
     "mode": "smart",
   },
