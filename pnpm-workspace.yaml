@@ -3,6 +3,10 @@ packages:
   - packages/*
 overrides:
   "@aws-sdk/client-s3": 3.1055.0
+  # One router-core and react-router under TanStack Start, so its `server` route options and runtime share
+  # them (react-start 1.168.61 is the GHSA-qx66-fv34-fjm8 fix).
+  "@tanstack/react-router": 1.170.46
+  "@tanstack/router-core": 1.171.39
   fast-uri: 3.1.2
   fast-xml-builder: 1.2.0
   fast-xml-parser: 5.8.0
