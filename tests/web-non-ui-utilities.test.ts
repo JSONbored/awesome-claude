@@ -1183,11 +1183,13 @@ describe("web non-UI utility coverage", () => {
         generatedAt: "2026-01-09T00:00:00.000Z",
       }),
     ).rejects.toThrow("d1 offline");
-    await expect(failing.getLatestPublishedBrief()).rejects.toThrow(
-      "d1 offline",
-    );
-    await expect(failing.getBriefByNumber(1)).rejects.toThrow("d1 offline");
-    await expect(failing.listPublishedBriefs()).rejects.toThrow("d1 offline");
+    // Public readers show no issue instead of a 500 when D1 refuses (e.g. its free-tier daily read limit).
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(failing.getLatestPublishedBrief()).resolves.toBeNull();
+    await expect(failing.getBriefByNumber(1)).resolves.toBeNull();
+    await expect(failing.listPublishedBriefs()).resolves.toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
     await expect(failing.getLatestDraft()).rejects.toThrow("d1 offline");
     await expect(
       failing.approveBrief(1, "2026-01-09T12:00:00.000Z"),
