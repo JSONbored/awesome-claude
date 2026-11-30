@@ -1,3 +1,4 @@
+import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { ogCardKey } from "@/lib/og-image-lib";
 import { maybeOgRateLimitedResponse } from "@/lib/og-rate-limit-lib";
 import { resolveOgQueryFields } from "@/lib/og-query-fields-lib";
@@ -20,6 +21,8 @@ export async function ogQueryCardResponse(request: Request): Promise<Response> {
     "image/png",
   );
   if (prerendered) return prerendered;
+  const cached = await cachedOgCard(request);
+  if (cached) return cached;
   const limited = await maybeOgRateLimitedResponse(request);
   if (limited) return limited;
   // Defaults live in resolveOgQueryFields: title/eyebrow -> "HeyClaude",
@@ -40,5 +43,5 @@ export async function ogQueryCardResponse(request: Request): Promise<Response> {
   // ImageResponse already sets Content-Type: image/png; add our cache policy.
   const headers = new Headers(image.headers);
   headers.set("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
-  return new Response(image.body, { status: 200, headers });
+  return keepOgCard(request, new Response(image.body, { status: 200, headers }));
 }

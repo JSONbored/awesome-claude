@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getEntry } from "@/data/search";
 import { categoryAccent } from "@/lib/og-image";
+import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { ogEntryCardFields } from "@/lib/og-entry-card-lib";
 import { maybeOgRateLimitedResponse } from "@/lib/og-rate-limit-lib";
 import { renderOgPng } from "@/lib/og-render.server";
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/og/$category/$slug")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
+        const cached = await cachedOgCard(request);
+        if (cached) return cached;
         // Same expensive Satori path as /api/og — enforce the same ceiling (#5452).
         const limited = await maybeOgRateLimitedResponse(request);
         if (limited) return limited;
@@ -36,7 +39,7 @@ export const Route = createFileRoute("/og/$category/$slug")({
         // ImageResponse already sets Content-Type: image/png; add our cache policy.
         const headers = new Headers(image.headers);
         headers.set("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
-        return new Response(image.body, { status: 200, headers });
+        return keepOgCard(request, new Response(image.body, { status: 200, headers }));
       },
     },
   },
