@@ -17,3 +17,23 @@
 
 /fonts.css
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/og/*
+  ! Content-Type
+  Content-Type: image/png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/badge/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+/feed.xml
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8
+
+/feeds/*
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8
+
+/atom.xml
+  ! Content-Type
+  Content-Type: application/atom+xml; charset=utf-8

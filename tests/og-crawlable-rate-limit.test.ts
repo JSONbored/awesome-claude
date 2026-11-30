@@ -58,16 +58,27 @@ describe("crawlable /og routes share the og.render rate-limit contract (#5452)",
     expect(res).toBeNull();
   });
 
-  it("og.index and og.$category.$slug call the shared gate before rendering", () => {
+  it("og.$category.$slug and the query card call the shared gate before rendering", () => {
     for (const rel of [
-      "apps/web/src/routes/og.index.ts",
+      "apps/web/src/lib/og-query-response.ts",
       "apps/web/src/routes/og.$category.$slug.ts",
     ]) {
       const src = readRoute(rel);
       expect(src).toContain("maybeOgRateLimitedResponse(request)");
-      expect(src.indexOf("maybeOgRateLimitedResponse")).toBeLessThan(
-        src.indexOf("renderOgPng"),
+      expect(src.indexOf("maybeOgRateLimitedResponse(request)")).toBeLessThan(
+        src.indexOf("renderOgPng("),
       );
+    }
+  });
+
+  it("og.index and the keyed /og/p card render through the gated query card", () => {
+    for (const rel of [
+      "apps/web/src/routes/og.index.ts",
+      "apps/web/src/routes/og.p.{$key}[.]png.ts",
+    ]) {
+      const src = readRoute(rel);
+      expect(src).toContain("ogQueryCardResponse(request)");
+      expect(src).not.toContain("renderOgPng");
     }
   });
 });

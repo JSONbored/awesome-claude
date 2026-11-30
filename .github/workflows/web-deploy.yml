@@ -69,7 +69,8 @@ jobs:
           retention-days: 1
 
   # Every page whose HTML depends only on the build's content is rendered once by the built Worker itself in workerd
-  # and shipped as a static asset, which Workers serve without invoking the Worker (no CPU, free on every plan).
+  # and shipped as a static asset, which Workers serve without invoking the Worker (no CPU, free on every plan), and
+  # so is every OG card and badge those pages name.
   # One workerd renders one request at a time and two on one runner only contend, so four runners each take every
   # fourth page (apps/web/scripts/prerender-static.mjs names the pages that stay dynamic).
   prerender:
@@ -107,7 +108,10 @@ jobs:
           PRERENDER_SHARD: ${{ matrix.shard }}/4
         run: |
           python3 -c 'import json; print("assets:", json.load(open("dist/server/wrangler.json")).get("assets"))'
+          # --local-upstream: the Worker sees https://heyclau.de as its own origin, so the feeds and llms.txt that
+          # build links from the request, and the pages that name their images, render on the production origin.
           pnpm exec wrangler dev --config dist/server/wrangler.json --local --ip 127.0.0.1 --port 8787 \
+            --local-upstream heyclau.de --upstream-protocol https \
             > "$RUNNER_TEMP/wrangler-dev.log" 2>&1 &
           dev=$!
           for _ in $(seq 1 90); do

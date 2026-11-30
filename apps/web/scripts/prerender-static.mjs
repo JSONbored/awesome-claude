@@ -7,6 +7,7 @@
 // Several origins (one `wrangler dev` per core) share the queue: workerd renders one request at a time.
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const [originList, clientDir, outArg] = process.argv.slice(2);
 // Where pages are written: the client dir itself, or a separate directory a sharded CI job uploads on its own.
@@ -15,18 +16,16 @@ const outDir = outArg ?? clientDir;
 const [shardIndex, shardCount] = (process.env.PRERENDER_SHARD ?? "0/1").split("/").map(Number);
 const origins = (originList ?? "").split(",").filter(Boolean);
 const origin = origins[0];
-if (!origin || !clientDir) {
-  console.error("usage: prerender-static.mjs <origin> <client-dir>");
-  process.exit(2);
-}
 
 // Pages that read per-request or live data while rendering (D1 or KV through their server functions), or are flows
 // and endpoints rather than pages. Under `wrangler dev --local` their bindings are empty simulations, so a prerender
 // would freeze wrong data: they stay on the Worker.
-//   /api, /mcp, /u, /search, /og, /badge: endpoints, MCP, analytics, OG images and badges.
+//   /api, /mcp, /u, /search, /og, /badge: endpoints, MCP, analytics; OG images and badges are written below, from
+//     the pages that name them.
 //   /jobs: lib/jobs.getJobs reads the job board from D1.
 //   /brief: lib/brief-issues.server reads published briefs from D1; /brief/approve is a signed flow.
 //   /claim, /submit, /tools/submit, /subscriptions, /jobs/post: forms and account flows.
+//   /feeds/trending.xml: ranks entries by live vote and intent signals from D1.
 const DYNAMIC = [
   "/api",
   "/mcp",
@@ -40,7 +39,14 @@ const DYNAMIC = [
   "/submit",
   "/tools/submit",
   "/subscriptions",
+  "/feeds/trending.xml",
 ];
+// The images a built page names are build content too: each page's og:image / twitter:image card under /og/ and an
+// entry page's README badge are rendered once here and shipped as static files, so the Worker never renders one
+// (a Satori + resvg card costs about 80-200 ms of CPU; Workers Free allows 10 ms a request). The workflow runs
+// `wrangler dev` with the production origin (--local-upstream), so a page names its images on that origin.
+const SITE_ORIGIN = process.env.PRERENDER_SITE_ORIGIN ?? "https://heyclau.de";
+const ASSET_PREFIXES = ["/og/", "/badge/"];
 // Text routes generated from build content, beside the HTML pages the sitemap lists.
 const TEXT_ROUTES = [
   "/sitemap.xml",
@@ -66,6 +72,49 @@ function fileFor(path, html) {
   return html ? `${clean}.html` : clean;
 }
 
+// A rendered image is written at its decoded path, never with an .html suffix: /og/mcp/x is served from og/mcp/x
+// (public/_headers gives /og/* its image/png type), /og/p/<key>.png and /badge/mcp/x.svg from their own names.
+function assetFileFor(pathname) {
+  const clean = decodeURIComponent(pathname).replace(/^\/+/, "");
+  if (clean.split("/").some((part) => part === ".." || part === "." || part === "")) return null;
+  return clean;
+}
+
+const ENTITIES = {
+  "&amp;": "&",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&#x27;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+
+/** The same-origin /og/ and /badge/ images a rendered page names: its social cards, and an entry page's badge. */
+export function pageAssetRefs(path, html, siteOrigin = SITE_ORIGIN) {
+  const refs = new Set();
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+    if (!/(?:property|name)="(?:og:image|twitter:image)"/.test(tag)) continue;
+    const content = tag.match(/\bcontent="([^"]*)"/)?.[1];
+    if (!content) continue;
+    let url;
+    try {
+      url = new URL(
+        content.replace(/&(?:amp|quot|#39|#x27|lt|gt);/g, (m) => ENTITIES[m]),
+        siteOrigin,
+      );
+    } catch {
+      continue;
+    }
+    if (url.origin !== siteOrigin) continue;
+    if (ASSET_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+      refs.add(`${url.pathname}${url.search}`);
+    }
+  }
+  const entry = path.match(/^\/entry\/([^/]+)\/([^/]+)$/);
+  if (entry) refs.add(`/badge/${entry[1]}/${entry[2]}.svg`);
+  return refs;
+}
+
 async function exists(file) {
   try {
     await stat(file);
@@ -76,6 +125,10 @@ async function exists(file) {
 }
 
 async function main() {
+  if (!origin || !clientDir) {
+    console.error("usage: prerender-static.mjs <origin> <client-dir>");
+    process.exit(2);
+  }
   const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
   const paths = new Set(["/"]);
   for (const match of sitemap.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
@@ -92,7 +145,9 @@ async function main() {
     .filter((_, index) => index % shardCount === shardIndex);
   const isText = (path) => /\.(xml|txt|json)$/.test(path);
   const counts = { written: 0, kept: 0, skipped: 0, failed: 0 };
+  const assetCounts = { written: 0, kept: 0, skipped: 0, failed: 0 };
   const failures = [];
+  const assetRefs = new Set();
 
   async function render(path, expectHtml, base) {
     const response = await fetch(new URL(path, base), { redirect: "manual" });
@@ -126,6 +181,37 @@ async function main() {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, body);
     counts.written += 1;
+    if (html) for (const ref of pageAssetRefs(path, body.toString("utf8"))) assetRefs.add(ref);
+  }
+
+  let assetIndex = 0;
+  async function renderAsset(ref, base) {
+    const url = new URL(ref, base);
+    const relative = assetFileFor(url.pathname);
+    if (!relative) {
+      assetCounts.skipped += 1;
+      return;
+    }
+    if (await exists(join(clientDir, relative))) {
+      assetCounts.kept += 1;
+      return;
+    }
+    // The og.render rate limit keys on cf-connecting-ip, and the local simulation would answer most of a shard's
+    // cards 429 from one address. Each card gets its own (production sets this header itself; a client cannot).
+    assetIndex += 1;
+    const ip = `10.${shardIndex % 256}.${(assetIndex >> 8) & 255}.${assetIndex & 255}`;
+    const response = await fetch(url, { redirect: "manual", headers: { "cf-connecting-ip": ip } });
+    const type = response.headers.get("content-type") ?? "";
+    if (response.status !== 200 || !type.startsWith("image/")) {
+      assetCounts.failed += 1;
+      failures.push(`${response.status} ${ref}`);
+      await response.body?.cancel();
+      return;
+    }
+    const file = join(outDir, relative);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, Buffer.from(await response.arrayBuffer()));
+    assetCounts.written += 1;
   }
 
   const queue = [
@@ -143,28 +229,40 @@ async function main() {
       next: origins[(index + 1) % origins.length],
     })),
   );
-  await Promise.all(
-    workers.map(async ({ base, next }) => {
-      while (queue.length) {
-        const [path, expectHtml] = queue.shift();
-        try {
-          await render(path, expectHtml, base);
-        } catch {
+  async function drain(items, run, tally) {
+    await Promise.all(
+      workers.map(async ({ base, next }) => {
+        while (items.length) {
+          const item = items.shift();
           try {
-            await render(path, expectHtml, next);
-          } catch (error) {
-            counts.failed += 1;
-            failures.push(`error ${path}: ${error.message}`);
+            await run(item, base);
+          } catch {
+            try {
+              await run(item, next);
+            } catch (error) {
+              tally.failed += 1;
+              failures.push(`error ${Array.isArray(item) ? item[0] : item}: ${error.message}`);
+            }
           }
         }
-      }
-    }),
-  );
+      }),
+    );
+  }
+  await drain(queue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
+  // The pages are written, so every image they name is known; a card several pages share is rendered once.
+  await drain([...assetRefs].sort(), renderAsset, assetCounts);
 
   console.log(`prerender: ${pages.length} sitemap pages, ${JSON.stringify(counts)}`);
+  console.log(`prerender: ${assetRefs.size} images named, ${JSON.stringify(assetCounts)}`);
   for (const line of failures.slice(0, 40)) console.log(`  not prerendered: ${line}`);
   if (shardIndex === 0 && !(await exists(join(outDir, "index.html")))) {
     console.error("prerender: the home page was not written");
+    process.exit(1);
+  }
+  // An image that failed stays on the Worker's fallback route, but a shard whose pages named images and shipped
+  // none of them means the image phase itself broke.
+  if (assetRefs.size && assetCounts.written + assetCounts.kept === 0) {
+    console.error(`prerender: ${assetRefs.size} images named and none written`);
     process.exit(1);
   }
   if (counts.written + counts.kept < FLOOR / shardCount) {
@@ -175,4 +273,5 @@ async function main() {
   }
 }
 
-await main();
+// Run as a script; a test imports pageAssetRefs without starting a crawl.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
