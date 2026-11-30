@@ -122,6 +122,38 @@ export function pageAssetRefs(path, html, siteOrigin = SITE_ORIGIN) {
   return refs;
 }
 
+// Pages a rendered page links to that the sitemap leaves out: the thin /tags/<tag> pages (about 1,480 of 2,363 tags,
+// linked only from their entries) and any other page only a link reaches. Without them those pages were rendered on
+// the Worker per request and answered 503 at the Workers Free CPU limit. Same-origin page paths alone: no query or
+// fragment (stripped), no file name, nothing dynamic and no asset namespace.
+const LINK_SKIP_PREFIXES = ["/assets/", "/data/", "/og/", "/badge/", "/cdn-cgi/", "/_"];
+
+export function pageLinks(html, siteOrigin = SITE_ORIGIN) {
+  const links = new Set();
+  for (const [, raw] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+    let url;
+    try {
+      url = new URL(
+        raw.replace(/&(?:amp|quot|#39|#x27|lt|gt);/g, (m) => ENTITIES[m]),
+        siteOrigin,
+      );
+    } catch {
+      continue;
+    }
+    if (url.origin !== siteOrigin) continue;
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path.includes("//") || /\.[a-z0-9]+$/i.test(path)) continue;
+    if (LINK_SKIP_PREFIXES.some((prefix) => path.startsWith(prefix)) || dynamic(path)) continue;
+    links.add(path);
+  }
+  return links;
+}
+
+// A bound on the linked pages one shard renders beyond its sitemap pages, far above the ~1,500 the registry links
+// today: a link explosion (a page linking query-free variants of itself) stops here instead of filling the 20,000
+// static files Workers Free allow.
+const MAX_LINKED = 6000;
+
 async function exists(file) {
   try {
     await stat(file);
@@ -165,6 +197,8 @@ async function main() {
     return `10.${shardIndex % 256}.${(clientIndex >> 8) & 255}.${clientIndex & 255}`;
   }
 
+  const linked = new Set();
+
   async function render(path, expectHtml, base) {
     const response = await fetch(new URL(path, base), {
       redirect: "manual",
@@ -200,7 +234,11 @@ async function main() {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, body);
     counts.written += 1;
-    if (html) for (const ref of pageAssetRefs(path, body.toString("utf8"))) assetRefs.add(ref);
+    if (html) {
+      const text = body.toString("utf8");
+      for (const ref of pageAssetRefs(path, text)) assetRefs.add(ref);
+      for (const link of pageLinks(text)) linked.add(link);
+    }
   }
 
   async function renderAsset(ref, base) {
@@ -267,6 +305,22 @@ async function main() {
     );
   }
   await drain(queue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
+  // Then the pages those link to that no shard's sitemap share names. Shards discover from their own pages, so a page
+  // several shards link to may be rendered by more than one; the assemble step keeps the first copy of a file.
+  const sitemapPaths = new Set([...paths].map((path) => path.replace(/\/+$/, "") || "/"));
+  const linkedQueue = [...linked]
+    .filter((path) => !sitemapPaths.has(path))
+    .sort()
+    .slice(0, MAX_LINKED)
+    .map((path) => [path, true]);
+  const linkedQueued = linkedQueue.length; // drain() empties the queue
+  const linkedCounts = { written: 0, kept: 0, failed: 0, skipped: 0 };
+  const sitemapCounts = { ...counts };
+  await drain(linkedQueue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
+  for (const key of Object.keys(linkedCounts)) linkedCounts[key] = counts[key] - sitemapCounts[key];
+  console.log(
+    `prerender: ${linked.size} linked pages found, ${linkedQueued} outside the sitemap, ${JSON.stringify(linkedCounts)}`,
+  );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
 
