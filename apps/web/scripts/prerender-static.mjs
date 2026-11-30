@@ -20,15 +20,14 @@ const origin = origins[0];
 // Pages that read per-request or live data while rendering (D1 or KV through their server functions), or are flows
 // and endpoints rather than pages. Under `wrangler dev --local` their bindings are empty simulations, so a prerender
 // would freeze wrong data: they stay on the Worker.
-//   /api, /mcp, /u, /search, /og, /badge: endpoints, MCP, analytics; OG images and badges are written below, from
-//     the pages that name them.
+//   /api, /u, /search, /og, /badge: endpoints (the MCP server is /api/mcp), analytics; OG images and badges are
+//     written below, from the pages that name them. (/mcp is the MCP servers category page: build content.)
 //   /jobs: lib/jobs.getJobs reads the job board from D1.
 //   /brief: lib/brief-issues.server reads published briefs from D1; /brief/approve is a signed flow.
 //   /claim, /submit, /tools/submit, /subscriptions, /jobs/post: forms and account flows.
 //   /feeds/trending.xml: ranks entries by live vote and intent signals from D1.
 const DYNAMIC = [
   "/api",
-  "/mcp",
   "/u",
   "/search",
   "/og",
