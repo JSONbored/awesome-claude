@@ -9,6 +9,41 @@
 - File routes under `apps/web/src/routes/**` include both page routes and
   server-side API handlers that run inside each Worker.
 
+## Workers Free budget
+
+`heyclaude-prod` runs on the Workers Free plan: 10 ms of CPU per request and per
+Cron Trigger (an invocation over it is answered `503`/error 1102), 100,000
+Worker requests a day, 5 Cron Triggers per account, 1 s of startup work.
+Static asset requests are free and never invoke the Worker. So:
+
+- **Build content is static.** `scripts/prerender-static.mjs` (the
+  `web prerender` jobs in `.github/workflows/web-deploy.yml`) renders every
+  sitemap page, the feeds and `llms*.txt`, the `.well-known` documents, the
+  registry API answers that take no query (`/api/registry/manifest`,
+  `/categories`, `/feed`, `/entries/<category>/<slug>`), every OG card and
+  badge a page names, and the not-found page, and ships them as assets.
+  `public/_headers` gives the extensionless ones their types.
+- **Pages read live data in the browser.** `/jobs` fetches `/api/jobs`, and
+  `/brief` calls its published-issues server function on mount, so both are
+  prerendered too.
+- **The Worker keeps** the API routes that read a query or D1, `/api/mcp`,
+  the analytics proxy, single job listings and brief issues, the trending feed,
+  legacy redirects, and fallbacks for an OG card no build shipped. Each must fit
+  10 ms: no registry-wide work per request (lazy data, `lib/lazy-value.ts`;
+  per-isolate caches) and no module evaluation in the first request (the SSR
+  modules load at startup, `plugins/warm-ssr.ts`).
+- **Registry-wide scheduled jobs run in GitHub Actions**
+  (`.github/workflows/scheduled-*.yml`): source-repo signals, the IndexNow push
+  and the Weekly Brief draft. They reach D1 over its REST API, which needs the
+  repository's `CLOUDFLARE_API_TOKEN` to carry Account › D1 › Edit. The Worker's
+  two crons only send the brief preview and approved issues.
+
+To measure a route's CPU, run the built Worker locally
+(`pnpm exec wrangler dev --config dist/server/wrangler.json --local`) and take a
+V8 CPU profile around the request through the inspector on port 9229
+(DevTools' Profiler domain); the samples that are not `(idle)` are the
+request's CPU. A local profile undercounts production, so aim well under 10 ms.
+
 ## Required bindings
 
 Configured in [`wrangler.jsonc`](./wrangler.jsonc):
