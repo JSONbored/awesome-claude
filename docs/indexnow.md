@@ -27,15 +27,15 @@ registry data and are left to the daily cron's window.
 
 ## Automated daily submission (changed URLs only)
 
-A Cloudflare cron (`apps/web/plugins/indexnow-scheduled.ts`, daily 05:00 UTC —
-see `wrangler.jsonc` `triggers.crons`) submits **only the entry URLs added or
-updated in the last 48h**, derived from each entry's `contentUpdatedAt` /
-`dateAdded`. It deliberately does **not** resubmit the whole sitemap —
+The `scheduled-jobs` workflow (`.github/workflows/scheduled-jobs.yml`, job
+`indexnow`, daily 05:00 UTC; code in `apps/web/src/lib/scheduled-jobs.server.ts`)
+submits **only the entry URLs added or updated in the last 26h**, derived from
+each entry's `contentUpdatedAt` / `dateAdded`. It deliberately does **not** resubmit the whole sitemap —
 resubmitting unchanged URLs gives no benefit and reads as spam.
 
 - Runs on the production host (`heyclau.de`) only; dev/preview never submit.
-- No secret required (the key is public). Set `INDEXNOW_DISABLED=1` to turn it
-  off without a deploy.
+- No secret required (the key is public). Set `INDEXNOW_DISABLED=1` in the
+  workflow's environment to turn it off.
 - The manual script below remains for a one-off full-sitemap (re)submission.
 
 ## Local Dry Run

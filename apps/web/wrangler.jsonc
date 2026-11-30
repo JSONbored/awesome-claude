@@ -24,11 +24,11 @@
     "mode": "smart",
   },
   "triggers": {
-    // 6-hourly: source-repo signals + catch up on approved Weekly Brief sends.
-    // Daily 05:00 UTC: IndexNow changed-URL push.
-    // Fridays 14:00 UTC: generate the next Weekly Brief draft for review.
+    // 6-hourly: preview a fresh Weekly Brief draft and catch up on approved sends.
     // Sundays 16:00 UTC: send the approved Weekly Brief at its scheduled slot.
-    "crons": ["17 */6 * * *", "0 5 * * *", "0 14 * * FRI", "0 16 * * SUN"],
+    // Source-repo signals, the IndexNow push and the Friday draft read the whole registry, more than a Workers Free
+    // invocation's 10 ms of CPU: they run in GitHub Actions (.github/workflows/scheduled-jobs.yml).
+    "crons": ["17 */6 * * *", "0 16 * * SUN"],
   },
   "assets": {
     "directory": "dist/client",

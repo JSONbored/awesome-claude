@@ -1,0 +1,73 @@
+name: scheduled-jobs
+
+# The site's registry-wide scheduled jobs, moved off the heyclaude-prod Worker: each parses the 3 MB directory index,
+# more than a Workers Free invocation's 10 ms of CPU. They run the code the Worker's crons ran
+# (apps/web/src/lib/scheduled-jobs.server.ts) through apps/web/scripts/scheduled-job.ts, and reach D1 over its REST
+# API with the repository's CLOUDFLARE_API_TOKEN, which needs Account > D1 > Edit. The Weekly Brief preview and send
+# stay on the Worker's crons (apps/web/plugins/newsletter-digest-scheduled.ts), where the Resend secrets are.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # source-repo signals (GitHub stars/forks cached in D1)
+    - cron: "0 5 * * *" # IndexNow push of the entries changed in the last ~26 h
+    - cron: "0 14 * * 5" # Fridays: the next Weekly Brief draft
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        type: choice
+        options:
+          - source-repo-signals
+          - indexnow
+          - brief-generate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-jobs-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: scheduled job
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Choose the job
+        id: job
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_JOB: ${{ inputs.job }}
+        run: |
+          case "$SCHEDULE" in
+            "17 */6 * * *") job=source-repo-signals ;;
+            "0 5 * * *") job=indexnow ;;
+            "0 14 * * 5") job=brief-generate ;;
+            "") job="$INPUT_JOB" ;;
+            *) echo "::error::no job for schedule '$SCHEDULE'"; exit 1 ;;
+          esac
+          echo "name=$job" >> "$GITHUB_OUTPUT"
+          echo "job: $job"
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.17.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build the registry artifacts
+        run: pnpm --filter web run generate:registry
+      - name: Run ${{ steps.job.outputs.name }}
+        env:
+          JOB: ${{ steps.job.outputs.name }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
+          # Source-repo signals read public repository metadata from the GitHub API.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm exec tsx apps/web/scripts/scheduled-job.ts "$JOB"
