@@ -92,14 +92,9 @@
       "migrations_dir": "migrations",
     },
   ],
-  // AI-citation signal tap: crawler hits + AI-referral landings (see lib/ai-signals.server.ts).
-  // Query via the Analytics Engine SQL API; free tier covers our volume (3-month retention).
-  "analytics_engine_datasets": [
-    {
-      "binding": "AI_SIGNALS",
-      "dataset": "ai_signals",
-    },
-  ],
+  // No Analytics Engine dataset: on Workers Free the account has Analytics Engine off, and a version that binds
+  // one is refused at upload (code 10089), so nothing deploys. lib/ai-signals.server.ts no-ops without the
+  // AI_SIGNALS binding; re-add it here once Analytics Engine is enabled for the account.
   "env": {
     "dev": {
       "name": "heyclaude-dev",
