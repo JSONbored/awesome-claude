@@ -3,6 +3,9 @@ import { createApiFileRoute } from "@/lib/api/file-route";
 import { createApiHandler } from "@/lib/api/router";
 import { getCategorySummaries, getRegistryManifest } from "@/lib/content.server";
 import { cachedJsonResponse } from "@/lib/http-cache";
+import { prerenderedAnswer } from "@/lib/prerendered-answer.server";
+
+const JSON_TYPE = "application/json; charset=utf-8";
 import { getPlatformPageDefinitions } from "@/lib/platform-pages";
 import { categoryFeedAliases, platformFeedAliases } from "@/lib/registry-feed-aliases-lib";
 import { siteConfig } from "@/lib/site";
@@ -13,6 +16,8 @@ const CATEGORY_FEED_PATH = "/data/feeds/categories/{category}.json";
 const PLATFORM_FEED_PATH = "/data/feeds/platforms/{platform}.json";
 
 export const GET = createApiHandler("registry.feed", async ({ request }) => {
+  const prerendered = await prerenderedAnswer(request, "/api/registry/feed", JSON_TYPE);
+  if (prerendered) return prerendered;
   const [manifest, categories] = await Promise.all([getRegistryManifest(), getCategorySummaries()]);
   const categoryFeeds = categoryFeedAliases(categories);
   const platformFeeds = platformFeedAliases(getPlatformPageDefinitions());
