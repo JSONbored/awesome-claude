@@ -2,7 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { pageAssetRefs } from "../apps/web/scripts/prerender-static.mjs";
+import {
+  dynamic,
+  pageAssetRefs,
+} from "../apps/web/scripts/prerender-static.mjs";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 // The prerender ships every OG card and badge a built page names as a static file, so the Worker (10 ms of CPU a
@@ -68,5 +71,39 @@ describe("static image headers", () => {
     expect(block("/feed.xml")).toContain("Content-Type: application/rss+xml");
     expect(block("/feeds/*")).toContain("Content-Type: application/rss+xml");
     expect(block("/atom.xml")).toContain("Content-Type: application/atom+xml");
+  });
+});
+
+describe("which pages stay on the Worker", () => {
+  it("prerenders the form pages and the job board and brief hubs", () => {
+    for (const path of [
+      "/claim",
+      "/submit",
+      "/tools/submit",
+      "/subscriptions",
+      "/jobs",
+      "/jobs/post",
+      "/brief",
+      "/mcp",
+      "/feeds/mcp.xml",
+    ]) {
+      expect(dynamic(path), path).toBe(false);
+    }
+  });
+
+  it("keeps endpoints and single D1 records on the Worker", () => {
+    for (const path of [
+      "/api/jobs",
+      "/u/api/send",
+      "/search",
+      "/og",
+      "/badge/mcp/x.svg",
+      "/jobs/acme-engineer",
+      "/brief/3",
+      "/brief/approve",
+      "/feeds/trending.xml",
+    ]) {
+      expect(dynamic(path), path).toBe(true);
+    }
   });
 });

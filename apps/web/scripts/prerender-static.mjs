@@ -17,29 +17,18 @@ const [shardIndex, shardCount] = (process.env.PRERENDER_SHARD ?? "0/1").split("/
 const origins = (originList ?? "").split(",").filter(Boolean);
 const origin = origins[0];
 
-// Pages that read per-request or live data while rendering (D1 or KV through their server functions), or are flows
-// and endpoints rather than pages. Under `wrangler dev --local` their bindings are empty simulations, so a prerender
-// would freeze wrong data: they stay on the Worker.
+// Paths that stay on the Worker: endpoints, and pages whose HTML depends on live data with no client-side read of
+// it. Under `wrangler dev --local` the bindings are empty simulations, so a prerender would freeze wrong data.
 //   /api, /u, /search, /og, /badge: endpoints (the MCP server is /api/mcp), analytics; OG images and badges are
 //     written below, from the pages that name them. (/mcp is the MCP servers category page: build content.)
-//   /jobs: lib/jobs.getJobs reads the job board from D1.
-//   /brief: lib/brief-issues.server reads published briefs from D1; /brief/approve is a signed flow.
-//   /claim, /submit, /tools/submit, /subscriptions, /jobs/post: forms and account flows.
+//   /jobs/<slug>: one D1 job listing each. /brief/<n>, /brief/approve: one D1 issue each, and a signed flow.
 //   /feeds/trending.xml: ranks entries by live vote and intent signals from D1.
-const DYNAMIC = [
-  "/api",
-  "/u",
-  "/search",
-  "/og",
-  "/badge",
-  "/jobs",
-  "/brief",
-  "/claim",
-  "/submit",
-  "/tools/submit",
-  "/subscriptions",
-  "/feeds/trending.xml",
-];
+// Prerendered although they read D1, because the browser reads it again: /jobs fetches /api/jobs on mount, and
+// /brief calls its published-issues server function on mount. The form pages (/claim, /submit, /tools/submit,
+// /subscriptions, /jobs/post) render the same HTML for every request. On Workers Free (10 ms of CPU a request) a
+// server-rendered page is answered 503 whenever its render runs over.
+const DYNAMIC = ["/api", "/u", "/search", "/og", "/badge", "/feeds/trending.xml"];
+const DYNAMIC_PATTERNS = [/^\/jobs\/(?!post$)[^/]+/, /^\/brief\/.+/];
 // The images a built page names are build content too: each page's og:image / twitter:image card under /og/ and an
 // entry page's README badge are rendered once here and shipped as static files, so the Worker never renders one
 // (a Satori + resvg card costs about 80-200 ms of CPU; Workers Free allows 10 ms a request). The workflow runs
@@ -69,8 +58,9 @@ const TEXT_ROUTES = [
 const FLOOR = 500; // far fewer pages than the registry holds means the crawl failed, not that the site shrank
 const PER_ORIGIN = 2; // in flight per workerd: one renders while the next request is parsed
 
-const dynamic = (path) =>
-  DYNAMIC.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+export const dynamic = (path) =>
+  DYNAMIC.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
+  DYNAMIC_PATTERNS.some((pattern) => pattern.test(path));
 
 function fileFor(path, html) {
   if (path === "/") return "index.html";
