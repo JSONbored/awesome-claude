@@ -11,7 +11,8 @@ type CategorySpecEntry = {
 const categories = categorySpec.categories as Record<string, CategorySpecEntry>;
 
 export function publicEnv(name: string) {
-  const viteValue = import.meta.env[name];
+  // Optional: Nitro's prerender bundle is plain Node, where Vite defines no env object.
+  const viteValue = import.meta.env?.[name];
   if (typeof viteValue === "string" && viteValue.trim()) {
     return viteValue.trim();
   }
