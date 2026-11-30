@@ -76,10 +76,8 @@ export async function queryCommunitySignalCounts(
       counts[key] = counts[key] || { ...ZERO_COMMUNITY_SIGNAL_COUNTS };
       counts[key][row.signal_type] = Number(row.count) || 0;
     }
-    for (const target of uniqueTargets) {
-      const id = communitySignalTargetId(target);
-      rememberGood(`community-signals:${id}`, counts[id]);
-    }
+    // One kept answer for the whole read: a key apiece would churn the bounded store on every registry-wide read.
+    rememberGood("community-signals:table", counts);
     return counts;
   }
 
@@ -114,9 +112,10 @@ export async function queryCommunitySignalCounts(
 /** Each target's last counts read from D1 in this isolate, or zeros: what a reader shows while D1 refuses. */
 export function lastGoodCommunitySignalCounts(targets: CommunitySignalTarget[]) {
   const counts = getFallbackCommunitySignalCounts(targets);
+  const table = lastGood<typeof counts>("community-signals:table");
   for (const target of targets) {
     const id = communitySignalTargetId(target);
-    const kept = lastGood<(typeof counts)[string]>(`community-signals:${id}`);
+    const kept = lastGood<(typeof counts)[string]>(`community-signals:${id}`) ?? table?.[id];
     if (kept) counts[id] = kept;
   }
   return counts;

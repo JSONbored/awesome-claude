@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { queryCommunitySignalCounts } from "@/lib/community-signals";
+import {
+  lastGoodCommunitySignalCounts,
+  queryCommunitySignalCounts,
+} from "@/lib/community-signals";
 import { D1_WHOLE_TABLE_KEY_THRESHOLD } from "@/lib/d1-batch";
 import { queryIntentEventCounts } from "@/lib/intent-events-lib";
-import { queryVoteCounts } from "@/lib/votes";
+import { lastGoodVoteCounts, queryVoteCounts } from "@/lib/votes";
 
 // Registry-wide count reads (trending: ~1,400 entries) read each table once instead of 58 batched queries per table.
 function recordingDb(rows: Record<string, unknown>[]) {
@@ -47,6 +50,11 @@ describe("registry-wide count reads", () => {
     expect(counts["mcp:1"]).toBe(0);
     expect(counts).not.toHaveProperty("mcp:not-asked");
     expect(Object.keys(counts)).toHaveLength(keys.length);
+    // The whole read is kept as one answer, which a refused read falls back to.
+    expect(lastGoodVoteCounts(["mcp:0", "mcp:unknown"])).toEqual({
+      "mcp:0": 4,
+      "mcp:unknown": 0,
+    });
   });
 
   it("read intent events in one windowed query", async () => {
@@ -90,6 +98,13 @@ describe("registry-wide count reads", () => {
     const counts = await queryCommunitySignalCounts(db, targets);
     expect(statements).toHaveLength(1);
     expect(counts["entry:mcp/0"]).toEqual({ used: 0, works: 2, broken: 0 });
+    expect(lastGoodCommunitySignalCounts([targets[0]!])["entry:mcp/0"]).toEqual(
+      {
+        used: 0,
+        works: 2,
+        broken: 0,
+      },
+    );
   });
 
   it("keep batching small key sets", async () => {

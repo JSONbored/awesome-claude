@@ -37,7 +37,8 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
     for (const row of results) {
       if (row.entry_key in counts) counts[row.entry_key] = Number(row.upvote_count ?? 0);
     }
-    for (const key of keys) rememberGood(`votes:${key}`, counts[key]);
+    // One kept answer for the whole read: a key apiece would churn the bounded store on every registry-wide read.
+    rememberGood("votes:table", counts);
     return counts;
   }
 
@@ -60,7 +61,10 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
 /** Each key's last vote count read from D1 in this isolate, or 0: what a reader shows while D1 refuses. */
 export function lastGoodVoteCounts(keys: string[]) {
   const counts = getFallbackVoteCounts(keys);
-  for (const key of keys) counts[key] = lastGood<number>(`votes:${key}`) ?? counts[key];
+  const table = lastGood<Record<string, number>>("votes:table");
+  for (const key of keys) {
+    counts[key] = lastGood<number>(`votes:${key}`) ?? table?.[key] ?? counts[key];
+  }
   return counts;
 }
 
