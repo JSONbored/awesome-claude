@@ -36,9 +36,11 @@ import {
   sortRecentDirectoryEntries,
 } from "@/lib/content-query-lib";
 import { categoryDescriptions, categoryLabels, siteConfig } from "@/lib/site";
+import { applySourceRepoSignal, type SourceRepoSignalState } from "@/lib/source-repo-signals-lib";
 import {
   applySourceRepoSignalToEntry,
   applySourceRepoSignals,
+  readSourceRepoSignalState,
 } from "@/lib/source-repo-signals.server";
 
 export type { CategorySummary, ContentEntry, DirectoryEntry };
@@ -299,23 +301,35 @@ export const getRegistryTrustReport = cache(async () => {
   return loadJsonDataFile<RegistryTrustReport>("registry-trust-report.json");
 });
 
-// The search API ranks every document on each query. Reusing the signal-applied index for a few minutes (the
-// window /api/registry/search already caches its answers for) reads D1's source-repo signals once per window
-// instead of once per query, and keeps the same document objects, whose prepared search text the ranking
-// (@heyclaude/mcp/search-ranking) reuses instead of rebuilding.
-const SEARCH_INDEX_TTL_MS = 5 * 60 * 1000;
-let searchIndexWindow: { since: number; documents: Promise<SearchDocument[]> } | undefined;
+// The search API ranks the parsed index itself: its documents are the shared artifact (primed while the Worker starts,
+// src/lib/registry-bundled-artifacts.server.ts) whose prepared search text the ranking (@heyclaude/mcp/search-ranking)
+// keeps per document, so a query pays only for its own matching. Source-repo signals change no field the filters,
+// facets or ranking read, so they are applied to the page the API returns, from a signal state read from D1 once a
+// window (the window /api/registry/search already caches its answers for). Applying them to every document made a
+// new object per document each window, and the ranking rebuilt every document's search text on that window's first
+// query: 127 ms of CPU against the 10 ms Workers Free allow.
+const SEARCH_SIGNAL_TTL_MS = 5 * 60 * 1000;
+let searchSignalWindow: { since: number; state: Promise<SourceRepoSignalState> } | undefined;
 
-export async function getSearchIndex(now = Date.now()) {
-  if (!searchIndexWindow || now - searchIndexWindow.since > SEARCH_INDEX_TTL_MS) {
-    const documents = loadSearchIndex().then((index) => applySourceRepoSignals(index));
-    const window = { since: now, documents };
-    searchIndexWindow = window;
-    documents.catch(() => {
-      if (searchIndexWindow === window) searchIndexWindow = undefined;
+export async function getSearchIndex(): Promise<SearchDocument[]> {
+  return loadSearchIndex();
+}
+
+export async function applySearchSourceRepoSignals<T extends SearchDocument>(
+  page: readonly T[],
+  now = Date.now(),
+): Promise<T[]> {
+  if (!page.length) return [];
+  if (!searchSignalWindow || now - searchSignalWindow.since > SEARCH_SIGNAL_TTL_MS) {
+    const state = loadSearchIndex().then((index) => readSourceRepoSignalState(index));
+    const window = { since: now, state };
+    searchSignalWindow = window;
+    state.catch(() => {
+      if (searchSignalWindow === window) searchSignalWindow = undefined;
     });
   }
-  return searchIndexWindow.documents;
+  const state = await searchSignalWindow.state;
+  return page.map((entry) => applySourceRepoSignal(entry, state));
 }
 
 export async function getEntriesByCategory(category: string) {
