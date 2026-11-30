@@ -40,7 +40,14 @@ function isWarmup(request: Request): boolean {
 }
 
 async function warmServerModules(): Promise<Response> {
-  await Promise.all([getServerEntry(), import("./router")]);
+  await Promise.all([
+    getServerEntry(),
+    import("./router"),
+    // The MCP server's modules and its first requests, likewise startup work (src/lib/mcp-server-modules.server.ts).
+    import("@/lib/mcp-server-modules.server")
+      .then(({ warmMcpServer }) => warmMcpServer())
+      .catch(() => 0),
+  ]);
   return new Response(null, { status: 204 });
 }
 

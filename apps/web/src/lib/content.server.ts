@@ -64,26 +64,71 @@ async function readLocalJsonDataFile<T>(fileName: string): Promise<T> {
   return readLocalJsonDataFileWithRetry<T>(fileName, localDataFilePaths(fileName), readFile, sleep);
 }
 
-export async function loadJsonDataFile<T>(fileName: string): Promise<T> {
-  const safePath = safeDataArtifactPath(fileName);
-  try {
-    return await readLocalJsonDataFile<T>(safePath);
-  } catch {
-    const assets = getCloudflareBinding<{
-      fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
-    }>("ASSETS");
-    if (!assets) {
+type AssetsBinding = {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+};
+
+function getAssetsBinding() {
+  return getCloudflareBinding<AssetsBinding>("ASSETS");
+}
+
+async function readJsonDataFile<T>(safePath: string): Promise<T> {
+  // In the Worker the artifacts are static assets: read them there first, since the local-file attempt only fails
+  // (and waits between its retries) where no build output is on disk. Node (dev, tests, the prerender) has no ASSETS
+  // binding and reads the local build output as before.
+  const assets = getAssetsBinding();
+  if (!assets) {
+    try {
+      return await readLocalJsonDataFile<T>(safePath);
+    } catch {
       throw new Error(`Static ASSETS binding is not available for ${safePath}`);
     }
-    const url = buildAssetsDataRequestUrl(DATA_ORIGIN, safePath);
+  }
+  const url = buildAssetsDataRequestUrl(DATA_ORIGIN, safePath);
+  try {
+    return await loadJsonFromAssetsBinding<T>(assets, url);
+  } catch (error) {
     try {
-      return await loadJsonFromAssetsBinding<T>(assets, url);
-    } catch (error) {
+      return await readLocalJsonDataFile<T>(safePath);
+    } catch {
       throw new Error(
         `Failed to load ${safePath} asset (${error instanceof Error ? error.message : "unknown"})`,
       );
     }
   }
+}
+
+// The registry-wide artifacts are 1-3 MB of JSON each. Parsing one costs more CPU than Workers Free allows a request
+// (10 ms), which an isolate tolerates only now and then, so each is parsed once per isolate and the parsed value is
+// shared by every reader: the pages, /api/registry and the MCP server (whose tools read them on every call). Readers
+// never mutate these values (the search ranking keeps its prepared text in a WeakMap). A failed load is not kept.
+const SHARED_JSON_ARTIFACTS = new Set([
+  "directory-index.json",
+  "feeds/index.json",
+  "registry-manifest.json",
+  "registry-trust-report.json",
+  "relation-graph.json",
+  "search-index.json",
+  "submission-spec.json",
+]);
+const sharedJsonArtifacts = new Map<string, Promise<unknown>>();
+
+export function isSharedJsonArtifact(fileName: string) {
+  return SHARED_JSON_ARTIFACTS.has(safeDataArtifactPath(fileName));
+}
+
+export async function loadJsonDataFile<T>(fileName: string): Promise<T> {
+  const safePath = safeDataArtifactPath(fileName);
+  if (!SHARED_JSON_ARTIFACTS.has(safePath)) return readJsonDataFile<T>(safePath);
+  let promise = sharedJsonArtifacts.get(safePath);
+  if (!promise) {
+    promise = readJsonDataFile<T>(safePath);
+    sharedJsonArtifacts.set(safePath, promise);
+    promise.catch(() => {
+      if (sharedJsonArtifacts.get(safePath) === promise) sharedJsonArtifacts.delete(safePath);
+    });
+  }
+  return promise as Promise<T>;
 }
 
 export async function loadTextDataFile(fileName: string): Promise<string> {

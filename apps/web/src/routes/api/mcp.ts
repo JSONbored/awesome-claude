@@ -12,6 +12,7 @@ import { logApiError, logApiWarn } from "@/lib/api-logs";
 import { getCloudflareBinding } from "@/lib/cloudflare-env.server";
 import { applyMcpHeaders } from "@/lib/mcp-headers-lib";
 import { createMcpArtifactReaders } from "@/lib/mcp-artifact-readers-lib";
+import { loadMcpServerModules } from "@/lib/mcp-server-modules.server";
 
 const route = getApiRouteDefinition("mcp.streamable");
 
@@ -95,10 +96,7 @@ async function handleMcpRequest(request: Request) {
       getCloudflareBinding<StaticAssetsBinding>("ASSETS"),
     );
     const [{ createHeyClaudeMcpServer }, { WebStandardStreamableHTTPServerTransport }] =
-      await Promise.all([
-        import("@heyclaude/mcp/server"),
-        import("@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"),
-      ]);
+      await loadMcpServerModules();
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
