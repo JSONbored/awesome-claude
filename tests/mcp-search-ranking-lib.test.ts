@@ -438,3 +438,56 @@ describe("prepared entry search text", () => {
     expect(matchesRegistryQuery(other, "database")).toBe(true);
   });
 });
+
+describe("search fast paths keep the same answers", () => {
+  it("matches a short candidate only at a word start and a longer one anywhere in the text", () => {
+    const entry = makeEntry({
+      title: "ESLint Helper",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    expect(matchesRegistryQuery(entry, "lint")).toBe(true);
+    expect(matchesRegistryQuery(entry, "he")).toBe(true);
+    expect(matchesRegistryQuery(entry, "nt")).toBe(false);
+    // Asked again of the same entry object, the kept answers are the same.
+    expect(matchesRegistryQuery(entry, "lint")).toBe(true);
+    expect(matchesRegistryQuery(entry, "nt")).toBe(false);
+  });
+
+  it("orders a ranked item's reasons when read, equal to the entry's own score", () => {
+    const entries = [
+      makeEntry({ slug: "one", title: "Browser Bridge" }),
+      makeEntry({ slug: "two", title: "Bridge Tools" }),
+    ];
+    const ranked = rankRegistrySearchEntries(entries, "browser bridge");
+    for (const item of ranked) {
+      const expected = scoreRegistrySearchEntry(item.entry, "browser bridge");
+      expect(item.score).toBe(expected.score);
+      expect(item.reasons).toEqual(expected.reasons);
+      expect(JSON.parse(JSON.stringify(item)).reasons).toEqual(
+        expected.reasons,
+      );
+    }
+  });
+
+  it("gives a word-start match its prefix point and a mid-word match none", () => {
+    const prefix = makeEntry({
+      slug: "p",
+      title: "Lint Runner",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    const midWord = makeEntry({
+      slug: "m",
+      title: "ESLint Runner",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    const prefixScore = scoreRegistrySearchEntry(prefix, "lint").score;
+    const midWordScore = scoreRegistrySearchEntry(midWord, "lint").score;
+    expect(prefixScore - midWordScore).toBe(2);
+  });
+});

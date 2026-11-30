@@ -192,26 +192,97 @@ function wordSet(value) {
   );
 }
 
-function candidateMatchesText(candidate, haystack, words) {
-  if (candidate.length <= 2) {
-    return [...words].some(
-      (word) => word === candidate || word.startsWith(candidate),
-    );
+function someWordStartsWith(words, candidate) {
+  for (const word of words) {
+    if (word.startsWith(candidate)) return true;
   }
-  return (
-    haystack.includes(candidate) ||
-    [...words].some((word) => word.startsWith(candidate))
+  return false;
+}
+
+// Whether a sorted word list holds a word starting with `prefix`: the words that do form one contiguous run that
+// begins at the prefix's lower bound, so a binary search finds it without scanning every word.
+function sortedWordsHavePrefix(sortedWords, prefix) {
+  let low = 0;
+  let high = sortedWords.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (sortedWords[middle] < prefix) low = middle + 1;
+    else high = middle;
+  }
+  return low < sortedWords.length && sortedWords[low].startsWith(prefix);
+}
+
+// candidateMatchesText for a normalized field (already lowercased and trimmed by text()) and its words. Every word is a
+// substring of the field, so a word starting with a candidate longer than two characters means the field contains it:
+// for those candidates the substring test alone is the same answer, and the words are needed only for the short ones.
+function fieldMatchesCandidate(candidate, field, fieldWords) {
+  if (candidate.length > 2) return field.includes(candidate);
+  return sortedWordsHavePrefix(fieldWords(), candidate);
+}
+
+function lazySortedWords(value) {
+  let sorted;
+  return () => {
+    sorted ??= [...wordSet(value)].sort();
+    return sorted;
+  };
+}
+
+// candidateMatchesText for an entry's prepared signals, with the prefix test done on the sorted words. The answer is
+// kept per entry and candidate: a query's filter and ranking passes ask the same question of every entry, and the
+// tokens of natural-language queries recur across queries. A cacheable entry's map is bounded and goes with it.
+const MAX_CANDIDATE_HITS_PER_ENTRY = 512;
+
+function entryMatchesCandidate(candidate, signals) {
+  const hits = signals.candidateHits;
+  const known = hits?.get(candidate);
+  if (known !== undefined) return known;
+  const hit = fieldMatchesCandidate(
+    candidate,
+    signals.haystack,
+    signals.sortedWords,
   );
+  if (hits) {
+    if (hits.size >= MAX_CANDIDATE_HITS_PER_ENTRY) hits.clear();
+    hits.set(candidate, hit);
+  }
+  return hit;
+}
+
+function candidateMatchesText(candidate, haystack, words) {
+  if (candidate.length <= 2) return someWordStartsWith(words, candidate);
+  return haystack.includes(candidate) || someWordStartsWith(words, candidate);
+}
+
+// A value's word set, kept per value string: the same titles, slugs, platforms, tags and keywords are matched
+// against on every query, and their word sets never change.
+const VALUE_WORD_SETS = new Map();
+const MAX_VALUE_WORD_SETS = 20_000;
+
+function valueWordSet(value) {
+  const key = String(value ?? "");
+  let words = VALUE_WORD_SETS.get(key);
+  if (!words) {
+    words = wordSet(key);
+    if (VALUE_WORD_SETS.size >= MAX_VALUE_WORD_SETS) VALUE_WORD_SETS.clear();
+    VALUE_WORD_SETS.set(key, words);
+  }
+  return words;
 }
 
 function valueMatchesCandidate(value, candidate) {
-  return candidateMatchesText(candidate, value, wordSet(value));
+  return candidateMatchesText(candidate, value, valueWordSet(value));
 }
 
 function setMatchesCandidates(values, candidates) {
-  return [...values].some((value) =>
-    candidates.some((candidate) => valueMatchesCandidate(value, candidate)),
-  );
+  for (const value of values) {
+    if (
+      candidates.some((candidate) => valueMatchesCandidate(value, candidate))
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function matchingIntentProfiles(tokens) {
@@ -265,9 +336,20 @@ function buildEntrySearchSignals(entry) {
     keywords: normalizedSet(entry?.keywords),
     platforms: normalizedSet(entry?.platforms),
     haystack,
-    words: wordSet(haystack),
   };
-  if (cacheable) ENTRY_SEARCH_SIGNALS.set(entry, signals);
+  // Word lists are built on first use: most candidates are longer than two characters and need only the text.
+  signals.sortedWords = lazySortedWords(haystack);
+  signals.titleWords = lazySortedWords(signals.title);
+  signals.slugWords = lazySortedWords(signals.slug);
+  signals.categoryWords = lazySortedWords(signals.category);
+  signals.platformWords = [...signals.platforms].map((platform) => [
+    platform,
+    lazySortedWords(platform),
+  ]);
+  if (cacheable) {
+    signals.candidateHits = new Map();
+    ENTRY_SEARCH_SIGNALS.set(entry, signals);
+  }
   return signals;
 }
 
@@ -331,6 +413,29 @@ function rankedSearchReasons(reasons) {
         (priority.get(left) ?? 999) - (priority.get(right) ?? 999),
     )
     .slice(0, 12);
+}
+
+// A query's normalized form, tokens, each token's alias candidates and matching intent profiles, kept per raw query:
+// every entry of a ranking pass scores the same query, so it is tokenized once per query instead of once per entry.
+const QUERY_PLANS = new Map();
+const MAX_QUERY_PLANS = 256;
+
+function registrySearchQueryPlan(query) {
+  const key = String(query ?? "");
+  let plan = QUERY_PLANS.get(key);
+  if (!plan) {
+    const normalizedQuery = normalizeRegistrySearchQuery(key);
+    const tokens = tokenizeRegistrySearchQuery(normalizedQuery);
+    plan = {
+      normalizedQuery,
+      tokens,
+      candidates: tokens.map((token) => expandedTokenCandidates(token)),
+      profiles: matchingIntentProfiles(tokens),
+    };
+    if (QUERY_PLANS.size >= MAX_QUERY_PLANS) QUERY_PLANS.clear();
+    QUERY_PLANS.set(key, plan);
+  }
+  return plan;
 }
 
 export function normalizeRegistrySearchQuery(query) {
@@ -400,23 +505,28 @@ export function normalizedRegistrySearchText(entry) {
     .toLowerCase();
 }
 
+// The entry's normalized search text, prepared once per entry object (see buildEntrySearchSignals).
+export function registrySearchHaystack(entry) {
+  return buildEntrySearchSignals(entry).haystack;
+}
+
 export function matchesRegistryQuery(entry, query) {
-  const normalizedQuery = normalizeRegistrySearchQuery(query);
+  const { normalizedQuery, tokens, candidates } =
+    registrySearchQueryPlan(query);
   if (!normalizedQuery) return true;
-  const tokens = tokenizeRegistrySearchQuery(normalizedQuery);
   if (!tokens.length) return false;
 
-  const { haystack, words } = buildEntrySearchSignals(entry);
+  const signals = buildEntrySearchSignals(entry);
   if (
     normalizedQuery.length > 2
-      ? haystack.includes(normalizedQuery)
-      : candidateMatchesText(normalizedQuery, haystack, words)
+      ? signals.haystack.includes(normalizedQuery)
+      : entryMatchesCandidate(normalizedQuery, signals)
   ) {
     return true;
   }
-  return tokens.every((token) =>
-    expandedTokenCandidates(token).some((candidate) =>
-      candidateMatchesText(candidate, haystack, words),
+  return candidates.every((tokenCandidates) =>
+    tokenCandidates.some((candidate) =>
+      entryMatchesCandidate(candidate, signals),
     ),
   );
 }
@@ -464,10 +574,14 @@ export function entryClaimStatusValue(entry) {
   return entry?.claimStatus || "unclaimed";
 }
 
-export function scoreRegistrySearchEntry(entry, query) {
-  const normalizedQuery = normalizeRegistrySearchQuery(query);
-  const tokens = tokenizeRegistrySearchQuery(normalizedQuery);
-  if (!tokens.length) return { score: 0, reasons: [] };
+function scoreRegistrySearchEntrySignals(entry, query) {
+  const {
+    normalizedQuery,
+    tokens,
+    candidates: tokenCandidates,
+    profiles,
+  } = registrySearchQueryPlan(query);
+  if (!tokens.length) return { score: 0, reasonSet: new Set() };
 
   const signals = buildEntrySearchSignals(entry);
   let score = 0;
@@ -486,21 +600,24 @@ export function scoreRegistrySearchEntry(entry, query) {
     reasons.add("category match");
   }
 
-  for (const token of tokens) {
-    const candidates = expandedTokenCandidates(token);
-    const hasCandidate = (value) =>
-      candidates.some((candidate) =>
-        candidateMatchesText(candidate, value, wordSet(value)),
-      );
-    const hasPrefixCandidate = [...signals.words].some((word) =>
-      candidates.some((candidate) => word.startsWith(candidate)),
+  for (const candidates of tokenCandidates) {
+    const hasPrefixCandidate = candidates.some((candidate) =>
+      sortedWordsHavePrefix(signals.sortedWords(), candidate),
     );
 
-    if (hasCandidate(signals.title)) {
+    if (
+      candidates.some((candidate) =>
+        fieldMatchesCandidate(candidate, signals.title, signals.titleWords),
+      )
+    ) {
       score += 35;
       reasons.add("title term");
     }
-    if (hasCandidate(signals.slug)) {
+    if (
+      candidates.some((candidate) =>
+        fieldMatchesCandidate(candidate, signals.slug, signals.slugWords),
+      )
+    ) {
       score += 28;
       reasons.add("slug term");
     }
@@ -512,22 +629,30 @@ export function scoreRegistrySearchEntry(entry, query) {
       score += 18;
       reasons.add("keyword match");
     }
-    if (hasCandidate(signals.category)) {
+    if (
+      candidates.some((candidate) =>
+        fieldMatchesCandidate(
+          candidate,
+          signals.category,
+          signals.categoryWords,
+        ),
+      )
+    ) {
       score += 12;
       reasons.add("category term");
     }
     if (
       candidates.some((candidate) =>
-        setMatchesCandidates(signals.platforms, [candidate]),
+        signals.platformWords.some(([platform, platformWords]) =>
+          fieldMatchesCandidate(candidate, platform, platformWords),
+        ),
       )
     ) {
       score += 20;
       reasons.add("platform match");
     }
     if (
-      candidates.some((candidate) =>
-        candidateMatchesText(candidate, signals.haystack, signals.words),
-      )
+      candidates.some((candidate) => entryMatchesCandidate(candidate, signals))
     ) {
       score += 4;
     }
@@ -561,25 +686,39 @@ export function scoreRegistrySearchEntry(entry, query) {
     score += 4;
     reasons.add("reviewed");
   }
-  for (const profile of matchingIntentProfiles(tokens)) {
+  for (const profile of profiles) {
     const intent = scoreIntentProfile(entry, signals, profile);
     score += intent.score;
     for (const reason of intent.reasons) reasons.add(reason);
   }
 
+  return { score, reasonSet: reasons };
+}
+
+export function scoreRegistrySearchEntry(entry, query) {
+  const { score, reasonSet } = scoreRegistrySearchEntrySignals(entry, query);
+  return { score, reasons: rankedSearchReasons(reasonSet) };
+}
+
+// Each ranked item's reasons are ordered when first read: callers keep the first few items of a ranking over the
+// whole index, so ordering every entry's reasons up front was most of a long query's cost.
+function rankedItem(entry, index, query) {
+  const { score, reasonSet } = scoreRegistrySearchEntrySignals(entry, query);
+  let reasons;
   return {
+    entry,
+    index,
     score,
-    reasons: rankedSearchReasons(reasons),
+    get reasons() {
+      reasons ??= rankedSearchReasons(reasonSet);
+      return reasons;
+    },
   };
 }
 
 export function rankRegistrySearchEntries(entries, query) {
   return entries
-    .map((entry, index) => ({
-      entry,
-      index,
-      ...scoreRegistrySearchEntry(entry, query),
-    }))
+    .map((entry, index) => rankedItem(entry, index, query))
     .sort((left, right) => {
       if (left.score !== right.score) return right.score - left.score;
       const dateDelta = String(right.entry?.dateAdded ?? "").localeCompare(
