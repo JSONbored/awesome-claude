@@ -17,6 +17,12 @@ async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
     serverEntryPromise = import("@tanstack/react-start/server-entry").then(
       (m) => (m.default ?? m) as ServerEntry,
+      (error: unknown) => {
+        // A failed import (a request stopped mid-import at its CPU limit, say) is not kept: the next request
+        // imports again instead of every later request on this isolate answering 500 at once.
+        serverEntryPromise = undefined;
+        throw error;
+      },
     );
   }
   return serverEntryPromise;
