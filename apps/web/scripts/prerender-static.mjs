@@ -20,15 +20,35 @@ if (!origin || !clientDir) {
 //   /jobs: lib/jobs.getJobs reads the job board from D1.
 //   /brief: lib/brief-issues.server reads published briefs from D1; /brief/approve is a signed flow.
 //   /claim, /submit, /tools/submit, /subscriptions, /jobs/post: forms and account flows.
-const DYNAMIC = ["/api", "/mcp", "/u", "/search", "/og", "/badge", "/jobs", "/brief", "/claim", "/submit",
-  "/tools/submit", "/subscriptions"];
+const DYNAMIC = [
+  "/api",
+  "/mcp",
+  "/u",
+  "/search",
+  "/og",
+  "/badge",
+  "/jobs",
+  "/brief",
+  "/claim",
+  "/submit",
+  "/tools/submit",
+  "/subscriptions",
+];
 // Text routes generated from build content, beside the HTML pages the sitemap lists.
-const TEXT_ROUTES = ["/sitemap.xml", "/robots.txt", "/feed.xml", "/atom.xml", "/llms.txt", "/llms-full.txt",
-  "/manifest.webmanifest"];
+const TEXT_ROUTES = [
+  "/sitemap.xml",
+  "/robots.txt",
+  "/feed.xml",
+  "/atom.xml",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/manifest.webmanifest",
+];
 const FLOOR = 500; // far fewer pages than the registry holds means the crawl failed, not that the site shrank
 const CONCURRENCY = 8;
 
-const dynamic = (path) => DYNAMIC.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+const dynamic = (path) =>
+  DYNAMIC.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 
 function fileFor(path, html) {
   if (path === "/") return "index.html";
@@ -98,17 +118,19 @@ async function main() {
   }
 
   const queue = [...pages.map((path) => [path, true]), ...TEXT_ROUTES.map((path) => [path, false])];
-  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
-    while (queue.length) {
-      const [path, expectHtml] = queue.shift();
-      try {
-        await render(path, expectHtml);
-      } catch (error) {
-        counts.failed += 1;
-        failures.push(`error ${path}: ${error.message}`);
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      while (queue.length) {
+        const [path, expectHtml] = queue.shift();
+        try {
+          await render(path, expectHtml);
+        } catch (error) {
+          counts.failed += 1;
+          failures.push(`error ${path}: ${error.message}`);
+        }
       }
-    }
-  }));
+    }),
+  );
 
   console.log(`prerender: ${pages.length} sitemap pages, ${JSON.stringify(counts)}`);
   for (const line of failures.slice(0, 40)) console.log(`  not prerendered: ${line}`);
@@ -117,7 +139,9 @@ async function main() {
     process.exit(1);
   }
   if (counts.written + counts.kept < FLOOR) {
-    console.error(`prerender: only ${counts.written + counts.kept} pages, under the floor of ${FLOOR}`);
+    console.error(
+      `prerender: only ${counts.written + counts.kept} pages, under the floor of ${FLOOR}`,
+    );
     process.exit(1);
   }
 }
