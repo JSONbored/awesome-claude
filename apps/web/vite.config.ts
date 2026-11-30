@@ -110,44 +110,35 @@ function serverOnlyClientStubs(): Plugin {
 // All scheduled Worker plugins must be listed explicitly — Nitro does NOT
 // auto-discover plugins/**, so an unlisted plugin silently never runs. Each
 // plugin gates on its own cron string, so registering all three is safe.
+// Every page whose HTML depends only on the build's content is rendered once
+// at build time by Nitro's prerenderer (its own Node build, since the server
+// bundle is a Worker) and served as a static asset, which Workers serve without
+// invoking the Worker: no CPU, free on every plan. The Worker keeps the API, MCP
+// and the few pages that read per-request state.
+const DYNAMIC_PATHS = ["/api", "/mcp", "/brief/approve", "/jobs/post", "/claim"];
+
 const nitroOptions = {
   plugins: [
     "./plugins/source-repo-signals-scheduled.ts",
     "./plugins/newsletter-digest-scheduled.ts",
     "./plugins/indexnow-scheduled.ts",
   ],
+  prerender: {
+    crawlLinks: true,
+    autoSubfolderIndex: true,
+    concurrency: 8,
+    failOnError: false,
+    routes: ["/", "/sitemap.xml", "/robots.txt", "/feed.xml", "/atom.xml", "/llms.txt", "/llms-full.txt"],
+    ignore: DYNAMIC_PATHS,
+  },
 } as unknown as true;
-
-// Every page whose HTML depends only on the build's content is rendered once
-// at build time and served as a static asset, which Workers serve without
-// invoking the Worker (no CPU, free on every plan). The Worker keeps the API,
-// MCP and the few pages that read per-request state.
-const DYNAMIC_PATHS = ["/api", "/mcp", "/brief/approve", "/jobs/post", "/claim"];
 
 const tanstackStartOptions = {
   autoCodeSplitting: true,
   // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
   // nitro/vite builds from this
   server: { entry: "server" },
-  prerender: {
-    enabled: true,
-    crawlLinks: true,
-    autoSubfolderIndex: true,
-    concurrency: 8,
-    failOnError: false,
-    filter: ({ path }: { path: string }) =>
-      !DYNAMIC_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
-  },
-  pages: [
-    { path: "/" },
-    { path: "/sitemap.xml" },
-    { path: "/robots.txt" },
-    { path: "/feed.xml" },
-    { path: "/atom.xml" },
-    { path: "/llms.txt" },
-    { path: "/llms-full.txt" },
-  ],
-} as unknown as { autoCodeSplitting: boolean; server: { entry: string } };
+};
 
 export default defineConfig({
   plugins: [serverOnlyClientStubs()],
