@@ -37,3 +37,11 @@
 /atom.xml
   ! Content-Type
   Content-Type: application/atom+xml; charset=utf-8
+
+/api/registry/*
+  ! Content-Type
+  Content-Type: application/json; charset=utf-8
+
+/.well-known/api-catalog
+  ! Content-Type
+  Content-Type: application/linkset+json; charset=utf-8

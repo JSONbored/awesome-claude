@@ -56,6 +56,16 @@ const TEXT_ROUTES = [
   "/llms.txt",
   "/llms-full.txt",
   "/manifest.webmanifest",
+  // Discovery documents and the registry API answers that take no query: build content too. Each is written at its
+  // own path (public/_headers keeps their JSON and linkset types); the API routes that read a query (search,
+  // trending, diff, integrity) stay on the Worker.
+  "/.well-known/mcp.json",
+  "/.well-known/api-catalog",
+  "/.well-known/mcp/server-card.json",
+  "/.well-known/agent-skills/index.json",
+  "/api/registry/manifest",
+  "/api/registry/categories",
+  "/api/registry/feed",
 ];
 const FLOOR = 500; // far fewer pages than the registry holds means the crawl failed, not that the site shrank
 const PER_ORIGIN = 2; // in flight per workerd: one renders while the next request is parsed
@@ -72,8 +82,9 @@ function fileFor(path, html) {
   return html ? `${clean}.html` : clean;
 }
 
-// A rendered image is written at its decoded path, never with an .html suffix: /og/mcp/x is served from og/mcp/x
-// (public/_headers gives /og/* its image/png type), /og/p/<key>.png and /badge/mcp/x.svg from their own names.
+// A named asset is written at its decoded path, never with an .html suffix: /og/mcp/x is served from og/mcp/x
+// (public/_headers gives /og/* its image/png type and /api/registry/* its JSON type), /og/p/<key>.png and
+// /badge/mcp/x.svg from their own names.
 function assetFileFor(pathname) {
   const clean = decodeURIComponent(pathname).replace(/^\/+/, "");
   if (clean.split("/").some((part) => part === ".." || part === "." || part === "")) return null;
@@ -89,7 +100,10 @@ const ENTITIES = {
   "&gt;": ">",
 };
 
-/** The same-origin /og/ and /badge/ images a rendered page names: its social cards, and an entry page's badge. */
+/**
+ * What a rendered page names that is build content too: its same-origin /og/ social cards, and for an entry page its
+ * README badge and its registry API answer.
+ */
 export function pageAssetRefs(path, html, siteOrigin = SITE_ORIGIN) {
   const refs = new Set();
   for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
@@ -111,7 +125,11 @@ export function pageAssetRefs(path, html, siteOrigin = SITE_ORIGIN) {
     }
   }
   const entry = path.match(/^\/entry\/([^/]+)\/([^/]+)$/);
-  if (entry) refs.add(`/badge/${entry[1]}/${entry[2]}.svg`);
+  if (entry) {
+    refs.add(`/badge/${entry[1]}/${entry[2]}.svg`);
+    // The entry's registry API answer (its /llms text stays on the Worker: a file cannot also be a directory).
+    refs.add(`/api/registry/entries/${entry[1]}/${entry[2]}`);
+  }
   return refs;
 }
 
@@ -149,8 +167,20 @@ async function main() {
   const failures = [];
   const assetRefs = new Set();
 
+  // The API and og.render rate limits key on cf-connecting-ip, and their local simulation would answer most of a
+  // shard's requests 429 from one address. Each such request gets its own (production sets this header itself; a
+  // client cannot).
+  let clientIndex = 0;
+  function clientIp() {
+    clientIndex += 1;
+    return `10.${shardIndex % 256}.${(clientIndex >> 8) & 255}.${clientIndex & 255}`;
+  }
+
   async function render(path, expectHtml, base) {
-    const response = await fetch(new URL(path, base), { redirect: "manual" });
+    const response = await fetch(new URL(path, base), {
+      redirect: "manual",
+      headers: { "cf-connecting-ip": clientIp() },
+    });
     const type = response.headers.get("content-type") ?? "";
     const html = type.includes("text/html");
     if (response.status !== 200 || (expectHtml && !html)) {
@@ -184,7 +214,6 @@ async function main() {
     if (html) for (const ref of pageAssetRefs(path, body.toString("utf8"))) assetRefs.add(ref);
   }
 
-  let assetIndex = 0;
   async function renderAsset(ref, base) {
     const url = new URL(ref, base);
     const relative = assetFileFor(url.pathname);
@@ -196,13 +225,13 @@ async function main() {
       assetCounts.kept += 1;
       return;
     }
-    // The og.render rate limit keys on cf-connecting-ip, and the local simulation would answer most of a shard's
-    // cards 429 from one address. Each card gets its own (production sets this header itself; a client cannot).
-    assetIndex += 1;
-    const ip = `10.${shardIndex % 256}.${(assetIndex >> 8) & 255}.${assetIndex & 255}`;
-    const response = await fetch(url, { redirect: "manual", headers: { "cf-connecting-ip": ip } });
+    const response = await fetch(url, {
+      redirect: "manual",
+      headers: { "cf-connecting-ip": clientIp() },
+    });
     const type = response.headers.get("content-type") ?? "";
-    if (response.status !== 200 || !type.startsWith("image/")) {
+    const expected = url.pathname.startsWith("/api/") ? "application/json" : "image/";
+    if (response.status !== 200 || !type.startsWith(expected)) {
       assetCounts.failed += 1;
       failures.push(`${response.status} ${ref}`);
       await response.body?.cancel();
@@ -253,7 +282,7 @@ async function main() {
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
 
   console.log(`prerender: ${pages.length} sitemap pages, ${JSON.stringify(counts)}`);
-  console.log(`prerender: ${assetRefs.size} images named, ${JSON.stringify(assetCounts)}`);
+  console.log(`prerender: ${assetRefs.size} assets named, ${JSON.stringify(assetCounts)}`);
   for (const line of failures.slice(0, 40)) console.log(`  not prerendered: ${line}`);
   if (shardIndex === 0 && !(await exists(join(outDir, "index.html")))) {
     console.error("prerender: the home page was not written");
@@ -262,7 +291,7 @@ async function main() {
   // An image that failed stays on the Worker's fallback route, but a shard whose pages named images and shipped
   // none of them means the image phase itself broke.
   if (assetRefs.size && assetCounts.written + assetCounts.kept === 0) {
-    console.error(`prerender: ${assetRefs.size} images named and none written`);
+    console.error(`prerender: ${assetRefs.size} assets named and none written`);
     process.exit(1);
   }
   if (counts.written + counts.kept < FLOOR / shardCount) {
