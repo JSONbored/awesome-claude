@@ -66,17 +66,28 @@ jobs:
         working-directory: apps/web
         run: |
           python3 -c 'import json; print("assets:", json.load(open("dist/server/wrangler.json")).get("assets"))'
-          pnpm exec wrangler dev --config dist/server/wrangler.json --local --ip 127.0.0.1 --port 8787 \
-            > "$RUNNER_TEMP/wrangler-dev.log" 2>&1 &
-          dev=$!
-          for _ in $(seq 1 90); do
-            curl -fsS -o /dev/null http://127.0.0.1:8787/robots.txt && break
-            if ! kill -0 "$dev" 2>/dev/null; then tail -50 "$RUNNER_TEMP/wrangler-dev.log"; exit 1; fi
-            sleep 2
+          # One workerd per core: each renders a request at a time, so four share the crawl.
+          origins=""
+          pids=""
+          for i in 0 1 2 3; do
+            port=$((8787 + i))
+            pnpm exec wrangler dev --config dist/server/wrangler.json --local --ip 127.0.0.1 \
+              --port "$port" --inspector-port "$((9230 + i))" --persist-to "$RUNNER_TEMP/wrangler-$i" \
+              > "$RUNNER_TEMP/wrangler-dev-$i.log" 2>&1 &
+            pids="$pids $!"
+            origins="${origins:+$origins,}http://127.0.0.1:$port"
+          done
+          for i in 0 1 2 3; do
+            port=$((8787 + i))
+            for _ in $(seq 1 90); do
+              curl -fsS -o /dev/null "http://127.0.0.1:$port/robots.txt" && break
+              sleep 2
+            done
+            curl -fsS -o /dev/null "http://127.0.0.1:$port/robots.txt" || { tail -50 "$RUNNER_TEMP/wrangler-dev-$i.log"; exit 1; }
           done
           status=0
-          node scripts/prerender-static.mjs http://127.0.0.1:8787 dist/client || status=$?
-          kill "$dev" 2>/dev/null || true
+          node scripts/prerender-static.mjs "$origins" dist/client || status=$?
+          kill $pids 2>/dev/null || true
           exit "$status"
       # The prerenderer's summary and every route it could not render: a page
       # that fails here is served by the Worker instead, which costs CPU.

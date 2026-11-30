@@ -3,11 +3,14 @@
 // without invoking the Worker: no CPU, no request count, free on every plan. The Worker keeps the API, MCP and the
 // pages below that read live data at render time.
 //
-// Usage: node scripts/prerender-static.mjs <origin> <dist/client>
+// Usage: node scripts/prerender-static.mjs <origin>[,<origin>...] <dist/client>
+// Several origins (one `wrangler dev` per core) share the queue: workerd renders one request at a time.
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-const [origin, clientDir] = process.argv.slice(2);
+const [originList, clientDir] = process.argv.slice(2);
+const origins = (originList ?? "").split(",").filter(Boolean);
+const origin = origins[0];
 if (!origin || !clientDir) {
   console.error("usage: prerender-static.mjs <origin> <client-dir>");
   process.exit(2);
@@ -45,7 +48,7 @@ const TEXT_ROUTES = [
   "/manifest.webmanifest",
 ];
 const FLOOR = 500; // far fewer pages than the registry holds means the crawl failed, not that the site shrank
-const CONCURRENCY = 8;
+const PER_ORIGIN = 2; // in flight per workerd: one renders while the next request is parsed
 
 const dynamic = (path) =>
   DYNAMIC.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
@@ -80,11 +83,12 @@ async function main() {
     }
   }
   const pages = [...paths].filter((path) => !dynamic(path));
+  const isText = (path) => /\.(xml|txt|json)$/.test(path);
   const counts = { written: 0, kept: 0, skipped: 0, failed: 0 };
   const failures = [];
 
-  async function render(path, expectHtml) {
-    const response = await fetch(new URL(path, origin), { redirect: "manual" });
+  async function render(path, expectHtml, base) {
+    const response = await fetch(new URL(path, base), { redirect: "manual" });
     const type = response.headers.get("content-type") ?? "";
     const html = type.includes("text/html");
     if (response.status !== 200 || (expectHtml && !html)) {
@@ -107,7 +111,7 @@ async function main() {
     const body = Buffer.from(await response.arrayBuffer());
     // A page that rendered the local origin into itself (a link or canonical built from the request) would ship
     // http://127.0.0.1 to every visitor: it stays on the Worker instead.
-    if (body.includes(new URL(origin).host)) {
+    if (origins.some((each) => body.includes(new URL(each).host))) {
       counts.failed += 1;
       failures.push(`origin-bound ${path}`);
       return;
@@ -117,16 +121,31 @@ async function main() {
     counts.written += 1;
   }
 
-  const queue = [...pages.map((path) => [path, true]), ...TEXT_ROUTES.map((path) => [path, false])];
+  const queue = [
+    ...pages.map((path) => [path, !isText(path)]),
+    ...TEXT_ROUTES.filter((path) => !paths.has(path)).map((path) => [path, false]),
+  ];
+  // Each workerd renders one request at a time, so the queue is shared across origins, a few in flight on each; a
+  // request that fails to connect is tried once more on the next origin before it counts as a failure.
+  const workers = origins.flatMap((base, index) =>
+    Array.from({ length: PER_ORIGIN }, () => ({
+      base,
+      next: origins[(index + 1) % origins.length],
+    })),
+  );
   await Promise.all(
-    Array.from({ length: CONCURRENCY }, async () => {
+    workers.map(async ({ base, next }) => {
       while (queue.length) {
         const [path, expectHtml] = queue.shift();
         try {
-          await render(path, expectHtml);
-        } catch (error) {
-          counts.failed += 1;
-          failures.push(`error ${path}: ${error.message}`);
+          await render(path, expectHtml, base);
+        } catch {
+          try {
+            await render(path, expectHtml, next);
+          } catch (error) {
+            counts.failed += 1;
+            failures.push(`error ${path}: ${error.message}`);
+          }
         }
       }
     }),
