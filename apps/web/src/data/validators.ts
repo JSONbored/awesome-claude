@@ -1,4 +1,5 @@
 import { ENTRIES } from "@/data/entries";
+import { lazyArray, lazyObject } from "@/lib/lazy-value";
 import type { Category, Entry } from "@/types/registry";
 
 export type Expertise =
@@ -115,26 +116,28 @@ function pct(value: number, total: number) {
   return total ? Math.round((value / total) * 100) : 0;
 }
 
-export const REVIEW_COVERAGE: ReviewCoverage[] = COVERAGE_DEFS.map((def) => {
-  const entries = ENTRIES.filter(def.matches);
-  return {
-    id: def.id,
-    label: def.label,
-    description: def.description,
-    entries: entries.length,
-    reviewed: entries.filter((entry) => entry.reviewed).length,
-    sourceBacked: entries.filter((entry) => entry.source !== "unverified").length,
-    withSafetyNotes: entries.filter((entry) =>
-      Boolean(entry.safetyNotes || entry.safetyNotesList?.length),
-    ).length,
-    withPrivacyNotes: entries.filter((entry) =>
-      Boolean(entry.privacyNotes || entry.privacyNotesList?.length),
-    ).length,
-    needsAttention: entries.filter(needsAttention).slice(0, 5),
-  };
-});
+export const REVIEW_COVERAGE: ReviewCoverage[] = lazyArray(() =>
+  COVERAGE_DEFS.map((def) => {
+    const entries = ENTRIES.filter(def.matches);
+    return {
+      id: def.id,
+      label: def.label,
+      description: def.description,
+      entries: entries.length,
+      reviewed: entries.filter((entry) => entry.reviewed).length,
+      sourceBacked: entries.filter((entry) => entry.source !== "unverified").length,
+      withSafetyNotes: entries.filter((entry) =>
+        Boolean(entry.safetyNotes || entry.safetyNotesList?.length),
+      ).length,
+      withPrivacyNotes: entries.filter((entry) =>
+        Boolean(entry.privacyNotes || entry.privacyNotesList?.length),
+      ).length,
+      needsAttention: entries.filter(needsAttention).slice(0, 5),
+    };
+  }),
+);
 
-export const REVIEW_SUMMARY = {
+export const REVIEW_SUMMARY = lazyObject(() => ({
   total: ENTRIES.length,
   reviewed: ENTRIES.filter((entry) => entry.reviewed).length,
   sourceBacked: ENTRIES.filter((entry) => entry.source !== "unverified").length,
@@ -147,8 +150,10 @@ export const REVIEW_SUMMARY = {
   needsAttention: ENTRIES.filter(needsAttention).length,
   publicRosterAvailable: false,
   pct,
-};
+}));
 
-export const RECENT_REVIEWED = ENTRIES.filter((entry) => entry.reviewed && entry.reviewedAt)
-  .sort((left, right) => String(right.reviewedAt).localeCompare(String(left.reviewedAt)))
-  .slice(0, 8);
+export const RECENT_REVIEWED = lazyArray(() =>
+  ENTRIES.filter((entry) => entry.reviewed && entry.reviewedAt)
+    .sort((left, right) => String(right.reviewedAt).localeCompare(String(left.reviewedAt)))
+    .slice(0, 8),
+);
