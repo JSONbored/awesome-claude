@@ -28,6 +28,21 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
+// plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry
+// and the router's module graph (route tree, registry data modules) are evaluated as startup work (Workers allow
+// 1 s of it) instead of inside the first request an isolate serves (Workers Free allow 10 ms of CPU a request; the
+// import measured 60-90 ms locally). Only that one object is the warm-up: no request a client sends can equal it.
+const SSR_WARMUP = Symbol.for("heyclaude.ssr-warmup");
+
+function isWarmup(request: Request): boolean {
+  return request === (globalThis as Record<symbol, unknown>)[SSR_WARMUP];
+}
+
+async function warmServerModules(): Promise<Response> {
+  await Promise.all([getServerEntry(), import("./router")]);
+  return new Response(null, { status: 204 });
+}
+
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 function withSecurityHeaders(response: Response, request: Request): Response {
@@ -59,6 +74,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    if (isWarmup(request)) return warmServerModules();
     // Best-effort AI-citation signal tap (crawler hits + AI-referral landings). Synchronous,
     // never throws, no-ops without the AI_SIGNALS Analytics Engine binding.
     logAiSignals(request, env);

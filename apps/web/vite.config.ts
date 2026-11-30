@@ -109,9 +109,11 @@ function serverOnlyClientStubs(): Plugin {
 // scheduled Worker plugin without changing the wrapper package.
 // All scheduled Worker plugins must be listed explicitly — Nitro does NOT
 // auto-discover plugins/**, so an unlisted plugin silently never runs. Each
-// plugin gates on its own cron string, so registering all three is safe.
+// scheduled plugin gates on its own cron string, so registering all three is safe;
+// warm-ssr.ts evaluates the SSR modules while the Worker starts.
 const nitroOptions = {
   plugins: [
+    "./plugins/warm-ssr.ts",
     "./plugins/source-repo-signals-scheduled.ts",
     "./plugins/newsletter-digest-scheduled.ts",
     "./plugins/indexnow-scheduled.ts",
