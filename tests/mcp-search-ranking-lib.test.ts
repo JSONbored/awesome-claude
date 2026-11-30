@@ -417,3 +417,24 @@ describe("search-ranking-lib ranking and helper fallbacks", () => {
     expect(normalizeRegistryPlatform("MyTool")).toBe("");
   });
 });
+
+describe("prepared entry search text", () => {
+  it("ranks and matches the same entry identically on every query it is reused for", () => {
+    const entry = makeEntry();
+    const first = scoreRegistrySearchEntry(entry, "browser");
+    expect(scoreRegistrySearchEntry(entry, "browser")).toEqual(first);
+    expect(matchesRegistryQuery(entry, "browser")).toBe(true);
+    expect(matchesRegistryQuery(entry, "no-such-term-xyz")).toBe(false);
+    // A different object with other text is prepared on its own, not served another entry's text.
+    const other = makeEntry({
+      slug: "db-helper",
+      title: "Database Helper",
+      description: "Queries Postgres.",
+      tags: ["database"],
+      keywords: ["postgres"],
+      installCommand: "npx -y db-helper",
+    });
+    expect(matchesRegistryQuery(other, "browser bridge")).toBe(false);
+    expect(matchesRegistryQuery(other, "database")).toBe(true);
+  });
+});
