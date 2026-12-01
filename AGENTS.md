@@ -15,7 +15,7 @@ The growth path is useful community submissions, not low-quality promotion. Free
 - Website/API behavior lives under `apps/web/src/`.
 - MCP package behavior lives under `packages/mcp/`.
 - `README.md` is generated from `scripts/generate-readme.mjs`.
-- Public content submissions are PR-first. The website submit form hands drafts to the private submission gate instead of creating GitHub issues.
+- Public content submissions are PR-first. The website submit form hands contributors a single-entry PR draft instead of creating GitHub issues.
 - Public registry artifacts under `apps/web/public/data/**` and generated source under `apps/web/src/generated/**` are maintainer-owned outputs.
 
 Do not hand-edit generated artifacts unless the task is explicitly maintainer/internal generation work.
@@ -43,7 +43,7 @@ Risk-bearing hooks, MCP servers, skills, commands, and statuslines should disclo
 
 ## Automation Boundaries
 
-- GitHub Actions may validate content PRs, but final gate decisions live in the private submission gate.
+- GitHub Actions may validate content PRs, but maintainers make the final merge or close decision.
 - Automation must never auto-merge.
 - Public issue events must not trigger write-scoped import PR creation.
 - Do not run, install, or execute untrusted submitted code in privileged workflows.
@@ -89,7 +89,6 @@ Submission/API changes:
 ```sh
 pnpm validate:openapi
 pnpm exec vitest run tests/submission-api.test.ts tests/api-contracts.test.ts tests/api-router-security.test.ts
-pnpm exec vitest run tests/submission-gate-worker.test.ts
 pnpm test:submission-pr-first
 pnpm build
 git diff --check
@@ -100,8 +99,8 @@ git diff --check
 `pnpm test:coverage` runs the full Vitest suite with v8 coverage and writes an
 lcov report to `coverage/lcov.info`. Coverage is scoped to the source the node
 suite actually exercises (the `registry`/`mcp` packages, web `lib`/`data`/`types`,
-the submission gate, and build scripts); React components and routes are out of
-scope because they are not run under the node environment.
+and build scripts); React components and routes are out of scope because they
+are not run under the node environment.
 
 **Coverage gating is owned by Codecov, not a vitest threshold.** The `coverage`
 workflow (`.github/workflows/coverage.yml`) runs on code changes only (never

@@ -223,7 +223,7 @@ describe("PR preview artifact validation flow", () => {
     );
   });
 
-  it("keeps production uploads defaulted while exposing a dev Worker version upload", () => {
+  it("deploys and uploads only the production Worker, with no dev environment", () => {
     const packageJson = JSON.parse(
       fs.readFileSync(path.join(repoRoot, "apps/web/package.json"), "utf8"),
     ) as { scripts: Record<string, string> };
@@ -234,16 +234,11 @@ describe("PR preview artifact validation flow", () => {
 
     expect(packageJson.scripts["versions:upload"]).toContain('--env ""');
     expect(packageJson.scripts["versions:upload"]).not.toContain("--env dev");
-    expect(packageJson.scripts["versions:upload:dev"]).toContain("--env dev");
-    expect(packageJson.scripts["preversions:upload:dev"]).toBe(
-      "pnpm run generate:artifacts",
-    );
+    expect(packageJson.scripts).not.toHaveProperty("versions:upload:dev");
+    expect(packageJson.scripts).not.toHaveProperty("deploy:dev");
     expect(wranglerConfig).toContain('"name": "heyclaude-prod"');
-    expect(wranglerConfig).toContain('"dev": {');
-    expect(wranglerConfig).toContain('"name": "heyclaude-dev"');
-    expect(wranglerConfig).toContain(
-      '"database_name": "heyclaude-dev-site-state"',
-    );
+    expect(wranglerConfig).not.toContain('"env":');
+    expect(wranglerConfig).not.toContain("heyclaude-dev");
   });
 
   it("does not enable the first-party Umami script proxy in production config", () => {
@@ -272,50 +267,21 @@ describe("PR preview artifact validation flow", () => {
     );
   });
 
-  it("does not persist GitHub credentials in the submission-gate validation checkout", () => {
-    const workflow = readContentValidationWorkflow();
-    const jobBlock =
-      workflow.match(
-        /\n  validate-submission-gate:[\s\S]*?\n  validate-pr-preview:/,
-      )?.[0] || "";
-
-    expect(jobBlock).toContain("permissions:\n      contents: read");
-    expect(jobBlock).toContain(
-      "uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
-    );
-    expect(jobBlock).toContain("persist-credentials: false");
-  });
-
-  it("routes submission-gate deployments through the production Worker only", () => {
+  it("carries no submission-gate Worker or deploy path", () => {
     const packageJson = JSON.parse(
-      fs.readFileSync(
-        path.join(repoRoot, "apps/submission-gate/package.json"),
-        "utf8",
-      ),
+      fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
     ) as { scripts: Record<string, string> };
 
-    expect(packageJson.scripts).not.toHaveProperty("deploy");
-    expect(packageJson.scripts).not.toHaveProperty("deploy:dev");
-    expect(packageJson.scripts["deploy:prod"]).toContain(
-      "check-submission-gate-prod-config.mjs",
+    expect(fs.existsSync(path.join(repoRoot, "apps/submission-gate"))).toBe(
+      false,
     );
-    expect(packageJson.scripts).not.toHaveProperty("deploy:dry-run");
-    expect(packageJson.scripts).not.toHaveProperty("deploy:dry-run:dev");
-    expect(packageJson.scripts["deploy:dry-run:prod"]).toContain(
-      'wrangler deploy --config wrangler.jsonc --env "" --dry-run',
+    const gateScripts = Object.keys(packageJson.scripts).filter((name) =>
+      name.startsWith("submission-gate:"),
     );
-
-    const wranglerConfig = fs.readFileSync(
-      path.join(repoRoot, "apps/submission-gate/wrangler.jsonc"),
-      "utf8",
+    expect(gateScripts).toEqual([]);
+    expect(readContentValidationWorkflow()).not.toContain(
+      "validate-submission-gate",
     );
-    expect(wranglerConfig).not.toContain('"env":');
-    expect(wranglerConfig).toContain('"pattern": "submission-gate.heyclau.de"');
-    expect(wranglerConfig).toContain('"CONTENT_GATE_BASE_REF": "main"');
-    expect(wranglerConfig).not.toContain(
-      `"${["PILOT", "BASE", "REF"].join("_")}"`,
-    );
-    expect(wranglerConfig).toContain('"name": "heyclaude-submission-gate"');
   });
 });
 

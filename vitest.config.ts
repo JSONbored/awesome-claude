@@ -24,7 +24,7 @@ export default defineConfig({
       reportsDirectory: "coverage",
       // Scope coverage to importable non-UI source the node test suite can
       // exercise directly: registry + mcp packages, web API/server/data logic,
-      // submission-gate helper modules, and shared script libraries. React UI,
+      // and shared script libraries. React UI,
       // browser-only helpers, page presentation assembly, visual renderers,
       // Worker entrypoints, and CLI scripts run via subprocess tests are kept
       // out of the in-process v8 denominator.
@@ -34,7 +34,6 @@ export default defineConfig({
         "apps/web/src/lib/**",
         "apps/web/src/data/**",
         "apps/web/src/types/**",
-        "apps/submission-gate/src/**",
         "scripts/lib/**",
       ],
       exclude: [
@@ -97,7 +96,6 @@ export default defineConfig({
         "apps/web/src/lib/tags.ts",
         "apps/web/src/lib/tools.ts",
         "apps/web/src/lib/utils.ts",
-        "apps/submission-gate/src/index.ts",
         "tests/**",
       ],
       // Coverage gating is owned by Codecov (codecov.yml: patch + project,

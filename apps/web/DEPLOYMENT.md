@@ -4,8 +4,7 @@
 
 - This project deploys as a TanStack Start app bundled by Vite/Nitro for
   Cloudflare Workers.
-- Production worker: `heyclaude-prod`
-- Development worker: `heyclaude-dev`
+- Production worker: `heyclaude-prod` (the only one; there is no dev Worker)
 - File routes under `apps/web/src/routes/**` include both page routes and
   server-side API handlers that run inside each Worker.
 
@@ -50,8 +49,6 @@ Configured in [`wrangler.jsonc`](./wrangler.jsonc):
 
 - `SITE_DB` (D1) for durable upvotes, reviewed jobs listings, listing leads, commercial placements, community signals, source repository signals, and future dynamic site state.
 - Production uses the existing `heyclaude-votes` database for continuity.
-- Development uses the separate `heyclaude-dev-site-state` database so PR/dev
-  testing does not mutate production votes, jobs, leads, or community signals.
 - `API_REGISTRY_RATE_LIMIT`, `API_DYNAMIC_RATE_LIMIT`,
   `API_STRICT_RATE_LIMIT`, and `API_MCP_RATE_LIMIT` for Cloudflare-native
   per-route rate limiting. The MCP binding is intentionally separate so the
@@ -78,7 +75,6 @@ placements, intents, community signals, and source repository signals.
 
 ```bash
 pnpm --filter web db:migrate:remote
-pnpm --filter web exec wrangler d1 migrations apply SITE_DB --remote --env dev
 ```
 
 Local migration:
@@ -110,13 +106,11 @@ Public job intake stays shallow and lead-first. The strict content-quality gate
 only applies when private reviewed rows are activated as paid `standard`,
 `featured`, or `sponsored` listings.
 
-Before a release, validate the jobs schema against local, dev, and production
-D1. Remote checks require a Cloudflare API token with D1 read access:
+Before a release, validate the jobs schema against local and production D1. Remote checks require a Cloudflare API token with D1 read access:
 
 ```bash
 pnpm --filter web db:migrate:local
 pnpm validate:d1-jobs -- --local
-CLOUDFLARE_API_TOKEN=... pnpm validate:d1-jobs -- --remote --env dev
 CLOUDFLARE_API_TOKEN=... pnpm validate:d1-jobs -- --remote
 ```
 
@@ -153,18 +147,6 @@ That command runs:
 1. registry artifact generation
 2. `vite build`, which emits `dist/client` and `dist/server/index.mjs`
 3. `wrangler deploy --config wrangler.jsonc --env ""`
-
-Development deploy:
-
-```bash
-pnpm --filter web deploy:dev
-```
-
-That command targets `heyclaude-dev` with:
-
-```bash
-wrangler deploy --config wrangler.jsonc --env dev
-```
 
 Always pass the explicit Wrangler config and environment. TanStack/Nitro emits a
 redirected `dist/server/wrangler.json`; invoking `wrangler deploy` without
@@ -222,9 +204,9 @@ longer a Next.js app.
 - `NEXT_PUBLIC_POLAR_SPONSORED_JOB_URL`
 - `NEXT_PUBLIC_POLAR_FEATURED_JOB_URL`
 - `NEXT_PUBLIC_POLAR_JOB_BOARD_URL`
-- `VITE_SUBMISSION_GATE_URL` or `NEXT_PUBLIC_SUBMISSION_GATE_URL` set to the
-  submission-gate Worker origin:
-  `https://submission-gate.heyclau.de`.
+- `VITE_SUBMISSION_GATE_URL` or `NEXT_PUBLIC_SUBMISSION_GATE_URL`: unset. No
+  submission-gate Worker is deployed, so `/submit` hands the contributor a
+  single-entry PR draft.
 - `VITE_UMAMI_WEBSITE_ID` and `UMAMI_WEBSITE_ID` set to the Umami website ID.
 - `VITE_UMAMI_ALLOWED_HOSTS` set to production hostnames that should emit
   browser analytics, for example `heyclau.de,www.heyclau.de`.
@@ -234,22 +216,12 @@ longer a Next.js app.
   proxied through `/u/api/send`; the site does not proxy or execute the upstream
   Umami tracker script as same-origin JavaScript.
 
-Content submission writes are routed through the private submission gate; the
-public website only runs preflight and hands the contributor to GitHub auth.
+The public website only runs submission preflight; it writes no content.
 
 Required secrets, per environment:
 
 ```bash
 pnpm --filter web exec wrangler secret put ADMIN_API_TOKEN
-```
-
-The submission-gate Worker also needs GitHub App secrets in its own Cloudflare
-environment. `GITHUB_APP_PRIVATE_KEY` must be PKCS#8 PEM, beginning with
-`-----BEGIN PRIVATE KEY-----`. Convert a GitHub RSA private key before storing
-it if needed:
-
-```bash
-openssl pkcs8 -topk8 -nocrypt -in github-app.pem -out github-app-pkcs8.pem
 ```
 
 For local development, copy `.dev.vars.example` to `.dev.vars` and fill values.
@@ -285,5 +257,4 @@ If configuring deployments from the Cloudflare dashboard (Workers + Git):
 - Build system Node.js version: `22`
 - Package manager: `pnpm`
 - Production branch: `main` (for `heyclaude-prod`)
-- Dev worker (`heyclaude-dev`): map to dedicated development branch
 - Environment vars/secrets: configure per worker environment in Cloudflare dashboard

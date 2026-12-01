@@ -177,10 +177,6 @@ const submissionAutomationInfra = touches(
   /^scripts\/analyze-submission-risk\.mjs$/,
 );
 const scriptOrTestInfra = touches(/^scripts\//, /^tests\/.*\.test\.ts$/);
-const submissionGateInfra = touches(
-  /^apps\/submission-gate\//,
-  /^tests\/submission-gate-.*\.test\.ts$/,
-);
 
 const flags = {
   direct_submission: directSubmission,
@@ -233,9 +229,6 @@ const flags = {
     "package.json",
     "pnpm-lock.yaml",
   ),
-  submission_gate:
-    submissionGateInfra ||
-    touches("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"),
   ci:
     submissionAutomationInfra ||
     scriptOrTestInfra ||
