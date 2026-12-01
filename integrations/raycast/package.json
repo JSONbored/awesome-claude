@@ -222,7 +222,7 @@
     "publish": "ray publish"
   },
   "dependencies": {
-    "@raycast/api": "1.104.18",
+    "@raycast/api": "2.14.1",
     "@raycast/utils": "2.2.5"
   },
   "devDependencies": {
@@ -230,8 +230,5 @@
     "@types/node": "^22.19.20",
     "tsx": "4.22.3",
     "typescript": "6.0.3"
-  },
-  "overrides": {
-    "brace-expansion": "5.0.6"
   }
 }
