@@ -234,7 +234,9 @@ describe("trust coverage report script", () => {
     // every time content is added/removed, which otherwise fails this (unrelated) web test on every
     // such change. What matters is that ALL live MCP entries are 100% covered, 0 missing, and fully
     // provenanced — the count is incidental.
-    expect(result.stdout).toMatch(/with safety \+ privacy notes: \d+ \(100%\), missing 0/);
+    expect(result.stdout).toMatch(
+      /with safety \+ privacy notes: \d+ \(100%\), missing 0/,
+    );
     expect(result.stdout).toMatch(
       /Provenance \(all \d+\): source-backed 100%, attributed 100%/,
     );

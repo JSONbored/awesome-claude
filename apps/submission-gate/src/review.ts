@@ -1270,33 +1270,37 @@ export function retryingReviewComment(
   const summaryLine = details.summary
     ? `- **Last issue:** ${details.summary}`
     : "";
-  return renderAlertCard(marker, "IMPORTANT", [
-    "## ⚠️ Review retrying",
-    validationReadRetry
-      ? "HeyClaude could not read the public validation result yet, so the gate will retry automatically."
-      : "Public validation is green, but the private reviewer returned a retryable infrastructure result.",
-    "",
-    "**Progress**",
-    "",
-    validationReadRetry
-      ? "- ⚠️ **Public validation:** `retrying`"
-      : "- ✅ **Public validation:** `passed`",
-    validationReadRetry
-      ? "- ⏸️ **Private maintainer gate:** `waiting`"
-      : "- ⚠️ **Private maintainer gate:** `retrying`",
-    retryLine,
-    codeLine,
-    nextLine,
-    "",
-    "<details>",
-    "<summary><strong>Contributor action</strong></summary>",
-    "",
-    "- No contributor action is needed yet.",
-    "- The submission gate will retry automatically.",
-    summaryLine,
-    "",
-    "</details>",
-  ].filter(Boolean));
+  return renderAlertCard(
+    marker,
+    "IMPORTANT",
+    [
+      "## ⚠️ Review retrying",
+      validationReadRetry
+        ? "HeyClaude could not read the public validation result yet, so the gate will retry automatically."
+        : "Public validation is green, but the private reviewer returned a retryable infrastructure result.",
+      "",
+      "**Progress**",
+      "",
+      validationReadRetry
+        ? "- ⚠️ **Public validation:** `retrying`"
+        : "- ✅ **Public validation:** `passed`",
+      validationReadRetry
+        ? "- ⏸️ **Private maintainer gate:** `waiting`"
+        : "- ⚠️ **Private maintainer gate:** `retrying`",
+      retryLine,
+      codeLine,
+      nextLine,
+      "",
+      "<details>",
+      "<summary><strong>Contributor action</strong></summary>",
+      "",
+      "- No contributor action is needed yet.",
+      "- The submission gate will retry automatically.",
+      summaryLine,
+      "",
+      "</details>",
+    ].filter(Boolean),
+  );
 }
 
 export function supersededReviewComment(
@@ -1328,8 +1332,7 @@ export function defaultManualDecision(
   error?: GateDecisionError,
 ): GateDecision {
   const suffix =
-    /maintainer needs to review/i.test(reason) ||
-    /manual review/i.test(reason)
+    /maintainer needs to review/i.test(reason) || /manual review/i.test(reason)
       ? ""
       : " A maintainer needs to review category fit, source of truth, duplicate history, safety/privacy notes, and provenance before merge.";
   return {

@@ -43,7 +43,8 @@ function pageMetadataDescription(pagePath: string) {
     path.join(repoRoot, `apps/web/src/routes/${routePath}.tsx`),
     path.join(repoRoot, `apps/web/src/routes/${routePath}.index.tsx`),
   ];
-  const routeFile = candidates.find((candidate) => fs.existsSync(candidate)) ?? candidates[0];
+  const routeFile =
+    candidates.find((candidate) => fs.existsSync(candidate)) ?? candidates[0];
   const source = fs.readFileSync(routeFile, "utf8");
   const inlineDescription = source.match(
     /\{\s*name:\s*"description",\s*content:\s*["`]([^"`]+)["`]/,

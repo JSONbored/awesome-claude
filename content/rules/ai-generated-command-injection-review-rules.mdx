@@ -248,13 +248,13 @@ simply not reused before adding a second, parallel, and possibly unsafe one.
 
 ## Reference
 
-| Pattern                                    | Risk                                             | Fix                                                     |
-| -------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------- |
-| `os.system(f"cmd {user_input}")`             | Shell parses metacharacters in `user_input`        | `subprocess.run(["cmd", user_input], shell=False)`         |
-| `exec("cmd " + userInput)` (Node)            | String handed to `/bin/sh -c`                      | `execFile("cmd", [userInput])` or `spawn` with an array     |
-| `escapeshellarg()` alone                     | Prevents command chaining, not argument injection  | Array-form API plus allowlist argument validation           |
-| Denylist of `&`, `|`, `;`, etc.              | Easy to miss a metacharacter or encoding variant   | Positive/allowlist validation of allowed characters          |
-| Fixed command, attacker-controlled argument  | Argument injection (unexpected flags)              | `--` end-of-options delimiter plus allowlist validation      |
+| Pattern                                     | Risk                                              | Fix                                                     |
+| ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------- |
+| `os.system(f"cmd {user_input}")`            | Shell parses metacharacters in `user_input`       | `subprocess.run(["cmd", user_input], shell=False)`      |
+| `exec("cmd " + userInput)` (Node)           | String handed to `/bin/sh -c`                     | `execFile("cmd", [userInput])` or `spawn` with an array |
+| `escapeshellarg()` alone                    | Prevents command chaining, not argument injection | Array-form API plus allowlist argument validation       |
+| Denylist of `&`, `\|`, `;`, etc.            | Easy to miss a metacharacter or encoding variant  | Positive/allowlist validation of allowed characters     |
+| Fixed command, attacker-controlled argument | Argument injection (unexpected flags)             | `--` end-of-options delimiter plus allowlist validation |
 
 ## Sources
 
