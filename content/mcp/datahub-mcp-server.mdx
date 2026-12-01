@@ -106,7 +106,7 @@ optional mutation tools. Distributed as `mcp-server-datahub` on PyPI. Apache-2.0
 ## Tools (key selection)
 
 | Tool | Purpose |
-|---|---|
+| --- | --- |
 | `search` | Keyword/boolean search with filters across all asset types |
 | `get_lineage` | Upstream/downstream lineage for any asset |
 | `get_lineage_paths_between` | Compute paths between two specific assets |
@@ -121,7 +121,7 @@ optional mutation tools. Distributed as `mcp-server-datahub` on PyPI. Apache-2.0
 ## Configuration options
 
 | Env var | Default | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `DATAHUB_GMS_URL` | — | Required. GMS endpoint URL |
 | `DATAHUB_GMS_TOKEN` | — | Required. Personal access token |
 | `TOOLS_IS_MUTATION_ENABLED` | `false` | Enable write/mutation tools |
@@ -132,7 +132,7 @@ optional mutation tools. Distributed as `mcp-server-datahub` on PyPI. Apache-2.0
 ## How it compares
 
 | Server | Asset search | Lineage | Query history | Mutations | Notes |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | **DataHub MCP** | Yes | Yes | Yes | Opt-in | Full catalog; read-only by default |
 | OpenMetadata MCP | Yes | Yes | Limited | Yes | Alternative open catalog |
 | dbt MCP | Limited | Limited | No | No | dbt projects only |

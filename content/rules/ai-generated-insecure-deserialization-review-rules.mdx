@@ -242,13 +242,13 @@ possibly unsafe one.
 
 ## Reference
 
-| Pattern                                        | Risk                                              | Fix                                                        |
-| ------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| `pickle.loads(untrusted_bytes)`                   | Arbitrary code execution during unpickling         | JSON, or `pickle` with a restricted `Unpickler.find_class`      |
-| `yaml.load(data)` without a safe loader            | Can construct arbitrary Python/Ruby/etc. objects   | `yaml.safe_load(data)` / an explicit safe loader                |
-| `ObjectInputStream#readObject()` on untrusted data | Gadget-chain remote code execution                 | Override `resolveClass()` with an allowlist, or avoid `Serializable` |
-| Signature check after deserializing               | Malicious object already constructed by the time it's checked | Verify signature/MAC before calling the deserializer            |
-| Client-editable serialized "state" blob            | Tampering reconstructs an attacker-chosen object    | Sign/encrypt the blob server-side; verify before deserializing   |
+| Pattern                                            | Risk                                                          | Fix                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `pickle.loads(untrusted_bytes)`                    | Arbitrary code execution during unpickling                    | JSON, or `pickle` with a restricted `Unpickler.find_class`           |
+| `yaml.load(data)` without a safe loader            | Can construct arbitrary Python/Ruby/etc. objects              | `yaml.safe_load(data)` / an explicit safe loader                     |
+| `ObjectInputStream#readObject()` on untrusted data | Gadget-chain remote code execution                            | Override `resolveClass()` with an allowlist, or avoid `Serializable` |
+| Signature check after deserializing                | Malicious object already constructed by the time it's checked | Verify signature/MAC before calling the deserializer                 |
+| Client-editable serialized "state" blob            | Tampering reconstructs an attacker-chosen object              | Sign/encrypt the blob server-side; verify before deserializing       |
 
 ## Sources
 

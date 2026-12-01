@@ -6,16 +6,17 @@ classic SEO surface (`sitemap.xml`, `robots.txt`, JSON-LD).
 
 ## Implemented in this repo
 
-| Feature | Where | Endpoint |
-| --- | --- | --- |
-| RFC 8288 `Link` headers (HTML responses) | `apps/web/src/lib/security-headers.ts` | advertises `api-catalog`, `service-desc`, `service-doc`, MCP card |
-| Content-Signal AI preferences | `apps/web/src/lib/robots-policy.ts` | `robots.txt` (`ai-train=yes, search=yes, ai-input=yes`) |
-| RFC 9727 API catalog | `apps/web/src/routes/[.]well-known.api-catalog.ts` | `/.well-known/api-catalog` (`application/linkset+json`) |
-| MCP Server Card (SEP-1649) | `apps/web/src/routes/[.]well-known.mcp.server-card[.]json.ts` | `/.well-known/mcp/server-card.json` |
-| Agent Skills index (Discovery RFC v0.2.0) | `apps/web/src/routes/[.]well-known.agent-skills.index[.]json.ts` | `/.well-known/agent-skills/index.json` |
-| WebMCP in-page tool | `apps/web/src/components/webmcp-provider.tsx` | `navigator.modelContext` → `search_heyclaude` |
+| Feature                                   | Where                                                            | Endpoint                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| RFC 8288 `Link` headers (HTML responses)  | `apps/web/src/lib/security-headers.ts`                           | advertises `api-catalog`, `service-desc`, `service-doc`, MCP card |
+| Content-Signal AI preferences             | `apps/web/src/lib/robots-policy.ts`                              | `robots.txt` (`ai-train=yes, search=yes, ai-input=yes`)           |
+| RFC 9727 API catalog                      | `apps/web/src/routes/[.]well-known.api-catalog.ts`               | `/.well-known/api-catalog` (`application/linkset+json`)           |
+| MCP Server Card (SEP-1649)                | `apps/web/src/routes/[.]well-known.mcp.server-card[.]json.ts`    | `/.well-known/mcp/server-card.json`                               |
+| Agent Skills index (Discovery RFC v0.2.0) | `apps/web/src/routes/[.]well-known.agent-skills.index[.]json.ts` | `/.well-known/agent-skills/index.json`                            |
+| WebMCP in-page tool                       | `apps/web/src/components/webmcp-provider.tsx`                    | `navigator.modelContext` → `search_heyclaude`                     |
 
 Notes:
+
 - The MCP server card stays in sync automatically: version comes from
   `packages/mcp/package.json` via `mcpPackage.version` in
   `apps/web/src/data/integrations.ts` (`getIntegration("mcp-server")`), and the
@@ -50,6 +51,7 @@ _index._agents.heyclau.de. 3600 IN SVCB 1 heyclau.de. (
 ```
 
 Steps:
+
 1. Add the SVCB records above on the Cloudflare DNS zone for `heyclau.de`. **Done** —
    `_index._agents` and `_a2a._agents` SVCB records are published.
 2. **DNSSEC: blocked for this domain.** DENIC (the `.de` registry) supports DNSSEC, but the current

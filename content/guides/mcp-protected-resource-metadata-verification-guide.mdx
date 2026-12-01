@@ -112,6 +112,7 @@ The `resource` parameter MUST use the canonical URI of the MCP server. The spec 
 | `https://mcp.example.com/server/mcp` | Valid | Path identifies an individual MCP server |
 | `mcp.example.com` | Invalid | Missing scheme |
 | `https://mcp.example.com#fragment` | Invalid | Contains a fragment |
+
 5. Check whether the client sends the MCP server URI as the OAuth resource
    parameter during authorization and token requests.
 6. Inspect a staging token only in a private environment. The audience or
