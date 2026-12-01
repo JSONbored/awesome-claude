@@ -251,13 +251,11 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -uo pipefail
+          # A failure inside an && list does not stop the shell, so a red check falls through to the message below.
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
-            scope=(--upstream "$BASE_SHA")
+            trunk check --ci --upstream "$BASE_SHA" && exit 0
           else
-            scope=(--all)
-          fi
-          if trunk check --ci "${scope[@]}"; then
-            exit 0
+            trunk check --ci --all && exit 0
           fi
           {
             echo "### Trunk found formatting or lint issues"
