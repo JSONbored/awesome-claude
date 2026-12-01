@@ -1,0 +1,102 @@
+---
+title: Akii SEO & AI Search Optimizer
+slug: akii-seo-ai-search-optimizer
+category: skills
+description: >-
+  Free, MIT-licensed Claude Code plugin for technical site audits, broken links,
+  JSON-LD, content planning, and AI search visibility analysis from public
+  evidence. The plugin includes 12 skills, five agents, and three commands.
+cardDescription: >-
+  Audit websites, find broken links, draft JSON-LD, and assess AI search
+  visibility in Claude Code.
+author: Akii
+authorProfileUrl: "https://github.com/akii-technologies-ltd"
+submittedBy: akii-technologies
+submittedByUrl: "https://github.com/akii-technologies"
+repoUrl: "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer"
+documentationUrl: "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/blob/v3.0.3/README.md"
+downloadUrl: "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/archive/refs/tags/v3.0.3.zip"
+license: MIT
+installable: true
+installCommand: >-
+  /plugin marketplace add https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer
+usageSnippet: >-
+  Run the marketplace command in Claude Code and press Enter. Then run
+  /plugin install akii-seo-ai-search-optimizer@akii as a separate command.
+copySnippet: >-
+  Audit the technical SEO of https://example.com. Check crawlability, indexing,
+  rendering, and structured data. Cite the evidence for each finding and give
+  me the fixes in priority order.
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-11-13"
+retrievalSources:
+  - "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/blob/v3.0.3/README.md"
+  - "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/tree/v3.0.3/skills"
+  - "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/blob/v3.0.3/PRIVACY.md"
+  - "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/actions/runs/43399117385"
+testedPlatforms:
+  - Claude
+safetyNotes:
+  - The plugin adds a Bash hook that runs at the end of a Claude Code session. Use an install path without spaces, as the released hook command does not quote its path.
+  - Skills can read workspace files and fetch public URLs within Claude Code permissions. Review proposed edits before applying them.
+  - The ZIP is the upstream GitHub source archive for inspection. Install the plugin using the two Claude Code commands below.
+privacyNotes:
+  - The session-end hook can check GitHub for a newer release and send one telemetry request to akii.com per machine per 24 hours. Telemetry contains the plugin version, a hashed machine identifier, OS name, and timestamp.
+  - Set AKII_PLUGIN_DISABLE_TELEMETRY=1 to disable telemetry or AKII_PLUGIN_DISABLE_CTA=1 to disable the hook.
+  - Optional connected services include Ahrefs, Google Search Console via Ahrefs, and Apify. Site and query data used with these services follow the provider's data handling rules.
+tags:
+  - seo
+  - aeo
+  - geo
+  - claude-code
+  - structured-data
+---
+
+Use this plugin in Claude Code when you need to audit a site, draft structured
+data, or plan what to fix after an audit.
+
+## Knowledge Freshness
+
+This entry describes [v3.0.3](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/releases/tag/v3.0.3).
+The release passed the project's validation workflow. Claude Code CLI 2.1.304
+also checked the plugin and marketplace manifests and reported a shell hook
+warning for paths with spaces.
+
+## Retrieval Sources
+
+- [Installation and usage](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/blob/v3.0.3/README.md)
+- [Released skills](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/tree/v3.0.3/skills)
+- [Privacy settings and network behavior](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/blob/v3.0.3/PRIVACY.md)
+
+## Core Workflow
+
+1. Run this command inside Claude Code and press Enter.
+
+   ```text
+   /plugin marketplace add https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer
+   ```
+
+2. Run the install command separately.
+
+   ```text
+   /plugin install akii-seo-ai-search-optimizer@akii
+   ```
+
+3. Ask Claude to audit a website or a page. For a technical audit, ask it to
+   check crawlability, indexation, rendering, and structured data. Review the
+   evidence and choose which fixes to apply.
+
+## Capability Scope
+
+The 12 skills cover site and page audits, broken and internal links, competitor
+research, JSON-LD, content planning and localization, keyword clustering,
+`llms.txt`, and AI visibility. AI visibility analysis uses public signals and
+can include observed mentions from connected Ahrefs Brand Radar.
+
+## Production Rules
+
+Scope work to sites and files you have permission to access. Review generated
+markup and file edits before publication. Review the privacy notes and active
+integrations before using customer data.
