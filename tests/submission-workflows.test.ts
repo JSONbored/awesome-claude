@@ -967,6 +967,26 @@ scriptBody: |-
     );
   });
 
+  it("checks out full history in every workflow that builds the registry", () => {
+    // The registry build dates each entry's contentUpdatedAt from `git log -- content`; a shallow clone dates every
+    // file to the head commit, so IndexNow and the Weekly Brief would treat the whole catalog as changed. Reach: any
+    // workflow file that runs `generate:registry` (a floor; the build's other callers are covered by their own tests).
+    const workflowsDir = path.join(repoRoot, ".github/workflows");
+    const builders = fs
+      .readdirSync(workflowsDir)
+      .filter((name) => /\.ya?ml$/.test(name))
+      .map((name) => ({
+        name,
+        source: fs.readFileSync(path.join(workflowsDir, name), "utf8"),
+      }))
+      .filter(({ source }) => source.includes("generate:registry"));
+
+    expect(builders.map(({ name }) => name)).toContain("scheduled-jobs.yml");
+    for (const { name, source } of builders) {
+      expect(source, name).toContain("fetch-depth: 0");
+    }
+  });
+
   it("uses generated README refresh body metadata instead of a static PR body", () => {
     const source = fs.readFileSync(
       path.join(repoRoot, ".github/workflows/readme-refresh-pr.yml"),
