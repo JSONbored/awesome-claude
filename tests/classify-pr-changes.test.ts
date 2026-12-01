@@ -305,6 +305,24 @@ describe("PR change classifier", () => {
     });
   });
 
+  it("routes a Wrangler config anywhere in the repo through the web lane, where the free-tier guard runs", () => {
+    for (const config of [
+      "apps/worker/wrangler.jsonc",
+      "wrangler.toml",
+      "packages/x/wrangler.preview.json",
+    ]) {
+      const { cwd, baseSha } = createFixtureRepo();
+      fs.mkdirSync(path.join(cwd, path.dirname(config)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, config), "{}\n");
+      git(cwd, ["add", config]);
+      git(cwd, ["commit", "-m", "add a Wrangler config"]);
+
+      expect(runClassifier(cwd, baseSha), config).toMatchObject({
+        web: "true",
+      });
+    }
+  });
+
   it("no longer classifies deleted submission-automation and issue-template script names as content or registry infra", () => {
     const { cwd, baseSha } = createFixtureRepo();
     const scriptDir = path.join(cwd, "scripts");

@@ -742,6 +742,12 @@ jobs:
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
         run: rm -rf reports/junit && mkdir -p reports/junit
 
+      # heyclau.de runs on Workers Free with nothing billed: refuse any Wrangler config that needs Workers Paid
+      # or adds a charge. The classifier routes a change to any Wrangler config here.
+      - name: Refuse Workers Paid-only Cloudflare config
+        if: ${{ needs.classify-pr.outputs.web == 'true' }}
+        run: pnpm exec vitest run tests/cloudflare-free-tier.test.ts
+
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
