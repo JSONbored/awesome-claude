@@ -5,7 +5,7 @@
 //
 // Usage: node scripts/prerender-static.mjs <origin>[,<origin>...] <dist/client>
 // Several origins (one `wrangler dev` per core) share the queue: workerd renders one request at a time.
-import { mkdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -153,6 +153,37 @@ export function pageLinks(html, siteOrigin = SITE_ORIGIN) {
 // today: a link explosion (a page linking query-free variants of itself) stops here instead of filling the 20,000
 // static files Workers Free allow.
 const MAX_LINKED = 6000;
+
+// Server functions that take no input and answer from the build's content alone. A route loader calls one when the
+// browser navigates to its page (the home page's loadHomeData, on every click of the logo), and on the Worker the
+// home data took over 2 s of CPU and answered 503 at the Workers Free limit. Each is written at its own
+// /_serverFn/<id> path, the GET with no payload the browser sends; public/_headers gives the file the type and the
+// serialization marker the client reads it by, and the prerender refuses an answer that carries others.
+export const STATIC_SERVER_FNS = ["loadHomeData"];
+const SERVER_FN_BASE = "/_serverFn/";
+export const SERVER_FN_HEADERS = { "content-type": "application/json", "x-tss-serialized": "true" };
+
+/**
+ * The ids TanStack Start gave the named server functions, read from the built server's createServerRpc metadata
+ * ({ id, name, filename }). A name the build no longer has is missing from the map, which the caller refuses.
+ */
+export function serverFnIdsIn(source, ids = new Map()) {
+  for (const match of source.matchAll(
+    /\{\s*id:\s*["']([0-9a-f]{16,})["'],\s*name:\s*["'](\w+)["'],\s*filename:/g,
+  )) {
+    ids.set(match[2], match[1]);
+  }
+  return ids;
+}
+
+async function serverFnIds(serverDir) {
+  const ids = new Map();
+  for (const entry of await readdir(serverDir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.m?js$/.test(entry.name)) continue;
+    serverFnIdsIn(await readFile(join(entry.parentPath ?? entry.path, entry.name), "utf8"), ids);
+  }
+  return ids;
+}
 
 async function exists(file) {
   try {
@@ -307,19 +338,33 @@ async function main() {
   await drain(queue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
   // Then the pages those link to that no shard's sitemap share names. Shards discover from their own pages, so a page
   // several shards link to may be rendered by more than one; the assemble step keeps the first copy of a file.
+  // The crawl runs to a fixed point: a page only another linked page names (/for/zed/tools, linked from /for/zed) was
+  // rendered on the Worker per request, and that one answered 503 at the Workers Free CPU limit. MAX_LINKED bounds
+  // the whole crawl.
   const sitemapPaths = new Set([...paths].map((path) => path.replace(/\/+$/, "") || "/"));
-  const linkedQueue = [...linked]
-    .filter((path) => !sitemapPaths.has(path))
-    .sort()
-    .slice(0, MAX_LINKED)
-    .map((path) => [path, true]);
-  const linkedQueued = linkedQueue.length; // drain() empties the queue
+  const queued = new Set(sitemapPaths);
+  let linkedQueued = 0;
+  let rounds = 0;
   const linkedCounts = { written: 0, kept: 0, failed: 0, skipped: 0 };
   const sitemapCounts = { ...counts };
-  await drain(linkedQueue, ([path, expectHtml], base) => render(path, expectHtml, base), counts);
+  for (;;) {
+    const next = [...linked]
+      .filter((path) => !queued.has(path))
+      .sort()
+      .slice(0, MAX_LINKED - linkedQueued);
+    if (!next.length) break;
+    for (const path of next) queued.add(path);
+    linkedQueued += next.length;
+    rounds += 1;
+    await drain(
+      next.map((path) => [path, true]),
+      ([path, expectHtml], base) => render(path, expectHtml, base),
+      counts,
+    );
+  }
   for (const key of Object.keys(linkedCounts)) linkedCounts[key] = counts[key] - sitemapCounts[key];
   console.log(
-    `prerender: ${linked.size} linked pages found, ${linkedQueued} outside the sitemap, ${JSON.stringify(linkedCounts)}`,
+    `prerender: ${linked.size} linked pages found, ${linkedQueued} outside the sitemap in ${rounds} rounds, ${JSON.stringify(linkedCounts)}`,
   );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
@@ -338,6 +383,39 @@ async function main() {
       console.log("prerender: wrote 404.html");
     } else {
       console.log(`prerender: no 404.html (the not-found probe answered ${response.status})`);
+    }
+  }
+
+  if (shardIndex === 0) {
+    const ids = await serverFnIds(join(dirname(clientDir), "server"));
+    for (const name of STATIC_SERVER_FNS) {
+      const id = ids.get(name);
+      if (!id) {
+        console.error(`prerender: the built server has no server function named ${name}`);
+        process.exit(1);
+      }
+      const path = `${SERVER_FN_BASE}${id}`;
+      const response = await fetch(new URL(path, origin), {
+        headers: { "x-tsr-serverFn": "true", accept: "application/json" },
+      });
+      const body = Buffer.from(await response.arrayBuffer());
+      const wrong = Object.entries(SERVER_FN_HEADERS).filter(
+        ([header, value]) => response.headers.get(header) !== value,
+      );
+      if (response.status !== 200 || wrong.length || response.headers.has("set-cookie")) {
+        console.error(
+          `prerender: ${name} (${path}) answered ${response.status} with ${wrong.map(([h]) => `${h}: ${response.headers.get(h)}`).join(", ") || "a cookie"}`,
+        );
+        process.exit(1);
+      }
+      if (origins.some((each) => body.includes(new URL(each).host))) {
+        console.error(`prerender: ${name} (${path}) carries the prerender's own origin`);
+        process.exit(1);
+      }
+      const file = join(outDir, path.slice(1));
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, body);
+      console.log(`prerender: wrote ${name} at ${path} (${body.length} bytes)`);
     }
   }
 

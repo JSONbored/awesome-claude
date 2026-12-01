@@ -42,6 +42,11 @@
   ! Content-Type
   Content-Type: application/json; charset=utf-8
 
+/_serverFn/*
+  ! Content-Type
+  Content-Type: application/json
+  X-TSS-Serialized: true
+
 /.well-known/api-catalog
   ! Content-Type
   Content-Type: application/linkset+json; charset=utf-8
