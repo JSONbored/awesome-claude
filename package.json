@@ -7,7 +7,7 @@
     "@heyclaude/registry": "workspace:*",
     "gray-matter": "4.0.3",
     "yaml": "2.9.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
