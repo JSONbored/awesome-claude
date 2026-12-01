@@ -59,7 +59,9 @@ safetyNotes:
   - Queries are proxied to official US NHTSA public APIs (vPIC, Recalls, Complaints, and NCAP Safety Ratings).
   - Verify critical vehicle safety or recall remedies directly on nhtsa.gov or with an authorized dealer before taking action.
 privacyNotes:
-  - Tool arguments (such as VINs, vehicle make/model/year queries) are sent over HTTPS to the hosted Cloudflare Worker endpoint and upstream NHTSA public APIs.
+  - Operated directly by Michael Lip (@theluckystrike), the author of the GitHub repository and mcpstamp.com, on his personal Cloudflare Workers account (lipmichal.workers.dev).
+  - The Worker acts as a stateless HTTPS proxy to official US NHTSA public APIs (vpic.nhtsa.dot.gov and api.nhtsa.gov) and does not store, persist, or log submitted VINs or queries to any database or third-party analytics.
+  - Users who prefer not to route VINs through the hosted Worker can self-host the MIT-licensed repository on their own Cloudflare Workers or Node.js environment.
   - Do not include personal owner names, addresses, or unrelated sensitive information in tool queries.
 sourceUrls:
   - "https://github.com/theluckystrike/nhtsa-vehicle-recalls-vin-mcp"
@@ -122,9 +124,21 @@ Or add the server configuration to your MCP client JSON:
 ## Safety and Privacy
 
 All tools are read-only and query public US NHTSA datasets over HTTPS. No
-credentials, accounts, or local code execution are required. Avoid sending
-personal identifying information alongside VIN or vehicle queries, and confirm
-recall completion status with NHTSA or an authorized dealer.
+credentials, accounts, or local code execution are required.
+
+The hosted endpoint (`nhtsa-vehicle-recalls-vin-mcp.lipmichal.workers.dev/mcp`)
+is operated directly by Michael Lip (`@theluckystrike`), the author of both the
+`theluckystrike/nhtsa-vehicle-recalls-vin-mcp` repository and the `mcpstamp.com`
+catalog. The Cloudflare Worker runs as a stateless proxy that forwards VIN and
+vehicle lookup parameters to official US NHTSA public APIs (`vpic.nhtsa.dot.gov`
+and `api.nhtsa.gov`) and returns the result without storing, persisting, or
+logging VINs to any database or third-party analytics.
+
+If you prefer not to send VINs through the hosted Worker, you can self-host the
+open-source MIT repository on your own Cloudflare Workers account or Node.js
+runtime. Avoid sending personal identifying information alongside VIN or vehicle
+queries, and confirm recall completion status with NHTSA or an authorized
+dealer.
 
 ## Source Review
 
