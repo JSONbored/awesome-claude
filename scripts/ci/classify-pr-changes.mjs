@@ -198,6 +198,9 @@ const flags = {
         /^cloudflare\/api-schema-heyclaude-openapi\.yaml$/,
         /^scripts\/(generate-openapi|validate-d1-jobs|validate-deployment-artifacts)\.(mjs|ts)$/,
         /^tests\/(api-|commercial-intake|discovery-surfaces|seo-jsonld|submission-api|submission-workflows|votes-api).*\.test\.ts$/,
+        // Any Wrangler config, wherever it lives, and the free-tier guard that reads them all: validate-web runs it.
+        /(?:^|\/)wrangler(?:\.[\w-]+)*\.(?:json|jsonc|toml)$/,
+        "tests/cloudflare-free-tier.test.ts",
         "vitest.config.ts",
         "package.json",
         "pnpm-lock.yaml",
