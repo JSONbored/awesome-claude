@@ -69,11 +69,11 @@ importers:
   apps/submission-gate:
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: 4.20260601.1
-        version: 4.20260601.1
+        specifier: 5.20261129.1
+        version: 5.20261129.1
       wrangler:
         specifier: 4.169.0
-        version: 4.169.0(@cloudflare/workers-types@4.20260601.1)(@types/node@25.9.1)(vitest@4.1.12)
+        version: 4.169.0(@cloudflare/workers-types@5.20261129.1)(@types/node@25.9.1)(vitest@4.1.12)
 
   apps/web:
     dependencies:
@@ -323,7 +323,7 @@ importers:
         version: 6.1.1(supports-color@10.2.2)(typescript@5.9.3)(vite@8.1.7(@types/node@25.9.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.0))
       wrangler:
         specifier: 4.169.0
-        version: 4.169.0(@cloudflare/workers-types@4.20260601.1)(@types/node@25.9.1)(vitest@4.1.12)
+        version: 4.169.0(@cloudflare/workers-types@5.20261129.1)(@types/node@25.9.1)(vitest@4.1.12)
 
   packages/mcp:
     dependencies:
@@ -601,8 +601,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@cloudflare/workers-types@4.20260601.1':
-    resolution: {integrity: sha512-pYORr1EKlDu55HCHhln8XSXoOSvKAkrTkovJL66bX8xw6DAT2fhs39B6FLjCJD+x++hjBEE2bmKB1TcFKS+0Dw==}
+  '@cloudflare/workers-types@5.20261129.1':
+    resolution: {integrity: sha512-jBsVCaw85CI+Unqy3XTwWu/jdKeZaHX92plaSJ8Gh5qvNguOwyNqWYlwiJDDYjNEMv5hU2BCW0HuMKB6yisPgg==}
 
   '@cloudflare/workers-utils@0.58.0':
     resolution: {integrity: sha512-Mib8I2ijrBIm7mEykEYq369kOHtJvHIwhUh4n6w+RSuOL8LeXCHRXTKt8luE8irRM9d35kYlG+crDKjE7PQj6g==}
@@ -5706,7 +5706,7 @@ snapshots:
   '@cloudflare/workerd-windows-64@1.20261127.1':
     optional: true
 
-  '@cloudflare/workers-types@4.20260601.1': {}
+  '@cloudflare/workers-types@5.20261129.1': {}
 
   '@cloudflare/workers-utils@0.58.0(vitest@4.1.12)':
     dependencies:
@@ -10103,7 +10103,7 @@ snapshots:
       satori: 0.15.2
       yoga-wasm-web: 0.3.3
 
-  wrangler@4.169.0(@cloudflare/workers-types@4.20260601.1)(@types/node@25.9.1)(vitest@4.1.12):
+  wrangler@4.169.0(@cloudflare/workers-types@5.20261129.1)(@types/node@25.9.1)(vitest@4.1.12):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261127.1)
@@ -10119,7 +10119,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       workerd: 1.20261127.1
     optionalDependencies:
-      '@cloudflare/workers-types': 4.20260601.1
+      '@cloudflare/workers-types': 5.20261129.1
       fsevents: 2.3.3
     transitivePeerDependencies:
       - '@types/node'
