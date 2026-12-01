@@ -372,6 +372,33 @@ describe("submission automation workflows", () => {
     expect(gateConfig).not.toContain('"containers"');
   });
 
+  it("runs trunk check on every pull request against the committed lockfile", () => {
+    const source = fs.readFileSync(
+      path.join(repoRoot, ".github/workflows/content-validation.yml"),
+      "utf8",
+    );
+    const worktreeBlock =
+      source.match(
+        /\n  validate-worktree:[\s\S]*?\n  validate-content-category:/,
+      )?.[0] || "";
+    const ciBlock =
+      source.match(/\n  validate-ci:[\s\S]*?\n  validate-worktree:/)?.[0] || "";
+
+    // validate-worktree has no `if`, so it runs on every pull request, content submissions included.
+    expect(worktreeBlock).toContain("needs: classify-pr\n    runs-on:");
+    expect(worktreeBlock).toContain('trunk check --ci --upstream "$BASE_SHA"');
+    expect(worktreeBlock).toContain("trunk check --ci --all");
+    expect(worktreeBlock).toContain("trunk fmt");
+    expect(worktreeBlock).toContain("grep -qx -- '---' pnpm-lock.yaml");
+    // An install rewrites pnpm-lock.yaml in CI (pnpm 11 puts its own YAML document first) and osv-scanner reads
+    // only a lockfile's first document, so nothing may install before Trunk in this job.
+    expect(worktreeBlock).not.toMatch(
+      /^\s+(?:run:\s+)?(?:pnpm install|npm ci)\b|pnpm\/action-setup/m,
+    );
+    expect(ciBlock).toContain("pnpm install --frozen-lockfile");
+    expect(ciBlock).not.toContain("trunk check");
+  });
+
   it("requires preview artifact validation before pull requests can merge", () => {
     const source = fs.readFileSync(
       path.join(repoRoot, ".github/workflows/content-validation.yml"),

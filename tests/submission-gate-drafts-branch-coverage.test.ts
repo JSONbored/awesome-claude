@@ -94,6 +94,21 @@ describe("submission-gate drafts branch coverage", () => {
     expect(mdx).toContain("...");
   });
 
+  it("leaves `-` as the body's only list marker, as markdownlint's MD004 asks", () => {
+    const mdx = buildContributorMdx({
+      category: "rules",
+      name: "Mixed List Markers",
+      description: "Mixed list markers.",
+      full_copyable_content: "- dash item\n+ plus item\n+1 for this",
+      safety_notes: "+ plus note\n- dash note",
+    });
+
+    const body = mdx.split("---\n").slice(2).join("---\n");
+    expect(body).toContain("- dash item\n\\+ plus item\n+1 for this");
+    expect(body).toContain("\\+ plus note\n- dash note");
+    expect(body).not.toMatch(/^\s*\+\s/m);
+  });
+
   it("uses contributor profile metadata when the github login is valid", () => {
     const mdx = buildContributorMdx(
       {
