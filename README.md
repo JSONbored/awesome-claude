@@ -50,23 +50,9 @@
         <a href="https://github.com/hesreallyhim/awesome-claude-code/blob/main/README_ALTERNATIVES/README_EXTRA.md#workflows--knowledge-guides-"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Claude Code"></a>
         <a href="https://smithery.ai/servers/heyclaude/heyclaude"><img src="https://smithery.ai/badge/heyclaude/heyclaude" alt="Listed on Smithery"></a>
       </p>
-      <p>
-        <a href="https://gittensor.io/miners/repository?name=JSONbored/awesome-claude"><img src="https://api.gittensor.io/repos/JSONbored%2Fawesome-claude/badge.svg" alt="Gittensor impact"></a><br>
-        <sub>Unofficial community project. Contribution eligibility and rewards follow Gittensor's current rules.</sub>
-      </p>
     </td>
   </tr>
 </table>
-
-## Gittensor Contributor Impact
-
-<p align="center">
-  <a href="https://gittensor.io/miners/repository?name=JSONbored/awesome-claude">
-    <img src="https://raw.githubusercontent.com/JSONbored/awesome-claude/gittensor-impact-assets/gittensor-impact-dark.svg" alt="Gittensor contributor impact" width="600">
-  </a>
-</p>
-
-Refreshed weekly by [`.github/workflows/gittensor-impact.yml`](.github/workflows/gittensor-impact.yml). Unofficial community project — contribution eligibility and rewards follow Gittensor's current rules.
 
 ## Explore The Directory
 
