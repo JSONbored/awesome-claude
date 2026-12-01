@@ -10,7 +10,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv worker-configuration.d.ts"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "4.20260601.1",
+    "@cloudflare/workers-types": "5.20261129.1",
     "wrangler": "4.169.0"
   }
 }
