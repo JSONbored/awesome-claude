@@ -1,0 +1,138 @@
+---
+title: PinnFeed Pinnacle Odds MCP Server for Claude
+slug: pinnfeed-mcp-server
+category: mcp
+description: >-
+  Read live and prematch Pinnacle odds from Claude through PinnFeed's official hosted MCP server:
+  search events, get moneyline/1X2, handicap and total prices with no-vig fair odds and margin,
+  list the biggest recent price drops and fetch closing odds, using a PinnFeed API key.
+cardDescription: "Official PinnFeed MCP: live and prematch Pinnacle odds, no-vig fair prices, price drops and closing odds in Claude."
+seoTitle: "PinnFeed MCP Server for Claude: Live Pinnacle Odds, Fair Prices and Closing Lines"
+seoDescription: "Connect Claude to live and prematch Pinnacle odds with PinnFeed's hosted MCP server: no-vig fair prices, price drops and closing odds over Streamable HTTP."
+author: PinnFeed
+authorProfileUrl: "https://github.com/pinnfeed"
+submittedBy: pinnfeed
+submittedByUrl: "https://github.com/pinnfeed"
+dateAdded: "2026-12-01"
+repoUrl: "https://github.com/pinnfeed/pinnfeed-mcp"
+documentationUrl: "https://pinnfeed.io/docs/mcp"
+websiteUrl: "https://pinnfeed.io"
+retrievalSources:
+  - "https://github.com/pinnfeed/pinnfeed-mcp"
+  - "https://pinnfeed.io/docs/mcp"
+  - "https://pinnfeed.io/pricing"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=pinnfeed"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http pinnfeed https://pinnfeed.io/mcp --header \"Authorization: Bearer YOUR_KEY\""
+usageSnippet: >-
+  Ask Claude which soccer matches kick off in the next three hours with their Pinnacle prices and
+  no-vig fair odds, which prices dropped most in the last 15 minutes, or what the closing odds were
+  for a finished event.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "pinnfeed": {
+        "type": "http",
+        "url": "https://pinnfeed.io/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_KEY"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "pinnfeed": {
+        "type": "http",
+        "url": "https://pinnfeed.io/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_KEY"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A PinnFeed API key. The Free plan needs no card and returns data delayed by 30 seconds (2 sports, 1,000 requests a day); paid plans are real time."
+  - "Every tool call counts as one REST request against your plan's rate limit and daily quota. get_closing_odds needs the Builder plan or above."
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "All eight tools are read-only: they return account details, sports, events, odds, price drops and closing odds. None of them places bets, writes data or changes account settings."
+  - "The server is remote and hosted by PinnFeed; nothing is installed or executed locally."
+privacyNotes:
+  - "Your PinnFeed API key is stored in your MCP configuration (or in the connector URL as ?key= for clients that cannot send headers). Treat it as a secret, use a dedicated key per assistant and revoke it from the PinnFeed dashboard if it leaks."
+  - "Tool arguments (sport, team or league search text, time windows) are sent to pinnfeed.io, and the returned odds data enters Claude's context."
+tags:
+  - sports-odds
+  - pinnacle
+  - sports-betting
+  - odds-api
+  - data
+keywords:
+  - pinnacle odds mcp server
+  - pinnfeed mcp
+  - sports odds mcp claude
+  - no-vig fair odds mcp
+  - closing line odds mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **PinnFeed MCP Server** is the official remote Model Context Protocol server from PinnFeed, a
+self-serve API for Pinnacle odds. It is hosted at `https://pinnfeed.io/mcp` (Streamable HTTP,
+stateless JSON responses) and authenticated with your PinnFeed API key; there is nothing to build
+or run locally. It is published in the official MCP Registry as `io.github.pinnfeed/odds`.
+PinnFeed is an independent service, not affiliated with Pinnacle.
+
+## Key capabilities
+
+The server exposes 8 read-only tools, limited to your plan's sports, data delay and rate limit:
+
+- **Account**: plan, sports, rate limit, daily quota, data delay and requests used today
+  (`get_account`).
+- **Discovery**: sports with live and prematch event counts (`list_sports`) and events by sport,
+  team or league text (`search_events`).
+- **Odds**: in-play events (`get_live_odds`), upcoming events soonest first (`get_prematch_odds`)
+  and one event with every market (`get_event`), with decimal and American prices, the no-vig fair
+  price, margin and max stake.
+- **Movement**: the biggest price drops in the last 1 to 60 minutes (`get_drops`).
+- **Closing lines**: closing odds for an event (`get_closing_odds`, Builder plan and above).
+
+Markets cover moneyline/1X2, handicaps and totals, with alternative lines and periods where
+Pinnacle offers them.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http pinnfeed https://pinnfeed.io/mcp --header "Authorization: Bearer YOUR_KEY"
+```
+
+### Claude Desktop and claude.ai
+
+Settings > Connectors > Add custom connector, with the URL `https://pinnfeed.io/mcp?key=YOUR_KEY`.
+
+### Other clients
+
+Any client that supports remote MCP servers over HTTP can use the configuration above (the
+`x-api-key` header also works). The
+[README](https://github.com/pinnfeed/pinnfeed-mcp#readme) has setup for Cursor, VS Code Copilot,
+Codex CLI and ChatGPT.
+
+## Source Verification Notes
+
+Verified on **2026-12-01**:
+
+- The README of `pinnfeed/pinnfeed-mcp` documents the hosted endpoint, authentication, the 8 tools
+  and per-client setup.
+- `https://pinnfeed.io/docs/mcp` is the full MCP documentation.
+- `https://pinnfeed.io/pricing` lists the Free plan (REST, 30-second delay, no card) and the paid
+  plans.
+- `https://registry.modelcontextprotocol.io/v0.1/servers?search=pinnfeed` returns
+  `io.github.pinnfeed/odds` with the `https://pinnfeed.io/mcp` Streamable HTTP remote.
