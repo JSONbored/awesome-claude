@@ -7,7 +7,11 @@ import { withEdgeCache } from "./lib/edge-cache";
 import { renderErrorPage } from "./lib/error-page";
 import { isProbePath } from "./lib/probe-path-lib";
 import { applyEdgeCacheHeaders, applySecurityHeaders } from "./lib/security-headers";
-import { pageRouteShortcut, type PageRouteData } from "./lib/page-route-shortcut";
+import {
+  categoryNotFoundHtml,
+  pageRouteShortcut,
+  type PageRouteData,
+} from "./lib/page-route-shortcut";
 import { planServerRoute, runServerRoute, type RouteMatcher } from "./lib/server-route-dispatch";
 
 type ServerEntry = {
@@ -102,11 +106,41 @@ async function pageShortcutResponse(request: Request, env: unknown): Promise<Res
     return null;
   }
   if (!shortcut) return null;
-  if (shortcut.kind === "not-found") return staticNotFound(request, env);
+  if (shortcut.kind === "not-found") return categoryNotFound(request, env, shortcut.category);
   return withSecurityHeaders(
     new Response(null, { status: 301, headers: { location: shortcut.location } }),
     request,
   );
+}
+
+// The category not-found page for an unknown category, made from the prerendered 404.html as TanStack would render
+// it (src/lib/page-route-shortcut.ts), with the status and type the render has. Null (TanStack renders it) when there
+// is no such file to make it from: a dev server, the prerender itself.
+async function categoryNotFound(
+  request: Request,
+  env: unknown,
+  category: string,
+): Promise<Response | null> {
+  const assets = assetsBinding(request, env);
+  if (!assets) return null;
+  try {
+    const page = await assets.fetch(new Request(new URL("/404", request.url)));
+    if (!page.ok) {
+      await page.body?.cancel();
+      return null;
+    }
+    const html = categoryNotFoundHtml(await page.text(), category);
+    if (html === null) return null;
+    return withSecurityHeaders(
+      new Response(request.method === "HEAD" ? null : html, {
+        status: 404,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+      request,
+    );
+  } catch {
+    return null;
+  }
 }
 
 // plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry,
@@ -168,13 +202,18 @@ async function probeNotFound(request: Request, env: unknown): Promise<Response |
 }
 
 // The prerendered not-found page with a 404 (plain text when the assets have none: a dev server, the prerender).
-async function staticNotFound(request: Request, env: unknown): Promise<Response> {
-  let body: BodyInit | null = "Not found";
-  let type = "text/plain; charset=utf-8";
+function assetsBinding(request: Request, env: unknown): AssetsBinding | undefined {
   // Nitro hands the request on without `env`; the bindings ride on the request (augmentReq).
   const bindings =
     env ?? (request as { runtime?: { cloudflare?: { env?: unknown } } }).runtime?.cloudflare?.env;
   const assets = (bindings as { ASSETS?: AssetsBinding } | null | undefined)?.ASSETS;
+  return typeof assets?.fetch === "function" ? assets : undefined;
+}
+
+async function staticNotFound(request: Request, env: unknown): Promise<Response> {
+  let body: BodyInit | null = "Not found";
+  let type = "text/plain; charset=utf-8";
+  const assets = assetsBinding(request, env);
   if (assets) {
     try {
       const page = await assets.fetch(new Request(new URL("/404", request.url)));

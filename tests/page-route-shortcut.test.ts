@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { NOT_FOUND_PAGE_PATH } from "../apps/web/scripts/prerender-static.mjs";
+
 import { CATEGORIES } from "@/types/registry";
 import { getEntryRedirectTarget } from "@/lib/entry-redirects";
 import {
+  categoryNotFoundHtml,
+  NOT_FOUND_CATEGORY,
   pageRouteShortcut,
   type PageRouteData,
 } from "@/lib/page-route-shortcut";
@@ -60,9 +64,15 @@ describe("pageRouteShortcut", () => {
       "/Mcp",
       "/auth.json?x=1",
     ]) {
-      expect(shortcut(path), path).toEqual({ kind: "not-found" });
+      expect(shortcut(path), path).toEqual({
+        kind: "not-found",
+        category: path.slice(1).split("?")[0],
+      });
     }
-    expect(shortcut("/auth.json", "HEAD")).toEqual({ kind: "not-found" });
+    expect(shortcut("/auth.json", "HEAD")).toEqual({
+      kind: "not-found",
+      category: "auth.json",
+    });
   });
 
   it("leaves a real category to its page", () => {
@@ -126,6 +136,42 @@ describe("pageRouteShortcut", () => {
         new Request("https://heyclau.de/foo/bar"),
         broken,
       ),
+    ).toBeNull();
+  });
+});
+
+describe("categoryNotFoundHtml", () => {
+  // The shape of 404.html's dehydrated matches (TanStack writes a match id's slashes as #).
+  const template = (id: string) =>
+    `<html><body><h1>Category not found</h1><script>$R[10]=[$R[11]={i:"__root__#",s:"success"},` +
+    `$R[12]={i:"#$category#${id}",s:"notFound",e:$R[13]={isNotFound:!0,routeId:"/$category"}}]</script></body></html>`;
+
+  it("is made from the page the prerender renders for an unknown category", () => {
+    expect(NOT_FOUND_PAGE_PATH).toBe(`/${NOT_FOUND_CATEGORY}`);
+  });
+
+  it("names the requested category in the route's match id, as the render does", () => {
+    expect(
+      categoryNotFoundHtml(template(NOT_FOUND_CATEGORY), "auth.json"),
+    ).toBe(template("auth.json"));
+  });
+
+  it("gives null when the file does not name the placeholder exactly once, in the match id", () => {
+    expect(categoryNotFoundHtml(template("other"), "auth.json")).toBeNull();
+    expect(
+      categoryNotFoundHtml(
+        `<link href="/${NOT_FOUND_CATEGORY}">${template(NOT_FOUND_CATEGORY)}`,
+        "auth.json",
+      ),
+    ).toBeNull();
+    expect(
+      categoryNotFoundHtml(
+        `${template(NOT_FOUND_CATEGORY)}<p>${NOT_FOUND_CATEGORY}</p>`,
+        "auth.json",
+      ),
+    ).toBeNull();
+    expect(
+      categoryNotFoundHtml(template(NOT_FOUND_CATEGORY), 'a"b'),
     ).toBeNull();
   });
 });
