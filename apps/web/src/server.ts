@@ -7,6 +7,7 @@ import { withEdgeCache } from "./lib/edge-cache";
 import { renderErrorPage } from "./lib/error-page";
 import { isProbePath } from "./lib/probe-path-lib";
 import { applyEdgeCacheHeaders, applySecurityHeaders } from "./lib/security-headers";
+import { planServerRoute, runServerRoute, type RouteMatcher } from "./lib/server-route-dispatch";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -29,6 +30,38 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
+// One router per isolate, only to match a path against the route tree (src/lib/server-route-dispatch.ts); requests
+// that render still get the router TanStack builds for each of them.
+let routeMatcherPromise: Promise<RouteMatcher> | undefined;
+
+function getRouteMatcher(): Promise<RouteMatcher> {
+  if (!routeMatcherPromise) {
+    routeMatcherPromise = import("./router").then(
+      (m) => m.getRouter() as unknown as RouteMatcher,
+      (error: unknown) => {
+        routeMatcherPromise = undefined;
+        throw error;
+      },
+    );
+  }
+  return routeMatcherPromise;
+}
+
+const SERVER_FN_BASE = process.env.TSS_SERVER_FN_BASE || "/_serverFn/";
+
+// A server route (the API, /u, OG cards, badges, feeds and text files) is answered by its handler directly, without
+// TanStack's request pipeline (src/lib/server-route-dispatch.ts). Null leaves the request to TanStack.
+async function directServerRoute(request: Request): Promise<Response | null> {
+  let router: RouteMatcher;
+  try {
+    router = await getRouteMatcher();
+  } catch {
+    return null;
+  }
+  const plan = planServerRoute(router, request, SERVER_FN_BASE);
+  return plan ? runServerRoute(plan, request) : null;
+}
+
 // plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry,
 // the router's module graph (route tree, registry data modules) and the normalized registry are built as startup
 // work (Workers allow 1 s of it) instead of inside the first request an isolate serves (Workers Free allow 10 ms of
@@ -41,9 +74,9 @@ function isWarmup(request: Request): boolean {
 }
 
 async function warmServerModules(): Promise<Response> {
-  const [, , registry] = await Promise.all([
+  const [, router, registry] = await Promise.all([
     getServerEntry(),
-    import("./router"),
+    getRouteMatcher(),
     import("./data/entries"),
     // The MCP server's modules and its first requests, likewise startup work (src/lib/mcp-server-modules.server.ts).
     // The registry-wide artifacts are parsed into the shared cache first (src/lib/registry-bundled-artifacts.server.ts),
@@ -65,6 +98,12 @@ async function warmServerModules(): Promise<Response> {
   // The normalized registry (lib/lazy-value.ts builds it on first read) is pure CPU over bundled data, so it is
   // built here too: the trending API and feed, badges and entry OG fallbacks read it on their first request.
   void registry.ENTRIES.length;
+  // Matching a path runs once here as well, so an isolate's first server-route request does not compile it.
+  planServerRoute(
+    router,
+    new Request("https://heyclau.de/api/mcp", { method: "POST" }),
+    SERVER_FN_BASE,
+  );
   return new Response(null, { status: 204 });
 }
 
@@ -146,6 +185,10 @@ export default {
     return withEdgeCache(request, ctx, () =>
       runWithCloudflareRuntime(request, env, ctx, async () => {
         try {
+          const direct = await directServerRoute(request);
+          if (direct) {
+            return withSecurityHeaders(await normalizeCatastrophicSsrResponse(direct), request);
+          }
           const handler = await getServerEntry();
           const response = await handler.fetch(request, env, ctx);
           return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response), request);
