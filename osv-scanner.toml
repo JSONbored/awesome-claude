@@ -1,0 +1,18 @@
+# osv-scanner reads this beside the lockfile it scans (Trunk runs it on every lockfile in the repository).
+# An entry here is only for an advisory that no release reachable from this repository fixes; anything a direct
+# bump or a `pnpm-workspace.yaml` override can move goes there instead. Each entry expires, so the weekly
+# `trunk check --all` fails again and the decision is made afresh.
+
+# workers-og 0.0.27 (its latest release, 2025-06) renders the OG cards in heyclaude-prod. Its dist/index.js
+# inlines its own satori 0.15 and that satori's @shuding/opentype.js + fflate 0.7, so the `satori` and `fflate@0.7`
+# packages the lockfile installs under it are never loaded: an override would quiet the scan without changing the
+# code the Worker runs. The fix is a workers-og release built on satori >= 0.33.5, or replacing workers-og.
+[[IgnoredVulns]]
+id = "GHSA-wx4j-mvgx-mqwp"
+ignoreUntil = 2027-03-01T00:00:00Z
+reason = "satori < 0.33.5 escapes some values improperly in its SVG. Only reachable through workers-og's bundled copy; apps/web/src/lib/og-render.server.ts renders our own escaped card HTML (buildOgCardHtml) and asks for format png, so resvg rasterizes the SVG and no Satori SVG is served."
+
+[[IgnoredVulns]]
+id = "GHSA-px8p-9vwx-vf98"
+ignoreUntil = 2027-03-01T00:00:00Z
+reason = "fflate < 0.7.5 can loop forever in unzipSync on a malformed ZIP64 archive. Only reachable through workers-og's bundled opentype.js, which inflates font data and never unzips an archive; the fonts are the Worker's own bundled bytes (apps/web/src/lib/og-fonts). apps/web's direct fflate is 0.8.3 (fixed)."
