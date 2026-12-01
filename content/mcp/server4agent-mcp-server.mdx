@@ -1,0 +1,177 @@
+---
+title: Server4Agent MCP Server for Claude
+slug: server4agent-mcp-server
+category: mcp
+description: >-
+  Server4Agent hosted MCP server that gives Claude a persistent server to build, run and publish web pages, apps, APIs, bots and scheduled jobs at a live URL, private by default and under a hard budget cap.
+cardDescription: >-
+  Connect Claude to Server4Agent to build apps, APIs and bots on a server of its own and ship each one to a live URL.
+seoTitle: Server4Agent MCP Server for Claude
+seoDescription: >-
+  Use the Server4Agent MCP server with Claude to create projects, write files, run commands, start apps and deploy them to a live URL via https://mcp.server4agent.com.
+author: Server4Agent
+authorProfileUrl: "https://www.server4agent.com"
+submittedBy: michalakmarcinth
+submittedByUrl: "https://github.com/michalakmarcinth"
+dateAdded: "2026-12-01"
+submittedAt: "2026-12-01"
+repoUrl: "https://github.com/Server4Agent/server4agent-mcp"
+documentationUrl: "https://www.server4agent.com/docs/mcp"
+websiteUrl: "https://www.server4agent.com"
+installable: true
+installCommand: >-
+  claude mcp add --transport http server4agent https://mcp.server4agent.com
+usageSnippet: >-
+  Add https://mcp.server4agent.com as a custom connector, sign in to Server4Agent in your browser, then ask Claude to build and host something.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "server4agent": {
+        "url": "https://mcp.server4agent.com",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "server4agent": {
+        "url": "https://mcp.server4agent.com",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Server4Agent account (free plan available)."
+  - "Claude with custom connectors, Claude Code, or another MCP client that supports remote HTTP servers."
+  - "For clients without OAuth: an API key from the Server4Agent dashboard, sent as a bearer token."
+safetyNotes:
+  - "exec, write_file and start_app run commands and change files on your Server4Agent server."
+  - "deploy makes a project public at its URL; projects stay private until then."
+  - "delete_project, delete_server, delete_file and delete_secret remove data and are marked destructive in the tool annotations."
+  - "prompt and start_build hand work to an agent on the server and spend the account's AI budget, which stops at a hard cap."
+privacyNotes:
+  - "Every tool call and its arguments (files, commands, prompts and secret values) go to https://mcp.server4agent.com and no other service."
+  - "Files, apps and secrets stay on the server until you delete them; server logs are kept for 30 days."
+  - "Anything you deploy as public is reachable by anyone with the URL."
+tags:
+  - deployment
+  - hosting
+  - full-stack
+  - remote-mcp
+  - oauth
+keywords:
+  - server4agent mcp
+  - deploy app from claude
+  - host app built with claude
+  - mcp.server4agent.com
+  - chat native deployment
+readingTime: 4
+difficultyScore: 30
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+Server4Agent is a hosted server for AI agents, exposed through the Model Context Protocol. Ask Claude for a tool, site, API or bot in plain English: it builds it on a server of its own and ships it to a live URL at `<slug>.apps.server4agent.com`. Processes keep running after the chat ends, so backends, bots and cron jobs stay up.
+
+Documentation: [server4agent.com/docs/mcp](https://www.server4agent.com/docs/mcp). Endpoint: `https://mcp.server4agent.com` (streamable HTTP). Listed in the official MCP Registry as `com.server4agent/server4agent`.
+
+## Features
+
+- Sized servers (small, medium, large) that hold several projects, each with its own URL.
+- File workspace tools: write_file, read_file, list_files, delete_file and get_download_url.
+- exec for shell commands, start_app to run a process on the project's port, and get_logs.
+- deploy to publish a project; access can be public, team only, or password protected.
+- Secrets, custom domains, project export and import.
+- An account-wide budget cap the assistant cannot raise.
+
+## Use Cases
+
+- Build a landing page and publish it at a live URL from one chat.
+- Run a Telegram or Slack bot that stays online after the conversation ends.
+- Host a small internal dashboard or API for a team, private by default.
+- Schedule a job with a crontab set through exec.
+
+## Installation
+
+### Claude (Connectors)
+
+1. Open Claude **Settings → Connectors → Add custom connector**.
+2. Name it Server4Agent and set the URL to `https://mcp.server4agent.com`.
+3. Sign in to Server4Agent when prompted, or create a free account.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http server4agent https://mcp.server4agent.com
+claude mcp list
+```
+
+### Other MCP clients
+
+Add the connector with the JSON configuration below. Clients that cannot do OAuth can send an API key from the dashboard as `Authorization: Bearer <key>`.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "server4agent": {
+      "url": "https://mcp.server4agent.com",
+      "type": "http"
+    }
+  }
+}
+```
+
+OAuth 2.1 with PKCE handles authentication, with dynamic client registration; no manual key is needed for standard connector setup.
+
+## Examples
+
+### New page
+
+```text
+Build a one-page site for my bakery with opening hours and a contact form, and give me the live link.
+```
+
+### Bot
+
+```text
+Create a Telegram bot that replies with today's weather in Warsaw, and keep it running.
+```
+
+### Check on it
+
+```text
+Show me the last 50 log lines for my bakery project.
+```
+
+## Security
+
+- Projects are private until deploy publishes them.
+- Review what the assistant wrote before you make a project public.
+- Destructive tools carry MCP annotations, so clients can ask before they run.
+
+## Troubleshooting
+
+### Tools fail after connect
+
+Disconnect and reconnect the connector to refresh the OAuth token.
+
+### Live URL returns 502
+
+The app process is not running. Ask Claude to start_app again and check get_logs.
+
+### New server not ready
+
+A new server takes about a minute to start. Wait, then poll get_server until it reads ready.
+
+## Duplicate Check
+
+No existing Server4Agent or `mcp.server4agent.com` entry was found in `content/mcp/`. It differs from deploy-only integrations because each project lives on a persistent server that keeps its files, processes and address between sessions.
