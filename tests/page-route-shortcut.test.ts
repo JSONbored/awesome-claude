@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest";
+
+import { CATEGORIES } from "@/types/registry";
+import { getEntryRedirectTarget } from "@/lib/entry-redirects";
+import {
+  pageRouteShortcut,
+  type PageRouteData,
+} from "@/lib/page-route-shortcut";
+import type { MatchableRoute, RouteMatcher } from "@/lib/server-route-dispatch";
+
+// The two page routes every unknown path falls into answer without a render (Workers Free allow 10 ms of CPU a
+// request): /$category with no such category gets its not-found page, /$category/$slug its loader's 301.
+
+const categoryRoute = { id: "/$category", options: {} } as MatchableRoute;
+const legacyRoute = { id: "/$category/$slug", options: {} } as MatchableRoute;
+const tagRoute = { id: "/tags/$tag", options: {} } as MatchableRoute;
+
+// Matches the way the app's route tree does for the paths below.
+const router: RouteMatcher = {
+  getMatchedRoutes: (pathname) => {
+    const parts = pathname.split("/").filter(Boolean);
+    if (parts[0] === "tags" && parts.length === 2)
+      return [[tagRoute], { tag: parts[1]! }, tagRoute];
+    if (parts.length === 1)
+      return [[categoryRoute], { category: parts[0]! }, categoryRoute];
+    if (parts.length === 2) {
+      return [
+        [legacyRoute],
+        { category: parts[0]!, slug: parts[1]! },
+        legacyRoute,
+      ];
+    }
+    return [[], {}, undefined];
+  },
+};
+
+const ids = new Set<string>(CATEGORIES.map((category) => category.id));
+const entries = new Map([
+  ["mcp/github-mcp-server", { category: "mcp", slug: "github-mcp-server" }],
+]);
+const data: PageRouteData = {
+  isCategory: (id) => ids.has(id),
+  redirectTarget: getEntryRedirectTarget,
+  entry: (category, slug) => entries.get(`${category}/${slug}`),
+};
+
+const shortcut = (path: string, method = "GET") =>
+  pageRouteShortcut(
+    router,
+    new Request(`https://heyclau.de${path}`, { method }),
+    data,
+  );
+
+describe("pageRouteShortcut", () => {
+  it("answers an unknown one-segment path with the category not-found page", () => {
+    for (const path of [
+      "/auth.json",
+      "/backup.zip",
+      "/heyclaude-not-found-page",
+      "/Mcp",
+      "/auth.json?x=1",
+    ]) {
+      expect(shortcut(path), path).toEqual({ kind: "not-found" });
+    }
+    expect(shortcut("/auth.json", "HEAD")).toEqual({ kind: "not-found" });
+  });
+
+  it("leaves a real category to its page", () => {
+    for (const { id } of CATEGORIES) expect(shortcut(`/${id}`), id).toBeNull();
+  });
+
+  it("gives the legacy route's 301: the entry, a consolidated entry's survivor, else /browse", () => {
+    expect(shortcut("/mcp/github-mcp-server")).toEqual({
+      kind: "redirect",
+      location: "/entry/mcp/github-mcp-server",
+    });
+    expect(shortcut("/mcp/github-mcp-server?ref=x")).toEqual({
+      kind: "redirect",
+      location: "/entry/mcp/github-mcp-server",
+    });
+    expect(shortcut("/skills/mintlify-documentation-automation")).toEqual({
+      kind: "redirect",
+      location: "/entry/commands/mintlify-docs",
+    });
+    for (const path of [
+      "/foo/bar",
+      "/logs/production.log",
+      "/MCP/github-mcp-server",
+    ]) {
+      expect(shortcut(path), path).toEqual({
+        kind: "redirect",
+        location: "/browse",
+      });
+    }
+  });
+
+  it("leaves TanStack every request it does not mirror", () => {
+    for (const [path, method] of [
+      ["/auth.json", "POST"],
+      ["/auth.json/", "GET"],
+      ["/foo/bar/", "GET"],
+      ["/tags/not-a-tag", "GET"],
+      ["/a/b/c", "GET"],
+      ["/a%20b/c", "GET"],
+      ["//auth.json", "GET"],
+    ] as const) {
+      expect(shortcut(path, method), `${method} ${path}`).toBeNull();
+    }
+    const rewritten: RouteMatcher = { ...router, rewrite: {} };
+    expect(
+      pageRouteShortcut(
+        rewritten,
+        new Request("https://heyclau.de/auth.json"),
+        data,
+      ),
+    ).toBeNull();
+    const broken: PageRouteData = {
+      ...data,
+      entry: () => {
+        throw new Error("boom");
+      },
+    };
+    expect(
+      pageRouteShortcut(
+        router,
+        new Request("https://heyclau.de/foo/bar"),
+        broken,
+      ),
+    ).toBeNull();
+  });
+});
