@@ -31,6 +31,8 @@ function text(value: unknown) {
   return String(value ?? "").trim();
 }
 
+// `*` is escaped below and a leading `+` too, so `-` is the only list marker a body can hold: markdownlint's MD004
+// (one marker style per file), which PR validation runs on every content PR, fails a draft mixing `-` and `+`.
 function mdxPlainText(value: unknown) {
   return text(value)
     .replace(/&/g, "&amp;")
@@ -41,7 +43,8 @@ function mdxPlainText(value: unknown) {
     .replace(/\\/g, "\\\\")
     .replace(/([`*_[\]()!])/g, "\\$1")
     .replace(/^(import|export)(\s)/gim, "\\$1$2")
-    .replace(/^(#+)/gm, "\\$1");
+    .replace(/^(#+)/gm, "\\$1")
+    .replace(/^(\s*)\+(?=\s)/gm, "$1\\+");
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -191,24 +191,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.ci == 'true' }}
         run: git diff --check
 
-      - name: Install Trunk CLI
-        if: ${{ needs.classify-pr.outputs.ci == 'true' }}
-        run: |
-          curl https://get.trunk.io -fsSL | bash -s -- -y
-          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
-
-      - name: Trunk Check
-        if: ${{ needs.classify-pr.outputs.ci == 'true' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
-            trunk check --ci --upstream "$BASE_SHA"
-          else
-            trunk check --ci --all
-          fi
+      # Trunk runs in validate-worktree, on every pull request and before anything installs (see there).
 
   validate-worktree:
     name: validate-worktree
@@ -237,6 +220,62 @@ jobs:
           else
             git diff --check
           fi
+
+      # Trunk checks the committed tree, so this job installs nothing. In CI `pnpm install` rewrites pnpm-lock.yaml:
+      # pnpm 11 puts a YAML document recording itself (packageManagerDependencies: pnpm, @pnpm/exe) ahead of the
+      # lockfile, and osv-scanner reads only a lockfile's first document, so a scan after an install saw pnpm alone.
+      - name: Check pnpm-lock.yaml is one YAML document
+        run: |
+          set -euo pipefail
+          if grep -qx -- '---' pnpm-lock.yaml; then
+            echo "::error file=pnpm-lock.yaml::pnpm-lock.yaml holds more than one YAML document, and osv-scanner (trunk check) reads only the first, so every dependency after it would go unscanned. Regenerate it with the pnpm named in package.json's packageManager (pnpm install --lockfile-only) and commit it without the leading document."
+            exit 1
+          fi
+
+      - name: Cache Trunk tools
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/.cache/trunk
+          key: trunk-${{ runner.os }}-${{ hashFiles('.trunk/trunk.yaml') }}
+
+      - name: Install Trunk CLI
+        run: |
+          curl https://get.trunk.io -fsSL | bash -s -- -y
+          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
+
+      # Pull requests (content submissions included) are held to the lines they change; the weekly run checks every
+      # file. osv-scanner reads osv-scanner.toml beside each lockfile.
+      - name: Trunk Check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -uo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            scope=(--upstream "$BASE_SHA")
+          else
+            scope=(--all)
+          fi
+          if trunk check --ci "${scope[@]}"; then
+            exit 0
+          fi
+          {
+            echo "### Trunk found formatting or lint issues"
+            echo
+            echo "On your branch, run:"
+            echo
+            echo '```sh'
+            echo 'curl https://get.trunk.io -fsSL | bash  # once, installs trunk'
+            echo 'trunk fmt                               # applies the formatting fixes'
+            echo 'trunk check                             # lists what is left to fix by hand'
+            echo '```'
+            echo
+            echo "then commit and push. Findings are listed in this step's log above."
+          } >> "$GITHUB_STEP_SUMMARY"
+          # trunk ends its output with a colour reset and no newline; a workflow command must start its own line.
+          echo
+          echo "::error title=Trunk check failed::Run 'trunk fmt' on your branch, then 'trunk check' for what is left to fix by hand, and push (install trunk once with: curl https://get.trunk.io -fsSL | bash). The findings are in this step's log."
+          exit 1
 
   validate-content-category:
     name: validate-content-${{ matrix.category }}
