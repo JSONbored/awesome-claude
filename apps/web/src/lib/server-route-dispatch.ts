@@ -33,6 +33,7 @@ type ServerHandler = (ctx: ServerRouteContext) => unknown;
 type ServerHandlers = Record<string, unknown>;
 
 export type MatchableRoute = {
+  id?: string;
   options: {
     component?: unknown;
     server?: {

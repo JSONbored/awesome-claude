@@ -55,6 +55,9 @@ const TEXT_ROUTES = [
   "/api/registry/categories",
   "/api/registry/feed",
 ];
+// 404.html is rendered from this path: an unknown category, so it is /$category's not-found page, and
+// src/lib/page-route-shortcut.ts names this segment when it answers another unknown category with the file.
+export const NOT_FOUND_PAGE_PATH = "/heyclaude-not-found-page";
 const FLOOR = 500; // far fewer pages than the registry holds means the crawl failed, not that the site shrank
 const PER_ORIGIN = 2; // in flight per workerd: one renders while the next request is parsed
 
@@ -326,7 +329,7 @@ async function main() {
 
   // The not-found page, for the scanner probes src/server.ts answers from the static assets (/404).
   if (shardIndex === 0 && !(await exists(join(clientDir, "404.html")))) {
-    const response = await fetch(new URL("/heyclaude-not-found-page", origin), {
+    const response = await fetch(new URL(NOT_FOUND_PAGE_PATH, origin), {
       redirect: "manual",
     });
     const body = Buffer.from(await response.arrayBuffer());

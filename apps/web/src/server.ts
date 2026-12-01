@@ -7,6 +7,11 @@ import { withEdgeCache } from "./lib/edge-cache";
 import { renderErrorPage } from "./lib/error-page";
 import { isProbePath } from "./lib/probe-path-lib";
 import { applyEdgeCacheHeaders, applySecurityHeaders } from "./lib/security-headers";
+import {
+  categoryNotFoundHtml,
+  pageRouteShortcut,
+  type PageRouteData,
+} from "./lib/page-route-shortcut";
 import { planServerRoute, runServerRoute, type RouteMatcher } from "./lib/server-route-dispatch";
 
 type ServerEntry = {
@@ -62,6 +67,82 @@ async function directServerRoute(request: Request): Promise<Response | null> {
   return plan ? runServerRoute(plan, request) : null;
 }
 
+// What the /$category and /$category/$slug loaders read, for the answers src/lib/page-route-shortcut.ts gives without
+// a render.
+let pageRouteDataPromise: Promise<PageRouteData> | undefined;
+
+function getPageRouteData(): Promise<PageRouteData> {
+  if (!pageRouteDataPromise) {
+    pageRouteDataPromise = Promise.all([
+      import("./types/registry"),
+      import("./data/search"),
+      import("./lib/entry-redirects"),
+    ]).then(
+      ([{ CATEGORIES }, { getEntry }, { getEntryRedirectTarget }]) => {
+        const categoryIds = new Set<string>(CATEGORIES.map((category) => category.id));
+        return {
+          isCategory: (id) => categoryIds.has(id),
+          redirectTarget: getEntryRedirectTarget,
+          entry: getEntry,
+        };
+      },
+      (error: unknown) => {
+        pageRouteDataPromise = undefined;
+        throw error;
+      },
+    );
+  }
+  return pageRouteDataPromise;
+}
+
+// An unknown one-segment path gets the category not-found page from the static assets, and a two-segment path the
+// legacy route's 301, neither rendered (src/lib/page-route-shortcut.ts). Null leaves the request to TanStack.
+async function pageShortcutResponse(request: Request, env: unknown): Promise<Response | null> {
+  let shortcut;
+  try {
+    const [router, data] = await Promise.all([getRouteMatcher(), getPageRouteData()]);
+    shortcut = pageRouteShortcut(router, request, data);
+  } catch {
+    return null;
+  }
+  if (!shortcut) return null;
+  if (shortcut.kind === "not-found") return categoryNotFound(request, env, shortcut.category);
+  return withSecurityHeaders(
+    new Response(null, { status: 301, headers: { location: shortcut.location } }),
+    request,
+  );
+}
+
+// The category not-found page for an unknown category, made from the prerendered 404.html as TanStack would render
+// it (src/lib/page-route-shortcut.ts), with the status and type the render has. Null (TanStack renders it) when there
+// is no such file to make it from: a dev server, the prerender itself.
+async function categoryNotFound(
+  request: Request,
+  env: unknown,
+  category: string,
+): Promise<Response | null> {
+  const assets = assetsBinding(request, env);
+  if (!assets) return null;
+  try {
+    const page = await assets.fetch(new Request(new URL("/404", request.url)));
+    if (!page.ok) {
+      await page.body?.cancel();
+      return null;
+    }
+    const html = categoryNotFoundHtml(await page.text(), category);
+    if (html === null) return null;
+    return withSecurityHeaders(
+      new Response(request.method === "HEAD" ? null : html, {
+        status: 404,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+      request,
+    );
+  } catch {
+    return null;
+  }
+}
+
 // plugins/warm-ssr.ts hands this service one request object while the Worker starts, so the TanStack server entry,
 // the router's module graph (route tree, registry data modules) and the normalized registry are built as startup
 // work (Workers allow 1 s of it) instead of inside the first request an isolate serves (Workers Free allow 10 ms of
@@ -74,10 +155,11 @@ function isWarmup(request: Request): boolean {
 }
 
 async function warmServerModules(): Promise<Response> {
-  const [, router, registry] = await Promise.all([
+  const [, router, registry, pageData] = await Promise.all([
     getServerEntry(),
     getRouteMatcher(),
     import("./data/entries"),
+    getPageRouteData(),
     // The MCP server's modules and its first requests, likewise startup work (src/lib/mcp-server-modules.server.ts).
     // The registry-wide artifacts are parsed into the shared cache first (src/lib/registry-bundled-artifacts.server.ts),
     // so the MCP warm-up can also run one search over them.
@@ -104,6 +186,7 @@ async function warmServerModules(): Promise<Response> {
     new Request("https://heyclau.de/api/mcp", { method: "POST" }),
     SERVER_FN_BASE,
   );
+  pageRouteShortcut(router, new Request("https://heyclau.de/heyclaude-warmup/entry"), pageData);
   return new Response(null, { status: 204 });
 }
 
@@ -115,12 +198,22 @@ type AssetsBinding = { fetch: (request: Request) => Promise<Response> };
 async function probeNotFound(request: Request, env: unknown): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   if (!isProbePath(new URL(request.url).pathname)) return null;
-  let body: BodyInit | null = "Not found";
-  let type = "text/plain; charset=utf-8";
+  return staticNotFound(request, env);
+}
+
+// The prerendered not-found page with a 404 (plain text when the assets have none: a dev server, the prerender).
+function assetsBinding(request: Request, env: unknown): AssetsBinding | undefined {
   // Nitro hands the request on without `env`; the bindings ride on the request (augmentReq).
   const bindings =
     env ?? (request as { runtime?: { cloudflare?: { env?: unknown } } }).runtime?.cloudflare?.env;
   const assets = (bindings as { ASSETS?: AssetsBinding } | null | undefined)?.ASSETS;
+  return typeof assets?.fetch === "function" ? assets : undefined;
+}
+
+async function staticNotFound(request: Request, env: unknown): Promise<Response> {
+  let body: BodyInit | null = "Not found";
+  let type = "text/plain; charset=utf-8";
+  const assets = assetsBinding(request, env);
   if (assets) {
     try {
       const page = await assets.fetch(new Request(new URL("/404", request.url)));
@@ -180,6 +273,8 @@ export default {
     // Best-effort AI-citation signal tap (crawler hits + AI-referral landings). Synchronous,
     // never throws, no-ops without the AI_SIGNALS Analytics Engine binding.
     logAiSignals(request, env);
+    const shortcut = await pageShortcutResponse(request, env);
+    if (shortcut) return shortcut;
     // What the edge cache policy marks shareable is served from the colo's cache
     // without rendering again (lib/edge-cache.ts).
     return withEdgeCache(request, ctx, () =>
