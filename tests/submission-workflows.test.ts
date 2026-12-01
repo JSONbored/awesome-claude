@@ -357,19 +357,12 @@ describe("submission automation workflows", () => {
     expect(source).toContain("enabled: true");
   });
 
-  it("keeps import PR generation out of public issue workflows and gate bindings", () => {
+  it("keeps import PR generation out of public issue workflows", () => {
     expect(
       fs.existsSync(
         path.join(repoRoot, ".github/workflows/submission-import-pr.yml"),
       ),
     ).toBe(false);
-    const gateConfig = fs.readFileSync(
-      path.join(repoRoot, "apps/submission-gate/wrangler.jsonc"),
-      "utf8",
-    );
-    expect(gateConfig).not.toContain('"SUBMISSION_IMPORT_QUEUE"');
-    expect(gateConfig).not.toContain('"SUBMISSION_IMPORT_RUNNER"');
-    expect(gateConfig).not.toContain('"containers"');
   });
 
   it("runs trunk check on every pull request against the committed lockfile", () => {

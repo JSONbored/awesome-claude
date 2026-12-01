@@ -39,12 +39,12 @@ public source/depth gate is kept out of the jobs index, sitemap, and
 ## Operator Commands
 
 ```bash
-ADMIN_API_TOKEN=... pnpm jobs:admin health --base-url https://heyclaude-dev.zeronode.workers.dev
-ADMIN_API_TOKEN=... pnpm jobs:admin list --base-url https://heyclaude-dev.zeronode.workers.dev --status pending_review
-ADMIN_API_TOKEN=... pnpm jobs:admin upsert --base-url https://heyclaude-dev.zeronode.workers.dev --file job.json
-ADMIN_API_TOKEN=... pnpm jobs:admin transition --base-url https://heyclaude-dev.zeronode.workers.dev --slug role-slug --action activate
-ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://heyclaude-dev.zeronode.workers.dev --dry-run
-ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://heyclaude-dev.zeronode.workers.dev --apply
+ADMIN_API_TOKEN=... pnpm jobs:admin health --base-url https://heyclau.de
+ADMIN_API_TOKEN=... pnpm jobs:admin list --base-url https://heyclau.de --status pending_review
+ADMIN_API_TOKEN=... pnpm jobs:admin upsert --base-url https://heyclau.de --file job.json
+ADMIN_API_TOKEN=... pnpm jobs:admin transition --base-url https://heyclau.de --slug role-slug --action activate
+ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://heyclau.de --dry-run
+ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://heyclau.de --apply
 ```
 
 `HEYCLAUDE_ADMIN_BASE_URL` may be used instead of `--base-url`.

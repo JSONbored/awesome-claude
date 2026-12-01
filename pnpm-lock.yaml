@@ -64,15 +64,6 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@25.9.1)(@vitest/coverage-v8@4.1.12)(vite@8.1.7(@types/node@25.9.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.0))
 
-  apps/submission-gate:
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: 5.20261129.1
-        version: 5.20261129.1
-      wrangler:
-        specifier: 4.169.0
-        version: 4.169.0(@cloudflare/workers-types@5.20261129.1)(@types/node@25.9.1)(vitest@4.1.12)
-
   apps/web:
     dependencies:
       '@heyclaude/mcp':
@@ -5381,7 +5372,8 @@ snapshots:
   '@cloudflare/workerd-windows-64@1.20261127.1':
     optional: true
 
-  '@cloudflare/workers-types@5.20261129.1': {}
+  '@cloudflare/workers-types@5.20261129.1':
+    optional: true
 
   '@cloudflare/workers-utils@0.58.0(vitest@4.1.12)':
     dependencies:

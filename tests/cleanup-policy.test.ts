@@ -203,15 +203,7 @@ describe("cleanup policy", () => {
       ["PILOT", "_BASE", "_REF"].join(""),
       ["submission", "-gate:deploy:dev"].join(""),
     ];
-    const activeFiles = [
-      "package.json",
-      "apps/submission-gate/package.json",
-      "apps/submission-gate/wrangler.jsonc",
-      "apps/submission-gate/src/constants.ts",
-      "apps/submission-gate/src/github.ts",
-      "apps/submission-gate/src/index.ts",
-      "docs/submission-queue-ops.md",
-    ];
+    const activeFiles = ["package.json", "docs/submission-queue-ops.md"];
 
     for (const relativePath of activeFiles) {
       const source = fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
@@ -222,22 +214,10 @@ describe("cleanup policy", () => {
         ).not.toContain(token);
       }
     }
-
-    const gatePackage = JSON.parse(
-      fs.readFileSync(
-        path.join(repoRoot, "apps/submission-gate/package.json"),
-        "utf8",
-      ),
-    ) as { scripts: Record<string, string> };
-    expect(gatePackage.scripts).not.toHaveProperty("deploy");
-    expect(gatePackage.scripts).not.toHaveProperty("deploy:dev");
-    expect(gatePackage.scripts).not.toHaveProperty("deploy:dry-run");
-    expect(gatePackage.scripts).not.toHaveProperty("deploy:dry-run:dev");
   });
 
   it("keeps retired issue-intake provenance fields out of active source and content", () => {
     const roots = [
-      "apps/submission-gate/src",
       "apps/web/src",
       "content",
       "integrations/raycast/src",

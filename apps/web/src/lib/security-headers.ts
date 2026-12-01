@@ -30,7 +30,6 @@ const connectSrc = Array.from(
       "https://api.github.com",
       "https://img.shields.io",
       "https://challenges.cloudflare.com",
-      "https://submission-gate.heyclau.de",
       urlOrigin(siteConfig.submissionGateUrl),
     ].filter(Boolean),
   ),
