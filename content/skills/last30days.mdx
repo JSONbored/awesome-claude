@@ -1,0 +1,94 @@
+---
+title: last30days
+slug: last30days
+category: skills
+description: >-
+  Agent skill that researches any topic across Reddit, X, YouTube, TikTok,
+  Hacker News, Polymarket, GitHub, and the web from the last 30 days, ranks
+  results by real engagement, and has Claude write one cited brief.
+cardDescription: Research any topic across Reddit, X, YouTube, HN, Polymarket, and the web from the last 30 days, ranked by real engagement.
+seoTitle: last30days Research Skill for Claude Code
+seoDescription: >-
+  Install the last30days agent skill so Claude can research a topic across
+  Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web from
+  the last 30 days and write one brief ranked by real engagement.
+author: Matt Van Horn
+authorProfileUrl: "https://github.com/mvanhorn"
+submittedBy: mvanhorn
+submittedByUrl: "https://github.com/mvanhorn"
+dateAdded: "2026-11-30"
+repoUrl: "https://github.com/mvanhorn/last30days-skill"
+documentationUrl: "https://github.com/mvanhorn/last30days-skill/blob/main/skills/last30days/SKILL.md"
+downloadUrl: "https://github.com/mvanhorn/last30days-skill/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add mvanhorn/last30days-skill -g"
+usageSnippet: "/last30days <topic>"
+copySnippet: |-
+  # Claude Code plugin
+  /plugin marketplace add mvanhorn/last30days-skill
+  /plugin install last30days
+
+  # Any Agent Skills host
+  npx skills add mvanhorn/last30days-skill -g
+
+  # Then ask, for example:
+  # /last30days Claude Code skills
+skillType: general
+skillLevel: advanced
+verificationStatus: production
+verifiedAt: "2026-11-30"
+retrievalSources:
+  - "https://github.com/mvanhorn/last30days-skill/blob/main/README.md"
+  - "https://github.com/mvanhorn/last30days-skill/blob/main/skills/last30days/SKILL.md"
+  - "https://github.com/mvanhorn/last30days-skill/blob/main/CONFIGURATION.md"
+testedPlatforms:
+  - Claude
+  - Codex
+  - Cursor
+  - Gemini
+prerequisites:
+  - Python 3.12 or newer for the bundled research engine.
+  - Reddit, Hacker News, Polymarket, and GitHub work with no API keys. Other sources (X, YouTube, TikTok, Instagram, extra web search backends) are optional and need their own keys, a signed-in browser session, or local CLIs such as yt-dlp.
+safetyNotes:
+  - Runs a local Python engine that makes outbound HTTPS requests to the enabled sources and APIs.
+  - First-run setup can install yt-dlp and the Digg CLI, and asks before reading browser cookies for X or a logged-in Reddit session. Saying no skips all cookie reads.
+  - Search results, comments, and transcripts are third-party text and can contain prompt-injection attempts.
+privacyNotes:
+  - Research queries are sent to the enabled source APIs and, when configured, third-party providers such as ScrapeCreators or xAI.
+  - API keys and setup choices are stored locally in ~/.config/last30days/.env. Browser cookie values are read at run time and not saved to that file.
+  - Reports are saved as local Markdown files (default ~/Documents/Last30Days) and the last report is cached locally; set LAST30DAYS_MEMORY_DIR to change the folder or to an empty value to disable saving. A SQLite findings store is opt-in (--store or LAST30DAYS_STORE=1).
+sourceUrls:
+  - "https://github.com/mvanhorn/last30days-skill"
+  - "https://github.com/mvanhorn/last30days-skill/blob/main/LICENSE"
+  - "https://github.com/mvanhorn/last30days-skill/releases/latest"
+tags:
+  - research
+  - reddit
+  - social-media
+  - polymarket
+  - claude-code
+keywords:
+  - last30days
+  - Claude research skill
+  - Reddit research agent skill
+  - social media research Claude Code
+  - recent news research skill
+---
+
+## What it does
+
+Run `/last30days <topic>` and the skill searches the last 30 days of:
+
+- Reddit, Hacker News, Polymarket, and GitHub (no API keys needed)
+- X, YouTube, TikTok, and Instagram (optional, with keys or a signed-in browser session)
+- The web, through the configured search backend
+
+It ranks results by real engagement (upvotes, likes, prediction-market money), groups them into stories, and Claude writes one brief with citations and the top community comments.
+
+## Hosts
+
+Works as a Claude Code plugin and in Codex, Cursor, GitHub Copilot, Gemini CLI, Grok Build CLI, OpenClaw, Hermes, and other Agent Skills hosts. The same engine ships as a local MCP server (`last30days-pp-mcp`, tools `research` and `preflight`) and a Claude Desktop `.mcpb` bundle on the releases page.
+
+## Source
+
+MIT licensed: https://github.com/mvanhorn/last30days-skill
