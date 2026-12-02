@@ -19,6 +19,7 @@ export {
   clampOgText,
   descriptionLines,
   esc,
+  ogCardKey,
   ogImageUrl,
   renderBadgeSvg,
   renderOgSvg,

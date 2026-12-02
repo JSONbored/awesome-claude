@@ -7,6 +7,8 @@ const searchIndexMock = vi.hoisted(() => ({
 
 vi.mock("@/lib/content.server", () => ({
   getSearchIndex: () => Promise.resolve(searchIndexMock.entries),
+  applySearchSourceRepoSignals: (page: SearchDocument[]) =>
+    Promise.resolve([...page]),
 }));
 
 function makeEntry(slug: string): SearchDocument {
@@ -149,7 +151,8 @@ describe("/api/registry/search", () => {
       {
         ...makeEntry("broad-code-review"),
         title: "Repository Browser",
-        description: "Generic MCP directory page that mentions code review once.",
+        description:
+          "Generic MCP directory page that mentions code review once.",
         tags: ["browser"],
         keywords: ["code"],
       },
@@ -157,7 +160,8 @@ describe("/api/registry/search", () => {
         ...makeEntry("code-review-agent"),
         category: "agents",
         title: "Code Review MCP Server",
-        description: "Review code changes with source-backed repository metadata.",
+        description:
+          "Review code changes with source-backed repository metadata.",
         tags: ["code-review", "pull-request"],
         keywords: ["code-review", "repository review"],
         safetyNotes: ["Runs read-only repository analysis."],
@@ -167,14 +171,16 @@ describe("/api/registry/search", () => {
       {
         ...makeEntry("broad-browser-automation"),
         title: "Automation Notes",
-        description: "A broad note that mentions browser automation in passing.",
+        description:
+          "A broad note that mentions browser automation in passing.",
         tags: ["automation"],
         keywords: ["browser"],
       },
       {
         ...makeEntry("browser-automation-mcp"),
         title: "Playwright Browser Automation MCP Server",
-        description: "Run browser automation and screenshot workflows for Claude Code.",
+        description:
+          "Run browser automation and screenshot workflows for Claude Code.",
         tags: ["browser-automation", "playwright", "web-testing"],
         keywords: ["browser automation", "chrome", "screenshots"],
         safetyNotes: ["Runs browser sessions with reviewed test credentials."],
@@ -184,7 +190,8 @@ describe("/api/registry/search", () => {
       {
         ...makeEntry("broad-safe-mcp"),
         title: "MCP Scratchpad",
-        description: "General safe MCP wording without reviewed trust metadata.",
+        description:
+          "General safe MCP wording without reviewed trust metadata.",
         tags: ["mcp"],
         keywords: ["safe"],
         trustSignals: {
@@ -195,7 +202,8 @@ describe("/api/registry/search", () => {
       {
         ...makeEntry("safe-mcp-review"),
         title: "MCP Security Review Server",
-        description: "Review MCP servers for least privilege before connecting them.",
+        description:
+          "Review MCP servers for least privilege before connecting them.",
         tags: ["mcp", "security", "least-privilege"],
         keywords: ["safe mcp", "mcp security", "trust review"],
         downloadTrust: "first-party",
@@ -260,7 +268,11 @@ describe("/api/registry/search", () => {
 
     const expectations = [
       ["code review", "code-review-agent", "broad-code-review"],
-      ["browser automation", "browser-automation-mcp", "broad-browser-automation"],
+      [
+        "browser automation",
+        "browser-automation-mcp",
+        "broad-browser-automation",
+      ],
       ["safe mcp", "safe-mcp-review", "broad-safe-mcp"],
       ["design skill", "design-system-skill", "broad-design-skill"],
       ["statusline", "context-statusline", "broad-statusline"],
@@ -271,7 +283,8 @@ describe("/api/registry/search", () => {
       const body = await runSearch(query);
       const winner = body.results[0];
       const broadMatch = body.results.find(
-        (entry: SearchDocument & { searchScore?: number }) => entry.slug === broadSlug,
+        (entry: SearchDocument & { searchScore?: number }) =>
+          entry.slug === broadSlug,
       );
 
       expect(body.results.length).toBeLessThanOrEqual(50);

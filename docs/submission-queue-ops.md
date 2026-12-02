@@ -49,38 +49,11 @@ thresholds stay outside the public repo.
 
 ## Cloudflare Gate
 
-The private gate is hosted as a Cloudflare Worker with supporting bindings:
-
-- Production Worker: `heyclaude-submission-gate`.
-- Production domain: `submission-gate.heyclau.de`.
-- Production D1, R2, Queue, and dead-letter Queue resources are the only
-  supported submission-gate runtime moving forward.
-- Worker endpoints for GitHub App auth, draft creation, draft status, GitHub
-  webhooks, and review processing.
-- D1 tables for drafts, PR state, verdict summaries, audit rows, and short-lived
-  encrypted user-token handoff.
-- R2 for raw webhook payload snapshots, draft payloads, and review reports.
-- Queues for review jobs, with dead-letter queues.
-- Durable Objects for per-draft or per-PR locks.
-- D1 `submission_prs` is the durable maintainer review queue. Valid states are
-  `queued`, `validation_pending`, `reviewing`, `merge_pending`, `merged`,
-  `closed`, `manual`, `ignored`, and `error_retryable`.
-- A scheduled Worker sweeper runs every minute and requeues stale
-  `validation_pending`, `merge_pending`, and `error_retryable` rows so missed
-  GitHub check webhooks do not leave PRs stuck.
-
-Provision queues before deploying the Worker. The production environment needs
-`heyclaude-submission-review` and `heyclaude-submission-review-dlq`.
-The review consumer retries three times before the DLQ.
-
-Do not deploy the submission gate from unrelated feature branches. It owns the
-production custom domain.
-
-The GitHub App needs read-only access to Checks and commit statuses so the gate
-can wait for repo-owned source validation before running private review. It
-should subscribe to `pull_request`, `check_run`,
-`check_suite`, and `status` events. Checks write access is not required unless
-the gate later creates its own formal GitHub check run.
+The gate Worker is not deployed, and its code (`apps/submission-gate`) is no
+longer in this repo. With no gate URL configured, the website `/submit` flow
+hands the contributor a single-entry PR draft, and maintainers review content
+PRs directly against the labels, policy matrix and fallback checklist in this
+document.
 
 ## Automation
 
@@ -143,13 +116,6 @@ For accepted content-only MCP PRs with CodeRabbit skipped, preserve the review
 evidence that mattered in the gate comment or PR body: validation checks, source
 reachability, duplicate check, safety/privacy notes, deterministic source hash
 or equivalent provenance, and generated-artifact scope.
-
-## Queue Debugging
-
-Maintainers can inspect non-secret queue state through `GET /queue` with the
-internal bearer secret. The endpoint returns status counts and recent PR queue
-rows, including retry time, attempt count, last public-check summary, and last
-retryable error. Do not expose this endpoint publicly.
 
 ## Legacy Issue Intake
 

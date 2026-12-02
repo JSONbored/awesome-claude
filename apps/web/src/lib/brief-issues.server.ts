@@ -1,4 +1,5 @@
 import { getSiteDb } from "@/lib/db";
+import { lastGood, rememberGood } from "@/lib/last-good";
 import {
   isMissingBriefIssuesInfra,
   parseBriefIssueRow,
@@ -8,6 +9,17 @@ import {
 } from "@/lib/brief-issues-lib";
 
 export type { BriefIssue, BriefIssueRow, BriefIssueStatus };
+
+// The public pages (/brief, /brief/<n>, the sitemap) read published issues. When D1 refuses a query (its daily
+// free-tier read limit, error 7500, or an outage) they show the last issues read (lib/last-good.ts), or none,
+// instead of answering 500; the maintainer and cron paths below still surface every fault.
+function publicReadFailed(reader: string, error: unknown) {
+  if (isMissingBriefIssuesInfra(error)) return;
+  console.warn(
+    `[brief-issues] ${reader} unavailable`,
+    error instanceof Error ? error.message : String(error),
+  );
+}
 
 /**
  * Persist a freshly generated weekly brief as a draft. Idempotent on the
@@ -50,10 +62,10 @@ export async function getLatestPublishedBrief(): Promise<BriefIssue | null> {
       )
       .bind()
       .first<BriefIssueRow>();
-    return parseBriefIssueRow(row);
+    return rememberGood("briefs:latest", parseBriefIssueRow(row));
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return null;
-    throw error;
+    publicReadFailed("getLatestPublishedBrief", error);
+    return lastGood<BriefIssue | null>("briefs:latest") ?? null;
   }
 }
 
@@ -68,10 +80,10 @@ export async function getBriefByNumber(number: number): Promise<BriefIssue | nul
       )
       .bind(number)
       .first<BriefIssueRow>();
-    return parseBriefIssueRow(row);
+    return rememberGood(`briefs:number:${number}`, parseBriefIssueRow(row));
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return null;
-    throw error;
+    publicReadFailed("getBriefByNumber", error);
+    return lastGood<BriefIssue | null>(`briefs:number:${number}`) ?? null;
   }
 }
 
@@ -88,12 +100,15 @@ export async function listPublishedBriefs(limit = 24): Promise<BriefIssue[]> {
       )
       .bind(Math.max(1, Math.min(limit, 100)))
       .all<BriefIssueRow>();
-    return (results ?? [])
-      .map(parseBriefIssueRow)
-      .filter((issue): issue is BriefIssue => issue !== null);
+    return rememberGood(
+      `briefs:list:${limit}`,
+      (results ?? [])
+        .map(parseBriefIssueRow)
+        .filter((issue): issue is BriefIssue => issue !== null),
+    );
   } catch (error) {
-    if (isMissingBriefIssuesInfra(error)) return [];
-    throw error;
+    publicReadFailed("listPublishedBriefs", error);
+    return lastGood<BriefIssue[]>(`briefs:list:${limit}`) ?? [];
   }
 }
 

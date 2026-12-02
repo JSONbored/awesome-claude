@@ -238,7 +238,26 @@ export function renderBadgeSvg(opts: { label?: string; value: string; accent?: s
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-/** Absolute og:image URL pointing at the crawlable /og generator (NOT /api/og, which is disallowed). */
+/**
+ * A stable 16-hex-digit key for an OG card query: two 32-bit FNV-1a hashes over its UTF-16 code units. It names the
+ * card's own path, so the prerender can ship the PNG as a static file (not a security boundary).
+ */
+export function ogCardKey(query: string): string {
+  let first = 0x811c9dc5;
+  let second = 0x050c5d1f;
+  for (let index = 0; index < query.length; index += 1) {
+    const code = query.charCodeAt(index);
+    first = Math.imul(first ^ code, 0x01000193);
+    second = Math.imul(second ^ code, 0x01000193) ^ (second >>> 15);
+  }
+  return `${(first >>> 0).toString(16).padStart(8, "0")}${(second >>> 0).toString(16).padStart(8, "0")}`;
+}
+
+/**
+ * Absolute og:image URL on the crawlable /og namespace (NOT /api/og, which is disallowed). The path is keyed by the
+ * query, so the card a page names is prerendered to that path and served as a static asset; the query stays in the
+ * URL, and the Worker renders from it only for a card no build shipped.
+ */
 export function ogImageUrl(opts: {
   title: string;
   eyebrow?: string;
@@ -249,5 +268,6 @@ export function ogImageUrl(opts: {
   if (opts.eyebrow) params.set("eyebrow", opts.eyebrow);
   if (opts.description) params.set("description", opts.description);
   if (opts.accent) params.set("accent", opts.accent);
-  return absoluteUrl(`/og?${params.toString()}`);
+  const query = params.toString();
+  return absoluteUrl(`/og/p/${ogCardKey(query)}.png?${query}`);
 }

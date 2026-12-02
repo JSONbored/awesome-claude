@@ -23,6 +23,9 @@ lint:
     - linters: [prettier]
       paths:
         - integrations/raycast/raycast-env.d.ts
+        # release-please writes this file (`*` bullets, blank lines after headings) on every MCP release;
+        # prettier would rewrite each release's entries. markdownlint still covers it.
+        - packages/mcp/CHANGELOG.md
         # Author-submitted content (.mdx) is not prettier-governed — markdownlint
         # still covers it. This stops pre-existing content formatting from failing
         # the code `ci` lane (e.g. when a code PR's diff includes content changes)

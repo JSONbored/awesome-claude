@@ -13,10 +13,8 @@
     "pretype-check": "pnpm run generate:artifacts",
     "prepreview": "pnpm run generate:artifacts",
     "predeploy": "pnpm run generate:artifacts",
-    "predeploy:dev": "pnpm run generate:artifacts",
     "predeploy:prod": "pnpm run generate:artifacts",
     "preversions:upload": "pnpm run generate:artifacts",
-    "preversions:upload:dev": "pnpm run generate:artifacts",
     "dev": "vite dev",
     "build": "vite build",
     "type-check": "tsc --noEmit",
@@ -25,16 +23,14 @@
     "db:migrate:remote": "wrangler d1 migrations apply SITE_DB --remote",
     "preview": "vite build && wrangler dev --config wrangler.jsonc",
     "deploy": "pnpm run deploy:prod",
-    "deploy:dev": "vite build && wrangler deploy --config wrangler.jsonc --env dev",
     "deploy:prod": "vite build && wrangler deploy --config wrangler.jsonc --env \"\"",
-    "versions:upload": "vite build && wrangler versions upload --config wrangler.jsonc --env \"\"",
-    "versions:upload:dev": "vite build && wrangler versions upload --config wrangler.jsonc --env dev"
+    "versions:upload": "vite build && wrangler versions upload --config wrangler.jsonc --env \"\""
   },
   "dependencies": {
     "@heyclaude/mcp": "workspace:*",
     "@heyclaude/registry": "workspace:*",
     "@hookform/resolvers": "5.4.0",
-    "@modelcontextprotocol/sdk": "1.29.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@radix-ui/react-accordion": "1.2.12",
     "@radix-ui/react-alert-dialog": "1.1.15",
     "@radix-ui/react-aspect-ratio": "1.1.8",
@@ -63,8 +59,8 @@
     "@radix-ui/react-tooltip": "1.2.8",
     "@tanstack/query-core": "5.100.14",
     "@tanstack/react-query": "5.100.14",
-    "@tanstack/react-router": "1.170.9",
-    "@tanstack/react-start": "1.168.16",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.168.61",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
@@ -78,7 +74,7 @@
     "react-dom": "19.2.6",
     "react-hook-form": "7.76.1",
     "react-resizable-panels": "4.11.2",
-    "sanitize-html": "2.17.4",
+    "sanitize-html": "2.18.2",
     "sonner": "2.0.7",
     "svix": "1.94.0",
     "tailwind-merge": "3.6.0",
@@ -87,7 +83,7 @@
     "vaul": "1.1.2",
     "web-vitals": "^5.3.0",
     "workers-og": "^0.0.27",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
@@ -106,14 +102,14 @@
     "eslint-plugin-react-refresh": "0.5.2",
     "globals": "17.6.0",
     "jiti": "2.7.0",
-    "nitro": "3.0.260429-beta",
+    "nitro": "3.0.261103-rc",
     "node-addon-api": "8.8.0",
     "node-gyp": "12.3.0",
     "prettier": "3.8.3",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.60.0",
-    "vite": "8.0.14",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.1.7",
     "vite-tsconfig-paths": "6.1.1",
-    "wrangler": "4.95.0"
+    "wrangler": "4.169.0"
   }
 }

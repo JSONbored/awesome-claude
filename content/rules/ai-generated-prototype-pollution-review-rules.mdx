@@ -226,12 +226,12 @@ possibly unguarded one.
 
 ## Reference
 
-| Pattern                                          | Risk                                                  | Fix                                                          |
-| ---------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| Recursive `merge(target, source)` with no key filter | `{"__proto__": {...}}` pollutes Object.prototype           | Explicitly skip `__proto__`/`constructor`/`prototype` at every level |
-| `defaultsDeep`-style deep-defaults on user input     | `{"constructor": {"prototype": {...}}}` pollution (CVE-2019-10744 pattern) | Guarded merge helper or a patched, current library version          |
-| Untrusted data stored as `{}`                        | Inherits from `Object.prototype`                            | `Map`/`Set`, or `Object.create(null)`                                |
-| Old deep-merge dependency, never version-checked      | May carry a known, patched prototype-pollution CVE           | Pin/upgrade to a version with the fix, verify via its advisory       |
+| Pattern                                              | Risk                                                                       | Fix                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Recursive `merge(target, source)` with no key filter | `{"__proto__": {...}}` pollutes Object.prototype                           | Explicitly skip `__proto__`/`constructor`/`prototype` at every level |
+| `defaultsDeep`-style deep-defaults on user input     | `{"constructor": {"prototype": {...}}}` pollution (CVE-2019-10744 pattern) | Guarded merge helper or a patched, current library version           |
+| Untrusted data stored as `{}`                        | Inherits from `Object.prototype`                                           | `Map`/`Set`, or `Object.create(null)`                                |
+| Old deep-merge dependency, never version-checked     | May carry a known, patched prototype-pollution CVE                         | Pin/upgrade to a version with the fix, verify via its advisory       |
 
 ## Sources
 

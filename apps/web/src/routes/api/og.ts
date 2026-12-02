@@ -1,7 +1,9 @@
 import { createApiFileRoute } from "@/lib/api/file-route";
 import { ogQuerySchema } from "@/lib/api/contracts";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
+import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { resolveApiOgCardOptions } from "@/lib/og-api-query-lib";
+import { defaultOgCardResponse, ogRendersOnRequest } from "@/lib/og-on-request.server";
 import { renderOgPng } from "@/lib/og-render.server";
 
 /**
@@ -12,7 +14,10 @@ import { renderOgPng } from "@/lib/og-render.server";
  * the image. Scrapers that need a crawlable URL should still use `/og` (robots
  * disallows `/api/*`).
  */
-export const GET = createApiHandler("og.render", async ({ query }) => {
+export const GET = createApiHandler("og.render", async ({ request, query }) => {
+  const cached = await cachedOgCard(request);
+  if (cached) return cached;
+  if (!ogRendersOnRequest()) return defaultOgCardResponse(request);
   const parsed = query as InferApiQuery<typeof ogQuerySchema>;
   const image = await renderOgPng(resolveApiOgCardOptions(parsed));
 
@@ -20,7 +25,7 @@ export const GET = createApiHandler("og.render", async ({ query }) => {
   // cache policy that the stub used (per-query images remain cacheable).
   const headers = new Headers(image.headers);
   headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
-  return new Response(image.body, { status: 200, headers });
+  return keepOgCard(request, new Response(image.body, { status: 200, headers }));
 });
 
 export const Route = createApiFileRoute("/api/og")({

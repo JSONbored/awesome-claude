@@ -1,5 +1,6 @@
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
-import { chunk, inPlaceholders } from "@/lib/d1-batch";
+import { lastGood, rememberGood } from "@/lib/last-good";
+import { chunk, D1_WHOLE_TABLE_KEY_THRESHOLD, inPlaceholders } from "@/lib/d1-batch";
 import {
   getFallbackClientVotes,
   getFallbackVoteCounts,
@@ -28,6 +29,19 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
   const counts: Record<string, number> = {};
   for (const key of keys) counts[key] = 0;
 
+  if (keys.length > D1_WHOLE_TABLE_KEY_THRESHOLD) {
+    const { results } = await db
+      .prepare("SELECT entry_key, upvote_count FROM votes_entries")
+      .bind()
+      .all<{ entry_key: string; upvote_count: number }>();
+    for (const row of results) {
+      if (row.entry_key in counts) counts[row.entry_key] = Number(row.upvote_count ?? 0);
+    }
+    // One kept answer for the whole read: a key apiece would churn the bounded store on every registry-wide read.
+    rememberGood("votes:table", counts);
+    return counts;
+  }
+
   for (const batch of chunk(keys)) {
     const placeholders = inPlaceholders(batch.length);
     const { results } = await db
@@ -40,6 +54,17 @@ export async function queryVoteCounts(db: D1DatabaseLike, keys: string[]) {
     for (const row of results) counts[row.entry_key] = Number(row.upvote_count ?? 0);
   }
 
+  for (const key of keys) rememberGood(`votes:${key}`, counts[key]);
+  return counts;
+}
+
+/** Each key's last vote count read from D1 in this isolate, or 0: what a reader shows while D1 refuses. */
+export function lastGoodVoteCounts(keys: string[]) {
+  const counts = getFallbackVoteCounts(keys);
+  const table = lastGood<Record<string, number>>("votes:table");
+  for (const key of keys) {
+    counts[key] = lastGood<number>(`votes:${key}`) ?? table?.[key] ?? counts[key];
+  }
   return counts;
 }
 
@@ -63,7 +88,7 @@ export async function safeVoteCounts(keys: string[]) {
     }
     return {
       available: false,
-      counts: getFallbackVoteCounts(keys),
+      counts: lastGoodVoteCounts(keys),
     };
   }
 }

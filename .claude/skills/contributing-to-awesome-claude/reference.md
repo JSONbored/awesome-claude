@@ -32,8 +32,8 @@ docs. Read that file if anything below is unclear.
 
 ### 2a. The private HeyClaude submission gate (content PRs)
 
-- Hosted as a Cloudflare Worker (`heyclaude-submission-gate`, production domain
-  `submission-gate.heyclau.de`), **not** part of this public repo's code.
+- Not deployed, and its Worker code is no longer in this repo: until a gate runs,
+  maintainers review content PRs directly by the rules below.
 - Governs **single-file content PRs only** — either opened via the website `/submit` flow
   (which authenticates through GitHub App user auth and creates/updates a user-fork PR) or
   a direct single-entry PR opened manually.
@@ -116,7 +116,6 @@ git diff --check
 ```sh
 pnpm validate:openapi
 pnpm exec vitest run tests/submission-api.test.ts tests/api-contracts.test.ts tests/api-router-security.test.ts
-pnpm exec vitest run tests/submission-gate-worker.test.ts
 pnpm test:submission-pr-first
 pnpm build
 git diff --check
@@ -183,8 +182,7 @@ coverage:
   provider-specific status names directly.
 - **Measure locally with `pnpm test:coverage`** (full Vitest suite, v8 coverage,
   `coverage/lcov.info`). Coverage is scoped to what the node suite actually exercises —
-  the `registry`/`mcp` packages, web `lib`/`data`/`types`, the submission gate, and build
-  scripts. React components/routes are out of scope (not run under the node environment).
+  the `registry`/`mcp` packages, web `lib`/`data`/`types`, and build scripts. React components/routes are out of scope (not run under the node environment).
 
 This is a real, live-verified change from an earlier "informational (report-only)" posture
 — if you find older notes or memory claiming Codecov here is report-only, they are stale;

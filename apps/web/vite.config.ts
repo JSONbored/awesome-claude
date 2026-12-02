@@ -14,6 +14,7 @@ const SERVER_ONLY_STUBS: Record<string, string> = {
     export const getCategorySummaries = fail;
     export const getRegistryChangelog = fail;
     export const getSearchIndex = fail;
+    export const applySearchSourceRepoSignals = fail;
     export const getEntryLlmsText = fail;
     export const isSafeContentPathPart = () => false;
     export const getEntry = fail;
@@ -108,23 +109,22 @@ function serverOnlyClientStubs(): Plugin {
 // but it forwards unknown Nitro options at runtime. This registers the Cloudflare
 // scheduled Worker plugin without changing the wrapper package.
 // All scheduled Worker plugins must be listed explicitly — Nitro does NOT
-// auto-discover plugins/**, so an unlisted plugin silently never runs. Each
-// plugin gates on its own cron string, so registering all three is safe.
+// auto-discover plugins/**, so an unlisted plugin silently never runs. The
+// registry-wide jobs run in GitHub Actions (.github/workflows/scheduled-jobs.yml);
+// warm-ssr.ts evaluates the SSR modules while the Worker starts.
 const nitroOptions = {
-  plugins: [
-    "./plugins/source-repo-signals-scheduled.ts",
-    "./plugins/newsletter-digest-scheduled.ts",
-    "./plugins/indexnow-scheduled.ts",
-  ],
+  plugins: ["./plugins/warm-ssr.ts", "./plugins/newsletter-digest-scheduled.ts"],
 } as unknown as true;
+
+const tanstackStartOptions = {
+  autoCodeSplitting: true,
+  // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+  // nitro/vite builds from this
+  server: { entry: "server" },
+};
 
 export default defineConfig({
   plugins: [serverOnlyClientStubs()],
   nitro: nitroOptions,
-  tanstackStart: {
-    autoCodeSplitting: true,
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
+  tanstackStart: tanstackStartOptions,
 });

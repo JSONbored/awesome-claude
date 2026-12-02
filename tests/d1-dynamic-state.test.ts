@@ -529,7 +529,7 @@ describe("D1 dynamic state helpers", () => {
     });
   });
 
-  it("uses runtime SITE_DB for safe vote counts and fails closed on unexpected D1 errors", async () => {
+  it("uses runtime SITE_DB for safe vote counts and answers the last good counts on unexpected D1 errors", async () => {
     const db = new FakeD1();
     db.voteCounts.set("mcp:example-server", 7);
     db.intentEventRows = [
@@ -570,9 +570,10 @@ describe("D1 dynamic state helpers", () => {
         },
       },
     };
+    // A refused read answers the last counts read (lib/last-good.ts), flagged unavailable.
     await expect(safeVoteCounts(["mcp:example-server"])).resolves.toEqual({
       available: false,
-      counts: { "mcp:example-server": 0 },
+      counts: { "mcp:example-server": 7 },
     });
     expect(warn).toHaveBeenCalledWith(
       "[votes] failed to read counts",

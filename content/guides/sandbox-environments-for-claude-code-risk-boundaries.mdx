@@ -157,7 +157,7 @@ Because the default read policy still exposes credentials, block them in your pr
 ## Risk Boundary Matrix (example)
 
 | Tier | Sandbox | Network | Writes | Worktree |
-|------|---------|---------|--------|----------|
+| ------ | --------- | --------- | -------- | ---------- |
 | A explore | enabled | deny default | workspace only | optional |
 | B dev | enabled | package APIs | workspace + tmp | recommended |
 | C automation | enabled + fail closed | reviewed allowlist | workspace + artifacts | required |

@@ -101,6 +101,17 @@ Do not run generation or commit build output for one-file content submissions.
 The website, API, Raycast, LLM, MCP, and route artifacts are generated during
 CI/build/deploy from the accepted source content.
 
+Every pull request, content submissions included, also runs `trunk check` on the
+lines it changes (markdownlint, prettier, yamllint, osv-scanner and the other
+linters in `.trunk/trunk.yaml`). If it fails, install Trunk once and fix the
+findings on your branch:
+
+```sh
+curl https://get.trunk.io -fsSL | bash
+trunk fmt    # applies the formatting fixes
+trunk check  # lists what is left to fix by hand
+```
+
 For platform, package, API, MCP, Raycast, or maintainer artifact work, run the
 focused checks that match the changed surface:
 
