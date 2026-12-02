@@ -131,6 +131,32 @@ export function publicHttpUrlHref(value) {
 }
 
 /**
+ * A GitHub login: letters, digits and single hyphens, at most 39 characters,
+ * never starting with a hyphen, optionally followed by an app's `[bot]` suffix.
+ *
+ * GitHub refuses a leading hyphen and two hyphens in a row, and so does this
+ * pattern. It accepts one trailing hyphen: GitHub no longer issues such names,
+ * but accounts created before that rule keep them (for example `escott-`), and
+ * rejecting one rejects a real person's provenance.
+ */
+export const GITHUB_LOGIN_PATTERN =
+  /^(?=[A-Za-z0-9-]{1,39}(?:\[bot\])?$)[A-Za-z0-9](?:-?[A-Za-z0-9])*-?(?:\[bot\])?$/;
+
+/**
+ * Return true when a value (optionally prefixed with `@`) is a GitHub login.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function isGitHubLogin(value) {
+  return GITHUB_LOGIN_PATTERN.test(
+    String(value ?? "")
+      .trim()
+      .replace(/^@/, ""),
+  );
+}
+
+/**
  * Return true for a single-segment GitHub profile URL without embedded userinfo.
  *
  * The single path segment must be a real account name, not a GitHub product

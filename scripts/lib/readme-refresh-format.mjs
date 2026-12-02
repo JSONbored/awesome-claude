@@ -2,9 +2,9 @@
 // escaping README text and normalizing/linking GitHub handles, repos and PRs.
 // Split out so they can be unit-tested without git or filesystem access.
 
+import { GITHUB_LOGIN_PATTERN as githubLoginPattern } from "@heyclaude/registry/source-url";
+
 const githubUrlPrefix = "https://github.com/";
-const githubLoginPattern =
-  /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?:\[bot\])?$/;
 const repositoryPattern = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 /** Escape a value for inline README markdown (and neutralize @/# mentions). */

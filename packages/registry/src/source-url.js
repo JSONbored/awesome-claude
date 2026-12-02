@@ -6,10 +6,12 @@
  */
 export {
   canonicalizeSourceUrl,
+  GITHUB_LOGIN_PATTERN,
   hasAffiliateParam,
   hasAffiliatePath,
   hasEmbeddedUrlUserinfo,
   isAffiliateParam,
+  isGitHubLogin,
   isLikelyAffiliateUrl,
   isPublicGitHubHostUrl,
   isPublicGitHubProfileUrl,
