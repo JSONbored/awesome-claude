@@ -110,8 +110,9 @@ jobs:
           python3 -c 'import json; print("assets:", json.load(open("dist/server/wrangler.json")).get("assets"))'
           # --local-upstream: the Worker sees https://heyclau.de as its own origin, so the feeds and llms.txt that
           # build links from the request, and the pages that name their images, render on the production origin.
+          # OG_RENDER_ON_REQUEST: the prerender is what renders the static OG cards; production renders none.
           pnpm exec wrangler dev --config dist/server/wrangler.json --local --ip 127.0.0.1 --port 8787 \
-            --local-upstream heyclau.de --upstream-protocol https \
+            --local-upstream heyclau.de --upstream-protocol https --var OG_RENDER_ON_REQUEST:1 \
             > "$RUNNER_TEMP/wrangler-dev.log" 2>&1 &
           dev=$!
           for _ in $(seq 1 90); do

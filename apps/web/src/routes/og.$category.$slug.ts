@@ -4,6 +4,7 @@ import { categoryAccent } from "@/lib/og-image";
 import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { ogEntryCardFields } from "@/lib/og-entry-card-lib";
 import { maybeOgRateLimitedResponse } from "@/lib/og-rate-limit-lib";
+import { defaultOgCardResponse, ogRendersOnRequest } from "@/lib/og-on-request.server";
 import { renderOgPng } from "@/lib/og-render.server";
 
 /**
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/og/$category/$slug")({
       GET: async ({ request, params }) => {
         const cached = await cachedOgCard(request);
         if (cached) return cached;
+        // An entry's card is prerendered at this path, so a request that reaches the Worker names no built card.
+        if (!ogRendersOnRequest()) return defaultOgCardResponse(request);
         // Same expensive Satori path as /api/og — enforce the same ceiling (#5452).
         const limited = await maybeOgRateLimitedResponse(request);
         if (limited) return limited;
