@@ -48,11 +48,14 @@ const data: PageRouteData = {
   entry: (category, slug) => entries.get(`${category}/${slug}`),
 };
 
+const SERVER_FN_BASE = "/_serverFn/";
+
 const shortcut = (path: string, method = "GET") =>
   pageRouteShortcut(
     router,
     new Request(`https://heyclau.de${path}`, { method }),
     data,
+    SERVER_FN_BASE,
   );
 
 describe("pageRouteShortcut", () => {
@@ -113,6 +116,12 @@ describe("pageRouteShortcut", () => {
       ["/a/b/c", "GET"],
       ["/a%20b/c", "GET"],
       ["//auth.json", "GET"],
+      // A server function call, which TanStack answers before routing: it matches /$category/$slug.
+      [
+        "/_serverFn/03287bffa6a47d2f15459c845485e643ec4d91ea060b9e0041f6170e47213f61",
+        "GET",
+      ],
+      ["/_serverFn/abc?payload=%7B%7D", "GET"],
     ] as const) {
       expect(shortcut(path, method), `${method} ${path}`).toBeNull();
     }
@@ -122,6 +131,7 @@ describe("pageRouteShortcut", () => {
         rewritten,
         new Request("https://heyclau.de/auth.json"),
         data,
+        SERVER_FN_BASE,
       ),
     ).toBeNull();
     const broken: PageRouteData = {
@@ -135,6 +145,7 @@ describe("pageRouteShortcut", () => {
         router,
         new Request("https://heyclau.de/foo/bar"),
         broken,
+        SERVER_FN_BASE,
       ),
     ).toBeNull();
   });

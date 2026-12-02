@@ -13,8 +13,8 @@
 //   give, and the page hydrates the same;
 // - /$category/$slug: a 301 to the surviving entry of a consolidated one, else to the entry's page, else to /browse,
 //   the query dropped, as the loader's redirect() does.
-// Anything else (another route, a trailing slash, a parameter that would need encoding, a method other than GET and
-// HEAD) is left to TanStack.
+// Anything else (a server function call, another route, a trailing slash, a parameter that would need encoding, a
+// method other than GET and HEAD) is left to TanStack.
 import { getNormalizedURL } from "@tanstack/react-router/ssr/server";
 
 import type { RouteMatcher } from "./server-route-dispatch";
@@ -46,6 +46,7 @@ export function pageRouteShortcut(
   router: RouteMatcher,
   request: Request,
   data: PageRouteData,
+  serverFnBase: string,
 ): PageRouteShortcut | null {
   try {
     if (request.method !== "GET" && request.method !== "HEAD") return null;
@@ -53,6 +54,9 @@ export function pageRouteShortcut(
     const { url, handledProtocolRelativeURL } = getNormalizedURL(request.url);
     if (handledProtocolRelativeURL) return null;
     const pathname = url.pathname;
+    // TanStack answers a server function call before it routes the path, and /_serverFn/<id> would otherwise match
+    // /$category/$slug.
+    if (!serverFnBase || pathname.startsWith(serverFnBase)) return null;
     if (pathname.length > 1 && pathname.endsWith("/")) return null;
     const [, params, found] = router.getMatchedRoutes(pathname);
     if (!found || params["**"] !== undefined) return null;
