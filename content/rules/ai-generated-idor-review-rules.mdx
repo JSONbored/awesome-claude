@@ -226,13 +226,13 @@ parallel, and possibly inconsistent one.
 
 ## Reference
 
-| Pattern                                   | Risk                                              | Fix                                                    |
-| ------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------- |
-| `Model.find(params[:id])`                  | Returns any object regardless of owner            | `current_user.models.find(params[:id])`                 |
-| `user_id` read from request body           | Client chooses whose data is affected             | Derive user from server-side session/auth               |
-| Check only on the `GET` handler            | Update/delete/export siblings stay unauthorized   | Enforce the same check on every verb for the object     |
-| Sequential numeric ID as the only barrier  | Trivially enumerable                              | Non-guessable ID plus a real authorization check         |
-| Ad hoc inline permission check             | Diverges from and can miss the shared policy      | Route through the existing authorization middleware      |
+| Pattern                                   | Risk                                            | Fix                                                 |
+| ----------------------------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| `Model.find(params[:id])`                 | Returns any object regardless of owner          | `current_user.models.find(params[:id])`             |
+| `user_id` read from request body          | Client chooses whose data is affected           | Derive user from server-side session/auth           |
+| Check only on the `GET` handler           | Update/delete/export siblings stay unauthorized | Enforce the same check on every verb for the object |
+| Sequential numeric ID as the only barrier | Trivially enumerable                            | Non-guessable ID plus a real authorization check    |
+| Ad hoc inline permission check            | Diverges from and can miss the shared policy    | Route through the existing authorization middleware |
 
 ## Sources
 

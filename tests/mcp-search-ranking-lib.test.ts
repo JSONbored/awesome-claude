@@ -417,3 +417,77 @@ describe("search-ranking-lib ranking and helper fallbacks", () => {
     expect(normalizeRegistryPlatform("MyTool")).toBe("");
   });
 });
+
+describe("prepared entry search text", () => {
+  it("ranks and matches the same entry identically on every query it is reused for", () => {
+    const entry = makeEntry();
+    const first = scoreRegistrySearchEntry(entry, "browser");
+    expect(scoreRegistrySearchEntry(entry, "browser")).toEqual(first);
+    expect(matchesRegistryQuery(entry, "browser")).toBe(true);
+    expect(matchesRegistryQuery(entry, "no-such-term-xyz")).toBe(false);
+    // A different object with other text is prepared on its own, not served another entry's text.
+    const other = makeEntry({
+      slug: "db-helper",
+      title: "Database Helper",
+      description: "Queries Postgres.",
+      tags: ["database"],
+      keywords: ["postgres"],
+      installCommand: "npx -y db-helper",
+    });
+    expect(matchesRegistryQuery(other, "browser bridge")).toBe(false);
+    expect(matchesRegistryQuery(other, "database")).toBe(true);
+  });
+});
+
+describe("search fast paths keep the same answers", () => {
+  it("matches a short candidate only at a word start and a longer one anywhere in the text", () => {
+    const entry = makeEntry({
+      title: "ESLint Helper",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    expect(matchesRegistryQuery(entry, "lint")).toBe(true);
+    expect(matchesRegistryQuery(entry, "he")).toBe(true);
+    expect(matchesRegistryQuery(entry, "nt")).toBe(false);
+    // Asked again of the same entry object, the kept answers are the same.
+    expect(matchesRegistryQuery(entry, "lint")).toBe(true);
+    expect(matchesRegistryQuery(entry, "nt")).toBe(false);
+  });
+
+  it("orders a ranked item's reasons when read, equal to the entry's own score", () => {
+    const entries = [
+      makeEntry({ slug: "one", title: "Browser Bridge" }),
+      makeEntry({ slug: "two", title: "Bridge Tools" }),
+    ];
+    const ranked = rankRegistrySearchEntries(entries, "browser bridge");
+    for (const item of ranked) {
+      const expected = scoreRegistrySearchEntry(item.entry, "browser bridge");
+      expect(item.score).toBe(expected.score);
+      expect(item.reasons).toEqual(expected.reasons);
+      expect(JSON.parse(JSON.stringify(item)).reasons).toEqual(
+        expected.reasons,
+      );
+    }
+  });
+
+  it("gives a word-start match its prefix point and a mid-word match none", () => {
+    const prefix = makeEntry({
+      slug: "p",
+      title: "Lint Runner",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    const midWord = makeEntry({
+      slug: "m",
+      title: "ESLint Runner",
+      description: "",
+      tags: [],
+      keywords: [],
+    });
+    const prefixScore = scoreRegistrySearchEntry(prefix, "lint").score;
+    const midWordScore = scoreRegistrySearchEntry(midWord, "lint").score;
+    expect(prefixScore - midWordScore).toBe(2);
+  });
+});

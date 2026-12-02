@@ -3,7 +3,7 @@
 // through it `cloudflare-env.server`) into the browser bundle. The client
 // reaches this file via `intent-event-client.ts` for `normalizeIntentEntryKey`.
 import type { D1DatabaseLike } from "@/lib/db";
-import { chunk, inPlaceholders } from "@/lib/d1-batch";
+import { chunk, D1_WHOLE_TABLE_KEY_THRESHOLD, inPlaceholders } from "@/lib/d1-batch";
 
 export const INTENT_EVENT_TYPES = ["copy", "open", "install", "download", "vote"] as const;
 export const INTENT_EVENT_WINDOW_DAYS = 30;
@@ -73,6 +73,23 @@ export async function queryIntentEventCounts(
   const uniqueKeys = [...new Set(keys.filter(Boolean))];
   const counts = getFallbackIntentEventCounts(uniqueKeys);
   if (!uniqueKeys.length) return counts;
+
+  if (uniqueKeys.length > D1_WHOLE_TABLE_KEY_THRESHOLD) {
+    const { results } = await db
+      .prepare(
+        `SELECT entry_key, event_type, COUNT(*) AS count
+         FROM intent_events
+         WHERE created_at >= datetime('now', ?)
+         GROUP BY entry_key, event_type`,
+      )
+      .bind(`-${Math.max(1, windowDays)} days`)
+      .all<IntentEventRow>();
+    for (const row of results || []) {
+      if (!(row.entry_key in counts) || !INTENT_EVENT_TYPES.includes(row.event_type)) continue;
+      counts[row.entry_key][row.event_type] = Number(row.count) || 0;
+    }
+    return counts;
+  }
 
   for (const batch of chunk(uniqueKeys)) {
     const placeholders = inPlaceholders(batch.length);

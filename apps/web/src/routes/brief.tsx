@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
 import { BRIEF_ISSUES, WEEKLY_BRIEF } from "@/data/entries";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
@@ -74,7 +75,20 @@ export const Route = createFileRoute("/brief")({
 const latest = BRIEF_ISSUES[0];
 
 function BriefPage() {
-  const published = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
+  // The page is prerendered without D1, so the browser reads the published issues once more on mount.
+  const [published, setPublished] = useState(loaded);
+  useEffect(() => {
+    let current = true;
+    loadPublishedBriefs()
+      .then((issues) => {
+        if (current) setPublished(issues);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, []);
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
       <Breadcrumbs home items={[{ label: "Weekly Brief" }]} />

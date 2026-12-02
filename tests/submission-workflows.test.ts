@@ -357,19 +357,39 @@ describe("submission automation workflows", () => {
     expect(source).toContain("enabled: true");
   });
 
-  it("keeps import PR generation out of public issue workflows and gate bindings", () => {
+  it("keeps import PR generation out of public issue workflows", () => {
     expect(
       fs.existsSync(
         path.join(repoRoot, ".github/workflows/submission-import-pr.yml"),
       ),
     ).toBe(false);
-    const gateConfig = fs.readFileSync(
-      path.join(repoRoot, "apps/submission-gate/wrangler.jsonc"),
+  });
+
+  it("runs trunk check on every pull request against the committed lockfile", () => {
+    const source = fs.readFileSync(
+      path.join(repoRoot, ".github/workflows/content-validation.yml"),
       "utf8",
     );
-    expect(gateConfig).not.toContain('"SUBMISSION_IMPORT_QUEUE"');
-    expect(gateConfig).not.toContain('"SUBMISSION_IMPORT_RUNNER"');
-    expect(gateConfig).not.toContain('"containers"');
+    const worktreeBlock =
+      source.match(
+        /\n  validate-worktree:[\s\S]*?\n  validate-content-category:/,
+      )?.[0] || "";
+    const ciBlock =
+      source.match(/\n  validate-ci:[\s\S]*?\n  validate-worktree:/)?.[0] || "";
+
+    // validate-worktree has no `if`, so it runs on every pull request, content submissions included.
+    expect(worktreeBlock).toContain("needs: classify-pr\n    runs-on:");
+    expect(worktreeBlock).toContain('trunk check --ci --upstream "$BASE_SHA"');
+    expect(worktreeBlock).toContain("trunk check --ci --all");
+    expect(worktreeBlock).toContain("trunk fmt");
+    expect(worktreeBlock).toContain("grep -qx -- '---' pnpm-lock.yaml");
+    // An install rewrites pnpm-lock.yaml in CI (pnpm 11 puts its own YAML document first) and osv-scanner reads
+    // only a lockfile's first document, so nothing may install before Trunk in this job.
+    expect(worktreeBlock).not.toMatch(
+      /^\s+(?:run:\s+)?(?:pnpm install|npm ci)\b|pnpm\/action-setup/m,
+    );
+    expect(ciBlock).toContain("pnpm install --frozen-lockfile");
+    expect(ciBlock).not.toContain("trunk check");
   });
 
   it("requires preview artifact validation before pull requests can merge", () => {
@@ -938,6 +958,26 @@ scriptBody: |-
         expect.objectContaining({ id: "missing_privacy_notes" }),
       ]),
     );
+  });
+
+  it("checks out full history in every workflow that builds the registry", () => {
+    // The registry build dates each entry's contentUpdatedAt from `git log -- content`; a shallow clone dates every
+    // file to the head commit, so IndexNow and the Weekly Brief would treat the whole catalog as changed. Reach: any
+    // workflow file that runs `generate:registry` (a floor; the build's other callers are covered by their own tests).
+    const workflowsDir = path.join(repoRoot, ".github/workflows");
+    const builders = fs
+      .readdirSync(workflowsDir)
+      .filter((name) => /\.ya?ml$/.test(name))
+      .map((name) => ({
+        name,
+        source: fs.readFileSync(path.join(workflowsDir, name), "utf8"),
+      }))
+      .filter(({ source }) => source.includes("generate:registry"));
+
+    expect(builders.map(({ name }) => name)).toContain("scheduled-jobs.yml");
+    for (const { name, source } of builders) {
+      expect(source, name).toContain("fetch-depth: 0");
+    }
   });
 
   it("uses generated README refresh body metadata instead of a static PR body", () => {

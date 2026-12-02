@@ -65,10 +65,10 @@ This guide covers those three mechanisms and the decision that comes before them
 
 Before adding directories, pick your launch point. Where you run `claude` determines which files Claude can touch without a grant and which `CLAUDE.md` files load at startup.
 
-| Start from      | File access                            | CLAUDE.md loaded at launch                              | Use when                                   |
-| :-------------- | :------------------------------------- | :----------------------------------------------------- | :----------------------------------------- |
-| Repository root | Every file in the tree                 | Root only; subdirectory files load on demand           | Tasks span multiple packages or subsystems |
-| A subdirectory  | That subtree only, until you grant more | That directory's plus every ancestor's                 | Work is scoped to one package or subsystem |
+| Start from      | File access                             | CLAUDE.md loaded at launch                   | Use when                                   |
+| :-------------- | :-------------------------------------- | :------------------------------------------- | :----------------------------------------- |
+| Repository root | Every file in the tree                  | Root only; subdirectory files load on demand | Tasks span multiple packages or subsystems |
+| A subdirectory  | That subtree only, until you grant more | That directory's plus every ancestor's       | Work is scoped to one package or subsystem |
 
 If you start from the repository root of a single large tree, Claude already reaches every file and you do not need to add directories. The mechanisms below matter when you start from a subdirectory, or when a task spans separate checkouts.
 
@@ -125,11 +125,11 @@ Unlike `--add-dir`, the `additionalDirectories` setting grants **file access onl
 
 ## Reference: which mechanism loads what
 
-| Added with                             | Scope               | Read/edit access | Loads CLAUDE.md and rules                  | Loads skills |
-| :------------------------------------- | :------------------ | :--------------- | :----------------------------------------- | :----------- |
-| `additionalDirectories` setting        | Committed / local config | Yes         | Never                                      | Never        |
-| `--add-dir` flag                       | One session         | Yes              | Only with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` | Yes          |
-| `/add-dir` command                     | Rest of the session | Yes              | Only with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` | Yes          |
+| Added with                      | Scope                    | Read/edit access | Loads CLAUDE.md and rules                                  | Loads skills |
+| :------------------------------ | :----------------------- | :--------------- | :--------------------------------------------------------- | :----------- |
+| `additionalDirectories` setting | Committed / local config | Yes              | Never                                                      | Never        |
+| `--add-dir` flag                | One session              | Yes              | Only with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` | Yes          |
+| `/add-dir` command              | Rest of the session      | Yes              | Only with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` | Yes          |
 
 Pick based on intent: `additionalDirectories` for stable, team-wide sibling access where you only need files; `--add-dir` / `/add-dir` for one-off access, or when you want the sibling's conventions and skills in context too.
 

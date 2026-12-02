@@ -1,0 +1,138 @@
+---
+title: Transformer.gg MCP Server
+slug: transformer-gg-mcp-server
+category: mcp
+description: >-
+  Find X creators and send sponsored-post offers from Claude through the official
+  hosted Transformer.gg MCP server at transformer.gg/mcp.
+cardDescription: "Official Transformer.gg MCP: find X creators and send sponsored-post offers from Claude."
+seoTitle: "Transformer.gg MCP Server: Sponsored posts on X from Claude"
+seoDescription: "Connect Claude to Transformer.gg to find X creators and send sponsored-post offers. Hosted MCP at transformer.gg/mcp. Free to join."
+author: Transformer.gg
+authorProfileUrl: "https://github.com/NBV-AppFactory"
+submittedBy: jonoringer
+submittedByUrl: "https://github.com/jonoringer"
+dateAdded: "2026-12-01"
+repoUrl: "https://github.com/NBV-AppFactory/transformer-mcp"
+documentationUrl: "https://transformer.gg/docs/mcp.md"
+websiteUrl: "https://transformer.gg"
+retrievalSources:
+  - "https://transformer.gg/docs/mcp.md"
+  - "https://transformer.gg/pricing.md"
+  - "https://transformer.gg/llms.txt"
+  - "https://github.com/NBV-AppFactory/transformer-mcp"
+  - "https://github.com/NBV-AppFactory/transformer-mcp/blob/main/server.json"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=gg.transformer%2Ftransformer"
+installable: true
+installCommand: "claude mcp add --transport http transformer https://transformer.gg/mcp"
+usageSnippet: >-
+  Ask Claude to find X creators who fit a product, send one of them an offer for a
+  single sponsored post, and show the clicks and sales on that offer.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "transformer": {
+        "type": "http",
+        "url": "https://transformer.gg/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "transformer": {
+        "type": "http",
+        "url": "https://transformer.gg/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Transformer.gg account. Joining is free. The first connection opens a browser sign-in, where you choose the brand or creator profile the client may act for."
+  - "Clients without OAuth use an API key as a bearer token instead of the browser sign-in."
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "create_offer, cancel_offer, accept_offer, decline_offer, submit_post, submit_deal_post, pay_offers and report_conversion change the account. Review each one before approving it."
+  - "pay_offers can charge a saved card, or return a checkout link when the charge does not go through."
+  - "The public server at https://transformer.gg/mcp/public does not need a key. It is rate limited and only returns the rate range for one sponsored post on an X account."
+privacyNotes:
+  - "Creator search results, offers, deals and the signed-in profile are returned into the client context."
+  - "The server is hosted by Transformer.gg at transformer.gg/mcp. OAuth does not put an API key in the client config. A bearer API key in the config is a secret."
+tags:
+  - transformer
+  - x
+  - sponsored-posts
+  - marketplace
+  - creators
+keywords:
+  - transformer.gg mcp
+  - transformer.gg mcp server
+  - x creator marketplace mcp
+  - sponsored post mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Transformer.gg** is a marketplace for sponsored posts on X and LinkedIn. Its official remote MCP server is hosted at `https://transformer.gg/mcp` (Streamable HTTP). Sign-in is OAuth. Clients without OAuth send a bearer API key. The official MCP Registry lists it as `gg.transformer/transformer`.
+
+Transformer.gg is part of North Bay Ventures (North Bay Opco I, Inc., Miami, Florida). The founder is Jon Oringer, who founded Shutterstock.
+
+## Key capabilities
+
+Joining is free, and sending an offer is free. There is no subscription and no minimum. Creators get paid the rate they set. Brands pay that rate plus a platform fee of 20% of the brand total. Once the Transformer.gg team confirms the post, the creator's full rate is credited to their balance.
+
+The signed-in server exposes tools for the brand or creator profile the connection acts for:
+
+- **Account**: `whoami`.
+- **Creators**: `search_creators` finds X creators by topic or handle.
+- **Offers**: `create_offer`, `list_offers`, `get_offer`, `accept_offer`, `decline_offer` and `cancel_offer`.
+- **Posts**: `submit_post` and `submit_deal_post` send a post URL for the Transformer.gg team to check.
+- **Sales**: `report_conversion` and `offer_stats`.
+- **Payment**: `pay_offers` pays for accepted offers whose card charge did not go through.
+- **Deals and accounts**: `list_deals`, `list_accounts` and `start_account_verification`.
+
+A second public server at `https://transformer.gg/mcp/public` needs no key. It returns the rate range for one sponsored post on an X account.
+
+The [MCP docs](https://transformer.gg/docs/mcp.md) list each tool. Pricing is on the [pricing page](https://transformer.gg/pricing.md).
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http transformer https://transformer.gg/mcp
+```
+
+Run `/mcp` in Claude Code and sign in to Transformer.gg in the browser when prompted. For a client that cannot open a browser, add the header `Authorization: Bearer $TRANSFORMER_API_KEY`.
+
+### Claude Desktop and claude.ai
+
+Add a custom connector with the URL `https://transformer.gg/mcp`, then approve the Transformer.gg sign-in.
+
+### Other clients
+
+```json
+{
+  "mcpServers": {
+    "transformer": {
+      "type": "http",
+      "url": "https://transformer.gg/mcp"
+    }
+  }
+}
+```
+
+The [public repo](https://github.com/NBV-AppFactory/transformer-mcp) documents the same server.
+
+## Source Verification Notes
+
+Checked on **2026-12-01**:
+
+- `https://transformer.gg/docs/mcp.md` documents the hosted endpoint `https://transformer.gg/mcp`, OAuth sign-in, the bearer API key, and the tool names above.
+- `https://transformer.gg/pricing.md` says joining and sending offers are free, with no subscription and no minimum, and that brands pay the creator's rate plus a platform fee of 20% of the brand total.
+- `https://github.com/NBV-AppFactory/transformer-mcp/blob/main/server.json` names the server `gg.transformer/transformer`, title Transformer.gg, website `https://transformer.gg`, remote `https://transformer.gg/mcp`.
+- `https://registry.modelcontextprotocol.io/v0.1/servers?search=gg.transformer%2Ftransformer` returns that server.
+- `https://transformer.gg/llms.txt` documents the same hosted MCP server and the public endpoint `https://transformer.gg/mcp/public`.

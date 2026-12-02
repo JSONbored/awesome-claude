@@ -15,7 +15,9 @@ function readScriptBody(relativePath: string) {
 }
 
 function writeExecutableTempScript(scriptBody: string) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-statusline-"));
+  const tmpDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "heyclaude-statusline-"),
+  );
   const scriptPath = path.join(tmpDir, "statusline.sh");
   fs.writeFileSync(scriptPath, scriptBody, { encoding: "utf8", mode: 0o700 });
   return { scriptPath, tmpDir };

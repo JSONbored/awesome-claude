@@ -7,8 +7,8 @@
 import {
   matchesRegistryPlatform,
   matchesRegistryQuery,
-  normalizedRegistrySearchText,
   rankRegistrySearchEntries,
+  registrySearchHaystack,
   tokenizeRegistrySearchQuery,
 } from "./search-ranking.js";
 
@@ -21,7 +21,7 @@ export function searchTokens(query) {
 }
 
 export function entrySearchText(entry) {
-  return normalizedRegistrySearchText(entry);
+  return registrySearchHaystack(entry);
 }
 
 export function rankSearchEntries(entries, query) {

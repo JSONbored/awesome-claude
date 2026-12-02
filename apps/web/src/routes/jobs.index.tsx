@@ -129,7 +129,7 @@ export const Route = createFileRoute("/jobs/")({
       <h1 className="font-display text-2xl text-ink">Couldn't load jobs</h1>
       <p className="mt-2 text-sm text-ink-muted">
         {safeErrorMessage(
-          error.message,
+          error instanceof Error ? error.message : undefined,
           "We couldn't load the job board right now. Please try again.",
         )}
       </p>

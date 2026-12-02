@@ -4,7 +4,9 @@ import { clampDescription } from "@/lib/seo";
 
 describe("clampDescription", () => {
   it("returns short descriptions unchanged (whitespace collapsed)", () => {
-    expect(clampDescription("A concise description.")).toBe("A concise description.");
+    expect(clampDescription("A concise description.")).toBe(
+      "A concise description.",
+    );
     expect(clampDescription("multi   space\ntext")).toBe("multi space text");
   });
 
@@ -19,6 +21,8 @@ describe("clampDescription", () => {
   });
 
   it("respects a custom max", () => {
-    expect(clampDescription("one two three four five six", 10).length).toBeLessThanOrEqual(10);
+    expect(
+      clampDescription("one two three four five six", 10).length,
+    ).toBeLessThanOrEqual(10);
   });
 });

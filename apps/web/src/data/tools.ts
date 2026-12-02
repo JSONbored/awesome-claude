@@ -1,5 +1,6 @@
 import { ENTRIES } from "@/data/entries";
 import { isPublicGitHubHostUrl } from "@heyclaude/registry/source-url";
+import { lazyArray } from "@/lib/lazy-value";
 import type { CommercialTool, Disclosure, PricingModel } from "@/types/registry";
 
 function pricingModelFor(entry: (typeof ENTRIES)[number]): PricingModel {
@@ -17,26 +18,26 @@ function toolWebsite(entry: (typeof ENTRIES)[number]) {
   return entry.docsUrl || entry.sourceUrl || entry.repoUrl || `/entry/tools/${entry.slug}`;
 }
 
-export const COMMERCIAL_TOOLS: CommercialTool[] = ENTRIES.filter(
-  (entry) => entry.category === "tools",
-).map((entry) => ({
-  slug: entry.slug,
-  name: entry.title,
-  tagline: entry.cardDescription || entry.description,
-  description: entry.description,
-  websiteUrl: toolWebsite(entry),
-  brandName: entry.brandName,
-  brandDomain: entry.brandDomain,
-  brandIconUrl: entry.brandIconUrl,
-  brandAssetSource: entry.brandAssetSource,
-  pricingModel: pricingModelFor(entry),
-  disclosure: disclosureFor(entry),
-  category: entry.tags[0] || "Claude tool",
-  tags: entry.tags,
-  operatingSystem: entry.platforms,
-  dateAdded: entry.dateAdded,
-  featured: entry.trust === "trusted" || entry.source === "first-party",
-}));
+export const COMMERCIAL_TOOLS: CommercialTool[] = lazyArray(() =>
+  ENTRIES.filter((entry) => entry.category === "tools").map((entry) => ({
+    slug: entry.slug,
+    name: entry.title,
+    tagline: entry.cardDescription || entry.description,
+    description: entry.description,
+    websiteUrl: toolWebsite(entry),
+    brandName: entry.brandName,
+    brandDomain: entry.brandDomain,
+    brandIconUrl: entry.brandIconUrl,
+    brandAssetSource: entry.brandAssetSource,
+    pricingModel: pricingModelFor(entry),
+    disclosure: disclosureFor(entry),
+    category: entry.tags[0] || "Claude tool",
+    tags: entry.tags,
+    operatingSystem: entry.platforms,
+    dateAdded: entry.dateAdded,
+    featured: entry.trust === "trusted" || entry.source === "first-party",
+  })),
+);
 
 export function getCommercialTool(slug: string) {
   return COMMERCIAL_TOOLS.find((t) => t.slug === slug);

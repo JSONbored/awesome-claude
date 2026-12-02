@@ -70,7 +70,9 @@ describe("shouldOpenSection", () => {
 
   it("always opens essential setup/safety sections even when deep in the page", () => {
     expect(shouldOpenSection({ index: 7, variant: "warning" })).toBe(true);
-    expect(shouldOpenSection({ index: 7, variant: "prerequisites" })).toBe(true);
+    expect(shouldOpenSection({ index: 7, variant: "prerequisites" })).toBe(
+      true,
+    );
   });
 
   it("still opens quick reference sections", () => {

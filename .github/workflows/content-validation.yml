@@ -28,7 +28,6 @@ jobs:
       mcp: ${{ steps.classify.outputs.mcp }}
       raycast: ${{ steps.classify.outputs.raycast }}
       packages: ${{ steps.classify.outputs.packages }}
-      submission_gate: ${{ steps.classify.outputs.submission_gate }}
       ci: ${{ steps.classify.outputs.ci }}
       docs: ${{ steps.classify.outputs.docs }}
       full: ${{ steps.classify.outputs.full }}
@@ -82,13 +81,6 @@ jobs:
           fi
           if ! grep -q '^changed_files_json=' "$GITHUB_OUTPUT"; then
             echo "changed_files_json=[]" >> "$GITHUB_OUTPUT"
-          fi
-          if ! grep -q '^submission_gate=' "$GITHUB_OUTPUT"; then
-            if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ] && git diff --name-only "$BASE_SHA"...HEAD | grep -Eq '^(apps/submission-gate/.*|tests/submission-gate-.*|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'; then
-              echo "submission_gate=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "submission_gate=false" >> "$GITHUB_OUTPUT"
-            fi
           fi
 
   # Build the registry artifacts ONCE per PR. validate-registry/web/mcp/raycast all consume the SAME
@@ -191,24 +183,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.ci == 'true' }}
         run: git diff --check
 
-      - name: Install Trunk CLI
-        if: ${{ needs.classify-pr.outputs.ci == 'true' }}
-        run: |
-          curl https://get.trunk.io -fsSL | bash -s -- -y
-          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
-
-      - name: Trunk Check
-        if: ${{ needs.classify-pr.outputs.ci == 'true' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
-            trunk check --ci --upstream "$BASE_SHA"
-          else
-            trunk check --ci --all
-          fi
+      # Trunk runs in validate-worktree, on every pull request and before anything installs (see there).
 
   validate-worktree:
     name: validate-worktree
@@ -237,6 +212,60 @@ jobs:
           else
             git diff --check
           fi
+
+      # Trunk checks the committed tree, so this job installs nothing. In CI `pnpm install` rewrites pnpm-lock.yaml:
+      # pnpm 11 puts a YAML document recording itself (packageManagerDependencies: pnpm, @pnpm/exe) ahead of the
+      # lockfile, and osv-scanner reads only a lockfile's first document, so a scan after an install saw pnpm alone.
+      - name: Check pnpm-lock.yaml is one YAML document
+        run: |
+          set -euo pipefail
+          if grep -qx -- '---' pnpm-lock.yaml; then
+            echo "::error file=pnpm-lock.yaml::pnpm-lock.yaml holds more than one YAML document, and osv-scanner (trunk check) reads only the first, so every dependency after it would go unscanned. Regenerate it with the pnpm named in package.json's packageManager (pnpm install --lockfile-only) and commit it without the leading document."
+            exit 1
+          fi
+
+      - name: Cache Trunk tools
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/.cache/trunk
+          key: trunk-${{ runner.os }}-${{ hashFiles('.trunk/trunk.yaml') }}
+
+      - name: Install Trunk CLI
+        run: |
+          curl https://get.trunk.io -fsSL | bash -s -- -y
+          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
+
+      # Pull requests (content submissions included) are held to the lines they change; the weekly run checks every
+      # file. osv-scanner reads osv-scanner.toml beside each lockfile.
+      - name: Trunk Check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -uo pipefail
+          # A failure inside an && list does not stop the shell, so a red check falls through to the message below.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            trunk check --ci --upstream "$BASE_SHA" && exit 0
+          else
+            trunk check --ci --all && exit 0
+          fi
+          {
+            echo "### Trunk found formatting or lint issues"
+            echo
+            echo "On your branch, run:"
+            echo
+            echo '```sh'
+            echo 'curl https://get.trunk.io -fsSL | bash  # once, installs trunk'
+            echo 'trunk fmt                               # applies the formatting fixes'
+            echo 'trunk check                             # lists what is left to fix by hand'
+            echo '```'
+            echo
+            echo "then commit and push. Findings are listed in this step's log above."
+          } >> "$GITHUB_STEP_SUMMARY"
+          # trunk ends its output with a colour reset and no newline; a workflow command must start its own line.
+          echo
+          echo "::error title=Trunk check failed::Run 'trunk fmt' on your branch, then 'trunk check' for what is left to fix by hand, and push (install trunk once with: curl https://get.trunk.io -fsSL | bash). The findings are in this step's log."
+          exit 1
 
   validate-content-category:
     name: validate-content-${{ matrix.category }}
@@ -713,6 +742,12 @@ jobs:
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
         run: rm -rf reports/junit && mkdir -p reports/junit
 
+      # heyclau.de runs on Workers Free with nothing billed: refuse any Wrangler config that needs Workers Paid
+      # or adds a charge. The classifier routes a change to any Wrangler config here.
+      - name: Refuse Workers Paid-only Cloudflare config
+        if: ${{ needs.classify-pr.outputs.web == 'true' }}
+        run: pnpm exec vitest run tests/cloudflare-free-tier.test.ts
+
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
@@ -980,43 +1015,6 @@ jobs:
         if: ${{ needs.classify-pr.outputs.packages == 'true' }}
         run: pnpm scan:packages
 
-  validate-submission-gate:
-    name: validate-submission-gate
-    needs: classify-pr
-    if: ${{ needs.classify-pr.outputs.submission_gate == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    concurrency:
-      group: pr-validate-submission-gate-${{ github.ref }}
-      cancel-in-progress: true
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
-
-      - name: Setup Node.js
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
-        with:
-          node-version: 24.17.0
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Test private submission gate helpers
-        run: pnpm exec vitest run tests/submission-gate-worker.test.ts
-
-      - name: Dry-run submission gate Worker and Container
-        run: pnpm submission-gate:dry-run
-
   validate-pr-preview:
     name: validate-pr-preview
     # Skip on content-ONLY PRs: this job does a full preview DEPLOY and waits up to 600s for the URL —
@@ -1107,7 +1105,6 @@ jobs:
       - validate-mcp
       - validate-raycast
       - validate-packages
-      - validate-submission-gate
       - validate-pr-preview
     if: ${{ always() }}
     runs-on: ubuntu-latest

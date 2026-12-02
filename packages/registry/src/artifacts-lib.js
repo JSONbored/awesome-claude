@@ -1066,13 +1066,18 @@ export function buildRaycastEnvelope(entries) {
 
 export function buildReadOnlyEcosystemFeed(entries, params = {}) {
   const siteUrl = params.siteUrl ?? SITE_URL;
+  // Freshness is scored against the feed's own generatedAt, as the quality
+  // report is: against the wall clock, the same content scored differently
+  // each day and the committed feed drifted from a rebuild of itself.
+  const generatedAt = generatedAtForEntries(entries);
+  const referenceDate = new Date(generatedAt);
   const payload = {
     schemaVersion: REGISTRY_ARTIFACT_SCHEMA_VERSION,
     kind: "ecosystem-feed",
-    generatedAt: generatedAtForEntries(entries),
+    generatedAt,
     count: entries.length,
     entries: entries.map((entry) => {
-      const quality = buildEntryQuality(entry);
+      const quality = buildEntryQuality(entry, referenceDate);
       return {
         key: `${entry.category}:${entry.slug}`,
         category: entry.category,

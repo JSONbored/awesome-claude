@@ -9,7 +9,9 @@ import {
 const SECRET = "test-confirm-secret-please-rotate";
 const NOW = 1_750_000_000_000;
 
-function payload(overrides: Partial<NewsletterConfirmPayload> = {}): NewsletterConfirmPayload {
+function payload(
+  overrides: Partial<NewsletterConfirmPayload> = {},
+): NewsletterConfirmPayload {
   return {
     email: "reader@example.com",
     segments: ["mcp", "agents"],
@@ -37,15 +39,20 @@ describe("newsletter confirm tokens", () => {
 
   it("rejects a token signed with a different secret", async () => {
     const token = await signConfirmToken(SECRET, payload());
-    expect(await verifyConfirmToken("a-different-secret", token, NOW)).toBeNull();
+    expect(
+      await verifyConfirmToken("a-different-secret", token, NOW),
+    ).toBeNull();
   });
 
   it("rejects a tampered payload body", async () => {
     const token = await signConfirmToken(SECRET, payload());
     const [, sig] = token.split(".");
-    const forged = Buffer.from(JSON.stringify(payload({ email: "attacker@evil.com" })))
-      .toString("base64url");
-    expect(await verifyConfirmToken(SECRET, `${forged}.${sig}`, NOW)).toBeNull();
+    const forged = Buffer.from(
+      JSON.stringify(payload({ email: "attacker@evil.com" })),
+    ).toString("base64url");
+    expect(
+      await verifyConfirmToken(SECRET, `${forged}.${sig}`, NOW),
+    ).toBeNull();
   });
 
   it("rejects a tampered signature", async () => {

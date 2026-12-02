@@ -2,5 +2,11 @@
   "printWidth": 100,
   "semi": true,
   "singleQuote": false,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "wrangler.jsonc",
+      "options": { "trailingComma": "none" }
+    }
+  ]
 }

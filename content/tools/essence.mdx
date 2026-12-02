@@ -1,0 +1,56 @@
+---
+title: Essence
+slug: essence
+category: tools
+description: Claude Code hooks and markdown files (a portrait, landscapes, strokes, brushes and a monthly sketchbook) that carry an AI coding agent's identity and work context across sessions. A hook rewrites the portrait and landscapes from the session transcript at compaction and session end.
+cardDescription: Markdown memory of who the agent is and how to work with its person.
+seoTitle: Essence Claude Code agent memory hooks
+seoDescription: Essence is a set of Claude Code hooks and markdown files that carry an AI coding agent's identity and work context across sessions, kept on the owner's machine.
+author: dpdanpittman
+authorProfileUrl: "https://github.com/dpdanpittman"
+dateAdded: "2026-12-01"
+submittedBy: dpdanpittman
+submittedByUrl: "https://github.com/dpdanpittman"
+websiteUrl: "https://essence.mabus.ai"
+repoUrl: "https://github.com/dpdanpittman/essence"
+documentationUrl: "https://github.com/dpdanpittman/essence/blob/main/docs/setup.md"
+pricingModel: open-source
+disclosure: editorial
+applicationCategory: DeveloperApplication
+operatingSystem: Linux
+sourceUrls:
+  - "https://github.com/dpdanpittman/essence"
+  - "https://github.com/dpdanpittman/essence/blob/861a31e6a2e22a1dec90c7f30d38861ef35d9886/install.sh"
+installable: true
+installCommand: "git clone https://github.com/dpdanpittman/essence && cd essence && git checkout 861a31e6a2e22a1dec90c7f30d38861ef35d9886 && ./install.sh"
+prerequisites:
+  - Linux with bash, Python 3.8+, jq, shasum, sha256sum and GNU stat.
+  - The claude command on PATH (the synthesis runs claude -p).
+safetyNotes:
+  - Hooks run on SessionStart, UserPromptSubmit, PreCompact, SessionEnd, Stop and PostToolUse (Write, Edit, MultiEdit). The Stop hook can block a reply that breaks a rule in checks.json.
+  - Synthesis starts a detached claude -p run with Read and Edit tools only, limited to the essence files.
+  - install.sh adds the hook entries to ~/.claude/settings.json after backing it up, and copies the hook scripts to ~/.claude/scripts/. install.sh --uninstall removes them.
+privacyNotes:
+  - Reads Claude Code session transcripts; synthesis sends a text slice of the transcript to Claude through the claude CLI.
+  - All files stay in ~/.claude/essence/ on the owner's machine. No server, database or background service.
+tags:
+  - memory
+  - hooks
+  - claude-code
+  - context
+keywords:
+  - claude code memory
+  - claude code hooks
+  - agent identity
+  - session context
+---
+
+## Editorial notes
+
+Essence gives a Claude Code agent a memory of who it is and how to work with its person. The portrait says who the agent is, a landscape says what is true now in one area of work, a stroke is one procedure, a brush is one ability (a login, a token or a tool), and the sketchbook holds the running notes, one file per month. The SessionStart hook loads the portrait and checks its checksum. A PreCompact and SessionEnd hook updates the portrait and the landscapes from the transcript.
+
+[docs/setup.md](https://github.com/dpdanpittman/essence/blob/main/docs/setup.md) covers requirements, install by hand or with `./install.sh`, the first synthesis, troubleshooting and uninstall. AGPL-3.0.
+
+## Disclosure
+
+Editorial listing submitted by the project author (the repository owner). No paid placement or affiliate link is used.

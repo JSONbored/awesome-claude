@@ -159,10 +159,14 @@ export function rankSearchEntries(
   entries: ReadonlyArray<SearchDocument>,
   query: string,
 ): RankedSearchEntry[] {
-  return rankRegistrySearchEntries(entries, query).map(({ entry, score, reasons }) => ({
-    entry,
-    score,
-    reasons,
+  // Reasons stay lazy (see @heyclaude/mcp's rankRegistrySearchEntries): the answer keeps a page of the ranking, and
+  // ordering every entry's reasons up front was most of a long query's cost.
+  return rankRegistrySearchEntries(entries, query).map((item) => ({
+    entry: item.entry,
+    score: item.score,
+    get reasons() {
+      return item.reasons;
+    },
   }));
 }
 

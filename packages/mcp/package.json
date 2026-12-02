@@ -81,7 +81,7 @@
     "test": "pnpm --dir ../.. exec vitest run tests/mcp-server.test.ts tests/mcp-cli.test.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.29.0",
-    "zod": "4.4.3"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   }
 }

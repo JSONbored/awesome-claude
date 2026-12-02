@@ -1,0 +1,90 @@
+---
+title: Soloknuckle
+slug: soloknuckle
+category: mcp
+description: >-
+  Local production-hygiene MCP server with a secret scanner, command firewall, mutation scoring and flaky-test detection, callable by Claude as JSON verdicts.
+cardDescription: >-
+  Secret scanning, command firewall and quality gates for AI-written code, exposed to Claude as MCP tools.
+seoTitle: Soloknuckle MCP Server for Claude Code
+seoDescription: >-
+  Run local production-hygiene checks and MCP verdicts from Soloknuckle in Claude Code, CI and git hooks.
+author: z99wE
+authorProfileUrl: "https://github.com/z99wE"
+submittedBy: z99wE
+submittedByUrl: "https://github.com/z99wE"
+dateAdded: "2026-11-30"
+submittedAt: "2026-11-30"
+repoUrl: "https://github.com/z99wE/soloknuckle"
+documentationUrl: "https://github.com/z99wE/soloknuckle#readme"
+retrievalSources:
+  - "https://github.com/z99wE/soloknuckle"
+  - "https://www.npmjs.com/package/soloknuckle"
+installable: true
+installCommand: "npx soloknuckle init"
+usageSnippet: "npx soloknuckle check --strict"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "soloknuckle": {
+        "command": "npx",
+        "args": ["-y", "-p", "soloknuckle@1.3.5", "soloknuckle-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "soloknuckle": {
+        "command": "npx",
+        "args": ["-y", "-p", "soloknuckle@1.3.5", "soloknuckle-mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 20 or newer."
+  - "No account or API key is required for the core checks."
+safetyNotes:
+  - "Runs local checks and can block destructive shell commands routed through it; the shell guard is opt-in."
+  - "The MCP server can write only flags.json; review the source before installing."
+privacyNotes:
+  - "Core scanning, scoring and telemetry run locally with no network calls."
+  - "Cloud LLM calls happen only when the user explicitly configures audit or pr with a provider; configuration stays local."
+tags:
+  - mcp
+  - security
+  - guardrails
+  - testing
+  - hooks
+keywords:
+  - Soloknuckle
+  - production hygiene
+  - secret scanning
+  - command firewall
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Soloknuckle is a local production-hygiene layer for AI-assisted development. It scores a project across eight domains and exposes a secret scanner, command firewall, mutation gate and flaky-test detector both as CLI/CI checks and as MCP tools that return machine-readable verdicts.
+
+## Installation
+
+```bash
+npx soloknuckle init
+```
+
+## Source Verification Notes
+
+Verified on 2026-11-30:
+
+- Public repository and README are available at https://github.com/z99wE/soloknuckle.
+- npm package `soloknuckle` is published at version 1.3.5 with `mcpName: io.github.z99wE/soloknuckle`.
+- The server is listed in the official MCP Registry as `io.github.z99wE/soloknuckle`.
+
+## Duplicate Check
+
+No existing entry in `content/mcp/` links to the Soloknuckle repository or npm package.
