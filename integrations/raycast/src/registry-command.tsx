@@ -6,6 +6,7 @@ import {
   Clipboard,
   Color,
   Icon,
+  Keyboard,
   List,
   LocalStorage,
   PopToRootType,
@@ -1021,7 +1022,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                           <Action
                             title="Copy Config"
                             icon={Icon.Code}
-                            shortcut={{ modifiers: ["cmd"], key: "." }}
+                            shortcut={Keyboard.Shortcut.Common.Copy}
                             onAction={() => void copyConfigSnippet(entry)}
                           />
                         ) : null}
@@ -1044,7 +1045,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                         <Action.OpenInBrowser
                           title="Open on HeyClaude"
                           url={webUrl}
-                          shortcut={{ modifiers: ["cmd"], key: "o" }}
+                          shortcut={Keyboard.Shortcut.Common.Open}
                           onOpen={() => void visitItem(entry)}
                         />
                         {entry.documentationUrl ? (
@@ -1134,7 +1135,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                             isFavorite ? "Remove Favorite" : "Add Favorite"
                           }
                           icon={isFavorite ? Icon.StarDisabled : Icon.Star}
-                          shortcut={{ modifiers: ["cmd"], key: "f" }}
+                          shortcut={Keyboard.Shortcut.Common.Pin}
                           onAction={() => void toggleFavorite(entry)}
                         />
                         <Action
@@ -1180,7 +1181,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                         <Action
                           title="Refresh Feed"
                           icon={Icon.ArrowClockwise}
-                          shortcut={{ modifiers: ["cmd"], key: "r" }}
+                          shortcut={Keyboard.Shortcut.Common.Refresh}
                           onAction={() => void refreshEntries(true)}
                         />
                       </ActionPanel.Section>

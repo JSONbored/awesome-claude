@@ -64,7 +64,6 @@ import {
   buildJobMarkdown,
   buildJobSummary,
   buildPostJobUrl,
-  FAVORITE_JOBS_KEY,
   filterJobs,
   isValidRaycastJob,
   jobKey,
@@ -1563,6 +1562,9 @@ describe("Raycast feed helpers", () => {
     ) as {
       preferences?: unknown;
       commands?: { name?: string }[];
+      tools?: { name?: string; functionalities?: string[] }[];
+      resourceProvider?: unknown;
+      ai?: { mcp?: unknown; skills?: unknown; modelProvider?: unknown };
     };
 
     assert.deepEqual(manifest.preferences, [
@@ -1596,6 +1598,16 @@ describe("Raycast feed helpers", () => {
         "get-involved",
       ],
     );
+
+    // The AI surface is HeyClaude's own public read-only MCP server plus a
+    // composer mention search; no tool is exposed to the AI as a callable tool.
+    assert.deepEqual(manifest.ai?.mcp, { url: "https://heyclau.de/api/mcp" });
+    assert.equal(manifest.ai?.modelProvider, undefined);
+    assert.deepEqual(
+      (manifest.tools || []).map((tool) => [tool.name, tool.functionalities]),
+      [["mention-entries", ["AI mention search"]]],
+    );
+    assert.equal(manifest.resourceProvider, "read-entry");
   });
 
   it("loads and refreshes cached jobs without polluting registry cache", async () => {

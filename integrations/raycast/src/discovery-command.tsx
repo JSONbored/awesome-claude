@@ -5,6 +5,7 @@ import {
   Clipboard,
   Color,
   Icon,
+  Keyboard,
   List,
   LocalStorage,
   PopToRootType,
@@ -493,14 +494,14 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                       <Action
                         title="Copy Config"
                         icon={Icon.Code}
-                        shortcut={{ modifiers: ["cmd"], key: "." }}
+                        shortcut={Keyboard.Shortcut.Common.Copy}
                         onAction={() => void copyConfigSnippet(entry)}
                       />
                     ) : null}
                     <Action.OpenInBrowser
                       title="Open on HeyClaude"
                       url={webUrl}
-                      shortcut={{ modifiers: ["cmd"], key: "o" }}
+                      shortcut={Keyboard.Shortcut.Common.Open}
                     />
                     {entry.documentationUrl ? (
                       <Action.OpenInBrowser
@@ -563,7 +564,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                     <Action
                       title={isFavorite ? "Remove Favorite" : "Add Favorite"}
                       icon={isFavorite ? Icon.StarDisabled : Icon.Star}
-                      shortcut={{ modifiers: ["cmd"], key: "f" }}
+                      shortcut={Keyboard.Shortcut.Common.Pin}
                       onAction={() => void toggleFavorite(entry)}
                     />
                   </ActionPanel.Section>
@@ -588,7 +589,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                     <Action
                       title={`Refresh ${options.title}`}
                       icon={Icon.ArrowClockwise}
-                      shortcut={{ modifiers: ["cmd"], key: "r" }}
+                      shortcut={Keyboard.Shortcut.Common.Refresh}
                       onAction={() => void refreshEntries(true)}
                     />
                   </ActionPanel.Section>
