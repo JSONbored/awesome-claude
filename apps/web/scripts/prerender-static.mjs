@@ -296,6 +296,7 @@ async function main() {
       for (const ref of pageAssetRefs(path, text)) assetRefs.add(ref);
       for (const link of pageLinks(text)) linked.add(link);
     }
+    return true;
   }
 
   async function renderAsset(ref, base) {
@@ -397,17 +398,22 @@ async function main() {
   // (/for/zed/tools and /for/aider/tools, which no page links, rendered on the Worker for over 2 s of CPU and answered
   // 503 at the Workers Free limit on 2026-12-01). The platforms are the ones /for links, the categories the registry's;
   // a pair with no entries is the route's 404, which stays on the Worker. Shards split the pairs.
+  // The pairs are split by their place in the full list, which every shard reads alike, before a shard drops the ones
+  // it already rendered: split after, each shard's own crawl moves the indices and a pair can fall to no shard.
   const combos = (await platformCategoryPaths(origin))
-    .filter((path) => !queued.has(path))
-    .filter((_, index) => index % shardCount === shardIndex);
+    .filter((_, index) => index % shardCount === shardIndex)
+    .filter((path) => !queued.has(path));
   const comboCounts = { ...counts };
+  const comboWritten = [];
   await drain(
     combos.map((path) => [path, true]),
-    ([path, expectHtml], base) => render(path, expectHtml, base, true),
+    async ([path, expectHtml], base) => {
+      if (await render(path, expectHtml, base, true)) comboWritten.push(path);
+    },
     counts,
   );
   console.log(
-    `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries`,
+    `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries: ${comboWritten.sort().join(" ")}`,
   );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
