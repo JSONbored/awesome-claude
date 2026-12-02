@@ -296,6 +296,7 @@ async function main() {
       for (const ref of pageAssetRefs(path, text)) assetRefs.add(ref);
       for (const link of pageLinks(text)) linked.add(link);
     }
+    return true;
   }
 
   async function renderAsset(ref, base) {
@@ -403,13 +404,16 @@ async function main() {
     .filter((_, index) => index % shardCount === shardIndex)
     .filter((path) => !queued.has(path));
   const comboCounts = { ...counts };
+  const comboWritten = [];
   await drain(
     combos.map((path) => [path, true]),
-    ([path, expectHtml], base) => render(path, expectHtml, base, true),
+    async ([path, expectHtml], base) => {
+      if (await render(path, expectHtml, base, true)) comboWritten.push(path);
+    },
     counts,
   );
   console.log(
-    `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries`,
+    `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries: ${comboWritten.sort().join(" ")}`,
   );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
