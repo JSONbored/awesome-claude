@@ -9,9 +9,10 @@ overrides:
   '@tanstack/router-core': 1.171.39
   js-yaml@3: ^3.15.2
   js-yaml@4: ^4.3.2
+  cross-spawn@7: ^7.1.2
   typescript: 5.9.3
   vite: 8.1.7
-  ws: 8.21.0
+  ws: 8.23.1
 
 importers:
 
@@ -56,7 +57,7 @@ importers:
         version: 19.2.6(react@19.2.6)
       safety-agent-cli:
         specifier: 0.1.6
-        version: 0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0)
+        version: 0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1)
       tsx:
         specifier: 4.22.3
         version: 4.22.3
@@ -2892,8 +2893,8 @@ packages:
       typescript:
         optional: true
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crossws@0.4.17:
@@ -3603,7 +3604,7 @@ packages:
   isomorphic-ws@5.0.0:
     resolution: {integrity: sha512-muId7Zzn9ywDsyXgTIafTry2sV3nySZeUDe6YedVd1Hvuuep5AsIlqK+XefWpYTyJG5e503F2xIuT2lcU6rCSw==}
     peerDependencies:
-      ws: 8.21.0
+      ws: 8.23.1
 
   istanbul-lib-coverage@3.2.2:
     resolution: {integrity: sha512-O8dpsF+r0WV/8MNRKfnmrtCWhuKjxrq2w+jpzBL5UZKTi2LeVWnWOmWRxFlesJONmc+wLAGvKQZEOanko0LFTg==}
@@ -4908,8 +4909,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -5469,7 +5470,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@daytonaio/sdk@0.138.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0)':
+  '@daytonaio/sdk@0.138.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1)':
     dependencies:
       '@aws-sdk/client-s3': 3.1179.0
       '@aws-sdk/lib-storage': 3.1050.0(@aws-sdk/client-s3@3.1179.0)
@@ -5482,7 +5483,7 @@ snapshots:
       expand-tilde: 2.0.2
       fast-glob: 3.3.3
       form-data: 4.0.6
-      isomorphic-ws: 5.0.0(ws@8.21.0)
+      isomorphic-ws: 5.0.0(ws@8.23.1)
       pathe: 2.0.3
       shell-quote: 1.12.0
       tar: 7.5.24
@@ -5932,7 +5933,7 @@ snapshots:
       ajv-formats: 3.0.1
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.0.8
       express: 5.3.0(supports-color@10.2.2)
@@ -7667,7 +7668,7 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -7947,7 +7948,7 @@ snapshots:
       '@types/estree': 1.0.9
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -8366,9 +8367,9 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-ws@5.0.0(ws@8.21.0):
+  isomorphic-ws@5.0.0(ws@8.23.1):
     dependencies:
-      ws: 8.21.0
+      ws: 8.23.1
 
   istanbul-lib-coverage@3.2.2: {}
 
@@ -8618,7 +8619,7 @@ snapshots:
       sharp: 0.35.5(@types/node@25.9.1)
       undici: 7.30.2
       workerd: 1.20261127.1
-      ws: 8.21.0
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -8962,18 +8963,18 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  safety-agent-cli@0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0):
+  safety-agent-cli@0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1):
     dependencies:
-      safety-agent: 0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0)
+      safety-agent: 0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1)
     transitivePeerDependencies:
       - '@napi-rs/canvas'
       - debug
       - supports-color
       - ws
 
-  safety-agent@0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0):
+  safety-agent@0.1.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1):
     dependencies:
-      '@daytonaio/sdk': 0.138.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.21.0)
+      '@daytonaio/sdk': 0.138.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)(ws@8.23.1)
       ipaddr.js: 2.4.0
       unpdf: 1.6.2
     transitivePeerDependencies:
@@ -9543,7 +9544,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.21.0: {}
+  ws@8.23.1: {}
 
   xmlbuilder2@4.0.3:
     dependencies:
