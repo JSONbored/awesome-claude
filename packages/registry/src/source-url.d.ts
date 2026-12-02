@@ -3,6 +3,8 @@ export function isPublicHttpsUrl(value: unknown): boolean;
 export function isPublicHttpUrl(value: unknown): boolean;
 export function publicUrlHostname(value: unknown): string;
 export function publicHttpUrlHref(value: unknown): string;
+export const GITHUB_LOGIN_PATTERN: RegExp;
+export function isGitHubLogin(value: unknown): boolean;
 export function isPublicGitHubProfileUrl(value: unknown): boolean;
 export function isPublicGitHubHostUrl(value: unknown): boolean;
 export function isAffiliateParam(name: unknown): boolean;

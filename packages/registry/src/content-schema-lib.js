@@ -9,7 +9,11 @@
  * re-exports everything below so existing imports stay unchanged.
  */
 import categorySpec from "./category-spec.json" with { type: "json" };
-import { isPublicHttpUrl, isPublicHttpsUrl } from "./source-url-lib.js";
+import {
+  isGitHubLogin,
+  isPublicHttpUrl,
+  isPublicHttpsUrl,
+} from "./source-url-lib.js";
 import {
   BRAND_ASSET_SOURCES,
   isAllowedBrandAssetUrl,
@@ -158,15 +162,6 @@ function isIsoDateOrDateTime(value) {
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(normalized) ||
     !Number.isNaN(Date.parse(normalized))
-  );
-}
-
-function isGitHubLogin(value) {
-  const normalized = String(value || "")
-    .trim()
-    .replace(/^@/, "");
-  return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?:\[bot\])?$/.test(
-    normalized,
   );
 }
 

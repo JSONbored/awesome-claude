@@ -12,6 +12,7 @@ import {
 } from "./command-safety-lib.js";
 import {
   AFFILIATE_PARAMS,
+  isGitHubLogin as isGitHubLoginValue,
   isLikelyAffiliateUrl,
   isPublicGitHubProfileUrl,
   isPublicHttpUrl,
@@ -88,8 +89,6 @@ function compactWhitespace(value) {
   return normalizeText(value).replace(/\s+/g, " ");
 }
 
-const GITHUB_LOGIN_PATTERN =
-  /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?:\[bot\])?$/;
 const FINANCIAL_OR_IDENTITY_PATTERN =
   /\b(private key|wallet|kyc|usdc|x402|payment|crypto|on-chain)\b/i;
 const SENSITIVE_ATTESTATION_FORWARD_TERMS =
@@ -171,8 +170,11 @@ const ABUSE_ENABLEMENT_PATTERN =
 
 // Keep these Markdown/login helpers in sync with CI policy reporting so issue
 // and PR review summaries escape contributor-controlled text consistently.
+// No `@` here: normalizeGitHubLogin strips it first, and a bare isGitHubLogin
+// caller is matching a login as given.
 function isGitHubLogin(value) {
-  return GITHUB_LOGIN_PATTERN.test(normalizeText(value));
+  const text = normalizeText(value);
+  return !text.startsWith("@") && isGitHubLoginValue(text);
 }
 
 function escapeMarkdownText(value) {
