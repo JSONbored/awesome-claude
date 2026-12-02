@@ -177,7 +177,7 @@ import {
 } from "@/lib/entry-compare-benchmark";
 
 const loadFullEntry = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ category: z.string().min(1), slug: z.string().min(1) }))
+  .validator(z.object({ category: z.string().min(1), slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { getEntry } = await import("@/lib/content.server");
     const { renderMarkdown } = await import("@/lib/detail-assembly");

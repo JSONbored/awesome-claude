@@ -32,7 +32,7 @@ import { normalizeJobListing } from "@/lib/job-listing-lib";
 import { safeErrorMessage } from "@/lib/safe-error-message-lib";
 
 const loadJobDetailData = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ slug: z.string().min(1) }))
+  .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { buildPublicJobsIndex, getJobBySlug, getJobs, toPublicJobListing } =
       await import("@/lib/jobs");

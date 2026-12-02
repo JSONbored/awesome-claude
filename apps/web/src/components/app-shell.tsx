@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun, Send, Github, Rss, Menu } from "lucide-react";
+import { Moon, Sun, Send, Rss, Menu } from "lucide-react";
+import { GithubIcon } from "@/components/integration-marks";
 import { CommandBar, useGlobalCommandKey } from "./command-bar";
 import { AlertsDropdown } from "./alerts-dropdown";
 import { useShortcuts } from "./shortcuts-dialog";
@@ -182,7 +183,7 @@ export function TopBar() {
               trackEvent(appShellHeaderAnalyticsEvent(), appShellHeaderAnalyticsData("github"))
             }
           >
-            <Github className="h-4 w-4" />
+            <GithubIcon className="h-4 w-4" />
           </a>
           {submitDestination ? (
             <Link

@@ -215,3 +215,22 @@ export function platformMark(platform: string): MarkId | null {
       return null;
   }
 }
+
+/**
+ * Decorative GitHub mark sized by className, a drop-in for the lucide `Github`
+ * icon that lucide-react 1.x removed with its other brand icons.
+ */
+export function GithubIcon({ className, ...props }: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={cn("shrink-0", className)}
+      {...props}
+    >
+      <path d={MARKS.github.d} />
+    </svg>
+  );
+}

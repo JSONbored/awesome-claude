@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Calendar,
   FileCheck2,
-  Github,
   GitPullRequest,
   Layers3,
   ShieldCheck,
@@ -26,6 +25,7 @@ import {
   TrustBadge,
 } from "@/components/badges";
 import { Monogram } from "@/components/monogram";
+import { GithubIcon } from "@/components/integration-marks";
 import { absoluteUrl } from "@/lib/seo";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
@@ -182,7 +182,7 @@ function ContributorPage() {
                 }
                 className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-ink-muted hover:text-ink"
               >
-                <Github className="h-3 w-3" /> GitHub <ArrowUpRight className="h-3 w-3" />
+                <GithubIcon className="h-3 w-3" /> GitHub <ArrowUpRight className="h-3 w-3" />
               </a>
             )}
           </div>
