@@ -1,0 +1,128 @@
+---
+title: Widejoin WordPress MCP Server for Claude
+slug: widejoin-mcp-server
+category: mcp
+description: >-
+  Edit and build WordPress sites from Claude with Widejoin, a WordPress plugin and hosted MCP server
+  at widejoin.com/mcp. Typed tools cover 8 page builders, WooCommerce and 4 SEO plugins, every change
+  is recorded, and most changes can be restored in one call.
+cardDescription: "WordPress MCP server: typed tools for page builders, WooCommerce and SEO plugins, with change history and restore."
+seoTitle: "Widejoin WordPress MCP Server for Claude: Page Builders, WooCommerce and SEO Plugins"
+seoDescription: "Connect Claude Code to WordPress through Widejoin's hosted MCP server or the plugin on your own site. Typed tools for 8 page builders, WooCommerce and 4 SEO plugins, with every change recorded and most restorable in one call."
+author: DistroCode LLC
+authorProfileUrl: "https://widejoin.com/"
+dateAdded: "2026-12-02"
+documentationUrl: "https://widejoin.com/docs/connect/"
+websiteUrl: "https://widejoin.com/"
+retrievalSources:
+  - "https://widejoin.com/llms.txt"
+  - "https://widejoin.com/docs/connect.md"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http widejoin https://widejoin.com/mcp --header \"Authorization: Bearer $WIDEJOIN_TOKEN\" --scope user"
+usageSnippet: >-
+  Ask Claude to list your WordPress sites, draft a page, edit an Elementor layout, update WooCommerce
+  products or SEO fields, read back what changed, and restore a change it made.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "widejoin": {
+        "type": "http",
+        "url": "https://widejoin.com/mcp",
+        "headers": { "Authorization": "Bearer <token>" }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "widejoin": {
+        "type": "http",
+        "url": "https://widejoin.com/mcp",
+        "headers": { "Authorization": "Bearer <token>" }
+      }
+    }
+  }
+estimatedSetupTime: 15 minutes
+difficulty: intermediate
+prerequisites:
+  - "A WordPress site on 6.9 or later with PHP 8.2 to 8.4, served over HTTPS."
+  - "The free Widejoin plugin (ZIP from widejoin.com/download) and the MCP Adapter plugin 0.7.x from WordPress.org."
+  - "A Widejoin console account and a token from Settings, Tokens; or connect a client straight to the plugin route on your own site."
+safetyNotes:
+  - "Changes apply directly in Direct mode, the default, under the WordPress capabilities of the connected user. A per-site Review first option makes every change wait for a person in wp-admin."
+  - "Deletes, plugin and theme changes, users and roles, form mail and payment settings wait for a person by default."
+  - "Every change is recorded; most can be undone with the restore-change tool. WordPress core updates and plugin database upgrades cannot be undone."
+privacyNotes:
+  - "Site content, settings and plugin data the connected WordPress user can read are surfaced in Claude's context."
+  - "The hosted route sends calls through widejoin.com; connecting a client straight to the plugin keeps calls between the client and your site."
+disclosure: "Widejoin is made by DistroCode LLC. The plugin and hosted MCP server are free; a Pro add-on is sold from $99 a year."
+tags:
+  - wordpress
+  - woocommerce
+  - elementor
+  - cms
+  - page-builder
+  - seo
+keywords:
+  - wordpress mcp server
+  - wordpress mcp claude code
+  - woocommerce mcp server
+  - elementor mcp
+  - wordpress ai agent
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Widejoin** is a WordPress plugin and MCP server. Claude Code connects to the hosted endpoint
+`https://widejoin.com/mcp` with a console token, or straight to the plugin on your site at
+`/wp-json/widejoin/v1/mcp`. Every tool name starts with `widejoin-`, for example `widejoin-site-info`.
+
+## Key capabilities
+
+- **Page builders:** typed tools for 8 page builders. Elementor page writes are in the free plugin; Divi, Bricks, Beaver Builder, SeedProd, WPBakery and Avada writes are in the Pro add-on, and the free plugin reads them.
+- **WooCommerce and SEO plugins:** tools for WooCommerce and 4 SEO plugins, each tested on the maker's lab against a named version.
+- **Build from scratch:** theme and child theme drafts, plugin installs from an allowlist, plugin activation and theme switches, rolled back when a health check fails.
+- **Change history:** every change is recorded, and most can be undone in one call with `restore-change`.
+- **Limits stated up front:** Widejoin does not change WooCommerce order status, totals or refunds, run raw SQL, read or write arbitrary files, or support WordPress Multisite.
+
+## Installation
+
+### Claude Code
+
+Create a token on Settings, Tokens in the Widejoin console, then run:
+
+```bash
+read -rs WIDEJOIN_TOKEN
+claude mcp add --transport http widejoin https://widejoin.com/mcp --header "Authorization: Bearer $WIDEJOIN_TOKEN" --scope user
+```
+
+The first line reads the token without showing it. Run `claude mcp list` to check the connection.
+
+### Claude Desktop
+
+Claude Desktop runs Widejoin through the `mcp-remote` bridge (Node.js 18 or later):
+
+```json
+"widejoin": {
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "https://widejoin.com/mcp", "--header", "Authorization:${WIDEJOIN_AUTH}"],
+  "env": { "WIDEJOIN_AUTH": "Bearer <token>" }
+}
+```
+
+## Requirements
+
+- WordPress 6.9 or later, PHP 8.2 to 8.4, HTTPS.
+- The Widejoin plugin and the MCP Adapter plugin 0.7.x (0.8.0 is not supported yet).
+- A console token, or an Application Password for a direct connection to the plugin.
+
+## Source Verification Notes
+
+Verified on **2026-12-02**:
+
+- `widejoin.com/llms.txt` documents the hosted endpoint, the plugin route, the tool name prefix, Direct and Review first modes, the free and Pro split, the requirements and the stated limits.
+- `widejoin.com/docs/connect/` documents the Claude Code and Claude Desktop setup above. Claude Code was tested in the real app.
+- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the `--transport http` pattern.
