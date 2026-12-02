@@ -1,0 +1,191 @@
+---
+title: doc.cheap MCP Server for Claude
+slug: doc-cheap-mcp-server
+category: mcp
+description: >-
+  MCP server that reads passports, ID cards and driver's licences from an image and returns the printed fields and the MRZ as structured JSON, hosted over Streamable HTTP or run locally over stdio from npm.
+cardDescription: >-
+  Read passports, ID cards and driver's licences into structured JSON, MRZ included, from Claude through a hosted or local MCP server.
+seoTitle: doc.cheap MCP Server for Claude
+seoDescription: >-
+  Use the doc.cheap MCP server with Claude to read passports, ID cards and driver's licences into structured JSON with the MRZ, over Streamable HTTP or stdio.
+author: doc.cheap
+authorProfileUrl: "https://doc.cheap"
+submittedBy: cheap-doc
+submittedByUrl: "https://github.com/cheap-doc"
+dateAdded: "2026-12-02"
+submittedAt: "2026-12-02"
+repoUrl: "https://github.com/cheap-doc/ocr-mcp"
+documentationUrl: "https://doc.cheap/mcp"
+websiteUrl: "https://doc.cheap"
+installable: true
+installCommand: >-
+  claude mcp add --transport http doc-cheap https://mcp.doc.cheap/mcp
+usageSnippet: >-
+  Add https://mcp.doc.cheap/mcp as a Streamable HTTP server. Send your key as an Authorization: Bearer header, or send none to use the public sandbox key with test images.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "doc-cheap": {
+        "url": "https://mcp.doc.cheap/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "doc-cheap": {
+        "command": "npx",
+        "args": ["-y", "@doc-cheap/mcp"],
+        "env": {
+          "DOC_CHEAP_API_KEY": "sk_live_your_key"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports Streamable HTTP servers, or Node.js with npx for the local stdio server."
+  - "Optional: a doc.cheap account key. Without one the public sandbox key is used, for test images only."
+safetyNotes:
+  - "scan_document can draw one credit from the account per recognised document; check_balance shows what is left."
+  - "delete_scan is destructive and final: a deleted result cannot be restored."
+  - "Use test images with the public sandbox key, never a real person's document."
+privacyNotes:
+  - "Document images are sent to the doc.cheap API for recognition; the hosted server cannot read local files, so it takes base64 or an https URL."
+  - "The public sandbox key keeps a record of every scan for one year; use test images only."
+  - "Results stored by an account can be listed with list_scans and removed with delete_scan."
+  - "Keep keys in the client's header or environment settings, not in chat or source control."
+tags:
+  - ocr
+  - identity
+  - documents
+  - remote-mcp
+keywords:
+  - passport ocr mcp
+  - mrz mcp server
+  - id card ocr claude
+  - driver's licence ocr
+  - doc.cheap mcp
+readingTime: 4
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+doc.cheap publishes a Model Context Protocol server that reads identity documents. Give it a photo or scan of a passport, national ID card or driver's licence and it returns what is printed on the document, including the machine-readable zone (MRZ), as structured JSON.
+
+The server is open source under the MIT licence at [github.com/cheap-doc/ocr-mcp](https://github.com/cheap-doc/ocr-mcp) and is published on npm as `@doc-cheap/mcp`. It is also hosted at `https://mcp.doc.cheap/mcp`. Setup for each client is documented at [doc.cheap/mcp](https://doc.cheap/mcp).
+
+## Features
+
+- `scan_document` recognises a passport or ID document from `image_base64`, `image_path` (local server only) or `image_url`.
+- `check_balance` reports the remaining credits and this period's counters.
+- `search_docs` searches a copy of the API documentation shipped with the server, with no network call.
+- `list_scans`, `get_scan` and `delete_scan` find, read back and delete results an account has stored.
+- Every tool declares an output schema and returns structured content.
+
+## Use Cases
+
+- Read the fields and MRZ of a passport photo shared in a conversation.
+- Check MRZ check digits while building a customer onboarding flow.
+- Look up a field name or an error code in the documentation without spending a call.
+- Review and delete stored scan results from chat.
+
+## Installation
+
+### Claude Code (hosted)
+
+```bash
+claude mcp add --transport http doc-cheap https://mcp.doc.cheap/mcp --header "Authorization: Bearer sk_live_your_key"
+claude mcp list
+```
+
+Leave out the header to use the public sandbox key with test images.
+
+### Local stdio server
+
+Use the npm package with `npx`, as in the configuration below. Without `DOC_CHEAP_API_KEY` it falls back to the public sandbox key.
+
+## Configuration
+
+Hosted:
+
+```json
+{
+  "mcpServers": {
+    "doc-cheap": {
+      "url": "https://mcp.doc.cheap/mcp",
+      "headers": {
+        "Authorization": "Bearer sk_live_your_key"
+      }
+    }
+  }
+}
+```
+
+Local:
+
+```json
+{
+  "mcpServers": {
+    "doc-cheap": {
+      "command": "npx",
+      "args": ["-y", "@doc-cheap/mcp"],
+      "env": {
+        "DOC_CHEAP_API_KEY": "sk_live_your_key"
+      }
+    }
+  }
+}
+```
+
+An account gets 100 free recognitions every month.
+
+## Examples
+
+### Read a passport
+
+```text
+Read this passport photo and give me the name, the document number, the expiry date and the MRZ.
+```
+
+### Check the balance
+
+```text
+How many credits does my doc.cheap account have left this month?
+```
+
+### Look up the documentation
+
+```text
+Search the doc.cheap docs for what the expect_country option does.
+```
+
+## Security
+
+- Keys are sent as `X-Doc-Cheap-Api-Key` or `Authorization: Bearer`; rotate a key that appears in a chat, a screenshot or a shared config.
+- Confirm `delete_scan` calls before approving them.
+
+## Troubleshooting
+
+### check_balance says there is no balance
+
+The public sandbox key has no account behind it. Set your own key to see the account's balance.
+
+### The hosted server cannot read my file
+
+The hosted server has no access to local files. Send the image as base64 or as an https URL, or run the local stdio server.
+
+### list_scans is empty
+
+Under a sandbox key the list is empty. Use a live key to list stored results.
+
+## Duplicate Check
+
+No existing `doc-cheap` slug or `doc.cheap` source URL was found in `content/mcp/`. This entry is a server for reading identity documents (passports, ID cards, driver's licences and their MRZ), not a general OCR or file-conversion server.
