@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Github } from "lucide-react";
+import { GithubIcon } from "@/components/integration-marks";
 import { CONTRIBUTORS } from "@/data/contributors";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -163,7 +163,7 @@ function ContributorsPage() {
                     }
                     className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm text-ink hover:bg-surface-2"
                   >
-                    <Github className="h-3.5 w-3.5" /> GitHub
+                    <GithubIcon className="h-3.5 w-3.5" /> GitHub
                   </a>
                 )}
               </div>
@@ -231,7 +231,7 @@ function ContributorsPage() {
                   className="shrink-0 text-ink-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                   aria-label={`${c.handle} on GitHub`}
                 >
-                  <Github className="h-3.5 w-3.5" />
+                  <GithubIcon className="h-3.5 w-3.5" />
                 </a>
               )}
             </div>

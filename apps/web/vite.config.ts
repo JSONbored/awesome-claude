@@ -112,7 +112,14 @@ function serverOnlyClientStubs(): Plugin {
 // auto-discover plugins/**, so an unlisted plugin silently never runs. The
 // registry-wide jobs run in GitHub Actions (.github/workflows/scheduled-jobs.yml);
 // warm-ssr.ts evaluates the SSR modules while the Worker starts.
+//
+// The preset, output directories and Cloudflare flags are stated here because the wrapper applies
+// them only inside a Lovable sandbox since 2.x; outside one, Nitro would write to .output/ for its
+// own default target. CI, the prerender and the deploy read dist/server/wrangler.json and dist/client.
 const nitroOptions = {
+  preset: "cloudflare-module",
+  output: { dir: "dist", serverDir: "dist/server", publicDir: "dist/client" },
+  cloudflare: { nodeCompat: true, deployConfig: true },
   plugins: ["./plugins/warm-ssr.ts", "./plugins/newsletter-digest-scheduled.ts"],
 } as unknown as true;
 

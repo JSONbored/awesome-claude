@@ -3,10 +3,10 @@
   "private": true,
   "packageManager": "pnpm@11.29.0",
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "8.5.0",
+    "@asteasolutions/zod-to-openapi": "9.1.0",
     "@heyclaude/registry": "workspace:*",
     "gray-matter": "4.0.3",
-    "yaml": "2.9.0",
+    "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "scripts": {
@@ -68,15 +68,15 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.0.1",
-    "@commitlint/config-conventional": "21.0.1",
-    "@vitest/coverage-v8": "4.1.12",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "husky": "9.1.7",
-    "prettier": "3.8.3",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "safety-agent-cli": "0.1.6",
-    "tsx": "4.22.3",
-    "vitest": "4.1.12"
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "safety-agent-cli": "0.1.7",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
   }
 }

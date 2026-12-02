@@ -14,7 +14,7 @@ import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 
 const loadBriefIssue = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ number: z.number().int() }))
+  .validator(z.object({ number: z.number().int() }))
   .handler(async ({ data }) => {
     const { getBriefByNumber } = await import("@/lib/brief-issues.server");
     const issue = await getBriefByNumber(data.number);

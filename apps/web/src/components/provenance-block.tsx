@@ -4,7 +4,8 @@ import {
   ProvenanceAuthorAttribution,
 } from "@/components/contributor-attribution";
 import { CLAIM_LABEL } from "@/types/registry";
-import { Github, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { GithubIcon } from "@/components/integration-marks";
 import { trackEvent, outboundHost } from "@/lib/analytics";
 import {
   provenanceLinkAnalyticsData,
@@ -34,7 +35,7 @@ export function ProvenanceBlock({ entry }: { entry: Entry }) {
             label="Submitted by"
             value={
               <span className="inline-flex items-center gap-1">
-                <Github className="h-3 w-3" aria-hidden />
+                <GithubIcon className="h-3 w-3" aria-hidden />
                 <ContributorIdentityLink
                   name={entry.submittedBy}
                   profileUrl={entry.submittedByUrl ?? `https://github.com/${entry.submittedBy}`}

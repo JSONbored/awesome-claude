@@ -113,7 +113,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -123,7 +123,7 @@ jobs:
       # then restore the hit and skip their own build. A hit (re-run / staggered) skips the build here too.
       - name: Restore prebuild artifacts
         id: prebuild-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/web/public/data
@@ -164,7 +164,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.ci == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -225,7 +225,7 @@ jobs:
           fi
 
       - name: Cache Trunk tools
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/trunk
           key: trunk-${{ runner.os }}-${{ hashFiles('.trunk/trunk.yaml') }}
@@ -293,7 +293,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -325,7 +325,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
 
       - name: Validate direct content policy
         env:
@@ -394,7 +394,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -480,7 +480,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -567,7 +567,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.registry == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -580,7 +580,7 @@ jobs:
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.registry == 'true' }}
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/web/public/data
@@ -731,7 +731,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -751,7 +751,7 @@ jobs:
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/web/public/data
@@ -790,7 +790,7 @@ jobs:
       # restore-key so each run restores the most recent prior buildinfo. (#tsc-incremental-cache)
       - name: Restore type-check cache
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/web/.cache
           key: tsc-web-v1-${{ runner.os }}-${{ github.sha }}
@@ -838,7 +838,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.mcp == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -848,7 +848,7 @@ jobs:
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.mcp == 'true' }}
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/web/public/data
@@ -909,7 +909,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -919,7 +919,7 @@ jobs:
       - name: Restore prebuild artifacts
         id: prebuild-cache
         if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/web/public/data
@@ -1000,7 +1000,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.packages == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies
@@ -1046,7 +1046,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
 
       - name: Install dependencies

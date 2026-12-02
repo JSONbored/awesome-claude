@@ -21,7 +21,7 @@ const confirmInput = z.object({
 // Verify the signed link and return the draft it points at (read-only — the
 // approval itself is a separate POST so an email link-scanner can't auto-approve).
 const verifyApprove = createServerFn({ method: "GET" })
-  .inputValidator(tokenInput)
+  .validator(tokenInput)
   .handler(async ({ data }) => {
     const { getEnvString } = await import("@/lib/cloudflare-env.server");
     const { verifyBriefApproveToken } = await import("@/lib/brief-token.server");
@@ -33,7 +33,7 @@ const verifyApprove = createServerFn({ method: "GET" })
   });
 
 const confirmApprove = createServerFn({ method: "POST" })
-  .inputValidator(confirmInput)
+  .validator(confirmInput)
   .handler(async ({ data }) => {
     const { getEnvString } = await import("@/lib/cloudflare-env.server");
     const { verifyBriefApproveToken } = await import("@/lib/brief-token.server");

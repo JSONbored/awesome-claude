@@ -32,6 +32,13 @@
       "automerge": false
     },
     {
+      "description": "Hold pnpm on 11.x: pnpm 12 writes pnpm-lock.yaml as more than one YAML document, and osv-scanner reads only the first",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["pnpm"],
+      "allowedVersions": "<12.0.0",
+      "automerge": false
+    },
+    {
       "description": "Queue major dependency updates in the Dependency Dashboard before opening noisy breaking-change PRs",
       "matchManagers": ["npm", "github-actions"],
       "matchUpdateTypes": ["major"],
