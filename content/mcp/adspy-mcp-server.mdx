@@ -1,0 +1,106 @@
+---
+title: Adspy MCP Server for Claude
+slug: adspy-mcp-server
+category: mcp
+description: >-
+  Research any brand's public Meta and Google ads, and its organic TikTok, YouTube and Instagram
+  posts, from Claude, with counts and dates, through the hosted Adspy MCP server.
+cardDescription: "Hosted Adspy MCP: search public Meta and Google ads and brands' organic social posts from Claude."
+seoTitle: "Adspy MCP Server for Claude: Ad Research for Meta and Google Ads"
+seoDescription: "Connect Claude, Claude Code or Codex to Adspy (adspy.sh) to search public Meta and Google ads, read each ad's analysis and compare brands' organic TikTok, YouTube and Instagram posts. Hosted, OAuth 2.1."
+author: Adspy
+authorProfileUrl: "https://www.adspy.sh"
+submittedBy: gaultier-1337
+submittedByUrl: "https://github.com/gaultier-1337"
+dateAdded: "2026-11-30"
+documentationUrl: "https://www.adspy.sh/connect.md"
+websiteUrl: "https://www.adspy.sh"
+retrievalSources:
+  - "https://www.adspy.sh/connect.md"
+  - "https://www.adspy.sh/features/mcp.md"
+  - "https://www.adspy.sh/llms.txt"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=sh.adspy"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http --scope user adspy 'https://www.adspy.sh/mcp' && claude mcp login adspy"
+usageSnippet: >-
+  Ask Claude to show a brand's video ads that have run for at least 30 days and how each one
+  opens, to compare two brands' ads by format, hook and offer, or to list which of a brand's
+  organic posts later ran as ads.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "adspy": {
+        "type": "http",
+        "url": "https://www.adspy.sh/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "adspy": {
+        "type": "http",
+        "url": "https://www.adspy.sh/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An Adspy account (a free plan with no card exists; paid plans are listed at adspy.sh/pricing). Sign in with OAuth when your client opens the Adspy consent screen, or use an Adspy API key as a Bearer token."
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code (version 2.1.186 or later for the command above), Claude on the web or desktop, Codex, or ChatGPT where custom MCP servers are enabled."
+safetyNotes:
+  - "Adspy never connects to your own ad or social accounts. Its tools read a public library of ads and posts."
+  - "Some tools save to your Adspy workspace: collections and notes, followed brands, and requests to add a brand or social account the library does not hold yet. Followed brands count toward your plan's followed-brand limit and new brands toward its monthly new-brand limit, and the assistant asks before adding one."
+  - "Ads and posts show what was publicly observed. Running time is not spend, conversions or ROAS, and Adspy does not report them."
+privacyNotes:
+  - "The server is hosted by Adspy (BURIZA, Paris, France) at www.adspy.sh. With OAuth no API key is stored in your MCP configuration."
+  - "Your workspace, plan, collections and notes are returned into Claude's context when you ask for them. Ads and organic posts are public data; see adspy.sh/privacy.md."
+tags:
+  - adspy
+  - advertising
+  - ad-research
+  - meta-ads
+  - google-ads
+  - social-media
+keywords:
+  - adspy mcp server
+  - ad research claude
+  - meta ad library mcp
+  - competitor ads mcp
+  - brand ads analysis claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **Adspy MCP Server** is the hosted Model Context Protocol server of [Adspy](https://www.adspy.sh) (adspy.sh), creative research for public Meta and Google ads in an AI assistant. It also reads brands' organic TikTok, YouTube and Instagram posts. It is not affiliated with AdSpy (adspy.com). The server runs at `https://www.adspy.sh/mcp` over Streamable HTTP and signs in with OAuth 2.1 in the browser.
+
+## What it does
+
+- Searches public Meta (Facebook and Instagram) and Google ads (including available YouTube creatives) by brand, copy or tag. TikTok ads are covered where shown in Europe, the UK, Switzerland, Turkey and Brazil, and Pinterest ads in the EU, Norway, Turkey and Brazil.
+- Reads each ad's hook, message, format and transcript where analysis is available, and finds similar ads.
+- Runs a Brand Full Analysis, compares brands, and keeps shared collections and notes.
+- Reads a brand's organic posts with their public counts, the posts far above the account's usual views, and the posts that later ran as ads.
+
+## Connect
+
+Claude Code:
+
+```bash
+claude mcp add --transport http --scope user adspy 'https://www.adspy.sh/mcp' && claude mcp login adspy
+```
+
+Codex:
+
+```bash
+codex mcp add adspy --url 'https://www.adspy.sh/mcp' && codex mcp login adspy
+```
+
+Claude on the web or desktop: open Customize, then Connectors, choose +, then Add custom connector, and paste `https://www.adspy.sh/mcp`. The first call to try is the free `get_context` tool, which proves the connection without starting any research.
+
+## Limits
+
+Adspy shows observed public ads and posts. It does not show spend, conversions, reach or ROAS, and the free plan covers one source and each brand's 30 newest ads. The maker of Adspy submitted this entry.

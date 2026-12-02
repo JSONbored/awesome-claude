@@ -305,21 +305,22 @@ describe("PR change classifier", () => {
     });
   });
 
-  it("routes private submission gate changes through the gate lane", () => {
-    const { cwd, baseSha } = createFixtureRepo();
-    const gateDir = path.join(cwd, "apps", "submission-gate", "src");
-    fs.mkdirSync(gateDir, { recursive: true });
-    fs.writeFileSync(path.join(gateDir, "index.ts"), "export default {};\n");
-    git(cwd, ["add", "apps/submission-gate/src/index.ts"]);
-    git(cwd, ["commit", "-m", "update submission gate"]);
+  it("routes a Wrangler config anywhere in the repo through the web lane, where the free-tier guard runs", () => {
+    for (const config of [
+      "apps/worker/wrangler.jsonc",
+      "wrangler.toml",
+      "packages/x/wrangler.preview.json",
+    ]) {
+      const { cwd, baseSha } = createFixtureRepo();
+      fs.mkdirSync(path.join(cwd, path.dirname(config)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, config), "{}\n");
+      git(cwd, ["add", config]);
+      git(cwd, ["commit", "-m", "add a Wrangler config"]);
 
-    const outputs = runClassifier(cwd, baseSha);
-    expect(outputs).toMatchObject({
-      submission_gate: "true",
-      content: "false",
-      registry: "false",
-      web: "false",
-    });
+      expect(runClassifier(cwd, baseSha), config).toMatchObject({
+        web: "true",
+      });
+    }
   });
 
   it("no longer classifies deleted submission-automation and issue-template script names as content or registry infra", () => {

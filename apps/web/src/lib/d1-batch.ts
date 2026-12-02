@@ -6,6 +6,7 @@
  */
 export {
   D1_SAFE_VARIABLE_BATCH_SIZE,
+  D1_WHOLE_TABLE_KEY_THRESHOLD,
   chunk,
   inPlaceholders,
   targetPairConditions,

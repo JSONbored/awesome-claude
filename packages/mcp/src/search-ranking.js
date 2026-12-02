@@ -20,6 +20,7 @@ export {
   normalizedRegistrySearchText,
   normalizeRegistrySearchQuery,
   rankRegistrySearchEntries,
+  registrySearchHaystack,
   scoreRegistrySearchEntry,
   tokenizeRegistrySearchQuery,
 } from "./search-ranking-lib.js";

@@ -128,15 +128,15 @@ on every `ForeignKey`; this reference lists each option and its behavior when
 the referenced object is deleted, per the official
 [model field reference](https://docs.djangoproject.com/en/stable/ref/models/fields/#django.db.models.ForeignKey.on_delete).
 
-| Option         | Behavior on referenced-object delete                                                                 | Requirement                  |
-| -------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `CASCADE`      | Cascade deletes; also deletes the object containing the `ForeignKey`.                                 | —                            |
-| `PROTECT`      | Prevent deletion by raising `ProtectedError`, a subclass of `django.db.IntegrityError`.              | —                            |
-| `RESTRICT`     | Prevent deletion by raising `RestrictedError`, a subclass of `django.db.IntegrityError`.             | —                            |
-| `SET_NULL`     | Set the `ForeignKey` null.                                                                            | Only possible if `null=True` |
-| `SET_DEFAULT`  | Set the `ForeignKey` to its default value.                                                            | A default must be set        |
-| `SET()`        | Set the `ForeignKey` to the value passed to `SET()`, or the result of calling it if a callable.       | —                            |
-| `DO_NOTHING`   | Take no action; raises `IntegrityError` unless a DB-level `ON DELETE` constraint is added manually.   | —                            |
+| Option        | Behavior on referenced-object delete                                                                | Requirement                  |
+| ------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `CASCADE`     | Cascade deletes; also deletes the object containing the `ForeignKey`.                               | —                            |
+| `PROTECT`     | Prevent deletion by raising `ProtectedError`, a subclass of `django.db.IntegrityError`.             | —                            |
+| `RESTRICT`    | Prevent deletion by raising `RestrictedError`, a subclass of `django.db.IntegrityError`.            | —                            |
+| `SET_NULL`    | Set the `ForeignKey` null.                                                                          | Only possible if `null=True` |
+| `SET_DEFAULT` | Set the `ForeignKey` to its default value.                                                          | A default must be set        |
+| `SET()`       | Set the `ForeignKey` to the value passed to `SET()`, or the result of calling it if a callable.     | —                            |
+| `DO_NOTHING`  | Take no action; raises `IntegrityError` unless a DB-level `ON DELETE` constraint is added manually. | —                            |
 
 ## Sources
 

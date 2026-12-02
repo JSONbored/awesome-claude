@@ -15,6 +15,7 @@ import {
   clampOgText,
   descriptionLines,
   esc,
+  ogCardKey,
   ogImageUrl,
   renderBadgeSvg,
   renderOgSvg,
@@ -734,12 +735,24 @@ describe("renderBadgeSvg escaping and structure", () => {
 
 describe("ogImageUrl", () => {
   it.each([
-    [{ title: "My Title" }, `${SITE}/og?title=My+Title`],
-    [{ title: "T" }, `${SITE}/og?title=T`],
-    [{ title: "Hello World" }, `${SITE}/og?title=Hello+World`],
-    [{ title: "single" }, `${SITE}/og?title=single`],
-  ] as const)("builds base URL for %j", (opts, expected) => {
-    expect(ogImageUrl(opts)).toBe(expected);
+    [{ title: "My Title" }, "title=My+Title"],
+    [{ title: "T" }, "title=T"],
+    [{ title: "Hello World" }, "title=Hello+World"],
+    [{ title: "single" }, "title=single"],
+  ] as const)("builds the keyed card URL for %j", (opts, query) => {
+    expect(ogImageUrl(opts)).toBe(
+      `${SITE}/og/p/${ogCardKey(query)}.png?${query}`,
+    );
+  });
+
+  it("keys each distinct card query to its own stable path", () => {
+    const keys = new Set(
+      ["a", "b", "ab", "ba", "title=T", "title=T&eyebrow=E"].map(ogCardKey),
+    );
+    expect(keys.size).toBe(6);
+    expect(ogCardKey("title=T")).toBe(ogCardKey("title=T"));
+    expect(ogCardKey("title=T")).toMatch(/^[0-9a-f]{16}$/);
+    expect(ogCardKey("")).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it.each([
@@ -775,7 +788,7 @@ describe("ogImageUrl", () => {
   ] as const)("round-trips encoded title %j", (title, decoded) => {
     const url = new URL(ogImageUrl({ title }));
     expect(url.searchParams.get("title")).toBe(decoded);
-    expect(url.pathname).toBe("/og");
+    expect(url.pathname).toBe(`/og/p/${ogCardKey(url.search.slice(1))}.png`);
     expect(url.origin).toBe(SITE);
   });
 
@@ -801,9 +814,9 @@ describe("ogImageUrl", () => {
     expect(url.searchParams.get("accent")).toBe("#fff");
   });
 
-  it("points at the crawlable /og route rather than /api/og", () => {
+  it("points at the crawlable /og namespace rather than /api/og", () => {
     const url = ogImageUrl({ title: "Route check" });
-    expect(url).toContain("/og?");
+    expect(url).toContain("/og/p/");
     expect(url).not.toContain("/api/og");
   });
 });

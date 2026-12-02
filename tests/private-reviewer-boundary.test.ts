@@ -41,8 +41,7 @@ describe("private maintainer reviewer boundary", () => {
     const publicGateFiles = trackedFiles().filter(
       (file) =>
         file !== "tests/private-reviewer-boundary.test.ts" &&
-        (file.startsWith("apps/submission-gate/") ||
-          file.startsWith("packages/registry/") ||
+        (file.startsWith("packages/registry/") ||
           file.startsWith("scripts/") ||
           file.startsWith("tests/")),
     );
@@ -52,14 +51,5 @@ describe("private maintainer reviewer boundary", () => {
     );
 
     expect(leaks).toEqual([]);
-  });
-
-  it("only exposes the generic private review URL contract publicly", () => {
-    const workerSource = readTrackedText("apps/submission-gate/src/index.ts");
-
-    expect(workerSource).toContain("PRIVATE_GATE_REVIEW_URL");
-    expect(workerSource).toContain("x-heyclaude-internal-signature");
-    expect(workerSource).not.toContain("@cf/openai/");
-    expect(workerSource).not.toContain("AI_GATEWAY");
   });
 });

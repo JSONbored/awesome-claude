@@ -102,7 +102,7 @@ arbitrary command execution when needed for advanced diagnostics.
 ## Tools
 
 | Tool | Purpose |
-|---|---|
+| --- | --- |
 | `system_info` | Hostname, OS release, kernel, uptime |
 | `cpu_info` | CPU model, core count, load averages |
 | `memory_info` | Memory usage via `free` |
@@ -117,7 +117,7 @@ arbitrary command execution when needed for advanced diagnostics.
 ## Configuration options
 
 | Env var | Default | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `LINUX_MCP_TOOLSET` | `fixed` | `fixed` (read-only), `run_script`, or `both` |
 | `LINUX_MCP_SSH_KEY_PATH` | — | SSH private key for remote hosts |
 | `LINUX_MCP_KEY_PASSPHRASE` | — | SSH key passphrase |
@@ -128,7 +128,7 @@ arbitrary command execution when needed for advanced diagnostics.
 ## How it compares
 
 | Server | Read-only mode | Remote SSH | systemd | Journal logs | Notes |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | **Linux MCP** | Yes (default) | Yes | Yes | Yes | Official, RHEL-backed |
 | Desktop Commander | No | No | No | No | Full shell access |
 | CLI MCP Server | No | No | No | No | General command runner |

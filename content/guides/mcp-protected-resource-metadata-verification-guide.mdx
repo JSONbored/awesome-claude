@@ -71,6 +71,15 @@ that presented access tokens were issued for that MCP server.
 3. Fetch the protected resource metadata document and record the
    authorization_servers value.
 4. Fetch authorization server metadata from the advertised authorization server.
+5. Check whether the client sends the MCP server URI as the OAuth resource
+   parameter during authorization and token requests.
+6. Inspect a staging token only in a private environment. The audience or
+   equivalent resource binding should match the MCP server, not a generic API or
+   another downstream service.
+7. Test a wrong-audience token. The MCP server should reject it instead of
+   accepting or forwarding it.
+8. Test insufficient scopes. The server should return an authorization error,
+   not expose partial tool results.
 
 ## Discovery and Token Requests on the Wire
 
@@ -112,15 +121,6 @@ The `resource` parameter MUST use the canonical URI of the MCP server. The spec 
 | `https://mcp.example.com/server/mcp` | Valid | Path identifies an individual MCP server |
 | `mcp.example.com` | Invalid | Missing scheme |
 | `https://mcp.example.com#fragment` | Invalid | Contains a fragment |
-5. Check whether the client sends the MCP server URI as the OAuth resource
-   parameter during authorization and token requests.
-6. Inspect a staging token only in a private environment. The audience or
-   equivalent resource binding should match the MCP server, not a generic API or
-   another downstream service.
-7. Test a wrong-audience token. The MCP server should reject it instead of
-   accepting or forwarding it.
-8. Test insufficient scopes. The server should return an authorization error,
-   not expose partial tool results.
 
 ## Red flags
 

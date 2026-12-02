@@ -252,15 +252,15 @@ reused before introducing a second, parallel mechanism.
 
 ## Context Reference
 
-| Context            | Example                                  | Sample Defense                                   |
-| ------------------ | ----------------------------------------- | ------------------------------------------------- |
-| HTML body           | `<span>DATA</span>`                       | HTML entity encoding, or `.textContent`            |
-| HTML attribute      | `<input value="DATA">`                    | Quote the attribute, HTML attribute encoding       |
-| URL / GET parameter | `<a href="/search?q=DATA">`               | URL encoding, then HTML attribute encoding         |
-| JavaScript variable | `<script>var x='DATA';</script>`          | JavaScript encoding inside an already-quoted value |
-| CSS value           | `<div style="width: DATA;">`              | CSS hex encoding, or `element.style.property = x`  |
-| Untrusted HTML      | `<div>DATA (rich text)</div>`             | HTML sanitization (e.g. DOMPurify), not encoding   |
-| DOM-based           | `document.write(location.hash)`           | Avoid the sink; see the DOM-based XSS cheat sheet  |
+| Context             | Example                          | Sample Defense                                     |
+| ------------------- | -------------------------------- | -------------------------------------------------- |
+| HTML body           | `<span>DATA</span>`              | HTML entity encoding, or `.textContent`            |
+| HTML attribute      | `<input value="DATA">`           | Quote the attribute, HTML attribute encoding       |
+| URL / GET parameter | `<a href="/search?q=DATA">`      | URL encoding, then HTML attribute encoding         |
+| JavaScript variable | `<script>var x='DATA';</script>` | JavaScript encoding inside an already-quoted value |
+| CSS value           | `<div style="width: DATA;">`     | CSS hex encoding, or `element.style.property = x`  |
+| Untrusted HTML      | `<div>DATA (rich text)</div>`    | HTML sanitization (e.g. DOMPurify), not encoding   |
+| DOM-based           | `document.write(location.hash)`  | Avoid the sink; see the DOM-based XSS cheat sheet  |
 
 ## Sources
 

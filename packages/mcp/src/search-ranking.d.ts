@@ -63,6 +63,10 @@ export function normalizeRegistryPlatform(value: unknown): string;
 export function normalizedRegistrySearchText(
   entry: RegistrySearchDocumentLike,
 ): string;
+/** The entry's normalized search text, prepared once per entry object. */
+export function registrySearchHaystack(
+  entry: RegistrySearchDocumentLike,
+): string;
 export function matchesRegistryQuery(
   entry: RegistrySearchDocumentLike,
   query: unknown,

@@ -1,0 +1,63 @@
+name: scheduled-jobs
+
+# The site's registry-wide scheduled jobs, moved off the heyclaude-prod Worker: each parses the 3 MB directory index,
+# more than a Workers Free invocation's 10 ms of CPU. They run the code the Worker's crons ran
+# (apps/web/src/lib/scheduled-jobs.server.ts) through apps/web/scripts/scheduled-job.ts, and reach D1 over its REST
+# API with the repository's CLOUDFLARE_API_TOKEN, which needs Account > D1 > Edit. The Weekly Brief preview and send
+# stay on the Worker's crons (apps/web/plugins/newsletter-digest-scheduled.ts), where the Resend secrets are.
+# Called by scheduled-source-repo-signals.yml, scheduled-indexnow.yml and scheduled-brief-draft.yml, each with its
+# own schedule and a fixed job name.
+on:
+  workflow_call:
+    inputs:
+      job:
+        description: source-repo-signals, indexnow or brief-generate
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: scheduled job
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: scheduled-jobs-${{ inputs.job }}
+      cancel-in-progress: false
+    steps:
+      - name: Check the job
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          case "$JOB" in
+            source-repo-signals | indexnow | brief-generate) echo "job: $JOB" ;;
+            *) echo "::error::unknown job '$JOB'"; exit 1 ;;
+          esac
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          # Full history: the registry build derives each entry's contentUpdatedAt from `git log -- content`, and a
+          # shallow clone dates every file to the head commit, which IndexNow and the Weekly Brief read as "changed".
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.17.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build the registry artifacts
+        run: pnpm --filter web run generate:registry
+      - name: Run ${{ inputs.job }}
+        env:
+          JOB: ${{ inputs.job }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
+          # Source-repo signals read public repository metadata from the GitHub API.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm exec tsx apps/web/scripts/scheduled-job.ts "$JOB"

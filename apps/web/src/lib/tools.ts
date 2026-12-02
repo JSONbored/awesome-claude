@@ -3,6 +3,7 @@ import { compareToolListings } from "@heyclaude/registry/commercial";
 
 import { getDirectoryEntriesByCategory } from "@/lib/content.server";
 import { getSiteDb } from "@/lib/db";
+import { lastGood, rememberGood } from "@/lib/last-good";
 import { toToolListing, type PlacementRow } from "@/lib/tools-lib";
 
 async function getActivePlacements() {
@@ -22,9 +23,11 @@ async function getActivePlacements() {
       .bind()
       .all<PlacementRow>();
 
-    return new Map(results.map((row) => [row.target_key, row]));
+    return rememberGood("tools:placements", new Map(results.map((row) => [row.target_key, row])));
   } catch {
-    return new Map<string, PlacementRow>();
+    return (
+      lastGood<Map<string, PlacementRow>>("tools:placements") ?? new Map<string, PlacementRow>()
+    );
   }
 }
 

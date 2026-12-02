@@ -3,6 +3,7 @@ import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
 import { entryRef } from "@/lib/entry-identity";
 import type { Category, Entry } from "@/types/registry";
 import { buildEntry, type RegistryEntry } from "@/data/entry-normalize";
+import { lazyArray, lazyObject } from "@/lib/lazy-value";
 
 type RegistryChangelogEntry = {
   category: string;
@@ -17,15 +18,17 @@ const registryChangelog = (atlasRegistry.changelog ?? []) as RegistryChangelogEn
 const generatedAt = atlasRegistry.generatedAt;
 export const REGISTRY_GENERATED_AT = generatedAt;
 
-export const ENTRIES: Entry[] = REGISTRY_ENTRIES.map(buildEntry);
+// Built on first read (lib/lazy-value.ts): normalizing every entry at module load put it on every cold request.
+export const ENTRIES: Entry[] = lazyArray(() => REGISTRY_ENTRIES.map(buildEntry));
 
 // O(1) lookup by `category/slug`. Hot SSR paths (entry loader, /og route, the
 // /$category/$slug redirect, related()/relatedGroups(), trending) previously did
 // O(n) ENTRIES.find per lookup — and trending does ~50 lookups per request.
-const ENTRY_BY_REF: Map<string, Entry> = new Map(ENTRIES.map((entry) => [entryRef(entry), entry]));
+let entryByRefIndex: Map<string, Entry> | undefined;
 
 export function entryByRef(category: string, slug: string): Entry | undefined {
-  return ENTRY_BY_REF.get(`${category}/${slug}`);
+  entryByRefIndex ??= new Map(ENTRIES.map((entry) => [entryRef(entry), entry]));
+  return entryByRefIndex.get(`${category}/${slug}`);
 }
 
 export const BRIEF_ISSUES = registryChangelog.slice(0, 6).map((item, index) => ({
@@ -37,7 +40,7 @@ export const BRIEF_ISSUES = registryChangelog.slice(0, 6).map((item, index) => (
   tags: [item.category, item.type ?? "updated"],
 }));
 
-export const WEEKLY_BRIEF = {
+export const WEEKLY_BRIEF = lazyObject(() => ({
   generatedAt,
   issueNumber: registryChangelog.length,
   date: registryChangelog[0]?.dateAdded ?? generatedAt.slice(0, 10),
@@ -68,7 +71,7 @@ export const WEEKLY_BRIEF = {
       reason: "source-backed with safety or privacy notes",
     })),
   notableChanges: BRIEF_ISSUES.slice(0, 4),
-};
+}));
 
 export interface BestPick {
   ref: string;
@@ -201,32 +204,37 @@ function makeBestPick(entry: Entry): BestPick {
   };
 }
 
-export const BEST_LISTS: BestList[] = BEST_LIST_SEEDS.map((seed) => {
-  const candidates = ENTRIES.filter((entry) => matchesBestListSeed(entry, seed))
-    .sort((a, b) => entryScore(b, seed) - entryScore(a, seed))
-    .slice(0, seed.itemLimit);
+export const BEST_LISTS: BestList[] = lazyArray(() =>
+  BEST_LIST_SEEDS.map((seed) => {
+    // Each entry is scored once, not once per comparison.
+    const candidates = ENTRIES.filter((entry) => matchesBestListSeed(entry, seed))
+      .map((entry) => ({ entry, score: entryScore(entry, seed) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, seed.itemLimit)
+      .map(({ entry }) => entry);
 
-  return {
-    slug: seed.slug,
-    title: seed.title,
-    subtitle: seed.subtitle,
-    eyebrow: seed.eyebrow,
-    seoTitle: seed.seoTitle,
-    seoDescription: seed.seoDescription,
-    category: seed.categories[0] ?? "tools",
-    curator: "@heyclaude-editors",
-    updatedAt: generatedAt.slice(0, 10),
-    count: candidates.length,
-    intro: seed.intro,
-    picks: candidates.map(makeBestPick),
-  };
-}).filter((list) => list.picks.length > 0);
+    return {
+      slug: seed.slug,
+      title: seed.title,
+      subtitle: seed.subtitle,
+      eyebrow: seed.eyebrow,
+      seoTitle: seed.seoTitle,
+      seoDescription: seed.seoDescription,
+      category: seed.categories[0] ?? "tools",
+      curator: "@heyclaude-editors",
+      updatedAt: generatedAt.slice(0, 10),
+      count: candidates.length,
+      intro: seed.intro,
+      picks: candidates.map(makeBestPick),
+    };
+  }).filter((list) => list.picks.length > 0),
+);
 
-export const QUALITY_STATS = {
+export const QUALITY_STATS = lazyObject(() => ({
   totalEntries: ENTRIES.length,
   sourceBacked: ENTRIES.filter((entry) => entry.source !== "unverified").length,
   withSafetyNotes: ENTRIES.filter((entry) => entry.safetyNotes).length,
   reviewed: ENTRIES.filter((entry) => entry.reviewed).length,
   trusted: ENTRIES.filter((entry) => entry.trust === "trusted").length,
   reviewFirst: ENTRIES.filter((entry) => entry.trust === "review").length,
-};
+}));
