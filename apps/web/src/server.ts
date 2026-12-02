@@ -101,7 +101,7 @@ async function pageShortcutResponse(request: Request, env: unknown): Promise<Res
   let shortcut;
   try {
     const [router, data] = await Promise.all([getRouteMatcher(), getPageRouteData()]);
-    shortcut = pageRouteShortcut(router, request, data);
+    shortcut = pageRouteShortcut(router, request, data, SERVER_FN_BASE);
   } catch {
     return null;
   }
@@ -186,7 +186,12 @@ async function warmServerModules(): Promise<Response> {
     new Request("https://heyclau.de/api/mcp", { method: "POST" }),
     SERVER_FN_BASE,
   );
-  pageRouteShortcut(router, new Request("https://heyclau.de/heyclaude-warmup/entry"), pageData);
+  pageRouteShortcut(
+    router,
+    new Request("https://heyclau.de/heyclaude-warmup/entry"),
+    pageData,
+    SERVER_FN_BASE,
+  );
   return new Response(null, { status: 204 });
 }
 
