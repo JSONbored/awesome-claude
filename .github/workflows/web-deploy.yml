@@ -51,7 +51,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -92,7 +92,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -149,7 +149,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.17.0
+          node-version: 24.22.3
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile

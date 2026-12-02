@@ -223,12 +223,12 @@
   },
   "dependencies": {
     "@raycast/api": "2.14.1",
-    "@raycast/utils": "2.2.5"
+    "@raycast/utils": "2.3.3"
   },
   "devDependencies": {
-    "@raycast/eslint-config": "2.1.1",
-    "@types/node": "^22.19.20",
-    "tsx": "4.22.3",
+    "@raycast/eslint-config": "2.2.0",
+    "@types/node": "22.19.20",
+    "tsx": "4.23.15",
     "typescript": "6.0.3"
   }
 }
