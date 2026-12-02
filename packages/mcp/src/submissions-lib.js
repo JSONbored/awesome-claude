@@ -924,6 +924,27 @@ function setsIntersect(left, right) {
   return [...left].some((value) => right.has(value));
 }
 
+// A host that several indexed entries already cite (modelcontextprotocol.io,
+// hub.docker.com, the HeyClaude canonical host itself) says nothing about one
+// resource, so `same_host` would flag every entry that cites it. Hosts cited by
+// SHARED_SOURCE_HOST_MIN_ENTRIES or more entries are derived from the index
+// itself and treated like COMMON_SOURCE_HOSTS, so no hand-kept list goes stale.
+const SHARED_SOURCE_HOST_MIN_ENTRIES = 3;
+
+function sharedSourceHosts(entryProfiles) {
+  const counts = new Map();
+  for (const profile of entryProfiles.values()) {
+    for (const host of profile.hosts) {
+      counts.set(host, (counts.get(host) || 0) + 1);
+    }
+  }
+  const shared = new Set();
+  for (const [host, count] of counts) {
+    if (count >= SHARED_SOURCE_HOST_MIN_ENTRIES) shared.add(host);
+  }
+  return shared;
+}
+
 // Every external-publisher URL field the indexed entry may carry. Includes
 // `downloadUrl`, `websiteUrl`, `githubUrl`, and `trustSignals.sourceUrls` —
 // each is a real entry field today and a duplicate that lives only on one of
@@ -1008,6 +1029,14 @@ export function searchDuplicateEntries(entries = [], args = {}) {
   const brandDomain = normalizeDomain(args.brandDomain);
   const candidateUrls = collectSubmissionCandidateUrls(args);
   const candidateProfile = submissionSourceProfile(candidateUrls);
+  const entryUrlsByEntry = new Map();
+  const entryProfiles = new Map();
+  for (const entry of entries) {
+    const entryUrls = collectEntrySourceUrls(entry);
+    entryUrlsByEntry.set(entry, entryUrls);
+    entryProfiles.set(entry, submissionSourceProfile(entryUrls));
+  }
+  const sharedHosts = sharedSourceHosts(entryProfiles);
 
   const matches = [];
   for (const entry of entries) {
@@ -1022,18 +1051,22 @@ export function searchDuplicateEntries(entries = [], args = {}) {
     if (brandDomain && normalizeDomain(entry.brandDomain) === brandDomain) {
       reasons.push("brand_domain");
     }
-    const entryUrls = collectEntrySourceUrls(entry);
+    const entryUrls = entryUrlsByEntry.get(entry);
     if (
       candidateUrls.size > 0 &&
       findOverlappingSourceUrl(entryUrls, candidateUrls)
     ) {
       reasons.push("source_url");
     }
-    const entryProfile = submissionSourceProfile(entryUrls);
+    const entryProfile = entryProfiles.get(entry);
     if (setsIntersect(candidateProfile.githubRepos, entryProfile.githubRepos)) {
       reasons.push("same_repo");
     }
-    if (setsIntersect(candidateProfile.hosts, entryProfile.hosts)) {
+    if (
+      [...candidateProfile.hosts].some(
+        (host) => !sharedHosts.has(host) && entryProfile.hosts.has(host),
+      )
+    ) {
       reasons.push("same_host");
     }
 

@@ -70,6 +70,40 @@ describe("searchDuplicateEntries source-URL matching", () => {
     ).toContain("same_host");
   });
 
+  it("does not flag a host that several indexed entries already cite", () => {
+    const shared = (slug: string) =>
+      entry({
+        slug,
+        title: `Unrelated ${slug}`,
+        documentationUrl: "",
+        repoUrl: `https://github.com/example/${slug}`,
+        docsUrl: `https://modelcontextprotocol.io/examples/${slug}`,
+      });
+    const result = searchDuplicateEntries(
+      [shared("alpha"), shared("beta"), shared("gamma")],
+      { docsUrl: "https://modelcontextprotocol.io/quickstart/server" },
+    );
+    expect(result.count).toBe(0);
+  });
+
+  it("still flags a host that fewer indexed entries cite than the shared bar", () => {
+    const vendor = (slug: string) =>
+      entry({
+        slug,
+        title: `Unrelated ${slug}`,
+        documentationUrl: "",
+        repoUrl: `https://github.com/example/${slug}`,
+        docsUrl: `https://docs.vendor.example.com/${slug}`,
+      });
+    const result = searchDuplicateEntries([vendor("alpha"), vendor("beta")], {
+      docsUrl: "https://docs.vendor.example.com/guide",
+    });
+    expect(result.count).toBe(2);
+    for (const match of result.matches as Array<{ reasons: string[] }>) {
+      expect(match.reasons).toContain("same_host");
+    }
+  });
+
   it("matches a trailing-slash variant against an indexed entry's repoUrl", () => {
     const result = searchDuplicateEntries([entry()], {
       sourceUrl: "https://github.com/domdomegg/airtable-mcp-server/",
