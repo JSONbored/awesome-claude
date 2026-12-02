@@ -188,6 +188,24 @@ async function serverFnIds(serverDir) {
   return ids;
 }
 
+// The /for/<platform>/<category> paths: each platform /for links times each registry category.
+async function platformCategoryPaths(base) {
+  const hub = await (await fetch(new URL("/for", base))).text();
+  const platforms = new Set(
+    [...hub.matchAll(/href="\/for\/([a-z0-9-]+)"/g)].map(([, platform]) => platform),
+  );
+  const { entries } = await (await fetch(new URL("/api/registry/categories", base))).json();
+  const categories = entries.map((entry) => entry.category).filter((id) => /^[a-z0-9-]+$/.test(id));
+  if (!platforms.size || !categories.length) {
+    throw new Error(
+      `prerender: ${platforms.size} platforms on /for and ${categories.length} registry categories`,
+    );
+  }
+  return [...platforms].flatMap((platform) =>
+    categories.map((category) => `/for/${platform}/${category}`),
+  );
+}
+
 async function exists(file) {
   try {
     await stat(file);
@@ -233,13 +251,18 @@ async function main() {
 
   const linked = new Set();
 
-  async function render(path, expectHtml, base) {
+  async function render(path, expectHtml, base, mayBeMissing = false) {
     const response = await fetch(new URL(path, base), {
       redirect: "manual",
       headers: { "cf-connecting-ip": clientIp() },
     });
     const type = response.headers.get("content-type") ?? "";
     const html = type.includes("text/html");
+    if (mayBeMissing && response.status === 404) {
+      counts.skipped += 1;
+      await response.body?.cancel();
+      return;
+    }
     if (response.status !== 200 || (expectHtml && !html)) {
       counts.failed += 1;
       failures.push(`${response.status} ${path}`);
@@ -368,6 +391,23 @@ async function main() {
   for (const key of Object.keys(linkedCounts)) linkedCounts[key] = counts[key] - sitemapCounts[key];
   console.log(
     `prerender: ${linked.size} linked pages found, ${linkedQueued} outside the sitemap in ${rounds} rounds, ${JSON.stringify(linkedCounts)}`,
+  );
+
+  // Every /for/<platform>/<category> page, whether or not a page links it: crawlers request them by pattern
+  // (/for/zed/tools and /for/aider/tools, which no page links, rendered on the Worker for over 2 s of CPU and answered
+  // 503 at the Workers Free limit on 2026-12-01). The platforms are the ones /for links, the categories the registry's;
+  // a pair with no entries is the route's 404, which stays on the Worker. Shards split the pairs.
+  const combos = (await platformCategoryPaths(origin))
+    .filter((path) => !queued.has(path))
+    .filter((_, index) => index % shardCount === shardIndex);
+  const comboCounts = { ...counts };
+  await drain(
+    combos.map((path) => [path, true]),
+    ([path, expectHtml], base) => render(path, expectHtml, base, true),
+    counts,
+  );
+  console.log(
+    `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries`,
   );
   // The pages are written, so every image they name is known; a card several pages share is rendered once.
   await drain([...assetRefs].sort(), renderAsset, assetCounts);
