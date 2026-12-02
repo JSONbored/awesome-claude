@@ -9,6 +9,8 @@ seoDescription: OrcaReplay records Claude Code and other coding-agent sessions a
 author: Continuum AI
 authorProfileUrl: "https://github.com/Continuum-AI-Corp"
 dateAdded: "2026-09-13"
+submittedBy: xizhuomengcontin
+submittedByUrl: "https://github.com/xizhuomengcontin"
 websiteUrl: "https://github.com/Continuum-AI-Corp/OrcaReplay"
 documentationUrl: "https://github.com/Continuum-AI-Corp/OrcaReplay/blob/main/docs/integrations.md"
 repoUrl: "https://github.com/Continuum-AI-Corp/OrcaReplay"
@@ -29,7 +31,7 @@ keywords:
   - agent regression testing
 privacyNotes:
   - Traces are written to `.orca/` inside the project and are not uploaded; a trace contains the verbatim prompts, responses, tool arguments and file changes of the recorded session, so it is exactly as sensitive as the conversation it captured.
-  - `orca scrub` is best-effort — it matches known key shapes and high-entropy strings, and cannot know that a particular internal hostname or customer name is confidential. Review a trace before sharing or exporting it.
+  - "`orca scrub` is best-effort — it matches known key shapes and high-entropy strings, and cannot know that a particular internal hostname or customer name is confidential. Review a trace before sharing or exporting it."
 safetyNotes:
   - Replay blocks model-provider egress, not the network. The recorded tool calls still execute for real, so a step that ran `curl` or a package install runs it again. It is not a sandbox.
   - Replay restores the recorded filesystem over the working tree unless a scratch worktree is requested, so uncommitted work is absent while a replay is running.
