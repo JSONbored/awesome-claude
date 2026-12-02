@@ -3,6 +3,7 @@ import { ogQuerySchema } from "@/lib/api/contracts";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
 import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { resolveApiOgCardOptions } from "@/lib/og-api-query-lib";
+import { defaultOgCardResponse, ogRendersOnRequest } from "@/lib/og-on-request.server";
 import { renderOgPng } from "@/lib/og-render.server";
 
 /**
@@ -16,6 +17,7 @@ import { renderOgPng } from "@/lib/og-render.server";
 export const GET = createApiHandler("og.render", async ({ request, query }) => {
   const cached = await cachedOgCard(request);
   if (cached) return cached;
+  if (!ogRendersOnRequest()) return defaultOgCardResponse(request);
   const parsed = query as InferApiQuery<typeof ogQuerySchema>;
   const image = await renderOgPng(resolveApiOgCardOptions(parsed));
 

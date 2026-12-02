@@ -2,6 +2,7 @@ import { cachedOgCard, keepOgCard } from "@/lib/og-edge-cache.server";
 import { ogCardKey } from "@/lib/og-image-lib";
 import { maybeOgRateLimitedResponse } from "@/lib/og-rate-limit-lib";
 import { resolveOgQueryFields } from "@/lib/og-query-fields-lib";
+import { defaultOgCardResponse, ogRendersOnRequest } from "@/lib/og-on-request.server";
 import { renderOgPng } from "@/lib/og-render.server";
 import { prerenderedAnswer } from "@/lib/prerendered-answer.server";
 import { siteConfig } from "@/lib/site";
@@ -23,6 +24,7 @@ export async function ogQueryCardResponse(request: Request): Promise<Response> {
   if (prerendered) return prerendered;
   const cached = await cachedOgCard(request);
   if (cached) return cached;
+  if (!ogRendersOnRequest()) return defaultOgCardResponse(request);
   const limited = await maybeOgRateLimitedResponse(request);
   if (limited) return limited;
   // Defaults live in resolveOgQueryFields: title/eyebrow -> "HeyClaude",
