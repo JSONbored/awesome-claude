@@ -1,6 +1,7 @@
 import { ENTRIES } from "@/data/entries";
 import { authorMatchesSubmitter, contributorSlug } from "@/lib/contributor-identity";
 import { isPublicGitHubProfileUrl } from "@heyclaude/registry/source-url";
+import { lazyArray } from "@/lib/lazy-value";
 import type { Category, Contributor, Entry } from "@/types/registry";
 
 export { authorMatchesSubmitter, contributorSlug };
@@ -108,7 +109,8 @@ function upsertContributor(
   grouped.set(slug, existing);
 }
 
-export const CONTRIBUTORS: Contributor[] = (() => {
+// Built on first read (lib/lazy-value.ts): crediting every entry at module load put it on every cold request.
+export const CONTRIBUTORS: Contributor[] = lazyArray(() => {
   const grouped = new Map<string, MutableContributor>();
 
   for (const entry of ENTRIES) {
@@ -144,7 +146,7 @@ export const CONTRIBUTORS: Contributor[] = (() => {
       (left, right) =>
         right.acceptedCount - left.acceptedCount || left.name.localeCompare(right.name),
     );
-})();
+});
 
 export function getContributor(slug: string) {
   return CONTRIBUTORS.find((c) => c.slug === slug);

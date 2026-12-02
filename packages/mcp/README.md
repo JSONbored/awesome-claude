@@ -132,7 +132,7 @@ local artifact mode for those helpers before entering private draft content.
 }
 ```
 
-Use a custom endpoint when testing a preview/dev deployment:
+Use a custom endpoint when testing another deployment:
 
 ```json
 {
@@ -143,7 +143,7 @@ Use a custom endpoint when testing a preview/dev deployment:
         "-y",
         "@heyclaude/mcp",
         "--url",
-        "https://heyclaude-dev.zeronode.workers.dev/api/mcp"
+        "https://your-deployment.example/api/mcp"
       ]
     }
   }
@@ -178,12 +178,11 @@ Example local MCP client config:
 The web app also exposes a Streamable HTTP endpoint:
 
 - production: `https://heyclau.de/api/mcp`
-- dev: `https://heyclaude-dev.zeronode.workers.dev/api/mcp`
 
 Validate a deployed endpoint with the SDK-level contract check:
 
 ```bash
-MCP_ENDPOINT_URL=https://heyclaude-dev.zeronode.workers.dev/api/mcp pnpm validate:mcp-endpoint
+MCP_ENDPOINT_URL=https://heyclau.de/api/mcp pnpm validate:mcp-endpoint
 ```
 
 This check connects with an MCP client, lists tools, calls representative

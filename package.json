@@ -1,13 +1,13 @@
 {
   "name": "heyclaude",
   "private": true,
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@11.29.0",
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "8.5.0",
     "@heyclaude/registry": "workspace:*",
     "gray-matter": "4.0.3",
     "yaml": "2.9.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
@@ -41,9 +41,6 @@
     "check:raycast-release": "node scripts/check-raycast-release-due.mjs --json",
     "test:mcp": "vitest run tests/mcp-server.test.ts tests/mcp-cli.test.ts",
     "submission:risk": "node scripts/analyze-submission-risk.mjs",
-    "submission-gate:deploy:prod": "pnpm --filter @heyclaude/submission-gate run deploy:prod",
-    "submission-gate:dry-run": "pnpm --filter @heyclaude/submission-gate run deploy:dry-run:prod",
-    "submission-gate:dry-run:prod": "pnpm --filter @heyclaude/submission-gate run deploy:dry-run:prod",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:seo-jsonld": "vitest run tests/seo-jsonld.test.ts",
@@ -73,13 +70,13 @@
   "devDependencies": {
     "@commitlint/cli": "21.0.1",
     "@commitlint/config-conventional": "21.0.1",
-    "@vitest/coverage-v8": "4.1.7",
+    "@vitest/coverage-v8": "4.1.12",
     "husky": "9.1.7",
     "prettier": "3.8.3",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "safety-agent-cli": "0.1.6",
     "tsx": "4.22.3",
-    "vitest": "4.1.7"
+    "vitest": "4.1.12"
   }
 }

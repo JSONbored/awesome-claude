@@ -7,7 +7,7 @@
 
 /data/*
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://img.shields.io https://challenges.cloudflare.com https://submission-gate.heyclau.de; frame-src https://challenges.cloudflare.com; form-action 'self' https://github.com; manifest-src 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://img.shields.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self' https://github.com; manifest-src 'self'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -17,3 +17,36 @@
 
 /fonts.css
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/og/*
+  ! Content-Type
+  Content-Type: image/png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/badge/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+/feed.xml
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8
+
+/feeds/*
+  ! Content-Type
+  Content-Type: application/rss+xml; charset=utf-8
+
+/atom.xml
+  ! Content-Type
+  Content-Type: application/atom+xml; charset=utf-8
+
+/api/registry/*
+  ! Content-Type
+  Content-Type: application/json; charset=utf-8
+
+/_serverFn/*
+  ! Content-Type
+  Content-Type: application/json
+  X-TSS-Serialized: true
+
+/.well-known/api-catalog
+  ! Content-Type
+  Content-Type: application/linkset+json; charset=utf-8

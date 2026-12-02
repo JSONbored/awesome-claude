@@ -9,6 +9,7 @@ import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
 import { validateJobPublicExposure } from "@heyclaude/registry/commercial";
 
 import { mapJobListingRow, sortJobs, type JobListing, type JobListingRow } from "@/lib/jobs-lib";
+import { lastGood, rememberGood } from "@/lib/last-good";
 
 export {
   buildPublicJobsIndex,
@@ -102,13 +103,13 @@ export async function getJobs(): Promise<JobListing[]> {
   if (!db) return [];
 
   try {
-    return await queryActiveJobs(db);
+    return rememberGood("jobs:active", await queryActiveJobs(db));
   } catch (error) {
     console.warn(
       "[jobs] failed to query active D1 jobs",
       error instanceof Error ? error.message : "unknown error",
     );
-    return [];
+    return lastGood<JobListing[]>("jobs:active") ?? [];
   }
 }
 

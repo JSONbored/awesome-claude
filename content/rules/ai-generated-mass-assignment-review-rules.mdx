@@ -221,13 +221,13 @@ second, unprotected binding path.
 
 ## Reference
 
-| Pattern                                        | Risk                                                | Fix                                                          |
-| ------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------ |
-| `submit(User user)` binding the full request body | Any model field, including `isAdmin`, is settable   | Bind to a DTO that omits sensitive fields                          |
-| Rails `update_attributes(params[:user])`           | All permitted-by-default attributes are settable    | Strong parameters: explicit `.permit(:userid, :email)`             |
-| Mongoose `new User(req.body)`                      | Every schema field, including `isAdmin`, is settable | `_.pick(req.body, User.userCreateSafeFields)` or a protect flag    |
-| Update endpoint reuses create's unrestricted binding | Same exposure persists after "fixing" create only  | Give update its own explicit allowlist/DTO                         |
-| Sensitive field name discoverable via public docs/client | Attacker can guess the exact unintended parameter | Allowlist (fail-closed) rather than relying on obscurity            |
+| Pattern                                                  | Risk                                                 | Fix                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
+| `submit(User user)` binding the full request body        | Any model field, including `isAdmin`, is settable    | Bind to a DTO that omits sensitive fields                       |
+| Rails `update_attributes(params[:user])`                 | All permitted-by-default attributes are settable     | Strong parameters: explicit `.permit(:userid, :email)`          |
+| Mongoose `new User(req.body)`                            | Every schema field, including `isAdmin`, is settable | `_.pick(req.body, User.userCreateSafeFields)` or a protect flag |
+| Update endpoint reuses create's unrestricted binding     | Same exposure persists after "fixing" create only    | Give update its own explicit allowlist/DTO                      |
+| Sensitive field name discoverable via public docs/client | Attacker can guess the exact unintended parameter    | Allowlist (fail-closed) rather than relying on obscurity        |
 
 ## Sources
 

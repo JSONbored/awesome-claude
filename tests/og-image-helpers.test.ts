@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { esc, ogImageUrl } from "@/lib/og-image";
+import { esc, ogCardKey, ogImageUrl } from "@/lib/og-image";
 import { siteConfig } from "@/lib/site";
 
 describe("esc", () => {
@@ -15,9 +15,9 @@ describe("esc", () => {
 });
 
 describe("ogImageUrl", () => {
-  it("builds an absolute /og URL with the title param", () => {
+  it("builds an absolute keyed /og/p card URL with the title param", () => {
     expect(ogImageUrl({ title: "My Title" })).toBe(
-      `${siteConfig.url}/og?title=My+Title`,
+      `${siteConfig.url}/og/p/${ogCardKey("title=My+Title")}.png?title=My+Title`,
     );
   });
 

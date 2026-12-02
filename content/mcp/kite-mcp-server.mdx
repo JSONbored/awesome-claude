@@ -1,0 +1,136 @@
+---
+title: Kite
+slug: kite-mcp-server
+category: mcp
+description: >-
+  Hosted remote MCP server for Kite (kite.new), an agent-first design tool. Claude creates and edits real, editable design layers (frames, text, components, auto layout) in a file the team edits live on the same canvas.
+cardDescription: Agent-first design canvas where Claude draws editable frames, text and components your team edits live.
+seoTitle: Kite MCP Server for Claude (Agent-First Design Canvas)
+seoDescription: >-
+  Connect Claude to Kite's hosted MCP server to create and edit editable design layers on a shared canvas, then copy frames as HTML, React or Tailwind.
+author: Kite
+authorProfileUrl: "https://github.com/kitedotnew"
+submittedBy: itsloukman
+submittedByUrl: "https://github.com/itsloukman"
+dateAdded: "2026-11-30"
+brandName: Kite
+brandDomain: kite.new
+websiteUrl: "https://kite.new/"
+repoUrl: "https://github.com/kitedotnew/kite-agent-plugins"
+documentationUrl: "https://github.com/kitedotnew/kite-agent-plugins#readme"
+installable: true
+installCommand: "claude mcp add --transport http kite https://kite.new/api/mcp"
+usageSnippet: >-
+  Add the remote server, sign in to Kite through the OAuth prompt, then ask Claude to open or create a Kite file and draw or edit frames on the canvas.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "kite": {
+        "type": "http",
+        "url": "https://kite.new/api/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "kite": {
+        "type": "http",
+        "url": "https://kite.new/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - An MCP client that supports remote Streamable HTTP servers with OAuth (Claude Code, Claude Desktop/claude.ai connectors, Cursor, Codex).
+  - A Kite account (free plan available) to authorize the connection.
+safetyNotes:
+  - Remote hosted server; no local code runs beyond the MCP client.
+  - Tools can create, modify and delete layers, pages and files in the Kite workspace you authorize; changes are visible to collaborators on that file.
+privacyNotes:
+  - Design file content, layer data, comments and file metadata are exchanged with https://kite.new and may enter model context.
+  - Access uses OAuth; tokens are issued by Kite and held by the MCP client, never pasted into prompts.
+sourceUrls:
+  - "https://kite.new/"
+  - "https://github.com/kitedotnew/kite-agent-plugins"
+  - "https://github.com/kitedotnew/kite-agent-plugins/blob/main/plugins/kite/.mcp.json"
+  - "https://github.com/kitedotnew/kite-agent-plugins/blob/main/plugins/kite/skills/kite/SKILL.md"
+  - "https://github.com/kitedotnew/kite-agent-plugins/blob/main/LICENSE"
+tags:
+  - mcp
+  - design
+  - ui-ux
+  - prototyping
+  - figma-alternative
+keywords:
+  - Kite MCP
+  - kite.new
+  - AI design tool
+  - design canvas MCP
+  - agent-first design
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Kite (kite.new) is a design tool that AI agents and a team share. Its hosted
+Model Context Protocol server at `https://kite.new/api/mcp` lets Claude create
+and edit real, editable layers (frames, text, components, auto layout) in the
+same file people edit live, rather than generating flat images. Frames can be
+copied to Figma or copied as HTML, React or Tailwind.
+
+The companion repository `kitedotnew/kite-agent-plugins` (MIT) ships the MCP
+config and a Kite skill for Claude Code, Cursor and Codex.
+
+## Installation
+
+Claude Code:
+
+```sh
+claude mcp add --transport http kite https://kite.new/api/mcp
+```
+
+Generic MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "kite": {
+      "type": "http",
+      "url": "https://kite.new/api/mcp"
+    }
+  }
+}
+```
+
+On first use the client opens Kite's OAuth sign-in; approve access to the
+workspace you want the agent to work in.
+
+## Use Cases
+
+- Ask Claude to lay out a landing page or app screen as editable frames.
+- Iterate on an existing design with the team watching on the same canvas.
+- Build components and auto layout stacks, then copy a frame as HTML, React or Tailwind.
+- Reply to and act on design-review comment threads.
+
+## Safety and Privacy
+
+The server is hosted by Kite and reached over HTTPS with OAuth. Tools can write
+to files in the authorized workspace, so review what you let the agent change on
+shared files. File content and metadata pass through Kite and the model context.
+
+## Source Review
+
+The following primary sources were reviewed on **2026-11-30**:
+
+- https://kite.new/
+- https://github.com/kitedotnew/kite-agent-plugins
+- https://github.com/kitedotnew/kite-agent-plugins/blob/main/plugins/kite/.mcp.json
+- https://github.com/kitedotnew/kite-agent-plugins/blob/main/plugins/kite/skills/kite/SKILL.md
+
+## Duplicate Check
+
+No existing `kite`, `kite.new` or `kitedotnew/kite-agent-plugins` entry was
+found in the HeyClaude MCP registry before this submission.

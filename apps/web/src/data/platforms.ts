@@ -1,4 +1,5 @@
 import { ENTRIES } from "@/data/entries";
+import { lazyObject } from "@/lib/lazy-value";
 import {
   HARNESSES,
   PLATFORM_LABEL,
@@ -51,38 +52,41 @@ function supportFor(platform: Platform, entry: (typeof ENTRIES)[number]): Platfo
   return "unsupported";
 }
 
-export const PLATFORM_MATRIX = Object.fromEntries(
-  HARNESSES.map((platform) => {
-    const rows = ENTRIES.filter(
-      (entry) => entry.harness?.includes(platform.id) || entry.platforms.includes(platform.id),
-    )
-      .map((entry) => {
-        const compatibility = compatibilityFor(platform.id, entry);
-        return {
-          category: entry.category,
-          slug: entry.slug,
-          title: entry.title,
-          support: supportFor(platform.id, entry),
-          installPath: compatibility?.installPath,
-          adapterPath: compatibility?.adapterPath,
-          verifiedAt: compatibility?.verifiedAt ?? entry.reviewedAt,
-        } satisfies PlatformRowEntry;
-      })
-      .filter((row) => row.support !== "unsupported")
-      .sort((left, right) => {
-        const supportRank: Record<PlatformSupport, number> = {
-          "native-skill": 0,
-          adapter: 1,
-          "manual-context": 2,
-          unsupported: 3,
-        };
-        return (
-          supportRank[left.support] - supportRank[right.support] ||
-          String(right.verifiedAt ?? "").localeCompare(String(left.verifiedAt ?? "")) ||
-          left.title.localeCompare(right.title)
-        );
-      })
-      .slice(0, 8);
-    return [platform.id, rows];
-  }),
-) as Record<Platform, PlatformRowEntry[]>;
+export const PLATFORM_MATRIX = lazyObject(
+  () =>
+    Object.fromEntries(
+      HARNESSES.map((platform) => {
+        const rows = ENTRIES.filter(
+          (entry) => entry.harness?.includes(platform.id) || entry.platforms.includes(platform.id),
+        )
+          .map((entry) => {
+            const compatibility = compatibilityFor(platform.id, entry);
+            return {
+              category: entry.category,
+              slug: entry.slug,
+              title: entry.title,
+              support: supportFor(platform.id, entry),
+              installPath: compatibility?.installPath,
+              adapterPath: compatibility?.adapterPath,
+              verifiedAt: compatibility?.verifiedAt ?? entry.reviewedAt,
+            } satisfies PlatformRowEntry;
+          })
+          .filter((row) => row.support !== "unsupported")
+          .sort((left, right) => {
+            const supportRank: Record<PlatformSupport, number> = {
+              "native-skill": 0,
+              adapter: 1,
+              "manual-context": 2,
+              unsupported: 3,
+            };
+            return (
+              supportRank[left.support] - supportRank[right.support] ||
+              String(right.verifiedAt ?? "").localeCompare(String(left.verifiedAt ?? "")) ||
+              left.title.localeCompare(right.title)
+            );
+          })
+          .slice(0, 8);
+        return [platform.id, rows];
+      }),
+    ) as Record<Platform, PlatformRowEntry[]>,
+);

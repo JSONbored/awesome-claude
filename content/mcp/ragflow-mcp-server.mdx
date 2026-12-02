@@ -111,7 +111,7 @@ the main RAGFlow server. It must run alongside a functioning RAGFlow deployment.
 RAGFlow documents two launch modes:
 
 | Mode | Authentication Model | Dataset Scope |
-|---|---|---|
+| --- | --- | --- |
 | `self-host` | MCP server starts with a RAGFlow API key | The server can access datasets for the specified tenant |
 | `host` | Each MCP client request includes an API key | Each client accesses its own RAGFlow datasets |
 
@@ -125,7 +125,7 @@ deployment has tested a different configuration.
 RAGFlow currently documents one specialized MCP retrieval tool:
 
 | Tool | Purpose | Inputs |
-|---|---|---|
+| --- | --- | --- |
 | `ragflow_retrieval` / `retrieve` | Fetch relevant chunks from the RAGFlow retrieve interface | `question`, `dataset_ids`, optional `document_ids` |
 
 The tool description includes available dataset IDs and descriptions so the

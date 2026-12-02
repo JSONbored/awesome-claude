@@ -216,13 +216,13 @@ simply not reused before introducing a second, potentially inconsistent one.
 
 ## Reference
 
-| Pattern                                      | Risk                                              | Fix                                                     |
-| ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
-| `redirect(request.params.url)`                  | Destination fully attacker-controlled              | Indexed mapping or relative-path-only restriction             |
-| `url.includes("trusted.com")`                   | `trusted.com.evil.com` and similar bypass it       | Parse URL, compare exact host against an allowlist            |
-| Login return URL from query string, unchecked   | Chainable with credential phishing                 | Same-origin relative path only for auth-flow redirects        |
-| `//evil.example` accepted as "relative"         | Browsers treat `//` as protocol-relative (absolute)| Reject any destination starting with `//`                    |
-| Code after `sendRedirect`/`header("Location")`  | May still execute if the client ignores the redirect | Explicit `return`/`exit` immediately after issuing it        |
+| Pattern                                        | Risk                                                 | Fix                                                    |
+| ---------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
+| `redirect(request.params.url)`                 | Destination fully attacker-controlled                | Indexed mapping or relative-path-only restriction      |
+| `url.includes("trusted.com")`                  | `trusted.com.evil.com` and similar bypass it         | Parse URL, compare exact host against an allowlist     |
+| Login return URL from query string, unchecked  | Chainable with credential phishing                   | Same-origin relative path only for auth-flow redirects |
+| `//evil.example` accepted as "relative"        | Browsers treat `//` as protocol-relative (absolute)  | Reject any destination starting with `//`              |
+| Code after `sendRedirect`/`header("Location")` | May still execute if the client ignores the redirect | Explicit `return`/`exit` immediately after issuing it  |
 
 ## Sources
 
