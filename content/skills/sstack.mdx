@@ -1,0 +1,263 @@
+---
+title: sstack
+slug: sstack
+category: skills
+description: >-
+  Skills for Claude Code and Codex in the shared SKILL.md format. Includes
+  durable goal, refine and docs loops, parallel skills for review,
+  investigation, research, implementation, tidying and user-journey checks,
+  plus knowledge-base, shipping, writing and recovery skills.
+cardDescription: >-
+  Durable goal loops plus parallel review, investigation, research, tidying,
+  shipping, KB and recovery skills for Claude Code and Codex.
+seoTitle: sstack Agent Skills for Claude Code and Codex
+seoDescription: >-
+  Skill pack for Claude Code and Codex with durable goal, refine and docs
+  loops, parallel review, investigation, tidying, shipping, writing and
+  recovery skills.
+author: GeiserX
+authorProfileUrl: "https://github.com/GeiserX"
+submittedBy: GeiserX
+submittedByUrl: "https://github.com/GeiserX"
+dateAdded: "2026-10-10"
+submittedAt: "2026-10-10"
+repoUrl: "https://github.com/GeiserX/sstack"
+documentationUrl: "https://geiserx.github.io/sstack/"
+downloadUrl: "https://github.com/GeiserX/sstack/archive/refs/tags/v1.1.0.zip"
+installable: true
+installCommand: "/plugin marketplace add GeiserX/sstack"
+usageSnippet: >-
+  Install in Claude Code with `/plugin marketplace add GeiserX/sstack` and
+  `/plugin install sstack@sstack` (or `npx skills add GeiserX/sstack`), then
+  call skills as `/sstack:full-loop <goal>`, `/sstack:review-pr 42` or
+  `/sstack:investigate <bug>` (without the `sstack:` prefix when installed via
+  `npx skills` or symlinks). For Codex, link `codex/skills/` into
+  `~/.agents/skills/` and call skills as `$<name>`.
+copySnippet: |-
+  # Claude Code plugin
+  /plugin marketplace add GeiserX/sstack
+  /plugin install sstack@sstack
+
+  # Or install via npx skills
+  npx skills add GeiserX/sstack
+
+  # Example invocations (prefix with sstack: when installed as a plugin)
+  /full-loop <goal>             # runs sergio-loop to done, then refine-loop
+  /sergio-loop <goal>           # durable goal loop: plan, implement, verify, fresh review
+  /refine-loop <intent>         # small behavior-preserving improvements ranked by ROI
+  /docs-loop [REPO_PATH ...]    # audit docs against the default branch; read-only by default
+  /investigate <failure>        # reproduce, test competing hypotheses, prove root cause
+  /review-pr <number>           # three blind lenses, one fixer, one adversarial verifier
+  /review-code                  # audit a repository in bounded waves by severity
+  /tidy-repo                    # delete dead code, merge duplicates, add regression guards
+  /test-as-user                 # walk install, web UI, CLI, API, MCP and docs as real users
+  /research <question>          # cited answer from code, history and primary sources
+  /implement <change>           # smallest complete change with parallel file writers
+  /kb-research <question>       # cited answer from your team's knowledge base adapter
+  /kb-review <number>           # review a PR against team learnings; reports only
+  /file-pr                      # open or update a ready pull request from the branch diff
+  /readable <text or path>      # cut AI writing tropes and simplify English prose
+  /revive                       # resume cut-off work after a limit, crash or compaction
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-11-30"
+retrievalSources:
+  - "https://github.com/GeiserX/sstack"
+  - "https://github.com/GeiserX/sstack/tree/main/skills"
+  - "https://geiserx.github.io/sstack/getting-started/"
+  - "https://geiserx.github.io/sstack/usage/"
+  - "https://raw.githubusercontent.com/GeiserX/sstack/main/skills/sergio-loop/SKILL.md"
+  - "https://raw.githubusercontent.com/GeiserX/sstack/main/skills/full-loop/SKILL.md"
+  - "https://raw.githubusercontent.com/GeiserX/sstack/main/skills/review-pr/SKILL.md"
+  - "https://raw.githubusercontent.com/GeiserX/sstack/main/skills/investigate/SKILL.md"
+testedPlatforms:
+  - Claude
+  - Codex
+prerequisites:
+  - "Claude Code or Codex, and a Git repository to work in."
+  - "Node.js if installing with `npx skills add GeiserX/sstack`, or git for manual symlink setup."
+  - "python3 for the optional SessionStart and Stop hooks (Claude Code only) and the `readable` prose checker."
+  - "For `kb-research` and `kb-review`, a filled-in `references/knowledge-base.md` adapter describing your sources."
+safetyNotes:
+  - "The loop skills, implement, review-pr, review-code, tidy-repo, test-as-user and investigate (when a fix is asked for) edit code and run repository checks. Review all changes before keeping them."
+  - "/docs-loop --apply --open-prs, file-pr, tidy-repo, test-as-user and submit-awesome can commit, push branches and open pull requests. /docs-loop defaults to a read-only dry run."
+  - "No skill merges, publishes or deploys on the strength of a stored goal. Those actions require authorization in the current session."
+  - "The optional SessionStart hook (runtime/sergio_loop_registration.py) registers a Stop hook in existing per-account settings.json files under ~/.config/sstack/accounts (overridable via SERGIO_LOOP_ACCOUNTS_DIR). It backs up each file first and only appends when missing."
+  - "The optional Stop hook continues an active /sergio-loop session for up to eight consecutive Stop events, only for the bound repository and session, and stays inert everywhere else."
+  - "The parallel skills start several agents at once, so a task uses more model quota than a single agent."
+  - "github-video-embed uploads videos through a signed-in browser session on GitHub to obtain an inline user-attachments URL and removes temporary cookies afterward."
+  - "If you use the manual symlink setup from the repository, it moves any existing skill or hook of the same name into a timestamped backup folder before linking and never edits settings.json itself."
+privacyNotes:
+  - "Goal loops write goals, evidence and deferred questions to docs/ in the target repository and resumable state to .omc/sergio-loop/ or .refine-loop/."
+  - "The optional SessionStart and Stop hooks keep session-bound loop state under ~/.claude, outside the repository."
+  - "kb-research and kb-review read the knowledge sources you configure (chat archives, call transcripts, tickets, wiki pages). What they read goes to your model provider as part of the session."
+  - "kb-review and verified-reply post nothing unless you approve the exact text."
+  - "The skills and hooks send no telemetry and make no network calls of their own beyond the agent's tools and the sources you configure."
+tags:
+  - skills
+  - claude-code
+  - codex
+  - code-review
+  - goal-loop
+  - research
+  - debugging
+  - documentation
+keywords:
+  - sstack Claude Code skills
+  - Claude Code goal loop skill
+  - parallel code review skill
+  - Codex skills pack
+  - PR review agent skill
+  - root cause investigation skill
+  - documentation audit skill
+readingTime: 5
+difficultyScore: 60
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# sstack
+
+`sstack` (sergio stack) is a skill pack for Claude Code and Codex in the shared
+`SKILL.md` format. `skills/` holds the Claude Code copies and `codex/skills/`
+holds the Codex copies. Durable loops drive a repository to done, while
+parallel skills split reviews, investigations, research, tidying and
+user-journey checks across independent agents. Shipping, knowledge-base,
+writing and recovery skills cover the rest of daily repository work.
+
+## Knowledge Freshness
+
+The skills evolve on the default branch of `GeiserX/sstack`. The `downloadUrl`
+archive is pinned to the tagged `v1.1.0` release, while the Claude Code plugin
+marketplace, `npx skills add GeiserX/sstack`, and the retrieval sources below
+track `main` (which also adds `tidy-repo`, `test-as-user` and `readable`).
+Prefer the live `SKILL.md` files and documentation over this summary when they
+differ.
+
+## Retrieval Sources
+
+The skill manifests, runtime hooks, getting started guide and usage guide come
+from the public `GeiserX/sstack` repository. The repository validates every
+skill package and checks each loop against `shared/loop-contract.md`.
+
+- https://github.com/GeiserX/sstack/tree/main/skills
+- https://geiserx.github.io/sstack/getting-started/
+- https://geiserx.github.io/sstack/usage/
+
+## Core Workflow
+
+1. Install the pack in Claude Code with `/plugin marketplace add GeiserX/sstack`
+   and `/plugin install sstack@sstack` (or run `npx skills add GeiserX/sstack`).
+   Pick one route in Claude Code so skills do not appear twice.
+2. For Codex, link `codex/skills/` into `~/.agents/skills/` as documented in the
+   getting started guide and call skills as `$<name>`.
+3. Optionally install the `SessionStart` and `Stop` hooks from `runtime/` for
+   Claude Code so `/sergio-loop` continues in the same session. The plugin
+   carries skills only, and Codex runs one loop pass per call.
+4. Open a fresh session in the target Git repository.
+5. Run `/full-loop <goal>` or `/sergio-loop <goal>` to drive a goal to done, or
+   invoke a single-task skill such as `/review-pr 42`, `/investigate <failure>`,
+   `/tidy-repo`, `/test-as-user`, `/research <question>` or `/implement <change>`.
+
+## Capability Scope
+
+### Loops
+
+- `full-loop` runs `sergio-loop` until nothing is pending, then runs
+  `refine-loop` with `theta` stepping down toward zero.
+- `sergio-loop` runs a durable goal loop in one repository, one small slice at a
+  time: inspect and plan, implement, verify and run a fresh review. Goals and
+  evidence live in `docs/GOAL.md` and `docs/AUTOPILOT-WORKLOG.md`, human-only
+  decisions in `docs/DEFERRED-QUESTIONS.md`, and resumable state in
+  `.omc/sergio-loop/`.
+- `refine-loop` makes small improvements that preserve behavior, ranked by
+  `ROI = Impact * Confidence / Effort`, one per round, each checked by a fresh
+  read-only reviewer.
+- `docs-loop` audits documentation against the default branch as a read-only dry
+  run, with staged edits (`--apply`), or with one pull request per repository
+  (`--apply --open-prs`). It never merges.
+
+### Parallel Work
+
+- `investigate` reproduces a failure, tests competing hypotheses and names a
+  root cause only on evidence. It edits code only when asked for a fix, starting
+  with a test that fails for the root cause.
+- `review-pr` reviews pull requests through three blind lenses, one fixer and
+  one adversarial verifier that tests fixes and checks CI by name.
+- `review-code` audits a repository in bounded waves, publishes verified
+  findings by severity and hands behavior changes to `investigate` or
+  `sergio-loop`.
+- `tidy-repo` sweeps an established repository without changing behavior:
+  records the test baseline, audits across lenses, deletes dead code, merges
+  duplicates, restructures, refreshes docs and adds guards proven to fail.
+- `test-as-user` walks the running target as new, advanced, self-hosting and
+  agent users across install, web UI, phone width, CLI, API, MCP and docs. It
+  fixes blockers to existing jobs, walks each fix again and updates
+  `docs/user-journeys.md`.
+- `research` answers from code, git history and primary sources, with a source
+  and confidence level per claim.
+- `implement` makes the smallest complete change, splits independent files
+  across parallel writers and verifies the integrated result.
+
+The parallel skills scale their panel to the task and agents never spawn other
+agents.
+
+### Knowledge Base
+
+- `kb-research` answers from your team's record (chat archives, call
+  transcripts, tickets, wiki pages) through one adapter file,
+  `references/knowledge-base.md`, with citations on every claim.
+- `kb-review` reviews a pull request against team learnings in
+  `references/review-learnings.md` and reports only. It posts nothing unless you
+  approve the exact text.
+
+### Shipping, Communication and Recovery
+
+- `file-pr` checks the branch diff against the request and opens or updates a
+  ready pull request whose title states the outcome and whose body opens with
+  the problem.
+- `github-video-embed` uploads a video through a signed-in browser session on
+  GitHub so it renders an inline player via a `user-attachments` URL, then
+  removes exported cookies.
+- `grow-my-repo` and `submit-awesome` plan where an open-source repository fits
+  across registries, directories and awesome lists, track every listing in a
+  ledger and handle agent-allowed submissions by each venue's rules.
+- `readable` cuts AI writing tropes and rewrites prose using 80% of ASD-STE100
+  rules while keeping every fact and link, paired with a standalone English
+  checker script (`skills/readable/scripts/check.py`). Skills that write for
+  other people run their text through `readable` before output.
+- `verified-reply` verifies every claim against live sources before drafting a
+  short reply in your voice and posts only after approval.
+- `eli5` explains work or a system in plain words with real names, and
+  `help-decide` lays out a decision with recommendation and tradeoffs so one
+  word answers it.
+- `revive` resumes cut-off work after a usage limit, crash, restart or
+  compaction by checking git, pull requests, CI and tasks before every write.
+
+## Production Rules
+
+- A stored goal or an earlier approval is context, not permission. Merging,
+  publishing, deploying and history rewrites need authorization in the current
+  session.
+- Review every change a loop or parallel skill makes before keeping it. Every
+  accepted change must pass the repository's checks.
+- Run `/docs-loop` without `--apply` first so it only reads.
+- `kb-review` and `verified-reply` post nothing unless you approve the exact
+  text.
+- The optional `SessionStart` hook (`runtime/sergio_loop_registration.py`)
+  writes the `Stop` hook entry into existing per-account `settings.json` files
+  under `~/.config/sstack/accounts` (overridable via `SERGIO_LOOP_ACCOUNTS_DIR`)
+  when missing, after backing up each file. It never edits existing hooks or
+  creates new files.
+- The `Stop` hook continues only the bound repository and session for up to
+  eight consecutive Stop events and lets context, auth and rate-limit failures
+  stop normally.
+
+## License and Disclosure
+
+GPL-3.0-or-later. I am the author of `GeiserX/sstack`. This listing has no
+compensated promotion or referral tracking.
