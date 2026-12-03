@@ -1,0 +1,205 @@
+---
+title: punchtape
+slug: punchtape
+category: skills
+description: >-
+  Agent Skill that puts a coding agent under the punchtape arbiter: the human's
+  words become the task's demands and done is the machine's verdict, not the
+  agent's own announcement.
+cardDescription: >-
+  Work under the punchtape arbiter: the human's words are the law of the task
+  and done is the machine's verdict, not the agent's announcement.
+seoTitle: punchtape Skill for Agent Skills Compatible Coding Agents
+seoDescription: >-
+  Install the punchtape Agent Skill so a coding agent earns its finish through
+  machine-run checks. A finish is the machine's verdict, never the agent's own
+  announcement.
+author: neurophant
+authorProfileUrl: "https://github.com/neurophant"
+submittedBy: neurophant
+submittedByUrl: "https://github.com/neurophant"
+dateAdded: "2026-12-03"
+submittedAt: "2026-12-03"
+repoUrl: "https://github.com/neurophant/punchtape"
+documentationUrl: "https://github.com/neurophant/punchtape#readme"
+websiteUrl: "https://punchtape.dev"
+downloadUrl: "https://github.com/neurophant/punchtape/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add neurophant/punchtape"
+usageSnippet: >-
+  Install the skill, then open a project that has a `.punchtape/` folder or ask
+  for punchtape by name. The agent checks the zone and the machine, proposes the
+  work the state file names, and earns the finish through the machine's runs.
+copySnippet: |-
+  npx skills add neurophant/punchtape
+
+  # Example request after installation
+  This repo has a .punchtape/ folder. Read .punchtape/state.md, do the work the
+  next: line names, and submit the checks to .punchtape/inbox.yaml.
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-03"
+retrievalSources:
+  - "https://github.com/neurophant/punchtape"
+  - "https://raw.githubusercontent.com/neurophant/punchtape/main/README.md"
+  - "https://raw.githubusercontent.com/neurophant/punchtape/main/skills/punchtape/SKILL.md"
+  - "https://raw.githubusercontent.com/neurophant/punchtape/main/LICENSE"
+  - "https://punchtape.dev"
+testedPlatforms:
+  - Agent Skills compatible hosts
+  - Any agent with a unix shell
+prerequisites:
+  - "The punchtape machine installed: one static executable for Linux or Mac on amd64 or arm64, from the release page or with `brew install neurophant/tap/punchtape`."
+  - "A `.punchtape/` zone in the project, or the human's explicit request to start one."
+  - "Node.js 22.20 or newer only for the `skills` CLI. The skill file can also be copied into an agent's skills folder by hand."
+safetyNotes:
+  - "The skill tells the agent never to install the machine or create a zone on its own initiative. It names the situation it found and waits for the human's pick."
+  - "Checks run real commands with the agent's shell permissions. The skill asks the agent to inspect each command for reads, writes and network use before running it."
+  - "The machine runs only when called and leaves no background processes. Install adds one executable, and zone files live inside the project directory."
+  - "The machine is closed to the agent: the skill forbids reverse-engineering the binaries or reading the sources, unless the human's work is punchtape itself."
+privacyNotes:
+  - "The machine makes no network calls, has no account and no telemetry. Code and the task journal stay on the machine."
+  - "The human's words from chat are appended verbatim into `.punchtape/demands.md`. Chat input becomes a file in the project, readable by anyone with repository access."
+  - "The `skills` CLI collects anonymous usage data. `DISABLE_TELEMETRY=1` switches that off, and copying the file by hand avoids the CLI."
+  - "The agent's model provider receives the zone files and command output the agent reads, as with any agent host."
+tags:
+  - agent-skills
+  - verification
+  - ai-agents
+  - task-management
+  - arbiter
+  - testing
+keywords:
+  - punchtape skill
+  - punchtape Agent Skill
+  - machine-verified task completion
+  - agent verification skill
+  - external arbiter skill
+  - coding agent verification
+readingTime: 4
+difficultyScore: 45
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# punchtape
+
+`neurophant/punchtape` is an external state machine that a coding agent works
+under. The human's words sit in `.punchtape/demands.md`, verbatim, one demand a
+line. The agent submits checks for its own work and the machine runs them. A
+finish is recorded only when every check passes. The skill teaches an agent
+this contract: done is the machine's verdict, never the agent's own
+announcement.
+
+## Knowledge Freshness
+
+This entry was checked against the skill file and the README at release
+`v0.6.1` on **2026-12-03**. Skill wording changes between releases, so prefer
+the live `SKILL.md` over this summary.
+
+## Retrieval Sources
+
+- https://github.com/neurophant/punchtape
+- https://raw.githubusercontent.com/neurophant/punchtape/main/skills/punchtape/SKILL.md
+- https://raw.githubusercontent.com/neurophant/punchtape/main/README.md
+- https://raw.githubusercontent.com/neurophant/punchtape/main/LICENSE
+- https://punchtape.dev
+
+## Install
+
+```bash
+npx skills add neurophant/punchtape
+```
+
+Install goes through the `skills` CLI. It finds the agents on the machine and
+asks which of them get the skill, in the current project or, with `-g`, in
+every project. The skill file can also be copied into an agent's skills folder
+by hand.
+
+The skill does nothing without the machine. Install it from the release page
+or with `brew install neurophant/tap/punchtape`. It is one static executable
+for Linux and Mac on amd64 or arm64.
+
+## Core Workflow
+
+1. The agent checks for a `.punchtape/` directory in the current directory and
+   every parent, and for the machine with `command -v punchtape`.
+2. It names the situation it found, offers two to four options, and waits for
+   the human's pick.
+3. With no zone yet, a first run of `punchtape` prints the whole contract. The
+   human's words go into `.punchtape/demands.md`, verbatim, and a second run
+   births the zone.
+4. Inside a zone the agent reads `state.md` and `report.md`, does the work the
+   `next:` line names, and submits checks to `inbox.yaml`.
+5. The machine answers one line per run. When all checks are green, the agent
+   writes `done: true` and the machine records the verdict.
+
+## Capability Scope
+
+| Zone file      | What it holds                                  |
+| -------------- | ---------------------------------------------- |
+| `demands.md`   | The human's words, verbatim, one demand a line |
+| `contract.md`  | The law the agent works under                  |
+| `reference.md` | Every door of the machine                      |
+| `state.md`     | The standing and the `next:` line              |
+| `report.md`    | The facts of the last run                      |
+| `inbox.yaml`   | The agent's submissions                        |
+| `journal/`     | The machine's own record, never edited by hand |
+
+The machine runs only when called and leaves no background processes. Several
+agents take turns automatically, one at a time. One zone belongs to one
+machine version.
+
+## Compatibility
+
+The skill follows the Agent Skills format and installs into any host the
+`skills` CLI supports. The machine itself does not care which model stands
+behind the agent. It needs a unix shell and Linux or Mac.
+
+## Limits
+
+- The machine compares real output byte by byte and never reads meaning. A
+  recorded finish proves the checks passed exactly as written.
+- The zone is a folder the agent can write. The machine checks that its journal
+  agrees with itself, not who wrote it. The human re-proves a verdict with
+  `punchtape --verify`, where the agent cannot write.
+- The machine cannot know a word that was never written down. Demands come from
+  `demands.md`, never from the chat.
+
+## Safety and Privacy
+
+- The skill forbids installing the machine or creating a zone on the agent's
+  own initiative.
+- Checks run real commands with the agent's shell permissions. The skill asks
+  the agent to inspect each command for reads, writes and network use first.
+- The machine makes no network calls, has no account and no telemetry.
+- The human's words from chat are appended verbatim into `demands.md`. Chat
+  input becomes a file in the project, readable by anyone with repository
+  access.
+- The `skills` CLI collects anonymous usage data. `DISABLE_TELEMETRY=1`
+  switches that off, and copying the file by hand avoids the CLI.
+
+## Troubleshooting
+
+**The machine is not installed** - the skill offers to install it and waits.
+It never installs anything on its own initiative.
+
+**A submission is refused** - the refused submission stays in `inbox.yaml` and
+the report names the exact place and the exact law. Fix the file in place and
+run again. Quoting rules and tabs in YAML are the most common refusal.
+
+**The zone was born on another version** - the machine refuses it. Archive the
+zone and start fresh. There is no workaround.
+
+**The agent announced done without a verdict** - run `punchtape` and read what
+it prints. `state.md` holds the standing, nothing else does.
+
+## License and Disclosure
+
+punchtape is MIT-licensed. This listing was submitted by the project's author
+and maintainer, without compensation or referral parameters. The machine is
+free and offline, and model usage is billed by the user's own provider.
