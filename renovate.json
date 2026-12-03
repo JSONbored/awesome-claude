@@ -5,7 +5,9 @@
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
   "rangeStrategy": "pin",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "minimumReleaseAge": "2 days",
   "prConcurrentLimit": 1,
   "branchConcurrentLimit": 1,
