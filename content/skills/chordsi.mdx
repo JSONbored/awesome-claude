@@ -57,7 +57,7 @@ testedPlatforms:
   - Agent Skills compatible hosts
 prerequisites:
   - "Python 3 (standard library only) and outbound HTTPS to api.getchord.xyz."
-  - "Optional `CHORD_API_KEY`, free at chordsi.xyz/me. Calls without a key are rate limited per IP."
+  - "Optional `CHORD_API_KEY`, free at chordsi.xyz/me."
   - "For trade skills, a wallet the user controls to sign the prepared transaction."
 safetyNotes:
   - "No skill signs a transaction, sends funds, or asks for a private key or seed phrase."
@@ -67,7 +67,7 @@ safetyNotes:
 privacyNotes:
   - "Requests send the chain, token addresses, amounts and public wallet addresses the user gives to Chord's API, which answers from Chord's own on-chain index and routing engine."
   - "`CHORD_API_KEY` is read from the environment and sent only as a header to api.getchord.xyz. The skills say never to print it."
-  - "Swap and cross-chain scripts save the quote JSON to the system temp folder so the build step can reuse it."
+  - "Trade scripts save the quote JSON to the system temp folder so the build step can reuse it."
 tags:
   - agent-skills
   - claude-code
@@ -132,8 +132,8 @@ or `npx skills add tuantqse90/chordsi`.
 1. The user asks a question the skill's description covers, such as a token's
    safety, a wallet's profit, or the approvals on a wallet.
 2. The agent runs the skill's script with the chain and address the user gave.
-3. The script returns JSON with the answer and the source of each check; the
-   agent reports it and says what is missing when a source did not answer.
+3. The script returns JSON; the agent reports the answer and says what is
+   missing when a source did not answer.
 4. For a trade, the agent shows the quote and waits for the user's yes in a
    later message, then prints the unsigned transaction for the user's wallet.
 
@@ -153,7 +153,7 @@ or `npx skills add tuantqse90/chordsi`.
 
 - Data comes from Chord's own index and the sources each answer names; a check
   that finds no red flag does not prove a token safe.
-- Coverage differs by chain; each `SKILL.md` lists the chains its skill reads.
+- Coverage differs by chain and by skill; see each `SKILL.md`.
 - Wallet rankings and PnL describe what happened. They are not advice to copy a
   wallet.
 
