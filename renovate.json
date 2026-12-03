@@ -37,6 +37,13 @@
       "automerge": false
     },
     {
+      "description": "A major-scoped override (`name@N` in pnpm-workspace.yaml) pins the fixed release of that major for the consumers that ask for it; moving it to another major would force that major onto them, so it takes only updates within its own major",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["/^@?[^@]+@\\d+$/"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Hold TypeScript on the latest 5.x line until Vite path resolution dependencies declare TypeScript 6 support",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript"],
