@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import prettier from "prettier";
 import { describe, expect, it } from "vitest";
 
 import categorySpec from "@heyclaude/registry/category-spec";
@@ -87,6 +88,28 @@ describe("generated README catalog", () => {
       expect(unescapedReadme, `${entry.category}/${entry.slug}`).toContain(
         entry.description,
       );
+    }
+  });
+
+  // Trunk Check lints README.md with its own pinned Prettier, which can differ
+  // from the workspace's; the generator escapes entry prose so both agree.
+  it("is already formatted by Prettier", async () => {
+    expect(await prettier.format(readme, { parser: "markdown" })).toBe(readme);
+  });
+
+  it("escapes every markdown asterisk in entry titles and descriptions", () => {
+    const entryProse = readme
+      .split("\n")
+      .filter((line) => line.startsWith("- **["))
+      .map((line) =>
+        line.replace(
+          /^- \*\*\[(.*)\]\(https:\/\/heyclau\.de\/entry\/[^)]+\)\*\* - /,
+          "$1 ",
+        ),
+      );
+    expect(entryProse.length).toBe(entries.length);
+    for (const prose of entryProse) {
+      expect(prose, prose).not.toMatch(/(^|[^\\])\*/);
     }
   });
 
