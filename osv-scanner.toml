@@ -106,3 +106,13 @@ reason = "tar 7.5.24 has no 7.x fix (every release that fixes it is 8.x). Reache
 id = "GHSA-wpwg-r92p-fjjh"
 ignoreUntil = 2027-01-01T00:00:00Z
 reason = "tar 7.5.24 has no 7.x fix (every release that fixes it is 8.x). Reached only through safety-agent-cli -> @daytonaio/sdk 0.138.0, which, like node-gyp, requires tar ^7 in every release up to its latest; tar 8 removed Node.js streams, so their call sites break on it (tar.create(...).pipe is not a function in the SDK's ObjectStorage upload, and node-gyp's pipeline(..., tar.extract(...)) fails), as reproduced against tar 8.0.5."
+
+[[IgnoredVulns]]
+id = "GHSA-9hmx-4f52-v64x"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.24 has no 7.x fix (every release that fixes it is 8.x). Reached only through safety-agent-cli -> @daytonaio/sdk 0.138.0, which, like node-gyp, requires tar ^7 in every release up to its latest; tar 8 removed Node.js streams, so their call sites break on it (tar.create(...).pipe is not a function in the SDK's ObjectStorage upload, and node-gyp's pipeline(..., tar.extract(...)) fails), as reproduced against tar 8.0.5."
+
+[[IgnoredVulns]]
+id = "GHSA-xm6h-2993-3ch9"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.24 has no 7.x fix (every release that fixes it is 8.x). Reached only through safety-agent-cli -> @daytonaio/sdk 0.138.0, which, like node-gyp, requires tar ^7 in every release up to its latest; tar 8 removed Node.js streams, so their call sites break on it (tar.create(...).pipe is not a function in the SDK's ObjectStorage upload, and node-gyp's pipeline(..., tar.extract(...)) fails), as reproduced against tar 8.0.5."
