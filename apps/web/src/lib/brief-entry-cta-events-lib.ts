@@ -10,10 +10,7 @@ export const BRIEF_ISSUE_SURFACE = "brief-issue";
 
 export type BriefHubSectionId = "new-entries" | "trusted-installs" | "source-backed-picks";
 export type BriefIssueSectionId =
-  | "newEntries"
-  | "sourceBacked"
-  | "saferInstalls"
-  | "notableChanges";
+  "newEntries" | "sourceBacked" | "saferInstalls" | "notableChanges";
 
 export function briefEntryAnalyticsEvent(): string {
   return "brief_entry_click";

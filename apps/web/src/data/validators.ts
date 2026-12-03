@@ -3,14 +3,7 @@ import { lazyArray, lazyObject } from "@/lib/lazy-value";
 import type { Category, Entry } from "@/types/registry";
 
 export type Expertise =
-  | "MCP"
-  | "Hooks"
-  | "Skills"
-  | "Commands"
-  | "Statuslines"
-  | "Security"
-  | "Privacy"
-  | "Rules";
+  "MCP" | "Hooks" | "Skills" | "Commands" | "Statuslines" | "Security" | "Privacy" | "Rules";
 
 export interface ReviewCoverage {
   id: Expertise;

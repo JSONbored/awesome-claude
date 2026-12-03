@@ -9,10 +9,7 @@
 export const TRUST_DRILLDOWN_SURFACE = "trust-drilldown";
 
 export type TrustDrilldownSurface =
-  | typeof TRUST_DRILLDOWN_SURFACE
-  | "compare-table"
-  | "compare-drawer"
-  | "detail-header";
+  typeof TRUST_DRILLDOWN_SURFACE | "compare-table" | "compare-drawer" | "detail-header";
 
 export function trustDrilldownEntryKey(category: string, slug: string): string {
   return `${category}/${slug}`;

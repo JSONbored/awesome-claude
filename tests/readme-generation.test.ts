@@ -91,8 +91,9 @@ describe("generated README catalog", () => {
     }
   });
 
-  // Trunk Check lints README.md with its own pinned Prettier, which can differ
-  // from the workspace's; the generator escapes entry prose so both agree.
+  // Trunk Check lints README.md with its own pinned Prettier, held equal to the
+  // workspace's; the generator also escapes entry prose so a release that adds
+  // escapes cannot flip the README.
   it("is already formatted by Prettier", async () => {
     expect(await prettier.format(readme, { parser: "markdown" })).toBe(readme);
   });

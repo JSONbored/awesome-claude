@@ -9,11 +9,7 @@
 export const QUALITY_PAGE_SURFACE = "quality-page";
 
 export type QualityMethodId =
-  | "source-backed"
-  | "safety-notes"
-  | "privacy-notes"
-  | "reviewed"
-  | "install-command";
+  "source-backed" | "safety-notes" | "privacy-notes" | "reviewed" | "install-command";
 
 export function qualityPageCategoryBrowseAnalyticsEvent(): string {
   return "quality_page_category_browse_click";
@@ -158,8 +154,7 @@ export function qualityPageStatDestination(statId: string): QualityPageStatDesti
 }
 
 export type QualityPageChromeDestination =
-  | { kind: "route"; to: "/changelog" | "/claim" }
-  | { kind: "href"; href: string };
+  { kind: "route"; to: "/changelog" | "/claim" } | { kind: "href"; href: string };
 
 /** Map a quality chrome CTA id to a route or external href. */
 export function qualityPageChromeDestination(ctaId: string): QualityPageChromeDestination | null {

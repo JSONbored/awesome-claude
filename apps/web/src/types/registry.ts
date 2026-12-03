@@ -343,13 +343,7 @@ export interface JobListing {
 /* -------- Commercial tools -------- */
 
 export type PricingModel =
-  | "free"
-  | "freemium"
-  | "paid"
-  | "open-source"
-  | "subscription"
-  | "usage-based"
-  | "contact-sales";
+  "free" | "freemium" | "paid" | "open-source" | "subscription" | "usage-based" | "contact-sales";
 export type Disclosure = "editorial" | "heyclaude_pick" | "affiliate" | "sponsored" | "claimed";
 
 export interface CommercialTool {

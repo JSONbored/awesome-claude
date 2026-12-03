@@ -38,7 +38,8 @@ lint:
     - markdownlint@0.48.0
     - osv-scanner@2.3.5
     - oxipng@10.1.1
-    - prettier@3.8.3
+    # Held equal to package.json's prettier (tests/trunk-prettier-pin.test.ts); Renovate moves both in one PR.
+    - prettier@3.10.1
     - renovate@43.141.6
     - svgo@4.0.1
     - taplo@0.10.0

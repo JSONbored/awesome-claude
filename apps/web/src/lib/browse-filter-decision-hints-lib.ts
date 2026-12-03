@@ -16,11 +16,7 @@ import {
 const TRUST_LEVEL_ORDER: TrustLevel[] = ["trusted", "review", "limited", "blocked"];
 
 export type BrowseFilterDecisionKind =
-  | "trust-mix"
-  | "signal-filter"
-  | "trust-filter"
-  | "narrow-set"
-  | "compare";
+  "trust-mix" | "signal-filter" | "trust-filter" | "narrow-set" | "compare";
 
 export type BrowseFilterDecisionUiState = {
   hint: string | null;

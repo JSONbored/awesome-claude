@@ -23,10 +23,7 @@ const LITERAL_PLACEHOLDER_PATTERN =
 const ONE_CLICK_STDIO_COMMANDS = new Set(["npx", "uvx"]);
 
 export type McpInstallTargetId =
-  | "claude-code"
-  | "codex"
-  | "cursor"
-  | "antigravity";
+  "claude-code" | "codex" | "cursor" | "antigravity";
 
 export type McpInstallKind = "cli" | "json-config";
 

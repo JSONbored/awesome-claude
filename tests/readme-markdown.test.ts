@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { escapeReadmeText } from "../scripts/lib/readme-markdown.mjs";
 
-// Each case is what Prettier 3.8 (Trunk Check's pinned release) prints for the
-// raw text. Prettier 3.10 prints the raw text unchanged, so a generator that
-// left the escaping to the workspace Prettier wrote a README Trunk refused.
+// Each case is what Prettier 3.8 prints for the raw text. Prettier 3.10 prints
+// the raw text unchanged, so a generator that left the escaping to the
+// workspace's 3.10 wrote a README that Trunk, then on 3.8, refused.
 const cases: Array<[string, string]> = [
   ["tv.* tools", "tv.\\* tools"],
   [".claude/commands/*.md", ".claude/commands/\\*.md"],

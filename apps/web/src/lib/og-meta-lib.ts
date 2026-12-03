@@ -7,8 +7,7 @@
 import { OG_HEIGHT, OG_WIDTH } from "@/lib/og-image";
 
 export type OgImageMetaTag =
-  | { property: string; content: string }
-  | { name: string; content: string };
+  { property: string; content: string } | { name: string; content: string };
 
 /**
  * The standard og:image + twitter card meta tags for the social card.

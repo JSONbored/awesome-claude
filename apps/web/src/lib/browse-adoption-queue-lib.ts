@@ -3,12 +3,7 @@ import type { Entry } from "@/types/registry";
 export type BrowseAdoptionPresetId = "balanced" | "security-first" | "fast-pilot";
 export type BrowseAdoptionTier = "ready" | "caution" | "hold";
 export type BrowseAdoptionSignalId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type BrowseAdoptionQueueRow = {
   entryRef: string;

@@ -8,13 +8,7 @@
 export const ENTRY_SETUP_SNAPSHOT_SURFACE = "detail-setup-snapshot";
 
 export type EntrySetupSnapshotTileId =
-  | "install"
-  | "config"
-  | "copy"
-  | "prerequisites"
-  | "platforms"
-  | "difficulty"
-  | "install-type";
+  "install" | "config" | "copy" | "prerequisites" | "platforms" | "difficulty" | "install-type";
 
 export type EntrySetupSnapshotDestination = "entry-command-center" | "prerequisites";
 

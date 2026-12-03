@@ -15,10 +15,20 @@
   "lockFileMaintenance": {
     "enabled": false
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Trunk Check's prettier pin in .trunk/trunk.yaml, which Renovate has no manager for; grouped with the npm prettier pins so all of them move in one PR",
+      "managerFilePatterns": ["/^\\.trunk/trunk\\.yaml$/"],
+      "matchStrings": ["- prettier@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "prettier",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Keep dependency updates in one review queue so coupled majors validate together",
-      "matchManagers": ["npm", "github-actions"],
+      "matchManagers": ["npm", "github-actions", "custom.regex"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest"],
       "groupName": "dependencies",
       "groupSlug": "dependencies",

@@ -14,12 +14,7 @@ import { TRUST_LABEL, SOURCE_LABEL } from "@/types/registry";
 import { timeAgo } from "@/lib/format";
 
 export type HighlightKind =
-  | "trusted"
-  | "newest"
-  | "documented"
-  | "sourced"
-  | "popular"
-  | "reviewed";
+  "trusted" | "newest" | "documented" | "sourced" | "popular" | "reviewed";
 
 export interface Highlight {
   kind: HighlightKind;

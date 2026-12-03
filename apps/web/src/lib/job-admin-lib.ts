@@ -144,14 +144,7 @@ export type JobAdminUpsertInput = {
 };
 
 export type JobAdminAction =
-  | "review"
-  | "activate"
-  | "stale"
-  | "close"
-  | "archive"
-  | "reactivate"
-  | "expire"
-  | "revalidate";
+  "review" | "activate" | "stale" | "close" | "archive" | "reactivate" | "expire" | "revalidate";
 
 export class JobPublicationQualityError extends Error {
   errors: string[];

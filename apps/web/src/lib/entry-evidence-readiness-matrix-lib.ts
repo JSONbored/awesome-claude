@@ -4,12 +4,7 @@ import { sameEntry } from "@/lib/entry-identity";
 export type EvidenceMatrixPresetId = "balanced" | "strict" | "pilot";
 
 export type EvidenceMatrixSignalId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type EvidenceMatrixTone = "complete" | "warning" | "critical";
 

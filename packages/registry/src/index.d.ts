@@ -45,11 +45,7 @@ export type VerificationStatus = "draft" | "validated" | "production";
 export type SkillSupportLevel = "native-skill" | "adapter" | "manual-context";
 export type ClaimStatus = "unclaimed" | "pending" | "verified";
 export type BrandAssetSource =
-  | "brandfetch"
-  | "manual"
-  | "website"
-  | "github"
-  | "none";
+  "brandfetch" | "manual" | "website" | "github" | "none";
 
 export type SkillPlatformCompatibility = {
   platform: string;
@@ -126,10 +122,7 @@ export type RegistryRelationGraph = {
 };
 
 export type McpInstallTargetId =
-  | "claude-code"
-  | "codex"
-  | "cursor"
-  | "antigravity";
+  "claude-code" | "codex" | "cursor" | "antigravity";
 
 export type McpServerConfig = Record<string, unknown>;
 
@@ -390,11 +383,7 @@ export type DistributionBadge = {
 };
 
 export type Disclosure =
-  | "editorial"
-  | "heyclaude_pick"
-  | "affiliate"
-  | "sponsored"
-  | "claimed";
+  "editorial" | "heyclaude_pick" | "affiliate" | "sponsored" | "claimed";
 export type CommercialTier = "free" | "standard" | "featured" | "sponsored";
 export type ListingLeadKind = "job" | "tool" | "claim";
 export type ListingLead = {
@@ -745,9 +734,7 @@ export type SubmissionPolicyMatrix = Record<
 >;
 
 export type SubmissionPolicyDecision =
-  | "submit_pr_eligible"
-  | "maintainer_review"
-  | "blocked";
+  "submit_pr_eligible" | "maintainer_review" | "blocked";
 
 export type SubmissionRiskReport = {
   schemaVersion: number;
@@ -768,9 +755,7 @@ export type SubmissionRiskReport = {
   sourceUrls: string[];
   classificationWarnings: SubmissionClassificationWarning[];
   recommendedAction:
-    | "maintainer_review"
-    | "request_author_input"
-    | "block_until_resolved";
+    "maintainer_review" | "request_author_input" | "block_until_resolved";
   policyMatrix: SubmissionPolicyMatrix;
   policyDecision: SubmissionPolicyDecision;
   requestChangesReasons: string[];
@@ -1202,11 +1187,7 @@ export const LLMS_ARTIFACT_SCHEMA_VERSION: number;
 export const SUBMISSION_SPEC_SCHEMA_VERSION: number;
 
 export type SourceHealthFreshness =
-  | "fresh"
-  | "aging"
-  | "stale"
-  | "dormant"
-  | "unknown";
+  "fresh" | "aging" | "stale" | "dormant" | "unknown";
 
 export type SourceHealthEntry = {
   key: string;

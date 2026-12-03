@@ -11,13 +11,7 @@
 import type { Entry } from "@/types/registry";
 
 export type PrerequisiteKind =
-  | "account"
-  | "install"
-  | "config"
-  | "permission"
-  | "network"
-  | "review"
-  | "general";
+  "account" | "install" | "config" | "permission" | "network" | "review" | "general";
 
 export type PrerequisiteStep = {
   id: string;

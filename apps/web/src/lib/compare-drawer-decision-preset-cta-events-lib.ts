@@ -6,10 +6,7 @@
  */
 
 export type CompareDrawerDecisionPanelId =
-  | "rollout-readiness"
-  | "operational-fit"
-  | "deployment-risk"
-  | "mitigation-priority";
+  "rollout-readiness" | "operational-fit" | "deployment-risk" | "mitigation-priority";
 
 export function compareDrawerDecisionPresetSurface(panel: CompareDrawerDecisionPanelId): string {
   return `compare-drawer-${panel}`;

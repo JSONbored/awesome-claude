@@ -9,11 +9,7 @@ export const HOME_PAGE_SURFACE = "home-page";
 
 export type HomeHeroCtaId = "browse-all" | "setup-mcp" | "best";
 export type HomeTrustStatId =
-  | "trusted"
-  | "source-backed"
-  | "reviewed"
-  | "live-signals"
-  | "categories";
+  "trusted" | "source-backed" | "reviewed" | "live-signals" | "categories";
 export type HomeCompareRailCtaId = "open-compare" | "build-comparison";
 export type HomeContributeCtaId = "submit" | "claim" | "api-docs";
 
@@ -250,9 +246,7 @@ export function homeIntentBrowseSearch(intentId: string): HomeIntentBrowseSearch
 
 /** In-app destination for a home hero CTA. */
 export type HomeHeroCtaDestination =
-  | { to: "/browse" }
-  | { to: "/best" }
-  | { to: "/integrations/$slug"; params: { slug: string } };
+  { to: "/browse" } | { to: "/best" } | { to: "/integrations/$slug"; params: { slug: string } };
 
 export function homeHeroCtaDestination(ctaId: string): HomeHeroCtaDestination | null {
   switch (ctaId) {
@@ -338,8 +332,7 @@ export function homeRailCtaDestination(railId: string): HomeRailCtaDestination |
 }
 
 export type HomeCompareRailCtaDestination =
-  | { to: "/compare"; search: { ids: string } }
-  | { to: "/compare" };
+  { to: "/compare"; search: { ids: string } } | { to: "/compare" };
 
 /** Map a home compare-rail CTA (+ optional ids) to the compare workspace. */
 export function homeCompareRailCtaDestination(

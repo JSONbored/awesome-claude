@@ -3,12 +3,7 @@ import type { Entry } from "@/types/registry";
 export type MitigationPriorityPresetId = "balanced" | "security-first" | "rollout-first";
 export type MitigationPriorityTier = "urgent" | "watch" | "optional";
 export type MitigationSignalId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type MitigationPriorityAction = {
   signalId: MitigationSignalId;

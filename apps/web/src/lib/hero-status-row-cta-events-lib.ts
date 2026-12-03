@@ -29,8 +29,7 @@ export function heroStatusRowEgressAnalyticsData(
 }
 
 export type HeroStatusRowRouteDestination =
-  | { to: "/integrations/$slug"; params: { slug: string } }
-  | { to: "/brief" };
+  { to: "/integrations/$slug"; params: { slug: string } } | { to: "/brief" };
 
 /** Map a hero status row egress id to an in-app route. */
 export function heroStatusRowDestination(

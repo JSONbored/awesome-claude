@@ -48,10 +48,7 @@ export type EntryDetailDecisionPlaybookState = {
 };
 
 export type DecisionPlaybookActionKind =
-  | "compare-toggle"
-  | "open-compare-tray"
-  | "open-full-compare"
-  | "scroll";
+  "compare-toggle" | "open-compare-tray" | "open-full-compare" | "scroll";
 
 export type DecisionPlaybookAction = {
   id: string;

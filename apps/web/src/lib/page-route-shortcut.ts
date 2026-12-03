@@ -20,8 +20,7 @@ import { getNormalizedURL } from "@tanstack/react-router/ssr/server";
 import type { RouteMatcher } from "./server-route-dispatch";
 
 export type PageRouteShortcut =
-  | { kind: "not-found"; category: string }
-  | { kind: "redirect"; location: string };
+  { kind: "not-found"; category: string } | { kind: "redirect"; location: string };
 
 export type EntryRef = { category: string; slug: string };
 

@@ -110,10 +110,7 @@ export function contributorProfileGithubAnalyticsData(
 }
 
 export type ContributorProfileTraceDestination =
-  | "original-submission"
-  | "import-pr"
-  | "source"
-  | "external-submitter";
+  "original-submission" | "import-pr" | "source" | "external-submitter";
 
 export function contributorProfileTraceEgressAnalyticsEvent(): string {
   return "contributor_profile_trace_egress_click";

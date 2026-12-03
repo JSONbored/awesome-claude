@@ -38,8 +38,7 @@ export function compareCuratedNotFoundEgressAnalyticsData() {
 }
 
 export type CompareCuratedEgressDestination =
-  | { to: "/compare"; search: { ids: string } }
-  | { to: "/compare" };
+  { to: "/compare"; search: { ids: string } } | { to: "/compare" };
 
 /**
  * Map a curated compare egress id (+ optional interactive ids payload) to a

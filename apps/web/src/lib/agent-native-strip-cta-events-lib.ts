@@ -10,10 +10,7 @@ export const AGENT_NATIVE_STRIP_SURFACE = "agent-native-strip";
 export type AgentNativeStripCardId = "mcp" | "raycast" | "llms";
 
 export type AgentNativeStripDestination =
-  | "integrations-mcp"
-  | "integrations-raycast"
-  | "api-docs"
-  | "ecosystem";
+  "integrations-mcp" | "integrations-raycast" | "api-docs" | "ecosystem";
 
 export function agentNativeStripEgressAnalyticsEvent(): string {
   return "agent_native_strip_egress_click";

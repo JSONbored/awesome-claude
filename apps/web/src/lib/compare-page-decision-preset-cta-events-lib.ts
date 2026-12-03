@@ -6,10 +6,7 @@
  */
 
 export type ComparePageDecisionPanelId =
-  | "rollout-readiness"
-  | "operational-fit"
-  | "deployment-risk"
-  | "mitigation-priority";
+  "rollout-readiness" | "operational-fit" | "deployment-risk" | "mitigation-priority";
 
 export function comparePageDecisionPresetSurface(panel: ComparePageDecisionPanelId): string {
   return `compare-page-${panel}`;

@@ -8,12 +8,7 @@
 import type { Entry } from "@/types/registry";
 
 export type CompareEvidenceGapId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type CompareEvidenceGapRow = {
   id: CompareEvidenceGapId;

@@ -176,22 +176,20 @@ export async function loadTextDataFile(fileName: string): Promise<string> {
 // plain `??=` singleton would pin the first rejected promise forever and take
 // down every directory-backed surface for the isolate's lifetime. `cache()`
 // layers per-request deduplication on top.
-const loadDirectoryIndexOnce = createResettablePromiseCache(
-  (): Promise<DirectoryEntry[]> =>
-    loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<DirectoryEntry>>(
-      "directory-index.json",
-    ).then(normalizeRegistryEntries),
+const loadDirectoryIndexOnce = createResettablePromiseCache((): Promise<DirectoryEntry[]> =>
+  loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<DirectoryEntry>>(
+    "directory-index.json",
+  ).then(normalizeRegistryEntries),
 );
 
 const loadDirectoryIndex = cache(loadDirectoryIndexOnce);
 
 // Kept for the isolate's life like the directory index: React's cache() outside a render keeps nothing, so every
 // /api/registry/search query fetched and parsed the 2.3 MB index again.
-const loadSearchIndex = createResettablePromiseCache(
-  (): Promise<SearchDocument[]> =>
-    loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<SearchDocument>>(
-      "search-index.json",
-    ).then(normalizeRegistryEntries),
+const loadSearchIndex = createResettablePromiseCache((): Promise<SearchDocument[]> =>
+  loadJsonDataFile<import("@heyclaude/registry").RegistryEnvelope<SearchDocument>>(
+    "search-index.json",
+  ).then(normalizeRegistryEntries),
 );
 
 async function loadEntryDetail(category: string, slug: string) {

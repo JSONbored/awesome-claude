@@ -9,10 +9,7 @@ import type { Entry } from "@/types/registry";
 import { sameEntry } from "@/lib/entry-identity";
 
 export type AdoptionPlanPresetId =
-  | "pilot-fast"
-  | "balanced-rollout"
-  | "strict-security"
-  | "reference-only";
+  "pilot-fast" | "balanced-rollout" | "strict-security" | "reference-only";
 
 export type AdoptionPlanPreset = {
   id: AdoptionPlanPresetId;
