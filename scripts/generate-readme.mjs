@@ -5,6 +5,8 @@ import prettier from "prettier";
 import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
+import { escapeReadmeText } from "./lib/readme-markdown.mjs";
+
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
 const readmePath = path.join(repoRoot, "README.md");
@@ -65,7 +67,7 @@ function headingAnchor(category) {
 }
 
 function readmeEntryLine(category, entry) {
-  return `- **[${entry.title}](https://heyclau.de/entry/${category}/${entry.slug})** - ${entry.description}`;
+  return `- **[${escapeReadmeText(entry.title)}](https://heyclau.de/entry/${category}/${entry.slug})** - ${escapeReadmeText(entry.description)}`;
 }
 
 const entriesByCategory = Object.fromEntries(

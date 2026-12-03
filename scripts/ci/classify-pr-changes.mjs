@@ -168,7 +168,8 @@ const contentValidationInfra = touches(
 const generatedArtifactInfra = touches(
   /^packages\/registry\//,
   /^scripts\/(audit-content|build-content-index|generate-readme|validate-category-spec|validate-content|validate-codebase-clean)\.mjs$/,
-  /^tests\/(registry-artifacts|readme-generation|seo-jsonld)\.test\.ts$/,
+  /^scripts\/lib\/readme-markdown\.mjs$/,
+  /^tests\/(registry-artifacts|readme-generation|readme-markdown|seo-jsonld)\.test\.ts$/,
   /^apps\/web\/public\/data\//,
   /^apps\/web\/src\/generated\//,
   "README.md",
