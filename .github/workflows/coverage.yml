@@ -118,7 +118,7 @@ jobs:
         if: ${{ github.event_name != 'pull_request' || steps.coverage-scope.outputs.run_coverage == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.22.3
+          node-version: 24.23.0
           cache: pnpm
 
       - name: Install dependencies

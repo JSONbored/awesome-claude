@@ -244,7 +244,7 @@
   },
   "devDependencies": {
     "@raycast/eslint-config": "2.2.0",
-    "@types/node": "22.19.20",
+    "@types/node": "26.6.11",
     "tsx": "4.23.15",
     "typescript": "6.0.3"
   }
