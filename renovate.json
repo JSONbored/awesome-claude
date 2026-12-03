@@ -44,6 +44,13 @@
       "enabled": false
     },
     {
+      "description": "The Raycast extension's @types/node follows the Node major Raycast runs extensions on, which @raycast/api declares through its own @types/node dependency (Node 26 since @raycast/api 2.10); tests/raycast-types-node-runtime.test.ts holds this major equal to it",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["integrations/raycast/package.json"],
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "26.x"
+    },
+    {
       "description": "Hold TypeScript on the latest 5.x line until Vite path resolution dependencies declare TypeScript 6 support",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript"],
