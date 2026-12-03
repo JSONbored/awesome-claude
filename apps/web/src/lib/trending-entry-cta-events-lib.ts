@@ -104,8 +104,7 @@ export function trendingChromeAnalyticsData(
 }
 
 export type TrendingChromeRouteDestination =
-  | { kind: "href"; href: string }
-  | { kind: "route"; to: "/brief" | "/browse" };
+  { kind: "href"; href: string } | { kind: "route"; to: "/brief" | "/browse" };
 
 /** Map a trending chrome destination id to an href or in-app route. */
 export function trendingChromeDestination(

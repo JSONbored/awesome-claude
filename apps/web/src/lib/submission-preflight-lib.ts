@@ -41,10 +41,7 @@ export type PreflightIssue = {
 };
 
 export type PreflightRouteSuggestion =
-  | "route_away"
-  | "fix_required"
-  | "manual_review"
-  | "submit_pr";
+  "route_away" | "fix_required" | "manual_review" | "submit_pr";
 
 const DUPLICATE_REASON_LABELS = {
   slug: "same slug",

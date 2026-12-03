@@ -8,12 +8,7 @@
 export const ENTRY_DETAIL_SHARE_SURFACE = "detail-share";
 
 export type EntryDetailShareAction =
-  | "copy-link"
-  | "copy-markdown"
-  | "open-llms"
-  | "view-og"
-  | "open-raycast"
-  | "system-share";
+  "copy-link" | "copy-markdown" | "open-llms" | "view-og" | "open-raycast" | "system-share";
 
 export function entryDetailShareEntryKey(category: string, slug: string): string {
   return `${category}/${slug}`;

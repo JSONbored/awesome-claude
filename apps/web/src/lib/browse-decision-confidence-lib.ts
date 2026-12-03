@@ -3,12 +3,7 @@ import type { Entry } from "@/types/registry";
 export type BrowseConfidencePresetId = "balanced" | "strict" | "pilot";
 export type BrowseConfidenceBand = "high" | "medium" | "low";
 export type BrowseConfidenceSignalId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type BrowseConfidenceEntry = {
   entryRef: string;

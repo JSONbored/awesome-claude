@@ -1,8 +1,5 @@
 export type McpInstallTargetId =
-  | "claude-code"
-  | "codex"
-  | "cursor"
-  | "antigravity";
+  "claude-code" | "codex" | "cursor" | "antigravity";
 
 export type McpServerConfig = Record<string, unknown>;
 

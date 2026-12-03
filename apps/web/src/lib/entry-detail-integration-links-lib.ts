@@ -11,12 +11,7 @@ import type { DetailQuickLink } from "@/lib/entry-detail-command-center-lib";
 export const RAYCAST_EXTENSION_URL = "https://www.raycast.com/jsonbored/heyclaude";
 
 export type DetailIntegrationLinkIcon =
-  | "code"
-  | "terminal"
-  | "manifest"
-  | "feed"
-  | "ecosystem"
-  | "raycast";
+  "code" | "terminal" | "manifest" | "feed" | "ecosystem" | "raycast";
 
 export function detailIntegrationLinkIcon(linkId: string): DetailIntegrationLinkIcon {
   switch (linkId) {

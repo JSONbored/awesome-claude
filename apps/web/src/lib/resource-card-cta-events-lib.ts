@@ -154,12 +154,7 @@ export function resourceCardTrustBrowseAnalyticsData(
 }
 
 export type ResourceCardBadgeKind =
-  | "source"
-  | "install-risk"
-  | "notes"
-  | "platform"
-  | "category"
-  | "trust";
+  "source" | "install-risk" | "notes" | "platform" | "category" | "trust";
 
 /** Resolve which secondary badge kinds a card variant can expose as browse egress. */
 export function resourceCardBadgeKinds(variant: string): ResourceCardBadgeKind[] {

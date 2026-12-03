@@ -302,8 +302,7 @@ describe("OpenAPI route coverage", () => {
       parsedSchema.paths["/api/registry/search"]?.get?.responses?.["200"];
     const jsonContent = (
       searchResponse?.content as
-        | Record<string, { schema?: unknown }>
-        | undefined
+        Record<string, { schema?: unknown }> | undefined
     )?.["application/json"];
     const responseSchema = jsonContent?.schema as
       | {
@@ -337,16 +336,14 @@ describe("OpenAPI route coverage", () => {
       parsedSchema.paths["/api/registry/feed"]?.get?.responses?.["200"];
     const responseSchema = (
       registryFeedResponse?.content as
-        | Record<string, { schema?: { $ref?: string } }>
-        | undefined
+        Record<string, { schema?: { $ref?: string } }> | undefined
     )?.["application/json"]?.schema;
     expect(responseSchema?.$ref).toBe(
       "#/components/schemas/RegistryFeedResponse",
     );
 
     const component = parsedSchema.components?.schemas?.RegistryFeedResponse as
-      | { required?: string[]; properties?: Record<string, unknown> }
-      | undefined;
+      { required?: string[]; properties?: Record<string, unknown> } | undefined;
     expect(component?.required).toEqual(
       expect.arrayContaining([
         "schemaVersion",
@@ -388,8 +385,7 @@ describe("OpenAPI route coverage", () => {
       parsedSchema.paths["/api/registry/search"]?.get?.responses?.["200"];
     const jsonContent = (
       searchResponse?.content as
-        | Record<string, { schema?: unknown }>
-        | undefined
+        Record<string, { schema?: unknown }> | undefined
     )?.["application/json"];
     const responseSchema = jsonContent?.schema as
       | {
@@ -415,8 +411,7 @@ describe("OpenAPI route coverage", () => {
       parsedSchema.paths["/api/registry/trending"]?.get?.responses?.["200"];
     const responseSchema = (
       trendingResponse?.content as
-        | Record<string, { schema?: { $ref?: string } }>
-        | undefined
+        Record<string, { schema?: { $ref?: string } }> | undefined
     )?.["application/json"]?.schema;
     const component = parsedSchema.components?.schemas?.RegistryTrendingResponse
       ?.properties as

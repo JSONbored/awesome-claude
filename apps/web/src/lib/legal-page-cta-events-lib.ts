@@ -8,19 +8,10 @@
 export const LEGAL_PAGE_SURFACE = "legal-page";
 
 export type LegalPageSectionId =
-  | "terms"
-  | "privacy"
-  | "content"
-  | "trademarks"
-  | "dmca"
-  | "contact";
+  "terms" | "privacy" | "content" | "trademarks" | "dmca" | "contact";
 
 export type LegalPageDestination =
-  | "advertise"
-  | "jobs-post"
-  | "claim"
-  | "github-issues"
-  | "github-repo";
+  "advertise" | "jobs-post" | "claim" | "github-issues" | "github-repo";
 
 export function legalPageSectionAnalyticsEvent(): string {
   return "legal_page_section_click";
@@ -51,8 +42,7 @@ export function legalPageEgressAnalyticsData(destination: LegalPageDestination) 
 }
 
 export type LegalPageRouteDestination =
-  | { kind: "route"; to: "/advertise" | "/jobs/post" | "/claim" }
-  | { kind: "href"; href: string };
+  { kind: "route"; to: "/advertise" | "/jobs/post" | "/claim" } | { kind: "href"; href: string };
 
 /** Map a legal page egress destination id to a route or external href. */
 export function legalPageEgressDestination(destination: string): LegalPageRouteDestination | null {

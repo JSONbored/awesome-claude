@@ -80,10 +80,7 @@ export function mcpSecurityReportStatAnalyticsData(
 }
 
 export type McpSecurityReportStatId =
-  | "total"
-  | "safety-notes"
-  | "privacy-notes"
-  | "verified-package";
+  "total" | "safety-notes" | "privacy-notes" | "verified-package";
 
 /** Map an MCP security headline stat to a browse search patch. */
 export function mcpSecurityReportStatBrowseSearch(statId: McpSecurityReportStatId): {

@@ -1,11 +1,6 @@
 export type JobTier = "free" | "standard" | "featured" | "sponsored";
 export type JobStatus =
-  | "draft"
-  | "pending_review"
-  | "active"
-  | "stale_pending_review"
-  | "closed"
-  | "archived";
+  "draft" | "pending_review" | "active" | "stale_pending_review" | "closed" | "archived";
 export type JobSource = "manual" | "polar" | "email" | "curated";
 export type JobSourceKind = "official_ats" | "employer_careers" | "employer_submitted";
 

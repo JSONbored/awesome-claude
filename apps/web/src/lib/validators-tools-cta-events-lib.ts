@@ -9,10 +9,7 @@ export const VALIDATORS_TOOLS_SURFACE = "validators-tools";
 
 export type ValidatorsToolId = "skill-package" | "mcp-config";
 export type ValidatorsSummaryStatId =
-  | "entries"
-  | "source-backed"
-  | "safety-coverage"
-  | "needs-attention";
+  "entries" | "source-backed" | "safety-coverage" | "needs-attention";
 
 export function validatorsToolCardAnalyticsEvent(): string {
   return "validators_tool_card_click";

@@ -8,10 +8,7 @@
 export const VALIDATORS_COVERAGE_SURFACE = "validators-coverage";
 
 export type ValidatorsCoverageMetricId =
-  | "reviewed"
-  | "source-backed"
-  | "safety-notes"
-  | "privacy-notes";
+  "reviewed" | "source-backed" | "safety-notes" | "privacy-notes";
 
 export type ValidatorsCoverageBrowseSearch = {
   category?: string;

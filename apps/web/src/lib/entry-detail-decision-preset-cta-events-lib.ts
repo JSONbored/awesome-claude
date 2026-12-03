@@ -11,10 +11,7 @@ import type { DecisionTimelinePresetId } from "@/lib/entry-decision-timeline-lib
 import type { EvidenceMatrixPresetId } from "@/lib/entry-evidence-readiness-matrix-lib";
 
 export type DetailDecisionPanelId =
-  | "adoption-plan"
-  | "evidence-matrix"
-  | "decision-timeline"
-  | "compare-benchmark";
+  "adoption-plan" | "evidence-matrix" | "decision-timeline" | "compare-benchmark";
 
 export function detailDecisionPresetEntryKey(category: string, slug: string): string {
   return `${category}/${slug}`;

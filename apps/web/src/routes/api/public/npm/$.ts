@@ -28,8 +28,7 @@ const MAX_CACHE_ENTRIES = 256;
 function enforceCacheBound() {
   if (cache.size <= MAX_CACHE_ENTRIES) return;
   const oldest = cache.entries().next().value as
-    | [string, { at: number; data: NpmMeta }]
-    | undefined;
+    [string, { at: number; data: NpmMeta }] | undefined;
   if (!oldest) return;
   cache.delete(oldest[0]);
 }

@@ -2,14 +2,14 @@
 // README.md (entry titles and descriptions). Split out so it can be unit-tested
 // without running the generator.
 //
-// Prettier releases disagree about prose escapes, and the README meets two of
-// them: the generator formats with the workspace's Prettier, while Trunk Check
-// lints README.md with the version pinned in .trunk/trunk.yaml. Prettier 3.8
-// escapes every `*` and every `_` that could open emphasis; 3.10 adds no
-// escapes and keeps whatever escapes the source already has. Text that
-// is escaped here the way the stricter release escapes it is therefore left
-// unchanged by both, so the generated README is already formatted under either
-// one, and `tv.*` cannot be written by one release and refused by the other.
+// Prettier releases disagree about prose escapes. Prettier 3.8 escapes every
+// `*` and every `_` that could open emphasis; 3.10 adds no escapes and keeps
+// whatever escapes the source already has. The README is formatted by the
+// workspace's Prettier and linted by Trunk Check's pinned one, which
+// tests/trunk-prettier-pin.test.ts holds equal; while Trunk still pinned 3.8.3
+// under a 3.10.1 workspace, the refresh wrote `tv.*` and Trunk refused it. Text
+// escaped here the way the stricter release escapes it is left unchanged by
+// both, so the generated README stays formatted under either.
 
 // A run of two or more underscores is always escaped (Prettier 3.8 escapes it
 // even inside a word, where `a__b__c` would otherwise read as strong

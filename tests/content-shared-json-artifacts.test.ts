@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   assets: undefined as
-    | { fetch: (input: Request) => Promise<Response> }
-    | undefined,
+    { fetch: (input: Request) => Promise<Response> } | undefined,
 }));
 
 // The Worker has no build output on disk: every local read fails, as it does there.

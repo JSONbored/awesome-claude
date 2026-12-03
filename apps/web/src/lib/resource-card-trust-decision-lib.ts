@@ -33,11 +33,7 @@ export function resourceCardTrustScore(entry: Entry): number {
 }
 
 export type ResourceCardTrustHintKind =
-  | "aligns"
-  | "stronger"
-  | "weaker"
-  | "diverges"
-  | "mixed-trust";
+  "aligns" | "stronger" | "weaker" | "diverges" | "mixed-trust";
 
 const TRUST_HINT_TONE_CLASS: Record<ResourceCardTrustHintKind, string> = {
   aligns: "border-border bg-surface text-ink-muted",

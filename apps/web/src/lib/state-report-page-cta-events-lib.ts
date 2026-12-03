@@ -6,11 +6,7 @@
  */
 
 export type StateReportId =
-  | "claude-tooling"
-  | "mcp-servers"
-  | "claude-code-hooks"
-  | "agent-skills"
-  | "ai-agents";
+  "claude-tooling" | "mcp-servers" | "claude-code-hooks" | "agent-skills" | "ai-agents";
 
 export type StateReportEgressDestination =
   | "browse"

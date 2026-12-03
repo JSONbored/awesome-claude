@@ -1,12 +1,7 @@
 import type { Entry } from "@/types/registry";
 
 export type BrowseRolloutSignalId =
-  | "source"
-  | "reviewed"
-  | "safety"
-  | "privacy"
-  | "package"
-  | "install";
+  "source" | "reviewed" | "safety" | "privacy" | "package" | "install";
 
 export type BrowseRolloutSignalTone = "good" | "watch" | "risk";
 

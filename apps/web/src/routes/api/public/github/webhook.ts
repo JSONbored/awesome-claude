@@ -138,8 +138,7 @@ export async function handleGithubWebhookPost(request: Request) {
     }
   } else if (event === "release") {
     const rel = payload.release as
-      | { tag_name?: string; published_at?: string; html_url?: string }
-      | undefined;
+      { tag_name?: string; published_at?: string; html_url?: string } | undefined;
     events.push({
       id: `release:${rel?.tag_name ?? Date.now()}`,
       kind: "changelog",
