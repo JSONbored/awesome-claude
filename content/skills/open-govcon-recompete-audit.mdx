@@ -1,0 +1,100 @@
+---
+title: Open GovCon Recompete Audit
+slug: open-govcon-recompete-audit
+category: skills
+description: >-
+  Agent skill that ranks the US federal prime contracts ending from December
+  2026 to December 2028 for recompete capture, by NAICS code, agency or
+  incumbent, with contracts that have no option years left first.
+cardDescription: Rank expiring US federal prime contracts for recompete capture by NAICS, agency and incumbent.
+seoTitle: Federal Recompete Audit Skill for Claude Code
+seoDescription: >-
+  Install the Open GovCon Recompete Audit skill so Claude can rank the US
+  federal prime contracts ending 2026 to 2028 by NAICS code, agency and
+  incumbent, and write a capture report with a ranked CSV.
+author: SpecStream
+authorProfileUrl: "https://github.com/Specstreamai"
+submittedBy: Specstreamai
+submittedByUrl: "https://github.com/Specstreamai"
+dateAdded: "2026-12-03"
+repoUrl: "https://github.com/Specstreamai/open-govcon-recompete-audit"
+documentationUrl: "https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/skills/open-govcon-recompete-audit/SKILL.md"
+downloadUrl: "https://github.com/Specstreamai/open-govcon-recompete-audit/archive/refs/heads/main.zip"
+license: MIT
+installable: true
+installCommand: "/plugin marketplace add Specstreamai/open-govcon-recompete-audit"
+usageSnippet: >-
+  Run the marketplace command in Claude Code, then run
+  /plugin install open-govcon-recompete-audit@specstream as a separate command.
+copySnippet: |-
+  # Claude Code plugin
+  /plugin marketplace add Specstreamai/open-govcon-recompete-audit
+  /plugin install open-govcon-recompete-audit@specstream
+
+  # Then ask, for example:
+  # Find the recompetes in NAICS 541512 and 541519 at Veterans Affairs with no option years left.
+
+  # Or run the script on its own (Python 3.9 or newer, standard library only):
+  # python3 scripts/govcon_audit.py --naics 541512,541519 --agency "Veterans Affairs"
+scriptLanguage: python
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-03"
+retrievalSources:
+  - "https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/README.md"
+  - "https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/skills/open-govcon-recompete-audit/SKILL.md"
+  - "https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/scripts/govcon_audit.py"
+testedPlatforms:
+  - Claude
+prerequisites:
+  - Python 3.9 or newer. The script uses the standard library only and needs no API key or account.
+safetyNotes:
+  - Runs a local Python script that writes report.md, recompetes.csv and results.json to a govcon-audit folder in the working directory.
+  - Makes outbound HTTPS requests to download the open contract list; --offline-sample uses 40 bundled awards and no network.
+privacyNotes:
+  - Downloads the open list of expiring contracts from a public Hugging Face dataset built from USAspending.gov records.
+  - Unless --no-live is set, sends the six digit NAICS codes and agency names you filter on to api.specstream.ai to fetch live list counts and newest rows. No account, key or telemetry is involved.
+  - The report closes with a link to the maintainer's paid full list; nothing is bought or signed up for by the skill.
+sourceUrls:
+  - "https://github.com/Specstreamai/open-govcon-recompete-audit"
+  - "https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/LICENSE"
+  - "https://www.usaspending.gov"
+tags:
+  - govcon
+  - federal-contracts
+  - business-development
+  - claude-code
+keywords:
+  - federal recompete
+  - expiring federal contracts
+  - GovCon capture
+  - USAspending
+---
+
+Use this skill in Claude Code when a capture or business development team
+wants the federal contracts that will be recompeted in the next two years in
+its NAICS codes, at its agencies, or held by an incumbent it wants to displace.
+
+## Retrieval Sources
+
+- [Installation and flags](https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/README.md)
+- [Skill instructions](https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/skills/open-govcon-recompete-audit/SKILL.md)
+- [Audit script](https://github.com/Specstreamai/open-govcon-recompete-audit/blob/main/scripts/govcon_audit.py)
+
+## Core Workflow
+
+1. Add the marketplace and install the plugin in Claude Code.
+
+   ```text
+   /plugin marketplace add Specstreamai/open-govcon-recompete-audit
+   /plugin install open-govcon-recompete-audit@specstream
+   ```
+
+2. Ask for the recompetes you care about, for example by NAICS code and
+   agency, or by incumbent.
+
+3. Read `govcon-audit/report.md` for the ranked targets with a 0 to 100 score
+   and the views by agency, NAICS code, incumbent and quarter, and use
+   `govcon-audit/recompetes.csv` for every matching contract with its
+   USAspending link.
