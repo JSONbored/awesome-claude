@@ -22,7 +22,9 @@ lint:
         - apps/web/public/data/**
     - linters: [prettier]
       paths:
-        - integrations/raycast/raycast-env.d.ts
+        # The Raycast extension is formatted by `ray lint`, with the Prettier its own npm lock resolves through
+        # @raycast/eslint-config (validate-raycast runs it); two Prettier owners would refuse each other's output.
+        - integrations/raycast/**
         # release-please writes this file (`*` bullets, blank lines after headings) on every MCP release;
         # prettier would rewrite each release's entries. markdownlint still covers it.
         - packages/mcp/CHANGELOG.md
