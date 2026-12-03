@@ -1,0 +1,170 @@
+---
+title: Check Browser State After a Reload
+slug: check-browser-state-after-a-reload
+category: guides
+description: >-
+  Use a Playwright fixture to tell a page reload from a new tab or an isolated
+  context before sending a browser automation failure to Claude Code.
+cardDescription: Find which state went missing after a browser handoff with a synthetic Playwright check.
+seoTitle: Check Browser State After a Reload With Playwright
+seoDescription: >-
+  Tell a fresh document, new tab, and independent browser context apart using
+  a small Playwright fixture that never reads real session data.
+author: laotoutou
+submittedBy: laotoutou
+submittedByUrl: "https://github.com/laotoutou"
+dateAdded: "2026-12-03"
+usageSnippet: >-
+  Run the synthetic fixture and share its marker table with Claude Code when a
+  test appears to lose state. Compare document, tab, and origin storage.
+prerequisites:
+  - Node.js and Playwright with Chromium installed, or an authorized CDP endpoint.
+safetyNotes:
+  - The fixture creates and closes two temporary Playwright contexts.
+  - Use an authorized test browser when attaching over CDP.
+privacyNotes:
+  - The fixture uses reserved .invalid URLs and synthetic values.
+  - Report marker presence and keep CDP endpoints and production browser state private.
+documentationUrl: "https://playwright.dev/docs/api/class-browsertype#browser-type-connect-over-cdp"
+sourceUrls:
+  - "https://playwright.dev/docs/api/class-browsertype#browser-type-connect-over-cdp"
+  - "https://playwright.dev/docs/api/class-browser#browser-new-context"
+  - "https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage"
+  - "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+  - "https://cloudbrowser.tv/docs/connections#memory"
+tags:
+  - claude-code
+  - playwright
+  - chromium
+  - browser-automation
+  - debugging
+keywords:
+  - Playwright browser state after reload
+  - sessionStorage in a new tab
+  - Chrome DevTools Protocol browser context
+readingTime: 5
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+---
+
+A browser automation test can reconnect to Chrome and still find an empty
+wizard or a reset UI. Before asking Claude Code to change the test, check
+which state disappeared. A page reload replaces the document and its
+JavaScript values. An independent tab has a different session storage area.
+Tabs in the same browser context can still see the same origin's local
+storage.
+
+## Run a synthetic fixture
+
+Install Playwright and its Chromium binary with `npm install playwright` and
+`npx playwright install chromium`. Save the following as `browser-state.cjs`
+and run `node browser-state.cjs`. For a remote run, supply an authorized
+browser-level CDP endpoint in `BROWSER_CDP_URL` through your local secret
+configuration. Keep the endpoint out of agent prompts and run logs.
+
+```js
+const { chromium } = require("playwright");
+
+const fixture = "https://state-check.invalid/";
+const marker = "synthetic-state-marker";
+
+async function openFixture(context) {
+  const page = await context.newPage();
+  await page.route(fixture, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>State fixture</title>",
+    }),
+  );
+  await page.goto(fixture);
+  return page;
+}
+
+function readMarkers(page) {
+  return page.evaluate(
+    (key) => ({
+      document: window.__fixtureMarker ?? null,
+      tab: sessionStorage.getItem(key),
+      origin: localStorage.getItem(key),
+    }),
+    marker,
+  );
+}
+
+async function main() {
+  const endpoint = process.env.BROWSER_CDP_URL;
+  const browser = endpoint
+    ? await chromium.connectOverCDP(endpoint, { timeout: 15000 })
+    : await chromium.launch();
+
+  const contexts = [];
+  try {
+    const original = await browser.newContext();
+    contexts.push(original);
+    const page = await openFixture(original);
+
+    await page.evaluate((key) => {
+      window.__fixtureMarker = "set";
+      sessionStorage.setItem(key, "set");
+      localStorage.setItem(key, "set");
+    }, marker);
+
+    const initial = await readMarkers(page);
+    await page.reload();
+    const reloaded = await readMarkers(page);
+    const otherTab = await readMarkers(await openFixture(original));
+
+    const isolated = await browser.newContext();
+    contexts.push(isolated);
+    const otherContext = await readMarkers(await openFixture(isolated));
+
+    console.table({ initial, reloaded, otherTab, otherContext });
+  } finally {
+    await Promise.allSettled(contexts.map((context) => context.close()));
+    await browser.close();
+  }
+}
+
+main().catch(() => {
+  console.error("Browser state check failed. Check the test browser locally.");
+  process.exitCode = 1;
+});
+```
+
+The `.invalid` origin is fulfilled by a Playwright route with a tiny HTML
+document. The second tab is opened independently. A tab opened with an opener
+can start with a copy of the opener's session storage, so that would measure
+a different case.
+
+## Interpret the result
+
+| Step                      | JavaScript value | Session storage | Local storage |
+| ------------------------- | ---------------- | --------------- | ------------- |
+| Initial page              | Set              | Set             | Set           |
+| Reload same tab           | Empty            | Set             | Set           |
+| New tab in same context   | Empty            | Empty           | Set           |
+| Tab in a separate context | Empty            | Empty           | Empty         |
+
+The hosted run used Chrome 158.0.8127.88 over CDP. The table measures an
+explicit reload while Chrome is running. For a hosted example where a tab
+may reload on return, see the memory and idle page behavior in the Cloudbrowser
+connection docs. The contributor works on Cloudbrowser.
+[Cloudbrowser connection notes](https://cloudbrowser.tv/docs/connections#memory)
+
+## Use the result in a debugging handoff
+
+Ask Claude Code to compare the failing test's context creation, tab
+selection, and navigation with the marker table. If only the JavaScript
+value disappears, inspect what the UI rebuilds on navigation. If session
+storage also disappears, check whether the test opened another tab. If
+same-origin local storage disappears too, compare the selected context and
+origin before editing the app. For a real test, confirm the diagnosis with
+an assertion on the expected app state in staging.
+
+The fixture covers browser storage scopes while Chrome is running.
+Cookie expiry, server sessions, browser shutdown, and profile restoration
+have their own behavior. CDP is Chromium-specific and has lower fidelity
+than the native Playwright protocol.
+[Playwright CDP reference](https://playwright.dev/docs/api/class-browsertype#browser-type-connect-over-cdp)
