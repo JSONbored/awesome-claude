@@ -1,0 +1,70 @@
+---
+title: Orpheus Statusline - Statuslines
+slug: orpheus-statusline
+category: statuslines
+description: "A free Claude Code statusline that shows how much of your 5-hour and weekly Claude limit you have used, when each limit resets, the model and the folder."
+cardDescription: "Node statusline for Claude Code with 5-hour and weekly limit use, reset times, model and folder. Also ships as a plugin with a usage mod."
+seoTitle: "Claude Code Statusline: 5-Hour and Weekly Limit Usage"
+seoDescription: "Free Claude Code statusline that shows 5-hour and weekly usage limits with reset times. Install with npx or as a Claude Code plugin."
+author: useorpheus
+authorProfileUrl: "https://github.com/useorpheus"
+repoUrl: "https://github.com/useorpheus/orpheus-statusline"
+documentationUrl: "https://github.com/useorpheus/orpheus-statusline#readme"
+dateAdded: "2026-12-03"
+tags:
+  - statusline
+  - usage-limits
+  - rate-limits
+  - claude-code
+  - plugin
+retrievalSources:
+  - "https://github.com/useorpheus/orpheus-statusline"
+  - "https://code.claude.com/docs/en/statusline"
+installable: true
+installCommand: "npx -y https://useorpheus.com/dl/statusline/orpheus-statusline.tgz install"
+usageSnippet: "5h 42% resets 4:10pm | week 61% resets Mon 9:00am | Opus 5.5 | api-server"
+copySnippet: |-
+  /plugin marketplace add useorpheus/orpheus-statusline
+  /plugin install orpheus-statusline@useorpheus
+  /orpheus-statusline:install
+scriptLanguage: javascript
+prerequisites:
+  - "Node.js 18 or newer"
+  - "Claude Code with statusline support"
+safetyNotes:
+  - "The install command adds one statusLine entry to ~/.claude/settings.json and saves a backup of that file first; it does not replace an existing statusline unless you ask it to."
+  - "Uninstall (npx ... uninstall, or /orpheus-statusline:uninstall) puts the previous statusline back."
+privacyNotes:
+  - "Runs locally and has no network code: it only reads the session JSON that Claude Code passes on stdin and sends nothing."
+  - "No account or sign-in."
+---
+
+A Claude Code statusline that keeps your Claude usage limits in view while you work.
+
+## What it shows
+
+- The share of your 5-hour limit used and when it resets.
+- The share of your weekly limit used and when it resets.
+- The model and the current folder.
+
+## Install
+
+```bash
+npx -y https://useorpheus.com/dl/statusline/orpheus-statusline.tgz install
+```
+
+Or install it as a Claude Code plugin:
+
+```text
+/plugin marketplace add useorpheus/orpheus-statusline
+/plugin install orpheus-statusline@useorpheus
+/orpheus-statusline:install
+```
+
+Add `--color` for color. The plugin also holds a Claude Code mod that keeps a small 5-hour and weekly usage meter under the prompt, and an `/orpheus-usage` command.
+
+## Remove
+
+```bash
+npx -y https://useorpheus.com/dl/statusline/orpheus-statusline.tgz uninstall
+```
