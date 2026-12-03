@@ -1,0 +1,91 @@
+---
+title: Eventtia MCP Server
+slug: eventtia-mcp-server
+category: mcp
+description: >-
+  Official hosted MCP server for Eventtia: manage events, attendees, registrations, agendas, check-ins and payments over streamable HTTP with OAuth.
+cardDescription: >-
+  Manage Eventtia events, attendees, registrations, agendas, check-ins and payments from Claude.
+seoTitle: Eventtia MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Eventtia's official hosted MCP server (com.eventtia/connect) over streamable HTTP with OAuth 2.1 to manage events and attendees.
+author: Eventtia
+authorProfileUrl: "https://www.eventtia.com/"
+submittedBy: eventtia-tech
+submittedByUrl: "https://github.com/eventtia-tech"
+dateAdded: "2026-12-03"
+submittedAt: "2026-12-03"
+repoUrl: "https://github.com/Eventtia/connect-mcp-server"
+documentationUrl: "https://www.eventtia.com/mcp-server/"
+websiteUrl: "https://www.eventtia.com/"
+brandName: Eventtia
+brandDomain: eventtia.com
+retrievalSources:
+  - "https://www.eventtia.com/mcp-server/"
+  - "https://github.com/Eventtia/connect-mcp-server"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=com.eventtia"
+installable: true
+installCommand: "claude mcp add --transport http eventtia https://connect-mcp.eventtia.com/mcp"
+usageSnippet: >-
+  Add the remote endpoint, run /mcp in Claude Code and sign in with your Eventtia account when the OAuth window opens.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "eventtia": {
+        "url": "https://connect-mcp.eventtia.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "eventtia": {
+        "url": "https://connect-mcp.eventtia.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An Eventtia account (the MCP server is included in every Eventtia plan)."
+  - "MCP client with streamable HTTP transport and OAuth support (Claude Code, Claude Desktop connectors)."
+safetyNotes:
+  - "22 write tools and 3 delete tools (sessions, checkpoints, payments) change live event data; review tool calls before approving them."
+  - "Every call runs as the signed-in user and is limited by that user's Eventtia role."
+privacyNotes:
+  - "Attendee names, emails, registration answers and payment records returned by tools enter the model context."
+  - "The server is stateless and caches nothing between calls; data stays in Eventtia's API."
+tags:
+  - mcp
+  - events
+  - event-management
+  - registrations
+  - check-in
+keywords:
+  - Eventtia MCP Server
+  - com.eventtia/connect MCP server
+  - event management MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Eventtia MCP Server** is Eventtia's official hosted MCP server, listed in the MCP Registry as **`com.eventtia/connect`**. It exposes 51 tools (26 read, 22 write, 3 delete) built on the Eventtia REST API.
+
+## Installation
+
+```bash
+claude mcp add --transport http eventtia https://connect-mcp.eventtia.com/mcp
+```
+
+Then run `/mcp` and complete the OAuth 2.1 sign-in (dynamic client registration, scope `api_access`). No API key is needed.
+
+## Features
+
+- Create and update events, sessions, workshops and speakers
+- Register, confirm, reject and update attendees and attendee types
+- Track check-ins at checkpoints and workshops
+- Create, list and delete payments
