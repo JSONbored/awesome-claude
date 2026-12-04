@@ -1,0 +1,131 @@
+---
+title: Mint MCP Server
+slug: mint-mcp-server
+category: mcp
+description: >-
+  Mint's hosted MCP server lets Claude create and revise static 3D models from
+  text or reference images with Mint Modeler, check generation status, and
+  retrieve GLB downloads from a Mint account over remote Streamable HTTP.
+cardDescription: >-
+  Generate, revise and download Mint 3D models (GLB) from Claude through one
+  hosted Streamable HTTP MCP endpoint with Mint OAuth.
+seoTitle: Mint MCP Server for Claude — Text and Image to 3D Models
+seoDescription: >-
+  Connect Claude to the Mint MCP server at mcp.mint.gg: a remote Streamable
+  HTTP endpoint with Mint OAuth for generating, revising and downloading 3D
+  models as GLB.
+author: Mint
+authorProfileUrl: "https://github.com/mintdotgg"
+submittedBy: carrabre
+submittedByUrl: "https://github.com/carrabre"
+dateAdded: "2026-12-04"
+brandName: Mint
+brandDomain: mint.gg
+websiteUrl: "https://mint.gg"
+documentationUrl: "https://mcp.mint.gg/docs"
+disclosure: >-
+  Mint is a commercial service. The MCP server is operated by Mint, generation
+  uses Mint Credits, and this entry was submitted on behalf of Mint, the
+  publisher. The server source code is not public.
+retrievalSources:
+  - "https://mcp.mint.gg/"
+  - "https://mcp.mint.gg/docs"
+  - "https://mcp.mint.gg/.well-known/mcp/server-card.json"
+  - "https://docs.mint.gg/create-with-chat"
+  - "https://docs.mint.gg/developers/quickstart"
+installable: true
+installCommand: "claude mcp add --transport http mint https://mcp.mint.gg/mcp"
+usageSnippet: >-
+  Add the endpoint as an HTTP MCP server, run /mcp in Claude Code and complete
+  the Mint OAuth sign-in in the browser, then ask Claude to "create a low-poly
+  wooden treasure chest as a GLB" or to revise a model you already made.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "mint": {
+        "type": "http",
+        "url": "https://mcp.mint.gg/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "mint": {
+        "type": "http",
+        "url": "https://mcp.mint.gg/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Mint account. Tool discovery is public; tools that read or create assets require completing Mint OAuth when the client prompts."
+  - "Mint Credits for generation and revision runs."
+  - "An MCP client that supports remote Streamable HTTP servers and OAuth (for example Claude Code or a Claude custom connector)."
+safetyNotes:
+  - "Remote hosted server: nothing is installed or executed locally."
+  - "Generation, revision and post-processing tools spend Mint Credits from the connected account; read and listing tools do not start generations."
+  - "Account-write tools create or change Projects and assets in the user's Mint account. Tool annotations mark which tools are read-only and which are destructive or open-world."
+privacyNotes:
+  - "Prompts, reference images and asset IDs are sent to Mint (third-party service), which stores generated assets in the user's account."
+  - "Access is granted through Mint OAuth; revoke the connection from the MCP client to stop access."
+tags:
+  - mcp
+  - 3d
+  - 3d-models
+  - glb
+  - text-to-3d
+  - image-to-3d
+  - remote-mcp
+keywords:
+  - Mint MCP server
+  - 3D model MCP server
+  - text to 3D MCP
+  - image to 3D MCP
+  - GLB generation MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Mint is a 3D creation service. Its MCP server (registry name `gg.mint.mcp/mcp`)
+is hosted at `https://mcp.mint.gg/mcp` over remote Streamable HTTP. Through it,
+Claude can use **Mint Modeler** to generate static 3D models from text or
+reference images, revise a finished model into a new version, poll progress,
+and fetch a GLB download for the result. The full tool list is published at
+[mcp.mint.gg/docs](https://mcp.mint.gg/docs).
+
+Examples of exposed tools:
+
+- **start_modeler_generation** and **revise_modeler_model**: create a static GLB from text and/or reference images, or revise an existing Modeler model into a new one.
+- **get_modeler_operation** and **wait_for_status**: read progress and status for a running job.
+- **upload_reference_image**: add a reference image to a Mint Project.
+- **list_my_assets**, **get_asset** and **get_asset_artifact**: list owned assets and get a download URL for a chosen output.
+- **who_am_i** and **get_credits_balance**: check the connected account and its credit balance.
+
+## Installation
+
+```bash
+claude mcp add --transport http mint https://mcp.mint.gg/mcp
+```
+
+Then run `/mcp`, choose `mint` and complete the Mint OAuth sign-in. Setup
+instructions for other clients are at [mcp.mint.gg](https://mcp.mint.gg/).
+
+## Source Verification Notes
+
+- **https://mcp.mint.gg/.well-known/mcp/server-card.json** publishes the server card (Streamable HTTP transport, URL `https://mcp.mint.gg/mcp`).
+- An unauthenticated `initialize` and `tools/list` against the endpoint succeed, so tool discovery is public; account operations require Mint OAuth.
+- **https://docs.mint.gg/create-with-chat** documents Mint Modeler, and **https://docs.mint.gg/developers/quickstart** documents the related Mint API.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers Mint (`mint.gg`). The existing `mintlify-docs`
+command is an unrelated product.
+
+## Editorial Disclosure
+
+Submitted on behalf of Mint, the publisher. Mint is a commercial service;
+generation uses Mint Credits. The MCP server source code is not public.
