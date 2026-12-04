@@ -1,0 +1,107 @@
+---
+title: APIWren Amazon Data MCP Server
+slug: apiwren-amazon-data-mcp-server
+category: mcp
+description: >-
+  Open-source stdio MCP server that gives Claude Amazon data from 23 marketplaces: keyword
+  search, product details by ASIN, reviews, seller offers, seller profiles, deals and
+  best-seller lists. It calls the hosted APIWren Amazon Data API with your RapidAPI key.
+cardDescription: >-
+  Amazon search, products, reviews, offers, deals and best sellers in Claude, from 23 marketplaces.
+seoTitle: APIWren Amazon Data MCP Server for Claude
+seoDescription: >-
+  Configure the amazon-data-api-mcp server: run it with npx and a RapidAPI key to give Claude
+  18 read-only Amazon tools for search, products, reviews, offers, sellers and deals.
+author: APIWren
+authorProfileUrl: "https://github.com/apiwren"
+submittedBy: terrelllouis056-gi
+submittedByUrl: "https://github.com/terrelllouis056-gi"
+dateAdded: "2026-12-04"
+submittedAt: "2026-12-04"
+repoUrl: "https://github.com/apiwren/amazon-data-api"
+documentationUrl: "https://apiwren.com/mcp"
+websiteUrl: "https://apiwren.com/amazon-product-api"
+retrievalSources:
+  - "https://github.com/apiwren/amazon-data-api"
+  - "https://www.npmjs.com/package/amazon-data-api-mcp"
+  - "https://apiwren.com/mcp"
+  - "https://apiwren.com/pricing"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.terrelllouis056-gi/amazon-data-api"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add amazon-data -e RAPIDAPI_KEY=your-rapidapi-key -- npx -y amazon-data-api-mcp"
+usageSnippet: >-
+  Ask Claude to search Amazon for a product, compare the details, ratings and seller offers of a
+  few ASINs, or list the best sellers of a category in a given marketplace.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "amazon-data": {
+        "command": "npx",
+        "args": ["-y", "amazon-data-api-mcp"],
+        "env": { "RAPIDAPI_KEY": "your-rapidapi-key" }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "amazon-data": {
+        "command": "npx",
+        "args": ["-y", "amazon-data-api-mcp"],
+        "env": { "RAPIDAPI_KEY": "your-rapidapi-key" }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js with npx."
+  - "A RapidAPI key subscribed to the Amazon Data API. The free Basic plan has 20 requests a month; RapidAPI asks for a card even on free plans."
+safetyNotes:
+  - "All tools are read-only. The server runs locally over stdio and installs the amazon-data-api-mcp package from npm."
+  - "Each tool call uses one request from your RapidAPI plan; paid plans bill requests over the monthly quota."
+privacyNotes:
+  - "Your queries (keywords, ASINs, seller IDs) are sent to the APIWren Amazon Data API through RapidAPI."
+  - "Your RapidAPI key is stored in your MCP client configuration as an environment variable."
+tags:
+  - amazon
+  - ecommerce
+  - product-data
+  - mcp
+keywords:
+  - Amazon MCP server
+  - Amazon product data MCP
+  - amazon-data-api-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The APIWren Amazon Data MCP server (`amazon-data-api-mcp` on npm, MIT licence) connects Claude to
+Amazon data from 23 marketplaces. Its read-only tools include **search_products**, **get_product**,
+**get_reviews**, **get_offers**, **get_best_sellers**, **get_deals**, **get_seller_profile** and
+**lookup_product** (UPC, EAN or ISBN to ASIN).
+
+## Installation
+
+```bash
+claude mcp add amazon-data -e RAPIDAPI_KEY=your-rapidapi-key -- npx -y amazon-data-api-mcp
+```
+
+## Source Verification Notes
+
+Verified on **2026-12-04**:
+
+- `npx -y amazon-data-api-mcp` starts over stdio, and `tools/list` returns 18 tools, the same list as the package README.
+- The server is in the official MCP Registry as `io.github.terrelllouis056-gi/amazon-data-api`.
+- Plans and the free quota are listed at **https://apiwren.com/pricing**.
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers APIWren or amazon-data-api-mcp.
+
+## Editorial Disclosure
+
+Submitted by APIWren, the maker of the server. The server is open source; the Amazon Data API it calls is a paid service on RapidAPI with a free plan.
