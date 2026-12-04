@@ -1,0 +1,220 @@
+---
+title: LuluLab-Skills
+slug: lululab-skills
+category: skills
+description: >-
+  Twelve source-backed skills for the LuluLab canvas and standalone CLI,
+  covering ecommerce product images and video, video recreate (storyboard,
+  motion-guided, and element replacement), translate, enhance, subtitle
+  removal, and watermark removal.
+cardDescription: >-
+  Twelve LuluLab skills for ecommerce video recreate, translate, enhance, and
+  related canvas or standalone CLI workflows.
+seoTitle: LuluLab-Skills for ecommerce video recreate, translate, and enhance
+seoDescription: >-
+  Source-backed LuluLab skills for product image and video, storyboard and
+  motion-guided recreate, element replacement, translate, enhance, and related
+  ecommerce workflows on the canvas or standalone CLI.
+author: LuluLab
+authorProfileUrl: "https://github.com/LuluLab-AI"
+submittedBy: LuluLab-AI
+submittedByUrl: "https://github.com/LuluLab-AI"
+dateAdded: "2026-12-04"
+repoUrl: "https://github.com/LuluLab-AI/LuluLab-Skills"
+documentationUrl: "https://github.com/LuluLab-AI/LuluLab-Skills#readme"
+websiteUrl: "https://www.lululab.ai"
+downloadUrl: "https://github.com/LuluLab-AI/LuluLab-Skills/archive/refs/heads/main.zip"
+installable: true
+installCommand: "git clone https://github.com/LuluLab-AI/LuluLab-Skills.git"
+usageSnippet: >-
+  Clone the pack or download one skill ZIP from the v1.2.0 GitHub release,
+  keep the skill folder intact, and follow that folder's SKILL.md. On the
+  LuluLab canvas, select a canvas-supported skill while signed in. Standalone
+  API calls need Node.js 20+ and a key from https://www.lululab.ai/keys.
+copySnippet: |-
+  git clone https://github.com/LuluLab-AI/LuluLab-Skills.git
+
+  # Example from Lululab-video-enhance/SKILL.md. Quote first, then submit
+  # only after the account holder confirms the quoted credit spend.
+  node <skill-root>/scripts/customer_video_tool.mjs upload --file <local-video>
+  node <skill-root>/scripts/customer_video_tool.mjs quote --config request.json
+  node <skill-root>/scripts/customer_video_tool.mjs submit --config request.json --state task-state.json --max-credits <approved-limit>
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-12-04"
+retrievalSources:
+  - "https://github.com/LuluLab-AI/LuluLab-Skills"
+  - "https://raw.githubusercontent.com/LuluLab-AI/LuluLab-Skills/main/README.md"
+  - "https://raw.githubusercontent.com/LuluLab-AI/LuluLab-Skills/main/LuluLab-Recreate-Video/SKILL.md"
+  - "https://raw.githubusercontent.com/LuluLab-AI/LuluLab-Skills/main/LuluLab-Product-Image/SKILL.md"
+  - "https://raw.githubusercontent.com/LuluLab-AI/LuluLab-Skills/main/LuluLab-Video-Translate/SKILL.md"
+  - "https://raw.githubusercontent.com/LuluLab-AI/LuluLab-Skills/main/Lululab-video-enhance/SKILL.md"
+testedPlatforms:
+  - LuluLab canvas
+  - Claude Code
+  - Codex
+prerequisites:
+  - "A LuluLab account. Canvas skills use the signed-in website session. Standalone API calls need a key from https://www.lululab.ai/keys."
+  - "Node.js 20 or newer for the standalone scripts in the skill folders checked for this entry."
+  - "Source media the selected skill accepts. Video recreate requires a measured source duration of 4–60 seconds."
+safetyNotes:
+  - "Standalone scripts call the LuluLab Customer API at https://customer.lululab.ai. Quote the job and get an explicit confirmation before passing --generation-approved or --max-credits."
+  - "Scripts upload local product images, source videos, and reference files, then poll task state and download generated media to a local directory."
+  - "Read LULULAB_API_KEY from the environment or the skill's private local config. Do not paste keys into chat, command arguments, prompts, or logs."
+  - "Video recreate can replace people, products, and backgrounds in a source video. Use only media the account is allowed to edit."
+  - "Keep task state files. If a submit response is missing, reconcile the saved task id before submitting again. Do not delete state to force a paid retry."
+  - "The product-image skill says not to invent reviews, sales, prices, or efficacy claims. Use facts from the user or the source asset."
+privacyNotes:
+  - "API calls send product images, videos, prompts, and creative briefs to LuluLab for the signed-in account or API key."
+  - "Canvas runs use the signed-in website account. Standalone runs use LULULAB_API_KEY or a private config such as ~/.recreate-video-lululab/config.json."
+  - "Downloaded videos, images, subtitles, and task ids stay in the local output path chosen by the skill script."
+tags:
+  - lululab
+  - skills
+  - ecommerce
+  - video
+  - ugc
+keywords:
+  - LuluLab-Skills
+  - LuluLab video recreate
+  - element replacement
+  - video translate
+  - video enhance
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# LuluLab-Skills
+
+[LuluLab-Skills](https://github.com/LuluLab-AI/LuluLab-Skills) is a pack of
+twelve `SKILL.md` skills for the [LuluLab](https://www.lululab.ai) canvas and
+for a standalone CLI. The README lists product image, product video, video
+recreate, video translate, brand ad, image generation, local-store, video
+generation, product image recreation, video enhance, subtitle removal, and
+watermark removal.
+
+Video recreate, documented in `LuluLab-Recreate-Video/SKILL.md`, supports
+storyboard, motion-guided, and element-replacement modes. It is a recreate
+workflow for an existing source video, including product, person, and
+background replacement. Other skills in the pack create product images or
+videos from product photos.
+
+This entry was submitted by Matthew Ding, founder and maintainer of LuluLab
+(GitHub [@LuluLab-AI](https://github.com/LuluLab-AI)).
+
+## Knowledge Freshness
+
+The README table matches GitHub release `v1.2.0` and records a version for
+each skill folder. Confirm the `version` field in the skill's `SKILL.md`
+before installing, because later releases can move those versions.
+
+Canvas behavior, Customer API fields, supported models, and credit quotes are
+authoritative on the server. The skills tell the client to quote before
+submit and to follow the saved task id when a response is unclear.
+
+## Retrieval Sources
+
+This listing is grounded in:
+
+- The `LuluLab-AI/LuluLab-Skills` README.
+- `LuluLab-Recreate-Video/SKILL.md` for storyboard, motion-guided, and element
+  replacement.
+- `LuluLab-Product-Image/SKILL.md` for product-image generation.
+- `LuluLab-Video-Translate/SKILL.md` for translate and dub.
+- `Lululab-video-enhance/SKILL.md` for resolution and frame-rate enhancement.
+- GitHub license metadata for the pack and for the standalone product-image,
+  product-video, recreate-video, and video-translate repositories.
+
+## Core Workflow
+
+Clone the source pack:
+
+```bash
+git clone https://github.com/LuluLab-AI/LuluLab-Skills.git
+```
+
+Or download one skill ZIP from the
+[v1.2.0 release](https://github.com/LuluLab-AI/LuluLab-Skills/releases/tag/v1.2.0)
+and keep the skill folder intact. Those ZIPs are hosted on the GitHub
+release. This listing does not ask HeyClaude to host them.
+
+On the LuluLab canvas, sign in and select a skill the README marks as
+canvas-supported. Video translate is listed as standalone CLI only.
+
+For a standalone CLI, open the skill folder and follow its `SKILL.md`. The
+video-enhance skill names Claude Code and Codex as example hosts and runs
+`scripts/customer_video_tool.mjs` with Node.js 20 or newer:
+
+```bash
+node <skill-root>/scripts/customer_video_tool.mjs upload --file <local-video>
+node <skill-root>/scripts/customer_video_tool.mjs quote --config request.json
+node <skill-root>/scripts/customer_video_tool.mjs submit --config request.json --state task-state.json --max-credits <approved-limit>
+```
+
+Run `quote` and confirm the returned credit amount before `submit`. Each
+skill folder documents its own script name and flags.
+
+## Capability Scope
+
+| Folder | README name | Where it runs | README version |
+| --- | --- | --- | --- |
+| `LuluLab-Product-Image` | Product image (带货图文) | Canvas, standalone CLI | 3.1.4 |
+| `LuluLab-Product-Video` | Product video (带货视频) | Canvas, standalone CLI | 9.2.8 |
+| `LuluLab-Recreate-Video` | Video recreate (视频复刻) | Canvas, standalone CLI | 1.6.1 |
+| `LuluLab-Video-Translate` | Video translate (视频翻译) | Standalone CLI | 2.4.0 |
+| `Lululab-brand-ad` | Brand ad (品牌广告) | Canvas, standalone CLI | 2.0.0 |
+| `Lululab-image-generation` | Image generation (图片生成) | Canvas, standalone CLI | 1.0.0 |
+| `Lululab-local-store` | Local store (同城到店) | Canvas, standalone CLI | 2.0.0 |
+| `Lululab-video-generation` | Video generation (视频生成) | Canvas, standalone CLI | 1.0.0 |
+| `LuluLab-Product-Image-Recreation` | Product image recreation (商品图复刻) | Canvas, standalone CLI | 2.0.0 |
+| `Lululab-video-enhance` | Video enhance (提升画质) | Canvas, standalone CLI | 2.0.0 |
+| `Lululab-video-subtitle-remover` | Subtitle remover (去除字幕) | Canvas, standalone CLI | 2.0.0 |
+| `Lululab-video-watermark-remover` | Watermark remover (去除水印) | Canvas, standalone CLI | 2.0.0 |
+
+Product image, product video, video recreate, and video translate also have
+standalone repositories linked from the pack README:
+
+- [LuluLab-Product-Image](https://github.com/LuluLab-AI/LuluLab-Product-Image)
+- [LuluLab-Product-Video](https://github.com/LuluLab-AI/LuluLab-Product-Video)
+- [LuluLab-Recreate-Video](https://github.com/LuluLab-AI/LuluLab-Recreate-Video)
+- [LuluLab-Video-Translate](https://github.com/LuluLab-AI/LuluLab-Video-Translate)
+
+The pack does not grant a LuluLab account, API key, or credit balance. Server
+quotes, model lists, and canvas delivery stay on LuluLab.
+
+## Production Rules
+
+- Quote the job and wait for an explicit confirmation before a paid submit.
+- Keep `LULULAB_API_KEY` in the environment or a private local config. Do not
+  put it in chat, command arguments, prompts, or logs.
+- Use only source media the account is allowed to upload and edit. Video
+  recreate can replace people, products, and backgrounds.
+- Do not invent reviews, sales, prices, or efficacy claims. The product-image
+  skill limits those claims to user-provided or asset-backed facts.
+- Preserve task state. Reconcile an unclear submit against the saved task id
+  before starting another paid job.
+- Read the current `SKILL.md` for script names, file-type limits, and duration
+  limits. Video recreate documents a 4–60 second source.
+
+## License
+
+The pack repository has no root `LICENSE` file. The standalone
+`LuluLab-Recreate-Video` repository is Apache-2.0, and the recreate skill in
+this pack declares `license: Apache-2.0` in its `SKILL.md`. The standalone
+`LuluLab-Product-Video` and `LuluLab-Video-Translate` repositories are
+GPL-3.0. The standalone `LuluLab-Product-Image` repository has no GitHub
+license. Read the skill you install before copying or redistributing it.
+
+## Troubleshooting
+
+- A missing or invalid standalone key: create one at
+  [lululab.ai/keys](https://www.lululab.ai/keys) and set `LULULAB_API_KEY`
+  locally. Do not paste the key into the chat.
+- An unclear submit response: use the skill's saved state and task history
+  for the same account before creating another paid task.
+- A quote that no longer matches the approved amount: show the new quote and
+  wait for another confirmation before submitting.
