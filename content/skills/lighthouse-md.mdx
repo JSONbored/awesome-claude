@@ -1,0 +1,172 @@
+---
+title: Lighthouse-MD PageSpeed Fix Skill
+slug: lighthouse-md
+category: skills
+description: >-
+  MIT-licensed Claude Code skill and CLI that runs a Google PageSpeed Insights
+  (Lighthouse) audit on a public URL and fixes the failing audits from a
+  structured brief: offenders, short fixes, real-user Core Web Vitals, and a
+  do-not-regress list.
+cardDescription: >-
+  Audit a public URL with PageSpeed Insights, get a structured fix brief, and
+  let the agent fix failing audits without breaking the ones that pass.
+seoTitle: Lighthouse-MD Skill for Claude Code (PageSpeed Insights Fix Plan)
+seoDescription: >-
+  Install the Lighthouse-MD skill so Claude Code can run a PageSpeed Insights
+  audit on a public URL and fix failing Lighthouse audits from a structured
+  brief with offenders, fixes, real-user Core Web Vitals, and a do-not-regress
+  list.
+author: Baris Kocdur
+authorProfileUrl: "https://github.com/bkocdur"
+dateAdded: "2026-12-05"
+websiteUrl: "https://lighthouse-md.com"
+documentationUrl: "https://github.com/bkocdur/lighthouse-md/blob/main/README.md"
+repoUrl: "https://github.com/bkocdur/lighthouse-md"
+downloadUrl: "https://github.com/bkocdur/lighthouse-md/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add bkocdur/lighthouse-md"
+usageSnippet: >-
+  Install the skill, then ask the agent to improve the PageSpeed or Lighthouse
+  score of a public URL. The agent writes the audit brief to `LIGHTHOUSE.md`,
+  plans the fixes, edits the repo, and tells you what needs a deploy to verify.
+copySnippet: |-
+  # Install the skill (Claude Code plugin)
+  /plugin install lighthouse-md --marketplace bkocdur/lighthouse-md
+
+  # Or with the skills CLI
+  npx skills add bkocdur/lighthouse-md
+
+  # The command the skill runs to get the brief
+  npx -y github:bkocdur/lighthouse-md "https://example.com" --out LIGHTHOUSE.md
+
+  # Then ask
+  "Improve the PageSpeed score of https://example.com"
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-05"
+retrievalSources:
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/README.md"
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/skills/lighthouse-md/SKILL.md"
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/LICENSE"
+  - "https://developers.google.com/speed/docs/insights/v5/about"
+sourceUrls:
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/skills/lighthouse-md/SKILL.md"
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/bin/cli.js"
+  - "https://github.com/bkocdur/lighthouse-md/blob/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "A public URL that Google PageSpeed Insights can reach. Not localhost and not a page behind a login."
+  - "Node 18 or later for the `npx` command, or `curl` for the fallback."
+  - "A repo the agent may edit, and a way to deploy so the fixes can be re-measured."
+safetyNotes:
+  - "The skill runs `npx -y github:bkocdur/lighthouse-md`, which downloads and executes the CLI from the GitHub repo. Review the repo first, or pin a commit."
+  - "The agent edits source files to fix audits. Review each change. The skill tells the agent not to commit or push unless asked, and to ask before removing third-party scripts."
+  - "PageSpeed Insights measures the deployed page, so local edits are unverified until they ship. The skill tells the agent not to claim a new score before a re-run."
+privacyNotes:
+  - "The audited URL is sent to lighthouse-md.com, which passes it to Google PageSpeed Insights. Nothing from the repo is sent."
+  - "lighthouse-md.com keeps anonymous daily counts of which audits fail, with no URL attached (https://lighthouse-md.com/privacy)."
+  - "With your own `PAGESPEED_API_KEY`, the CLI calls Google directly and lighthouse-md.com is not involved."
+tags:
+  - lighthouse
+  - pagespeed-insights
+  - core-web-vitals
+  - web-performance
+  - accessibility
+  - seo
+  - claude-code
+keywords:
+  - lighthouse-md skill
+  - pagespeed insights claude code skill
+  - fix lighthouse audits with claude code
+  - core web vitals fix plan
+  - pagespeed insights fix plan for ai agents
+readingTime: 4
+difficultyScore: 45
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Lighthouse-MD PageSpeed Fix Skill
+
+Lighthouse-MD turns a Google PageSpeed Insights (Lighthouse) audit into a
+structured markdown brief, and this skill has the agent fix the failing audits
+from it. The brief keeps what a coding agent needs and a raw report buries:
+which audits fail, the measured value against the target, the exact scripts,
+images, selectors and DOM nodes behind each one, a short fix, and the audits
+that pass today and must not break.
+
+Use it when the request is "improve my PageSpeed score", "fix LCP, CLS or TBT",
+or "fix the Lighthouse accessibility errors" for a page that is publicly
+reachable.
+
+## Usage
+
+Install the skill, then ask the agent to improve the PageSpeed score of a
+public URL. The skill walks the agent through six steps:
+
+1. Confirm a public URL. It does not guess one for a local-only project.
+2. Get the brief into `LIGHTHOUSE.md`, never into `CLAUDE.md` or `AGENTS.md`.
+3. Read the whole brief and state a plan: failing real-user Core Web Vitals
+   first, then lab metrics that miss their target, then other Performance
+   audits by estimated savings, then accessibility, SEO and best practices.
+4. Fix one audit at a time, in source files, without editing vendor code.
+5. Verify honestly: no new score is claimed before a deploy and a re-run.
+6. Report what changed, what is left, and why.
+
+## What the brief contains
+
+- Scores for Performance, Accessibility, Best Practices, SEO and Agentic
+  Browsing.
+- Real-user Core Web Vitals from the Chrome UX Report (last 28 days) when
+  Google has data for the page or site.
+- Lab metrics and the test environment.
+- Every failing audit with its offenders and a short fix.
+- Third-party impact and main-thread time by category.
+- A "currently passing, do not break" list.
+
+The brief is a plain transformation of the PageSpeed Insights response. No
+model writes it, so the same audit gives the same brief.
+
+## Troubleshooting
+
+- **The audit fails.** The URL must be public. Redirect loops and very slow
+  pages also fail. The skill tells the agent to report the error, not retry
+  in a loop.
+- **The re-run shows the old numbers.** Results are cached for a few minutes.
+  Check the `Generated` time at the top of the brief and run again later.
+- **There is no real-user section.** Google has no Chrome UX Report data for
+  many small sites. The lab data then leads.
+
+## Source Review
+
+Verified on **2026-12-05**:
+
+- `skills/lighthouse-md/SKILL.md` declares the skill name `lighthouse-md` and
+  the six steps above, plus a "What this skill sends where" section.
+- `bin/cli.js` calls lighthouse-md.com when no key is given, calls Google
+  directly with `--key` or `--direct`, and refuses to overwrite a file it did
+  not write unless `--force` is passed.
+- The repo passes `claude plugin validate`, and its CI runs on every push.
+- The skill's steps 1 to 3 were dry-run in Claude Code against a live URL.
+  Other agent hosts are not tested, so only Claude Code is listed.
+- The repository is MIT-licensed.
+
+## Duplicate Check
+
+Checked `content/skills/` for Lighthouse, PageSpeed and Core Web Vitals
+entries. `pagespeed-insights-optimizer` is a general optimization workflow
+with no audit data source. This entry is a different project: it fetches a
+live audit of a specific URL and works from that brief. No entry or open PR
+for `bkocdur/lighthouse-md` was found.
+
+## Disclosure
+
+Submitted by the author of Lighthouse-MD. The skill and CLI are MIT-licensed
+and free. No paid placement or affiliate link is used. lighthouse-md.com also
+offers a free web app, a Chrome extension and an optional weekly report by
+email.
