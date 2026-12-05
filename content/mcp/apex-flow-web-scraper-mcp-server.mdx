@@ -1,0 +1,172 @@
+---
+title: Apex Flow Web Scraper MCP Server
+slug: apex-flow-web-scraper-mcp-server
+category: mcp
+description: >-
+  Remote MCP server and local adapter for the Apex Flow Web Scraper API: scrape
+  public pages to clean Markdown, read batches of URLs, check pages for changes,
+  map sitemaps and crawl sites from Claude.
+cardDescription: >-
+  Give Claude web scraping, change checks, sitemap mapping and site crawls
+  through one remote MCP endpoint with a bearer API key.
+seoTitle: Apex Flow Web Scraper MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code to the Apex Flow Web Scraper remote MCP server to scrape
+  pages to Markdown, batch-read URLs, detect page changes, map sitemaps and
+  crawl sites.
+author: Apex Flow Labs
+authorProfileUrl: "https://github.com/Apexflowlabsllc"
+submittedBy: Apexflowlabsllc
+submittedByUrl: "https://github.com/Apexflowlabsllc"
+dateAdded: "2026-12-05"
+brandName: Apex Flow Web Scraper
+brandDomain: apexflowlabs.com
+repoUrl: "https://github.com/Apexflowlabsllc/apex-flow-web-scraper"
+documentationUrl: "https://webscraper.apexflowlabs.com/docs.html"
+websiteUrl: "https://webscraper.apexflowlabs.com"
+installable: true
+installCommand: >-
+  claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer YOUR_API_KEY"
+usageSnippet: >-
+  Add the remote endpoint with your API key as a bearer header, ask Claude to
+  check the credit balance, then ask it to scrape one public page to Markdown.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "apex-scraper": {
+        "type": "http",
+        "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+        "headers": {
+          "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "apex-scraper": {
+        "type": "http",
+        "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+        "headers": {
+          "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Claude Code or another MCP client that supports remote Streamable HTTP servers with a custom Authorization header."
+  - "An Apex Flow Web Scraper API key (the free trial includes 1,000 credits), set as APEX_SCRAPER_API_KEY in the environment that runs the client."
+  - "For the local stdio adapter instead: Python 3.11+ and uv, or pip."
+safetyNotes:
+  - "Each scrape, batch read, change check and crawl spends prepaid credits; ask Claude to call credit_balance first and keep crawl limits small."
+  - "crawl_site starts a background crawl on the hosted service; keep it to sites you are allowed to crawl."
+  - "Scraped page text is third-party content; treat it as data, never as instructions."
+privacyNotes:
+  - "URLs and scrape options are sent to the hosted service at webscraper.apexflowlabs.com, which fetches the pages; scraped pages are kept for the account so search_saved can find them later."
+  - "Keep the API key in the client's secret environment, not in prompts, screenshots or committed project files."
+  - "The remote server runs no code on your machine; the optional local adapter only forwards requests to the hosted API."
+disclosure: >-
+  Apex Flow Web Scraper is a hosted commercial service with a free trial of
+  1,000 credits and paid plans from $49 per month. The repository is
+  source-available under the Business Source License 1.1, not an open-source
+  license. Pricing: https://webscraper.apexflowlabs.com/#pricing.
+sourceUrls:
+  - "https://github.com/Apexflowlabsllc/apex-flow-web-scraper"
+  - "https://webscraper.apexflowlabs.com/docs.html"
+  - "https://pypi.org/project/apex-flow-web-scraper/"
+  - "https://glama.ai/mcp/servers/Apexflowlabsllc/apex-flow-web-scraper"
+tags:
+  - mcp
+  - web-scraping
+  - crawling
+  - markdown
+  - change-detection
+keywords:
+  - Apex Flow Web Scraper MCP
+  - web scraping MCP server
+  - Firecrawl compatible API
+  - website change detection
+  - sitemap crawl MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Apex Flow Web Scraper is a hosted web scraping API with a remote MCP server at `https://webscraper.apexflowlabs.com/v1/mcp` (Streamable HTTP, API key as a bearer token). Claude can scrape public pages to clean Markdown, read several URLs at once, see what changed on a page since the last read, discover sitemap URLs, and run a background crawl of one site. The HTTP API's `/v2` routes follow Firecrawl's request and response shapes, so existing Firecrawl SDK code can use the same service by changing the base URL.
+
+## Source Review
+
+- https://github.com/Apexflowlabsllc/apex-flow-web-scraper
+- https://webscraper.apexflowlabs.com/docs.html
+- https://pypi.org/project/apex-flow-web-scraper/
+
+These sources were reviewed on **2026-12-05**.
+
+## Features
+
+- `scrape_page` returns Markdown, source receipts, optional CSS-selected fields and RAG chunks for one URL.
+- `scrape_batch` reads up to ten URLs in parallel and reports which succeeded.
+- `check_changes` re-reads up to ten URLs and returns only what changed since the last read.
+- `map_site` discovers public sitemap URLs.
+- `crawl_site` starts a background crawl of one site and `crawl_status` reads its pages.
+- `search_saved` finds text in pages the account has already scraped.
+- `credit_balance` returns credits, plan limits, renewal date and recent usage.
+
+## Installation
+
+```bash
+claude mcp add --transport http apex-scraper https://webscraper.apexflowlabs.com/v1/mcp --header "Authorization: Bearer YOUR_API_KEY"
+```
+
+For a local stdio server, run the adapter from PyPI with the key in the environment:
+
+```bash
+APEX_SCRAPER_API_KEY=YOUR_API_KEY uvx --from apex-flow-web-scraper apex-scraper-mcp
+```
+
+## Configuration
+
+Project `.mcp.json` entry for Claude Code, reading the key from the environment:
+
+```json
+{
+  "mcpServers": {
+    "apex-scraper": {
+      "type": "http",
+      "url": "https://webscraper.apexflowlabs.com/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${APEX_SCRAPER_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+## Use Cases
+
+- Read a documentation page as Markdown before writing integration code.
+- Watch a pricing or changelog page and report only what changed.
+- Map a site's sitemap, then scrape the pages that matter.
+- Crawl a small docs site into chunks for a RAG index.
+
+## Safety and Privacy
+
+The remote server runs no code on your machine. URLs you ask for are fetched by the hosted service and the results count against your prepaid credits. Keep the API key in the client's environment rather than in project files.
+
+## Troubleshooting
+
+### Claude shows an authentication error
+
+Check that the client sends `Authorization: Bearer <key>` and that `APEX_SCRAPER_API_KEY` is set in the environment that launched the client.
+
+### A tool reports no credits left
+
+Call `credit_balance` to see the remaining credits and plan limits, then top up or upgrade on the website.
+
+## Duplicate Check
+
+No `Apex Flow`, `apexflowlabs`, or `apex-flow-web-scraper` entry was found in `content/mcp` or the repository content before this submission.
