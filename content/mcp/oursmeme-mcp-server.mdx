@@ -1,0 +1,206 @@
+---
+title: OursMeme MCP Server for Claude
+slug: oursmeme-mcp-server
+category: mcp
+description: >-
+  Model Context Protocol server and MIT Node.js stdio bridge for OursMeme perpetual futures on BNB Chain Testnet. Exposes Pyth BTC, ETH, and 24/7 Gold quotes, funding rates, open interest, and unsigned EVM calldata over Streamable HTTP or local stdio.
+cardDescription: >-
+  Query BNB Chain Testnet BTC, ETH, and 24/7 Gold perpetual futures data and build unsigned EVM calldata from Claude over hosted HTTP or local stdio.
+seoTitle: OursMeme MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the OursMeme MCP server on BNB Chain Testnet for live Pyth BTC, ETH, and Gold perp quotes, funding rates, and unsigned EVM calldata over Streamable HTTP or stdio.
+author: OursMeme
+authorProfileUrl: "https://ours.meme/en"
+submittedBy: muranwirebaugh-cmyk
+submittedByUrl: "https://github.com/muranwirebaugh-cmyk"
+dateAdded: "2026-12-06"
+submittedAt: "2026-12-06"
+brandName: OursMeme
+brandDomain: ours.meme
+repoUrl: "https://github.com/muranwirebaugh-cmyk/ours-mcp"
+documentationUrl: "https://ours.meme/agent.md"
+websiteUrl: "https://ours.meme/en"
+installable: true
+installCommand: >-
+  claude mcp add --transport http oursmeme https://devapi.ours.meme/api/mcp
+usageSnippet: >-
+  Add https://devapi.ours.meme/api/mcp as a Streamable HTTP MCP server for 48 read-only market and unsigned EVM calldata tools without an API key, or run the MIT Node.js stdio bridge from GitHub for local session tools on BNB Chain Testnet.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "oursmeme": {
+        "url": "https://devapi.ours.meme/api/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "oursmeme": {
+        "command": "npx",
+        "args": ["-y", "github:muranwirebaugh-cmyk/ours-mcp"],
+        "env": {
+          "OURS_MCP_URL": "https://devapi.ours.meme/api/mcp"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports Streamable HTTP servers, or Node.js 18+ for the MIT stdio bridge."
+  - "No API key is required for public market quotes, funding rates, open interest, and unsigned EVM calldata."
+  - "BNB Chain Testnet (chainId 97) wallet only if you sign returned transactions or pair an optional local session."
+safetyNotes:
+  - "All endpoints currently run on BNB Chain Testnet (chainId 97); treat prices, balances, and positions as testnet data rather than production trading."
+  - "Review every unsigned EVM transaction payload, margin amount, and leverage parameter before signing in your own wallet."
+  - "If you use optional local TradingSession pairing through the stdio bridge, configure strict per-order margin caps, max leverage, and daily limits first."
+  - "Never treat model outputs or market summaries as financial or trading advice."
+privacyNotes:
+  - "Queries and wallet addresses sent to the hosted Streamable HTTP endpoints are processed by devapi.ours.meme."
+  - "Do not paste main wallet private keys or seed phrases into prompts, configs, or tool arguments."
+  - "Local TradingSession files created by the optional stdio pairing flow are stored under ~/.ours/session.json with mode 0600 on your machine."
+disclosure: >-
+  Connects to hosted Streamable HTTP endpoints on BNB Chain Testnet (chainId 97) at devapi.ours.meme. Read-only queries and unsigned calldata builders require no account or API key.
+sourceUrls:
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp/blob/main/README.md"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp/blob/main/package.json"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp/blob/main/LICENSE"
+  - "https://ours.meme/agent.md"
+  - "https://ours.meme/llms.txt"
+tags:
+  - finance
+  - crypto
+  - defi
+  - bnb-chain
+  - remote-mcp
+keywords:
+  - oursmeme mcp
+  - bnb chain perpetual dex mcp
+  - pyth gold perp mcp
+  - crypto trading mcp claude
+  - non-custodial defi mcp
+readingTime: 4
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+OursMeme lets anyone spin up a 0-fee or low-fee BTC, ETH, or 24/7 Gold perpetual futures market on BNB Chain Testnet, with trading fees going to holders or LPs based on creator settings.
+
+This MCP integration ships in two forms. The hosted Streamable HTTP server at `https://devapi.ours.meme/api/mcp` exposes 48 tools for live Pyth quotes, funding rates, open interest, vault metrics, and unsigned EVM calldata builders without an API key. A companion endpoint at `https://devapi.ours.meme/api/baw/mcp` exposes 50 tools tailored for Binance Agentic Wallet workflows. The MIT-licensed Node.js repository at [github.com/muranwirebaugh-cmyk/ours-mcp](https://github.com/muranwirebaugh-cmyk/ours-mcp) adds a zero-dependency stdio bridge and optional local session tools. Full tool documentation lives at [ours.meme/agent.md](https://ours.meme/agent.md).
+
+## Features
+
+- Hosted Streamable HTTP endpoint (`https://devapi.ours.meme/api/mcp`) supporting MCP protocol version `2025-03-26` with zero API keys required for read-only and unsigned calldata calls.
+- Real-time Pyth bid and ask quotes, funding rates, open interest, and market configuration across BTC, ETH, and 24/7 Gold (XAU) markets on BNB Chain Testnet.
+- Support for both 0-Fee Mode and Low-Fee Mode market templates configured by market creators.
+- Non-custodial unsigned EVM transaction builders so agents prepare calldata while users inspect and sign transactions in their own wallet.
+- Optional MIT Node.js 18+ local stdio bridge adding `ours_session_status`, `ours_set_guardrails`, and scoped browser pairing for gasless testnet order execution.
+
+## Use Cases
+
+- Pull live Pyth mark prices, open interest skew, and funding rates for BTC, ETH, and XAU perpetual markets during research.
+- Inspect market fee modes and LP vault configurations before interacting with a testnet pool.
+- Generate unsigned EVM calldata for opening, adjusting, or closing positions and verify every parameter locally before signing.
+- Test automated risk guardrails such as per-order margin caps and leverage limits on BNB Chain Testnet.
+
+## Installation
+
+### Claude Code (Hosted Streamable HTTP)
+
+```bash
+claude mcp add --transport http oursmeme https://devapi.ours.meme/api/mcp
+claude mcp list
+```
+
+No API key or environment variable is required to inspect markets or generate unsigned calldata.
+
+### Local Stdio Bridge (Node.js 18+)
+
+Run directly from GitHub via `npx`, or clone the MIT repository and run `node ./bin/ours-mcp.mjs`:
+
+```bash
+git clone https://github.com/muranwirebaugh-cmyk/ours-mcp.git
+cd ours-mcp
+npm test
+```
+
+## Configuration
+
+Hosted Streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "oursmeme": {
+      "url": "https://devapi.ours.meme/api/mcp"
+    }
+  }
+}
+```
+
+Local stdio bridge via GitHub:
+
+```json
+{
+  "mcpServers": {
+    "oursmeme": {
+      "command": "npx",
+      "args": ["-y", "github:muranwirebaugh-cmyk/ours-mcp"],
+      "env": {
+        "OURS_MCP_URL": "https://devapi.ours.meme/api/mcp"
+      }
+    }
+  }
+}
+```
+
+## Examples
+
+### Check Live Perp Quotes and Funding Rates
+
+```text
+Fetch the current Pyth quotes, open interest, and funding rates for BTC, ETH, and XAU markets on OursMeme.
+```
+
+### Inspect Market Fee Mode
+
+```text
+List active markets on OursMeme and show which ones use 0-Fee Mode versus Low-Fee Mode.
+```
+
+### Build Unsigned Calldata Without Exposing Keys
+
+```text
+Prepare unsigned EVM calldata for a 5x long position on the BTC testnet market and show the target contract, value, and decoded parameters before I sign anything.
+```
+
+## Security
+
+- Both hosted endpoints currently operate on BNB Chain Testnet (`chainId: 97`) and never ask for a main wallet private key or seed phrase.
+- Always verify contract addresses, collateral amounts, and slippage limits on unsigned calldata before signing in a wallet.
+- When testing the optional local stdio bridge, set `maxMarginPerOrderUsdc`, `maxLeverage`, and `dailyMarginCapUsdc` via `ours_set_guardrails` before running any order tool.
+
+## Troubleshooting
+
+### Connection Fails or Times Out
+
+Verify that your MCP client supports Streamable HTTP (`2025-03-26`) and can reach `https://devapi.ours.meme/api/mcp`. If your client only supports stdio, use the local Node.js bridge configuration above.
+
+### Local Stdio Bridge Requires Node.js 18+
+
+Run `node -v` and make sure Node.js 18 or newer is active in your PATH, because the bridge relies on native `fetch` with zero third-party runtime dependencies.
+
+### Transaction Reverts on Mainnet
+
+OursMeme endpoints target BNB Chain Testnet (`chainId: 97`). Switch your wallet network to BSC Testnet before signing or broadcasting generated calldata.
+
+## Duplicate Check
+
+Checked `content/mcp/` for any existing `oursmeme`, `ours-mcp`, or `ours.meme` slug or source URL. None existed before this submission. This entry covers BNB Chain Testnet perpetual futures market data and non-custodial calldata tooling rather than general equities or spot market feeds.
