@@ -1,0 +1,196 @@
+---
+title: Youtube Advanced Suite MCP Server for Claude
+slug: youtube-advanced-suite
+category: mcp
+description: >-
+  Read-only MCP server over your own YouTube channel analytics, captured locally
+  from YouTube Studio into SQLite, so Claude can answer questions about views,
+  traffic sources, CTR, retention, audience and comments. Unofficial.
+cardDescription: >-
+  Let Claude read your own YouTube channel analytics from a local SQLite history
+  through 12 read-only MCP tools.
+seoTitle: Youtube Advanced Suite MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Youtube Advanced Suite (npm plaudo-yt), a local, read-only
+  MCP server over your own YouTube Studio analytics: traffic sources with
+  impressions and CTR, retention curves, audience and comments.
+author: Nick Launches
+authorProfileUrl: "https://github.com/nicklaunches"
+submittedBy: nicklaunches
+submittedByUrl: "https://github.com/nicklaunches"
+dateAdded: "2026-12-06"
+repoUrl: "https://github.com/nicklaunches/youtube-advanced-suite"
+documentationUrl: "https://github.com/nicklaunches/youtube-advanced-suite/blob/main/docs/mcp.md"
+packageUrl: "https://www.npmjs.com/package/plaudo-yt"
+installable: true
+installCommand: "claude mcp add --scope user plaudo-yt -- npx -y plaudo-yt mcp"
+usageSnippet: >-
+  Capture your channel once with `plaudo-yt serve` (or try `plaudo-yt serve
+  --demo`), then ask Claude which channels it can see; it should call
+  `yt_list_channels`. Follow up with questions such as "which videos grew most
+  in the last 28 days?" or "where does my search traffic come from?".
+copySnippet: |-
+  {
+    "mcpServers": {
+      "plaudo-yt": {
+        "command": "npx",
+        "args": ["-y", "plaudo-yt", "mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "plaudo-yt": {
+        "command": "npx",
+        "args": ["-y", "plaudo-yt", "mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 24 or newer."
+  - "Claude Code, Claude Desktop or another MCP client that can launch a local stdio server."
+  - "Data captured by plaudo-yt first (`plaudo-yt serve` signs in to your own YouTube Studio), or the demo database from `plaudo-yt serve --demo`."
+safetyNotes:
+  - "The MCP server only reads: its 12 tools are marked read-only and idempotent, open the local SQLite database read-only, and never start a capture, sign in, write a file or reach YouTube or Google."
+  - "The server opens no network port and needs no token; the client starts it as a child process over stdio."
+  - "The separate capture step (`plaudo-yt serve` or `plaudo-yt capture`) reads YouTube Studio with your own signed-in session over HTTP and, while `serve` runs, captures on a schedule unless turned off with `--no-auto-capture`."
+  - "YouTube's Terms of Service restrict automated access; the tool shows a notice you accept before the first capture. It is unofficial and not affiliated with YouTube or Google."
+  - "`npx -y plaudo-yt` downloads and runs the npm package; pin a version if you need a fixed build."
+privacyNotes:
+  - "Captured analytics and published comments stay in a local SQLite database in the plaudo-yt data folder (`PLAUDO_HOME` to move it); nothing is sent to the project and there is no telemetry."
+  - "The capture step stores your Google session in a file only your user account can read; `plaudo-yt logout` deletes it. The MCP server does not use it."
+  - "What the tools return goes to your MCP client and from there to its model provider as part of the chat, including comment text and commenter names."
+sourceUrls:
+  - "https://github.com/nicklaunches/youtube-advanced-suite"
+  - "https://github.com/nicklaunches/youtube-advanced-suite/blob/main/README.md"
+  - "https://github.com/nicklaunches/youtube-advanced-suite/blob/main/docs/mcp.md"
+  - "https://github.com/nicklaunches/youtube-advanced-suite/blob/main/docs/server-security.md"
+  - "https://github.com/nicklaunches/youtube-advanced-suite/blob/main/TERMS-NOTICE.md"
+  - "https://www.npmjs.com/package/plaudo-yt"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.nicklaunches%2Fyoutube-advanced-suite/versions/latest"
+tags:
+  - mcp
+  - youtube
+  - analytics
+  - local-first
+  - sqlite
+keywords:
+  - YouTube analytics MCP
+  - YouTube Studio
+  - plaudo-yt
+  - channel analytics
+  - retention curve
+  - traffic sources
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Youtube Advanced Suite (npm package and CLI `plaudo-yt`) captures your own
+YouTube channel's analytics from YouTube Studio with your own sign-in and keeps
+every day in a local SQLite database. `plaudo-yt mcp` is a read-only MCP server
+over that database, so Claude can answer questions about the channel from data
+already on your machine.
+
+It is unofficial and not affiliated with YouTube or Google.
+
+## Source Review
+
+- https://github.com/nicklaunches/youtube-advanced-suite
+- https://github.com/nicklaunches/youtube-advanced-suite/blob/main/docs/mcp.md
+- https://github.com/nicklaunches/youtube-advanced-suite/blob/main/docs/server-security.md
+- https://github.com/nicklaunches/youtube-advanced-suite/blob/main/TERMS-NOTICE.md
+- https://www.npmjs.com/package/plaudo-yt
+- https://registry.modelcontextprotocol.io/v0.1/servers/io.github.nicklaunches%2Fyoutube-advanced-suite/versions/latest
+
+These sources were reviewed on **2026-12-06**. The repository README and
+`docs/mcp.md` are the reference for current tools and install paths.
+
+## Features
+
+- 12 read-only MCP tools: `yt_list_channels`, `yt_channel_overview`,
+  `yt_daily_series`, `yt_list_videos`, `yt_video_summary`,
+  `yt_retention_curve`, `yt_traffic_sources`, `yt_traffic_source_details`,
+  `yt_audience`, `yt_comments`, `yt_capture_status` and `yt_describe_metrics`.
+- Traffic sources with impressions and click-through rate, retention curves,
+  audience and comments, from Studio's own numbers.
+- Every answer carries freshness (when the newest capture ended) and the unit
+  of each metric.
+- A local dashboard (`plaudo-yt serve`) and CSV, JSON and NDJSON export from
+  the same database.
+- Listed in the Official MCP Registry as
+  `io.github.nicklaunches/youtube-advanced-suite`.
+- MIT licensed, written in TypeScript.
+
+## Installation
+
+Capture your channel first, or start the demo:
+
+```bash
+npx -y plaudo-yt serve --demo
+```
+
+Then add the MCP server to Claude Code:
+
+```bash
+claude mcp add --scope user plaudo-yt -- npx -y plaudo-yt mcp
+```
+
+`plaudo-yt mcp --print-config claude-code` prints the snippet for your install.
+
+## Configuration
+
+Claude Desktop, Cursor and most other clients take an `mcpServers` block:
+
+```json
+{
+  "mcpServers": {
+    "plaudo-yt": {
+      "command": "npx",
+      "args": ["-y", "plaudo-yt", "mcp"]
+    }
+  }
+}
+```
+
+Pass `--home` or `--db` in `args` when the data folder is not the default.
+
+## Use Cases
+
+- Ask which videos grew most in the last 28 days.
+- Find where search traffic comes from and which search terms bring views.
+- Compare a video's retention curve and click-through rate with the channel.
+- Pull unanswered viewer questions from recent comments.
+
+## Safety and Privacy
+
+The MCP server only reads the local database: it never signs in, starts a
+capture, writes anything or reaches YouTube or Google, and it opens no network
+port. Capturing is a separate step that uses your own YouTube Studio session;
+the session file stays in the data folder and `plaudo-yt logout` deletes it.
+What the tools return, including comment text and commenter names, goes to your
+MCP client and its model provider like anything else in the chat.
+
+## Troubleshooting
+
+### Claude sees no channels
+
+Run a capture with `plaudo-yt serve` first, or point the server at the demo
+database with `--db` as `plaudo-yt serve --demo` shows in its Connect your AI
+dialog.
+
+### The data folder is not the default
+
+A client starts the server without your shell's environment, so pass
+`--home <folder>` in `args` instead of relying on `PLAUDO_HOME`.
+
+## Duplicate Check
+
+No `Youtube Advanced Suite`, `plaudo-yt`, `plaudo` or
+`nicklaunches/youtube-advanced-suite` entry was found in `content/` before
+this submission. `content/mcp/youtube-mcp-server.mdx` is a different server
+(subtitle download with yt-dlp).
