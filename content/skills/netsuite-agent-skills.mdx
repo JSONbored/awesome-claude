@@ -1,0 +1,137 @@
+---
+title: NetSuite Agent Skills
+slug: netsuite-agent-skills
+category: skills
+description: >-
+  100 SKILL.md packages that teach Claude Code, Codex and Cursor how Oracle
+  NetSuite behaves: SuiteScript, SuiteQL and saved searches, finance and period
+  close, order to cash, procure to pay, inventory, integrations, SDF deploys and
+  SuiteCommerce. Each skill cites the Oracle Help Center pages it relies on.
+cardDescription: >-
+  100 NetSuite skills for SuiteScript, SuiteQL, finance, inventory,
+  integrations, SDF and SuiteCommerce, with Oracle sources per skill.
+seoTitle: NetSuite Agent Skills for Claude Code, Codex and Cursor
+seoDescription: >-
+  100 MIT-licensed NetSuite skills for coding agents covering SuiteScript,
+  SuiteQL, finance, inventory, integrations, SDF deploys and SuiteCommerce.
+author: Muhammad Azhar
+authorProfileUrl: "https://github.com/Azharthegreat"
+submittedBy: Azharthegreat
+submittedByUrl: "https://github.com/Azharthegreat"
+dateAdded: "2026-12-06"
+submittedAt: "2026-12-06"
+repoUrl: "https://github.com/Azharthegreat/netsuite-agent-skills"
+documentationUrl: "https://github.com/Azharthegreat/netsuite-agent-skills#readme"
+installable: true
+installCommand: "git clone https://github.com/Azharthegreat/netsuite-agent-skills.git"
+usageSnippet: >-
+  Clone the repository and copy the skill folders you want into
+  `~/.claude/skills/` (Claude Code), `~/.codex/skills/` (Codex) or a project's
+  `.cursor/skills/` (Cursor). The agent loads a skill when a request matches its
+  description, for example "my User Event did not fire" or "convert this saved
+  search to SuiteQL".
+copySnippet: |-
+  git clone https://github.com/Azharthegreat/netsuite-agent-skills.git
+
+  # Claude Code: copy all skills, or pick individual folders
+  cp -r netsuite-agent-skills/skills/* ~/.claude/skills/
+
+  # Codex
+  cp -r netsuite-agent-skills/skills/* ~/.codex/skills/
+
+  # Run the tests of a skill that ships a Python checker
+  cd netsuite-agent-skills/skills/sdf-deploy-preflight && python -m unittest discover -s tests
+skillType: capability-pack
+skillLevel: expert
+retrievalSources:
+  - "https://github.com/Azharthegreat/netsuite-agent-skills"
+  - "https://github.com/Azharthegreat/netsuite-agent-skills/tree/main/skills"
+  - "https://raw.githubusercontent.com/Azharthegreat/netsuite-agent-skills/main/README.md"
+  - "https://raw.githubusercontent.com/Azharthegreat/netsuite-agent-skills/main/skills/suitescript-truth-check/SKILL.md"
+  - "https://raw.githubusercontent.com/Azharthegreat/netsuite-agent-skills/main/skills/user-event-not-firing-triage/SKILL.md"
+  - "https://raw.githubusercontent.com/Azharthegreat/netsuite-agent-skills/main/skills/sdf-deploy-preflight/SKILL.md"
+prerequisites:
+  - "Claude Code, Codex or Cursor with SKILL.md skill support."
+  - "Python 3.8 or later for the skills that ship offline checkers (for example suitescript-truth-check, sdf-deploy-preflight, netsuite-csv-import-mapper)."
+  - "Access to a NetSuite account (sandbox recommended) for anything you choose to deploy or run there."
+safetyNotes:
+  - "Skills that lead to writes in NetSuite (deploys, CSV imports, mass updates, deletes) tell the agent to stop and ask for approval first and to use a sandbox before production."
+  - "SuiteScript templates (RESTlets, outbound N/https calls, OAuth 2.0 clients) make network calls or change records only when you deploy and run them in your own account."
+  - "The bundled Python checkers run offline with the standard library only and make no network calls."
+privacyNotes:
+  - "The Python checkers read only the local files you pass them, such as exported script logs, CSV import files, role permission exports or an SDF project folder, and write reports locally."
+  - "No telemetry. Examples use placeholder account IDs and record IDs."
+tags:
+  - skills
+  - netsuite
+  - suitescript
+  - suiteql
+  - claude-code
+  - codex
+  - erp
+keywords:
+  - NetSuite Claude Code skills
+  - SuiteScript agent skill
+  - SuiteQL skill
+  - NetSuite SDF deploy skill
+  - SuiteCommerce extension skill
+  - NetSuite OAuth 2.0 skill
+hasPrerequisites: true
+hasTroubleshooting: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# NetSuite Agent Skills
+
+`netsuite-agent-skills` is a pack of 100 skills in the shared `SKILL.md` format
+for Claude Code, Codex and Cursor. Each skill gives an agent the ordered checks,
+real limits and stop points for one NetSuite task, so it stops guessing at
+`N/` module members, governance costs or why a script did not run.
+
+## Knowledge Freshness
+
+The skills live on the `main` branch of `Azharthegreat/netsuite-agent-skills`.
+Every skill lists the Oracle NetSuite Help Center pages it relies on in
+`references/sources.md`, and labels details that Oracle's pages leave open or
+contradict as "verify in your account". Prefer the live `SKILL.md` files over
+this summary when they differ.
+
+## Retrieval Sources
+
+- https://github.com/Azharthegreat/netsuite-agent-skills/tree/main/skills
+- https://github.com/Azharthegreat/netsuite-agent-skills#readme
+
+## Core Workflow
+
+1. Clone the repository.
+2. Copy the skill folders you need into your agent's skills directory.
+3. Ask the agent a NetSuite task in plain words; it loads the matching skill.
+4. For skills with a Python checker, run the checker on your own exported files
+   or project folder, and run `python -m unittest discover -s tests` inside the
+   skill to confirm it works on your machine.
+
+## Capability Scope
+
+- SuiteScript: Suitelets, scheduled and Map/Reduce scripts, User Event and
+  client script triage, RESTlets, workflow action and mass update scripts,
+  `N/search`, `N/record`, `N/task`, `N/https`, `N/email`, `N/render`, API
+  secrets, unit testing, TypeScript and the 1.0 to 2.1 migration.
+- SuiteQL and saved searches: a recipe cookbook, saved search to SuiteQL
+  translation, formula recipes, performance checks and system notes queries.
+- Finance: period close and locking, revenue recognition, intercompany,
+  multi-currency revaluation, journal imports, GL impact, SuiteTax.
+- Order to cash, procure to pay, inventory and manufacturing.
+- Integrations: REST record API, SuiteQL over REST, OAuth 2.0 machine to
+  machine, token-based authentication, SOAP to REST migration, error queues.
+- Deployment and admin: SDF deploy preflight, sandbox refresh, release upgrade,
+  role audits, login audits, two-factor and SSO.
+- SuiteCommerce: extension scaffold and deploy, themes, SEO and SS2 services.
+
+## Troubleshooting
+
+- If a skill does not load, check that its folder sits directly under your
+  skills directory and contains `SKILL.md`.
+- If a checker reports a column mismatch on an exported CSV, pass the column
+  names with the documented `--col-*` options.
