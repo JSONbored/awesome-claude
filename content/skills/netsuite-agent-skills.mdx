@@ -22,6 +22,7 @@ dateAdded: "2026-12-06"
 submittedAt: "2026-12-06"
 repoUrl: "https://github.com/Azharthegreat/netsuite-agent-skills"
 documentationUrl: "https://github.com/Azharthegreat/netsuite-agent-skills#readme"
+downloadUrl: "https://github.com/Azharthegreat/netsuite-agent-skills/archive/refs/heads/main.zip"
 installable: true
 installCommand: "git clone https://github.com/Azharthegreat/netsuite-agent-skills.git"
 usageSnippet: >-
@@ -128,6 +129,20 @@ this summary when they differ.
 - Deployment and admin: SDF deploy preflight, sandbox refresh, release upgrade,
   role audits, login audits, two-factor and SSO.
 - SuiteCommerce: extension scaffold and deploy, themes, SEO and SS2 services.
+
+## Production Rules
+
+- Sandbox first. Skills that lead to deploys, CSV imports, mass updates or
+  deletes have the agent stop and ask for approval, and run in a sandbox before
+  production.
+- Real APIs only. When a NetSuite detail is not confirmed by Oracle's Help
+  Center, the skill labels it "verify in your account" instead of guessing.
+- No account data. Examples use placeholders such as `TSTDRV1234567` and
+  `customscript_example`; never paste credentials or live record data into a
+  skill.
+- Evidence before done. Change and deploy skills ask for a test case per change
+  and proof (record values, logs or screenshots) before a fix is reported as
+  shipped.
 
 ## Troubleshooting
 
