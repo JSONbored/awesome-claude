@@ -1,0 +1,195 @@
+---
+title: shipvet MCP Server for Claude
+slug: shipvet-mcp-server
+category: mcp
+description: >-
+  Local-first, zero-dependency stdio MCP server with 10 deterministic read-only
+  tools that audit repositories for 7-ecosystem AI slopsquatting, hardcoded
+  secrets, IaC and MCP config risks, BiDi prompt injections, copyleft licenses,
+  and CLAUDE.md token bloat.
+cardDescription: >-
+  Run 10 local, read-only pre-flight security, 7-ecosystem slopsquatting, SBOM,
+  and AI context budget tools directly inside Claude Code with zero code upload.
+seoTitle: shipvet MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code to the zero-dependency shipvet stdio MCP server to catch
+  hallucinated dependencies, leaked secrets, MCP config risks, GPL licenses,
+  and CLAUDE.md token bloat locally.
+author: Shipvet Labs
+authorProfileUrl: "https://github.com/bradley0710"
+submittedBy: bradley0710
+submittedByUrl: "https://github.com/bradley0710"
+dateAdded: "2026-12-07"
+submittedAt: "2026-12-07"
+repoUrl: "https://github.com/bradley0710/shipvet"
+documentationUrl: "https://bradley0710.github.io/shipvet/"
+websiteUrl: "https://bradley0710.github.io/shipvet/"
+installable: true
+installCommand: >-
+  claude mcp add --transport stdio shipvet -- npx -y shipvet@1.3.1 mcp
+usageSnippet: >-
+  Add shipvet as a local stdio MCP server via npx -y shipvet@1.3.1 mcp (or
+  install once with npm install -g shipvet@1.3.1 and run shipvet mcp). All 10
+  tools advertise readOnlyHint: true and never modify files on disk.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "shipvet": {
+        "command": "npx",
+        "args": ["-y", "shipvet@1.3.1", "mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "shipvet": {
+        "command": "npx",
+        "args": ["-y", "shipvet@1.3.1", "mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js >= 20 and an MCP client that supports local stdio servers (Claude Code, Claude Desktop, Cursor, Windsurf, or Antigravity)."
+  - "No account or API key is required for the 8 MIT-licensed Free Core MCP tools; optional Polar.sh Pro key unlocks shipvet_diff_contract and shipvet_generate_remediation."
+safetyNotes:
+  - "All 10 exposed MCP tools declare MCP 2025-03-26 annotations (readOnlyHint: true, destructiveHint: false, idempotentHint: true) and never write, modify, or delete workspace files."
+  - "Pin the package version (shipvet@1.3.1) or install globally via npm install -g shipvet@1.3.1 to avoid floating npx resolution."
+  - "Pass noRegistry: true on shipvet_scan or shipvet_check_dependencies for 100% offline air-gapped execution with zero outbound network requests."
+privacyNotes:
+  - "Source code, secrets, and configuration file contents never leave the local machine; zero telemetry or analytics are collected."
+  - "When noRegistry is false (default), shipvet_scan and shipvet_check_dependencies send only declared dependency package names to official public registries (npm, PyPI, Go, crates.io, RubyGems, Packagist, Maven Central) to detect slopsquatting."
+  - "Optional Pro license activation contacts only Polar.sh's public license validation API and caches entitlement locally."
+tags:
+  - security
+  - devsecops
+  - supply-chain
+  - slopsquatting
+  - sbom
+  - local-mcp
+keywords:
+  - shipvet mcp server
+  - ai code security mcp
+  - slopsquatting detector claude
+  - claude.md context budget mcp
+  - copyleft license sbom mcp
+readingTime: 4
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+`shipvet` is a local-first, zero-dependency pre-flight security, supply-chain, SBOM, and AI context cost gate designed for AI-assisted repositories. Its native stdio Model Context Protocol server exposes 10 deterministic, read-only tools so Claude can audit codebases, dependencies, MCP configurations, OpenAPI contracts, copyleft licenses, and always-on context token costs before committing or opening pull requests.
+
+The Free Core is open source under the MIT license at [github.com/bradley0710/shipvet](https://github.com/bradley0710/shipvet), published on npm as `shipvet@1.3.1` with SLSA Provenance v1 attestation, and listed in the Official MCP Registry as `io.github.bradley0710/shipvet`. Two advanced tools (`shipvet_diff_contract` and `shipvet_generate_remediation`) are gated under an optional source-available commercial Pro license ($19 one-time via Polar.sh).
+
+## Features
+
+- `shipvet_scan`: Runs a full local pre-flight audit (~10-30ms) covering hardcoded secrets (`SEC-001`..`SEC-008`), polyglot & IaC/K8s/GHA footguns (`AI-001`..`AI-012`, `IAC-001`..`IAC-004`), 7-ecosystem slopsquatting (`SUP-001`..`SUP-003`), BiDi/zero-width prompt injections (`AI-006`), MCP config risks, OpenAPI 3.x flaws, and SHA-256 rule pin verification.
+- `shipvet_check_dependencies`: Verifies declared manifests across npm, PyPI (`requirements*.txt`, `pyproject.toml`), Go, Rust (`Cargo.toml`), Ruby (`Gemfile`), PHP (`composer.json`), and Java (`pom.xml`) for typosquatting and non-existent hallucinated packages.
+- `shipvet_audit_context`: Quantifies always-on token overhead, duplicate rules, MCP schema bloat, and estimated monthly API cost across `CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, `SKILL.md`, and `mcp.json`.
+- `shipvet_audit_licenses`: Detects viral copyleft licenses (`GPL`, `AGPL`, `SSPL`, `BUSL`, `LGPL`, `MPL`, `EPL`) across `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `pyproject.toml`, `Cargo.toml`, and `go.mod`.
+- `shipvet_audit_mcp_config` & `shipvet_verify_pin`: Audits MCP client configurations for plaintext env secrets, unsafe shell runners, and broad host mounts, and verifies SHA-256 lockfiles (`.shipvet-pin.json`) against silent rule rug-pulls.
+- `shipvet_audit_openapi` & `shipvet_validate_payload`: Audits OpenAPI 3.0/3.1 JSON specs for broken `$ref` pointers and unauthenticated mutating routes, and deterministically validates JSON payloads against JSON Schema.
+- `shipvet_diff_contract` & `shipvet_generate_remediation` (**Pro**): Detects breaking OpenAPI contract changes (`BREAK-001`..`BREAK-004`) and generates deterministic unified-diff security fixes and AI context compression proposals.
+
+## Use Cases
+
+- Verify AI-added dependencies across 7 package ecosystems before running `npm install`, `pip install`, or `cargo build`.
+- Audit `CLAUDE.md`, `AGENTS.md`, and `mcp.json` for hidden BiDi Unicode prompt injections and excessive per-turn token overhead.
+- Check pull requests for exposed API keys, unsafe GitHub Actions script injections, or viral GPL/AGPL transitive dependencies before merging.
+- Validate OpenAPI 3.x schemas and detect breaking API changes during backend refactoring.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport stdio shipvet -- npx -y shipvet@1.3.1 mcp
+claude mcp list
+```
+
+### Pinned Global CLI Install (Recommended for Offline / Fast Startup)
+
+```bash
+npm install -g shipvet@1.3.1
+claude mcp add --transport stdio shipvet -- shipvet mcp
+```
+
+## Configuration
+
+Standard `.mcp.json` / `mcp.json` configuration using pinned `npx`:
+
+```json
+{
+  "mcpServers": {
+    "shipvet": {
+      "command": "npx",
+      "args": ["-y", "shipvet@1.3.1", "mcp"]
+    }
+  }
+}
+```
+
+If installed globally (`npm install -g shipvet@1.3.1`):
+
+```json
+{
+  "mcpServers": {
+    "shipvet": {
+      "command": "shipvet",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+## Examples
+
+### Run a local pre-flight security audit
+
+```text
+Run shipvet_scan on the current repository with noRegistry set to false and summarize any critical or high findings.
+```
+
+### Audit CLAUDE.md and AGENTS.md token cost
+
+```text
+Call shipvet_audit_context on this workspace and report always-on token count, duplicate rules, and estimated monthly cost.
+```
+
+### Check for copyleft licenses before shipping
+
+```text
+Use shipvet_audit_licenses on "." to check whether any dependencies use GPL, AGPL, SSPL, or unknown licenses.
+```
+
+## Security
+
+- Every tool exposed by `shipvet mcp` is strictly read-only (`readOnlyHint: true`, `destructiveHint: false`) and never modifies files on disk.
+- Zero third-party npm runtime dependencies; published with npm `slsa.dev/provenance/v1` attestation via GitHub OIDC Trusted Publishing and verified `100/100` on HOL Plugin Security Scan.
+- Pass `noRegistry: true` in restricted or air-gapped environments to disable outbound package-existence checks completely.
+
+## Troubleshooting
+
+### Registry lookups fail in an offline or firewalled environment
+
+Pass `{ "path": ".", "noRegistry": true }` to `shipvet_scan` or `shipvet_check_dependencies`. All offline static security, secret, IaC, BiDi, OpenAPI, MCP config, and edit-distance-1 typosquatting checks continue to run with zero network access.
+
+### Pro tools return a license-required message
+
+The 8 Free Core MCP tools work forever with zero key. `shipvet_diff_contract` and `shipvet_generate_remediation` require an optional `shipvet Pro` license key activated once via `npx shipvet activate <LICENSE_KEY>`.
+
+### Node.js version error on startup
+
+`shipvet` uses built-in Node.js APIs with zero runtime dependencies and requires **Node.js >= 20**. Verify with `node -v`.
+
+## Duplicate Check
+
+No existing `shipvet` or `shipvet-mcp-server` slug or `github.com/bradley0710/shipvet` URL was found in `content/mcp/`. This entry is a local-first, zero-dependency pre-flight security, 7-ecosystem slopsquatting, SBOM, and AI context cost MCP server distinct from hosted API scanners.
