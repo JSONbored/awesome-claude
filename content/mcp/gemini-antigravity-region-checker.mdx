@@ -1,0 +1,132 @@
+---
+title: Gemini & Antigravity Region Checker
+slug: gemini-antigravity-region-checker
+category: mcp
+description: "Source-install stdio MCP server that tells Claude whether a Google account country can use the Gemini app and Google Antigravity, shows which country your network appears to be in, and gives the official steps to correct your Google account country. No API key or sign-in needed."
+cardDescription: Check if your Google account country can use Gemini and Antigravity, and how to correct it.
+seoTitle: Gemini & Antigravity Region Checker MCP for Claude
+seoDescription: >-
+  Add the Gemini & Antigravity Region Checker MCP server to Claude to check
+  whether a Google account country can use Gemini and Google Antigravity, see
+  your network country, and get the official account country correction steps.
+author: getgemini.net
+authorProfileUrl: "https://getgemini.net/"
+submittedBy: lixiaofei162-code
+submittedByUrl: "https://github.com/lixiaofei162-code"
+dateAdded: "2026-12-07"
+brandName: Gemini & Antigravity Region Checker
+brandDomain: getgemini.net
+websiteUrl: "https://getgemini.net/"
+repoUrl: "https://github.com/lixiaofei162-code/getgemini-region-mcp"
+documentationUrl: "https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add getgemini-region -- npx -y github:lixiaofei162-code/getgemini-region-mcp"
+usageSnippet: "After adding the server, ask Claude: Can I use Antigravity if my Google account is in Hong Kong?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "getgemini-region": {
+        "command": "npx",
+        "args": ["-y", "github:lixiaofei162-code/getgemini-region-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "getgemini-region": {
+        "command": "npx",
+        "args": ["-y", "github:lixiaofei162-code/getgemini-region-mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - Node.js 18 or later.
+  - An MCP client such as Claude Desktop, Claude Code, Cursor, Windsurf, or VS Code.
+safetyNotes:
+  - The server is read-only. It does not write, delete, or modify any files or accounts.
+  - It runs from the GitHub repository through npx, so npx downloads and runs the package code on first use; review the repository before installing.
+  - It cannot read your Google account. It only answers from a bundled country list and the optional network country lookup.
+privacyNotes:
+  - No account, API key, or sign-in is needed, and nothing is sent to getgemini.net.
+  - Only the check_network_location tool makes a network request, to Cloudflare's public trace endpoint at https://1.1.1.1/cdn-cgi/trace, and it keeps only the 2-letter country code; your IP address is not returned or stored.
+  - The Gemini and Antigravity availability lists are bundled in the package and show the date they were last checked, so they can lag behind Google's own pages.
+sourceUrls:
+  - "https://github.com/lixiaofei162-code/getgemini-region-mcp"
+  - "https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/README.md"
+  - "https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/package.json"
+  - "https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/LICENSE"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=net.getgemini"
+tags:
+  - gemini
+  - antigravity
+  - google
+  - region
+  - availability
+keywords:
+  - Gemini region checker MCP
+  - Antigravity availability MCP
+  - Google account country MCP
+  - Gemini supported countries
+---
+
+## Content
+
+Gemini & Antigravity Region Checker is a small stdio Model Context Protocol server that answers one question for your AI assistant: can my Google account use Gemini and Google Antigravity in my country, and if the country on my account is wrong, how do I correct it?
+
+It is listed in the official MCP registry as `net.getgemini/region-checker`, is MIT licensed, and is made by [getgemini.net](https://getgemini.net/).
+
+## Source Review
+
+- https://github.com/lixiaofei162-code/getgemini-region-mcp
+- https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/README.md
+- https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/package.json
+- https://github.com/lixiaofei162-code/getgemini-region-mcp/blob/main/LICENSE
+
+These sources were reviewed on **2026-12-07**. Prefer the live repository and README for current tool behavior and installation details.
+
+## Features
+
+- `check_region_availability`: checks a country or region (country code or English name) against Google's official lists for the Gemini app and Google Antigravity.
+- `check_network_location`: shows which country your network connection appears to be in and whether that country is on the lists.
+- `get_region_change_guide`: step-by-step instructions for checking your Google account's associated country and requesting a correction through Google's official form.
+- `get_tools_and_links`: links to the free Chrome extension that checks a signed-in account's country, and to the full illustrated guides.
+- Every tool accepts a `lang` option (`en` by default, or Simplified Chinese).
+- No API key or sign-in needed.
+
+## Installation
+
+Requires Node.js 18 or later. For Claude Code:
+
+```sh
+claude mcp add getgemini-region -- npx -y github:lixiaofei162-code/getgemini-region-mcp
+```
+
+For Claude Desktop, Cursor, Windsurf, VS Code, and other MCP clients, add this to the MCP configuration (stdio transport):
+
+```json
+{
+  "mcpServers": {
+    "getgemini-region": {
+      "command": "npx",
+      "args": ["-y", "github:lixiaofei162-code/getgemini-region-mcp"]
+    }
+  }
+}
+```
+
+## Use Cases
+
+- Ask Claude whether a Google account associated with a given country can use Gemini or Antigravity.
+- Ask which country your network shows up in, and whether that country is on the lists.
+- Ask how to correct the country on your Google account after moving.
+
+## Safety and Privacy
+
+The server is read-only and does not touch your files or accounts. Google decides Gemini and Antigravity access by the country associated with your Google account, not by your network location, and an MCP server cannot read your Google account. Only `check_network_location` makes a network request (to Cloudflare's public trace endpoint) and it keeps only the 2-letter country code. The bundled availability lists show the date they were last checked and may lag behind Google's own pages.
+
+## Duplicate Check
+
+No Gemini or Antigravity region checker, `lixiaofei162-code/getgemini-region-mcp`, or `net.getgemini/region-checker` entry was found in `content/mcp`.
