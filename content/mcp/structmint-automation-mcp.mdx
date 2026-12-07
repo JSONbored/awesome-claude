@@ -1,0 +1,190 @@
+---
+title: StructMint Automation MCP Server for Claude
+slug: structmint-automation-mcp
+category: mcp
+description: >-
+  MCP server providing 8 document, OCR, audio transcription, media optimization, Google Sheets sync, dataset deduplication, and Lighthouse Core Web Vitals tools via remote Streamable HTTP or local stdio.
+cardDescription: >-
+  Run PDF table diffs, scanned OCR, Whisper audio RAG, WebP bulk media, Google Sheets sync, dataset dedupe, and Lighthouse audits from Claude.
+seoTitle: StructMint Automation MCP Server for Claude
+seoDescription: >-
+  Connect Claude to StructMint MCP via Streamable HTTP or local stdio for PDF table extraction, scanned OCR, Whisper transcription, Google Sheets sync, and CWV audits.
+author: StructMint
+authorProfileUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
+submittedBy: stqnbapxao-source
+submittedByUrl: "https://github.com/stqnbapxao-source"
+dateAdded: "2026-12-07"
+submittedAt: "2026-12-07"
+repoUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit"
+documentationUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit#readme"
+websiteUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
+installable: true
+installCommand: >-
+  claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp --header "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+usageSnippet: >-
+  Add https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp as a Streamable HTTP server (or run packages/mcp-server over stdio) and pass your Apify API token for execution.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "structmint": {
+        "type": "http",
+        "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "structmint": {
+        "command": "npx",
+        "args": ["-y", "github:stqnbapxao-source/structmint-b2b-automation-kit#mcp-v1.2.0"],
+        "env": {
+          "APIFY_TOKEN": "apify_api_your_token"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting Streamable HTTP or local stdio (Claude Code, Claude Desktop, Cursor, Cline, or VS Code)."
+  - "An Apify API token (APIFY_TOKEN) to execute cloud Actors; free Apify accounts include $5/month starter usage."
+safetyNotes:
+  - "Executing tools triggers pay-per-event Apify Actor runs that consume credits from the caller's APIFY_TOKEN account."
+  - "structmint_sync_google_sheets in replace mode overwrites target worksheet ranges when explicitly configured."
+  - "Keep APIFY_TOKEN and Google Service Account JSON keys inside client environment variables or headers rather than prompts or committed files."
+privacyNotes:
+  - "Tool arguments (target URLs, dataset IDs, or inline records) are sent to the hosted Cloudflare Worker MCP gateway and routed to api.apify.com under the caller's token."
+  - "No local filesystem files are read unless the user explicitly passes inline file payloads or hosts files via public URLs."
+  - "State diffs for Watch Mode are stored inside named Apify Key-Value Stores under the caller's own Apify account."
+tags:
+  - automation
+  - ocr
+  - pdf
+  - remote-mcp
+keywords:
+  - pdf table extraction mcp
+  - scanned ocr mcp server
+  - google sheets sync mcp
+  - lighthouse core web vitals mcp
+  - structmint mcp
+readingTime: 4
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+StructMint provides an MIT-licensed Model Context Protocol (MCP) server (available in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)) exposing 8 data-extraction and automation tools backed by Apify cloud Actors.
+
+Tool discovery (`initialize` and `tools/list`) works without authentication on the hosted Cloudflare Worker endpoint `https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp`, while executing tools runs directly against the caller's own Apify account.
+
+## Features
+
+- `structmint_extract_diff_pdf_tables` extracts deterministic JSON/CSV tables, page-cited RAG chunks, and cell-level Watch Mode report diffs from public PDFs.
+- `structmint_pdf_image_ocr_text_extractor` runs hybrid text-layer routing and RapidOCR ONNX fallback with EXIF/180-degree rotation handling on scanned PDFs, receipts, and images.
+- `structmint_transcribe_audio_podcast` transcribes audio/video URLs and Podcast RSS feeds with local Whisper INT8 + Silero VAD (or BYOK providers) into text, SRT/VTT, and RAG chunks.
+- `structmint_bulk_media_download` downloads bulk media assets with Sharp WebP/AVIF conversion, SHA-256 deduplication, ZIP archive export, or S3/R2 upload.
+- `structmint_ai_image_upscaler_2x_4x` upscales product photos and graphics 2x or 4x via Real-ESRGAN ONNX or `fast_sharpen` with RGBA alpha preservation.
+- `structmint_sync_google_sheets` syncs Google Sheets to/from Apify Datasets, JSON/CSV URLs, or inline records with upsert mode and automatic HTTP 429 backoff.
+- `structmint_dedupe_merge_dataset` merges and deduplicates multi-source CSV/JSON/Excel datasets using exact canonical keys or Jaro-Winkler fuzzy matching.
+- `structmint_pagespeed_lighthouse_cwv_auditor` runs batch Google Lighthouse Core Web Vitals audits across URLs or XML sitemaps on Mobile and Desktop.
+
+## Use Cases
+
+- Convert skewed invoices, hybrid scanned PDFs, and rotated receipts into structured tables or page-cited Markdown for RAG.
+- Monitor public report PDFs or site Core Web Vitals regressions on a schedule without reprocessing unchanged items.
+- Deduplicate multi-source scraped lead lists and upsert clean rows directly into Google Sheets.
+- Batch-convert supplier media libraries to WebP/AVIF or upscale catalog images 2x/4x.
+
+## Installation
+
+### Claude Code (hosted Streamable HTTP)
+
+```bash
+claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp --header "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+claude mcp list
+```
+
+### Local stdio server
+
+Run directly from GitHub via `npx` using the configuration below and your `APIFY_TOKEN`.
+
+## Configuration
+
+Hosted:
+
+```json
+{
+  "mcpServers": {
+    "structmint": {
+      "type": "http",
+      "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Local:
+
+```json
+{
+  "mcpServers": {
+    "structmint": {
+      "command": "npx",
+      "args": ["-y", "github:stqnbapxao-source/structmint-b2b-automation-kit#mcp-v1.2.0"],
+      "env": {
+        "APIFY_TOKEN": "apify_api_your_token"
+      }
+    }
+  }
+}
+```
+
+## Examples
+
+### Extract tables from a PDF
+
+```text
+Use structmint_extract_diff_pdf_tables on this public PDF URL and return the first 5 structured rows as JSON.
+```
+
+### Run OCR on a scanned receipt or invoice
+
+```text
+Run structmint_pdf_image_ocr_text_extractor with auto fallback on this scanned invoice URL and show extracted text plus confidence scores.
+```
+
+### Audit Core Web Vitals across landing pages
+
+```text
+Run structmint_pagespeed_lighthouse_cwv_auditor on mobile for https://example.com and summarize LCP, TBT, CLS, and top opportunities.
+```
+
+## Security
+
+- Provide `APIFY_TOKEN` via MCP client headers or environment variables rather than pasting tokens inside chat prompts.
+- When using `structmint_sync_google_sheets`, verify worksheet range and `append`/`upsert`/`replace` mode before confirming execution.
+
+## Troubleshooting
+
+### `tools/list` works but tool execution returns authentication error
+
+`tools/list` is intentionally open for zero-auth schema discovery, while `tools/call` requires a valid Apify token (`APIFY_TOKEN` or `Authorization: Bearer ...`) because Actors run under the caller's Apify account.
+
+### Local files are rejected by the hosted server
+
+Cloud Apify Actors cannot read paths inside your local machine; upload files via public HTTPS URLs or pass supported inline JSON/base64 payloads.
+
+## Duplicate Check
+
+No existing `structmint` or `structmint-automation-mcp` entry was found under `content/mcp/`.
