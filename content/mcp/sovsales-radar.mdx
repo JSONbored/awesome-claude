@@ -1,0 +1,168 @@
+---
+title: SovSales Radar MCP Server for Claude
+slug: sovsales-radar
+category: mcp
+description: >-
+  SovSales Radar — German public procurement MCP server: 3 open tender matches without sign-in (/mcp/public) and full OAuth connector (/mcp).
+cardDescription: >-
+  Remote Streamable HTTP MCP server for German public procurement tenders with zero-auth public check (/mcp/public) and OAuth 2.1 connector (/mcp).
+seoTitle: SovSales Radar MCP Server for Claude
+seoDescription: >-
+  Connect Claude to SovSales Radar over Streamable HTTP for open German public procurement tenders with verified future deadlines and original source links.
+author: Sovereign Sales Swarm
+authorProfileUrl: "https://sovereignsalesswarm.de"
+submittedBy: jkunisch
+submittedByUrl: "https://github.com/jkunisch"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+documentationUrl: "https://sovereignsalesswarm.de/connector-hilfe"
+websiteUrl: "https://sovereignsalesswarm.de"
+installable: true
+installCommand: >-
+  claude mcp add --transport http sovsales-radar-public https://api.sovereignsalesswarm.de/mcp/public
+usageSnippet: >-
+  Add https://api.sovereignsalesswarm.de/mcp/public for a zero-auth public check (search_public_tenders) or https://api.sovereignsalesswarm.de/mcp with OAuth 2.1 + PKCE + DCR.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "sovsales-radar-public": {
+        "url": "https://api.sovereignsalesswarm.de/mcp/public"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "sovsales-radar": {
+        "url": "https://api.sovereignsalesswarm.de/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP servers (Claude Code, Claude web/desktop, Codex, or compatible client)."
+  - "No account or API key required for the public endpoint (/mcp/public)."
+  - "SovSales Radar account via browser OAuth 2.1 + PKCE sign-in for the full authenticated connector (/mcp)."
+safetyNotes:
+  - "The public endpoint (/mcp/public) exposes 1 strictly read-only tool (search_public_tenders) with no local file access and no write actions."
+  - "The authenticated endpoint (/mcp) requires explicit browser OAuth 2.1 sign-in and returns HTTP 401 with RFC 9728 WWW-Authenticate metadata without a valid token."
+  - "Always verify returned tender deadlines and requirements directly on the original https:// procurement portal link."
+privacyNotes:
+  - "Search query terms sent to /mcp/public are processed over HTTPS to return matching public tenders; do not send confidential personal data in public search queries."
+  - "Authenticated /mcp calls use OAuth 2.1 tokens scoped to the signed-in SovSales Radar account; the hosted server cannot read local files."
+tags:
+  - procurement
+  - germany
+  - tenders
+  - remote-mcp
+  - b2b
+keywords:
+  - german public procurement mcp
+  - ausschreibungen mcp server
+  - sovsales radar mcp
+  - remote mcp streamable http
+  - public tenders claude mcp
+readingTime: 3
+difficultyScore: 10
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+**SovSales Radar** (`de.sovereignsalesswarm/sovsales-radar`, Official MCP Registry `v1.1.0`) is a remote Streamable HTTP MCP server for German public procurement tenders (*öffentliche Ausschreibungen*).
+
+- **Zero-auth public check (`https://api.sovereignsalesswarm.de/mcp/public`):** 1 read-only tool (`search_public_tenders`) returning up to 3 currently open German public procurement tenders with verified future submission deadline (>= 48h), original `https://` source link, and SovSales Radar link — no API key or sign-in required.
+- **Full authenticated connector (`https://api.sovereignsalesswarm.de/mcp`):** OAuth 2.1 + PKCE + Dynamic Client Registration connector for company-profile matching, tender analysis, and Radar monitoring (requires sign-in; returns `401` + RFC 9728 `WWW-Authenticate` metadata without token).
+- **Access & Pricing:** Up to 3 public tender matches free without sign-in; free trial available for full Radar — current pricing and terms at [sovereignsalesswarm.de](https://sovereignsalesswarm.de).
+
+## Features
+
+- Zero-auth public tender lookup via `search_public_tenders` on `/mcp/public` returning up to 3 open German public tenders with verified future deadlines (>= 48h) and original `https://` source URLs.
+- Authenticated OAuth 2.1 + PKCE + Dynamic Client Registration connector on `/mcp` for company-profile matching, tender analysis, and ongoing Radar monitoring.
+- Machine-readable discovery via [MCP Server Card](https://api.sovereignsalesswarm.de/.well-known/mcp/server-card.json) and [Public OpenAPI](https://api.sovereignsalesswarm.de/api/v1/public/openapi.json).
+
+## Use Cases
+
+- Run a quick zero-auth check for open German public tenders by trade, region, or keyword directly from Claude.
+- Verify submission deadlines and jump directly to original `https://` procurement source notices.
+- Match incoming public procurement tenders against a company profile and track updates with the authenticated Radar connector.
+
+## Installation
+
+### Claude Code (zero-auth public check)
+
+```bash
+claude mcp add --transport http sovsales-radar-public https://api.sovereignsalesswarm.de/mcp/public
+claude mcp list
+```
+
+### Claude Code (full OAuth connector)
+
+```bash
+claude mcp add --transport http sovsales-radar https://api.sovereignsalesswarm.de/mcp
+claude mcp login sovsales-radar
+```
+
+## Configuration
+
+Zero-auth public endpoint:
+
+```json
+{
+  "mcpServers": {
+    "sovsales-radar-public": {
+      "url": "https://api.sovereignsalesswarm.de/mcp/public"
+    }
+  }
+}
+```
+
+Authenticated OAuth 2.1 endpoint:
+
+```json
+{
+  "mcpServers": {
+    "sovsales-radar": {
+      "url": "https://api.sovereignsalesswarm.de/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Zero-auth public tender check
+
+```text
+Use search_public_tenders to find up to 3 open German public tenders for electrical installation in Bavaria and show their deadlines and original source links.
+```
+
+### Authenticated company-profile match
+
+```text
+Check my SovSales Radar profile for newly matched open German public tenders and summarize the next submission deadlines with source links.
+```
+
+## Security
+
+- The public endpoint `/mcp/public` is strictly read-only and never accesses local files.
+- The authenticated endpoint `/mcp` enforces OAuth 2.1 + PKCE with RFC 9728 protected-resource metadata (`HTTP 401` when unauthenticated).
+- Review full connector setup and privacy documentation at [sovereignsalesswarm.de/connector-hilfe](https://sovereignsalesswarm.de/connector-hilfe).
+
+## Troubleshooting
+
+### HTTP 401 on `https://api.sovereignsalesswarm.de/mcp`
+
+This is expected when unauthenticated. Complete OAuth sign-in (`claude mcp login sovsales-radar`), or use `https://api.sovereignsalesswarm.de/mcp/public` for an immediate zero-auth check without sign-in.
+
+### No tenders returned for a narrow query
+
+Try broadening the trade keyword or region filter in `search_public_tenders`; only currently open tenders with a verified future deadline (>= 48h) are returned.
+
+## Duplicate Check
+
+No existing `sovsales-radar` slug or `sovereignsalesswarm.de` source URL was found in `content/mcp/`. This entry covers German public procurement tender search and Radar matching via Streamable HTTP.
