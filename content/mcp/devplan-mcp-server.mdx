@@ -1,0 +1,123 @@
+---
+title: Devplan (devplan.com) MCP Server for Claude
+slug: devplan-mcp-server
+category: mcp
+description: >-
+  Official hosted Devplan MCP server that gives Claude a team's product memory:
+  what customers asked for, what the team decided and what actually shipped,
+  with every answer traced to the tickets, calls and PRs behind it.
+cardDescription: "Product memory for Claude: customer asks, team decisions and shipped work, each answer traced to its source."
+seoTitle: "Devplan (devplan.com) MCP Server for Claude: Product Memory for AI Agents"
+seoDescription: "Connect Claude to Devplan's hosted MCP server to ask why the product was built a certain way and get the decision, who asked for it and whether it shipped, with sources."
+author: Devplan
+authorProfileUrl: "https://devplan.com"
+submittedBy: nikolovv861
+submittedByUrl: "https://github.com/nikolovv861"
+dateAdded: "2026-12-08"
+brandName: Devplan
+brandDomain: devplan.com
+repoUrl: "https://github.com/devplaninc/devplan-plugins"
+documentationUrl: "https://docs.devplan.com/mcp-integration/"
+websiteUrl: "https://devplan.com"
+retrievalSources:
+  - "https://docs.devplan.com/mcp-integration/"
+  - "https://docs.devplan.com/mcp-integration/claude-code"
+  - "https://github.com/devplaninc/devplan-plugins"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http devplan https://app.devplan.com/api/v1/mcp"
+usageSnippet: >-
+  Ask Claude "why did we build billing this way?" and get the decision, who
+  asked for it and whether it shipped, with links to the tickets, calls and PRs
+  behind it.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "devplan": {
+        "type": "http",
+        "url": "https://app.devplan.com/api/v1/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "devplan": {
+        "type": "http",
+        "url": "https://app.devplan.com/api/v1/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Devplan account with a code repository connected. Sign in to Devplan when your client opens the OAuth sign-in."
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code, Claude Desktop or claude.ai."
+safetyNotes:
+  - "Some Devplan MCP tools can update Devplan content, depending on workspace configuration. Review each requested change before approving it."
+  - "The plugin's setup can save company context and dashboard settings in Devplan, and its Spec skill can create or update Devplan projects. Nothing is posted, sent or changed in your other connected tools by these workflows."
+privacyNotes:
+  - "Projects, product knowledge, changes, discussions, calls, support summaries and documents from your Devplan workspace are returned into Claude's context. Devplan's permissions and connected-source access decide what can be retrieved."
+  - "The server is hosted by Devplan at app.devplan.com; sign-in uses OAuth, so no API key is stored in your MCP configuration."
+  - "In Claude Code, plugin dashboards are written as local HTML files in a devplan/ folder of the current repository."
+tags:
+  - devplan
+  - product-management
+  - product-context
+  - customer-feedback
+  - project-tracking
+  - oauth
+keywords:
+  - devplan mcp server
+  - devplan claude
+  - product memory mcp
+  - product context mcp server
+  - customer feedback mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Devplan (devplan.com)** gives Claude, ChatGPT, Grok or any agent on MCP the context behind your product. Ask "why did we build it this way?" and get the decision, who asked for it and whether it shipped, with links to the tickets, calls and PRs behind it. It is the official remote MCP server from Devplan, hosted at `https://app.devplan.com/api/v1/mcp` (Streamable HTTP with OAuth sign-in); there is nothing to build or run locally.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http devplan https://app.devplan.com/api/v1/mcp
+```
+
+Start Claude Code, run `/mcp`, select `devplan` and complete the Devplan sign-in. Use `claude mcp list` to verify the saved connection.
+
+### Claude Code plugin
+
+The [Devplan plugin](https://github.com/devplaninc/devplan-plugins) connects the same server and adds skills for product context, cycle planning, specs, customer demand, delivery monitoring and engineering analytics:
+
+```bash
+claude plugin install devplan --marketplace https://github.com/devplaninc/devplan-plugins
+```
+
+Start a new session and say "Set up Devplan." If you install the plugin, remove a separately added `devplan` server so Claude Code does not show two Devplan connections.
+
+### Other clients
+
+Any client that supports remote MCP servers over HTTP can use:
+
+```json
+{
+  "mcpServers": {
+    "devplan": {
+      "type": "http",
+      "url": "https://app.devplan.com/api/v1/mcp"
+    }
+  }
+}
+```
+
+## Verify the connection
+
+Ask Claude: "Use Devplan to list projects in this workspace, including their names and status." Confirm that it used Devplan tools and returned information from the intended workspace.
+
+Setup guides for Claude, ChatGPT, Claude Code and Codex: https://docs.devplan.com/mcp-integration/
