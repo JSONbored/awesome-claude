@@ -1,0 +1,142 @@
+---
+title: Car Listing Check MCP
+slug: car-listing-check-mcp
+category: mcp
+description: >-
+  Keyless, stateless remote Streamable HTTP MCP server that checks vehicle
+  listing content you supply (title, description, structured fields, photo
+  count or photo URLs) for completeness and presentation and returns a 0-100
+  score, an A-F grade, per-check results and up to five prioritised fixes.
+cardDescription: >-
+  Score a car listing you supply for missing core data, title, description and
+  photo coverage, with concrete fixes, via a keyless remote MCP server.
+seoTitle: Car Listing Check MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the keyless Car Listing Check MCP server to score
+  user-supplied vehicle listings, list missing fields and get a market-specific
+  listing checklist with a recommended photo order.
+author: TRW123123
+authorProfileUrl: "https://github.com/TRW123123"
+submittedBy: TRW123123
+submittedByUrl: "https://github.com/TRW123123"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+websiteUrl: "https://aicarvideo.com"
+repoUrl: "https://github.com/TRW123123/car-listing-check-mcp"
+documentationUrl: "https://github.com/TRW123123/car-listing-check-mcp#readme"
+installable: true
+installCommand: "claude mcp add --transport http car-listing-check https://mcp.aicarvideo.com/mcp"
+usageSnippet: >-
+  Ask Claude to check a listing you paste (title, description, structured
+  fields such as make, model, price, mileage, and the number of photos) and to
+  list the highest-priority fixes, or to produce a used-car listing checklist
+  for the de, us, uk or generic market.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "car-listing-check": {
+        "type": "http",
+        "url": "https://mcp.aicarvideo.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "car-listing-check": {
+        "type": "http",
+        "url": "https://mcp.aicarvideo.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - An MCP client with remote Streamable HTTP support (Claude Code, Claude Desktop custom connectors, Cursor, or similar).
+  - No account, OAuth sign-in, or API key is required.
+safetyNotes:
+  - Two read-only tools (check_car_listing, get_car_listing_checklist); nothing is written, deleted, or executed on the user's side.
+  - The server makes no outbound requests; photo URLs are never fetched, so image quality and actual coverage are not judged.
+  - The score is an editorial completeness score, not a vehicle valuation, condition check, or legal compliance certification.
+privacyNotes:
+  - Built and operated by the repository author (TRW123123, AI Car Video); the endpoint runs as a Cloudflare Worker behind a Netlify proxy.
+  - According to the README, inputs are processed in memory only and not stored; application logs record one anonymous line per tool call without inputs or IP addresses.
+  - Cloudflare and Netlify process request contents and network metadata under their own terms; avoid sending real VINs, private contact details, or other personal data.
+sourceUrls:
+  - "https://github.com/TRW123123/car-listing-check-mcp"
+  - "https://github.com/TRW123123/car-listing-check-mcp/blob/main/README.md"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=com.aicarvideo"
+tags:
+  - mcp
+  - automotive
+  - car-listings
+  - remote-mcp
+  - checklist
+keywords:
+  - car listing MCP server
+  - used car listing checklist
+  - vehicle listing quality check
+  - car-listing-check-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Car Listing Check is a free, keyless remote Model Context Protocol server for
+people who write or review vehicle listings. It applies a fixed, inspectable
+checklist to listing content supplied in the conversation and returns a score
+from 0 to 100, a grade from A to F, the result of each check with a fix, up to
+five prioritised fixes and the missing structured fields. It is published in
+the official MCP Registry as `com.aicarvideo/car-listing-check`.
+
+## Installation
+
+Add the hosted Streamable HTTP endpoint in Claude Code:
+
+```sh
+claude mcp add --transport http car-listing-check https://mcp.aicarvideo.com/mcp
+```
+
+In Claude, add a custom connector with the remote URL
+`https://mcp.aicarvideo.com/mcp`.
+
+## Tools
+
+- `check_car_listing`: takes a `title` and/or `description` plus optional
+  structured `fields` (make, model, price, mileage, fuel type, transmission,
+  service history and more), `photo_count` or `image_urls`, `photo_order`,
+  `market` and `language`; returns score, grade, checks and fixes.
+- `get_car_listing_checklist`: returns core and additional fields, a
+  recommended photo order, a title pattern, a description structure and market
+  guidance for `de`, `us`, `uk` or `generic`, new or used.
+
+## Use Cases
+
+- Check a dealer listing draft before publishing and get the missing core data and photo gaps as a prioritised fix list.
+- Generate a used-car listing checklist with a recommended photo sequence for the UK, US or German market.
+- Review a batch of listing titles for missing make, model and specification details.
+
+## Example
+
+Calling `check_car_listing` with the title "Volkswagen Golf 1.5 TSI Automatic"
+and `photo_count: 4` against the live endpoint on 2026-12-08 returned score 61,
+grade C, and as the first fix: missing structured core data (make, model,
+price, mileage, fuel type, transmission and more).
+
+## Safety and Privacy
+
+Both tools are read-only. No website is fetched or scraped, no vehicle facts
+are verified and no images are analysed; the checks only use what the user
+supplies. The endpoint is operated by the repository author. Do not send real
+VINs or personal contact details. German guidance mentions Pkw-EnVKV
+consumption and CO2 information as a general reminder only; it is not legal
+advice.
+
+## Source Review
+
+The following primary sources were reviewed on **2026-12-08**:
+
+- https://github.com/TRW123123/car-listing-check-mcp
+- https://github.com/TRW123123/car-listing-check-mcp/blob/main/README.md
+- https://registry.modelcontextprotocol.io/v0/servers?search=com.aicarvideo
