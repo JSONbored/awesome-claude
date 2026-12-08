@@ -1,0 +1,132 @@
+---
+title: SightRadar Face Recognition Skills
+slug: sightradar-face-recognition-skills
+category: skills
+description: >-
+  Seven Agent Skills for the SightRadar face recognition API: find every photo
+  of a person from one selfie, compare two faces, detect faces, bulk-index
+  galleries, delete face data and port an AWS Rekognition integration.
+cardDescription: >-
+  Face search from one selfie, face comparison, face detection, bulk gallery
+  indexing and face data deletion through the SightRadar API.
+seoTitle: SightRadar Face Recognition Skills for Claude Code and Agent Skills Hosts
+seoDescription: >-
+  Install seven SightRadar Agent Skills so a coding agent can add face search,
+  face comparison, face detection and face data deletion to an app.
+author: SightRadar Team
+authorProfileUrl: "https://github.com/sightradar-hq"
+submittedBy: sightradar-code
+submittedByUrl: "https://github.com/sightradar-code"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+repoUrl: "https://github.com/sightradar-hq/sightradar-skills"
+documentationUrl: "https://sightradar.com/docs"
+websiteUrl: "https://sightradar.com"
+downloadUrl: "https://github.com/sightradar-hq/sightradar-skills/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add sightradar-hq/sightradar-skills"
+usageSnippet: >-
+  Install the skills, set `SIGHTRADAR_API_KEY`, then ask for a face task, for
+  example "Index the photos in ./event and show me the ones that match
+  selfie.jpg". The agent picks the matching skill, states the cost and asks
+  before any bulk run or permanent delete.
+copySnippet: |-
+  npx skills add sightradar-hq/sightradar-skills
+
+  # Claude Code plugin instead
+  /plugin marketplace add sightradar-hq/sightradar-skills
+  /plugin install sightradar-face-recognition@sightradar
+
+  # Example request after installation
+  export SIGHTRADAR_API_KEY="frs_..."
+  Index the photos in ./event and show me the ones that match selfie.jpg.
+skillType: general
+skillLevel: intermediate
+verificationStatus: draft
+verifiedAt: "2026-12-08"
+retrievalSources:
+  - "https://github.com/sightradar-hq/sightradar-skills"
+  - "https://raw.githubusercontent.com/sightradar-hq/sightradar-skills/main/README.md"
+  - "https://raw.githubusercontent.com/sightradar-hq/sightradar-skills/main/skills/face-recognition/SKILL.md"
+  - "https://raw.githubusercontent.com/sightradar-hq/sightradar-skills/main/LICENSE"
+  - "https://sightradar.com/docs"
+  - "https://sightradar.com/pricing"
+testedPlatforms:
+  - Claude Code
+  - Codex
+  - Cursor
+  - Gemini CLI
+  - GitHub Copilot
+prerequisites:
+  - "A SightRadar account and API key from https://sightradar.com/dashboard/keys, exported as `SIGHTRADAR_API_KEY`."
+  - "Prepaid credit: calls are billed per photo (about $0.93 per 1,000 photos in real time) and new accounts get free starting credit."
+  - "curl, and Python 3.8+ for the helper script in `face-search`. Node.js only for the `skills` CLI."
+safetyNotes:
+  - "The skills tell the agent to state the cost and ask before any bulk indexing run, and to ask before any permanent delete."
+  - "The bundled `find_person.py` script uses only the Python standard library and talks only to `api.sightradar.com`."
+  - "The skills instruct the agent to work only with photos of people who agreed to it, never to identify strangers, and to treat a match as resemblance, not proof of identity."
+privacyNotes:
+  - "Photos sent for indexing, search, comparison or detection go to the SightRadar API at `api.sightradar.com`. Face templates are stored in collections you name; the photos themselves are not stored."
+  - "The API key is read from `SIGHTRADAR_API_KEY`; the skills tell the agent never to print, commit or ship it in client code."
+  - "Face data is sensitive personal data. The `face-data-deletion` skill covers soft and permanent deletes and how to confirm erasure."
+tags:
+  - agent-skills
+  - face-recognition
+  - computer-vision
+  - image-search
+  - api
+keywords:
+  - face recognition skill
+  - face search agent skill
+  - find photos from a selfie
+  - face comparison api
+  - SightRadar
+readingTime: 3
+difficultyScore: 40
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# SightRadar Face Recognition Skills
+
+`sightradar-hq/sightradar-skills` is a set of seven Agent Skills (`SKILL.md`)
+that teach a coding agent to use the SightRadar face recognition API. Each
+skill stands alone, so you can install one or all of them.
+
+| Skill                   | What it does                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `face-recognition`      | Setup, API key, pricing, image input, thresholds and errors, and which call fits the task             |
+| `face-search`           | Indexes photos into a collection and searches them with a selfie; includes a script for local folders |
+| `face-compare`          | 1:1 comparison with a similarity score                                                                |
+| `face-detect`           | Face count, boxes and quality, for upload checks, cropping or blurring                                |
+| `face-batch-indexing`   | Batch jobs of up to 1,000 URLs, signed webhooks, polling and retries                                  |
+| `face-data-deletion`    | Soft and permanent deletes, restore, and verified erasure                                             |
+| `rekognition-migration` | Route mapping, code changes and a migration runbook for moving off AWS Rekognition                    |
+
+## Install
+
+```bash
+npx skills add sightradar-hq/sightradar-skills
+```
+
+Other ways: the Claude Code plugin marketplace
+(`/plugin marketplace add sightradar-hq/sightradar-skills`, then
+`/plugin install sightradar-face-recognition@sightradar`),
+`gh skill install sightradar-hq/sightradar-skills`, or
+`gemini extensions install https://github.com/sightradar-hq/sightradar-skills`.
+
+## Example prompts
+
+- "Index the photos in `./event` and show me the ones that match `selfie.jpg`."
+- "Compare `id-photo.jpg` and `selfie.jpg` and tell me the similarity."
+- "Check every image in `./uploads` and list the ones without exactly one clear face."
+- "A guest asked to be removed from the `gala-2026` collection. Delete their data and show me the proof."
+
+## Disclosure
+
+Submitted by the SightRadar team, who maintain the skills and the API. The
+skills are free and MIT-licensed; the API they call is a paid, pay-per-photo
+service with free starting credit.
