@@ -1,0 +1,64 @@
+---
+title: Omna
+slug: omna
+category: tools
+description: Privacy and proof layer for AI. Masks secrets and personal data on-device before they reach Claude Code, aider, or Codex, and produces a proof report.
+seoDescription: Omna is the privacy and proof layer for AI. It masks secrets and personal data on-device before they reach AI tools (Claude Code, aider, Codex), and produces a proof report. The open-source plugin is a local proxy; a Chrome extension is also available.
+submittedBy: gaurjin
+dateAdded: '2026-12-08'
+websiteUrl: "https://omna.dev"
+repoUrl: "https://github.com/gaurjin/omna-plugin"
+source: github
+pricing: free
+pricingModel: free
+license: MIT
+applicationCategory: SecurityApplication
+operatingSystem: macOS, Linux
+tags:
+  - security
+  - privacy
+  - secrets
+  - pii-redaction
+keywords:
+  - secret masking
+  - pii redaction
+  - privacy
+  - proof report
+---
+
+## Overview
+
+Omna is a local proxy that masks secrets and personal data on-device before prompts leave the machine. Point Claude Code, aider, Codex CLI, or any Anthropic/OpenAI SDK app at `http://127.0.0.1:1788` and every request is masked on the way out and unmasked on the way back.
+
+## Installation
+
+Install the `omna` command and wire up Claude Code:
+
+```sh
+curl -fsSL omna.dev/cli/install.sh | bash
+omna init
+omna start
+```
+
+## Safety notes
+
+- Omna runs entirely on-device: masking happens locally before data reaches any AI provider.
+- Review the proxy configuration before first use; masked values are replaced with placeholders and restored only in the local response path.
+- The installer downloads and runs a script; inspect it first with `curl -fsSL omna.dev/cli/install.sh` before piping it to a shell.
+
+## Editorial notes
+
+Omna fits AI-assisted development workflows where prompts, files, and tool calls may carry secrets or personal data. The proof report gives maintainers a concrete check that sensitive values were masked before leaving the machine.
+
+## Source notes
+
+- The official README describes Omna as a local proxy for Claude Code, aider, Codex CLI, and the Anthropic/OpenAI SDKs, with on-device masking of secrets and personal data.
+- The README documents installation through the CLI installer and `omna init`, plus a Chrome extension and an `omna` Python library.
+
+## Duplicate check
+
+Checked current `content/tools/` and open pull requests in this repository for "Omna" and "omna-plugin": no existing entry or open duplicate PR was found.
+
+## Disclosure
+
+Editorial listing. No paid placement or affiliate link is used.
