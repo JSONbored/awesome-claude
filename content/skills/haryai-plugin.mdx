@@ -1,0 +1,131 @@
+---
+title: HaryAI Plugin
+slug: haryai-plugin
+category: skills
+description: >-
+  MIT-licensed Claude Code and Codex plugin with two Agent Skills that make
+  images and videos and run chat-model work through the HaryAI API, below the
+  models' official prices, quoting each job and asking before spending.
+cardDescription: >-
+  Two skills that pick the cheapest model that gets an image, video or text
+  job right, quote it against the official price and wait for a yes.
+seoTitle: HaryAI Plugin for Claude Code and Codex, Image, Video and Chat Model Skills
+seoDescription: >-
+  Install the HaryAI plugin in Claude Code or Codex to make app icons, share
+  cards, product images and video clips, and run large text batches on cheaper
+  chat models, with a quote against the official price before anything is spent.
+author: HaryAI
+authorProfileUrl: "https://github.com/haryai-com"
+submittedBy: sunsiyuan
+submittedByUrl: "https://github.com/sunsiyuan"
+dateAdded: "2026-12-09"
+submittedAt: "2026-12-09"
+websiteUrl: "https://haryai.com"
+documentationUrl: "https://github.com/haryai-com/plugins#readme"
+repoUrl: "https://github.com/haryai-com/plugins"
+downloadUrl: "https://github.com/haryai-com/plugins/archive/refs/heads/main.zip"
+installable: true
+installCommand: "/plugin marketplace add haryai-com/plugins"
+usageSnippet: >-
+  Add the marketplace and install the `haryai` plugin in Claude Code (or with
+  `codex plugin marketplace add haryai-com/plugins` in Codex), give it a HaryAI
+  key in `HARYAI_KEY` or `~/.haryai/key`, then ask in plain words, for example
+  "this project needs an app icon with favicons and a share card".
+copySnippet: |-
+  # Claude Code
+  /plugin marketplace add haryai-com/plugins
+  /plugin install haryai@haryai
+
+  # Codex
+  codex plugin marketplace add haryai-com/plugins
+  codex plugin add haryai@haryai
+skillType: capability-pack
+skillLevel: intermediate
+verificationStatus: validated
+verifiedAt: "2026-12-09"
+retrievalSources:
+  - "https://github.com/haryai-com/plugins"
+  - "https://raw.githubusercontent.com/haryai-com/plugins/main/README.md"
+  - "https://raw.githubusercontent.com/haryai-com/plugins/main/plugins/haryai/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/haryai-com/plugins/main/plugins/haryai/skills/haryai-media/SKILL.md"
+  - "https://raw.githubusercontent.com/haryai-com/plugins/main/plugins/haryai/skills/haryai-models/SKILL.md"
+  - "https://raw.githubusercontent.com/haryai-com/plugins/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+prerequisites:
+  - "Claude Code or Codex with plugin support."
+  - "Node.js 18 or newer. The plugin has no other dependencies; to resize images it uses sips (macOS), ImageMagick or ffmpeg, whichever is installed."
+  - "A HaryAI account and API key, set as HARYAI_KEY or saved in ~/.haryai/key. Usage is paid from a HaryAI balance; a verified new account gets a small trial balance."
+safetyNotes:
+  - "Generating images and video and running chat-model batches spends money from your HaryAI balance. The skills show the model, the quote and the saving against the official price and spend nothing until you say yes, unless you have told it a spending limit it may use without asking."
+  - "The skills run a bundled Node script that calls the HaryAI API over the network and writes the generated files into your project, cutting one master image into the sizes the framework expects."
+  - "Add --dry-run to any image or video command to print the quote and the exact request without sending it; dev/mock-gateway.mjs runs the whole flow offline."
+privacyNotes:
+  - "Prompts, reference images and the text you send for chat-model work go to HaryAI's API and on to the model provider that serves the chosen model."
+  - "Your choices, rejections and spending limit are kept in ~/.haryai on your computer so the skills follow them next time; `haryai.mjs notes --clear` forgets them."
+  - "The API key is read from the environment or ~/.haryai/key and is sent only to the HaryAI API."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - image-generation
+  - video-generation
+  - plugins
+keywords:
+  - HaryAI plugin
+  - Claude Code image generation skill
+  - Codex video generation skill
+  - app icon and favicon generation
+  - Open Graph share card generation
+  - cheaper chat models for batch work
+readingTime: 4
+difficultyScore: 35
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# HaryAI Plugin
+
+`haryai-com/plugins` is an MIT-licensed plugin for Claude Code and Codex.
+It has two skills: `haryai-media` makes and edits images and videos, and
+`haryai-models` runs text work on cheaper chat models and writes code that
+calls them. Both go through the HaryAI API, which sells image, video and
+chat models below their official prices.
+
+For each job the agent reads the models on sale from
+https://haryai.com/models.json and works out what gets an accepted result
+for the least money in total. It shows the price and the saving against
+the official price, and waits for a yes before spending.
+
+## Retrieval Sources
+
+The README, plugin manifest, both skills and the license were read from the
+public `haryai-com/plugins` repository on **2026-12-09**:
+
+- https://github.com/haryai-com/plugins
+- https://raw.githubusercontent.com/haryai-com/plugins/main/plugins/haryai/skills/haryai-media/SKILL.md
+- https://raw.githubusercontent.com/haryai-com/plugins/main/plugins/haryai/skills/haryai-models/SKILL.md
+- https://raw.githubusercontent.com/haryai-com/plugins/main/LICENSE
+
+## Core Workflow
+
+1. Install the plugin from the `haryai-com/plugins` marketplace and set
+   your key.
+2. Ask in plain words: an app icon with favicons, a product photo from a
+   reference picture, a short clip for a landing page, or a batch
+   translation of a folder.
+3. The agent replies with its model choice and a quote, including the
+   official price for comparison.
+4. After your yes it generates the files and puts them where the framework
+   expects them (Next.js, Vite, Astro, iOS, Android, Chrome extensions).
+
+## Capability Scope
+
+The plugin names no model itself; it reads the live list, so new models and
+price changes reach it without an update. It is for bitmap images, video
+clips and text batches. Visuals better built as code (HTML, CSS, SVG,
+charts) stay with the agent.
