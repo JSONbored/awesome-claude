@@ -1,0 +1,151 @@
+---
+title: SocialFaktory MCP Server
+slug: socialfaktory-mcp-server
+category: mcp
+description: >-
+  SocialFaktory's social media MCP server: write posts in a brand's voice, generate short video,
+  and schedule or publish on TikTok, Instagram, YouTube, X, LinkedIn, Facebook, Pinterest and Threads.
+cardDescription: >-
+  Social media MCP server: write in a brand's voice, generate short video, schedule and publish posts.
+seoTitle: "SocialFaktory: Social Media MCP Server"
+seoDescription: >-
+  SocialFaktory's hosted social media MCP server with OAuth 2.1 and 21 tools: write posts in a
+  brand's voice, generate short video, schedule and publish posts.
+author: SocialFaktory
+authorProfileUrl: "https://www.socialfaktory.com"
+submittedBy: adifsgaid
+submittedByUrl: "https://github.com/adifsgaid"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+brandName: SocialFaktory
+brandDomain: socialfaktory.com
+documentationUrl: "https://www.socialfaktory.com/docs/mcp"
+websiteUrl: "https://www.socialfaktory.com"
+repoUrl: "https://github.com/socialfaktory/socialfaktory-mcp"
+retrievalSources:
+  - "https://www.socialfaktory.com/docs/mcp"
+  - "https://github.com/socialfaktory/socialfaktory-mcp"
+  - "https://www.socialfaktory.com/llms.txt"
+  - "https://www.socialfaktory.com/openapi.json"
+installable: true
+installCommand: "claude mcp add --transport http socialfaktory https://www.socialfaktory.com/mcp"
+usageSnippet: >-
+  Add the SocialFaktory MCP URL as an HTTP MCP server and complete the OAuth 2.1 sign-in when
+  your client opens it. Then ask your agent to list your brands, write posts in a brand's voice,
+  and schedule or publish them. A post stays a draft until it is sent.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "socialfaktory": {
+        "type": "http",
+        "url": "https://www.socialfaktory.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "socialfaktory": {
+        "type": "http",
+        "url": "https://www.socialfaktory.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "Needs a SocialFaktory account; scheduling, publishing and generating need a paid plan."
+  - "A brand and at least one connected social channel in SocialFaktory."
+  - "An MCP client that supports Streamable HTTP servers with OAuth 2.1, or one that can send a personal access token as a Bearer header."
+safetyNotes:
+  - "Hosted MCP server with no local install: nothing runs on your machine beyond the MCP client."
+  - "send_post sends a draft to the social account connected for its channel, at its scheduled time or straight away, so it can publish publicly. A post stays a draft until it is sent."
+  - "create_generation and generate_text spend the account's credits. quote_generation prices a video before it is made, and reads spend nothing."
+  - "delete_post deletes a post from the account. create_upload and complete_upload take a file from your machine."
+privacyNotes:
+  - "Brand, channel, media, post and metric data returned by the tools enter the MCP client's context."
+  - "Post text and uploaded files are sent to SocialFaktory at www.socialfaktory.com. Privacy policy: https://www.socialfaktory.com/privacy"
+  - "A personal access token (sfp_...) grants access to the account: keep it in a secret manager, not in repository files. Access ends when you revoke it in the app under Settings, API tokens."
+tags:
+  - socialfaktory
+  - social-media
+  - social-media-scheduler
+  - social-media-automation
+  - content-scheduling
+  - video-generation
+  - brand-voice
+  - marketing
+  - mcp
+keywords:
+  - SocialFaktory MCP server
+  - social media MCP server
+  - social media scheduler MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+SocialFaktory runs a **hosted MCP server** at `https://www.socialfaktory.com/mcp` over Streamable
+HTTP, with no local install. Run a brand's social media from your agent: SocialFaktory writes
+posts in the brand's voice, makes short videos, schedules and publishes them on TikTok, Instagram,
+YouTube, X, LinkedIn, Facebook, Pinterest and Threads, and reads the metrics back. Reads spend
+nothing, a video is priced before it is made, and a post stays a draft until it is sent.
+
+## Tools
+
+The documentation lists 21 tools, each tied to one of three scopes:
+
+- **read**: `list_brands`, `list_channels`, `get_channel_requirements`, `list_formats`,
+  `list_actors`, `get_wallet`, `quote_generation`, `check_reference`, `get_generation`,
+  `list_generations`, `get_text_generation`, `list_media`, `get_upload` and `list_posts`.
+- **generate**: `create_generation` and `generate_text` spend credits; `create_upload` and
+  `complete_upload` take a file from your machine.
+- **publish**: `create_posts` composes one post per channel, `send_post` sends a draft to the
+  connected social account, and `delete_post` deletes a post from the account.
+
+## Authentication
+
+OAuth 2.1 with PKCE and dynamic client registration: the MCP client opens the SocialFaktory
+sign-in. A personal access token created at
+https://www.socialfaktory.com/profile/api-tokens also works, sent as
+`Authorization: Bearer sfp_...`. A token carries the scopes you pick (read, generate, publish),
+an optional brand pin, a monthly credit cap and an expiry.
+
+## Installation
+
+```json
+{
+  "mcpServers": {
+    "socialfaktory": {
+      "type": "http",
+      "url": "https://www.socialfaktory.com/mcp"
+    }
+  }
+}
+```
+
+Complete the OAuth 2.1 sign-in when prompted.
+
+## Data Handling
+
+The server is hosted by SocialFaktory. Data returned by the tools enters the MCP client's
+context, and post text and uploaded files are sent to SocialFaktory. Connecting a
+social channel, changing a plan and buying credits stay in the app, and the connector never sees
+your password.
+
+## Source Verification Notes
+
+Verified on **2026-12-08**:
+
+- The MCP docs page and the listing repository describe the endpoint, the sign-in, the token
+  scopes and the 21 tools.
+- Official MCP Registry name: **`com.socialfaktory/mcp`**.
+- A request without credentials to the endpoint answers `401`, which starts the OAuth sign-in in
+  an MCP client.
+
+## Duplicate Check
+
+No existing MCP entry in this registry covers SocialFaktory.
+
+## Editorial Disclosure
+
+Submitted by **adifsgaid**, who works on SocialFaktory.
