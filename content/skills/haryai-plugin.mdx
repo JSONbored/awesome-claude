@@ -40,7 +40,7 @@ copySnippet: |-
   codex plugin marketplace add haryai-com/plugins
   codex plugin add haryai@haryai
 skillType: capability-pack
-skillLevel: intermediate
+skillLevel: expert
 verificationStatus: validated
 verifiedAt: "2026-12-09"
 retrievalSources:
@@ -101,6 +101,10 @@ https://haryai.com/models.json and works out what gets an accepted result
 for the least money in total. It shows the price and the saving against
 the official price, and waits for a yes before spending.
 
+## Knowledge Freshness
+
+The plugin is released in tagged versions in `plugins/haryai/.claude-plugin/plugin.json`; 0.5.0 is current at the time of this entry. The models and prices are not in the plugin: it reads them live from https://haryai.com/models.json, so prefer that list and the live `SKILL.md` files over any cached summary, including this one.
+
 ## Retrieval Sources
 
 The README, plugin manifest, both skills and the license were read from the
@@ -122,6 +126,14 @@ public `haryai-com/plugins` repository on **2026-12-09**:
    official price for comparison.
 4. After your yes it generates the files and puts them where the framework
    expects them (Next.js, Vite, Astro, iOS, Android, Chrome extensions).
+
+## Production Rules
+
+- Keep the quote step: let the agent show the model, the price and the saving, and answer yes before it spends.
+- Set a spending limit the agent may use without asking only if you want that; it is stored in `~/.haryai` and can be cleared.
+- Use `--dry-run` first when wiring the plugin into a new project or CI, to see the exact request without spending.
+- Keep the API key in `HARYAI_KEY` or `~/.haryai/key`, never in project files or prompts.
+- Review generated files before committing them, as with any asset the agent writes into the repo.
 
 ## Capability Scope
 
