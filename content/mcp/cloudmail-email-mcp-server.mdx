@@ -1,0 +1,150 @@
+---
+title: cloudmail Email MCP Server
+slug: cloudmail-email-mcp-server
+category: mcp
+description: >-
+  Email MCP server for cloudmail, a mailbox on your own domain. Claude can read,
+  search, draft, send, reply, forward and schedule email, manage labels, rules,
+  templates and agent inboxes, and every send waits for your approval.
+cardDescription: >-
+  Read, search, draft and send email on your own domain from Claude, with every
+  send held for your approval.
+seoTitle: cloudmail Email MCP Server for Claude
+seoDescription: >-
+  Connect Claude to a cloudmail mailbox on your own domain: 73 email tools for
+  reading, searching, drafting and approval-gated sending.
+author: cloudmail
+authorProfileUrl: "https://github.com/cloudmail-hq"
+submittedBy: Hitesh-Sisara
+submittedByUrl: "https://github.com/Hitesh-Sisara"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+repoUrl: "https://github.com/cloudmail-hq/email-mcp-server"
+documentationUrl: "https://trycloudmail.com/features/email-mcp-server"
+websiteUrl: "https://trycloudmail.com"
+installable: true
+installCommand: >-
+  claude mcp add cloudmail --env CLOUDMAIL_URL=https://mail.example.com --env CLOUDMAIL_TOKEN=ttk_... -- npx -y @cloudmail/email-mcp-server
+usageSnippet: >-
+  Run the stdio server with npx -y @cloudmail/email-mcp-server (or uvx
+  cloudmail-mcp) and set CLOUDMAIL_URL to your cloudmail deployment and
+  CLOUDMAIL_TOKEN to an API token. Clients with OAuth can connect to
+  https://mail.example.com/mcp directly instead.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "cloudmail": {
+        "command": "npx",
+        "args": ["-y", "@cloudmail/email-mcp-server"],
+        "env": {
+          "CLOUDMAIL_URL": "https://mail.example.com",
+          "CLOUDMAIL_TOKEN": "ttk_..."
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cloudmail": {
+        "command": "npx",
+        "args": ["-y", "@cloudmail/email-mcp-server"],
+        "env": {
+          "CLOUDMAIL_URL": "https://mail.example.com",
+          "CLOUDMAIL_TOKEN": "ttk_..."
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 18+ (npx) or Python 3.9+ (uvx), and an MCP client such as Claude Code or Claude Desktop."
+  - "A cloudmail deployment on your own Cloudflare account and an API token from Settings, Account & security, API tokens. The MCP server is MIT; cloudmail itself is free for 7 days, then a one-time licence."
+safetyNotes:
+  - "Send tools (send_email, send_reply, forward_email, schedule_send, send_template, enroll_in_sequence) return pending_approval by default; a person approves each message in cloudmail before it goes out."
+  - "Write tools can trash, archive, label and move mail and create rules, templates and agent inboxes. Every tool carries readOnlyHint and destructiveHint annotations so the client can ask first."
+  - "Send tools accept an idempotency_key, so a retried call never sends twice."
+privacyNotes:
+  - "Message contents, addresses and attachments pass between the MCP client and your own cloudmail deployment; the server sends nothing anywhere else and has no telemetry."
+  - "The API token is read from the CLOUDMAIL_TOKEN environment variable. Token scopes and the mailbox role of its owner limit what it can reach."
+tags:
+  - email
+  - inbox
+  - send-email
+  - custom-domain
+  - agent-inbox
+keywords:
+  - email mcp server
+  - send email from claude
+  - custom domain email mcp
+  - cloudmail mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The cloudmail email MCP server gives Claude the email tools of a cloudmail deployment, a mailbox that runs on your own domain and your own Cloudflare account. It has 73 tools for reading, searching, drafting, sending, replying, forwarding and scheduling email, plus labels, rules, templates, signatures, sequences, agent inboxes, domains and webhooks. It is MIT licensed and published as `@cloudmail/email-mcp-server` on npm and `cloudmail-mcp` on PyPI, and listed in the official MCP registry as `io.github.cloudmail-hq/email-mcp-server`.
+
+## Features
+
+- Read and search: `list_emails`, `get_thread`, `search_emails`, `semantic_search`, `ask_inbox`, `get_daily_brief`.
+- Send, reply, forward and schedule: `send_email`, `send_reply`, `forward_email`, `schedule_send`, each held for approval by default.
+- Drafts and organising: `create_draft`, `draft_reply`, labels, folders, snooze, archive, bulk updates.
+- Follow-ups and rules: `list_awaiting_reply`, `set_followup`, `create_rule`, the screener.
+- Agent inboxes and webhooks: `create_agent_inbox`, `list_webhooks`, `test_webhook`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add cloudmail --env CLOUDMAIL_URL=https://mail.example.com --env CLOUDMAIL_TOKEN=ttk_... -- npx -y @cloudmail/email-mcp-server
+```
+
+With Python instead:
+
+```bash
+claude mcp add cloudmail --env CLOUDMAIL_URL=https://mail.example.com --env CLOUDMAIL_TOKEN=ttk_... -- uvx cloudmail-mcp
+```
+
+### Remote with OAuth
+
+```bash
+claude mcp add --transport http cloudmail https://mail.example.com/mcp
+```
+
+## Configuration
+
+| Variable | Meaning |
+|---|---|
+| `CLOUDMAIL_URL` | Your cloudmail deployment, for example `https://mail.example.com` |
+| `CLOUDMAIL_TOKEN` | An API token (`ttk_...`) from Settings, Account & security, API tokens |
+| `CLOUDMAIL_DEBUG` | Set to `1` to log each request to stderr |
+
+Without `CLOUDMAIL_URL` and `CLOUDMAIL_TOKEN` the server still starts and lists its tools; calls return setup steps.
+
+## Examples
+
+```text
+Summarise the unread email in my inbox from today and draft replies to anything that needs one.
+```
+
+```text
+Find the last invoice from Acme, forward it to accounts@example.com and tell me when it's approved.
+```
+
+## Troubleshooting
+
+### Calls fail with 401
+
+The token was revoked or expired. Create a new one under Settings, Account & security, API tokens.
+
+### A send returns pending_approval
+
+That is the default. Approve the message in cloudmail; do not retry the call.
+
+## Verification
+
+Run `claude mcp list` and check that `cloudmail` is connected, then ask Claude to call `list_mailboxes`.
