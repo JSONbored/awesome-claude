@@ -1,0 +1,72 @@
+---
+title: Improvado MCP Server for Claude
+slug: improvado-mcp-server
+category: mcp
+description: >-
+  Query advertising, web analytics, and CRM data connected to an Improvado
+  workspace. Compare campaign spend and conversions across channels from Claude.
+cardDescription: "Hosted Improvado MCP for comparing campaign spend and conversions across connected marketing sources."
+seoTitle: "Improvado MCP Server for Claude: Marketing Analytics"
+seoDescription: "Connect Claude to the hosted Improvado MCP using Streamable HTTP and OAuth, and query the marketing data connected to your Improvado workspace."
+author: Improvado
+authorProfileUrl: "https://improvado.io"
+submittedBy: kommaks-i
+submittedByUrl: "https://github.com/kommaks-i"
+dateAdded: "2026-12-08"
+documentationUrl: "https://improvado.io/docs-section-topic/improvado-mcp"
+websiteUrl: "https://improvado.io"
+repoUrl: "https://github.com/tekliner/improvado-mcp"
+retrievalSources:
+  - "https://github.com/tekliner/improvado-mcp"
+  - "https://improvado.io/docs-section-topic/improvado-mcp"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/io.improvado%2Fmcp/versions/latest"
+  - "https://improvado.io/company/is-improvado-right-for-you"
+installable: true
+installCommand: "claude mcp add --transport http improvado https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/"
+usageSnippet: "Compare campaign spend and conversions across the ad platforms connected to my workspace for the last seven days."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "improvado": {
+        "type": "http",
+        "url": "https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "improvado": {
+        "type": "http",
+        "url": "https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/"
+      }
+    }
+  }
+prerequisites:
+  - "An Improvado account with access to a workspace and connected data."
+  - "A Claude client that supports remote Streamable HTTP MCP servers and OAuth."
+safetyNotes:
+  - "Queries access marketing data within the signed-in account and workspace permissions."
+  - "Depending on your workspace permissions, tools can change extracts, upload files, and delete loads, pipelines, documents, or automations. Review the target and effect before authorizing any change."
+privacyNotes:
+  - "Improvado hosts the MCP service. Requests go to your Improvado instance and requested workspace data returns to the MCP client. Improvado may process selected content and results, account and authorization data, and technical or security metadata."
+  - "Sign in through OAuth. Keep credentials out of MCP configuration. See the Improvado privacy policy for service data handling."
+tags:
+  - marketing-analytics
+  - advertising
+  - crm
+keywords:
+  - improvado mcp
+  - marketing analytics claude
+  - compare campaign performance
+---
+
+## Connect
+
+For Claude Code, run the documented connection command and complete Improvado OAuth when prompted. For Claude on the web or desktop, add the remote URL as a custom connector and sign in. If you have an existing account on a different Improvado domain, follow the [account-specific setup guide](https://improvado.io/docs-section-topic/improvado-mcp).
+
+## Try it
+
+Ask Claude to compare last week's spend and conversions across the ad platforms connected to your workspace. The results depend on the connected sources and your account permissions.
+
+The public repository contains MIT-licensed setup files and documentation. Improvado operates the proprietary hosted server. The published [Free Limited plan](https://improvado.io/company/is-improvado-right-for-you) includes up to 50 MCP actions per week in one workspace. See the [MCP tool reference](https://improvado.io/docs-section-topic/improvado-mcp-text) for available operations and the [privacy policy](https://improvado.io/company-legal/privacy-policy) for service data handling.
