@@ -1,0 +1,145 @@
+---
+title: IMBA Wallet Agent MCP for Claude
+slug: imba-wallet-agent-mcp
+category: mcp
+description: >-
+  Connect Claude to IMBA Wallet's official MIT MCP servers — read prepaid card, travel eSIM,
+  and gift card playbooks keyless via @imba_wallet/agent-mcp-docs, or issue prepaid virtual
+  Visa/Mastercard cards, travel eSIMs (150+ countries), and ~20,000 gift cards funded with
+  USDT TRC-20 via Ed25519-signed @imba_wallet/agent-mcp.
+cardDescription: "Official IMBA Wallet MCP: keyless docs server + Ed25519 prepaid Visa/MC cards, travel eSIMs & 20K gift cards."
+seoTitle: "IMBA Wallet Agent MCP Server for Claude — Prepaid Virtual Visa/Mastercard, eSIM & Gift Cards via MCP"
+seoDescription: "Connect Claude to IMBA Wallet via official MIT MCP servers (@imba_wallet/agent-mcp-docs and @imba_wallet/agent-mcp): keyless docs plus Ed25519-signed virtual Visa/Mastercard cards, 150+ country travel eSIMs, and ~20,000 digital gift cards."
+author: IMBA Wallet
+authorProfileUrl: "https://github.com/IMBAwallet"
+dateAdded: "2026-12-08"
+documentationUrl: "https://api-docs.imbawallet.com/agent"
+websiteUrl: "https://imbawallet.com"
+repoUrl: "https://github.com/IMBAwallet/agent-mcp"
+retrievalSources:
+  - "https://raw.githubusercontent.com/IMBAwallet/agent-mcp/main/README.md"
+  - "https://api-docs.imbawallet.com/agent"
+  - "https://imbawallet.com/agent_api_about_en.html"
+installable: true
+installCommand: "claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.5"
+usageSnippet: >-
+  Start with the keyless docs MCP server to explore IMBA Wallet's prepaid Agent API policies
+  and use cases, then attach the Ed25519-signed spend server with your operator key to issue
+  virtual Visa/Mastercard cards, activate travel eSIMs, or search and purchase gift cards.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "imba-agent-docs": {
+        "command": "npx",
+        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.5"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "imba-agent": {
+        "command": "npx",
+        "args": ["-y", "@imba_wallet/agent-mcp"],
+        "env": {
+          "IMBA_AGENT_CLIENT_ID": "YOUR_CLIENT_ID",
+          "IMBA_AGENT_PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js with `npx` (or direct Streamable HTTP MCP client pointing at `https://imbawallet.com/mcp/docs`)."
+  - "For `@imba_wallet/agent-mcp` spend operations only: an IMBA Wallet Agent client ID (`IMBA_AGENT_CLIENT_ID`) and Ed25519 private key (`IMBA_AGENT_PRIVATE_KEY`, PKCS8 PEM or base64url) backed by prepaid USDT TRC-20 balance."
+  - "An MCP client such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "The default docs server (`@imba_wallet/agent-mcp-docs` / `https://imbawallet.com/mcp/docs`) is strictly read-only and requires no secrets or funds."
+  - "The separate spend server (`@imba_wallet/agent-mcp` / `https://imbawallet.com/mcp/spend`) executes live prepaid purchases (virtual Visa/Mastercard, eSIM, gift cards) signed with your operator Ed25519 key; keep strict spend budgets and explicit confirmations."
+  - "Agent accounts are prepaid commerce instruments with no on-chain withdrawal capability (raising `agent_tier` does not unlock withdraw)."
+privacyNotes:
+  - "The docs server sends no credentials or personal data."
+  - "Store `IMBA_AGENT_PRIVATE_KEY` in environment variables or a secret manager rather than committing it into config files."
+disclosure: "IMBA Wallet is a commercial prepaid crypto payments platform (Asha Wallet LLC). The MCP packages and Docker wrappers in IMBAwallet/agent-mcp are officially maintained under the MIT license."
+tags:
+  - payments
+  - virtual-cards
+  - esim
+  - gift-cards
+  - fintech
+  - crypto
+  - agentic-commerce
+keywords:
+  - imba wallet mcp server
+  - virtual visa card mcp claude
+  - travel esim mcp server
+  - agentic commerce mcp
+  - ed25519 prepaid payments mcp
+  - crypto virtual card api claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**IMBA Wallet Agent MCP** is the official MIT-licensed Model Context Protocol integration from
+[IMBA Wallet](https://imbawallet.com) (`IMBAwallet/agent-mcp`). It is split cleanly into two
+packages and hosted remote Streamable HTTP endpoints:
+
+- **Docs server (`@imba_wallet/agent-mcp-docs`, `com.imbawallet/agent-docs`)** — keyless,
+  read-only access to Agent API policies, HowTo guides, and supported payment instruments
+  (`https://imbawallet.com/mcp/docs`).
+- **Spend server (`@imba_wallet/agent-mcp`, `com.imbawallet/agent`)** — Ed25519-signed
+  prepaid payment instrument issuance funded via USDT TRC-20 (`https://imbawallet.com/mcp/spend`)
+  with no crypto withdrawal capability.
+
+## Key capabilities
+
+- **Virtual Visa & Mastercard prepaid cards** — issue payment instruments usable across SaaS,
+  cloud/datacenter billing, airlines, and hotels (Apple Pay & Google Pay compatible).
+- **Travel eSIMs** — purchase and activate mobile data plans across 150+ countries.
+- **Digital gift cards** — search and buy from a live catalog of ~20,000 global positions
+  (e.g., Apple, Steam, Google Play).
+- **Claude Code Plugin & Agent Skill** — install directly via
+  `/plugin marketplace add IMBAwallet/agent-mcp` or
+  `npx skills add IMBAwallet/agent-mcp --skill imba-agent`.
+
+## Installation
+
+### Docs server (keyless, recommended first)
+
+```bash
+claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.5
+```
+
+### Hosted Streamable HTTP endpoints
+
+- Docs (no auth): `https://imbawallet.com/mcp/docs`
+- Spend (Ed25519): `https://imbawallet.com/mcp/spend`
+
+### Docker (stdio)
+
+```bash
+docker build -t imba-agent-docs .
+docker run -i --rm imba-agent-docs
+```
+
+## Security
+
+- Default repository `Dockerfile` builds only the read-only docs server with zero secrets.
+- Spend operations live in a separate package (`@imba_wallet/agent-mcp`) and `Dockerfile.spend`,
+  authenticated via per-request Ed25519 signatures.
+- Prepaid spend accounts cannot withdraw funds on-chain.
+
+## Source Verification Notes
+
+Verified on **2026-12-08**:
+
+- Official GitHub repository `IMBAwallet/agent-mcp` (MIT) documents both npm packages
+  (`@imba_wallet/agent-mcp-docs@0.1.5` and `@imba_wallet/agent-mcp`), Official MCP Registry
+  identifiers (`com.imbawallet/agent-docs`, `com.imbawallet/agent`), hosted remote URLs
+  (`https://imbawallet.com/mcp/docs`, `https://imbawallet.com/mcp/spend`), Dockerfiles, and
+  Claude Code plugin / Agent Skill install commands.
+- Official API documentation at `https://api-docs.imbawallet.com/agent` and OpenAPI 3.0.3
+  schema at `https://imbawallet.com/openapi/agent.json` returned HTTP 200.
