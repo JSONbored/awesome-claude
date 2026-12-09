@@ -1,0 +1,80 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+
+const [clientDir] = process.argv.slice(2);
+if (!clientDir) throw new Error("Usage: node scripts/check-release-pages.mjs <client-dir>");
+
+const pages = [
+  { path: "/", file: "index.html", keepRegistryDeferred: true },
+  { path: "/mcp", file: "mcp.html", keepRegistryDeferred: true },
+  { path: "/jobs", file: "jobs.html", keepRegistryDeferred: true },
+  { path: "/jobs/post", file: "jobs/post.html", field: "applyUrl" },
+  { path: "/advertise", file: "advertise.html", field: "website", keepRegistryDeferred: true },
+  {
+    path: "/tools/submit",
+    file: "tools/submit.html",
+    field: "toolName",
+    keepRegistryDeferred: true,
+  },
+  { path: "/claim", file: "claim.html" },
+  { path: "/brief", file: "brief.html" },
+  { path: "/validators/mcp-config", file: "validators/mcp-config.html", input: 'id="mcp-json"' },
+  {
+    path: "/validators/skill-package",
+    file: "validators/skill-package.html",
+    input: 'id="skill-folder"',
+  },
+  { path: "/entry/mcp/filesystem-mcp-server", file: "entry/mcp/filesystem-mcp-server.html" },
+  { path: "/entry/skills/scorm-packager", file: "entry/skills/scorm-packager.html" },
+];
+const compressedSize = new Map();
+
+async function initialScriptBytes(assets) {
+  let total = 0;
+  for (const asset of assets) {
+    if (!compressedSize.has(asset)) {
+      compressedSize.set(asset, gzipSync(await readFile(join(clientDir, asset))).length);
+    }
+    total += compressedSize.get(asset);
+  }
+  return total;
+}
+
+for (const page of pages) {
+  const html = await readFile(join(clientDir, page.file), "utf8");
+  const canonicalLinks = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/g) ?? [];
+  const canonical = `href="https://heyclau.de${page.path}"`;
+  if (canonicalLinks.length !== 1 || !canonicalLinks[0].includes(canonical)) {
+    throw new Error(`${page.path} must have one matching canonical link`);
+  }
+  if ([...html.matchAll(/<h1(?:\s|>)/gi)].length !== 1) {
+    throw new Error(`${page.path} must render one top-level heading`);
+  }
+  const input = page.field ? `name="${page.field}"` : page.input;
+  if (input && (!html.includes("<form") || !html.includes(input))) {
+    throw new Error(`${page.path} is missing the expected form input ${input}`);
+  }
+  const initialAssets = new Set(
+    [...html.matchAll(/(?:src|href)="\/(assets\/[^"\s]+\.js)"/g)].map((match) => match[1]),
+  );
+  if (!initialAssets.size) throw new Error(`${page.path} is missing its scripts`);
+  if (
+    page.keepRegistryDeferred &&
+    [...initialAssets].some((asset) => asset.startsWith("assets/entries-"))
+  ) {
+    throw new Error(`${page.path} preloads the complete registry`);
+  }
+  console.log(
+    `${page.path} · ${await initialScriptBytes(initialAssets)} gzip bytes of initial JavaScript`,
+  );
+}
+
+const categoryHub = JSON.parse(
+  await readFile(join(clientDir, "data/category-hubs/mcp.json"), "utf8"),
+);
+if (categoryHub.top?.length !== 24 || categoryHub.itemList?.numberOfItems !== categoryHub.total) {
+  throw new Error(
+    "The MCP category navigation snapshot is missing ranked entries or structured data",
+  );
+}
