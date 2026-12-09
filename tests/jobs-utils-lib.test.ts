@@ -7,6 +7,7 @@ import {
   daysSince,
   isFresh,
   jobPlacementLabel,
+  paidJobsCacheControl,
   monogram,
   pickDailySpotlight,
   relativePosted,
@@ -38,6 +39,16 @@ describe("jobPlacementLabel", () => {
     expect(jobPlacementLabel("sponsored")).toBe("Sponsored listing");
     expect(jobPlacementLabel("free")).toBeUndefined();
     expect(jobPlacementLabel()).toBeUndefined();
+  });
+});
+
+describe("paidJobsCacheControl", () => {
+  it("prevents caching responses with any paid listing and leaves editorial caching to the route", () => {
+    expect(paidJobsCacheControl([{ tier: "free" }, { tier: "featured" }])).toBe(
+      "no-store",
+    );
+    expect(paidJobsCacheControl([{ tier: "free" }])).toBeUndefined();
+    expect(paidJobsCacheControl([])).toBeUndefined();
   });
 });
 

@@ -23,6 +23,11 @@ export function jobPlacementLabel(tier?: JobTier) {
   return JOB_PLACEMENT_LABEL[tier ?? "free"];
 }
 
+export function paidJobsCacheControl(jobs: readonly { tier?: JobTier }[]) {
+  // A placement can expire or be withdrawn independently of an employer's role.
+  return jobs.some((job) => jobPlacementLabel(job.tier)) ? "no-store" : undefined;
+}
+
 export function monogram(company: string): string {
   return company
     .split(/\s+/)

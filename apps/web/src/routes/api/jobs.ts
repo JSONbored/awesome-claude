@@ -4,6 +4,7 @@ import { publicJobsQuerySchema } from "@/lib/api/contracts";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
 import { cachedJsonResponse } from "@/lib/http-cache";
 import { buildPublicJobsIndex, getJobs } from "@/lib/jobs";
+import { paidJobsCacheControl } from "@/lib/jobs-utils-lib";
 import { jobPostedAtMs, matchesBoolFilter, matchesQuery } from "@/lib/public-jobs-filter-lib";
 
 const MAX_OFFSET = 10_000;
@@ -87,7 +88,8 @@ export const GET = createApiHandler("jobs.list", async ({ request, query: parsed
     },
     {
       headers: {
-        "cache-control": "public, max-age=60, stale-while-revalidate=300",
+        "cache-control":
+          paidJobsCacheControl(entries) ?? "public, max-age=60, stale-while-revalidate=300",
       },
     },
   );
