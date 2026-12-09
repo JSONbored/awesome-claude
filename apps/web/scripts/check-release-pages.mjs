@@ -17,7 +17,7 @@ const pages = [
     field: "toolName",
     keepRegistryDeferred: true,
   },
-  { path: "/claim", file: "claim.html" },
+  { path: "/claim", file: "claim.html", keepRegistryDeferred: true },
   { path: "/brief", file: "brief.html", keepRegistryDeferred: true },
   { path: "/validators/mcp-config", file: "validators/mcp-config.html", input: 'id="mcp-json"' },
   {

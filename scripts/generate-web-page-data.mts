@@ -2,13 +2,20 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildEntry } from "@/data/entry-normalize";
 import { buildEntryPageContext } from "@/data/entry-page-context";
-import { BRIEF_ISSUES, REGISTRY_ENTRIES, WEEKLY_BRIEF } from "@/data/entries";
+import {
+  BRIEF_ISSUES,
+  ENTRIES,
+  REGISTRY_ENTRIES,
+  WEEKLY_BRIEF,
+} from "@/data/entries";
+import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import {
   isSafeContentPathPart,
   normalizeEntryDetailPayload,
 } from "@/lib/content-artifact-lib";
 
 const dataDir = join(process.cwd(), "apps/web/public/data");
+const generatedDir = join(process.cwd(), "apps/web/src/generated");
 
 for (const { category, slug } of REGISTRY_ENTRIES) {
   if (!isSafeContentPathPart(category) || !isSafeContentPathPart(slug)) {
@@ -37,6 +44,19 @@ const briefPreview = {
   sourceBackedPicks: WEEKLY_BRIEF.sourceBackedPicks,
 };
 writeFileSync(
-  join(process.cwd(), "apps/web/src/generated/brief-preview.json"),
+  join(generatedDir, "brief-preview.json"),
   JSON.stringify(briefPreview),
+);
+
+const claimIndex = ENTRIES.map((entry) => ({
+  category: entry.category,
+  slug: entry.slug,
+  title: entry.title,
+  author: entry.author,
+  brandName: entry.brandName,
+  websiteUrl: resolveClaimWebsiteUrl(entry, {}),
+}));
+writeFileSync(
+  join(generatedDir, "claim-index.json"),
+  JSON.stringify(claimIndex),
 );
