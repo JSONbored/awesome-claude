@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1462+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1472+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,17 +19,17 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>534</code><br>
+          <code>537</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
           <a href="#tools"><strong>🧰 Tools</strong></a><br>
-          <code>210</code><br>
+          <code>211</code><br>
           <sub>Apps, developer tools, services, and products for Claude-native builders.</sub>
         </td>
 <td align="center" width="20%">
           <a href="#skills"><strong>🧠 Skills</strong></a><br>
-          <code>195</code><br>
+          <code>200</code><br>
           <sub>Source-backed skill packs and reusable capabilities.</sub>
         </td>
 <td align="center" width="20%">
@@ -51,7 +51,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#guides"><strong>📚 Guides</strong></a><br>
-          <code>128</code><br>
+          <code>129</code><br>
           <sub>Long-form guides and practical walkthroughs.</sub>
         </td>
 <td align="center" width="20%">
@@ -219,7 +219,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (534)
+## 🔌 MCP Servers (537)
 
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
@@ -334,6 +334,7 @@ packages use checksums and package trust metadata after review.
 - **[ByteRay AI MCP Server](https://heyclau.de/entry/mcp/byteray-ai-mcp-server)** - ByteRay MCP provides AI-augmented binary vulnerability analysis with taint tracing and zero-day hunting tools.
 - **[CalendarMCP MCP Server](https://heyclau.de/entry/mcp/calendarmcp-mcp-server)** - Hosted Google Calendar MCP server that lets compatible AI clients read, create, update, delete, search, and batch-edit calendar events through an HTTP endpoint and API-key authentication.
 - **[Canva MCP Server for Claude](https://heyclau.de/entry/mcp/canva-mcp-server)** - Browse, summarize, and generate Canva designs directly from Claude
+- **[Car Listing Check MCP](https://heyclau.de/entry/mcp/car-listing-check-mcp)** - Keyless, stateless remote Streamable HTTP MCP server that checks vehicle listing content you supply (title, description, structured fields, photo count or photo URLs) for completeness and presentation and returns a 0-100 score, an A-F grade, per-check results and up to five prioritised fixes.
 - **[Chamber](https://heyclau.de/entry/mcp/chamber)** - Local-first MCP server for cited question answering over your own markdown notes, plus drift detection when a cited source changes underneath a conclusion already drawn from it. Every claim in an answer comes back judged against its own citations, and a scheduled re-check exits non-zero when a pinned passage no longer says what it said.
 - **[CheapCarRent Search](https://heyclau.de/entry/mcp/cheapcarent-search)** - Official hosted MCP server for car rental search at 15,000 pickup points in 46 countries, 19 languages. Streamable HTTP, no account or API key, read-only.
 - **[Chroma MCP Server](https://heyclau.de/entry/mcp/chroma-mcp-server)** - Official Chroma MCP server for connecting Claude to Chroma collections, documents, semantic search, full-text search, metadata filtering, persistent storage, self-hosted Chroma, and Chroma Cloud.
@@ -612,7 +613,7 @@ packages use checksums and package trust metadata after review.
 - **[Oracle MCP Servers](https://heyclau.de/entry/mcp/oracle-mcp-servers)** - Official Oracle repository of MCP reference servers for OCI CLI, OCI SDK, Oracle Database services, Cloud Guard, Object Storage, Monitoring, Logging, and Oracle Database documentation workflows.
 - **[Overture MCP](https://heyclau.de/entry/mcp/overture-mcp)** - MCP server that turns an AI coding agent's plan into a local interactive flowchart, approval workflow, execution tracker, branch selector, and plan history before code changes proceed.
 - **[Ownkube MCP Server](https://heyclau.de/entry/mcp/ownkube)** - Lets a coding agent deploy and run apps on Ownkube: web services, workers, scheduled jobs, managed Postgres and Valkey, each app on its own HTTPS hostname, through a hosted MCP server with OAuth sign-in.
-- **[Oxylabs MCP Server for Claude](https://heyclau.de/entry/mcp/oxylabs-mcp-server)** - Scrape any website, extract structured data, and search Google and Amazon from Claude — with the official Oxylabs MCP server providing universal web scraping with JS rendering, CAPTCHA bypass, AI-powered data extraction, and AI browser automation in one tool.
+- **[Oxylabs MCP Server for Claude](https://heyclau.de/entry/mcp/oxylabs-mcp-server)** - Connect Claude to Oxylabs AI Studio or Web Scraper API Classic through the official Oxylabs MCP server. Use the hosted HTTP endpoint or run the local stdio package.
 - **[Packrift MCP Server](https://heyclau.de/entry/mcp/packrift-mcp-server)** - Packrift MCP Server exposes Packrift's packaging-supplies catalog through a remote MCP endpoint. It lets AI agents search packaging products, retrieve pricing and inventory context, and create cart URLs for ecommerce packaging workflows.
 - **[Paddle MCP Server](https://heyclau.de/entry/mcp/paddle-mcp-server)** - The official Paddle MCP server (@paddle/paddle-mcp) that lets AI assistants work with Paddle Billing — managing the product catalog, prices, and discounts, customers and businesses, subscriptions, transactions and adjustments, and financial reports — over the Paddle API, with sandbox or production environments and a read-only / non-destructive / all tool-permission filter.
 - **[PagerDuty MCP Server for Claude](https://heyclau.de/entry/mcp/pagerduty-mcp-server)** - Official PagerDuty MCP Server for connecting Claude, Cursor, VS Code, and other MCP clients to PagerDuty incidents, services, schedules, on-call rotations, escalation policies, teams, event orchestrations, status pages, and incident-response workflows.
@@ -683,11 +684,13 @@ packages use checksums and package trust metadata after review.
 - **[Slack MCP Server for Claude](https://heyclau.de/entry/mcp/slack-mcp-server)** - Official Slack remote MCP server that connects Claude and other MCP clients to Slack search, messages, channels, threads, canvases, reactions, users, and workspace context through OAuth-backed Streamable HTTP.
 - **[Snowflake MCP Server for Claude](https://heyclau.de/entry/mcp/snowflake-mcp-server)** - Snowflake-managed MCP server for connecting Claude and other MCP clients to Cortex Analyst, Cortex Search, Cortex Agents, SQL execution, UDFs, stored procedures, and governed warehouse data.
 - **[Snyk MCP Server for Claude](https://heyclau.de/entry/mcp/snyk-mcp-server)** - Official Snyk Studio MCP Server for connecting Claude Code, Codex CLI, Cursor, Gemini CLI, and other local MCP clients to Snyk Code, Open Source, IaC, container, SBOM, AI-BOM, package-health, authentication, and secure-at-inception workflows.
+- **[SocialMediaScraper Local MCP Planner](https://heyclau.de/entry/mcp/socialmediascraper-local-mcp-planner)** - MIT stdio MCP adapter for searching a dated 197-operation social-data catalog, inspecting schemas and previewing unsent requests; the provided profile disables paid execution.
 - **[Socket MCP Server for Claude](https://heyclau.de/entry/mcp/socket-mcp-server)** - Security analysis and vulnerability scanning for dependencies
 - **[Softeria Microsoft 365 Graph MCP Server](https://heyclau.de/entry/mcp/softeria-ms-365-graph-mcp-server)** - Microsoft 365 Graph API MCP server for personal and organization accounts, with OAuth, read-only mode, scope allowlists, presets, multi-account support, and Streamable HTTP deployment.
 - **[Solana MCP Server](https://heyclau.de/entry/mcp/solana-mcp-server)** - Solana Agent Kit MCP server that lets Claude use a configured Solana wallet and RPC endpoint for on-chain actions such as wallet balance checks, asset lookup, token deployment, transfers, NFT minting, token trades, domain resolution, TPS checks, and test-fund requests.
 - **[Soloknuckle](https://heyclau.de/entry/mcp/soloknuckle)** - Local production-hygiene MCP server with a secret scanner, command firewall, mutation scoring and flaky-test detection, callable by Claude as JSON verdicts.
 - **[SonarQube MCP Server](https://heyclau.de/entry/mcp/sonarqube-mcp-server)** - Official SonarSource MCP server that connects Claude to SonarQube Server or SonarQube Cloud for code quality, security issues, hotspots, measures, quality gates, branches, pull requests, snippets, and system context.
+- **[SovSales Radar MCP Server for Claude](https://heyclau.de/entry/mcp/sovsales-radar)** - SovSales Radar — German public procurement MCP server: 3 open tender matches without sign-in (/mcp/public) and full OAuth connector (/mcp).
 - **[Spec Workflow MCP Server](https://heyclau.de/entry/mcp/spec-workflow-mcp-server)** - MCP server for spec-driven development workflows, requirements, design docs, task breakdowns, approvals, implementation logs, and a real-time dashboard.
 - **[Square MCP Server for Claude](https://heyclau.de/entry/mcp/square-mcp-server)** - Build on Square APIs for payments, inventory, and order management
 - **[StarRocks MCP Server](https://heyclau.de/entry/mcp/starrocks-mcp-server)** - Official StarRocks MCP server for SQL execution, database exploration, StarRocks resource templates, system information, table/database overviews, and Plotly chart generation.
@@ -758,7 +761,7 @@ packages use checksums and package trust metadata after review.
 
 Get a free API key on https://app.zyntra.app/
 
-## 🧰 Tools (210)
+## 🧰 Tools (211)
 
 - **[Activepieces](https://heyclau.de/entry/tools/activepieces)** - Open-source, self-hostable workflow automation platform with AI workflows, TypeScript pieces, human-in-the-loop steps, and a built-in MCP server.
 - **[AG2 Agent Framework](https://heyclau.de/entry/tools/ag2-agent-framework)** - Open-source Python AgentOS and multi-agent framework, evolved from AutoGen, for building conversable agents, group chats, swarms, human-in-the-loop workflows, tool use, RAG, code execution, and provider-backed agent systems.
@@ -948,6 +951,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Snyk Agent Scan](https://heyclau.de/entry/tools/snyk-agent-scan)** - Security scanner from Snyk for discovering local AI agent components, including MCP servers and Agent Skills, and checking them for prompt injection, tool poisoning, tool shadowing, toxic flows, malware payloads, credential handling, and hardcoded secrets.
 - **[Sourcegraph Cody](https://heyclau.de/entry/tools/sourcegraph-cody)** - AI coding assistant built around large codebase search, context retrieval, chat, and editor integrations.
 - **[Speakeasy](https://heyclau.de/entry/tools/speakeasy)** - OpenAPI-native platform and CLI for generating type-safe SDKs, CLIs, Terraform providers, contract tests, and standalone MCP servers.
+- **[Spellwarden](https://heyclau.de/entry/tools/spellwarden)** - Open-source (Apache-2.0) scanner for the files AI coding agents load: agent skills, Claude Code plugins, marketplaces, settings and hooks, MCP server configurations and instruction files such as CLAUDE.md and AGENTS.md. It reads them without running them and checks them against its published rules.
 - **[Stagehand](https://heyclau.de/entry/tools/stagehand)** - Open-source browser automation framework for combining code, Playwright-style control, and AI-assisted web actions.
 - **[Strands Agents](https://heyclau.de/entry/tools/strands-agents)** - Open-source Python and TypeScript SDK for building model-driven AI agents with any model provider, MCP tools, streaming, multi-agent patterns, structured output, observability, hooks, guardrails, and production deployment guidance.
 - **[Streamlit](https://heyclau.de/entry/tools/streamlit)** - Apache-2.0 Python framework for turning scripts into interactive data apps, dashboards, reports, chat apps, multipage tools, and deployable analytical interfaces.
@@ -971,7 +975,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zapier AI](https://heyclau.de/entry/tools/zapier-ai)** - Automation platform with AI-assisted workflows, app integrations, agents, actions, and business process automation.
 - **[Zed](https://heyclau.de/entry/tools/zed)** - Collaborative code editor with AI assistance, fast native performance, and developer-focused collaboration workflows.
 
-## 🧠 Skills (195)
+## 🧠 Skills (200)
 
 - **[100x Engineer Skill](https://heyclau.de/entry/skills/100x-engineer-skill)** - A free, MIT-licensed suite of 13 Agent Skills for Claude Code, Cursor, Codex and Pi: setup and planning before code, a build loop, an overnight mode, a second-model judge review, and a report with screenshots, test results and anything still open.
 - **[Addy Osmani Agent Skills](https://heyclau.de/entry/skills/addy-osmani-agent-skills)** - Addy Osmani's production-grade Agent Skills pack for AI coding agents, with lifecycle slash commands, engineering workflow skills, review personas, quality gates, and cross-agent setup guidance for Claude Code, Cursor, Gemini CLI, Antigravity CLI, OpenCode, GitHub Copilot, and other agents.
@@ -1044,6 +1048,7 @@ Get a free API key on https://app.zyntra.app/
 - **[DOCX Report Generator Skill](https://heyclau.de/entry/skills/docx-report-generator)** - Fill templated DOCX with data to produce reports, invoices, and formatted documents. Generate professional Word documents programmatically with python-docx or use Jinja2 templates with docxtpl for dynamic content insertion. Support tables, images, headers, footers, and custom styling.
 - **[.NET Agent Skills](https://heyclau.de/entry/skills/dotnet-agent-skills)** - Microsoft .NET team skill marketplace for AI coding agents working on .NET, C#, ASP.NET Core, Blazor, MAUI, diagnostics, MSBuild, NuGet, upgrades, tests, AI workflows, RAG pipelines, and C# MCP servers.
 - **[Drizzle ORM Schema Migrations Skill](https://heyclau.de/entry/skills/drizzle-orm-schema-migrations)** - Design and review Drizzle ORM schemas, typed SQL queries, drizzle-kit migrations, database-first pulls, codebase-first generates, and production migration safety plans.
+- **[edu-role-play](https://heyclau.de/entry/skills/edu-role-play)** - An MIT-licensed Agent Skill and CLI that turns a plain-language prompt into an AI role-play training activity with a persona, objectives, and a scored rubric, bundled as one self-contained HTML file or a SCORM 1.2 package.
 - **[EffectivePasskey](https://heyclau.de/entry/skills/effective-passkey)** - Audits Microsoft Entra ID passkey (FIDO2) policy offline from read-only exports. Computes each user's effective policy after overlapping passkey profiles and Conditional Access, flags admin and migration gaps, explains every finding, and simulates fixes before you change the tenant.
 - **[Ethereum Base Smart Contract Security Capability Pack Skill](https://heyclau.de/entry/skills/ethereum-base-smart-contract-security-capability-pack)** - Expert EVM capability skill for secure contract architecture across Ethereum and Base, including Foundry testing and operational controls.
 - **[Ethereum Solidity Security Foundry Skill](https://heyclau.de/entry/skills/ethereum-solidity-security-foundry)** - Build and harden Ethereum smart contracts with Foundry, invariant testing, and battle-tested OpenZeppelin security patterns.
@@ -1077,6 +1082,7 @@ Get a free API key on https://app.zyntra.app/
 - **[JGS SE Knowledge Packs](https://heyclau.de/entry/skills/jgs-se-knowledge-packs)** - Catalogue of 74 licence-vetted systems-engineering reference packs for coding agents, each written as a standard SKILL.md Agent Skill. Covers requirements, architecture, testing, safety assurance, data engineering, and operations, built from open sources with recorded provenance.
 - **[JSON Schema Validate + Transform Skill](https://heyclau.de/entry/skills/json-schema-validation-transformation)** - Compile JSON Schema (draft-07, 2019-09, 2020-12) into fast validators with Ajv, report every failure by its instancePath, and use Ajv options to coerce types, apply defaults, and remove unknown properties so incoming JSON is both validated and normalized.
 - **[last30days](https://heyclau.de/entry/skills/last30days)** - Agent skill that researches any topic across Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web from the last 30 days, ranks results by real engagement, and has Claude write one cited brief.
+- **[Lighthouse-MD PageSpeed Fix Skill](https://heyclau.de/entry/skills/lighthouse-md)** - MIT-licensed Claude Code skill and CLI that runs a Google PageSpeed Insights (Lighthouse) audit on a public URL and fixes the failing audits from a structured brief: offenders, short fixes, real-user Core Web Vitals, and a do-not-regress list.
 - **[LiveKit Agent Skills](https://heyclau.de/entry/skills/livekit-agent-skills)** - Official LiveKit Agent Skills for AI coding agents building low-latency voice AI, LiveKit Agents workflows, handoffs, mandatory tests, and simulation scenario suites.
 - **[LLMs.txt Search Artifact Validation Capability Pack Skill](https://heyclau.de/entry/skills/llms-search-artifact-validation-capability-pack)** - Expert validation skill for reviewing /llms.txt, search discovery artifacts, canonical signals, structured data, and LLM-ready documentation links.
 - **[Log Parsing + Incident Timeline Skill](https://heyclau.de/entry/skills/log-parsing-incident-timeline)** - Parse web, application, and system logs into structured incidents and timelines with anomaly detection.
@@ -1102,9 +1108,11 @@ Get a free API key on https://app.zyntra.app/
 - **[n8n Production Security Capability Pack Skill](https://heyclau.de/entry/skills/n8n-production-security-capability-pack)** - Expert n8n capability skill focused on secure production operation, workflow isolation, secret hygiene, and abuse-resistant automation design.
 - **[NanoClaw Container Isolation Review Capability Pack Skill](https://heyclau.de/entry/skills/nanoclaw-container-isolation-review-capability-pack)** - Expert NanoClaw container isolation review capability pack for auditing per-agent containers, mount scopes, credential routing, channel boundaries, and scheduled task blast radius with source-backed review matrices.
 - **[NestJS Backend API Development Skill](https://heyclau.de/entry/skills/nestjs-backend-api-development)** - Build and maintain NestJS backend APIs with modules, controllers, providers, dependency injection, configuration, validation pipes, guards, interceptors, exception filters, OpenAPI docs, testing, and production safety review.
+- **[NetSuite Agent Skills](https://heyclau.de/entry/skills/netsuite-agent-skills)** - 100 SKILL.md packages that teach Claude Code, Codex and Cursor how Oracle NetSuite behaves: SuiteScript, SuiteQL and saved searches, finance and period close, order to cash, procure to pay, inventory, integrations, SDF deploys and SuiteCommerce. Each skill cites the Oracle Help Center pages it relies on.
 - **[next-intl Next.js Internationalization Skill](https://heyclau.de/entry/skills/next-intl-nextjs-internationalization)** - Add or maintain next-intl internationalization in a Next.js App Router project with messages, request configuration, locale-based routing, proxy or middleware behavior, Server and Client Components, typed message keys, localized navigation, SEO review, testing, and rollout planning.
 - **[NVIDIA Agent Skills](https://heyclau.de/entry/skills/nvidia-agent-skills)** - Official NVIDIA-verified Agent Skills catalog for AI agents working with CUDA-X, RAG Blueprint, NemoClaw and OpenClaw, NeMo, TAO, cuOpt, Omniverse, Physical AI, vision AI, simulation, robotics, and GPU workflows.
 - **[Obsidian Agent Skills](https://heyclau.de/entry/skills/obsidian-agent-skills)** - Agent Skills for Obsidian by Steph Ango, teaching Claude Code, Codex, OpenCode, and skills-compatible agents to work with Obsidian Flavored Markdown, Bases, JSON Canvas, Obsidian CLI, vaults, plugins, themes, and Defuddle-powered web-to-markdown extraction.
+- **[Open GovCon Recompete Audit](https://heyclau.de/entry/skills/open-govcon-recompete-audit)** - Agent skill that ranks the US federal prime contracts ending from December 2026 to December 2028 for recompete capture, by NAICS code, agency or incumbent, with contracts that have no option years left first.
 - **[OpenAI Docs Skill](https://heyclau.de/entry/skills/openai-docs-skill)** - Official OpenAI skill that tells agents to use the OpenAI developer documentation MCP server first for API, Codex, Apps SDK, model-selection, and migration questions.
 - **[OpenClaw Agent Ops Hardening Skill](https://heyclau.de/entry/skills/openclaw-agent-ops-hardening)** - Harden OpenClaw agent environments with secure defaults, policy boundaries, tool governance, and incident response playbooks.
 - **[OpenClaw Operator Capability Pack Skill](https://heyclau.de/entry/skills/openclaw-operator-capability-pack)** - Expert OpenClaw operator capability skill for secure deployment, policy governance, tool boundaries, and production observability.
@@ -1137,6 +1145,7 @@ Get a free API key on https://app.zyntra.app/
 - **[REST API Client Harness Skill](https://heyclau.de/entry/skills/rest-api-client-harness)** - Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagination utilities (cursor-based, offset-based, page-based), retry logic with exponential backoff and jitter, error handling for HTTP status codes, rate limiting with Retry-After hea...
 - **[SaaS Pricing Experimentation Engine Skill](https://heyclau.de/entry/skills/saas-pricing-experimentation-engine)** - Run low-risk SaaS pricing experiments with clear hypotheses, segment-aware metrics, and decision-safe rollout controls.
 - **[Scientific Agent Skills](https://heyclau.de/entry/skills/scientific-agent-skills)** - MIT-licensed K-Dense Scientific Agent Skills pack for turning Claude Code, Codex, Cursor, OpenClaw, Gemini CLI, Antigravity, Pi, and other Agent Skills-compatible hosts into scientific research assistants across bioinformatics, chemistry, medicine, drug discovery, data analysis, and scientific writing workflows.
+- **[SCORM Packager](https://heyclau.de/entry/skills/scorm-packager)** - An MIT-licensed Agent Skill that packages HTML lessons, quizzes, and games as SCORM 1.2 or SCORM 2004 zips, adds score, completion, and answer tracking, checks existing packages, and previews them in a local test LMS.
 - **[SLSA Provenance Review Capability Pack Skill](https://heyclau.de/entry/skills/slsa-provenance-review-capability-pack)** - Expert SLSA provenance review skill for checking source, build, artifact, and trust evidence before accepting content or package submissions.
 - **[Spectral OpenAPI Contract Audit Capability Pack Skill](https://heyclau.de/entry/skills/spectral-openapi-contract-audit-capability-pack)** - Expert Spectral review skill for auditing OpenAPI contracts, OAS rulesets, lint results, schema drift, CI gates, and API release readiness.
 - **[sstack](https://heyclau.de/entry/skills/sstack)** - Skills for Claude Code and Codex in the shared SKILL.md format. Includes durable goal, refine and docs loops, parallel skills for review, investigation, research, implementation, tidying and user-journey checks, plus knowledge-base, shipping, writing and recovery skills.
@@ -1400,7 +1409,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Webpack Bundle Analyzer - Hooks](https://heyclau.de/entry/hooks/webpack-bundle-analyzer)** - Analyzes webpack bundle size when webpack config or entry files are modified.
 - **[Workflow Completion Report - Hooks](https://heyclau.de/entry/hooks/workflow-completion-report)** - Generates a comprehensive report when Claude Code workflow stops, including files modified, tests run, and git status.
 
-## 📚 Guides (128)
+## 📚 Guides (129)
 
 - **[Adding Plugin Install Hints to Developer CLIs](https://heyclau.de/entry/guides/adding-plugin-install-hints-to-developer-clis)** - A practical walkthrough of the claude-code-hint protocol. When CLAUDECODE is set, have your CLI write a self-closing tag to stderr; Claude Code strips the line before it reaches the model and shows a one-time prompt to install your plugin — but only for plugins in the official Anthropic marketplace.
 - **[Agent Skills in Claude Agent SDK Applications](https://heyclau.de/entry/guides/agent-skills-in-claude-agent-sdk-applications)** - A practical walkthrough of using Agent Skills in the Claude Agent SDK: how skills are discovered from the filesystem via settingSources, the skills option to enable or filter them, tool access, and troubleshooting discovery.
@@ -1414,6 +1423,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Champion Kit Rollout for Internal Claude Code Adoption](https://heyclau.de/entry/guides/champion-kit-rollout-for-internal-claude-code-adoption)** - Guide to rolling out the Claude Code champion kit: selecting champions, program phases, feedback loops, executive sponsorship, and measuring internal adoption.
 - **[Channels and Webhooks into Running Claude Code Sessions](https://heyclau.de/entry/guides/channels-and-webhooks-into-running-claude-code-sessions)** - A practical walkthrough of Claude Code channels: how an MCP-server channel pushes messages, alerts, and webhooks into a running session, how to install and enable Telegram, Discord, or iMessage, sender allowlists, and enterprise controls.
 - **[Coming to Claude Code from ChatGPT](https://heyclau.de/entry/guides/chatgpt-migration-guide)** - A practical onboarding guide for developers moving to Claude Code as a coding tool. Install it, run your first session, and map everyday coding tasks to Claude Code commands and prompt recipes.
+- **[Check Browser State After a Reload](https://heyclau.de/entry/guides/check-browser-state-after-a-reload)** - Use a Playwright fixture to tell a page reload from a new tab or an isolated context before sending a browser automation failure to Claude Code.
 - **[Checkpointing Claude Code Changes Before Risky Refactors](https://heyclau.de/entry/guides/checkpointing-claude-code-changes-before-risky-refactors)** - A practical walkthrough of Claude Code checkpointing: how automatic checkpoints capture code before each edit, how to rewind and summarize with /rewind, the difference between restore and summarize, and the limitations you must know before a risky refactor.
 - **[Choose the Right Claude Extension Surface](https://heyclau.de/entry/guides/choose-claude-extension-surface)** - A practical decision guide for choosing between Claude Code subagents, skills, slash commands, hooks, settings, and MCP servers. Pick the smallest extension surface that matches the workflow, risk, and sharing model.
 - **[Choosing MCP Transport: Stdio, HTTP, SSE, and WebSocket](https://heyclau.de/entry/guides/choosing-mcp-transport-stdio-http-sse-and-websocket)** - Choose MCP transports for Claude Code and Agent SDK apps: stdio subprocesses, HTTP, SSE streams, WebSocket tradeoffs, timeouts, and enterprise network constraints.
