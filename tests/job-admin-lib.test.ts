@@ -115,6 +115,7 @@ function validActiveJobRow(overrides: QueryResult = {}): QueryResult {
 class FakeD1 implements D1DatabaseLike {
   jobRows: QueryResult[] = [];
   schemaColumns: string[] = [...REQUIRED_JOB_COLUMNS];
+  settledJobs = new Set<string>();
   runCalls: Array<{ query: string; values: unknown[] }> = [];
   allCalls: Array<{ query: string; values: unknown[] }> = [];
 
@@ -131,6 +132,11 @@ class FakeD1 implements D1DatabaseLike {
   }
 
   private first<T>(query: string, values: unknown[]) {
+    if (query.includes("SELECT 1 AS settled")) {
+      return this.settledJobs.has(values.join(":"))
+        ? ({ settled: 1 } as T)
+        : null;
+    }
     if (
       query.includes("FROM jobs_listings") &&
       query.includes("WHERE slug = ?")
@@ -632,6 +638,21 @@ describe("queryAdminJobBySlug", () => {
 });
 
 describe("upsertAdminJob", () => {
+  it("rejects a reviewed paid active role without a settled placement", async () => {
+    const db = new FakeD1();
+    await expect(
+      upsertAdminJob(
+        db,
+        validUpsertInput({ tier: "featured", status: "active" }),
+      ),
+    ).rejects.toMatchObject({
+      errors: expect.arrayContaining([
+        "Active paid jobs require a current, reconciled placement receipt.",
+      ]),
+    });
+    expect(db.runCalls).toHaveLength(0);
+  });
+
   it("inserts a pending review job and binds normalized values", async () => {
     const db = new FakeD1();
     await upsertAdminJob(db, validUpsertInput());
@@ -1384,9 +1405,10 @@ describe("upsertAdminJob bind normalization matrix", () => {
   );
 
   it.each([["standard"], ["featured"], ["sponsored"]])(
-    "accepts active %s jobs with full publication quality",
+    "accepts active %s jobs with reviewed copy and a settled placement",
     async (tier) => {
       const db = new FakeD1();
+      db.settledJobs.add(`reviewed-ai-engineer:${tier}`);
       await upsertAdminJob(
         db,
         validUpsertInput({

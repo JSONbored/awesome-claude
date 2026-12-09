@@ -6,6 +6,7 @@
  * surface is unchanged for routes and sibling modules.
  */
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
+import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
 import { validateJobPublicExposure } from "@heyclaude/registry/commercial";
 
 import {
@@ -75,6 +76,7 @@ export async function queryActiveJobs(db: D1DatabaseLike): Promise<JobListing[]>
         is_worldwide
       FROM jobs_listings
       WHERE status = 'active'
+        AND ${JOB_PUBLIC_PAYMENT_GATE_SQL}
         AND (expires_at IS NULL OR datetime(expires_at) > datetime('now'))
       ORDER BY
         CASE tier
@@ -116,7 +118,9 @@ export async function getJobs(): Promise<JobListing[]> {
       error instanceof Error ? error.message : "unknown error",
     );
     const now = Date.now();
-    return (lastGood<JobListing[]>("jobs:active") ?? []).filter((job) => isPublishedJob(job, now));
+    return (lastGood<JobListing[]>("jobs:active") ?? []).filter(
+      (job) => job.tier === "free" && isPublishedJob(job, now),
+    );
   }
 }
 

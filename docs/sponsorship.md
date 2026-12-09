@@ -25,7 +25,8 @@ Confirm the sponsor's product, its existing MCP directory entry, the outbound
 HTTPS URL, and the final text for the card and README. Record the start and end
 timestamps in UTC, placement scope, invoice reference, reporting window, and
 the agreed cancellation, rescheduling, and refund terms. Activate after final
-copy approval and confirmed settlement.
+copy approval and confirmed settlement. Store the provider and reconciled
+receipt reference on the private placement record before activating it.
 
 At the end of the window, remove the README mention and verify that the MCP API
 returns an empty slot. The recap covers the live dates, measured card views,

@@ -67,6 +67,7 @@ class FakeD1 implements D1DatabaseLike {
     event_type: string;
     created_at: string;
   }> = [];
+  settledJobs = new Set<string>();
   runCalls: Array<{ query: string; values: unknown[] }> = [];
   allCalls: Array<{ query: string; values: unknown[] }> = [];
 
@@ -83,6 +84,11 @@ class FakeD1 implements D1DatabaseLike {
   }
 
   private first<T>(query: string, values: unknown[]) {
+    if (query.includes("SELECT 1 AS settled")) {
+      return this.settledJobs.has(values.join(":"))
+        ? ({ settled: 1 } as T)
+        : null;
+    }
     if (query.includes("SELECT upvote_count FROM votes_entries")) {
       const key = String(values[0]);
       return {
@@ -993,7 +999,7 @@ describe("D1 dynamic state helpers", () => {
     ).rejects.toMatchObject({ name: "JobNotFoundError" });
   });
 
-  it("blocks paid job activation until reviewed rows meet publication quality", async () => {
+  it("requires reviewed copy and a settled placement before activating paid jobs", async () => {
     const db = new FakeD1();
     db.jobRows = [
       {
@@ -1070,6 +1076,17 @@ describe("D1 dynamic state helpers", () => {
       },
     ];
 
+    await expect(
+      updateAdminJobState(db, {
+        slug: "thin-sponsored-role",
+        action: "activate",
+      }),
+    ).rejects.toMatchObject({
+      errors: expect.arrayContaining([
+        expect.stringContaining("reconciled placement receipt"),
+      ]),
+    });
+    db.settledJobs.add("thin-sponsored-role:sponsored");
     await updateAdminJobState(db, {
       slug: "thin-sponsored-role",
       action: "activate",
