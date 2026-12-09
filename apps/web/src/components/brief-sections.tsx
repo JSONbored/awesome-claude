@@ -6,7 +6,6 @@ import {
   briefEntryAnalyticsEvent,
   briefIssueEntryAnalyticsData,
   parseBriefEntryRef,
-  type BriefIssueSectionId,
 } from "@/lib/brief-entry-cta-events";
 
 export type BriefSectionItem = {
@@ -21,6 +20,7 @@ export type BriefSectionsData = {
   sourceBacked?: BriefSectionItem[];
   saferInstalls?: BriefSectionItem[];
   notableChanges?: BriefSectionItem[];
+  jobs?: BriefSectionItem[];
 };
 
 const SECTION_ORDER: Array<{ key: keyof BriefSectionsData; label: string }> = [
@@ -28,6 +28,7 @@ const SECTION_ORDER: Array<{ key: keyof BriefSectionsData; label: string }> = [
   { key: "sourceBacked", label: "Source-backed picks" },
   { key: "saferInstalls", label: "Safer installs" },
   { key: "notableChanges", label: "Notable changes" },
+  { key: "jobs", label: "Jobs from this issue" },
 ];
 
 function BriefSectionList({
@@ -37,7 +38,7 @@ function BriefSectionList({
   issueNumber,
 }: {
   label: string;
-  sectionId: BriefIssueSectionId;
+  sectionId: keyof BriefSectionsData;
   items: BriefSectionItem[];
   issueNumber: number;
 }) {
@@ -55,7 +56,7 @@ function BriefSectionList({
               <a
                 href={item.url || "#"}
                 onClick={() => {
-                  if (!entryRef) return;
+                  if (!entryRef || sectionId === "jobs") return;
                   trackEvent(
                     briefEntryAnalyticsEvent(),
                     briefIssueEntryAnalyticsData(

@@ -28,7 +28,7 @@ export type BriefItem = {
 };
 
 export type BriefSection = {
-  key: "newEntries" | "sourceBacked" | "saferInstalls";
+  key: "newEntries" | "sourceBacked" | "saferInstalls" | "jobs";
   label: string;
   intro: string;
 };
@@ -62,6 +62,11 @@ export const SECTIONS: BriefSection[] = [
     label: "Safer installs",
     intro: "Source-backed, with a clear and reviewable install path.",
   },
+  {
+    key: "jobs",
+    label: "Claude and agent jobs",
+    intro: "Curated employer listings that were open when this issue was drafted.",
+  },
 ];
 
 export const MONTHS = [
@@ -90,6 +95,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   guides: "Guide",
   tools: "Tool",
   collections: "Collection",
+  jobs: "Job",
 };
 
 export function escapeHtml(value: string): string {
@@ -103,6 +109,17 @@ export function escapeHtml(value: string): string {
 export function absolute(url: string, siteUrl: string): string {
   if (!url) return siteUrl;
   return url.startsWith("http") ? url : `${siteUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+function briefAudienceLink(href: string, siteUrl: string, campaign: string): string {
+  const resolved = absolute(href, siteUrl);
+  const url = URL.parse(resolved);
+  const site = URL.parse(siteUrl);
+  if (!url || !site || url.origin !== site.origin) return resolved;
+  url.searchParams.set("utm_source", "newsletter");
+  url.searchParams.set("utm_medium", "email");
+  url.searchParams.set("utm_campaign", campaign);
+  return url.href;
 }
 
 export function categoryLabel(category?: string): string {
@@ -230,6 +247,19 @@ export function buildBriefEmail(options: {
 }): { subject: string; html: string; text: string } {
   const { brief, siteUrl, dateLabel, approveUrl } = options;
   const sections = brief.sections ?? {};
+  const campaign = /^\d{4}-\d{2}-\d{2}$/.test(dateLabel)
+    ? `weekly-brief-${dateLabel}`
+    : "weekly-brief";
+  const emailSections = SECTIONS.map((section) => ({
+    section,
+    items: sections[section.key]?.map((item) =>
+      approveUrl || !item?.url
+        ? item
+        : { ...item, url: briefAudienceLink(item.url, siteUrl, campaign) },
+    ),
+  }));
+  const siteLink = approveUrl ? siteUrl : briefAudienceLink(siteUrl, siteUrl, campaign);
+  const unsubscribeUrl = approveUrl ? "" : "{{{RESEND_UNSUBSCRIBE_URL}}}";
   const summary = brief.summary ?? {};
   const dateLabelNice = shortDate(dateLabel) || dateLabel;
   const title = `What shipped this week on HeyClaude`;
@@ -263,9 +293,9 @@ export function buildBriefEmail(options: {
       </table>`
     : "";
 
-  const body = SECTIONS.map((section) => sectionHtml(section, sections[section.key], siteUrl)).join(
-    "",
-  );
+  const body = emailSections
+    .map(({ section, items }) => sectionHtml(section, items, siteUrl))
+    .join("");
 
   const html = `<!doctype html><html><body style="margin:0;background:#f7f5ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#171614;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f5ef;"><tr><td align="center" style="padding:24px 14px;">
@@ -278,7 +308,8 @@ export function buildBriefEmail(options: {
           ${noteBlock}
           ${approveBlock}
           ${body || '<p style="color:#6b675f;">No notable activity this week.</p>'}
-          <p style="margin-top:30px;padding-top:18px;border-top:1px solid #e7e3d8;font-size:12px;color:#a39e93;">Reviewed picks from <a href="${escapeHtml(siteUrl)}" style="color:#6b675f;">heyclau.de</a> — every entry is metadata-reviewed for source &amp; safety. No hype, no listicle filler.</p>
+          <p style="margin-top:30px;padding-top:18px;border-top:1px solid #e7e3d8;font-size:12px;color:#a39e93;">Reviewed picks from <a href="${escapeHtml(siteLink)}" style="color:#6b675f;">heyclau.de</a> — every entry is metadata-reviewed for source &amp; safety. No hype, no listicle filler.</p>
+          ${unsubscribeUrl ? `<p style="font-size:12px;"><a href="${unsubscribeUrl}" style="color:#6b675f;">Unsubscribe from the Weekly Brief</a></p>` : ""}
         </td></tr>
       </table>
     </td></tr></table>
@@ -289,8 +320,9 @@ export function buildBriefEmail(options: {
     (theme ? `\n${theme}\n` : "") +
     (note ? `\nFrom the editor:\n${note}\n` : "") +
     (approveUrl ? `\nApprove & schedule: ${approveUrl}\n` : "") +
-    SECTIONS.map((section) => sectionText(section, sections[section.key], siteUrl)).join("") +
-    `\n— Reviewed picks from ${siteUrl}\n`;
+    emailSections.map(({ section, items }) => sectionText(section, items, siteUrl)).join("") +
+    `\n— Reviewed picks from ${siteLink}\n` +
+    (unsubscribeUrl ? `\nUnsubscribe from the Weekly Brief\n${unsubscribeUrl}\n` : "");
 
   return { subject, html, text };
 }

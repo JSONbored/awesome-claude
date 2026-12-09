@@ -7,6 +7,8 @@ import {
   INDEXNOW_CHANGE_WINDOW_MS,
   isWithinIndexNowChangeWindow,
 } from "@/lib/indexnow-change-window-lib";
+import { getJobs, toPublicJobListing } from "@/lib/jobs";
+import { isPublishedJob } from "@/lib/jobs-lib";
 import { siteConfig } from "@/lib/site";
 import { refreshSourceRepoSignalsForEntries } from "@/lib/source-repo-signals.server";
 
@@ -101,18 +103,31 @@ export async function runIndexNowSubmission(
 
 /** Generate and persist the next Weekly Brief draft (Fridays). Its preview email goes out from the Worker. */
 export async function runBriefDraftGeneration(options: { now?: Date } = {}) {
-  const generatedAt = (options.now ?? new Date()).toISOString();
-  const entries = await getDirectoryEntries();
+  const now = options.now ?? new Date();
+  const generatedAt = now.toISOString();
+  const [entries, activeJobs] = await Promise.all([getDirectoryEntries(), getJobs()]);
   const brief = buildWeeklyBrief(entries as Parameters<typeof buildWeeklyBrief>[0], {
     generatedAt,
     days: 7,
     siteUrl: siteConfig.url,
   });
+  const jobs = activeJobs
+    .filter(
+      (job) =>
+        job.source === "curated" && job.tier === "free" && isPublishedJob(job, now.getTime()),
+    )
+    .slice(0, 3)
+    .map((job) => ({
+      title: `${job.title} at ${job.company}`,
+      url: toPublicJobListing(job, siteConfig.url).webUrl,
+      description: job.location,
+      category: "jobs",
+    }));
   const periodThrough = brief.period?.through ?? generatedAt.slice(0, 10);
   const wrote = await upsertBriefDraft({
     slug: `weekly-brief-${periodThrough}`,
     periodThrough,
-    payload: brief,
+    payload: { ...brief, sections: { ...brief.sections, jobs } },
     generatedAt,
   });
   console.log(
