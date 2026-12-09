@@ -456,11 +456,7 @@ async function main() {
   resetGeneratedJsonDir(path.join(publicDataDir, "entry-context"));
   execFileSync(
     process.execPath,
-    [
-      "--import",
-      "tsx",
-      path.join(scriptDir, "generate-entry-page-context.mts"),
-    ],
+    ["--import", "tsx", path.join(scriptDir, "generate-web-page-data.mts")],
     { cwd: repoRoot, stdio: "inherit" },
   );
   for (const result of artifactResults.filter(

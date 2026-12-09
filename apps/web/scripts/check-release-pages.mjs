@@ -18,7 +18,7 @@ const pages = [
     keepRegistryDeferred: true,
   },
   { path: "/claim", file: "claim.html" },
-  { path: "/brief", file: "brief.html" },
+  { path: "/brief", file: "brief.html", keepRegistryDeferred: true },
   { path: "/validators/mcp-config", file: "validators/mcp-config.html", input: 'id="mcp-json"' },
   {
     path: "/validators/skill-package",

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BRIEF_ISSUES, WEEKLY_BRIEF } from "@/data/entries";
+import briefPreview from "@/generated/brief-preview.json";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { trackEvent } from "@/lib/analytics";
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/brief/")({
   component: BriefPage,
 });
 
-const latest = BRIEF_ISSUES[0];
+const { latest } = briefPreview;
 
 function BriefPage() {
   const loaded = Route.useLoaderData();
@@ -124,17 +124,17 @@ function BriefPage() {
             <BriefList
               title="New in the registry"
               sectionId="new-entries"
-              items={WEEKLY_BRIEF.newEntries}
+              items={briefPreview.newEntries}
             />
             <BriefList
               title="Trusted installs"
               sectionId="trusted-installs"
-              items={WEEKLY_BRIEF.trustedInstalls}
+              items={briefPreview.trustedInstalls}
             />
             <BriefList
               title="Source-backed picks"
               sectionId="source-backed-picks"
-              items={WEEKLY_BRIEF.sourceBackedPicks}
+              items={briefPreview.sourceBackedPicks}
             />
           </div>
 

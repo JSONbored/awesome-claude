@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildEntry } from "@/data/entry-normalize";
 import { buildEntryPageContext } from "@/data/entry-page-context";
-import { REGISTRY_ENTRIES } from "@/data/entries";
+import { BRIEF_ISSUES, REGISTRY_ENTRIES, WEEKLY_BRIEF } from "@/data/entries";
 import {
   isSafeContentPathPart,
   normalizeEntryDetailPayload,
@@ -29,3 +29,14 @@ for (const { category, slug } of REGISTRY_ENTRIES) {
 }
 
 console.log(`Wrote ${REGISTRY_ENTRIES.length} entry page context files`);
+
+const briefPreview = {
+  latest: BRIEF_ISSUES[0] ?? null,
+  newEntries: WEEKLY_BRIEF.newEntries,
+  trustedInstalls: WEEKLY_BRIEF.trustedInstalls,
+  sourceBackedPicks: WEEKLY_BRIEF.sourceBackedPicks,
+};
+writeFileSync(
+  join(process.cwd(), "apps/web/src/generated/brief-preview.json"),
+  JSON.stringify(briefPreview),
+);
