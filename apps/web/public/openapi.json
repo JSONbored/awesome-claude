@@ -4282,7 +4282,7 @@
     "/api/public/newsletter/confirm": {
       "post": {
         "tags": ["Newsletter"],
-        "summary": "Confirm a newsletter subscription",
+        "summary": "Confirm a newsletter preference change",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4523,7 +4523,7 @@
     "/api/public/newsletter/unsubscribe": {
       "post": {
         "tags": ["Newsletter"],
-        "summary": "Unsubscribe an email from newsletter segments",
+        "summary": "Request a newsletter unsubscribe link",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4555,8 +4555,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": { "ok": { "type": "boolean", "enum": [true] } },
-                  "required": ["ok"]
+                  "properties": {
+                    "ok": { "type": "boolean", "enum": [true] },
+                    "pending": { "type": "boolean", "enum": [true] }
+                  },
+                  "required": ["ok", "pending"]
                 }
               }
             }

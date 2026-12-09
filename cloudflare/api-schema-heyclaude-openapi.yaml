@@ -4982,7 +4982,7 @@ paths:
     post:
       tags:
         - Newsletter
-      summary: Confirm a newsletter subscription
+      summary: Confirm a newsletter preference change
       requestBody:
         content:
           application/json:
@@ -5250,7 +5250,7 @@ paths:
     post:
       tags:
         - Newsletter
-      summary: Unsubscribe an email from newsletter segments
+      summary: Request a newsletter unsubscribe link
       requestBody:
         content:
           application/json:
@@ -5283,8 +5283,13 @@ paths:
                     type: boolean
                     enum:
                       - true
+                  pending:
+                    type: boolean
+                    enum:
+                      - true
                 required:
                   - ok
+                  - pending
         "400":
           description: Invalid JSON, invalid query, invalid payload, or invalid status transition.
           content:

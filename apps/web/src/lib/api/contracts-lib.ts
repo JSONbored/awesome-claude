@@ -534,6 +534,7 @@ export const newsletterUnsubscribeBodySchema = z.object({
 
 export const newsletterUnsubscribeResponseSchema = z.object({
   ok: z.literal(true),
+  pending: z.literal(true),
 });
 
 export const newsletterWebhookBodySchema = z
@@ -1168,7 +1169,7 @@ export const apiRouteDefinitions = {
     id: "newsletter.confirm",
     method: "POST",
     path: "/api/public/newsletter/confirm",
-    summary: "Confirm a newsletter subscription",
+    summary: "Confirm a newsletter preference change",
     tags: ["Newsletter"],
     bodySchema: newsletterConfirmBodySchema,
     bodyLimitBytes: 8 * 1024,
@@ -1183,7 +1184,7 @@ export const apiRouteDefinitions = {
     id: "newsletter.unsubscribe",
     method: "POST",
     path: "/api/public/newsletter/unsubscribe",
-    summary: "Unsubscribe an email from newsletter segments",
+    summary: "Request a newsletter unsubscribe link",
     tags: ["Newsletter"],
     originCheck: true,
     bodySchema: newsletterUnsubscribeBodySchema,
