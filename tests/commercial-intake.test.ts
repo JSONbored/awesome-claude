@@ -529,7 +529,7 @@ describe("commercial intake contracts", () => {
     expect(toolsSubmitLib).toContain('return { to: "/claim" }');
 
     expect(jobsPost).toContain("30-day employer listing");
-    expect(jobsPost).toContain("Labeled featured placement");
+    expect(jobsPost).toContain("Labeled paid featured placement");
     expect(jobsPost).toContain("before invoicing");
 
     expect(claim).toContain("resolveClaimWebsiteUrl");
