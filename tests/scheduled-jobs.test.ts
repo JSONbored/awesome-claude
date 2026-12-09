@@ -7,10 +7,15 @@ const mocks = vi.hoisted(() => ({
   getDirectoryEntries: vi.fn(),
   refreshSourceRepoSignalsForEntries: vi.fn(),
   upsertBriefDraft: vi.fn(),
+  claimBriefDelivery: vi.fn(),
+  getBriefDelivery: vi.fn(),
+  saveBriefDelivery: vi.fn(),
   getLatestDraft: vi.fn(),
   getDueApprovedBriefs: vi.fn(),
   markBriefSent: vi.fn(),
   sendResendEmail: vi.fn(),
+  createResendBroadcast: vi.fn(),
+  getResendBroadcastStatus: vi.fn(),
   sendResendBroadcast: vi.fn(),
   recordUmamiEvent: vi.fn(),
   buildWeeklyBrief: vi.fn(),
@@ -31,12 +36,17 @@ vi.mock("@/lib/source-repo-signals.server", () => ({
   refreshSourceRepoSignalsForEntries: mocks.refreshSourceRepoSignalsForEntries,
 }));
 vi.mock("@/lib/brief-issues.server", () => ({
+  claimBriefDelivery: mocks.claimBriefDelivery,
+  getBriefDelivery: mocks.getBriefDelivery,
+  saveBriefDelivery: mocks.saveBriefDelivery,
   upsertBriefDraft: mocks.upsertBriefDraft,
   getLatestDraft: mocks.getLatestDraft,
   getDueApprovedBriefs: mocks.getDueApprovedBriefs,
   markBriefSent: mocks.markBriefSent,
 }));
 vi.mock("@/lib/newsletter-send.server", () => ({
+  createResendBroadcast: mocks.createResendBroadcast,
+  getResendBroadcastStatus: mocks.getResendBroadcastStatus,
   sendResendEmail: mocks.sendResendEmail,
   sendResendBroadcast: mocks.sendResendBroadcast,
   recordUmamiEvent: mocks.recordUmamiEvent,
@@ -76,6 +86,7 @@ const SECRETS = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.env = {};
+  mocks.sendResendEmail.mockResolvedValue(true);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -196,7 +207,10 @@ describe("Weekly Brief preview (Worker cron)", () => {
       sent: true,
     });
     expect(mocks.sendResendEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "review@example.com" }),
+      expect.objectContaining({
+        to: "review@example.com",
+        idempotencyKey: "heyclaude/brief-preview/28/2026-11-27",
+      }),
     );
 
     mocks.sendResendEmail.mockClear();
@@ -217,23 +231,70 @@ describe("Weekly Brief preview (Worker cron)", () => {
       sent: false,
     });
   });
+
+  it("reports a rejected provider preview as failed", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    mocks.sendResendEmail.mockResolvedValueOnce(false);
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: false,
+    });
+  });
 });
 
 describe("Weekly Brief send (Worker cron)", () => {
-  it("sends each due brief and marks it sent", async () => {
+  it("reconciles completed sends and requests delivery only after recording the draft", async () => {
     mocks.env = { ...SECRETS };
     mocks.getDueApprovedBriefs.mockResolvedValue([
       { number: 27, period_through: "2026-11-20", payload: {} },
       { number: 28, period_through: "2026-11-27", payload: {} },
     ]);
-    mocks.sendResendBroadcast
-      .mockResolvedValueOnce({ ok: true, status: 200 })
-      .mockResolvedValueOnce({ ok: false, status: 500 });
+    mocks.getBriefDelivery
+      .mockResolvedValueOnce({
+        broadcast_id: "sent-id",
+        send_claimed_at: "earlier",
+      })
+      .mockResolvedValueOnce(null);
+    mocks.createResendBroadcast.mockResolvedValueOnce({
+      ok: true,
+      id: "new-id",
+    });
+    mocks.saveBriefDelivery.mockResolvedValueOnce({
+      broadcast_id: "new-id",
+      send_claimed_at: null,
+    });
+    mocks.getResendBroadcastStatus
+      .mockResolvedValueOnce("sent")
+      .mockResolvedValueOnce("draft");
+    mocks.markBriefSent.mockResolvedValueOnce(true);
+    mocks.claimBriefDelivery.mockResolvedValueOnce(true);
+    mocks.sendResendBroadcast.mockResolvedValueOnce({ ok: true });
     await expect(sendDueBriefs({ now: new Date(NOW) })).resolves.toEqual({
       sent: 1,
     });
     expect(mocks.markBriefSent).toHaveBeenCalledWith(27);
     expect(mocks.markBriefSent).not.toHaveBeenCalledWith(28);
+    expect(mocks.saveBriefDelivery).toHaveBeenCalledWith(28, "new-id");
+    expect(mocks.claimBriefDelivery).toHaveBeenCalledWith(28);
+    expect(mocks.sendResendBroadcast).toHaveBeenCalledExactlyOnceWith(
+      "re_test",
+      "new-id",
+    );
+  });
+
+  it("leaves a previously claimed send for reconciliation while the provider reports draft", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getDueApprovedBriefs.mockResolvedValue([{ number: 28, payload: {} }]);
+    mocks.getBriefDelivery.mockResolvedValueOnce({
+      broadcast_id: "saved-id",
+      send_claimed_at: "earlier",
+    });
+    mocks.getResendBroadcastStatus.mockResolvedValueOnce("draft");
+    await expect(sendDueBriefs({ now: new Date(NOW) })).resolves.toEqual({
+      sent: 0,
+    });
+    expect(mocks.createResendBroadcast).not.toHaveBeenCalled();
+    expect(mocks.sendResendBroadcast).not.toHaveBeenCalled();
   });
 
   it("skips without the Resend secrets", async () => {

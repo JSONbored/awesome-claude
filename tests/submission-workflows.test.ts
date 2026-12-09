@@ -1522,7 +1522,7 @@ diff --git a/README.md b/README.md
       "Scheduled source revalidation must fail visibly",
     );
     expect(jobsSource).toContain(
-      "if: steps.source-check.outputs.skip != 'true'",
+      "if: steps.source-check.outputs.skip == 'false'",
     );
   });
 });

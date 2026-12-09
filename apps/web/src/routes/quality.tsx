@@ -13,6 +13,7 @@ import {
 import { useId, useState } from "react";
 import { CATEGORIES } from "@/types/registry";
 import { ENTRIES, QUALITY_STATS } from "@/data/entries";
+import { entryMatchesTrustSignal } from "@/data/search";
 import { scoreEntry, type QualityRow } from "@/lib/quality-score-lib";
 import { ARTIFACT_CONTRACTS, CHANGELOG } from "@/data/changelog";
 import { FeedHealthPanel } from "@/components/feed-health-panel";
@@ -83,6 +84,9 @@ export const Route = createFileRoute("/quality")({
 // re-run (927× scoreEntry + sort + per-category scans, ~28K iterations) on every
 // SSR render of /quality.
 const QUALITY_ROWS = ENTRIES.map(scoreEntry);
+const SOURCE_BACKED_COUNT = ENTRIES.filter((entry) =>
+  entryMatchesTrustSignal(entry, "source-backed"),
+).length;
 const IMPROVEMENT_QUEUE = [...QUALITY_ROWS].sort((a, b) => a.score - b.score).slice(0, 8);
 const TRUST_QUEUE = QUALITY_ROWS.filter((r) => r.recommendations.length > 0 && r.score >= 60).slice(
   0,
@@ -101,7 +105,9 @@ const CATEGORY_COVERAGE = new Map(
           : 0,
         safetyPct: len ? Math.round((inCat.filter((e) => e.safetyNotes).length / len) * 100) : 0,
         sourcedPct: len
-          ? Math.round((inCat.filter((e) => e.source !== "unverified").length / len) * 100)
+          ? Math.round(
+              (inCat.filter((e) => entryMatchesTrustSignal(e, "source-backed")).length / len) * 100,
+            )
           : 0,
       },
     ];
@@ -119,7 +125,7 @@ function QualityPage() {
       <PageHeader
         eyebrow="Registry quality"
         title="Our quality pledge"
-        description="Every entry is reviewed for source-backed identity and metadata completeness before it lands. We surface the trust signals you'd look for yourself — not malware verdicts. Always read the source before installing anything that touches your filesystem, network, or credentials."
+        description="Check an entry's source, review history, and install notes before using it. Pay special attention to tools that access files, networks, or credentials."
       />
       <p className="mt-2 text-xs text-ink-subtle">
         Last rebuilt{" "}
@@ -131,8 +137,8 @@ function QualityPage() {
         <Stat
           icon={GitBranch}
           label="Source-backed"
-          value={QUALITY_STATS.sourceBacked}
-          percent={pct(QUALITY_STATS.sourceBacked)}
+          value={SOURCE_BACKED_COUNT}
+          percent={pct(SOURCE_BACKED_COUNT)}
           statId="source-backed"
         />
         <Stat
@@ -155,22 +161,30 @@ function QualityPage() {
         <div className="max-w-3xl">
           <h2 className="h-display-2 text-ink text-balance">Trust methodology</h2>
           <p className="mt-2 text-sm leading-6 text-ink-muted">
-            These notes define the public labels used across entries, exports, and reports. They are
-            editorial metadata checks for source identity, install caution, and registry
-            completeness. These checks are not a guarantee that upstream code is safe, and they are
-            not malware scans or vulnerability assessments.
+            These labels describe editorial metadata checks for source identity, packaging, and
+            review history. Platform testing is recorded as reported by the publisher.
           </p>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           <MethodologyCard
             id="trust-levels"
             title="Trust levels"
-            body="Trusted means a maintainer reviewed the listing metadata and source backing. Review, limited, and blocked are caution states that ask readers to inspect the source before installing. A trust badge is not an endorsement or runtime security guarantee."
+            body="Trusted identifies a verified package with a recorded checksum or first-party editorial content. Review, limited, and blocked signal that you should inspect the source and install steps before use."
           />
           <MethodologyCard
             id="source-provenance"
             title="Source provenance"
-            body="Source-backed means the listing has a reachable repository, package registry, official documentation, or project source URL that supports the claimed identity. We do not infer source backing from marketing copy alone."
+            body="Source-backed identifies a listing with a repository or a recorded source check. The source link lets you inspect the origin and use the maintainer's current instructions."
+          />
+          <MethodologyCard
+            id="maintainer-review"
+            title="Maintainer review"
+            body="A reviewed badge records a maintainer's review of the listing metadata. A claimed badge records publisher ownership of the listing."
+          />
+          <MethodologyCard
+            id="platform-testing"
+            title="Reported platform testing"
+            body="Some skill listings name the platforms on which their publisher reports testing. Check the listing's setup notes and test evidence for the relevant platform and version."
           />
           <MethodologyCard
             id="safety-notes"
@@ -185,7 +199,7 @@ function QualityPage() {
           <MethodologyCard
             id="integrity"
             title="Package and download trust"
-            body="Checksums pin hosted downloads byte-for-byte. Package verification means maintainers reviewed the package metadata and source path for the listed artifact. It is not a code audit, malware verdict, or proof that future releases are safe. Community PRs cannot mark packages as verified."
+            body="Maintainers set package verification after reviewing the listed artifact's metadata and source path. A recorded checksum lets you verify the bytes for that release."
           />
           <MethodologyCard
             id="freshness"
@@ -363,7 +377,7 @@ function QualityPage() {
             <Method
               methodId="reviewed"
               label="Reviewed"
-              detail="A maintainer has eyeballed the metadata. Not a code audit, not a runtime sandbox."
+              detail="A maintainer reviewed the listing metadata and recorded the review."
             />
             <Method
               methodId="install-command"

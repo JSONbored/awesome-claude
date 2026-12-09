@@ -41,11 +41,14 @@ describe("quality methodology page", () => {
     expect(qualitySource).toContain('id="methodology"');
     expect(qualitySource).toContain('id="source-provenance"');
     expect(qualitySource).toContain('id="integrity"');
-    expect(qualitySource).toContain("not malware scans");
-    expect(qualitySource).toContain("not a code audit");
-    expect(qualitySource).toContain("not a guarantee");
+    expect(qualitySource).toContain('id="maintainer-review"');
+    expect(qualitySource).toContain('id="platform-testing"');
+    expect(qualitySource).toContain("editorial metadata checks");
     expect(qualitySource).toContain(
-      "Community PRs cannot mark packages as verified",
+      "Platform testing is recorded as reported by the publisher",
+    );
+    expect(qualitySource).toContain(
+      "Maintainers set package verification after reviewing",
     );
   });
 
