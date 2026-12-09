@@ -12,7 +12,7 @@ import {
   hasBestListInstallTrust,
 } from "@/data/entries";
 import briefPreview from "@/generated/brief-preview.json";
-import claimIndex from "@/generated/claim-index.json";
+import claimIndex from "../apps/web/public/data/claim-index.json";
 import { getIntegration } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
