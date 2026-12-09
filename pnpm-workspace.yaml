@@ -25,6 +25,8 @@ overrides:
   ws: 8.23.1
 allowBuilds:
   esbuild: true
+  # The protobufjs postinstall prints version-range advice and creates no runtime files.
+  protobufjs: false
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
