@@ -1,0 +1,229 @@
+---
+title: StructMint Automation MCP Server for Claude
+slug: structmint-automation-mcp
+category: mcp
+description: >-
+  Preview supplier and SKU matches in CSV with a local MCP tool. Eight optional Apify tools handle PDF, OCR, audio, media, Sheets, dataset merges, and web audits.
+cardDescription: >-
+  Preview CSV matching keys through local MCP without an Apify account. Optional Actor tools use Apify credits.
+seoTitle: StructMint Automation MCP Server for Claude
+seoDescription: >-
+  Preview CSV match groups in Claude with local StructMint MCP. Connect to Apify separately for optional PDF, audio, media, Sheets, and dataset runs.
+author: StructMint
+authorProfileUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
+submittedBy: stqnbapxao-source
+submittedByUrl: "https://github.com/stqnbapxao-source"
+dateAdded: "2026-12-07"
+submittedAt: "2026-12-07"
+repoUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit"
+documentationUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit#option-b--one-command-zero-dependency-npx-claude-desktop-cursor--vs-code"
+websiteUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
+installable: true
+installCommand: >-
+  claude mcp add --transport stdio structmint -- npx -y --ignore-scripts https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz
+usageSnippet: >-
+  Call structmint_catalog_preview with three supplier CSV rows and the keys Supplier and sku. It returns two expected output rows and the repeated North / 00105 key locally.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "structmint": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "--ignore-scripts",
+          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
+        ]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "structmint": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "--ignore-scripts",
+          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
+        ]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting Streamable HTTP or local stdio (Claude Code, Claude Desktop, Cursor, Cline, or VS Code)."
+  - "For the default local stdio setup, install Node.js and npm. The preview needs no account or token. Use APIFY_TOKEN for optional Actor execution or saved run reads."
+safetyNotes:
+  - "structmint_catalog_preview reads pasted CSV inside the stdio process. It returns match counts and key groups without making network requests or starting an Actor."
+  - "The optional Actor tools spend Apify account credits. Check maxTotalChargeUsd and the selected input before starting a run."
+  - "`structmint_sync_google_sheets` in `replace` mode overwrites target worksheet ranges; default to `import` or `upsert` on a copied test tab and require explicit confirmation before writing."
+  - "When passing Google Service Account credentials, Apps Script URLs, BYOK STT keys, or R2/S3 credentials, prefer local stdio so secrets stay between your machine and Apify rather than transiting the hosted Worker."
+privacyNotes:
+  - "For hosted execution, the Cloudflare Worker receives your Apify token in the Authorization header and forwards it to Apify. A Sheets service account key sent as a tool argument also passes through the Worker and becomes input to the Apify Actor."
+  - "Local stdio keeps the CSV preview in the local process. Optional authenticated Actor calls go directly to Apify, which receives any Google credential supplied as Actor input."
+  - "No local filesystem paths are read; Actors accept public HTTPS URLs or supported inline JSON payloads, and Watch Mode diffs remain in Apify Key-Value Stores inside your own Apify account."
+tags:
+  - automation
+  - ocr
+  - pdf
+  - remote-mcp
+keywords:
+  - pdf table extraction mcp
+  - scanned ocr mcp server
+  - google sheets sync mcp
+  - lighthouse core web vitals mcp
+  - structmint mcp
+readingTime: 5
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+StructMint provides an MIT-licensed Model Context Protocol (MCP) server (listed in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)). The default stdio connector previews catalog match keys locally. Optional tools run eight Apify Actors or read saved runs with `structmint_read_run`.
+
+## Free Default Workflow
+
+Install the commit-pinned stdio connector using the default configuration. In your MCP client, call `structmint_catalog_preview` with these arguments:
+
+```json
+{
+  "csvText": "Supplier,sku,Title\nNorth,00105,Cotton Tee\nNorth,00105,Blue Tee\nSouth,00105,Tee",
+  "dedupeKeys": ["Supplier", "sku"]
+}
+```
+
+The connector returns `inputRows: 3`, `outputRows: 2`, and a repeated group with `values: ["North", "00105"]` and `rowCount: 2`. With just `["sku"]`, it returns one expected output row. Match keys preserve letter case and leading zeros. The tool needs no Apify token and makes no network requests.
+
+### Optional Apify execution
+
+Generating a workbook in Apify uses account credits. Confirm the input, then set `maxTotalChargeUsd: 0.01` for one of these small examples.
+
+- **1-image PNG-to-WebP ZIP (`structmint_bulk_media_download`):** ~$0.00585 estimated Free-tier event charges at 1 GB with `maxFiles: 1`, `maxTotalChargeUsd: 0.01`.
+- **2-row SKU CSV-to-Excel merge (`structmint_dedupe_merge_dataset`):** $0.00035 estimated Free-tier event charges at 512 MB (preserving leading zeros like `"00105"` as text) with `maxTotalChargeUsd: 0.01`. [Open the two-row SKU example](https://apify.com/structmint/dataset-lead-dedupe-normalizer/examples/deduplicate-ecommerce-product-catalog-csv-xlsx).
+
+## Credential & Trust Boundary
+
+- **Hosted Cloudflare Worker:** Discovery uses `initialize` and `tools/list` without credentials. For execution, the Worker receives the Apify token in the Authorization header and the tool arguments. If those arguments include a Google service account key or Apps Script secret, the Worker forwards it to Apify as Actor input.
+- **Local stdio:** The pinned package sends requests from your computer directly to Apify. Configure `APIFY_TOKEN` in the MCP client environment. Apify receives credentials passed in Actor input, including a Google service account key when supplied. For a Google workflow that bypasses the Worker, configure the secret directly in an authorized Apify task or use local stdio.
+- **Apify Official MCP (`https://mcp.apify.com`):** Uses Apify's native OAuth flow directly with zero third-party proxy hop for teams already standardized on Apify OAuth connectors.
+
+**Important usage warnings:**
+
+- **Account spend:** Launching any of the 8 Actor tools creates a pay-per-event run under your Apify account (protected by `maxTotalChargeUsd`). Re-running failed requests can incur another start charge; check your run receipt or call `structmint_read_run` first.
+- **Spreadsheet writes:** In a Sheets export, `writeMode: "replace"` can clear or overwrite cells on the target tab. Confirm the tab, range, and write mode before running. Export with `dryRun: true` prepares CSV without a Google write. Starting the Actor can still use Apify credits.
+
+## Features
+
+- `structmint_catalog_preview` compares pasted supplier CSV keys and returns repeated groups locally.
+- `structmint_extract_diff_pdf_tables` extracts deterministic JSON/CSV tables, page-cited RAG chunks, and cell-level Watch Mode report diffs from public PDFs.
+- `structmint_pdf_image_ocr_text_extractor` runs hybrid text-layer routing and RapidOCR ONNX fallback with EXIF/180-degree rotation handling on scanned PDFs, receipts, and images.
+- `structmint_transcribe_audio_podcast` transcribes audio/video URLs and Podcast RSS feeds with local Whisper INT8 + Silero VAD (or BYOK providers) into text, SRT/VTT, and RAG chunks.
+- `structmint_bulk_media_download` downloads bulk media assets with Sharp WebP/AVIF conversion, SHA-256 deduplication, ZIP archive export, or S3/R2 upload.
+- `structmint_ai_image_upscaler_2x_4x` upscales product photos and graphics 2x or 4x via Real-ESRGAN ONNX or `fast_sharpen` with RGBA alpha preservation.
+- `structmint_sync_google_sheets` syncs Google Sheets to/from Apify Datasets, JSON/CSV URLs, or inline records with `upsert` or explicit `replace` mode and automatic HTTP 429 backoff.
+- `structmint_dedupe_merge_dataset` merges CSV, JSON, or Apify Datasets and can export the result to Excel. It supports exact match keys and Jaro-Winkler fuzzy matching.
+- `structmint_pagespeed_lighthouse_cwv_auditor` runs batch Google Lighthouse Core Web Vitals audits across URLs or XML sitemaps on Mobile and Desktop.
+
+## Use Cases
+
+- Convert skewed invoices, hybrid scanned PDFs, and rotated receipts into structured tables or page-cited Markdown for RAG.
+- Monitor public report PDFs or site Core Web Vitals regressions on a schedule without reprocessing unchanged items.
+- Deduplicate multi-source scraped lead lists and upsert clean rows directly into Google Sheets.
+- Batch-convert supplier media libraries to WebP/AVIF or upscale catalog images 2x/4x.
+
+## Installation
+
+### Claude Code (local stdio, no Apify token for CSV preview)
+
+```bash
+claude mcp add --transport stdio structmint -- npx -y --ignore-scripts https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz
+```
+
+### Optional hosted discovery
+
+```bash
+claude mcp add --transport http structmint-hosted https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
+claude mcp list
+```
+
+### Local stdio server (recommended when supplying Apify or Google credentials)
+
+Run directly from the commit-pinned GitHub archive tarball with `--ignore-scripts` and configure `APIFY_TOKEN` only when ready to read or run Actors.
+
+## Configuration
+
+Hosted (zero-auth discovery; add `"headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }` when authorized for Actor execution):
+
+```json
+{
+  "mcpServers": {
+    "structmint": {
+      "type": "http",
+      "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp"
+    }
+  }
+}
+```
+
+Local stdio (commit-pinned MIT archive with `structmint_read_run` included):
+
+```json
+{
+  "mcpServers": {
+    "structmint": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--ignore-scripts",
+        "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
+      ],
+      "env": {
+        "APIFY_TOKEN": "apify_api_your_token"
+      }
+    }
+  }
+}
+```
+
+## Examples
+
+### Inspect an existing run
+
+On local stdio, `structmint_read_run` uses your Apify token to retrieve an existing run’s status and output links. Supply the original Actor and run ID to retrieve its stored results.
+
+### Capped Free-tier sample ($0.01 limit)
+
+```text
+After I confirm, run structmint_bulk_media_download on this single public PNG URL with optimizeImages: true, imageFormat: "webp", maxFiles: 1, and maxTotalChargeUsd: 0.01.
+```
+
+### Audit Core Web Vitals across landing pages
+
+```text
+After I confirm maxTotalChargeUsd: 0.01, run structmint_pagespeed_lighthouse_cwv_auditor on mobile for https://example.com and summarize LCP, TBT, CLS, and top opportunities.
+```
+
+## Security
+
+- Provide `APIFY_TOKEN` and any optional Google Sheets credentials via MCP client environment variables rather than chat prompts; prefer the local stdio server or direct `https://mcp.apify.com` OAuth when working with sensitive credentials.
+- Confirm `maxTotalChargeUsd` before launching any Actor and confirm the exact spreadsheet tab and write mode (`upsert` vs destructive `replace`) before invoking `structmint_sync_google_sheets`.
+
+## Troubleshooting
+
+### `tools/list` works cleanly but tool execution asks for a token
+
+`tools/list` is intentionally open for `$0` schema discovery. Launching one of the eight cloud Actor tools requires `APIFY_TOKEN` because runs bill against your own Apify account within your `maxTotalChargeUsd` cap.
+
+### Local files are rejected by cloud Actors
+
+Cloud Apify Actors cannot read files on your local filesystem; pass public HTTPS URLs or supported inline JSON payloads.
+
+## Duplicate Check
+
+No existing `structmint` or `structmint-automation-mcp` entry was found under `content/mcp/`.
