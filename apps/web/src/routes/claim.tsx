@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ShieldCheck, ListChecks } from "lucide-react";
-import { ENTRIES } from "@/data/entries";
+import claimIndex from "@/generated/claim-index.json";
 import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -25,6 +25,7 @@ import { absoluteUrl } from "@/lib/seo";
 import { CommercialDisclosure } from "@/components/commercial-disclosure";
 
 type ClaimType = "maintain" | "transfer" | "correct" | "remove";
+type ClaimEntry = (typeof claimIndex)[number];
 
 const CLAIM_TYPE_LABEL: Record<ClaimType, string> = {
   maintain: "Maintain this listing",
@@ -100,7 +101,7 @@ function ClaimPage() {
   const [done, setDone] = React.useState(false);
   const [type, setType] = React.useState<ClaimType>("maintain");
   const [query, setQuery] = React.useState("");
-  const [picked, setPicked] = React.useState<(typeof ENTRIES)[number] | null>(null);
+  const [picked, setPicked] = React.useState<ClaimEntry | null>(null);
   const [proof, setProof] = React.useState<Record<string, string>>({});
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -111,12 +112,14 @@ function ClaimPage() {
   const matches = React.useMemo(() => {
     if (!query || picked) return [];
     const q = query.toLowerCase();
-    return ENTRIES.filter(
-      (e) =>
-        e.title.toLowerCase().includes(q) ||
-        e.slug.includes(q) ||
-        e.author.toLowerCase().includes(q),
-    ).slice(0, 6);
+    return claimIndex
+      .filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          e.slug.includes(q) ||
+          e.author.toLowerCase().includes(q),
+      )
+      .slice(0, 6);
   }, [query, picked]);
 
   // Reset the active option whenever the result set changes so the highlight
@@ -127,7 +130,7 @@ function ClaimPage() {
 
   const optionId = (index: number) => `${listboxId}-option-${index}`;
 
-  const choose = (entry: (typeof ENTRIES)[number], rowIndex: number) => {
+  const choose = (entry: ClaimEntry, rowIndex: number) => {
     trackEvent(
       claimPageEntrySelectAnalyticsEvent(),
       claimPageEntrySelectAnalyticsData(entry.category, entry.slug, rowIndex, matches.length),

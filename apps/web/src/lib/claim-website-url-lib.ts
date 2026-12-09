@@ -5,7 +5,10 @@
 
 import type { Entry } from "@/types/registry";
 
-export function resolveClaimWebsiteUrl(entry: Entry, proof: Record<string, string>): string {
+export function resolveClaimWebsiteUrl(
+  entry: Pick<Entry, "sourceUrl" | "repoUrl" | "docsUrl" | "websiteUrl">,
+  proof: Record<string, string>,
+): string {
   const candidates = [entry.sourceUrl, entry.repoUrl, entry.docsUrl, entry.websiteUrl];
   for (const url of candidates) {
     const trimmed = (url ?? "").trim();

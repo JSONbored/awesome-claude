@@ -12,13 +12,28 @@ import {
   hasBestListInstallTrust,
 } from "@/data/entries";
 import briefPreview from "@/generated/brief-preview.json";
+import claimIndex from "@/generated/claim-index.json";
 import { getIntegration } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
 import { REVIEW_COVERAGE, REVIEW_SUMMARY } from "@/data/validators";
+import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 describe("Atlas production data wiring", () => {
+  it("preserves listing identity, search order, and canonical proof URLs in the claim picker", () => {
+    expect(claimIndex).toHaveLength(ENTRIES.length);
+    for (const [index, entry] of ENTRIES.entries()) {
+      expect(claimIndex[index]).toMatchObject({
+        category: entry.category,
+        slug: entry.slug,
+        title: entry.title,
+        author: entry.author,
+        websiteUrl: resolveClaimWebsiteUrl(entry, {}),
+      });
+    }
+  });
+
   it("builds platform rows only from real registry entries", () => {
     const entryKeys = new Set(
       ENTRIES.map((entry) => `${entry.category}/${entry.slug}`),
