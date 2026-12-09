@@ -13,12 +13,20 @@ overrides:
   js-yaml@4: 4.3.2
   # eslint 9 and @modelcontextprotocol/sdk ask for cross-spawn ^7.0.x; 7.1.2 fixes GHSA-ghv9-86vm-4v8m on that line.
   cross-spawn@7: 7.1.2
+  # ESLint and typescript-estree accept the patched 11.x release for GHSA-3924-r96c-gp9w.
+  minimatch@11: 11.0.11
+  # Safety Agent still imports @daytonaio/sdk. This SDK release adapts tar 8's web stream
+  # for archive uploads and retains the original package name.
+  "safety-agent@0.1.7>@daytonaio/sdk": 0.234.3
+  "@daytonaio/sdk@0.234.3>tar": 8.1.5
   typescript: 5.9.3
   vite: 8.4.0
   # 8.23.0 fixes GHSA-37g9-w4hg-h9qr; this pin is the one ws every consumer gets.
   ws: 8.23.1
 allowBuilds:
   esbuild: true
+  # The protobufjs postinstall prints version-range advice and creates no runtime files.
+  protobufjs: false
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
