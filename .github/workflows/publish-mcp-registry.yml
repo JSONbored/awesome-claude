@@ -87,6 +87,25 @@ jobs:
           console.log(`server.json ok — ${s.name} v${s.version} -> ${remote.url} + npm ${pkg.identifier}@${pkg.version}`);
           NODE
 
+      - name: Wait for npm package visibility
+        # npm publish can succeed before the new version is readable by the Registry.
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./server.json").packages[0].version')"
+          metadata_path="$RUNNER_TEMP/heyclaude-npm-release.json"
+          curl -fsS --max-time 10 --retry 6 --retry-all-errors \
+            --retry-delay 10 --retry-max-time 75 --header 'Cache-Control: no-cache' \
+            --output "$metadata_path" "https://registry.npmjs.org/@heyclaude%2fmcp/$version"
+          node -e '
+            const fs = require("node:fs");
+            const [version, metadataPath] = process.argv.slice(1);
+            const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
+            if (metadata.name !== "@heyclaude/mcp" || metadata.version !== version || !metadata.dist?.integrity) {
+              throw new Error(`npm has not returned the expected @heyclaude/mcp@${version} release metadata`);
+            }
+            console.log(`npm serves @heyclaude/mcp@${version}`);
+          ' "$version" "$metadata_path"
+
       - name: Install mcp-publisher (pinned + checksum-verified)
         run: |
           set -euo pipefail
