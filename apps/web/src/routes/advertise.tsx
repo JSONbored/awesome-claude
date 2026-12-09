@@ -30,6 +30,7 @@ export const Route = createFileRoute("/advertise")({
 });
 
 const PACKAGE_NAME = "30-day MCP sponsorship";
+const SPONSORSHIP_TIER = "sponsored";
 const sponsorshipEmail = publicEnv("VITE_HEYCLAUDE_SPONSORSHIP_EMAIL");
 
 function AdvertisePage() {
@@ -40,7 +41,10 @@ function AdvertisePage() {
   async function submitLead(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
-    trackEvent(advertisePageSubmitAnalyticsEvent(), advertisePageSubmitAnalyticsData("featured"));
+    trackEvent(
+      advertisePageSubmitAnalyticsEvent(),
+      advertisePageSubmitAnalyticsData(SPONSORSHIP_TIER),
+    );
     setSubmitting(true);
     setError("");
     const form = new FormData(e.currentTarget);
@@ -53,7 +57,7 @@ function AdvertisePage() {
     try {
       await submitListingLead({
         kind: "tool",
-        tierInterest: "sponsored",
+        tierInterest: SPONSORSHIP_TIER,
         contactName,
         contactEmail: email,
         companyName: company,

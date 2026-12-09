@@ -1,13 +1,13 @@
 /**
  * Pure advertise page navigation analytics helpers.
  *
- * Maps plan selection, waitlist submit, and directory egress to privacy-light
+ * Maps plan selection, sponsorship inquiries, and directory egress to privacy-light
  * event names without embedding form fields, URLs, or company details.
  */
 
 export const ADVERTISE_PAGE_SURFACE = "advertise-page";
 
-export type AdvertisePagePlanId = "featured" | "brief" | "custom";
+export type AdvertisePagePlanId = "featured" | "brief" | "custom" | "sponsored";
 
 export type AdvertisePageDestination = "submit" | "retry";
 

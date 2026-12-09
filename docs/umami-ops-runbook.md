@@ -76,6 +76,10 @@ GitHub's repository or popular-path views as distinct metrics.
 repository and path activity without measuring impressions of the README
 embedded in the repository overview.
 
+`advertise_page_submit_click` with `planId=sponsored` measures form submission
+attempts. Use the private listing leads queue for the count of received
+sponsorship inquiries.
+
 Include the reporting dates and any verified coverage gaps. Report known
 missing data as unavailable. Pair measured apply clicks with the employer's
 feedback on applications if the employer supplies it.
