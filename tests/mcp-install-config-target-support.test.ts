@@ -29,7 +29,7 @@ describe("mcpConfigSupportsTarget", () => {
     expect(mcpConfigSupportsTarget(sse, "claude-code")).toBe(true);
   });
 
-  it("requires a bearer token env var for codex when http headers are present", () => {
+  it("excludes Codex one-click installs with separate HTTP headers", () => {
     const withHeaders = {
       type: "http",
       url: "https://api.example.com/mcp",
@@ -38,7 +38,10 @@ describe("mcpConfigSupportsTarget", () => {
     expect(mcpConfigSupportsTarget(withHeaders, "codex")).toBe(false);
 
     const withBearerEnv = { ...withHeaders, bearerTokenEnvVar: "MCP_TOKEN" };
-    expect(mcpConfigSupportsTarget(withBearerEnv, "codex")).toBe(true);
+    expect(mcpConfigSupportsTarget(withBearerEnv, "codex")).toBe(false);
+    expect(
+      mcpConfigSupportsTarget(withBearerEnv, "codex", { oneClick: false }),
+    ).toBe(true);
     // Other targets are unaffected by the codex-only header rule.
     expect(mcpConfigSupportsTarget(withHeaders, "cursor")).toBe(true);
   });
@@ -74,6 +77,17 @@ describe("formatMcpConfigSnippet", () => {
 });
 
 describe("normalizeMcpServerConfig rejection paths", () => {
+  it("rejects configs that mix stdio and remote fields", () => {
+    const url = "https://api.example.com/mcp";
+    expect(
+      normalizeMcpServerConfig({ type: "stdio", command: "npx", url }),
+    ).toBeNull();
+    expect(
+      normalizeMcpServerConfig({ type: "http", command: "npx", url }),
+    ).toBeNull();
+    expect(normalizeMcpServerConfig({ url, serverUrl: url })).toBeNull();
+  });
+
   it("rejects configs that carry an explicit transport field", () => {
     expect(
       normalizeMcpServerConfig({ transport: "stdio", command: "npx" }),

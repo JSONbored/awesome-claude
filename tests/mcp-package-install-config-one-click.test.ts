@@ -66,6 +66,31 @@ describe("packages/mcp one-click stdio allowlist", () => {
     ).toBe(true);
   });
 
+  it("advertises only the HTTP auth the Codex installer can preserve", () => {
+    const url = "https://example.com/mcp";
+    const bearer = { url, bearerTokenEnvVar: "MCP_TOKEN" };
+    const withHeaders = { ...bearer, headers: { "X-Mode": "example" } };
+    expect(mcpConfigSupportsTarget(bearer, "codex")).toBe(true);
+    expect(mcpConfigSupportsTarget(withHeaders, "codex")).toBe(false);
+    expect(
+      mcpConfigSupportsTarget(withHeaders, "codex", { oneClick: false }),
+    ).toBe(true);
+    expect(mcpConfigSupportsTarget(withHeaders, "cursor")).toBe(true);
+    expect(
+      mcpConfigSupportsTarget(
+        { ...bearer, bearerTokenEnvVar: "invalid-name" },
+        "codex",
+      ),
+    ).toBe(false);
+    expect(normalizeMcpServerConfig({ url, serverUrl: url })).toBeNull();
+    expect(
+      normalizeMcpServerConfig({ type: "stdio", command: "npx", url }),
+    ).toBeNull();
+    expect(
+      normalizeMcpServerConfig({ type: "http", command: "npx", url }),
+    ).toBeNull();
+  });
+
   it("stops buildSkillPlatformCompatibility from advertising unsafe stdio as one-click", () => {
     expect(
       buildSkillPlatformCompatibility({

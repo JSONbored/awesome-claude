@@ -282,7 +282,7 @@ describe("mcpConfigSupportsTarget", () => {
     ]);
   });
 
-  it("requires bearer token env vars for codex when http headers are present", () => {
+  it("only advertises Codex one-click auth that the CLI can preserve", () => {
     const withHeaders = {
       type: "http",
       url: "https://api.example.com/mcp",
@@ -294,17 +294,27 @@ describe("mcpConfigSupportsTarget", () => {
         { ...withHeaders, bearerTokenEnvVar: "MCP_TOKEN" },
         "codex",
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       mcpConfigSupportsTarget(
         { ...withHeaders, bearer_token_env_var: "MCP_TOKEN" },
         "codex",
       ),
+    ).toBe(false);
+    const url = withHeaders.url;
+    expect(
+      mcpConfigSupportsTarget({ url, bearerTokenEnvVar: "MCP_TOKEN" }, "codex"),
     ).toBe(true);
+    expect(
+      mcpConfigSupportsTarget(
+        { url, bearerTokenEnvVar: "invalid-name" },
+        "codex",
+      ),
+    ).toBe(false);
     expect(mcpConfigSupportsTarget(withHeaders, "cursor")).toBe(true);
   });
 
-  it("treats http_headers and env_http_headers as codex auth requirements", () => {
+  it("excludes Codex one-click installs with http_headers or env_http_headers", () => {
     const httpHeaders = {
       type: "http",
       url: "https://api.example.com/mcp",
@@ -322,7 +332,7 @@ describe("mcpConfigSupportsTarget", () => {
         { ...httpHeaders, bearerTokenEnvVar: "MCP_TOKEN" },
         "codex",
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("returns false for unknown targets and invalid configs", () => {
