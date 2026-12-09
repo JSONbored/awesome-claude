@@ -28,6 +28,12 @@ keywords:
   - pii redaction
   - privacy
   - proof report
+privacyNotes: >-
+  Omna masks secrets and personal data on-device before prompts leave the machine; masked values are replaced with placeholders and restored only in the local response path.
+  Prompts and files sent to AI tools may contain secrets or personal data, so review the proof report before sharing it.
+safetyNotes: >-
+  Omna runs a local proxy on 127.0.0.1:1788 and a background process; review the proxy configuration before first use.
+  Inspect any installer before running it.
 ---
 
 ## Overview
@@ -36,10 +42,9 @@ Omna is a local proxy that masks secrets and personal data on-device before prom
 
 ## Installation
 
-Install the `omna` command and wire up Claude Code:
+Install the `omna` command using the installer documented in the project README, then wire up Claude Code and start the local proxy:
 
 ```sh
-curl -fsSL omna.dev/cli/install.sh | bash
 omna init
 omna start
 ```
@@ -47,8 +52,8 @@ omna start
 ## Safety notes
 
 - Omna runs entirely on-device: masking happens locally before data reaches any AI provider.
-- Review the proxy configuration before first use; masked values are replaced with placeholders and restored only in the local response path.
-- The installer downloads and runs a script; inspect it first with `curl -fsSL omna.dev/cli/install.sh` before piping it to a shell.
+- Omna runs a local proxy and background process on your machine; review the proxy configuration before first use.
+- Masked values are replaced with placeholders and restored only in the local response path.
 
 ## Editorial notes
 
