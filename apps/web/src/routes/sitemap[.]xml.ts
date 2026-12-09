@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BEST_LISTS, ENTRIES, REGISTRY_ENTRIES } from "@/data/entries";
+import { BEST_LISTS, ENTRIES, REGISTRY_ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
 import { CONTRIBUTORS } from "@/data/contributors";
 import { INTEGRATIONS } from "@/data/integrations";
-import atlasRegistry from "@/generated/atlas-registry.json";
 import { siteConfig } from "@/lib/site";
 import { applySecurityHeaders } from "@/lib/security-headers";
 import { CATEGORIES, PLATFORM_LABEL } from "@/types/registry";
@@ -18,7 +17,7 @@ function urlItem(pathname: string, priority: string, changefreq = "weekly", last
     pathname,
     priority,
     changefreq,
-    lastmod: lastmodInput || atlasRegistry.generatedAt,
+    lastmod: lastmodInput || REGISTRY_GENERATED_AT,
   });
 }
 

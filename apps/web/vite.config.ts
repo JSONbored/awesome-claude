@@ -142,35 +142,8 @@ const tanstackStartOptions = {
   server: { entry: "server" },
 };
 
-function traceRegistryImports(): Plugin {
-  return {
-    name: "trace-registry-imports",
-    apply: "build",
-    generateBundle(_options, bundle) {
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type !== "chunk" || !chunk.isEntry || chunk.code.length < 1_000_000) continue;
-        const registry = Object.keys(chunk.modules).find((id) =>
-          id.endsWith("/generated/atlas-registry.json"),
-        );
-        if (!registry) continue;
-        const visited = new Set([registry]);
-        const queue = [registry];
-        for (const moduleId of queue) {
-          for (const importer of this.getModuleInfo(moduleId)?.importers ?? []) {
-            if (visited.has(importer) || !(importer in chunk.modules)) continue;
-            visited.add(importer);
-            queue.push(importer);
-          }
-        }
-        const clean = (id: string) => id.replace(/^.*\/src\//, "src/");
-        console.info("Registry imports in shared client entry", queue.map(clean).join(", "));
-      }
-    },
-  };
-}
-
 export default defineConfig({
-  plugins: [serverOnlyClientStubs(), traceRegistryImports()],
+  plugins: [serverOnlyClientStubs()],
   nitro: nitroOptions,
   tanstackStart: tanstackStartOptions,
 });

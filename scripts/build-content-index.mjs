@@ -30,6 +30,10 @@ const entryDataDir = path.join(publicDataDir, "entries");
 const raycastDetailDir = path.join(publicDataDir, "raycast");
 const siteStatsFile = path.join(generatedDir, "site-stats.json");
 const atlasRegistryFile = path.join(generatedDir, "atlas-registry.json");
+const atlasRegistryMetadataFile = path.join(
+  generatedDir,
+  "atlas-registry.meta.json",
+);
 const skillsDownloadsDir = path.join(
   repoRoot,
   "apps/web/public/downloads/skills",
@@ -443,6 +447,12 @@ async function main() {
     atlasRegistryFile,
     atlasRegistryPayload,
   );
+  const { schemaVersion, generatedAt, artifactContracts, changelog } =
+    atlasRegistryPayload;
+  const wroteAtlasRegistryMetadata = await writePrettierJsonFile(
+    atlasRegistryMetadataFile,
+    { schemaVersion, generatedAt, artifactContracts, changelog },
+  );
   for (const result of artifactResults.filter(
     (file) => !file.path.includes("/"),
   )) {
@@ -461,6 +471,9 @@ async function main() {
   );
   console.log(
     `${wroteAtlasRegistry ? "Wrote" : "Unchanged"} ${path.relative(repoRoot, atlasRegistryFile)}`,
+  );
+  console.log(
+    `${wroteAtlasRegistryMetadata ? "Wrote" : "Unchanged"} ${path.relative(repoRoot, atlasRegistryMetadataFile)}`,
   );
 }
 
