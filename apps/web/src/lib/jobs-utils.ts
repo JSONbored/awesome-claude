@@ -11,6 +11,7 @@ export {
   daysSince,
   relativePosted,
   isFresh,
+  jobPlacementLabel,
   compensationSortValue,
   sortJobs,
   pickDailySpotlight,

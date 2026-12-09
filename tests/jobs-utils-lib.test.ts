@@ -6,6 +6,7 @@ import {
   compensationSortValue,
   daysSince,
   isFresh,
+  jobPlacementLabel,
   monogram,
   pickDailySpotlight,
   relativePosted,
@@ -29,6 +30,16 @@ function job(overrides: Partial<JobListing> = {}): JobListing {
     ...overrides,
   };
 }
+
+describe("jobPlacementLabel", () => {
+  it("discloses each paid tier and leaves community listings unlabeled", () => {
+    expect(jobPlacementLabel("standard")).toBe("Paid listing");
+    expect(jobPlacementLabel("featured")).toBe("Paid featured listing");
+    expect(jobPlacementLabel("sponsored")).toBe("Sponsored listing");
+    expect(jobPlacementLabel("free")).toBeUndefined();
+    expect(jobPlacementLabel()).toBeUndefined();
+  });
+});
 
 describe("monogram", () => {
   it("takes up to two leading initials, uppercased", () => {

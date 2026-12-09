@@ -10,7 +10,18 @@
  * everything below so existing imports stay unchanged.
  */
 
-import type { JobListing } from "@/types/registry";
+import type { JobListing, JobTier } from "@/types/registry";
+
+const JOB_PLACEMENT_LABEL: Record<JobTier, string | undefined> = {
+  free: undefined,
+  standard: "Paid listing",
+  featured: "Paid featured listing",
+  sponsored: "Sponsored listing",
+};
+
+export function jobPlacementLabel(tier?: JobTier) {
+  return JOB_PLACEMENT_LABEL[tier ?? "free"];
+}
 
 export function monogram(company: string): string {
   return company

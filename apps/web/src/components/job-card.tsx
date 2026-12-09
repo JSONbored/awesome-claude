@@ -2,7 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, BadgeCheck, ArrowUpRight, Star, Sparkles } from "lucide-react";
 import type { JobListing } from "@/types/registry";
 import { cn } from "@/lib/utils";
-import { companyTint, isFresh, monogram, relativePosted } from "@/lib/jobs-utils";
+import {
+  companyTint,
+  isFresh,
+  jobPlacementLabel,
+  monogram,
+  relativePosted,
+} from "@/lib/jobs-utils";
 
 interface Props {
   job: JobListing;
@@ -16,6 +22,7 @@ export function JobCard({ job, variant = "row", onNavigate }: Props) {
   const fresh = isFresh(job.postedAt);
   const featured = job.tier === "featured";
   const sponsored = job.tier === "sponsored";
+  const placementLabel = jobPlacementLabel(job.tier);
 
   if (variant === "rail") {
     return (
@@ -38,6 +45,9 @@ export function JobCard({ job, variant = "row", onNavigate }: Props) {
             <div className="truncate font-display text-sm font-semibold text-ink transition-colors duration-200 ease-out group-hover:text-ink-hover">
               {job.title}
             </div>
+            {placementLabel && (
+              <span className="text-[11px] font-medium text-accent-ink">{placementLabel}</span>
+            )}
             <div className="mt-1 flex items-center gap-1 text-[10px] text-ink-subtle">
               <MapPin className="h-2.5 w-2.5" />
               <span className="truncate">{job.location}</span>
@@ -69,7 +79,7 @@ export function JobCard({ job, variant = "row", onNavigate }: Props) {
           "border-border bg-gradient-to-r from-accent/[0.05] to-transparent",
         !sponsored && !featured && "border-border",
       )}
-      aria-label={`${job.title} at ${job.company}`}
+      aria-label={`${job.title} at ${job.company}${placementLabel ? `, ${placementLabel}` : ""}`}
     >
       {featured && !sponsored && (
         <span
@@ -94,14 +104,11 @@ export function JobCard({ job, variant = "row", onNavigate }: Props) {
                 <BadgeCheck className="h-3 w-3" /> verified
               </span>
             )}
-            {sponsored && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-ink dark:text-accent">
-                <Sparkles className="h-2.5 w-2.5" /> Sponsored
-              </span>
-            )}
-            {featured && !sponsored && (
+            {placementLabel && (
               <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-ink dark:text-accent">
-                <Star className="h-2.5 w-2.5 fill-current" /> Featured
+                {sponsored && <Sparkles aria-hidden="true" className="h-2.5 w-2.5" />}
+                {featured && <Star aria-hidden="true" className="h-2.5 w-2.5 fill-current" />}
+                {placementLabel}
               </span>
             )}
             {fresh && !featured && !sponsored && (

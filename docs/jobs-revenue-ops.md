@@ -37,8 +37,9 @@ public source/depth gate is kept out of the jobs index, sitemap, and
 6. After confirming settlement, record the private commercial placement with
    target kind `job`, the job slug as its target key, the matching tier, the
    provider and receipt reference, and its UTC start and end. Activate the
-   placement, then activate the reviewed job. Verify expiry and the employer
-   apply link. Report measured apply clicks when analytics are available.
+   placement, then activate the reviewed job. Verify the paid label, expiry,
+   and employer apply link. Use the
+   [apply click query](umami-ops-runbook.md#campaign-reporting) for reporting.
 7. Let the scheduled source checker run daily while listings are active. Use a
    manual dry run before applying risky bulk changes.
 
