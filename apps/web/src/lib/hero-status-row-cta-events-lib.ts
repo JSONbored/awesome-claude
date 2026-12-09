@@ -17,7 +17,7 @@ export function heroStatusRowEgressAnalyticsData(
   destination: HeroStatusRowDestination,
   resourceCount: number,
   reviewedCount: number,
-  briefNumber: number,
+  briefNumber: number | null,
 ) {
   return {
     surface: HERO_STATUS_ROW_SURFACE,

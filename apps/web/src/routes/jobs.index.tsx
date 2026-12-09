@@ -195,7 +195,12 @@ function JobsPage() {
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
   const [jobs, setJobs] = useState<JobListing[]>(loaderData.jobs);
-  const [loadingJobs, setLoadingJobs] = useState(loaderData.jobs.length === 0);
+  const [jobsState, setJobsState] = useState<"loading" | "ready" | "error">(
+    loaderData.jobs.length ? "ready" : "loading",
+  );
+  const [jobRequest, setJobRequest] = useState(0);
+  const showCounts = jobs.length > 0 || jobsState === "ready";
+  const countLabel = (label: string, count: number) => (showCounts ? `${label} · ${count}` : label);
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5711).
   const [qInput, setQInput] = useState(sp.q);
   useEffect(() => {
@@ -226,29 +231,28 @@ function JobsPage() {
   );
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     async function loadJobs() {
       try {
         const response = await fetch("/api/jobs?limit=100", {
           headers: { accept: "application/json" },
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error(`jobs API returned ${response.status}`);
         const payload = (await response.json()) as {
-          entries?: Array<Partial<JobListing> & Record<string, unknown>>;
+          entries: Array<Partial<JobListing> & Record<string, unknown>>;
         };
-        if (!cancelled)
-          setJobs((payload.entries ?? []).map(normalizeJobListing).filter((job) => job.slug));
+        if (!Array.isArray(payload.entries)) throw new Error("Missing job listings");
+        if (controller.signal.aborted) return;
+        setJobs(payload.entries.map(normalizeJobListing).filter((job) => job.slug));
+        setJobsState("ready");
       } catch {
-        if (!cancelled) setJobs([]);
-      } finally {
-        if (!cancelled) setLoadingJobs(false);
+        if (!controller.signal.aborted) setJobsState("error");
       }
     }
     void loadJobs();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [jobRequest]);
 
   const allTypes = useMemo(() => Array.from(new Set(jobs.map((j) => j.type))).sort(), [jobs]);
 
@@ -493,7 +497,7 @@ function JobsPage() {
           >
             <div className="text-xs uppercase tracking-wider text-ink-subtle">{stat.label}</div>
             <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink">
-              {stat.count}
+              {showCounts ? stat.count : "—"}
             </div>
           </button>
         ))}
@@ -514,10 +518,10 @@ function JobsPage() {
           </div>
           <Segmented
             options={[
-              { id: "all", label: `All · ${counts.total}` },
-              { id: "featured", label: `Featured · ${counts.byTier.featured}` },
-              { id: "standard", label: `Standard · ${counts.byTier.standard}` },
-              { id: "free", label: `Community · ${counts.byTier.free}` },
+              { id: "all", label: countLabel("All", counts.total) },
+              { id: "featured", label: countLabel("Featured", counts.byTier.featured) },
+              { id: "standard", label: countLabel("Standard", counts.byTier.standard) },
+              { id: "free", label: countLabel("Community", counts.byTier.free) },
             ]}
             value={tier}
             onChange={onTierFilter}
@@ -555,7 +559,7 @@ function JobsPage() {
                 : "border-border bg-background text-ink-muted hover:text-ink",
             )}
           >
-            is:fresh · {counts.fresh}
+            {countLabel("This week", counts.fresh)}
           </button>
           <button
             type="button"
@@ -568,7 +572,7 @@ function JobsPage() {
                 : "border-border bg-background text-ink-muted hover:text-ink",
             )}
           >
-            Featured only · {counts.featured}
+            {countLabel("Featured only", counts.featured)}
           </button>
           <div className="ml-auto flex items-center gap-1.5">
             <span className="text-[10px] uppercase tracking-wider text-ink-subtle">Sort</span>
@@ -599,9 +603,11 @@ function JobsPage() {
         <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="eyebrow">{hasFilters ? "Results" : "All roles"}</h2>
-            <span className="text-xs text-ink-subtle">
-              {sorted.length} role{sorted.length === 1 ? "" : "s"}
-            </span>
+            {showCounts ? (
+              <span className="text-xs text-ink-subtle">
+                {sorted.length} role{sorted.length === 1 ? "" : "s"}
+              </span>
+            ) : null}
           </div>
           <div className="space-y-2.5">
             {sorted.map((j, rowIndex) => (
@@ -617,9 +623,29 @@ function JobsPage() {
               />
             ))}
             {sorted.length === 0 &&
-              (loadingJobs ? (
-                <div className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted">
-                  Loading active roles...
+              (jobsState === "loading" ? (
+                <p
+                  role="status"
+                  className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted"
+                >
+                  Loading active roles…
+                </p>
+              ) : jobsState === "error" ? (
+                <div
+                  role="status"
+                  className="space-y-3 rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted"
+                >
+                  <p>Active roles couldn’t be loaded.</p>
+                  <button
+                    type="button"
+                    className="text-ink underline"
+                    onClick={() => {
+                      setJobsState("loading");
+                      setJobRequest((request) => request + 1);
+                    }}
+                  >
+                    Try again
+                  </button>
                 </div>
               ) : hasFilters ? (
                 <div className="space-y-3 rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted">
@@ -646,7 +672,7 @@ function JobsPage() {
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted">
-                  No roles match these filters.
+                  No active roles are listed right now.
                 </div>
               ))}
           </div>

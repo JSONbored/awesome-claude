@@ -118,7 +118,7 @@ export function homeBriefAnalyticsEvent(): string {
   return "home_brief_click";
 }
 
-export function homeBriefAnalyticsData(issueNumber: number) {
+export function homeBriefAnalyticsData(issueNumber: number | null) {
   return {
     surface: HOME_PAGE_SURFACE,
     issueNumber,

@@ -23,7 +23,7 @@ export function HeroStatusRow({
 }: {
   resourceCount: number;
   reviewedCount: number;
-  briefNumber: number;
+  briefNumber: number | null;
   briefDate: string;
   indexedAt: string;
 }) {
@@ -59,7 +59,9 @@ export function HeroStatusRow({
           className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-ink-muted hover:text-ink"
           onClick={() => trackEvent(heroStatusRowEgressAnalyticsEvent(), egressData("brief"))}
         >
-          <span className="font-mono text-ink">Brief #{briefNumber}</span>
+          <span className="font-mono text-ink">
+            {briefNumber === null ? "Weekly Brief" : `Brief #${briefNumber}`}
+          </span>
           <span className="text-ink-subtle">·</span>
           <span>{briefDate}</span>
           <span aria-hidden>→</span>

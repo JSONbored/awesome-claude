@@ -45,7 +45,7 @@ describe("/brief archive JSON-LD scripts (#5680)", () => {
   it("emits BreadcrumbList and ItemList scripts from head()", () => {
     expect(source).toContain("breadcrumbScript([");
     expect(source).toContain('{ name: "Weekly Brief", path: "/brief" }');
-    expect(source).toContain("briefItemListJsonLd(BRIEF_ISSUES)");
+    expect(source).toMatch(/briefItemListJsonLd\(\s*loaderData\.map\(/);
     expect(source).toContain('type: "application/ld+json"');
   });
 });
