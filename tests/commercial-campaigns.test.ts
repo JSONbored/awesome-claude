@@ -34,6 +34,7 @@ beforeEach(() => {
     "0003_commercial_leads.sql",
     "0011_sponsor_creative.sql",
     "0013_listing_lead_delivery_receipts.sql",
+    "0015_mcp_sponsor_booking_windows.sql",
   ]) {
     db.exec(
       readFileSync(
@@ -52,15 +53,25 @@ afterEach(() => db.close());
 
 function insertSponsor(
   target: string,
-  url = "https://example.com/product",
-  receipt: string | null = "example-invoice",
+  options: {
+    url?: string;
+    receipt?: string | null;
+    starts?: string;
+    expires?: string;
+  } = {},
 ) {
+  const {
+    url = "https://example.com/product",
+    receipt = "example-invoice",
+    starts = startsAt,
+    expires = expiresAt,
+  } = options;
   db.prepare(
     `INSERT INTO commercial_placements
      (target_kind, target_key, tier, status, disclosure, starts_at, expires_at,
       campaign_slug, sponsor_name, sponsor_description, sponsor_url, checkout_provider, checkout_ref)
      VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, 'manual', ?)`,
-  ).run(target, startsAt, expiresAt, "example-launch", url, receipt);
+  ).run(target, starts, expires, "example-launch", url, receipt);
 }
 
 function activeSponsor(at: string) {
@@ -72,7 +83,7 @@ function activeSponsor(at: string) {
 
 describe("paid placement visibility", () => {
   it("does not display active sponsorship before a settlement reference is recorded", () => {
-    insertSponsor("mcp:example", undefined, null);
+    insertSponsor("mcp:example", { receipt: null });
     expect(activeSponsor(startsAt)).toBeNull();
     db.prepare("UPDATE commercial_placements SET checkout_ref = ?").run(
       "settled-invoice",
@@ -125,11 +136,53 @@ describe("MCP sponsor window", () => {
     expect(activeSponsor(startsAt)).toBeNull();
   });
 
-  it("hides overlapping activations and invalid destinations", () => {
-    insertSponsor("mcp:example", "https://user@example.com/product");
+  it("hides invalid destinations", () => {
+    insertSponsor("mcp:example", { url: "https://user@example.com/product" });
     expect(activeSponsor(startsAt)).toBeNull();
-    insertSponsor("mcp:other");
-    expect(activeSponsor(startsAt)).toBeNull();
+  });
+
+  it("rejects overlapping paid bookings and allows the next booking to start on expiry", () => {
+    insertSponsor("mcp:example");
+    expect(() => insertSponsor("mcp:other")).toThrow(
+      "Invalid or overlapping MCP sponsorship window",
+    );
+    insertSponsor("mcp:other", {
+      starts: "2027-01-08T19:00:00-05:00",
+      expires: "2027-02-08T00:00:00Z",
+      url: "https://example.com/next",
+    });
+    expect(activeSponsor(startsAt)?.href).toContain("/product?");
+    expect(activeSponsor(expiresAt)?.href).toContain("/next?");
+  });
+
+  it("checks settlement and window updates while leaving the first booking active", () => {
+    insertSponsor("mcp:example");
+    insertSponsor("mcp:other", { receipt: null });
+    const settle = db.prepare(
+      "UPDATE commercial_placements SET checkout_ref = 'paid' WHERE target_key = 'mcp:other'",
+    );
+    expect(() => settle.run()).toThrow(
+      "Invalid or overlapping MCP sponsorship window",
+    );
+    expect(activeSponsor(startsAt)).not.toBeNull();
+    db.prepare(
+      "UPDATE commercial_placements SET status = 'archived' WHERE target_key = 'mcp:example'",
+    ).run();
+    expect(settle.run().changes).toBe(1);
+    expect(() =>
+      db
+        .prepare(
+          "UPDATE commercial_placements SET expires_at = starts_at WHERE target_key = 'mcp:other'",
+        )
+        .run(),
+    ).toThrow("Invalid or overlapping MCP sponsorship window");
+    expect(activeSponsor(startsAt)).not.toBeNull();
+  });
+
+  it("rejects an active paid MCP booking with an invalid date", () => {
+    expect(() => insertSponsor("mcp:example", { starts: "unknown" })).toThrow(
+      "Invalid or overlapping MCP sponsorship window",
+    );
   });
 });
 
