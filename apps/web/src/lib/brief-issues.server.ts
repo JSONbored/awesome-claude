@@ -10,6 +10,8 @@ import {
 
 export type { BriefIssue, BriefIssueRow, BriefIssueStatus };
 
+type BriefDelivery = { broadcast_id: string; send_claimed_at: string | null };
+
 // The public pages (/brief, /brief/<n>, the sitemap) read published issues. When D1 refuses a query (its daily
 // free-tier read limit, error 7500, or an outage) they show the last issues read (lib/last-good.ts), or none,
 // instead of answering 500; the maintainer and cron paths below still surface every fault.
@@ -190,7 +192,49 @@ export async function getDueApprovedBriefs(nowIso: string): Promise<BriefIssue[]
   }
 }
 
-/** Mark an approved issue as sent. Guarded so a re-run cannot double-send. */
+export async function getBriefDelivery(number: number): Promise<BriefDelivery | null> {
+  const db = getSiteDb();
+  if (!db) return null;
+  return db
+    .prepare("SELECT broadcast_id, send_claimed_at FROM brief_deliveries WHERE issue_number = ?")
+    .bind(number)
+    .first<BriefDelivery>();
+}
+
+/** Reuse the winning provider draft if two cron invocations prepare the same issue. */
+export async function saveBriefDelivery(
+  number: number,
+  broadcastId: string,
+): Promise<BriefDelivery | null> {
+  const db = getSiteDb();
+  if (!db) return null;
+  return db
+    .prepare(
+      `INSERT INTO brief_deliveries (issue_number, broadcast_id)
+       SELECT number, ?2 FROM brief_issues WHERE number = ?1 AND status = 'approved'
+       ON CONFLICT(issue_number) DO UPDATE SET broadcast_id = brief_deliveries.broadcast_id
+       RETURNING broadcast_id, send_claimed_at`,
+    )
+    .bind(number, broadcastId)
+    .first<BriefDelivery>();
+}
+
+/** Only one invocation may request delivery for the approved issue's recorded draft. */
+export async function claimBriefDelivery(number: number): Promise<boolean> {
+  const db = getSiteDb();
+  if (!db) return false;
+  const result = await db
+    .prepare(
+      `UPDATE brief_deliveries SET send_claimed_at = CURRENT_TIMESTAMP
+       WHERE issue_number = ?1 AND send_claimed_at IS NULL
+         AND EXISTS (SELECT 1 FROM brief_issues WHERE number = ?1 AND status = 'approved')`,
+    )
+    .bind(number)
+    .run();
+  return Boolean(result.meta?.changes);
+}
+
+/** Record completion after the provider reports that an approved issue was sent. */
 export async function markBriefSent(number: number): Promise<boolean> {
   const db = getSiteDb();
   if (!db || !Number.isInteger(number)) return false;

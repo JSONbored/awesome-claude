@@ -7,6 +7,8 @@ import {
 } from "../apps/web/src/lib/brief-token.server";
 import { nextSendSlot } from "../apps/web/src/lib/brief-schedule";
 import {
+  createResendBroadcast,
+  getResendBroadcastStatus,
   recordUmamiEvent,
   sendResendBroadcast,
   sendResendEmail,
@@ -390,7 +392,9 @@ describe("web non-UI utility coverage", () => {
       .mockResolvedValueOnce(new Response("ok", { status: 202 }))
       .mockRejectedValueOnce(new Error("email offline"))
       .mockResolvedValueOnce(new Response("not-json", { status: 500 }))
-      .mockRejectedValueOnce(new Error("analytics offline"));
+      .mockRejectedValueOnce(new Error("analytics offline"))
+      .mockResolvedValueOnce(new Response('{"status":"sent"}', { status: 200 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("UMAMI_UPSTREAM_URL", "https://analytics.example.com");
     vi.stubEnv("UMAMI_WEBSITE_ID", "site-1");
@@ -414,7 +418,7 @@ describe("web non-UI utility coverage", () => {
     };
 
     await expect(sendResendEmail(email)).resolves.toBe(true);
-    await expect(sendResendBroadcast(broadcast)).resolves.toEqual({
+    await expect(createResendBroadcast(broadcast)).resolves.toEqual({
       ok: true,
       status: 201,
       id: "broadcast-1",
@@ -424,11 +428,20 @@ describe("web non-UI utility coverage", () => {
     ).resolves.toBeUndefined();
     await expect(sendResendEmail(email)).resolves.toBe(false);
     await expect(
-      sendResendBroadcast({ ...broadcast, name: "Weekly brief 2" }),
+      createResendBroadcast({ ...broadcast, name: "Weekly brief 2" }),
     ).resolves.toEqual({ ok: false, status: 500, id: undefined });
     await expect(
       recordUmamiEvent("newsletter_send_failed", { issue: 2 }),
     ).resolves.toBeUndefined();
+    await expect(
+      getResendBroadcastStatus("resend-key", "broadcast-1"),
+    ).resolves.toBe("sent");
+    await expect(
+      sendResendBroadcast("resend-key", "broadcast-1"),
+    ).resolves.toEqual({
+      ok: true,
+      status: 200,
+    });
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,

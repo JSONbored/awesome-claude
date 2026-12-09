@@ -1,8 +1,17 @@
-import { getDueApprovedBriefs, getLatestDraft, markBriefSent } from "@/lib/brief-issues.server";
+import {
+  claimBriefDelivery,
+  getBriefDelivery,
+  getDueApprovedBriefs,
+  getLatestDraft,
+  markBriefSent,
+  saveBriefDelivery,
+} from "@/lib/brief-issues.server";
 import { buildBriefEmail } from "@/lib/brief-email";
 import { signBriefApproveToken } from "@/lib/brief-token.server";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 import {
+  createResendBroadcast,
+  getResendBroadcastStatus,
   recordUmamiEvent,
   sendResendBroadcast,
   sendResendEmail,
@@ -14,7 +23,7 @@ import { siteConfig } from "@/lib/site";
 // generated in GitHub Actions (lib/scheduled-jobs.server.ts).
 
 const APPROVE_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
-/** The Worker's send crons run every 6 h, so a draft younger than this gets exactly one preview email. */
+/** The Worker's send crons pick up drafts generated within the preceding six hours. */
 export const BRIEF_PREVIEW_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 /**
@@ -39,7 +48,7 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
   const token = await signBriefApproveToken(secret, {
     n: draft.number,
     p: draft.period_through,
-    exp: now + APPROVE_TOKEN_TTL_MS,
+    exp: generated + APPROVE_TOKEN_TTL_MS,
   });
   const approveUrl = `${siteConfig.url}/brief/approve?token=${encodeURIComponent(token)}`;
   const { subject, html, text } = buildBriefEmail({
@@ -48,12 +57,24 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
     dateLabel: draft.period_through,
     approveUrl,
   });
-  await sendResendEmail({ apiKey, from, to: reviewEmail, subject, html, text });
-  console.log("[brief-preview] preview sent", { number: draft.number });
-  return { sent: true };
+  const sent = await sendResendEmail({
+    apiKey,
+    from,
+    to: reviewEmail,
+    subject,
+    html,
+    text,
+    idempotencyKey: `heyclaude/brief-preview/${draft.number}/${draft.period_through}`,
+  });
+  if (sent) {
+    console.log("[brief-preview] preview accepted", { number: draft.number });
+  } else {
+    console.warn("[brief-preview] preview failed", { number: draft.number });
+  }
+  return { sent };
 }
 
-/** Send every approved brief whose scheduled send time has arrived to the Resend audience. */
+/** Request delivery once per approved issue and reconcile its recorded broadcast with Resend. */
 export async function sendDueBriefs(options: { now?: Date } = {}) {
   const apiKey = getEnvString("RESEND_API_KEY");
   const segmentId = getEnvString("RESEND_SEGMENT_ID");
@@ -70,27 +91,50 @@ export async function sendDueBriefs(options: { now?: Date } = {}) {
   let sent = 0;
   const due = await getDueApprovedBriefs((options.now ?? new Date()).toISOString());
   for (const issue of due) {
-    const { subject, html, text } = buildBriefEmail({
-      brief: issue.payload,
-      siteUrl: siteConfig.url,
-      dateLabel: issue.period_through,
-    });
-    const result = await sendResendBroadcast({
-      apiKey,
-      segmentId,
-      from,
-      subject,
-      html,
-      text,
-      name: `Weekly Brief #${issue.number} — ${issue.period_through}`,
-    });
-    if (result.ok) {
-      await markBriefSent(issue.number);
-      sent += 1;
-      console.log("[brief-send] sent", { number: issue.number });
-      await recordUmamiEvent("brief-sent", { number: issue.number });
-    } else {
-      console.error("[brief-send] send failed", { number: issue.number, status: result.status });
+    let delivery = await getBriefDelivery(issue.number);
+    if (!delivery) {
+      const { subject, html, text } = buildBriefEmail({
+        brief: issue.payload,
+        siteUrl: siteConfig.url,
+        dateLabel: issue.period_through,
+      });
+      const draft = await createResendBroadcast({
+        apiKey,
+        segmentId,
+        from,
+        subject,
+        html,
+        text,
+        name: `Weekly Brief #${issue.number} — ${issue.period_through}`,
+      });
+      if (!draft.ok || !draft.id) {
+        console.error("[brief-send] could not prepare broadcast", { number: issue.number });
+        continue;
+      }
+      delivery = await saveBriefDelivery(issue.number, draft.id);
+      if (!delivery) continue;
+    }
+
+    const providerStatus = await getResendBroadcastStatus(apiKey, delivery.broadcast_id);
+    if (providerStatus === "sent") {
+      if (await markBriefSent(issue.number)) {
+        sent += 1;
+        console.log("[brief-send] sent", { number: issue.number });
+        await recordUmamiEvent("brief-sent", { number: issue.number });
+      }
+      continue;
+    }
+    if (providerStatus === "draft" && !delivery.send_claimed_at) {
+      if (!(await claimBriefDelivery(issue.number))) continue;
+      const result = await sendResendBroadcast(apiKey, delivery.broadcast_id);
+      if (!result.ok) {
+        console.warn("[brief-send] send needs reconciliation", {
+          number: issue.number,
+          status: result.status,
+        });
+      }
+    } else if (providerStatus !== "queued" && providerStatus !== "scheduled") {
+      console.warn("[brief-send] broadcast needs review", { number: issue.number, providerStatus });
     }
   }
   return { sent };
