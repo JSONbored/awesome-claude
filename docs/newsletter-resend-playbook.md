@@ -16,9 +16,12 @@ maintainer preview, and a signed approval schedules the issue for Resend.
   isolate (not durable across isolates); true idempotency comes from Resend's
   contact-create duplicate handling (HTTP 409).
 - **Welcome:** sent transactionally on first-time confirm.
-- **Weekly Brief:** the Worker previews a fresh draft on its six-hour cron and
-  sends approved issues at the scheduled Sunday 16:00 UTC slot. Review the
-  signed preview before approving it.
+- **Weekly Brief:** the Worker previews the latest draft on its six-hour cron
+  and sends approved issues at the scheduled Sunday 16:00 UTC slot. Preview
+  retries end 18 hours after draft generation. Review the signed preview before
+  approving it.
+- **Preview receipt:** `brief_preview_receipts` stores the Resend message ID and
+  acceptance time. Check that ID in Resend for inbox delivery status.
 - **Delivery receipt:** the Worker saves the Resend draft ID before requesting
   delivery and records a sent issue when Resend confirms it. If a delivery
   needs review, check the recorded broadcast in Resend before retrying.

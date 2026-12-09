@@ -133,6 +133,29 @@ export async function getLatestDraft(): Promise<BriefIssue | null> {
   }
 }
 
+export async function hasBriefPreviewReceipt(number: number): Promise<boolean> {
+  const db = getSiteDb();
+  if (!db) return false;
+  const row = await db
+    .prepare("SELECT 1 FROM brief_preview_receipts WHERE issue_number = ?")
+    .bind(number)
+    .first();
+  return row !== null;
+}
+
+/** Repeated provider acceptance keeps the original receipt and timestamp. */
+export async function saveBriefPreviewReceipt(number: number, messageId: string): Promise<void> {
+  const db = getSiteDb();
+  if (!db) return;
+  await db
+    .prepare(
+      `INSERT INTO brief_preview_receipts (issue_number, message_id)
+       VALUES (?, ?) ON CONFLICT(issue_number) DO NOTHING`,
+    )
+    .bind(number, messageId)
+    .run();
+}
+
 /**
  * Approve a draft and schedule its send. Only a `draft` can be approved (so a
  * replayed approval link can't reschedule an already-sent issue). Returns true

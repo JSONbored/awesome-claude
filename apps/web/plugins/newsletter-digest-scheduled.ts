@@ -4,7 +4,7 @@ import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
 import { sendDueBriefs, sendFreshBriefDraftPreview } from "@/lib/brief-send.server";
 
 // The Worker's only crons. Every 6 hours, and at the Sunday 16:00 UTC Weekly Brief slot, it emails the maintainer a
-// preview of a draft generated since the last run and sends any approved brief whose scheduled time has arrived. Both
+// preview of a recent draft without a provider receipt and sends any approved brief whose scheduled time has arrived. Both
 // read a few D1 rows and use the Worker's Resend and signing secrets, so they fit Workers Free's 10 ms of CPU. The
 // registry-wide jobs (source-repo signals, IndexNow, the Friday draft) run in GitHub Actions
 // (.github/workflows/scheduled-jobs.yml). Each cron string must match wrangler.jsonc exactly.
