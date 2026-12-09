@@ -69,7 +69,7 @@ import { filterRecentPulseEntries } from "@/lib/ecosystem-pulse-window";
 // the / route's client chunk (the dataset is dynamically imported inside this server handler only).
 const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const { ENTRIES, BRIEF_ISSUES, REGISTRY_GENERATED_AT } = await import("@/data/entries");
-  const { search } = await import("@/data/search");
+  const { entryMatchesTrustSignal, search } = await import("@/data/search");
   const { CHANGELOG } = await import("@/data/changelog");
   const { CONTRIBUTORS } = await import("@/data/contributors");
   const categoryCounts: Record<string, number> = {};
@@ -82,18 +82,28 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
     },
     {} as Record<string, number>,
   );
+  const sourceBacked = ENTRIES.filter((entry) => entryMatchesTrustSignal(entry, "source-backed"));
+  const communityWorkflows = sourceBacked.filter(
+    (entry) => entry.source !== "first-party" && entry.trust !== "blocked",
+  );
+  const reviewedMcp = communityWorkflows.filter(
+    (entry) => entry.category === "mcp" && Boolean(entry.reviewed || entry.reviewedBy),
+  );
+  const compared = search({ sort: "popular" }, reviewedMcp).slice(0, 4);
+  const recommended = search(
+    { sort: "popular" },
+    communityWorkflows.filter((entry) => !compared.includes(entry)),
+  );
   return {
     stats: {
       total: ENTRIES.length,
       trusted: ENTRIES.filter((e) => e.trust === "trusted").length,
-      sourceBacked: ENTRIES.filter((e) => e.source !== "unverified").length,
+      sourceBacked: sourceBacked.length,
       reviewed: ENTRIES.filter((e) => e.reviewed).length,
     },
-    popular: search({ sort: "popular" }).slice(0, 6),
+    popular: recommended.slice(0, 6),
     newest: search({ sort: "newest" }).slice(0, 4),
-    sourceBackedEntries: ENTRIES.filter(
-      (e) => e.source !== "unverified" && e.trust === "trusted",
-    ).slice(0, 4),
+    sourceBackedEntries: compared,
     categoryCounts,
     registryGeneratedAt: REGISTRY_GENERATED_AT,
     brief: BRIEF_ISSUES[0] ?? null,
@@ -494,13 +504,13 @@ function Home() {
       {/* Popular */}
       <section className="mx-auto max-w-page px-4 py-6 sm:px-6">
         <RailHeader
-          eyebrow="Popular starting points"
-          title="What developers inspect first"
+          eyebrow="Source-backed"
+          title="Recommended workflows"
           icon={Flame}
           railId="popular"
         />
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="eyebrow mr-1">Popular searches</span>
+          <span className="eyebrow mr-1">Suggested searches</span>
           {POPULAR_SEARCHES.map((q, queryIndex) => {
             const destination = homeBrowseSearchDestination(q);
             if (!destination) return null;
@@ -543,7 +553,7 @@ function Home() {
               <div>
                 <div className="eyebrow">Compare side-by-side</div>
                 <div className="mt-0.5 text-xs text-ink-subtle">
-                  Source-backed · safe to install
+                  Source-backed MCP servers with reviewed listings
                 </div>
               </div>
             </div>
