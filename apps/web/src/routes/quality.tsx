@@ -161,8 +161,8 @@ function QualityPage() {
         <div className="max-w-3xl">
           <h2 className="h-display-2 text-ink text-balance">Trust methodology</h2>
           <p className="mt-2 text-sm leading-6 text-ink-muted">
-            Use these labels to see what the registry records about the source, review, package, and
-            reported platform testing for an entry.
+            These labels describe editorial metadata checks for source identity, packaging, and
+            review history. Platform testing is recorded as reported by the publisher.
           </p>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -199,7 +199,7 @@ function QualityPage() {
           <MethodologyCard
             id="integrity"
             title="Package and download trust"
-            body="Package verification records review of the listed artifact's package metadata and source path. A recorded checksum lets you verify the bytes for that release."
+            body="Maintainers set package verification after reviewing the listed artifact's metadata and source path. A recorded checksum lets you verify the bytes for that release."
           />
           <MethodologyCard
             id="freshness"
