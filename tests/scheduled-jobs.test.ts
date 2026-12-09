@@ -10,11 +10,13 @@ const mocks = vi.hoisted(() => ({
   upsertBriefDraft: vi.fn(),
   claimBriefDelivery: vi.fn(),
   getBriefDelivery: vi.fn(),
+  hasBriefPreviewReceipt: vi.fn(),
   saveBriefDelivery: vi.fn(),
+  saveBriefPreviewReceipt: vi.fn(),
   getLatestDraft: vi.fn(),
   getDueApprovedBriefs: vi.fn(),
   markBriefSent: vi.fn(),
-  sendResendEmail: vi.fn(),
+  submitResendEmail: vi.fn(),
   createResendBroadcast: vi.fn(),
   getResendBroadcastStatus: vi.fn(),
   sendResendBroadcast: vi.fn(),
@@ -43,7 +45,9 @@ vi.mock("@/lib/source-repo-signals.server", () => ({
 vi.mock("@/lib/brief-issues.server", () => ({
   claimBriefDelivery: mocks.claimBriefDelivery,
   getBriefDelivery: mocks.getBriefDelivery,
+  hasBriefPreviewReceipt: mocks.hasBriefPreviewReceipt,
   saveBriefDelivery: mocks.saveBriefDelivery,
+  saveBriefPreviewReceipt: mocks.saveBriefPreviewReceipt,
   upsertBriefDraft: mocks.upsertBriefDraft,
   getLatestDraft: mocks.getLatestDraft,
   getDueApprovedBriefs: mocks.getDueApprovedBriefs,
@@ -52,7 +56,7 @@ vi.mock("@/lib/brief-issues.server", () => ({
 vi.mock("@/lib/newsletter-send.server", () => ({
   createResendBroadcast: mocks.createResendBroadcast,
   getResendBroadcastStatus: mocks.getResendBroadcastStatus,
-  sendResendEmail: mocks.sendResendEmail,
+  submitResendEmail: mocks.submitResendEmail,
   sendResendBroadcast: mocks.sendResendBroadcast,
   recordUmamiEvent: mocks.recordUmamiEvent,
 }));
@@ -91,7 +95,12 @@ const SECRETS = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.env = {};
-  mocks.sendResendEmail.mockResolvedValue(true);
+  mocks.hasBriefPreviewReceipt.mockResolvedValue(false);
+  mocks.saveBriefPreviewReceipt.mockResolvedValue(undefined);
+  mocks.submitResendEmail.mockResolvedValue({
+    accepted: true,
+    messageId: "preview-id",
+  });
   mocks.getJobs.mockResolvedValue([]);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -245,24 +254,27 @@ describe("Weekly Brief preview (Worker cron)", () => {
     payload: { summary: {} },
   });
 
-  it("emails the maintainer once, for a draft generated since the last 6-hourly run", async () => {
+  it("records provider acceptance and skips a draft with a receipt", async () => {
     mocks.env = { ...SECRETS };
     mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
     await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
       sent: true,
     });
-    expect(mocks.sendResendEmail).toHaveBeenCalledWith(
+    expect(mocks.submitResendEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "review@example.com",
         idempotencyKey: "heyclaude/brief-preview/28/2026-11-27",
       }),
     );
-
-    mocks.sendResendEmail.mockClear();
+    expect(mocks.saveBriefPreviewReceipt).toHaveBeenCalledWith(
+      28,
+      "preview-id",
+    );
+    mocks.hasBriefPreviewReceipt.mockResolvedValue(true);
     await expect(
-      sendFreshBriefDraftPreview({ now: NOW + BRIEF_PREVIEW_WINDOW_MS }),
+      sendFreshBriefDraftPreview({ now: NOW + 6 * 60 * 60 * 1000 }),
     ).resolves.toEqual({ sent: false });
-    expect(mocks.sendResendEmail).not.toHaveBeenCalled();
+    expect(mocks.submitResendEmail).toHaveBeenCalledOnce();
   });
 
   it("does nothing without its secrets or a draft", async () => {
@@ -277,13 +289,63 @@ describe("Weekly Brief preview (Worker cron)", () => {
     });
   });
 
-  it("reports a rejected provider preview as failed", async () => {
+  it("retries rejected previews on a later cron using the same provider request", async () => {
     mocks.env = { ...SECRETS };
     mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
-    mocks.sendResendEmail.mockResolvedValueOnce(false);
+    mocks.submitResendEmail.mockResolvedValueOnce({ accepted: false });
     await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
       sent: false,
     });
+    expect(mocks.saveBriefPreviewReceipt).not.toHaveBeenCalled();
+    await expect(
+      sendFreshBriefDraftPreview({ now: NOW + 6 * 60 * 60 * 1000 }),
+    ).resolves.toEqual({ sent: true });
+    expect(mocks.submitResendEmail.mock.calls[0]).toEqual(
+      mocks.submitResendEmail.mock.calls[1],
+    );
+    expect(mocks.saveBriefPreviewReceipt).toHaveBeenCalledOnce();
+  });
+
+  it("reuses the provider's idempotency key after a receipt write fails", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    mocks.saveBriefPreviewReceipt.mockRejectedValueOnce(
+      new Error("D1 unavailable"),
+    );
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).rejects.toThrow(
+      "D1 unavailable",
+    );
+    await expect(
+      sendFreshBriefDraftPreview({ now: NOW + 6 * 60 * 60 * 1000 }),
+    ).resolves.toEqual({ sent: true });
+    expect(mocks.submitResendEmail.mock.calls[0]).toEqual(
+      mocks.submitResendEmail.mock.calls[1],
+    );
+    expect(mocks.saveBriefPreviewReceipt).toHaveBeenLastCalledWith(
+      28,
+      "preview-id",
+    );
+  });
+
+  it("does not record a receipt without a provider message ID", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    mocks.submitResendEmail.mockResolvedValueOnce({ accepted: true });
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: false,
+    });
+    expect(mocks.saveBriefPreviewReceipt).not.toHaveBeenCalled();
+  });
+
+  it("stops attempting the preview at the retry cutoff", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(
+      draft(new Date(NOW - BRIEF_PREVIEW_WINDOW_MS).toISOString()),
+    );
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: false,
+    });
+    expect(mocks.submitResendEmail).not.toHaveBeenCalled();
   });
 });
 

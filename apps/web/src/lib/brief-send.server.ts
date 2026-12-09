@@ -3,8 +3,10 @@ import {
   getBriefDelivery,
   getDueApprovedBriefs,
   getLatestDraft,
+  hasBriefPreviewReceipt,
   markBriefSent,
   saveBriefDelivery,
+  saveBriefPreviewReceipt,
 } from "@/lib/brief-issues.server";
 import { buildBriefEmail } from "@/lib/brief-email";
 import { signBriefApproveToken } from "@/lib/brief-token.server";
@@ -14,7 +16,7 @@ import {
   getResendBroadcastStatus,
   recordUmamiEvent,
   sendResendBroadcast,
-  sendResendEmail,
+  submitResendEmail,
 } from "@/lib/newsletter-send.server";
 import { siteConfig } from "@/lib/site";
 
@@ -23,13 +25,12 @@ import { siteConfig } from "@/lib/site";
 // generated in GitHub Actions (lib/scheduled-jobs.server.ts).
 
 const APPROVE_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
-/** The Worker's send crons pick up drafts generated within the preceding six hours. */
-export const BRIEF_PREVIEW_WINDOW_MS = 6 * 60 * 60 * 1000;
+/** Includes two six-hour retries and stays within Resend's 24-hour idempotency window. */
+export const BRIEF_PREVIEW_WINDOW_MS = 18 * 60 * 60 * 1000;
 
 /**
- * Email the maintainer a preview with a signed approve link for a draft generated within the last 6 h, so each draft
- * is previewed once by the 6-hourly cron that follows its generation. Inert unless the review address, signing secret
- * and Resend send credentials exist.
+ * Email the maintainer a signed preview for the latest draft. Keep retries within the provider's idempotency
+ * window, including when provider acceptance precedes a database failure.
  */
 export async function sendFreshBriefDraftPreview(options: { now?: number } = {}) {
   const now = options.now ?? Date.now();
@@ -44,6 +45,7 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
   if (!draft || !(generated <= now && generated > now - BRIEF_PREVIEW_WINDOW_MS)) {
     return { sent: false };
   }
+  if (await hasBriefPreviewReceipt(draft.number)) return { sent: false };
 
   const token = await signBriefApproveToken(secret, {
     n: draft.number,
@@ -57,7 +59,7 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
     dateLabel: draft.period_through,
     approveUrl,
   });
-  const sent = await sendResendEmail({
+  const receipt = await submitResendEmail({
     apiKey,
     from,
     to: reviewEmail,
@@ -66,12 +68,13 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
     text,
     idempotencyKey: `heyclaude/brief-preview/${draft.number}/${draft.period_through}`,
   });
-  if (sent) {
-    console.log("[brief-preview] preview accepted", { number: draft.number });
-  } else {
+  if (!receipt.accepted || !receipt.messageId) {
     console.warn("[brief-preview] preview failed", { number: draft.number });
+    return { sent: false };
   }
-  return { sent };
+  await saveBriefPreviewReceipt(draft.number, receipt.messageId);
+  console.log("[brief-preview] preview accepted", { number: draft.number });
+  return { sent: true };
 }
 
 /** Request delivery once per approved issue and reconcile its recorded broadcast with Resend. */

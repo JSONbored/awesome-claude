@@ -1048,6 +1048,10 @@ describe("web non-UI utility coverage", () => {
     await expect(nullDb.getLatestPublishedBrief()).resolves.toBeNull();
     await expect(nullDb.listPublishedBriefs()).resolves.toEqual([]);
     await expect(nullDb.getBriefByNumber(1.2)).resolves.toBeNull();
+    await expect(nullDb.hasBriefPreviewReceipt(1)).resolves.toBe(false);
+    await expect(
+      nullDb.saveBriefPreviewReceipt(1, "preview-id"),
+    ).resolves.toBeUndefined();
     await expect(
       nullDb.approveBrief(Number.NaN, "2026-01-09T12:00:00.000Z"),
     ).resolves.toBe(false);
@@ -1108,6 +1112,12 @@ describe("web non-UI utility coverage", () => {
     await expect(withDb.listPublishedBriefs(250)).resolves.toHaveLength(1);
     await expect(withDb.getLatestDraft()).resolves.toMatchObject({
       slug: "weekly-2026-01-09",
+    });
+    await expect(withDb.hasBriefPreviewReceipt(1)).resolves.toBe(true);
+    await withDb.saveBriefPreviewReceipt(1, "preview-id");
+    expect(calls.at(-1)).toMatchObject({
+      sql: expect.stringContaining("ON CONFLICT(issue_number) DO NOTHING"),
+      binds: [1, "preview-id"],
     });
     currentRow = { ...currentRow, payload: "not-json" };
     await expect(withDb.getBriefByNumber(1)).resolves.toMatchObject({
