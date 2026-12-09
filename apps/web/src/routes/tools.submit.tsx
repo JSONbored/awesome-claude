@@ -110,7 +110,7 @@ function SubmitTool() {
                   )
                 }
               >
-                Sponsorship waitlist <ArrowRight className="h-4 w-4" />
+                MCP sponsorship <ArrowRight className="h-4 w-4" />
               </Link>
             ) : null}
             {claimDestination ? (

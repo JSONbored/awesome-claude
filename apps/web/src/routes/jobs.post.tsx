@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure } from "@/components/commercial-disclosure";
-import type { JobTier } from "@/types/registry";
 import { trackEvent } from "@/lib/analytics";
 import {
   jobsPostPageEgressAnalyticsData,
@@ -18,6 +17,12 @@ import {
 } from "@/lib/jobs-post-page-cta-events";
 
 export const Route = createFileRoute("/jobs/post")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    tier:
+      search.tier === "standard" || search.tier === "featured" || search.tier === "sponsored"
+        ? ("featured" as const)
+        : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Post a job — HeyClaude" },
@@ -33,38 +38,35 @@ export const Route = createFileRoute("/jobs/post")({
   component: PostJobPage,
 });
 
-const TIERS: { id: JobTier; label: string; price: string; bullets: string[] }[] = [
+const OPTIONS = [
   {
     id: "free",
-    label: "Community",
-    price: "Included",
-    bullets: ["Standard listing", "Source-verified", "30-day display"],
-  },
-  {
-    id: "standard",
-    label: "Standard",
-    price: "Waitlist",
-    bullets: ["Everything in Community", "Pinned for 7 days", "Email digest"],
+    label: "Community listing",
+    bullets: ["Reviewed for fit and source", "Link to your application page"],
   },
   {
     id: "featured",
-    label: "Featured",
-    price: "Waitlist",
-    bullets: ["Top of the list", "Featured badge", "Cross-posted to Raycast extension"],
+    label: "30-day employer listing",
+    bullets: [
+      "Labeled featured placement",
+      "Maintainer-reviewed copy",
+      "Measured apply clicks when available",
+    ],
   },
-  {
-    id: "sponsored",
-    label: "Sponsored",
-    price: "Review fit",
-    bullets: ["Maintainer-reviewed copy", "Long-form description", "Featured in Weekly Brief"],
-  },
-];
+] as const;
+
+type ListingOption = (typeof OPTIONS)[number]["id"];
 
 function PostJobPage() {
-  const [tier, setTier] = useState<JobTier>("free");
+  const [tier, setTier] = useState<ListingOption>("free");
+  const { tier: requestedTier } = Route.useSearch();
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (requestedTier) setTier(requestedTier);
+  }, [requestedTier]);
 
   async function submitJob(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -142,12 +144,12 @@ function PostJobPage() {
       <div className="eyebrow">Hiring</div>
       <h1 className="mt-2 h-display-1 text-ink text-balance">Post a role</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        All listings are reviewed for source authenticity. Featured and Sponsored tiers are
-        waitlist-first — payment and publish steps happen only after maintainer approval.
+        We review each role and confirm the application link. For a paid placement, we agree on the
+        copy, dates, and price with you before invoicing. Candidates apply on your site.
       </p>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {TIERS.map((t) => (
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {OPTIONS.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -168,7 +170,6 @@ function PostJobPage() {
           >
             <div className="flex items-baseline justify-between">
               <span className="font-display font-semibold">{t.label}</span>
-              <span className="font-mono text-sm">{t.price}</span>
             </div>
             <ul
               className={cn(
@@ -214,8 +215,10 @@ function PostJobPage() {
         />
         <div className="flex items-center justify-between border-t border-border pt-4">
           <div className="text-xs text-ink-muted">
-            Selected tier:{" "}
-            <span className="font-medium text-ink">{TIERS.find((t) => t.id === tier)?.label}</span>
+            Selected listing:{" "}
+            <span className="font-medium text-ink">
+              {OPTIONS.find((t) => t.id === tier)?.label}
+            </span>
           </div>
           <button
             type="submit"

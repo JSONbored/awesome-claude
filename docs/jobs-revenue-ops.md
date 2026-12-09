@@ -31,8 +31,11 @@ public source/depth gate is kept out of the jobs index, sitemap, and
    - 2+ benefits/perks for paid listings
    - compensation, equity, and bonus when published by the employer
    - employment type, source URL, posted date, expiration, and verification date
-5. If the role is paid/featured/sponsored, send the approved Polar checkout link.
-6. Activate only after review, enrichment, and payment state are correct.
+5. For the 30-day featured listing, confirm the approved copy, placement
+   window, and invoice or checkout reference. Use the existing approved payment
+   path and verify settlement before activating the listing.
+6. Activate the reviewed listing and verify its expiry and employer apply link.
+   Report measured apply clicks for the placement window when analytics are available.
 7. Let the scheduled source checker run daily while listings are active. Use a
    manual dry run before applying risky bulk changes.
 
@@ -108,9 +111,9 @@ The role fits HeyClaude and is ready for listing prep. Next steps:
 
 - review the prepared summary and public listing facts
 - choose placement window and tier
-- use the Polar checkout link below after confirming the listing is accurate
+- use the approved invoice or checkout link after confirming the listing is accurate
 
-Polar checkout: `{polar_checkout_url}`
+Invoice or checkout: `{payment_url}`
 
 Payment does not auto-publish the role. We activate the reviewed D1 listing
 after payment state and final copy are confirmed.
