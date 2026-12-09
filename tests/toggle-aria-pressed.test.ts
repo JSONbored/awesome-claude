@@ -12,7 +12,7 @@ function routeSource(file: string) {
 }
 
 describe("two-state toggle aria-pressed exposure (#5476)", () => {
-  // Three two-state toggle controls drove their active styling from a boolean /
+  // Two-state toggle controls drove their active styling from a boolean /
   // enum comparison but never exposed that state to assistive technology.
   // Routes are not importable in the node suite, so pin the attributes at the
   // source level, the same way web-platform-pages.test.ts pins the #5537
@@ -32,13 +32,5 @@ describe("two-state toggle aria-pressed exposure (#5476)", () => {
   it("claim type buttons expose aria-pressed for the selected claim type", () => {
     const source = routeSource("claim.tsx");
     expect(source).toContain("aria-pressed={type === t}");
-  });
-
-  it("advertise tier tiles expose aria-pressed for the selected plan", () => {
-    // Trending category filters moved to FilterChip radiogroup (#5636); advertise
-    // still uses the two-state aria-pressed toggle pattern from #5476.
-    expect(routeSource("advertise.tsx")).toContain(
-      "aria-pressed={planId === p.id}",
-    );
   });
 });

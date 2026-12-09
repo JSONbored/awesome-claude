@@ -120,12 +120,14 @@ describe("CodeQL regression coverage", () => {
       "utf8",
     );
 
-    expect(subscribeRoute).toContain(
-      'const DEFAULT_FROM = "HeyClaude <newsletter@mail.heyclau.de>"',
+    const senderModule = fs.readFileSync(
+      new URL("apps/web/src/lib/newsletter-send.server.ts", repoRoot),
+      "utf8",
     );
-    expect(subscribeRoute).not.toContain(
-      'const DEFAULT_FROM = "HeyClaude <newsletter@heyclau.de>"',
+    expect(senderModule).toContain(
+      'const DEFAULT_RESEND_FROM = "HeyClaude <newsletter@mail.heyclau.de>"',
     );
+    expect(subscribeRoute).toContain("|| DEFAULT_RESEND_FROM");
     expect(confirmRoute).toContain(
       'method="post" action="/api/public/newsletter/confirm"',
     );
