@@ -7,6 +7,10 @@
  */
 import type { D1DatabaseLike } from "@/lib/db";
 import {
+  CURRENT_JOB_PLACEMENT_SQL,
+  JOB_PUBLIC_PAYMENT_GATE_SQL,
+} from "@/lib/commercial-placement-sql";
+import {
   type JobListing,
   type JobSource,
   type JobSourceKind,
@@ -248,6 +252,25 @@ function assertJobPublicationQuality(job: Record<string, unknown>) {
   }
 }
 
+async function assertJobPlacementSettled(db: D1DatabaseLike, slug: string, tier: JobTier) {
+  if (tier === "free") return;
+  const placement = await db
+    .prepare(
+      `SELECT 1 AS settled
+       FROM commercial_placements AS placement
+       WHERE placement.target_key = ? AND placement.tier = ?
+         AND ${CURRENT_JOB_PLACEMENT_SQL}
+       LIMIT 1`,
+    )
+    .bind(slug, tier)
+    .first<{ settled: number }>();
+  if (!placement?.settled) {
+    throw new JobPublicationQualityError([
+      "Active paid jobs require a current, reconciled placement receipt.",
+    ]);
+  }
+}
+
 function optionalText(value: string | null | undefined) {
   const normalized = String(value ?? "").trim();
   return normalized || null;
@@ -347,7 +370,8 @@ export async function queryAdminJobs(
   const { results } = await db
     .prepare(
       `SELECT
-        ${JOB_ADMIN_SELECT_FIELDS}
+        ${JOB_ADMIN_SELECT_FIELDS},
+        CASE WHEN ${JOB_PUBLIC_PAYMENT_GATE_SQL} THEN 1 ELSE 0 END AS visible_payment
       FROM jobs_listings
       ${whereSql}
       ORDER BY
@@ -356,11 +380,15 @@ export async function queryAdminJobs(
       LIMIT ? OFFSET ?`,
     )
     .bind(...values, limit, offset)
-    .all<JobAdminRow>();
+    .all<JobAdminRow & { visible_payment?: number }>();
 
   return results.map((row) => {
     const job = mapJobListingRow(row);
-    return { ...job, publiclyVisible: isJobPubliclyVisible(job) };
+    return {
+      ...job,
+      publiclyVisible:
+        (job.tier === "free" || row.visible_payment === 1) && isJobPubliclyVisible(job),
+    };
   });
 }
 
@@ -384,6 +412,7 @@ export async function queryAdminJobBySlug(
 
 export async function upsertAdminJob(db: D1DatabaseLike, input: JobAdminUpsertInput) {
   assertJobPublicationQuality(input as Record<string, unknown>);
+  if (input.status === "active") await assertJobPlacementSettled(db, input.slug, input.tier);
 
   await db
     .prepare(
@@ -521,6 +550,7 @@ export async function updateAdminJobState(
       ...existing,
       status: "active",
     } as Record<string, unknown>);
+    await assertJobPlacementSettled(db, input.slug, existing.tier ?? "standard");
   }
 
   if (input.action === "revalidate") {

@@ -1,3 +1,5 @@
+import { SETTLED_PLACEMENT_SQL } from "@/lib/commercial-placement-sql";
+
 export type McpSponsorRow = {
   target_key: string;
   campaign_slug: string | null;
@@ -23,10 +25,10 @@ export type McpSponsorResponse = {
 
 export const MCP_SPONSOR_QUERY = `
   SELECT target_key, campaign_slug, sponsor_name, sponsor_description, sponsor_url, starts_at, expires_at
-  FROM commercial_placements
+  FROM commercial_placements AS placement
   WHERE target_kind = 'entry'
     AND target_key LIKE 'mcp:%'
-    AND status = 'active'
+    AND ${SETTLED_PLACEMENT_SQL}
     AND tier = 'sponsored'
     AND disclosure = 'sponsored'
     AND julianday(starts_at) <= julianday(?1)

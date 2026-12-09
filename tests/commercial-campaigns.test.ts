@@ -3,6 +3,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
 import {
   MCP_SPONSOR_QUERY,
   selectMcpSponsor,
@@ -49,13 +50,17 @@ beforeEach(() => {
 
 afterEach(() => db.close());
 
-function insertSponsor(target: string, url = "https://example.com/product") {
+function insertSponsor(
+  target: string,
+  url = "https://example.com/product",
+  receipt: string | null = "example-invoice",
+) {
   db.prepare(
     `INSERT INTO commercial_placements
      (target_kind, target_key, tier, status, disclosure, starts_at, expires_at,
-      campaign_slug, sponsor_name, sponsor_description, sponsor_url)
-     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?)`,
-  ).run(target, startsAt, expiresAt, "example-launch", url);
+      campaign_slug, sponsor_name, sponsor_description, sponsor_url, checkout_provider, checkout_ref)
+     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, 'manual', ?)`,
+  ).run(target, startsAt, expiresAt, "example-launch", url, receipt);
 }
 
 function activeSponsor(at: string) {
@@ -64,6 +69,44 @@ function activeSponsor(at: string) {
     .all({ "?1": at }) as McpSponsorRow[];
   return selectMcpSponsor(rows, Date.parse(at));
 }
+
+describe("paid placement visibility", () => {
+  it("does not display active sponsorship before a settlement reference is recorded", () => {
+    insertSponsor("mcp:example", undefined, null);
+    expect(activeSponsor(startsAt)).toBeNull();
+    db.prepare("UPDATE commercial_placements SET checkout_ref = ?").run(
+      "settled-invoice",
+    );
+    expect(activeSponsor(startsAt)?.campaign).toBe("example-launch");
+  });
+
+  it("keeps a featured job hidden without a current receipt for that listing and tier", () => {
+    db.exec(`CREATE TABLE jobs_listings (slug TEXT PRIMARY KEY, tier TEXT NOT NULL);
+      INSERT INTO jobs_listings (slug, tier) VALUES ('featured-role', 'featured'), ('community-role', 'free');`);
+    const publicJobs = () =>
+      db
+        .prepare(
+          `SELECT slug FROM jobs_listings WHERE ${JOB_PUBLIC_PAYMENT_GATE_SQL} ORDER BY slug`,
+        )
+        .all()
+        .map((row) => row.slug);
+
+    expect(publicJobs()).toEqual(["community-role"]);
+    db.exec(`INSERT INTO commercial_placements
+      (target_kind, target_key, tier, status, disclosure, starts_at, expires_at, checkout_provider)
+      VALUES ('job', 'featured-role', 'featured', 'active', 'sponsored', datetime('now', '-1 day'),
+        datetime('now', '+1 day'), 'manual');`);
+    expect(publicJobs()).toEqual(["community-role"]);
+    db.prepare("UPDATE commercial_placements SET checkout_ref = ?").run(
+      "paid-invoice",
+    );
+    expect(publicJobs()).toEqual(["community-role", "featured-role"]);
+    db.prepare(
+      "UPDATE commercial_placements SET expires_at = datetime('now', '-1 second')",
+    ).run();
+    expect(publicJobs()).toEqual(["community-role"]);
+  });
+});
 
 describe("MCP sponsor window", () => {
   it("only exposes one active placement during its paid window", () => {

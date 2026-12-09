@@ -34,8 +34,11 @@ public source/depth gate is kept out of the jobs index, sitemap, and
 5. For the 30-day featured listing, confirm the approved copy, placement
    window, and invoice or checkout reference. Use the existing approved payment
    path and verify settlement before activating the listing.
-6. Activate the reviewed listing and verify its expiry and employer apply link.
-   Report measured apply clicks for the placement window when analytics are available.
+6. After confirming settlement, record the private commercial placement with
+   target kind `job`, the job slug as its target key, the matching tier, the
+   provider and receipt reference, and its UTC start and end. Activate the
+   placement, then activate the reviewed job. Verify expiry and the employer
+   apply link. Report measured apply clicks when analytics are available.
 7. Let the scheduled source checker run daily while listings are active. Use a
    manual dry run before applying risky bulk changes.
 
