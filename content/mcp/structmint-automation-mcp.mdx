@@ -20,18 +20,15 @@ documentationUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automatio
 websiteUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
 installable: true
 installCommand: >-
-  claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp --header "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+  claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
 usageSnippet: >-
-  Add https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp as a Streamable HTTP server (or run packages/mcp-server over stdio) and pass your Apify API token for execution.
+  Connect https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp for zero-auth tool discovery (`initialize` / `tools/list`), or run the commit-pinned local stdio server with `structmint_read_run` and optional `$0.01`-capped Free-tier Apify runs.
 copySnippet: |-
   {
     "mcpServers": {
       "structmint": {
         "type": "http",
-        "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp",
-        "headers": {
-          "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
-        }
+        "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp"
       }
     }
   }
@@ -40,10 +37,11 @@ configSnippet: |-
     "mcpServers": {
       "structmint": {
         "command": "npx",
-        "args": ["-y", "github:stqnbapxao-source/structmint-b2b-automation-kit#mcp-v1.2.0"],
-        "env": {
-          "APIFY_TOKEN": "apify_api_your_token"
-        }
+        "args": [
+          "-y",
+          "--ignore-scripts",
+          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/79d3cbb429b11b6d0d826191e2212998a30e8914.tar.gz"
+        ]
       }
     }
   }
@@ -51,15 +49,16 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "An MCP client supporting Streamable HTTP or local stdio (Claude Code, Claude Desktop, Cursor, Cline, or VS Code)."
-  - "An Apify API token (APIFY_TOKEN) to execute cloud Actors; free Apify accounts include $5/month starter usage."
+  - "No credentials required for tool discovery (`initialize` / `tools/list`). Optional Apify API token (`APIFY_TOKEN`, free $5/month Apify starter plan requires no credit card) when launching Actors or reading your saved runs."
 safetyNotes:
-  - "Executing tools triggers pay-per-event Apify Actor runs that consume credits from the caller's APIFY_TOKEN account."
-  - "structmint_sync_google_sheets in replace mode overwrites target worksheet ranges when explicitly configured."
-  - "Keep APIFY_TOKEN and Google Service Account JSON keys inside client environment variables or headers rather than prompts or committed files."
+  - "Tool discovery (`initialize` / `tools/list`) is completely free and unauthenticated; `structmint_read_run` on local stdio inspects existing runs read-only without launching new billed runs."
+  - "Calling any of the 8 Actor launch tools runs pay-per-event Apify Actors that spend credits from your Apify account (covered within Apify's free $5/month starter tier for `$0.01`-capped samples, always gated by `maxTotalChargeUsd`)."
+  - "`structmint_sync_google_sheets` in `replace` mode overwrites target worksheet ranges; default to `import` or `upsert` on a copied test tab and require explicit confirmation before writing."
+  - "When passing Google Service Account credentials, Apps Script URLs, BYOK STT keys, or R2/S3 credentials, prefer local stdio so secrets stay between your machine and Apify rather than transiting the hosted Worker."
 privacyNotes:
-  - "Tool arguments (target URLs, dataset IDs, or inline records) are sent to the hosted Cloudflare Worker MCP gateway and routed to api.apify.com under the caller's token."
-  - "No local filesystem files are read unless the user explicitly passes inline file payloads or hosts files via public URLs."
-  - "State diffs for Watch Mode are stored inside named Apify Key-Value Stores under the caller's own Apify account."
+  - "Hosted gateway (`structmint-mcp.denkiz-aurora-web.workers.dev/mcp`) is a stateless proxy: your `Authorization: Bearer <APIFY_TOKEN>` header and per-call tool arguments transit Worker memory strictly to call `https://api.apify.com` and are never stored in KV or persisted."
+  - "Local stdio (`packages/mcp-server` via commit-pinned tarball) connects directly from your machine to `https://api.apify.com` without transiting any StructMint Worker; Apify's official OAuth endpoint (`https://mcp.apify.com`) is also supported."
+  - "No local filesystem paths are read; Actors accept public HTTPS URLs or supported inline JSON payloads, and Watch Mode diffs remain in Apify Key-Value Stores inside your own Apify account."
 tags:
   - automation
   - ocr
@@ -71,7 +70,7 @@ keywords:
   - google sheets sync mcp
   - lighthouse core web vitals mcp
   - structmint mcp
-readingTime: 4
+readingTime: 5
 difficultyScore: 20
 hasTroubleshooting: true
 hasPrerequisites: true
@@ -81,9 +80,27 @@ robotsFollow: true
 ---
 ## Overview
 
-StructMint provides an MIT-licensed Model Context Protocol (MCP) server (available in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)) exposing 8 data-extraction and automation tools backed by Apify cloud Actors.
+StructMint provides an MIT-licensed Model Context Protocol (MCP) server (listed in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)) exposing 8 data-extraction and automation tools backed by Apify cloud Actors plus a read-only run recovery tool on stdio (`structmint_read_run`).
 
-Tool discovery (`initialize` and `tools/list`) works without authentication on the hosted Cloudflare Worker endpoint `https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp`, while executing tools runs directly against the caller's own Apify account.
+## Free Default Workflow
+
+1. **Zero-auth schema discovery (no Apify account needed):** Connect to `https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp` without any auth header (or run `--list` on the pinned stdio package) to call `initialize` and `tools/list` and inspect every tool schema and event price at `$0`.
+2. **Read-only run inspection on stdio (`structmint_read_run`):** Supplying `APIFY_TOKEN` locally lets Claude inspect status, Dataset previews (up to 10 rows), and downloadable files (`ARCHIVE.zip`, `OUTPUT.xlsx`, `.srt`, `.vtt`) from your existing Apify runs without starting a new run.
+3. **Free-tier `$0.01`-capped starter runs (no credit card required):** Apify's free plan includes **$5/month in starter usage**. Always require explicit user confirmation before `tools/call` and set `maxTotalChargeUsd: 0.01`:
+   - **1-image PNG-to-WebP ZIP (`structmint_bulk_media_download`):** ~$0.00585 estimated Free-tier event charges at 1 GB with `maxFiles: 1`, `maxTotalChargeUsd: 0.01`.
+   - **2-row SKU CSV-to-Excel merge (`structmint_dedupe_merge_dataset`):** $0.00035 estimated Free-tier event charges at 512 MB (preserving leading zeros like `"00105"` as text) with `maxTotalChargeUsd: 0.01`.
+
+## Credential & Trust Boundary
+
+| Connection Mode | How Credentials Travel | Best Used For |
+|---|---|---|
+| **Local stdio (pinned tarball)** | `APIFY_TOKEN` stays in your local MCP client environment; requests go directly from your machine to `https://api.apify.com`. | Running `structmint_read_run`, **Google Sheets sync** (`mode: "upsert"` / `"replace"`), R2/S3 uploads, or BYOK speech-to-text keys. |
+| **Hosted Cloudflare Worker** | Stateless proxy at `structmint-mcp.denkiz-aurora-web.workers.dev/mcp` forwards `Authorization: Bearer <APIFY_TOKEN>` and call arguments strictly in memory to `https://api.apify.com` (never logged or stored in KV). | Zero-config `initialize` / `tools/list` discovery and stateless public-URL extraction runs. |
+| **Apify Official MCP (`mcp.apify.com`)** | Uses Apify's native OAuth flow directly with zero third-party proxy hop. | Teams already standardized on Apify OAuth connectors. |
+
+**Important usage warnings:**
+- **Account spend:** Launching any of the 8 Actor tools creates a pay-per-event run under your Apify account (protected by `maxTotalChargeUsd`). Re-running failed requests can incur another start charge; check your run receipt or call `structmint_read_run` first.
+- **Spreadsheet writes:** `structmint_sync_google_sheets` writes to the target sheet in `append`, `upsert`, or `replace` mode (**`replace` overwrites existing worksheet cells**). Test on a copy tab first and confirm destination range and write mode explicitly before calling.
 
 ## Features
 
@@ -92,7 +109,7 @@ Tool discovery (`initialize` and `tools/list`) works without authentication on t
 - `structmint_transcribe_audio_podcast` transcribes audio/video URLs and Podcast RSS feeds with local Whisper INT8 + Silero VAD (or BYOK providers) into text, SRT/VTT, and RAG chunks.
 - `structmint_bulk_media_download` downloads bulk media assets with Sharp WebP/AVIF conversion, SHA-256 deduplication, ZIP archive export, or S3/R2 upload.
 - `structmint_ai_image_upscaler_2x_4x` upscales product photos and graphics 2x or 4x via Real-ESRGAN ONNX or `fast_sharpen` with RGBA alpha preservation.
-- `structmint_sync_google_sheets` syncs Google Sheets to/from Apify Datasets, JSON/CSV URLs, or inline records with upsert mode and automatic HTTP 429 backoff.
+- `structmint_sync_google_sheets` syncs Google Sheets to/from Apify Datasets, JSON/CSV URLs, or inline records with `upsert` or explicit `replace` mode and automatic HTTP 429 backoff.
 - `structmint_dedupe_merge_dataset` merges and deduplicates multi-source CSV/JSON/Excel datasets using exact canonical keys or Jaro-Winkler fuzzy matching.
 - `structmint_pagespeed_lighthouse_cwv_auditor` runs batch Google Lighthouse Core Web Vitals audits across URLs or XML sitemaps on Mobile and Desktop.
 
@@ -105,43 +122,44 @@ Tool discovery (`initialize` and `tools/list`) works without authentication on t
 
 ## Installation
 
-### Claude Code (hosted Streamable HTTP)
+### Claude Code (zero-auth discovery first, add token when launching Actors)
 
 ```bash
-claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp --header "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
 claude mcp list
 ```
 
-### Local stdio server
+### Local stdio server (recommended when supplying Apify or Google credentials)
 
-Run directly from GitHub via `npx` using the configuration below and your `APIFY_TOKEN`.
+Run directly from the commit-pinned GitHub archive tarball with `--ignore-scripts` and configure `APIFY_TOKEN` only when ready to read or run Actors.
 
 ## Configuration
 
-Hosted:
+Hosted (zero-auth discovery; add `"headers": { "Authorization": "Bearer YOUR_APIFY_TOKEN" }` when authorized for Actor execution):
 
 ```json
 {
   "mcpServers": {
     "structmint": {
       "type": "http",
-      "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
-      }
+      "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp"
     }
   }
 }
 ```
 
-Local:
+Local stdio (commit-pinned MIT archive with `structmint_read_run` included):
 
 ```json
 {
   "mcpServers": {
     "structmint": {
       "command": "npx",
-      "args": ["-y", "github:stqnbapxao-source/structmint-b2b-automation-kit#mcp-v1.2.0"],
+      "args": [
+        "-y",
+        "--ignore-scripts",
+        "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/79d3cbb429b11b6d0d826191e2212998a30e8914.tar.gz"
+      ],
       "env": {
         "APIFY_TOKEN": "apify_api_your_token"
       }
@@ -152,38 +170,38 @@ Local:
 
 ## Examples
 
-### Extract tables from a PDF
+### Zero-auth free default discovery
 
 ```text
-Use structmint_extract_diff_pdf_tables on this public PDF URL and return the first 5 structured rows as JSON.
+Inspect tools/list on structmint without sending any API token, and recommend the lowest-cost tool and maxTotalChargeUsd cap for merging two CSV files.
 ```
 
-### Run OCR on a scanned receipt or invoice
+### Capped Free-tier sample ($0.01 limit)
 
 ```text
-Run structmint_pdf_image_ocr_text_extractor with auto fallback on this scanned invoice URL and show extracted text plus confidence scores.
+After I confirm, run structmint_bulk_media_download on this single public PNG URL with optimizeImages: true, imageFormat: "webp", maxFiles: 1, and maxTotalChargeUsd: 0.01.
 ```
 
 ### Audit Core Web Vitals across landing pages
 
 ```text
-Run structmint_pagespeed_lighthouse_cwv_auditor on mobile for https://example.com and summarize LCP, TBT, CLS, and top opportunities.
+After I confirm maxTotalChargeUsd: 0.01, run structmint_pagespeed_lighthouse_cwv_auditor on mobile for https://example.com and summarize LCP, TBT, CLS, and top opportunities.
 ```
 
 ## Security
 
-- Provide `APIFY_TOKEN` via MCP client headers or environment variables rather than pasting tokens inside chat prompts.
-- When using `structmint_sync_google_sheets`, verify worksheet range and `append`/`upsert`/`replace` mode before confirming execution.
+- Provide `APIFY_TOKEN` and any optional Google Sheets credentials via MCP client environment variables rather than chat prompts; prefer the local stdio server or direct `https://mcp.apify.com` OAuth when working with sensitive credentials.
+- Confirm `maxTotalChargeUsd` before launching any Actor and confirm the exact spreadsheet tab and write mode (`upsert` vs destructive `replace`) before invoking `structmint_sync_google_sheets`.
 
 ## Troubleshooting
 
-### `tools/list` works but tool execution returns authentication error
+### `tools/list` works cleanly but tool execution asks for a token
 
-`tools/list` is intentionally open for zero-auth schema discovery, while `tools/call` requires a valid Apify token (`APIFY_TOKEN` or `Authorization: Bearer ...`) because Actors run under the caller's Apify account.
+`tools/list` is intentionally open for `$0` schema discovery. Launching one of the 8 cloud Actor tools requires `APIFY_TOKEN` (`$5/month` free Apify tier, no credit card required) because runs bill against your own Apify account within your `maxTotalChargeUsd` cap.
 
-### Local files are rejected by the hosted server
+### Local files are rejected by cloud Actors
 
-Cloud Apify Actors cannot read paths inside your local machine; upload files via public HTTPS URLs or pass supported inline JSON/base64 payloads.
+Cloud Apify Actors cannot read files on your local filesystem; pass public HTTPS URLs or supported inline JSON payloads.
 
 ## Duplicate Check
 
