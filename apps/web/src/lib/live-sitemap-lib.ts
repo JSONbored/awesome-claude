@@ -1,12 +1,7 @@
-import { isPublishedJob } from "@/lib/jobs-lib";
+import { isPublishedJob, type JobListing } from "@/lib/jobs-lib";
 import { sitemapUrlItem } from "@/lib/sitemap-url-item-lib";
 
-type SitemapJob = {
-  slug: string;
-  status?: string;
-  expiresAt?: string;
-  postedAt?: string;
-};
+type SitemapJob = Pick<JobListing, "slug" | "status" | "expiresAt" | "postedAt">;
 
 type SitemapBrief = {
   number: number;
