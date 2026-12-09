@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.14.11](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.10...mcp-v0.14.11) (2026-12-09)
+
+
+### Bug Fixes
+
+* **raycast:** protect MCP installs and restore registry actions ([#6032](https://github.com/JSONbored/awesome-claude/issues/6032)) ([86ce72b](https://github.com/JSONbored/awesome-claude/commit/86ce72b1255765146a08c6ef869fcca7bd8facfb))
+
 ## [0.14.10](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.9...mcp-v0.14.10) (2026-12-02)
 
 
