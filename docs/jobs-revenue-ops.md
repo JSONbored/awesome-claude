@@ -37,8 +37,8 @@ public source/depth gate is kept out of the jobs index, sitemap, and
 6. After confirming settlement, record the private commercial placement with
    target kind `job`, the job slug as its target key, the matching tier, the
    provider and stable settlement reference, and its UTC start and end. Repeat
-   confirmations refer to the same placement. Activate the
-   placement, then activate the reviewed job. Verify the paid label, expiry,
+   confirmations refer to the same placement. Activate the placement, then the
+   reviewed job. Verify the paid label, expiry,
    and employer apply link. Use the
    [apply click query](umami-ops-runbook.md#campaign-reporting) for reporting.
 7. Let the scheduled source checker run daily while listings are active. Use a
@@ -70,8 +70,10 @@ the Worker admin API. It does not read or write D1 directly from GitHub.
 - Scheduled runs default to `apply` mode against
   `JOBS_SOURCE_CHECK_BASE_URL`, or `https://heyclau.de` when that repository
   variable is unset.
-- Manual `workflow_dispatch` runs default to `dry-run` and can override the
-  base URL for dev-worker checks.
+- Manual `workflow_dispatch` runs without a curated job default to `dry-run`.
+  The workflow reads the mode and base URL from the repository variables
+  `JOBS_SOURCE_CHECK_MODE` and `JOBS_SOURCE_CHECK_BASE_URL`. For local dry runs,
+  use the [Worker preview](../apps/web/DEPLOYMENT.md#d1-setup).
 - `dry-run` prints planned transitions and fails when any source is unhealthy.
 - `apply` writes lifecycle transitions and uses `--allow-unhealthy`, so a
   closed or shallow job becomes operator-visible in the job summary without

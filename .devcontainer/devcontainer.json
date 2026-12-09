@@ -1,15 +1,15 @@
 {
   "name": "HeyClaude",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
-  "postCreateCommand": "corepack enable && corepack prepare pnpm@11.1.3 --activate",
-  "forwardPorts": [3000, 3111],
+  "postCreateCommand": "corepack enable && pnpm --version",
+  "forwardPorts": [8080, 8787],
   "portsAttributes": {
-    "3000": {
-      "label": "Next.js app",
+    "8080": {
+      "label": "Vite development server",
       "onAutoForward": "notify"
     },
-    "3111": {
-      "label": "Playwright dev server",
+    "8787": {
+      "label": "Cloudflare Worker preview",
       "onAutoForward": "silent"
     }
   },

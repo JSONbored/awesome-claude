@@ -65,11 +65,11 @@ Screenshots are manual-review evidence, not a separate CI gate. Maintainers may 
 
 Use the local environment you prefer, or open the repo in the included minimal devcontainer/Codespaces setup. The devcontainer standardizes Node and pnpm but intentionally avoids heavy browser installs by default.
 
-Inside a fresh environment:
+Run Corepack from the repository root so it uses the pnpm version pinned in
+`package.json`.
 
 ```sh
 corepack enable
-corepack prepare pnpm@11.1.3 --activate
 pnpm install --frozen-lockfile
 ```
 
@@ -124,8 +124,14 @@ pnpm scan:packages
 pnpm test:submission-pr-first
 pnpm test:registry-artifacts
 pnpm validate:raycast-feed
-MCP_ENDPOINT_URL=http://localhost:3000/api/mcp pnpm --filter @heyclaude/mcp validate:endpoint
 pnpm build
+```
+
+For HTTP MCP validation, start `pnpm --filter web preview` in another terminal.
+Use the port printed by Wrangler if it differs from the default.
+
+```sh
+MCP_ENDPOINT_URL=http://127.0.0.1:8787/api/mcp pnpm --filter @heyclaude/mcp validate:endpoint
 ```
 
 If you changed categories or submission fields, also run:
