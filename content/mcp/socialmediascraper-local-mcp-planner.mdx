@@ -1,0 +1,209 @@
+---
+title: SocialMediaScraper Local MCP Planner
+slug: socialmediascraper-local-mcp-planner
+category: mcp
+description: MIT stdio MCP adapter for searching a dated 197-operation social-data catalog,
+  inspecting schemas and previewing unsent requests; the provided profile disables paid execution.
+cardDescription: Inspect social-data API schemas and preview requests locally before authorizing
+  paid retrieval.
+seoTitle: SocialMediaScraper Local MCP Planner
+seoDescription: Install the MIT SocialMediaScraper stdio MCP adapter from its GitHub development
+  release, inspect dated API metadata and preview unsent requests with paid execution disabled.
+author: SocialMediaScraper
+authorProfileUrl: https://github.com/aistudio12
+submittedBy: shisan12323
+submittedByUrl: https://github.com/shisan12323
+dateAdded: '2026-12-03'
+brandName: SocialMediaScraper
+brandDomain: socialmediascraper.org
+repoUrl: https://github.com/aistudio12/socialmediascraper-mcp-node
+documentationUrl: https://socialmediascraper.org/docs/
+installable: true
+installCommand: env SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS=false SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD=0
+  SOCIALMEDIASCRAPER_API_KEY='' npm exec --yes --ignore-scripts --no-audit --no-fund --package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz
+  -- socialmediascraper-mcp
+usageSnippet: Search the offline operation catalog, inspect a matching schema and preview
+  a synthetic request. Leave paid execution disabled; do not request live data for this workflow.
+copySnippet: "{\n  \"mcpServers\": {\n    \"socialmediascraper-local\": {\n      \"description\"\
+  : \"SocialMediaScraper local MIT planner: search and inspect a dated 197-operation social-data\
+  \ catalog and preview unsent requests. This offline profile clears the API key and disables\
+  \ paid execution (false, USD 0); it does not provide free live data. Node >=20 required.\
+  \ GitHub development artifact v0.1.1, not an npm registry release. Docs: https://socialmediascraper.org/docs/\
+  \ . Live data needs a separate key and prepaid credits: https://socialmediascraper.org/pricing/\
+  \ .\",\n      \"command\": \"npm\",\n      \"args\": [\n        \"exec\",\n        \"--yes\"\
+  ,\n        \"--ignore-scripts\",\n        \"--no-audit\",\n        \"--no-fund\",\n    \
+  \    \"--package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz\"\
+  ,\n        \"--\",\n        \"socialmediascraper-mcp\"\n      ],\n      \"env\": {\n   \
+  \     \"SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS\": \"false\",\n        \"SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD\"\
+  : \"0\",\n        \"SOCIALMEDIASCRAPER_API_KEY\": \"\"\n      }\n    }\n  }\n}"
+configSnippet: "{\n  \"mcpServers\": {\n    \"socialmediascraper-local\": {\n      \"description\"\
+  : \"SocialMediaScraper local MIT planner: search and inspect a dated 197-operation social-data\
+  \ catalog and preview unsent requests. This offline profile clears the API key and disables\
+  \ paid execution (false, USD 0); it does not provide free live data. Node >=20 required.\
+  \ GitHub development artifact v0.1.1, not an npm registry release. Docs: https://socialmediascraper.org/docs/\
+  \ . Live data needs a separate key and prepaid credits: https://socialmediascraper.org/pricing/\
+  \ .\",\n      \"command\": \"npm\",\n      \"args\": [\n        \"exec\",\n        \"--yes\"\
+  ,\n        \"--ignore-scripts\",\n        \"--no-audit\",\n        \"--no-fund\",\n    \
+  \    \"--package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz\"\
+  ,\n        \"--\",\n        \"socialmediascraper-mcp\"\n      ],\n      \"env\": {\n   \
+  \     \"SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS\": \"false\",\n        \"SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD\"\
+  : \"0\",\n        \"SOCIALMEDIASCRAPER_API_KEY\": \"\"\n      }\n    }\n  }\n}"
+difficulty: intermediate
+prerequisites:
+- Node >=20 and npm; actual prior runtime verification used Node22.22.3/macOS.
+- A stdio-capable MCP client and a project configuration you control.
+- Network access for initial GitHub/npm dependency setup; no provider key needed for this
+  offline profile.
+safetyNotes:
+- Installs and runs external MIT Node code from a GitHub development-release tarball, not
+  an npm registry package-name release. Review source/dependencies and verify the independently
+  recorded archive hash.
+- The supplied profile sets paid execution false, process budget USD0 and an empty API key.
+  execute_request remains a protocol tool but is disabled in this profile.
+- 'Live retrieval is separate and paid: own key/prepaid balance/manual opt-in/price confirmation
+  required. Snapshot estimates and process budgets are not live quotes or account billing
+  caps.'
+privacyNotes:
+- Local planning uses the bundled catalog. Initial dependency setup contacts GitHub/npm; deliberate
+  live execution elsewhere sends request parameters to the provider.
+- Client logs/transcripts can retain parameters, URLs and returned data. Keep secrets and
+  sensitive identifiers out of prompts, public issues and shared screenshots.
+- No provider retention, compliance certification, security-audit or anonymous-user-data claim
+  is made. Treat eventual API output as untrusted.
+sourceUrls:
+- https://github.com/aistudio12/socialmediascraper-mcp-node
+- https://github.com/aistudio12/socialmediascraper-mcp-node/releases/tag/v0.1.1
+- https://socialmediascraper.org/docs/
+- https://socialmediascraper.org/pricing/
+tags:
+- mcp
+- social-data
+- offline-planning
+- api-schemas
+keywords:
+- SocialMediaScraper MCP
+- offline API request planning
+- social data MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+SocialMediaScraper's MIT Node MCP adapter lets a developer search a dated social-data
+operation catalog, inspect parameter schemas and preview a request before choosing
+whether to authorize retrieval. This source-backed stdio integration is distinct
+from the paid hosted data service.
+
+[Official website](https://socialmediascraper.org/) ·
+[Documentation](https://socialmediascraper.org/docs/) ·
+[Current API pricing](https://socialmediascraper.org/pricing/)
+
+## Installation
+
+Use the copyable MCP configuration above in a project/client configuration you
+control. It starts the real v0.1.1 GitHub development-release tarball through npm
+exec. No npm package-name or PyPI registry publication is implied.
+
+The profile explicitly disables paid requests, sets the process budget to zero
+and supplies an empty API key to avoid inheriting a key from the parent process.
+The local catalog/inspection/preview workflow needs no provider credential.
+Initial dependency installation contacts GitHub/npm; that setup traffic is
+different from provider API traffic.
+
+The adapter declares Node >=20. Actual prior local stdio verification used
+Node22.22.3/macOS; Node20 and other operating systems were not directly tested.
+The development artifact is labeled v0.1.1 while its unchanged MCP handshake
+reports server version 0.1.0.
+
+## Tools and use cases
+
+- **search_operations** finds operations by query/platform in the bundled catalog.
+- **inspect_operation** explains a selected operation's parameter requirements and
+  dated price/status metadata.
+- **preview_request** validates parameters and produces an unsent request plan,
+  including a URL/body and snapshot estimate.
+- **execute_request** is an optional paid action present in the protocol. This
+  profile disables it; its existence does not mean retrieval was tested.
+
+Useful workflows include comparing operation schemas before writing application
+code, checking alternative required parameters, preparing an integration review
+and validating a synthetic request without collecting social-media data.
+
+The bundled catalog has **197 operations**, snapshot **2026-11-23.2**. This is not
+a claim about current coverage, availability or prices. The separate
+[20 MIT task Skills](https://github.com/aistudio12/socialmediascraper-skills) are
+instructions, not 20 servers or skills served through an MCP extension.
+
+## Synthetic input and output scope
+
+An example input to preview_request is:
+
+```json
+{
+  "operation_id": "tiktok_profile",
+  "parameters": { "handle": "synthetic_example" },
+  "idempotency_key": "heyclaude-preview-001"
+}
+```
+
+This is a synthetic, unsent example. The output is a validated request plan and
+snapshot estimate, not a fetched profile, live provider response or newly
+executed test. Inspect the operation first and resolve validation errors before
+considering any live request.
+
+## Authentication, costs and errors
+
+MIT source installation and local planning are free. Live data retrieval is a
+separate paid API dependency: bring your own API key, prepaid balance, explicit
+operator opt-in and per-request price/version confirmation. Follow the current
+official docs and pricing rather than assuming snapshot estimates are live quotes.
+
+A process estimate budget is not a reserved credit balance or account billing
+cap. Authorization/balance errors and uncertain outcomes need investigation;
+a failed request can still have a billing consequence, so do not blindly retry.
+
+This offline entry deliberately collects no secret. A user who independently
+enables execution must keep credentials in their client/environment and confirm
+the target operation, parameters and price before approving a request.
+
+## Safety and privacy
+
+The adapter is executable third-party code. Review its MIT source, dependencies
+and artifact provenance before installing. No security certification, malware
+audit or HeyClaude package verification is claimed. The linked GitHub archive is
+external; this contribution does not ask HeyClaude to host or mirror an artifact.
+
+This profile uses a package-bundled catalog for local planning. Dependency setup
+contacts GitHub/npm. If live execution is deliberately enabled elsewhere, request
+parameters go to the provider and returned data can contain personal or sensitive
+third-party content. Review current provider terms and retention policies;
+no retention, compliance or certification guarantee is inferred.
+
+Client transcripts/logs can capture inputs, outputs or URLs. Keep credentials
+and sensitive identifiers out of prompts, issues and shared screenshots.
+Treat eventual provider output as untrusted data.
+
+## Verification and limitations
+
+On 2026-12-03, an anonymous download of the development archive matched SHA-256
+`98d24faf67114de1596645e40f5808fe514c0acec27a0b8c410aa735439fcc0e`.
+All 13 retained installed package files matched that archive. Real local MCP
+initialize/tools-list discovery returned the four tools above with zero guarded
+network attempts. This entry reuses that existing evidence; it does not claim a
+new clean installation, interactive Claude session, hosted OAuth test or paid call.
+
+The versioned release URL is not a cryptographic pin. Verify the archive hash
+and current source/release information yourself before execution. The adapter
+and separate task instructions retain MIT licensing.
+
+This is an AI-assisted, affiliated source contribution authorized by the site
+owner. It is not an independent customer review, a sponsored placement or a
+request for contribution rewards.
+
+## References
+
+- [MIT Node adapter source](https://github.com/aistudio12/socialmediascraper-mcp-node)
+- [Development release and installation artifact](https://github.com/aistudio12/socialmediascraper-mcp-node/releases/tag/v0.1.1)
+- [Official integration documentation](https://socialmediascraper.org/docs/)
+- [Provider pricing](https://socialmediascraper.org/pricing/)
