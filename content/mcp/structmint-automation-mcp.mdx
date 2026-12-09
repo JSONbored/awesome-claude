@@ -92,11 +92,9 @@ StructMint provides an MIT-licensed Model Context Protocol (MCP) server (listed 
 
 ## Credential & Trust Boundary
 
-| Connection Mode | How Credentials Travel | Best Used For |
-|---|---|---|
-| **Local stdio (pinned tarball)** | `APIFY_TOKEN` stays in your local MCP client environment; requests go directly from your machine to `https://api.apify.com`. | Running `structmint_read_run`, **Google Sheets sync** (`mode: "upsert"` / `"replace"`), R2/S3 uploads, or BYOK speech-to-text keys. |
-| **Hosted Cloudflare Worker** | Stateless proxy at `structmint-mcp.denkiz-aurora-web.workers.dev/mcp` forwards `Authorization: Bearer <APIFY_TOKEN>` and call arguments strictly in memory to `https://api.apify.com` (never logged or stored in KV). | Zero-config `initialize` / `tools/list` discovery and stateless public-URL extraction runs. |
-| **Apify Official MCP (`mcp.apify.com`)** | Uses Apify's native OAuth flow directly with zero third-party proxy hop. | Teams already standardized on Apify OAuth connectors. |
+- **Local stdio (pinned tarball — recommended for sensitive credentials):** `APIFY_TOKEN` and optional Google Sheets, R2/S3, or BYOK STT credentials stay in your local MCP client environment; requests go directly from your machine to `https://api.apify.com` without transiting any StructMint Worker.
+- **Hosted Cloudflare Worker (`structmint-mcp.denkiz-aurora-web.workers.dev/mcp`):** Stateless proxy that forwards `Authorization: Bearer <APIFY_TOKEN>` and per-call arguments in memory strictly to `https://api.apify.com` (never logged or stored in KV). Ideal for zero-auth `initialize` / `tools/list` discovery and stateless public-URL extraction runs.
+- **Apify Official MCP (`https://mcp.apify.com`):** Uses Apify's native OAuth flow directly with zero third-party proxy hop for teams already standardized on Apify OAuth connectors.
 
 **Important usage warnings:**
 - **Account spend:** Launching any of the 8 Actor tools creates a pay-per-event run under your Apify account (protected by `maxTotalChargeUsd`). Re-running failed requests can incur another start charge; check your run receipt or call `structmint_read_run` first.
