@@ -107,6 +107,24 @@ describe("what the edge cache stores", () => {
 });
 
 describe("withEdgeCache", () => {
+  it("ignores an existing cached response for a Brief approval URL", async () => {
+    const request = new Request(
+      "https://heyclau.de/brief/approve?token=fixture",
+    );
+    const cache = memoryCache();
+    cache.stored.set(
+      request.url,
+      page({ "cache-control": HTML_CACHE_CONTROL }),
+    );
+    const render = vi.fn(async () => new Response("fresh approval page"));
+
+    const response = await withEdgeCache(request, context(), render, cache);
+
+    expect(await response.text()).toBe("fresh approval page");
+    expect(cache.match).not.toHaveBeenCalled();
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
   it("renders once, then answers from the cache", async () => {
     const cache = memoryCache();
     const render = vi.fn(async () =>

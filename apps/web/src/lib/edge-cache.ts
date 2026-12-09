@@ -20,6 +20,8 @@
 //
 // A cache that is missing or fails is a miss, never an error.
 
+import { isBriefApprovalPath } from "./security-headers-lib";
+
 type EdgeCache = Pick<Cache, "match" | "put">;
 type WaitUntil = { waitUntil: (promise: Promise<unknown>) => void };
 
@@ -28,7 +30,8 @@ export function edgeCacheableRequest(request: Request): boolean {
   return (
     request.method === "GET" &&
     !request.headers.has("authorization") &&
-    !request.headers.has("cookie")
+    !request.headers.has("cookie") &&
+    !isBriefApprovalPath(new URL(request.url).pathname)
   );
 }
 

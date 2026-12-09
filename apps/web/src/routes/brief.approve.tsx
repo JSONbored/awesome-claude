@@ -174,7 +174,7 @@ function Shell({ heading, children }: { heading: string; children: ReactNode }) 
     <div className="mx-auto max-w-xl px-6 py-20">
       <div className="eyebrow text-ink-subtle">Weekly Brief</div>
       <h1 className="mt-2 h-display-2 text-ink">{heading}</h1>
-      <p className="mt-4 text-pretty text-ink-muted">{children}</p>
+      <div className="mt-4 text-pretty text-ink-muted">{children}</div>
       {(() => {
         const destination = briefIssueHubDestination("brief");
         if (!destination) return null;

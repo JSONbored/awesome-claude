@@ -40,7 +40,7 @@ const loadPublishedBriefs = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const Route = createFileRoute("/brief")({
+export const Route = createFileRoute("/brief/")({
   loader: () => loadPublishedBriefs(),
   head: ({ loaderData }) => ({
     meta: [

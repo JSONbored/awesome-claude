@@ -38,7 +38,7 @@ describe("briefItemListJsonLd (#5680)", () => {
 
 describe("/brief archive JSON-LD scripts (#5680)", () => {
   const source = fs.readFileSync(
-    path.join(repoRoot, "apps/web/src/routes/brief.tsx"),
+    path.join(repoRoot, "apps/web/src/routes/brief.index.tsx"),
     "utf8",
   );
 
