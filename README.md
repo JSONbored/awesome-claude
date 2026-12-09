@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1472+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1473+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -24,7 +24,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#tools"><strong>🧰 Tools</strong></a><br>
-          <code>211</code><br>
+          <code>212</code><br>
           <sub>Apps, developer tools, services, and products for Claude-native builders.</sub>
         </td>
 <td align="center" width="20%">
@@ -761,7 +761,7 @@ packages use checksums and package trust metadata after review.
 
 Get a free API key on https://app.zyntra.app/
 
-## 🧰 Tools (211)
+## 🧰 Tools (212)
 
 - **[Activepieces](https://heyclau.de/entry/tools/activepieces)** - Open-source, self-hostable workflow automation platform with AI workflows, TypeScript pieces, human-in-the-loop steps, and a built-in MCP server.
 - **[AG2 Agent Framework](https://heyclau.de/entry/tools/ag2-agent-framework)** - Open-source Python AgentOS and multi-agent framework, evolved from AutoGen, for building conversable agents, group chats, swarms, human-in-the-loop workflows, tool use, RAG, code execution, and provider-backed agent systems.
@@ -910,6 +910,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Official MCP Swift SDK](https://heyclau.de/entry/tools/official-mcp-swift-sdk)** - Official Swift SDK for Model Context Protocol clients and servers, with Swift Package Manager installation, Swift 6+ support, Apple platform availability, MCP client and server APIs, stdio and HTTP transports, tools, resources, prompts, sampling, authentication, and conformance executables.
 - **[Official MCP TypeScript SDK](https://heyclau.de/entry/tools/official-mcp-typescript-sdk)** - Official TypeScript SDK for Model Context Protocol clients and servers, with the production v1 `@modelcontextprotocol/sdk` package, active v2 server and client package work, Node.js, Bun, and Deno support, transports, OAuth helpers, tools, resources, prompts, examples, and API documentation.
 - **[Ollama](https://heyclau.de/entry/tools/ollama)** - Local model runner for downloading, serving, and integrating open models with developer tools and agent workflows.
+- **[Omna](https://heyclau.de/entry/tools/omna)** - Local proxy for Claude Code, aider, and Codex that masks detected secrets and personal data in supported requests and reports what it processed.
 - **[Open SWE](https://heyclau.de/entry/tools/open-swe)** - Open-source framework for building internal coding agents that accept tasks via Slack, Linear, or GitHub, execute code changes in isolated cloud sandboxes, and open draft pull requests automatically.
 - **[Open WebUI](https://heyclau.de/entry/tools/open-webui)** - Self-hosted AI platform and web UI for Ollama, OpenAI-compatible APIs, RAG, Python function tools, model builder workflows, artifacts, web search, vector databases, enterprise auth, observability, plugins, and MCP-adjacent OpenAPI integrations.
 - **[OpenAI Agents JavaScript SDK](https://heyclau.de/entry/tools/openai-agents-js-sdk)** - Official JavaScript and TypeScript framework for building multi-agent workflows with agents, tools, handoffs, guardrails, sessions, tracing, realtime voice agents, MCP tools, hosted tools, and sandbox agents.
