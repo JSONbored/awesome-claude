@@ -5,7 +5,8 @@
 type BriefIssueLike = {
   title: string;
   date: string;
-  summary: string;
+  summary?: string;
+  url?: string;
 };
 
 /** schema.org ItemList JSON-LD of Articles for the Weekly Brief archive. */
@@ -21,7 +22,8 @@ export function briefItemListJsonLd(issues: BriefIssueLike[]) {
         "@type": "Article",
         headline: issue.title,
         datePublished: issue.date,
-        description: issue.summary,
+        ...(issue.summary ? { description: issue.summary } : {}),
+        ...(issue.url ? { url: issue.url } : {}),
       },
     })),
   };

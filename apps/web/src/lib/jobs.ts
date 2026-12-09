@@ -8,7 +8,13 @@
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
 import { validateJobPublicExposure } from "@heyclaude/registry/commercial";
 
-import { mapJobListingRow, sortJobs, type JobListing, type JobListingRow } from "@/lib/jobs-lib";
+import {
+  isPublishedJob,
+  mapJobListingRow,
+  sortJobs,
+  type JobListing,
+  type JobListingRow,
+} from "@/lib/jobs-lib";
 import { lastGood, rememberGood } from "@/lib/last-good";
 
 export {
@@ -69,7 +75,7 @@ export async function queryActiveJobs(db: D1DatabaseLike): Promise<JobListing[]>
         is_worldwide
       FROM jobs_listings
       WHERE status = 'active'
-        AND (expires_at IS NULL OR datetime(expires_at) >= datetime('now'))
+        AND (expires_at IS NULL OR datetime(expires_at) > datetime('now'))
       ORDER BY
         CASE tier
           WHEN 'sponsored' THEN 3
@@ -109,7 +115,8 @@ export async function getJobs(): Promise<JobListing[]> {
       "[jobs] failed to query active D1 jobs",
       error instanceof Error ? error.message : "unknown error",
     );
-    return lastGood<JobListing[]>("jobs:active") ?? [];
+    const now = Date.now();
+    return (lastGood<JobListing[]>("jobs:active") ?? []).filter((job) => isPublishedJob(job, now));
   }
 }
 

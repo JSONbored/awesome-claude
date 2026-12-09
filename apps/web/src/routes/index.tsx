@@ -238,7 +238,7 @@ function Home() {
           <HeroStatusRow
             resourceCount={TOTAL}
             reviewedCount={REVIEWED_COUNT}
-            briefNumber={latestBrief?.number ?? 14}
+            briefNumber={null}
             briefDate={latestBrief?.date ?? "this week"}
             indexedAt={REGISTRY_GENERATED_AT}
           />
@@ -632,10 +632,7 @@ function Home() {
                 <Link
                   to={destination.to}
                   onClick={() =>
-                    trackEvent(
-                      homeBriefAnalyticsEvent(),
-                      homeBriefAnalyticsData(latestBrief.number),
-                    )
+                    trackEvent(homeBriefAnalyticsEvent(), homeBriefAnalyticsData(null))
                   }
                   className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 hover:bg-surface-2"
                 >
@@ -643,7 +640,7 @@ function Home() {
                     <Calendar className="h-4 w-4 text-ink-muted" />
                     <div>
                       <div className="text-xs text-ink-subtle">
-                        Weekly Brief #{latestBrief.number} · {latestBrief.date}
+                        Weekly Brief · Registry preview · {latestBrief.date}
                       </div>
                       <div className="font-display text-sm font-semibold text-ink">
                         {latestBrief.title}

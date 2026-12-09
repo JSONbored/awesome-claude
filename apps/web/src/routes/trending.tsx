@@ -346,7 +346,11 @@ function TrendingPage() {
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             Ranked by public upvotes, community usage reports, recent install/copy intent, and
             source-backed trust signals when those live inputs are available.
-            <span className="ml-1 font-mono text-xs text-ink-subtle">{rows.length} resources</span>
+            {!loading ? (
+              <span className="ml-1 font-mono text-xs text-ink-subtle">
+                {rows.length} resources
+              </span>
+            ) : null}
           </p>
           {mode === "fallback" && (
             <div className="mt-3 max-w-2xl rounded-lg border border-border bg-surface px-3 py-2 text-xs text-ink-muted">
@@ -363,7 +367,7 @@ function TrendingPage() {
                   onClick={() => trackChrome("brief", "header")}
                   className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
                 >
-                  Featured in Brief #{latestBrief.number} · {latestBrief.title} →
+                  Weekly Brief · Registry preview →
                 </Link>
               ) : null;
             })()}
@@ -408,10 +412,12 @@ function TrendingPage() {
                 ? "live D1/community/intent signals"
                 : "source-backed fallback"}
           </div>
-          <div className="ml-auto text-[11px] text-ink-subtle">
-            Votes {signals.votes ? "on" : "off"} · Community {signals.community ? "on" : "off"} ·
-            Intent {signals.intent ? "on" : "off"}
-          </div>
+          {!loading ? (
+            <div className="ml-auto text-[11px] text-ink-subtle">
+              Votes {signals.votes ? "on" : "off"} · Community {signals.community ? "on" : "off"} ·
+              Intent {signals.intent ? "on" : "off"}
+            </div>
+          ) : null}
         </div>
 
         <div className="relative mt-3 -mx-1 space-y-2">
@@ -427,7 +433,7 @@ function TrendingPage() {
                     key={option.id}
                     role="radio"
                     active={active}
-                    count={count}
+                    count={loading ? undefined : count}
                     onClick={() => {
                       if (active) return;
                       set({ window: option.id });
@@ -452,7 +458,9 @@ function TrendingPage() {
                   set({ category: "" });
                 }}
                 count={
-                  allRows.filter((entry) => entryMatchesTrendingWindow(entry, sp.window)).length
+                  loading
+                    ? undefined
+                    : allRows.filter((entry) => entryMatchesTrendingWindow(entry, sp.window)).length
                 }
               >
                 All
@@ -465,8 +473,8 @@ function TrendingPage() {
                     key={category.id}
                     role="radio"
                     active={active}
-                    disabled={count === 0 && !active}
-                    count={count}
+                    disabled={!loading && count === 0 && !active}
+                    count={loading ? undefined : count}
                     onClick={() => {
                       trackCategoryFilter(category.id, !active, count);
                       set({ category: active ? "" : category.id });
@@ -484,7 +492,11 @@ function TrendingPage() {
 
       {podium.length > 0 && <TrendingPodium entries={podium} />}
 
-      {rows.length === 0 ? (
+      {loading ? (
+        <p role="status" className="mt-8 text-sm text-ink-muted">
+          Loading trending resources…
+        </p>
+      ) : rows.length === 0 ? (
         <div className="mt-12 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-12 text-center">
           <div className="font-display text-lg font-semibold text-ink">
             No resources in this slice

@@ -27,7 +27,15 @@ const origin = origins[0];
 // /brief calls its published-issues server function on mount. The form pages (/claim, /submit, /tools/submit,
 // /subscriptions, /jobs/post) render the same HTML for every request. On Workers Free (10 ms of CPU a request) a
 // server-rendered page is answered 503 whenever its render runs over.
-const DYNAMIC = ["/api", "/u", "/search", "/og", "/badge", "/feeds/trending.xml"];
+const DYNAMIC = [
+  "/api",
+  "/u",
+  "/search",
+  "/og",
+  "/badge",
+  "/feeds/trending.xml",
+  "/sitemap-live.xml",
+];
 const DYNAMIC_PATTERNS = [/^\/jobs\/(?!post$)[^/]+/, /^\/brief\/.+/];
 // The images a built page names are build content too: each page's og:image / twitter:image card under /og/ and an
 // entry page's README badge are rendered once here and shipped as static files, so the Worker never renders one

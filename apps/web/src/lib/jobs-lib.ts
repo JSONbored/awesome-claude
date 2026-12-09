@@ -305,6 +305,10 @@ export function toPublicJobListing(
   };
 }
 
+export function isPublishedJob(job: Pick<JobListing, "status" | "expiresAt">, now = Date.now()) {
+  return job.status === "active" && (!job.expiresAt || Date.parse(job.expiresAt) > now);
+}
+
 export function buildPublicJobsIndex(jobs: JobListing[], siteUrl = "https://heyclau.de") {
   const entries = jobs.map((job) => toPublicJobListing(job, siteUrl));
   return {

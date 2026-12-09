@@ -11,10 +11,6 @@ import {
   briefHubEntryAnalyticsData,
   briefHubIssueAnalyticsData,
   briefHubIssueAnalyticsEvent,
-  briefHubLatestIssueAnalyticsData,
-  briefHubLatestIssueAnalyticsEvent,
-  briefHubStaticIssueAnalyticsData,
-  briefHubStaticIssueAnalyticsEvent,
   briefIssueHubAnalyticsData,
   briefIssueHubAnalyticsEvent,
   briefHubIssueDestination,
@@ -46,7 +42,7 @@ const loadPublishedBriefs = createServerFn({ method: "GET" }).handler(
 
 export const Route = createFileRoute("/brief")({
   loader: () => loadPublishedBriefs(),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Weekly Brief — HeyClaude" },
       {
@@ -63,10 +59,22 @@ export const Route = createFileRoute("/brief")({
     links: [{ rel: "canonical", href: absoluteUrl("/brief") }],
     scripts: [
       breadcrumbScript([{ name: "Weekly Brief", path: "/brief" }]),
-      {
-        type: "application/ld+json",
-        children: stringifyJsonLd(briefItemListJsonLd(BRIEF_ISSUES)),
-      },
+      ...(loaderData?.length
+        ? [
+            {
+              type: "application/ld+json",
+              children: stringifyJsonLd(
+                briefItemListJsonLd(
+                  loaderData.map((issue) => ({
+                    title: issue.title,
+                    date: issue.periodThrough,
+                    url: absoluteUrl(`/brief/${issue.number}`),
+                  })),
+                ),
+              ),
+            },
+          ]
+        : []),
     ],
   }),
   component: BriefPage,
@@ -104,69 +112,13 @@ function BriefPage() {
             Reviewed picks, what shipped, and what to watch. Sundays. No hype, no listicle filler.
           </p>
 
-          {latest &&
-            (() => {
-              const destination = briefHubIssueDestination(latest.number);
-              if (!destination) return null;
-              return (
-                <Link
-                  to={destination.to}
-                  params={destination.params}
-                  onClick={() =>
-                    trackEvent(
-                      briefHubLatestIssueAnalyticsEvent(),
-                      briefHubLatestIssueAnalyticsData(
-                        latest.number,
-                        WEEKLY_BRIEF.newEntries.length +
-                          WEEKLY_BRIEF.trustedInstalls.length +
-                          WEEKLY_BRIEF.sourceBackedPicks.length,
-                      ),
-                    )
-                  }
-                  className="mt-10 block overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-surface to-accent/[0.06] surface-raised transition-[border-color,background-color] duration-200 ease-out hover:border-accent/50 hover:bg-accent/[0.08]"
-                >
-                  <article>
-                    <div className="grid gap-0 sm:grid-cols-[120px_minmax(0,1fr)]">
-                      <div className="flex flex-col items-center justify-center border-b border-accent/20 bg-accent/[0.04] p-5 sm:border-b-0 sm:border-r">
-                        <div className="eyebrow text-ink-subtle">Issue</div>
-                        <div className="font-display text-5xl font-semibold leading-none tracking-tight text-ink">
-                          {String(latest.number).padStart(2, "0")}
-                        </div>
-                        <div className="mt-2 font-mono text-[11px] text-ink-subtle">
-                          {latest.date}
-                        </div>
-                      </div>
-                      <div className="p-6">
-                        <div className="eyebrow text-accent-ink dark:text-accent">Latest issue</div>
-                        <h2 className="mt-1 h-display-2 text-ink text-balance">{latest.title}</h2>
-                        <p className="mt-2 text-pretty text-sm text-ink-muted">{latest.summary}</p>
-                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                          <BriefMetric label="New entries" value={WEEKLY_BRIEF.newEntries.length} />
-                          <BriefMetric
-                            label="Trusted installs"
-                            value={WEEKLY_BRIEF.trustedInstalls.length}
-                          />
-                          <BriefMetric
-                            label="Source-backed picks"
-                            value={WEEKLY_BRIEF.sourceBackedPicks.length}
-                          />
-                        </div>
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {latest.tags.map((t) => (
-                            <span
-                              key={t}
-                              className="inline-flex rounded-md border border-border bg-background px-2 py-0.5 text-[11px] text-ink-muted"
-                            >
-                              #{t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                </Link>
-              );
-            })()}
+          {latest ? (
+            <article className="mt-8 rounded-xl border border-border bg-surface p-6">
+              <p className="eyebrow text-ink-subtle">Registry preview · {latest.date}</p>
+              <h2 className="mt-2 font-display text-2xl font-semibold text-ink">{latest.title}</h2>
+              <p className="mt-2 text-sm text-ink-muted">{latest.summary}</p>
+            </article>
+          ) : null}
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             <BriefList
@@ -189,7 +141,7 @@ function BriefPage() {
           <div className="mt-12 flex items-end justify-between border-b border-border pb-3">
             <h2 className="font-display text-xl font-semibold tracking-tight text-ink">Archive</h2>
             <span className="font-mono text-[11px] text-ink-subtle">
-              {published.length > 0 ? published.length : BRIEF_ISSUES.length - 1} past issues
+              {published.length} published {published.length === 1 ? "issue" : "issues"}
             </span>
           </div>
           {published.length > 0 ? (
@@ -228,55 +180,9 @@ function BriefPage() {
               })}
             </ol>
           ) : (
-            <ol className="mt-4 space-y-3 stagger-children">
-              {BRIEF_ISSUES.slice(1).map((b, rowIndex) => {
-                const destination = briefHubIssueDestination(b.number);
-                if (!destination) return null;
-                return (
-                  <li
-                    key={b.slug}
-                    className="group hover-lift rounded-xl border border-border bg-surface p-5 transition-[border-color,background-color] duration-200 ease-out hover:border-ink/20 hover:bg-surface-2"
-                  >
-                    <Link
-                      to={destination.to}
-                      params={destination.params}
-                      onClick={() =>
-                        trackEvent(
-                          briefHubStaticIssueAnalyticsEvent(),
-                          briefHubStaticIssueAnalyticsData(
-                            b.number,
-                            rowIndex,
-                            BRIEF_ISSUES.length - 1,
-                          ),
-                        )
-                      }
-                      className="block"
-                    >
-                      <div className="flex items-center justify-between text-xs text-ink-subtle">
-                        <span className="font-mono">
-                          Issue #{String(b.number).padStart(2, "0")}
-                        </span>
-                        <span>{b.date}</span>
-                      </div>
-                      <h3 className="mt-2 font-display text-lg font-semibold text-ink transition-colors duration-200 ease-out group-hover:text-ink-hover">
-                        {b.title}
-                      </h3>
-                      <p className="mt-1 text-pretty text-sm text-ink-muted">{b.summary}</p>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {b.tags.map((t) => (
-                          <span
-                            key={t}
-                            className="inline-flex rounded-md border border-border bg-background px-2 py-0.5 text-[11px] text-ink-muted"
-                          >
-                            #{t}
-                          </span>
-                        ))}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
+            <p className="mt-4 text-sm text-ink-muted">
+              Published issues will appear here after approval.
+            </p>
           )}
         </div>
 
@@ -299,15 +205,6 @@ function BriefPage() {
           </div>
         </aside>
       </div>
-    </div>
-  );
-}
-
-function BriefMetric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-lg border border-border bg-background p-3">
-      <div className="font-mono text-lg font-semibold tabular-nums text-ink">{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">{label}</div>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function getRobotsPolicy() {
   };
 }
 
-export function renderRobotsTxt(policy = getRobotsPolicy()) {
+export function renderRobotsTxt(policy = getRobotsPolicy(), additionalSitemaps: string[] = []) {
   const lines: string[] = [];
   for (const rule of policy.rules) {
     const userAgents = Array.isArray(rule.userAgent) ? rule.userAgent : [rule.userAgent];
@@ -54,7 +54,9 @@ export function renderRobotsTxt(policy = getRobotsPolicy()) {
     }
     lines.push("");
   }
-  lines.push(`Sitemap: ${policy.sitemap}`);
+  for (const sitemap of [policy.sitemap, ...additionalSitemaps]) {
+    lines.push(`Sitemap: ${sitemap}`);
+  }
   lines.push(`Host: ${policy.host}`);
   return lines.join("\n");
 }

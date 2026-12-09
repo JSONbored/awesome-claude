@@ -3,7 +3,6 @@ import { BEST_LISTS, ENTRIES, REGISTRY_ENTRIES } from "@/data/entries";
 import { CONTRIBUTORS } from "@/data/contributors";
 import { INTEGRATIONS } from "@/data/integrations";
 import atlasRegistry from "@/generated/atlas-registry.json";
-import { getJobs } from "@/lib/jobs";
 import { siteConfig } from "@/lib/site";
 import { applySecurityHeaders } from "@/lib/security-headers";
 import { CATEGORIES, PLATFORM_LABEL } from "@/types/registry";
@@ -23,7 +22,7 @@ function urlItem(pathname: string, priority: string, changefreq = "weekly", last
   });
 }
 
-async function renderSitemap() {
+function renderSitemap() {
   const staticPaths = [
     "",
     "/browse",
@@ -76,7 +75,6 @@ async function renderSitemap() {
   }
   const contributorPaths = CONTRIBUTORS.map((contributor) => `/contributors/${contributor.slug}`);
   const integrationPaths = INTEGRATIONS.map((integration) => `/integrations/${integration.slug}`);
-  const jobPaths = (await getJobs()).map((job) => `/jobs/${job.slug}`);
   // category × platform intersection hubs — only those with >=2 entries (the route noindexes
   // thinner ones), so the sitemap never advertises a thin page.
   // One pass over ENTRIES building a `${category}/${platform}` -> count map (was platforms ×
@@ -110,17 +108,9 @@ async function renderSitemap() {
     }
   }
 
-  // Published Weekly Brief archive issues (fail-open: empty in dev/preview or
-  // before the first brief is approved).
-  const { listPublishedBriefs } = await import("@/lib/brief-issues.server");
-  const briefPaths = (await listPublishedBriefs(100)).map((issue) =>
-    urlItem(`/brief/${issue.number}`, "0.5", "monthly", issue.period_through),
-  );
-
   const rows = [
     ...staticPaths.map((pathname) => urlItem(pathname, pathname === "" ? "1" : "0.7")),
     ...feedPaths.map((pathname) => urlItem(pathname, "0.4")),
-    ...briefPaths,
     // `tools` has no /$category hub — its URL is the static commercial /tools page,
     // already emitted in staticPaths above. Exclude it here to avoid a duplicate.
     ...CATEGORIES.filter((category) => category.id !== "tools").map((category) =>
@@ -151,7 +141,6 @@ async function renderSitemap() {
     ),
     ...contributorPaths.map((pathname) => urlItem(pathname, "0.5", "monthly")),
     ...integrationPaths.map((pathname) => urlItem(pathname, "0.6", "monthly")),
-    ...jobPaths.map((pathname) => urlItem(pathname, "0.6", "daily")),
   ];
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
@@ -160,8 +149,8 @@ async function renderSitemap() {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async () =>
-        new Response(await renderSitemap(), {
+      GET: () =>
+        new Response(renderSitemap(), {
           headers: applySecurityHeaders(
             new Headers({
               "content-type": "application/xml; charset=utf-8",
