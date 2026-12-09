@@ -63,14 +63,17 @@ export function scrubSensitiveAnalyticsBody(body: string): string {
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return body;
-  const event = parsed as { payload?: { url?: unknown } };
+  const event = parsed as { payload?: { url?: unknown; referrer?: unknown } };
   if (!event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) {
     return body;
   }
 
-  const scrubbedUrl = scrubSensitiveUrlSearch(event.payload.url);
-  if (scrubbedUrl === event.payload.url) return body;
+  const { url, referrer } = event.payload;
+  const scrubbedUrl = scrubSensitiveUrlSearch(url);
+  const scrubbedReferrer = scrubSensitiveUrlSearch(referrer);
+  if (scrubbedUrl === url && scrubbedReferrer === referrer) return body;
 
   event.payload.url = scrubbedUrl;
+  event.payload.referrer = scrubbedReferrer;
   return JSON.stringify(event);
 }

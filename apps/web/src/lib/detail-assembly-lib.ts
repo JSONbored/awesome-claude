@@ -44,6 +44,11 @@ function escapeHtml(value: string) {
 }
 
 function sanitizeRenderedHtml(html: string) {
+  // Dossiers already render the entry title as the page H1. Shift a package's
+  // own heading hierarchy down one level when it supplies another H1.
+  const nestedHeadings: Record<string, string> = /<h1(?:\s|>)/i.test(html)
+    ? { h1: "h2", h2: "h3", h3: "h4", h4: "h5", h5: "h6" }
+    : {};
   return sanitizeHtml(html, {
     allowedTags: [
       "a",
@@ -51,7 +56,6 @@ function sanitizeRenderedHtml(html: string) {
       "br",
       "code",
       "em",
-      "h1",
       "h2",
       "h3",
       "h4",
@@ -85,6 +89,7 @@ function sanitizeRenderedHtml(html: string) {
       img: ["https"],
     },
     transformTags: {
+      ...nestedHeadings,
       a: (_tagName, attribs) => {
         // Drop relative / scheme-less anchors. GFM autolinking turns bare paths in entry
         // content (e.g. ".claude/hooks/foo.sh", "/utils/trpc") into site-relative links that

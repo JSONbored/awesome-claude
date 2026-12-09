@@ -86,10 +86,18 @@ export async function POST(request: Request): Promise<Response> {
     request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for");
   if (clientIp) headers.set("x-forwarded-for", clientIp);
 
+  // Umami uses this signed cache token to associate subsequent events with the
+  // visit returned by the first request. Forward only a bounded token shape.
+  const sessionCache = request.headers.get("x-umami-cache");
+  if (sessionCache && sessionCache.length <= 4096 && /^[A-Za-z0-9._-]+$/.test(sessionCache)) {
+    headers.set("x-umami-cache", sessionCache);
+  }
+
   let response: Response;
   try {
     response = await fetch(joinAnalyticsUpstreamUrl(upstream, "/api/send"), {
       method: "POST",
+      redirect: "error",
       headers,
       body: scrubSensitiveAnalyticsBody(body),
       signal: AbortSignal.timeout(8000),
