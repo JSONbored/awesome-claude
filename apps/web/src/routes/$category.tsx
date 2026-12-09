@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES, type Category } from "@/types/registry";
+import { isCategoryHub } from "@/lib/category-hub-paths";
 import {
   categoryLabels,
   categoryDescriptions,
@@ -16,7 +16,6 @@ import { NewsletterInline } from "@/components/newsletter-inline";
 import { McpSponsorCard } from "@/components/mcp-sponsor-card";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { CategoryRankingTable } from "@/components/category-ranking-table";
-import { hubHighlights, hubStats } from "@/lib/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
 import {
   categoryHubBrowseAnalyticsData,
@@ -31,38 +30,21 @@ import {
 } from "@/lib/directory-hub-cta-events";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
-import { categoryItemListJsonLd } from "@/lib/category-itemlist-jsonld-lib";
 import { faqPageJsonLd } from "@/lib/faq-page-jsonld-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl, categoryAccent } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 
-const categoryIds = new Set(CATEGORIES.map((c) => c.id));
-
 // Use the same ranking as Browse. Send only the cards, aggregates, and structured
 // data required by this hub rather than loading the full registry in the browser.
 const loadCategoryHub = createServerFn({ method: "GET" })
   .validator((category: string) => {
-    if (!categoryIds.has(category as never)) throw notFound();
+    if (!isCategoryHub(category)) throw notFound();
     return category;
   })
   .handler(async ({ data: category }) => {
-    const { search } = await import("@/data/search");
-    const entries = search({ categories: [category as Category] });
-    const label = categoryLabels[category] ?? category;
-    const description =
-      categorySeoDescriptions[category] ??
-      categoryDescriptions[category] ??
-      `Browse ${entries.length} source-backed Claude ${label} in the HeyClaude directory.`;
-    return {
-      total: entries.length,
-      top: entries.slice(0, 24),
-      highlights: hubHighlights(entries),
-      stats: hubStats(entries),
-      installableCount: entries.filter((entry) => Boolean(entry.installCommand)).length,
-      description,
-      itemList: categoryItemListJsonLd(label, description, entries, absoluteUrl),
-    };
+    const { getCategoryHubData } = await import("@/lib/category-hub-data.server");
+    return getCategoryHubData(category);
   });
 
 export const Route = createFileRoute("/$category")({

@@ -444,6 +444,22 @@ async function main() {
   }
 
   if (shardIndex === 0) {
+    // Serve category navigation data from the same build as the prerendered pages,
+    // without searching the entire registry inside a production Worker request.
+    const response = await fetch(new URL("/api/registry/categories", origin));
+    if (!response.ok) throw new Error(`category list answered ${response.status}`);
+    const { entries } = await response.json();
+    for (const { category } of entries) {
+      if (!/^[a-z0-9-]+$/.test(category)) throw new Error(`invalid category: ${category}`);
+      const path = `/data/category-hubs/${category}.json`;
+      const countsBefore = counts.failed;
+      await render(path, false, origin);
+      if (counts.failed !== countsBefore)
+        throw new Error(`category hub was not generated: ${path}`);
+    }
+  }
+
+  if (shardIndex === 0) {
     const ids = await serverFnIds(join(dirname(clientDir), "server"));
     for (const name of STATIC_SERVER_FNS) {
       const id = ids.get(name);
