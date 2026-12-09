@@ -293,6 +293,81 @@ export function buildToolSoftwareApplicationJsonLd(tool, params = {}) {
   };
 }
 
+const JOB_COUNTRIES = {
+  us: ["US", "United States"],
+  "united states": ["US", "United States"],
+  uk: ["GB", "United Kingdom"],
+  gb: ["GB", "United Kingdom"],
+  "united kingdom": ["GB", "United Kingdom"],
+  canada: ["CA", "Canada"],
+  france: ["FR", "France"],
+  india: ["IN", "India"],
+};
+
+const US_JOB_REGIONS = new Set(
+  "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
+    " ",
+  ),
+);
+
+function jobPostingLocations(location) {
+  return String(location || "")
+    .replace(/\s*\((?:on[- ]site|hybrid|office attendance required)\)\s*$/i, "")
+    .split(/\s+\/\s+|\s*;\s*/)
+    .flatMap((place) => {
+      const [city, region, country, ...extra] = place
+        .split(",")
+        .map((part) => part.trim());
+      if (!city || !region || extra.length) return [];
+      const explicitCountry = country || region;
+      const namedCountry = Object.hasOwn(
+        JOB_COUNTRIES,
+        explicitCountry.toLowerCase(),
+      )
+        ? JOB_COUNTRIES[explicitCountry.toLowerCase()][0]
+        : undefined;
+      const usState = !country && US_JOB_REGIONS.has(region);
+      const code = usState
+        ? "US"
+        : namedCountry ||
+          (country && /^[A-Z]{2}$/.test(country) ? country : undefined);
+      if (!code) return [];
+      return [
+        {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: city,
+            addressRegion: country || usState ? region : undefined,
+            addressCountry: code,
+          },
+        },
+      ];
+    });
+}
+
+function jobApplicantLocations(location) {
+  const country = String(location || "")
+    .trim()
+    .replace(/^remote\s*\((.+)\)$/i, "$1")
+    .replace(/^(?:US|UK)\s*\((.+)\)$/i, "$1")
+    .toLowerCase();
+  return Object.hasOwn(JOB_COUNTRIES, country)
+    ? { "@type": "Country", name: JOB_COUNTRIES[country][1] }
+    : undefined;
+}
+
+const JOB_EMPLOYMENT_TYPES = new Set([
+  "FULL_TIME",
+  "PART_TIME",
+  "CONTRACTOR",
+  "TEMPORARY",
+  "INTERN",
+  "VOLUNTEER",
+  "PER_DIEM",
+  "OTHER",
+]);
+
 export function buildJobPostingJsonLd(job, params = {}) {
   if (
     !job?.slug ||
@@ -300,7 +375,6 @@ export function buildJobPostingJsonLd(job, params = {}) {
     !job?.company ||
     !job?.description ||
     !job?.postedAt ||
-    !job?.expiresAt ||
     !job?.applyUrl
   ) {
     return null;
@@ -320,6 +394,14 @@ export function buildJobPostingJsonLd(job, params = {}) {
   });
   if (!exposureReport.ok) return null;
 
+  const locations = job.isRemote ? [] : jobPostingLocations(job.location);
+  const applicantLocation =
+    job.isRemote && !job.isWorldwide
+      ? jobApplicantLocations(job.location)
+      : undefined;
+  // Rich results need a verified worksite or a country eligible for remote work.
+  if (!locations.length && !applicantLocation) return null;
+
   const siteUrl = params.siteUrl || "https://heyclau.de";
   const url = absoluteSiteUrl(siteUrl, `/jobs/${job.slug}`);
   const baseSalary = parseJobCompensation(job.compensation);
@@ -327,6 +409,10 @@ export function buildJobPostingJsonLd(job, params = {}) {
     ? job.benefits.filter(Boolean).join("; ")
     : undefined;
   const description = buildJobPostingDescription(job);
+  const employmentType = String(job.type || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[-\s]+/g, "_");
 
   return {
     "@context": "https://schema.org",
@@ -335,29 +421,18 @@ export function buildJobPostingJsonLd(job, params = {}) {
     title: job.title,
     description,
     datePosted: job.postedAt,
-    validThrough: job.expiresAt,
-    employmentType: job.type,
+    validThrough: job.expiresAt || undefined,
+    employmentType: JOB_EMPLOYMENT_TYPES.has(employmentType)
+      ? employmentType
+      : undefined,
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,
       sameAs: job.companyUrl,
     },
     jobLocationType: job.isRemote ? "TELECOMMUTE" : undefined,
-    applicantLocationRequirements: job.isWorldwide
-      ? undefined
-      : {
-          "@type": "Country",
-          name: job.location || "United States",
-        },
-    jobLocation: job.isRemote
-      ? undefined
-      : {
-          "@type": "Place",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: job.location,
-          },
-        },
+    applicantLocationRequirements: applicantLocation,
+    jobLocation: locations.length > 1 ? locations : locations[0],
     baseSalary,
     jobBenefits: jobBenefits || undefined,
     url,

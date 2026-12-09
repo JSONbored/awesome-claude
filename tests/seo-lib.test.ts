@@ -43,7 +43,7 @@ function validJob(overrides: Record<string, unknown> = {}) {
     sourceUrl: "https://jobs.example/source",
     sourceCheckedAt: "2026-05-20",
     status: "active",
-    location: "San Francisco",
+    location: "San Francisco, CA",
     isRemote: false,
     isWorldwide: false,
     ...overrides,
@@ -445,54 +445,90 @@ describe("buildJobPostingJsonLd", () => {
     ).toBeNull();
   });
 
-  it("builds a remote worldwide job posting", () => {
+  it("builds a remote job posting with the verified applicant country", () => {
     const doc = buildJobPostingJsonLd(
       validJob({
         isRemote: true,
-        isWorldwide: true,
+        location: "Remote (US)",
         benefits: [],
         compensation: "",
       }),
     );
     expect(doc?.["@type"]).toBe("JobPosting");
     expect(doc?.jobLocationType).toBe("TELECOMMUTE");
-    expect(doc?.applicantLocationRequirements).toBeUndefined();
+    expect(doc?.applicantLocationRequirements).toEqual({
+      "@type": "Country",
+      name: "United States",
+    });
     expect(doc?.jobLocation).toBeUndefined();
     expect(doc?.baseSalary).toBeUndefined();
     expect(doc?.jobBenefits).toBeUndefined();
   });
 
   it("builds an onsite job posting with salary and benefits", () => {
-    const doc = buildJobPostingJsonLd(validJob());
+    const doc = buildJobPostingJsonLd(
+      validJob({ expiresAt: null, type: "Full-time" }),
+    );
     expect(doc?.hiringOrganization).toEqual({
       "@type": "Organization",
       name: "Acme",
       sameAs: "https://acme.example",
     });
     expect(doc?.jobLocationType).toBeUndefined();
-    expect(doc?.applicantLocationRequirements).toEqual({
-      "@type": "Country",
-      name: "San Francisco",
-    });
+    expect(doc?.applicantLocationRequirements).toBeUndefined();
     expect(doc?.jobLocation).toEqual({
       "@type": "Place",
       address: {
         "@type": "PostalAddress",
         addressLocality: "San Francisco",
+        addressRegion: "CA",
+        addressCountry: "US",
       },
     });
     expect(doc?.baseSalary?.value.minValue).toBe(100000);
     expect(doc?.jobBenefits).toBe("Health; Equity");
+    expect(doc?.validThrough).toBeUndefined();
+    expect(doc?.employmentType).toBe("FULL_TIME");
   });
 
-  it("defaults status to active and location to United States", () => {
+  it("does not invent locations when worksite or remote eligibility is unknown", () => {
+    expect(buildJobPostingJsonLd(validJob({ location: "" }))).toBeNull();
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "Remote (EMEA)", isRemote: true }),
+      ),
+    ).toBeNull();
+    expect(
+      buildJobPostingJsonLd(validJob({ isRemote: true, isWorldwide: true })),
+    ).toBeNull();
+  });
+
+  it("keeps individual worksites and an actual expiration when supplied", () => {
     const doc = buildJobPostingJsonLd(
-      validJob({ status: undefined, location: "", isRemote: false }),
+      validJob({
+        status: undefined,
+        location:
+          "San Francisco, CA / New York, NY (office attendance required)",
+        expiresAt: "2027-01-15",
+      }),
     );
-    expect(doc?.applicantLocationRequirements).toEqual({
-      "@type": "Country",
-      name: "United States",
-    });
+    expect(doc?.validThrough).toBe("2027-01-15");
+    expect(doc?.jobLocation).toMatchObject([
+      {
+        address: {
+          addressLocality: "San Francisco",
+          addressRegion: "CA",
+          addressCountry: "US",
+        },
+      },
+      {
+        address: {
+          addressLocality: "New York",
+          addressRegion: "NY",
+          addressCountry: "US",
+        },
+      },
+    ]);
   });
 });
 

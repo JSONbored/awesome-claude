@@ -34,11 +34,11 @@ import { safeErrorMessage } from "@/lib/safe-error-message-lib";
 const loadJobDetailData = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const { buildPublicJobsIndex, getJobBySlug, getJobs, toPublicJobListing } =
-      await import("@/lib/jobs");
+    const { buildPublicJobsIndex, getJobs, toPublicJobListing } = await import("@/lib/jobs");
     const { buildJobPostingJsonLd } = await import("@heyclaude/registry/seo");
     const { stringifyJsonLd } = await import("@/lib/json-ld");
-    const [job, jobs] = await Promise.all([getJobBySlug(data.slug), getJobs()]);
+    const jobs = await getJobs();
+    const job = jobs.find((item) => item.slug === data.slug);
     // Built from the raw job (has expiresAt/status); the builder returns null for missing
     // fields or non-active roles, so stale listings never get JobPosting markup. Stringified
     // here so the server fn returns a plain serializable string.
