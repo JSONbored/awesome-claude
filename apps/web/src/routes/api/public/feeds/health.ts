@@ -6,7 +6,6 @@
  */
 import { createApiFileRoute } from "@/lib/api/file-route";
 import { apiJson, createApiHandler } from "@/lib/api/router";
-import { allFeedHealth, origin } from "@/lib/feeds";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +14,7 @@ const CORS = {
 } as const;
 
 const GET = createApiHandler("publicFeeds.health", async ({ request }) => {
+  const { allFeedHealth, origin } = await import("@/lib/feeds");
   const feeds = await allFeedHealth(origin(request));
   const generatedAt = new Date().toISOString();
   return apiJson(

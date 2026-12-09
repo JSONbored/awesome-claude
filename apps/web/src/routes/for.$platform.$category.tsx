@@ -39,21 +39,30 @@ const intersection = cache((platform: string, category: string) =>
 );
 
 export const Route = createFileRoute("/for/$platform/$category")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     if (!PLATFORM_IDS.has(params.platform) || !CATEGORY_IDS.has(params.category as Category)) {
       throw notFound();
     }
     // Never generate a page for an empty (platform × category) intersection.
-    if (intersection(params.platform, params.category).length === 0) throw notFound();
+    const { search } = await import("@/data/search");
+    const entries = search({
+      platforms: [params.platform as Platform],
+      categories: [params.category as Category],
+    });
+    if (entries.length === 0) throw notFound();
     return {};
   },
-  head: ({ params }) => {
+  head: async ({ params }) => {
     if (!PLATFORM_IDS.has(params.platform) || !CATEGORY_IDS.has(params.category as Category)) {
       return { meta: [] };
     }
     const pLabel = PLATFORM_LABEL[params.platform as Platform];
     const cLabel = categoryLabels[params.category] ?? params.category;
-    const entries = intersection(params.platform, params.category);
+    const { search } = await import("@/data/search");
+    const entries = search({
+      platforms: [params.platform as Platform],
+      categories: [params.category as Category],
+    });
     if (entries.length === 0) return { meta: [] };
     const url = absoluteUrl(`/for/${params.platform}/${params.category}`);
     const title = `Claude ${cLabel} for ${pLabel} — HeyClaude`;

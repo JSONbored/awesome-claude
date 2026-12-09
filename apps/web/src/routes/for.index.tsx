@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PLATFORM_LABEL, type Platform } from "@/types/registry";
 import { ENTRIES } from "@/data/entries";
+import { lazyObject } from "@/lib/lazy-value";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { trackEvent } from "@/lib/analytics";
@@ -15,16 +16,17 @@ import { absoluteUrl } from "@/lib/seo";
 const PLATFORMS = Object.keys(PLATFORM_LABEL) as Platform[];
 
 // Per-platform entry counts via a single pass over the static registry, computed
-// once at module load — was one full search() (filter+sort) per platform on
+// once on first use — was one full search() (filter+sort) per platform on
 // every SSR render of /for.
-const PLATFORM_COUNTS = new Map<string, number>(PLATFORMS.map((p) => [p, 0]));
-for (const entry of ENTRIES) {
-  for (const platform of entry.platforms ?? []) {
-    if (PLATFORM_COUNTS.has(platform)) {
-      PLATFORM_COUNTS.set(platform, (PLATFORM_COUNTS.get(platform) ?? 0) + 1);
-    }
+const PLATFORM_COUNTS = lazyObject(() => {
+  const counts: Record<string, number> = Object.fromEntries(
+    PLATFORMS.map((platform) => [platform, 0]),
+  );
+  for (const entry of ENTRIES) {
+    for (const platform of entry.platforms ?? []) counts[platform] = (counts[platform] ?? 0) + 1;
   }
-}
+  return counts;
+});
 
 export const Route = createFileRoute("/for/")({
   head: () => {
@@ -84,12 +86,7 @@ function PlatformsIndex() {
               onClick={() =>
                 trackEvent(
                   platformIndexSelectAnalyticsEvent(),
-                  platformIndexSelectAnalyticsData(
-                    p,
-                    counts.get(p) ?? 0,
-                    rowIndex,
-                    PLATFORMS.length,
-                  ),
+                  platformIndexSelectAnalyticsData(p, counts[p] ?? 0, rowIndex, PLATFORMS.length),
                 )
               }
               className="group flex items-center justify-between rounded-xl border border-border bg-surface p-4 hover:bg-surface-2"
@@ -97,7 +94,7 @@ function PlatformsIndex() {
               <span className="font-display text-base font-semibold text-ink">
                 {PLATFORM_LABEL[p]}
               </span>
-              <span className="font-mono text-xs text-ink-subtle">{counts.get(p) ?? 0}</span>
+              <span className="font-mono text-xs text-ink-subtle">{counts[p] ?? 0}</span>
             </Link>
           );
         })}

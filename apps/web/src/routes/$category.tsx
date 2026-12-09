@@ -1,8 +1,7 @@
-import { cache } from "react";
+import { createServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CATEGORIES, type Category } from "@/types/registry";
-import { search } from "@/data/search";
 import {
   categoryLabels,
   categoryDescriptions,
@@ -40,27 +39,42 @@ import { ogImageMetaTags } from "@/lib/og-meta-lib";
 
 const categoryIds = new Set(CATEGORIES.map((c) => c.id));
 
-// Reuse the canonical registry ranking (recommendedScore) so hub order matches /browse.
-// Cached per render pass so head() and the component don't each re-run the search.
-const topEntriesFor = cache((id: string) => search({ categories: [id as Category] }));
+// Use the same ranking as Browse. Send only the cards, aggregates, and structured
+// data required by this hub rather than loading the full registry in the browser.
+const loadCategoryHub = createServerFn({ method: "GET" })
+  .validator((category: string) => {
+    if (!categoryIds.has(category as never)) throw notFound();
+    return category;
+  })
+  .handler(async ({ data: category }) => {
+    const { search } = await import("@/data/search");
+    const entries = search({ categories: [category as Category] });
+    const label = categoryLabels[category] ?? category;
+    const description =
+      categorySeoDescriptions[category] ??
+      categoryDescriptions[category] ??
+      `Browse ${entries.length} source-backed Claude ${label} in the HeyClaude directory.`;
+    return {
+      total: entries.length,
+      top: entries.slice(0, 24),
+      highlights: hubHighlights(entries),
+      stats: hubStats(entries),
+      installableCount: entries.filter((entry) => Boolean(entry.installCommand)).length,
+      description,
+      itemList: categoryItemListJsonLd(label, description, entries, absoluteUrl),
+    };
+  });
 
 export const Route = createFileRoute("/$category")({
-  loader: ({ params }) => {
-    if (!categoryIds.has(params.category as never)) throw notFound();
-    return {};
-  },
-  head: ({ params }) => {
+  loader: ({ params }) => loadCategoryHub({ data: params.category }),
+  head: ({ params, loaderData }) => {
     const id = params.category;
-    if (!categoryIds.has(id as never)) return { meta: [] };
+    if (!loaderData) return { meta: [] };
     const label = categoryLabels[id] ?? id;
     const path = `/${id}`;
     const url = absoluteUrl(path);
-    const entries = topEntriesFor(id);
     const title = `Claude ${label} — HeyClaude directory`;
-    const description =
-      categorySeoDescriptions[id] ??
-      categoryDescriptions[id] ??
-      `Browse ${entries.length} source-backed Claude ${label} in the HeyClaude directory.`;
+    const { description, itemList } = loaderData;
     const ogImage = ogImageUrl({
       title: `Claude ${label}`,
       eyebrow: label,
@@ -68,7 +82,6 @@ export const Route = createFileRoute("/$category")({
       accent: categoryAccent(id),
     });
 
-    const itemList = categoryItemListJsonLd(label, description, entries, absoluteUrl);
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: label, item: url },
@@ -133,24 +146,21 @@ export const Route = createFileRoute("/$category")({
 function CategoryHub() {
   const { category: id } = Route.useParams();
   const label = categoryLabels[id] ?? id;
-  const entries = topEntriesFor(id);
-  const top = entries.slice(0, 24);
+  const { total, top, highlights, stats, installableCount } = Route.useLoaderData() as Awaited<
+    ReturnType<typeof loadCategoryHub>
+  >;
   const quickstart = categoryQuickstarts[id] ?? [];
   const faqs = faqFor(id, label);
 
-  // Data-derived signals computed across the full category set.
-  const highlights = hubHighlights(entries);
-  const stats = hubStats(entries);
   // Extractable, citeable lead facts computed from the reviewed metadata.
   const sourcedPct = stats.find((s) => s.key === "sourced")?.pct;
   const safetyPct = stats.find((s) => s.key === "safety")?.pct;
-  const installableCount = entries.filter((e) => Boolean(e.installCommand)).length;
 
   return (
     <PageContainer>
       <PageHeader
         breadcrumbs={[{ label: "Directory", to: "/browse" }]}
-        eyebrow={`${entries.length} entries`}
+        eyebrow={`${total} entries`}
         title={`Claude ${label}`}
         description={categorySeoDescriptions[id] ?? categoryDescriptions[id]}
       />
@@ -167,7 +177,7 @@ function CategoryHub() {
                 onClick={() =>
                   trackEvent(
                     categoryHubBrowseAnalyticsEvent(),
-                    categoryHubBrowseAnalyticsData(id, entries.length),
+                    categoryHubBrowseAnalyticsData(id, total),
                   )
                 }
                 className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
@@ -194,7 +204,7 @@ function CategoryHub() {
 
       {sourcedPct !== undefined && (
         <p className="mt-6 max-w-3xl text-pretty text-sm text-ink-muted">
-          Of {entries.length} Claude {label.toLowerCase()} in the directory,{" "}
+          Of {total} Claude {label.toLowerCase()} in the directory,{" "}
           <strong className="font-medium text-ink">{sourcedPct}% are source-backed</strong>
           {safetyPct !== undefined ? <>, {safetyPct}% disclose safety notes</> : null}, and{" "}
           <strong className="font-medium text-ink">{installableCount}</strong> ship a one-line
@@ -221,7 +231,7 @@ function CategoryHub() {
             />
           ))}
         </div>
-        {entries.length > top.length && (
+        {total > top.length && (
           <div className="mt-5 text-right">
             {(() => {
               const destination = categoryHubSeeAllDestination(id);
@@ -233,12 +243,12 @@ function CategoryHub() {
                   onClick={() =>
                     trackEvent(
                       categoryHubSeeAllAnalyticsEvent(),
-                      categoryHubSeeAllAnalyticsData(id, entries.length),
+                      categoryHubSeeAllAnalyticsData(id, total),
                     )
                   }
                   className="story-link text-sm font-medium text-ink"
                 >
-                  See all {entries.length} {label} →
+                  See all {total} {label} →
                 </Link>
               );
             })()}
@@ -246,11 +256,11 @@ function CategoryHub() {
         )}
       </section>
 
-      <CategoryRankingTable entries={entries.slice(0, 12)} label={label} />
+      <CategoryRankingTable entries={top.slice(0, 12)} label={label} />
 
       <HubSignalStats
         stats={stats}
-        total={entries.length}
+        total={total}
         surface="category-hub"
         browseBase={{ category: id }}
       />

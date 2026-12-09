@@ -30,40 +30,43 @@ import { ogImageUrl } from "@/lib/og-image";
 const OG_IMAGE = ogImageUrl({ title: "Contributors", eyebrow: "HeyClaude" });
 
 export const Route = createFileRoute("/contributors/")({
-  head: () => ({
-    meta: [
-      { title: "Contributors — HeyClaude" },
-      { name: "description", content: "People whose submissions power the HeyClaude registry." },
-      { property: "og:title", content: "Contributors — HeyClaude" },
-      { property: "og:description", content: "Provenance is preserved on every entry." },
-      { property: "og:url", content: absoluteUrl("/contributors") },
-      {
-        property: "og:image",
-        content: OG_IMAGE,
-      },
-      { property: "og:image:type", content: "image/png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      {
-        name: "twitter:image",
-        content: OG_IMAGE,
-      },
-    ],
-    links: [{ rel: "canonical", href: absoluteUrl("/contributors") }],
-    scripts: [
-      breadcrumbScript([
-        { name: "Directory", path: "/browse" },
-        { name: "Contributors", path: "/contributors" },
-      ]),
-      itemListScript(
-        CONTRIBUTORS.map((c) => ({
-          name: c.name ?? c.slug,
-          path: `/contributors/${c.slug}`,
-        })),
-        { name: "HeyClaude contributors" },
-      ),
-    ],
-  }),
+  head: async () => {
+    const { CONTRIBUTORS } = await import("@/data/contributors");
+    return {
+      meta: [
+        { title: "Contributors — HeyClaude" },
+        { name: "description", content: "People whose submissions power the HeyClaude registry." },
+        { property: "og:title", content: "Contributors — HeyClaude" },
+        { property: "og:description", content: "Provenance is preserved on every entry." },
+        { property: "og:url", content: absoluteUrl("/contributors") },
+        {
+          property: "og:image",
+          content: OG_IMAGE,
+        },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        {
+          name: "twitter:image",
+          content: OG_IMAGE,
+        },
+      ],
+      links: [{ rel: "canonical", href: absoluteUrl("/contributors") }],
+      scripts: [
+        breadcrumbScript([
+          { name: "Directory", path: "/browse" },
+          { name: "Contributors", path: "/contributors" },
+        ]),
+        itemListScript(
+          CONTRIBUTORS.map((c) => ({
+            name: c.name ?? c.slug,
+            path: `/contributors/${c.slug}`,
+          })),
+          { name: "HeyClaude contributors" },
+        ),
+      ],
+    };
+  },
   component: ContributorsPage,
 });
 

@@ -1,4 +1,5 @@
 import { ENTRIES, entryByRef } from "./entries";
+import type { TrustSignalFilter } from "@/lib/trust-signal-filters";
 import { sameEntry } from "@/lib/entry-identity";
 import { expandedTokenCandidates } from "@/lib/search-query-aliases";
 import {
@@ -27,16 +28,7 @@ export interface SearchFilters {
   sort?: "popular" | "newest" | "title";
 }
 
-export const TRUST_SIGNAL_FILTERS = [
-  "safety-notes",
-  "privacy-notes",
-  "source-backed",
-  "trusted-package",
-  "reviewed",
-  "checksums",
-] as const;
-
-export type TrustSignalFilter = (typeof TRUST_SIGNAL_FILTERS)[number];
+export { TRUST_SIGNAL_FILTERS, type TrustSignalFilter } from "@/lib/trust-signal-filters";
 
 interface EntrySearchProfile {
   haystack: string;

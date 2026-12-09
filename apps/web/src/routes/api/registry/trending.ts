@@ -1,6 +1,5 @@
 import { createApiFileRoute } from "@/lib/api/file-route";
 
-import { ENTRIES } from "@/data/entries";
 import { registryTrendingQuerySchema } from "@/lib/api/contracts";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
 import { entryCommunityTarget, safeCommunitySignalCounts } from "@/lib/community-signals";
@@ -16,7 +15,7 @@ import { entryPlatforms, matchesPlatform } from "@/lib/registry-trending-platfor
 import { trendingReasonCodes } from "@/lib/trending-reason-codes-lib";
 import { safeVoteCounts } from "@/lib/votes";
 
-type Entry = (typeof ENTRIES)[number];
+import type { Entry } from "@/types/registry";
 
 const entryKey = (entry: Entry) => `${entry.category}:${entry.slug}`;
 const communityTarget = (entry: Entry) => entryCommunityTarget(entry.category, entry.slug);
@@ -45,7 +44,7 @@ async function readStates(entries: Entry[]) {
 
 export const GET = createApiHandler("registry.trending", async ({ request, query: parsed }) => {
   const { category, platform, limit } = parsed as InferApiQuery<typeof registryTrendingQuerySchema>;
-  const entries = ENTRIES;
+  const { ENTRIES: entries } = await import("@/data/entries");
   const scopedEntries = entries.filter(
     (entry) => (!category || entry.category === category) && matchesPlatform(entry, platform),
   );
