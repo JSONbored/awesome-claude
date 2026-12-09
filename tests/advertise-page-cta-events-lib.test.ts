@@ -22,6 +22,10 @@ describe("advertise page cta events lib", () => {
     expect(advertisePageSubmitAnalyticsEvent()).toBe(
       "advertise_page_submit_click",
     );
+    expect(advertisePageSubmitAnalyticsData("sponsored")).toEqual({
+      surface: ADVERTISE_PAGE_SURFACE,
+      planId: "sponsored",
+    });
     expect(advertisePageSubmitAnalyticsData("brief")).toEqual({
       surface: ADVERTISE_PAGE_SURFACE,
       planId: "brief",
