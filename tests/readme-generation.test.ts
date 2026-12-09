@@ -8,6 +8,10 @@ import { describe, expect, it } from "vitest";
 import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
+import {
+  hasReadmeSponsorExpired,
+  needsReadmeSponsorRemoval,
+} from "../scripts/lib/readme-sponsor.mjs";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 type ReadmeEntry = {
@@ -132,7 +136,7 @@ describe("generated README catalog", () => {
     }
   });
 
-  it("renders a labeled sponsor near the top with GitHub campaign attribution", () => {
+  it("renders the attributed sponsor and omits it once its window expires", () => {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-readme-"));
     try {
       const fixtureContent = path.join(fixture, "content");
@@ -145,21 +149,54 @@ describe("generated README catalog", () => {
         );
       }
       const entry = entries.find((item) => item.category === "mcp")!;
-      fs.writeFileSync(
-        path.join(fixtureContent, "data", "readme-sponsor.json"),
-        JSON.stringify({
-          campaign: "example-launch",
-          name: "Example",
-          entrySlug: entry.slug,
-        }),
+      const sponsorPath = path.join(
+        fixtureContent,
+        "data",
+        "readme-sponsor.json",
       );
+      const sponsor = {
+        campaign: "example-launch",
+        name: "Example",
+        entrySlug: entry.slug,
+        expiresAt: "2099-12-10T00:00:00Z",
+      };
+      fs.writeFileSync(sponsorPath, JSON.stringify(sponsor));
       const top = generateReadme(fixture).slice(0, 1000);
       expect(top).toContain(
         `**Sponsored by [Example](https://heyclau.de/entry/mcp/${entry.slug}?utm_source=github&utm_medium=sponsorship&utm_campaign=example-launch)**`,
       );
+      fs.writeFileSync(
+        sponsorPath,
+        JSON.stringify({
+          ...sponsor,
+          expiresAt: "2001-12-10T00:00:00.000Z",
+        }),
+      );
+      const expiredReadme = generateReadme(fixture);
+      expect(expiredReadme).not.toContain("**Sponsored by [");
+      expect(expiredReadme).toContain(
+        `https://heyclau.de/entry/mcp/${entry.slug})`,
+      );
     } finally {
       fs.rmSync(fixture, { recursive: true });
     }
+  });
+
+  it("schedules removal only when the UTC end has arrived and the sponsor is visible", () => {
+    const sponsor = { expiresAt: "2027-01-09T00:00:00Z" };
+    const end = Date.parse(sponsor.expiresAt);
+    const published =
+      "# Awesome Claude\n\n**Sponsored by [Example](https://heyclau.de/entry/mcp/example)**\n";
+
+    expect(needsReadmeSponsorRemoval(sponsor, published, end - 1)).toBe(false);
+    expect(needsReadmeSponsorRemoval(sponsor, published, end)).toBe(true);
+    expect(needsReadmeSponsorRemoval(sponsor, "# Awesome Claude", end)).toBe(
+      false,
+    );
+    expect(needsReadmeSponsorRemoval(null, published, end)).toBe(false);
+    expect(() =>
+      hasReadmeSponsorExpired({ expiresAt: "2027-02-31T00:00:00Z" }, end),
+    ).toThrow("expiresAt");
   });
 
   it("keeps machine-readable distribution links visible near the top", () => {
