@@ -210,7 +210,7 @@ const entryJsonLd = (e: Entry) =>
   });
 
 export const Route = createFileRoute("/entry/$category/$slug")({
-  loader: async ({ params }): Promise<{ entry: import("@/types/registry").Entry }> => {
+  loader: async ({ params }) => {
     // Consolidated/removed entries 301 to their surviving canonical page so the
     // old URL keeps its SEO signal instead of 404ing.
     const consolidated = getEntryRedirectTarget(params.category, params.slug);
@@ -227,25 +227,26 @@ export const Route = createFileRoute("/entry/$category/$slug")({
     }).catch(() => null);
     const entry = fullEntry ?? getEntry(params.category, params.slug);
     if (!entry) throw notFound();
-    return { entry };
+    // Keep the same date provenance as the sitemap without importing the
+    // registry snapshot in the route metadata callback.
+    const raw = REGISTRY_ENTRIES.find(
+      (item) => item.category === entry.category && item.slug === entry.slug,
+    );
+    return {
+      entry,
+      dates: {
+        contentUpdatedAt: raw?.contentUpdatedAt,
+        repoUpdatedAt: raw?.repoUpdatedAt,
+        verifiedAt: raw?.verifiedAt,
+      },
+    };
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [] };
     const e = loaderData.entry;
     const path = `/entry/${params.category}/${params.slug}`;
     const url = absoluteUrl(path);
-    // contentUpdatedAt/repoUpdatedAt live on the raw registry snapshot only
-    // (buildEntry drops them); look up the sibling the way sitemap.xml does
-    // so WebPage dateModified matches sitemap lastmod (#5675).
-    const raw = REGISTRY_ENTRIES.find(
-      (entry) => entry.category === e.category && entry.slug === e.slug,
-    );
-    const freshEntry = {
-      ...e,
-      contentUpdatedAt: raw?.contentUpdatedAt,
-      repoUpdatedAt: raw?.repoUpdatedAt,
-      verifiedAt: raw?.verifiedAt,
-    };
+    const freshEntry = { ...e, ...loaderData.dates };
     const ld = entryWebPageJsonLd(freshEntry, url);
     const modifiedTime = entryWebPageDateModified(freshEntry);
     const breadcrumbs = entryBreadcrumbJsonLd(e, url, absoluteUrl);

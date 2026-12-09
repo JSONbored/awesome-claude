@@ -31,19 +31,18 @@ export const Route = createFileRoute("/compare/$slug")({
     if (!comparison || !compareCuratedInteractivePageRenderable(comparison.refs, ENTRIES)) {
       throw notFound();
     }
-    return {};
-  },
-  head: ({ params }) => {
-    const comparison = getComparison(params.slug);
-    if (!comparison) return { meta: [] };
     const entries = compareCuratedResolvedEntries(comparison.refs, ENTRIES);
+    return { comparison, itemList: comparisonItemListJsonLd(comparison, entries, absoluteUrl) };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [] };
+    const { comparison, itemList } = loaderData;
     const url = absoluteUrl(`/compare/${comparison.slug}`);
     const ogImage = ogImageUrl({
       title: comparison.heading,
       eyebrow: "Compare",
       description: comparison.seoDescription,
     });
-    const itemList = comparisonItemListJsonLd(comparison, entries, absoluteUrl);
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: "Compare", item: absoluteUrl("/compare") },

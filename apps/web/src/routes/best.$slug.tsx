@@ -33,18 +33,18 @@ export const Route = createFileRoute("/best/$slug")({
   loader: ({ params }) => {
     const list = BEST_LISTS.find((b) => b.slug === params.slug);
     if (!list) throw notFound();
-    return { list };
+    const itemList = bestListItemListJsonLd(
+      list,
+      absoluteUrl,
+      (ref) => ENTRIES.find((e) => `${e.category}/${e.slug}` === ref)?.title ?? ref,
+    );
+    return { list, itemList };
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [] };
     const l = loaderData.list;
     const url = absoluteUrl(`/best/${params.slug}`);
     const ogImage = ogImageUrl({ title: l.title, eyebrow: "Best", description: l.seoDescription });
-    const ld = bestListItemListJsonLd(
-      l,
-      absoluteUrl,
-      (ref) => ENTRIES.find((e) => `${e.category}/${e.slug}` === ref)?.title ?? ref,
-    );
     return {
       meta: [
         { title: `${l.seoTitle} — HeyClaude` },
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/best/$slug")({
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
-        { type: "application/ld+json", children: stringifyJsonLd(ld) },
+        { type: "application/ld+json", children: stringifyJsonLd(loaderData.itemList) },
         breadcrumbScript([
           { name: "Directory", path: "/browse" },
           { name: "Best", path: "/best" },
