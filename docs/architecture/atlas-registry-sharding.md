@@ -38,12 +38,12 @@ The `entries[]` array is ~99% of the bytes; everything else is small.
 
 Four modules statically `import atlasRegistry from "@/generated/atlas-registry.json"`:
 
-| Importer                               | What it uses                                                            | Hot? |
-| -------------------------------------- | ----------------------------------------------------------------------- | ---- |
-| `apps/web/src/data/entries.ts`         | full `entries[]` → `ENTRIES`, `ENTRY_BY_REF`, best-lists, quality stats | yes  |
-| `apps/web/src/data/changelog.ts`       | `changelog[]` (25 items) + `generatedAt` scalar                         | no   |
-| `apps/web/src/routes/validators.tsx`   | `generatedAt` scalar only                                               | no   |
-| `apps/web/src/routes/sitemap[.]xml.ts` | `generatedAt` scalar only                                               | no   |
+| Importer                                   | What it uses                                                            | Hot? |
+| ------------------------------------------ | ----------------------------------------------------------------------- | ---- |
+| `apps/web/src/data/entries.ts`             | full `entries[]` → `ENTRIES`, `ENTRY_BY_REF`, best-lists, quality stats | yes  |
+| `apps/web/src/data/changelog.ts`           | `changelog[]` (25 items) + `generatedAt` scalar                         | no   |
+| `apps/web/src/routes/validators.index.tsx` | `generatedAt` scalar only                                               | no   |
+| `apps/web/src/routes/sitemap[.]xml.ts`     | `generatedAt` scalar only                                               | no   |
 
 `entries.ts` is the hot one: it builds `ENTRIES`, the `ENTRY_BY_REF` O(1) map,
 `BEST_LISTS`, `WEEKLY_BRIEF`, and `QUALITY_STATS` at module load. These feed the
@@ -147,7 +147,7 @@ store.
 Combine the cheap wins from A/B without a premature rewrite:
 
 1. **Now (cheap, low-risk): cut the cold importers off the blob.** Have
-   `changelog.ts`, `validators.tsx`, and `sitemap[.]xml.ts` import a tiny
+   `changelog.ts`, `validators.index.tsx`, and `sitemap[.]xml.ts` import a tiny
    `atlas-registry.meta.json` (`generatedAt` + the 25-item `changelog`) emitted
    by `build-content-index.mjs`, instead of the full registry. Removes ~3.6 MiB
    of inlined bytes from three chunks for near-zero effort and no async changes.

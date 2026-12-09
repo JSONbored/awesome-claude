@@ -192,15 +192,10 @@ function buildSkillSubmissionFields(params: {
   }) as Record<string, string>;
 }
 
-export function validateSkillPackageFiles(params: {
-  files: SkillPackageFile[];
-  githubUrl: string;
-  siteUrl?: string;
-  packageSha256?: string;
-}): SkillPackageValidation {
+function inspectFiles(files: SkillPackageFile[]) {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const normalizedFiles = params.files.map((file) => ({
+  const normalizedFiles = files.map((file) => ({
     ...file,
     path: normalizePackagePath(file.path),
   }));
@@ -270,23 +265,7 @@ export function validateSkillPackageFiles(params: {
     (file) => file.path.includes("/assets/") || file.path.startsWith("assets/"),
   );
   const slug = slugify(skillName || entrypoint.replace(/\/?SKILL\.md$/, ""));
-  const submissionFields = buildSkillSubmissionFields({
-    skillName,
-    description,
-    entrypoint,
-    slug: slug || "validated-skill",
-    skillText,
-    frontmatter,
-    fileCount: normalizedFiles.length,
-    packageSha256: params.packageSha256,
-  });
-  const submissionUrl = buildSubmissionUrl(
-    params.siteUrl || "https://heyclau.de",
-    submissionFields,
-  );
-  const prDraft = buildPrDraft(submissionFields);
-
-  return {
+  const report = {
     ok: errors.length === 0,
     entrypoint,
     skillName,
@@ -302,6 +281,39 @@ export function validateSkillPackageFiles(params: {
       { label: "Assets", value: hasAssets ? "Present" : "None" },
       { label: "Cursor adapter", value: slug ? "Can be generated" : "Blocked" },
     ],
+  };
+  return { report, skillText, frontmatter };
+}
+
+/** Review a package locally without building a submission link from its files. */
+export function inspectSkillPackageFiles(files: SkillPackageFile[]) {
+  return inspectFiles(files).report;
+}
+
+export function validateSkillPackageFiles(params: {
+  files: SkillPackageFile[];
+  githubUrl: string;
+  siteUrl?: string;
+  packageSha256?: string;
+}): SkillPackageValidation {
+  const { report, skillText, frontmatter } = inspectFiles(params.files);
+  const submissionFields = buildSkillSubmissionFields({
+    skillName: report.skillName,
+    description: report.description,
+    entrypoint: report.entrypoint,
+    slug: report.slug || "validated-skill",
+    skillText,
+    frontmatter,
+    fileCount: params.files.length,
+    packageSha256: params.packageSha256,
+  });
+  const submissionUrl = buildSubmissionUrl(
+    params.siteUrl || "https://heyclau.de",
+    submissionFields,
+  );
+  const prDraft = buildPrDraft(submissionFields);
+  return {
+    ...report,
     submissionFields,
     submissionUrl,
     prTitle: prDraft.prTitle,

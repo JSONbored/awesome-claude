@@ -55,7 +55,7 @@ import atlasRegistry from "@/generated/atlas-registry.meta.json";
 
 const VALIDATOR_TOOL_COUNT = 2;
 
-export const Route = createFileRoute("/validators")({
+export const Route = createFileRoute("/validators/")({
   head: () => ({
     meta: [
       { title: "Maintainer review coverage — HeyClaude" },
@@ -445,8 +445,8 @@ function ValidatorsPage() {
             [
               {
                 icon: FileJson,
-                title: "SKILL.md package",
-                blurb: "Frontmatter, package references, checksum facts, submission metadata.",
+                title: "Skill folder",
+                blurb: "SKILL.md frontmatter, package metadata, and local file references.",
                 toolId: "skill-package" as const,
               },
               {

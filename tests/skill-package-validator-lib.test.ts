@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { validateSkillPackageFiles } from "@/lib/skill-package-validator-lib";
+import {
+  inspectSkillPackageFiles,
+  validateSkillPackageFiles,
+} from "@/lib/skill-package-validator-lib";
 import type { SkillPackageFile } from "@/lib/skill-package-validator-lib";
 import { validateSubmission } from "@heyclaude/registry/submission";
 
@@ -33,6 +36,26 @@ description: ${description}
 ${body ? `\n\n${body}` : ""}
 `;
 }
+
+describe("browser-local skill package inspection", () => {
+  it("checks references without building a shareable draft containing local content", () => {
+    const report = inspectSkillPackageFiles([
+      skillFile("example/SKILL.md", {
+        text: validSkillMarkdown(
+          "Example",
+          VALID_DESCRIPTION,
+          "See [setup](references/setup.md).",
+        ),
+      }),
+    ]);
+    expect(report.entrypoint).toBe("example/SKILL.md");
+    expect(report.errors).toContain(
+      "Referenced resource is missing: references/setup.md",
+    );
+    expect(report).not.toHaveProperty("submissionUrl");
+    expect(report).not.toHaveProperty("prBody");
+  });
+});
 
 describe("skill-package-validator-lib validateSkillPackageFiles", () => {
   it("accepts a review-ready Agent Skill package shape", () => {

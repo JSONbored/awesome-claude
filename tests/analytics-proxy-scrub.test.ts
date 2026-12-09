@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import { POST } from "@/routes/u.api.send";
 
 import {
   joinAnalyticsUpstreamUrl,
@@ -57,11 +60,62 @@ describe("scrubSensitiveAnalyticsBody", () => {
     expect(paramValue(out.payload.url, "token")).toBe("[redacted]");
   });
 
+  it("removes sensitive referrer query values and keeps campaign attribution", () => {
+    const body = JSON.stringify({
+      payload: {
+        url: "/mcp?utm_source=github&utm_campaign=sponsor-preview",
+        referrer: "https://example.com/return?code=secret",
+      },
+    });
+    const { payload } = JSON.parse(scrubSensitiveAnalyticsBody(body));
+    expect(paramValue(payload.url, "utm_campaign")).toBe("sponsor-preview");
+    expect(paramValue(payload.referrer, "code")).toBe("[redacted]");
+  });
+
   it("returns the body unchanged for clean urls, non-JSON, or missing payload", () => {
     const clean = JSON.stringify({ payload: { url: "/x?q=1" } });
     expect(scrubSensitiveAnalyticsBody(clean)).toBe(clean);
     expect(scrubSensitiveAnalyticsBody("not json")).toBe("not json");
     const noPayload = JSON.stringify({ foo: 1 });
     expect(scrubSensitiveAnalyticsBody(noPayload)).toBe(noPayload);
+  });
+});
+
+describe("Umami collector proxy", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("forwards the browser's signed session cache to the configured origin", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(Response.json({ cache: "next.session.token" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const request = new Request("https://heyclau.de/u/api/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://heyclau.de",
+        "x-umami-cache": "existing.session.token",
+      },
+      body: JSON.stringify({ type: "event", payload: { url: "/mcp" } }),
+    });
+    const response = await runWithCloudflareRuntime(
+      request,
+      {
+        UMAMI_UPSTREAM_URL: "https://collector.example",
+        UMAMI_ALLOWED_UPSTREAM_ORIGINS: "https://collector.example",
+      },
+      null,
+      () => POST(request),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ cache: "next.session.token" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://collector.example/api/send",
+      expect.objectContaining({ redirect: "error" }),
+    );
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(new Headers(options.headers).get("x-umami-cache")).toBe(
+      "existing.session.token",
+    );
   });
 });

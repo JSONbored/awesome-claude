@@ -53,7 +53,7 @@ describe("classifyRegistryPath", () => {
   });
 
   it("classifies a validators path as validator", () => {
-    expect(classify("apps/web/src/routes/validators.tsx")?.kind).toBe(
+    expect(classify("apps/web/src/routes/validators.index.tsx")?.kind).toBe(
       "validator",
     );
   });

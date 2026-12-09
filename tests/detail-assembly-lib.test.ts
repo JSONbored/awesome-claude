@@ -110,12 +110,13 @@ describe("detail-assembly-lib renderMarkdown", () => {
     expect(blocked).not.toContain('src="http://cdn.example.com/a.png"');
   });
 
-  it("renders headings, lists, and inline code", async () => {
+  it("nests an entry's own headings below the dossier title", async () => {
     const html = await renderMarkdown(
-      "# Title\n\n- one\n- two\n\nUse `npm test`.",
+      "# Title\n\n## Setup\n\n- one\n- two\n\nUse `npm test`.",
     );
-    expect(html).toContain("<h1");
-    expect(html).toContain("Title");
+    expect(html).not.toContain("<h1");
+    expect(html).toContain("<h2>Title</h2>");
+    expect(html).toContain("<h3>Setup</h3>");
     expect(html).toContain("<ul");
     expect(html).toContain("<code");
     expect(html).toContain("npm test");
