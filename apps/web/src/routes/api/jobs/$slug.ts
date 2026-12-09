@@ -4,6 +4,7 @@ import { publicJobParamsSchema } from "@/lib/api/contracts";
 import { apiError, createApiHandler, type InferApiParams } from "@/lib/api/router";
 import { cachedJsonResponse } from "@/lib/http-cache";
 import { buildPublicJobsIndex, getJobs, toPublicJobListing } from "@/lib/jobs";
+import { paidJobsCacheControl } from "@/lib/jobs-utils-lib";
 
 export const GET = createApiHandler("jobs.detail", async ({ request, params, requestId }) => {
   const { slug } = params as InferApiParams<typeof publicJobParamsSchema>;
@@ -35,7 +36,9 @@ export const GET = createApiHandler("jobs.detail", async ({ request, params, req
     },
     {
       headers: {
-        "cache-control": "public, max-age=60, stale-while-revalidate=300",
+        "cache-control":
+          paidJobsCacheControl([entry, ...related]) ??
+          "public, max-age=60, stale-while-revalidate=300",
       },
     },
   );

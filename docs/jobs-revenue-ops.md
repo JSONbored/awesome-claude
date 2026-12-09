@@ -38,8 +38,10 @@ public source/depth gate is kept out of the jobs index, sitemap, and
    target kind `job`, the job slug as its target key, the matching tier, the
    provider and stable settlement reference, and its UTC start and end. Repeat
    confirmations refer to the same placement. Activate the placement, then the
-   reviewed job. Verify the paid label, expiry,
-   and employer apply link. Use the
+   reviewed job. Verify the paid label, expiry, and employer apply link.
+   The public expiry is the earlier of the employer's closing date and the
+   settled placement end. Responses containing a paid listing bypass caches
+   so a withdrawal takes effect on the next request. Use the
    [apply click query](umami-ops-runbook.md#campaign-reporting) for reporting.
 7. Let the scheduled source checker run daily while listings are active. Use a
    manual dry run before applying risky bulk changes.

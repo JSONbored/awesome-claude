@@ -12,6 +12,7 @@ export {
   relativePosted,
   isFresh,
   jobPlacementLabel,
+  paidJobsCacheControl,
   compensationSortValue,
   sortJobs,
   pickDailySpotlight,

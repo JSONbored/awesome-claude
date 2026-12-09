@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
 import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
+import type { D1DatabaseLike } from "@/lib/db";
+import { queryActiveJobs } from "@/lib/jobs";
 import {
   MCP_SPONSOR_QUERY,
   selectMcpSponsor,
@@ -28,15 +30,8 @@ const expiresAt = "2027-01-09T00:00:00.000Z";
 
 let db: DatabaseSync;
 
-beforeEach(() => {
-  db = new DatabaseSync(":memory:");
-  for (const migration of [
-    "0003_commercial_leads.sql",
-    "0011_sponsor_creative.sql",
-    "0013_listing_lead_delivery_receipts.sql",
-    "0015_mcp_sponsor_booking_windows.sql",
-    "0016_commercial_receipt_identity.sql",
-  ]) {
+function applyMigrations(migrations: string[]) {
+  for (const migration of migrations) {
     db.exec(
       readFileSync(
         new URL(`../apps/web/migrations/${migration}`, import.meta.url),
@@ -44,6 +39,17 @@ beforeEach(() => {
       ),
     );
   }
+}
+
+beforeEach(() => {
+  db = new DatabaseSync(":memory:");
+  applyMigrations([
+    "0003_commercial_leads.sql",
+    "0011_sponsor_creative.sql",
+    "0013_listing_lead_delivery_receipts.sql",
+    "0015_mcp_sponsor_booking_windows.sql",
+    "0016_commercial_receipt_identity.sql",
+  ]);
   sendEmail.mockReset().mockResolvedValue({ accepted: false });
   sendDiscord
     .mockReset()
@@ -51,6 +57,31 @@ beforeEach(() => {
 });
 
 afterEach(() => db.close());
+
+function sqliteSiteDb(): D1DatabaseLike {
+  return {
+    prepare: (sql) => ({
+      bind: (...values) => {
+        const statement = db.prepare(sql);
+        const bindings = Object.fromEntries(
+          values.map((value, index) => [
+            `?${index + 1}`,
+            value as SQLInputValue,
+          ]),
+        );
+        return {
+          first: async <T>() =>
+            (statement.get(bindings) as T | undefined) ?? null,
+          run: async () => ({
+            success: true,
+            meta: { changes: Number(statement.run(bindings).changes) },
+          }),
+          all: async <T>() => ({ results: statement.all(bindings) as T[] }),
+        };
+      },
+    }),
+  };
+}
 
 function insertSponsor(
   target: string,
@@ -119,6 +150,56 @@ describe("paid placement visibility", () => {
       "UPDATE commercial_placements SET expires_at = datetime('now', '-1 second')",
     ).run();
     expect(publicJobs()).toEqual(["community-role"]);
+  });
+
+  it("uses the earlier of the settled placement end and the employer closing date", async () => {
+    applyMigrations([
+      "0002_jobs.sql",
+      "0006_jobs_curation_and_claims.sql",
+      "0007_jobs_admin_indexes.sql",
+      "0008_jobs_compensation_metadata.sql",
+    ]);
+    const expiresIn = (days: number) =>
+      new Date(Date.now() + days * 86_400_000).toISOString();
+    const roleEnd = expiresIn(45);
+    const placementEnd = expiresIn(30);
+    db.prepare(
+      `INSERT INTO jobs_listings (
+      slug, title, company_name, summary, description_md, apply_url, source_url,
+      source_checked_at, employment_type, compensation_summary, responsibilities_json,
+      requirements_json, benefits_json, posted_at, expires_at, status, tier
+    ) VALUES (
+      'featured-role', 'Agent Infrastructure Engineer', 'Example Co',
+      'Build Claude-native developer workflows for teams shipping production AI systems across their application and integration platforms.',
+      'Design and operate production developer workflows built around Claude and the Model Context Protocol. Partner with product teams to design connectors, verify that integrations work across supported platforms, document security and privacy decisions, and own the reliability of the release after it goes live.',
+      'https://example.com/role', 'https://example.com/role', CURRENT_TIMESTAMP,
+      'Full-time', '$150k–$190k',
+      '["Build connectors","Test client support","Maintain production releases"]',
+      '["Backend development","Technical writing","LLM experience"]',
+      '["Remote work","Health coverage"]', date('now'), ?, 'active', 'featured'
+    )`,
+    ).run(roleEnd);
+    db.prepare(
+      `INSERT INTO commercial_placements
+      (target_kind,target_key,tier,status,checkout_provider,checkout_ref,starts_at,expires_at)
+      VALUES ('job','featured-role','featured','active','manual','paid-invoice',
+        datetime('now','-1 day'),?)`,
+    ).run(placementEnd);
+
+    expect(await queryActiveJobs(sqliteSiteDb())).toMatchObject([
+      { slug: "featured-role", expiresAt: placementEnd },
+    ]);
+    const earlierEmployerEnd = expiresIn(15);
+    db.prepare("UPDATE jobs_listings SET expires_at = ?").run(
+      earlierEmployerEnd,
+    );
+    expect(await queryActiveJobs(sqliteSiteDb())).toMatchObject([
+      { slug: "featured-role", expiresAt: earlierEmployerEnd },
+    ]);
+    db.prepare(
+      "UPDATE commercial_placements SET expires_at = datetime('now','-1 second')",
+    ).run();
+    expect(await queryActiveJobs(sqliteSiteDb())).toEqual([]);
   });
 });
 
@@ -254,38 +335,10 @@ async function submitLead(websiteUrl: string) {
       websiteUrl,
     }),
   });
-  const siteDb = {
-    prepare: (sql: string) => ({
-      bind: (...values: SQLInputValue[]) => ({
-        first: async () =>
-          db
-            .prepare(sql)
-            .get(
-              Object.fromEntries(
-                values.map((value, index) => [`?${index + 1}`, value]),
-              ),
-            ) ?? null,
-        run: async () => ({
-          success: true,
-          meta: {
-            changes: Number(
-              db
-                .prepare(sql)
-                .run(
-                  Object.fromEntries(
-                    values.map((value, index) => [`?${index + 1}`, value]),
-                  ),
-                ).changes,
-            ),
-          },
-        }),
-      }),
-    }),
-  };
   return runWithCloudflareRuntime(
     request,
     {
-      SITE_DB: siteDb,
+      SITE_DB: sqliteSiteDb(),
       RESEND_API_KEY: "test",
       DISCORD_WEBHOOK_URL: "https://example.com/hook",
     },

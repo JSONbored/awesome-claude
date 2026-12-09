@@ -6,7 +6,7 @@
  * surface is unchanged for routes and sibling modules.
  */
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
-import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
+import { CURRENT_JOB_PLACEMENT_FOR_LISTING_SQL } from "@/lib/commercial-placement-sql";
 import { validateJobPublicExposure } from "@heyclaude/registry/commercial";
 
 import {
@@ -58,8 +58,8 @@ export async function queryActiveJobs(db: D1DatabaseLike): Promise<JobListing[]>
         responsibilities_json,
         requirements_json,
         apply_url,
-        tier,
-        status,
+        jobs_listings.tier,
+        jobs_listings.status,
         source,
         source_kind,
         source_url,
@@ -68,24 +68,35 @@ export async function queryActiveJobs(db: D1DatabaseLike): Promise<JobListing[]>
         source_checked_at,
         stale_check_count,
         curation_note,
-        paid_placement_expires_at,
+        placement.expires_at AS paid_placement_expires_at,
         claimed_employer,
         posted_by_email,
-        expires_at,
+        CASE
+          WHEN placement.expires_at IS NOT NULL AND (
+            jobs_listings.expires_at IS NULL
+            OR julianday(placement.expires_at) < julianday(jobs_listings.expires_at)
+          ) THEN placement.expires_at
+          ELSE jobs_listings.expires_at
+        END AS expires_at,
         is_remote,
         is_worldwide
       FROM jobs_listings
-      WHERE status = 'active'
-        AND ${JOB_PUBLIC_PAYMENT_GATE_SQL}
-        AND (expires_at IS NULL OR datetime(expires_at) > datetime('now'))
+      LEFT JOIN commercial_placements AS placement
+        ON ${CURRENT_JOB_PLACEMENT_FOR_LISTING_SQL}
+      WHERE jobs_listings.status = 'active'
+        AND (jobs_listings.tier = 'free' OR placement.id IS NOT NULL)
+        AND (
+          jobs_listings.expires_at IS NULL
+          OR datetime(jobs_listings.expires_at) > datetime('now')
+        )
       ORDER BY
-        CASE tier
+        CASE jobs_listings.tier
           WHEN 'sponsored' THEN 3
           WHEN 'featured' THEN 2
           ELSE 1
         END DESC,
         datetime(posted_at) DESC,
-        datetime(created_at) DESC`,
+        datetime(jobs_listings.created_at) DESC`,
     )
     .bind()
     .all<JobListingRow>();

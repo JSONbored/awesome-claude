@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import {
   companyTint,
   jobPlacementLabel,
+  paidJobsCacheControl,
   monogram,
   relativePosted,
   sortJobs,
@@ -76,6 +77,11 @@ export const Route = createFileRoute("/jobs/$slug")({
         .slice(0, 4),
       jobPostingLd: data.jobPostingLd,
     };
+  },
+  headers: ({ loaderData }) => {
+    if (!loaderData) return;
+    const cacheControl = paidJobsCacheControl([loaderData.job, ...loaderData.related]);
+    if (cacheControl) return { "cache-control": cacheControl };
   },
   head: ({ params, loaderData }) => {
     const job = loaderData?.job;
