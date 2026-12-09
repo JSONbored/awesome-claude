@@ -1,0 +1,151 @@
+---
+title: edu-role-play
+slug: edu-role-play
+category: skills
+description: >-
+  An MIT-licensed Agent Skill and CLI that turns a plain-language prompt into
+  an AI role-play training activity with a persona, objectives, and a scored
+  rubric, bundled as one self-contained HTML file or a SCORM 1.2 package.
+cardDescription: >-
+  Build learner-vs-AI-character practice drills (sales calls, customer
+  de-escalation, compliance interviews) that score the conversation.
+seoTitle: edu-role-play AI Role-Play Training Skill for Claude Code
+seoDescription: >-
+  Create AI role-play training activities with a persona, objectives, and
+  rubric scoring from one prompt, then ship them as self-contained HTML or
+  SCORM 1.2 for any LMS.
+author: Mini Course Generator
+authorProfileUrl: "https://github.com/minicoursegenerator"
+submittedBy: eren-commits
+submittedByUrl: "https://github.com/eren-commits"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+repoUrl: "https://github.com/minicoursegenerator/edu-role-play"
+documentationUrl: "https://github.com/minicoursegenerator/edu-role-play#readme"
+downloadUrl: "https://github.com/minicoursegenerator/edu-role-play/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add minicoursegenerator/edu-role-play"
+usageSnippet: >-
+  Install the skill, then ask your agent: "Using /edu-role-play, create a
+  role-play where a sales rep pitches our CRM to a skeptical VP of
+  Operations." The agent writes the composition, lints it, and bundles it
+  into one HTML file you can open, host, or export as SCORM 1.2.
+copySnippet: |-
+  npx skills add minicoursegenerator/edu-role-play
+
+  # CLI the skill drives (Node.js 18+):
+  npx edu-role-play init my-roleplay --archetype skeptical-buyer
+  npx edu-role-play lint my-roleplay.erp
+  npx edu-role-play bundle my-roleplay.erp
+  npx edu-role-play scorm my-roleplay.erp
+
+  # Before sharing with learners, deploy your own inference proxy:
+  npx edu-role-play deploy-proxy
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-12-08"
+retrievalSources:
+  - "https://github.com/minicoursegenerator/edu-role-play"
+  - "https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/README.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/skills/edu-role-play/SKILL.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/docs/sharing.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/packages/proxy-worker/src/index.ts"
+  - "https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Node.js 18 or newer for the `edu-role-play` CLI (published on npm)."
+  - "For sharing with learners: a Cloudflare account to deploy your own inference proxy Worker (the free tier works with Workers AI)."
+  - "Optional: an Anthropic or OpenAI API key, stored as a Worker secret, for higher-quality role-play models."
+safetyNotes:
+  - "The agent runs the `edu-role-play` CLI through npx, which downloads the package from npm, and writes composition and bundle files into your project."
+  - "`deploy-proxy` runs `wrangler deploy` against your Cloudflare account and stores your provider key as a Worker secret. It writes the proxy URL to `~/.edu-role-play/config.json`."
+  - "Bundled role-plays make network requests: each chat turn and the end-of-session scoring call POST to the configured proxy, which calls Workers AI, Anthropic, or OpenAI. The HTML needs an internet connection."
+  - "The Worker has per-IP rate limiting and open CORS so bundles work from any host. Watch your provider usage if you share a bundle widely."
+privacyNotes:
+  - "Learner chat messages and the full transcript leave the browser: they go to the proxy and then to the model provider it is configured for. Tell learners not to enter personal or confidential data in role-plays."
+  - "Until you deploy your own proxy, bundles use the maintainer's shared, rate-limited public proxy, so transcripts pass through infrastructure operated by Mini Course Generator. Deploy your own Worker before sharing with real learners."
+  - "API keys stay in your Cloudflare account as Worker secrets and are never embedded in the HTML. The proxy code does not log request bodies."
+  - "When exported as SCORM 1.2, the score and completion are reported to your LMS."
+tags:
+  - agent-skills
+  - role-play
+  - training
+  - e-learning
+  - scorm
+  - claude-code
+  - education
+keywords:
+  - AI role-play training skill
+  - sales role-play simulation
+  - customer de-escalation practice
+  - compliance scenario training
+  - rubric scoring conversation
+  - SCORM role-play
+readingTime: 5
+difficultyScore: 55
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# edu-role-play
+
+`minicoursegenerator/edu-role-play` is a free, MIT-licensed Agent Skill and
+CLI for learner-vs-AI-character practice: sales pitches, customer
+de-escalation, compliance interviews, manager feedback, clinical intake.
+You describe the scenario; the agent writes a composition with a persona,
+a scenario, observable objectives, a weighted rubric, and a turn or time
+limit, then bundles it into one self-contained HTML file.
+
+In the browser the bundled runtime keeps the persona in character, tracks
+objectives turn by turn, and scores the transcript against the rubric at
+the end, normalized to 0 to 100. `npx edu-role-play scorm` wraps the same
+bundle as a SCORM 1.2 package for an LMS.
+
+## Knowledge Freshness
+
+The CLI is published on npm and released often. Prefer the live
+`SKILL.md`, README, and `docs/` over any cached summary, including this one.
+
+## Retrieval Sources
+
+The repository, README, skill file, sharing guide, proxy source, and
+license were read from the public `minicoursegenerator/edu-role-play`
+repository on **2026-12-08**:
+
+- https://github.com/minicoursegenerator/edu-role-play
+- https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/skills/edu-role-play/SKILL.md
+- https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/docs/sharing.md
+- https://raw.githubusercontent.com/minicoursegenerator/edu-role-play/main/LICENSE
+
+## Core Workflow
+
+1. Install the skill and describe the role-play in plain language, or
+   point the agent at a playbook to turn into one.
+2. The agent scaffolds a composition, often from an archetype such as
+   `skeptical-buyer` or `difficult-customer`.
+3. `lint` checks the pedagogical rules: observable objectives, one rubric
+   criterion per objective, weights in range, a termination rule.
+4. `bundle` inlines the runtime into one HTML file; `scorm` packages it
+   for an LMS.
+5. Deploy your own proxy with `deploy-proxy` before sharing with learners.
+
+## Production Rules
+
+- Write objectives with observable verbs so they can be detected and
+  scored.
+- Run a dry session and tune rubric weights before rollout.
+- Use your own proxy and provider key for real learners, not the shared
+  public proxy.
+- Keep personal and confidential data out of scenarios and learner input.
+
+## Capability Scope
+
+It builds and runs conversational practice activities. It is not a
+general chatbot or an LMS, and there is no account to create. Scoring is
+done by the model against your rubric, so treat scores as coaching
+feedback rather than formal assessment.
