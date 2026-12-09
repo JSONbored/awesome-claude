@@ -157,7 +157,7 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
       severity: entry.packageVerified ? "ok" : "warning",
       label: entry.packageVerified ? "Package verified" : "Package not verified",
       detail: entry.packageVerified
-        ? "Published package matches the source repository."
+        ? "Maintainers checked package metadata and the source path for this release."
         : "Published package was not cross-checked against the source repo.",
       docHref: "/quality#integrity",
     });
