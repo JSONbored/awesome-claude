@@ -296,6 +296,7 @@ describe("SEO JSON-LD policy", () => {
           "Comfort with LLM developer tooling",
         ],
         isRemote: true,
+        location: "Remote (US)",
       },
       { siteUrl: "https://heyclau.de" },
     );
@@ -355,6 +356,7 @@ describe("SEO JSON-LD policy", () => {
       applyUrl: "https://example.com/jobs/ai-engineer",
       sourceUrl: "https://example.com/jobs/ai-engineer",
       sourceCheckedAt: "2026-04-26",
+      location: "San Francisco, CA",
     };
     // An active job with the same payload still emits.
     expect(
@@ -391,6 +393,7 @@ describe("SEO JSON-LD policy", () => {
           sourceUrl: "https://example.com/jobs/ai-engineer",
           sourceCheckedAt: "2026-04-26",
           isRemote: true,
+          location: "Remote (US)",
           compensation,
         },
         { siteUrl: "https://heyclau.de" },
