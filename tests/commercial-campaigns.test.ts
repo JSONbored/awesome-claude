@@ -35,6 +35,7 @@ beforeEach(() => {
     "0011_sponsor_creative.sql",
     "0013_listing_lead_delivery_receipts.sql",
     "0015_mcp_sponsor_booking_windows.sql",
+    "0016_commercial_receipt_identity.sql",
   ]) {
     db.exec(
       readFileSync(
@@ -55,6 +56,7 @@ function insertSponsor(
   target: string,
   options: {
     url?: string;
+    provider?: string;
     receipt?: string | null;
     starts?: string;
     expires?: string;
@@ -62,7 +64,8 @@ function insertSponsor(
 ) {
   const {
     url = "https://example.com/product",
-    receipt = "example-invoice",
+    provider = "manual",
+    receipt = `example-invoice:${target}`,
     starts = startsAt,
     expires = expiresAt,
   } = options;
@@ -70,8 +73,8 @@ function insertSponsor(
     `INSERT INTO commercial_placements
      (target_kind, target_key, tier, status, disclosure, starts_at, expires_at,
       campaign_slug, sponsor_name, sponsor_description, sponsor_url, checkout_provider, checkout_ref)
-     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, 'manual', ?)`,
-  ).run(target, starts, expires, "example-launch", url, receipt);
+     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, ?, ?)`,
+  ).run(target, starts, expires, "example-launch", url, provider, receipt);
 }
 
 function activeSponsor(at: string) {
@@ -116,6 +119,53 @@ describe("paid placement visibility", () => {
       "UPDATE commercial_placements SET expires_at = datetime('now', '-1 second')",
     ).run();
     expect(publicJobs()).toEqual(["community-role"]);
+  });
+});
+
+describe("commercial settlement identity", () => {
+  it("reserves a receipt even after the original placement is archived", () => {
+    insertSponsor("mcp:example", {
+      provider: "Stripe",
+      receipt: " in_Example ",
+    });
+    db.prepare("UPDATE commercial_placements SET status = 'archived'").run();
+
+    expect(() =>
+      insertSponsor("mcp:other", {
+        provider: " stripe ",
+        receipt: "in_Example",
+        starts: expiresAt,
+        expires: "2027-02-08T00:00:00Z",
+      }),
+    ).toThrow(/UNIQUE.*receipt_identity/);
+    expect(
+      db.prepare("SELECT count(*) AS count FROM commercial_placements").get()
+        ?.count,
+    ).toBe(1);
+    expect(activeSponsor(expiresAt)).toBeNull();
+  });
+
+  it("rejects assigning a previously used receipt to a ready job placement", () => {
+    insertSponsor("mcp:example", { receipt: "paid-order" });
+    db.exec(`
+      INSERT INTO commercial_placements
+        (target_kind, target_key, tier, status, checkout_provider)
+      VALUES ('job', 'ready-job', 'featured', 'approved', 'manual');
+    `);
+    const settle = db.prepare(`
+      UPDATE commercial_placements
+      SET checkout_ref = ?, status = 'active' WHERE target_key = 'ready-job'
+    `);
+
+    expect(() => settle.run("paid-order")).toThrow(/UNIQUE.*receipt_identity/);
+    expect(
+      db
+        .prepare(
+          "SELECT status, checkout_ref FROM commercial_placements WHERE target_key = 'ready-job'",
+        )
+        .get(),
+    ).toEqual({ status: "approved", checkout_ref: null });
+    expect(settle.run("different-order").changes).toBe(1);
   });
 });
 
