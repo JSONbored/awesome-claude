@@ -3,12 +3,12 @@ title: StructMint Automation MCP Server for Claude
 slug: structmint-automation-mcp
 category: mcp
 description: >-
-  MCP server providing 8 document, OCR, audio transcription, media optimization, Google Sheets sync, dataset deduplication, and Lighthouse Core Web Vitals tools via remote Streamable HTTP or local stdio.
+  Preview supplier and SKU matches in CSV with a local MCP tool. Eight optional Apify tools handle PDF, OCR, audio, media, Sheets, dataset merges, and web audits.
 cardDescription: >-
-  Run PDF table diffs, scanned OCR, Whisper audio RAG, WebP bulk media, Google Sheets sync, dataset dedupe, and Lighthouse audits from Claude.
+  Preview CSV matching keys through local MCP without an Apify account. Optional Actor tools use Apify credits.
 seoTitle: StructMint Automation MCP Server for Claude
 seoDescription: >-
-  Connect Claude to StructMint MCP via Streamable HTTP or local stdio for PDF table extraction, scanned OCR, Whisper transcription, Google Sheets sync, and CWV audits.
+  Preview CSV match groups in Claude with local StructMint MCP. Connect to Apify separately for optional PDF, audio, media, Sheets, and dataset runs.
 author: StructMint
 authorProfileUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
 submittedBy: stqnbapxao-source
@@ -16,19 +16,23 @@ submittedByUrl: "https://github.com/stqnbapxao-source"
 dateAdded: "2026-12-07"
 submittedAt: "2026-12-07"
 repoUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit"
-documentationUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit#try-a-sample-or-use-your-own-data"
+documentationUrl: "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit#option-b--one-command-zero-dependency-npx-claude-desktop-cursor--vs-code"
 websiteUrl: "https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/"
 installable: true
 installCommand: >-
-  claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
+  claude mcp add --transport stdio structmint -- npx -y --ignore-scripts https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz
 usageSnippet: >-
-  Inspect the Dataset Merger schema without a token, then use the browser preview to compare matching by SKU alone with matching by supplier and SKU. Actor runs are optional and charge the caller’s Apify account.
+  Call structmint_catalog_preview with three supplier CSV rows and the keys Supplier and sku. It returns two expected output rows and the repeated North / 00105 key locally.
 copySnippet: |-
   {
     "mcpServers": {
       "structmint": {
-        "type": "http",
-        "url": "https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp"
+        "command": "npx",
+        "args": [
+          "-y",
+          "--ignore-scripts",
+          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
+        ]
       }
     }
   }
@@ -40,7 +44,7 @@ configSnippet: |-
         "args": [
           "-y",
           "--ignore-scripts",
-          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/79d3cbb429b11b6d0d826191e2212998a30e8914.tar.gz"
+          "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
         ]
       }
     }
@@ -49,15 +53,15 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "An MCP client supporting Streamable HTTP or local stdio (Claude Code, Claude Desktop, Cursor, Cline, or VS Code)."
-  - "No credentials required for tool discovery (`initialize` / `tools/list`). Use an Apify API token (`APIFY_TOKEN`) for optional Actor execution or inspection of saved runs."
+  - "For the default local stdio setup, install Node.js and npm. The preview needs no account or token. Use APIFY_TOKEN for optional Actor execution or saved run reads."
 safetyNotes:
-  - "Tool discovery (`initialize` / `tools/list`) is completely free and unauthenticated; `structmint_read_run` on local stdio inspects existing runs read-only without launching new billed runs."
-  - "Calling any of the 8 Actor launch tools runs pay-per-event Apify Actors that spend credits from your Apify account (covered within Apify's free $5/month starter tier for `$0.01`-capped samples, always gated by `maxTotalChargeUsd`)."
+  - "structmint_catalog_preview reads pasted CSV inside the stdio process. It returns match counts and key groups without making network requests or starting an Actor."
+  - "The optional Actor tools spend Apify account credits. Check maxTotalChargeUsd and the selected input before starting a run."
   - "`structmint_sync_google_sheets` in `replace` mode overwrites target worksheet ranges; default to `import` or `upsert` on a copied test tab and require explicit confirmation before writing."
   - "When passing Google Service Account credentials, Apps Script URLs, BYOK STT keys, or R2/S3 credentials, prefer local stdio so secrets stay between your machine and Apify rather than transiting the hosted Worker."
 privacyNotes:
   - "For hosted execution, the Cloudflare Worker receives your Apify token in the Authorization header and forwards it to Apify. A Sheets service account key sent as a tool argument also passes through the Worker and becomes input to the Apify Actor."
-  - "Local stdio sends authenticated requests from your machine directly to Apify. Apify still receives any Google credential or other secret included in Actor input."
+  - "Local stdio keeps the CSV preview in the local process. Optional authenticated Actor calls go directly to Apify, which receives any Google credential supplied as Actor input."
   - "No local filesystem paths are read; Actors accept public HTTPS URLs or supported inline JSON payloads, and Watch Mode diffs remain in Apify Key-Value Stores inside your own Apify account."
 tags:
   - automation
@@ -81,13 +85,20 @@ robotsFollow: true
 
 ## Overview
 
-StructMint provides an MIT-licensed Model Context Protocol (MCP) server (listed in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)) exposing 8 data-extraction and automation tools backed by Apify cloud Actors plus a read-only run recovery tool on stdio (`structmint_read_run`).
+StructMint provides an MIT-licensed Model Context Protocol (MCP) server (listed in the Official MCP Registry as `io.github.stqnbapxao-source/structmint-media-pdf-mcp` and open-sourced at [github.com/stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)). The default stdio connector previews catalog match keys locally. Optional tools run eight Apify Actors or read saved runs with `structmint_read_run`.
 
 ## Free Default Workflow
 
-1. Connect with the credential-free configuration below. In your MCP client, use `tools/list` to inspect `dedupeKeys`, `survivorship`, and `exportFormat` on `structmint_dedupe_merge_dataset`.
-2. Open [Prepare a CSV for Excel](https://stqnbapxao-source.github.io/structmint-b2b-automation-kit/#catalog-csv) and select **Try two sample supplier CSVs**. The browser reads three synthetic rows. With **Supplier** and **sku** selected, the preview shows two expected output rows. The two North rows match and the South row stays separate.
-3. Clear **Supplier** to see the expected output drop to one row, with `00105` kept as text. Re-select **Supplier** and use **Copy workbook JSON** to inspect the resulting match keys and Excel export setting. This preview needs no Apify account and leaves the CSV in your browser.
+Install the commit-pinned stdio connector using the default configuration. In your MCP client, call `structmint_catalog_preview` with these arguments:
+
+```json
+{
+  "csvText": "Supplier,sku,Title\nNorth,00105,Cotton Tee\nNorth,00105,Blue Tee\nSouth,00105,Tee",
+  "dedupeKeys": ["Supplier", "sku"]
+}
+```
+
+The connector returns `inputRows: 3`, `outputRows: 2`, and a repeated group with `values: ["North", "00105"]` and `rowCount: 2`. With just `["sku"]`, it returns one expected output row. Match keys preserve letter case and leading zeros. The tool needs no Apify token and makes no network requests.
 
 ### Optional Apify execution
 
@@ -109,6 +120,7 @@ Generating a workbook in Apify uses account credits. Confirm the input, then set
 
 ## Features
 
+- `structmint_catalog_preview` compares pasted supplier CSV keys and returns repeated groups locally.
 - `structmint_extract_diff_pdf_tables` extracts deterministic JSON/CSV tables, page-cited RAG chunks, and cell-level Watch Mode report diffs from public PDFs.
 - `structmint_pdf_image_ocr_text_extractor` runs hybrid text-layer routing and RapidOCR ONNX fallback with EXIF/180-degree rotation handling on scanned PDFs, receipts, and images.
 - `structmint_transcribe_audio_podcast` transcribes audio/video URLs and Podcast RSS feeds with local Whisper INT8 + Silero VAD (or BYOK providers) into text, SRT/VTT, and RAG chunks.
@@ -127,10 +139,16 @@ Generating a workbook in Apify uses account credits. Confirm the input, then set
 
 ## Installation
 
-### Claude Code (zero-auth discovery first, add token when launching Actors)
+### Claude Code (local stdio, no Apify token for CSV preview)
 
 ```bash
-claude mcp add --transport http structmint https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
+claude mcp add --transport stdio structmint -- npx -y --ignore-scripts https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz
+```
+
+### Optional hosted discovery
+
+```bash
+claude mcp add --transport http structmint-hosted https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp
 claude mcp list
 ```
 
@@ -163,7 +181,7 @@ Local stdio (commit-pinned MIT archive with `structmint_read_run` included):
       "args": [
         "-y",
         "--ignore-scripts",
-        "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/79d3cbb429b11b6d0d826191e2212998a30e8914.tar.gz"
+        "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/archive/012233b81c1cc2c01991f8ad38576839ddd0002a.tar.gz"
       ],
       "env": {
         "APIFY_TOKEN": "apify_api_your_token"
@@ -200,7 +218,7 @@ After I confirm maxTotalChargeUsd: 0.01, run structmint_pagespeed_lighthouse_cwv
 
 ### `tools/list` works cleanly but tool execution asks for a token
 
-`tools/list` is intentionally open for `$0` schema discovery. Launching one of the 8 cloud Actor tools requires `APIFY_TOKEN` (`$5/month` free Apify tier, no credit card required) because runs bill against your own Apify account within your `maxTotalChargeUsd` cap.
+`tools/list` is intentionally open for `$0` schema discovery. Launching one of the eight cloud Actor tools requires `APIFY_TOKEN` because runs bill against your own Apify account within your `maxTotalChargeUsd` cap.
 
 ### Local files are rejected by cloud Actors
 
