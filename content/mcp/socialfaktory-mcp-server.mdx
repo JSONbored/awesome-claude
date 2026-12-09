@@ -27,12 +27,23 @@ retrievalSources:
   - "https://github.com/socialfaktory/socialfaktory-mcp"
   - "https://www.socialfaktory.com/llms.txt"
   - "https://www.socialfaktory.com/openapi.json"
+  - "https://www.socialfaktory.com/plans.md"
+  - "https://www.socialfaktory.com/terms"
+pricingModel: subscription
+disclosure: >-
+  SocialFaktory is a commercial service with paid plans, listed at
+  https://www.socialfaktory.com/plans under the terms at https://www.socialfaktory.com/terms.
+  An account without a paid plan can sign in and call the read tools; scheduling, publishing and
+  generating need a plan. The server runs inside SocialFaktory and is not open source. Submitted
+  by someone who works on SocialFaktory.
 installable: true
 installCommand: "claude mcp add --transport http socialfaktory https://www.socialfaktory.com/mcp"
 usageSnippet: >-
-  Add the SocialFaktory MCP URL as an HTTP MCP server and complete the OAuth 2.1 sign-in when
-  your client opens it. Then ask your agent to list your brands, write posts in a brand's voice,
-  and schedule or publish them. A post stays a draft until it is sent.
+  Add the SocialFaktory MCP URL as an HTTP MCP server, sign in when your client opens it and
+  leave only Read ticked. On an account without a paid plan, ask your agent to list your brands,
+  the video formats and the actors, then to price a five second video with quote_generation.
+  Each of these is a read and spends nothing. Scheduling, publishing and generating need a
+  plan: https://www.socialfaktory.com/plans
 copySnippet: |-
   {
     "mcpServers": {
@@ -52,8 +63,8 @@ configSnippet: |-
     }
   }
 prerequisites:
-  - "Needs a SocialFaktory account; scheduling, publishing and generating need a paid plan."
-  - "A brand and at least one connected social channel in SocialFaktory."
+  - "A SocialFaktory account. The read tools answer on an account without a paid plan; scheduling, publishing and generating need one. Plans: https://www.socialfaktory.com/plans. Terms: https://www.socialfaktory.com/terms"
+  - "A brand, made by name at https://www.socialfaktory.com/brands/new. A connected social channel is needed only to post."
   - "An MCP client that supports Streamable HTTP servers with OAuth 2.1, or one that can send a personal access token as a Bearer header."
 safetyNotes:
   - "Hosted MCP server with no local install: nothing runs on your machine beyond the MCP client."
@@ -125,6 +136,53 @@ an optional brand pin, a monthly credit cap and an expiry.
 
 Complete the OAuth 2.1 sign-in when prompted.
 
+## Try It Without a Paid Plan
+
+Every step below is a read. It needs an account and a brand, no plan and no credits, and it
+changes nothing in the account.
+
+1. Sign up at https://www.socialfaktory.com/login with an email address and the 6-digit code it
+   sends. Pick no plan.
+2. Make a brand by name at https://www.socialfaktory.com/brands/new.
+3. Add the server and sign in. On the consent screen, untick Generate and Publish so the
+   connection carries the read scope only.
+
+   ```bash
+   claude mcp add --transport http socialfaktory https://www.socialfaktory.com/mcp
+   ```
+
+4. Ask:
+
+   ```text
+   List my SocialFaktory brands, the video formats and five actors, and read my wallet.
+   Then price, without making it, a 5 second prompt video for my brand:
+   "A paper boat crossing a puddle at sunrise".
+   ```
+
+What comes back:
+
+- `list_brands` returns the brand from step 2, with its id.
+- `list_formats` returns the video formats and render styles, and `list_actors` the shared
+  actors.
+- `get_wallet` returns the credit balance, `available_balance: 0` on a new account.
+- `quote_generation`, called with `workflow_type: "prompt_video"`, the brand id, the prompt and
+  `seconds: 5`, returns a `quote` with `total` in credits and `duration_seconds: 5`. Nothing is
+  made and the wallet does not change.
+
+Paid actions answer with a refusal, not an error. On this read-only connection, `generate_text`,
+`create_generation` and `send_post` return `scope_required`. With Generate or Publish allowed and
+no plan on the account, they return `subscription_required` with the plans page as `url`.
+
+## Plans and Terms
+
+- Plans and prices: https://www.socialfaktory.com/plans (the same page as Markdown:
+  https://www.socialfaktory.com/plans.md). On 2026-12-09 it lists Starter at $49 a month with
+  490 credits, Brand at $99 with 1,050 and Agency at $199 with 2,300.
+- Terms of service: https://www.socialfaktory.com/terms. Section 3 covers subscriptions, credits
+  and billing.
+- Scheduling, publishing and generating are plan actions. Generating also spends credits, and
+  `quote_generation` prices a job before anything runs.
+
 ## Data Handling
 
 The server is hosted by SocialFaktory. Data returned by the tools enters the MCP client's
@@ -134,13 +192,18 @@ your password.
 
 ## Source Verification Notes
 
-Verified on **2026-12-08**:
+Verified on **2026-12-08** and **2026-12-09**:
 
 - The MCP docs page and the listing repository describe the endpoint, the sign-in, the token
   scopes and the 21 tools.
 - Official MCP Registry name: **`com.socialfaktory/mcp`**.
 - A request without credentials to the endpoint answers `401`, which starts the OAuth sign-in in
   an MCP client.
+- The workflow under "Try It Without a Paid Plan" was run on 2026-12-09 against the server's code
+  in a test environment: an account with no plan, a brand made by name and a read-only token.
+  Each call answered as written there. It was not run on a production account.
+- The plans page and its Markdown twin list the plans and prices quoted above, and the terms page
+  was last updated on November 11, 2026.
 
 ## Duplicate Check
 
