@@ -35,11 +35,12 @@ function item(overrides: Partial<BriefItem> = {}): BriefItem {
 describe("constants", () => {
   it("exposes section layout constants", () => {
     expect(FEATURED_PER_SECTION).toBe(4);
-    expect(SECTIONS).toHaveLength(3);
+    expect(SECTIONS).toHaveLength(4);
     expect(SECTIONS.map((section) => section.key)).toEqual([
       "newEntries",
       "sourceBacked",
       "saferInstalls",
+      "jobs",
     ]);
     expect(MONTHS).toHaveLength(12);
     expect(CATEGORY_LABELS.mcp).toBe("MCP server");
@@ -389,6 +390,46 @@ describe("buildBriefEmail", () => {
       dateLabel: "2026-06-19",
     });
     expect(result.text).toContain("https://heyclau.de/entry/mcp/relative");
+  });
+
+  it("tags audience links and includes a Resend unsubscribe link in both formats", () => {
+    const options = {
+      brief: {
+        sections: {
+          jobs: [
+            item({ category: "jobs", url: "/jobs/example?role=agent#apply" }),
+          ],
+          newEntries: [
+            item({ url: "https://elsewhere.example/source?part=one" }),
+          ],
+        },
+      },
+      siteUrl,
+      dateLabel: "2026-06-19",
+    };
+    const audience = buildBriefEmail(options);
+    const query =
+      "role=agent&utm_source=newsletter&utm_medium=email&utm_campaign=weekly-brief-2026-06-19";
+    expect(audience.html).toContain("Claude and agent jobs");
+    expect(audience.html).toContain(
+      `href="${siteUrl}/jobs/example?${query.replaceAll("&", "&amp;")}#apply"`,
+    );
+    expect(audience.text).toContain(`${siteUrl}/jobs/example?${query}#apply`);
+    expect(audience.text).toContain(
+      "https://elsewhere.example/source?part=one\n",
+    );
+    for (const body of [audience.html, audience.text]) {
+      expect(body).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+    }
+
+    const review = buildBriefEmail({
+      ...options,
+      approveUrl: `${siteUrl}/brief/approve?token=fixture`,
+    });
+    expect(review.text).toContain(`${siteUrl}/brief/approve?token=fixture`);
+    expect(review.text).toContain(`${siteUrl}/jobs/example?role=agent#apply`);
+    expect(review.text).not.toContain("utm_source=");
+    expect(review.html).not.toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
   });
 
   it("falls back to the empty-state when the brief omits sections entirely", () => {

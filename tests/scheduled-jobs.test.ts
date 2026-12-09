@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   env: {} as Record<string, string>,
   getDirectoryEntries: vi.fn(),
+  getJobs: vi.fn(),
   refreshSourceRepoSignalsForEntries: vi.fn(),
   upsertBriefDraft: vi.fn(),
   claimBriefDelivery: vi.fn(),
@@ -31,6 +32,10 @@ vi.mock("@/lib/cloudflare-env.server", () => ({
 }));
 vi.mock("@/lib/content.server", () => ({
   getDirectoryEntries: mocks.getDirectoryEntries,
+}));
+vi.mock("@/lib/jobs", async () => ({
+  getJobs: mocks.getJobs,
+  toPublicJobListing: (await import("@/lib/jobs-lib")).toPublicJobListing,
 }));
 vi.mock("@/lib/source-repo-signals.server", () => ({
   refreshSourceRepoSignalsForEntries: mocks.refreshSourceRepoSignalsForEntries,
@@ -87,6 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.env = {};
   mocks.sendResendEmail.mockResolvedValue(true);
+  mocks.getJobs.mockResolvedValue([]);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -188,6 +194,45 @@ describe("Weekly Brief draft job", () => {
         slug: "weekly-brief-2026-11-27",
         periodThrough: "2026-11-27",
       }),
+    );
+  });
+
+  it("snapshots up to three published editorial roles without private job fields", async () => {
+    const role = {
+      slug: "agent-engineer",
+      status: "active",
+      tier: "free",
+      source: "curated",
+      title: "Agent Engineer",
+      company: "Example",
+      location: "Remote (US)",
+      applyUrl: "https://example.com/careers/agent-engineer",
+      postedByEmail: "private@example.com",
+    };
+    mocks.getDirectoryEntries.mockResolvedValue([]);
+    mocks.getJobs.mockResolvedValue([
+      { ...role, slug: "paid", tier: "sponsored" },
+      { ...role, slug: "expired", expiresAt: "2026-11-25T00:00:00.000Z" },
+      { ...role, slug: "submitted", source: "email" },
+      role,
+      { ...role, slug: "second" },
+      { ...role, slug: "third" },
+      { ...role, slug: "fourth" },
+    ]);
+    mocks.buildWeeklyBrief.mockReturnValue({
+      period: { through: "2026-11-27" },
+      sections: {},
+    });
+    await runBriefDraftGeneration({ now: new Date(NOW) });
+    expect(
+      mocks.upsertBriefDraft.mock.calls[0]?.[0].payload.sections.jobs,
+    ).toEqual(
+      ["agent-engineer", "second", "third"].map((slug) => ({
+        title: "Agent Engineer at Example",
+        url: `https://heyclau.de/jobs/${slug}`,
+        description: "Remote (US)",
+        category: "jobs",
+      })),
     );
   });
 });

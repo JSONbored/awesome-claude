@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BriefSections } from "@/components/brief-sections";
 import {
   BRIEF_HUB_SURFACE,
   BRIEF_ISSUE_SURFACE,
@@ -17,6 +20,33 @@ import {
   briefHubIssueDestination,
   briefIssueHubDestination,
 } from "@/lib/brief-entry-cta-events-lib";
+
+describe("Brief archive sections", () => {
+  it("renders a saved job link and still displays older issues without a jobs section", () => {
+    const render = (
+      sections: Parameters<typeof BriefSections>[0]["sections"],
+    ) =>
+      renderToStaticMarkup(
+        createElement(BriefSections, { issueNumber: 30, sections }),
+      );
+    const current = render({
+      jobs: [
+        {
+          title: "Agent Engineer",
+          url: "https://heyclau.de/jobs/agent-engineer",
+        },
+      ],
+    });
+    expect(current).toContain("Jobs from this issue");
+    expect(current).toContain('href="https://heyclau.de/jobs/agent-engineer"');
+
+    const older = render({
+      newEntries: [{ title: "Existing entry", url: "/entry/mcp/example" }],
+    });
+    expect(older).toContain("Existing entry");
+    expect(older).not.toContain("Jobs from this issue");
+  });
+});
 
 describe("brief entry cta events lib", () => {
   it("parses brief entry refs from paths and slugs", () => {

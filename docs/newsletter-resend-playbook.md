@@ -48,9 +48,12 @@ subscriber webhook; `UMAMI_UPSTREAM_URL` for the analytics proxy origin.
 
 ## Attribution
 
-- Add UTM params when linking to HeyClaude from a send:
-  `utm_source=newsletter&utm_medium=email&utm_campaign=<slug>`.
-- Prefer canonical entry URLs and feed/API-docs links.
+- Audience sends tag HeyClaude links with `utm_source=newsletter`,
+  `utm_medium=email`, and `utm_campaign=weekly-brief-YYYY-MM-DD` using the
+  issue date. The maintainer review and its approval link carry no campaign
+  tags.
+- Drafts include up to three curated, free roles from the verified public jobs
+  board. The newsletter and archive link to their HeyClaude detail pages.
 
 ## Future (not built)
 
