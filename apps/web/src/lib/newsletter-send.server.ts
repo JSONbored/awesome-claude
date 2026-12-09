@@ -17,6 +17,7 @@ export async function sendResendEmail(params: {
   subject: string;
   html: string;
   text: string;
+  idempotencyKey?: string;
 }): Promise<boolean> {
   try {
     const response = await fetch(`${RESEND_BASE}/emails`, {
@@ -24,6 +25,7 @@ export async function sendResendEmail(params: {
       headers: {
         Authorization: `Bearer ${params.apiKey}`,
         "Content-Type": "application/json",
+        ...(params.idempotencyKey ? { "Idempotency-Key": params.idempotencyKey } : {}),
       },
       body: JSON.stringify({
         from: params.from,
@@ -40,12 +42,29 @@ export async function sendResendEmail(params: {
   }
 }
 
-/**
- * Create AND send a Resend broadcast to a segment in one call (`send: true`).
- * Broadcasts can only be sent via the API if they were also created via the API,
- * which is exactly this flow.
- */
-export async function sendResendBroadcast(params: {
+type ResendBroadcastResponse = { id?: string; status?: string };
+
+async function requestResendBroadcast(
+  apiKey: string,
+  path: string,
+  options: { method: "GET" | "POST"; body?: string },
+) {
+  try {
+    const response = await fetch(`${RESEND_BASE}/broadcasts${path}`, {
+      ...options,
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(10000),
+    });
+    const body = (await response.json().catch(() => undefined)) as
+      (ResendBroadcastResponse & { data?: ResendBroadcastResponse }) | undefined;
+    return { ok: response.ok, status: response.status, receipt: body?.data ?? body };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Prepare a provider draft so the database can retain its ID before sending. */
+export async function createResendBroadcast(params: {
   apiKey: string;
   segmentId: string;
   from: string;
@@ -53,35 +72,35 @@ export async function sendResendBroadcast(params: {
   html: string;
   text: string;
   name: string;
-}): Promise<{ ok: boolean; status?: number; id?: string }> {
-  try {
-    const response = await fetch(`${RESEND_BASE}/broadcasts`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${params.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        segment_id: params.segmentId,
-        from: params.from,
-        subject: params.subject,
-        html: params.html,
-        text: params.text,
-        name: params.name,
-        send: true,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-    let body: { id?: string; data?: { id?: string } } = {};
-    try {
-      body = (await response.json()) as typeof body;
-    } catch {
-      /* non-JSON body */
-    }
-    return { ok: response.ok, status: response.status, id: body.id ?? body.data?.id };
-  } catch {
-    return { ok: false };
-  }
+}) {
+  const result = await requestResendBroadcast(params.apiKey, "", {
+    method: "POST",
+    body: JSON.stringify({
+      segment_id: params.segmentId,
+      from: params.from,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+      name: params.name,
+      send: false,
+    }),
+  });
+  return { ok: result.ok, status: result.status, id: result.receipt?.id };
+}
+
+export async function getResendBroadcastStatus(apiKey: string, id: string) {
+  const result = await requestResendBroadcast(apiKey, `/${encodeURIComponent(id)}`, {
+    method: "GET",
+  });
+  return result.ok ? result.receipt?.status : undefined;
+}
+
+export async function sendResendBroadcast(apiKey: string, id: string) {
+  const result = await requestResendBroadcast(apiKey, `/${encodeURIComponent(id)}/send`, {
+    method: "POST",
+    body: "{}",
+  });
+  return { ok: result.ok, status: result.status };
 }
 
 /**
