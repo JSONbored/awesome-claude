@@ -139,3 +139,40 @@ export function LinkedEntryAuthor({
     </span>
   );
 }
+
+export function ContributorIdentityLink({
+  name,
+  profileUrl,
+  slug,
+  className = "text-ink hover:underline",
+}: {
+  name: string;
+  profileUrl?: string;
+  slug?: string;
+  className?: string;
+}) {
+  if (slug) {
+    return (
+      <ContributorProfileLink slug={slug} label={name} role="identity" className={className} />
+    );
+  }
+  if (profileUrl) {
+    return (
+      <a
+        href={profileUrl}
+        target="_blank"
+        rel="noreferrer"
+        className={className}
+        onClick={() =>
+          trackEvent(
+            contributorAttributionAnalyticsEvent(),
+            contributorAttributionAnalyticsData("external", "identity"),
+          )
+        }
+      >
+        {name}
+      </a>
+    );
+  }
+  return <span className={className.replace("hover:underline", "").trim()}>{name}</span>;
+}

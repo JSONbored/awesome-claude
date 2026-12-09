@@ -1,5 +1,5 @@
 import { COMPARISONS } from "@/data/comparisons";
-import { entryAttributionLinks } from "@/data/contributors";
+import { entryAttributionLinks, findContributorForIdentity } from "@/data/contributors";
 import { BEST_LISTS, ENTRIES, REGISTRY_ENTRIES } from "@/data/entries";
 import { related, relatedGroups, relatedGuides } from "@/data/search";
 import { compareEntryInteractiveUiState } from "@/lib/compare-entry-interactive-ui-lib";
@@ -28,6 +28,12 @@ export function buildEntryPageContext(entry: Entry) {
   const cards = new Map(
     [...relatedEntries, ...shown, ...guides].map((candidate) => [entryRef(candidate), candidate]),
   );
+  const provenanceSubmitter = entry.submittedBy
+    ? findContributorForIdentity(
+        entry.submittedBy,
+        entry.submittedByUrl ?? `https://github.com/${entry.submittedBy}`,
+      )?.slug
+    : undefined;
 
   return {
     dates: {
@@ -54,6 +60,7 @@ export function buildEntryPageContext(entry: Entry) {
     })),
     compareUi,
     attribution: entryAttributionLinks(entry),
+    provenanceSubmitter,
     cardAttribution: Object.fromEntries(
       Array.from(cards, ([ref, candidate]) => [ref, entryAttributionLinks(candidate)]),
     ),

@@ -1,8 +1,9 @@
 import type { Entry } from "@/types/registry";
 import {
   ContributorIdentityLink,
-  ProvenanceAuthorAttribution,
-} from "@/components/contributor-attribution";
+  ContributorProfileLink,
+  UnverifiedAuthorLabel,
+} from "@/components/linked-entry-author";
 import { CLAIM_LABEL } from "@/types/registry";
 import { ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/integration-marks";
@@ -13,7 +14,15 @@ import {
   type ProvenanceLinkKind,
 } from "@/lib/provenance-block-cta-events";
 
-export function ProvenanceBlock({ entry }: { entry: Entry }) {
+export function ProvenanceBlock({
+  entry,
+  authorSlug,
+  submitterSlug,
+}: {
+  entry: Entry;
+  authorSlug?: string;
+  submitterSlug?: string;
+}) {
   const claim = entry.claimStatus ?? (entry.claimed ? "verified" : "unclaimed");
   const submissionUrl = entry.sourceSubmissionUrl;
   const importPrUrl = entry.importPrUrl;
@@ -29,7 +38,16 @@ export function ProvenanceBlock({ entry }: { entry: Entry }) {
     <div className="rounded-xl border border-border bg-surface p-4 text-xs text-ink-muted">
       <div className="eyebrow mb-3">Provenance</div>
       <dl className="grid grid-cols-2 gap-3">
-        <Row label="Author" value={<ProvenanceAuthorAttribution entry={entry} />} />
+        <Row
+          label="Author"
+          value={
+            authorSlug ? (
+              <ContributorProfileLink slug={authorSlug} label={entry.author} role="author" />
+            ) : (
+              <UnverifiedAuthorLabel entry={entry} />
+            )
+          }
+        />
         {entry.submittedBy && (
           <Row
             label="Submitted by"
@@ -39,6 +57,7 @@ export function ProvenanceBlock({ entry }: { entry: Entry }) {
                 <ContributorIdentityLink
                   name={entry.submittedBy}
                   profileUrl={entry.submittedByUrl ?? `https://github.com/${entry.submittedBy}`}
+                  slug={submitterSlug}
                 />
               </span>
             }

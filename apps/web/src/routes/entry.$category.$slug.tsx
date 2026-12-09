@@ -331,6 +331,7 @@ function Dossier() {
     comparedIn,
     featuredIn,
     attribution,
+    provenanceSubmitter,
     compareUi,
   } = context;
   const alternatives = alternativeRefs.map((ref) => cards[ref].entry);
@@ -1270,6 +1271,8 @@ function Dossier() {
 
         <EntryDetailRail
           entry={entry}
+          authorSlug={attribution.author}
+          submitterSlug={provenanceSubmitter}
           tocItems={tocItems}
           quickLinks={quickLinks}
           readinessRows={readinessRows}
