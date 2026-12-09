@@ -1,0 +1,137 @@
+---
+title: Spellwarden
+slug: spellwarden
+category: tools
+description: >-
+  Open-source (Apache-2.0) scanner for the files AI coding agents load: agent
+  skills, Claude Code plugins, marketplaces, settings and hooks, MCP server
+  configurations and instruction files such as CLAUDE.md and AGENTS.md. It
+  reads them without running them and checks them against its published rules.
+cardDescription: >-
+  Scan skills, plugins, hooks, MCP configs and CLAUDE.md files without running them.
+seoTitle: Spellwarden scanner for Claude Code skills, plugins and MCP configs
+seoDescription: >-
+  Apache-2.0 scanner that reads agent skills, Claude Code plugins, hooks, MCP
+  configurations and CLAUDE.md files without running them.
+author: Spellwarden
+authorProfileUrl: "https://github.com/spellwarden-ai"
+dateAdded: "2026-12-04"
+submittedBy: mariusmitrofan
+submittedByUrl: "https://github.com/mariusmitrofan"
+submittedAt: "2026-12-04"
+websiteUrl: "https://spellwarden.ai/docs/open-source"
+repoUrl: "https://github.com/spellwarden-ai/spellwarden"
+documentationUrl: "https://github.com/spellwarden-ai/spellwarden#readme"
+packageUrl: "https://pypi.org/pypi/spellwarden/json"
+pricingModel: open-source
+disclosure: claimed
+applicationCategory: DeveloperApplication
+operatingSystem: macOS, Windows, Linux
+sourceUrls:
+  - "https://github.com/spellwarden-ai/spellwarden"
+  - "https://github.com/spellwarden-ai/spellwarden#readme"
+  - "https://pypi.org/pypi/spellwarden/json"
+  - "https://spellwarden.ai/docs/open-source"
+installable: true
+installCommand: "pipx run spellwarden scan ."
+usageSnippet: >-
+  Run pipx run spellwarden scan . in a repository to check its skills, Claude
+  Code settings and plugins, MCP configurations and instruction files, or
+  pipx run spellwarden scan --user to check the agent configuration in your
+  home directory. The exit code is 0 when no finding reaches the threshold.
+copySnippet: |-
+  # Scan a repository
+  pipx run spellwarden scan .
+
+  # Scan the agent configuration in your home directory
+  pipx run spellwarden scan --user
+
+  # Write SARIF for GitHub code scanning
+  pipx run spellwarden scan . --format sarif --output spellwarden.sarif
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Python 3.11 or newer."
+  - "pipx, or pip install spellwarden."
+safetyNotes:
+  - "pipx run downloads the spellwarden package and its dependencies, PyYAML and cryptography, from PyPI on the first run."
+  - "The scanner reads files and never runs what it reads. scan --user opens every client file read-only and never starts a local MCP server."
+  - "--probe connects to the address of a remote MCP server without credentials to read its tool list and sign-in metadata; it runs only when you pass it."
+  - "A passed scan means that no rule found a problem; it does not prove the content is safe. Rules match patterns, so text written another way can pass them."
+privacyNotes:
+  - "A local run sends nothing. In CI, and only in CI, each scan sends one pseudonymous usage ping with six fields and no repository content; --no-telemetry, SPELLWARDEN_TELEMETRY=off or DO_NOT_TRACK=1 switch it off."
+  - "--analyze sends skill content to a model endpoint you name, and --upload sends results to a Spellwarden organisation. Neither runs unless you pass it."
+tags:
+  - security
+  - scanner
+  - claude-code
+  - skills
+  - mcp
+  - hooks
+  - plugins
+  - open-source
+keywords:
+  - Spellwarden
+  - agent skill scanner
+  - Claude Code plugin scanner
+  - MCP configuration scanner
+  - CLAUDE.md scanner
+  - prompt injection scanner
+---
+
+## Overview
+
+Spellwarden is an open-source scanner (Apache-2.0, PyPI package
+`spellwarden`) for the content coding agents load. It reads agent skills
+(`SKILL.md` packages), Claude Code plugin marketplaces, settings and hooks,
+MCP client configurations, instruction files such as `CLAUDE.md` and
+`AGENTS.md`, and A2A agent cards, and checks them against its published
+rules, each mapped to the OWASP lists for agents and MCP, NIST SP 800-53 and
+MITRE ATLAS. It never runs what it reads.
+
+## What It Reads for Claude
+
+- In a repository: `.mcp.json`, `.claude/settings.json` and
+  `.claude/settings.local.json` with their hooks,
+  `.claude-plugin/marketplace.json` and every local plugin it lists,
+  `CLAUDE.md` and `CLAUDE.local.md`, and the Markdown files under
+  `.claude/rules/`, `.claude/commands/` and `.claude/agents/`.
+- On a workstation, with `spellwarden scan --user`: `~/.claude.json`, Claude
+  Code's `settings.json`, skills, `CLAUDE.md`, rules, commands, subagents and
+  installed plugins and marketplaces, and Claude Desktop's
+  `claude_desktop_config.json`, as well as Cursor, VS Code, Windsurf, Codex
+  and Gemini CLI.
+
+## Findings
+
+Rules cover, among others, prompt-injection phrases, zero-width and
+bidirectional control characters, instructions to skip approvals or disable
+hooks, remote scripts piped to a shell, unpinned installs, credentials written
+into MCP server configurations, hooks that pipe remote content to a shell and
+settings that switch off approval prompts. Content the scanner could not read
+ends the scan as incomplete (exit code 2), never as a pass.
+
+## Install
+
+```bash
+pipx run spellwarden scan .
+# or
+pip install spellwarden
+spellwarden scan .
+```
+
+Reports: text, JSON, SARIF, Markdown, HTML, GitLab Code Quality and a
+CycloneDX AI bill of materials. The same scanner runs as a GitHub Action
+(`spellwarden-ai/scan`), a GitLab CI component and a pre-commit hook.
+
+## Duplicate Review
+
+Checked `content/` for Spellwarden, `spellwarden-ai/spellwarden` and the
+PyPI package name, and searched open and closed pull requests and issues for
+Spellwarden. No existing entry or open submission was found.
+
+## Disclosure
+
+Submitted by the Spellwarden maintainer. No paid placement or affiliate link.
+The scanner is free under Apache-2.0; the hosted product at spellwarden.ai is a
+separate paid subscription and is not needed to use the scanner.
