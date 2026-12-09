@@ -6,3 +6,9 @@
  * existing `@/lib/contributor-identity` importers stay unchanged.
  */
 export { authorMatchesSubmitter, contributorSlug } from "@/lib/contributor-identity-lib";
+
+export type EntryAttributionLinks = {
+  verifiedAuthor?: string;
+  author?: string;
+  submitter?: string;
+};

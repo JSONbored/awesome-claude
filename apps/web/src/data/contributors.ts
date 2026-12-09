@@ -1,5 +1,9 @@
 import { ENTRIES } from "@/data/entries";
-import { authorMatchesSubmitter, contributorSlug } from "@/lib/contributor-identity";
+import {
+  authorMatchesSubmitter,
+  contributorSlug,
+  type EntryAttributionLinks,
+} from "@/lib/contributor-identity";
 import { isPublicGitHubProfileUrl } from "@heyclaude/registry/source-url";
 import { lazyArray } from "@/lib/lazy-value";
 import type { Category, Contributor, Entry } from "@/types/registry";
@@ -207,4 +211,13 @@ export function contributorForDisplayAuthor(
   }
 
   return findContributorForIdentity(entry.author, entry.authorProfileUrl);
+}
+
+export function entryAttributionLinks(entry: Entry): EntryAttributionLinks {
+  const verifiedAuthor = contributorForVerifiedAuthor(entry.author, entry.submittedBy)?.slug;
+  return {
+    verifiedAuthor,
+    author: verifiedAuthor ?? contributorForDisplayAuthor(entry)?.slug,
+    submitter: contributorForSubmitter(entry)?.slug,
+  };
 }

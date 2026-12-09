@@ -1,7 +1,9 @@
 import * as React from "react";
 import type { Entry } from "@/types/registry";
 import { EntryAttributionLabel } from "./entry-attribution-label";
+import { LinkedEntryAuthor } from "./linked-entry-author";
 import { PEEK_PANEL_SURFACE } from "@/lib/peek-panel-cta-events";
+import type { EntryAttributionLinks } from "@/lib/contributor-identity";
 
 const LinkedAttribution = React.lazy(async () => {
   const module = await import("./contributor-attribution");
@@ -31,10 +33,13 @@ const LinkedSourceCitations = React.lazy(async () => {
 export function LazyEntryAuthorAttribution({
   entry,
   className,
+  links,
 }: {
   entry: Entry;
   className?: string;
+  links?: EntryAttributionLinks;
 }) {
+  if (links) return <LinkedEntryAuthor entry={entry} className={className} links={links} />;
   return (
     <React.Suspense fallback={<EntryAttributionLabel entry={entry} className={className} />}>
       <LinkedAttribution entry={entry} className={className} />

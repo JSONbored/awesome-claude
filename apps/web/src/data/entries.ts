@@ -18,17 +18,27 @@ const registryChangelog = (atlasRegistry.changelog ?? []) as RegistryChangelogEn
 const generatedAt = atlasRegistry.generatedAt;
 export const REGISTRY_GENERATED_AT = generatedAt;
 
-// Built on first read (lib/lazy-value.ts): normalizing every entry at module load put it on every cold request.
-export const ENTRIES: Entry[] = lazyArray(() => REGISTRY_ENTRIES.map(buildEntry));
+const normalizedEntries = new Map<RegistryEntry, Entry>();
 
-// O(1) lookup by `category/slug`. Hot SSR paths (entry loader, /og route, the
-// /$category/$slug redirect, related()/relatedGroups(), trending) previously did
-// O(n) ENTRIES.find per lookup — and trending does ~50 lookups per request.
-let entryByRefIndex: Map<string, Entry> | undefined;
+function normalizeOnce(raw: RegistryEntry): Entry {
+  let entry = normalizedEntries.get(raw);
+  if (!entry) {
+    entry = buildEntry(raw);
+    normalizedEntries.set(raw, entry);
+  }
+  return entry;
+}
+
+export const ENTRIES: Entry[] = lazyArray(() => REGISTRY_ENTRIES.map(normalizeOnce));
+
+// An indexed lookup normalizes just the requested cards. A later full catalog
+// read reuses the same normalized entries.
+let entryByRefIndex: Map<string, RegistryEntry> | undefined;
 
 export function entryByRef(category: string, slug: string): Entry | undefined {
-  entryByRefIndex ??= new Map(ENTRIES.map((entry) => [entryRef(entry), entry]));
-  return entryByRefIndex.get(`${category}/${slug}`);
+  entryByRefIndex ??= new Map(REGISTRY_ENTRIES.map((raw) => [entryRef(raw), raw]));
+  const raw = entryByRefIndex.get(`${category}/${slug}`);
+  return raw ? normalizeOnce(raw) : undefined;
 }
 
 export const BRIEF_ISSUES = registryChangelog.slice(0, 6).map((item, index) => ({

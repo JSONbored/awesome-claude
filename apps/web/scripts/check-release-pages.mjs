@@ -25,8 +25,21 @@ const pages = [
     file: "validators/skill-package.html",
     input: 'id="skill-folder"',
   },
-  { path: "/entry/mcp/filesystem-mcp-server", file: "entry/mcp/filesystem-mcp-server.html" },
-  { path: "/entry/skills/scorm-packager", file: "entry/skills/scorm-packager.html" },
+  {
+    path: "/entry/mcp/filesystem-mcp-server",
+    file: "entry/mcp/filesystem-mcp-server.html",
+    keepRegistryDeferred: true,
+  },
+  {
+    path: "/entry/mcp/oxylabs-mcp-server",
+    file: "entry/mcp/oxylabs-mcp-server.html",
+    keepRegistryDeferred: true,
+  },
+  {
+    path: "/entry/skills/scorm-packager",
+    file: "entry/skills/scorm-packager.html",
+    keepRegistryDeferred: true,
+  },
 ];
 const compressedSize = new Map();
 

@@ -1,0 +1,31 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { buildEntry } from "@/data/entry-normalize";
+import { buildEntryPageContext } from "@/data/entry-page-context";
+import { REGISTRY_ENTRIES } from "@/data/entries";
+import {
+  isSafeContentPathPart,
+  normalizeEntryDetailPayload,
+} from "@/lib/content-artifact-lib";
+
+const dataDir = join(process.cwd(), "apps/web/public/data");
+
+for (const { category, slug } of REGISTRY_ENTRIES) {
+  if (!isSafeContentPathPart(category) || !isSafeContentPathPart(slug)) {
+    throw new Error(`Invalid entry path ${category}/${slug}`);
+  }
+  const raw = readFileSync(
+    join(dataDir, "entries", category, `${slug}.json`),
+    "utf8",
+  );
+  const entry = normalizeEntryDetailPayload(JSON.parse(raw));
+  if (!entry || entry.category !== category || entry.slug !== slug) {
+    throw new Error(`Missing detail data for ${category}/${slug}`);
+  }
+  const context = buildEntryPageContext(buildEntry(entry));
+  const directory = join(dataDir, "entry-context", category);
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, `${slug}.json`), JSON.stringify(context));
+}
+
+console.log(`Wrote ${REGISTRY_ENTRIES.length} entry page context files`);
