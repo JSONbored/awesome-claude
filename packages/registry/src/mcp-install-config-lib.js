@@ -20,6 +20,7 @@ export const MCP_INSTALL_TARGET_IDS = [
 ];
 
 const SERVER_CONFIG_TYPES = new Set(["stdio", "http", "sse"]);
+const ENV_KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 // A one-click install writes the stdio server entry straight into the user's
 // client config, so whatever `command` names gets executed locally on their
@@ -105,10 +106,14 @@ export function normalizeMcpServerConfig(value) {
   if (config.transport !== undefined) return null;
 
   if (config.serverUrl !== undefined) {
-    if (typeof config.serverUrl !== "string" || !config.serverUrl.trim()) {
+    if (
+      config.url !== undefined ||
+      typeof config.serverUrl !== "string" ||
+      !config.serverUrl.trim()
+    ) {
       return null;
     }
-    if (config.url === undefined) config.url = config.serverUrl;
+    config.url = config.serverUrl;
     delete config.serverUrl;
   }
 
@@ -123,9 +128,17 @@ export function normalizeMcpServerConfig(value) {
 
   const normalizedType = normalizeType(config.type);
   if (!SERVER_CONFIG_TYPES.has(normalizedType)) return null;
-  if (normalizedType === "stdio" && !hasCommand) return null;
+  if (normalizedType === "stdio" && (!hasCommand || config.url !== undefined)) {
+    return null;
+  }
   if (normalizedType === "http" || normalizedType === "sse") {
-    if (!hasUrl || !isSafeRemoteMcpUrl(config.url)) return null;
+    if (
+      config.command !== undefined ||
+      !hasUrl ||
+      !isSafeRemoteMcpUrl(config.url)
+    ) {
+      return null;
+    }
   }
 
   const args = normalizeArgs(config.args);
@@ -211,8 +224,18 @@ export function mcpConfigSupportsTarget(config, target, options = {}) {
 
   if (target === "codex") {
     if (type === "sse") return false;
-    if (type === "http" && hasStaticOrEnvHttpHeaders(normalized)) {
-      return Boolean(bearerTokenEnvVar(normalized));
+    if (type === "http") {
+      const tokenEnvVar = bearerTokenEnvVar(normalized);
+      if (hasStaticOrEnvHttpHeaders(normalized)) {
+        return options.oneClick === false && Boolean(tokenEnvVar);
+      }
+      if (
+        options.oneClick !== false &&
+        tokenEnvVar &&
+        !ENV_KEY_PATTERN.test(tokenEnvVar)
+      ) {
+        return false;
+      }
     }
   }
 
