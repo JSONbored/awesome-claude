@@ -4,8 +4,8 @@ packages:
 overrides:
   # One router-core and react-router under TanStack Start, so its `server` route options and runtime share
   # them (react-start 1.168.61 is the GHSA-qx66-fv34-fjm8 fix).
-  "@tanstack/react-router": 1.170.46
-  "@tanstack/router-core": 1.171.39
+  "@tanstack/react-router": 1.171.0
+  "@tanstack/router-core": 1.172.0
   # gray-matter 4.0.3 (its latest) asks for js-yaml ^3.13.1; @eslint/eslintrc, cosmiconfig 9 and xmlbuilder2 ask
   # for ^4.1. 3.15.2 and 4.3.2 fix GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj and
   # GHSA-h67p-54hq-rp68 on each line.
@@ -17,10 +17,10 @@ overrides:
   minimatch@11: 11.0.11
   # Safety Agent still imports @daytonaio/sdk. This SDK release adapts tar 8's web stream
   # for archive uploads and retains the original package name.
-  "safety-agent@0.1.7>@daytonaio/sdk": 0.234.3
+  "safety-agent@0.1.7>@daytonaio/sdk": 0.238.0
   "@daytonaio/sdk@0.234.3>tar": 8.1.5
   typescript: 5.9.3
-  vite: 8.4.0
+  vite: 8.4.1
   # 8.23.0 fixes GHSA-37g9-w4hg-h9qr; this pin is the one ws every consumer gets.
   ws: 8.23.1
 allowBuilds:
