@@ -3,7 +3,7 @@
   "name": "io.github.JSONbored/heyclaude",
   "title": "HeyClaude — Claude & AI workflow directory",
   "description": "Search the HeyClaude directory of Claude Code agents, MCP servers, skills, and tools.",
-  "version": "0.4.0",
+  "version": "0.14.11",
   "websiteUrl": "https://heyclau.de",
   "repository": {
     "url": "https://github.com/JSONbored/awesome-claude",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@heyclaude/mcp",
-      "version": "0.4.0",
+      "version": "0.14.11",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

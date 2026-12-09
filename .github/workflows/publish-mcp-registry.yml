@@ -51,6 +51,7 @@ jobs:
           node - <<'NODE'
           const { readFileSync } = require("node:fs");
           const s = JSON.parse(readFileSync("server.json", "utf8"));
+          const releaseVersion = JSON.parse(readFileSync("packages/mcp/package.json", "utf8")).version;
           if (s.name !== "io.github.JSONbored/heyclaude") {
             throw new Error(`unexpected name: ${s.name}`);
           }
@@ -79,6 +80,9 @@ jobs:
           }
           if (pkg.version !== s.version) {
             throw new Error(`package version ${pkg.version} must match server version ${s.version}`);
+          }
+          if (s.version !== releaseVersion) {
+            throw new Error(`registry version ${s.version} must match MCP package release ${releaseVersion}`);
           }
           console.log(`server.json ok — ${s.name} v${s.version} -> ${remote.url} + npm ${pkg.identifier}@${pkg.version}`);
           NODE
