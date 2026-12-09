@@ -132,61 +132,47 @@ const total = categoryOrder.reduce(
   0,
 );
 
-const readme = `<table>
-  <tr>
-    <td width="58%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://heyclau.de/heyclaude-wordmark-dark.svg">
-        <img src="https://heyclau.de/heyclaude-wordmark.svg" alt="HeyClaude" width="260">
-      </picture>
-      <h3>Curated Claude workflow infrastructure.</h3>
-      <p>
-        HeyClaude is a file-backed, human-reviewed directory for Claude agents,
-        MCP servers, skills, hooks, commands, tools, prompts, rules, guides,
-        templates, and statuslines.
-      </p>
-      <p>
-        <strong>${total}+ file-backed entries</strong> stay useful as both an
-        awesome-list catalog and a machine-readable registry for builders.
-      </p>
-      <p>
-        <a href="https://heyclau.de"><img alt="Website" src="https://img.shields.io/badge/Website-heyclau.de-c855a0?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
-        <a href="https://heyclau.de/browse"><img alt="Browse" src="https://img.shields.io/badge/Browse-directory-2d7ff9?style=for-the-badge&logo=icloud&logoColor=white"></a>
-        <a href="https://heyclau.de/submit"><img alt="Submit" src="https://img.shields.io/badge/Submit-resource-36b37e?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
-      </p>
-      <p>
-        <a href="https://heyclau.de/api-docs"><img alt="API docs" src="https://img.shields.io/badge/API-docs-111827?style=flat-square&logo=openapiinitiative&logoColor=white"></a>
-        <a href="packages/mcp"><img alt="MCP package" src="https://img.shields.io/badge/MCP-package-7c3aed?style=flat-square&logo=npm&logoColor=white"></a>
-        <a href="https://heyclau.de/api/mcp"><img alt="Remote MCP endpoint" src="https://img.shields.io/badge/Remote-MCP-7c3aed?style=flat-square&logo=protocolsdotio&logoColor=white"></a>
-        <a href="integrations/raycast"><img alt="Raycast" src="https://img.shields.io/badge/Raycast-extension-ff6363?style=flat-square&logo=raycast&logoColor=white"></a>
-        <a href="https://heyclau.de/llms-full.txt"><img alt="LLM export" src="https://img.shields.io/badge/LLM-export-0f766e?style=flat-square&logo=readme&logoColor=white"></a>
-        <a href="https://heyclau.de/api/registry/feed"><img alt="Registry feed" src="https://img.shields.io/badge/Registry-feed-2563eb?style=flat-square&logo=json&logoColor=white"></a>
-        <a href="https://heyclau.de/feed.xml"><img alt="RSS feed" src="https://img.shields.io/badge/RSS-feed-f97316?style=flat-square&logo=rss&logoColor=white"></a>
-        <a href="https://heyclau.de/jobs"><img alt="Jobs" src="https://img.shields.io/badge/Jobs-board-8b5cf6?style=flat-square&logo=briefcase&logoColor=white"></a>
-        <a href="https://heyclau.de/claim"><img alt="Claim or update" src="https://img.shields.io/badge/Claim-update-c855a0?style=flat-square&logo=github&logoColor=white"></a>
-      </p>
-    </td>
-    <td width="42%" valign="top">
-      <h3>Registry snapshot</h3>
-      <table>
-        <tr>
-          <td align="center"><strong>${total}</strong><br><sub>entries</sub></td>
-          <td align="center"><strong>${categoryOrder.length}</strong><br><sub>sections</sub></td>
-          <td align="center"><strong>AI-reviewed</strong><br><sub>merge gate</sub></td>
-        </tr>
-        <tr>
-          <td align="center"><strong>source</strong><br><sub>first UGC</sub></td>
-          <td align="center"><strong>no ZIP</strong><br><sub>community uploads</sub></td>
-          <td align="center"><strong>API</strong><br><sub>MCP + feeds</sub></td>
-        </tr>
-      </table>
-      <p>
-        <a href="https://github.com/hesreallyhim/awesome-claude-code/blob/main/README_ALTERNATIVES/README_EXTRA.md#workflows--knowledge-guides-"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Claude Code"></a>
-        <a href="https://smithery.ai/servers/heyclaude/heyclaude"><img src="https://smithery.ai/badge/heyclaude/heyclaude" alt="Listed on Smithery"></a>
-      </p>
-    </td>
-  </tr>
-</table>
+function renderReadmeSponsor() {
+  const sponsor = JSON.parse(
+    fs.readFileSync(
+      path.join(contentRoot, "data", "readme-sponsor.json"),
+      "utf8",
+    ),
+  );
+  if (sponsor === null) return "";
+
+  const { name, campaign, entrySlug } = sponsor;
+  if (
+    typeof name !== "string" ||
+    name.trim().length === 0 ||
+    name.trim().length > 100 ||
+    /[\r\n]/.test(name) ||
+    typeof campaign !== "string" ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(campaign) ||
+    campaign.length > 80 ||
+    !entriesByCategory.mcp.some((entry) => entry.slug === entrySlug)
+  ) {
+    throw new Error(
+      "README sponsor must have a name, campaign slug, and published MCP entry.",
+    );
+  }
+
+  const url = new URL(`https://heyclau.de/entry/mcp/${entrySlug}`);
+  url.searchParams.set("utm_source", "github");
+  url.searchParams.set("utm_medium", "sponsorship");
+  url.searchParams.set("utm_campaign", campaign);
+  return `**Sponsored by [${escapeReadmeText(name.trim())}](${url.href})**\n\n`;
+}
+
+const readme = `# Awesome Claude
+
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **${total}+ file-backed entries** with source links, setup instructions, and safety notes.
+
+[Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
+
+${renderReadmeSponsor()}[API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Claim or correct a listing](https://heyclau.de/claim)
+
+[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code/blob/main/README_ALTERNATIVES/README_EXTRA.md#workflows--knowledge-guides-)
 
 ## Explore The Directory
 
@@ -194,43 +180,15 @@ const readme = `<table>
 ${categoryGrid}
 </table>
 
-## Choose Your Path
-
-<table>
-  <tr>
-    <td width="25%" valign="top">
-      <h3>🔎 Discover</h3>
-      <p>Search the curated directory and jump from README entries into richer detail pages.</p>
-      <p><a href="https://heyclau.de/browse"><strong>Browse resources</strong></a></p>
-    </td>
-    <td width="25%" valign="top">
-      <h3>🧾 Contribute</h3>
-      <p>Submit free, source-backed Claude resources through PR-first private-gate review.</p>
-      <p><a href="https://heyclau.de/submit"><strong>Submit content</strong></a></p>
-    </td>
-    <td width="25%" valign="top">
-      <h3>⚙️ Integrate</h3>
-      <p>Use the registry as JSON, RSS, Atom, LLM text, Raycast data, or a read-only MCP server.</p>
-      <p><a href="https://heyclau.de/api-docs"><strong>API docs</strong></a> · <a href="packages/mcp">MCP package</a></p>
-    </td>
-    <td width="25%" valign="top">
-      <h3>💼 List</h3>
-      <p>Claim an entry, post a Claude role, or route commercial listings through the website.</p>
-      <p><a href="https://heyclau.de/claim"><strong>Claim/update</strong></a> · <a href="https://heyclau.de/jobs">Jobs</a></p>
-    </td>
-  </tr>
-</table>
-
 <details>
 <summary><strong>Contributor rules, docs, and local validation</strong></summary>
 
 ### Contributor Guardrails
 
-Free Claude resources use PR-first intake by default. Fully valid,
-source-backed, content-only submissions may be merged automatically after
-content validation, Superagent, and private maintainer-agent review pass. Tool,
-app, service promotion, listing claims, and jobs use the website lead forms
-instead of GitHub content submissions.
+Free, source-backed resources are accepted through single-entry pull requests.
+The submission form prepares a pull request draft, validation checks it, and
+maintainers decide what to publish. Tool and service promotion, listing claims,
+and jobs use the website lead forms.
 
 \`README.md\`, \`apps/web/public/data/**\`, \`apps/web/src/generated/**\`,
 \`apps/web/src/routeTree.gen.ts\`, and \`apps/web/public/downloads/**\` are
@@ -271,17 +229,7 @@ ${sections}
 
 <div align="center">
 
-## Repository Pulse
-
-<a href="https://www.star-history.com/#JSONbored/awesome-claude&Date">
-  <img src="https://api.star-history.com/svg?repos=JSONbored/awesome-claude&type=Date" alt="Star History Chart" width="760">
-</a>
-
-<br><br>
-
-<img src="https://repobeats.axiom.co/api/embed/c2b1b7e36103fba7a650c6d7f2777cba7338a1f7.svg" alt="RepoBeats Analytics" width="760">
-
-### Contributors
+## Contributors
 
 <a href="https://github.com/JSONbored/awesome-claude/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=JSONbored/awesome-claude" alt="HeyClaude contributors" />

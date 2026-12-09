@@ -6,11 +6,10 @@ import { logApiError, logApiInfo, redactEmail } from "@/lib/api-logs";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 import { signConfirmToken } from "@/lib/newsletter-token.server";
 import { buildNewsletterConfirmEmail } from "@/lib/newsletter-emails";
+import { DEFAULT_RESEND_FROM } from "@/lib/newsletter-send.server";
 import { siteConfig } from "@/lib/site";
 
 const CONFIRM_TTL_MS = 48 * 60 * 60 * 1000;
-// mail.heyclau.de is the verified Resend sending domain; the apex domain is not.
-const DEFAULT_FROM = "HeyClaude <newsletter@mail.heyclau.de>";
 
 function envSegmentId(followId: string): string | undefined {
   const key = `RESEND_SEGMENT_${followId.toUpperCase().replace(/[^A-Z0-9]/g, "_")}`;
@@ -111,7 +110,7 @@ export const POST = createApiHandler(
     // fall back to single opt-in (direct add) to preserve prior behavior.
     const confirmSecret = getEnvString("NEWSLETTER_CONFIRM_SECRET");
     if (confirmSecret) {
-      const from = getEnvString("RESEND_FROM") || DEFAULT_FROM;
+      const from = getEnvString("RESEND_FROM") || DEFAULT_RESEND_FROM;
       const token = await signConfirmToken(confirmSecret, {
         email,
         segments,

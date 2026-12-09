@@ -8,11 +8,9 @@ import { logApiError, logApiInfo, logApiWarn, redactEmail } from "@/lib/api-logs
 import { getSiteDb } from "@/lib/db";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 import { buildListingLeadAckEmail } from "@/lib/newsletter-emails";
-import { sendResendEmail } from "@/lib/newsletter-send.server";
+import { DEFAULT_RESEND_FROM, sendResendEmail } from "@/lib/newsletter-send.server";
 import { escapeDiscordMarkdown, sendDiscordMessage } from "@/lib/notify.server";
 import { siteConfig } from "@/lib/site";
-
-const DEFAULT_FROM = "HeyClaude <newsletter@heyclau.de>";
 
 export const POST = createApiHandler(
   "listingLeads.create",
@@ -43,7 +41,7 @@ export const POST = createApiHandler(
     });
 
     try {
-      await db
+      const result = await db
         .prepare(
           `INSERT INTO listing_leads (
           kind,
@@ -59,7 +57,14 @@ export const POST = createApiHandler(
           payload_json,
           created_at,
           updated_at
-        ) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        ) SELECT ?1, 'new', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10,
+          CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        WHERE NOT EXISTS (
+          SELECT 1 FROM listing_leads
+          WHERE contact_email = ?4 AND kind = ?1 AND tier_interest = ?2
+            AND contact_name = ?3 AND company_name = ?5 AND listing_title = ?6
+            AND payload_json = ?10 AND created_at >= datetime('now', '-5 minutes')
+        )`,
         )
         .bind(
           data.kind,
@@ -75,6 +80,12 @@ export const POST = createApiHandler(
         )
         .run();
 
+      // A retry after a slow or lost response acknowledges the existing lead.
+      if (result.meta?.changes === 0) {
+        logApiInfo(request, "listing_leads.retry_deduplicated", { kind: data.kind });
+        return apiJson({ ok: true }, { headers: { "cache-control": "no-store" } });
+      }
+
       logApiInfo(request, "listing_leads.created", {
         kind: data.kind,
         tier: data.tierInterest,
@@ -86,7 +97,7 @@ export const POST = createApiHandler(
       // them concurrently to keep the form response snappy.
       const resendApiKey = getEnvString("RESEND_API_KEY");
       const discordWebhookUrl = getEnvString("DISCORD_WEBHOOK_URL");
-      const notifications: Promise<unknown>[] = [];
+      const notifications: Array<{ channel: "email" | "discord"; delivery: Promise<boolean> }> = [];
 
       if (resendApiKey) {
         const ack = buildListingLeadAckEmail({
@@ -95,32 +106,40 @@ export const POST = createApiHandler(
           listingTitle: data.listingTitle,
           kind: data.kind,
         });
-        notifications.push(
-          sendResendEmail({
+        notifications.push({
+          channel: "email",
+          delivery: sendResendEmail({
             apiKey: resendApiKey,
-            from: getEnvString("RESEND_FROM") || DEFAULT_FROM,
+            from: getEnvString("RESEND_FROM") || DEFAULT_RESEND_FROM,
             to: data.contactEmail,
             subject: ack.subject,
             html: ack.html,
             text: ack.text,
           }),
-        );
+        });
       }
 
       if (discordWebhookUrl) {
         const tier = data.tierInterest ? ` (${data.tierInterest})` : "";
         const listingTitle = escapeDiscordMarkdown(data.listingTitle);
         const companyName = escapeDiscordMarkdown(data.companyName);
-        const contactEmail = escapeDiscordMarkdown(data.contactEmail);
-        notifications.push(
-          sendDiscordMessage(
+        notifications.push({
+          channel: "discord",
+          delivery: sendDiscordMessage(
             discordWebhookUrl,
-            `New ${data.kind} lead${tier}: **${listingTitle}** — ${companyName} <${contactEmail}>`,
+            `New ${data.kind} lead${tier}: **${listingTitle}** — ${companyName}`,
           ),
-        );
+        });
       }
 
-      if (notifications.length) await Promise.allSettled(notifications);
+      await Promise.all(
+        notifications.map(async ({ channel, delivery }) => {
+          const delivered = await delivery.catch(() => false);
+          if (!delivered) {
+            logApiWarn(request, "listing_leads.notification_failed", { channel, kind: data.kind });
+          }
+        }),
+      );
 
       return apiJson({ ok: true }, { headers: { "cache-control": "no-store" } });
     } catch {

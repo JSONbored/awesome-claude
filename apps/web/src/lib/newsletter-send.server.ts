@@ -4,6 +4,8 @@
 import { getEnvString } from "@/lib/cloudflare-env.server";
 
 const RESEND_BASE = "https://api.resend.com";
+// Resend verifies the mail subdomain for this site.
+export const DEFAULT_RESEND_FROM = "HeyClaude <newsletter@mail.heyclau.de>";
 const DEFAULT_UMAMI_UPSTREAM = "https://tasty.aethereal.dev";
 const DEFAULT_UMAMI_WEBSITE_ID = "b734c138-2949-4527-9160-7fe5d0e81121";
 

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Check } from "lucide-react";
 import { absoluteUrl } from "@/lib/seo";
+import { publicEnv } from "@/lib/site-lib";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure, CommercialLeadSuccess } from "@/components/commercial-disclosure";
 import { submitListingLead } from "@/lib/listing-lead-client";
@@ -10,11 +10,8 @@ import {
   advertisePageEgressAnalyticsData,
   advertisePageEgressAnalyticsEvent,
   advertisePageEgressDestination,
-  advertisePagePlanSelectAnalyticsData,
-  advertisePagePlanSelectAnalyticsEvent,
   advertisePageSubmitAnalyticsData,
   advertisePageSubmitAnalyticsEvent,
-  type AdvertisePagePlanId,
 } from "@/lib/advertise-page-cta-events";
 
 export const Route = createFileRoute("/advertise")({
@@ -23,8 +20,7 @@ export const Route = createFileRoute("/advertise")({
       { title: "Advertise on HeyClaude" },
       {
         name: "description",
-        content:
-          "Join the waitlist for featured listings, Brief sponsorships, and custom campaigns on HeyClaude.",
+        content: "Sponsor the HeyClaude MCP directory and the awesome-claude README for 30 days.",
       },
       { property: "og:url", content: absoluteUrl("/advertise") },
     ],
@@ -33,52 +29,18 @@ export const Route = createFileRoute("/advertise")({
   component: AdvertisePage,
 });
 
-const PLANS: {
-  id: AdvertisePagePlanId;
-  name: string;
-  price: string;
-  tierInterest: "featured" | "sponsored";
-  blurb: string;
-  bullets: string[];
-}[] = [
-  {
-    id: "featured",
-    name: "Featured listing",
-    price: "Waitlist",
-    tierInterest: "featured",
-    blurb: "Pinned slot in a category, labeled as sponsor. No fake organic placement.",
-    bullets: ["One category", "Clear sponsor label", "Trust/source badges still apply"],
-  },
-  {
-    id: "brief",
-    name: "Brief sponsor",
-    price: "Waitlist",
-    tierInterest: "sponsored",
-    blurb: "One transparent slot inside the Weekly Brief. Reviewed for fit.",
-    bullets: ["Native section", "Topic alignment required", "Audited click reporting"],
-  },
-  {
-    id: "custom",
-    name: "Custom",
-    price: "Review fit",
-    tierInterest: "sponsored",
-    blurb: "Hiring drives, launch coverage, MCP catalog placements.",
-    bullets: ["Tailored scope", "Direct contact", "No dark patterns"],
-  },
-];
+const PACKAGE_NAME = "30-day MCP sponsorship";
+const sponsorshipEmail = publicEnv("VITE_HEYCLAUDE_SPONSORSHIP_EMAIL");
 
 function AdvertisePage() {
-  const [planId, setPlanId] = useState<AdvertisePagePlanId>(PLANS[0].id);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedPlan = PLANS.find((plan) => plan.id === planId) ?? PLANS[0];
-
   async function submitLead(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
-    trackEvent(advertisePageSubmitAnalyticsEvent(), advertisePageSubmitAnalyticsData(planId));
+    trackEvent(advertisePageSubmitAnalyticsEvent(), advertisePageSubmitAnalyticsData("featured"));
     setSubmitting(true);
     setError("");
     const form = new FormData(e.currentTarget);
@@ -91,13 +53,13 @@ function AdvertisePage() {
     try {
       await submitListingLead({
         kind: "tool",
-        tierInterest: selectedPlan.tierInterest,
+        tierInterest: "sponsored",
         contactName,
         contactEmail: email,
         companyName: company,
-        listingTitle: `${selectedPlan.name} interest`,
+        listingTitle: `${PACKAGE_NAME} interest`,
         websiteUrl: website,
-        message: [`Plan: ${selectedPlan.name}`, launch ? `Launch context: ${launch}` : ""]
+        message: [`Plan: ${PACKAGE_NAME}`, launch ? `Launch context: ${launch}` : ""]
           .filter(Boolean)
           .join("\n\n"),
       });
@@ -113,7 +75,7 @@ function AdvertisePage() {
     return (
       <CommercialLeadSuccess
         title="Interest received"
-        body="We'll review fit and reply within two business days. Paid placements are labeled and never affect organic ranking."
+        body="We’ll review the product and follow up about availability, copy, and campaign dates."
         action={(() => {
           const destination = advertisePageEgressDestination("retry");
           if (!destination) return null;
@@ -144,44 +106,31 @@ function AdvertisePage() {
         Reach the people building with Claude.
       </h1>
       <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-        Sponsorships are transparent and labeled. We don't sell ranking. Trust badges always reflect
-        registry metadata, not payment. Join the waitlist — pricing and scope are confirmed after
-        maintainer review.
+        Feature your developer tool where people browse MCP servers and discover new Claude
+        workflows.
       </p>
 
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {PLANS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            aria-pressed={planId === p.id}
-            onClick={() => {
-              setPlanId(p.id);
-              trackEvent(
-                advertisePagePlanSelectAnalyticsEvent(),
-                advertisePagePlanSelectAnalyticsData(p.id),
-              );
-            }}
-            className={`flex flex-col rounded-xl border p-6 text-left transition-colors ${
-              planId === p.id
-                ? "border-ink bg-surface ring-1 ring-ink/20"
-                : "border-border bg-surface hover:border-border-strong"
-            }`}
-          >
-            <div className="eyebrow">{p.name}</div>
-            <div className="mt-2 font-display text-2xl font-semibold text-ink">{p.price}</div>
-            <p className="mt-2 text-sm text-ink-muted">{p.blurb}</p>
-            <ul className="mt-4 space-y-1.5 text-sm text-ink">
-              {p.bullets.map((b) => (
-                <li key={b} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-4 w-4 text-trust-trusted" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </button>
-        ))}
-      </div>
+      <section className="mt-8 rounded-xl border border-border bg-surface p-6">
+        <h2 className="font-display text-2xl font-semibold text-ink">{PACKAGE_NAME}</h2>
+        <p className="mt-2 text-sm text-ink-muted">
+          Ask about availability and pricing for your launch dates.
+        </p>
+        <ul className="ml-5 mt-4 list-disc space-y-2 text-sm text-ink">
+          <li>
+            One labeled sponsor card above the organic results on the{" "}
+            <Link to="/$category" params={{ category: "mcp" }} className="underline">
+              MCP directory
+            </Link>
+            .
+          </li>
+          <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
+          <li>A campaign recap with measured placement traffic and tracked clicks.</li>
+        </ul>
+        <p className="mt-4 text-sm text-ink-muted">
+          Share your product link and preferred dates. We’ll confirm placement and copy with you
+          before invoicing.
+        </p>
+      </section>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form onSubmit={submitLead} className="rounded-xl border border-border bg-surface p-6">
@@ -228,16 +177,12 @@ function AdvertisePage() {
                 className="w-full rounded-md border border-border bg-background p-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
               />
             </label>
-            <p className="text-xs text-ink-subtle">
-              Selected plan: <span className="text-ink">{selectedPlan.name}</span> (
-              {selectedPlan.price})
-            </p>
             <button
               type="submit"
               disabled={submitting}
               className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
             >
-              {submitting ? "Sending…" : "Join waitlist"}
+              {submitting ? "Sending…" : "Request a sponsorship"}
             </button>
             {error && (
               <Alert variant="destructive">
@@ -248,15 +193,15 @@ function AdvertisePage() {
         </form>
 
         <div className="space-y-4">
-          <aside className="rounded-xl border border-border bg-surface p-6 text-sm text-ink-muted">
-            <div className="eyebrow mb-2">What we won't do</div>
-            <ul className="space-y-1.5">
-              <li>Sell trust or source badges.</li>
-              <li>Sponsor-disguised editorial.</li>
-              <li>Paid ranking in Best lists.</li>
-              <li>Dark patterns or fake scarcity.</li>
-            </ul>
-          </aside>
+          {sponsorshipEmail ? (
+            <p className="text-sm text-ink-muted">
+              For sponsorship questions, email{" "}
+              <a href={`mailto:${sponsorshipEmail}`} className="text-ink underline">
+                {sponsorshipEmail}
+              </a>
+              .
+            </p>
+          ) : null}
           <CommercialDisclosure />
         </div>
       </div>

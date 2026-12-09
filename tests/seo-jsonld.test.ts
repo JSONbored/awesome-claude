@@ -475,7 +475,7 @@ describe("index route ItemList completeness (#5593)", () => {
     fs.readFileSync(path.join(repoRoot, "apps/web/src/routes", file), "utf8");
 
   it("builds the /tools ItemList from every rendered tool", () => {
-    const source = routeSource("tools.tsx");
+    const source = routeSource("tools.index.tsx");
     // Drift guard: the JSON-LD must not re-introduce a cap that the visible
     // grid does not apply. The grid maps COMMERCIAL_TOOLS directly.
     expect(source).toContain("itemListScript(");

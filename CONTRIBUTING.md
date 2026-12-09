@@ -2,7 +2,7 @@
 
 HeyClaude is a curated directory for Claude agents, MCP servers, skills, commands, hooks, rules, guides, collections, statuslines, and related AI workflow resources.
 
-The fastest path for most contributions is PR-first. The website can turn a well-formed, source-backed submission into a single-entry PR for review, but maintainers still review before anything is merged.
+The website can turn a source-backed directory submission into a single-entry GitHub pull request. Follow the checks and review status on that pull request.
 
 ## Contribution paths
 
@@ -12,9 +12,11 @@ Use the website form:
 
 - [heyclau.de/submit](https://heyclau.de/submit)
 
-This runs public preflight checks, asks you to continue with GitHub, then opens a focused PR with exactly one raw `content/<category>/<slug>.mdx` file targeting `main`. Fully valid, source-backed, non-artifact submissions may be merged directly after content validation, Superagent, and private maintainer-agent review pass.
+The form runs preflight checks and asks you to continue with GitHub. It opens a pull request with one `content/<category>/<slug>.mdx` file targeting `main`.
 
-The private gate can close hard failures, request changes for fixable gaps, route rare high-risk or inconclusive entries to manual review, or merge deterministic low-risk passes. This automation is limited to single-entry content PRs; platform, workflow, package, and product PRs remain maintainer-reviewed.
+Low-risk, source-backed entries can merge after automated validation and review pass. Maintainers review flagged entries and changes to the site, workflows, and packages.
+
+Use the [tool listing form](https://heyclau.de/tools/submit) for commercial tool listings and the [advertising page](https://heyclau.de/advertise) for paid placements.
 
 No CLA signature is required. Repo checks focus on submission quality, source verification, contributor trust, and security review.
 
@@ -155,7 +157,7 @@ Maintainers may ask for:
 
 Submissions may be closed when they are incomplete, promotional without enough utility, unsafe to list, off-topic, duplicated, or abandoned.
 
-**Timing is typical, not an SLA.** When the gittensory maintainer agent is operating, most single-entry submissions are reviewed and merged or closed within **~1 hour of validation finishing**; when it is paused or under maintenance, manual review **typically takes 24–48 hours, depending on volume**. These are observations, not commitments.
+Review time varies with the submission and queue. Check your pull request for validation results and requests for changes.
 
 **If we close your submission by mistake, that's on us** — we may reopen or re-review at our discretion as time permits. There is no fixed window, and a fresh submission is usually fastest.
 

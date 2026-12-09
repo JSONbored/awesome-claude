@@ -14,6 +14,7 @@ import { ResourceCard } from "@/components/resource-card";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
+import { McpSponsorCard } from "@/components/mcp-sponsor-card";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { CategoryRankingTable } from "@/components/category-ranking-table";
 import { hubHighlights, hubStats } from "@/lib/hub-highlights";
@@ -200,6 +201,8 @@ function CategoryHub() {
           install command.
         </p>
       )}
+
+      {id === "mcp" ? <McpSponsorCard /> : null}
 
       <HubHighlights
         highlights={highlights}

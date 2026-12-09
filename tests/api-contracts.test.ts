@@ -40,6 +40,7 @@ const apiRoutes = [
   "/api/jobs",
   "/api/jobs/{slug}",
   "/api/listing-leads",
+  "/api/mcp-sponsor",
   "/api/admin/listing-leads",
   "/api/admin/jobs",
   "/api/admin/jobs/health",

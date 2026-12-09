@@ -488,7 +488,7 @@ describe("commercial intake contracts", () => {
     expect(compareToolListings(sponsored, affiliate)).toBeLessThan(0);
   });
 
-  it("keeps commercial intake routes waitlist-first with explicit disclosure", () => {
+  it("keeps commercial intake routes review-first with explicit disclosure", () => {
     const readRoute = (file: string) =>
       fs.readFileSync(path.join(repoRoot, "apps/web/src/routes", file), "utf8");
 
@@ -503,7 +503,8 @@ describe("commercial intake contracts", () => {
     }
 
     expect(advertise).toContain("submitListingLead");
-    expect(advertise).toContain("Join waitlist");
+    expect(advertise).toContain("Request a sponsorship");
+    expect(advertise).toContain("30-day MCP sponsorship");
     expect(advertise).toContain('name="contactName"');
     expect(advertise).toContain('name="website"');
     expect(advertise).not.toContain('websiteUrl: ""');

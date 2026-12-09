@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import prettier from "prettier";
 import { describe, expect, it } from "vitest";
@@ -62,12 +63,12 @@ const categoryReadmeLabels: Record<string, string> = {
   tools: "Tools",
 };
 
-function generateReadme() {
+function generateReadme(cwd = repoRoot) {
   return execFileSync(
     process.execPath,
     [path.join(repoRoot, "scripts/generate-readme.mjs"), "--stdout"],
     {
-      cwd: repoRoot,
+      cwd,
       encoding: "utf8",
     },
   );
@@ -131,8 +132,40 @@ describe("generated README catalog", () => {
     }
   });
 
+  it("renders a labeled sponsor near the top with GitHub campaign attribution", () => {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-readme-"));
+    try {
+      const fixtureContent = path.join(fixture, "content");
+      fs.mkdirSync(path.join(fixtureContent, "data"), { recursive: true });
+      for (const category of categorySpec.categoryOrder) {
+        fs.symlinkSync(
+          path.join(repoRoot, "content", category),
+          path.join(fixtureContent, category),
+          "dir",
+        );
+      }
+      const entry = entries.find((item) => item.category === "mcp")!;
+      fs.writeFileSync(
+        path.join(fixtureContent, "data", "readme-sponsor.json"),
+        JSON.stringify({
+          campaign: "example-launch",
+          name: "Example",
+          entrySlug: entry.slug,
+        }),
+      );
+      const top = generateReadme(fixture).slice(0, 1000);
+      expect(top).toContain(
+        `**Sponsored by [Example](https://heyclau.de/entry/mcp/${entry.slug}?utm_source=github&utm_medium=sponsorship&utm_campaign=example-launch)**`,
+      );
+    } finally {
+      fs.rmSync(fixture, { recursive: true });
+    }
+  });
+
   it("keeps machine-readable distribution links visible near the top", () => {
     const top = readme.slice(0, 5200);
+    expect(top).toContain("https://heyclau.de/mcp");
+    expect(top).toContain("https://heyclau.de/advertise");
     expect(top).toContain("https://heyclau.de/api/registry/feed");
     expect(top).toContain("https://heyclau.de/llms-full.txt");
     expect(top).toContain("integrations/raycast");

@@ -54,7 +54,7 @@ export const Route = createFileRoute("/submit")({
       { title: "Submit a resource - HeyClaude" },
       {
         name: "description",
-        content: "Submit a Claude workflow resource for PR-first private-gate review.",
+        content: "Submit a Claude workflow resource as a single-entry GitHub pull request.",
       },
       { property: "og:title", content: "Submit a resource - HeyClaude" },
       {
@@ -253,8 +253,8 @@ function SubmitPage() {
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
           {done.statusUrl
-            ? "The private gate is handling the GitHub PR flow. The status page will update as the PR is created and reviewed."
-            : "The private gate URL is not configured in this build. Create a single-entry PR with the file below; do not open a GitHub issue."}
+            ? "The status page will update as your GitHub pull request is created and reviewed."
+            : "Create a single-entry GitHub pull request with the file below."}
         </p>
         {done.statusUrl && (
           <a
@@ -308,8 +308,8 @@ function SubmitPage() {
       <div className="eyebrow">Contribute</div>
       <h1 className="mt-2 h-display-1 text-ink text-balance">Submit a resource</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Free, source-backed, useful. The site opens a single-entry GitHub PR for private-gate
-        review. Commercial tools go through{" "}
+        Submit a free, source-backed resource as a single-entry GitHub pull request. Commercial
+        listing and sponsorship inquiries go through{" "}
         {(() => {
           const destination = submitEgressDestination("advertise");
           if (!destination) return "advertise";
@@ -647,8 +647,8 @@ function ServerPreflightBlock({
         </div>
       ) : result.routeSuggestion === "manual_review" ? (
         <div className="flex items-center gap-2 rounded-md border border-trust-review/40 bg-trust-review/10 px-3 py-2 text-sm text-ink">
-          <ShieldAlert className="h-4 w-4 text-trust-review" /> This can be submitted, but the
-          private gate will route it to manual maintainer review.
+          <ShieldAlert className="h-4 w-4 text-trust-review" /> You can submit this for manual
+          maintainer review.
         </div>
       ) : (
         <div className="rounded-md border border-trust-blocked/40 bg-trust-blocked/10 px-3 py-2 text-sm text-ink">
