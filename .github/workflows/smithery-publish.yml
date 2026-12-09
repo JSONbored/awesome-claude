@@ -1,4 +1,5 @@
 name: Publish to Smithery
+# checkov:skip=CKV_GHA_7: A provided UUID selects one read-only release status request on the fixed Smithery server and skips publishing. It cannot change published content or credentials.
 
 # Re-publishes HeyClaude's hosted MCP server to Smithery so the listing re-scans
 # the live tool set at https://heyclau.de/api/mcp. It is a remote server, so there
