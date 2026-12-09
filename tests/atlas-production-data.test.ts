@@ -6,10 +6,12 @@ import { ARTIFACT_CONTRACTS, CHANGELOG, RELEASE_NOTES } from "@/data/changelog";
 import { ECOSYSTEM_FEEDS } from "@/data/ecosystem-feeds";
 import {
   BEST_LISTS,
+  BRIEF_ISSUES,
   ENTRIES,
   WEEKLY_BRIEF,
   hasBestListInstallTrust,
 } from "@/data/entries";
+import briefPreview from "@/generated/brief-preview.json";
 import { getIntegration } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
@@ -202,5 +204,11 @@ describe("Atlas production data wiring", () => {
         expect(entryRefs.has(item.ref), item.ref).toBe(true);
       }
     }
+    expect(briefPreview).toEqual({
+      latest: BRIEF_ISSUES[0] ?? null,
+      newEntries: WEEKLY_BRIEF.newEntries,
+      trustedInstalls: WEEKLY_BRIEF.trustedInstalls,
+      sourceBackedPicks: WEEKLY_BRIEF.sourceBackedPicks,
+    });
   });
 });
