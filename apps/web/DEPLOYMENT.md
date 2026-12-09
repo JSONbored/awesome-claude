@@ -120,15 +120,24 @@ pnpm validate:d1-jobs -- --local
 CLOUDFLARE_API_TOKEN=... pnpm validate:d1-jobs -- --remote
 ```
 
-Reviewed jobs are managed through the token-protected admin API and CLI, never
-through public repository seed files:
+Manage reviewed jobs through the token-protected admin API. The
+[jobs operations runbook](../../docs/jobs-revenue-ops.md#operator-commands)
+lists the production commands. For a local rehearsal, set a disposable
+`ADMIN_API_TOKEN` in the ignored `apps/web/.dev.vars` file and export the same
+value in the terminal running the CLI. Apply the local migrations before
+starting the Worker preview.
 
 ```bash
-ADMIN_API_TOKEN=... pnpm jobs:admin health --base-url https://dev.heyclau.de
-ADMIN_API_TOKEN=... pnpm jobs:admin upsert --base-url https://dev.heyclau.de --file job.json
-ADMIN_API_TOKEN=... pnpm jobs:admin transition --base-url https://dev.heyclau.de --slug example-role --action activate
-ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://dev.heyclau.de
-ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://dev.heyclau.de --apply
+pnpm --filter web db:migrate:local
+pnpm --filter web preview
+```
+
+Run the read-only commands in a second terminal using the loopback URL printed
+by Wrangler. The examples use its default port.
+
+```bash
+pnpm jobs:admin health --base-url http://127.0.0.1:8787
+pnpm jobs:check-sources -- --base-url http://127.0.0.1:8787 --dry-run
 ```
 
 The source checker reads active and stale-review jobs. Healthy source pages are
@@ -138,7 +147,7 @@ source check and public exposure gate both pass. Shallow active rows, source
 mismatches, closed source pages, or missing apply signals are kept out of public
 jobs, sitemap coverage, and `JobPosting` JSON-LD. See
 `docs/jobs-revenue-ops.md` for the lead review, scheduled source revalidation,
-enrichment, Polar handoff, and follow-up templates.
+enrichment, payment review, and follow-up templates.
 
 ## Build/deploy commands
 

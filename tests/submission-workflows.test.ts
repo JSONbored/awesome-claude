@@ -199,10 +199,8 @@ describe("submission automation workflows", () => {
 
     expect(config.image).toContain("javascript-node");
     expect(config.image).toContain("24");
-    expect(config.postCreateCommand).toContain("corepack enable");
-    expect(config.postCreateCommand).toContain("pnpm@11.1.3");
-    expect(config.postCreateCommand).not.toContain("pnpm install");
-    expect(config.postCreateCommand).not.toContain("playwright install");
+    expect(config.postCreateCommand).toBe("corepack enable && pnpm --version");
+    expect(config.forwardPorts).toEqual([8080, 8787]);
   });
 
   it("keeps required PR validation Vitest-based without normal Playwright runs", () => {
