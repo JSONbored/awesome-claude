@@ -1,8 +1,8 @@
-import { REGISTRY_GENERATED_AT } from "@/data/entries";
+import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
 import mcpPackage from "../../../../packages/mcp/package.json";
 
-const REGISTRY_UPDATED_DATE = REGISTRY_GENERATED_AT.slice(0, 10);
+const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
 
 export const INTEGRATIONS: Integration[] = [
   {

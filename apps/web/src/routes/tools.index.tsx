@@ -27,50 +27,53 @@ import {
 const OG_IMAGE = ogImageUrl({ title: "Tools that pair well with Claude", eyebrow: "Tools" });
 
 export const Route = createFileRoute("/tools/")({
-  head: () => ({
-    meta: [
-      { title: "Tools — HeyClaude" },
-      {
-        name: "description",
-        content: "Commercial tools and platforms that work well with Claude.",
-      },
-      { property: "og:title", content: "Tools that pair well with Claude" },
-      {
-        property: "og:description",
-        content:
-          "Editorial picks and disclosed partners. Free, open-source resources live in the directory.",
-      },
-      { property: "og:url", content: absoluteUrl("/tools") },
-      {
-        property: "og:image",
-        content: OG_IMAGE,
-      },
-      { property: "og:image:type", content: "image/png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      {
-        name: "twitter:image",
-        content: OG_IMAGE,
-      },
-    ],
-    links: [{ rel: "canonical", href: absoluteUrl("/tools") }],
-    scripts: [
-      breadcrumbScript([
-        { name: "Directory", path: "/browse" },
-        { name: "Tools", path: "/tools" },
-      ]),
-      itemListScript(
-        // Every tool the grid below renders, matching the other index routes
-        // that pass their full array. A truncated ItemList advertised fewer
-        // items to crawlers than the page actually shows (#5593).
-        COMMERCIAL_TOOLS.map((t) => ({
-          name: t.name,
-          path: `/entry/tools/${t.slug}`,
-        })),
-        { name: "Claude tools" },
-      ),
-    ],
-  }),
+  head: async () => {
+    const { COMMERCIAL_TOOLS } = await import("@/data/tools");
+    return {
+      meta: [
+        { title: "Tools — HeyClaude" },
+        {
+          name: "description",
+          content: "Commercial tools and platforms that work well with Claude.",
+        },
+        { property: "og:title", content: "Tools that pair well with Claude" },
+        {
+          property: "og:description",
+          content:
+            "Editorial picks and disclosed partners. Free, open-source resources live in the directory.",
+        },
+        { property: "og:url", content: absoluteUrl("/tools") },
+        {
+          property: "og:image",
+          content: OG_IMAGE,
+        },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        {
+          name: "twitter:image",
+          content: OG_IMAGE,
+        },
+      ],
+      links: [{ rel: "canonical", href: absoluteUrl("/tools") }],
+      scripts: [
+        breadcrumbScript([
+          { name: "Directory", path: "/browse" },
+          { name: "Tools", path: "/tools" },
+        ]),
+        itemListScript(
+          // Every tool the grid below renders, matching the other index routes
+          // that pass their full array. A truncated ItemList advertised fewer
+          // items to crawlers than the page actually shows (#5593).
+          COMMERCIAL_TOOLS.map((t) => ({
+            name: t.name,
+            path: `/entry/tools/${t.slug}`,
+          })),
+          { name: "Claude tools" },
+        ),
+      ],
+    };
+  },
   component: ToolsPage,
 });
 

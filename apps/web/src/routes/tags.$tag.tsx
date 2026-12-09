@@ -36,7 +36,8 @@ export const Route = createFileRoute("/tags/$tag")({
     if (!getTagGroup(params.tag)) throw notFound();
     return {};
   },
-  head: ({ params }) => {
+  head: async ({ params }) => {
+    const { getTagGroup } = await import("@/lib/tags");
     const group = getTagGroup(params.tag);
     if (!group) return { meta: [] };
     const url = absoluteUrl(`/tags/${params.tag}`);

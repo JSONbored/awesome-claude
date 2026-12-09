@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { faqPageJsonLd } from "../apps/web/src/lib/faq-page-jsonld-lib";
 import { faqFor } from "../apps/web/src/lib/category-faq-lib";
+import { buildCategoryHubData } from "../apps/web/src/lib/category-hub-data.server";
 import { categoryLabels } from "../apps/web/src/lib/site";
 import { CATEGORIES } from "../apps/web/src/types/registry";
 import { repoRoot } from "./helpers/registry-fixtures";
@@ -61,8 +62,17 @@ describe("/$category FAQPage JSON-LD (#5594)", () => {
     // Built from the same helper the visible <dl> renders, not a second copy.
     expect(routeSource).toContain("faqPageJsonLd(faqFor(id, label))");
     // Drift guard: the pre-existing ItemList/BreadcrumbList scripts stay.
-    expect(routeSource).toContain("categoryItemListJsonLd");
+    expect(routeSource).toContain("stringifyJsonLd(itemList)");
     expect(routeSource).toContain("breadcrumbListJsonLd");
+  });
+
+  it("keeps the hub cards and ItemList in the same ranked order", async () => {
+    const { top, total, itemList } = await buildCategoryHubData("mcp");
+    expect(total).toBeGreaterThan(top.length);
+    expect(itemList.numberOfItems).toBe(total);
+    expect(
+      itemList.itemListElement.slice(0, top.length).map((item) => item.name),
+    ).toEqual(top.map((entry) => entry.title));
   });
 
   it("matches the rendered FAQ block for every category hub", () => {

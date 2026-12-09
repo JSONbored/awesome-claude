@@ -39,10 +39,11 @@ export const Route = createFileRoute("/for/$platform")({
     if (!PLATFORM_IDS.has(params.platform)) throw notFound();
     return {};
   },
-  head: ({ params }) => {
+  head: async ({ params }) => {
     if (!PLATFORM_IDS.has(params.platform)) return { meta: [] };
     const label = PLATFORM_LABEL[params.platform as Platform];
-    const entries = platformEntries(params.platform);
+    const { search } = await import("@/data/search");
+    const entries = search({ platforms: [params.platform as Platform] });
     const url = absoluteUrl(`/for/${params.platform}`);
     const title = `Claude resources for ${label} — HeyClaude`;
     const description = `${entries.length} source-backed Claude resources that work with ${label}: MCP servers, agents, skills, hooks, commands, and rules, curated in HeyClaude.`;

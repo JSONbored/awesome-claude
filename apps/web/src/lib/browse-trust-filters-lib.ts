@@ -6,7 +6,8 @@
  * and URL state the output is deterministic.
  */
 
-import { countSearchResults, TRUST_SIGNAL_FILTERS, type TrustSignalFilter } from "@/data/search";
+import { countSearchResults } from "@/data/search";
+import { isBrowseTrustSignalFilter, type TrustSignalFilter } from "@/lib/trust-signal-filters";
 import type { Category, Platform, SourceStatus, TrustLevel } from "@/types/registry";
 
 export const BROWSE_TRUST_SIGNAL_OPTIONS: { id: TrustSignalFilter; label: string }[] = [
@@ -38,9 +39,7 @@ export type BrowseTrustUtilityOption = {
   count: number;
 };
 
-export function isBrowseTrustSignalFilter(value: string): value is TrustSignalFilter {
-  return TRUST_SIGNAL_FILTERS.includes(value as TrustSignalFilter);
-}
+export { isBrowseTrustSignalFilter };
 
 export function browseTrustSignalLabel(value: string): string {
   return isBrowseTrustSignalFilter(value) ? BROWSE_TRUST_SIGNAL_LABEL[value] : "";

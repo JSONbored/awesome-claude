@@ -34,7 +34,8 @@ export const Route = createFileRoute("/tags/")({
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  head: () => {
+  head: async () => {
+    const { getIndexableTagGroups } = await import("@/lib/tags");
     const url = absoluteUrl("/tags");
     const title = "Browse Claude resources by tag — HeyClaude";
     const description =

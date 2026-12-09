@@ -8,16 +8,17 @@ import { repoRoot } from "./helpers/registry-fixtures";
 // "@type": "Dataset" JSON-LD blocks instead of calling buildReportDataset(),
 // and those blocks never got the `distribution` array linking the pages'
 // already-working JSON/CSV exports — so structured-data consumers could not
-// discover them, unlike the three sibling report pages. Routes are not
-// importable in the node suite, so pin the corrected blocks at the source
+// discover them, unlike the three sibling report pages. Pin the report-head blocks at the source
 // level, the same way browse-density-radiogroup.test.ts pins #5454.
 const PAGES = [
   {
-    route: "apps/web/src/routes/state-of-claude-tooling.tsx",
+    route:
+      "apps/web/src/components/registry-report-pages/state-of-claude-tooling.tsx",
     exportSlug: "claude-tooling",
   },
   {
-    route: "apps/web/src/routes/state-of-mcp-servers.tsx",
+    route:
+      "apps/web/src/components/registry-report-pages/state-of-mcp-servers.tsx",
     exportSlug: "mcp-servers",
   },
 ] as const;

@@ -51,7 +51,7 @@ import {
   badgeChromeTrustAnalyticsData,
   badgeChromeTrustAnalyticsEvent,
 } from "@/lib/badge-chrome-cta-events";
-import atlasRegistry from "@/generated/atlas-registry.json";
+import atlasRegistry from "@/generated/atlas-registry.meta.json";
 
 const VALIDATOR_TOOL_COUNT = 2;
 

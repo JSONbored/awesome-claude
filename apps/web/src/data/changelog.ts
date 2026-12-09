@@ -1,4 +1,4 @@
-import atlasRegistry from "@/generated/atlas-registry.json";
+import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type {
   ArtifactContract,
   Category,

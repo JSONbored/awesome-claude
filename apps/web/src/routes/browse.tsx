@@ -1,3 +1,5 @@
+import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
+import { isBrowseTrustSignalFilter } from "@/lib/trust-signal-filters";
 import * as React from "react";
 import {
   createFileRoute,
@@ -12,19 +14,13 @@ import { toast } from "sonner";
 import { ResourceCard } from "@/components/resource-card";
 import { FilterChip, FilterChipGroup } from "@/components/filter-chip";
 import { platformLabel, sourceLabel, trustLabel } from "@/lib/facet-label-lib";
-import {
-  countSearchResults,
-  normalizeSearchQuery,
-  search,
-  type TrustSignalFilter,
-} from "@/data/search";
+import { countSearchResults, search, type TrustSignalFilter } from "@/data/search";
 import {
   BROWSE_TRUST_SIGNAL_OPTIONS,
   browseTrustRelaxationTrials,
   browseTrustSignalLabel,
   buildBrowseTrustSignalCounts,
   buildBrowseTrustUtilityOptions,
-  isBrowseTrustSignalFilter,
   toggleBrowseTrustSignal,
 } from "@/lib/browse-trust-filters";
 import { browseFilterDecisionUiState } from "@/lib/browse-filter-decision-hints";

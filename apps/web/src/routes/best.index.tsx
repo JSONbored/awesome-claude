@@ -14,7 +14,8 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 
 export const Route = createFileRoute("/best/")({
-  head: () => ({
+  loader: () => BEST_LISTS.map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Best of HeyClaude — curated Claude workflow lists" },
       {
@@ -35,10 +36,7 @@ export const Route = createFileRoute("/best/")({
         { name: "Directory", path: "/browse" },
         { name: "Best", path: "/best" },
       ]),
-      itemListScript(
-        BEST_LISTS.map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
-        { name: "Best of HeyClaude" },
-      ),
+      itemListScript(loaderData ?? [], { name: "Best of HeyClaude" }),
     ],
   }),
   component: BestPage,
