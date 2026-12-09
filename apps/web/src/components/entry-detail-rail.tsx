@@ -12,6 +12,8 @@ import { EntryDetailReadinessPanel } from "@/components/entry-detail-readiness";
 
 export function EntryDetailRail({
   entry,
+  authorSlug,
+  submitterSlug,
   tocItems,
   quickLinks,
   readinessRows,
@@ -19,6 +21,8 @@ export function EntryDetailRail({
   children,
 }: {
   entry: Entry;
+  authorSlug?: string;
+  submitterSlug?: string;
   tocItems: EntryTocItem[];
   quickLinks?: EntryQuickLink[];
   readinessRows?: EntryReadinessRow[];
@@ -47,7 +51,7 @@ export function EntryDetailRail({
       <div className="hidden lg:block lg:sticky lg:top-20">
         <DossierTOC entry={entry} items={tocItems} />
       </div>
-      <ProvenanceBlock entry={entry} />
+      <ProvenanceBlock entry={entry} authorSlug={authorSlug} submitterSlug={submitterSlug} />
       <div className="rounded-xl border border-border bg-surface p-4 text-xs text-ink-muted">
         HeyClaude reviews metadata, provenance, and surface-level safety. We don't scan for malware.
         Always read the source before installing tools that touch your filesystem, network, or

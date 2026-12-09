@@ -25,6 +25,9 @@ Static asset requests are free and never invoke the Worker. So:
 - **Pages read live data in the browser.** `/jobs` fetches `/api/jobs`, and
   `/brief` calls its published-issues server function on mount, so both are
   prerendered too.
+- **Entry pages load one build-generated context file.** The file supplies
+  related cards, comparison links, and contributor attribution. Normal entry
+  navigation leaves the full directory catalog out of the initial JavaScript.
 - **The Worker keeps** the API routes that read a query or D1, `/api/mcp`,
   the analytics proxy, single job listings and brief issues, the trending feed,
   legacy redirects, and fallbacks for an OG card no build shipped. Each must fit

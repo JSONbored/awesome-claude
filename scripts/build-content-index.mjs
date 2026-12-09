@@ -453,6 +453,16 @@ async function main() {
     atlasRegistryMetadataFile,
     { schemaVersion, generatedAt, artifactContracts, changelog },
   );
+  resetGeneratedJsonDir(path.join(publicDataDir, "entry-context"));
+  execFileSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      path.join(scriptDir, "generate-entry-page-context.mts"),
+    ],
+    { cwd: repoRoot, stdio: "inherit" },
+  );
   for (const result of artifactResults.filter(
     (file) => !file.path.includes("/"),
   )) {

@@ -149,7 +149,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
 
       - name: Build registry artifacts
         if: ${{ (github.event_name != 'pull_request' || steps.coverage-scope.outputs.run_coverage == 'true') && steps.prebuild-cache.outputs.cache-hit != 'true' }}

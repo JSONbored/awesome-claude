@@ -129,7 +129,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
 
       - name: Build registry artifacts
         if: ${{ steps.prebuild-cache.outputs.cache-hit != 'true' }}
@@ -586,7 +586,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
       - name: Build registry artifacts
         if: ${{ needs.classify-pr.outputs.registry == 'true' && steps.prebuild-cache.outputs.cache-hit != 'true' }}
         run: pnpm --filter web run prebuild
@@ -757,7 +757,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
       - name: Build registry artifacts
         if: ${{ needs.classify-pr.outputs.web == 'true' && steps.prebuild-cache.outputs.cache-hit != 'true' }}
         run: pnpm --filter web run prebuild
@@ -854,7 +854,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
       - name: Build registry artifacts
         if: ${{ needs.classify-pr.outputs.mcp == 'true' && steps.prebuild-cache.outputs.cache-hit != 'true' }}
         run: pnpm --filter web run prebuild
@@ -925,7 +925,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('content/**', 'scripts/build-content-index.mjs', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-entry-page-context.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
       - name: Build feed artifacts
         if: ${{ needs.classify-pr.outputs.raycast == 'true' && steps.prebuild-cache.outputs.cache-hit != 'true' }}
         run: pnpm --filter web run prebuild

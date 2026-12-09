@@ -17,6 +17,7 @@ import { EntryFacets } from "./entry-facets";
 import { PeekButton, setHotPeek, clearHotPeek, type PeekHandle } from "./peek-button";
 import { PeekHint } from "./peek-hint";
 import { LazyEntryAuthorAttribution } from "./lazy-linked-attribution";
+import type { EntryAttributionLinks } from "@/lib/contributor-identity";
 import { useCompareActions, useIsCompared } from "@/lib/compare";
 import { recordIntentEvent } from "@/lib/intent-event-client";
 import {
@@ -65,12 +66,14 @@ function SourceRepoStars({ entry, compact = false }: { entry: Entry; compact?: b
 
 function ResourceCardInner({
   entry,
+  attribution,
   variant = "row",
   rank,
   compareItems = [],
   analyticsSurface = RESOURCE_CARD_SURFACE,
 }: {
   entry: Entry;
+  attribution?: EntryAttributionLinks;
   variant?: "row" | "grid" | "compact";
   rank?: number;
   compareItems?: Entry[];
@@ -253,7 +256,11 @@ function ResourceCardInner({
           }
         />
         <span className="hidden min-w-0 shrink md:inline-flex">
-          <LazyEntryAuthorAttribution entry={entry} className="truncate text-xs text-ink-subtle" />
+          <LazyEntryAuthorAttribution
+            entry={entry}
+            className="truncate text-xs text-ink-subtle"
+            links={attribution}
+          />
         </span>
         <PeekButton
           ref={peekRef}
@@ -350,7 +357,11 @@ function ResourceCardInner({
               onActivate={onTrustHintActivate}
             />
           ) : null}
-          <LazyEntryAuthorAttribution entry={entry} className="text-xs text-ink-subtle" />
+          <LazyEntryAuthorAttribution
+            entry={entry}
+            className="text-xs text-ink-subtle"
+            links={attribution}
+          />
         </div>
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md border border-border bg-surface/95 p-0.5 opacity-0 shadow-sm backdrop-blur transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100">
           <div className="pointer-events-auto">
@@ -451,7 +462,7 @@ function ResourceCardInner({
                 {entry.title}
               </span>
             )}
-            <LazyEntryAuthorAttribution entry={entry} />
+            <LazyEntryAuthorAttribution entry={entry} links={attribution} />
           </div>
           <p className="line-clamp-2 max-w-3xl text-sm text-ink-muted">{entry.description}</p>
           {trustDecision ? (

@@ -35,10 +35,12 @@ type Citation = {
 
 export function SourceCitations({
   entry,
+  submitterSlug,
   resolveContributorSlug,
   surface = SOURCE_CITATIONS_DETAIL_SURFACE,
 }: {
   entry: Entry;
+  submitterSlug?: string;
   resolveContributorSlug?: (name: string, profileUrl?: string) => string | undefined;
   surface?: string;
 }) {
@@ -100,7 +102,8 @@ export function SourceCitations({
     });
   }
   if (entry.submittedBy) {
-    const contributorSlug = resolveContributorSlug?.(entry.submittedBy, entry.submittedByUrl);
+    const contributorSlug =
+      submitterSlug ?? resolveContributorSlug?.(entry.submittedBy, entry.submittedByUrl);
     cites.push({
       label: `Submitted by ${entry.submittedBy}`,
       href: contributorSlug ? undefined : entry.submittedByUrl,

@@ -319,6 +319,41 @@ describe("registry artifacts", () => {
     expect(skillDetail).not.toHaveProperty("codeBlocks");
   });
 
+  it("precomputes detail links and attribution from the same entry data used by the page", async () => {
+    const [
+      { buildEntry },
+      { buildEntryPageContext },
+      { resolveEntryPageCards },
+      { normalizeEntryDetailPayload },
+    ] = await Promise.all([
+      import("@/data/entry-normalize"),
+      import("@/data/entry-page-context"),
+      import("@/data/entry-page-cards"),
+      import("@/lib/content-artifact-lib"),
+    ]);
+    const path = "mcp/oxylabs-mcp-server.json";
+    const entry = normalizeEntryDetailPayload(readDataJson(`entries/${path}`));
+    if (!entry) throw new Error("Missing Oxylabs detail fixture");
+    const context = buildEntryPageContext(buildEntry(entry));
+    expect(context.relatedRefs.length).toBeGreaterThan(0);
+    expect(context.alternativeRefs.length).toBeGreaterThan(0);
+    const displayed = context.groups.length
+      ? context.groups.flatMap((group) => group.refs)
+      : context.relatedRefs;
+    const cards = resolveEntryPageCards(context);
+    for (const ref of [
+      ...displayed,
+      ...context.guideRefs,
+      ...context.alternativeRefs,
+    ]) {
+      expect(cards[ref].attribution).toBeDefined();
+      expect(`${cards[ref].entry.category}/${cards[ref].entry.slug}`).toBe(ref);
+    }
+    expect(readDataJson(`entry-context/${path}`)).toEqual(
+      JSON.parse(JSON.stringify(context)),
+    );
+  });
+
   it("publishes schema-specific fields for category-aware detail rendering", () => {
     const cases = [
       [
