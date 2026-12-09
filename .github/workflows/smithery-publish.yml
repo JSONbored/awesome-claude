@@ -1,4 +1,5 @@
 name: Publish to Smithery
+# checkov:skip=CKV_GHA_7: A provided UUID selects one read-only release status request on the fixed Smithery server and skips publishing. It cannot change published content or credentials.
 
 # Re-publishes HeyClaude's hosted MCP server to Smithery so the listing re-scans
 # the live tool set at https://heyclau.de/api/mcp. It is a remote server, so there
@@ -15,6 +16,12 @@ name: Publish to Smithery
 # value below once the Smithery namespace is created.
 on:
   workflow_dispatch:
+    inputs:
+      release_id:
+        description: Existing Smithery release ID to verify without publishing
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -53,7 +60,7 @@ jobs:
       - name: Preflight — endpoint answers MCP initialize
         run: |
           set -euo pipefail
-          code=$(curl -sS -o /tmp/mcp-init.json -w '%{http_code}' \
+          code=$(curl -sS --max-time 15 -o /tmp/mcp-init.json -w '%{http_code}' \
             -X POST "$SMITHERY_MCP_URL" \
             -H 'Content-Type: application/json' \
             -H 'Accept: application/json, text/event-stream' \
@@ -63,6 +70,7 @@ jobs:
             || { echo "::error::$SMITHERY_MCP_URL did not return a valid MCP initialize — aborting publish"; exit 1; }
 
       - name: Install Smithery CLI
+        if: ${{ !inputs.release_id }}
         # Keep the secret-bearing publish step from trusting a lockless, mutable npm
         # resolution directly. Fetch the pinned package tarball, verify the bytes npm
         # selected, install without lifecycle scripts, then require registry
@@ -101,6 +109,7 @@ jobs:
           echo "/tmp/smithery-cli/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Publish to Smithery
+        if: ${{ !inputs.release_id }}
         env:
           # Smithery's standard auth env var (Bearer token for api.smithery.ai). If
           # `smithery mcp publish` does not pick this up, the run fails with an auth
@@ -114,4 +123,64 @@ jobs:
           fi
           smithery --version || true
           smithery mcp publish "$SMITHERY_MCP_URL" -n "$SMITHERY_NAMESPACE" \
-            --config-schema '{}'
+            --config-schema '{}' > "$RUNNER_TEMP/smithery-release.jsonl"
+
+      - name: Verify the Smithery release
+        env:
+          SMITHERY_API_KEY: ${{ secrets.SMITHERY_API_KEY }}
+          SMITHERY_RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          node --input-type=module - <<'NODE'
+          import { readFileSync } from "node:fs";
+          import { setTimeout as delay } from "node:timers/promises";
+
+          const { SMITHERY_API_KEY: apiKey, SMITHERY_NAMESPACE: namespace } = process.env;
+          if (!apiKey) throw new Error("SMITHERY_API_KEY is required to verify a release");
+
+          let releaseId = process.env.SMITHERY_RELEASE_ID;
+          if (!releaseId) {
+            const lines = readFileSync(`${process.env.RUNNER_TEMP}/smithery-release.jsonl`, "utf8")
+              .split(/\r?\n/);
+            for (const line of lines) {
+              if (!line.trimStart().startsWith("{")) continue;
+              const receipt = JSON.parse(line);
+              if (receipt.qualifiedName === namespace && receipt.deploymentId) {
+                releaseId = receipt.deploymentId;
+              }
+            }
+          }
+          if (typeof releaseId !== "string" ||
+            !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(releaseId)) {
+            throw new Error("A valid Smithery release ID is required");
+          }
+
+          const url = `https://api.smithery.ai/servers/${encodeURIComponent(namespace)}/releases/${releaseId}`;
+          const failures = new Set(["AUTH_REQUIRED", "FAILURE", "FAILURE_SCAN", "INTERNAL_ERROR", "CANCELLED"]);
+          const deadline = Date.now() + 180_000;
+          let state;
+          while (Date.now() < deadline) {
+            const response = await fetch(url, {
+              headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+              redirect: "error",
+              signal: AbortSignal.timeout(10_000),
+            }).catch(() => undefined);
+            if (response?.ok) {
+              const release = await response.json();
+              if (release.status !== state) {
+                state = release.status;
+                console.log(`Smithery release ${releaseId}: ${/^[A-Z_]{1,48}$/.test(state) ? state : "unknown"}`);
+              }
+              if (state === "SUCCESS") process.exit(0);
+              if (failures.has(state)) {
+                const stages = [...new Set((release.logs ?? [])
+                  .filter((entry) => entry?.level === "error" && /^[a-z0-9_-]{1,40}$/i.test(entry.stage))
+                  .map((entry) => entry.stage))];
+                throw new Error(`Smithery release ended with ${state}${stages.length ? ` (${stages.join(", ")})` : ""}`);
+              }
+            } else if (response && response.status < 500 && response.status !== 429) {
+              throw new Error(`Smithery release status returned HTTP ${response.status}`);
+            }
+            await delay(5000);
+          }
+          throw new Error(`Smithery release ${releaseId} did not reach a terminal state in three minutes`);
+          NODE
