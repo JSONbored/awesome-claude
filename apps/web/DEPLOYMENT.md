@@ -97,6 +97,7 @@ Current migrations include:
 - `0010_brief_issues.sql` for persisted Weekly Brief issues (draft/approved/sent status, JSON payload, scheduled send time)
 - `0011_sponsor_creative.sql` for the MCP sponsor card's campaign reference, approved copy, and destination
 - `0012_brief_delivery_receipts.sql` for private Weekly Brief provider receipts
+- `0013_listing_lead_delivery_receipts.sql` for private commercial email and Discord receipts
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
