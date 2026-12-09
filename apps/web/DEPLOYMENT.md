@@ -100,6 +100,7 @@ Current migrations include:
 - `0013_listing_lead_delivery_receipts.sql` for private commercial email and Discord receipts
 - `0014_brief_preview_receipts.sql` for private Weekly Brief preview receipts
 - `0015_mcp_sponsor_booking_windows.sql` for valid, non-overlapping paid MCP sponsorship windows
+- `0016_commercial_receipt_identity.sql` for one placement per settlement receipt
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed

@@ -31,7 +31,11 @@ HTTPS URL, and the final text for the card and README. Record the start and end
 timestamps in UTC, placement scope, invoice reference, reporting window, and
 the agreed cancellation, rescheduling, and refund terms. Activate after final
 copy approval and confirmed settlement. Store the provider and reconciled
-receipt reference on the private placement record before activating it.
+receipt reference on the private placement record before activating it. Use the
+canonical provider name and a stable settlement reference, such as a paid invoice ID.
+If the same confirmation arrives again, look up the original placement using that
+provider and reference. Keep the reference on the original record after expiry or
+refund so it cannot activate a second placement.
 
 At the end of the window, remove the README mention and verify that the MCP API
 returns an empty slot. The recap covers the live dates, measured card views,

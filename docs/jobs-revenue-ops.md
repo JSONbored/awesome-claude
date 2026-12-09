@@ -36,7 +36,8 @@ public source/depth gate is kept out of the jobs index, sitemap, and
    path and verify settlement before activating the listing.
 6. After confirming settlement, record the private commercial placement with
    target kind `job`, the job slug as its target key, the matching tier, the
-   provider and receipt reference, and its UTC start and end. Activate the
+   provider and stable settlement reference, and its UTC start and end. Repeat
+   confirmations refer to the same placement. Activate the
    placement, then activate the reviewed job. Verify the paid label, expiry,
    and employer apply link. Use the
    [apply click query](umami-ops-runbook.md#campaign-reporting) for reporting.
