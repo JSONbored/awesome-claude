@@ -14,8 +14,9 @@ The generated README accepts one optional sponsor entry in
 A sponsor entry contains `name`, `campaign`, and the `entrySlug` of an existing
 MCP listing. Regenerate the README with `pnpm generate:readme`. Its GitHub link
 points to the directory entry, with a GitHub campaign source tag.
-At the end of the campaign, restore `null` and regenerate the README to remove
-the mention.
+Record the UTC end date and the maintainer responsible for removal when
+publishing the placement. At expiry, restore `null`, regenerate the README,
+and verify the repository overview after the removal merges.
 
 For sponsorship inquiries, use [the advertising page](https://heyclau.de/advertise).
 
@@ -31,7 +32,8 @@ receipt reference on the private placement record before activating it.
 At the end of the window, remove the README mention and verify that the MCP API
 returns an empty slot. The recap covers the live dates, measured card views,
 outbound clicks, and tagged visits from the README. Reporting depends on
-available analytics coverage.
+available analytics coverage. Use the
+[campaign reporting queries](umami-ops-runbook.md#campaign-reporting).
 
 Commercial form leads stay in the private lead queue. The private
 `listing_lead_delivery_receipts` table associates each new lead with the email

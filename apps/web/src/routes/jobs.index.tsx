@@ -739,8 +739,8 @@ function JobsPage() {
               <div className="eyebrow mb-2">Why post here</div>
               <ul className="space-y-1.5 text-ink-muted">
                 <li>· Reaches Claude Code, MCP, and agent builders</li>
-                <li>· Verified employer badge on every paid tier</li>
-                <li>· Carried in the weekly brief and RSS feed</li>
+                <li>· Employer source and application links reviewed</li>
+                <li>· Clearly labeled 30-day paid featured placement</li>
               </ul>
               {(() => {
                 const destination = jobsIndexPostDestination("post");

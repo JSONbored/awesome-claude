@@ -8,7 +8,13 @@ import { z } from "zod";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { ArrowUpRight, MapPin, BadgeCheck, ArrowLeft } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { companyTint, monogram, relativePosted, sortJobs } from "@/lib/jobs-utils";
+import {
+  companyTint,
+  jobPlacementLabel,
+  monogram,
+  relativePosted,
+  sortJobs,
+} from "@/lib/jobs-utils";
 import { CopyButton } from "@/components/copy-button";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -192,6 +198,8 @@ function JobDetail() {
   }
 
   const tint = companyTint(job.company);
+  const placementLabel = jobPlacementLabel(job.tier);
+  const externalRel = placementLabel ? "noreferrer sponsored" : "noreferrer";
   const more = sortJobs(jobs.filter((j) => j.slug !== job.slug)).slice(0, 4);
   const shareUrl = typeof window !== "undefined" ? window.location.href : `/jobs/${job.slug}`;
 
@@ -227,7 +235,7 @@ function JobDetail() {
                 <a
                   href={job.companyUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel={externalRel}
                   onClick={() =>
                     trackEvent(
                       jobsDetailEgressAnalyticsEvent(),
@@ -243,6 +251,11 @@ function JobDetail() {
               )}
               <span>·</span>
               <span>{job.type}</span>
+              {placementLabel && (
+                <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-semibold text-accent-ink">
+                  {placementLabel}
+                </span>
+              )}
               {job.lastVerifiedAt && (
                 <span className="inline-flex items-center gap-1 text-trust-trusted">
                   · <BadgeCheck className="h-3 w-3" /> verified {relativePosted(job.lastVerifiedAt)}
@@ -299,7 +312,7 @@ function JobDetail() {
               <a
                 href={job.applyUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel={externalRel}
                 onClick={() =>
                   trackEvent(
                     jobsDetailEgressAnalyticsEvent(),
@@ -335,7 +348,7 @@ function JobDetail() {
               <a
                 href={job.sourceUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel={externalRel}
                 onClick={() =>
                   trackEvent(
                     jobsDetailEgressAnalyticsEvent(),

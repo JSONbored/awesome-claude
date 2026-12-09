@@ -48,7 +48,7 @@ const OPTIONS = [
     id: "featured",
     label: "30-day employer listing",
     bullets: [
-      "Labeled featured placement",
+      "Labeled paid featured placement",
       "Maintainer-reviewed copy",
       "Measured apply clicks when available",
     ],
