@@ -14,5 +14,7 @@ The generated README accepts one optional sponsor entry in
 A sponsor entry contains `name`, `campaign`, and the `entrySlug` of an existing
 MCP listing. Regenerate the README with `pnpm generate:readme`. Its GitHub link
 points to the directory entry, with a GitHub campaign source tag.
+At the end of the campaign, restore `null` and regenerate the README to remove
+the mention.
 
 For sponsorship inquiries, use [the advertising page](https://heyclau.de/advertise).
