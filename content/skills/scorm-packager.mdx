@@ -1,0 +1,145 @@
+---
+title: SCORM Packager
+slug: scorm-packager
+category: skills
+description: >-
+  An MIT-licensed Agent Skill that packages HTML lessons, quizzes, and games
+  as SCORM 1.2 or SCORM 2004 zips, adds score, completion, and answer
+  tracking, checks existing packages, and previews them in a local test LMS.
+cardDescription: >-
+  Turn HTML learning content into a SCORM zip that imports cleanly and
+  reports score, completion, and answers to the LMS.
+seoTitle: SCORM Packager Agent Skill for Claude Code and Codex
+seoDescription: >-
+  Package HTML lessons, quizzes, and games as SCORM 1.2 or 2004 with a
+  tracking runtime, check broken packages, and preview them locally before
+  uploading to Moodle, TalentLMS, or any LMS.
+author: Mini Course Generator
+authorProfileUrl: "https://github.com/minicoursegenerator"
+submittedBy: eren-commits
+submittedByUrl: "https://github.com/eren-commits"
+dateAdded: "2026-12-08"
+submittedAt: "2026-12-08"
+repoUrl: "https://github.com/minicoursegenerator/scorm-packager"
+documentationUrl: "https://github.com/minicoursegenerator/scorm-packager#readme"
+downloadUrl: "https://github.com/minicoursegenerator/scorm-packager/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add minicoursegenerator/scorm-packager"
+usageSnippet: >-
+  Install the skill, then ask your agent to turn a folder or HTML file into
+  SCORM, for example "package ./fire-safety-quiz as SCORM 1.2 with score
+  tracking and an 80% pass mark". The agent runs `scorm.py check`,
+  `package`, and `preview` and tells you what it verified.
+copySnippet: |-
+  npx skills add minicoursegenerator/scorm-packager
+
+  # The skill drives one standard-library Python script:
+  python3 scripts/scorm.py check   <folder-or-zip>
+  python3 scripts/scorm.py package <folder> --runtime --title "Course title" --out course.zip
+  python3 scripts/scorm.py preview course.zip
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-12-08"
+retrievalSources:
+  - "https://github.com/minicoursegenerator/scorm-packager"
+  - "https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/README.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/skills/scorm-packager/SKILL.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/skills/scorm-packager/references/tracking.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/skills/scorm-packager/references/lms-notes.md"
+  - "https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Python 3.8 or newer. The script uses only the standard library; nothing is installed from PyPI."
+  - "An LMS or SCORM player for the final upload. The local preview proves the tracking calls, but only the LMS can confirm its own reports and completion rules."
+safetyNotes:
+  - "The agent runs a local Python script that reads your content folder and writes a zip next to it. It can also edit the HTML to wire tracking calls; review the diff before you ship the package."
+  - "`preview` starts a local web server on 127.0.0.1 (port 8765 by default) to serve the package. It binds to localhost only and stops when you end the command."
+  - "The packaged runtime only talks to the SCORM API the LMS provides in the page. It makes no other network calls."
+privacyNotes:
+  - "Everything runs locally. The skill and script send no telemetry and call no external API."
+  - "Inside the LMS, the runtime reports the learner's score, status, time, and per-question answers to that LMS, which is the point of SCORM tracking. Saved progress is also copied to the browser's localStorage as a fallback for hosts that do not keep it."
+tags:
+  - agent-skills
+  - scorm
+  - e-learning
+  - lms
+  - instructional-design
+  - claude-code
+  - codex
+keywords:
+  - SCORM packager skill
+  - SCORM 1.2 zip from HTML
+  - SCORM 2004 packaging
+  - LMS upload agent skill
+  - quiz score tracking SCORM
+  - Moodle SCORM package
+readingTime: 4
+difficultyScore: 45
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# SCORM Packager
+
+`minicoursegenerator/scorm-packager` is a free, MIT-licensed Agent Skill
+that turns HTML learning content into a SCORM package an LMS accepts. It
+works with a folder or a single HTML file: a lesson, a quiz, a scenario, or
+a small game.
+
+The skill drives one Python script with three commands. `check` finds the
+problems that make packages fail to import or show a blank screen.
+`package` writes a SCORM 1.2 or SCORM 2004 (4th Edition) zip with a full
+manifest and, optionally, a small runtime (`ScormRT`) that reports score,
+pass/fail, completion, and per-question answers. `preview` serves the
+package in a local test LMS that logs every SCORM call with its error code.
+
+## Knowledge Freshness
+
+The skill was published in December 2026 and is maintained by Mini Course
+Generator. Prefer the live `SKILL.md` and reference files over any cached
+summary, including this one.
+
+## Retrieval Sources
+
+The repository, README, skill file, references, and license were read from
+the public `minicoursegenerator/scorm-packager` repository on
+**2026-12-08**:
+
+- https://github.com/minicoursegenerator/scorm-packager
+- https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/skills/scorm-packager/SKILL.md
+- https://raw.githubusercontent.com/minicoursegenerator/scorm-packager/main/LICENSE
+
+## Core Workflow
+
+1. Install the skill and point the agent at your content.
+2. The agent runs `check` and fixes every error, such as a nested
+   manifest, missing files, root-absolute paths, or assets loaded from a
+   CDN.
+3. If the content has something to report, it wires `ScormRT` calls for
+   score, completion, and answers.
+4. It runs `package` with the SCORM version, mastery score, and completion
+   rule you asked for.
+5. It runs `preview`, confirms the calls in the test LMS, and tells you
+   what only your LMS can confirm.
+
+## Production Rules
+
+- Default to SCORM 1.2 unless the LMS asks for 2004; TalentLMS, for
+  example, accepts 1.2 only.
+- Never add a second SCORM wrapper to exports that already talk to the API
+  (Rise, Storyline, Captivate, iSpring).
+- Report a score only for content with right answers; use completion
+  alone for everything else.
+- Preview before upload, and say which results were verified locally.
+
+## Capability Scope
+
+Tested in SCORM Cloud (1.2 and 2004), Moodle 5.x (1.2 and 2004), TalentLMS
+(1.2), and Mini Course Generator (1.2). It packages and tracks SCORM
+content; it does not author course content itself, host packages, or
+support xAPI or cmi5.
