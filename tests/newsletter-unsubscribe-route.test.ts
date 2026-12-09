@@ -2,10 +2,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getApiRouteDefinition } from "../apps/web/src/lib/api/contracts";
 import { POST } from "../apps/web/src/routes/api/public/newsletter/unsubscribe";
+import { Route as confirmationRoute } from "../apps/web/src/routes/api/public/newsletter/confirm";
+import { verifyConfirmToken } from "../apps/web/src/lib/newsletter-token-lib";
 
 const WEBHOOK_URL = "https://heyclau.de/api/public/newsletter/unsubscribe";
 
 const globalWithEnv = globalThis as typeof globalThis & { __env__?: unknown };
+const { handlers } = (
+  confirmationRoute as {
+    options: {
+      server: {
+        handlers: Record<
+          "GET" | "POST",
+          (args: { request: Request }) => Promise<Response>
+        >;
+      };
+    };
+  }
+).options.server;
 
 function unsubscribeRequest(body: unknown) {
   return new Request(WEBHOOK_URL, {
@@ -24,6 +38,7 @@ describe("newsletter unsubscribe route", () => {
     globalWithEnv.__env__ = {
       RESEND_API_KEY: "resend-key",
       RESEND_SEGMENT_ID: "seg-general",
+      NEWSLETTER_CONFIRM_SECRET: "test-confirm-secret",
     };
   });
 
@@ -78,18 +93,67 @@ describe("newsletter unsubscribe route", () => {
     expect(body.error?.code).toBe("provider_error");
   });
 
-  it("treats 404 provider responses as a successful unsubscribe", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response("not found", { status: 404 })),
-    );
+  it("emails a signed request and only removes a contact after an explicit valid confirmation", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ id: "email-receipt" }))
+      .mockResolvedValueOnce(new Response("not found", { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
 
     const response = await POST(
-      unsubscribeRequest({ email: "user@example.com" }),
+      unsubscribeRequest({ email: "user@example.com", segments: ["all"] }),
     );
-    const body = (await response.json()) as { ok?: boolean };
+    expect(await response.json()).toEqual({ ok: true, pending: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.resend.com/emails",
+      expect.objectContaining({ method: "POST" }),
+    );
+    const email = JSON.parse(fetchMock.mock.calls[0][1].body) as {
+      text: string;
+    };
+    const confirmationUrl = email.text.match(/https:\/\/[^\s]+/)?.[0] ?? "";
+    const token = new URL(confirmationUrl).searchParams.get("token") ?? "";
+    expect(
+      await verifyConfirmToken("test-confirm-secret", token, Date.now()),
+    ).toMatchObject({
+      email: "user@example.com",
+      segments: ["all"],
+      action: "unsubscribe",
+    });
 
-    expect(response.status).toBe(200);
-    expect(body.ok).toBe(true);
+    const prompt = await handlers.GET({
+      request: new Request(confirmationUrl),
+    });
+    expect(await prompt.text()).toContain("Confirm unsubscribe");
+    expect(prompt.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const confirm = (value: string) =>
+      handlers.POST({
+        request: new Request(confirmationUrl, {
+          method: "POST",
+          body: new URLSearchParams({ token: value }),
+        }),
+      });
+    expect((await confirm("invalid-token")).status).toBe(400);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((await confirm(token)).status).toBe(200);
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      "https://api.resend.com/contacts/user%40example.com/segments/seg-general",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    expect((await confirm(token)).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the General segment alone when a specific stream has no email mapping", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await POST(
+      unsubscribeRequest({ email: "user@example.com", segments: ["unknown"] }),
+    );
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

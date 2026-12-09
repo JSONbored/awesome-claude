@@ -51,6 +51,8 @@ export type NewsletterConfirmPayload = {
   segments: string[];
   /** Where the signup happened, for attribution. */
   source: string;
+  /** Omitted by existing subscription links. */
+  action?: "unsubscribe";
   /** Expiry as a unix-ms timestamp. */
   exp: number;
 };
@@ -105,7 +107,8 @@ export async function verifyConfirmToken(
     typeof payload.email !== "string" ||
     !payload.email ||
     typeof payload.exp !== "number" ||
-    !Array.isArray(payload.segments)
+    !Array.isArray(payload.segments) ||
+    (payload.action !== undefined && payload.action !== "unsubscribe")
   ) {
     return null;
   }

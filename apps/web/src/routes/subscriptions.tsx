@@ -72,7 +72,6 @@ function SubscriptionsPage() {
 
   const doRemoveFollow = async (id: string) => {
     const f = recents.follows.find((x) => x.id === id);
-    recents.removeFollow(id);
     if (f?.email) {
       setPending(id);
       const res = await unsubscribeFromNewsletter({
@@ -82,14 +81,15 @@ function SubscriptionsPage() {
       setPending(null);
       setMsg({
         ok: res.ok,
-        text: res.ok ? `Unfollowed ${f.label}.` : `Removed locally, but: ${res.error}`,
+        text: res.ok ? "Check your inbox to confirm the email change." : res.error,
       });
+      if (!res.ok) return;
     }
+    recents.removeFollow(id);
   };
 
   const doRemoveSegment = async (id: string) => {
     const seg = recents.segments.find((x) => x.id === id);
-    recents.removeSegment(id);
     if (seg?.email) {
       setPending(id);
       const res = await unsubscribeFromNewsletter({
@@ -99,11 +99,11 @@ function SubscriptionsPage() {
       setPending(null);
       setMsg({
         ok: res.ok,
-        text: res.ok
-          ? `Unsubscribed ${seg.email} from ${seg.label}.`
-          : `Removed locally, but: ${res.error}`,
+        text: res.ok ? "Check your inbox to confirm the email change." : res.error,
       });
+      if (!res.ok) return;
     }
+    recents.removeSegment(id);
   };
 
   const removeFollow = (id: string) => {
@@ -130,8 +130,7 @@ function SubscriptionsPage() {
         Your subscriptions
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Everything you follow, by email and RSS. Subscriptions are stored locally on this device;
-        unsubscribe also notifies Resend.
+        Manage the streams saved on this device. Email changes require confirmation in your inbox.
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -302,7 +301,7 @@ function SubscriptionsPage() {
       <section className="mt-8">
         <h2 className="font-display text-base font-semibold text-ink">Email segments</h2>
         <p className="text-xs text-ink-muted">
-          Emails Resend has on file for this device. Removing here also unsubscribes you.
+          Email streams saved on this device. To unsubscribe, confirm the link we email you.
         </p>
         <div className="mt-3 rounded-xl border border-border bg-surface">
           {recents.segments.length === 0 ? (
@@ -388,8 +387,8 @@ function SubscriptionsPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.kind === "follow"
-                ? `You'll stop receiving updates for "${confirm.label}". You can re-follow at any time from /feeds.`
-                : `${confirm && "email" in confirm && confirm.email ? confirm.email : "This email"} will be removed from "${confirm?.label}". Resend will be notified.`}
+                ? `Remove "${confirm.label}" from this device. If it has an email subscription, confirm the change from your inbox.`
+                : `We'll send a link to ${confirm?.email ?? "your email address"} to confirm the change to "${confirm?.label}".`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

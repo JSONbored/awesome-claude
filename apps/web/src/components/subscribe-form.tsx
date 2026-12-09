@@ -45,8 +45,10 @@ export function SubscribeForm({
     const res = await subscribeToNewsletter({ email, segments, source });
     if (res.ok) {
       setState("ok");
-      setMessage("You're on the list. Check your inbox.");
-      toast.success("Subscribed", { description: "Check your inbox to confirm." });
+      setMessage(
+        res.pending ? "Check your inbox to confirm your subscription." : "You're on the list.",
+      );
+      toast.success(res.pending ? "Confirmation email sent" : "Subscribed");
       trackEvent(
         newsletterSubscribeAnalyticsEvent(),
         newsletterSubscribeAnalyticsData(source ?? "inline", res.pending),
