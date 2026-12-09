@@ -8,7 +8,7 @@ import { verifyConfirmToken } from "@/lib/newsletter-token.server";
 import { addNewsletterContact } from "@/routes/api/newsletter/subscribe";
 import { removeNewsletterContact } from "@/routes/api/public/newsletter/unsubscribe";
 import { buildWelcomeEmail, escapeHtml } from "@/lib/newsletter-emails";
-import { sendResendEmail } from "@/lib/newsletter-send.server";
+import { DEFAULT_RESEND_FROM, sendResendEmail } from "@/lib/newsletter-send.server";
 import { siteConfig } from "@/lib/site";
 
 // Minimal, on-brand confirmation landing page (light theme, matches the site).
@@ -205,18 +205,15 @@ export const Route = createApiFileRoute("/api/public/newsletter/confirm")({
         // Send the welcome email on first-time confirm (best-effort; never block
         // or fail the confirmation on a welcome-send hiccup). Skip duplicates.
         if (result === "ok") {
-          const from = getEnvString("RESEND_FROM");
-          if (from) {
-            const welcome = buildWelcomeEmail({ siteUrl: siteConfig.url });
-            await sendResendEmail({
-              apiKey: resendApiKey,
-              from,
-              to: payload.email,
-              subject: welcome.subject,
-              html: welcome.html,
-              text: welcome.text,
-            }).catch(() => false);
-          }
+          const welcome = buildWelcomeEmail({ siteUrl: siteConfig.url });
+          await sendResendEmail({
+            apiKey: resendApiKey,
+            from: getEnvString("RESEND_FROM") || DEFAULT_RESEND_FROM,
+            to: payload.email,
+            subject: welcome.subject,
+            html: welcome.html,
+            text: welcome.text,
+          });
         }
 
         return resultPage({

@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getApiRouteDefinition } from "../apps/web/src/lib/api/contracts";
 import { POST } from "../apps/web/src/routes/api/public/newsletter/unsubscribe";
 import { Route as confirmationRoute } from "../apps/web/src/routes/api/public/newsletter/confirm";
-import { verifyConfirmToken } from "../apps/web/src/lib/newsletter-token-lib";
+import {
+  signConfirmToken,
+  verifyConfirmToken,
+} from "../apps/web/src/lib/newsletter-token-lib";
+import { DEFAULT_RESEND_FROM } from "../apps/web/src/lib/newsletter-send.server";
 
 const WEBHOOK_URL = "https://heyclau.de/api/public/newsletter/unsubscribe";
 
@@ -155,5 +159,36 @@ describe("newsletter unsubscribe route", () => {
     );
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the verified sender for a first subscription welcome email", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ id: "new-contact" }))
+      .mockResolvedValueOnce(Response.json({ id: "welcome-receipt" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const token = await signConfirmToken("test-confirm-secret", {
+      email: "new@example.com",
+      segments: [],
+      source: "brief",
+      exp: Date.now() + 60_000,
+    });
+
+    const response = await handlers.POST({
+      request: new Request("https://heyclau.de/api/public/newsletter/confirm", {
+        method: "POST",
+        body: new URLSearchParams({ token }),
+      }),
+    });
+
+    expect(await response.text()).toContain("You're subscribed");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "https://api.resend.com/contacts",
+      "https://api.resend.com/emails",
+    ]);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({
+      from: DEFAULT_RESEND_FROM,
+      to: "new@example.com",
+    });
   });
 });
