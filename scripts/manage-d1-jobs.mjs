@@ -1,19 +1,26 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 
-import { getBaseUrl, getToken, parseArgs } from "./lib/d1-jobs-cli.mjs";
+import {
+  getBaseUrl,
+  getToken,
+  parseArgs,
+  parseCuratedJob,
+} from "./lib/d1-jobs-cli.mjs";
 
 function usage() {
   console.log(`Usage:
   pnpm jobs:admin health --base-url https://dev.example.com
   pnpm jobs:admin list --base-url https://dev.example.com [--status active]
   pnpm jobs:admin upsert --base-url https://dev.example.com --file job.json
+  pnpm jobs:admin curate --base-url https://dev.example.com
   pnpm jobs:admin transition --base-url https://dev.example.com --slug job-slug --action activate
 
+The curate command reads one reviewed public listing from HEYCLAUDE_CURATED_JOB.
 Requires ADMIN_API_TOKEN, LEADS_ADMIN_TOKEN, or ADMIN_LEADS_TOKEN.`);
 }
 
-async function requestJson(pathname, options = {}) {
+async function requestJson(pathname, options = {}, publicReceipt = false) {
   const token = getToken();
   if (!token) throw new Error("Missing ADMIN_API_TOKEN.");
   const response = await fetch(pathname, {
@@ -25,6 +32,11 @@ async function requestJson(pathname, options = {}) {
       ...options.headers,
     },
   });
+  if (publicReceipt) {
+    if (!response.ok)
+      throw new Error(`Jobs admin API returned HTTP ${response.status}.`);
+    return;
+  }
   const text = await response.text();
   const payload = text ? JSON.parse(text) : null;
   if (!response.ok) {
@@ -43,6 +55,17 @@ async function main() {
   }
 
   const baseUrl = getBaseUrl(args);
+
+  if (args.command === "curate") {
+    const listing = parseCuratedJob(process.env.HEYCLAUDE_CURATED_JOB);
+    await requestJson(
+      `${baseUrl}/api/admin/jobs`,
+      { method: "POST", body: JSON.stringify(listing) },
+      true,
+    );
+    console.log(`Published curated listing: ${listing.slug}`);
+    return;
+  }
 
   if (args.command === "health") {
     console.log(

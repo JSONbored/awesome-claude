@@ -4,6 +4,7 @@ import {
   getBaseUrl,
   getToken,
   parseArgs,
+  parseCuratedJob,
 } from "../scripts/lib/d1-jobs-cli.mjs";
 
 describe("parseArgs", () => {
@@ -73,4 +74,33 @@ describe("getBaseUrl", () => {
       /Missing --base-url or HEYCLAUDE_ADMIN_BASE_URL/,
     );
   });
+});
+
+describe("parseCuratedJob", () => {
+  const posting = {
+    slug: "fixture-engineer",
+    sourceUrl: "https://example.com/careers/fixture",
+    sourceCheckedAt: "2026-12-09T12:00:00Z",
+    isRemote: false,
+  };
+
+  it("uses free curated status and preserves explicit onsite eligibility", () => {
+    expect(parseCuratedJob(JSON.stringify(posting))).toEqual({
+      ...posting,
+      tier: "free",
+      status: "active",
+      source: "curated",
+      sourceKind: "official_ats",
+      lastCheckedAt: posting.sourceCheckedAt,
+    });
+  });
+
+  it.each([{ postedByEmail: "fixture@example.com" }, { tier: "featured" }])(
+    "rejects fields outside the public listing",
+    (extras) => {
+      expect(() =>
+        parseCuratedJob(JSON.stringify({ ...posting, ...extras })),
+      ).toThrow(/only public job fields/);
+    },
+  );
 });
