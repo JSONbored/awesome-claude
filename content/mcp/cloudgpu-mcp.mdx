@@ -1,0 +1,111 @@
+---
+title: CloudGPU MCP Server
+slug: cloudgpu-mcp
+category: mcp
+description: >-
+  Let AI agents check GPU VRAM fit, quote per-minute cloud GPUs, rent instances within spending limits you approve, run jobs, and shut them down.
+cardDescription: >-
+  Let AI agents check GPU fit, quote, rent cloud GPUs within approved limits, and destroy instances via MCP.
+seoTitle: CloudGPU MCP Server for Claude
+seoDescription: >-
+  Connect CloudGPU MCP Server via remote streamable HTTP with OAuth or local npx to let Claude check GPU fit, quote, and manage cloud GPUs.
+author: CloudGPU
+authorProfileUrl: "https://github.com/cloudgpu-app"
+submittedBy: cloudgpuapp
+submittedByUrl: "https://github.com/cloudgpuapp"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://cloudgpu.app/docs/mcp"
+websiteUrl: "https://cloudgpu.app"
+repositoryUrl: "https://github.com/cloudgpu-app/cloudgpu-mcp"
+retrievalSources:
+  - "https://cloudgpu.app/docs/mcp"
+  - "https://github.com/cloudgpu-app/cloudgpu-mcp"
+  - "https://cloudgpu.app/gpu-vram-calculator"
+installable: true
+installCommand: "claude mcp add --transport http cloudgpu https://cloudgpu.app/mcp"
+usageSnippet: >-
+  Connect over remote MCP with browser OAuth (https://cloudgpu.app/mcp) or run locally with npx -y cloudgpu-mcp (Node.js 18.3+).
+copySnippet: |-
+  {
+    "mcpServers": {
+      "cloudgpu": {
+        "url": "https://cloudgpu.app/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cloudgpu": {
+        "url": "https://cloudgpu.app/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with streamable HTTP transport (or Node.js 18.3+ for local npx -y cloudgpu-mcp)."
+  - "CloudGPU account connected via browser OAuth approval for live GPU rental actions."
+safetyNotes:
+  - "GPU rental tools incur per-minute billing (1-minute minimum; billing stops when the instance is destroyed; see https://cloudgpu.app/pricing)."
+  - "Configure spending limits and review quotes before approving instance creation; always download outputs before destroying an instance."
+  - "Remote MCP uses browser-based OAuth approval so API keys do not need to be pasted into chat."
+privacyNotes:
+  - "Tool arguments, job metadata, and instance logs are sent to CloudGPU API endpoints when managing GPUs."
+  - "Avoid sending sensitive secrets in instance startup commands or environment variables unless intended for that workload."
+tags:
+  - mcp
+  - gpu
+  - cloud-gpu
+  - ai-agents
+  - llm
+  - comfyui
+keywords:
+  - CloudGPU MCP Server
+  - cloudgpu-mcp
+  - GPU rental MCP
+  - VRAM fit check
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**CloudGPU MCP Server** (`io.github.cloudgpu-app/cloudgpu-mcp`) lets an AI agent work with cloud GPUs under spending limits you approve. It can list available GPUs, check whether a workload fits in VRAM, show a quote with the billing period and minimum charge, rent an instance within approved limits, run jobs, download results, and destroy the instance.
+
+Billing is per minute (1-minute minimum) and stops when the instance is destroyed. Current rates are listed at [cloudgpu.app/pricing](https://cloudgpu.app/pricing) and live availability at [cloudgpu.app/deploy](https://cloudgpu.app/deploy).
+
+## Installation
+
+### Remote MCP (OAuth)
+
+```bash
+claude mcp add --transport http cloudgpu https://cloudgpu.app/mcp
+```
+
+### Local stdio via npx (Node.js 18.3+)
+
+```bash
+npx -y cloudgpu-mcp
+```
+
+Full setup instructions for Claude Desktop, Claude Code, Cursor, Windsurf, Cline, and VS Code are documented at [cloudgpu.app/docs/mcp](https://cloudgpu.app/docs/mcp).
+
+## Source Verification Notes
+
+Verified on **2026-12-10**:
+
+- Public repository: [github.com/cloudgpu-app/cloudgpu-mcp](https://github.com/cloudgpu-app/cloudgpu-mcp)
+- Official MCP setup docs: [cloudgpu.app/docs/mcp](https://cloudgpu.app/docs/mcp)
+- Companion VRAM calculator: [cloudgpu.app/gpu-vram-calculator](https://cloudgpu.app/gpu-vram-calculator)
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents `cloudgpu-mcp`.
+
+## Editorial Disclosure
+
+Submitted by the **CloudGPU team** (`cloudgpuapp`).
