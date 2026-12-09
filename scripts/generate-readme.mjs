@@ -6,6 +6,10 @@ import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
 import { escapeReadmeText } from "./lib/readme-markdown.mjs";
+import {
+  hasReadmeSponsorExpired,
+  readReadmeSponsor,
+} from "./lib/readme-sponsor.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -133,13 +137,8 @@ const total = categoryOrder.reduce(
 );
 
 function renderReadmeSponsor() {
-  const sponsor = JSON.parse(
-    fs.readFileSync(
-      path.join(contentRoot, "data", "readme-sponsor.json"),
-      "utf8",
-    ),
-  );
-  if (sponsor === null) return "";
+  const sponsor = readReadmeSponsor(contentRoot);
+  if (sponsor === null || hasReadmeSponsorExpired(sponsor)) return "";
 
   const { name, campaign, entrySlug } = sponsor;
   if (

@@ -8,10 +8,13 @@ on:
       - "content/**"
       - "scripts/generate-readme.mjs"
       - "scripts/lib/readme-markdown.mjs"
+      - "scripts/lib/readme-sponsor.mjs"
       - "scripts/build-readme-refresh-body.mjs"
       - ".github/workflows/readme-refresh-pr.yml"
       - "README.md"
   workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"
 
 permissions:
   actions: write
@@ -34,32 +37,62 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check for an expired README sponsor
+        id: expiry
+        if: github.event_name == 'schedule'
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from "node:fs";
+          import { needsReadmeSponsorRemoval, readReadmeSponsor } from "./scripts/lib/readme-sponsor.mjs";
+
+          const sponsor = readReadmeSponsor("content");
+          const readme = readFileSync("README.md", "utf8");
+          const refresh = needsReadmeSponsorRemoval(sponsor, readme);
+          appendFileSync(process.env.GITHUB_OUTPUT, `refresh=${refresh}\n`);
+          JS
+
       - name: Setup pnpm
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
 
       - name: Setup Node.js
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: 24.23.0
           cache: pnpm
 
       - name: Install dependencies
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Generate README
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         run: pnpm generate:readme
 
       - name: Build README refresh body
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/build-readme-refresh-body.mjs --output "$RUNNER_TEMP/readme-refresh-body.md"
+        run: |
+          node scripts/build-readme-refresh-body.mjs --output "$RUNNER_TEMP/readme-refresh-body.md"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            printf '\n## Sponsorship expiry\n\nRemoves the expired sponsorship mention from the repository overview.\n' >> "$RUNNER_TEMP/readme-refresh-body.md"
+          fi
 
       - name: Publish README refresh branch
         id: refresh_branch
+        if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         env:
           BRANCH_NAME: automation/readme-refresh
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch origin main
+          if ! git diff --quiet HEAD origin/main -- content scripts/generate-readme.mjs scripts/lib/readme-markdown.mjs scripts/lib/readme-sponsor.mjs; then
+            echo "::notice::README inputs changed during this run. A refresh on current main is needed."
+            echo "has-changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if git diff --quiet origin/main -- README.md; then
             echo "has-changes=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -71,7 +104,18 @@ jobs:
           git restore --worktree --staged -- . ':!README.md'
 
           cp README.md "$RUNNER_TEMP/README.md"
+          remote_branch_sha="$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | awk '{print $1}')"
           git fetch origin "refs/heads/$BRANCH_NAME:refs/remotes/origin/$BRANCH_NAME" || true
+          if [[ -n "$remote_branch_sha" ]] &&
+            [[ "$(git rev-parse "$remote_branch_sha^")" == "$(git rev-parse origin/main)" ]] &&
+            git diff --quiet origin/main "$remote_branch_sha" -- . ':!README.md' &&
+            git diff --quiet "$remote_branch_sha" -- README.md; then
+            existing_pr="$(gh pr list --head "$BRANCH_NAME" --base main --state open --json number --jq '.[0].number // ""')"
+            if [[ -n "$existing_pr" ]]; then
+              echo "has-changes=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           git switch -C "$BRANCH_NAME" origin/main
           cp "$RUNNER_TEMP/README.md" README.md
 
@@ -87,7 +131,6 @@ jobs:
           git add README.md
           git commit -m "docs(readme): refresh generated catalog index"
 
-          remote_branch_sha="$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | awk '{print $1}')"
           if [[ -n "$remote_branch_sha" ]]; then
             git push --force-with-lease="refs/heads/$BRANCH_NAME:$remote_branch_sha" origin "$BRANCH_NAME:$BRANCH_NAME"
           else

@@ -11,12 +11,16 @@ rechecks active placements while it is visible and clears expired placements.
 
 The generated README accepts one optional sponsor entry in
 `content/data/readme-sponsor.json`. Set the value to `null` to omit the mention.
-A sponsor entry contains `name`, `campaign`, and the `entrySlug` of an existing
-MCP listing. Regenerate the README with `pnpm generate:readme`. Its GitHub link
-points to the directory entry, with a GitHub campaign source tag.
-Record the UTC end date and the maintainer responsible for removal when
-publishing the placement. At expiry, restore `null`, regenerate the README,
-and verify the repository overview after the removal merges.
+A sponsor entry contains `name`, `campaign`, the `entrySlug` of an existing
+MCP listing, and `expiresAt`, the agreed UTC end timestamp in ISO 8601 format.
+Regenerate the README with `pnpm generate:readme`. Its GitHub link points to
+the directory entry with a GitHub campaign source tag.
+
+Record the maintainer responsible for removal when publishing the placement.
+At expiry, generation omits the sponsor and the hourly README refresh checks
+whether a removal PR is needed. The maintainer reviews and merges that PR,
+then verifies the repository overview. For early removal, restore `null`
+and regenerate the README in the same PR.
 
 For sponsorship inquiries, use [the advertising page](https://heyclau.de/advertise).
 
