@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import type { McpSponsor, McpSponsorResponse } from "@/lib/mcp-sponsor-lib";
@@ -7,6 +7,29 @@ const REFRESH_MS = 60_000;
 
 export function McpSponsorCard() {
   const [sponsor, setSponsor] = useState<McpSponsor | null>(null);
+  const card = useRef<HTMLElement>(null);
+  const viewedCampaigns = useRef(new Set<string>());
+  const campaign = sponsor?.campaign;
+
+  useEffect(() => {
+    if (!campaign || !card.current || typeof IntersectionObserver === "undefined") return;
+    if (viewedCampaigns.current.has(campaign)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (document.visibilityState !== "visible") return;
+        if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5))
+          return;
+        if (viewedCampaigns.current.has(campaign)) return;
+        viewedCampaigns.current.add(campaign);
+        trackEvent("sponsorship_impression", { campaign, placement: "mcp" });
+        observer.disconnect();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, [campaign]);
 
   useEffect(() => {
     let request: AbortController | undefined;
@@ -64,6 +87,7 @@ export function McpSponsorCard() {
 
   return (
     <aside
+      ref={card}
       aria-label="Sponsored placement"
       className="mt-8 flex max-w-3xl flex-col items-start gap-4 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between"
     >

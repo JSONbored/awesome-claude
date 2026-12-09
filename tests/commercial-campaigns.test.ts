@@ -15,7 +15,7 @@ const sendDiscord = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/newsletter-send.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/newsletter-send.server")>()),
-  sendResendEmail: sendEmail,
+  submitResendEmail: sendEmail,
 }));
 vi.mock("@/lib/notify.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/notify.server")>()),
@@ -32,6 +32,7 @@ beforeEach(() => {
   for (const migration of [
     "0003_commercial_leads.sql",
     "0011_sponsor_creative.sql",
+    "0013_listing_lead_delivery_receipts.sql",
   ]) {
     db.exec(
       readFileSync(
@@ -40,8 +41,10 @@ beforeEach(() => {
       ),
     );
   }
-  sendEmail.mockReset().mockResolvedValue(false);
-  sendDiscord.mockReset().mockResolvedValue(true);
+  sendEmail.mockReset().mockResolvedValue({ accepted: false });
+  sendDiscord
+    .mockReset()
+    .mockResolvedValue({ accepted: true, messageId: "discord-message" });
 });
 
 afterEach(() => db.close());
@@ -108,6 +111,14 @@ async function submitLead(websiteUrl: string) {
   const siteDb = {
     prepare: (sql: string) => ({
       bind: (...values: SQLInputValue[]) => ({
+        first: async () =>
+          db
+            .prepare(sql)
+            .get(
+              Object.fromEntries(
+                values.map((value, index) => [`?${index + 1}`, value]),
+              ),
+            ) ?? null,
         run: async () => ({
           success: true,
           meta: {
@@ -151,10 +162,25 @@ describe("commercial lead retries", () => {
     expect(sendEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         from: "HeyClaude <newsletter@mail.heyclau.de>",
+        idempotencyKey: "heyclaude/listing-lead/1",
       }),
     );
     expect(sendDiscord).toHaveBeenCalledTimes(1);
     expect(sendDiscord.mock.calls[0]?.[1]).not.toContain("lead@example.com");
+    expect(
+      db
+        .prepare(
+          "SELECT channel, state, provider_message_id FROM listing_lead_delivery_receipts ORDER BY channel",
+        )
+        .all(),
+    ).toEqual([
+      {
+        channel: "discord",
+        state: "accepted",
+        provider_message_id: "discord-message",
+      },
+      { channel: "email", state: "failed", provider_message_id: null },
+    ]);
 
     expect((await submitLead("https://example.com/other")).status).toBe(200);
     expect(

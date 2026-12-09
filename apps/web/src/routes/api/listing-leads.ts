@@ -8,7 +8,7 @@ import { logApiError, logApiInfo, logApiWarn, redactEmail } from "@/lib/api-logs
 import { getSiteDb } from "@/lib/db";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 import { buildListingLeadAckEmail } from "@/lib/newsletter-emails";
-import { DEFAULT_RESEND_FROM, sendResendEmail } from "@/lib/newsletter-send.server";
+import { DEFAULT_RESEND_FROM, submitResendEmail } from "@/lib/newsletter-send.server";
 import { escapeDiscordMarkdown, sendDiscordMessage } from "@/lib/notify.server";
 import { siteConfig } from "@/lib/site";
 
@@ -64,7 +64,7 @@ export const POST = createApiHandler(
           WHERE contact_email = ?4 AND kind = ?1 AND tier_interest = ?2
             AND contact_name = ?3 AND company_name = ?5 AND listing_title = ?6
             AND payload_json = ?10 AND created_at >= datetime('now', '-5 minutes')
-        )`,
+        ) RETURNING id`,
         )
         .bind(
           data.kind,
@@ -78,10 +78,10 @@ export const POST = createApiHandler(
           data.message,
           payloadJson,
         )
-        .run();
+        .first<{ id: number }>();
 
       // A retry after a slow or lost response acknowledges the existing lead.
-      if (result.meta?.changes === 0) {
+      if (!result) {
         logApiInfo(request, "listing_leads.retry_deduplicated", { kind: data.kind });
         return apiJson({ ok: true }, { headers: { "cache-control": "no-store" } });
       }
@@ -92,51 +92,66 @@ export const POST = createApiHandler(
         email: redactEmail(data.contactEmail),
       });
 
-      // Best-effort notifications: the lead is already stored, so neither the
-      // acknowledgment email nor the maintainer ping can fail the request. Run
-      // them concurrently to keep the form response snappy.
+      // The lead is already durable. Record provider responses for operator
+      // follow-up without treating delivery trouble as a failed submission.
       const resendApiKey = getEnvString("RESEND_API_KEY");
       const discordWebhookUrl = getEnvString("DISCORD_WEBHOOK_URL");
-      const notifications: Array<{ channel: "email" | "discord"; delivery: Promise<boolean> }> = [];
-
-      if (resendApiKey) {
-        const ack = buildListingLeadAckEmail({
-          siteUrl: siteConfig.url,
-          contactName: data.contactName,
-          listingTitle: data.listingTitle,
-          kind: data.kind,
-        });
-        notifications.push({
+      const ack = buildListingLeadAckEmail({
+        siteUrl: siteConfig.url,
+        contactName: data.contactName,
+        listingTitle: data.listingTitle,
+        kind: data.kind,
+      });
+      const tier = data.tierInterest ? ` (${data.tierInterest})` : "";
+      const listingTitle = escapeDiscordMarkdown(data.listingTitle);
+      const companyName = escapeDiscordMarkdown(data.companyName);
+      const notifications = [
+        {
           channel: "email",
-          delivery: sendResendEmail({
-            apiKey: resendApiKey,
-            from: getEnvString("RESEND_FROM") || DEFAULT_RESEND_FROM,
-            to: data.contactEmail,
-            subject: ack.subject,
-            html: ack.html,
-            text: ack.text,
-          }),
-        });
-      }
-
-      if (discordWebhookUrl) {
-        const tier = data.tierInterest ? ` (${data.tierInterest})` : "";
-        const listingTitle = escapeDiscordMarkdown(data.listingTitle);
-        const companyName = escapeDiscordMarkdown(data.companyName);
-        notifications.push({
+          delivery: resendApiKey
+            ? submitResendEmail({
+                apiKey: resendApiKey,
+                from: getEnvString("RESEND_FROM") || DEFAULT_RESEND_FROM,
+                to: data.contactEmail,
+                subject: ack.subject,
+                html: ack.html,
+                text: ack.text,
+                idempotencyKey: `heyclaude/listing-lead/${result.id}`,
+              })
+            : undefined,
+        },
+        {
           channel: "discord",
-          delivery: sendDiscordMessage(
-            discordWebhookUrl,
-            `New ${data.kind} lead${tier}: **${listingTitle}** — ${companyName}`,
-          ),
-        });
-      }
+          delivery: discordWebhookUrl
+            ? sendDiscordMessage(
+                discordWebhookUrl,
+                `New ${data.kind} lead #${result.id}${tier}: **${listingTitle}** — ${companyName}`,
+              )
+            : undefined,
+        },
+      ];
 
       await Promise.all(
         notifications.map(async ({ channel, delivery }) => {
-          const delivered = await delivery.catch(() => false);
-          if (!delivered) {
-            logApiWarn(request, "listing_leads.notification_failed", { channel, kind: data.kind });
+          const receipt = await delivery;
+          const state = receipt ? (receipt.accepted ? "accepted" : "failed") : "unconfigured";
+          if (state !== "accepted") {
+            logApiWarn(request, "listing_leads.notification_failed", {
+              channel,
+              state,
+              kind: data.kind,
+            });
+          }
+          try {
+            await db
+              .prepare(
+                `INSERT INTO listing_lead_delivery_receipts (lead_id, channel, state, provider_message_id)
+                 VALUES (?1, ?2, ?3, ?4)`,
+              )
+              .bind(result.id, channel, state, receipt?.messageId ?? null)
+              .run();
+          } catch {
+            logApiError(request, "listing_leads.receipt_failed", { channel, leadId: result.id });
           }
         }),
       );

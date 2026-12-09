@@ -18,3 +18,22 @@ At the end of the campaign, restore `null` and regenerate the README to remove
 the mention.
 
 For sponsorship inquiries, use [the advertising page](https://heyclau.de/advertise).
+
+## Campaign order
+
+Confirm the sponsor's product, its existing MCP directory entry, the outbound
+HTTPS URL, and the final text for the card and README. Record the start and end
+timestamps in UTC, placement scope, invoice reference, reporting window, and
+the agreed cancellation, rescheduling, and refund terms. Activate after final
+copy approval and confirmed settlement.
+
+At the end of the window, remove the README mention and verify that the MCP API
+returns an empty slot. The recap covers the live dates, measured card views,
+outbound clicks, and tagged visits from the README. Reporting depends on
+available analytics coverage.
+
+Commercial form leads stay in the private lead queue. The private
+`listing_lead_delivery_receipts` table associates each new lead with the email
+and Discord submission outcome. An accepted result records provider acceptance.
+Missing, failed, or unconfigured delivery should be checked against the
+provider before contacting the lead again.
