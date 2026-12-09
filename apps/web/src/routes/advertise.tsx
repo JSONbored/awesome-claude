@@ -124,11 +124,23 @@ function AdvertisePage() {
             .
           </li>
           <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
-          <li>A campaign recap with measured placement traffic and tracked clicks.</li>
+          <li>
+            A recap with measured card views, tracked outbound clicks, and tagged GitHub visits.
+          </li>
         </ul>
+        <div className="mt-5 rounded-lg border border-border px-4 py-3 text-sm">
+          <p className="eyebrow text-ink-muted">Example placement</p>
+          <p className="mt-1 font-medium text-ink">Sponsored · Example Developer Tool</p>
+          <p className="mt-1 text-ink-muted">Connect your development workspace to Claude.</p>
+        </div>
         <p className="mt-4 text-sm text-ink-muted">
-          Share your product link and preferred dates. We’ll confirm placement and copy with you
-          before invoicing.
+          Send your product name, HTTPS landing page, short description, and preferred dates. Your
+          order confirms both placements, the 30-day window, approved copy, reporting, and
+          cancellation and refund terms before invoicing.
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">
+          Both placements end on the agreed date. Sponsorship is labeled and has no effect on
+          editorial ranking or trust badges.
         </p>
       </section>
 

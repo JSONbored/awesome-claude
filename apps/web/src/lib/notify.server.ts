@@ -10,17 +10,24 @@ export function escapeDiscordMarkdown(value: string): string {
 }
 
 /** Post a plain message to a Discord webhook. No-ops without a URL; never throws. */
-export async function sendDiscordMessage(webhookUrl: string, content: string): Promise<boolean> {
-  if (!webhookUrl) return false;
+export async function sendDiscordMessage(webhookUrl: string, content: string) {
+  if (!webhookUrl) return { accepted: false };
   try {
-    const response = await fetch(webhookUrl, {
+    const url = new URL(webhookUrl);
+    url.searchParams.set("wait", "true");
+    const response = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
       signal: AbortSignal.timeout(8000),
     });
-    return response.ok;
+    if (!response.ok) return { accepted: false };
+    const receipt = (await response.json().catch(() => undefined)) as { id?: unknown } | undefined;
+    return {
+      accepted: true,
+      messageId: typeof receipt?.id === "string" ? receipt.id : undefined,
+    };
   } catch {
-    return false;
+    return { accepted: false };
   }
 }

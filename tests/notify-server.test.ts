@@ -10,7 +10,9 @@ describe("Discord notifications", () => {
   it("disables Discord mention parsing on webhook messages", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(new Response(null, { status: 204 }));
+      .mockResolvedValue(
+        new Response('{"id":"discord-message"}', { status: 200 }),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(
@@ -18,9 +20,10 @@ describe("Discord notifications", () => {
         "https://discord.example/webhook",
         "@everyone hello <@&123>",
       ),
-    ).resolves.toBe(true);
+    ).resolves.toEqual({ accepted: true, messageId: "discord-message" });
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.searchParams.get("wait")).toBe("true");
     expect(JSON.parse(String(init.body))).toEqual({
       content: "@everyone hello <@&123>",
       allowed_mentions: { parse: [] },
@@ -34,7 +37,9 @@ describe("Discord notifications", () => {
   });
 
   it("treats missing or unreachable Discord webhooks as best effort", async () => {
-    await expect(sendDiscordMessage("", "hello")).resolves.toBe(false);
+    await expect(sendDiscordMessage("", "hello")).resolves.toEqual({
+      accepted: false,
+    });
 
     vi.stubGlobal(
       "fetch",
@@ -45,6 +50,6 @@ describe("Discord notifications", () => {
 
     await expect(
       sendDiscordMessage("https://discord.example/webhook", "hello"),
-    ).resolves.toBe(false);
+    ).resolves.toEqual({ accepted: false });
   });
 });

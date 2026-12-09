@@ -9,8 +9,8 @@ export const DEFAULT_RESEND_FROM = "HeyClaude <newsletter@mail.heyclau.de>";
 const DEFAULT_UMAMI_UPSTREAM = "https://tasty.aethereal.dev";
 const DEFAULT_UMAMI_WEBSITE_ID = "b734c138-2949-4527-9160-7fe5d0e81121";
 
-/** Send a transactional email via Resend (/emails). Returns success. */
-export async function sendResendEmail(params: {
+/** Submit a transactional email and read the private Resend receipt. */
+export async function submitResendEmail(params: {
   apiKey: string;
   from: string;
   to: string;
@@ -18,7 +18,7 @@ export async function sendResendEmail(params: {
   html: string;
   text: string;
   idempotencyKey?: string;
-}): Promise<boolean> {
+}) {
   try {
     const response = await fetch(`${RESEND_BASE}/emails`, {
       method: "POST",
@@ -36,10 +36,20 @@ export async function sendResendEmail(params: {
       }),
       signal: AbortSignal.timeout(8000),
     });
-    return response.ok;
+    if (!response.ok) return { accepted: false };
+    const receipt = (await response.json().catch(() => undefined)) as { id?: unknown } | undefined;
+    return {
+      accepted: true,
+      messageId: typeof receipt?.id === "string" ? receipt.id : undefined,
+    };
   } catch {
-    return false;
+    return { accepted: false };
   }
+}
+
+/** Send a transactional email via Resend (/emails). Returns provider acceptance. */
+export async function sendResendEmail(params: Parameters<typeof submitResendEmail>[0]) {
+  return (await submitResendEmail(params)).accepted;
 }
 
 type ResendBroadcastResponse = { id?: string; status?: string };
