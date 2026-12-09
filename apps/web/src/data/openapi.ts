@@ -365,6 +365,7 @@ const RESPONSE_EXAMPLES: Partial<Record<ApiRouteId, unknown>> = {
   },
   download: "Binary package response.",
   "listingLeads.create": { ok: true, id: "lead_123", status: "new" },
+  "mcpSponsor.get": { serverTime: 1796800000000, sponsor: null },
   "jobs.list": {
     schemaVersion: 1,
     kind: "jobs-index",

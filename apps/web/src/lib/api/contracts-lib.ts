@@ -1248,6 +1248,33 @@ export const apiRouteDefinitions = {
       binding: "API_DYNAMIC_RATE_LIMIT",
     },
   }),
+  "mcpSponsor.get": route({
+    id: "mcpSponsor.get",
+    method: "GET",
+    path: "/api/mcp-sponsor",
+    summary: "Get the current labeled MCP sponsor placement",
+    description:
+      "Returns one active paid placement and a server timestamp, or null when the slot is empty.",
+    tags: ["Commercial"],
+    responseSchema: z.object({
+      serverTime: z.number().int(),
+      sponsor: z
+        .object({
+          campaign: safeSlugSchema,
+          name: z.string(),
+          description: z.string(),
+          href: z.string(),
+          expiresAt: z.iso.datetime(),
+        })
+        .nullable(),
+    }),
+    rateLimit: {
+      scope: "mcp-sponsor",
+      limit: 120,
+      windowMs: 60_000,
+      binding: "API_DYNAMIC_RATE_LIMIT",
+    },
+  }),
   "listingLeads.create": route({
     id: "listingLeads.create",
     method: "POST",

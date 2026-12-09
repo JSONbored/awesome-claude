@@ -1,0 +1,172 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import {
+  MCP_SPONSOR_QUERY,
+  selectMcpSponsor,
+  type McpSponsorRow,
+} from "@/lib/mcp-sponsor-lib";
+import { POST } from "@/routes/api/listing-leads";
+
+const sendEmail = vi.hoisted(() => vi.fn());
+const sendDiscord = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/newsletter-send.server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/newsletter-send.server")>()),
+  sendResendEmail: sendEmail,
+}));
+vi.mock("@/lib/notify.server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/notify.server")>()),
+  sendDiscordMessage: sendDiscord,
+}));
+
+const startsAt = "2026-12-10T00:00:00.000Z";
+const expiresAt = "2027-01-09T00:00:00.000Z";
+
+let db: DatabaseSync;
+
+beforeEach(() => {
+  db = new DatabaseSync(":memory:");
+  for (const migration of [
+    "0003_commercial_leads.sql",
+    "0011_sponsor_creative.sql",
+  ]) {
+    db.exec(
+      readFileSync(
+        new URL(`../apps/web/migrations/${migration}`, import.meta.url),
+        "utf8",
+      ),
+    );
+  }
+  sendEmail.mockReset().mockResolvedValue(false);
+  sendDiscord.mockReset().mockResolvedValue(true);
+});
+
+afterEach(() => db.close());
+
+function insertSponsor(target: string, url = "https://example.com/product") {
+  db.prepare(
+    `INSERT INTO commercial_placements
+     (target_kind, target_key, tier, status, disclosure, starts_at, expires_at,
+      campaign_slug, sponsor_name, sponsor_description, sponsor_url)
+     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?)`,
+  ).run(target, startsAt, expiresAt, "example-launch", url);
+}
+
+function activeSponsor(at: string) {
+  const rows = db
+    .prepare(MCP_SPONSOR_QUERY)
+    .all({ "?1": at }) as McpSponsorRow[];
+  return selectMcpSponsor(rows, Date.parse(at));
+}
+
+describe("MCP sponsor window", () => {
+  it("only exposes one active placement during its paid window", () => {
+    insertSponsor("mcp:example");
+    insertSponsor("tools:other");
+    expect(activeSponsor("2026-12-09T23:59:59.999Z")).toBeNull();
+    expect(activeSponsor(startsAt)).toMatchObject({
+      campaign: "example-launch",
+      expiresAt,
+      href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+    });
+    expect(activeSponsor(expiresAt)).toBeNull();
+    db.prepare(
+      "UPDATE commercial_placements SET status = 'archived' WHERE target_key = ?",
+    ).run("mcp:example");
+    expect(activeSponsor(startsAt)).toBeNull();
+  });
+
+  it("hides overlapping activations and invalid destinations", () => {
+    insertSponsor("mcp:example", "https://user@example.com/product");
+    expect(activeSponsor(startsAt)).toBeNull();
+    insertSponsor("mcp:other");
+    expect(activeSponsor(startsAt)).toBeNull();
+  });
+});
+
+async function submitLead(websiteUrl: string) {
+  const request = new Request("https://heyclau.de/api/listing-leads", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://heyclau.de",
+      "cf-connecting-ip": "198.51.100.100",
+    },
+    body: JSON.stringify({
+      kind: "tool",
+      tierInterest: "sponsored",
+      contactName: "Example Contact",
+      contactEmail: "lead@example.com",
+      companyName: "Example",
+      listingTitle: "Example campaign",
+      websiteUrl,
+    }),
+  });
+  const siteDb = {
+    prepare: (sql: string) => ({
+      bind: (...values: SQLInputValue[]) => ({
+        run: async () => ({
+          success: true,
+          meta: {
+            changes: Number(
+              db
+                .prepare(sql)
+                .run(
+                  Object.fromEntries(
+                    values.map((value, index) => [`?${index + 1}`, value]),
+                  ),
+                ).changes,
+            ),
+          },
+        }),
+      }),
+    }),
+  };
+  return runWithCloudflareRuntime(
+    request,
+    {
+      SITE_DB: siteDb,
+      RESEND_API_KEY: "test",
+      DISCORD_WEBHOOK_URL: "https://example.com/hook",
+    },
+    null,
+    () => POST(request),
+  );
+}
+
+describe("commercial lead retries", () => {
+  it("stores and notifies once for identical concurrent submissions despite email failure", async () => {
+    const responses = await Promise.all([
+      submitLead("https://example.com/"),
+      submitLead("https://example.com/"),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200]);
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM listing_leads").get()?.count,
+    ).toBe(1);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "HeyClaude <newsletter@mail.heyclau.de>",
+      }),
+    );
+    expect(sendDiscord).toHaveBeenCalledTimes(1);
+    expect(sendDiscord.mock.calls[0]?.[1]).not.toContain("lead@example.com");
+
+    expect((await submitLead("https://example.com/other")).status).toBe(200);
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM listing_leads").get()?.count,
+    ).toBe(2);
+
+    db.exec(
+      "UPDATE listing_leads SET created_at = datetime('now', '-6 minutes')",
+    );
+    expect((await submitLead("https://example.com/")).status).toBe(200);
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM listing_leads").get()?.count,
+    ).toBe(3);
+  });
+});

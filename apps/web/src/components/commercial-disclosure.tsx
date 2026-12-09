@@ -27,10 +27,7 @@ export function CommercialDisclosure({ className = "" }: { className?: string })
               Paid placements are labeled sponsor or featured — they never buy organic ranking.
             </li>
             <li>Trust and source badges reflect registry metadata, not sponsorship.</li>
-            <li>
-              Commercial interest is waitlist-first: maintainers review fit before any checkout or
-              publish step.
-            </li>
+            <li>Maintainers confirm fit and terms before checkout or publication.</li>
           </ul>
           <p className="text-xs">
             Policy details live on{" "}
