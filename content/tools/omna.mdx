@@ -1,0 +1,104 @@
+---
+title: Omna
+slug: omna
+category: tools
+description: Local proxy for Claude Code, aider, and Codex that masks detected secrets and personal data in supported requests and reports what it processed.
+seoDescription: Omna is an open-source local proxy for Claude Code, aider, and Codex. It masks detected secrets in supported requests and reports which content went through unread.
+submittedBy: gaurjin
+submittedByUrl: "https://github.com/gaurjin"
+submittedAt: "2026-12-08"
+dateAdded: '2026-12-08'
+websiteUrl: "https://omna.dev"
+repoUrl: "https://github.com/gaurjin/omna-plugin"
+documentationUrl: "https://github.com/gaurjin/omna-plugin/blob/v1.9/README.md"
+source: github
+pricing: free
+pricingModel: free
+license: MIT
+applicationCategory: SecurityApplication
+operatingSystem: macOS, Linux
+disclosure: editorial
+tags:
+  - security
+  - privacy
+  - secrets
+  - pii-redaction
+keywords:
+  - secret masking
+  - pii redaction
+  - privacy
+  - proof report
+privacyNotes:
+  - Omna masks detected values in supported requests locally. The configured AI provider still receives the remaining prompt and any content that passes through unread.
+  - The CLI sends install, uninstall, and aggregate usage events to Omna with a random device ID. Set OMNA_NO_TELEMETRY=1 in the CLI and proxy environment to disable them.
+  - The local report includes request metadata and keyed fingerprints of detected values. Review it before sharing.
+safetyNotes:
+  - Omna runs a local proxy on 127.0.0.1:7788 and a background process; review the proxy configuration before first use.
+  - Initialization modifies client settings and adds a Claude Code SessionStart hook. On macOS, use --no-system to skip the system proxy and local certificate.
+---
+
+
+## Overview
+
+
+Omna is a local proxy that masks detected values in supported requests. It covers the Anthropic Messages API (`/v1/messages`), OpenAI Chat Completions (`/v1/chat/completions`) and OpenAI Responses (`/v1/responses`), plus readable uploads such as text, code, Word, and Excel files. User input, earlier turns, and file contents carried in covered fields can be masked. Application instructions, tool definitions, settings, sign-in, and model-generated text pass through unchanged.
+
+
+## Masking limits
+
+
+- If an inference request body cannot be parsed as JSON, the proxy answers `400 omna_refused`. The proxy also refuses unreadable upload forms and masking engine failures.
+- Content Omna cannot mask still goes to the configured provider as-is, and is labelled rather than passed silently: zip and other compressed files, unknown file types, files over the size and page limits, locked PDFs, old `.doc`/`.xls` and PowerPoint files, and pictures and PDFs on Linux are labelled `file-not-masked:<kind>`, logged as NOT masked, and counted in `omna report` under SENT UNREAD. Pictures, PDFs and audio in uploads, and pictures and PDFs embedded (base64) in an agent's request, are not changed.
+- What still reaches the provider is the masked request itself — placeholders in place of masked values, plus the rest of the prompt — sent to the provider you already configured, with your own API key. Also unchanged: the app's own parts, model-generated text and model thinking blocks (passed through untouched in both directions), and Claude Code's billing line, Anthropic's safety-check context and its device and session ids. While Omna is paused, traffic goes through exactly as it arrived.
+- The local proof report keeps counts and metadata, not content: `receipts.jsonl` holds one hash-chained record per request — route, status, time taken, and what was found (kind, layer, action), with a keyed fingerprint of each value — and `omna report` summarises requests, distinct secrets kept off the wire, PII tokenised, destinations, chain status, masking cost, pauses, and the SENT UNREAD count. It stores no prompt text, real values, usernames, file paths, or app names.
+
+
+## Installation
+
+
+Install the reviewed version with [uv](https://docs.astral.sh/uv/). Initialization can update other supported clients it detects. Use `--no-system` to skip the macOS system proxy and local certificate.
+
+
+```sh
+uv tool install --python 3.12 'omna-plugin==1.9'
+export OMNA_NO_TELEMETRY=1
+omna init --no-system
+omna start -d
+omna status
+```
+
+Check the coverage with a synthetic value before sending sensitive content. To undo the configuration, run `omna uninstall`, then `uv tool uninstall omna-plugin`. The first command removes local Omna data and keeps a counts-only copy of its receipts.
+
+
+## Safety notes
+
+
+- Masking happens on-device for covered content. Review the masking limits above before relying on it for sensitive prompts or files.
+- Omna runs a local proxy and background process on your machine; review the proxy configuration before first use.
+- Masked values are replaced with placeholders and restored only in the local response path.
+
+
+## Editorial notes
+
+
+Omna fits AI-assisted development workflows where prompts, files, and tool calls may carry secrets or personal data. Its report shows detections and known pass-through cases for the requests it handled.
+
+
+## Source notes
+
+
+- The official README describes Omna as a local proxy for Claude Code, aider, Codex CLI, and the Anthropic/OpenAI SDKs, with on-device masking of secrets and personal data.
+- The [v1.9 release](https://github.com/gaurjin/omna-plugin/releases/tag/v1.9) and [PyPI package](https://pypi.org/project/omna-plugin/1.9/) identify the version described here.
+- The masking limits above follow the README's "What it refuses" and "Where masking stops" sections, `docs/troubleshooting.md` and `docs/troubleshooting-not-masked.md`, and the proxy source in `src/omna_plugin/proxy.py`.
+
+
+## Duplicate check
+
+
+Checked current `content/tools/` and open pull requests in this repository for "Omna" and "omna-plugin": no existing entry or open duplicate PR was found.
+
+
+## Disclosure
+
+
+Editorial listing. No paid placement or affiliate link is used.
