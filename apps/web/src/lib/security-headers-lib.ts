@@ -31,6 +31,14 @@ export function isNonProdHost(hostname: string) {
   );
 }
 
+export function isBriefApprovalPath(pathname: string) {
+  try {
+    return /^\/brief\/approve\/?$/i.test(decodeURIComponent(pathname));
+  } catch {
+    return false;
+  }
+}
+
 // SSR HTML that no route opted out of is safe to cache at the edge so repeat hits
 // skip re-rendering. Personalized/dynamic routes already set their own `Cache-Control`
 // (typically `no-store`), which is preserved; a `Set-Cookie` (session/personalization)

@@ -115,15 +115,28 @@ jobs:
             --local-upstream heyclau.de --upstream-protocol https --var OG_RENDER_ON_REQUEST:1 \
             > "$RUNNER_TEMP/wrangler-dev.log" 2>&1 &
           dev=$!
+          trap 'kill "$dev" 2>/dev/null || true' EXIT
           for _ in $(seq 1 90); do
             curl -fsS -o /dev/null http://127.0.0.1:8787/robots.txt && break
             if ! kill -0 "$dev" 2>/dev/null; then tail -50 "$RUNNER_TEMP/wrangler-dev.log"; exit 1; fi
             sleep 2
           done
-          status=0
-          node scripts/prerender-static.mjs http://127.0.0.1:8787 dist/client "$RUNNER_TEMP/prerendered" || status=$?
-          kill "$dev" 2>/dev/null || true
-          exit "$status"
+          if [[ "$PRERENDER_SHARD" == "0/4" ]]; then
+            approval_page="$RUNNER_TEMP/brief-approval.html"
+            approval_headers="$RUNNER_TEMP/brief-approval.headers"
+            curl -fsS --max-time 20 -D "$approval_headers" -o "$approval_page" \
+              'http://127.0.0.1:8787/brief/approve?token=invalid-release-check'
+            if ! grep -Fq 'Link not valid</h1>' "$approval_page"; then
+              echo '::error::The Brief approval route did not render the invalid-link page.'
+              exit 1
+            fi
+            if ! grep -Eiq '^cache-control:.*no-store' "$approval_headers" ||
+               ! grep -Eiq '^referrer-policy:[[:space:]]*no-referrer' "$approval_headers"; then
+              echo '::error::The Brief approval route did not protect its signed URL.'
+              exit 1
+            fi
+          fi
+          node scripts/prerender-static.mjs http://127.0.0.1:8787 dist/client "$RUNNER_TEMP/prerendered"
       - name: Upload this shard's pages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

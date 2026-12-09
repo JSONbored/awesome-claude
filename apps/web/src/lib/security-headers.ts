@@ -6,7 +6,7 @@
  * header set and re-exports the pure helpers so existing `@/lib/security-headers`
  * imports stay unchanged.
  */
-import { isNonProdHost, urlOrigin } from "@/lib/security-headers-lib";
+import { isBriefApprovalPath, isNonProdHost, urlOrigin } from "@/lib/security-headers-lib";
 import { siteConfig } from "./site";
 
 export { applyEdgeCacheHeaders, urlOrigin } from "@/lib/security-headers-lib";
@@ -78,7 +78,11 @@ export function applySecurityHeaders(headers: Headers, request?: Request) {
   }
   if (request) {
     try {
-      const { hostname } = new URL(request.url);
+      const { hostname, pathname } = new URL(request.url);
+      if (isBriefApprovalPath(pathname)) {
+        headers.set("cache-control", "private, no-store");
+        headers.set("referrer-policy", "no-referrer");
+      }
       if (isNonProdHost(hostname)) {
         headers.set("x-robots-tag", "noindex, follow");
       }

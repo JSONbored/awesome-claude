@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { applyEdgeCacheHeaders, urlOrigin } from "@/lib/security-headers";
+import { edgeCacheableRequest } from "@/lib/edge-cache";
+import {
+  applyEdgeCacheHeaders,
+  applySecurityHeaders,
+  urlOrigin,
+} from "@/lib/security-headers";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 function htmlHeaders(extra: Record<string, string> = {}) {
@@ -22,6 +27,30 @@ describe("edge cache policy", () => {
     const headers = applyEdgeCacheHeaders(htmlHeaders(), 200, "GET");
     expect(headers.get("cache-control")).toContain("s-maxage=300");
     expect(headers.get("cache-control")).toContain("stale-while-revalidate");
+  });
+
+  it("keeps a signed Brief approval page out of shared caches and referrers", () => {
+    for (const pathname of [
+      "/brief/approve",
+      "/brief/approve/",
+      "/Brief/%61pprove",
+    ]) {
+      const request = new Request(
+        `https://heyclau.de${pathname}?token=fixture`,
+      );
+      expect(edgeCacheableRequest(request)).toBe(false);
+      const headers = applySecurityHeaders(htmlHeaders(), request);
+      applyEdgeCacheHeaders(headers, 200, request.method);
+      expect(headers.get("cache-control")).toBe("private, no-store");
+      expect(headers.get("referrer-policy")).toBe("no-referrer");
+    }
+
+    expect(
+      edgeCacheableRequest(new Request("https://heyclau.de/brief/1")),
+    ).toBe(true);
+    expect(
+      edgeCacheableRequest(new Request("https://heyclau.de/brief/%ZZ")),
+    ).toBe(true);
   });
 
   it("never overrides a route's own Cache-Control (e.g. no-store)", () => {
