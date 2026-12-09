@@ -1978,6 +1978,13 @@ describe("non-UI branch matrix", () => {
         { ...remoteWithHeaders, bearer_token_env_var: "MCP_TOKEN" },
         "codex",
       ),
+    ).toBe(false);
+    expect(
+      mcpConfigSupportsTarget(
+        { ...remoteWithHeaders, bearer_token_env_var: "MCP_TOKEN" },
+        "codex",
+        { oneClick: false },
+      ),
     ).toBe(true);
     expect(
       mcpInstallTargetsForConfig({
