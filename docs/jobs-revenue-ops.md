@@ -54,6 +54,11 @@ ADMIN_API_TOKEN=... pnpm jobs:check-sources -- --base-url https://heyclau.de --a
 `.github/workflows/jobs-source-revalidation.yml` runs the source checker through
 the Worker admin API. It does not read or write D1 directly from GitHub.
 
+- To publish one reviewed free role from an official employer posting, dispatch
+  the workflow on `main` with `curated_job` set to the public listing JSON.
+  Include the employer source URL, verification date, and remote eligibility.
+  Use the original slug when correcting an existing curated listing. Supply its
+  full public record when updating it because an upsert replaces the listing.
 - Scheduled runs default to `apply` mode against
   `JOBS_SOURCE_CHECK_BASE_URL`, or `https://heyclau.de` when that repository
   variable is unset.

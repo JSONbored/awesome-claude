@@ -1,7 +1,12 @@
 name: Jobs Source Revalidation
 
+# checkov:skip=CKV_GHA_7: The JSON input goes to the main-only jobs admin command as data. It cannot change dependencies, code, or build outputs.
 on:
   workflow_dispatch:
+    inputs:
+      curated_job:
+        description: "Optional JSON object for one reviewed free role. Include public listing fields only."
+        type: string
   schedule:
     - cron: "37 10 * * *"
 
@@ -23,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
@@ -36,7 +43,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Publish reviewed curated role
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.curated_job != ''
+        env:
+          HEYCLAUDE_CURATED_JOB: ${{ inputs.curated_job }}
+          HEYCLAUDE_ADMIN_BASE_URL: https://heyclau.de
+        run: node scripts/manage-d1-jobs.mjs curate
+
       - name: Resolve source-check mode
+        if: github.event_name != 'workflow_dispatch' || inputs.curated_job == ''
         id: source-check
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
@@ -65,7 +80,7 @@ jobs:
           echo "Running jobs source revalidation in $mode mode against $base_url"
 
       - name: Check job sources
-        if: steps.source-check.outputs.skip != 'true'
+        if: steps.source-check.outputs.skip == 'false'
         env:
           SOURCE_BASE_URL: ${{ steps.source-check.outputs.base-url }}
           SOURCE_CHECK_MODE: ${{ steps.source-check.outputs.mode }}

@@ -49,3 +49,73 @@ export function getBaseUrl(args, env = process.env) {
   }
   return baseUrl.replace(/\/$/, "");
 }
+
+const CURATED_PUBLIC_FIELDS = new Set([
+  "slug",
+  "title",
+  "companyName",
+  "companyUrl",
+  "locationText",
+  "summary",
+  "descriptionMd",
+  "employmentType",
+  "compensationSummary",
+  "equitySummary",
+  "bonusSummary",
+  "benefits",
+  "responsibilities",
+  "requirements",
+  "applyUrl",
+  "sourceUrl",
+  "firstSeenAt",
+  "postedAt",
+  "sourceCheckedAt",
+  "expiresAt",
+  "isRemote",
+  "isWorldwide",
+]);
+
+/** Build the admin payload for a reviewed, free role from an employer's public posting. */
+export function parseCuratedJob(value) {
+  let job;
+  try {
+    job = JSON.parse(value ?? "");
+  } catch {
+    throw new Error("Provide one curated listing as a JSON object.");
+  }
+  if (!job || typeof job !== "object" || Array.isArray(job)) {
+    throw new Error("Provide one curated listing as a JSON object.");
+  }
+  if (Object.keys(job).some((key) => !CURATED_PUBLIC_FIELDS.has(key))) {
+    throw new Error("Curated listings accept only public job fields.");
+  }
+  if (
+    typeof job.slug !== "string" ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job.slug)
+  ) {
+    throw new Error("Provide a valid listing slug.");
+  }
+  if (
+    typeof job.isRemote !== "boolean" ||
+    (job.isWorldwide === true && !job.isRemote)
+  ) {
+    throw new Error("Describe the role's remote eligibility explicitly.");
+  }
+  if (
+    typeof job.sourceUrl !== "string" ||
+    !URL.canParse(job.sourceUrl) ||
+    new URL(job.sourceUrl).protocol !== "https:" ||
+    typeof job.sourceCheckedAt !== "string" ||
+    !Number.isFinite(Date.parse(job.sourceCheckedAt))
+  ) {
+    throw new Error("Provide the employer posting and its verification date.");
+  }
+  return {
+    ...job,
+    tier: "free",
+    status: "active",
+    source: "curated",
+    sourceKind: "official_ats",
+    lastCheckedAt: job.sourceCheckedAt,
+  };
+}
