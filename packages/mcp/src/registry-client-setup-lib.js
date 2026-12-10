@@ -8,7 +8,7 @@
 export const CLIENT_SETUP_NOTES = [
   "The public endpoint is read-only and does not need an API key.",
   "Submission tools prepare maintainer-reviewed PR-first drafts; they do not open GitHub issues.",
-  "Use --url only when testing a custom preview or deployment.",
+  "The stdio bridge defaults to heyclau.de; heyclaude-mcp --url selects a different endpoint.",
 ];
 
 /**
@@ -20,7 +20,11 @@ export const CLIENT_SETUP_NOTES = [
 export function buildClientSetupSnippets(endpointUrl) {
   return {
     codex: {
-      label: "Codex stdio bridge",
+      label: "Codex remote MCP",
+      cli: ["codex", "mcp", "add", "heyclaude", "--url", endpointUrl],
+      configToml: `[mcp_servers.heyclaude]\nurl = ${JSON.stringify(endpointUrl)}`,
+      configNote:
+        "Use configToml in Codex. The JSON config is for clients that support mcpServers and launch the stdio bridge.",
       config: {
         mcpServers: {
           heyclaude: {
