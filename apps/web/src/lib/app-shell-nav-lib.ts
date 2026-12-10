@@ -13,11 +13,11 @@ export type ShellNavSection = {
 /** Primary desktop navigation — high-traffic discovery paths. */
 export const SHELL_PRIMARY_NAV: ShellNavLink[] = [
   { to: "/browse", label: "Browse" },
-  { to: "/trending", label: "Trending" },
   { to: "/best", label: "Best" },
-  { to: "/quality", label: "Quality" },
   { to: "/ecosystem", label: "Ecosystem" },
   { to: "/jobs", label: "Jobs" },
+  { to: "/brief", label: "Brief" },
+  { to: "/advertise", label: "Advertise" },
 ];
 
 /** Grouped mobile navigation aligned with Technical Atlas shell paths. */
@@ -32,6 +32,8 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
       { to: "/tags", label: "Tags" },
       { to: "/for", label: "Platforms" },
       { to: "/compare", label: "Compare" },
+      { to: "/jobs", label: "Jobs" },
+      { to: "/brief", label: "Weekly Brief" },
     ],
   },
   {
@@ -61,6 +63,7 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
       { to: "/claim", label: "Claim a listing" },
       { to: "/contributors", label: "Contributors" },
       { to: "/about", label: "About HeyClaude" },
+      { to: "/advertise", label: "Advertise" },
     ],
   },
 ];

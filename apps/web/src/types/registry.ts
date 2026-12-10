@@ -267,9 +267,17 @@ export const HARNESSES: { id: Harness; label: string }[] = [
 
 export const TRUST_LABEL: Record<TrustLevel, string> = {
   trusted: "Trusted",
-  review: "Review first",
+  // The default for a listed entry: public source, not yet maintainer-reviewed.
+  review: "Community",
   limited: "Limited",
   blocked: "Blocked",
+};
+
+export const TRUST_DETAIL: Record<TrustLevel, string> = {
+  trusted: "Reviewed by a maintainer",
+  review: "Community listing, not yet reviewed by a maintainer: read the source before installing",
+  limited: "Limited: read the safety notes before installing",
+  blocked: "Blocked: do not install",
 };
 
 export const SOURCE_LABEL: Record<SourceStatus, string> = {

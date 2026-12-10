@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { LiveVersionBadge } from "./live-version-badge";
+import mcpPackage from "../../../../packages/mcp/package.json";
 import { trackEvent } from "@/lib/analytics";
 import {
   heroStatusRowDestination,
@@ -50,7 +51,11 @@ export function HeroStatusRow({
           className="hidden sm:inline-flex"
           onClick={() => trackEvent(heroStatusRowEgressAnalyticsEvent(), egressData("mcp-server"))}
         >
-          <LiveVersionBadge pkg="@heyclaude/mcp" fallbackVersion="0.3.1" showDownloads={false} />
+          <LiveVersionBadge
+            pkg="@heyclaude/mcp"
+            fallbackVersion={mcpPackage.version}
+            showDownloads={false}
+          />
         </Link>
       ) : null}
       {briefDestination?.to === "/brief" ? (

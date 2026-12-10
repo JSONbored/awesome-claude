@@ -347,7 +347,13 @@ function ResourceCardInner({
               }
             />
             <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
-            <InstallRiskBadge entry={entry} size="xs" asLink surface={analyticsSurface} />
+            <InstallRiskBadge
+              hideWhenRedundant
+              entry={entry}
+              size="xs"
+              asLink
+              surface={analyticsSurface}
+            />
           </div>
           <NotesPresenceChips entry={entry} asLink surface={analyticsSurface} />
           {trustDecision ? (
@@ -441,7 +447,13 @@ function ResourceCardInner({
               }
             />
             <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
-            <InstallRiskBadge entry={entry} size="xs" asLink surface={analyticsSurface} />
+            <InstallRiskBadge
+              hideWhenRedundant
+              entry={entry}
+              size="xs"
+              asLink
+              surface={analyticsSurface}
+            />
             {entry.platforms.slice(0, 2).map((p) => (
               <PlatformChip key={p} id={p} asLink surface={analyticsSurface} />
             ))}

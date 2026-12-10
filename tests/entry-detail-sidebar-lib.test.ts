@@ -52,7 +52,7 @@ describe("entry-detail-sidebar-lib", () => {
       {
         id: "trust",
         label: "Trust",
-        value: "Review first",
+        value: "Community",
         ok: false,
         scrollTargetId: "citation-facts",
       },

@@ -47,7 +47,7 @@ describe("platformLabel", () => {
 describe("trustLabel", () => {
   it("labels every trust level", () => {
     expect(trustLabel("trusted")).toBe("Trusted");
-    expect(trustLabel("review")).toBe("Review first");
+    expect(trustLabel("review")).toBe("Community");
     expect(trustLabel("limited")).toBe("Limited");
     expect(trustLabel("blocked")).toBe("Blocked");
   });

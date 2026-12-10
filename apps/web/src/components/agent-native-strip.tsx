@@ -31,7 +31,7 @@ const CARDS: Card[] = [
     eyebrow: "MCP endpoint",
     title: "Use HeyClaude inside Claude Code",
     body: "Read-only remote MCP server. Search, plan workflows, inspect trust without leaving the agent.",
-    snippet: "npx -y heyclaude/mcp",
+    snippet: "npx -y @heyclaude/mcp",
     ctaLabel: "MCP setup",
   },
   {
@@ -41,7 +41,7 @@ const CARDS: Card[] = [
     eyebrow: "Raycast extension",
     title: "Search from anywhere",
     body: "Copy install commands, configs, and full assets straight from Raycast. Jobs and submissions included.",
-    snippet: "raycast://extensions/heyclaude",
+    snippet: "raycast://extensions/jsonbored/heyclaude",
     ctaLabel: "Get the extension",
   },
   {

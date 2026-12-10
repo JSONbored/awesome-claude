@@ -475,7 +475,13 @@ function ContributionRow({
             )
           }
         />
-        <InstallRiskBadge entry={entry} size="xs" asLink surface="contributor-profile" />
+        <InstallRiskBadge
+          hideWhenRedundant
+          entry={entry}
+          size="xs"
+          asLink
+          surface="contributor-profile"
+        />
         <NotesPresenceChips entry={entry} asLink surface="contributor-profile" />
       </div>
 

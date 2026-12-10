@@ -21,13 +21,16 @@ export function EntryBrandMark({
   className?: string;
 }) {
   const src = displayableBrandIconUrl(entry);
-  const [failed, setFailed] = React.useState(false);
+  // Remember which URL failed, so a new entry's icon is tried afresh without a
+  // reset effect.
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  // A server-rendered <img> can fail before hydration attaches onError, which
+  // left a broken-image icon on the card; check its state when it mounts too.
+  const checkLoaded = React.useCallback((img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth === 0) setFailedSrc(img.getAttribute("src"));
+  }, []);
 
-  React.useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (!src || failed) return null;
+  if (!src || failedSrc === src) return null;
 
   return (
     <span
@@ -44,7 +47,8 @@ export function EntryBrandMark({
         decoding="async"
         referrerPolicy="strict-origin-when-cross-origin"
         className="h-full w-full object-contain"
-        onError={() => setFailed(true)}
+        ref={checkLoaded}
+        onError={() => setFailedSrc(src)}
       />
     </span>
   );
