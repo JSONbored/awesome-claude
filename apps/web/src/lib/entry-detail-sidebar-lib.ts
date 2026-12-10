@@ -95,22 +95,19 @@ export function buildEntryTocItems(input: {
 }): EntryTocItem[] {
   const items: EntryTocItem[] = [];
   if (input.risk !== "low") items.push({ id: "risk-callout", label: "Install risk" });
-  items.push({ id: "citation-facts", label: "Citation facts" });
-  items.push({ id: "adoption-plan", label: "Adoption plan" });
-  items.push({ id: "decision-playbook", label: "Decision playbook" });
-  items.push({ id: "evidence-matrix", label: "Evidence matrix" });
-  items.push({ id: "decision-timeline", label: "Decision timeline" });
-  items.push({ id: "compare-benchmark", label: "Compare benchmark" });
+  items.push({ id: "about", label: "About this resource" });
   if (input.hasSafetyNotes) items.push({ id: "safety", label: "Safety notes" });
   if (input.hasPrivacyNotes) items.push({ id: "privacy", label: "Privacy notes" });
   if (input.hasPrerequisites) items.push({ id: "prerequisites", label: "Prerequisites" });
-  if (input.hasSchema) items.push({ id: "schema", label: "Schema details" });
-  items.push({ id: "about", label: "About this resource" });
+  items.push({ id: "citation-facts", label: "Citation facts" });
   items.push({ id: "citations", label: "Source citations" });
-  items.push({ id: "badge", label: "Add a badge" });
   if (input.hasAlternatives) items.push({ id: "compare", label: "How it compares" });
   if (input.hasRelated) items.push({ id: "related", label: "Related" });
   if (input.hasGuides) items.push({ id: "guides", label: "Related guides" });
+  if (input.hasSchema) items.push({ id: "schema", label: "Schema details" });
+  items.push({ id: "badge", label: "Add a badge" });
+  // One entry for the collapsed decision aids, not one per panel.
+  items.push({ id: "analysis", label: "Adoption analysis" });
   items.push({ id: "signals", label: "Signals" });
   return items;
 }

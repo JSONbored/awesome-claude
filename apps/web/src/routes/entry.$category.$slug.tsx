@@ -818,96 +818,6 @@ function Dossier() {
               </div>
             </section>
           )}
-          <DossierSection id="citation-facts" icon={FileText} title="Citation facts">
-            <p className="mb-4 max-w-2xl text-sm text-ink-muted">
-              Source-backed facts for citing this resource, derived directly from the registry —
-              also available as{" "}
-              <a
-                href={`/api/registry/entries/${entry.category}/${entry.slug}/llms`}
-                onClick={() =>
-                  trackEvent(
-                    entryDetailCitationPlainTextAnalyticsEvent(),
-                    entryDetailCitationPlainTextAnalyticsData(entry.category, entry.slug),
-                  )
-                }
-                className="text-ink underline-offset-2 hover:underline"
-              >
-                plain text
-              </a>{" "}
-              for AI assistants.
-            </p>
-            <CitationFacts entry={entry} />
-          </DossierSection>
-          <EntryDetailDecisionPlaybook
-            state={decisionPlaybook}
-            compareIds={compareIds}
-            onToggleCompare={onPlaybookToggleCompare}
-            onOpenCompareTray={onPlaybookOpenCompareTray}
-            onAction={onPlaybookAction}
-          />
-          <EntrySetupSnapshotPanel entry={entry} />
-          <EntryAdoptionPlanPanel
-            state={adoptionPlan}
-            selectedPreset={adoptionPreset}
-            onSelectPreset={onAdoptionPresetSelect}
-          />
-          <EntryEvidenceReadinessMatrix
-            state={evidenceMatrix}
-            category={entry.category}
-            slug={entry.slug}
-            selectedPreset={evidencePreset}
-            onSelectPreset={onEvidencePresetSelect}
-          />
-          <EntryDecisionTimelinePanel
-            state={decisionTimeline}
-            category={entry.category}
-            slug={entry.slug}
-            selectedPreset={timelinePreset}
-            onSelectPreset={onTimelinePresetSelect}
-          />
-          <EntryCompareBenchmarkPanel
-            state={compareBenchmark}
-            category={entry.category}
-            slug={entry.slug}
-            selectedPreset={benchmarkPreset}
-            onSelectPreset={onBenchmarkPresetSelect}
-          />
-          <EntryPrerequisiteReadinessPanel
-            state={prerequisiteReadiness}
-            category={entry.category}
-            slug={entry.slug}
-          />
-          <EntrySafetySurfacePanel
-            state={safetySurface}
-            category={entry.category}
-            slug={entry.slug}
-          />
-          {entry.safetyNotes && (
-            <DossierSection id="safety" icon={ShieldCheck} title="Safety notes" tone="trust">
-              <NoteList value={entry.safetyNotesList ?? [entry.safetyNotes]} />
-            </DossierSection>
-          )}
-          {entry.privacyNotes && (
-            <DossierSection id="privacy" icon={AlertTriangle} title="Privacy notes">
-              <NoteList value={entry.privacyNotesList ?? [entry.privacyNotes]} />
-            </DossierSection>
-          )}
-          {entry.prerequisites && entry.prerequisites.length > 0 && (
-            <DossierSection id="prerequisites" icon={ListChecks} title="Prerequisites">
-              <ul className="space-y-1.5">
-                {entry.prerequisites.map((p) => (
-                  <li key={p} className="flex items-start gap-2">
-                    <ListChecks
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted"
-                      aria-hidden
-                    />
-                    <span>{p}</span>
-                  </li>
-                ))}
-              </ul>
-            </DossierSection>
-          )}
-          {hasSchema && <SchemaDetails entry={entry} />}
           <DossierSection id="about" title="About this resource">
             {entry.bodyHtml ? (
               <MarkdownHtml html={entry.bodyHtml} />
@@ -1013,6 +923,53 @@ function Dossier() {
             </div>
           </DossierSection>
 
+          <EntrySetupSnapshotPanel entry={entry} />
+          {entry.safetyNotes && (
+            <DossierSection id="safety" icon={ShieldCheck} title="Safety notes" tone="trust">
+              <NoteList value={entry.safetyNotesList ?? [entry.safetyNotes]} />
+            </DossierSection>
+          )}
+          {entry.privacyNotes && (
+            <DossierSection id="privacy" icon={AlertTriangle} title="Privacy notes">
+              <NoteList value={entry.privacyNotesList ?? [entry.privacyNotes]} />
+            </DossierSection>
+          )}
+          {entry.prerequisites && entry.prerequisites.length > 0 && (
+            <DossierSection id="prerequisites" icon={ListChecks} title="Prerequisites">
+              <ul className="space-y-1.5">
+                {entry.prerequisites.map((p) => (
+                  <li key={p} className="flex items-start gap-2">
+                    <ListChecks
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted"
+                      aria-hidden
+                    />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </DossierSection>
+          )}
+          {hasSchema && <SchemaDetails entry={entry} />}
+          <DossierSection id="citation-facts" icon={FileText} title="Citation facts">
+            <p className="mb-4 max-w-2xl text-sm text-ink-muted">
+              Source-backed facts for citing this resource, derived directly from the registry —
+              also available as{" "}
+              <a
+                href={`/api/registry/entries/${entry.category}/${entry.slug}/llms`}
+                onClick={() =>
+                  trackEvent(
+                    entryDetailCitationPlainTextAnalyticsEvent(),
+                    entryDetailCitationPlainTextAnalyticsData(entry.category, entry.slug),
+                  )
+                }
+                className="text-ink underline-offset-2 hover:underline"
+              >
+                plain text
+              </a>{" "}
+              for AI assistants.
+            </p>
+            <CitationFacts entry={entry} />
+          </DossierSection>
           <DossierSection id="citations" icon={FileText} title="Source citations">
             <SourceCitations entry={entry} submitterSlug={attribution.submitter} />
           </DossierSection>
@@ -1257,6 +1214,66 @@ function Dossier() {
             </DossierSection>
           )}
 
+          {/* Decision aids for teams planning a rollout. Collapsed so a visitor
+              reads what the resource is, how to install it and its safety notes
+              first. */}
+          <details
+            id="analysis"
+            className="group scroll-mt-24 rounded-xl border border-border bg-surface"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <span>Adoption analysis: playbook, evidence, timeline and benchmarks</span>
+              <span className="text-xs font-normal text-ink-subtle group-open:hidden">Show</span>
+              <span className="hidden text-xs font-normal text-ink-subtle group-open:inline">
+                Hide
+              </span>
+            </summary>
+            <div className="min-w-0 space-y-8 px-3 pb-4">
+              <EntryDetailDecisionPlaybook
+                state={decisionPlaybook}
+                compareIds={compareIds}
+                onToggleCompare={onPlaybookToggleCompare}
+                onOpenCompareTray={onPlaybookOpenCompareTray}
+                onAction={onPlaybookAction}
+              />
+              <EntryAdoptionPlanPanel
+                state={adoptionPlan}
+                selectedPreset={adoptionPreset}
+                onSelectPreset={onAdoptionPresetSelect}
+              />
+              <EntryEvidenceReadinessMatrix
+                state={evidenceMatrix}
+                category={entry.category}
+                slug={entry.slug}
+                selectedPreset={evidencePreset}
+                onSelectPreset={onEvidencePresetSelect}
+              />
+              <EntryDecisionTimelinePanel
+                state={decisionTimeline}
+                category={entry.category}
+                slug={entry.slug}
+                selectedPreset={timelinePreset}
+                onSelectPreset={onTimelinePresetSelect}
+              />
+              <EntryCompareBenchmarkPanel
+                state={compareBenchmark}
+                category={entry.category}
+                slug={entry.slug}
+                selectedPreset={benchmarkPreset}
+                onSelectPreset={onBenchmarkPresetSelect}
+              />
+              <EntryPrerequisiteReadinessPanel
+                state={prerequisiteReadiness}
+                category={entry.category}
+                slug={entry.slug}
+              />
+              <EntrySafetySurfacePanel
+                state={safetySurface}
+                category={entry.category}
+                slug={entry.slug}
+              />
+            </div>
+          </details>
           <DossierSection id="signals" title="Signals">
             <EntrySignalsPanel category={entry.category} slug={entry.slug} />
           </DossierSection>
