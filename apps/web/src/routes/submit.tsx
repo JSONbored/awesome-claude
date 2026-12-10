@@ -587,7 +587,75 @@ function SubmitPage() {
           </button>
         </div>
       </form>
+
+      <SubmitGuide />
     </div>
+  );
+}
+
+const SUBMIT_STEPS = [
+  {
+    title: "Preflight",
+    body: "The form checks the source link, category fit and required notes before anything is sent.",
+  },
+  {
+    title: "One pull request",
+    body: "Continue with GitHub opens a pull request with a single content file. Its checks and review status appear on that pull request.",
+  },
+  {
+    title: "Review and publish",
+    body: "Low-risk, source-backed entries can merge once validation and review pass. Anything that runs code, touches files or holds credentials gets a maintainer's look first.",
+  },
+];
+
+/** What happens after Continue, and what makes an entry easy to accept. */
+function SubmitGuide() {
+  return (
+    <section aria-labelledby="submit-guide" className="mt-12 space-y-8">
+      <div>
+        <h2 id="submit-guide" className="font-display text-xl font-semibold text-ink">
+          How review works
+        </h2>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          {SUBMIT_STEPS.map((step, index) => (
+            <li key={step.title} className="rounded-xl border border-border bg-surface p-4">
+              <div className="font-mono text-[11px] text-ink-subtle">
+                {String(index + 1).padStart(2, "0")}
+              </div>
+              <div className="mt-1 text-sm font-medium text-ink">{step.title}</div>
+              <p className="mt-1 text-xs leading-5 text-ink-muted">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="eyebrow mb-2">What gets accepted</div>
+          <ul className="space-y-1.5 text-xs leading-5 text-ink-muted">
+            <li>· A public source: repository, package or official docs that match the author.</li>
+            <li>· Safety notes for anything that runs code, touches files or holds credentials.</li>
+            <li>· Privacy notes saying what data leaves the user&apos;s machine.</li>
+            <li>· An exact install command or config, copied from the source.</li>
+          </ul>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="eyebrow mb-2">Prefer your editor?</div>
+          <p className="text-xs leading-5 text-ink-muted">
+            The{" "}
+            <Link
+              to="/entry/$category/$slug"
+              params={{ category: "skills", slug: "heyclaude-content-submission-factory" }}
+              className="text-ink underline"
+            >
+              Content Submission Factory skill
+            </Link>{" "}
+            prepares a complete, source-backed entry from Claude Code or Codex, ready to open as a
+            pull request. Directory listings are free and editorial; nobody pays to be included.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
