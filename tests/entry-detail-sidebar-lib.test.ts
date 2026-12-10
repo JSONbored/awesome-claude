@@ -123,6 +123,11 @@ describe("entry-detail-sidebar-lib", () => {
     expect(items[0]).toEqual({ id: "risk-callout", label: "Install risk" });
     expect(items.some((item) => item.id === "schema")).toBe(true);
     expect(items.at(-1)).toEqual({ id: "signals", label: "Signals" });
+    // The collapsed decision aids take one TOC entry, never one per panel.
+    const ids = items.map((item) => item.id);
+    expect(ids.filter((id) => id === "analysis")).toHaveLength(1);
+    expect(ids).not.toContain("decision-playbook");
+    expect(ids.indexOf("about")).toBeLessThan(ids.indexOf("citation-facts"));
   });
 
   it("omits install risk for low-risk entries and includes optional sections", () => {
@@ -137,19 +142,15 @@ describe("entry-detail-sidebar-lib", () => {
       hasGuides: true,
     });
     expect(items.map((item) => item.id)).toEqual([
-      "citation-facts",
-      "adoption-plan",
-      "decision-playbook",
-      "evidence-matrix",
-      "decision-timeline",
-      "compare-benchmark",
+      "about",
       "privacy",
       "prerequisites",
-      "about",
+      "citation-facts",
       "citations",
-      "badge",
       "compare",
       "guides",
+      "badge",
+      "analysis",
       "signals",
     ]);
   });
