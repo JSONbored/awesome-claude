@@ -1006,7 +1006,7 @@ function Browse() {
                     onChange={(e) => onSortSelect(e.target.value as typeof sp.sort)}
                     className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                   >
-                    <option value="popular">Popular</option>
+                    <option value="popular">Recommended</option>
                     <option value="newest">Newest</option>
                     <option value="title">A–Z</option>
                   </select>
