@@ -67,11 +67,7 @@ import { EntryPrerequisiteReadinessPanel } from "@/components/entry-prerequisite
 import { EntrySafetySurfacePanel } from "@/components/entry-safety-surface-panel";
 import { EntrySetupSnapshotPanel } from "@/components/entry-setup-snapshot-panel";
 import { PLATFORM_SUPPORT_LABEL, type Entry } from "@/types/registry";
-import {
-  buildEntryTocItems,
-  entryQuickLinks,
-  entryReadinessRows,
-} from "@/lib/entry-detail-sidebar-lib";
+import { buildEntryTocItems } from "@/lib/entry-detail-sidebar-lib";
 import { installRiskLevel, INSTALL_RISK_LABEL, INSTALL_RISK_DETAIL } from "@/lib/trust";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
@@ -615,8 +611,6 @@ function Dossier() {
       guideRefs.length,
     ],
   );
-  const quickLinks = useMemo(() => entryQuickLinks(entry), [entry]);
-  const readinessRows = useMemo(() => entryReadinessRows(entry), [entry]);
   const prerequisiteReadiness = useMemo(() => entryPrerequisiteReadinessState(entry), [entry]);
   const safetySurface = useMemo(() => entrySafetySurfaceState(entry), [entry]);
   const adoptionPlan = useMemo(
@@ -658,8 +652,13 @@ function Dossier() {
       />
 
       {/* Header */}
-      <header className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
+      {/*
+        One grid, so the body starts beside the command center instead of under it. DOM order is
+        header, command center, body, rail (the phone order); on lg the command center spans the
+        header's and body's first rows, and the rail starts below it.
+      */}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_auto_1fr]">
+        <header className="min-w-0 border-b border-border pb-8 lg:col-start-1 lg:row-start-1">
           <div className="flex flex-wrap items-center gap-2">
             <CategoryPill
               asLink
@@ -765,36 +764,37 @@ function Dossier() {
             </div>
           )}
           <EntryFacets entry={entry} density="card" className="mt-3" />
+          <div id="dossier-header-sentinel" aria-hidden className="h-px w-full" />
+        </header>
+
+        <div className="mt-6 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+          <EntryDetailCommandCenter
+            entry={entry}
+            risk={risk}
+            harnessAvailable={harnessAvailable}
+            harness={harness as Harness | null}
+            onHarnessChange={(h) => setHarness(h)}
+            liveVariants={liveVariants}
+            tab={tab}
+            onTabChange={onTabChange}
+            tabPayload={tabPayload}
+            relatedCount={relatedRefs.length}
+            guideCount={guideRefs.length}
+            compareCta={{
+              inCompare,
+              compareCount: compare.items.length,
+              compareIds,
+              onToggle: onToggleCompare,
+              onOpenCompare,
+              onOpenFullCompare,
+            }}
+          />
         </div>
 
-        <EntryDetailCommandCenter
-          entry={entry}
-          risk={risk}
-          harnessAvailable={harnessAvailable}
-          harness={harness as Harness | null}
-          onHarnessChange={(h) => setHarness(h)}
-          liveVariants={liveVariants}
-          tab={tab}
-          onTabChange={onTabChange}
-          tabPayload={tabPayload}
-          relatedCount={relatedRefs.length}
-          guideCount={guideRefs.length}
-          compareCta={{
-            inCompare,
-            compareCount: compare.items.length,
-            compareIds,
-            onToggle: onToggleCompare,
-            onOpenCompare,
-            onOpenFullCompare,
-          }}
-        />
-      </header>
-      <div id="dossier-header-sentinel" aria-hidden className="h-px w-full" />
-
-      {/* Body */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0 space-y-8">
-          {risk !== "low" && (
+        {/* Body */}
+        <div className="min-w-0 space-y-8 py-8 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+          {/* A "review" verdict is the command center's banner; the body repeats only "high". */}
+          {risk === "high" && (
             <section
               id="risk-callout"
               className={cn(
@@ -1287,12 +1287,11 @@ function Dossier() {
         </div>
 
         <EntryDetailRail
+          className="space-y-6 pb-8 lg:col-start-2 lg:row-start-3 lg:pt-6"
           entry={entry}
           authorSlug={attribution.author}
           submitterSlug={provenanceSubmitter}
           tocItems={tocItems}
-          quickLinks={quickLinks}
-          readinessRows={readinessRows}
         />
       </div>
       <EntryDetailMobileActionBar
