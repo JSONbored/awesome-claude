@@ -5,6 +5,7 @@ import {
   getLatestDraft,
   hasBriefPreviewReceipt,
   markBriefSent,
+  releaseBriefDeliveryClaim,
   saveBriefDelivery,
   saveBriefPreviewReceipt,
 } from "@/lib/brief-issues.server";
@@ -130,7 +131,10 @@ export async function sendDueBriefs(options: { now?: Date } = {}) {
     if (providerStatus === "draft" && !delivery.send_claimed_at) {
       if (!(await claimBriefDelivery(issue.number))) continue;
       const result = await sendResendBroadcast(apiKey, delivery.broadcast_id);
-      if (!result.ok) {
+      if (result.rateLimited) {
+        await releaseBriefDeliveryClaim(issue.number, delivery.broadcast_id);
+        console.warn("[brief-send] rate-limited; will retry", { number: issue.number });
+      } else if (!result.ok) {
         console.warn("[brief-send] send needs reconciliation", {
           number: issue.number,
           status: result.status,
