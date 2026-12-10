@@ -257,6 +257,23 @@ export async function claimBriefDelivery(number: number): Promise<boolean> {
   return Boolean(result.meta?.changes);
 }
 
+/** Allow another scheduled attempt only after the provider explicitly rejected this send. */
+export async function releaseBriefDeliveryClaim(
+  number: number,
+  broadcastId: string,
+): Promise<void> {
+  const db = getSiteDb();
+  if (!db) return;
+  await db
+    .prepare(
+      `UPDATE brief_deliveries SET send_claimed_at = NULL
+       WHERE issue_number = ?1 AND broadcast_id = ?2 AND send_claimed_at IS NOT NULL
+         AND EXISTS (SELECT 1 FROM brief_issues WHERE number = ?1 AND status = 'approved')`,
+    )
+    .bind(number, broadcastId)
+    .run();
+}
+
 /** Record completion after the provider reports that an approved issue was sent. */
 export async function markBriefSent(number: number): Promise<boolean> {
   const db = getSiteDb();

@@ -52,7 +52,7 @@ export async function sendResendEmail(params: Parameters<typeof submitResendEmai
   return (await submitResendEmail(params)).accepted;
 }
 
-type ResendBroadcastResponse = { id?: string; status?: string };
+type ResendBroadcastResponse = { id?: string; status?: string; name?: string };
 
 async function requestResendBroadcast(
   apiKey: string,
@@ -110,6 +110,9 @@ export async function sendResendBroadcast(apiKey: string, id: string) {
     method: "POST",
     body: "{}",
   });
+  if (result.status === 429 && result.receipt?.name === "rate_limit_exceeded") {
+    return { ok: false, status: 429, rateLimited: true };
+  }
   return { ok: result.ok, status: result.status };
 }
 

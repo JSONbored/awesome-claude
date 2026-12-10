@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   getLatestDraft: vi.fn(),
   getDueApprovedBriefs: vi.fn(),
   markBriefSent: vi.fn(),
+  releaseBriefDeliveryClaim: vi.fn(),
   submitResendEmail: vi.fn(),
   createResendBroadcast: vi.fn(),
   getResendBroadcastStatus: vi.fn(),
@@ -52,6 +53,7 @@ vi.mock("@/lib/brief-issues.server", () => ({
   getLatestDraft: mocks.getLatestDraft,
   getDueApprovedBriefs: mocks.getDueApprovedBriefs,
   markBriefSent: mocks.markBriefSent,
+  releaseBriefDeliveryClaim: mocks.releaseBriefDeliveryClaim,
 }));
 vi.mock("@/lib/newsletter-send.server", () => ({
   createResendBroadcast: mocks.createResendBroadcast,

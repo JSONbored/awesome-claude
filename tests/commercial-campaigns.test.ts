@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
 import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
-import type { D1DatabaseLike } from "@/lib/db";
 import { queryActiveJobs } from "@/lib/jobs";
 import {
   MCP_SPONSOR_QUERY,
@@ -12,6 +11,7 @@ import {
   type McpSponsorRow,
 } from "@/lib/mcp-sponsor-lib";
 import { POST } from "@/routes/api/listing-leads";
+import { sqliteSiteDb } from "./helpers/sqlite-site-db";
 
 const sendEmail = vi.hoisted(() => vi.fn());
 const sendDiscord = vi.hoisted(() => vi.fn());
@@ -57,31 +57,6 @@ beforeEach(() => {
 });
 
 afterEach(() => db.close());
-
-function sqliteSiteDb(): D1DatabaseLike {
-  return {
-    prepare: (sql) => ({
-      bind: (...values) => {
-        const statement = db.prepare(sql);
-        const bindings = Object.fromEntries(
-          values.map((value, index) => [
-            `?${index + 1}`,
-            value as SQLInputValue,
-          ]),
-        );
-        return {
-          first: async <T>() =>
-            (statement.get(bindings) as T | undefined) ?? null,
-          run: async () => ({
-            success: true,
-            meta: { changes: Number(statement.run(bindings).changes) },
-          }),
-          all: async <T>() => ({ results: statement.all(bindings) as T[] }),
-        };
-      },
-    }),
-  };
-}
 
 function insertSponsor(
   target: string,
@@ -186,20 +161,20 @@ describe("paid placement visibility", () => {
         datetime('now','-1 day'),?)`,
     ).run(placementEnd);
 
-    expect(await queryActiveJobs(sqliteSiteDb())).toMatchObject([
+    expect(await queryActiveJobs(sqliteSiteDb(db))).toMatchObject([
       { slug: "featured-role", expiresAt: placementEnd },
     ]);
     const earlierEmployerEnd = expiresIn(15);
     db.prepare("UPDATE jobs_listings SET expires_at = ?").run(
       earlierEmployerEnd,
     );
-    expect(await queryActiveJobs(sqliteSiteDb())).toMatchObject([
+    expect(await queryActiveJobs(sqliteSiteDb(db))).toMatchObject([
       { slug: "featured-role", expiresAt: earlierEmployerEnd },
     ]);
     db.prepare(
       "UPDATE commercial_placements SET expires_at = datetime('now','-1 second')",
     ).run();
-    expect(await queryActiveJobs(sqliteSiteDb())).toEqual([]);
+    expect(await queryActiveJobs(sqliteSiteDb(db))).toEqual([]);
   });
 });
 
@@ -338,7 +313,7 @@ async function submitLead(websiteUrl: string) {
   return runWithCloudflareRuntime(
     request,
     {
-      SITE_DB: sqliteSiteDb(),
+      SITE_DB: sqliteSiteDb(db),
       RESEND_API_KEY: "test",
       DISCORD_WEBHOOK_URL: "https://example.com/hook",
     },
