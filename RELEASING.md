@@ -8,7 +8,7 @@ else is automated.
 
 | Surface                      | Trigger        | Mechanism                                    |
 | ---------------------------- | -------------- | -------------------------------------------- |
-| Worker code + bundled assets | push to `main` | Cloudflare Workers Builds (`heyclaude-prod`) |
+| Worker code + bundled assets | push to `main` | `web-deploy.yml` deploys to `heyclaude-prod`   |
 | Generated catalog / README   | push to `main` | `readme-refresh-pr.yml` (opens a PR)         |
 | Search/discovery pings       | push to `main` | `indexnow-on-publish.yml`                    |
 
@@ -25,15 +25,12 @@ The full MCP release chain is driven by **release-please**:
    dispatches **`publish-mcp-npm.yml`** (`released_by_release_please=true`).
 4. `publish-mcp-npm.yml` validates, builds, and publishes `@heyclaude/mcp` to npm
    via **OIDC trusted publishing + provenance** — no `NPM_TOKEN` needed.
-5. After a successful npm publish, it automatically dispatches:
-   - **`publish-mcp-registry.yml`** → canonical MCP Registry
-     (`registry.modelcontextprotocol.io`, OIDC, no secret)
-   - **`smithery-publish.yml`** → Smithery listing update (requires
-     `SMITHERY_API_KEY` in the `smithery` environment)
+5. After a successful npm publish, **`publish-mcp-registry.yml`** publishes
+   `server.json` to the official MCP Registry using GitHub OIDC.
 
 A bare manual dispatch of **Publish MCP Package** (`publish-mcp-npm.yml`) is the
-override path for out-of-band releases; it self-tags, self-releases, and also
-triggers the registry + Smithery dispatches.
+override path for out-of-band releases. It creates the tag and release, then
+dispatches the MCP Registry publish.
 
 > One-time GitHub setting: **Settings → Actions → General → Allow GitHub Actions
 > to create and approve pull requests** must be enabled so release-please can
@@ -43,26 +40,18 @@ The daily **MCP Release Watch** (`mcp-release-watch.yml`) still files a reminder
 issue when a release looks due — it is now a secondary signal; release-please is
 the primary driver. (Raycast shares the same release-watch core.)
 
-## MCP registry listings — manual re-publish only
+## MCP discovery
 
-Manual republishing is only needed when you change `server.json` metadata (title,
-description, websiteUrl, repository) without a version bump, or need to force a
-Smithery re-scan after a Worker-only change that didn't involve an npm release.
+For a `server.json` metadata change outside a versioned release, run
+**Publish MCP Registry** (`publish-mcp-registry.yml`) in GitHub Actions. The
+`io.github.JSONbored` namespace authenticates through GitHub OIDC.
 
-- **Canonical** — Actions → **Publish MCP Registry** (`publish-mcp-registry.yml`)
-- **Smithery** — Actions → **Publish to Smithery** (`smithery-publish.yml`)
+The direct MCP URL is [heyclau.de/api/mcp](https://heyclau.de/api/mcp).
+The discovery pointer at `/.well-known/mcp.json` and the card at
+`/.well-known/mcp/server-card.json` update with each Worker deployment.
+The [MCP.so listing](https://mcp.so/servers/awesome-claude) describes the direct
+HTTP connection and the npm package.
 
-The canonical endpoint stays `https://heyclau.de/api/mcp` everywhere — registries
-are distribution mirrors, not the source of truth. The discovery pointer at
-`/.well-known/mcp.json` and the card at `/.well-known/mcp/server-card.json` are
-served by the Worker and update with each deploy.
-
-### One-time setup for the registry listings
-
-- **MCP Registry:** nothing — OIDC + the `io.github.JSONbored` namespace works
-  from this repo automatically.
-- **Smithery:** create the HeyClaude namespace on smithery.ai, generate an API key
-  (account → API keys), add it as the `SMITHERY_API_KEY` secret on a `smithery`
-  deployment environment (Settings → Environments → smithery), and set
-  `SMITHERY_NAMESPACE` in `smithery-publish.yml` to the created `owner/server`
-  namespace.
+Smithery retired its proxy, publishing API, and API keys on October 31, 2026.
+Use the direct HeyClaude URL in clients previously configured with the
+Smithery relay. [Smithery transition notice](https://smithery.ai/future)
