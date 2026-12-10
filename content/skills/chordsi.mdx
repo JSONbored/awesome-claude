@@ -1,0 +1,186 @@
+---
+title: ChordSI
+slug: chordsi
+category: skills
+description: >-
+  Chord's pack of web3 Agent Skills: token safety checks, holders, charts and
+  live trades, smart money and wallet PnL, approval, signature and scam checks,
+  market data, and swaps prepared as unsigned transactions the user's own
+  wallet signs.
+cardDescription: >-
+  Web3 skills by Chord: token checks, wallet PnL, smart money, approval and
+  scam checks, and swaps your own wallet signs.
+seoTitle: ChordSI Web3 Agent Skills for Claude Code and Agent Skills Hosts
+seoDescription: >-
+  Install ChordSI, Chord's MIT pack of web3 Agent Skills for Claude Code and
+  other agents: token safety checks, wallet PnL, smart money, approval and scam
+  checks, and swaps the user's own wallet signs.
+author: Chord
+authorProfileUrl: "https://github.com/tuantqse90"
+submittedBy: tuantqse90
+submittedByUrl: "https://github.com/tuantqse90"
+dateAdded: "2026-12-03"
+submittedAt: "2026-12-03"
+repoUrl: "https://github.com/tuantqse90/chordsi"
+documentationUrl: "https://github.com/tuantqse90/chordsi#readme"
+websiteUrl: "https://chordsi.xyz"
+downloadUrl: "https://github.com/tuantqse90/chordsi/archive/refs/heads/main.zip"
+installable: true
+installCommand: "/plugin marketplace add tuantqse90/chordsi"
+usageSnippet: >-
+  Add the marketplace, install the category plugin you need, then ask the agent
+  things like "is this token safe to buy", "what have I approved", or "who is
+  making money on this token". Trade skills show the quote and wait for a yes
+  before they prepare anything.
+copySnippet: |-
+  /plugin marketplace add tuantqse90/chordsi
+  /plugin install chordsi-tokens@chordsi
+  /plugin install chordsi-safety@chordsi
+
+  # Any agent that reads SKILL.md folders
+  npx skills add tuantqse90/chordsi
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-03"
+retrievalSources:
+  - "https://github.com/tuantqse90/chordsi"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/README.md"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/.claude-plugin/marketplace.json"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/token-check/SKILL.md"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/approval-check/SKILL.md"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/swap/SKILL.md"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/LICENSE"
+  - "https://chordsi.xyz"
+testedPlatforms:
+  - Claude Code
+  - Agent Skills compatible hosts
+prerequisites:
+  - "Python 3 (standard library only) and outbound HTTPS to api.getchord.xyz."
+  - "Optional `CHORD_API_KEY`, free at chordsi.xyz/me."
+  - "For trade skills, a wallet the user controls to sign the prepared transaction."
+safetyNotes:
+  - "No skill signs a transaction, sends funds, or asks for a private key or seed phrase."
+  - "Trade skills show amount, route, fee and minimum received, wait for the user's yes, and only then print an unsigned transaction for the user's own wallet to sign. The approval check prints unsigned revoke calls only after the same yes."
+  - "The scripts make network calls to api.getchord.xyz. The RPC skill calls a public keyless RPC host instead."
+  - "Installing is free and trade calls are free. Other calls use a free allowance per key, then a prepaid credit the key owner tops up; a script stops with exit code 4 when the credit is empty and never pays on its own."
+privacyNotes:
+  - "Requests send the chain, token addresses, amounts and public wallet addresses the user gives to Chord's API, which answers from Chord's own on-chain index and routing engine."
+  - "`CHORD_API_KEY` is read from the environment and sent only as a header to api.getchord.xyz. The skills say never to print it."
+  - "Trade scripts save the quote JSON to the system temp folder so the build step can reuse it."
+tags:
+  - agent-skills
+  - claude-code
+  - web3
+  - crypto
+  - defi
+  - trading
+  - wallet-security
+  - skills
+keywords:
+  - ChordSI
+  - Chord agent skills
+  - web3 agent skills
+  - token safety check skill
+  - wallet PnL skill
+  - crypto swap skill
+readingTime: 4
+difficultyScore: 40
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# ChordSI
+
+`tuantqse90/chordsi` is Chord's set of web3 Agent Skills. Each skill is a
+`skills/<name>/SKILL.md` folder with a small Python 3 standard-library script
+that calls Chord's API. The repository is also a Claude Code plugin marketplace
+with one plugin per category, so a user installs only the group they need.
+
+## Knowledge Freshness
+
+This entry was checked against the README, the plugin marketplace file and
+several `SKILL.md` files on **2026-12-03**, when the repository held 46 skills.
+Prefer the live README and `SKILL.md` files over this summary.
+
+## Retrieval Sources
+
+- https://github.com/tuantqse90/chordsi
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/README.md
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/.claude-plugin/marketplace.json
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/token-check/SKILL.md
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/LICENSE
+- https://chordsi.xyz
+
+## Install
+
+```text
+/plugin marketplace add tuantqse90/chordsi
+/plugin install chordsi-tokens@chordsi
+```
+
+Plugins: `chordsi-trade`, `chordsi-tokens`, `chordsi-wallets`,
+`chordsi-safety`, `chordsi-markets`, `chordsi-defi`, `chordsi-research`. Any
+agent that reads `SKILL.md` folders can use a copied `skills/<name>/` folder,
+or `npx skills add tuantqse90/chordsi`.
+
+## Core Workflow
+
+1. The user asks a question the skill's description covers, such as a token's
+   safety, a wallet's profit, or the approvals on a wallet.
+2. The agent runs the skill's script with the chain and address the user gave.
+3. The script returns JSON; the agent reports the answer and says what is
+   missing when a source did not answer.
+4. For a trade, the agent shows the quote and waits for the user's yes in a
+   later message, then prints the unsigned transaction for the user's wallet.
+
+## Capability Scope
+
+| Plugin           | What its skills do                                                   |
+| ---------------- | -------------------------------------------------------------------- |
+| chordsi-trade    | Swaps, stock tokens, Solana swaps, cross-chain moves, sending tokens |
+| chordsi-tokens   | Token safety checks, holders, trending, charts, live trades          |
+| chordsi-wallets  | Smart money, wallet X-ray, wallet PnL, top traders                   |
+| chordsi-safety   | Open approvals, signature checks, address and link scam checks       |
+| chordsi-markets  | Market map, earnings and FOMC calendar, prediction odds, daily brief |
+| chordsi-defi     | Yields and lending positions near liquidation                        |
+| chordsi-research | Market questions with sources, backtests, chain data status          |
+
+## Limits
+
+- Data comes from Chord's own index and the sources each answer names; a check
+  that finds no red flag does not prove a token safe.
+- Coverage differs by chain and by skill; see each `SKILL.md`.
+- Wallet rankings and PnL describe what happened. They are not advice to copy a
+  wallet.
+
+## Safety and Privacy
+
+- No skill signs anything, sends funds, or asks for a private key or seed
+  phrase. Trade skills print unsigned transactions only after the user's yes.
+- Scripts call api.getchord.xyz over HTTPS. The key, when set, goes only there
+  and is never printed.
+- Installing is free and trade calls are free. Other calls draw a free
+  allowance, then a prepaid credit; a script stops with exit code 4 instead of
+  paying.
+
+## Troubleshooting
+
+**Exit code 3** - several tokens match the name. The agent shows the
+candidates with full addresses and asks the user to pick; it never picks.
+
+**Exit code 4** - the free allowance or the credit is used up. The script
+prints where the key owner can top up.
+
+**Exit code 1** - the API did not answer. Retry later; the skill does not
+guess an answer.
+
+## License and Disclosure
+
+ChordSI is MIT-licensed. This listing was submitted by Chord, which builds and
+runs the skills and the API they call. Installing is free; metered calls are
+paid from a prepaid credit after a free allowance. No referral or tracking
+parameters are used.
