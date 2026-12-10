@@ -27,7 +27,8 @@ installCommand: >-
   git clone https://github.com/lukeckprobierts/hemmingway-mcp-server.git
   ~/.local/share/hemmingway-mcp-server && git -C
   ~/.local/share/hemmingway-mcp-server checkout
-  6cbfdaca6146ee37878295ea8b0a26e8023a3519 && claude mcp add hemmingway -- node
+  6cbfdaca6146ee37878295ea8b0a26e8023a3519 && claude mcp add hemmingway
+  --env HEMMINGWAY_API_KEY= -- node
   ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
 usageSnippet: >-
   Clone the pinned source revision and call `scan_ai_cliches` over keyless
@@ -40,7 +41,8 @@ copySnippet: |-
         "command": "node",
         "args": [
           "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
-        ]
+        ],
+        "env": { "HEMMINGWAY_API_KEY": "" }
       }
     }
   }
@@ -51,7 +53,8 @@ configSnippet: |-
         "command": "node",
         "args": [
           "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
-        ]
+        ],
+        "env": { "HEMMINGWAY_API_KEY": "" }
       }
     }
   }
@@ -64,12 +67,12 @@ prerequisites:
   - "Optional: `HEMMINGWAY_API_KEY` (stdio env) or OAuth sign-in on `https://hemmingway.io/api/mcp` for `fast_complete` and `draft_human_prose`."
 safetyNotes:
   - "`scan_ai_cliches` runs strictly inside the local Node.js stdio process with zero network requests and zero filesystem writes."
-  - "Optional hosted tools (`fast_complete` and `draft_human_prose`) make outbound HTTPS requests to `cloud.hemmingway.io` or `hemmingway.io` and consume prepaid credits or plan quota."
+  - "Optional hosted tools (`fast_complete` and `draft_human_prose`) use `cloud.hemmingway.io` or `hemmingway.io` by default and consume prepaid credits or plan quota."
   - "Do not pass secrets or internal credentials in prompt text sent to optional hosted inference endpoints."
 privacyNotes:
   - "Local `scan_ai_cliches` never transmits draft text off your machine."
-  - "If you opt into `fast_complete` or `draft_human_prose` (via `HEMMINGWAY_API_KEY` or the OAuth remote endpoint `https://hemmingway.io/api/mcp`), submitted prompts are sent over HTTPS to Hemmingway APIs."
-  - "When configured for optional hosted tools, `HEMMINGWAY_API_KEY` is read from your MCP client `env` block and sent only as a Bearer token to Hemmingway endpoints."
+  - "If you opt into `fast_complete` or `draft_human_prose`, prompt text is sent to the configured endpoint."
+  - "Hosted stdio tools read `HEMMINGWAY_API_KEY` from the process environment and send it as a bearer token. `HEMMINGWAY_CLOUD_BASE_URL` and `HEMMINGWAY_BASE_URL` override where hosted prompts and tokens go."
 tags:
   - writing
   - llm
@@ -109,10 +112,12 @@ Claude Code:
 ```bash
 git clone https://github.com/lukeckprobierts/hemmingway-mcp-server.git ~/.local/share/hemmingway-mcp-server
 git -C ~/.local/share/hemmingway-mcp-server checkout 6cbfdaca6146ee37878295ea8b0a26e8023a3519
-claude mcp add hemmingway -- node ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
+claude mcp add hemmingway --env HEMMINGWAY_API_KEY= -- node \
+  ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
 ```
 
-No `npm install` step or API key is required for local `scan_ai_cliches` usage.
+The keyless setup sets an empty API key so the server cannot inherit a hosted
+credential. Local `scan_ai_cliches` runs directly from source with Node.js.
 
 ### Keyless Stdio Configuration
 
@@ -125,7 +130,8 @@ Use the absolute path to `bin/hemmingway-mcp.mjs` in your MCP client config:
       "command": "node",
       "args": [
         "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
-      ]
+      ],
+      "env": { "HEMMINGWAY_API_KEY": "" }
     }
   }
 }
@@ -206,10 +212,10 @@ requires completing OAuth sign-in before initialization succeeds:
 claude mcp add --transport http hemmingway https://hemmingway.io/api/mcp
 ```
 
-**Quota & privacy notes for optional hosted tools:** Keep `HEMMINGWAY_API_KEY`
-in client `env` settings rather than prompts, avoid sending confidential
-credentials or internal secrets to hosted endpoints, and use `scan_ai_cliches`
-when you want strictly offline analysis with zero outbound requests.
+**Quota & privacy notes for optional hosted tools:** Store the key in client
+`env` settings. Keep the two base URL variables at their defaults unless you
+intend to send prompts and the bearer token to a custom endpoint. Use
+`scan_ai_cliches` for offline analysis.
 
 ## Troubleshooting
 
@@ -221,5 +227,5 @@ browser sign-in.
 
 ### Only offline prose scanning is needed
 
-Use the default keyless `stdio` configuration (without `HEMMINGWAY_API_KEY`)
-and invoke `scan_ai_cliches`; it runs entirely locally with zero network calls.
+Use the keyless `stdio` configuration with an empty `HEMMINGWAY_API_KEY` and
+invoke `scan_ai_cliches` for offline analysis.
