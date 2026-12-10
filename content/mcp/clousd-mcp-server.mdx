@@ -67,9 +67,10 @@ safetyNotes:
   - "The `devices` tool can reset a phone to a fresh state (apps and data wiped) and delete phones (to Trash for 14 days, or at once with the forever option)."
   - "The `apps` tool installs APKs the user uploaded on running phones. Install only apps you trust."
   - "Use a read key when the agent only needs to look. Keys can be limited to a list of phones."
-  - "The local server installs the `clousd-mcp` Python package and its dependencies from PyPI."
+  - "The local server installs the `clousd-mcp` Python package and its dependencies from PyPI. The instructions pin version 1.6.6, the release this listing was checked against."
 privacyNotes:
   - "Screenshots, on-screen text, task descriptions, answers and step replays are processed by Clousd and sent to the MCP client and its model provider."
+  - "The `act` tool can also read the phone's notifications and clipboard, which then reach the MCP client and its model provider. Keep personal accounts and messages off phones an agent drives."
   - "Tasks run by Clousd's own phone agent are processed on Clousd's servers."
   - "Saved logins are typed on the phone by Clousd without returning the values to the MCP client or the model; the `credentials` tool lists only package, name and which fields are set."
   - "The API key is sent only in a request header; the server refuses keys in the URL. Keep `cl_live_` keys out of prompts, commits and shared logs."
@@ -148,7 +149,7 @@ metadata, which starts the sign-in.
 Local server over stdio:
 
 ```bash
-pip install clousd-mcp
+pip install clousd-mcp==1.6.6
 ```
 
 ```json
@@ -166,19 +167,19 @@ pip install clousd-mcp
 
 The README lists these tools:
 
-| Tool | Purpose |
-| --- | --- |
-| `account` | Plan, phones, money left and warnings |
-| `devices` | List phones; start, stop, restart, reset, rename, delete, restore from Trash |
-| `run` | Give one or many phones a task in plain words; returns the status, the answer and a replay link |
-| `run_status` | Follow a run, list recent runs, cancel, or message the running agent |
-| `answer` | Reply to a run that asks a question or asks permission for a step |
-| `observe` | Fresh screenshot with numbered elements, the app in front, elements as text |
-| `act` | Tap, long press, swipe, scroll, type, keys, open apps, links and settings; read notifications, clipboard, app info and crashes |
-| `credentials` | Saved logins (package, name, which fields are set, never the values) |
-| `apps` | The user's own uploaded APKs: list, upload, install on running phones, delete |
-| `library` | The user's files: list, upload, send to phones |
-| `schedules` | Tasks that run at a set time on chosen days: list, add, pause, delete |
+| Tool          | Purpose                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `account`     | Plan, phones, money left and warnings                                                                                          |
+| `devices`     | List phones; start, stop, restart, reset, rename, delete, restore from Trash                                                   |
+| `run`         | Give one or many phones a task in plain words; returns the status, the answer and a replay link                                |
+| `run_status`  | Follow a run, list recent runs, cancel, or message the running agent                                                           |
+| `answer`      | Reply to a run that asks a question or asks permission for a step                                                              |
+| `observe`     | Fresh screenshot with numbered elements, the app in front, elements as text                                                    |
+| `act`         | Tap, long press, swipe, scroll, type, keys, open apps, links and settings; read notifications, clipboard, app info and crashes |
+| `credentials` | Saved logins (package, name, which fields are set, never the values)                                                           |
+| `apps`        | The user's own uploaded APKs: list, upload, install on running phones, delete                                                  |
+| `library`     | The user's files: list, upload, send to phones                                                                                 |
+| `schedules`   | Tasks that run at a set time on chosen days: list, add, pause, delete                                                          |
 
 ## Operating Guidance
 
