@@ -8,7 +8,7 @@ else is automated.
 
 | Surface                      | Trigger        | Mechanism                                    |
 | ---------------------------- | -------------- | -------------------------------------------- |
-| Worker code + bundled assets | push to `main` | `web-deploy.yml` deploys to `heyclaude-prod`   |
+| Worker code + bundled assets | push to `main` | `web-deploy.yml` deploys to `heyclaude-prod` |
 | Generated catalog / README   | push to `main` | `readme-refresh-pr.yml` (opens a PR)         |
 | Search/discovery pings       | push to `main` | `indexnow-on-publish.yml`                    |
 
