@@ -33,6 +33,72 @@ const PACKAGE_NAME = "30-day MCP sponsorship";
 const SPONSORSHIP_TIER = "sponsored";
 const sponsorshipEmail = publicEnv("VITE_HEYCLAUDE_SPONSORSHIP_EMAIL");
 
+const AUDIENCE = [
+  {
+    title: "Developers choosing tools",
+    body: "The MCP directory is where people compare servers by source, install command, safety and privacy notes before adding one to Claude.",
+  },
+  {
+    title: "Builders on GitHub",
+    body: "The awesome-claude README is the repository's front page for contributors and readers who star and fork it.",
+  },
+  {
+    title: "Measured, not estimated",
+    body: "The recap reports what the placement itself recorded: card views, outbound clicks and tagged GitHub visits.",
+  },
+];
+
+/** The two placements as a buyer will see them, using the live sponsor card's layout. */
+function PlacementPreview() {
+  return (
+    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <figure className="overflow-hidden rounded-xl border border-border bg-background">
+        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+          heyclau.de/mcp
+        </figcaption>
+        <div className="space-y-3 p-4" aria-hidden>
+          <div className="font-display text-lg font-semibold text-ink">Claude MCP Servers</div>
+          <div className="flex flex-col items-start gap-3 rounded-xl border border-ink/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="eyebrow text-ink-muted">Sponsored</p>
+              <p className="mt-1 font-display text-base font-semibold text-ink">
+                Your developer tool
+              </p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                One line on what it does for people building with Claude.
+              </p>
+            </div>
+            <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-ink px-3 text-xs font-medium text-background">
+              Visit sponsor ↗
+            </span>
+          </div>
+          {[0, 1].map((row) => (
+            <div key={row} className="rounded-xl border border-border bg-surface p-4 opacity-60">
+              <div className="h-3 w-40 rounded bg-surface-2" />
+              <div className="mt-2 h-2.5 w-64 max-w-full rounded bg-surface-2" />
+            </div>
+          ))}
+          <p className="text-[11px] text-ink-subtle">Organic results follow, ranked as usual.</p>
+        </div>
+      </figure>
+      <figure className="overflow-hidden rounded-xl border border-border bg-background">
+        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+          github.com/JSONbored/awesome-claude
+        </figcaption>
+        <div className="space-y-2 p-4 font-mono text-[11px] leading-5 text-ink-muted" aria-hidden>
+          <div className="font-sans text-base font-semibold text-ink">Awesome Claude</div>
+          <div className="rounded-md border-l-2 border-ink/40 bg-surface px-3 py-2">
+            <span className="font-semibold text-ink">Sponsored:</span> Your developer tool — one
+            line on what it does.
+          </div>
+          <div className="h-2.5 w-48 rounded bg-surface-2" />
+          <div className="h-2.5 w-56 max-w-full rounded bg-surface-2" />
+        </div>
+      </figure>
+    </div>
+  );
+}
+
 function AdvertisePage() {
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -132,11 +198,7 @@ function AdvertisePage() {
             A recap with measured card views, tracked outbound clicks, and tagged GitHub visits.
           </li>
         </ul>
-        <div className="mt-5 rounded-lg border border-border px-4 py-3 text-sm">
-          <p className="eyebrow text-ink-muted">Example placement</p>
-          <p className="mt-1 font-medium text-ink">Sponsored · Example Developer Tool</p>
-          <p className="mt-1 text-ink-muted">Connect your development workspace to Claude.</p>
-        </div>
+        <PlacementPreview />
         <p className="mt-4 text-sm text-ink-muted">
           Send your product name, HTTPS landing page, short description, and preferred dates. Your
           order confirms both placements, the 30-day window, approved copy, reporting, and
@@ -147,6 +209,27 @@ function AdvertisePage() {
           editorial ranking or trust badges.
         </p>
       </section>
+
+      <section className="mt-8 grid gap-3 sm:grid-cols-3">
+        {AUDIENCE.map((item) => (
+          <div key={item.title} className="rounded-xl border border-border bg-surface p-4">
+            <div className="text-sm font-medium text-ink">{item.title}</div>
+            <p className="mt-1 text-xs leading-5 text-ink-muted">{item.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="mt-6 text-sm text-ink-muted">
+        Hiring instead? A job post is listed on{" "}
+        <Link to="/jobs" className="text-ink underline">
+          the jobs board
+        </Link>{" "}
+        for the same readers and can appear in the Weekly Brief&apos;s hiring section.{" "}
+        <Link to="/jobs/post" className="text-ink underline">
+          Post a job
+        </Link>
+        .
+      </p>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form onSubmit={submitLead} className="rounded-xl border border-border bg-surface p-6">
