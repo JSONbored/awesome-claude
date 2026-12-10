@@ -23,7 +23,7 @@ retrievalSources:
   - "https://improvado.io/company/is-improvado-right-for-you"
 installable: true
 installCommand: "claude mcp add --transport http improvado https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/"
-usageSnippet: "Compare campaign spend and conversions across the ad platforms connected to my workspace for the last seven days."
+usageSnippet: "Which data-source connections are available in this workspace?"
 copySnippet: |-
   {
     "mcpServers": {
@@ -45,9 +45,10 @@ configSnippet: |-
 prerequisites:
   - "An Improvado account with access to a workspace and connected data."
   - "A Claude client that supports remote Streamable HTTP MCP servers and OAuth."
+  - "For read-only use, sign in as a workspace user with the Viewer role; Improvado applies role permissions to every tool call."
 safetyNotes:
   - "Queries access marketing data within the signed-in account and workspace permissions."
-  - "Depending on your workspace permissions, tools can change extracts, upload files, and delete loads, pipelines, documents, or automations. Review the target and effect before authorizing any change."
+  - "With a role that allows it, tools can create dashboards, run extracts, push audiences and change campaigns on connected ad platforms, upload files, and delete loads, pipelines, documents or automations. Use a Viewer account for read-only tools and review every change before approving it."
 privacyNotes:
   - "Improvado hosts the MCP service. Requests go to your Improvado instance and requested workspace data returns to the MCP client. Improvado may process selected content and results, account and authorization data, and technical or security metadata."
   - "Sign in through OAuth. Keep credentials out of MCP configuration. See the Improvado privacy policy for service data handling."
