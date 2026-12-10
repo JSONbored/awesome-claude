@@ -1,0 +1,231 @@
+---
+title: Hemmingway MCP Server for Claude
+slug: hemmingway-mcp-server
+category: mcp
+description: >-
+  Zero-dependency stdio MCP server providing a free, keyless offline AI-cliché
+  and burstiness scanner (`scan_ai_cliches`), plus optional authenticated tools
+  for Hemmingway Cloud inference and prose drafting.
+cardDescription: >-
+  Run local offline AI-cliché and burstiness scans via keyless stdio, with
+  optional authenticated Hemmingway Cloud and prose tools.
+seoTitle: Hemmingway MCP Server for Claude
+seoDescription: >-
+  Install Hemmingway MCP Server from a pinned source revision for keyless
+  offline AI-cliché scanning over stdio, plus optional authenticated inference.
+author: Hemmingway
+authorProfileUrl: "https://hemmingway.io/mcp/"
+submittedBy: lukeckprobierts
+submittedByUrl: "https://github.com/lukeckprobierts"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+repoUrl: "https://github.com/lukeckprobierts/hemmingway-mcp-server"
+documentationUrl: "https://github.com/lukeckprobierts/hemmingway-mcp-server#readme"
+websiteUrl: "https://hemmingway.io/mcp/"
+installable: true
+installCommand: >-
+  git clone https://github.com/lukeckprobierts/hemmingway-mcp-server.git
+  ~/.local/share/hemmingway-mcp-server && git -C
+  ~/.local/share/hemmingway-mcp-server checkout
+  6cbfdaca6146ee37878295ea8b0a26e8023a3519 && claude mcp add hemmingway
+  --env HEMMINGWAY_API_KEY= -- node
+  ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
+usageSnippet: >-
+  Clone the pinned source revision and call `scan_ai_cliches` over keyless
+  stdio with no API key or network access, or optionally configure
+  `HEMMINGWAY_API_KEY` or OAuth for hosted tools.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "hemmingway": {
+        "command": "node",
+        "args": [
+          "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
+        ],
+        "env": { "HEMMINGWAY_API_KEY": "" }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "hemmingway": {
+        "command": "node",
+        "args": [
+          "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
+        ],
+        "env": { "HEMMINGWAY_API_KEY": "" }
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js >=18 and Git to run the zero-dependency local stdio server from the pinned source revision (no npm install required)."
+  - "Claude Code, Claude Desktop, Cursor, Windsurf, Cline, Zed, or any MCP client supporting local stdio."
+  - "No account or API key is required for the default `scan_ai_cliches` offline scanner."
+  - "Optional: `HEMMINGWAY_API_KEY` (stdio env) or OAuth sign-in on `https://hemmingway.io/api/mcp` for `fast_complete` and `draft_human_prose`."
+safetyNotes:
+  - "`scan_ai_cliches` runs strictly inside the local Node.js stdio process with zero network requests and zero filesystem writes."
+  - "Optional hosted tools (`fast_complete` and `draft_human_prose`) use `cloud.hemmingway.io` or `hemmingway.io` by default and consume prepaid credits or plan quota."
+  - "Do not pass secrets or internal credentials in prompt text sent to optional hosted inference endpoints."
+privacyNotes:
+  - "Local `scan_ai_cliches` never transmits draft text off your machine."
+  - "If you opt into `fast_complete` or `draft_human_prose`, prompt text is sent to the configured endpoint."
+  - "Hosted stdio tools read `HEMMINGWAY_API_KEY` from the process environment and send it as a bearer token. `HEMMINGWAY_CLOUD_BASE_URL` and `HEMMINGWAY_BASE_URL` override where hosted prompts and tokens go."
+tags:
+  - writing
+  - llm
+  - mcp
+  - editing
+keywords:
+  - hemmingway mcp server
+  - prose editing mcp
+  - ai cliche scanner mcp
+  - local stdio mcp
+  - qwen4 inference mcp
+readingTime: 4
+difficultyScore: 15
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Hemmingway MCP Server is an MIT-licensed, zero-dependency Model Context Protocol
+server at
+[github.com/lukeckprobierts/hemmingway-mcp-server](https://github.com/lukeckprobierts/hemmingway-mcp-server)
+(also listed in the Official MCP Registry as
+`io.github.lukeckprobierts/hemmingway`). Its default local `stdio` installation
+runs directly from a pinned Git source revision with Node.js `>=18` and provides
+the free, keyless `scan_ai_cliches` offline analyzer.
+
+## Default Installation (Pinned Source Revision, Keyless Stdio)
+
+Clone the repository, check out the pinned revision
+`6cbfdaca6146ee37878295ea8b0a26e8023a3519`, and register the stdio binary with
+Claude Code:
+
+```bash
+git clone https://github.com/lukeckprobierts/hemmingway-mcp-server.git ~/.local/share/hemmingway-mcp-server
+git -C ~/.local/share/hemmingway-mcp-server checkout 6cbfdaca6146ee37878295ea8b0a26e8023a3519
+claude mcp add hemmingway --env HEMMINGWAY_API_KEY= -- node \
+  ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
+```
+
+The keyless setup sets an empty API key so the server cannot inherit a hosted
+credential. Local `scan_ai_cliches` runs directly from source with Node.js.
+
+### Keyless Stdio Configuration
+
+Use the absolute path to `bin/hemmingway-mcp.mjs` in your MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "hemmingway": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
+      ],
+      "env": { "HEMMINGWAY_API_KEY": "" }
+    }
+  }
+}
+```
+
+## Offline Scanner Example (`scan_ai_cliches`)
+
+`scan_ai_cliches` inspects prose locally for 20 common AI cliché patterns,
+em-dash density (`>2.5` per 100 words on passages of `>=40` words), and
+sentence-length burstiness (`coefficientOfVariation`).
+
+Example JSON-RPC input over `stdio`:
+
+```bash
+printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"scan_ai_cliches","arguments":{"text":"In today'\''s fast-paced world, it is worth noting that we must delve into this tapestry of innovation. Moreover, seamless workflows are a game-changer."}}}\n' | node ~/.local/share/hemmingway-mcp-server/bin/hemmingway-mcp.mjs
+```
+
+Expected `scan_ai_cliches` payload inside `result.content[0].text`:
+
+```json
+{
+  "wordCount": 23,
+  "sentenceCount": 2,
+  "emDashCount": 0,
+  "clicheMatchCount": 7,
+  "flags": [
+    { "phrase": "delve", "category": "overused-verb", "count": 1, "matches": ["delve"] },
+    { "phrase": "tapestry", "category": "overused-noun", "count": 1, "matches": ["tapestry"] },
+    { "phrase": "seamless", "category": "overused-adjective", "count": 1, "matches": ["seamless"] },
+    { "phrase": "moreover", "category": "formulaic-transition", "count": 1, "matches": ["moreover"] },
+    { "phrase": "it is worth noting", "category": "hedging-filler", "count": 1, "matches": ["it is worth noting"] },
+    { "phrase": "in today's fast-paced world", "category": "stock-phrase", "count": 1, "matches": ["in today's fast-paced world"] },
+    { "phrase": "game-changer", "category": "buzzword", "count": 1, "matches": ["game-changer"] }
+  ],
+  "burstiness": {
+    "meanSentenceWords": 11.5,
+    "stdDevSentenceWords": 5.5,
+    "minSentenceWords": 6,
+    "maxSentenceWords": 17,
+    "coefficientOfVariation": 0.48,
+    "assessment": "insufficient-sentences"
+  }
+}
+```
+
+## Optional Authenticated Setup (Hosted Tools)
+
+The same server also exposes two optional hosted tools that require an active
+Hemmingway account and send prompt text over HTTPS to Hemmingway APIs, consuming
+prepaid credits or plan quota:
+
+- `fast_complete`: Calls `https://cloud.hemmingway.io/v1/chat/completions` (`qwen4-35b`, 1M context, 65,536 max output; `$0.30/1M` input, `$0.06/1M` cached, `$1.00/1M` output).
+- `draft_human_prose`: Calls `https://hemmingway.io/v1/chat/completions` (`hemmingway-1.5` and `hemmingway-1`, 262,144 context, 32,768 max output; `$0.72/1M` input, `$0.072/1M` cached, `$2.70/1M` output).
+
+To enable them in local `stdio`, add `HEMMINGWAY_API_KEY` to your `env` block:
+
+```json
+{
+  "mcpServers": {
+    "hemmingway": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/hemmingway-mcp-server/bin/hemmingway-mcp.mjs"
+      ],
+      "env": {
+        "HEMMINGWAY_API_KEY": "hwc_live_your_key_here"
+      }
+    }
+  }
+}
+```
+
+Alternatively, clients that support Streamable HTTP with OAuth initialization
+can connect to the hosted endpoint (`https://hemmingway.io/api/mcp`), which
+requires completing OAuth sign-in before initialization succeeds:
+
+```bash
+claude mcp add --transport http hemmingway https://hemmingway.io/api/mcp
+```
+
+**Quota & privacy notes for optional hosted tools:** Store the key in client
+`env` settings. Keep the two base URL variables at their defaults unless you
+intend to send prompts and the bearer token to a custom endpoint. Use
+`scan_ai_cliches` for offline analysis.
+
+## Troubleshooting
+
+### `fast_complete` or `draft_human_prose` returns an authentication error in local stdio
+
+Confirm `HEMMINGWAY_API_KEY` is set in the MCP client `env` block, or connect to
+the remote OAuth endpoint (`https://hemmingway.io/api/mcp`) if you prefer
+browser sign-in.
+
+### Only offline prose scanning is needed
+
+Use the keyless `stdio` configuration with an empty `HEMMINGWAY_API_KEY` and
+invoke `scan_ai_cliches` for offline analysis.
