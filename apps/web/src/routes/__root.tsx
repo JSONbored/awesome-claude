@@ -51,9 +51,9 @@ function NotFoundComponent() {
   const homeDestination = appNotFoundEgressDestination("home");
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <TopBar />
-      <div className="flex flex-1 items-center justify-center px-4">
+    // Rendered inside RootComponent's <main>, which already has the TopBar and Footer.
+    <div className="flex min-h-[60vh] flex-col">
+      <div className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="max-w-md text-center">
           <div className="eyebrow">404 · Not found</div>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">
