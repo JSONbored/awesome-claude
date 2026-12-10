@@ -1,443 +1,265 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  FEATURED_PER_SECTION,
-  SECTIONS,
+  FRESH_CARDS,
   MONTHS,
-  CATEGORY_LABELS,
-  escapeHtml,
   absolute,
-  categoryLabel,
-  shortDate,
-  truncate,
-  itemBadges,
-  cardHtml,
-  overflowRowHtml,
-  sectionHtml,
-  sectionText,
+  briefSubject,
   buildBriefEmail,
-  type BriefItem,
-  type BriefSection,
+  categoryLabel,
+  escapeHtml,
+  freshHtml,
+  leadHtml,
+  pickRowHtml,
+  shortDate,
+  statsHtml,
+  truncate,
 } from "../apps/web/src/lib/brief-email-lib";
+import {
+  buildBriefStory,
+  type BriefStoryPayloadItem,
+} from "../apps/web/src/lib/brief-story-lib";
 
 const siteUrl = "https://heyclau.de";
+const plain = (href: string) => absolute(href, siteUrl);
 
-function item(overrides: Partial<BriefItem> = {}): BriefItem {
+function entry(
+  overrides: Partial<BriefStoryPayloadItem> = {},
+): BriefStoryPayloadItem {
   return {
+    key: "mcp:demo",
     title: "Demo Entry",
     url: "/entry/mcp/demo",
     category: "mcp",
     description: "A useful MCP server for weekly brief rendering.",
+    dateAdded: "2026-12-08",
+    sourceUrls: ["https://github.com/example/demo"],
+    safetyNotesCount: 1,
     ...overrides,
   };
 }
 
-describe("constants", () => {
-  it("exposes section layout constants", () => {
-    expect(FEATURED_PER_SECTION).toBe(4);
-    expect(SECTIONS).toHaveLength(4);
-    expect(SECTIONS.map((section) => section.key)).toEqual([
-      "newEntries",
-      "sourceBacked",
-      "saferInstalls",
-      "jobs",
-    ]);
-    expect(MONTHS).toHaveLength(12);
-    expect(CATEGORY_LABELS.mcp).toBe("MCP server");
-    expect(CATEGORY_LABELS.skills).toBe("Skill");
+function storyItem(overrides: Partial<BriefStoryPayloadItem> = {}) {
+  const story = buildBriefStory({
+    sections: { newEntries: [entry(overrides)] },
   });
-});
+  if (!story.lead) throw new Error("expected a lead");
+  return story.lead;
+}
 
-describe("escapeHtml", () => {
+describe("helpers", () => {
   it("escapes HTML metacharacters", () => {
     expect(escapeHtml(`Tom & "Jerry" <script>`)).toBe(
       "Tom &amp; &quot;Jerry&quot; &lt;script&gt;",
     );
   });
-});
 
-describe("absolute", () => {
-  it("returns the site url for empty paths", () => {
+  it("resolves relative and absolute urls", () => {
     expect(absolute("", siteUrl)).toBe(siteUrl);
-  });
-
-  it("preserves absolute http(s) urls", () => {
     expect(absolute("https://example.com/x", siteUrl)).toBe(
       "https://example.com/x",
     );
-  });
-
-  it("joins root-relative and bare relative paths", () => {
     expect(absolute("/entry/mcp/demo", siteUrl)).toBe(
-      "https://heyclau.de/entry/mcp/demo",
+      `${siteUrl}/entry/mcp/demo`,
     );
     expect(absolute("entry/mcp/demo", siteUrl)).toBe(
-      "https://heyclau.de/entry/mcp/demo",
+      `${siteUrl}/entry/mcp/demo`,
     );
   });
-});
 
-describe("categoryLabel", () => {
-  it("maps known categories and capitalizes unknown ones safely", () => {
+  it("labels categories without leaking prototype keys", () => {
     expect(categoryLabel("mcp")).toBe("MCP server");
-    expect(categoryLabel("agents")).toBe("Agent");
     expect(categoryLabel("constructor")).toBe("Constructor");
     expect(categoryLabel()).toBe("");
   });
 
-  it("does not read from Object.prototype keys", () => {
-    expect(categoryLabel("toString")).toBe("ToString");
-    expect(Object.hasOwn(CATEGORY_LABELS, "toString")).toBe(false);
-  });
-});
-
-describe("shortDate", () => {
-  it("formats ISO dates as month/day labels", () => {
+  it("formats short dates and rejects invalid ones", () => {
+    expect(MONTHS).toHaveLength(12);
     expect(shortDate("2026-06-19")).toBe("Jun 19");
     expect(shortDate("2026-01-08")).toBe("Jan 8");
-  });
-
-  it("returns empty text for invalid dates", () => {
     expect(shortDate("not-a-date")).toBe("");
-    expect(shortDate("")).toBe("");
     expect(shortDate(undefined)).toBe("");
     expect(shortDate("2026-13-40")).toBe("");
   });
-});
 
-describe("truncate", () => {
-  it("returns short text unchanged", () => {
+  it("truncates on a word boundary", () => {
     expect(truncate("short text")).toBe("short text");
-  });
-
-  it("truncates long text on a word boundary with an ellipsis", () => {
-    const long =
-      "This is a much longer description that should be shortened before it reaches the email card limit for readability in clients.";
-    const result = truncate(long, 40);
+    const result = truncate(
+      "Claude workflow briefs should stay readable in email clients",
+      40,
+    );
     expect(result.endsWith("…")).toBe(true);
     expect(result.length).toBeLessThanOrEqual(41);
-    expect(result).not.toContain("clients");
   });
 });
 
-describe("itemBadges", () => {
-  it("collects source, verification, safety, and date badges", () => {
-    expect(
-      itemBadges({
-        sourceUrls: ["https://example.com/docs"],
-        packageVerified: true,
-        safetyNotesCount: 2,
-        dateAdded: "2026-01-08",
-      }),
-    ).toEqual([
-      "source-backed",
-      "verified package",
-      "safety notes",
-      "added Jan 8",
-    ]);
-  });
-
-  it("omits badges when metadata is absent", () => {
-    expect(itemBadges({})).toEqual([]);
-  });
-});
-
-describe("cardHtml", () => {
-  it("renders category, title, description, and badge metadata", () => {
-    const html = cardHtml(
-      item({
+describe("blocks", () => {
+  it("renders the lead with escaped copy, tags, the entry button and the source link", () => {
+    const html = leadHtml(
+      storyItem({
         title: "Escaped <MCP>",
         description: "Runs <scripts> safely",
-        sourceUrls: ["https://example.com"],
         packageVerified: true,
-        dateAdded: "2026-01-08",
       }),
-      siteUrl,
+      plain,
     );
-    expect(html).toContain("MCP server");
+    expect(html).toContain("Pick of the week · MCP server · added Dec 8");
     expect(html).toContain("Escaped &lt;MCP&gt;");
     expect(html).toContain("Runs &lt;scripts&gt; safely");
-    expect(html).toContain("source-backed");
-    expect(html).toContain("verified package");
-    expect(html).toContain('href="https://heyclau.de/entry/mcp/demo"');
+    expect(html).toContain("Verified package");
+    expect(html).toContain(`href="${siteUrl}/entry/mcp/demo"`);
+    expect(html).toContain('href="https://github.com/example/demo"');
+    expect(html).not.toContain("<script>");
   });
 
-  it("omits optional rows when category and description are absent", () => {
-    const html = cardHtml(
-      item({ category: undefined, description: "" }),
-      siteUrl,
-    );
-    expect(html).not.toContain("text-transform:uppercase");
-    expect(html).not.toContain("line-height:1.5");
+  it("omits source links and descriptions that are absent", () => {
+    const item = storyItem({ sourceUrls: [], description: "" });
+    expect(leadHtml(item, plain)).not.toContain("View source");
+    expect(freshHtml(item, plain)).not.toContain("source ↗");
+    expect(pickRowHtml(item, 0, plain)).not.toContain(" — ");
   });
 
-  it("falls back to the site URL and an empty title when both are absent", () => {
-    const html = cardHtml(
-      item({ url: undefined, title: undefined as unknown as string }),
-      siteUrl,
-    );
-    expect(html).toContain(`href="${siteUrl}"`);
-    expect(html).toContain(
-      'style="display:inline-block;margin:3px 0 0;font-size:15px;font-weight:600;color:#171614;text-decoration:none;line-height:1.3;"></a>',
-    );
-  });
-});
-
-describe("overflowRowHtml", () => {
-  it("renders compact overflow rows with optional category tags", () => {
-    const html = overflowRowHtml(item({ title: "Overflow Item" }), siteUrl);
-    expect(html).toContain("Overflow Item");
-    expect(html).toContain("MCP server");
-    expect(html).toContain("border-bottom:1px solid #f0ede4");
-
-    const bare = overflowRowHtml(
-      item({ title: "Bare", category: undefined }),
-      siteUrl,
-    );
-    expect(bare).not.toContain("text-transform:uppercase");
+  it("numbers compact rows from one", () => {
+    const html = pickRowHtml(storyItem(), 8, plain);
+    expect(html).toContain(">09<");
   });
 
-  it("falls back to the site URL and an empty title when both are absent", () => {
-    const html = overflowRowHtml(
-      item({ url: undefined, title: undefined as unknown as string }),
-      siteUrl,
+  it("shows the directory size only when known", () => {
+    const withTotal = statsHtml(
+      buildBriefStory({ summary: { totalEntries: 1464 } }),
     );
-    expect(html).toContain(`href="${siteUrl}"`);
-    expect(html).toContain(
-      'style="font-size:14px;font-weight:600;color:#171614;text-decoration:none;"></a>',
-    );
+    expect(withTotal).toContain("1,464");
+    expect(statsHtml(buildBriefStory({}))).not.toContain("in the directory");
   });
 });
 
-describe("sectionHtml", () => {
-  const section: BriefSection = SECTIONS[0];
-
-  it("returns empty output when a section has no titled items", () => {
-    expect(sectionHtml(section, [], siteUrl)).toBe("");
-    expect(sectionHtml(section, [{ title: "" }], siteUrl)).toBe("");
-  });
-
-  it("renders featured cards and overflow rows", () => {
-    const rows = Array.from({ length: 6 }, (_, index) =>
-      item({ title: `Entry ${index}`, url: `/entry/rules/e${index}` }),
+describe("briefSubject", () => {
+  it("names what shipped and the issue", () => {
+    const story = buildBriefStory({
+      sections: {
+        newEntries: [
+          entry({ title: "Car Listing Check MCP" }),
+          entry({ title: "punchtape", url: "/entry/skills/p" }),
+        ],
+      },
+    });
+    expect(briefSubject(story, 30)).toBe(
+      "Car Listing Check MCP, punchtape — HeyClaude Brief #30",
     );
-    const html = sectionHtml(section, rows, siteUrl);
-    expect(html).toContain("New this week");
-    expect(html).toContain("Fresh additions to the registry.");
-    expect((html.match(/padding:14px 16px/g) ?? []).length).toBe(
-      FEATURED_PER_SECTION,
+    expect(briefSubject(story, 30, true)).toBe(
+      "[Review] Car Listing Check MCP, punchtape — HeyClaude Brief #30",
     );
-    expect((html.match(/border-bottom:1px solid #f0ede4/g) ?? []).length).toBe(
-      2,
+    expect(briefSubject(buildBriefStory({}), 0)).toBe(
+      "HeyClaude Weekly Brief: a quiet week",
     );
-  });
-});
-
-describe("sectionText", () => {
-  const section: BriefSection = SECTIONS[1];
-
-  it("renders plain-text section headers and links", () => {
-    const text = sectionText(
-      section,
-      [
-        item({
-          title: "Backed Pick",
-          category: "skills",
-          description: "A source-backed skill pack.",
-        }),
-      ],
-      siteUrl,
-    );
-    expect(text).toContain("SOURCE-BACKED PICKS");
-    expect(text).toContain(
-      "Backed by primary documentation or upstream source.",
-    );
-    expect(text).toContain("• Backed Pick [Skill]");
-    expect(text).toContain("A source-backed skill pack.");
-    expect(text).toContain("https://heyclau.de/entry/mcp/demo");
-  });
-
-  it("adds compact overflow lines after the featured picks", () => {
-    const rows = Array.from({ length: 5 }, (_, index) =>
-      item({ title: `Overflow ${index}`, url: `/entry/mcp/o${index}` }),
-    );
-    const text = sectionText(SECTIONS[0], rows, siteUrl);
-    expect((text.match(/^• /gm) ?? []).length).toBe(5);
-    expect(text).toContain(
-      "Overflow 4 [MCP server] — https://heyclau.de/entry/mcp/o4",
-    );
-  });
-
-  it("omits the description line and falls back to the site URL for a featured item with neither", () => {
-    const text = sectionText(
-      SECTIONS[0],
-      [item({ description: undefined, url: undefined })],
-      siteUrl,
-    );
-    expect(text).toContain(`• Demo Entry [MCP server]\n    ${siteUrl}`);
-  });
-
-  it("falls back to the site URL for an overflow item with no url", () => {
-    const rows = Array.from({ length: 5 }, (_, index) =>
-      item({ title: `Overflow ${index}`, url: `/entry/mcp/o${index}` }),
-    );
-    rows[4] = item({ title: "Overflow 4", url: undefined });
-    const text = sectionText(SECTIONS[0], rows, siteUrl);
-    expect(text).toContain(`Overflow 4 [MCP server] — ${siteUrl}`);
   });
 });
 
 describe("buildBriefEmail", () => {
-  it("builds review and audience subjects from the date label", () => {
-    const review = buildBriefEmail({
-      brief: { sections: {} },
-      siteUrl,
-      dateLabel: "2026-01-09",
-      approveUrl: "https://gate.example/approve",
-    });
-    expect(review.subject).toBe("[Review] Weekly Brief — Jan 9");
-    expect(review.html).toContain("Approve &amp; schedule send");
-    expect(review.text).toContain(
-      "Approve & schedule: https://gate.example/approve",
-    );
+  const payload = {
+    summary: { totalEntries: 1464 },
+    note: "",
+    sections: {
+      newEntries: Array.from({ length: FRESH_CARDS + 3 }, (_, index) =>
+        entry({
+          title: `New ${index}`,
+          url: `/entry/mcp/new-${index}`,
+          key: `mcp:new-${index}`,
+        }),
+      ),
+      sourceBacked: [
+        entry({
+          title: "Backed",
+          url: "/entry/skills/backed",
+          category: "skills",
+        }),
+      ],
+      saferInstalls: [entry({ title: "New 0", url: "/entry/mcp/new-0" })],
+      notableChanges: [entry({ title: "New 1", url: "/entry/mcp/new-1" })],
+    },
+  };
 
-    const audience = buildBriefEmail({
-      brief: { sections: {} },
+  it("tags same-origin audience links and leaves outside links untouched", () => {
+    const email = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+      number: 30,
+    });
+    expect(email.html).toContain(
+      `${siteUrl}/entry/mcp/new-0?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly-brief-2026-12-09`,
+    );
+    expect(email.html).toContain('href="https://github.com/example/demo"');
+    expect(email.html).not.toContain("github.com/example/demo?utm");
+    expect(email.html).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+    expect(email.html).toContain("No. 30 · Dec 9");
+    expect(email.text).toContain(`Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}`);
+  });
+
+  it("lists each entry once even when sections repeat it", () => {
+    const email = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+    });
+    expect((email.text.match(/^.*New 0 \[MCP server\]$/gm) ?? []).length).toBe(
+      1,
+    );
+    expect((email.text.match(/New 1 \[MCP server\]/g) ?? []).length).toBe(1);
+    expect(email.text).toContain("01. Backed [Skill]");
+  });
+
+  it("renders three fresh cards then compact rows", () => {
+    const email = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+    });
+    expect((email.html.match(/padding:16px 18px/g) ?? []).length).toBe(
+      FRESH_CARDS,
+    );
+    expect(email.html).toContain(">04<");
+  });
+
+  it("puts the approve button only in the review preview and skips tracking there", () => {
+    const review = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+      approveUrl: "https://heyclau.de/brief/approve?token=a&b",
+      number: 30,
+    });
+    expect(review.subject.startsWith("[Review] ")).toBe(true);
+    expect(review.html).toContain("Approve &amp; schedule send");
+    expect(review.html).toContain("token=a&amp;b");
+    expect(review.html).not.toContain("utm_source");
+    expect(review.html).not.toContain("RESEND_UNSUBSCRIBE_URL");
+    expect(review.text).toContain(
+      "Approve & schedule: https://heyclau.de/brief/approve?token=a&b",
+    );
+  });
+
+  it("prefers the editor note for the preheader", () => {
+    const email = buildBriefEmail({
+      brief: { ...payload, note: "Hello <readers>" },
+      siteUrl,
+      dateLabel: "2026-12-09",
+    });
+    expect(email.html).toContain("From the editor");
+    expect(email.html).toContain("Hello &lt;readers&gt;");
+    expect(email.html).toMatch(/display:none[^>]*>Hello &lt;readers&gt;</);
+  });
+
+  it("degrades to a quiet-week email", () => {
+    const email = buildBriefEmail({
+      brief: {},
       siteUrl,
       dateLabel: "not-a-date",
     });
-    expect(audience.subject).toBe("HeyClaude Weekly Brief — not-a-date");
-    expect(audience.html).not.toContain("Approve &amp; schedule send");
-  });
-
-  it("renders summary, theme, editor note, and all section keys", () => {
-    const result = buildBriefEmail({
-      brief: {
-        summary: {
-          newEntryCount: 3,
-          sourceBackedCount: 2,
-          saferInstallCount: 1,
-        },
-        theme: "Fresh MCP and skills shipped this week.",
-        note: "Reply with what to cover next.",
-        sections: {
-          newEntries: [item({ title: "New MCP" })],
-          sourceBacked: [item({ title: "Backed MCP", category: "mcp" })],
-          saferInstalls: [item({ title: "Safer MCP", category: "mcp" })],
-        },
-      },
-      siteUrl,
-      dateLabel: "2026-06-19",
-    });
-
-    expect(result.html).toContain(
-      "3 new this week · 2 source-backed · 1 safer installs",
-    );
-    expect(result.html).toContain("Fresh MCP and skills shipped this week.");
-    expect(result.html).toContain("From the editor");
-    expect(result.html).toContain("Reply with what to cover next.");
-    expect(result.text).toContain("From the editor:");
-    expect(result.text).toContain("NEW THIS WEEK");
-    expect(result.text).toContain("SOURCE-BACKED PICKS");
-    expect(result.text).toContain("SAFER INSTALLS");
-    expect(result.html).toContain("New MCP");
-    expect(result.html).toContain("Backed MCP");
-    expect(result.html).toContain("Safer MCP");
-  });
-
-  it("escapes unsafe brief content and shows the empty-state fallback", () => {
-    const result = buildBriefEmail({
-      brief: {
-        theme: `<script>alert("x")</script>`,
-        note: `Line one\n<script>bad</script>`,
-        sections: {
-          newEntries: [
-            item({
-              title: 'Title "quoted"',
-              description: "<unsafe>",
-              url: "/entry/mcp/unsafe",
-            }),
-          ],
-        },
-      },
-      siteUrl,
-      dateLabel: "2026-06-19",
-    });
-
-    expect(result.html).toContain(
-      "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;",
-    );
-    expect(result.html).toContain("&lt;unsafe&gt;");
-    expect(result.html).not.toContain("<script>");
-
-    const empty = buildBriefEmail({
-      brief: { sections: {} },
-      siteUrl,
-      dateLabel: "2026-06-19",
-    });
-    expect(empty.html).toContain("No notable activity this week.");
-    expect(empty.text).toContain("— Reviewed picks from https://heyclau.de");
-  });
-
-  it("uses absolute urls for items without leading slashes", () => {
-    const result = buildBriefEmail({
-      brief: {
-        sections: {
-          newEntries: [item({ url: "entry/mcp/relative" })],
-        },
-      },
-      siteUrl,
-      dateLabel: "2026-06-19",
-    });
-    expect(result.text).toContain("https://heyclau.de/entry/mcp/relative");
-  });
-
-  it("tags audience links and includes a Resend unsubscribe link in both formats", () => {
-    const options = {
-      brief: {
-        sections: {
-          jobs: [
-            item({ category: "jobs", url: "/jobs/example?role=agent#apply" }),
-          ],
-          newEntries: [
-            item({ url: "https://elsewhere.example/source?part=one" }),
-          ],
-        },
-      },
-      siteUrl,
-      dateLabel: "2026-06-19",
-    };
-    const audience = buildBriefEmail(options);
-    const query =
-      "role=agent&utm_source=newsletter&utm_medium=email&utm_campaign=weekly-brief-2026-06-19";
-    expect(audience.html).toContain("Claude and agent jobs");
-    expect(audience.html).toContain(
-      `href="${siteUrl}/jobs/example?${query.replaceAll("&", "&amp;")}#apply"`,
-    );
-    expect(audience.text).toContain(`${siteUrl}/jobs/example?${query}#apply`);
-    expect(audience.text).toContain(
-      "https://elsewhere.example/source?part=one\n",
-    );
-    for (const body of [audience.html, audience.text]) {
-      expect(body).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
-    }
-
-    const review = buildBriefEmail({
-      ...options,
-      approveUrl: `${siteUrl}/brief/approve?token=fixture`,
-    });
-    expect(review.text).toContain(`${siteUrl}/brief/approve?token=fixture`);
-    expect(review.text).toContain(`${siteUrl}/jobs/example?role=agent#apply`);
-    expect(review.text).not.toContain("utm_source=");
-    expect(review.html).not.toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
-  });
-
-  it("falls back to the empty-state when the brief omits sections entirely", () => {
-    const result = buildBriefEmail({
-      brief: {},
-      siteUrl,
-      dateLabel: "2026-06-19",
-    });
-    expect(result.html).toContain("No notable activity this week.");
+    expect(email.subject).toBe("HeyClaude Weekly Brief: a quiet week");
+    expect(email.html).toContain("No notable activity this week.");
+    expect(email.html).not.toContain("Read this issue online");
+    expect(email.text).toContain("No notable activity this week.");
+    expect(email.html).toContain("utm_campaign=weekly-brief");
   });
 });

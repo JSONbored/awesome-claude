@@ -10,6 +10,7 @@ import {
   briefIssueHubDestination,
 } from "@/lib/brief-entry-cta-events";
 import { parseBriefNumber } from "@/lib/brief-number-parse-lib";
+import { briefStoryIntro, buildBriefStory } from "@/lib/brief-story-lib";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -20,17 +21,17 @@ const loadBriefIssue = createServerFn({ method: "GET" })
     const issue = await getBriefByNumber(data.number);
     if (!issue) return { found: false as const };
     const payload = issue.payload as {
-      title?: string;
-      theme?: string;
+      summary?: { totalEntries?: number };
       note?: string;
       sections?: BriefSectionsData;
     };
+    const story = buildBriefStory(payload);
     return {
       found: true as const,
       number: issue.number,
       periodThrough: issue.period_through,
-      title: typeof payload.title === "string" ? payload.title : `Weekly Brief #${issue.number}`,
-      theme: typeof payload.theme === "string" ? payload.theme : "",
+      title: story.headline,
+      theme: briefStoryIntro(story),
       note: typeof payload.note === "string" ? payload.note : "",
       sections: payload.sections ?? {},
     };

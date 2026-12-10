@@ -5,22 +5,18 @@
  * re-exports that surface so existing `@/lib/brief-email` imports stay unchanged.
  */
 export {
-  FEATURED_PER_SECTION,
-  SECTIONS,
   MONTHS,
-  CATEGORY_LABELS,
+  FRESH_CARDS,
   escapeHtml,
   absolute,
   categoryLabel,
   shortDate,
   truncate,
-  itemBadges,
-  cardHtml,
-  overflowRowHtml,
-  sectionHtml,
-  sectionText,
+  leadHtml,
+  freshHtml,
+  pickRowHtml,
+  statsHtml,
+  briefSubject,
   buildBriefEmail,
-  type BriefItem,
-  type BriefSection,
   type BriefPayload,
 } from "@/lib/brief-email-lib";

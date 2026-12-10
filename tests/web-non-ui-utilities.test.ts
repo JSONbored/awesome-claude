@@ -277,9 +277,12 @@ describe("web non-UI utility coverage", () => {
       dateLabel: "2026-01-09",
       approveUrl: "https://gate.example/approve",
     });
-    expect(review.subject).toBe("[Review] Weekly Brief — Jan 9");
+    expect(review.subject).toBe(
+      "[Review] Escaped <MCP> — HeyClaude Weekly Brief",
+    );
     expect(review.html).toContain("Escaped &lt;MCP&gt;");
     expect(review.html).toContain("Approve &amp; schedule send");
+    expect(review.html).not.toContain("utm_source");
     expect(review.text).toContain("https://heyclau.de/entry/mcp/escaped");
 
     const audience = buildBriefEmail({
@@ -287,18 +290,13 @@ describe("web non-UI utility coverage", () => {
       siteUrl: "https://heyclau.de",
       dateLabel: "not-a-date",
     });
-    expect(audience.subject).toBe("HeyClaude Weekly Brief — not-a-date");
+    expect(audience.subject).toBe("HeyClaude Weekly Brief: a quiet week");
     expect(audience.html).toContain("No notable activity this week.");
 
-    // Theme line, editor note, and density: 4 featured cards + compact overflow.
+    // Editor note, lead pick, three cards, then compact rows for the rest.
     const full = buildBriefEmail({
       brief: {
-        summary: {
-          newEntryCount: 6,
-          sourceBackedCount: 0,
-          saferInstallCount: 0,
-        },
-        theme: "6 new this week, led by 6 rules.",
+        summary: { totalEntries: 1200 },
         note: "Glad to be back —\nreply and tell me what to cover.",
         sections: {
           newEntries: Array.from({ length: 6 }, (_, i) => ({
@@ -311,16 +309,22 @@ describe("web non-UI utility coverage", () => {
       },
       siteUrl: "https://heyclau.de",
       dateLabel: "2026-06-19",
+      number: 42,
     });
-    expect(full.html).toContain("6 new this week, led by 6 rules.");
+    expect(full.subject).toBe(
+      "Entry 0, Entry 1, Entry 2, Entry 3 + 2 more — HeyClaude Brief #42",
+    );
+    expect(full.html).toContain("Pick of the week");
     expect(full.html).toContain("From the editor");
     expect(full.html).toContain("reply and tell me what to cover.");
+    expect(full.html).toContain("1,200");
+    expect(full.html).toContain(
+      "https://heyclau.de/brief/42?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly-brief-2026-06-19",
+    );
     expect(full.text).toContain("From the editor:");
-    // 4 full cards (14px 16px padding) + 2 compact overflow rows.
-    expect((full.html.match(/padding:14px 16px/g) ?? []).length).toBe(4);
-    expect(
-      (full.html.match(/border-bottom:1px solid #f0ede4/g) ?? []).length,
-    ).toBe(2);
+    expect(full.text).toContain("PICK OF THE WEEK\nEntry 0 [Rule]");
+    expect((full.html.match(/padding:16px 18px/g) ?? []).length).toBe(3);
+    expect(full.text).toContain("• Entry 5 [Rule]");
 
     const prototypeCategory = buildBriefEmail({
       brief: {

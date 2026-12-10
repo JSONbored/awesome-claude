@@ -59,6 +59,7 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
     siteUrl: siteConfig.url,
     dateLabel: draft.period_through,
     approveUrl,
+    number: draft.number,
   });
   const receipt = await submitResendEmail({
     apiKey,
@@ -101,6 +102,7 @@ export async function sendDueBriefs(options: { now?: Date } = {}) {
         brief: issue.payload,
         siteUrl: siteConfig.url,
         dateLabel: issue.period_through,
+        number: issue.number,
       });
       const draft = await createResendBroadcast({
         apiKey,
