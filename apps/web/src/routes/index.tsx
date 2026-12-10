@@ -650,7 +650,7 @@ function Home() {
                     <Calendar className="h-4 w-4 text-ink-muted" />
                     <div>
                       <div className="text-xs text-ink-subtle">
-                        Weekly Brief · Registry preview · {latestBrief.date}
+                        Weekly Brief · new in the directory · {latestBrief.date}
                       </div>
                       <div className="font-display text-sm font-semibold text-ink">
                         {latestBrief.title}
