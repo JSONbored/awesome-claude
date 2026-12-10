@@ -370,6 +370,22 @@ describe("hubStats", () => {
     expect(hubStats(sparse)).toEqual([]);
   });
 
+  it("omits a signal fewer than one in ten entries carries", () => {
+    const entries = Array.from({ length: 20 }, (_, index) =>
+      entry({
+        slug: `entry-${index}`,
+        source: "source-backed",
+        safetyNotes: "Runs local commands.",
+        reviewed: index === 0,
+      }),
+    );
+    const keys = hubStats(entries).map((stat) => stat.key);
+    expect(keys).toEqual(["sourced", "safety"]);
+    expect(keys).not.toContain("reviewed");
+    entries[1] = { ...entries[1], reviewed: true };
+    expect(hubStats(entries).map((stat) => stat.key)).toContain("reviewed");
+  });
+
   it("counts trusted, sourced, safety, privacy, and reviewed signals", () => {
     const entries = [
       entry({

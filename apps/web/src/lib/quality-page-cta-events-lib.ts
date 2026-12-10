@@ -78,7 +78,8 @@ export function qualityPageMethodToggleAnalyticsData(
   };
 }
 
-export type QualityPageStatId = "total" | "source-backed" | "safety-notes" | "reviewed";
+export type QualityPageStatId =
+  "total" | "source-backed" | "safety-notes" | "privacy-notes" | "reviewed";
 
 export function qualityPageStatAnalyticsEvent(): string {
   return "quality_page_stat_click";
@@ -106,6 +107,8 @@ export function qualityPageStatBrowseSearch(
       return { signal: "source-backed" };
     case "safety-notes":
       return { signal: "safety-notes" };
+    case "privacy-notes":
+      return { signal: "privacy-notes" };
     case "reviewed":
       return { signal: "reviewed" };
     case "total":
@@ -144,6 +147,8 @@ export function qualityPageStatDestination(statId: string): QualityPageStatDesti
       return { to: "/browse", search: { signal: "source-backed" } };
     case "safety-notes":
       return { to: "/browse", search: { signal: "safety-notes" } };
+    case "privacy-notes":
+      return { to: "/browse", search: { signal: "privacy-notes" } };
     case "reviewed":
       return { to: "/browse", search: { signal: "reviewed" } };
     case "total":

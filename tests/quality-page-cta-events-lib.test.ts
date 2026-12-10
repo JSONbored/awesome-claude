@@ -92,6 +92,9 @@ describe("quality page cta events lib", () => {
     expect(qualityPageStatBrowseSearch("safety-notes")).toEqual({
       signal: "safety-notes",
     });
+    expect(qualityPageStatBrowseSearch("privacy-notes")).toEqual({
+      signal: "privacy-notes",
+    });
     expect(qualityPageStatBrowseSearch("reviewed")).toEqual({
       signal: "reviewed",
     });
@@ -111,6 +114,10 @@ describe("quality page cta events lib", () => {
     expect(qualityPageStatDestination("safety-notes")).toEqual({
       to: "/browse",
       search: { signal: "safety-notes" },
+    });
+    expect(qualityPageStatDestination("privacy-notes")).toEqual({
+      to: "/browse",
+      search: { signal: "privacy-notes" },
     });
     expect(qualityPageStatDestination("reviewed")).toEqual({
       to: "/browse",

@@ -150,10 +150,10 @@ function QualityPage() {
         />
         <Stat
           icon={FileText}
-          label="Reviewed by maintainer"
-          value={QUALITY_STATS.reviewed}
-          percent={pct(QUALITY_STATS.reviewed)}
-          statId="reviewed"
+          label="Privacy notes present"
+          value={QUALITY_STATS.withPrivacyNotes}
+          percent={pct(QUALITY_STATS.withPrivacyNotes)}
+          statId="privacy-notes"
         />
       </div>
 
@@ -244,20 +244,35 @@ function QualityPage() {
         })}
       </div>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
-        <Queue
-          title="Improvement queue"
-          help="Lowest-scoring entries by completeness and trust signals."
-          queueId="improvement"
-          rows={improvementQueue}
-        />
-        <Queue
-          title="Trust queue"
-          help="Solid entries with one or two recommendations."
-          queueId="trust"
-          rows={trustQueue}
-        />
-      </div>
+      {/* Maintainer worklists: useful to contributors, not a headline for readers. */}
+      <details className="group mt-12 rounded-xl border border-border bg-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="font-display text-lg font-semibold text-ink">
+              Listings that need more detail
+            </span>
+            <span className="mt-0.5 block text-sm text-ink-muted">
+              Entries a contributor could improve with a source link, notes or an install command.
+            </span>
+          </span>
+          <span className="text-xs text-ink-subtle group-open:hidden">Show</span>
+          <span className="hidden text-xs text-ink-subtle group-open:inline">Hide</span>
+        </summary>
+        <div className="grid gap-6 px-5 pb-5 lg:grid-cols-2">
+          <Queue
+            title="Improvement queue"
+            help="Lowest-scoring entries by completeness and trust signals."
+            queueId="improvement"
+            rows={improvementQueue}
+          />
+          <Queue
+            title="Trust queue"
+            help="Solid entries with one or two recommendations."
+            queueId="trust"
+            rows={trustQueue}
+          />
+        </div>
+      </details>
 
       <section className="mt-12">
         <h2 className="h-display-2 text-ink text-balance">Feed health</h2>

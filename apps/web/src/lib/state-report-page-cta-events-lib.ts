@@ -131,6 +131,12 @@ export function stateReportStatDestination(
           };
         case "reviewed":
           return { to: "/quality", destination: "quality" };
+        case "privacy-notes":
+          return {
+            to: "/browse",
+            search: { signal: "privacy-notes" },
+            destination: "browse",
+          };
         case "total":
         case "categories":
           return { to: "/browse", destination: "browse" };
