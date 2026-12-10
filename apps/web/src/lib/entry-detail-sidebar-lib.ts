@@ -106,7 +106,7 @@ export function buildEntryTocItems(input: {
   hasGuides: boolean;
 }): EntryTocItem[] {
   const items: EntryTocItem[] = [];
-  if (input.risk !== "low") items.push({ id: "risk-callout", label: "Install risk" });
+  if (input.risk === "high") items.push({ id: "risk-callout", label: "Install risk" });
   items.push({ id: "about", label: "About this resource" });
   if (input.hasSafetyNotes) items.push({ id: "safety", label: "Safety notes" });
   if (input.hasPrivacyNotes) items.push({ id: "privacy", label: "Privacy notes" });

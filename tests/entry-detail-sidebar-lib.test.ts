@@ -130,6 +130,21 @@ describe("entry-detail-sidebar-lib", () => {
     expect(ids.indexOf("about")).toBeLessThan(ids.indexOf("citation-facts"));
   });
 
+  it("leaves a review verdict to the command center banner", () => {
+    const items = buildEntryTocItems({
+      risk: "review",
+      hasSafetyNotes: true,
+      hasPrivacyNotes: true,
+      hasPrerequisites: false,
+      hasSchema: false,
+      hasAlternatives: false,
+      hasRelated: false,
+      hasGuides: false,
+    });
+    expect(items.map((item) => item.id)).not.toContain("risk-callout");
+    expect(items[0]).toEqual({ id: "about", label: "About this resource" });
+  });
+
   it("omits install risk for low-risk entries and includes optional sections", () => {
     const items = buildEntryTocItems({
       risk: "low",

@@ -97,9 +97,7 @@ function ReadinessRow({ label, value, ok }: { label: string; value: string; ok: 
   return (
     <li className="flex items-center justify-between">
       <span className="text-ink-muted">{label}</span>
-      <span
-        className={cn("font-medium capitalize", ok ? "text-trust-trusted" : "text-trust-review")}
-      >
+      <span className={cn("font-medium capitalize", ok ? "text-trust-trusted" : "text-ink-muted")}>
         {value}
       </span>
     </li>

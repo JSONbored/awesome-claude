@@ -343,7 +343,10 @@ export function InstallRiskBadge({
         title={`${INSTALL_RISK_LABEL[level]} — jump to install risk`}
         onClick={() => {
           onActivate?.(level);
-          document.getElementById("risk-callout")?.scrollIntoView({
+          // Only a high verdict has a body callout; "review first" means read the safety notes.
+          (
+            document.getElementById("risk-callout") ?? document.getElementById("safety")
+          )?.scrollIntoView({
             behavior: "smooth",
             block: "start",
           });
