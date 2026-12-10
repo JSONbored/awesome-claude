@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 
 import {
   buildMcpReleaseIssue,
@@ -170,6 +172,73 @@ describe("release watch", () => {
     // into the generated issue body (regression: {PR_MERGE_DATE} was literal).
     expect(issue.body).not.toContain("{PR_MERGE_DATE}");
     expect(issue.body).not.toMatch(/\{[A-Z_]+\}/);
+  });
+
+  it("uses a published Raycast Store marker when the package version stays unchanged", () => {
+    const root = mkdtempSync(join(tmpdir(), "raycast-release-watch-"));
+    const runGit = (...args: string[]) =>
+      execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=Release Test",
+          "-c",
+          "user.email=release@example.test",
+          "-c",
+          "commit.gpgSign=false",
+          "-c",
+          "tag.gpgSign=false",
+          ...args,
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+    const cli = fileURLToPath(
+      new URL("../scripts/check-raycast-release-due.mjs", import.meta.url),
+    );
+    const report = () =>
+      JSON.parse(
+        execFileSync(process.execPath, [cli, "--json"], {
+          cwd: root,
+          encoding: "utf8",
+        }),
+      );
+
+    try {
+      runGit("init", "--quiet");
+      mkdirSync(join(root, "integrations/raycast"), { recursive: true });
+      writeFileSync(
+        join(root, "integrations/raycast/package.json"),
+        '{"version":"1.0.0"}',
+      );
+      runGit("add", ".");
+      runGit("commit", "--quiet", "-m", "Initial Raycast release");
+      runGit("tag", "raycast-v1.0.0");
+      writeFileSync(
+        join(root, "integrations/raycast/README.md"),
+        "Updated extension",
+      );
+      runGit("add", ".");
+      runGit("commit", "--quiet", "-m", "Update the extension");
+      expect(report()).toMatchObject({
+        due: true,
+        latestTag: "raycast-v1.0.0",
+      });
+
+      runGit(
+        "tag",
+        "-a",
+        "raycast-store-34279",
+        "-m",
+        "Published Store update",
+      );
+      expect(report()).toMatchObject({
+        due: false,
+        latestTag: "raycast-store-34279",
+        packageVersion: "1.0.0",
+      });
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 
   it("filters relevant commits by exact and nested path prefixes", () => {

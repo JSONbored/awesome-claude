@@ -240,7 +240,7 @@ export function buildRaycastReleaseIssue(report, options = {}) {
       "Run the Raycast extension validation workflow.",
       "Review Store metadata, screenshots, and CHANGELOG.md against the latest merged release PR.",
       "Mirror integrations/raycast into raycast/extensions/extensions/heyclaude and submit the upstream PR.",
-      "After the upstream PR merges, create the local raycast-v* upstream-sync marker tag.",
+      "After confirming Store publication, tag the synced source commit with an annotated raycast-store-<upstream-pr-number> tag.",
     ],
   });
 }
