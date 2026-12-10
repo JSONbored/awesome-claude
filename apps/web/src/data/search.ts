@@ -319,13 +319,18 @@ export function search(filters: SearchFilters = {}, entries: Entry[] = ENTRIES):
   return rows;
 }
 
-function recommendedScore(entry: Entry) {
+/**
+ * The default ("Recommended") order: how complete a listing's evidence is, then
+ * newest first. HeyClaude's own packages score like any other source-backed
+ * entry; they once took +32 (package verification is only recorded for them),
+ * which filled the first 67 results with the directory's own listings.
+ */
+export function recommendedScore(entry: Entry) {
   const dateScore = Number.isNaN(Date.parse(entry.dateAdded || ""))
     ? 0
     : Date.parse(entry.dateAdded) / 86_400_000_000_000;
   return (
-    (entry.packageVerified ? 20 : 0) +
-    (entry.source === "first-party" ? 12 : entry.source === "source-backed" ? 8 : 0) +
+    (entry.source === "first-party" || entry.source === "source-backed" ? 8 : 0) +
     (entry.safetyNotes ? 6 : 0) +
     (entry.privacyNotes ? 4 : 0) +
     (entry.reviewed ? 4 : 0) +
