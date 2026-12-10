@@ -59,7 +59,8 @@ safetyNotes:
   - "Private networks, localhost and pages behind a sign-in are refused."
 privacyNotes:
   - "The URLs you pass are sent to Transica's service to be scanned or checked."
-  - "Scans and checks run through the connector aren't stored."
+  - "Page scan results are deleted once they are returned to your AI app, within 10 minutes for a slow scan. MCP server checks run through the connector are not stored."
+  - "For each call Transica records which tool ran, which AI app called it, whether it worked, how long it took and the input names (never their values), under a session code. See https://transica.dev/privacy for retention."
 tags:
   - ai-readiness
   - mcp-directory
@@ -145,12 +146,13 @@ Check whether https://mcp.example.com/mcp meets the Claude directory requirement
 
 - Read-only tools; nothing is changed on the scanned page or checked server.
 - Only public addresses are accepted.
+- Privacy policy: [transica.dev/privacy](https://transica.dev/privacy).
 
 ## Troubleshooting
 
 ### Scan returns `running`
 
-Scans longer than about 12 seconds return `running` with a report link; open it after a minute.
+Scans longer than about 12 seconds return `running` with a report link. Opening the link runs the scan again and shows the page as it is at that moment; no report is saved, so wait a minute before opening it.
 
 ### Daily limit reached
 
