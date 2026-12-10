@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.14.12](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.11...mcp-v0.14.12) (2026-12-10)
+
+
+### Bug Fixes
+
+* **mcp:** publish working client setup guidance ([#6061](https://github.com/JSONbored/awesome-claude/issues/6061)) ([ee17340](https://github.com/JSONbored/awesome-claude/commit/ee173403b132a2ba23f086f5fb783b7e11525288))
+
 ## [0.14.11](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.10...mcp-v0.14.11) (2026-12-09)
 
 
