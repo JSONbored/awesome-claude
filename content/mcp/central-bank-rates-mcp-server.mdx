@@ -1,0 +1,124 @@
+---
+title: Central Bank Rates MCP Server
+slug: central-bank-rates-mcp-server
+category: mcp
+description: >-
+  TypeScript MCP server that lets Claude look up the official exchange rates of
+  central banks, tax authorities, and customs authorities, each with its
+  publication date.
+cardDescription: Look up official central bank and tax authority exchange rates.
+seoTitle: Central Bank Rates MCP Server for Claude
+seoDescription: >-
+  Configure the Central Bank Rates MCP Server with Claude to look up official
+  exchange rates from central banks, tax authorities, and customs authorities,
+  with the publication date on each table.
+author: AllRatesToday
+authorProfileUrl: "https://github.com/AllRates-Today"
+submittedBy: cahthuranag
+submittedByUrl: "https://github.com/cahthuranag"
+dateAdded: "2026-12-10"
+brandName: AllRatesToday
+brandDomain: allratestoday.com
+repoUrl: "https://github.com/AllRates-Today/central-bank-mcp"
+documentationUrl: "https://github.com/AllRates-Today/central-bank-mcp/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp"
+usageSnippet: "Add the server, then ask Claude for the latest ECB table or the HMRC monthly rate for a currency. The latest tables need no API key."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "central-bank-rates": {
+        "command": "npx",
+        "args": ["-y", "@allratestoday/central-bank-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "central-bank-rates": {
+        "command": "npx",
+        "args": ["-y", "@allratestoday/central-bank-mcp"],
+        "env": {
+          "ALLRATES_API_KEY": "YOUR_API_KEY"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Node.js 18 or newer with `npx` on the machine running the MCP server.
+  - An MCP client such as Claude Code or Claude Desktop.
+  - An AllRatesToday API key only for comparisons, publication calendars, dated tables, and history.
+safetyNotes:
+  - Rates are reference data, not tax, accounting, or investment advice. Check which institution and date your rule names before filing.
+  - Each table carries the institution's own publication date. On weekends and holidays the latest table can be several days old.
+  - The lookup tools are read-only. `request_trial_key` creates a short-lived trial key and uses it for the rest of the session.
+  - Dated tables and rate history need a paid plan and return an explanation instead of data without one.
+privacyNotes:
+  - Institution codes, currency codes, and dates from tool calls are sent to the AllRatesToday API.
+  - Store the optional API key in an environment variable or secret manager and keep it out of committed configuration.
+  - Amounts, customer names, and invoice details are not needed for a lookup, so leave them out of tool arguments.
+disclosure: >-
+  Uses the AllRatesToday API, a commercial service with a free tier. The
+  submitter maintains this server.
+sourceUrls:
+  - "https://github.com/AllRates-Today/central-bank-mcp"
+  - "https://github.com/AllRates-Today/central-bank-mcp/blob/main/README.md"
+  - "https://www.npmjs.com/package/@allratestoday/central-bank-mcp"
+tags:
+  - mcp
+  - exchange-rates
+  - central-banks
+  - tax
+  - finance
+keywords:
+  - central bank rates mcp
+  - official exchange rate mcp
+  - ecb rates claude
+readingTime: 3
+---
+
+## Overview
+
+Invoices, VAT returns, and customs declarations often have to use the rate set by a
+named institution on a given date, not a market rate. This server gives Claude tools for
+looking up those official tables. It is licensed under MIT and runs locally over stdio.
+
+## Tools
+
+| Tool | What it does | Access |
+| --- | --- | --- |
+| `list_central_banks` | Lists the covered institutions and their codes | No key |
+| `get_official_rates` | Returns the latest table, or one pair from it, with its publication date | No key for the latest table, paid plan for a past date |
+| `get_publication_calendar` | Lists the dates an institution published on | API key |
+| `compare_official_rates` | Compares one pair across institutions | API key |
+| `get_official_rate_history` | Returns a date-by-date series for one pair | Paid plan |
+| `request_trial_key` | Creates a short-lived trial key for the session | No key |
+
+## Installation
+
+```bash
+claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp
+```
+
+With an API key:
+
+```bash
+claude mcp add central-bank-rates -e ALLRATES_API_KEY=YOUR_API_KEY -- npx -y @allratestoday/central-bank-mcp
+```
+
+## Example prompts
+
+- "What is the latest ECB reference rate for USD, and what date is it from?"
+- "Which HMRC monthly rate applies to EUR right now?"
+- "List the tax authorities you can look up rates for."
+
+## Source Verification Notes
+
+Verified on **2026-12-10**:
+
+- The `AllRates-Today/central-bank-mcp` repository (MIT) documents the install command,
+  the `ALLRATES_API_KEY` variable, the tools above, and which of them need a key.
+- The npm package `@allratestoday/central-bank-mcp` is published under the MIT license.
