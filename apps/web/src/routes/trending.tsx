@@ -1,5 +1,6 @@
 import * as React from "react";
-import { hasLiveSignals, type SignalState } from "@/lib/trending-live-signals-lib";
+import { isFirstPartyPackage } from "@/lib/registry-trending-entry-lib";
+import { trendingChipLabel, trendingReasonLabel } from "@/lib/trending-momentum-lib";
 import { trendingRowsFromPayload, type TrendingEntry } from "@/lib/trending-rows-lib";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
@@ -63,7 +64,6 @@ const trendingSchema = z.object({
 });
 
 type TrendingPayload = {
-  signalsAvailable?: SignalState;
   entries?: Array<{
     category: string;
     slug: string;
@@ -73,16 +73,6 @@ type TrendingPayload = {
 };
 
 type TrendingMode = "live" | "fallback" | "unavailable";
-
-const REASON_LABELS: Record<string, string> = {
-  upvotes: "reader upvotes",
-  community_used: "community usage reports",
-  community_works: "community works reports",
-  recent_intent: "recent install/copy intent",
-  first_party_package: "first-party package metadata",
-  production_verified: "production verification metadata",
-  source_backed_fallback: "source-backed fallback ranking",
-};
 
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Trending Claude workflows", eyebrow: "Trending" });
@@ -98,7 +88,7 @@ export const Route = createFileRoute("/trending")({
       {
         name: "description",
         content:
-          "Trending Claude Code MCP servers, agents, skills, hooks, and commands from live community and intent signals.",
+          "Trending Claude Code MCP servers, agents, skills, hooks, and commands rising in the directory: new additions and actively maintained projects.",
       },
       { property: "og:url", content: absoluteUrl("/trending") },
       {
@@ -126,7 +116,7 @@ export const Route = createFileRoute("/trending")({
 
 function fallbackRows(): TrendingEntry[] {
   return search({ sort: "popular" })
-    .filter((entry) => entry.source !== "unverified")
+    .filter((entry) => entry.source !== "unverified" && !isFirstPartyPackage(entry))
     .slice(0, 100)
     .map((entry) => ({
       ...entry,
@@ -142,7 +132,6 @@ function rowsFromPayload(payload: TrendingPayload): TrendingEntry[] {
 function useTrendingRows() {
   const [rows, setRows] = React.useState<TrendingEntry[]>([]);
   const [mode, setMode] = React.useState<TrendingMode>("unavailable");
-  const [signals, setSignals] = React.useState<SignalState>({});
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -155,16 +144,13 @@ function useTrendingRows() {
         });
         if (!response.ok) throw new Error(`trending API returned ${response.status}`);
         const payload = (await response.json()) as TrendingPayload;
-        const live = hasLiveSignals(payload.signalsAvailable);
         const liveRows = rowsFromPayload(payload);
         if (!cancelled) {
-          setSignals(payload.signalsAvailable ?? {});
-          setRows(live && liveRows.length > 0 ? liveRows : fallbackRows());
-          setMode(live && liveRows.length > 0 ? "live" : "fallback");
+          setRows(liveRows.length > 0 ? liveRows : fallbackRows());
+          setMode(liveRows.length > 0 ? "live" : "fallback");
         }
       } catch {
         if (!cancelled) {
-          setSignals({});
           setRows(fallbackRows());
           setMode("fallback");
         }
@@ -178,7 +164,7 @@ function useTrendingRows() {
     };
   }, []);
 
-  return { rows, mode, signals, loading };
+  return { rows, mode, loading };
 }
 
 function MovementCell({
@@ -222,21 +208,23 @@ function MovementCell({
             aria-label="Why is this ranked here?"
           >
             {live ? <TrendingUp className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
-            <span>{live ? `+${score}` : "static"}</span>
+            <span>{live ? trendingChipLabel(reasons) : "Popular"}</span>
             <Info className="h-3 w-3 text-ink-subtle" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="left" className="max-w-[240px] bg-ink text-background">
           <div className="space-y-1 text-[11px]">
-            <div className="font-medium">{live ? "Live ranking inputs" : "Fallback ranking"}</div>
+            <div className="font-medium">
+              {live ? "Why it is rising" : "Popular, source-backed"}
+            </div>
             {reasons.length ? (
               <ul className="space-y-0.5 opacity-80">
                 {reasons.map((reason) => (
-                  <li key={reason}>{REASON_LABELS[reason] ?? reason}</li>
+                  <li key={reason}>{trendingReasonLabel(reason)}</li>
                 ))}
               </ul>
             ) : (
-              <div className="opacity-80">No public signal reasons were reported.</div>
+              <div className="opacity-80">Listed for its source-backed popularity.</div>
             )}
           </div>
         </TooltipContent>
@@ -249,7 +237,7 @@ function TrendingPage() {
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
   const latestBrief = BRIEF_ISSUES[0];
-  const { rows: allRows, mode, signals, loading } = useTrendingRows();
+  const { rows: allRows, mode, loading } = useTrendingRows();
 
   const rows = React.useMemo(() => {
     return allRows.filter((entry) => {
@@ -260,7 +248,6 @@ function TrendingPage() {
   }, [allRows, sp.category, sp.window]);
   const podium = rows.slice(0, 3);
   const list = rows.slice(3);
-  const liveSignals = hasLiveSignals(signals);
 
   const countsByCategory = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -340,12 +327,16 @@ function TrendingPage() {
         <div>
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-trust-limited" />
-            <span className="eyebrow">Trending · live registry signals</span>
+            <span className="eyebrow">Trending · rising in the directory</span>
           </div>
-          <h1 className="mt-2 h-display-1 text-ink text-balance">What developers are pinning</h1>
+          <h1 className="mt-2 h-display-1 text-ink text-balance">
+            What is rising in Claude tooling
+          </h1>
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-            Ranked by public upvotes, community usage reports, recent install/copy intent, and
-            source-backed trust signals when those live inputs are available.
+            New additions and projects whose maintainers are shipping right now, ordered by how
+            recently they landed, how recently their source repository changed and how many
+            developers star it. Votes and clicks never move the ranking, and HeyClaude&apos;s own
+            packages are left out.
             {!loading ? (
               <span className="ml-1 font-mono text-xs text-ink-subtle">
                 {rows.length} resources
@@ -354,8 +345,8 @@ function TrendingPage() {
           </p>
           {mode === "fallback" && (
             <div className="mt-3 max-w-2xl rounded-lg border border-border bg-surface px-3 py-2 text-xs text-ink-muted">
-              Live trending signals are unavailable or empty right now, so this view is showing
-              source-backed popular entries instead of simulated momentum.
+              Nothing is moving right now, so this view shows popular source-backed entries instead
+              of inventing momentum.
             </div>
           )}
           {latestBrief &&
@@ -376,7 +367,7 @@ function TrendingPage() {
           <ShareMenu
             url={shareUrl}
             title="Trending Claude workflows"
-            description="Live ranking of MCP servers, agents, skills, and commands."
+            description="MCP servers, agents, skills and commands rising in the HeyClaude directory."
             onShareAction={(action) => {
               if (
                 action === "copy-link" ||
@@ -407,17 +398,11 @@ function TrendingPage() {
           <div className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-subtle">
             <Clock className="h-3 w-3" />
             {loading
-              ? "loading signals"
-              : liveSignals
-                ? "live D1/community/intent signals"
+              ? "loading"
+              : mode === "live"
+                ? "recency · upstream activity · stars"
                 : "source-backed fallback"}
           </div>
-          {!loading ? (
-            <div className="ml-auto text-[11px] text-ink-subtle">
-              Votes {signals.votes ? "on" : "off"} · Community {signals.community ? "on" : "off"} ·
-              Intent {signals.intent ? "on" : "off"}
-            </div>
-          ) : null}
         </div>
 
         <div className="relative mt-3 -mx-1 space-y-2">
@@ -502,7 +487,7 @@ function TrendingPage() {
             No resources in this slice
           </div>
           <p className="max-w-sm text-sm text-ink-muted">
-            Try another category or come back when live signals have new activity.
+            Try another category or a longer time window.
           </p>
           <button
             type="button"

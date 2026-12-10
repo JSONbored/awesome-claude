@@ -987,7 +987,7 @@ export const apiRouteDefinitions = {
     path: "/api/registry/trending",
     summary: "Public registry trending entries",
     description:
-      "Returns bounded privacy-safe trending registry entries ranked from maintainer-controlled static trust metadata; public engagement aggregates are reported only as availability metadata.",
+      "Returns bounded privacy-safe trending registry entries ranked by momentum no visitor can move: how recently each entry was added, how recently its source repository changed on GitHub, and its GitHub stars. First-party packages are excluded; public engagement aggregates are reported only as availability metadata.",
     tags: ["Registry"],
     originCheck: true,
     querySchema: registryTrendingQuerySchema,

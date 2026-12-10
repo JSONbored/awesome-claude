@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Counts = Record<string, unknown>;
 
@@ -7,6 +7,10 @@ const state = vi.hoisted(() => ({
   votes: { available: true, counts: {} as Counts },
   community: { available: true, counts: {} as Counts },
   intent: { available: true, counts: {} as Counts },
+  repoSignals: {} as Record<
+    string,
+    { githubStars?: number; repoUpdatedAt?: string }
+  >,
   voteReads: 0,
   communityReads: 0,
   intentReads: 0,
@@ -27,6 +31,15 @@ vi.mock("@/lib/community-signals", () => ({
     return Promise.resolve(state.community);
   },
 }));
+vi.mock("@/lib/source-repo-signals.server", () => ({
+  applySourceRepoSignals: (entries: Array<{ slug: string }>) =>
+    Promise.resolve(
+      entries.map((item) => ({
+        ...item,
+        ...(state.repoSignals[item.slug] ?? {}),
+      })),
+    ),
+}));
 vi.mock("@/lib/intent-events", () => ({
   safeIntentEventCounts: () => {
     state.intentReads += 1;
@@ -46,7 +59,7 @@ function entry(slug: string, overrides: Record<string, unknown> = {}) {
       { platform: "claude-code", support: "native-skill" },
     ],
     tags: ["fixture"],
-    dateAdded: "2026-05-24",
+    dateAdded: "2026-12-08",
     downloadTrust: "external",
     verificationStatus: "unverified",
     trustSignals: { sourceStatus: "available" },
@@ -60,8 +73,17 @@ const request = (path: string) =>
   });
 
 describe("/api/registry/trending", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
     vi.resetModules();
+    state.repoSignals = {
+      alpha: { githubStars: 2500, repoUpdatedAt: "2026-12-01T00:00:00Z" },
+    };
     state.entries.length = 0;
     state.entries.push(
       entry("alpha"),
@@ -90,7 +112,7 @@ describe("/api/registry/trending", () => {
     state.intentReads = 0;
   });
 
-  it("returns bounded privacy-safe trending entries with filters and reasons", async () => {
+  it("ranks by momentum, leaves out first-party packages and ignores votes", async () => {
     const { GET } =
       await import("../apps/web/src/routes/api/registry/trending");
     const response = await GET(
@@ -107,10 +129,14 @@ describe("/api/registry/trending", () => {
       count: 1,
       signalsAvailable: { votes: true, community: true, intent: true },
     });
+    // beta has the votes, usage reports and intent, but it is first-party.
+    expect(body.entries.map((item: { slug: string }) => item.slug)).toEqual([
+      "alpha",
+    ]);
     expect(body.entries[0]).toMatchObject({
-      slug: "beta",
-      score: 4,
-      reasons: ["first_party_package", "production_verified"],
+      slug: "alpha",
+      score: 40 + 12 + 20,
+      reasons: ["added_this_week", "upstream_active_month", "popular_source"],
       trustSignals: { sourceStatus: "available" },
     });
     for (const entry of body.entries) {
@@ -119,12 +145,22 @@ describe("/api/registry/trending", () => {
     }
   });
 
-  it("degrades to static trust reasons when dynamic state is unavailable", async () => {
+  it("still ranks by recency when engagement and repo state are unavailable", async () => {
     state.entries.length = 0;
+    state.repoSignals = {};
     state.entries.push(
-      entry("verified", {
+      entry("verified", { verificationStatus: "production" }),
+      entry("first-party", {
         downloadTrust: "first-party",
         verificationStatus: "production",
+      }),
+      entry("dormant", {
+        dateAdded: "2026-04-11",
+        repoStats: {
+          stars: 80_000,
+          updatedAt: "2026-12-09T00:00:00Z",
+          appliesTo: "directory_repo",
+        },
       }),
     );
     state.votes = { available: false, counts: { "mcp:verified": 0 } };
@@ -151,8 +187,8 @@ describe("/api/registry/trending", () => {
     expect(body.entries).toEqual([
       expect.objectContaining({
         slug: "verified",
-        score: 4,
-        reasons: ["first_party_package", "production_verified"],
+        score: 48,
+        reasons: ["added_this_week", "production_verified"],
       }),
     ]);
   });
