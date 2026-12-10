@@ -17,7 +17,6 @@ on:
     - cron: "23 * * * *"
 
 permissions:
-  actions: write
   contents: write
   pull-requests: write
 
@@ -36,6 +35,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check for an expired README sponsor
         id: expiry
@@ -85,7 +85,8 @@ jobs:
         if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         env:
           BRANCH_NAME: automation/readme-refresh
-          GH_TOKEN: ${{ github.token }}
+          # Reuse the repository's release identity to trigger native PR validation.
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
         run: |
           git fetch origin main
           if ! git diff --quiet HEAD origin/main -- content scripts/generate-readme.mjs scripts/lib/readme-markdown.mjs scripts/lib/readme-sponsor.mjs; then
@@ -131,18 +132,15 @@ jobs:
           git add README.md
           git commit -m "docs(readme): refresh generated catalog index"
 
-          if [[ -n "$remote_branch_sha" ]]; then
-            git push --force-with-lease="refs/heads/$BRANCH_NAME:$remote_branch_sha" origin "$BRANCH_NAME:$BRANCH_NAME"
-          else
-            git push --force-with-lease="refs/heads/$BRANCH_NAME:" origin "$BRANCH_NAME:$BRANCH_NAME"
-          fi
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force-with-lease="refs/heads/$BRANCH_NAME:$remote_branch_sha" \
+            origin "$BRANCH_NAME:$BRANCH_NAME"
           echo "has-changes=true" >> "$GITHUB_OUTPUT"
 
       - name: Create or update README refresh PR
-        id: readme_pr
         if: ${{ steps.refresh_branch.outputs.has-changes == 'true' }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           BRANCH_NAME: automation/readme-refresh
         run: |
           pr_number="$(gh pr list --head "$BRANCH_NAME" --base main --state open --json number --jq '.[0].number // ""')"
@@ -152,21 +150,12 @@ jobs:
               --body-file "$RUNNER_TEMP/readme-refresh-body.md" \
               --add-label docs \
               --add-label automation
-            pr_url="$(gh pr view "$pr_number" --json url --jq .url)"
           else
-            pr_url="$(gh pr create \
+            gh pr create \
               --title "docs(readme): refresh generated catalog index" \
               --body-file "$RUNNER_TEMP/readme-refresh-body.md" \
               --base main \
               --head "$BRANCH_NAME" \
               --label docs \
-              --label automation)"
+              --label automation
           fi
-          echo "pull-request-url=$pr_url" >> "$GITHUB_OUTPUT"
-
-      - name: Trigger content validation for README PR
-        if: ${{ steps.readme_pr.outputs.pull-request-url != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VALIDATION_REF: automation/readme-refresh
-        run: gh workflow run content-validation.yml --ref "$VALIDATION_REF"
