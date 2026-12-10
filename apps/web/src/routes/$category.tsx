@@ -138,6 +138,13 @@ function CategoryHub() {
   const sourcedPct = stats.find((s) => s.key === "sourced")?.pct;
   const safetyPct = stats.find((s) => s.key === "safety")?.pct;
 
+  // The highlight cards sit right above the grid; repeating them there spends the
+  // first screen of a phone on the same entries. The ranking table keeps them.
+  const highlighted = new Set(
+    highlights.map((item) => `${item.entry.category}/${item.entry.slug}`),
+  );
+  const topCards = top.filter((e) => !highlighted.has(`${e.category}/${e.slug}`));
+
   return (
     <PageContainer>
       <PageHeader
@@ -170,7 +177,7 @@ function CategoryHub() {
           })()}
         </div>
         {quickstart.length > 0 && (
-          <div className="mt-6 rounded-xl border border-border bg-surface p-4">
+          <div className="mt-6 hidden rounded-xl border border-border bg-surface p-4 sm:block">
             <div className="eyebrow mb-2">Quick start</div>
             <ul className="space-y-1.5 text-sm text-ink-muted">
               {quickstart.map((step) => (
@@ -204,7 +211,7 @@ function CategoryHub() {
       <section className="mt-12">
         <h2 className="h-display-2 text-ink">Top {label}</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {top.map((e) => (
+          {topCards.map((e) => (
             <ResourceCard
               key={`${e.category}/${e.slug}`}
               entry={e}
@@ -237,6 +244,21 @@ function CategoryHub() {
           </div>
         )}
       </section>
+
+      {/* On a phone the quick start follows the listings it explains. */}
+      {quickstart.length > 0 && (
+        <div className="mt-8 rounded-xl border border-border bg-surface p-4 sm:hidden">
+          <div className="eyebrow mb-2">Quick start</div>
+          <ul className="space-y-1.5 text-sm text-ink-muted">
+            {quickstart.map((step) => (
+              <li key={step} className="flex items-start gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+                <span>{step}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <CategoryRankingTable entries={top.slice(0, 12)} label={label} />
 

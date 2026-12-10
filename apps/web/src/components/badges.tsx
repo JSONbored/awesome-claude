@@ -13,6 +13,7 @@ import {
 } from "@/types/registry";
 import {
   ShieldCheck,
+  Users,
   AlertTriangle,
   OctagonX,
   ShieldAlert,
@@ -61,14 +62,16 @@ import { badgeChromeTrustBrowseDestination } from "@/lib/badge-chrome-cta-events
 
 const trustStyles: Record<TrustLevel, { dot: string; text: string; ring: string }> = {
   trusted: { dot: "bg-trust-trusted", text: "text-trust-trusted", ring: "ring-trust-trusted/30" },
-  review: { dot: "bg-trust-review", text: "text-trust-review", ring: "ring-trust-review/30" },
+  // "Community" is the default tier for a listed entry, not a warning: neutral ink,
+  // so amber stays reserved for limited trust and real install risk.
+  review: { dot: "bg-ink-subtle", text: "text-ink-muted", ring: "ring-border" },
   limited: { dot: "bg-trust-limited", text: "text-trust-limited", ring: "ring-trust-limited/30" },
   blocked: { dot: "bg-trust-blocked", text: "text-trust-blocked", ring: "ring-trust-blocked/30" },
 };
 
 const trustIcon: Record<TrustLevel, React.ElementType> = {
   trusted: ShieldCheck,
-  review: AlertTriangle,
+  review: Users,
   limited: ShieldAlert,
   blocked: OctagonX,
 };
