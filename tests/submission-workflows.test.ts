@@ -1001,17 +1001,15 @@ scriptBody: |-
     expect(source).toContain(
       '--force-with-lease="refs/heads/$BRANCH_NAME:$remote_branch_sha"',
     );
-    expect(source).toContain('--force-with-lease="refs/heads/$BRANCH_NAME:"');
-    expect(source).toContain("git push --force-with-lease");
+    expect(source).toContain("persist-credentials: false");
+    expect(source).toContain("credential.helper=!gh auth git-credential");
     expect(source).toContain("Create or update README refresh PR");
     expect(source).toContain(
       '--body-file "$RUNNER_TEMP/readme-refresh-body.md"',
     );
-    expect(source).toContain("actions: write");
-    expect(source).toContain("Trigger content validation for README PR");
-    expect(source).toContain(
-      'gh workflow run content-validation.yml --ref "$VALIDATION_REF"',
-    );
+    expect(source.match(/secrets\.RELEASE_PLEASE_TOKEN/g)).toHaveLength(2);
+    expect(source).not.toContain("actions: write");
+    expect(source).not.toContain("gh workflow run content-validation.yml");
     expect(source).toContain(".github/workflows/readme-refresh-pr.yml");
     expect(source).not.toContain("peter-evans/create-pull-request");
     expect(source).not.toContain("body: |");
