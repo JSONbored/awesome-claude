@@ -93,7 +93,8 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(CLIENT_SETUP_SNIPPETS(url)).toEqual(buildClientSetupSnippets(url));
   });
   it("uses the supplied endpoint in the native Codex command and TOML", () => {
-    const url = "https://preview.heyclau.de/api/mcp?feature=search&scope=readonly";
+    const url =
+      "https://preview.heyclau.de/api/mcp?feature=search&scope=readonly";
     expect(buildClientSetupSnippets(url).codex).toMatchObject({
       cli: ["codex", "mcp", "add", "heyclaude", "--url", url],
       configToml: `[mcp_servers.heyclaude]\nurl = "${url}"`,
