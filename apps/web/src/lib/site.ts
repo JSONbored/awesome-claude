@@ -44,14 +44,6 @@ export const siteConfig = {
   ),
   submissionBaseRef:
     publicEnv("VITE_SUBMISSION_BASE_REF") || publicEnv("NEXT_PUBLIC_SUBMISSION_BASE_REF") || "main",
-  polarFreeJobUrl: publicEnv("NEXT_PUBLIC_POLAR_FREE_JOB_URL") || "/jobs/post?tier=free",
-  polarJobBoardUrl: publicEnv("NEXT_PUBLIC_POLAR_JOB_BOARD_URL") || "/advertise",
-  polarFeaturedJobUrl: publicEnv("NEXT_PUBLIC_POLAR_FEATURED_JOB_URL") || "/advertise",
-  polarSponsoredJobUrl: publicEnv("NEXT_PUBLIC_POLAR_SPONSORED_JOB_URL") || "/advertise",
-  polarFeaturedJob90Url:
-    publicEnv("NEXT_PUBLIC_POLAR_FEATURED_JOB_90_URL") || "/jobs/post?tier=featured",
-  polarSponsoredJob90Url:
-    publicEnv("NEXT_PUBLIC_POLAR_SPONSORED_JOB_90_URL") || "/jobs/post?tier=sponsored",
   nav: [
     { href: "/browse", label: "Browse" },
     { href: "/best/agent-workflow-starter-kits", label: "Best" },
