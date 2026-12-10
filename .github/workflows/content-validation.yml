@@ -154,6 +154,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.ci == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -230,10 +231,8 @@ jobs:
           path: ~/.cache/trunk
           key: trunk-${{ runner.os }}-${{ hashFiles('.trunk/trunk.yaml') }}
 
-      - name: Install Trunk CLI
-        run: |
-          curl https://get.trunk.io -fsSL | bash -s -- -y
-          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
+      - name: Install Trunk CLI (pinned, SHA-256 checked)
+        uses: ./.github/actions/setup-trunk
 
       # Pull requests (content submissions included) are held to the lines they change; the weekly run checks every
       # file. osv-scanner reads osv-scanner.toml beside each lockfile.
@@ -255,7 +254,7 @@ jobs:
             echo "On your branch, run:"
             echo
             echo '```sh'
-            echo 'curl https://get.trunk.io -fsSL | bash  # once, installs trunk'
+            echo '# once: install trunk, https://docs.trunk.io/cli/install'
             echo 'trunk fmt                               # applies the formatting fixes'
             echo 'trunk check                             # lists what is left to fix by hand'
             echo '```'
@@ -264,7 +263,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           # trunk ends its output with a colour reset and no newline; a workflow command must start its own line.
           echo
-          echo "::error title=Trunk check failed::Run 'trunk fmt' on your branch, then 'trunk check' for what is left to fix by hand, and push (install trunk once with: curl https://get.trunk.io -fsSL | bash). The findings are in this step's log."
+          echo "::error title=Trunk check failed::Run 'trunk fmt' on your branch, then 'trunk check' for what is left to fix by hand, and push (install trunk once: https://docs.trunk.io/cli/install). The findings are in this step's log."
           exit 1
 
   validate-content-category:
@@ -285,6 +284,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -300,10 +300,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate ${{ matrix.category }} content schema
-        run: pnpm validate:content:strict -- --category "${{ matrix.category }}"
+        env:
+          CATEGORY: ${{ matrix.category }}
+        run: pnpm validate:content:strict -- --category "$CATEGORY"
 
       - name: Audit ${{ matrix.category }} content report
-        run: pnpm audit:content -- --category "${{ matrix.category }}"
+        env:
+          CATEGORY: ${{ matrix.category }}
+        run: pnpm audit:content -- --category "$CATEGORY"
 
   validate-content-policy:
     name: validate-content-policy
@@ -472,6 +476,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -557,6 +562,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.registry == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -721,6 +727,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -828,6 +835,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.mcp == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -899,6 +907,7 @@ jobs:
         if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup pnpm
@@ -952,16 +961,16 @@ jobs:
         working-directory: integrations/raycast
         run: npm run test:junit
 
-      - name: Install Trunk CLI
+      - name: Install Trunk Flaky Tests uploader (pinned, SHA-256 checked)
         if: ${{ needs.classify-pr.outputs.raycast == 'true' && env.TRUNK_API_TOKEN != '' && env.TRUNK_ORG_URL_SLUG != '' }}
-        run: |
-          curl https://get.trunk.io -fsSL | bash -s -- -y
-          echo "$HOME/.trunk/bin" >> "$GITHUB_PATH"
+        uses: ./.github/actions/setup-trunk
+        with:
+          tool: flakytests
 
       - name: Upload Raycast test results to Trunk
         if: ${{ needs.classify-pr.outputs.raycast == 'true' && always() && env.TRUNK_API_TOKEN != '' && env.TRUNK_ORG_URL_SLUG != '' }}
         continue-on-error: true
-        run: trunk flakytests upload --junit-paths "reports/junit/raycast.xml" --org-url-slug "$TRUNK_ORG_URL_SLUG" --token "$TRUNK_API_TOKEN"
+        run: trunk-analytics-cli upload --junit-paths "reports/junit/raycast.xml" --org-url-slug "$TRUNK_ORG_URL_SLUG" --token "$TRUNK_API_TOKEN"
 
       - name: Lint Raycast extension
         if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
@@ -991,6 +1000,8 @@ jobs:
       - name: Checkout
         if: ${{ needs.classify-pr.outputs.packages == 'true' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         if: ${{ needs.classify-pr.outputs.packages == 'true' }}
@@ -1064,9 +1075,11 @@ jobs:
 
       - name: Validate deployed artifact contract
         if: ${{ steps.preview-url.outputs.base-url != '' }}
+        env:
+          BASE_URL: ${{ steps.preview-url.outputs.base-url }}
         run: |
           deadline=$((SECONDS + 600))
-          until pnpm validate:deployment-artifacts -- --base-url "${{ steps.preview-url.outputs.base-url }}"; do
+          until pnpm validate:deployment-artifacts -- --base-url "$BASE_URL"; do
             if [ "$SECONDS" -ge "$deadline" ]; then
               echo "::error::Deployed preview did not satisfy the artifact contract before timeout."
               exit 1
