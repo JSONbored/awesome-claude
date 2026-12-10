@@ -54,7 +54,12 @@ runs:
         mkdir -p "$dir"
         curl -fsSL --retry 3 -o "$dir/download.tar.gz" "$url"
         echo "$sha256  $dir/download.tar.gz" | sha256sum -c -
-        tar -xzf "$dir/download.tar.gz" -C "$dir" "$binary"
+        # Each release archive holds only its binary (the CLI's as ./trunk), so unpack it whole.
+        tar -xzf "$dir/download.tar.gz" -C "$dir"
+        if [ ! -f "$dir/$binary" ]; then
+          echo "::error::$url held no $binary"
+          exit 1
+        fi
         rm "$dir/download.tar.gz"
         chmod +x "$dir/$binary"
         echo "$dir" >> "$GITHUB_PATH"
