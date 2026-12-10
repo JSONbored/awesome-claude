@@ -1,0 +1,154 @@
+---
+title: Knovum MCP Server
+slug: knovum-mcp-server
+category: mcp
+description: >-
+  Loopback-only MCP server built into Knovum, a local-first desktop knowledge
+  workspace, so a Claude client can search a Space, read passages that carry
+  their own citations, and write back through the app's own change sets when the
+  token allows it.
+cardDescription: Give Claude a local-first knowledge base where every passage comes back with a citation.
+seoTitle: Knovum MCP Server for Claude
+seoDescription: >-
+  Connect Claude Desktop or Claude Code to Knovum's embedded MCP server over
+  loopback Streamable HTTP to search notes, documents and recordings, read cited
+  passages, and write validated change sets back into a Space.
+author: madebyzan
+authorProfileUrl: "https://github.com/madebyzan"
+submittedBy: madebyzan
+submittedByUrl: "https://github.com/madebyzan"
+dateAdded: "2026-12-07"
+websiteUrl: "https://madebyzan.github.io/knovum/"
+repoUrl: "https://github.com/madebyzan/knovum"
+documentationUrl: "https://github.com/madebyzan/knovum#readme"
+installable: true
+installCommand: "brew tap madebyzan/knovum && brew install --cask madebyzan/knovum/knovum"
+usageSnippet: >-
+  Open a Space, switch the local gateway on in Knovum Settings, pair a client
+  with the short code, then paste the generated endpoint and bearer token into
+  your client config and restart it.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "knovum": {
+        "url": "http://127.0.0.1:47821/mcp",
+        "headers": {
+          "Authorization": "Bearer knv_gw_YOUR_TOKEN"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "knovum": {
+        "url": "http://127.0.0.1:47821/mcp",
+        "headers": {
+          "Authorization": "Bearer knv_gw_YOUR_TOKEN"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Knovum 0.5.0 or later on macOS 14+ or Windows 10 2004+ (x64). macOS has a Homebrew cask, Windows installs from the release page.
+  - The local gateway switched on in Knovum Settings, which is where the port, the pairing code and the token appear. Serving is opt-in, and with it off there is no listening socket.
+  - A Space with material in it. The agent reads whatever the token is allowed to reach, so an empty Space gives it nothing.
+  - A decision about scope, because a token with no Space allowlist can read every non-archived Space in the library.
+  - An MCP client that supports Streamable HTTP with an Authorization header. Claude Desktop and Claude Code both do.
+safetyNotes:
+  - The gateway binds to 127.0.0.1 and expects that host in the Host header, and it rejects every cross-origin request. A wrong Host or Origin is a 403, which is what blocks DNS rebinding from a browser.
+  - A token is 32 random bytes shown once and only its SHA-256 digest is stored, so the database holds no usable secret. Pairing uses an eight-character code, checked with a keyed HMAC rather than a string comparison, that expires in three minutes.
+  - Failed authentication and per-client request volume have separate rate limits that answer 429 with a Retry-After, and a single request body is capped at 8 MiB.
+  - Each token carries an access level. Read-only is the default, Capture may only add material, and invoke_space_action is offered only to a read-write token and only for create-node, update-node, commit-knowledge-changes and edit-space-structure.
+  - The tools offered to an external token are read paths plus those two write paths, and the read-only ones are annotated so a client can tell before calling. Changing a client's access level or allowlist cancels its cached session, and revoking it drops the token on the next request.
+  - Every POST and DELETE is written to a local audit log with the client name, the method, the Space id and the status code. Responses are not stored and the log keeps the last 500 entries.
+  - Writes go through the same validated change sets the app uses, so a rejected write leaves nothing behind and the client never opens the database or the source files.
+privacyNotes:
+  - Transcription (whisper.cpp with Silero VAD and pyannote speaker separation), OCR (PP-OCRv6) and indexing (Qwen3-Embedding-0.6B into an embedded LanceDB) run on the machine. There is no Knovum cloud service and no account.
+  - Model choice is yours. Pick a local model and the material stays on the device, pick a cloud provider and only the passages a question needs go to it.
+  - The audit log and the token records live in local application data beside the library, so nothing about an agent session leaves the machine.
+sourceUrls:
+  - "https://github.com/madebyzan/knovum"
+  - "https://github.com/madebyzan/knovum/releases/tag/v0.5.0"
+  - "https://github.com/madebyzan/homebrew-knovum/blob/main/Casks/knovum.rb"
+  - "https://madebyzan.github.io/knovum/"
+tags:
+  - mcp
+  - local-first
+  - knowledge-base
+  - notes
+  - desktop
+  - streamable-http
+  - on-device
+  - rag
+keywords:
+  - "local knowledge base MCP server"
+  - "on-device RAG for Claude"
+  - "cited retrieval over Streamable HTTP"
+  - "desktop knowledge workspace"
+---
+
+## What it does
+
+Knovum is a desktop knowledge workspace (MIT) where notes, web pages, PDFs, images, audio and video
+share one infinite canvas. While the app runs, it can serve the Model Context Protocol on
+`127.0.0.1`, so a Claude client works with that library instead of a folder of loose files.
+
+The server is built with rmcp over Streamable HTTP and is aimed at a local desktop agent rather than
+a remote client. There is no hosted endpoint to connect to and nothing to expose publicly.
+
+## Tools offered to a paired token
+
+| Group | Tools | What the client can do |
+| --- | --- | --- |
+| Read | `list_spaces`, `list_space_resources`, `search_knowledge`, `read_node`, `read_node_chunks`, `match_knowledge` | Hybrid semantic and keyword search in one Space or across the ones the token reaches, and every returned passage carries a cite id |
+| Discover | `list_space_actions`, `query_space_action` | Read an action's JSON Schema, then run the read-only ones such as `list-relations` and `list-provenance` |
+| Write | `capture_content` (Capture or higher), `invoke_space_action` (read-write only) | Add material, or change the canvas through the app's own change sets |
+
+`get_node_asset`, `get_run`, `control_run` and the skill tools belong to the agent that runs inside
+Knovum itself and are not offered to an externally paired token.
+
+## Setup
+
+1. Install Knovum and open a Space.
+2. In Settings, switch on the local gateway, choose an access level, and pair the client with the
+   short code. The settings page then shows the endpoint and the token.
+3. Merge that config into your client and restart it. Eight read tools show up on a read-only token,
+   and the two write tools appear once the token is allowed to write.
+
+```json
+{
+  "mcpServers": {
+    "knovum": {
+      "url": "http://127.0.0.1:47821/mcp",
+      "headers": {
+        "Authorization": "Bearer knv_gw_YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## Why it is worth a look
+
+Retrieval tools usually hand back a chunk of text and leave you guessing where it came from. Knovum
+attaches a cite id to each passage, so an agent can point at the page, paragraph or video timestamp
+behind a claim, and a citation is flagged stale when its source file changes, which stops an answer
+from quoting a document that no longer says it. The read paths are cheap enough to call repeatedly,
+and the write path is the same one the app uses, so nothing arrives on the canvas half applied.
+
+## Duplicate Check
+
+Nothing under `content/mcp/` covers Knovum. The nearest entries solve adjacent problems —
+`basic-memory-mcp-server` keeps a Markdown knowledge base, `chunkhound-mcp-server` indexes code
+repositories with tree-sitter, and `cyanheads-obsidian-mcp-server` exposes an existing Obsidian vault.
+What is not listed here is a desktop workspace where audio, video, PDFs and images enter the same
+Space and the transcription, OCR and embedding run on the machine, so the citations point at a video
+timestamp or a scan as easily as at a paragraph.
+
+## Disclosure
+
+I wrote Knovum, so this is a self-submission. The app is MIT licensed, free, has no paid tier, and the
+links above go to the source repository and the project page without referral or tracking parameters.
