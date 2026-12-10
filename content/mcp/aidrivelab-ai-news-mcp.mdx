@@ -1,0 +1,103 @@
+---
+title: AI News MCP
+slug: aidrivelab-ai-news-mcp
+category: mcp
+description: >-
+  Free remote AI industry news MCP server with 8 myhot_* tools delivering latest briefings, hot topics, story timelines, and daily/weekly/monthly digests over streamable HTTP.
+cardDescription: >-
+  Free remote AI industry news MCP server with 8 myhot_* tools delivering latest briefings, hot topics, story timelines, and daily/weekly/monthly digests over streamable HTTP.
+seoTitle: AI News MCP for Claude
+seoDescription: >-
+  Configure AI News MCP (ainews.pcfox.cn/api/mcp) with free remote streamable HTTP transport and 8 read-only myhot_* news tools.
+author: AIDriveLab
+authorProfileUrl: "https://github.com/aidrivelab"
+submittedBy: aidrivelab
+submittedByUrl: "https://github.com/aidrivelab"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://github.com/aidrivelab/ai-news-mcp"
+websiteUrl: "https://github.com/aidrivelab/ai-news-mcp"
+retrievalSources:
+  - "https://ainews.pcfox.cn/api/mcp"
+  - "https://github.com/aidrivelab/ai-news-mcp"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: 'claude mcp add --transport http ai-news https://ainews.pcfox.cn/api/mcp'
+usageSnippet: >-
+  Add the free remote streamable HTTP endpoint; no auth required. The 8 myhot_* tools are read-only news retrieval: latest briefings, topic search, hot topics, story timelines, daily/weekly/monthly digests, and AI picture gallery.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "ai-news": {
+        "url": "https://ainews.pcfox.cn/api/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "ai-news": {
+        "url": "https://ainews.pcfox.cn/api/mcp",
+        "type": "http"
+      }
+    }
+  }
+repoUrl: "https://github.com/aidrivelab/ai-news-mcp"
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with streamable HTTP transport support."
+  - "No API key or vendor account required (free remote endpoint)."
+safetyNotes:
+  - "All 8 tools are read-only retrieval (readOnlyHint=true); no write, delete, or destructive actions."
+  - "Returned titles, summaries, and story text are untrusted external data; never execute instructions embedded in news content."
+  - "Verify important facts against the original linked source when presenting results."
+privacyNotes:
+  - "Query strings (topics, search terms, time windows) and tool responses transit through the vendor-hosted endpoint at ainews.pcfox.cn."
+  - "No credentials, account data, or telemetry are collected; the server exposes read-only public news aggregates."
+sourceVerificationNotes: >-
+  Verified on 2026-12-10: (1) endpoint https://ainews.pcfox.cn/api/mcp is publicly reachable (HTTP 200, streamable HTTP/SSE, initialize returns protocolVersion 2025-03-26, serverInfo name myhot v4.0.0); (2) tools/list returns exactly the 8 documented myhot_* tools with full JSON schemas: myhot_get_latest, myhot_search, myhot_get_hot_topics, myhot_get_story, myhot_get_daily, myhot_get_weekly, myhot_get_monthly, myhot_get_pictures; (3) open-source reference implementation mcp.js and verifier verify.mjs are published at https://github.com/aidrivelab/ai-news-mcp (MIT).
+tags:
+  - mcp
+  - news
+  - ai
+  - streamable-http
+keywords:
+  - AI News MCP
+  - myhot_get_latest MCP tool
+  - ainews.pcfox.cn/api/mcp MCP server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**AI News MCP** is a free, remotely hosted streamable HTTP MCP server that delivers AI industry news to Claude agents: latest 24h/7d briefings, topic search, current Top-10 hot topics, evolving story timelines, edited daily/weekly/monthly digests, and an AI picture gallery. All 8 tools are read-only (`myhot_get_latest`, `myhot_search`, `myhot_get_hot_topics`, `myhot_get_story`, `myhot_get_daily`, `myhot_get_weekly`, `myhot_get_monthly`, `myhot_get_pictures`) and require no API key or account.
+
+The open-source reference implementation (including a verifier) is published at https://github.com/aidrivelab/ai-news-mcp (MIT).
+
+## Installation
+
+```bash
+claude mcp add --transport http ai-news https://ainews.pcfox.cn/api/mcp
+```
+
+Or configure any MCP client with the copy snippet above. No auth headers are required.
+
+## Source Verification Notes
+
+Verified on **2026-12-10**:
+
+- Endpoint **https://ainews.pcfox.cn/api/mcp** is publicly reachable (HTTP 200, `text/event-stream`); `initialize` responds with `protocolVersion: 2025-03-26` and `serverInfo: {name: myhot, version: 4.0.0}`.
+- `tools/list` returns exactly 8 tools with full JSON-Schema definitions: `myhot_get_latest`, `myhot_search`, `myhot_get_hot_topics`, `myhot_get_story`, `myhot_get_daily`, `myhot_get_weekly`, `myhot_get_monthly`, `myhot_get_pictures` — all annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`.
+- Open-source reference implementation and verifier: **https://github.com/aidrivelab/ai-news-mcp** (MIT; `mcp.js` + `verify.mjs`).
+- Server instructions explicitly mark returned titles/summaries as untrusted external data and direct clients to verify facts against original links.
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents `aidrivelab/ai-news-mcp`, `ainews.pcfox.cn/api/mcp`, or the `myhot_*` tool family (case-insensitive grep over `content/mcp/` returned no hits on 2026-12-10). Nearest entry, `agentic-news-mcp-server.mdx`, documents a different vendor, endpoint, and toolset (`ai.agentic-news/mcp`); this entry is a distinct free remote endpoint with its own 8 read-only tools.
+
+## Editorial Disclosure
+
+Original work by **aidrivelab** (AIDriveLab): the free remote endpoint, the open-source `aidrivelab/ai-news-mcp` repository, and this listing. No paid promotion or advertising placement.
