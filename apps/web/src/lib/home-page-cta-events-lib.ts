@@ -9,7 +9,14 @@ export const HOME_PAGE_SURFACE = "home-page";
 
 export type HomeHeroCtaId = "browse-all" | "setup-mcp" | "best";
 export type HomeTrustStatId =
-  "trusted" | "source-backed" | "reviewed" | "live-signals" | "categories";
+  | "resources"
+  | "trusted"
+  | "source-backed"
+  | "safety-notes"
+  | "privacy-notes"
+  | "reviewed"
+  | "live-signals"
+  | "categories";
 export type HomeCompareRailCtaId = "open-compare" | "build-comparison";
 export type HomeContributeCtaId = "submit" | "claim" | "api-docs";
 
@@ -208,6 +215,12 @@ export function homeTrustStatDestination(statId: string): HomeTrustStatDestinati
       return { to: "/browse", search: { source: "source-backed" } };
     case "reviewed":
       return { to: "/browse", search: { signal: "reviewed" } };
+    case "safety-notes":
+      return { to: "/browse", search: { signal: "safety-notes" } };
+    case "privacy-notes":
+      return { to: "/browse", search: { signal: "privacy-notes" } };
+    case "resources":
+      return { to: "/browse" };
     case "live-signals":
       return { to: "/trending" };
     case "categories":

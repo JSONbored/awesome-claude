@@ -42,7 +42,7 @@ export function HeroStatusRow({
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-trust-trusted/60" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-trust-trusted" />
         </span>
-        Indexed {indexedLabel} · {resourceCount} resources · {reviewedCount} reviewed
+        Indexed {indexedLabel} · {resourceCount} resources
       </span>
       {mcpDestination?.to === "/integrations/$slug" ? (
         <Link
