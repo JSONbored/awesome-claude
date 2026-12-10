@@ -20,7 +20,8 @@ export type EntryQuickLink = {
 };
 
 export function entryReadinessRows(entry: Entry): EntryReadinessRow[] {
-  return [
+  const hasPrivacy = Boolean(entry.privacyNotes || entry.privacyNotesList?.length);
+  const rows: EntryReadinessRow[] = [
     {
       id: "trust",
       label: "Trust",
@@ -43,13 +44,24 @@ export function entryReadinessRows(entry: Entry): EntryReadinessRow[] {
       scrollTargetId: "safety",
     },
     {
-      id: "reviewed",
-      label: "Reviewed",
-      value: entry.reviewed ? "Yes" : "No",
-      ok: Boolean(entry.reviewed),
-      scrollTargetId: "about",
+      id: "privacy",
+      label: "Privacy notes",
+      value: hasPrivacy ? "Present" : "Missing",
+      ok: hasPrivacy,
+      scrollTargetId: "privacy",
     },
   ];
+  // Shown only when true: a "Reviewed: No" on nearly every entry reads as a failed check.
+  if (entry.reviewed) {
+    rows.push({
+      id: "reviewed",
+      label: "Reviewed",
+      value: "Yes",
+      ok: true,
+      scrollTargetId: "about",
+    });
+  }
+  return rows;
 }
 
 export function entryQuickLinks(entry: Entry): EntryQuickLink[] {

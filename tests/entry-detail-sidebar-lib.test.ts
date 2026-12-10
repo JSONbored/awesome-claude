@@ -71,11 +71,11 @@ describe("entry-detail-sidebar-lib", () => {
         scrollTargetId: "safety",
       },
       {
-        id: "reviewed",
-        label: "Reviewed",
-        value: "No",
+        id: "privacy",
+        label: "Privacy notes",
+        value: "Missing",
         ok: false,
-        scrollTargetId: "about",
+        scrollTargetId: "privacy",
       },
     ]);
   });

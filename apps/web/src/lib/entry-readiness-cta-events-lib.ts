@@ -7,7 +7,7 @@
 
 export const ENTRY_READINESS_SURFACE = "detail-rail";
 
-export type EntryReadinessRowId = "trust" | "source" | "safety" | "reviewed";
+export type EntryReadinessRowId = "trust" | "source" | "safety" | "privacy" | "reviewed";
 
 export function entryReadinessEntryKey(category: string, slug: string): string {
   return `${category}/${slug}`;
