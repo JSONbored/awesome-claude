@@ -16,24 +16,25 @@ author: invideo
 authorProfileUrl: "https://invideo.io/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://invideo.io/ai/mcp"
-downloadUrl: /downloads/mcp/invideo-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status invideo
-usageSnippet: claude mcp list && claude mcp status invideo
+installCommand: >-
+  claude mcp add --transport http invideo https://mcp.invideo.io/mcp
+usageSnippet: claude mcp get invideo
 copySnippet: |-
   {
-    "invideo": {
-      "url": "https://mcp.invideo.io/sse",
-      "transport": "sse"
+    "mcpServers": {
+      "invideo": {
+        "type": "http",
+        "url": "https://mcp.invideo.io/mcp"
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "invideo": {
-        "url": "https://mcp.invideo.io/sse",
-        "type": "sse"
+        "type": "http",
+        "url": "https://mcp.invideo.io/mcp"
       }
     }
   }
@@ -41,10 +42,8 @@ estimatedSetupTime: 3 minutes
 difficulty: beginner
 prerequisites:
   - "Invideo account (sign up at https://invideo.io if needed)"
-  - >-
-    Invideo API key or OAuth credentials - get from Invideo account settings or
-    Developer Hub
-  - "HTTP/SSE transport support (remote MCP server at https://mcp.invideo.io/sse)"
+  - Sign in to your invideo account through the MCP client's OAuth flow.
+  - "Streamable HTTP transport support (remote MCP server at https://mcp.invideo.io/mcp)"
   - Internet connection (remote Invideo API access required)
   - >-
     Understanding of video rendering/processing times (varies by video length,
@@ -116,26 +115,22 @@ Transform your content creation workflow by connecting Claude to Invideo's AI-po
 
 ### Claude Code
 
-1. Get your Invideo API key from account settings or set up OAuth credentials (if using OAuth)
-2. claude mcp add --transport sse invideo https://mcp.invideo.io/sse
-3. Add INVideo_API_KEY to your environment or configuration if using API key authentication
-4. Verify installation: claude mcp list
-5. Test connection: claude mcp status invideo
+```bash
+claude mcp add --transport http invideo https://mcp.invideo.io/mcp
+```
+
+Open `/mcp`, select `invideo`, and sign in to your invideo account.
 
 ### Claude Desktop
 
-1. Get your Invideo API key from account settings or set up OAuth credentials (if using OAuth)
-2. Open your Claude Desktop configuration file (see configPath below)
-3. Add the Invideo server configuration with SSE transport pointing to https://mcp.invideo.io/sse
-4. Add INVideo_API_KEY to environment variables in configuration if using API key authentication
-5. Restart Claude Desktop
-6. Authenticate with your Invideo account when prompted (if using OAuth)
+Open **Settings → Connectors** and add a custom connector with
+`https://mcp.invideo.io/mcp`. Sign in when prompted.
 
 ## Requirements
 
 - Invideo account (sign up at https://invideo.io if needed)
-- Invideo API key or OAuth credentials - get from Invideo account settings or Developer Hub
-- HTTP/SSE transport support (remote MCP server at https://mcp.invideo.io/sse)
+- An MCP client that supports OAuth sign-in
+- Streamable HTTP transport support (remote MCP server at https://mcp.invideo.io/mcp)
 - Internet connection (remote Invideo API access required)
 - Understanding of video rendering/processing times (varies by video length, quality, and account tier)
 - Understanding of storage limits (varies by account tier - check account settings for current limits)
@@ -148,9 +143,11 @@ Transform your content creation workflow by connecting Claude to Invideo's AI-po
 
 ```json
 {
-  "invideo": {
-    "url": "https://mcp.invideo.io/sse",
-    "transport": "sse"
+  "mcpServers": {
+    "invideo": {
+      "type": "http",
+      "url": "https://mcp.invideo.io/mcp"
+    }
   }
 }
 ```
@@ -209,12 +206,11 @@ const video = await invideo.videos.create({
 
 ## Security
 
-- OAuth authentication or API key for secure account access
+- OAuth sign-in for account access
 - Respect copyright for media assets (use licensed or royalty-free content)
 - Monitor storage usage limits to avoid service disruption
 - Check export quota restrictions based on account tier
 - Verify media file sources and licensing before use in videos
-- InVideo API keys and access tokens must be securely stored and never exposed in client-side code or public repositories - use environment variables and secure credential management
 - InVideo OAuth access tokens should be used for third-party integrations to ensure proper access control, token lifecycle management, and automatic token refresh
 - InVideo video IDs and project identifiers may expose content structure and media assets - ensure InVideo resource identifiers are kept private and not shared in public configurations
 - Rate limiting and API quota management are critical for InVideo MCP servers - implement proper rate limit handling, retry logic, and quota monitoring to prevent service disruption
@@ -224,7 +220,7 @@ const video = await invideo.videos.create({
 
 ### Authentication error: could not authenticate user
 
-Verify OAuth credentials are valid in Invideo account settings. For API key authentication, ensure the key is copied correctly and hasn't expired. Check username and password are correct if using basic auth. Ensure account isn't locked or suspended. Re-authenticate if needed or regenerate API key from account settings.
+Reconnect the server and sign in with the invideo account you intend to use. Check that the connector URL is `https://mcp.invideo.io/mcp`.
 
 ### Video export or rendering queue taking too long
 
@@ -237,10 +233,6 @@ Check storage usage in Invideo account settings. Delete unused videos, templates
 ### Unsupported media format error on upload
 
 Verify media files are in supported formats: MP4, MOV for video; JPG, PNG, WEBP for images. Audio formats typically include MP3, WAV. Convert unsupported formats using video converter tools before uploading. Check file isn't corrupted and file size doesn't exceed account tier limits. Review Invideo documentation for complete list of supported formats.
-
-### InVideo MCP server authentication errors with API keys
-
-Verify API key is valid and not expired. Check API key permissions match required operations. Ensure API key format is correct (Bearer token in Authorization header). For OAuth integrations, verify token refresh logic is working correctly.
 
 ### InVideo rate limit errors when processing multiple video requests
 

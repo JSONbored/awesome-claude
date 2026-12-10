@@ -19,42 +19,39 @@ authorProfileUrl: "https://github.com/saseq"
 dateAdded: "2025-09-20"
 repoUrl: "https://github.com/saseq/discord-mcp"
 documentationUrl: "https://github.com/saseq/discord-mcp"
-downloadUrl: /downloads/mcp/discord-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
-  npx -y @smithery/cli@latest install @SaseQ/discord-mcp --client claude &&
-  claude mcp list
-usageSnippet: >-
-  npx -y @smithery/cli@latest install @SaseQ/discord-mcp --client claude &&
-  claude mcp list
+  claude mcp add discord-mcp --env "DISCORD_TOKEN=$DISCORD_TOKEN" --
+  java -jar /absolute/path/to/discord-mcp-1.0.0.jar
+usageSnippet: "Ask Claude to list the channels available to your configured Discord bot."
 copySnippet: |-
   {
-    "discord-mcp": {
-      "env": {
-        "DISCORD_TOKEN": "${DISCORD_TOKEN}",
-        "DISCORD_GUILD_ID": "${DISCORD_GUILD_ID}"
-      },
-      "args": [
-        "-jar",
-        "/absolute/path/to/discord-mcp-0.0.1-SNAPSHOT.jar"
-      ],
-      "command": "java"
+    "mcpServers": {
+      "discord-mcp": {
+        "command": "java",
+        "args": [
+          "-jar",
+          "/absolute/path/to/discord-mcp-1.0.0.jar"
+        ],
+        "env": {
+          "DISCORD_TOKEN": "YOUR_DISCORD_BOT_TOKEN"
+        }
+      }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "discord-mcp": {
-      "env": {
-        "DISCORD_TOKEN": "${DISCORD_TOKEN}",
-        "DISCORD_GUILD_ID": "${DISCORD_GUILD_ID}"
-      },
-      "args": [
-        "-jar",
-        "/absolute/path/to/discord-mcp-0.0.1-SNAPSHOT.jar"
-      ],
-      "command": "java"
+    "mcpServers": {
+      "discord-mcp": {
+        "command": "java",
+        "args": [
+          "-jar",
+          "/absolute/path/to/discord-mcp-1.0.0.jar"
+        ],
+        "env": {
+          "DISCORD_TOKEN": "YOUR_DISCORD_BOT_TOKEN"
+        }
+      }
     }
   }
 estimatedSetupTime: 3 minutes
@@ -68,8 +65,7 @@ prerequisites:
   - >-
     Discord Guild ID (optional, for default server targeting - found in Discord
     server settings)
-  - Java JDK 11 or higher installed (run java -version to verify)
-  - Node.js and npm/npx available for running Smithery CLI installation
+  - Java 17 or newer and the discord-mcp-1.0.0.jar from the upstream release.
   - >-
     Internet connection for accessing Discord API (https://discord.com/api
     endpoints)
@@ -128,19 +124,26 @@ Enable your AI assistants to seamlessly interact with Discord servers through co
 
 ## Installation
 
+Download `discord-mcp-1.0.0.jar` from the upstream release. Set up a Discord
+bot and add it to the server with the permissions needed for your workflow.
+[Discord MCP v1.0.0](https://github.com/SaseQ/discord-mcp/releases/tag/v1.0.0)
+
 ### Claude Code
 
-1. Run: npx -y @smithery/cli@latest install @SaseQ/discord-mcp --client claude
-2. Verify installation: claude mcp list
-3. Test connection: claude mcp status discord
+Set `DISCORD_TOKEN` in your shell and replace the example JAR path with its
+actual absolute path.
+
+```bash
+claude mcp add discord-mcp --env "DISCORD_TOKEN=$DISCORD_TOKEN" -- \
+  java -jar /absolute/path/to/discord-mcp-1.0.0.jar
+claude mcp list
+```
 
 ### Claude Desktop
 
-1. Install via Smithery CLI: npx -y @smithery/cli@latest install @SaseQ/discord-mcp --client claude
-2. Create a Discord bot application
-3. Get your Discord bot token
-4. Configure the MCP server with your bot token
-5. Restart Claude Desktop
+Add the configuration below to your MCP client configuration. Replace the JAR
+path and token placeholder, then restart Claude Desktop. Add `DISCORD_GUILD_ID`
+to `env` if you want to set a default Discord server.
 
 ## Requirements
 
@@ -148,8 +151,7 @@ Enable your AI assistants to seamlessly interact with Discord servers through co
 - Discord bot application created in Discord Developer Portal
 - Discord bot token (obtained from Discord Developer Portal - Bot section)
 - Discord Guild ID (optional, for default server targeting - found in Discord server settings)
-- Java JDK 11 or higher installed (run java -version to verify)
-- Node.js and npm/npx available for running Smithery CLI installation
+- Java 17 or newer and the Discord MCP release JAR
 - Internet connection for accessing Discord API (https://discord.com/api endpoints)
 - Claude Desktop 0.7.0+ or Claude Code with MCP support
 - Rate limit awareness: 50 requests per second (most endpoints), implement request queuing (4 requests per 100ms = 40/second)
@@ -159,13 +161,17 @@ Enable your AI assistants to seamlessly interact with Discord servers through co
 
 ```json
 {
-  "discord-mcp": {
-    "env": {
-      "DISCORD_TOKEN": "${DISCORD_TOKEN}",
-      "DISCORD_GUILD_ID": "${DISCORD_GUILD_ID}"
-    },
-    "args": ["-jar", "/absolute/path/to/discord-mcp-0.0.1-SNAPSHOT.jar"],
-    "command": "java"
+  "mcpServers": {
+    "discord-mcp": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/absolute/path/to/discord-mcp-1.0.0.jar"
+      ],
+      "env": {
+        "DISCORD_TOKEN": "YOUR_DISCORD_BOT_TOKEN"
+      }
+    }
   }
 }
 ```

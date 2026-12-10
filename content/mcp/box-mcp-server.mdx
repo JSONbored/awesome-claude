@@ -16,11 +16,10 @@ dateAdded: "2025-09-18"
 documentationUrl: "https://developer.box.com/guides/box-mcp/setup"
 retrievalSources:
   - "https://developer.box.com/guides/box-mcp/setup"
-downloadUrl: /downloads/mcp/box-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status box
-usageSnippet: claude mcp list && claude mcp status box
+installCommand: >-
+  claude mcp add --transport http box https://mcp.box.com/
+usageSnippet: claude mcp get box
 copySnippet: |-
   {
     "box": {
@@ -111,7 +110,7 @@ Connect Claude to Box for enterprise content management and document automation.
 
 1. claude mcp add --transport http box https://mcp.box.com/
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status box
+3. Test connection: claude mcp get box
 
 ### Claude Desktop
 

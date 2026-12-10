@@ -21,8 +21,6 @@ documentationUrl: >-
   https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/
 retrievalSources:
   - "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/"
-downloadUrl: /downloads/mcp/cloudflare-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add cloudflare --env CLOUDFLARE_API_TOKEN=YOUR_TOKEN --env
@@ -137,7 +135,7 @@ Manage Cloudflare services and configurations through Claude for comprehensive i
 
 1. claude mcp add cloudflare --env CLOUDFLARE_API_TOKEN=YOUR_TOKEN --env CLOUDFLARE_ACCOUNT_ID=YOUR_ACCOUNT_ID
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status cloudflare
+3. Test connection: claude mcp get cloudflare
 
 ### Claude Desktop
 

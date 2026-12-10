@@ -20,8 +20,6 @@ retrievalSources:
   - "https://docs.socket.dev/"
   - "https://docs.npmjs.com/cli/v10/commands/npm-audit"
   - "https://docs.snyk.io/"
-downloadUrl: /downloads/mcp/socket-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http socket https://mcp.socket.dev/ && claude mcp
@@ -128,7 +126,7 @@ Use Socket for pre-install/supply-chain risk review of new or updated packages; 
 
 1. Run: claude mcp add --transport http socket https://mcp.socket.dev/
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status socket
+3. Test connection: claude mcp get socket
 4. Authenticate with your Socket account (OAuth flow)
 5. Grant required permissions for dependency scanning
 

@@ -16,8 +16,6 @@ author: Sentry
 authorProfileUrl: "https://sentry.io/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://docs.sentry.io/product/sentry-mcp/"
-downloadUrl: /downloads/mcp/sentry-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http sentry https://mcp.sentry.dev/mcp && claude
@@ -110,7 +108,7 @@ Connect Claude to Sentry for comprehensive error monitoring, debugging, and appl
 
 1. Run: claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status sentry
+3. Test connection: claude mcp get sentry
 4. Authenticate with your Sentry account (OAuth flow)
 5. Grant required permissions (org:read, project:read)
 

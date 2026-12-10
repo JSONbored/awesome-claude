@@ -16,11 +16,10 @@ author: Notion
 authorProfileUrl: "https://www.notion.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://developers.notion.com/guides/mcp/overview"
-downloadUrl: /downloads/mcp/notion-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status notion
-usageSnippet: claude mcp list && claude mcp status notion
+installCommand: >-
+  claude mcp add --transport http notion https://mcp.notion.com/mcp
+usageSnippet: claude mcp get notion
 copySnippet: |-
   {
     "notion": {
@@ -123,7 +122,7 @@ Streamline your documentation and knowledge management by connecting Claude to N
 3. claude mcp add --transport http notion https://mcp.notion.com/mcp
 4. Authenticate via OAuth when prompted (authorize integration in Notion)
 5. Verify installation: claude mcp list
-6. Test connection: claude mcp status notion
+6. Test connection: claude mcp get notion
 7. Share a page/database with your integration in Notion to verify access
 
 ### Claude Desktop

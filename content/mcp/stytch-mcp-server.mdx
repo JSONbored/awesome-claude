@@ -16,8 +16,6 @@ author: Stytch
 authorProfileUrl: "https://stytch.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://stytch.com/docs/resources/workspace-management/stytch-mcp-server"
-downloadUrl: /downloads/mcp/stytch-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http stytch http://mcp.stytch.dev/mcp && claude mcp
@@ -125,7 +123,7 @@ Manage Stytch authentication configurations and workspace settings for identity 
 
 1. Run: claude mcp add --transport http stytch http://mcp.stytch.dev/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status stytch
+3. Test connection: claude mcp get stytch
 4. Configure your Stytch project_id and secret (from Dashboard API Keys section)
 5. Authenticate with your Stytch account
 

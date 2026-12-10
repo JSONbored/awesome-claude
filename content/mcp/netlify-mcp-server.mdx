@@ -18,15 +18,14 @@ retrievalSources:
   - "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/"
   - "https://vercel.com/docs/mcp/vercel-mcp"
   - "https://developers.cloudflare.com/agents/model-context-protocol/"
-downloadUrl: /downloads/mcp/netlify-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status netlify
-usageSnippet: claude mcp list && claude mcp status netlify
+installCommand: >-
+  claude mcp add --transport http netlify https://mcp.netlify.com/mcp
+usageSnippet: claude mcp get netlify
 copySnippet: |-
   {
     "netlify": {
-      "url": "https://netlify-mcp.netlify.app/mcp",
+      "url": "https://mcp.netlify.com/mcp",
       "transport": "http"
     }
   }
@@ -34,7 +33,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "netlify": {
-        "url": "https://netlify-mcp.netlify.app/mcp",
+        "url": "https://mcp.netlify.com/mcp",
         "type": "http"
       }
     }
@@ -48,7 +47,7 @@ prerequisites:
     Applications > Personal access tokens)
   - >-
     HTTP transport support (remote MCP server at
-    https://netlify-mcp.netlify.app/mcp)
+    https://mcp.netlify.com/mcp)
   - Internet connection (remote Netlify API access required)
   - >-
     Understanding of Netlify API rate limits (500 requests/minute general, 3
@@ -132,17 +131,17 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 ### Claude Code
 
 1. Get your Personal Access Token from Netlify (Applications > Personal access tokens)
-2. claude mcp add --transport http netlify https://netlify-mcp.netlify.app/mcp
+2. claude mcp add --transport http netlify https://mcp.netlify.com/mcp
 3. Authenticate with your PAT when prompted (or configure in environment)
 4. Verify installation: claude mcp list
-5. Test connection: claude mcp status netlify
+5. Test connection: claude mcp get netlify
 6. Verify access: Ask Claude to list your sites
 
 ### Claude Desktop
 
 1. Get your Personal Access Token from Netlify (Applications > Personal access tokens)
 2. Open Claude Desktop configuration file (see configPath below)
-3. Add the Netlify server configuration with HTTP transport pointing to https://netlify-mcp.netlify.app/mcp
+3. Add the Netlify server configuration with HTTP transport pointing to https://mcp.netlify.com/mcp
 4. Add PAT to environment variables or configuration
 5. Restart Claude Desktop
 6. Authenticate with your Netlify account when prompted
@@ -152,7 +151,7 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 
 - Netlify account (free, Personal, or Pro plan)
 - Personal Access Token (PAT) or OAuth2 credentials (generate from Applications > Personal access tokens)
-- HTTP transport support (remote MCP server at https://netlify-mcp.netlify.app/mcp)
+- HTTP transport support (remote MCP server at https://mcp.netlify.com/mcp)
 - Internet connection (remote Netlify API access required)
 - Understanding of Netlify API rate limits (500 requests/minute general, 3 deployments/minute, 100 deployments/day)
 - Understanding of build capacity limits (concurrent builds: Free=1, Personal=1+, Pro=3+)
@@ -166,7 +165,7 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 ```json
 {
   "netlify": {
-    "url": "https://netlify-mcp.netlify.app/mcp",
+    "url": "https://mcp.netlify.com/mcp",
     "transport": "http"
   }
 }
@@ -247,7 +246,7 @@ Netlify API limit: 500 requests/minute for general operations, 3 deployments/min
 
 ### OAuth authentication fails or permissions denied
 
-Re-authenticate at https://netlify-mcp.netlify.app/mcp. Verify Personal Access Token is correctly configured (Authorization: Bearer <TOKEN>). Generate new PAT from Applications > Personal access tokens if expired. Verify account has team member role with deploy permissions. Check site access settings allow API operations. For OAuth2, ensure client key and secret are valid.
+Re-authenticate at https://mcp.netlify.com/mcp. Verify Personal Access Token is correctly configured (Authorization: Bearer <TOKEN>). Generate new PAT from Applications > Personal access tokens if expired. Verify account has team member role with deploy permissions. Check site access settings allow API operations. For OAuth2, ensure client key and secret are valid.
 
 ### Environment variable not available during build
 

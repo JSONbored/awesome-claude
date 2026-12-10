@@ -16,11 +16,10 @@ author: HubSpot
 authorProfileUrl: "https://www.hubspot.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://developers.hubspot.com/ai-tools/mcp"
-downloadUrl: /downloads/mcp/hubspot-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status hubspot
-usageSnippet: claude mcp list && claude mcp status hubspot
+installCommand: >-
+  claude mcp add --transport http hubspot https://mcp.hubspot.com/anthropic
+usageSnippet: claude mcp get hubspot
 copySnippet: |-
   {
     "hubspot": {
@@ -113,7 +112,7 @@ Seamlessly connect Claude to your HubSpot CRM to manage contacts, companies, and
 1. claude mcp add --transport http hubspot https://mcp.hubspot.com/anthropic
 2. Authenticate with your HubSpot account when prompted (OAuth flow)
 3. Verify installation: claude mcp list
-4. Test connection: claude mcp status hubspot
+4. Test connection: claude mcp get hubspot
 
 ### Claude Desktop
 

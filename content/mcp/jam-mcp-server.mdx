@@ -20,11 +20,10 @@ author: Jam
 authorProfileUrl: "https://jam.dev/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://jam.dev/docs/jam-mcp"
-downloadUrl: /downloads/mcp/jam-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status jam
-usageSnippet: claude mcp list && claude mcp status jam
+installCommand: >-
+  claude mcp add --transport http jam https://mcp.jam.dev/mcp
+usageSnippet: claude mcp get jam
 copySnippet: |-
   {
     "jam": {
@@ -124,7 +123,7 @@ Accelerate your debugging workflow by connecting Claude to Jam's bug recording p
 2. claude mcp add --transport http jam https://mcp.jam.dev/mcp
 3. Add JAM_API_TOKEN to your environment or configuration
 4. Verify installation: claude mcp list
-5. Test connection: claude mcp status jam
+5. Test connection: claude mcp get jam
 
 ### Claude Desktop
 

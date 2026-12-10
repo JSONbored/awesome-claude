@@ -21,8 +21,6 @@ documentationUrl: "https://docs.docker.com/ai/mcp-catalog-and-toolkit/"
 retrievalSources:
   - "https://docs.docker.com/ai/mcp-catalog-and-toolkit/"
   - "https://docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit/"
-downloadUrl: /downloads/mcp/docker-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: docker mcp client connect claude-code && claude mcp list
 usageSnippet: docker mcp client connect claude-code && claude mcp list
@@ -135,7 +133,7 @@ Connect Claude to Docker through the **Docker MCP Catalog & Toolkit**. Rather th
 1. Enable the MCP Toolkit in Docker Desktop (Settings > Beta features > MCP Toolkit)
 2. Connect the client: `docker mcp client connect claude-code` (or add it manually: `claude mcp add MCP_DOCKER -- docker mcp gateway run`)
 3. Verify installation: `claude mcp list`
-4. Test connection: `claude mcp status MCP_DOCKER`
+4. Test connection: `claude mcp get MCP_DOCKER`
 
 ### Claude Desktop
 

@@ -265,28 +265,38 @@ function copyFileIfChanged(sourcePath, destPath) {
   return true;
 }
 
-ensureDir(generatedDir);
-ensureDir(publicDataDir);
-ensureDir(skillsDownloadsDir);
-ensureDir(mcpDownloadsDir);
-
-for (const fileName of fs.readdirSync(path.join(contentRoot, "skills"))) {
-  if (!fileName.endsWith(".zip")) continue;
-  copyFileIfChanged(
-    path.join(contentRoot, "skills", fileName),
-    path.join(skillsDownloadsDir, fileName),
+function syncDownloadPackages(category, extension, downloadsDir) {
+  const sourceDir = path.join(contentRoot, category);
+  const sourceNames = new Set(
+    fs
+      .readdirSync(sourceDir)
+      .filter((fileName) => fileName.endsWith(extension)),
   );
-}
+  ensureDir(downloadsDir);
 
-for (const fileName of fs.readdirSync(path.join(contentRoot, "mcp"))) {
-  if (!fileName.endsWith(".mcpb")) continue;
-  copyFileIfChanged(
-    path.join(contentRoot, "mcp", fileName),
-    path.join(mcpDownloadsDir, fileName),
-  );
+  for (const fileName of sourceNames) {
+    copyFileIfChanged(
+      path.join(sourceDir, fileName),
+      path.join(downloadsDir, fileName),
+    );
+  }
+  for (const file of fs.readdirSync(downloadsDir, { withFileTypes: true })) {
+    if (
+      file.isFile() &&
+      file.name.endsWith(extension) &&
+      !sourceNames.has(file.name)
+    ) {
+      fs.unlinkSync(path.join(downloadsDir, file.name));
+    }
+  }
 }
 
 async function main() {
+  ensureDir(generatedDir);
+  ensureDir(publicDataDir);
+  syncDownloadPackages("skills", ".zip", skillsDownloadsDir);
+  syncDownloadPackages("mcp", ".mcpb", mcpDownloadsDir);
+
   const entries = [];
   const repoStats = new Map();
   const reposToFetch = new Map();

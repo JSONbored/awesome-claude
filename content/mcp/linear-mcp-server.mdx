@@ -16,24 +16,24 @@ author: Linear
 authorProfileUrl: "https://linear.app/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://linear.app/docs/mcp"
-downloadUrl: /downloads/mcp/linear-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status linear
-usageSnippet: claude mcp list && claude mcp status linear
+installCommand: claude mcp add --transport http linear https://mcp.linear.app/mcp
+usageSnippet: claude mcp get linear
 copySnippet: |-
   {
-    "linear": {
-      "url": "https://mcp.linear.app/sse",
-      "transport": "sse"
+    "mcpServers": {
+      "linear": {
+        "type": "http",
+        "url": "https://mcp.linear.app/mcp"
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "linear": {
-        "url": "https://mcp.linear.app/sse",
-        "type": "sse"
+        "type": "http",
+        "url": "https://mcp.linear.app/mcp"
       }
     }
   }
@@ -44,7 +44,7 @@ prerequisites:
   - >-
     OAuth credentials or Personal API Key (generate from Linear Security &
     access settings)
-  - "SSE transport support (remote MCP server at https://mcp.linear.app/sse)"
+  - "Streamable HTTP transport support (remote MCP server at https://mcp.linear.app/mcp)"
   - Internet connection (remote Linear API access required)
   - >-
     Understanding of Linear API rate limits (API Key: 1,500 req/hour, 250K
@@ -112,25 +112,25 @@ Streamline your project management and issue tracking by connecting Claude to Li
 
 ### Claude Code
 
-1. claude mcp add --transport sse linear https://mcp.linear.app/sse
-2. Authenticate through OAuth when prompted (or use Personal API Key)
-3. Verify installation: claude mcp list
-4. Test connection: claude mcp status linear
-5. Verify access: Ask Claude to list your issues
+```bash
+claude mcp add --transport http linear https://mcp.linear.app/mcp
+```
+
+In Claude Code, open `/mcp`, select `linear`, and sign in with your Linear account.
+Run `claude mcp get linear` to check the connection.
+
+For read-only access, use `https://mcp.linear.app/mcp/readonly`.
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Linear server configuration with SSE transport pointing to https://mcp.linear.app/sse
-3. Restart Claude Desktop
-4. Authenticate through OAuth when prompted (or configure Personal API Key)
-5. Verify access: Ask Claude to list your issues
+Open **Settings → Connectors**, add a custom connector with
+`https://mcp.linear.app/mcp`, and sign in with your Linear account.
 
 ## Requirements
 
 - Linear workspace account (Member or Admin role required, not Guest)
 - OAuth credentials or Personal API Key (generate from Linear Security & access settings)
-- SSE transport support (remote MCP server at https://mcp.linear.app/sse)
+- Streamable HTTP transport support (remote MCP server at https://mcp.linear.app/mcp)
 - Internet connection (remote Linear API access required)
 - Understanding of Linear API rate limits (API Key: 1,500 req/hour, 250K complexity/hour; OAuth: 1,200 req/hour, 200K complexity/hour)
 - Understanding of GraphQL query complexity limits (maximum 10,000 points per query)
@@ -141,11 +141,15 @@ Streamline your project management and issue tracking by connecting Claude to Li
 
 ## Configuration
 
+For clients that accept a JSON configuration for remote servers:
+
 ```json
 {
-  "linear": {
-    "url": "https://mcp.linear.app/sse",
-    "transport": "sse"
+  "mcpServers": {
+    "linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    }
   }
 }
 ```

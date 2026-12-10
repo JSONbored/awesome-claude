@@ -16,8 +16,6 @@ author: Zapier
 authorProfileUrl: "https://zapier.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://help.zapier.com/hc/en-us/articles/36265392843917"
-downloadUrl: /downloads/mcp/zapier-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: claude mcp add --transport http zapier YOUR_GENERATED_URL && claude mcp list
 usageSnippet: claude mcp add --transport http zapier YOUR_GENERATED_URL && claude mcp list
@@ -107,7 +105,7 @@ Access thousands of app integrations through Zapier's no-code automation platfor
 
 1. Run: claude mcp add --transport http zapier YOUR_GENERATED_URL
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status zapier
+3. Test connection: claude mcp get zapier
 4. Authenticate with your Zapier account (personal token)
 5. Grant required permissions (Zap access, task execution)
 

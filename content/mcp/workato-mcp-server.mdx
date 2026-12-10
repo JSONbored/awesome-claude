@@ -16,8 +16,6 @@ dateAdded: "2025-09-18"
 documentationUrl: "https://docs.workato.com/mcp.html"
 retrievalSources:
   - "https://docs.workato.com/mcp.html"
-downloadUrl: /downloads/mcp/workato-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http workato YOUR_WORKATO_MCP_URL && claude mcp
@@ -116,7 +114,7 @@ Connect to hundreds of applications through Workato's enterprise automation and 
 
 1. Run: claude mcp add --transport http workato YOUR_WORKATO_MCP_URL
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status workato
+3. Test connection: claude mcp get workato
 4. Authenticate with your Workato account (Bearer token)
 5. Grant required permissions (recipe access, job monitoring)
 

@@ -18,8 +18,6 @@ author: Stripe
 authorProfileUrl: "https://stripe.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://docs.stripe.com/mcp"
-downloadUrl: /downloads/mcp/stripe-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http stripe https://mcp.stripe.com && claude mcp
@@ -115,7 +113,7 @@ Integrate Stripe payment capabilities directly into Claude for payment processin
 
 1. Run: claude mcp add --transport http stripe https://mcp.stripe.com
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status stripe
+3. Test connection: claude mcp get stripe
 4. Configure your Stripe API key (sk*test* for test mode, sk*live* for live mode)
 5. Authenticate with your Stripe account
 

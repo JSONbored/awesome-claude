@@ -16,11 +16,10 @@ author: Monday.com
 authorProfileUrl: "https://monday.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://developer.monday.com/apps/docs/mondaycom-mcp-integration"
-downloadUrl: /downloads/mcp/monday-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status monday
-usageSnippet: claude mcp list && claude mcp status monday
+installCommand: >-
+  claude mcp add --transport sse monday https://mcp.monday.com/sse
+usageSnippet: claude mcp get monday
 copySnippet: |-
   {
     "monday": {
@@ -121,7 +120,7 @@ Streamline your project management and CRM workflows by connecting Claude to mon
 2. claude mcp add --transport sse monday https://mcp.monday.com/sse
 3. Authenticate with your API token when prompted (or configure in environment)
 4. Verify installation: claude mcp list
-5. Test connection: claude mcp status monday
+5. Test connection: claude mcp get monday
 6. Verify access: Ask Claude to list your boards
 
 ### Claude Desktop

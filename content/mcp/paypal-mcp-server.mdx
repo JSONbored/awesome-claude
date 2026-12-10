@@ -18,11 +18,10 @@ author: PayPal
 authorProfileUrl: "https://www.paypal.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://www.paypal.ai/"
-downloadUrl: /downloads/mcp/paypal-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status paypal
-usageSnippet: claude mcp list && claude mcp status paypal
+installCommand: >-
+  claude mcp add --transport sse paypal https://mcp.paypal.com/sse
+usageSnippet: claude mcp get paypal
 copySnippet: |-
   {
     "paypal": {
@@ -127,7 +126,7 @@ Streamline your payment processing and financial operations by connecting Claude
 5. claude mcp add --transport sse paypal https://mcp.paypal.com/sse
 6. Authenticate with your PayPal OAuth credentials when prompted
 7. Verify installation: claude mcp list
-8. Test connection: claude mcp status paypal
+8. Test connection: claude mcp get paypal
 
 ### Claude Desktop
 

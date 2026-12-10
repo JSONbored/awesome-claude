@@ -20,11 +20,10 @@ dateAdded: "2025-09-18"
 documentationUrl: "https://docs.daloopa.com/docs/daloopa-mcp"
 retrievalSources:
   - "https://docs.daloopa.com/docs/daloopa-mcp"
-downloadUrl: /downloads/mcp/daloopa-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status daloopa
-usageSnippet: claude mcp list && claude mcp status daloopa
+installCommand: >-
+  claude mcp add --transport http daloopa https://mcp.daloopa.com/server/mcp
+usageSnippet: claude mcp get daloopa
 copySnippet: |-
   {
     "daloopa": {
@@ -113,7 +112,7 @@ Access comprehensive financial data and SEC filing information through Daloopa's
 
 1. claude mcp add --transport http daloopa https://mcp.daloopa.com/server/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status daloopa
+3. Test connection: claude mcp get daloopa
 
 ### Claude Desktop
 

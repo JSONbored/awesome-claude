@@ -21,41 +21,38 @@ repoUrl: "https://github.com/redis/mcp-redis"
 documentationUrl: "https://github.com/redis/mcp-redis"
 retrievalSources:
   - "https://github.com/redis/mcp-redis"
-downloadUrl: /downloads/mcp/redis-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
-  uvx --from git+https://github.com/redis/mcp-redis.git redis-mcp-server --url
-  redis://localhost:6379/0 && claude mcp list
-usageSnippet: >-
-  uvx --from git+https://github.com/redis/mcp-redis.git redis-mcp-server --url
-  redis://localhost:6379/0 && claude mcp list
+  claude mcp add redis -- uvx --from redis-mcp-server==0.5.1
+  redis-mcp-server --url redis://localhost:6379/0
+usageSnippet: "Ask Claude how many keys are in the configured Redis database."
 copySnippet: |-
   {
-    "redis": {
-      "args": [
-        "--from",
-        "git+https://github.com/redis/mcp-redis.git",
-        "redis-mcp-server",
-        "--url",
-        "redis://localhost:6379/0"
-      ],
-      "command": "uvx"
+    "mcpServers": {
+      "redis": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "redis-mcp-server==0.5.1",
+          "redis-mcp-server",
+          "--url",
+          "redis://localhost:6379/0"
+        ]
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "redis": {
+        "command": "uvx",
         "args": [
           "--from",
-          "git+https://github.com/redis/mcp-redis.git",
+          "redis-mcp-server==0.5.1",
           "redis-mcp-server",
           "--url",
           "redis://localhost:6379/0"
-        ],
-        "command": "uvx",
-        "type": "stdio"
+        ]
       }
     }
   }
@@ -63,7 +60,7 @@ estimatedSetupTime: 2 minutes
 difficulty: beginner
 prerequisites:
   - Redis server running and accessible (local or remote)
-  - Python 3.8+ and uvx package runner (for executing redis-mcp-server)
+  - Python 3.10 or newer and the uvx package runner
   - "Redis connection URL (format: redis://[username]:[password]@host:port/db)"
   - "Network access to Redis server (default port 6379, or custom port)"
   - >-
@@ -129,26 +126,25 @@ The official Redis MCP Server provides a natural language interface for AI agent
 
 ### Claude Code
 
-1. Ensure Redis server is running and accessible
-2. Run: uvx --from git+https://github.com/redis/mcp-redis.git redis-mcp-server --url redis://localhost:6379/0
-3. Verify installation: claude mcp list
-4. Test connection: claude mcp status redis
-5. Update connection URL if using remote Redis or authentication
+Start Redis and use the connection URL for your instance.
+
+```bash
+claude mcp add redis -- uvx --from redis-mcp-server==0.5.1 \
+  redis-mcp-server --url redis://localhost:6379/0
+claude mcp list
+```
 
 ### Claude Desktop
 
-1. Ensure Redis server is running and accessible
-2. Install via Smithery CLI: npx -y @smithery/cli install @redis/mcp-redis --client claude
-3. Or install via uvx: uvx --from git+https://github.com/redis/mcp-redis.git redis-mcp-server
-4. Configure Redis connection URL in Claude Desktop config
-5. Add server configuration to Claude Desktop (see configuration section)
-6. Restart Claude Desktop
-7. Update connection URL if using remote Redis or authentication
+Add the configuration below to Claude Desktop and restart the app. Claude
+launches the published Redis MCP package through `uvx` when needed. Replace
+the example URL with your Redis connection URL.
+[Redis MCP Server on PyPI](https://pypi.org/project/redis-mcp-server/0.5.1/)
 
 ## Requirements
 
 - Redis server running and accessible (local or remote)
-- Python 3.8+ and uvx package runner (for executing redis-mcp-server)
+- Python 3.10 or newer and the uvx package runner
 - Redis connection URL (format: redis://[username]:[password]@host:port/db)
 - Network access to Redis server (default port 6379, or custom port)
 - Understanding of Redis data structures (strings, hashes, lists, sets, sorted sets, streams)
@@ -162,15 +158,17 @@ The official Redis MCP Server provides a natural language interface for AI agent
 
 ```json
 {
-  "redis": {
-    "args": [
-      "--from",
-      "git+https://github.com/redis/mcp-redis.git",
-      "redis-mcp-server",
-      "--url",
-      "redis://localhost:6379/0"
-    ],
-    "command": "uvx"
+  "mcpServers": {
+    "redis": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "redis-mcp-server==0.5.1",
+        "redis-mcp-server",
+        "--url",
+        "redis://localhost:6379/0"
+      ]
+    }
   }
 }
 ```

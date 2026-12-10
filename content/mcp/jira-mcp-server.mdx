@@ -16,11 +16,10 @@ author: Atlassian
 authorProfileUrl: "https://www.atlassian.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://www.atlassian.com/platform/remote-mcp-server"
-downloadUrl: /downloads/mcp/jira-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status jira
-usageSnippet: claude mcp list && claude mcp status jira
+installCommand: >-
+  claude mcp add --transport sse atlassian https://mcp.atlassian.com/v1/sse
+usageSnippet: claude mcp get atlassian
 copySnippet: |-
   {
     "atlassian": {
@@ -121,7 +120,7 @@ Streamline your project management and documentation workflows by connecting Cla
 2. claude mcp add --transport sse atlassian https://mcp.atlassian.com/v1/sse
 3. Add OAuth credentials or API token to your environment or configuration
 4. Verify installation: claude mcp list
-5. Test connection: claude mcp status jira
+5. Test connection: claude mcp get atlassian
 
 ### Claude Desktop
 

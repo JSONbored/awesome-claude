@@ -1473,13 +1473,15 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("ranks compared entries by disclosed trust-metadata coverage only", async () => {
+    const packagedSkill = {
+      category: "skills",
+      slug: "mcp-server-authoring-security-capability-pack",
+    };
+    const reviewedMcp = { category: "mcp", slug: "contrastapi-mcp-server" };
     const compared = await callRegistryTool(
       "entry.coverage",
       {
-        entries: [
-          { category: "mcp", slug: "airtable-mcp-server" },
-          { category: "mcp", slug: "contrastapi-mcp-server" },
-        ],
+        entries: [packagedSkill, reviewedMcp],
         platform: "claude",
       },
       { dataDir },
@@ -1546,10 +1548,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     const reordered = await callRegistryTool(
       "entry.coverage",
       {
-        entries: [
-          { category: "mcp", slug: "contrastapi-mcp-server" },
-          { category: "mcp", slug: "airtable-mcp-server" },
-        ],
+        entries: [reviewedMcp, packagedSkill],
       },
       { dataDir },
     );

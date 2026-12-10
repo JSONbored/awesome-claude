@@ -16,8 +16,6 @@ author: Vercel
 authorProfileUrl: "https://vercel.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://vercel.com/docs/agent-resources/vercel-mcp"
-downloadUrl: /downloads/mcp/vercel-mcp-server.mcpb
-packageVerified: true
 installable: true
 installCommand: >-
   claude mcp add --transport http vercel https://mcp.vercel.com && claude mcp
@@ -114,7 +112,7 @@ Control Vercel deployments and infrastructure through Claude for seamless deploy
 
 1. Run: claude mcp add --transport http vercel https://mcp.vercel.com
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status vercel
+3. Test connection: claude mcp get vercel
 4. Authenticate with your Vercel account (OAuth flow)
 5. Grant required permissions (project access, deployment permissions)
 

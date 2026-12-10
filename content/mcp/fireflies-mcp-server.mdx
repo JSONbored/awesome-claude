@@ -17,11 +17,10 @@ authorProfileUrl: "https://fireflies.ai/"
 dateAdded: "2025-09-18"
 documentationUrl: >-
   https://guide.fireflies.ai/articles/8272956938-learn-about-the-fireflies-mcp-server-model-context-protocol
-downloadUrl: /downloads/mcp/fireflies-mcp-server.mcpb
-packageVerified: true
 installable: true
-installCommand: claude mcp list && claude mcp status fireflies
-usageSnippet: claude mcp list && claude mcp status fireflies
+installCommand: >-
+  claude mcp add --transport http fireflies https://api.fireflies.ai/mcp
+usageSnippet: claude mcp get fireflies
 copySnippet: |-
   {
     "fireflies": {
@@ -106,7 +105,7 @@ Unlock the power of your meeting data by connecting Claude to Fireflies.ai's mee
 1. claude mcp add --transport http fireflies https://api.fireflies.ai/mcp
 2. Add your Fireflies API key to the configuration (Authorization header with Bearer token)
 3. Verify installation: claude mcp list
-4. Test connection: claude mcp status fireflies
+4. Test connection: claude mcp get fireflies
 
 ### Claude Desktop
 
