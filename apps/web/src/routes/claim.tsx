@@ -1,7 +1,8 @@
 import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ShieldCheck, ListChecks } from "lucide-react";
-import claimIndex from "@/generated/claim-index.json";
+import type claimIndex from "../../public/data/claim-index.json";
 import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -108,11 +109,29 @@ function ClaimPage() {
   const [activeIndex, setActiveIndex] = React.useState(-1);
 
   const listboxId = React.useId();
+  const {
+    data: searchEntries,
+    isFetching: isLoadingEntries,
+    isError: entriesFailed,
+    refetch: retryEntries,
+  } = useQuery({
+    queryKey: ["claim-index"],
+    enabled: query.length > 0,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async ({ signal }): Promise<ClaimEntry[]> => {
+      const response = await fetch("/data/claim-index.json", { signal });
+      if (!response.ok) throw new Error("Could not load the listing index");
+      const entries: ClaimEntry[] = await response.json();
+      if (!Array.isArray(entries)) throw new Error("Invalid listing index");
+      return entries;
+    },
+  });
 
   const matches = React.useMemo(() => {
-    if (!query || picked) return [];
+    if (!query || picked || !searchEntries) return [];
     const q = query.toLowerCase();
-    return claimIndex
+    return searchEntries
       .filter(
         (e) =>
           e.title.toLowerCase().includes(q) ||
@@ -120,7 +139,7 @@ function ClaimPage() {
           e.author.toLowerCase().includes(q),
       )
       .slice(0, 6);
-  }, [query, picked]);
+  }, [query, picked, searchEntries]);
 
   // Reset the active option whenever the result set changes so the highlight
   // never points at a stale index.
@@ -310,9 +329,27 @@ function ClaimPage() {
                     aria-expanded={matches.length > 0}
                     aria-controls={listboxId}
                     aria-autocomplete="list"
+                    aria-busy={isLoadingEntries}
                     aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
                   />
+                  {query && isLoadingEntries && (
+                    <p role="status" className="mt-2 text-sm text-ink-muted">
+                      Loading listings…
+                    </p>
+                  )}
+                  {query && entriesFailed && !isLoadingEntries && (
+                    <p role="status" className="mt-2 text-sm text-ink-muted">
+                      Listing search is unavailable.{" "}
+                      <button
+                        type="button"
+                        onClick={() => void retryEntries()}
+                        className="font-medium underline underline-offset-2"
+                      >
+                        Try again
+                      </button>
+                    </p>
+                  )}
                   {matches.length > 0 && (
                     <ul
                       id={listboxId}

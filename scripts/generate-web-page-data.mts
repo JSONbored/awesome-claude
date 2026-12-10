@@ -56,7 +56,4 @@ const claimIndex = ENTRIES.map((entry) => ({
   brandName: entry.brandName,
   websiteUrl: resolveClaimWebsiteUrl(entry, {}),
 }));
-writeFileSync(
-  join(generatedDir, "claim-index.json"),
-  JSON.stringify(claimIndex),
-);
+writeFileSync(join(dataDir, "claim-index.json"), JSON.stringify(claimIndex));

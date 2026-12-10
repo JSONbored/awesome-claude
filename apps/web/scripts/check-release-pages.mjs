@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -90,4 +90,7 @@ if (categoryHub.top?.length !== 24 || categoryHub.itemList?.numberOfItems !== ca
   throw new Error(
     "The MCP category navigation snapshot is missing ranked entries or structured data",
   );
+}
+if (!(await stat(join(clientDir, "data/claim-index.json"))).size) {
+  throw new Error("The claim form listing index is empty");
 }
