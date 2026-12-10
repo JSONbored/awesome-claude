@@ -1,0 +1,61 @@
+name: Set up Trunk
+description: >-
+  Install a pinned Trunk binary after checking its SHA-256, instead of piping get.trunk.io into a shell.
+  The Trunk CLI's version and digest are read from .trunk/trunk.yaml (cli.version, cli.sha256), the same
+  pins Trunk's own launcher verifies locally. The Flaky Tests uploader is pinned here, because the launcher
+  would fetch whatever release is latest, unverified.
+
+inputs:
+  tool:
+    description: "cli (trunk check) or flakytests (trunk-analytics-cli upload)"
+    required: false
+    default: cli
+
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Trunk binary
+      shell: bash
+      env:
+        TOOL: ${{ inputs.tool }}
+        # trunk-io/analytics-cli 0.17.0; digest as published on the GitHub release asset.
+        FLAKY_TESTS_VERSION: 0.17.0
+        FLAKY_TESTS_SHA256: aed8535d0dcb491ae8228437ed6b710438c6f12d1a9ed7cfdee06bec76719d98
+      run: |
+        set -euo pipefail
+        if [ "$(uname -s)-$(uname -m)" != "Linux-x86_64" ]; then
+          echo "::error::setup-trunk pins linux x86_64 only, not $(uname -s)-$(uname -m)"
+          exit 1
+        fi
+        case "$TOOL" in
+          cli)
+            config=.trunk/trunk.yaml
+            version="$(awk '/^cli:/{c=1;next} c&&/^[^ ]/{c=0} c&&$1=="version:"{print $2;exit}' "$config")"
+            sha256="$(awk '/^cli:/{c=1;next} c&&/^[^ ]/{c=0} c&&$1=="linux_x86_64:"{print $2;exit}' "$config")"
+            url="https://trunk.io/releases/${version}/trunk-${version}-linux-x86_64.tar.gz"
+            binary=trunk
+            ;;
+          flakytests)
+            version="$FLAKY_TESTS_VERSION"
+            sha256="$FLAKY_TESTS_SHA256"
+            url="https://github.com/trunk-io/analytics-cli/releases/download/${version}/trunk-analytics-cli-x86_64-unknown-linux.tar.gz"
+            binary=trunk-analytics-cli
+            ;;
+          *)
+            echo "::error::setup-trunk tool must be cli or flakytests, not '$TOOL'"
+            exit 1
+            ;;
+        esac
+        if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! [[ "$sha256" =~ ^[0-9a-f]{64}$ ]]; then
+          echo "::error::setup-trunk found no exact version and SHA-256 for $TOOL"
+          exit 1
+        fi
+        dir="$RUNNER_TEMP/setup-trunk-$TOOL"
+        mkdir -p "$dir"
+        curl -fsSL --retry 3 -o "$dir/download.tar.gz" "$url"
+        echo "$sha256  $dir/download.tar.gz" | sha256sum -c -
+        tar -xzf "$dir/download.tar.gz" -C "$dir" "$binary"
+        rm "$dir/download.tar.gz"
+        chmod +x "$dir/$binary"
+        echo "$dir" >> "$GITHUB_PATH"
+        echo "Installed $binary $version (sha256 $sha256)"
