@@ -1,0 +1,187 @@
+{
+  "$comment": "Employers whose public job boards feed /jobs. Each role still has to match the company's include pattern (or the default Claude, MCP and agent role families in scripts/lib/ats-jobs.mjs) and pass the public listing gate. cap bounds open imported roles per company. Add a company only after reading its board; remove one by deleting its entry, and the next run closes its imported roles.",
+  "totalCap": 160,
+  "companies": [
+    {
+      "slug": "anthropic",
+      "name": "Anthropic",
+      "url": "https://www.anthropic.com",
+      "provider": "greenhouse",
+      "board": "anthropic",
+      "include": "\\b(claude|claude code|agents?|agentic|mcp|applied ai|forward[- ]deployed|developer (relations|experience|advocate|education)|devrel|solutions architect)\\b",
+      "exclude": "\\b(marketing|lifecycle|recruit\\w*|people|finance|legal)\\b",
+      "cap": 16
+    },
+    {
+      "slug": "sierra",
+      "name": "Sierra",
+      "url": "https://sierra.ai",
+      "provider": "ashby",
+      "board": "sierra"
+    },
+    {
+      "slug": "decagon",
+      "name": "Decagon",
+      "url": "https://decagon.ai",
+      "provider": "ashby",
+      "board": "decagon"
+    },
+    {
+      "slug": "cognition",
+      "name": "Cognition",
+      "url": "https://cognition.ai",
+      "provider": "ashby",
+      "board": "cognition"
+    },
+    {
+      "slug": "databricks",
+      "name": "Databricks",
+      "url": "https://www.databricks.com",
+      "provider": "greenhouse",
+      "board": "databricks",
+      "include": "\\b(agents?|agentic|mcp|ai engineer|forward[- ]deployed|developer relations|devrel)\\b"
+    },
+    {
+      "slug": "cloudflare",
+      "name": "Cloudflare",
+      "url": "https://www.cloudflare.com",
+      "provider": "greenhouse",
+      "board": "cloudflare"
+    },
+    {
+      "slug": "vercel",
+      "name": "Vercel",
+      "url": "https://vercel.com",
+      "provider": "greenhouse",
+      "board": "vercel"
+    },
+    {
+      "slug": "datadog",
+      "name": "Datadog",
+      "url": "https://www.datadoghq.com",
+      "provider": "greenhouse",
+      "board": "datadog",
+      "cap": 4
+    },
+    {
+      "slug": "baseten",
+      "name": "Baseten",
+      "url": "https://www.baseten.co",
+      "provider": "ashby",
+      "board": "baseten"
+    },
+    {
+      "slug": "perplexity",
+      "name": "Perplexity",
+      "url": "https://www.perplexity.ai",
+      "provider": "ashby",
+      "board": "perplexity"
+    },
+    {
+      "slug": "notion",
+      "name": "Notion",
+      "url": "https://www.notion.com",
+      "provider": "ashby",
+      "board": "notion"
+    },
+    {
+      "slug": "harvey",
+      "name": "Harvey",
+      "url": "https://www.harvey.ai",
+      "provider": "ashby",
+      "board": "harvey"
+    },
+    {
+      "slug": "lovable",
+      "name": "Lovable",
+      "url": "https://lovable.dev",
+      "provider": "ashby",
+      "board": "lovable"
+    },
+    {
+      "slug": "langchain",
+      "name": "LangChain",
+      "url": "https://www.langchain.com",
+      "provider": "ashby",
+      "board": "langchain"
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "ElevenLabs",
+      "url": "https://elevenlabs.io",
+      "provider": "ashby",
+      "board": "elevenlabs"
+    },
+    {
+      "slug": "modal",
+      "name": "Modal",
+      "url": "https://modal.com",
+      "provider": "ashby",
+      "board": "modal"
+    },
+    {
+      "slug": "composio",
+      "name": "Composio",
+      "url": "https://composio.dev",
+      "provider": "ashby",
+      "board": "composio"
+    },
+    {
+      "slug": "linear",
+      "name": "Linear",
+      "url": "https://linear.app",
+      "provider": "ashby",
+      "board": "linear"
+    },
+    {
+      "slug": "replit",
+      "name": "Replit",
+      "url": "https://replit.com",
+      "provider": "ashby",
+      "board": "replit"
+    },
+    {
+      "slug": "writer",
+      "name": "WRITER",
+      "url": "https://writer.com",
+      "provider": "ashby",
+      "board": "writer"
+    },
+    {
+      "slug": "supabase",
+      "name": "Supabase",
+      "url": "https://supabase.com",
+      "provider": "ashby",
+      "board": "supabase",
+      "cap": 3
+    },
+    {
+      "slug": "e2b",
+      "name": "E2B",
+      "url": "https://e2b.dev",
+      "provider": "ashby",
+      "board": "e2b"
+    },
+    {
+      "slug": "factory",
+      "name": "Factory",
+      "url": "https://factory.ai",
+      "provider": "ashby",
+      "board": "factory"
+    },
+    {
+      "slug": "letta",
+      "name": "Letta",
+      "url": "https://www.letta.com",
+      "provider": "ashby",
+      "board": "letta"
+    },
+    {
+      "slug": "sazabi",
+      "name": "Sazabi",
+      "url": "https://sazabi.com",
+      "provider": "ashby",
+      "board": "sazabi"
+    }
+  ]
+}

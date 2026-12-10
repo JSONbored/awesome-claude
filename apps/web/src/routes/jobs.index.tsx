@@ -5,19 +5,21 @@ import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { createServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
-import { ArrowUpRight, Search, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import type { JobListing, JobTier } from "@/types/registry";
 import { normalizeJobListing } from "@/lib/job-listing-lib";
 import { safeErrorMessage } from "@/lib/safe-error-message-lib";
 import { cn } from "@/lib/utils";
 import { JobCard } from "@/components/job-card";
+import { compensationSortValue, isFresh, relativePosted, sortJobs } from "@/lib/jobs-utils";
 import {
-  compensationSortValue,
-  isFresh,
-  pickDailySpotlight,
-  relativePosted,
-  sortJobs,
-} from "@/lib/jobs-utils";
+  cardLabels,
+  companyCounts,
+  familyCounts,
+  latestVerifiedAt,
+  matchesFamily,
+  splitByFreshness,
+} from "@/lib/jobs-board-lib";
 import { jobsEmptyStateSuggestions } from "@/lib/jobs-empty-state-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -33,12 +35,8 @@ import {
   jobsIndexPostAnalyticsEvent,
   jobsIndexSortSelectAnalyticsData,
   jobsIndexSortSelectAnalyticsEvent,
-  jobsIndexStatAnalyticsData,
-  jobsIndexStatAnalyticsEvent,
-  jobsIndexStatFilterPatch,
   jobsIndexPostDestination,
   type JobsIndexFilterAxis,
-  type JobsIndexStatId,
 } from "@/lib/jobs-hub-cta-events";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import type { ErrorComponentProps } from "@tanstack/react-router";
@@ -59,6 +57,8 @@ const defaultSearch = {
   freshOnly: false,
   featuredOnly: false,
   sortMode: "default" as const,
+  family: "all",
+  company: "all",
 };
 
 const searchBool = z
@@ -83,6 +83,8 @@ const jobsSearchSchema = z.object({
     .enum(["default", "newest", "salary"])
     .catch(defaultSearch.sortMode)
     .default(defaultSearch.sortMode),
+  family: z.string().max(40).catch(defaultSearch.family).default(defaultSearch.family),
+  company: z.string().max(120).catch(defaultSearch.company).default(defaultSearch.company),
 });
 
 export const Route = createFileRoute("/jobs/")({
@@ -97,15 +99,16 @@ export const Route = createFileRoute("/jobs/")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: "Claude & AI workflow jobs — HeyClaude" },
+      { title: "Claude, MCP & AI agent jobs — HeyClaude" },
       {
         name: "description",
-        content: "Source-verified roles building Claude Code, MCP servers, and agent workflows.",
+        content: `${loaderData?.jobs.length ? `${loaderData.jobs.length} open roles` : "Open roles"} building with Claude, MCP and AI agents, checked daily against each employer's own job board.`,
       },
-      { property: "og:title", content: "Claude & AI workflow jobs" },
+      { property: "og:title", content: "Claude, MCP & AI agent jobs" },
       {
         property: "og:description",
-        content: "Source-verified jobs for Claude Code, MCP, and agent workflows.",
+        content:
+          "Agent, applied AI, forward deployed and DevRel roles, checked daily against each employer's job board.",
       },
       { property: "og:url", content: absoluteUrl("/jobs") },
     ],
@@ -120,7 +123,7 @@ export const Route = createFileRoute("/jobs/")({
           name: `${job.title} at ${job.company}`,
           path: `/jobs/${job.slug}`,
         })),
-        { name: "Claude & AI workflow jobs" },
+        { name: "Claude, MCP & AI agent jobs" },
       ),
     ],
   }),
@@ -154,29 +157,24 @@ type JobsFilterState = {
   type: string;
   freshOnly: boolean;
   featuredOnly: boolean;
+  family: string;
+  company: string;
 };
 
-function countJobsForFilters(jobs: JobListing[], slice: Partial<JobsFilterState>) {
-  const q = slice.q ?? "";
-  const tier = slice.tier ?? "all";
-  const remote = slice.remote ?? "all";
-  const type = slice.type ?? "all";
-  const freshOnly = slice.freshOnly ?? false;
-  const featuredOnly = slice.featuredOnly ?? false;
-
-  return jobs.filter((j) => {
-    if (tier !== "all" && j.tier !== tier) return false;
-    if (remote === "remote" && !j.isRemote) return false;
-    if (remote === "onsite" && j.isRemote) return false;
-    if (type !== "all" && j.type !== type) return false;
-    if (freshOnly && !isFresh(j.postedAt)) return false;
-    if (featuredOnly && j.tier !== "featured" && j.tier !== "sponsored") return false;
-    if (!q) return true;
-    const blob = [j.title, j.company, j.location, j.description, j.type, j.labels?.join(" ")]
-      .join(" ")
-      .toLowerCase();
-    return blob.includes(q.toLowerCase());
-  }).length;
+function matchesFilters(j: JobListing, f: JobsFilterState) {
+  if (f.tier !== "all" && j.tier !== f.tier) return false;
+  if (f.remote === "remote" && !j.isRemote) return false;
+  if (f.remote === "onsite" && j.isRemote) return false;
+  if (f.type !== "all" && j.type !== f.type) return false;
+  if (f.freshOnly && !isFresh(j.postedAt)) return false;
+  if (f.featuredOnly && j.tier !== "featured" && j.tier !== "sponsored") return false;
+  if (!matchesFamily(j, f.family)) return false;
+  if (f.company !== "all" && j.company !== f.company) return false;
+  if (!f.q) return true;
+  const blob = [j.title, j.company, j.location, j.description, j.type, j.labels?.join(" ")]
+    .join(" ")
+    .toLowerCase();
+  return blob.includes(f.q.toLowerCase());
 }
 
 function activeJobsFilterCount(filters: JobsFilterState): number {
@@ -187,7 +185,30 @@ function activeJobsFilterCount(filters: JobsFilterState): number {
   if (filters.type !== "all") count++;
   if (filters.freshOnly) count++;
   if (filters.featuredOnly) count++;
+  if (filters.family !== "all") count++;
+  if (filters.company !== "all") count++;
   return count;
+}
+
+/** Reads every page of the public jobs API; the board can hold more roles than one page. */
+async function fetchAllJobs(signal: AbortSignal) {
+  const entries: Array<Partial<JobListing> & Record<string, unknown>> = [];
+  for (let offset = 0, page = 0; page < 10; page++) {
+    const response = await fetch(`/api/jobs?limit=100&offset=${offset}`, {
+      headers: { accept: "application/json" },
+      signal,
+    });
+    if (!response.ok) throw new Error(`jobs API returned ${response.status}`);
+    const payload = (await response.json()) as {
+      entries?: Array<Partial<JobListing> & Record<string, unknown>>;
+      nextOffset?: number | null;
+    };
+    if (!Array.isArray(payload.entries)) throw new Error("Missing job listings");
+    entries.push(...payload.entries);
+    if (typeof payload.nextOffset !== "number") break;
+    offset = payload.nextOffset;
+  }
+  return entries;
 }
 
 function JobsPage() {
@@ -199,13 +220,17 @@ function JobsPage() {
     loaderData.jobs.length ? "ready" : "loading",
   );
   const [jobRequest, setJobRequest] = useState(0);
+  const [showAllCompanies, setShowAllCompanies] = useState(false);
   const showCounts = jobs.length > 0 || jobsState === "ready";
-  const countLabel = (label: string, count: number) => (showCounts ? `${label} · ${count}` : label);
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5711).
   const [qInput, setQInput] = useState(sp.q);
-  useEffect(() => {
+  // Follow back/forward and cleared filters: adopt a new URL query during render
+  // rather than in an effect, so the input never renders one stale frame.
+  const [syncedQ, setSyncedQ] = useState(sp.q);
+  if (sp.q !== syncedQ) {
+    setSyncedQ(sp.q);
     setQInput(sp.q);
-  }, [sp.q]);
+  }
   useEffect(() => {
     if (qInput === sp.q) return;
     const t = window.setTimeout(() => {
@@ -222,6 +247,8 @@ function JobsPage() {
   const freshOnly = sp.freshOnly;
   const featuredOnly = sp.featuredOnly;
   const sortMode = sp.sortMode;
+  const family = sp.family;
+  const company = sp.company;
 
   const setFilters = useCallback(
     (patch: Partial<typeof sp>) => {
@@ -232,45 +259,32 @@ function JobsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    async function loadJobs() {
-      try {
-        const response = await fetch("/api/jobs?limit=100", {
-          headers: { accept: "application/json" },
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`jobs API returned ${response.status}`);
-        const payload = (await response.json()) as {
-          entries: Array<Partial<JobListing> & Record<string, unknown>>;
-        };
-        if (!Array.isArray(payload.entries)) throw new Error("Missing job listings");
+    fetchAllJobs(controller.signal)
+      .then((entries) => {
         if (controller.signal.aborted) return;
-        setJobs(payload.entries.map(normalizeJobListing).filter((job) => job.slug));
+        setJobs(entries.map(normalizeJobListing).filter((job) => job.slug));
         setJobsState("ready");
-      } catch {
+      })
+      .catch(() => {
         if (!controller.signal.aborted) setJobsState("error");
-      }
-    }
-    void loadJobs();
+      });
     return () => controller.abort();
   }, [jobRequest]);
 
   const allTypes = useMemo(() => Array.from(new Set(jobs.map((j) => j.type))).sort(), [jobs]);
+  const families = useMemo(() => familyCounts(jobs), [jobs]);
+  const companies = useMemo(() => companyCounts(jobs), [jobs]);
+  const verifiedAt = useMemo(() => latestVerifiedAt(jobs), [jobs]);
 
-  const filtered = useMemo(() => {
-    return jobs.filter((j) => {
-      if (tier !== "all" && j.tier !== tier) return false;
-      if (remote === "remote" && !j.isRemote) return false;
-      if (remote === "onsite" && j.isRemote) return false;
-      if (type !== "all" && j.type !== type) return false;
-      if (freshOnly && !isFresh(j.postedAt)) return false;
-      if (featuredOnly && j.tier !== "featured" && j.tier !== "sponsored") return false;
-      if (!q) return true;
-      const blob = [j.title, j.company, j.location, j.description, j.type, j.labels?.join(" ")]
-        .join(" ")
-        .toLowerCase();
-      return blob.includes(q.toLowerCase());
-    });
-  }, [jobs, q, tier, remote, type, freshOnly, featuredOnly]);
+  const filterState = useMemo<JobsFilterState>(
+    () => ({ q, tier, remote, type, freshOnly, featuredOnly, family, company }),
+    [q, tier, remote, type, freshOnly, featuredOnly, family, company],
+  );
+
+  const filtered = useMemo(
+    () => jobs.filter((j) => matchesFilters(j, filterState)),
+    [jobs, filterState],
+  );
 
   const sorted = useMemo(() => {
     if (sortMode === "newest") {
@@ -284,9 +298,6 @@ function JobsPage() {
     return sortJobs(filtered);
   }, [filtered, sortMode]);
 
-  const spotlight = useMemo(() => pickDailySpotlight(jobs), [jobs]);
-
-  // Counts for facets
   const counts = useMemo(() => {
     const base = (extra: (j: JobListing) => boolean) => jobs.filter(extra).length;
     return {
@@ -294,6 +305,7 @@ function JobsPage() {
       remote: base((j) => !!j.isRemote),
       fresh: base((j) => isFresh(j.postedAt)),
       featured: base((j) => j.tier === "featured" || j.tier === "sponsored"),
+      paid: base((j) => j.tier !== "free"),
       byTier: {
         featured: base((j) => j.tier === "featured"),
         standard: base((j) => j.tier === "standard"),
@@ -302,16 +314,23 @@ function JobsPage() {
     };
   }, [jobs]);
 
-  const hasFilters =
-    q || tier !== "all" || remote !== "all" || type !== "all" || freshOnly || featuredOnly;
-
-  const filterState = useMemo(
-    () => ({ q, tier, remote, type, freshOnly, featuredOnly }),
-    [q, tier, remote, type, freshOnly, featuredOnly],
-  );
+  const hasFilters = activeJobsFilterCount(filterState) > 0;
+  // Grouping reads as "what's new" only on the unfiltered default view; any
+  // filter or explicit sort turns the board into one ranked result list.
+  const grouped = !hasFilters && sortMode === "default";
+  const sections = useMemo(() => {
+    if (!grouped)
+      return [{ id: "results", label: hasFilters ? "Results" : "All roles", jobs: sorted }];
+    const { fresh, earlier } = splitByFreshness(sorted);
+    return [
+      { id: "fresh", label: "Posted this week", jobs: fresh },
+      { id: "earlier", label: fresh.length ? "Still open" : "All roles", jobs: earlier },
+    ].filter((section) => section.jobs.length > 0);
+  }, [grouped, hasFilters, sorted]);
 
   const countForFilters = useCallback(
-    (slice: Partial<JobsFilterState>) => countJobsForFilters(jobs, { ...filterState, ...slice }),
+    (slice: Partial<JobsFilterState>) =>
+      jobs.filter((j) => matchesFilters(j, { ...filterState, ...slice })).length,
     [filterState, jobs],
   );
 
@@ -325,13 +344,6 @@ function JobsPage() {
           )
         : [],
     [hasFilters, filterState, countForFilters],
-  );
-
-  const applyFilterPatch = useCallback(
-    (patch: Partial<JobsFilterState>) => {
-      setFilters(patch);
-    },
-    [setFilters],
   );
 
   const onFilterSelect = useCallback(
@@ -384,6 +396,27 @@ function JobsPage() {
     [onFilterSelect, setFilters, type],
   );
 
+  const onFamilyFilter = useCallback(
+    (value: string) => {
+      const next = value === family ? "all" : value;
+      onFilterSelect("family", next, next !== "all", { family: next });
+      setFilters({ family: next });
+    },
+    [family, onFilterSelect, setFilters],
+  );
+
+  const onCompanyFilter = useCallback(
+    (value: string) => {
+      const next = value === company ? "all" : value;
+      // Company names stay out of analytics; the event records only that one was chosen.
+      onFilterSelect("company", next === "all" ? "all" : "selected", next !== "all", {
+        company: next,
+      });
+      setFilters({ company: next });
+    },
+    [company, onFilterSelect, setFilters],
+  );
+
   const onFreshToggle = useCallback(() => {
     const next = !freshOnly;
     onFilterSelect("fresh", next ? "on" : "off", next, { freshOnly: next });
@@ -424,203 +457,256 @@ function JobsPage() {
       type: "all",
       freshOnly: false,
       featuredOnly: false,
+      family: "all",
+      company: "all",
     });
     setQInput("");
   }, [filterState, jobs.length, setFilters]);
 
-  const onStatClick = useCallback(
-    (statId: JobsIndexStatId, count: number) => {
-      const patch = jobsIndexStatFilterPatch(statId);
-      if (!patch) return;
-      trackEvent(
-        jobsIndexStatAnalyticsEvent(),
-        jobsIndexStatAnalyticsData(statId, count, jobs.length),
-      );
-      setFilters({
-        ...(patch.q !== undefined ? { q: patch.q } : {}),
-        ...(patch.tier !== undefined ? { tier: patch.tier as JobTier | "all" } : {}),
-        ...(patch.remote !== undefined ? { remote: patch.remote as RemoteFilter } : {}),
-        ...(patch.type !== undefined ? { type: patch.type } : {}),
-        ...(patch.freshOnly !== undefined ? { freshOnly: patch.freshOnly } : {}),
-        ...(patch.featuredOnly !== undefined ? { featuredOnly: patch.featuredOnly } : {}),
-      });
-      if (patch.q !== undefined) setQInput(patch.q);
-    },
-    [jobs.length, setFilters],
-  );
-
-  const headlineStats: Array<{ id: JobsIndexStatId; label: string; count: number }> = [
-    { id: "total", label: "Open roles", count: counts.total },
-    { id: "remote", label: "Remote", count: counts.remote },
-    { id: "fresh", label: "This week", count: counts.fresh },
-    { id: "featured", label: "Featured", count: counts.featured },
-  ];
+  const postDestination = jobsIndexPostDestination("post");
+  const visibleCompanies = showAllCompanies ? companies : companies.slice(0, 12);
+  let rowIndex = -1;
 
   return (
     <PageContainer>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="eyebrow">Hiring</div>
-          <h1 className="mt-2 h-display-1 text-ink text-balance">Roles building with Claude.</h1>
+          <h1 className="mt-2 h-display-1 text-ink text-balance">
+            Jobs building with Claude, MCP and agents.
+          </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
-            Source-verified jobs from teams shipping agent workflows, MCP servers, and Claude Code
-            platforms. Click a headline stat to focus the board.
+            Agent, applied AI, forward deployed and developer relations roles at teams shipping with
+            Claude. Every role links to the employer's own posting and is checked against it daily.
           </p>
+          {showCounts ? (
+            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-ink-subtle">
+              <span>
+                <span className="text-ink">{counts.total}</span> open roles
+              </span>
+              <span aria-hidden>·</span>
+              <span>
+                <span className="text-ink">{companies.length}</span> companies
+              </span>
+              <span aria-hidden>·</span>
+              <span>
+                <span className="text-ink">{counts.fresh}</span> posted this week
+              </span>
+              <span aria-hidden>·</span>
+              <span>
+                <span className="text-ink">{counts.remote}</span> remote
+              </span>
+              {verifiedAt ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>checked {relativePosted(verifiedAt)}</span>
+                </>
+              ) : null}
+            </p>
+          ) : null}
         </div>
-        {(() => {
-          const destination = jobsIndexPostDestination("post");
-          if (!destination) return null;
-          return (
-            <Link
-              to={destination.to}
-              onClick={() =>
-                trackEvent(
-                  jobsIndexPostAnalyticsEvent(),
-                  jobsIndexPostAnalyticsData(jobs.length, "header"),
-                )
-              }
-              className="inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
-            >
-              Post a role <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          );
-        })()}
-      </div>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {headlineStats.map((stat) => (
-          <button
-            key={stat.id}
-            type="button"
-            onClick={() => onStatClick(stat.id, stat.count)}
-            className="rounded-xl border border-border bg-surface p-4 text-left transition-colors duration-200 ease-out hover:border-border-strong hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        {postDestination ? (
+          <Link
+            to={postDestination.to}
+            onClick={() =>
+              trackEvent(
+                jobsIndexPostAnalyticsEvent(),
+                jobsIndexPostAnalyticsData(jobs.length, "header"),
+              )
+            }
+            className="inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
           >
-            <div className="text-xs uppercase tracking-wider text-ink-subtle">{stat.label}</div>
-            <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink">
-              {showCounts ? stat.count : "—"}
-            </div>
-          </button>
-        ))}
+            Post a role <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        ) : null}
       </div>
 
       {/* Sticky filter bar */}
-      <div className="sticky top-0 z-20 -mx-4 mt-8 bg-background/80 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-2.5">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
-            <input
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-              placeholder="Search title, company, stack…"
-              aria-label="Search jobs by title, company, or stack"
-              className="h-9 w-full rounded-md border border-border bg-background pl-8 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+      <div className="sticky top-0 z-20 -mx-4 mt-6 bg-background/85 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="rounded-xl border border-border bg-surface p-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[200px] flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
+              <input
+                value={qInput}
+                onChange={(e) => setQInput(e.target.value)}
+                placeholder="Search title, company, location…"
+                aria-label="Search jobs by title, company, or location"
+                className="h-9 w-full rounded-md border border-border bg-background pl-8 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+              />
+            </div>
+            <Segmented
+              label="Location"
+              options={[
+                { id: "all", label: "Anywhere" },
+                { id: "remote", label: "Remote" },
+                { id: "onsite", label: "Onsite" },
+              ]}
+              value={remote}
+              onChange={onRemoteFilter}
             />
-          </div>
-          <Segmented
-            options={[
-              { id: "all", label: countLabel("All", counts.total) },
-              { id: "featured", label: countLabel("Featured", counts.byTier.featured) },
-              { id: "standard", label: countLabel("Standard", counts.byTier.standard) },
-              { id: "free", label: countLabel("Community", counts.byTier.free) },
-            ]}
-            value={tier}
-            onChange={onTierFilter}
-          />
-          <Segmented
-            options={[
-              { id: "all", label: "Any" },
-              { id: "remote", label: "Remote" },
-              { id: "onsite", label: "Onsite" },
-            ]}
-            value={remote}
-            onChange={onRemoteFilter}
-          />
-          <select
-            value={type}
-            onChange={(e) => onTypeFilter(e.target.value)}
-            aria-label="Filter by job type"
-            className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
-          >
-            <option value="all">Any type</option>
-            {allTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={onFreshToggle}
-            aria-pressed={freshOnly}
-            className={cn(
-              "h-9 rounded-md border px-2.5 text-xs font-medium transition-colors duration-200 ease-out",
-              freshOnly
-                ? "border-accent bg-accent text-accent-ink"
-                : "border-border bg-background text-ink-muted hover:text-ink",
-            )}
-          >
-            {countLabel("This week", counts.fresh)}
-          </button>
-          <button
-            type="button"
-            onClick={onFeaturedToggle}
-            aria-pressed={featuredOnly}
-            className={cn(
-              "h-9 rounded-md border px-2.5 text-xs font-medium transition-colors duration-200 ease-out",
-              featuredOnly
-                ? "border-accent bg-accent text-accent-ink"
-                : "border-border bg-background text-ink-muted hover:text-ink",
-            )}
-          >
-            {countLabel("Featured only", counts.featured)}
-          </button>
-          <div className="ml-auto flex items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-ink-subtle">Sort</span>
-            <select
-              value={sortMode}
-              onChange={(e) => onSortSelect(e.target.value as SortMode)}
-              className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
-            >
-              <option value="default">Featured first</option>
-              <option value="newest">Newest</option>
-              <option value="salary">Salary</option>
-            </select>
-          </div>
-          {hasFilters && (
+            {counts.paid > 0 ? (
+              <Segmented
+                label="Listing tier"
+                options={[
+                  { id: "all", label: "All" },
+                  ...(counts.byTier.featured
+                    ? [{ id: "featured", label: `Featured · ${counts.byTier.featured}` }]
+                    : []),
+                  ...(counts.byTier.standard
+                    ? [{ id: "standard", label: `Standard · ${counts.byTier.standard}` }]
+                    : []),
+                  { id: "free", label: `Community · ${counts.byTier.free}` },
+                ]}
+                value={tier}
+                onChange={onTierFilter}
+              />
+            ) : null}
+            {allTypes.length > 1 ? (
+              <select
+                value={type}
+                onChange={(e) => onTypeFilter(e.target.value)}
+                aria-label="Filter by job type"
+                className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
+              >
+                <option value="all">Any type</option>
+                {allTypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            ) : null}
             <button
               type="button"
-              onClick={onClearFilters}
-              className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-xs text-ink-muted hover:text-ink"
+              onClick={onFreshToggle}
+              aria-pressed={freshOnly}
+              className={cn(
+                "h-9 rounded-md border px-2.5 text-xs font-medium transition-colors duration-200 ease-out",
+                freshOnly
+                  ? "border-accent bg-accent text-accent-ink"
+                  : "border-border bg-background text-ink-muted hover:text-ink",
+              )}
             >
-              <X className="h-3 w-3" /> Clear
+              This week{showCounts ? ` · ${counts.fresh}` : ""}
             </button>
-          )}
+            {counts.featured > 0 ? (
+              <button
+                type="button"
+                onClick={onFeaturedToggle}
+                aria-pressed={featuredOnly}
+                className={cn(
+                  "h-9 rounded-md border px-2.5 text-xs font-medium transition-colors duration-200 ease-out",
+                  featuredOnly
+                    ? "border-accent bg-accent text-accent-ink"
+                    : "border-border bg-background text-ink-muted hover:text-ink",
+                )}
+              >
+                Featured only · {counts.featured}
+              </button>
+            ) : null}
+            <label className="ml-auto flex items-center gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-ink-subtle">Sort</span>
+              <select
+                value={sortMode}
+                onChange={(e) => onSortSelect(e.target.value as SortMode)}
+                className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
+              >
+                <option value="default">
+                  {counts.paid > 0 ? "Featured first" : "Recommended"}
+                </option>
+                <option value="newest">Newest</option>
+                <option value="salary">Salary</option>
+              </select>
+            </label>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-xs text-ink-muted hover:text-ink"
+              >
+                <X className="h-3 w-3" /> Clear
+              </button>
+            )}
+          </div>
+          {families.length > 0 ? (
+            <div
+              role="group"
+              aria-label="Role family"
+              className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]"
+            >
+              {families.map((item) => {
+                const active = family === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onFamilyFilter(item.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      "shrink-0 rounded-full border px-3 py-1 text-xs transition-colors duration-200 ease-out",
+                      active
+                        ? "border-ink bg-ink text-background"
+                        : "border-border bg-background text-ink-muted hover:border-ink/30 hover:text-ink",
+                    )}
+                  >
+                    {item.label}{" "}
+                    <span className="font-mono text-[10px] opacity-70">{item.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
 
-      {/* Main two-column layout: list + spotlight rail */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="eyebrow">{hasFilters ? "Results" : "All roles"}</h2>
-            {showCounts ? (
-              <span className="text-xs text-ink-subtle">
-                {sorted.length} role{sorted.length === 1 ? "" : "s"}
+          {company !== "all" ? (
+            <div className="mb-4 flex items-center justify-between rounded-lg border border-border bg-surface px-4 py-2.5 text-sm">
+              <span className="text-ink-muted">
+                Roles at <span className="font-medium text-ink">{company}</span>
               </span>
-            ) : null}
-          </div>
-          <div className="space-y-2.5">
-            {sorted.map((j, rowIndex) => (
-              <JobCard
-                key={j.slug}
-                job={j}
-                onNavigate={() =>
-                  trackEvent(
-                    jobsIndexJobAnalyticsEvent(),
-                    jobsIndexJobAnalyticsData(j.slug, j.tier, rowIndex, sorted.length, "row"),
-                  )
-                }
-              />
+              <button
+                type="button"
+                onClick={() => onCompanyFilter(company)}
+                className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink"
+              >
+                <X className="h-3 w-3" /> All companies
+              </button>
+            </div>
+          ) : null}
+
+          <div className="space-y-8">
+            {sections.map((section) => (
+              <div key={section.id}>
+                <div className="mb-3 flex items-baseline justify-between">
+                  <h2 className="eyebrow">{section.label}</h2>
+                  {showCounts ? (
+                    <span className="font-mono text-xs text-ink-subtle">
+                      {section.jobs.length} role{section.jobs.length === 1 ? "" : "s"}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="space-y-2.5">
+                  {section.jobs.map((j) => {
+                    rowIndex += 1;
+                    const index = rowIndex;
+                    return (
+                      <JobCard
+                        key={j.slug}
+                        job={{ ...j, labels: cardLabels(j.labels) }}
+                        onNavigate={() =>
+                          trackEvent(
+                            jobsIndexJobAnalyticsEvent(),
+                            jobsIndexJobAnalyticsData(j.slug, j.tier, index, sorted.length, "row"),
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             ))}
             {sorted.length === 0 &&
               (jobsState === "loading" ? (
@@ -628,14 +714,14 @@ function JobsPage() {
                   role="status"
                   className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted"
                 >
-                  Loading active roles…
+                  Loading open roles…
                 </p>
               ) : jobsState === "error" ? (
                 <div
                   role="status"
                   className="space-y-3 rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted"
                 >
-                  <p>Active roles couldn’t be loaded.</p>
+                  <p>Open roles couldn’t be loaded.</p>
                   <button
                     type="button"
                     className="text-ink underline"
@@ -655,7 +741,7 @@ function JobsPage() {
                       {emptySuggestions.map((s) => (
                         <button
                           key={s.axis}
-                          onClick={() => applyFilterPatch(s.patch as Partial<JobsFilterState>)}
+                          onClick={() => setFilters(s.patch as Partial<JobsFilterState>)}
                           className="rounded-full border border-border px-3 py-1 text-xs text-ink transition hover:border-ink-subtle"
                         >
                           {s.label} · {s.count} role{s.count === 1 ? "" : "s"}
@@ -672,94 +758,82 @@ function JobsPage() {
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted">
-                  No active roles are listed right now.
+                  No open roles are listed right now.
                 </div>
               ))}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-10">
             <NewsletterInline
               variant="quiet"
-              title="Get new Claude roles by email"
-              description="A short, weekly digest of newly verified roles. No recruiter spam."
+              title="New roles in the Weekly Brief"
+              description="Every Sunday: what's new in the directory and the roles that opened this week."
               source="jobs-index"
             />
           </div>
         </section>
 
-        {/* Spotlight rail */}
-        <aside className="hidden min-w-0 lg:block">
-          <div className="sticky top-24 space-y-5">
-            {(() => {
-              const current = spotlight.current;
-              if (!current) return null;
-              return (
-                <div className="rounded-xl border border-accent/30 bg-gradient-to-br from-surface to-accent/[0.06] p-4">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-accent-ink" />
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-accent-ink">
-                      In the spotlight
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-ink-muted">
-                    Rotates daily from verified, salary-disclosed, remote-friendly roles.
-                  </p>
-                  <div className="mt-3">
-                    <JobCard
-                      job={current}
-                      variant="rail"
-                      onNavigate={() =>
-                        trackEvent(
-                          jobsIndexJobAnalyticsEvent(),
-                          jobsIndexJobAnalyticsData(
-                            current.slug,
-                            current.tier,
-                            0,
-                            jobs.length,
-                            "rail",
-                          ),
-                        )
-                      }
-                    />
-                  </div>
-                  <div className="mt-2 text-[10px] text-ink-subtle">
-                    Posted {relativePosted(current.postedAt)}
-                    {current.lastVerifiedAt ? " · employer verified" : ""}
-                  </div>
-                  {spotlight.next && (
-                    <div className="mt-3 border-t border-border pt-2 text-[10px] text-ink-subtle">
-                      Up next: <span className="text-ink-muted">{spotlight.next.title}</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+        <aside className="min-w-0">
+          <div className="space-y-5 lg:sticky lg:top-28">
+            {companies.length > 0 ? (
+              <div className="rounded-xl border border-border bg-surface p-4">
+                <div className="eyebrow mb-2">Hiring now</div>
+                <ul className="flex flex-wrap gap-1.5 lg:block lg:space-y-0.5">
+                  {visibleCompanies.map((item) => {
+                    const active = company === item.company;
+                    return (
+                      <li key={item.company}>
+                        <button
+                          type="button"
+                          onClick={() => onCompanyFilter(item.company)}
+                          aria-pressed={active}
+                          className={cn(
+                            "flex w-full items-center justify-between gap-3 rounded-md px-2 py-1 text-left text-sm transition-colors duration-200 ease-out",
+                            active
+                              ? "bg-ink text-background"
+                              : "text-ink-muted hover:bg-surface-2 hover:text-ink",
+                          )}
+                        >
+                          <span className="truncate">{item.company}</span>
+                          <span className="font-mono text-[11px] opacity-70">{item.count}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {companies.length > visibleCompanies.length || showAllCompanies ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCompanies((value) => !value)}
+                    className="mt-2 px-2 text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
+                  >
+                    {showAllCompanies ? "Show fewer" : `All ${companies.length} companies`}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="rounded-xl border border-border bg-surface p-4 text-xs">
-              <div className="eyebrow mb-2">Why post here</div>
+              <div className="eyebrow mb-2">How this board works</div>
               <ul className="space-y-1.5 text-ink-muted">
-                <li>· Reaches Claude Code, MCP, and agent builders</li>
-                <li>· Employer source and application links reviewed</li>
-                <li>· Clearly labeled 30-day paid featured placement</li>
+                <li>· Roles come from each employer's own job board or a reviewed submission.</li>
+                <li>· Every listing is re-checked daily; filled roles close automatically.</li>
+                <li>· You apply on the employer's site. Paid placements are always labeled.</li>
               </ul>
-              {(() => {
-                const destination = jobsIndexPostDestination("post");
-                if (!destination) return null;
-                return (
-                  <Link
-                    to={destination.to}
-                    onClick={() =>
-                      trackEvent(
-                        jobsIndexPostAnalyticsEvent(),
-                        jobsIndexPostAnalyticsData(jobs.length, "sidebar"),
-                      )
-                    }
-                    className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-md bg-ink text-xs font-medium text-background hover:bg-ink/90"
-                  >
-                    Post a role <ArrowUpRight className="h-3 w-3" />
-                  </Link>
-                );
-              })()}
+              {postDestination ? (
+                <Link
+                  to={postDestination.to}
+                  onClick={() =>
+                    trackEvent(
+                      jobsIndexPostAnalyticsEvent(),
+                      jobsIndexPostAnalyticsData(jobs.length, "sidebar"),
+                    )
+                  }
+                  className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-md bg-ink text-xs font-medium text-background hover:bg-ink/90"
+                >
+                  Hiring? Post a role <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              ) : null}
             </div>
           </div>
         </aside>
@@ -769,21 +843,28 @@ function JobsPage() {
 }
 
 function Segmented({
+  label,
   options,
   value,
   onChange,
 }: {
+  label: string;
   options: { id: string; label: string }[];
   value: string;
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="inline-flex rounded-md border border-border bg-background p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex rounded-md border border-border bg-background p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           onClick={() => onChange(o.id)}
+          aria-pressed={value === o.id}
           className={cn(
             "rounded px-2.5 py-1 text-xs font-medium transition-colors duration-200 ease-out",
             value === o.id ? "bg-ink text-background" : "text-ink-muted hover:text-ink",

@@ -11,7 +11,8 @@ export const JOBS_DETAIL_SURFACE = "jobs-detail";
 export type JobsIndexPostSource = "header" | "sidebar";
 export type JobsIndexJobVariant = "row" | "rail";
 export type JobsDetailIndexSource = "breadcrumb" | "not-found" | "see-all";
-export type JobsIndexFilterAxis = "tier" | "remote" | "type" | "fresh" | "featured";
+export type JobsIndexFilterAxis =
+  "tier" | "remote" | "type" | "fresh" | "featured" | "family" | "company";
 export type JobsIndexSortMode = "default" | "newest" | "salary";
 
 export function jobsIndexPostAnalyticsEvent(): string {

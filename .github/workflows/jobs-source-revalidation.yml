@@ -16,7 +16,7 @@ permissions:
 jobs:
   revalidate-job-sources:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       ADMIN_API_TOKEN: ${{ secrets.JOBS_ADMIN_API_TOKEN || secrets.ADMIN_API_TOKEN || secrets.LEADS_ADMIN_TOKEN }}
       DEFAULT_BASE_URL: ${{ vars.JOBS_SOURCE_CHECK_BASE_URL || 'https://heyclau.de' }}
@@ -78,6 +78,24 @@ jobs:
             echo "base-url=$base_url"
           } >> "$GITHUB_OUTPUT"
           echo "Running jobs source revalidation in $mode mode against $base_url"
+
+      - name: Import and reconcile employer job boards
+        if: steps.source-check.outputs.skip == 'false'
+        env:
+          SOURCE_BASE_URL: ${{ steps.source-check.outputs.base-url }}
+          SOURCE_CHECK_MODE: ${{ steps.source-check.outputs.mode }}
+        run: |
+          set +e
+          args=(--base-url "$SOURCE_BASE_URL" --output jobs-board-import.json)
+          if [ "$SOURCE_CHECK_MODE" = "apply" ]; then
+            args+=(--apply)
+          else
+            args+=(--dry-run)
+          fi
+          pnpm jobs:import-boards -- "${args[@]}"
+          status=$?
+          node -e 'const r=require("./jobs-board-import.json");const failed=r.boards.filter(b=>b.error);console.log(`### Employer job boards\n\n${r.boards.length} boards read, ${failed.length} failed. Published ${r.publish.length}, closed ${r.close.length + r.retired.length}, revalidated ${r.revalidate}, reactivated ${r.reactivate.length}, skipped ${r.skipped.length}, write failures ${r.failures.length}.\n`);for(const b of failed)console.log(`- ${b.company}: ${b.error}`)' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Check job sources
         if: steps.source-check.outputs.skip == 'false'

@@ -7,6 +7,7 @@ import {
 } from "@heyclaude/registry/commercial";
 
 import { getBaseUrl, getToken } from "./lib/job-sources-admin.mjs";
+import { importedRef } from "./lib/ats-jobs.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -262,10 +263,14 @@ export async function runJobSourceCheck(args) {
   const failOnUnhealthy =
     args["fail-on-unhealthy"] === "1" ||
     (args["allow-unhealthy"] !== "1" && !apply);
+  // Roles imported from an employer's job board are verified against that
+  // board's API by scripts/discover-ats-jobs.mjs, which is authoritative and
+  // reads every role in one request; scraping each posting page here would be
+  // slower and would misread boards that render client-side.
   const entries = [
     ...(await fetchJobs(baseUrl, "active")),
     ...(await fetchJobs(baseUrl, "stale_pending_review")),
-  ];
+  ].filter((job) => !importedRef(job.curationNote));
   const checkedAt = new Date().toISOString();
   const results = [];
 

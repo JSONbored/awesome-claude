@@ -20,6 +20,7 @@ import { lastGood, rememberGood } from "@/lib/last-good";
 
 export {
   buildPublicJobsIndex,
+  isImportedJob,
   jobSourceLabel,
   mapJobListingRow,
   normalizeJobLocation,

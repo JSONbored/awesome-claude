@@ -240,7 +240,15 @@ export function sortJobs(jobs: JobListing[]): JobListing[] {
   });
 }
 
-export function jobSourceLabel(job: Pick<JobListing, "source" | "sourceKind">) {
+/** Prefix scripts/lib/ats-jobs.mjs writes on roles imported from an employer's public job board. */
+export const IMPORTED_JOB_NOTE_PREFIX = "imported:";
+
+export function isImportedJob(job: Pick<JobListing, "curationNote">) {
+  return String(job.curationNote ?? "").startsWith(IMPORTED_JOB_NOTE_PREFIX);
+}
+
+export function jobSourceLabel(job: Pick<JobListing, "source" | "sourceKind" | "curationNote">) {
+  if (isImportedJob(job)) return "Employer job board";
   if (job.source === "curated") return "Editorially curated";
   if (job.sourceKind === "official_ats") return "Official ATS page";
   if (job.sourceKind === "employer_careers") return "Employer careers page";
@@ -259,7 +267,8 @@ function jobLabels(job: JobListing) {
   const labels = new Set<string>();
   if (job.sponsored) labels.add("Sponsored");
   else if (job.featured) labels.add("Featured");
-  if (job.source === "curated") labels.add("Editorially curated");
+  if (isImportedJob(job)) labels.add("From employer job board");
+  else if (job.source === "curated") labels.add("Editorially curated");
   if (job.claimedEmployer) labels.add("Claimed employer");
   if (job.isRemote) labels.add("Remote");
   if (job.compensation) labels.add("Compensation listed");
