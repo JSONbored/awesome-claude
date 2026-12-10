@@ -193,7 +193,12 @@ function CategoryHub() {
 
       {sourcedPct !== undefined && (
         <p className="mt-6 max-w-3xl text-pretty text-sm text-ink-muted">
-          Of {total} Claude {label.toLowerCase()} in the directory,{" "}
+          Of {total} Claude{" "}
+          {label
+            .split(" ")
+            .map((word) => (word === word.toUpperCase() ? word : word.toLowerCase()))
+            .join(" ")}{" "}
+          in the directory,{" "}
           <strong className="font-medium text-ink">{sourcedPct}% are source-backed</strong>
           {safetyPct !== undefined ? <>, {safetyPct}% disclose safety notes</> : null}, and{" "}
           <strong className="font-medium text-ink">{installableCount}</strong> ship a one-line

@@ -358,7 +358,7 @@ function TrendingPage() {
                   onClick={() => trackChrome("brief", "header")}
                   className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
                 >
-                  Weekly Brief · Registry preview →
+                  Weekly Brief · this week's issue →
                 </Link>
               ) : null;
             })()}
