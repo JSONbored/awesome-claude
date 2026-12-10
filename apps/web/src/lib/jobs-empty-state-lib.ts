@@ -10,6 +10,8 @@ export type JobsFilterSlice = {
   type: string; // "all" | specific type
   freshOnly: boolean;
   featuredOnly: boolean;
+  family?: string; // "all" | role family id
+  company?: string; // "all" | company name
 };
 
 export type JobsFilterAxis = keyof JobsFilterSlice;
@@ -33,6 +35,8 @@ export function activeJobsFilters(f: JobsFilterSlice): JobsFilterAxis[] {
   if (f.type !== "all") axes.push("type");
   if (f.freshOnly) axes.push("freshOnly");
   if (f.featuredOnly) axes.push("featuredOnly");
+  if (f.family && f.family !== "all") axes.push("family");
+  if (f.company && f.company !== "all") axes.push("company");
   return axes;
 }
 
@@ -50,6 +54,10 @@ function labelFor(axis: JobsFilterAxis, f: JobsFilterSlice): string {
       return "Include older roles";
     case "featuredOnly":
       return "Include all tiers";
+    case "family":
+      return "Any role";
+    case "company":
+      return "Any company";
   }
 }
 
@@ -60,6 +68,8 @@ const RESET: Record<JobsFilterAxis, Partial<JobsFilterSlice>> = {
   type: { type: "all" },
   freshOnly: { freshOnly: false },
   featuredOnly: { featuredOnly: false },
+  family: { family: "all" },
+  company: { company: "all" },
 };
 
 /**

@@ -64,6 +64,7 @@
     "verify:votes:d1": "node scripts/verify-d1-votes.mjs --mode=both",
     "jobs:admin": "node scripts/manage-d1-jobs.mjs",
     "jobs:check-sources": "node scripts/check-d1-job-sources.mjs",
+    "jobs:import-boards": "node scripts/discover-ats-jobs.mjs",
     "commitlint": "commitlint --edit",
     "prepare": "husky"
   },
