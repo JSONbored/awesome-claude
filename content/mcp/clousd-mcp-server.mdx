@@ -67,6 +67,8 @@ safetyNotes:
   - "The `devices` tool can reset a phone to a fresh state (apps and data wiped) and delete phones (to Trash for 14 days, or at once with the forever option)."
   - "The `apps` tool installs APKs the user uploaded on running phones. Install only apps you trust."
   - "Use a read key when the agent only needs to look. Keys can be limited to a list of phones."
+  - "In the local (stdio) server, the `library` and `apps` upload operations read any local file path the agent passes and upload it to your Clousd account. Text on a phone screen is untrusted and could steer an agent to upload a private file, so keep approval on uploads. The hosted server refuses path uploads."
+  - "The pinned `clousd-mcp` release depends on the `clousd` SDK with a minimum version only, so a later SDK release can install with it."
   - "The local server installs the `clousd-mcp` Python package and its dependencies from PyPI. The instructions pin version 1.6.6, the release this listing was checked against."
 privacyNotes:
   - "Screenshots, on-screen text, task descriptions, answers and step replays are processed by Clousd and sent to the MCP client and its model provider."
