@@ -17,21 +17,23 @@ authorProfileUrl: "https://www.intercom.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://developers.intercom.com/docs/guides/mcp"
 installable: true
-installCommand: claude mcp list && claude mcp status intercom
-usageSnippet: claude mcp list && claude mcp status intercom
+installCommand: claude mcp add --transport http intercom https://mcp.intercom.com/mcp
+usageSnippet: claude mcp get intercom
 copySnippet: |-
   {
-    "intercom": {
-      "url": "https://mcp.intercom.com/sse",
-      "transport": "sse"
+    "mcpServers": {
+      "intercom": {
+        "type": "http",
+        "url": "https://mcp.intercom.com/mcp"
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "intercom": {
-        "url": "https://mcp.intercom.com/sse",
-        "type": "sse"
+        "type": "http",
+        "url": "https://mcp.intercom.com/mcp"
       }
     }
   }
@@ -43,8 +45,8 @@ prerequisites:
     Intercom Access Token (for private apps) or OAuth credentials (for public
     apps) - get from Intercom Developer Hub
   - >-
-    HTTP/SSE transport support (remote MCP server at
-    https://mcp.intercom.com/sse)
+    Streamable HTTP transport support (remote MCP server at
+    https://mcp.intercom.com/mcp)
   - Internet connection (remote Intercom API access required)
   - >-
     Understanding of Intercom API rate limits (10,000 calls/min per app,
@@ -117,26 +119,27 @@ Transform your customer support operations by connecting Claude to Intercom. Acc
 
 ### Claude Code
 
-1. Get your Intercom Access Token from Developer Hub (for private apps) or set up OAuth (for public apps)
-2. claude mcp add --transport sse intercom https://mcp.intercom.com/sse
-3. Add INTERCOM_ACCESS_TOKEN to your environment or configuration if using Access Token authentication
-4. Verify installation: claude mcp list
-5. Test connection: claude mcp status intercom
+```bash
+claude mcp add --transport http intercom https://mcp.intercom.com/mcp
+```
+
+In Claude Code, open `/mcp`, select `intercom`, and authorize access to your
+Intercom workspace.
+Run `claude mcp get intercom` to check the connection.
+
+For EU-hosted Intercom workspaces, use `https://mcp.eu.intercom.com/mcp`.
 
 ### Claude Desktop
 
-1. Get your Intercom Access Token from Developer Hub (for private apps) or set up OAuth (for public apps)
-2. Open your Claude Desktop configuration file (see configPath below)
-3. Add the Intercom server configuration with SSE transport pointing to https://mcp.intercom.com/sse
-4. Add INTERCOM_ACCESS_TOKEN to environment variables in configuration if using Access Token authentication
-5. Restart Claude Desktop
-6. Authenticate with your Intercom workspace when prompted (if using OAuth)
+Open **Settings → Connectors**, add a custom connector with
+`https://mcp.intercom.com/mcp` and authorize access to your Intercom workspace.
+Use the EU endpoint above if your workspace is EU-hosted.
 
 ## Requirements
 
 - Intercom workspace account (sign up at https://www.intercom.com if needed)
 - Intercom Access Token (for private apps) or OAuth credentials (for public apps) - get from Intercom Developer Hub
-- HTTP/SSE transport support (remote MCP server at https://mcp.intercom.com/sse)
+- Streamable HTTP transport support (remote MCP server at https://mcp.intercom.com/mcp)
 - Internet connection (remote Intercom API access required)
 - Understanding of Intercom API rate limits (10,000 calls/min per app, 25,000/min per workspace for private apps; same limits for public apps)
 - Understanding of rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset) for implementing exponential backoff
@@ -147,11 +150,15 @@ Transform your customer support operations by connecting Claude to Intercom. Acc
 
 ## Configuration
 
+For clients that accept a JSON configuration for remote servers:
+
 ```json
 {
-  "intercom": {
-    "url": "https://mcp.intercom.com/sse",
-    "transport": "sse"
+  "mcpServers": {
+    "intercom": {
+      "type": "http",
+      "url": "https://mcp.intercom.com/mcp"
+    }
   }
 }
 ```

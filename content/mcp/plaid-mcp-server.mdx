@@ -22,8 +22,9 @@ retrievalSources:
   - "https://plaid.com/blog/plaid-mcp-ai-assistant-claude/"
   - "https://modelcontextprotocol.io/introduction"
 installable: true
-installCommand: claude mcp list && claude mcp status plaid
-usageSnippet: claude mcp list && claude mcp status plaid
+installCommand: >-
+  claude mcp add --transport sse plaid https://api.dashboard.plaid.com/mcp/sse
+usageSnippet: claude mcp get plaid
 copySnippet: |-
   {
     "plaid": {
@@ -124,7 +125,7 @@ Streamline your banking data integration and financial services by connecting Cl
 4. claude mcp add --transport sse plaid https://api.dashboard.plaid.com/mcp/sse
 5. Authenticate with your Plaid API credentials when prompted
 6. Verify installation: claude mcp list
-7. Test connection: claude mcp status plaid
+7. Test connection: claude mcp get plaid
 
 ### Claude Desktop
 

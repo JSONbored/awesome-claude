@@ -22,8 +22,9 @@ retrievalSources:
   - "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md"
   - "https://modelcontextprotocol.io/introduction"
 installable: true
-installCommand: claude mcp list && claude mcp status filesystem
-usageSnippet: claude mcp list && claude mcp status filesystem
+installCommand: >-
+  claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem "/path/to/allowed/directory"
+usageSnippet: claude mcp get filesystem
 copySnippet: |-
   {
     "filesystem": {
@@ -123,7 +124,7 @@ Securely enable Claude to read, write, and manage files in your local file syste
 1. Create a .mcp.json file in your project root directory
 2. Add the Filesystem server configuration with your allowed directory path (use absolute path)
 3. Verify installation: claude mcp list
-4. Test connection: claude mcp status filesystem
+4. Test connection: claude mcp get filesystem
 
 ### Claude Desktop
 

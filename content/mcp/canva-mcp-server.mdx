@@ -17,8 +17,9 @@ authorProfileUrl: "https://www.canva.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://www.canva.dev/docs/connect/canva-mcp-server-setup/"
 installable: true
-installCommand: claude mcp list && claude mcp status canva
-usageSnippet: claude mcp list && claude mcp status canva
+installCommand: >-
+  claude mcp add --transport http canva https://mcp.canva.com/mcp
+usageSnippet: claude mcp get canva
 copySnippet: |-
   {
     "canva": {
@@ -110,7 +111,7 @@ Create and manage Canva designs through Claude for automated design generation.
 
 1. claude mcp add --transport http canva https://mcp.canva.com/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status canva
+3. Test connection: claude mcp get canva
 
 ### Claude Desktop
 

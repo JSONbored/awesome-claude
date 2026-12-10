@@ -21,8 +21,9 @@ documentationUrl: "https://modelcontextprotocol.io/docs/getting-started/intro"
 retrievalSources:
   - "https://modelcontextprotocol.io/introduction"
 installable: true
-installCommand: claude mcp list && claude mcp status postgres
-usageSnippet: claude mcp list && claude mcp status postgres
+installCommand: >-
+  claude mcp add postgres -- npx -y @modelcontextprotocol/server-postgres "postgresql://localhost/mydb"
+usageSnippet: claude mcp get postgres
 copySnippet: |-
   {
     "postgres": {
@@ -129,7 +130,7 @@ Streamline your database exploration and analysis by connecting Claude to Postgr
 4. Create a .mcp.json file in your project root with PostgreSQL server configuration
 5. Add the postgres server config with npx command and connection string as argument
 6. Verify installation: claude mcp list
-7. Test connection: claude mcp status postgres
+7. Test connection: claude mcp get postgres
 
 ### Claude Desktop
 

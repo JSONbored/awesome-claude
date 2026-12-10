@@ -18,14 +18,30 @@ describe("mcp-security-stats-lib", () => {
       "verified-package",
     ]);
     expect(a.dimensions.map((dimension) => dimension.key)).toEqual(
-      expect.arrayContaining([
-        "auth",
-        "hosting",
-        "supply-chain",
-        "docs",
-        "notes",
-      ]),
+      expect.arrayContaining(["auth", "hosting", "docs", "notes"]),
     );
+  });
+
+  it("reports verified and checksummed packages when the catalog contains them", () => {
+    const entry = ENTRIES.find((candidate) => candidate.category === "mcp")!;
+    const model = buildMcpSecurityReport(
+      [
+        {
+          ...entry,
+          downloadUrl: "/downloads/mcp/verified-fixture.mcpb",
+          downloadTrust: "first-party",
+          packageVerified: true,
+          downloadSha256: "a".repeat(64),
+        },
+      ],
+      "2026-07-16",
+    );
+    expect(
+      model.dimensions.find(({ key }) => key === "supply-chain")?.rows,
+    ).toEqual([
+      { label: "Verified package", count: 1, pct: 100 },
+      { label: "Checksummed download", count: 1, pct: 100 },
+    ]);
   });
 
   it("keeps wrapper re-export aligned", () => {

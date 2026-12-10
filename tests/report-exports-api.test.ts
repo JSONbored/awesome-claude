@@ -7,6 +7,7 @@ import {
   reportToJson,
 } from "../apps/web/src/lib/data-reports";
 import { buildSkillsReport } from "../apps/web/src/lib/skills-stats";
+import { buildMcpSecurityReport } from "../apps/web/src/lib/mcp-security-stats";
 import { ENTRIES } from "../apps/web/src/data/entries";
 
 // No Origin header — the export must be fetchable by crawlers and direct
@@ -78,8 +79,9 @@ describe("/api/reports/{report}", () => {
     };
     expect(body.report).toBe("mcp-security");
     expect(body.total).toBeGreaterThan(100);
+    const model = buildMcpSecurityReport(ENTRIES, "2026-07-16");
     expect(body.dimensions.map((dimension) => dimension.key)).toEqual(
-      expect.arrayContaining(["auth", "hosting", "supply-chain"]),
+      model.dimensions.map((dimension) => dimension.key),
     );
 
     const csvRes = await call("mcp-security.csv");
@@ -88,6 +90,9 @@ describe("/api/reports/{report}", () => {
     const text = await csvRes.text();
     expect(text.split("\r\n")[0]).toBe("dimension,label,count,percent");
     expect(text).toContain("auth");
+    expect(text.includes("supply-chain")).toBe(
+      model.dimensions.some(({ key }) => key === "supply-chain"),
+    );
   });
 
   it("sets caching and a download filename", async () => {

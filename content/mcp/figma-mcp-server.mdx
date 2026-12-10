@@ -17,8 +17,9 @@ authorProfileUrl: "https://www.figma.com/"
 dateAdded: "2025-09-18"
 documentationUrl: "https://help.figma.com/hc/en-us/articles/32132100833559"
 installable: true
-installCommand: claude mcp list && claude mcp status figma
-usageSnippet: claude mcp list && claude mcp status figma
+installCommand: >-
+  claude mcp add --transport http figma http://127.0.0.1:3845/mcp
+usageSnippet: claude mcp get figma
 copySnippet: |-
   {
     "figma": {
@@ -121,9 +122,9 @@ Enable your AI assistants to seamlessly interact with Figma Desktop through the 
 
 ### Claude Code
 
-1. claude mcp add --transport http figma-dev-mode-mcp-server http://127.0.0.1:3845/mcp
+1. claude mcp add --transport http figma http://127.0.0.1:3845/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp status figma
+3. Test connection: claude mcp get figma
 
 ### Claude Desktop
 

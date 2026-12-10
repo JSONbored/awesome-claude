@@ -21,43 +21,42 @@ brandAssetSource: brandfetch
 documentationUrl: >-
   https://developers.asana.com/docs/using-asanas-mcp-server
 installable: true
-installCommand: claude mcp list && claude mcp status asana
-usageSnippet: claude mcp list && claude mcp status asana
+installCommand: claude mcp add --transport http asana https://mcp.asana.com/v2/mcp
+usageSnippet: claude mcp get asana
 copySnippet: |-
   {
-    "asana": {
-      "url": "https://mcp.asana.com/sse",
-      "transport": "sse"
+    "mcpServers": {
+      "asana": {
+        "type": "http",
+        "url": "https://mcp.asana.com/v2/mcp"
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "asana": {
-        "url": "https://mcp.asana.com/sse",
-        "type": "sse"
+        "type": "http",
+        "url": "https://mcp.asana.com/v2/mcp"
       }
     }
   }
 estimatedSetupTime: 2 minutes
 difficulty: beginner
 prerequisites:
-  - OAuth 2.0 authentication (required for MCP server via SSE transport)
+  - OAuth 2.0 authentication (required for MCP server via Streamable HTTP)
   - Asana account with access to at least one workspace
   - >-
     Workspace membership with Member role or higher (Guest role insufficient for
     task creation)
   - "Internet connection for accessing Asana API (https://app.asana.com)"
   - Claude Desktop 0.7.0+ or Claude Code with MCP support
-  - SSE (Server-Sent Events) transport support in MCP client
+  - Streamable HTTP transport support in MCP client
   - >-
     Rate limit awareness: Free tier 150 requests/minute, Paid tier 1,500
     requests/minute
   - "Understanding of Asana workspace, project, and task structure"
   - "OAuth scopes: default (access to all endpoints) or specific scopes as needed"
-  - >-
-    Access to ~/.mcp-auth directory for OAuth token storage (may need cleanup if
-    authentication fails)
 tags:
   - asana
   - project-management
@@ -110,37 +109,41 @@ Connect Claude to Asana for comprehensive project management and team collaborat
 
 ### Claude Code
 
-1. claude mcp add --transport sse asana https://mcp.asana.com/sse
-2. Verify installation: claude mcp list
-3. Test connection: claude mcp status asana
+```bash
+claude mcp add --transport http asana https://mcp.asana.com/v2/mcp
+```
+
+In Claude Code, open `/mcp`, select `asana`, and sign in with your Asana account.
+Run `claude mcp get asana` to check the connection.
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file
-2. Add the Asana server configuration with SSE transport
-3. Restart Claude Desktop
-4. Authenticate via OAuth when prompted
+Open **Settings → Connectors**, add a custom connector with
+`https://mcp.asana.com/v2/mcp`, and sign in with your Asana account.
 
 ## Requirements
 
-- OAuth 2.0 authentication (required for MCP server via SSE transport)
+- OAuth 2.0 authentication (required for MCP server via Streamable HTTP)
 - Asana account with access to at least one workspace
 - Workspace membership with Member role or higher (Guest role insufficient for task creation)
 - Internet connection for accessing Asana API (https://app.asana.com)
 - Claude Desktop 0.7.0+ or Claude Code with MCP support
-- SSE (Server-Sent Events) transport support in MCP client
+- Streamable HTTP transport support in MCP client
 - Rate limit awareness: Free tier 150 requests/minute, Paid tier 1,500 requests/minute
 - Understanding of Asana workspace, project, and task structure
 - OAuth scopes: default (access to all endpoints) or specific scopes as needed
-- Access to ~/.mcp-auth directory for OAuth token storage (may need cleanup if authentication fails)
 
 ## Configuration
 
+For clients that accept a JSON configuration for remote servers:
+
 ```json
 {
-  "asana": {
-    "url": "https://mcp.asana.com/sse",
-    "transport": "sse"
+  "mcpServers": {
+    "asana": {
+      "type": "http",
+      "url": "https://mcp.asana.com/v2/mcp"
+    }
   }
 }
 ```
@@ -230,7 +233,7 @@ const task = await asana.createTask({
 
 ### OAuth authentication fails or connection times out
 
-Remove ~/.mcp-auth directory with `rm -rf ~/.mcp-auth` and re-authenticate. Verify SSE URL https://mcp.asana.com/sse is accessible. Logout and re-login to Asana account if errors persist.
+Reconnect the Asana server through your client's connector settings. Verify the URL is `https://mcp.asana.com/v2/mcp` and sign in with the account that has access to your workspace.
 
 ### Insufficient permissions to create or modify tasks
 

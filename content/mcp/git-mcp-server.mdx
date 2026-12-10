@@ -22,16 +22,18 @@ retrievalSources:
   - "https://github.com/modelcontextprotocol/servers/blob/main/src/git/README.md"
   - "https://modelcontextprotocol.io/introduction"
 installable: true
-installCommand: claude mcp list && claude mcp status git
-usageSnippet: claude mcp list && claude mcp status git
+installCommand: >-
+  claude mcp add git -- uvx mcp-server-git --repository "/absolute/path/to/repository"
+usageSnippet: claude mcp get git
 copySnippet: |-
   {
     "git": {
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-git"
+        "mcp-server-git",
+        "--repository",
+        "/absolute/path/to/repository"
       ],
-      "command": "npx"
+      "command": "uvx"
     }
   }
 configSnippet: |-
@@ -39,10 +41,11 @@ configSnippet: |-
     "mcpServers": {
       "git": {
         "args": [
-          "-y",
-          "@modelcontextprotocol/server-git"
+          "mcp-server-git",
+          "--repository",
+          "/absolute/path/to/repository"
         ],
-        "command": "npx",
+        "command": "uvx",
         "type": "stdio"
       }
     }
@@ -53,7 +56,7 @@ prerequisites:
   - >-
     Git installed (verify with: git --version, install via sudo apt install git
     (Linux) or brew install git (macOS))
-  - "Node.js and npx available (comes with Node.js, verify with: npx --version)"
+  - "Python 3.10 or newer and the uvx package runner"
   - >-
     Local Git repository (server works with local repositories only, navigate to
     repository root directory)
@@ -65,8 +68,7 @@ prerequisites:
     structure)
   - Claude Desktop 0.7.0+ or Claude Code with MCP support
   - >-
-    Understanding that server is read-only (safe exploration without making
-    changes to repository)
+    Permission to read or modify the selected repository as needed
   - "Platform: macOS, Windows, or Linux (cross-platform support)"
   - >-
     Ability to create and edit JSON configuration files (.mcp.json or
@@ -96,7 +98,7 @@ robotsFollow: true
 
 ## Content
 
-Empower Claude to explore and analyze your Git repositories safely with read-only access. The official Git MCP Server from Anthropic enables natural language queries to browse commit history, search code changes, compare branches, examine file evolution, and understand repository structure—all without making any modifications to your codebase.
+Connect Claude to a local Git repository to inspect history, compare branches, and perform Git operations. The server can stage changes, create commits, and modify branches. Set `--repository` to limit access to the repository you intend to use.
 
 ## Features
 
@@ -124,27 +126,29 @@ Empower Claude to explore and analyze your Git repositories safely with read-onl
 
 ### Claude Code
 
-1. Create a .mcp.json file in your project root directory (must be in Git repository root)
-2. Add the Git server configuration with npx command and @modelcontextprotocol/server-git package
-3. Verify installation: claude mcp list
-4. Test connection: claude mcp status git
+Run the command below with an absolute path to the Git repository you want to expose. The server can modify that repository.
+
+```bash
+claude mcp add git -- uvx mcp-server-git --repository "/absolute/path/to/repository"
+claude mcp get git
+```
 
 ### Claude Desktop
 
 1. Open your Claude Desktop configuration file (see configPath below)
-2. Add the Git MCP server configuration with npx command and @modelcontextprotocol/server-git package
+2. Add the Git MCP server configuration with uvx command and mcp-server-git package
 3. Restart Claude Desktop
 4. Navigate to a Git repository root directory and ask Claude about recent commit history to verify connection
 
 ## Requirements
 
 - Git installed (verify with: git --version, install via sudo apt install git (Linux) or brew install git (macOS))
-- Node.js and npx available (comes with Node.js, verify with: npx --version)
+- Python 3.10 or newer and the uvx package runner
 - Local Git repository (server works with local repositories only, navigate to repository root directory)
 - File system read permissions for repository directory (check with ls -l or icacls)
 - Understanding of Git concepts (branches, commits, tags, repository structure)
 - Claude Desktop 0.7.0+ or Claude Code with MCP support
-- Understanding that server is read-only (safe exploration without making changes to repository)
+- Permission to read or modify the selected repository as needed
 - Platform: macOS, Windows, or Linux (cross-platform support)
 - Ability to create and edit JSON configuration files (.mcp.json or claude_desktop_config.json)
 - Understanding of repository root directory (must be in repository root for MCP server to work)
@@ -153,9 +157,11 @@ Empower Claude to explore and analyze your Git repositories safely with read-onl
 
 ```json
 {
-  "git": {
-    "args": ["-y", "@modelcontextprotocol/server-git"],
-    "command": "npx"
+  "mcpServers": {
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "/absolute/path/to/repository"]
+    }
   }
 }
 ```
