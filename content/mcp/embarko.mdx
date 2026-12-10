@@ -1,0 +1,61 @@
+---
+title: Embarko
+slug: embarko
+category: mcp
+description: >-
+  Built something with AI? Put it online with Embarko, whether it’s an HTML page, website, report, presentation, dashboard or full application. Get a live URL, share it with anyone, and let your team use and improve it with their preferred AI. Embarko handles the hosting and deployment.
+cardDescription: >-
+  A shared workspace to publish, use and improve anything built with AI.
+author: Walkover
+authorProfileUrl: "https://embarko.ai"
+submittedBy: walkoverweb
+submittedByUrl: "https://github.com/walkoverweb"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://embarko.ai"
+websiteUrl: "https://embarko.ai"
+repoUrl: "https://github.com/walkover-mcp/embarko"
+githubUrl: "https://github.com/walkover-mcp/embarko"
+retrievalSources:
+  - "https://github.com/walkover-mcp/embarko"
+  - "https://embarko.ai"
+installable: true
+installCommand: "claude mcp add --transport http embarko https://mcp.embarko.ai/mcp"
+usageSnippet: >-
+  claude mcp add --transport http embarko https://mcp.embarko.ai/mcp
+
+  Remote streamable HTTP server at https://mcp.embarko.ai/mcp with OAuth 2.1 sign-in. Tools: deploy_app, read_app, update_app, app_danger_zone.
+copySnippet: |-
+  claude mcp add --transport http embarko https://mcp.embarko.ai/mcp
+safetyNotes:
+  - "Remote hosted server, nothing runs locally. After OAuth sign-in, the tools can deploy, update and change apps in your Embarko account, and app_danger_zone performs sensitive app actions, so review those calls before you approve them."
+privacyNotes:
+  - "Content you deploy (pages, files, app code) and your account details are sent to and hosted by Embarko. No local config is stored beyond the MCP client entry. See https://embarko.ai/privacy."
+tags:
+  - deployment
+  - hosting
+  - developer-tools
+  - oauth
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Embarko** lets you publish anything built with AI (HTML pages, websites, reports, presentations, dashboards or full applications) and get a live URL to share. Teams can use and improve it with their preferred AI.
+
+## Installation
+
+```bash
+claude mcp add --transport http embarko https://mcp.embarko.ai/mcp
+```
+
+Remote streamable HTTP server at https://mcp.embarko.ai/mcp with OAuth 2.1 sign-in. Tools: deploy_app, read_app, update_app, app_danger_zone.
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents Embarko.
+
+## Editorial Disclosure
+
+Free community listing submitted by the Embarko maintainers (Walkover).
