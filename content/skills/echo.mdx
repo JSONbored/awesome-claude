@@ -1,0 +1,118 @@
+---
+title: Echo
+slug: echo
+category: skills
+description: >-
+  MIT-licensed Agent Skill for Claude Code and Codex that builds a sourced
+  profile of a person's documented principles, from public figures like John
+  Carmack or Dieter Rams to your own tech lead, and reviews code and designs by
+  those principles.
+cardDescription: >-
+  Review code and designs by one real person's documented principles, with a
+  source behind every point, and export them as CLAUDE.md briefs.
+seoTitle: Echo Agent Skill for Claude Code and Codex
+seoDescription: >-
+  Install Echo for Claude Code or Codex to build sourced profiles of engineers
+  and designers and get code and design reviews by their documented principles.
+author: romene-dev
+authorProfileUrl: "https://github.com/romene-dev"
+submittedBy: romene-dev
+submittedByUrl: "https://github.com/romene-dev"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+repoUrl: "https://github.com/romene-dev/echo"
+documentationUrl: "https://github.com/romene-dev/echo#readme"
+downloadUrl: "https://github.com/romene-dev/echo/archive/refs/heads/main.zip"
+installable: true
+installCommand: "/plugin install echo --marketplace romene-dev/echo"
+usageSnippet: >-
+  Install the plugin in Claude Code (or the skill with the skills CLI), then
+  say "Create an echo of John Carmack" and "Ask John Carmack to review this
+  file". Export principles with "John Carmack's principles as a brief".
+copySnippet: |-
+  /plugin install echo --marketplace romene-dev/echo
+
+  # Or with the skills CLI:
+  npx skills add romene-dev/echo
+skillType: general
+skillLevel: foundational
+verificationStatus: validated
+verifiedAt: "2026-12-11"
+retrievalSources:
+  - "https://github.com/romene-dev/echo"
+  - "https://raw.githubusercontent.com/romene-dev/echo/main/README.md"
+  - "https://raw.githubusercontent.com/romene-dev/echo/main/skills/echo/SKILL.md"
+  - "https://raw.githubusercontent.com/romene-dev/echo/main/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/romene-dev/echo/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+prerequisites:
+  - "Claude Code, Codex, or another SKILL.md-compatible agent."
+  - "Python 3.10 or newer for the per-project installer and helper scripts (standard library only; pypdf is optional for PDF text)."
+safetyNotes:
+  - "When asked to research a public figure, the agent fetches public web pages. Echoes of private people are built only from files the user supplies."
+  - "Echoes are AI simulations built from a person's public or supplied material. They never claim to be the person and answer honestly if sincerely asked."
+  - "Creating or updating an echo is a draft the user finishes explicitly; ordinary conversation never rewrites a saved echo, and deletes are recoverable."
+privacyNotes:
+  - "No server, account or telemetry. Echoes are plain Markdown files saved in the user's own project."
+  - "Anything the agent sends to its model provider is covered by that provider's privacy policy."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - code-review
+  - design-review
+  - claude-md
+keywords:
+  - Echo agent skill
+  - code review by engineering principles
+  - Dieter Rams design review
+  - John Carmack code review
+  - CLAUDE.md brief
+  - AGENTS.md brief
+readingTime: 3
+difficultyScore: 25
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Echo
+
+`romene-dev/echo` is an MIT-licensed Agent Skill for Claude Code, Codex and
+other `SKILL.md` hosts. You name someone whose judgment you trust, and the agent
+builds an *echo*: their working principles, the questions they ask, what they
+reject and how they talk, saved as plain Markdown with a dated source behind
+every point.
+
+- **Public figures:** the agent researches their own essays, talks and
+  interviews (for example John Carmack's `.plan` files or Dieter Rams's ten
+  principles).
+- **People you know:** build an echo of a tech lead or mentor only from material
+  you supply, such as review comments, design docs or exported threads.
+- **Put it to work:** "Ask John Carmack to review this file" gives findings tied
+  to specific lines; "How would Dieter Rams simplify this screen?" critiques a
+  design. Several echoes can review together as a panel.
+- **Briefs:** "John Carmack's principles as a brief" writes a short file for
+  `CLAUDE.md`, `AGENTS.md` or any other agent.
+
+A worked example with before and after screenshots:
+https://github.com/romene-dev/echo/blob/main/docs/examples/rams-settings-review.md
+
+## Knowledge Freshness
+
+Echo is actively developed (first release 1.0.0 on 2026-11-30). Prefer the live
+`skills/echo/SKILL.md` and README over this summary when they change.
+
+## Retrieval Sources
+
+Verified from `romene-dev/echo` on **2026-12-11**:
+
+- https://github.com/romene-dev/echo
+- https://raw.githubusercontent.com/romene-dev/echo/main/README.md
+- https://raw.githubusercontent.com/romene-dev/echo/main/skills/echo/SKILL.md
+- https://raw.githubusercontent.com/romene-dev/echo/main/.claude-plugin/plugin.json
+- https://raw.githubusercontent.com/romene-dev/echo/main/LICENSE
