@@ -1091,54 +1091,6 @@ function Browse() {
             </p>
           ) : null}
 
-          {browseResultsTrust.showPanel ? (
-            <BrowseResultsTrustPanel
-              state={browseResultsTrust}
-              compareLink={
-                browseCompareUi?.showHint
-                  ? {
-                      search: browseCompareUi.search,
-                      selectedCount: browseCompareUi.selectedCount,
-                    }
-                  : null
-              }
-              onTrustLevelSelect={(level) => set({ trust: level === sp.trust ? "" : level })}
-              onCoverageSelect={(_coverageId, signal) =>
-                set({ signal: signal === sp.signal ? "" : signal })
-              }
-              className="mt-3"
-            />
-          ) : null}
-          <BrowseRolloutSignalsPanel
-            state={browseRolloutSignals}
-            onSignalRowSelect={(_signalId, patch) => {
-              if (patch.signal != null) {
-                set({ signal: patch.signal === sp.signal ? "" : patch.signal });
-              }
-            }}
-            className="mt-3"
-          />
-          <BrowseAdoptionQueuePanel
-            state={browseAdoptionQueue}
-            selectedPreset={adoptionPreset}
-            onSelectPreset={onAdoptionPresetSelect}
-            className="mt-3"
-          />
-          <BrowseDecisionConfidencePanel
-            state={browseDecisionConfidence}
-            selectedPreset={confidencePreset}
-            onSelectPreset={onConfidencePresetSelect}
-            className="mt-3"
-          />
-          <BrowseFreshnessDistributionPanel
-            state={browseFreshness}
-            onBucketSelect={(_bucketId, search) => {
-              if (search.sort) set({ sort: search.sort });
-            }}
-            className="mt-3"
-          />
-          <BrowseThemeDistributionPanel state={browseThemes} className="mt-3" />
-
           {sp.category &&
             (() => {
               const cat = CATEGORIES.find((c) => c.id === sp.category);
@@ -1447,6 +1399,70 @@ function Browse() {
                   </button>
                 </div>
               )}
+              {/* The analysis panels audit the current results; they sit below the
+                  list, collapsed, so visitors reach entries first. */}
+              <details className="group mt-8 min-w-0 rounded-xl border border-border bg-surface">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  <span>Trust and adoption analysis for these results</span>
+                  <span className="text-xs font-normal text-ink-subtle group-open:hidden">
+                    Show
+                  </span>
+                  <span className="hidden text-xs font-normal text-ink-subtle group-open:inline">
+                    Hide
+                  </span>
+                </summary>
+                <div className="min-w-0 overflow-x-auto px-3 pb-3">
+                  {browseResultsTrust.showPanel ? (
+                    <BrowseResultsTrustPanel
+                      state={browseResultsTrust}
+                      compareLink={
+                        browseCompareUi?.showHint
+                          ? {
+                              search: browseCompareUi.search,
+                              selectedCount: browseCompareUi.selectedCount,
+                            }
+                          : null
+                      }
+                      onTrustLevelSelect={(level) =>
+                        set({ trust: level === sp.trust ? "" : level })
+                      }
+                      onCoverageSelect={(_coverageId, signal) =>
+                        set({ signal: signal === sp.signal ? "" : signal })
+                      }
+                      className="mt-3"
+                    />
+                  ) : null}
+                  <BrowseRolloutSignalsPanel
+                    state={browseRolloutSignals}
+                    onSignalRowSelect={(_signalId, patch) => {
+                      if (patch.signal != null) {
+                        set({ signal: patch.signal === sp.signal ? "" : patch.signal });
+                      }
+                    }}
+                    className="mt-3"
+                  />
+                  <BrowseAdoptionQueuePanel
+                    state={browseAdoptionQueue}
+                    selectedPreset={adoptionPreset}
+                    onSelectPreset={onAdoptionPresetSelect}
+                    className="mt-3"
+                  />
+                  <BrowseDecisionConfidencePanel
+                    state={browseDecisionConfidence}
+                    selectedPreset={confidencePreset}
+                    onSelectPreset={onConfidencePresetSelect}
+                    className="mt-3"
+                  />
+                  <BrowseFreshnessDistributionPanel
+                    state={browseFreshness}
+                    onBucketSelect={(_bucketId, search) => {
+                      if (search.sort) set({ sort: search.sort });
+                    }}
+                    className="mt-3"
+                  />
+                  <BrowseThemeDistributionPanel state={browseThemes} className="mt-3" />
+                </div>
+              </details>
             </>
           )}
         </div>
