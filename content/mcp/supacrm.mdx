@@ -1,0 +1,97 @@
+---
+title: supacrm
+slug: supacrm
+category: mcp
+description: >-
+  Open-source CRM that Claude reads and writes over MCP: one row per person,
+  everything said with them, and the reminders you set. Two tools, ask and log.
+cardDescription: >-
+  Open-source CRM for AI assistants: one row per person, read and written with
+  two MCP tools.
+seoTitle: supacrm - MCP Servers for Claude
+seoDescription: >-
+  Connect Claude to supacrm, an open-source CRM with a remote MCP server: ask
+  about a person, log what happened, set a reminder. Hosted or self-hosted.
+author: Alexandre Sarfati
+authorProfileUrl: "https://github.com/alexandre-sarfati"
+submittedBy: alexandre-sarfati
+submittedByUrl: "https://github.com/alexandre-sarfati"
+dateAdded: "2026-12-09"
+brandName: supacrm
+brandDomain: supacrm.ai
+repoUrl: "https://github.com/alexandre-sarfati/supacrm"
+documentationUrl: "https://supacrm.ai/docs"
+websiteUrl: "https://supacrm.ai"
+pricingModel: open-source
+disclosure: "supacrm is an open-source CRM (AGPL-3.0) with a hosted app that is free today. This listing covers its official remote MCP endpoint and is submitted by the maker."
+installable: true
+installCommand: "claude mcp add --transport http supacrm https://mcp.supacrm.ai/mcp"
+usageSnippet: |-
+  claude mcp add --transport http supacrm https://mcp.supacrm.ai/mcp
+
+  Then type /mcp in Claude Code, pick Authenticate and sign in (OAuth 2.1). Ask about a person with supacrm_ask; record what happened with supacrm_log.
+configSnippet: |-
+  {
+    "mcpServers": {
+      "supacrm": {
+        "type": "http",
+        "url": "https://mcp.supacrm.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - A supacrm workspace, hosted (sign in with Google or an email link) or self-hosted with Node and Postgres.
+  - An MCP client that supports remote Streamable HTTP servers with OAuth.
+safetyNotes:
+  - supacrm_log writes dated lines, notes and reminders about one person to the workspace.
+  - The server never sends a message to anybody; it only stores and returns what the workspace holds.
+privacyNotes:
+  - Names, emails, phone numbers, profile addresses and notes about the people in the workspace pass through tool calls to the MCP client and the model provider.
+  - On the hosted app the data is stored by supacrm; a self-hosted server keeps it in your own Postgres.
+sourceUrls:
+  - "https://github.com/alexandre-sarfati/supacrm"
+  - "https://supacrm.ai/docs"
+  - "https://supacrm.ai/llms.txt"
+tags:
+  - crm
+  - contacts
+  - memory
+  - sales
+  - open-source
+keywords:
+  - supacrm mcp
+  - crm mcp server for claude
+  - open source crm mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+supacrm is an open-source CRM that an AI assistant reads and writes over MCP. It keeps one row per person, with every email, number and profile of theirs, what was said with them, and the reminders you set.
+
+## Tools
+
+- `supacrm_ask` reads: one person with everything said and every id, who wrote lately, or a read-only query.
+- `supacrm_log` writes one dated, signed line about one person: what happened, a note, a reminder.
+
+## Usage
+
+claude mcp add --transport http supacrm https://mcp.supacrm.ai/mcp
+
+Other clients (Claude, ChatGPT, Cursor, VS Code, Windsurf, Codex) are covered at https://supacrm.ai/docs.
+
+## Auth Requirements
+
+OAuth 2.1 with PKCE and dynamic client registration. The client opens a sign-in page; no API key is pasted into a config file.
+
+## Self-hosting
+
+The server and packages are AGPL-3.0. Run them with Node, pnpm and one Postgres; the local MCP address is http://localhost:3405/mcp. Steps are in the repository README.
+
+## Verification
+
+After adding, run: claude mcp list
+You should see supacrm listed as connected.
