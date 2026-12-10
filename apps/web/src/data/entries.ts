@@ -244,6 +244,7 @@ export const QUALITY_STATS = lazyObject(() => ({
   totalEntries: ENTRIES.length,
   sourceBacked: ENTRIES.filter((entry) => entry.source !== "unverified").length,
   withSafetyNotes: ENTRIES.filter((entry) => entry.safetyNotes).length,
+  withPrivacyNotes: ENTRIES.filter((entry) => entry.privacyNotes).length,
   reviewed: ENTRIES.filter((entry) => entry.reviewed).length,
   trusted: ENTRIES.filter((entry) => entry.trust === "trusted").length,
   reviewFirst: ENTRIES.filter((entry) => entry.trust === "review").length,

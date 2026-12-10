@@ -162,10 +162,14 @@ export interface HubStat {
   pct: number;
 }
 
+/** Below this share a signal is one the set rarely records, not a grade worth a bar. */
+export const HUB_STAT_MIN_PCT = 10;
+
 /**
  * Count breakdowns for a set of entries — each derived from real fields. Only returns
- * the signals that actually apply (count > 0), so a thin or low-signal set won't render
- * a wall of zeros.
+ * signals that at least HUB_STAT_MIN_PCT of the set carries: a field maintainers rarely
+ * record (a maintainer review on six of 1,478 entries) would otherwise headline the
+ * panel as "1%" and read as a failing grade rather than a missing field.
  */
 export function hubStats(entries: Entry[]): HubStat[] {
   const total = entries.length;
@@ -186,7 +190,7 @@ export function hubStats(entries: Entry[]): HubStat[] {
     { key: "safety", label: "Safety notes", count: safety, pct: pct(safety) },
     { key: "privacy", label: "Privacy notes", count: privacy, pct: pct(privacy) },
     { key: "reviewed", label: "Reviewed", count: reviewed, pct: pct(reviewed) },
-  ].filter((s) => s.count > 0);
+  ].filter((s) => s.count > 0 && s.pct >= HUB_STAT_MIN_PCT);
 }
 
 /** Trusted-tier share of a set, derived from real trust fields — used to vary intro copy. */

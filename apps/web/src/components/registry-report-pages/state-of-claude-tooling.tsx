@@ -276,11 +276,11 @@ export function StateOfClaudeToolingPage() {
               hint: `${pctOf(QUALITY_STATS.sourceBacked, TOTAL)}% of total`,
             },
             {
-              key: "reviewed",
+              key: "privacy-notes",
               icon: ShieldCheck,
-              label: "Maintainer-reviewed",
-              value: QUALITY_STATS.reviewed,
-              hint: `${pctOf(QUALITY_STATS.reviewed, TOTAL)}% of total`,
+              label: "Privacy notes",
+              value: QUALITY_STATS.withPrivacyNotes,
+              hint: `${pctOf(QUALITY_STATS.withPrivacyNotes, TOTAL)}% of total`,
             },
           ] as const
         ).map((stat) => {

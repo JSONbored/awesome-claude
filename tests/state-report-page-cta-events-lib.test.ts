@@ -103,6 +103,13 @@ describe("state report page cta events lib", () => {
       to: "/quality",
       destination: "quality",
     });
+    expect(
+      stateReportStatDestination("claude-tooling", "privacy-notes"),
+    ).toEqual({
+      to: "/browse",
+      search: { signal: "privacy-notes" },
+      destination: "browse",
+    });
     expect(stateReportStatDestination("claude-tooling", "unknown")).toBeNull();
 
     expect(stateReportStatDestination("mcp-servers", "total")).toEqual({
