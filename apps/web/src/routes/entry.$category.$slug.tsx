@@ -67,10 +67,7 @@ import { EntryPrerequisiteReadinessPanel } from "@/components/entry-prerequisite
 import { EntrySafetySurfacePanel } from "@/components/entry-safety-surface-panel";
 import { EntrySetupSnapshotPanel } from "@/components/entry-setup-snapshot-panel";
 import { PLATFORM_SUPPORT_LABEL, type Entry } from "@/types/registry";
-import {
-  buildEntryTocItems,
-  entryQuickLinks,
-} from "@/lib/entry-detail-sidebar-lib";
+import { buildEntryTocItems, entryQuickLinks } from "@/lib/entry-detail-sidebar-lib";
 import { installRiskLevel, INSTALL_RISK_LABEL, INSTALL_RISK_DETAIL } from "@/lib/trust";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
