@@ -1,4 +1,5 @@
 import atlasRegistry from "@/generated/atlas-registry.meta.json";
+import { lazyArray } from "@/lib/lazy-value";
 import type {
   ArtifactContract,
   Category,
@@ -16,8 +17,10 @@ type AtlasChange = {
   artifactHash?: string;
 };
 
-const registryChanges = ((atlasRegistry.changelog ?? []) as AtlasChange[]).filter(
-  (entry) => entry.category && entry.slug,
+const registryChanges = lazyArray(() =>
+  ((atlasRegistry.changelog ?? []) as AtlasChange[]).filter(
+    (entry) => entry.category && entry.slug,
+  ),
 );
 
 function changeKind(value: string | undefined): ChangeKind {
@@ -29,14 +32,16 @@ function shortHash(value?: string) {
   return value ? `${value.slice(0, 6)}…${value.slice(-4)}` : "generated";
 }
 
-export const CHANGELOG: ChangelogEntry[] = registryChanges.map((entry) => ({
-  date: entry.dateAdded || String(atlasRegistry.generatedAt).slice(0, 10),
-  kind: changeKind(entry.type),
-  ref: `${entry.category}/${entry.slug}`,
-  title: entry.title,
-  category: entry.category as Category,
-  hash: shortHash(entry.artifactHash),
-}));
+export const CHANGELOG = lazyArray<ChangelogEntry>(() =>
+  registryChanges.map((entry) => ({
+    date: entry.dateAdded || String(atlasRegistry.generatedAt).slice(0, 10),
+    kind: changeKind(entry.type),
+    ref: `${entry.category}/${entry.slug}`,
+    title: entry.title,
+    category: entry.category as Category,
+    hash: shortHash(entry.artifactHash),
+  })),
+);
 
 const generatedAt = String(atlasRegistry.generatedAt);
 const rawArtifactContracts =
@@ -78,7 +83,8 @@ function emptyDiff(): ChangelogDiff {
   return { added: [], updated: [], removed: [] };
 }
 
-export const RELEASE_NOTES: ReleaseNote[] = (() => {
+// The changelog page and its feeds are prerendered. Format the timeline only when a consumer reads it.
+export const RELEASE_NOTES = lazyArray<ReleaseNote>(() => {
   const grouped = new Map<
     string,
     { counts: NonNullable<ReleaseNote["counts"]>; diff: ChangelogDiff }
@@ -115,4 +121,4 @@ export const RELEASE_NOTES: ReleaseNote[] = (() => {
         diff: bucket.diff,
       } satisfies ReleaseNote;
     });
-})();
+});
