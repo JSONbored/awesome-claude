@@ -110,11 +110,10 @@ export async function sendResendBroadcast(apiKey: string, id: string) {
     method: "POST",
     body: "{}",
   });
-  return {
-    ok: result.ok,
-    status: result.status,
-    rateLimited: result.status === 429 && result.receipt?.name === "rate_limit_exceeded",
-  };
+  if (result.status === 429 && result.receipt?.name === "rate_limit_exceeded") {
+    return { ok: false, status: 429, rateLimited: true };
+  }
+  return { ok: result.ok, status: result.status };
 }
 
 /**
