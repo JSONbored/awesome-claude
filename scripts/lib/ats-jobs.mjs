@@ -348,8 +348,11 @@ export function parseBoard(provider, payload) {
     return (payload?.jobs ?? []).map(fromGreenhouse);
   if (provider === "ashby")
     return (payload?.jobs ?? []).map(fromAshby).filter(Boolean);
-  if (provider === "lever")
-    return (Array.isArray(payload) ? payload : []).map(fromLever);
+  if (provider === "lever") {
+    // Lever returns a bare array of postings; anything else is an error body.
+    if (!Array.isArray(payload)) return [];
+    return payload.map(fromLever);
+  }
   throw new Error(`Unknown job board provider: ${provider}`);
 }
 

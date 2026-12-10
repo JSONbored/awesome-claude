@@ -43,8 +43,8 @@ function ashbyJob(overrides: Record<string, unknown> = {}) {
     secondaryLocations: [{ location: "Remote (US)" }],
     employmentType: "FullTime",
     publishedAt: "2026-12-01T10:00:00.000Z",
-    jobUrl: "https://jobs.ashbyhq.com/acme/8f1c",
-    applyUrl: "https://jobs.ashbyhq.com/acme/8f1c/application",
+    jobUrl: "https://careers.acme.example/jobs/8f1c",
+    applyUrl: "https://careers.acme.example/jobs/8f1c/application",
     descriptionPlain: roleBody,
     isListed: true,
     compensation: { scrapeableCompensationSalarySummary: "$180K - $240K" },
@@ -61,7 +61,7 @@ describe("board parsers", () => {
       isRemote: true,
       employmentType: "Full-time",
       compensation: "$180K - $240K",
-      applyUrl: "https://jobs.ashbyhq.com/acme/8f1c/application",
+      applyUrl: "https://careers.acme.example/jobs/8f1c/application",
     });
     expect(fromAshby(ashbyJob({ isListed: false }))).toBeNull();
   });
@@ -160,7 +160,7 @@ describe("listing mapping", () => {
       tier: "free",
       source: "curated",
       sourceKind: "official_ats",
-      sourceUrl: "https://jobs.ashbyhq.com/acme/8f1c",
+      sourceUrl: "https://careers.acme.example/jobs/8f1c",
       sourceCheckedAt: checkedAt,
       isRemote: true,
     });
