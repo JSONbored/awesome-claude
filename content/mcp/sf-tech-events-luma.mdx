@@ -1,0 +1,99 @@
+---
+title: SF Tech Events (Luma)
+slug: sf-tech-events-luma
+category: mcp
+description: >-
+  Remote, read-only MCP server to search upcoming San Francisco tech events from Luma by keyword, topic, date and price.
+cardDescription: >-
+  Search upcoming San Francisco tech events from Luma (AI meetups, hackathons, founder and investor events). Hosted, no API key.
+seoTitle: SF Tech Events (Luma) MCP Server for Claude
+seoDescription: >-
+  Add the hosted SF Tech Events MCP server (com.rynelabs/luma) to search upcoming San Francisco tech events from Luma over streamable HTTP. No API key.
+author: Ryne Labs
+authorProfileUrl: "https://rynelabs.com"
+submittedBy: KishSiva
+submittedByUrl: "https://github.com/KishSiva"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+repoUrl: "https://github.com/KishSiva/luma-events-mcp"
+documentationUrl: "https://github.com/KishSiva/luma-events-mcp#readme"
+websiteUrl: "https://rynelabs.com/luma"
+retrievalSources:
+  - "https://github.com/KishSiva/luma-events-mcp"
+  - "https://rynelabs.com/luma"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http sf-tech-events https://rynelabs.com/luma/mcp"
+usageSnippet: >-
+  Add the hosted endpoint, then ask for upcoming San Francisco tech events by keyword, topic, date or price.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "sf-tech-events": {
+        "url": "https://rynelabs.com/luma/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "sf-tech-events": {
+        "url": "https://rynelabs.com/luma/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with streamable HTTP transport support."
+safetyNotes:
+  - "Read-only: the tools search_events, get_event and list_categories only return public event data and write nothing."
+  - "No account, credentials or API key are needed, and nothing runs on the user's machine."
+privacyNotes:
+  - "Search queries are sent to the hosted endpoint at rynelabs.com. Do not include personal data in queries."
+  - "Event data comes from public Luma event pages."
+tags:
+  - mcp
+  - events
+  - remote
+keywords:
+  - SF Tech Events MCP server
+  - com.rynelabs/luma MCP server
+  - Luma events MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**SF Tech Events (Luma)** is a remote, read-only MCP server that searches upcoming San Francisco tech events from Luma: AI meetups, hackathons, and founder and investor events. Results can be filtered by keyword, topic, date and price. It is free and needs no API key.
+
+It is listed in the official MCP Registry as **`com.rynelabs/luma`**.
+
+## Installation
+
+```bash
+claude mcp add --transport http sf-tech-events https://rynelabs.com/luma/mcp
+```
+
+## Tools
+
+- `search_events`: search upcoming events by keyword, topic, date range and price.
+- `get_event`: return the details of one event.
+- `list_categories`: list the available topics.
+
+## Source Verification Notes
+
+- Source repository: https://github.com/KishSiva/luma-events-mcp (README with client configs, `server.json`, MIT license).
+- Hosted endpoint: https://rynelabs.com/luma/mcp (streamable HTTP, no authentication).
+- Website: https://rynelabs.com/luma
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents `com.rynelabs/luma` or the `rynelabs.com/luma/mcp` endpoint.
+
+## Editorial Disclosure
+
+Submitted by the author of the server.
