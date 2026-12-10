@@ -1907,6 +1907,8 @@ describe("HeyClaude read-only MCP helpers", () => {
       apiKeyRequired: false,
       snippets: {
         codex: {
+          cli: ["codex", "mcp", "add", "heyclaude", "--url", "https://heyclau.de/api/mcp"],
+          configToml: '[mcp_servers.heyclaude]\nurl = "https://heyclau.de/api/mcp"',
           config: {
             mcpServers: {
               heyclaude: {

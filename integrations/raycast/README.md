@@ -2,6 +2,8 @@
 
 Search [HeyClaude](https://heyclau.de) from Raycast and turn Claude agents, MCP servers, skills, hooks, rules, commands, guides, collections, statuslines, and AI jobs into usable actions.
 
+Install the published extension from the [Raycast Store](https://www.raycast.com/jsonbored/heyclaude). This README describes the source in this repository. Extension updates reach the Store after Raycast review.
+
 HeyClaude is a curated, GitHub-native registry for Claude and AI workflow content. The extension brings the registry into Raycast so you can find useful entries, inspect the details, copy the right asset, and open canonical sources without leaving your keyboard.
 
 ## What You Can Do

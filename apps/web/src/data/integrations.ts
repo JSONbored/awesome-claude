@@ -3,6 +3,9 @@ import type { Integration } from "@/types/registry";
 import mcpPackage from "../../../../packages/mcp/package.json";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
+export const PUBLIC_MCP_URL = "https://heyclau.de/api/mcp";
+export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
+export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
 
 export const INTEGRATIONS: Integration[] = [
   {
@@ -36,7 +39,7 @@ export const INTEGRATIONS: Integration[] = [
     bullets: [
       "Search every category from a single command",
       "Copy install commands, config, and full assets without leaving Raycast",
-      "Browse jobs and submit content inline",
+      "Browse jobs and open reviewed submission forms",
     ],
     primaryAction: {
       label: "Install in Raycast",
@@ -46,12 +49,7 @@ export const INTEGRATIONS: Integration[] = [
       label: "Source",
       href: "https://github.com/jsonbored/awesome-claude/tree/main/integrations/raycast",
     },
-    version: "2.4.0",
-    updatedAt: REGISTRY_UPDATED_DATE,
-    install: [
-      { client: "Raycast Store", snippet: "raycast://extensions/jsonbored/heyclaude" },
-      { client: "CLI fallback", snippet: "npx heyclaude search 'postgres mcp'" },
-    ],
+    install: [{ client: "Raycast Store", snippet: "raycast://extensions/jsonbored/heyclaude" }],
     surface: {
       kind: "raycast",
       label: "Raycast",
@@ -101,8 +99,8 @@ export const INTEGRATIONS: Integration[] = [
   }
 }`,
       },
-      { client: "Codex / CLI", snippet: "npx -y @heyclaude/mcp" },
-      { client: "Remote HTTP", snippet: "https://heyclau.de/api/mcp" },
+      { client: "Codex", snippet: CODEX_MCP_COMMAND },
+      { client: "Remote HTTP", snippet: PUBLIC_MCP_URL },
     ],
     surface: { kind: "mcp", label: "MCP", snippet: "npx -y @heyclaude/mcp" },
     trustPosture:
@@ -143,7 +141,7 @@ export const INTEGRATIONS: Integration[] = [
     mark: "cursor",
     bullets: [
       "One .mdc per skill, regenerated on every registry build",
-      "Indexed under /data/skill-adapters/cursor/",
+      "Available as individual files under /data/skill-adapters/cursor/",
       "Drop straight into .cursor/rules/",
     ],
     primaryAction: { label: "Browse adapters", href: "/platforms" },

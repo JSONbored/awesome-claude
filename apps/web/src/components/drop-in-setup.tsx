@@ -1,6 +1,7 @@
 import * as React from "react";
 import { CopyButton } from "@/components/copy-button";
 import { IntegrationMark, platformMark } from "@/components/integration-marks";
+import { CODEX_MCP_COMMAND, CURSOR_MCP_DOCS_URL, PUBLIC_MCP_URL } from "@/data/integrations";
 import { cn } from "@/lib/utils";
 import {
   dropInSetupCopyAnalyticsData,
@@ -36,8 +37,7 @@ const SETUPS: ClientSetup[] = [
     }
   }
 }`,
-    verify: "curl -s https://heyclau.de/api/registry/integrity | jq",
-    docUrl: "https://modelcontextprotocol.io/docs/clients/claude-desktop",
+    docUrl: "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
   },
   {
     id: "claude-code",
@@ -60,7 +60,7 @@ const SETUPS: ClientSetup[] = [
     }
   }
 }`,
-    docUrl: "https://docs.cursor.com/context/model-context-protocol",
+    docUrl: CURSOR_MCP_DOCS_URL,
   },
   {
     id: "windsurf",
@@ -80,29 +80,36 @@ const SETUPS: ClientSetup[] = [
     id: "codex",
     label: "Codex",
     surface: "mcp-host",
-    description: "Codex CLI auto-discovers MCP via the OPENAI_MCP_SERVERS env.",
-    snippet: `export OPENAI_MCP_SERVERS='[{"name":"heyclaude","command":"npx","args":["-y","@heyclaude/mcp"]}]'`,
+    description: "Register the remote HeyClaude server with the Codex CLI.",
+    snippet: CODEX_MCP_COMMAND,
+    verify: "codex mcp get heyclaude",
+    docUrl: "https://developers.openai.com/codex/mcp",
   },
   {
     id: "continue",
     label: "Continue",
     surface: "mcp-host",
-    description: "Add to ~/.continue/config.yaml under mcpServers.",
-    snippet: `mcpServers:
-  heyclaude:
-    command: npx
-    args: ["-y", "@heyclaude/mcp"]`,
+    description: "Save as .continue/mcpServers/heyclaude.yaml in your workspace.",
+    snippet: `name: HeyClaude
+version: 1.0.0
+schema: v1
+mcpServers:
+  - name: heyclaude
+    type: streamable-http
+    url: ${PUBLIC_MCP_URL}`,
+    docUrl: "https://docs.continue.dev/customize/deep-dives/mcp",
   },
   {
     id: "zed",
     label: "Zed",
     surface: "mcp-host",
     description: "Configure via Zed's context_servers block in settings.json.",
-    snippet: `"context_servers": {
-  "heyclaude": {
-    "command": { "path": "npx", "args": ["-y", "@heyclaude/mcp"] }
+    snippet: `{
+  "context_servers": {
+    "heyclaude": { "url": "${PUBLIC_MCP_URL}" }
   }
 }`,
+    docUrl: "https://zed.dev/docs/ai/mcp",
   },
   {
     id: "raycast",
@@ -116,8 +123,8 @@ const SETUPS: ClientSetup[] = [
     id: "web",
     label: "Web / REST",
     surface: "web",
-    description: "No setup — pin builds with the SHA-256 manifest.",
-    snippet: `curl -s https://heyclau.de/api/registry/manifest | jq '.builtAt, .sha256'`,
+    description: "Read the SHA-256 checksum for the public directory index.",
+    snippet: `curl -fsS https://heyclau.de/api/registry/integrity | jq -r '.artifacts[] | select(.name == "directory-index.json") | .sha256'`,
     docUrl: "/api-docs",
   },
 ];

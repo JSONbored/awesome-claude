@@ -92,6 +92,13 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const url = "https://heyclau.de/api/mcp";
     expect(CLIENT_SETUP_SNIPPETS(url)).toEqual(buildClientSetupSnippets(url));
   });
+  it("uses the supplied endpoint in the native Codex command and TOML", () => {
+    const url = "https://preview.heyclau.de/api/mcp?feature=search&scope=readonly";
+    expect(buildClientSetupSnippets(url).codex).toMatchObject({
+      cli: ["codex", "mcp", "add", "heyclaude", "--url", url],
+      configToml: `[mcp_servers.heyclaude]\nurl = "${url}"`,
+    });
+  });
   it("buildClientSetupSnippets codex variant 0", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["codex"]).toBeDefined();

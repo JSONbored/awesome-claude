@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { ArrowRight, Rss } from "lucide-react";
-import { INTEGRATIONS } from "@/data/integrations";
+import { CODEX_MCP_COMMAND, CURSOR_MCP_DOCS_URL, INTEGRATIONS } from "@/data/integrations";
 import { IntegrationCard } from "@/components/integration-card";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
@@ -156,7 +156,7 @@ const MATRIX: MatrixRow[] = [
   },
   {
     capability: "OpenAPI playground",
-    blurb: "Hit the API with real keys",
+    blurb: "Try the public API endpoints",
     cells: {
       "claude-code": "manual",
       "claude-desktop": "manual",
@@ -183,14 +183,15 @@ const CELL_DETAILS: Record<string, CellDetail> = {
   "Install MCP server::cursor": {
     why: "Add to ~/.cursor/mcp.json or .cursor/mcp.json in your workspace.",
     snippet: MCP_JSON_SNIPPET,
-    docUrl: "https://docs.cursor.com/context/model-context-protocol",
+    docUrl: CURSOR_MCP_DOCS_URL,
   },
   "Install MCP server::windsurf": {
     why: "Add to ~/.codeium/windsurf/mcp_config.json.",
     snippet: MCP_JSON_SNIPPET,
   },
   "Install MCP server::codex": {
-    snippet: `export OPENAI_MCP_SERVERS='[{"name":"heyclaude","command":"npx","args":["-y","@heyclaude/mcp"]}]'`,
+    snippet: CODEX_MCP_COMMAND,
+    docUrl: "https://developers.openai.com/codex/mcp",
   },
   "Install MCP server::claude-code": {
     snippet: `claude mcp add heyclaude -- npx -y @heyclaude/mcp`,
@@ -206,8 +207,8 @@ const CELL_DETAILS: Record<string, CellDetail> = {
     docUrl: "/api-docs",
   },
   "Cursor .mdc adapter::cursor": {
-    why: "Drop the regenerated .mdc files into .cursor/rules/.",
-    snippet: `curl -s https://heyclau.de/data/skill-adapters/cursor/index.json`,
+    why: "Download a skill adapter and place it in your project's .cursor/rules/ directory.",
+    snippet: `curl -fsS https://heyclau.de/data/skill-adapters/cursor/playwright-e2e-testing.mdc`,
   },
   "RSS / Atom changelog::web": {
     why: "Subscribe to the registry's RSS feed.",
