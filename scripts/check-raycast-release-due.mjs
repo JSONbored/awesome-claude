@@ -20,7 +20,17 @@ const PACKAGE_JSON_PATH = "integrations/raycast/package.json";
 async function main() {
   const args = parseReleaseWatchArgs(process.argv.slice(2));
   const packageJson = JSON.parse(readFileSync(PACKAGE_JSON_PATH, "utf8"));
-  const latestTag = latestSemverTag(readTags("raycast-v*"), "raycast-v");
+  const storeTag = git([
+    "describe",
+    "--tags",
+    "--first-parent",
+    "--abbrev=0",
+    "--always",
+    "--match=raycast-store-*",
+  ]).trim();
+  const latestTag = /^raycast-store-[1-9]\d*$/.test(storeTag)
+    ? { tag: storeTag }
+    : latestSemverTag(readTags("raycast-v*"), "raycast-v");
   const commits = readCommits(latestTag ? `${latestTag.tag}..HEAD` : "HEAD");
   const report = buildRaycastReleaseReport({
     latestTag,
@@ -48,7 +58,14 @@ async function main() {
 }
 
 function readTags(pattern) {
-  return git(["tag", "--list", pattern, "--sort=-v:refname"])
+  return git([
+    "tag",
+    "--list",
+    pattern,
+    "--merged",
+    "HEAD",
+    "--sort=-v:refname",
+  ])
     .split("\n")
     .filter(Boolean);
 }

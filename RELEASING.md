@@ -38,7 +38,21 @@ dispatches the MCP Registry publish.
 
 The daily **MCP Release Watch** (`mcp-release-watch.yml`) still files a reminder
 issue when a release looks due — it is now a secondary signal; release-please is
-the primary driver. (Raycast shares the same release-watch core.)
+the primary driver.
+
+## Raycast Store
+
+Publish extension updates through a pull request in `raycast/extensions`.
+After it merges, confirm that the
+[Store API](https://www.raycast.com/api/v1/extensions/jsonbored/heyclaude)
+reports the merge commit as active and listed. Then push an annotated
+`raycast-store-<upstream-pr-number>` tag on the matching source commit in
+this repository. Include the upstream merge SHA in the annotation.
+
+The daily **Raycast Upstream Update Watch** compares later commits against
+the latest reachable Store marker. This gives Store updates their own marker
+when the extension package version stays the same. Older `raycast-v*` tags
+provide the baseline until the first Store marker is published.
 
 ## MCP discovery
 
