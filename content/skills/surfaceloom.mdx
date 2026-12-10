@@ -55,14 +55,14 @@ prerequisites:
   - "One supported coding agent host: Claude Code, Cursor, Codex, or a SKILL.md-compatible CLI."
   - "Node.js 20 or newer in the target project when installing @surfaceloom/*@0.2.0-alpha.1 packages from npm."
   - "Chrome or Chromium installed locally when executing Playwright v3 browser verification Cases."
-  - "For native desktop surfaces, a local checkout build of surfaceloom-macos-host (with interactive macOS Accessibility permission) or SurfaceLoom.WindowsHost."
+  - "For native desktop targets, a local checkout build of surfaceloom-macos-host (with interactive macOS Accessibility permission) or SurfaceLoom.WindowsHost."
 safetyNotes:
   - "surfaceloom-author guides coding agents to write test files, install devDependencies (@surfaceloom/*), and launch owned headless or desktop test sessions. Keep normal host command approvals enabled and review diffs before committing."
   - "SurfaceLoom separates CaseSpec side-effect ceilings from runtime authorization: runCaseV3 requires explicit EffectDescriptor declarations and caller policy grants, and refuses to treat a test spec as self-authorizing."
   - "surfaceloom-verify treats DOM text, chat logs, and screenshots inside ai-review.md as contentTrust: untrusted so coding agents do not follow prompt-injection instructions embedded in test evidence, and forbids weakening CaseSpec criteria to manufacture passing runs."
-  - "The framework and skills are experimental alpha software under the MIT license with no stable API guarantee."
+  - "The framework and skills are experimental alpha libraries under the MIT license with no stable API guarantee."
 privacyNotes:
-  - "The skills are local Markdown and TypeScript reference files; no SurfaceLoom telemetry or hosted cloud account exists."
+  - "The skills are local Markdown and TypeScript reference files; no SurfaceLoom telemetry or remote account exists."
   - "The SurfaceLoom MCP server binds exclusively to stdio or loopback HTTP (127.0.0.1 / ::1) with Host/Origin validation, cloning local Git revisions into read-only snapshots."
   - "Reporter v3 bundles, failure screenshots, and traces are written to local project directories and only leave your machine if you share them or explicitly enable an opt-in @surfaceloom/llm-judge provider."
 tags:
@@ -101,7 +101,7 @@ screenshot, SurfaceLoom checks whether the UI state, a closed tool-call ledger,
 and an independent read-only resource probe all agree on what actually happened.
 
 - **`surfaceloom-author`** teaches coding agents how to integrate the
-  `@surfaceloom/*@0.2.0-alpha.1` npm packages into an application: implementing
+  `@surfaceloom/*@0.2.0-alpha.1` npm packages into a codebase: implementing
   `AgentObservationProvider` with fresh reads per polling attempt, wiring named
   completion barriers (`completeness: { kind: "barrier", id, complete }`) for
   zero-execution denial proofs, declaring explicit `defineEffect` and runtime
@@ -146,14 +146,14 @@ license were verified from `LeonEvo1103/surfaceloom` on **2026-12-10**:
 3. Expose registered Cases through `@surfaceloom/service/mcp` (`stdio` or
    loopback HTTP on `127.0.0.1` / `::1`).
 4. Use `surfaceloom-verify` so the coding agent executes the 7-tool MCP loop,
-   reads failure-first `ai-review.md`, and fixes product defects without
-   modifying `CaseSpec` acceptance criteria.
+   reads failure-first `ai-review.md`, and fixes code defects without modifying
+   `CaseSpec` acceptance criteria.
 
 ## Production Rules
 
-- Never rely on UI text alone: cross-check live UI surface state, the closed
-  tool-call ledger, and an independent read-only probe of the target database,
-  file, queue, or mock outbox.
+- Never rely on UI text alone: cross-check live UI state, the closed tool-call
+  ledger, and an independent read-only probe of the target database, file,
+  queue, or mock outbox.
 - Wire zero-execution barriers to real worker/queue drain plus closed ledger
   state—never synthesize `complete: true` from `sleep()` or `setTimeout`.
 - Keep `CaseSpec.sideEffect` separate from caller `ExecutionEffectPolicy`
@@ -166,12 +166,11 @@ license were verified from `LeonEvo1103/surfaceloom` on **2026-12-10**:
 
 ## Capability Scope
 
-SurfaceLoom is an experimental open-source verification harness, not a hosted
-service or an autonomous computer-use agent. Its Playwright browser approval
-slice, `stdio` and loopback HTTP reference MCP server (11 Cases registered, 3
-approval Cases live-tested in CI), and macOS TypeScript-to-Accessibility
-fixture (`6/6` Cases on an interactive TCC-authorized desktop) are
-`live-fixture-tested`; Windows has a `live-fixture-tested` C# UIA path and a
-`contract-tested` TypeScript binding (Windows TypeScript-to-UIA live conformance
-remains pending), and no capability claims target-product validation out of the
-box.
+SurfaceLoom is an experimental open-source verification harness, not a remote
+API or an autonomous computer-use agent. Its Playwright browser approval slice,
+`stdio` and loopback HTTP reference MCP runner (11 Cases registered, 3 approval
+Cases live-tested in CI), and macOS TypeScript-to-Accessibility fixture (`6/6`
+Cases on an interactive TCC-authorized desktop) are `live-fixture-tested`;
+Windows has a `live-fixture-tested` C# UIA path and a `contract-tested`
+TypeScript binding (Windows TypeScript-to-UIA live conformance remains pending),
+and no capability claims external-target validation out of the box.
