@@ -54,8 +54,8 @@ prerequisites:
 safetyNotes:
   - Read-only by default. launch_instance, restart_instances and terminate_instances are registered only when LAMBDA_MCP_ALLOW_WRITE=1 is set, and they check that flag again when called.
   - Launching an instance spends money on your Lambda account; launch is refused when the hourly price is above the max_hourly_usd cap or the region has no capacity.
-  - Version: the install command and both JSON snippets are pinned to source commit 91eff46, which declares version 0.1.1. PyPI currently has 0.1.0; these instructions do not use PyPI.
-  - max_hourly_usd is supplied by the caller on each launch and caps the hourly price of one instance type. It does not cap total account spend: run time, repeated launches and other Lambda charges are not limited by it.
+  - "Version: the install command and both JSON snippets are pinned to source commit 91eff46, which declares version 0.1.1. PyPI currently has 0.1.0; these instructions do not use PyPI."
+  - "max_hourly_usd is supplied by the caller on each launch and caps the hourly price of one instance type. It does not cap total account spend: run time, repeated launches and other Lambda charges are not limited by it."
   - The optional LAMBDA_API_BASE_URL environment variable overrides the API endpoint, and the bearer key is sent to whatever URL it names. The setup above leaves it unset, so requests go to https://cloud.lambda.ai.
   - Terminating an instance is irreversible and can destroy data on it; enable write tools only with an explicit decision by the account owner.
   - The test suite runs against mocked API responses; the README states that a live end-to-end test is still pending.
