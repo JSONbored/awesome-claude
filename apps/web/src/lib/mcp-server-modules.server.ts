@@ -72,26 +72,30 @@ export async function warmMcpServer(
   let answered = 0;
   const messages =
     artifacts === noArtifacts ? WARMUP_MESSAGES : [...WARMUP_MESSAGES, WARMUP_SEARCH];
+  // These synthetic requests share tool registrations. Each request still gets a fresh stateless transport.
+  const server = createHeyClaudeMcpServer(artifacts);
   for (const message of messages) {
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    const server = createHeyClaudeMcpServer(artifacts);
     await server.connect(transport);
-    const response = await transport.handleRequest(
-      new Request(`${WARMUP_ORIGIN}/api/mcp`, {
-        method: "POST",
-        headers: {
-          accept: "application/json, text/event-stream",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify(message),
-      }),
-    );
-    await response.text();
-    await server.close();
-    if (response.ok) answered += 1;
+    try {
+      const response = await transport.handleRequest(
+        new Request(`${WARMUP_ORIGIN}/api/mcp`, {
+          method: "POST",
+          headers: {
+            accept: "application/json, text/event-stream",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(message),
+        }),
+      );
+      await response.text();
+      if (response.ok) answered += 1;
+    } finally {
+      await server.close();
+    }
   }
   return answered;
 }
