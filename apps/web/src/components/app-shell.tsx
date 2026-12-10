@@ -249,16 +249,21 @@ export function TopBar() {
 }
 
 export function Footer() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The brief index carries its own subscribe card; a second form there is noise.
+  const showNewsletterStrip = pathname !== "/brief" && pathname !== "/brief/";
   const legalDestination = appShellLegalRouteDestination("legal");
   const privacyDestination = appShellLegalRouteDestination("privacy");
 
   return (
     <footer className="mt-24 border-t border-border bg-surface">
-      <NewsletterInline
-        variant="footer-strip"
-        source="footer"
-        className="border-0 border-b border-border bg-background"
-      />
+      {showNewsletterStrip && (
+        <NewsletterInline
+          variant="footer-strip"
+          source="footer"
+          className="border-0 border-b border-border bg-background"
+        />
+      )}
       <div className="mx-auto grid max-w-page gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-12">
         <div className={cn("sm:col-span-2", shellFooterBrandSpanClass())}>
           <div className="flex items-center gap-2">

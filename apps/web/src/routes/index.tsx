@@ -279,7 +279,7 @@ function Home() {
           </p>
 
           <div className="mt-8 max-w-2xl">
-            <CommandBar size="lg" autoFocus />
+            <CommandBar size="lg" />
             <IntentChips className="mt-4" />
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-subtle">
               <span className="hidden sm:inline">

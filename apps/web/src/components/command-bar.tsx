@@ -325,7 +325,7 @@ export function CommandBar({
           className={cn(
             // min-w-0: an <input> carries a default intrinsic width (~200px), so
             // without this the header row cannot shrink below it and overflows.
-            "min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-subtle focus:outline-none",
+            "min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-subtle focus:outline-none focus-visible:outline-none",
             size === "lg" ? "text-base" : "text-sm",
           )}
         />
