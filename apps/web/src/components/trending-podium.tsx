@@ -1,4 +1,5 @@
 import * as React from "react";
+import { trendingChipLabel, trendingReasonLabel } from "@/lib/trending-momentum-lib";
 import { Link } from "@tanstack/react-router";
 import { Star, ArrowUpRight, TrendingUp } from "lucide-react";
 import {
@@ -39,7 +40,6 @@ const RANK_STYLES = [
 
 export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
   const top = entries.slice(0, 3);
-  if (top.length === 0) return null;
 
   const trackPodiumClick = React.useCallback(
     (entry: TrendingEntry, rank: number) => {
@@ -50,6 +50,8 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
     },
     [top.length],
   );
+
+  if (top.length === 0) return null;
 
   return (
     <div className="mt-8 grid gap-3 stagger-children sm:grid-cols-3">
@@ -82,7 +84,9 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
               </span>
               <div className="inline-flex items-center gap-1 font-mono text-xs text-trust-trusted tabular-nums">
                 <TrendingUp className="h-3 w-3" />
-                {typeof e.trendingScore === "number" ? `+${e.trendingScore}` : "static"}
+                {typeof e.trendingScore === "number"
+                  ? trendingChipLabel(e.trendingReasons)
+                  : "Popular"}
               </div>
             </div>
 
@@ -151,7 +155,10 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
 
             <div className="mt-3 flex items-end justify-between gap-3">
               <div className="min-w-0 text-[11px] text-ink-subtle">
-                {(e.trendingReasons ?? ["source-backed ranking"]).slice(0, 2).join(" · ")}
+                {(e.trendingReasons ?? ["source_backed_fallback"])
+                  .slice(0, 2)
+                  .map(trendingReasonLabel)
+                  .join(" · ")}
               </div>
               <div className="flex flex-col items-end gap-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
                 {e.repoStats?.stars !== undefined && (

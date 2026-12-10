@@ -3,7 +3,6 @@ import { createApiFileRoute } from "@/lib/api/file-route";
 import { registryTrendingQuerySchema } from "@/lib/api/contracts";
 import { createApiHandler, type InferApiQuery } from "@/lib/api/router";
 import { entryCommunityTarget, safeCommunitySignalCounts } from "@/lib/community-signals";
-import { communityDiscoveryScore } from "@/lib/growth-ranking";
 import { cachedJsonResponse } from "@/lib/http-cache";
 import { safeIntentEventCounts } from "@/lib/intent-events";
 import {
@@ -12,7 +11,8 @@ import {
   isFirstPartyPackage,
 } from "@/lib/registry-trending-entry-lib";
 import { entryPlatforms, matchesPlatform } from "@/lib/registry-trending-platform-lib";
-import { trendingReasonCodes } from "@/lib/trending-reason-codes-lib";
+import { applySourceRepoSignals } from "@/lib/source-repo-signals.server";
+import { trendingMomentum } from "@/lib/trending-momentum-lib";
 import { safeVoteCounts } from "@/lib/votes";
 
 import type { Entry } from "@/types/registry";
@@ -20,11 +20,15 @@ import type { Entry } from "@/types/registry";
 const entryKey = (entry: Entry) => `${entry.category}:${entry.slug}`;
 const communityTarget = (entry: Entry) => entryCommunityTarget(entry.category, entry.slug);
 
-function trendInput(entry: Entry, states: Awaited<ReturnType<typeof readStates>>) {
+function trendInput(entry: Entry) {
+  const withRepo = entry as Entry & { repoUpdatedAt?: string | null; githubStars?: number | null };
+  // Only the listing's own source counts; stats about the directory repo or an
+  // upstream reference say nothing about this entry.
+  const own = !entry.repoStats?.appliesTo || entry.repoStats.appliesTo === "listing_source_repo";
   return {
-    communitySignals: states.community.counts[communityTarget(entry)],
-    intentCounts: states.intent.counts[entryKey(entry)],
-    votes: states.votes.counts[entryKey(entry)] ?? 0,
+    dateAdded: entry.dateAdded,
+    repoUpdatedAt: withRepo.repoUpdatedAt ?? (own ? entry.repoStats?.updatedAt : null) ?? null,
+    stars: withRepo.githubStars ?? (own ? entry.repoStats?.stars : null) ?? null,
     firstPartyPackage: isFirstPartyPackage(entry),
     productionVerified: entry.verificationStatus === "production",
   };
@@ -48,12 +52,14 @@ export const GET = createApiHandler("registry.trending", async ({ request, query
   const scopedEntries = entries.filter(
     (entry) => (!category || entry.category === category) && matchesPlatform(entry, platform),
   );
-  const states = await readStates(scopedEntries);
-  const ranked = scopedEntries
-    .map((entry) => {
-      const input = trendInput(entry, states);
-      return { entry, score: communityDiscoveryScore(input), reasons: trendingReasonCodes(input) };
-    })
+  // Engagement state is reported as availability metadata only; it never ranks.
+  const [states, withRepoSignals] = await Promise.all([
+    readStates(scopedEntries),
+    applySourceRepoSignals(scopedEntries),
+  ]);
+  const nowMs = Date.now();
+  const ranked = withRepoSignals
+    .map((entry) => ({ entry, ...trendingMomentum(trendInput(entry), nowMs) }))
     .filter((item) => item.score > 0)
     .sort(
       (left, right) =>
