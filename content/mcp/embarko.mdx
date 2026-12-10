@@ -1,0 +1,117 @@
+---
+title: Embarko
+slug: embarko
+category: mcp
+description: >-
+  Remote MCP server for Embarko, a hosting workspace for apps built with AI. An agent can deploy files to a live
+  embarko.app URL, read status, logs and analytics, set environment variables and domains, roll back, rename or delete
+  apps.
+cardDescription: >-
+  Deploy and manage AI-built apps on Embarko from Claude: live URLs, logs, environment variables, domains and rollbacks.
+seoTitle: Embarko MCP Server for Claude - Deploy and Manage AI-Built Apps
+seoDescription: >-
+  Connect Claude Code to the hosted Embarko MCP server with OAuth to deploy HTML pages and apps to embarko.app URLs,
+  read logs and analytics, and manage environment variables, domains and rollbacks.
+author: Walkover
+authorProfileUrl: "https://embarko.ai"
+submittedBy: walkoverweb
+submittedByUrl: "https://github.com/walkoverweb"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://embarko.ai/docs/quickstart"
+websiteUrl: "https://embarko.ai"
+repoUrl: "https://github.com/walkover-mcp/embarko"
+githubUrl: "https://github.com/walkover-mcp/embarko"
+retrievalSources:
+  - "https://github.com/walkover-mcp/embarko"
+  - "https://github.com/walkover-mcp/embarko/blob/main/skills/embarko-app-publishing/references/safety-and-data.md"
+  - "https://embarko.ai/docs/quickstart"
+  - "https://embarko.ai/pricing"
+  - "https://embarko.ai/privacy"
+installable: true
+installCommand: "claude mcp add --transport http embarko https://mcp.embarko.ai/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and sign in to Embarko in the browser, then ask Claude to deploy a page or
+  check an app's status and logs.
+copySnippet: |-
+  claude mcp add --transport http embarko https://mcp.embarko.ai/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "embarko": {
+        "url": "https://mcp.embarko.ai/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An Embarko account. Sign-in is by one-time code; the Free plan costs nothing and paid plans add capacity."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "`deploy_app` uploads files and creates an app or replaces the live version of an existing one. Confirm the app name and file list before approving it."
+  - "A deployed app may be reachable by anyone with its link unless it is locked with App Lock. Do not deploy private data to an unlocked app."
+  - "`app_danger_zone` deletes environment variables or domains, renames apps (old URLs may stop working) and deletes apps. Keep human approval on every call."
+  - "`update_app` can set environment variables, register custom domains and roll back to an earlier deployment."
+privacyNotes:
+  - "Files sent with `deploy_app` leave your machine and are hosted by Embarko at https://<app-name>.embarko.app."
+  - "`read_app` returns logs, deployment history, analytics and environment variables, which may include values, into the MCP client and its model provider's context."
+  - "Embarko keeps your email or phone number, workspace role, plan and resource usage, as described at https://embarko.ai/privacy."
+tags:
+  - deployment
+  - hosting
+  - developer-tools
+  - remote-mcp
+  - oauth
+keywords:
+  - Embarko MCP
+  - Embarko MCP server
+  - deploy AI-built app MCP
+  - io.github.swayammaheshwari/embarko-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Embarko** is a hosting workspace for things built with AI: HTML pages, sites, reports, dashboards and full
+applications. Each app runs at `https://<app-name>.embarko.app`, and teammates can use and change it with their own AI
+tools. The Embarko MCP server is a hosted Streamable HTTP endpoint at `https://mcp.embarko.ai/mcp`; you sign in once
+with OAuth using your embarko.ai account, and nothing runs locally.
+
+## Installation
+
+```bash
+claude mcp add --transport http embarko https://mcp.embarko.ai/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Embarko in the browser. Without a sign-in the server answers `401` with
+its OAuth metadata.
+
+## Tools
+
+| Tool              | What it does                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `deploy_app`      | Deploy or update an app from its files                                                 |
+| `read_app`        | App status, logs, deployments, environment variables, domains and analytics            |
+| `update_app`      | Set and apply environment variables, register and verify a domain, roll back, feedback |
+| `app_danger_zone` | Delete an environment variable or domain, rename or delete an app                      |
+
+## Source Verification Notes
+
+- The repository https://github.com/walkover-mcp/embarko (MIT) documents the endpoint, the four tools and, in
+  `skills/embarko-app-publishing/references/safety-and-data.md`, what each action reads, sends and changes.
+- The official MCP Registry lists the server as `io.github.swayammaheshwari/embarko-mcp` (version 1.0.4) with the same
+  remote URL and repository.
+- The endpoint answers an unauthenticated `initialize` with `401` and OAuth protected-resource metadata, as documented.
+- Pricing (https://embarko.ai/pricing) lists a Free plan at no cost and paid team plans.
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents Embarko, `mcp.embarko.ai` or `walkover-mcp/embarko`. AppDeploy and Netlify
+cover adjacent hosting workflows.
+
+## Editorial Disclosure
+
+Free community listing submitted by the Embarko maintainers (Walkover). No paid placement.
