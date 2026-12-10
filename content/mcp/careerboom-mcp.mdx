@@ -1,0 +1,85 @@
+---
+title: CareerBoom
+slug: careerboom-mcp
+category: mcp
+description: >-
+  Remote MCP server for CareerBoom, an AI career agent. An agent can search jobs, tailor ATS resumes and cover letters,
+  track applications, manage interviews, and run Auto Apply through a hosted OAuth 2.1 Streamable HTTP endpoint.
+cardDescription: >-
+  Search jobs, tailor ATS resumes and cover letters, track applications, and run Auto Apply from Claude.
+seoTitle: CareerBoom MCP Server for Claude - Job Search, Resumes, and Auto Apply
+seoDescription: >-
+  Connect Claude to the hosted CareerBoom MCP server with OAuth to search jobs, tailor ATS resumes and cover letters,
+  track applications, and run Auto Apply.
+author: CareerBoom Team
+authorProfileUrl: "https://github.com/careerboomAI"
+submittedBy: careerboomAI
+submittedByUrl: "https://github.com/careerboomAI"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://careerboom.ai/en/us/features/mcp-connect"
+websiteUrl: "https://careerboom.ai"
+repoUrl: "https://github.com/careerboomAI/careerboom-mcp"
+githubUrl: "https://github.com/careerboomAI/careerboom-mcp"
+retrievalSources:
+  - "https://github.com/careerboomAI/careerboom-mcp"
+  - "https://careerboom.ai/en/us/features/mcp-connect"
+  - "https://careerboom.ai"
+installable: true
+installCommand: "claude mcp add --transport http careerboom https://mcp.careerboom.ai"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, and sign in to CareerBoom in the browser. Then ask Claude to search jobs,
+  tailor a resume, or prepare an application.
+copySnippet: |-
+  claude mcp add --transport http careerboom https://mcp.careerboom.ai
+configSnippet: |-
+  {
+    "mcpServers": {
+      "careerboom": {
+        "type": "http",
+        "url": "https://mcp.careerboom.ai"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A CareerBoom account. The free plan is enough to connect; paid plans add Auto Apply quota."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "Auto Apply can submit job applications. Confirm the application mode and the job before approving a submit."
+  - "Resume and cover-letter tools rewrite documents from the profile stored in CareerBoom. Review the draft before sending it to an employer."
+  - "The server can create and update tracked jobs, notes, contacts, and calendar events in the signed-in account."
+privacyNotes:
+  - "Sign-in uses OAuth against https://mcp.careerboom.ai. Profile, resumes, and applications are stored by CareerBoom."
+  - "Job-search queries and generated documents are sent to CareerBoom and may be included in the MCP client's model context."
+  - "Do not put passwords, government IDs, or other secrets into profile fields, notes, or resume text."
+tags:
+  - job-search
+  - resume
+  - career
+  - remote-mcp
+  - oauth
+keywords:
+  - CareerBoom MCP
+  - CareerBoom MCP server
+  - job search MCP
+  - ATS resume MCP
+  - ai.careerboom/careerboom
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**CareerBoom** is an AI career agent at `https://careerboom.ai`. The MCP server is a hosted Streamable HTTP endpoint at
+`https://mcp.careerboom.ai`. You sign in once with OAuth. Nothing runs locally. The server can search jobs, tailor ATS
+resumes and cover letters, track applications, manage interviews, and run Auto Apply.
+
+## Installation
+
+```bash
+claude mcp add --transport http careerboom https://mcp.careerboom.ai
+```
+
+Then run `/mcp` in Claude Code and sign in to CareerBoom in the browser.
