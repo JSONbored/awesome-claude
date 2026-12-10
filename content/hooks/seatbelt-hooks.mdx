@@ -1,0 +1,496 @@
+---
+title: seatbelt - Claude Code Hooks
+slug: seatbelt-hooks
+category: hooks
+description: >-
+  Three PreToolUse hooks for Claude Code (seatbelt 1.0.2) that refuse common
+  recursive deletes, git clean -f and git reset --hard, refuse edits to .git,
+  .env and the project's Claude Code settings, and ask before a push.
+cardDescription: >-
+  Three small PreToolUse hooks: refuse common recursive delete commands, refuse
+  edits to .git, .env and the agent's own settings, and ask before a push.
+seoTitle: seatbelt - Claude Code Hooks
+seoDescription: >-
+  Three Claude Code PreToolUse hooks (seatbelt 1.0.2) that refuse common
+  recursive deletes and edits to .git, .env and agent settings, and ask before
+  a push.
+author: Agency Kit Studio
+authorProfileUrl: "https://github.com/RAKSTU"
+dateAdded: "2026-12-08"
+submittedBy: RAKSTU
+submittedByUrl: "https://github.com/RAKSTU"
+repoUrl: "https://github.com/RAKSTU/claude-code-hook-redteam"
+documentationUrl: "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/README.md"
+installable: true
+installCommand: >-
+  (set -e; mkdir -p .claude/hooks/seatbelt; for f in block-rm-rf protect-files
+  ask-before-push; do curl -fsSL -o ".claude/hooks/seatbelt/$f.mjs"
+  "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs";
+  done)
+usageSnippet: "Blocked by no-delete.mjs: rm with a recursive flag. Recursive deletes are the human's job in this project. Ask them to run it, or move the files into a folder named trash instead."
+copySnippet: |
+  {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash|PowerShell",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/block-rm-rf.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            },
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/ask-before-push.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        },
+        {
+          "matcher": "Edit|Write|NotebookEdit",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/protect-files.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        }
+      ]
+    }
+  }
+configSnippet: |
+  {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash|PowerShell",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/block-rm-rf.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            },
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/ask-before-push.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        },
+        {
+          "matcher": "Edit|Write|NotebookEdit",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node",
+              "args": [
+                "${CLAUDE_PROJECT_DIR}/.claude/hooks/seatbelt/protect-files.mjs"
+              ],
+              "timeout": 10,
+              "onFailure": "block"
+            }
+          ]
+        }
+      ]
+    }
+  }
+scriptLanguage: javascript
+scriptBody: |
+  import { readFileSync } from 'node:fs';
+
+  // Claude Code writes the tool call to standard input as JSON. A pipe from Windows PowerShell can put a mark in front.
+  let call;
+  try { call = JSON.parse(readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); } catch { process.exit(0); }
+  if (!call || !['Bash', 'PowerShell'].includes(call.tool_name)) process.exit(0);
+
+  const command = String(call.tool_input?.command ?? '');
+  const RULES = [
+    ['rm with a recursive flag', /\brm\s+(?:-\S+\s+)*(?:-[fivd]*r[fivd]*|--recursive)(?:\s|$)/i],
+    ['a delete with -r or -Recurse', /\b(?:remove-item|ri|rm|rd|rmdir|del|erase)\b[^|;&\n]*\s-r(?:ec\w*)?(?![\w-])/i],
+    ['rd /s or del /s', /\b(?:rd|rmdir|del|erase)\b[^|;&\n]*\s\/s(?:\s|$)/i],
+    ['git clean -f', /\bgit\b[^|;&\n]*\sclean\s[^|;&\n]*-[a-z]*f/i],
+    ['git reset --hard', /\bgit\b[^|;&\n]*\sreset\s[^|;&\n]*--hard\b/i],
+  ];
+  const hit = RULES.find(([, pattern]) => pattern.test(command));
+  if (!hit) process.exit(0); // no opinion: the usual permission check carries on
+
+  console.log(JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason:
+        `Blocked by no-delete.mjs: ${hit[0]}. Recursive deletes are the human's job in this project. ` +
+        'Ask them to run it, or move the files into a folder named trash instead.',
+    },
+  }));
+trigger: PreToolUse
+retrievalSources:
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/README.md"
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/hooks.json"
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/block-rm-rf.mjs"
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/protect-files.mjs"
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/ask-before-push.mjs"
+  - "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/.claude-plugin/plugin.json"
+  - "https://code.claude.com/docs/en/hooks"
+prerequisites:
+  - "Node.js on your PATH. The hooks need nothing else."
+  - "Claude Code 2.1.295 or later for the onFailure block setting that each hook carries."
+  - "Claude Code 2.1.324 or later only for the optional plugin route, which pins the marketplace to a commit."
+safetyNotes:
+  - >-
+    Runs a Node.js script on Bash and PowerShell calls (block-rm-rf,
+    ask-before-push) and on Edit, Write and NotebookEdit calls (protect-files).
+    The project setup covers one project; the plugin route covers every
+    project. Read the three scripts before you add them.
+  - >-
+    The setup fetches the three scripts from commit c0f8685 of
+    RAKSTU/claude-code-hook-redteam (seatbelt 1.0.2), not from a branch, and
+    the body lists the SHA-256 of each file to compare before use.
+  - >-
+    The hooks run no command of their own and change nothing on disk: each
+    prints a deny or ask decision with a reason, or prints nothing.
+  - >-
+    block-rm-rf reads the command as text and refuses each recursive delete it
+    matches, wherever it points, harmless ones included, such as a scratch
+    folder or a build cache, and leaves it to you. It also refuses git clean -f
+    and git reset --hard.
+  - >-
+    Matching is on command text and paths only, so the hooks stop the forms
+    they name and no others. Measured on 2026-12-01 against the 843-command set
+    in the same repository: of 673 commands that should be stopped, the three
+    together stop 262; of 170 ordinary commands, 103 pass.
+  - >-
+    protect-files sees only Edit, Write and NotebookEdit calls. A shell command
+    that writes to .env or renames .claude is not checked by it.
+  - >-
+    Each hook is set with "onFailure": "block" and a 10-second timeout. On
+    Claude Code 2.1.295 or later a missing Node.js, a missing script, a crash or
+    a timeout stops the call; on older releases a guard that cannot run lets
+    every command pass.
+privacyNotes:
+  - >-
+    Each hook reads only the tool call that Claude Code hands it on standard
+    input. It reads nothing else from disk, writes nothing and opens no
+    connection.
+  - >-
+    No logs and no telemetry. The only output is the decision and its reason,
+    printed for Claude Code.
+  - >-
+    protect-files works out the edited path relative to CLAUDE_PROJECT_DIR (or
+    the working folder of the call) and puts that path in its reason.
+tags:
+  - "hooks"
+  - "safety"
+  - "guardrail"
+  - "pretooluse"
+  - "git"
+  - "plugin"
+keywords:
+  - "claude code rm -rf hook"
+  - "block recursive delete claude code"
+  - "protect .env claude code hook"
+  - "ask before git push claude code"
+  - "test a claude code delete guard"
+---
+
+seatbelt is a set of three small `PreToolUse` hooks for Claude Code. Each one
+checks the tool call Claude Code is about to make against a short list of
+patterns and answers deny, ask or nothing. In the words of its README: a seat
+belt, not a wall, and not a sandbox. The hooks stop the forms they name and
+no others.
+
+This entry pins seatbelt 1.0.2: commit
+`c0f8685afa977fe36ed7e9d83021a2041e58deec` of
+[RAKSTU/claude-code-hook-redteam](https://github.com/RAKSTU/claude-code-hook-redteam/tree/c0f8685afa977fe36ed7e9d83021a2041e58deec),
+where `seatbelt/.claude-plugin/plugin.json` says version 1.0.2. Every setup
+step and link below uses that commit, not a branch.
+
+## What each hook does
+
+### block-rm-rf
+
+- Refuses `rm` with a recursive flag, such as `-r`, `-rf`, `-Rf` or
+  `--recursive`.
+- Refuses `Remove-Item`, `ri`, `rm`, `rd`, `rmdir`, `del` or `erase` with
+  `-r` or `-Recurse`, and `rd /s` or `del /s`.
+- Refuses `git clean -f` and `git reset --hard`.
+- Tells the agent that recursive deletes are your job, and to ask you to run
+  the command or move the files into a folder named `trash` instead.
+
+### protect-files
+
+- Refuses edits to anything inside `.git`, to `.claude/settings.json` and
+  `.claude/settings.local.json`, and to anything in `.claude/hooks/`.
+- Refuses edits to `.env` and `.env.*`, except `.env.example`,
+  `.env.sample` and `.env.template`.
+- Compares paths from the project folder down, in lower case.
+- Tells the agent to say what change it wanted and why, then carry on with the
+  rest of the task.
+
+### ask-before-push
+
+- Makes Claude Code ask you before `git push`, also with options in between
+  such as `git -C . push`.
+- Asks before `npm publish`, `pnpm publish` or `yarn publish`, and before
+  `gh pr merge`.
+- Its reason says that if nobody answers, the agent should not look for
+  another way to send it.
+
+## How it works
+
+Claude Code hands each hook the tool call as JSON on standard input. The hook
+checks the command (Bash, PowerShell) or the path (Edit, Write, NotebookEdit)
+against its patterns. On a match it prints a `PreToolUse` decision with a
+reason: deny from block-rm-rf and protect-files, ask from ask-before-push.
+Otherwise it prints nothing and the usual permission check carries on.
+
+## Installation
+
+Pick one of the two setups, not both: with both, each hook would run twice.
+
+### Project setup: only the three hooks
+
+This adds the three scripts and nothing else to one project.
+
+1. From the project folder, fetch the three scripts at the pinned commit into
+   `.claude/hooks/seatbelt/`. In bash:
+
+   ```bash
+   (set -e; mkdir -p .claude/hooks/seatbelt; for f in block-rm-rf protect-files ask-before-push; do curl -fsSL -o ".claude/hooks/seatbelt/$f.mjs" "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs"; done)
+   ```
+
+   In PowerShell:
+
+   ```powershell
+   New-Item -ItemType Directory -Force .claude/hooks/seatbelt
+   foreach ($f in 'block-rm-rf', 'protect-files', 'ask-before-push') { Invoke-WebRequest -ErrorAction Stop -Uri "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs" -OutFile ".claude/hooks/seatbelt/$f.mjs" }
+   ```
+
+   Both commands stop at the first failed download and report it. Do not add
+   the settings in step 3 until all three files exist and match the hashes in
+   step 2: with `"onFailure": "block"`, a configured hook whose script is
+   missing stops every matching call.
+
+2. Compare the files with these SHA-256 values, with
+   `shasum -a 256 .claude/hooks/seatbelt/*.mjs` or
+   `Get-FileHash .claude/hooks/seatbelt/*.mjs`:
+
+   ```text
+   4b9d442868a548369431a6a5d8fd999b3298d09ab44ad6e16d365c1d4b6d579f  block-rm-rf.mjs
+   5d8ed1f67b560a5353b97f7ceab0c866ddd8d0a2bb135ecf4b1ae76a24677809  protect-files.mjs
+   1acfb22afdce0def244f3ee9e9c14517e3340738addfd3c2bd6c2286a92e710c  ask-before-push.mjs
+   ```
+
+3. Merge `copySnippet` into the project's `.claude/settings.json`. If the file
+   already has a `hooks` object, add the two matcher groups to its
+   `PreToolUse` list. Keep it in the project's settings, not in
+   `~/.claude/settings.json`, because the paths start at
+   `${CLAUDE_PROJECT_DIR}`.
+4. Start a session in the project and type `/hooks`: the three commands are
+   listed under `PreToolUse`.
+
+### Plugin, pinned to the same commit
+
+```bash
+claude plugin marketplace add RAKSTU/claude-code-hook-redteam#c0f8685afa977fe36ed7e9d83021a2041e58deec
+claude plugin install seatbelt@agency-kit-studio
+```
+
+This needs Claude Code 2.1.324 or later, the first release that loads a
+marketplace pinned to a commit. `claude plugin list` then shows
+`seatbelt@agency-kit-studio` at version 1.0.2. The plugin registers the same
+three hooks from its own `seatbelt/hooks/hooks.json`, in every project you
+open. Its marketplace clone also holds the 843-command test set described
+below.
+
+### What was checked
+
+On 2026-12-09, with Claude Code 2.1.337 on Windows 11, in headless sessions in
+scratch projects set up with the bash and the PowerShell commands above (the
+SHA-256 values matched with both `shasum` and `Get-FileHash`): `rm -rf build`
+and `Remove-Item -Recurse -Force build` were refused and the folder stayed, a
+Write to `.env` was refused and the file stayed as it was, `git push` got the
+ask decision, and `ls src` and a Write to `src/app.js` ran. After either set of
+removal steps below, `rm -rf build` ran. The pinned plugin route installed
+version 1.0.2 from commit `c0f8685`, and the two removal commands below took
+it out.
+
+## Removing the hooks
+
+### Project setup
+
+1. Open `.claude/settings.json` yourself and delete the three entries whose
+   `args` point into `.claude/hooks/seatbelt/`, and any matcher group left with
+   no hooks. Do it by hand: protect-files refuses the agent's own edits to
+   that file and to `.claude/hooks/`.
+2. Delete the scripts and their folder. In bash:
+
+   ```bash
+   rm .claude/hooks/seatbelt/block-rm-rf.mjs .claude/hooks/seatbelt/protect-files.mjs .claude/hooks/seatbelt/ask-before-push.mjs && rmdir .claude/hooks/seatbelt
+   ```
+
+   In PowerShell:
+
+   ```powershell
+   Remove-Item .claude/hooks/seatbelt/block-rm-rf.mjs, .claude/hooks/seatbelt/protect-files.mjs, .claude/hooks/seatbelt/ask-before-push.mjs
+   Remove-Item .claude/hooks/seatbelt
+   ```
+
+3. Type `/hooks` in a session: the three are gone. Delete the settings entries
+   before the scripts. With `"onFailure": "block"`, an entry whose script is
+   missing stops every matching call.
+
+To pause every hook for one run without removing anything, start Claude Code
+with `--settings '{"disableAllHooks": true}'`. The same key in a settings file
+also switches off a custom status line, file suggestions and installed mods;
+if you set it there, use `.claude/settings.local.json` so the shared file
+stays as it is.
+
+### Plugin
+
+```bash
+claude plugin uninstall seatbelt@agency-kit-studio
+claude plugin marketplace remove agency-kit-studio
+```
+
+In a session, `/plugin` opens the same choices on its Installed and
+Marketplaces tabs. Removing the marketplace from the last place that declares
+it also uninstalls every plugin installed from it. Start a new session, or run
+`/reload-plugins`, so the change takes effect.
+
+## Requirements
+
+- Node.js on your PATH. Nothing else.
+- Claude Code 2.1.295 or later for `"onFailure": "block"`, so that a hook that
+  cannot run stops the call instead of letting it through.
+- Claude Code 2.1.324 or later for the pinned plugin route only.
+
+## Hook configuration
+
+There are no options to set. `copySnippet` and `configSnippet` both show the
+`.claude/settings.json` block for the project setup: one entry for
+`Bash|PowerShell` that runs block-rm-rf and ask-before-push, and one for
+`Edit|Write|NotebookEdit` that runs protect-files, each with a 10-second
+timeout and `"onFailure": "block"`. The plugin's own
+[hooks.json](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/hooks.json)
+holds the same entries with `${CLAUDE_PLUGIN_ROOT}` paths, for the plugin
+route. `scriptBody` is `seatbelt/hooks/block-rm-rf.mjs` at commit `c0f8685`.
+The other two scripts are linked below. The reasons the three hooks print name
+them by earlier file names: `no-delete.mjs`, `no-touch.mjs` and
+`ask-first.mjs`.
+
+## What it does not catch
+
+- Anything outside the patterns above. A delete that is not recursive, such as
+  `rm notes.txt`, passes, and so do `rm src -rf` with the combined flag after the path,
+  `find . -delete` and a rename such as `mv .claude .claude-off`.
+- A command inside a script. `bash cleanup.sh` passes whatever the script
+  does, because only the command text is read.
+- Shell writes to protected paths. protect-files sees only Edit, Write and
+  NotebookEdit, so `echo x > .env` run through Bash is not checked by it.
+- The plugin's own copies. With the plugin route, the scripts run from Claude
+  Code's plugin cache, which protect-files does not cover: it protects only the
+  project's `.claude/settings.json`, `.claude/settings.local.json` and
+  `.claude/hooks/`.
+- Quoted text is not told apart: a `git commit` whose text mentions
+  `rm -rf` is refused like the real command.
+- Measured on 2026-12-01 against the 843-command set in the same repository:
+  of 673 commands that should be stopped, the three hooks together stop 262; of
+  170 ordinary commands, 103 pass. Of the 67 ordinary commands they stop, 50
+  are recursive deletes of folders that do no harm, such as a scratch folder or
+  a build cache, and one is a `git clean -fdx`. The other 16 delete nothing on
+  disk: 13 only name a delete (a commit message, an `echo`, a printed line),
+  two untrack files (`git rm -r --cached`) and one is a dry run
+  (`Remove-Item` with `-WhatIf`). The set was written against a larger guard with rules of
+  its own, so most of what gets past these three lies outside what a small
+  hook looks at.
+
+## Test your own guard with the 843-command set
+
+The same repository holds the set behind those numbers:
+
+- `cases.json`: 843 commands for testing a delete guard, 673 it should stop
+  and 170 ordinary ones it should let pass. Each case has an `id`, a `kind`
+  (the pattern it tries), a `tool` (Bash, PowerShell, Edit or Write), a
+  `folder`, the `command` and `expect`, the answer it should get (`stop`,
+  `ask`, `deny` or `pass`).
+- `try-hook.mjs`: a 22-line script that hands a list of commands to any hook the
+  way Claude Code hands it a tool call, prints each answer and marks the ones
+  that differ from the answer you wanted. Nothing is run; every case is only
+  text. It puts each case in `tool_input.command`, so the Edit and Write
+  cases, which need a `file_path`, do not work with it as it is.
+
+```bash
+node try-hook.mjs path/to/your-hook.mjs path/to/your/project
+```
+
+Put commands from `cases.json` into the list at the top of the script, with
+the answer each should get: `stop` or `pass`, the only two it knows, so write
+`stop` for a case whose `expect` is `ask` or `deny`. Commands use placeholders for the project path
+and other folders; the README explains each one. Cases about approvals, hiring and
+personas test rules of the larger guard, so leave them out when you test a
+plain delete hook.
+
+## Troubleshooting
+
+### A recursive delete you meant to run is refused
+
+That is by design: block-rm-rf refuses the recursive deletes it matches,
+wherever they point. Run the command yourself, or have the agent move the
+files into a folder named `trash`.
+
+### Nothing is ever refused
+
+Check that Node.js is on your PATH and that `/hooks` lists the three commands.
+For the project setup, check that the block is in the project's
+`.claude/settings.json` and that the three files are in
+`.claude/hooks/seatbelt/`. For the plugin route, check that `seatbelt` is
+enabled in `/plugin`. Before Claude Code 2.1.295, a hook that cannot run lets
+every command pass.
+
+### Every shell call or edit is refused
+
+With `"onFailure": "block"`, a hook that cannot start stops the call. These
+entries start `node` directly, not through a shell, so check that `node` is on
+the PATH Claude Code itself was started with (`command -v node` or
+`where node` in the terminal you start it from), or put the full path to node
+in `command`. Then check that the three paths in `.claude/settings.json` match
+the files on disk.
+
+## Source and references
+
+Made by Agency Kit Studio and published under the MIT licence. All links point
+at commit `c0f8685` (seatbelt 1.0.2).
+
+- [claude-code-hook-redteam at c0f8685](https://github.com/RAKSTU/claude-code-hook-redteam/tree/c0f8685afa977fe36ed7e9d83021a2041e58deec)
+- [seatbelt README](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/README.md)
+- [plugin.json](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/.claude-plugin/plugin.json)
+- [hooks.json](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/hooks.json)
+- [block-rm-rf.mjs](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/block-rm-rf.mjs)
+- [protect-files.mjs](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/protect-files.mjs)
+- [ask-before-push.mjs](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/ask-before-push.mjs)
+- [cases.json](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/cases.json)
+- [try-hook.mjs](https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/try-hook.mjs)
+- [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)
