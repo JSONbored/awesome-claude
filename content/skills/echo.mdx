@@ -52,6 +52,8 @@ prerequisites:
   - "Python 3.10 or newer for the per-project installer and helper scripts (standard library only; pypdf is optional for PDF text)."
 safetyNotes:
   - "When asked to research a public figure, the agent fetches public web pages. Echoes of private people are built only from files the user supplies."
+  - "The bundled Python helpers fetch URLs the agent passes (at most three requests, no cookies) and read local files you point them at. For OCR and media they call tesseract, pdftoppm, ffprobe or ffmpeg when installed."
+  - "On macOS the helpers compile the bundled ocr_macos.m with cc into a temporary folder and run it; on Windows they run the bundled ocr_windows.ps1 with ExecutionPolicy Bypass. Reviewed at commit bce829a."
   - "Echoes are AI simulations built from a person's public or supplied material. They never claim to be the person and answer honestly if sincerely asked."
   - "Creating or updating an echo is a draft the user finishes explicitly; ordinary conversation never rewrites a saved echo, and deletes are recoverable."
 privacyNotes:
@@ -84,7 +86,7 @@ robotsFollow: true
 
 `romene-dev/echo` is an MIT-licensed Agent Skill for Claude Code, Codex and
 other `SKILL.md` hosts. You name someone whose judgment you trust, and the agent
-builds an *echo*: their working principles, the questions they ask, what they
+builds an _echo_: their working principles, the questions they ask, what they
 reject and how they talk, saved as plain Markdown with a dated source behind
 every point.
 
