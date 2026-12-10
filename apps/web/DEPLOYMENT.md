@@ -154,7 +154,11 @@ enrichment, payment review, and follow-up templates.
 
 ## Build/deploy commands
 
-These are the project-standard commands:
+The [web deployment workflow](../../.github/workflows/web-deploy.yml) builds,
+prerenders, and checks affected pull requests. The same workflow deploys updates
+to the production Worker from `main`.
+
+For a maintainer-run deployment:
 
 ```bash
 pnpm --filter web deploy:prod
@@ -188,18 +192,16 @@ The public key file is committed under `apps/web/public/` and served from the
 site root. See [`docs/indexnow.md`](../../docs/indexnow.md) for dry-run and CI
 guard details.
 
-PR previews must pass artifact validation before merge:
+For eligible same-repository pull requests, CI checks the artifact contract and
+MCP endpoint when Cloudflare publishes a preview URL. Run the artifact check
+manually against a preview with:
 
 ```bash
 pnpm validate:deployment-artifacts -- --base-url https://<preview-host>
 ```
 
-CI resolves the preview URL automatically from the Cloudflare GitHub integration.
-GitHub Actions does not deploy the Worker and does not need Cloudflare write
-tokens. For same-repo web, registry, or MCP PRs, missing GitHub Deployment or
-status URL evidence is a failed check, not an allow-missing pass.
-`DEPLOYMENT_ARTIFACT_BASE_URL` is only a local escape hatch for the validation
-script, not the pull-request merge gate.
+The workflow skips hosted preview checks when a preview URL is unavailable.
+The build and release-page checks still run for affected pull requests.
 
 ## Newsletter (Resend)
 
@@ -219,9 +221,6 @@ longer a Next.js app.
 
 - `NEXT_PUBLIC_DISCORD_URL`
 - `NEXT_PUBLIC_TWITTER_URL`
-- `NEXT_PUBLIC_POLAR_SPONSORED_JOB_URL`
-- `NEXT_PUBLIC_POLAR_FEATURED_JOB_URL`
-- `NEXT_PUBLIC_POLAR_JOB_BOARD_URL`
 - `VITE_SUBMISSION_GATE_URL` or `NEXT_PUBLIC_SUBMISSION_GATE_URL`: unset. No
   submission-gate Worker is deployed, so `/submit` hands the contributor a
   single-entry PR draft.
