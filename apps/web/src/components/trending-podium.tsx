@@ -166,9 +166,8 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
                     <Star className="h-3 w-3" /> {formatCompact(e.repoStats.stars)}
                   </div>
                 )}
-                <div className="text-ink-subtle">
-                  {e.source === "unverified" ? "unverified" : "source-backed"}
-                </div>
+                {/* The source badge above already says "Source-backed"; only flag the exception. */}
+                {e.source === "unverified" && <div className="text-ink-subtle">unverified</div>}
               </div>
             </div>
 
