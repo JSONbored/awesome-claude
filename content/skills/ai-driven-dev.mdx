@@ -1,0 +1,181 @@
+---
+title: AI-Driven Dev
+slug: ai-driven-dev
+category: skills
+description: >-
+  MIT-licensed AI-Driven Development framework that helps engineering teams go
+  from idea to draft pull request. It applies harness engineering to carry
+  project context and standardize delivery across AI coding tools in new and
+  legacy codebases.
+cardDescription: >-
+  AI-Driven Development framework: 58 skills in 9 plugins taking a request from
+  spec to independent review and a draft pull request, across 9 coding tools.
+seoTitle: AI-Driven Dev Skills for Claude Code, Codex, Cursor, GitHub Copilot, and Coding Agents
+seoDescription: >-
+  Install AI-Driven Dev, an MIT-licensed AI-Driven Development framework of 58
+  skills in 9 plugins for Claude Code, Codex, Cursor, GitHub Copilot, OpenCode,
+  Kilo Code, Antigravity CLI, Kiro, and Kimi Code CLI: specs, plans, isolated
+  implementation, independent review, project memory, and draft pull requests.
+author: AI-Driven Dev
+authorProfileUrl: "https://github.com/ai-driven-dev"
+submittedBy: alexsoyes
+submittedByUrl: "https://github.com/alexsoyes"
+dateAdded: "2026-12-09"
+submittedAt: "2026-12-09"
+websiteUrl: "https://www.ai-driven-development.org"
+repoUrl: "https://github.com/ai-driven-dev/framework"
+documentationUrl: "https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md"
+downloadUrl: "https://github.com/ai-driven-dev/framework/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx @ai-driven-dev/cli@latest setup"
+usageSnippet: >-
+  Run the setup command in a project, pick your coding tool and plugins, then
+  ask the agent to deliver a change end to end with the aidd-orchestrator SDLC
+  skill, or call a single step such as planning, review, or project memory.
+copySnippet: |-
+  # Interactive setup in the current project
+  npx @ai-driven-dev/cli@latest setup
+
+  # Or, in Claude Code, through the plugin marketplace
+  /plugin marketplace add ai-driven-dev/framework
+  /plugin install aidd-orchestrator@aidd-framework
+skillType: capability-pack
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2026-12-09"
+retrievalSources:
+  - "https://github.com/ai-driven-dev/framework/blob/main/README.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/.claude-plugin/marketplace.json"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-orchestrator/skills/01-sdlc/SKILL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-dev/skills/05-review/SKILL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-context/skills/02-project-memory/SKILL.md"
+sourceUrls:
+  - "https://github.com/ai-driven-dev/framework/blob/main/README.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/.claude-plugin/marketplace.json"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-orchestrator/skills/01-sdlc/SKILL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-dev/skills/05-review/SKILL.md"
+  - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-context/skills/02-project-memory/SKILL.md"
+testedPlatforms:
+  - Claude Code
+  - Codex CLI
+  - Cursor
+  - GitHub Copilot
+  - OpenCode
+  - Kilo Code
+  - Antigravity CLI
+  - Kiro
+  - Kimi Code CLI
+prerequisites:
+  - "Node.js, to run the `@ai-driven-dev/cli` setup command and the plugin hooks."
+  - "One of the supported coding tools, installed and signed in."
+  - "A Git repository where the framework can add skills, hooks, and its `aidd_docs/` project documentation."
+safetyNotes:
+  - "The plugins ship hooks that run local Node.js scripts at session start, after file writes or shell commands, and at turn end. Review each plugin's `hooks/hooks.json` before enabling it."
+  - "The orchestrator can drive agents to write specs and plans, edit code, run commands, create branches and commits, and open a draft pull request. Keep human approval on the steps that matter for your project."
+  - "A `spec-lock` hook refuses file-tool writes to a spec marked `status: locked`; only a person unlocks it by hand."
+  - "`npx @ai-driven-dev/cli@latest clean` previews what it would delete; `--force` deletes it."
+privacyNotes:
+  - "Skills run inside your coding tool, so prompts, code, and project context go to that tool's model provider under its own terms."
+  - "The optional aidd-telemetry plugin is off until you run `aidd telemetry on`; it keeps a local token ledger and, per its README, nothing leaves your machine."
+  - "Project memory and task artifacts are written as files in your repository; keep secrets and customer data out of them."
+tags:
+  - ai-driven-development
+  - agent-skills
+  - claude-code
+  - codex
+  - spec-driven-development
+keywords:
+  - ai-driven development framework
+  - harness engineering
+  - spec to pull request
+  - claude code plugins
+  - codex skills
+  - legacy codebase ai
+readingTime: 4
+difficultyScore: 60
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# AI-Driven Dev
+
+AI-Driven Dev is an MIT-licensed AI-Driven Development framework that helps
+engineering teams go from idea to draft pull request. It applies harness
+engineering to carry project context and standardize delivery across AI coding
+tools in new and legacy codebases.
+
+It ships 58 skills and 4 agents in 9 plugins: context, refine, pm, dev, qa,
+ui, vcs, orchestrator, and telemetry. The same sources install natively in
+Claude Code, Codex, Cursor, GitHub Copilot, OpenCode, Kilo Code, Antigravity
+CLI, Kiro, and Kimi Code CLI.
+
+## Knowledge Freshness
+
+The framework is released often (v5.15.0 on 2026-11-30) and the CLI is
+published on npm as `@ai-driven-dev/cli`. Prefer the live README, `docs/`, and
+each plugin's `SKILL.md` files over any cached summary, including this one.
+
+## Retrieval Sources
+
+The README, install guide, marketplace manifest, and skill files were read from
+the public `ai-driven-dev/framework` repository on **2026-12-09**:
+
+- https://github.com/ai-driven-dev/framework
+- https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md
+- https://github.com/ai-driven-dev/framework/blob/main/.claude-plugin/marketplace.json
+- https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-orchestrator/skills/01-sdlc/SKILL.md
+- https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-dev/skills/05-review/SKILL.md
+- https://github.com/ai-driven-dev/framework/blob/main/LICENSE
+
+## Core Workflow
+
+1. Run `npx @ai-driven-dev/cli@latest setup` and pick your coding tool and
+   plugins, or install them from the tool's plugin marketplace.
+2. Build the project memory so agents start from a written picture of the
+   codebase, new or legacy.
+3. Frame the request as a spec and a phased plan, and approve them.
+4. The orchestrator runs implementation in isolation, then an independent
+   review that names each defect with its fix.
+5. The result lands as a draft pull request for a human to review and merge.
+
+## Production Rules
+
+- Keep a person approving the spec, the plan, and the pull request; the
+  orchestrator can also run supervised step by step.
+- Review each plugin's hooks before enabling them in a shared repository.
+- Install the same plugins for the whole team so everyone follows one workflow.
+- Keep secrets and customer data out of specs, plans, and project memory files.
+
+## Capability Scope
+
+It structures how coding agents plan, implement, review, and deliver changes in
+a repository. It is not a coding agent or a model, and it has no hosted service
+or account: it runs inside the coding tool you already use, under that tool's
+own model and permissions.
+
+## Features
+
+- An orchestrator skill that takes a request from framing to a draft pull
+  request, autonomous or supervised, with isolated implementation,
+  independent review, and a final challenge of the outcome.
+- A review skill that says whether work is ready and names each defect with
+  its fix.
+- Project memory for existing codebases, kept in sync by a session hook.
+- Product skills for briefs, epics, user stories, PRDs, specs, and spikes.
+- Git skills for atomic conventional commits, draft pull requests, review
+  comments, and releases.
+- One CLI to install, update, translate to flat files, and remove the plugins.
+
+## Installation
+
+```bash
+npx @ai-driven-dev/cli@latest setup
+```
+
+Marketplace, flat-file, update, and removal paths for each tool are in the
+[install guide](https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md).
