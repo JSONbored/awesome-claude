@@ -158,7 +158,7 @@ The [web deployment workflow](../../.github/workflows/web-deploy.yml) builds,
 prerenders, and checks affected pull requests. The same workflow deploys updates
 to the production Worker from `main`.
 
-For a maintainer-run deployment:
+To deploy manually, run the web deployment command.
 
 ```bash
 pnpm --filter web deploy:prod
@@ -193,8 +193,8 @@ site root. See [`docs/indexnow.md`](../../docs/indexnow.md) for dry-run and CI
 guard details.
 
 For eligible same-repository pull requests, CI checks the artifact contract and
-MCP endpoint when Cloudflare publishes a preview URL. Run the artifact check
-manually against a preview with:
+MCP endpoint when Cloudflare publishes a preview URL. To check a preview manually,
+pass its base URL to the artifact validator.
 
 ```bash
 pnpm validate:deployment-artifacts -- --base-url https://<preview-host>
