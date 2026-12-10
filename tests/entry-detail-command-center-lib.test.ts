@@ -36,8 +36,29 @@ describe("entry detail command center lib", () => {
       { id: "trust", label: "Trust", value: "Trusted", ok: true },
       { id: "source", label: "Source", value: "unverified", ok: false },
       { id: "safety", label: "Safety notes", value: "Missing", ok: false },
+      { id: "privacy", label: "Privacy notes", value: "Missing", ok: false },
       { id: "reviewed", label: "Reviewed", value: "Yes", ok: true },
     ]);
+  });
+
+  it("omits the reviewed row unless a maintainer review is recorded", () => {
+    const items = resolveDetailReadinessItems(
+      entry({
+        trust: "review",
+        reviewed: false,
+        privacyNotesList: ["Reads local files."],
+      }),
+    );
+    expect(items.map((item) => item.id)).toEqual([
+      "trust",
+      "source",
+      "safety",
+      "privacy",
+    ]);
+    expect(items.find((item) => item.id === "privacy")).toMatchObject({
+      value: "Present",
+      ok: true,
+    });
   });
 
   it("treats safetyNotesList-only as Present in readiness (#5596)", () => {

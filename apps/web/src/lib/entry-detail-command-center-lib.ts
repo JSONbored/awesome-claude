@@ -64,9 +64,18 @@ function hasPrivacyNotes(entry: Pick<Entry, "privacyNotes" | "privacyNotesList">
 }
 
 export function resolveDetailReadinessItems(
-  entry: Pick<Entry, "trust" | "source" | "safetyNotes" | "safetyNotesList" | "reviewed">,
+  entry: Pick<
+    Entry,
+    | "trust"
+    | "source"
+    | "safetyNotes"
+    | "safetyNotesList"
+    | "privacyNotes"
+    | "privacyNotesList"
+    | "reviewed"
+  >,
 ): DetailReadinessItem[] {
-  return [
+  const items: DetailReadinessItem[] = [
     {
       id: "trust",
       label: "Trust",
@@ -87,12 +96,16 @@ export function resolveDetailReadinessItems(
       ok: hasSafetyNotes(entry),
     },
     {
-      id: "reviewed",
-      label: "Reviewed",
-      value: entry.reviewed ? "Yes" : "No",
-      ok: Boolean(entry.reviewed),
+      id: "privacy",
+      label: "Privacy notes",
+      value: hasPrivacyNotes(entry) ? "Present" : "Missing",
+      ok: hasPrivacyNotes(entry),
     },
   ];
+  // Maintainer review is recorded on a handful of entries; a "No" on every
+  // other page reads as a failed check, so the row appears only when it is true.
+  if (entry.reviewed) items.push({ id: "reviewed", label: "Reviewed", value: "Yes", ok: true });
+  return items;
 }
 
 export function resolveDetailQuickLinks(

@@ -1752,7 +1752,13 @@ function NoteList({ value }: { value: string[] }) {
 }
 
 function MarkdownHtml({ html }: { html: string }) {
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  // Long install commands scroll inside their block instead of spilling out of the card.
+  return (
+    <div
+      className="min-w-0 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:bg-surface-2 [&_pre]:p-3 [&_pre]:text-xs"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
 function DossierSection({

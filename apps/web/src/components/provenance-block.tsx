@@ -64,7 +64,14 @@ export function ProvenanceBlock({
           />
         )}
         {entry.reviewedBy && <Row label="Reviewed by" value={entry.reviewedBy} />}
-        {entry.reviewedAt && <Row label="Reviewed at" value={entry.reviewedAt} />}
+        {/* reviewedAt falls back to the content's build time, so it is a review
+            date only when a named reviewer recorded it. */}
+        {entry.reviewedAt && (
+          <Row
+            label={entry.reviewedBy ? "Reviewed on" : "Updated"}
+            value={entry.reviewedAt.slice(0, 10)}
+          />
+        )}
         <Row label="Added" value={entry.dateAdded} />
         <Row label="Claim" value={CLAIM_LABEL[claim]} />
       </dl>
