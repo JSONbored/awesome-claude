@@ -18,16 +18,16 @@ submittedBy: tonydzi
 submittedByUrl: "https://github.com/tonydzi"
 dateAdded: "2026-12-10"
 repoUrl: "https://github.com/tonydzi/lambda-cloud-mcp"
-documentationUrl: "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/README.md"
+documentationUrl: "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/README.md"
 installable: true
-installCommand: "claude mcp add lambda-cloud -e LAMBDA_API_KEY=your-key -- uvx --from git+https://github.com/tonydzi/lambda-cloud-mcp lambda-cloud-mcp"
+installCommand: "claude mcp add lambda-cloud -e LAMBDA_API_KEY=your-key -- uvx --from git+https://github.com/tonydzi/lambda-cloud-mcp@91eff4625cb34dc31663c58d2d1e95d4d75dde48 lambda-cloud-mcp"
 usageSnippet: "Ask Claude: what is the cheapest available GPU on Lambda right now, and in which region?"
 copySnippet: |-
   {
     "mcpServers": {
       "lambda-cloud": {
         "command": "uvx",
-        "args": ["--from", "git+https://github.com/tonydzi/lambda-cloud-mcp", "lambda-cloud-mcp"],
+        "args": ["--from", "git+https://github.com/tonydzi/lambda-cloud-mcp@91eff4625cb34dc31663c58d2d1e95d4d75dde48", "lambda-cloud-mcp"],
         "env": {
           "LAMBDA_API_KEY": "your-key"
         }
@@ -39,7 +39,7 @@ configSnippet: |-
     "mcpServers": {
       "lambda-cloud": {
         "command": "uvx",
-        "args": ["--from", "git+https://github.com/tonydzi/lambda-cloud-mcp", "lambda-cloud-mcp"],
+        "args": ["--from", "git+https://github.com/tonydzi/lambda-cloud-mcp@91eff4625cb34dc31663c58d2d1e95d4d75dde48", "lambda-cloud-mcp"],
         "env": {
           "LAMBDA_API_KEY": "your-key"
         }
@@ -54,6 +54,9 @@ prerequisites:
 safetyNotes:
   - Read-only by default. launch_instance, restart_instances and terminate_instances are registered only when LAMBDA_MCP_ALLOW_WRITE=1 is set, and they check that flag again when called.
   - Launching an instance spends money on your Lambda account; launch is refused when the hourly price is above the max_hourly_usd cap or the region has no capacity.
+  - Version: the install command and both JSON snippets are pinned to source commit 91eff46, which declares version 0.1.1. PyPI currently has 0.1.0; these instructions do not use PyPI.
+  - max_hourly_usd is supplied by the caller on each launch and caps the hourly price of one instance type. It does not cap total account spend: run time, repeated launches and other Lambda charges are not limited by it.
+  - The optional LAMBDA_API_BASE_URL environment variable overrides the API endpoint, and the bearer key is sent to whatever URL it names. The setup above leaves it unset, so requests go to https://cloud.lambda.ai.
   - Terminating an instance is irreversible and can destroy data on it; enable write tools only with an explicit decision by the account owner.
   - The test suite runs against mocked API responses; the README states that a live end-to-end test is still pending.
   - Installing through uvx or pip fetches and runs the package from the GitHub repository.
@@ -62,11 +65,11 @@ privacyNotes:
   - Instance, SSH key name, file system, image and region data from your Lambda account enter the MCP client context and model provider.
   - Requests go to the Lambda Cloud API; the server sends no other telemetry.
 sourceUrls:
-  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/README.md"
-  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/pyproject.toml"
-  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/src/lambda_cloud_mcp/server.py"
-  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/src/lambda_cloud_mcp/client.py"
-  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/main/LICENSE"
+  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/README.md"
+  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/pyproject.toml"
+  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/src/lambda_cloud_mcp/server.py"
+  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/src/lambda_cloud_mcp/client.py"
+  - "https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/LICENSE"
 tags:
   - mcp
   - gpu
@@ -99,10 +102,10 @@ Not affiliated with Lambda. MIT license.
 ## Source Review
 
 - https://github.com/tonydzi/lambda-cloud-mcp
-- https://github.com/tonydzi/lambda-cloud-mcp/blob/main/README.md
-- https://github.com/tonydzi/lambda-cloud-mcp/blob/main/pyproject.toml
-- https://github.com/tonydzi/lambda-cloud-mcp/blob/main/src/lambda_cloud_mcp/server.py
-- https://github.com/tonydzi/lambda-cloud-mcp/blob/main/src/lambda_cloud_mcp/client.py
-- https://github.com/tonydzi/lambda-cloud-mcp/blob/main/LICENSE
+- https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/README.md
+- https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/pyproject.toml
+- https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/src/lambda_cloud_mcp/server.py
+- https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/src/lambda_cloud_mcp/client.py
+- https://github.com/tonydzi/lambda-cloud-mcp/blob/91eff4625cb34dc31663c58d2d1e95d4d75dde48/LICENSE
 
 These sources were reviewed on **2026-12-10**.
