@@ -100,6 +100,8 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
       trusted: ENTRIES.filter((e) => e.trust === "trusted").length,
       sourceBacked: sourceBacked.length,
       reviewed: ENTRIES.filter((e) => e.reviewed).length,
+      safetyNotes: ENTRIES.filter((e) => Boolean(e.safetyNotes)).length,
+      privacyNotes: ENTRIES.filter((e) => Boolean(e.privacyNotes)).length,
     },
     popular: recommended.slice(0, 6),
     newest: search({ sort: "newest" }).slice(0, 4),
@@ -168,13 +170,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Search, compare, and inspect trust on Claude Code MCP servers, skills, hooks, commands, agents, and tools. GitHub-native, source-backed, reviewed.",
+          "Search, compare, and inspect trust on Claude Code MCP servers, skills, hooks, commands, agents, and tools. GitHub-native and source-backed.",
       },
       { property: "og:title", content: "HeyClaude — the directory for Claude workflows" },
       {
         property: "og:description",
         content:
-          "Source-backed registry of MCP servers, agents, skills, hooks, commands, and rules. Reviewed before installing.",
+          "Source-backed registry of MCP servers, agents, skills, hooks, commands, and rules, with safety and privacy notes before installing.",
       },
       { property: "og:url", content: absoluteUrl("/") },
       {
@@ -204,9 +206,10 @@ function Home() {
   const pulse = data.pulse as EcosystemPulseData;
   const latestBrief = data.brief;
   const TOTAL = data.stats.total;
-  const TRUSTED_COUNT = data.stats.trusted;
   const SOURCE_BACKED_COUNT = data.stats.sourceBacked;
   const REVIEWED_COUNT = data.stats.reviewed;
+  const SAFETY_NOTES_COUNT = data.stats.safetyNotes;
+  const PRIVACY_NOTES_COUNT = data.stats.privacyNotes;
   const REGISTRY_GENERATED_AT = data.registryGeneratedAt;
   const recents = useRecents();
   // Resolve recently-viewed entries from the dataset lazily (client-only, below the fold) so the
@@ -272,7 +275,7 @@ function Home() {
           </h1>
           <p className="mt-5 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             Search MCP servers, skills, hooks, commands, agents, and rules — or start with an
-            intent. GitHub-native. Source-backed. Reviewed before installing.
+            intent. Source-backed listings with safety and privacy notes, read before you install.
           </p>
 
           <div className="mt-8 max-w-2xl">
@@ -366,11 +369,11 @@ function Home() {
           {(
             [
               {
-                icon: ShieldCheck,
-                label: "Trusted",
-                value: TRUSTED_COUNT,
-                hint: "metadata reviewed",
-                statId: "trusted" as const,
+                icon: Layers,
+                label: "Resources",
+                value: TOTAL,
+                hint: "indexed listings",
+                statId: "resources" as const,
               },
               {
                 icon: GitBranch,
@@ -380,18 +383,18 @@ function Home() {
                 statId: "source-backed" as const,
               },
               {
-                icon: Sparkles,
-                label: "Reviewed",
-                value: REVIEWED_COUNT,
-                hint: "maintainer-checked",
-                statId: "reviewed" as const,
+                icon: ShieldCheck,
+                label: "Safety notes",
+                value: SAFETY_NOTES_COUNT,
+                hint: "what it can touch",
+                statId: "safety-notes" as const,
               },
               {
-                icon: Flame,
-                label: "Live signals",
-                value: TOTAL,
-                hint: "tracked entries",
-                statId: "live-signals" as const,
+                icon: Sparkles,
+                label: "Privacy notes",
+                value: PRIVACY_NOTES_COUNT,
+                hint: "what it sends where",
+                statId: "privacy-notes" as const,
               },
               {
                 icon: Package,
@@ -682,7 +685,7 @@ function Home() {
                 and provenance.
               </p>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-background/50">
-                12 reviewed last week · 3 merged · avg review 36h
+                Free · one pull request · no paid placement in the directory
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

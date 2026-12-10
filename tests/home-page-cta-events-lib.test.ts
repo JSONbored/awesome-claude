@@ -163,6 +163,15 @@ describe("home page cta events lib", () => {
     expect(homeTrustStatDestination("categories")).toEqual({
       to: "/browse",
     });
+    expect(homeTrustStatDestination("resources")).toEqual({ to: "/browse" });
+    expect(homeTrustStatDestination("safety-notes")).toEqual({
+      to: "/browse",
+      search: { signal: "safety-notes" },
+    });
+    expect(homeTrustStatDestination("privacy-notes")).toEqual({
+      to: "/browse",
+      search: { signal: "privacy-notes" },
+    });
     expect(homeTrustStatDestination("unknown")).toBeNull();
   });
 
