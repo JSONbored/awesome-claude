@@ -119,7 +119,13 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
                   )
                 }
               />
-              <InstallRiskBadge entry={e} size="xs" asLink surface="trending-podium" />
+              <InstallRiskBadge
+                hideWhenRedundant
+                entry={e}
+                size="xs"
+                asLink
+                surface="trending-podium"
+              />
               <NotesPresenceChips entry={e} asLink surface="trending-podium" />
             </div>
             {entryDestination ? (

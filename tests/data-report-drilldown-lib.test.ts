@@ -34,7 +34,7 @@ import {
 describe("data report drilldown lib", () => {
   it("maps trust and source labels to registry enums", () => {
     expect(trustLevelFromLabel("Trusted")).toBe("trusted");
-    expect(trustLevelFromLabel("Review first")).toBe("review");
+    expect(trustLevelFromLabel("Community")).toBe("review");
     expect(trustLevelFromLabel("Limited")).toBe("limited");
     expect(trustLevelFromLabel("Blocked")).toBe("blocked");
     expect(trustLevelFromLabel("Unknown")).toBeUndefined();

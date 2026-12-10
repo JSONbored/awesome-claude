@@ -559,7 +559,13 @@ function TrendingPage() {
                       )
                     }
                   />
-                  <InstallRiskBadge entry={entry} size="xs" asLink surface="trending-list" />
+                  <InstallRiskBadge
+                    hideWhenRedundant
+                    entry={entry}
+                    size="xs"
+                    asLink
+                    surface="trending-list"
+                  />
                   <NotesPresenceChips entry={entry} asLink surface="trending-list" />
                 </div>
                 <Link

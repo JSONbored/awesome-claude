@@ -125,7 +125,13 @@ export function HubHighlights({
                       )
                     }
                   />
-                  <InstallRiskBadge entry={h.entry} size="xs" asLink surface="hub-highlights" />
+                  <InstallRiskBadge
+                    hideWhenRedundant
+                    entry={h.entry}
+                    size="xs"
+                    asLink
+                    surface="hub-highlights"
+                  />
                   <NotesPresenceChips entry={h.entry} asLink surface="hub-highlights" />
                 </div>
               </div>

@@ -20,7 +20,24 @@ describe("app-shell-nav-lib", () => {
   });
 
   it("groups mobile navigation into product areas", () => {
-    expect(SHELL_PRIMARY_NAV.map((item) => item.to)).toContain("/quality");
+    expect(SHELL_PRIMARY_NAV.map((item) => item.to)).toEqual([
+      "/browse",
+      "/best",
+      "/ecosystem",
+      "/jobs",
+      "/brief",
+      "/advertise",
+    ]);
+    // Pages that leave the primary bar stay reachable from the mobile menu.
+    for (const to of [
+      "/trending",
+      "/quality",
+      "/jobs",
+      "/brief",
+      "/advertise",
+    ]) {
+      expect(flattenShellMobileNav().some((link) => link.to === to)).toBe(true);
+    }
     expect(SHELL_MOBILE_NAV_SECTIONS.map((section) => section.id)).toEqual([
       "explore",
       "trust",

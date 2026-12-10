@@ -30,7 +30,7 @@ const PLATFORM_LABELS: Record<Platform, string> = {
 
 const TRUST_LABELS: Record<TrustLevel, string> = {
   trusted: "Trusted",
-  review: "Review first",
+  review: "Community",
   limited: "Limited",
   blocked: "Blocked",
 };

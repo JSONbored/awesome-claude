@@ -2,6 +2,7 @@ import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import {
+  TRUST_DETAIL,
   TRUST_LABEL,
   SOURCE_LABEL,
   PLATFORM_LABEL,
@@ -101,7 +102,7 @@ export function TrustBadge({
     const destination = badgeChromeTrustBrowseDestination(level);
     if (!destination) {
       return (
-        <span className={classes} title={`${TRUST_LABEL[level]} — review before installing`}>
+        <span className={classes} title={TRUST_DETAIL[level]}>
           {content}
         </span>
       );
@@ -119,7 +120,7 @@ export function TrustBadge({
     );
   }
   return (
-    <span className={classes} title={`${TRUST_LABEL[level]} — review before installing`}>
+    <span className={classes} title={TRUST_DETAIL[level]}>
       {content}
     </span>
   );
@@ -296,6 +297,7 @@ export function InstallRiskBadge({
   asLink = false,
   surface,
   onActivate,
+  hideWhenRedundant = false,
 }: {
   entry: Entry;
   className?: string;
@@ -307,10 +309,18 @@ export function InstallRiskBadge({
   /** Optional analytics surface when asLink is set. */
   surface?: string;
   onActivate?: (risk: InstallRisk) => void;
+  /**
+   * List surfaces already show the trust badge. "Review first" for an entry
+   * that is simply not maintainer-reviewed repeats it on nearly every card, so
+   * those surfaces hide it and keep the badge for real signal: a trusted entry
+   * with warnings, a high-risk entry, or a low-risk one.
+   */
+  hideWhenRedundant?: boolean;
 }) {
   const level = React.useMemo(() => installRiskLevel(entry), [entry]);
   const s = installRiskStyles[level];
   const Icon = installRiskIcon[level];
+  if (hideWhenRedundant && level === "review" && entry.trust !== "trusted") return null;
   const classes = cn(
     "inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-border bg-surface font-medium leading-none",
     s.text,
