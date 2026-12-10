@@ -44,15 +44,18 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A CareerBoom account. The free plan is enough to connect; paid plans add Auto Apply quota."
+  - "A CareerBoom account. The free plan is enough to connect; the job-search mailbox and Auto Apply need an Autopilot plan (see https://careerboom.ai/pricing)."
   - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
 safetyNotes:
-  - "Auto Apply can submit job applications. Confirm the application mode and the job before approving a submit."
+  - "Auto Apply can submit job applications on your behalf. Confirm the application mode and the job before approving a submit."
+  - "The job-search mailbox tools can draft and send email from your dedicated `@inbox.careers` address. Review every message before approving a send."
   - "Resume and cover-letter tools rewrite documents from the profile stored in CareerBoom. Review the draft before sending it to an employer."
-  - "The server can create and update tracked jobs, notes, contacts, and calendar events in the signed-in account."
+  - "The server can create, update and delete tracked jobs, notes, contacts, calendar events and profile fields in the signed-in account."
 privacyNotes:
   - "Sign-in uses OAuth against https://mcp.careerboom.ai. Profile, resumes, and applications are stored by CareerBoom."
   - "Job-search queries and generated documents are sent to CareerBoom and may be included in the MCP client's model context."
+  - "Profile tools read personal details, contacts, work history and stored application answers, including any DEI answers, into the model context."
+  - "Submitted applications send your profile, resume, cover letter and stored answers to the employer or its applicant tracking system."
   - "Do not put passwords, government IDs, or other secrets into profile fields, notes, or resume text."
 tags:
   - job-search
@@ -83,3 +86,21 @@ claude mcp add --transport http careerboom https://mcp.careerboom.ai
 ```
 
 Then run `/mcp` in Claude Code and sign in to CareerBoom in the browser.
+
+## Tool Scope
+
+The repository README lists 93 tools across 10 areas: career profile, job search, application tracker, resumes,
+cover letters, interview calendar, job-search mailbox, Auto Apply, application preferences, and account and billing.
+The mailbox and Auto Apply areas need an Autopilot plan. Every tool carries `readOnlyHint` and `destructiveHint`
+annotations.
+
+## Source Verification Notes
+
+- Repository: https://github.com/careerboomAI/careerboom-mcp (MIT; documentation and registry manifest only).
+- The official MCP Registry lists the server as `ai.careerboom/careerboom` with the same remote URL.
+- The endpoint answers an unauthenticated `initialize` with `401` and OAuth protected-resource metadata.
+- Plans and Auto Apply quota: https://careerboom.ai/pricing.
+
+## Editorial Disclosure
+
+Submitted by the CareerBoom team. No paid placement.
