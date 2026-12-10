@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1475+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1476+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>539</code><br>
+          <code>540</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -219,7 +219,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (539)
+## 🔌 MCP Servers (540)
 
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
@@ -700,6 +700,7 @@ packages use checksums and package trust metadata after review.
 - **[StructMint Automation MCP Server for Claude](https://heyclau.de/entry/mcp/structmint-automation-mcp)** - Preview supplier and SKU matches in CSV with a local MCP tool. Eight optional Apify tools handle PDF, OCR, audio, media, Sheets, dataset merges, and web audits.
 - **[Stytch MCP Server for Claude](https://heyclau.de/entry/mcp/stytch-mcp-server)** - Configure and manage Stytch authentication services and workspace settings
 - **[Supabase MCP Server for Claude](https://heyclau.de/entry/mcp/supabase-mcp-server)** - Connect Claude to Supabase projects through the official MCP server with project scoping, read-only mode, and feature-group controls.
+- **[supacrm](https://heyclau.de/entry/mcp/supacrm)** - Open-source CRM that Claude reads and writes over MCP: one row per person, everything said with them, and the reminders you set. Two tools, ask and log.
 - **[Sure MCP Server](https://heyclau.de/entry/mcp/sure-mcp-server)** - Self-hosted MCP endpoint built into Sure Finance for external AI assistants that need token-authenticated access to personal finance data, accounts, transactions, holdings, budgets, balance sheets, income statements, uploaded family files, bank-statement imports, and goal creation.
 - **[Tableau MCP Server for Claude](https://heyclau.de/entry/mcp/tableau-mcp-server)** - Query Tableau datasources, list and view workbooks, get rendered view images, explore Pulse metrics, search content, and run admin insights from Claude — with the official Tableau MCP server covering 30+ tools for Tableau Server and Tableau Cloud.
 - **[TalkToFigma MCP Server](https://heyclau.de/entry/mcp/talktofigma-mcp-server)** - Figma MCP bridge that connects Claude Code, Cursor, and other agents to a Figma plugin through WebSocket channels so they can read designs and modify nodes, text, layouts, styles, annotations, and components.
