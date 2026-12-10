@@ -1,0 +1,92 @@
+---
+title: MemoryVault Lite - Hooks
+slug: memoryvault-lite
+category: hooks
+description: >-
+  A SessionStart hook that gives Claude Code memory across sessions from a plain
+  Markdown (Obsidian) folder: rules, overview and the last session result load in
+  full, every other note as a one-line index, under a fixed byte budget.
+cardDescription: >-
+  Cross-session memory for Claude Code from a plain Markdown folder, loaded as a
+  compact index so the start context stays small.
+seoTitle: MemoryVault Lite SessionStart Memory Hook for Claude Code
+seoDescription: >-
+  SessionStart hook for Claude Code that loads rules, a project overview and
+  session notes from a local Markdown or Obsidian vault as a compact index.
+author: taberfin
+authorProfileUrl: "https://github.com/taberfin"
+dateAdded: "2026-12-10"
+repoUrl: "https://github.com/taberfin/memoryvault-lite"
+documentationUrl: "https://github.com/taberfin/memoryvault-lite#readme"
+retrievalSources:
+  - "https://github.com/taberfin/memoryvault-lite"
+  - "https://code.claude.com/docs/en/hooks"
+installable: true
+installCommand: >-
+  /plugin marketplace add taberfin/memoryvault-lite
+usageSnippet: >-
+  /plugin marketplace add taberfin/memoryvault-lite
+  then /plugin install memoryvault-lite@taberfin
+copySnippet: |-
+  {
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "bash \"${CLAUDE_PLUGIN_ROOT}/memoryvault-lite.sh\" 2>/dev/null || true",
+              "timeout": 15
+            }
+          ]
+        }
+      ]
+    }
+  }
+scriptLanguage: bash
+trigger: SessionStart
+prerequisites:
+  - Claude Code with plugin support, macOS or Linux, bash and perl.
+  - A notes folder (default ~/Documents/Claude-Memory, or set MEMORYVAULT_DIR).
+safetyNotes:
+  - Runs a local bash script at every session start, resume and compaction; it only reads files and exits quietly if the folder is missing.
+  - No network access, no package installs, no background processes.
+privacyNotes:
+  - Reads Markdown notes from a local folder the user chooses and prints them into the Claude Code session context.
+  - Stores nothing itself; the notes stay on the user's machine except what Claude Code sends as part of the session.
+tags:
+  - memory
+  - session-start
+  - obsidian
+  - markdown
+  - context
+keywords:
+  - claude code memory hook
+  - claude code sessionstart hook
+  - claude code obsidian memory
+  - claude code long term memory
+readingTime: 2
+difficultyScore: 1
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Features
+
+- Loads `CLAUDE.md` rules, a short project overview and the result plus open items of the last session in full at every session start
+- Lists every other note as a one-line index entry (from a `summary:` frontmatter line), so Claude opens notes with Read only when they matter
+- Keeps the start context under a fixed byte budget, because Claude Code shows SessionStart output above roughly 10,000 characters only as a short preview
+- Includes a `/memoryvault-lite:tidy` command that summarizes and archives old notes instead of deleting anything
+- Plain Markdown that works as an Obsidian vault; MIT licensed
+
+## Check it works
+
+Run `/hooks` and look for the SessionStart entry, then open a fresh chat and ask "What's in my Overview.md?". If Claude answers without reading a file first, the hook fired.
+
+## Troubleshooting
+
+- Nothing loads: check that the vault folder exists, or set `MEMORYVAULT_DIR`.
+- Context feels too long: lower `MEMORYVAULT_BUDGET` or run `/memoryvault-lite:tidy`.
