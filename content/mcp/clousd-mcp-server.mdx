@@ -1,0 +1,215 @@
+---
+title: Clousd MCP Server
+slug: clousd-mcp-server
+category: mcp
+description: >-
+  MCP server for Clousd cloud Android phones. An agent gives a phone a task in
+  plain words and gets the answer with a step replay, or drives the screen
+  itself with numbered screenshots, taps, swipes and typing.
+cardDescription: >-
+  Cloud Android phones for AI agents: hand a phone a task in plain words, or
+  observe and act on the screen step by step.
+seoTitle: Clousd MCP Server for Claude - Cloud Android Phones for Agents
+seoDescription: >-
+  Connect Claude and other MCP clients to Clousd cloud Android phones to run
+  tasks in plain words, take numbered screenshots, tap, swipe, type, install
+  your own APKs and manage phones.
+author: Clousd
+authorProfileUrl: "https://github.com/Clousd-Android"
+submittedBy: HumanAutomation
+submittedByUrl: "https://github.com/HumanAutomation"
+dateAdded: "2026-12-10"
+brandName: Clousd
+brandDomain: clousd.com
+repoUrl: "https://github.com/Clousd-Android/clousd-sdk"
+documentationUrl: "https://clousd.com/docs/mcp/"
+websiteUrl: "https://clousd.com"
+packageUrl: "https://pypi.org/project/clousd-mcp/"
+sourceUrls:
+  - "https://github.com/Clousd-Android/clousd-sdk"
+  - "https://github.com/Clousd-Android/clousd-sdk/blob/main/mcp/README.md"
+  - "https://github.com/Clousd-Android/clousd-sdk/blob/main/server.json"
+  - "https://pypi.org/project/clousd-mcp/"
+  - "https://clousd.com/docs/mcp/"
+retrievalSources:
+  - "https://github.com/Clousd-Android/clousd-sdk"
+  - "https://github.com/Clousd-Android/clousd-sdk/blob/main/mcp/README.md"
+  - "https://github.com/Clousd-Android/clousd-sdk/blob/main/LICENSE"
+  - "https://pypi.org/project/clousd-mcp/"
+installable: true
+installCommand: >-
+  claude mcp add --transport http clousd https://api.clousd.com/mcp --header
+  "Authorization: Bearer cl_live_..."
+usageSnippet: >-
+  Add the hosted server at https://api.clousd.com/mcp with a Clousd API key in
+  the Authorization header (or sign in with OAuth from apps with connectors),
+  then ask Claude to run a task on a phone or to observe and act on its screen.
+copySnippet: |-
+  claude mcp add --transport http clousd https://api.clousd.com/mcp \
+    --header "Authorization: Bearer cl_live_..."
+configSnippet: |-
+  {
+    "mcpServers": {
+      "clousd": {
+        "url": "https://api.clousd.com/mcp",
+        "headers": { "Authorization": "Bearer cl_live_..." }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Clousd account and an API key from the dashboard (Settings > Connections > API keys). A read key can only look; a read and write key can act and run tasks."
+  - "An MCP client that supports remote Streamable HTTP servers, or Python 3.10 or newer to run the local `clousd-mcp` package over stdio."
+  - "At least one phone on the account. Running phones are billed by the minute; the first 30 minutes are free."
+safetyNotes:
+  - "The `act` and `run` tools tap, type, swipe and open apps on the phone. A task can sign in to accounts, send messages or change data inside apps on that phone. Keep human approval around account changes, purchases and messages."
+  - "The `devices` tool can reset a phone to a fresh state (apps and data wiped) and delete phones (to Trash for 14 days, or at once with the forever option)."
+  - "The `apps` tool installs APKs the user uploaded on running phones. Install only apps you trust."
+  - "Use a read key when the agent only needs to look. Keys can be limited to a list of phones."
+  - "The local server installs the `clousd-mcp` Python package and its dependencies from PyPI. The instructions pin version 1.6.6, the release this listing was checked against."
+privacyNotes:
+  - "Screenshots, on-screen text, task descriptions, answers and step replays are processed by Clousd and sent to the MCP client and its model provider."
+  - "The `act` tool can also read the phone's notifications and clipboard, which then reach the MCP client and its model provider. Keep personal accounts and messages off phones an agent drives."
+  - "Tasks run by Clousd's own phone agent are processed on Clousd's servers."
+  - "Saved logins are typed on the phone by Clousd without returning the values to the MCP client or the model; the `credentials` tool lists only package, name and which fields are set."
+  - "The API key is sent only in a request header; the server refuses keys in the URL. Keep `cl_live_` keys out of prompts, commits and shared logs."
+  - "Files uploaded with the `library` and `apps` tools are stored in the user's Clousd account."
+tags:
+  - android
+  - mobile
+  - cloud-phone
+  - remote-mcp
+  - mobile-automation
+  - app-testing
+keywords:
+  - Clousd MCP
+  - clousd-mcp
+  - Android MCP server
+  - cloud Android phone MCP
+  - mobile automation MCP
+  - Android app testing MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Clousd MCP Server connects MCP clients to Clousd, a service that runs Android
+phones in the cloud. Each phone is a full Android system on the Android version
+the user picks (12 to 17), with its own network exit, and keeps its apps and
+data between sessions.
+
+An agent can use a phone in two ways. It can give one phone, or up to 32 phones
+at once, a goal in plain words: Clousd's phone agent works the screen and
+returns the answer, a replay of every step and, when asked, JSON in a given
+schema. Or it can drive the screen itself with `observe` (a screenshot with a
+number on every element) and `act` (tap, swipe, type, open apps and links).
+
+## Source Review
+
+This listing is grounded in:
+
+- https://github.com/Clousd-Android/clousd-sdk
+- https://github.com/Clousd-Android/clousd-sdk/blob/main/mcp/README.md
+- https://github.com/Clousd-Android/clousd-sdk/blob/main/server.json
+- https://pypi.org/project/clousd-mcp/
+- https://clousd.com/docs/mcp/
+
+The server is published on PyPI as `clousd-mcp` (MIT license, Python 3.10 or
+newer) and in the official MCP Registry as `io.github.Clousd-Android/clousd-mcp`.
+A hosted Streamable HTTP endpoint runs at `https://api.clousd.com/mcp`.
+
+## Install
+
+Hosted server, nothing to install. For Claude Code:
+
+```bash
+claude mcp add --transport http clousd https://api.clousd.com/mcp \
+  --header "Authorization: Bearer cl_live_..."
+```
+
+For JSON-based MCP clients:
+
+```json
+{
+  "mcpServers": {
+    "clousd": {
+      "url": "https://api.clousd.com/mcp",
+      "headers": { "Authorization": "Bearer cl_live_..." }
+    }
+  }
+}
+```
+
+Apps with connectors, such as Claude.ai, can add the URL without a key and sign
+in with OAuth 2.1. Without a key the server answers `401` with the OAuth
+metadata, which starts the sign-in.
+
+Local server over stdio:
+
+```bash
+pip install clousd-mcp==1.6.6
+```
+
+```json
+{
+  "mcpServers": {
+    "clousd": {
+      "command": "clousd-mcp",
+      "env": { "CLOUSD_API_KEY": "cl_live_..." }
+    }
+  }
+}
+```
+
+## Tool Scope
+
+The README lists these tools:
+
+| Tool          | Purpose                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `account`     | Plan, phones, money left and warnings                                                                                          |
+| `devices`     | List phones; start, stop, restart, reset, rename, delete, restore from Trash                                                   |
+| `run`         | Give one or many phones a task in plain words; returns the status, the answer and a replay link                                |
+| `run_status`  | Follow a run, list recent runs, cancel, or message the running agent                                                           |
+| `answer`      | Reply to a run that asks a question or asks permission for a step                                                              |
+| `observe`     | Fresh screenshot with numbered elements, the app in front, elements as text                                                    |
+| `act`         | Tap, long press, swipe, scroll, type, keys, open apps, links and settings; read notifications, clipboard, app info and crashes |
+| `credentials` | Saved logins (package, name, which fields are set, never the values)                                                           |
+| `apps`        | The user's own uploaded APKs: list, upload, install on running phones, delete                                                  |
+| `library`     | The user's files: list, upload, send to phones                                                                                 |
+| `schedules`   | Tasks that run at a set time on chosen days: list, add, pause, delete                                                          |
+
+## Operating Guidance
+
+- Start with `account` and `devices` to see which phones the key can use.
+- Prefer `run` for multi-step goals; follow long runs with `run_status`.
+- Use `observe` before each `act` when driving the screen directly, and check
+  the next screenshot to confirm the result.
+- Pass saved logins to `run` through `credentials` instead of putting passwords
+  in the task text.
+- Reset a phone only when its apps and data can be lost.
+
+## Best Use Cases
+
+- Check how an Android app behaves on a given Android version, step by step,
+  with screenshots.
+- Upload your own APK, install it on a phone and let the agent walk through
+  sign-up or checkout flows in a test account.
+- Run the same task on several phones at once and compare the answers.
+- Schedule a recurring task on a phone at a set time.
+
+## Duplicate Review
+
+Checked current MCP entries for `clousd`, `clousd-mcp` and
+`Clousd-Android/clousd-sdk`. Mobile MCP Server, Android Skills MCP Server and
+BrowserStack MCP Server cover adjacent mobile workflows, but no Clousd entry or
+matching source URL was found.
+
+## Disclosure
+
+Submitted by the Clousd team (the `HumanAutomation` GitHub account belongs to
+Clousd). No paid placement or affiliate link is used. The MCP server source is
+MIT licensed; using phones requires a Clousd account, billed per minute while a
+phone runs or by monthly plan.
