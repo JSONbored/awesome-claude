@@ -1,0 +1,120 @@
+---
+title: MemoryVault Lite - Hooks
+slug: memoryvault-lite
+category: hooks
+description: >-
+  A SessionStart hook that gives Claude Code memory across sessions from a plain
+  Markdown (Obsidian) folder: rules, overview and the last session result load in
+  full, every other note as a one-line index, under a fixed byte budget.
+cardDescription: >-
+  Cross-session memory for Claude Code from a plain Markdown folder, loaded as a
+  compact index so the start context stays small.
+seoTitle: MemoryVault Lite SessionStart Memory Hook for Claude Code
+seoDescription: >-
+  SessionStart hook for Claude Code that loads rules, a project overview and
+  session notes from a local Markdown or Obsidian vault as a compact index.
+author: taberfin
+authorProfileUrl: "https://github.com/taberfin"
+submittedBy: taberfin
+submittedByUrl: "https://github.com/taberfin"
+dateAdded: "2026-12-10"
+repoUrl: "https://github.com/taberfin/memoryvault-lite"
+documentationUrl: "https://github.com/taberfin/memoryvault-lite#readme"
+retrievalSources:
+  - "https://github.com/taberfin/memoryvault-lite"
+  - "https://code.claude.com/docs/en/hooks"
+installable: true
+installCommand: >-
+  /plugin marketplace add taberfin/memoryvault-lite
+usageSnippet: >-
+  /plugin marketplace add taberfin/memoryvault-lite
+  then /plugin install memoryvault-lite@taberfin
+copySnippet: |-
+  {
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "bash \"${CLAUDE_PLUGIN_ROOT}/memoryvault-lite.sh\" 2>/dev/null || true",
+              "timeout": 15
+            }
+          ]
+        }
+      ]
+    }
+  }
+configSnippet: |-
+  {
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "bash \"${CLAUDE_PLUGIN_ROOT}/memoryvault-lite.sh\" 2>/dev/null || true",
+              "timeout": 15
+            }
+          ]
+        }
+      ]
+    }
+  }
+scriptBody: "#!/bin/bash\n# MemoryVault Lite – SessionStart hook for Claude Code (v1.1, compact) – same core as the full MemoryVault\n# Loads rules, profile, overview and the last session's result in full; every other note only\n# as a one-line index entry that Claude opens on demand. Output never exceeds BUDGET bytes\n# (Claude Code shows hook output above ~10,000 characters only as a short preview).\n# Config: ~/.claude/memoryvault/config (full version) or env MEMORYVAULT_DIR / MEMORYVAULT_LANG (Lite).\nCONFIG=\"$HOME/.claude/memoryvault/config\"\n# shellcheck disable=SC1090\n[ -f \"$CONFIG\" ] && . \"$CONFIG\"\nVAULT=\"${MEMORYVAULT_DIR:-${VAULT:-$HOME/Documents/Claude-Memory}}\"\nLANGUAGE=\"${MEMORYVAULT_LANG:-${LANGUAGE:-en}}\"\nBUDGET=\"${MEMORYVAULT_BUDGET:-${BUDGET:-9600}}\"\nINDEX_SESSIONS=\"${MEMORYVAULT_INDEX_SESSIONS:-${INDEX_SESSIONS:-6}}\"\n\n[ -d \"$VAULT\" ] || exit 0          # vault missing (e.g. external drive unplugged) -> do nothing\nINPUT=$(cat 2>/dev/null)\n\nif [ \"$LANGUAGE\" = \"de\" ]; then\n  PROFILE=\"Über mich.md\"; OVERVIEW=\"Übersicht.md\"; PROJ=\"Projekte\"; KNOW=\"Wissen\"\n  RES=\"Ergebnis|Offene Punkte\"\n  T_HEAD=\"=== Claude-Gedächtnis (Vault: $VAULT) ===\"\n  T_INTRO=\"Regeln, Profil und Übersicht stehen unten vollständig, alle anderen Notizen nur als Inhaltsverzeichnis. Öffne eine Notiz mit Read ($VAULT/<Pfad>.md), sobald sie für die Aufgabe wichtig ist. Halte dich an CLAUDE.md und protokolliere diese Session im Vault.\"\n  T_RULES=\"Regeln\"; T_PROFILE=\"Profil des Nutzers – danach richten\"; T_OVER=\"Übersicht\"\n  T_LAST=\"Letzte Session (Ergebnis + Offene Punkte)\"; T_MATCH=\"Passend zum Ordner\"; T_INDEX=\"Inhaltsverzeichnis (bei Bedarf öffnen)\"\n  T_OLDER=\"ältere Sessions in Sessions/ und Sessions/Archiv/\"; T_CUT=\"gekürzt – vollständig in\"; T_BUDGET=\"Kontext gekürzt (Budget %s Bytes) – Rest im Vault, aufräumen mit /memoryvault-tidy\"\nelse\n  PROFILE=\"About me.md\"; OVERVIEW=\"Overview.md\"; PROJ=\"Projects\"; KNOW=\"Knowledge\"\n  RES=\"Result|Open items|Ergebnis|Offene Punkte\"\n  T_HEAD=\"=== Claude memory (vault: $VAULT) ===\"\n  T_INTRO=\"Rules, profile and overview are shown in full below; every other note only as an index line. Open a note with Read ($VAULT/<path>.md) as soon as it matters for the task. Follow CLAUDE.md and log this session in the vault.\"\n  T_RULES=\"rules\"; T_PROFILE=\"user profile – adapt to it\"; T_OVER=\"overview\"\n  T_LAST=\"Last session (result + open items)\"; T_MATCH=\"Matching the folder\"; T_INDEX=\"Index (open when needed)\"\n  T_OLDER=\"older sessions in Sessions/ and Sessions/Archive/\"; T_CUT=\"truncated – full text in\"; T_BUDGET=\"Context truncated (budget %s bytes) – rest is in the vault, tidy up with /memoryvault-tidy\"\nfi\n\n# Remember session start (used by the reminder hook of the full version)\nSID=$(printf '%s' \"$INPUT\" | perl -ne 'print $1 if /\"session_id\"\\s*:\\s*\"([^\"]+)\"/')\nif [ -n \"$SID\" ] && [ -f \"$CONFIG\" ]; then   # full version only; Lite writes nothing\n  STATE=\"$HOME/.claude/memoryvault/state\"; mkdir -p \"$STATE\" 2>/dev/null && touch \"$STATE/$SID.start\"\n  find \"$STATE\" -type f -mtime +14 -delete 2>/dev/null\nfi\nCWD=$(printf '%s' \"$INPUT\" | perl -ne 'print $1 if /\"cwd\"\\s*:\\s*\"([^\"]+)\"/')\n\n# One index line per note: frontmatter summary:, else first line under Result/Ergebnis, Goal/Ziel, else first text line\nindex() { # maxchars, then relative paths on stdin\n  tr '\\n' '\\0' | xargs -0 perl -CSDA -Mutf8 -e '\n    my ($v,$max,@f)=@ARGV;\n    for my $rel (@f) { open(my $h,\"<:encoding(UTF-8)\",\"$v/$rel\") or next; my @l=<$h>; close $h; chomp @l;\n      my ($s,%sec,$cur,$first)=(\"\"); my $i=0;\n      if (@l && $l[0]=~/^---\\s*$/) { for ($i=1;$i<@l && $l[$i]!~/^---\\s*$/;$i++) {\n          $s=$1 if $l[$i]=~/^(?:summary|zusammenfassung)\\s*:\\s*\"?(.*?)\"?\\s*$/i } $i++ }\n      for (;$i<@l;$i++) { my $t=$l[$i];\n        if ($t=~/^##\\s+(.*)/) { $cur=lc $1; next } next if $t=~/^\\s*$/ || $t=~/^#/;\n        $t=~s/^\\s*[-*]\\s+//; $t=~s/\\[\\[([^\\]|]*\\|)?([^\\]]*)\\]\\]/$2/g; $t=~s/\\*\\*//g;\n        $first//=$t; $sec{$cur}//=$t if defined $cur }\n      unless ($s) { for (keys %sec) { $s=$sec{$_} if /^(result|ergebnis)/ }\n        unless ($s) { for (keys %sec) { $s=$sec{$_} if /^(goal|ziel)/ } } $s||=$first//\"\" }\n      $s=substr($s,0,$max-1).\"…\" if length($s)>$max; (my $n=$rel)=~s/\\.md$//;\n      print \"- $n\", ($s ne \"\" ? \" — $s\" : \"\"), \"\\n\" }' \"$VAULT\" \"$1\"\n}\n\nshow() { # label, relative file, maxchars [, awk filter]\n  [ -f \"$VAULT/$2\" ] || return\n  echo \"----- $1 -----\"\n  if [ -n \"$4\" ]; then awk \"$4\" \"$VAULT/$2\"; else cat \"$VAULT/$2\"; fi | perl -CSDA -Mutf8 -e '\n    my ($max,$rel,$cut)=@ARGV; local $/; my $t=<STDIN>; $t=~s/^---\\n.*?\\n---\\n//s;\n    if (length($t)>$max) { $t=substr($t,0,$max); $t=~s/\\n[^\\n]*\\z//; $t.=\"\\n[… $cut $rel]\" }\n    print $t,\"\\n\";' \"$3\" \"$2\" \"$T_CUT\"\n  echo\n}\n\nnotes() { # folder -> relative paths, newest first (file names start with YYYY-MM-DD)\n  [ -d \"$VAULT/$1\" ] || return\n  ls \"$VAULT/$1\" 2>/dev/null | sort -r | grep -v '^\\._' | grep '\\.md$' | sed \"s|^|$1/|\"\n}\n\noutput() {\n  echo \"$T_HEAD\"; echo \"$T_INTRO\"; echo\n  show \"CLAUDE.md ($T_RULES)\" \"CLAUDE.md\" 2600\n  show \"$PROFILE ($T_PROFILE)\" \"$PROFILE\" 2400\n  show \"$OVERVIEW ($T_OVER)\" \"$OVERVIEW\" 2400\n  LAST=$(notes Sessions | head -n 1)\n  [ -n \"$LAST\" ] && show \"$T_LAST: ${LAST%.md}\" \"$LAST\" 900 \"/^## /{z=(\\$0 ~ /^## ($RES)/)} z\"\n\n  NAME=$(basename \"$CWD\" 2>/dev/null)\n  case \"$NAME\" in \"\"|/|scratch-*|\"$USER\"|Desktop|Documents|Downloads|Dokumente) NAME=\"\";; esac\n  if [ -n \"$NAME\" ] && [ ${#NAME} -ge 4 ]; then\n    HITS=$(cd \"$VAULT\" && grep -ril --include='*.md' -- \"$NAME\" Sessions \"$PROJ\" \"$KNOW\" 2>/dev/null | grep -v '/\\._' | head -n 3)\n    [ -n \"$HITS\" ] && { echo \"----- $T_MATCH „$NAME“ -----\"; printf '%s\\n' \"$HITS\" | index 60; echo; }\n  fi\n\n  echo \"----- $T_INDEX -----\"\n  notes Sessions | sed -n \"2,$((INDEX_SESSIONS + 1))p\" | index 70\n  OLDER=$(notes Sessions | sed -n \"$((INDEX_SESSIONS + 2)),\\$p\" | wc -l | tr -d ' ')\n  [ \"$OLDER\" -gt 0 ] && echo \"- … $OLDER $T_OLDER\"\n  { notes \"$PROJ\"; notes \"$KNOW\"; } | index 55\n}\n\noutput | perl -e 'my ($max,$msg)=@ARGV; local $/; my $t=<STDIN>;\n  if (length($t)>$max) { $t=substr($t,0,$max); $t=~s/\\n[^\\n]*\\z//; $t.=\"\\n[… \".sprintf($msg,$max).\"]\\n\" }\n  print $t;' \"$BUDGET\" \"$T_BUDGET\"\nexit 0\n"
+scriptLanguage: bash
+trigger: SessionStart
+prerequisites:
+  - Claude Code with plugin support, macOS or Linux, bash and perl.
+  - A notes folder (default ~/Documents/Claude-Memory, or set MEMORYVAULT_DIR).
+safetyNotes:
+  - "Runs a local bash script at every session start, resume and compaction, and exits quietly if the notes folder is missing. With no config file it only reads files."
+  - "If `~/.claude/memoryvault/config` exists (used by the paid full version), the script runs that file as shell code, writes a marker per session under `~/.claude/memoryvault/state` and deletes its own markers older than 14 days. Keep that file under your control."
+  - "Every note it loads enters the session as standing context, and the loaded text tells Claude to follow the vault's `CLAUDE.md`. Keep only notes you wrote in the vault; synced, shared or web-clipped notes can carry prompt-injection text."
+  - "`/memoryvault-lite:tidy` asks Claude to summarize, move and archive notes in the vault (it does not delete them)."
+  - "The plugin installs from the repository's default branch; this listing was reviewed at commit `356c707`."
+  - No network access, no package installs, no background processes.
+privacyNotes:
+  - Reads Markdown notes from a local folder the user chooses and prints them into the Claude Code session context.
+  - Stores nothing itself; the notes stay on the user's machine except what Claude Code sends as part of the session.
+tags:
+  - memory
+  - session-start
+  - obsidian
+  - markdown
+  - context
+keywords:
+  - claude code memory hook
+  - claude code sessionstart hook
+  - claude code obsidian memory
+  - claude code long term memory
+readingTime: 2
+difficultyScore: 1
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Features
+
+- Loads `CLAUDE.md` rules, a short project overview and the result plus open items of the last session in full at every session start
+- Lists every other note as a one-line index entry (from a `summary:` frontmatter line), so Claude opens notes with Read only when they matter
+- Keeps the start context under a fixed byte budget, because Claude Code shows SessionStart output above roughly 10,000 characters only as a short preview
+- Includes a `/memoryvault-lite:tidy` command that summarizes and archives old notes instead of deleting anything
+- Plain Markdown that works as an Obsidian vault; MIT licensed
+
+## Check it works
+
+Run `/hooks` and look for the SessionStart entry, then open a fresh chat and ask "What's in my Overview.md?". If Claude answers without reading a file first, the hook fired.
+
+## Troubleshooting
+
+- Nothing loads: check that the vault folder exists, or set `MEMORYVAULT_DIR`.
+- Context feels too long: lower `MEMORYVAULT_BUDGET` or run `/memoryvault-lite:tidy`.
+
+## Disclosure
+
+Submitted by the author. MemoryVault Lite is MIT licensed and free; the author also sells a paid full version
+separately. No paid placement.
