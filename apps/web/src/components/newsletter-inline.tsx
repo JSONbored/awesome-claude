@@ -79,7 +79,7 @@ export function NewsletterInline({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@studio.com"
-              className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
               aria-label="Email address"
             />
             <button
@@ -133,7 +133,7 @@ export function NewsletterInline({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@studio.com"
-            className="h-10 flex-1 rounded-md border border-border bg-background px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 sm:w-auto sm:flex-1"
             aria-label="Email address"
           />
           <button
