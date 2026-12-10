@@ -571,9 +571,9 @@ function TrendingPage() {
                     <Star className="h-3 w-3" /> {formatCompact(entry.repoStats.stars)}
                   </div>
                 )}
-                <div className="text-ink-subtle">
-                  {entry.source === "unverified" ? "unverified source" : "source-backed"}
-                </div>
+                {entry.source === "unverified" && (
+                  <div className="text-ink-subtle">unverified source</div>
+                )}
               </div>
               <MovementCell
                 entry={entry}

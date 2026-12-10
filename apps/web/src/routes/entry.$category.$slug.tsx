@@ -342,6 +342,7 @@ function Dossier() {
     recents.pushEntry({ category: entry.category, slug: entry.slug, title: entry.title });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.category, entry.slug]);
+  const extraHarnesses = (entry.harness ?? []).filter((h) => !entry.platforms.includes(h));
   const harnessAvailable = useMemo<Harness[]>(
     () => (entry.harnessVariants ? (Object.keys(entry.harnessVariants) as Harness[]) : []),
     [entry.harnessVariants],
@@ -755,10 +756,11 @@ function Dossier() {
               ))}
             </div>
           </div>
-          {entry.harness && entry.harness.length > 0 && (
+          {/* Harness and Platform share ids; show only harnesses the platform chips above omit. */}
+          {extraHarnesses.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <span className="eyebrow mr-1">Harness</span>
-              {entry.harness.map((h) => (
+              {extraHarnesses.map((h) => (
                 <HarnessBadge key={h} id={h} asLink surface="detail-header" />
               ))}
             </div>
