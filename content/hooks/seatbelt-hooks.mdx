@@ -23,10 +23,10 @@ repoUrl: "https://github.com/RAKSTU/claude-code-hook-redteam"
 documentationUrl: "https://github.com/RAKSTU/claude-code-hook-redteam/blob/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/README.md"
 installable: true
 installCommand: >-
-  mkdir -p .claude/hooks/seatbelt && for f in block-rm-rf protect-files
+  (set -e; mkdir -p .claude/hooks/seatbelt; for f in block-rm-rf protect-files
   ask-before-push; do curl -fsSL -o ".claude/hooks/seatbelt/$f.mjs"
   "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs";
-  done
+  done)
 usageSnippet: "Blocked by no-delete.mjs: rm with a recursive flag. Recursive deletes are the human's job in this project. Ask them to run it, or move the files into a folder named trash instead."
 copySnippet: |
   {
@@ -278,15 +278,20 @@ This adds the three scripts and nothing else to one project.
    `.claude/hooks/seatbelt/`. In bash:
 
    ```bash
-   mkdir -p .claude/hooks/seatbelt && for f in block-rm-rf protect-files ask-before-push; do curl -fsSL -o ".claude/hooks/seatbelt/$f.mjs" "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs"; done
+   (set -e; mkdir -p .claude/hooks/seatbelt; for f in block-rm-rf protect-files ask-before-push; do curl -fsSL -o ".claude/hooks/seatbelt/$f.mjs" "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs"; done)
    ```
 
    In PowerShell:
 
    ```powershell
    New-Item -ItemType Directory -Force .claude/hooks/seatbelt
-   foreach ($f in 'block-rm-rf', 'protect-files', 'ask-before-push') { Invoke-WebRequest -Uri "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs" -OutFile ".claude/hooks/seatbelt/$f.mjs" }
+   foreach ($f in 'block-rm-rf', 'protect-files', 'ask-before-push') { Invoke-WebRequest -ErrorAction Stop -Uri "https://raw.githubusercontent.com/RAKSTU/claude-code-hook-redteam/c0f8685afa977fe36ed7e9d83021a2041e58deec/seatbelt/hooks/$f.mjs" -OutFile ".claude/hooks/seatbelt/$f.mjs" }
    ```
+
+   Both commands stop at the first failed download and report it. Do not add
+   the settings in step 3 until all three files exist and match the hashes in
+   step 2: with `"onFailure": "block"`, a configured hook whose script is
+   missing stops every matching call.
 
 2. Compare the files with these SHA-256 values, with
    `shasum -a 256 .claude/hooks/seatbelt/*.mjs` or
