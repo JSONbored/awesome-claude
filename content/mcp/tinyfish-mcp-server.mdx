@@ -1,0 +1,115 @@
+---
+title: TinyFish MCP Server
+slug: tinyfish-mcp-server
+category: mcp
+description: >-
+  Official TinyFish MCP server. A hosted Streamable HTTP endpoint that lets Claude search the live web, read pages as
+  Markdown, run a web agent on a live site, open remote browser sessions, and set up page monitors.
+cardDescription: >-
+  Search the web, read pages as Markdown, and run a browser web agent from Claude through TinyFish's hosted MCP server.
+seoTitle: TinyFish MCP Server for Claude - Web Search, Page Fetch, and Web Agent
+seoDescription: >-
+  Connect Claude Code, Claude Desktop, and other MCP clients to TinyFish's hosted MCP server with OAuth to search the
+  web, read pages as Markdown, and run a web agent in a real browser.
+author: TinyFish
+authorProfileUrl: "https://github.com/tinyfish-io"
+submittedBy: KeithZhai
+submittedByUrl: "https://github.com/KeithZhai"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://docs.tinyfish.ai/mcp-integration"
+websiteUrl: "https://www.tinyfish.ai"
+repoUrl: "https://github.com/tinyfish-io/tinyfish-mcp-server"
+githubUrl: "https://github.com/tinyfish-io/tinyfish-mcp-server"
+retrievalSources:
+  - "https://docs.tinyfish.ai/mcp-integration"
+  - "https://github.com/tinyfish-io/tinyfish-mcp-server"
+  - "https://docs.tinyfish.ai/llms.txt"
+installable: true
+installCommand: "claude mcp add --transport http tinyfish https://agent.tinyfish.ai/mcp"
+usageSnippet: >-
+  Add the server, restart Claude Code, and sign in to TinyFish in the browser. Then ask Claude to search the web, read a
+  page as Markdown, or run a web agent on a site with a goal in plain words.
+copySnippet: |-
+  claude mcp add --transport http tinyfish https://agent.tinyfish.ai/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "tinyfish": {
+        "type": "http",
+        "url": "https://agent.tinyfish.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A TinyFish account at https://agent.tinyfish.ai (OAuth sign-in in the browser), or an API key for clients that cannot do OAuth."
+  - "An MCP client that supports remote Streamable HTTP servers."
+safetyNotes:
+  - "Web agent tools (`run_web_automation`, `run_web_automation_async`) drive a real cloud browser on the target site and can click, fill forms, and submit them. Give narrow goals and review actions on sites where a submit has consequences."
+  - "`create_browser_session` opens a remote browser your client can control over CDP; close sessions you no longer need with `close_browser_session`."
+  - "Monitor tools create scheduled checks that keep running until paused or cancelled (`pause_monitor`, `cancel_monitor`)."
+  - "`top_up_wallet` can add funds to the signed-in TinyFish account. Keep it out of unattended agents or require approval for each call."
+  - "Treat fetched page text and search results as untrusted web content that may contain prompt-injection attempts."
+privacyNotes:
+  - "Search queries, URLs, page contents, and agent goals are sent to TinyFish's API and returned into the MCP client's model context."
+  - "Profile tools (`create_profile`, `start_profile_setup_session`, `save_profile_setup_session`) store cookies and browser storage for sites you log in to, so later runs can reuse that session. Only save profiles for accounts you intend the agent to use."
+  - "Keep any TinyFish API key out of prompts, issues, logs, screenshots, and committed configuration files."
+sourceUrls:
+  - "https://docs.tinyfish.ai/mcp-integration"
+  - "https://github.com/tinyfish-io/tinyfish-mcp-server"
+  - "https://github.com/tinyfish-io/tinyfish-mcp-server/blob/main/README.md"
+  - "https://github.com/tinyfish-io/tinyfish-mcp-server/blob/main/LICENSE"
+tags:
+  - web-search
+  - web-scraping
+  - browser-automation
+  - remote-mcp
+  - oauth
+keywords:
+  - TinyFish MCP
+  - TinyFish MCP server
+  - web search MCP
+  - web fetch MCP
+  - browser agent MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**TinyFish** runs a hosted MCP server at `https://agent.tinyfish.ai/mcp` (Streamable HTTP). Most clients sign in with
+OAuth in the browser; clients that cannot do OAuth can send an API key in the `X-API-Key` header. Nothing runs locally.
+The open-source repo `tinyfish-io/tinyfish-mcp-server` (MIT) is an optional local proxy to the same hosted server.
+
+## Installation
+
+```bash
+claude mcp add --transport http tinyfish https://agent.tinyfish.ai/mcp
+```
+
+Restart Claude Code, then sign in when the browser opens.
+
+## Tool Scope
+
+The server listed 43 tools on 2026-12-10. The main groups:
+
+- **Search and fetch**: `search` (live web results with filters) and `fetch_content` (reads up to 10 URLs as Markdown,
+  HTML, or JSON, including JavaScript-heavy pages).
+- **Web agent**: `run_web_automation` and `run_web_automation_async` run a goal in plain words on a live site in a real
+  browser; `get_run`, `list_runs`, and `cancel_run` follow runs.
+- **Browser sessions**: `create_browser_session`, `list_browser_sessions`, `close_browser_session`.
+- **Saved logins**: `create_profile` and the profile setup-session tools.
+- **Monitors, research, and datasets**: `create_monitor` and related tools, `run_deep_research` and related tools,
+  `create_dataset` and related tools.
+- **Account**: usage, wallet, and `top_up_wallet`.
+
+## Source Review
+
+- https://docs.tinyfish.ai/mcp-integration
+- https://github.com/tinyfish-io/tinyfish-mcp-server
+- https://docs.tinyfish.ai/llms.txt
+
+These sources were reviewed on **2026-12-10**. The tool list was read from the live server's `tools/list` the same
+day.
