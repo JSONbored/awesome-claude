@@ -1,0 +1,115 @@
+---
+title: Kavel Agent Skills
+slug: kavel-agent-skills
+category: skills
+description: >-
+  MIT-licensed Agent Skill bundle, AGENTS.md guide, Cursor rules, and MCP
+  server.json discovery manifest with a zero-dependency Node.js validator for
+  AI video and image generation prompt workflows.
+cardDescription: >-
+  Agent Skill pack and zero-dependency CLI validator for structured AI video
+  and image generation workflows with Claude Code, Cursor, and Codex.
+seoTitle: Kavel Agent Skills for Claude Code, Cursor, and Codex
+seoDescription: >-
+  Install Kavel Agent Skills to give Claude Code, Cursor, or Codex structured
+  SKILL.md instructions, MCP server.json discovery, and a local prompt schema
+  validator.
+author: CodeByJJ
+authorProfileUrl: "https://github.com/CodeByJJ"
+submittedBy: CodeByJJ
+submittedByUrl: "https://github.com/CodeByJJ"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+repoUrl: "https://github.com/CodeByJJ/kavel-agent-skills"
+documentationUrl: "https://github.com/CodeByJJ/kavel-agent-skills#readme"
+downloadUrl: "https://github.com/CodeByJJ/kavel-agent-skills/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add CodeByJJ/kavel-agent-skills"
+usageSnippet: >-
+  Clone or install the skill in Claude Code or Codex, then run
+  node bin/kavel-skill-check.mjs to validate SKILL.md frontmatter and MCP
+  server.json schemas before drafting video or image prompts.
+copySnippet: |-
+  # Install with the skills CLI:
+  npx skills add CodeByJJ/kavel-agent-skills
+
+  # Validate local skill and MCP manifests:
+  git clone https://github.com/CodeByJJ/kavel-agent-skills.git
+  cd kavel-agent-skills && npm test
+skillType: general
+skillLevel: foundational
+verificationStatus: validated
+verifiedAt: "2026-12-11"
+retrievalSources:
+  - "https://github.com/CodeByJJ/kavel-agent-skills"
+  - "https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/README.md"
+  - "https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/skills/kavel-studio/SKILL.md"
+  - "https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/server.json"
+  - "https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+prerequisites:
+  - "Claude Code, Codex, Cursor, or another SKILL.md-compatible coding agent."
+  - "Node.js 18 or newer to run the bundled zero-dependency manifest validator and test suite."
+safetyNotes:
+  - "The local validator (bin/kavel-skill-check.mjs and lib/validator.mjs) runs completely offline with zero third-party npm dependencies and makes no outbound network requests."
+  - "No API keys, credentials, or telemetry are collected by the skill files or CLI validator."
+privacyNotes:
+  - "All skill files and validation checks stay local in your workspace; no user prompts or files are transmitted by the package."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - mcp
+  - video-generation
+  - image-generation
+keywords:
+  - Kavel agent skill
+  - AI video workflow skill
+  - SKILL.md validator
+  - MCP server.json discovery
+  - AGENTS.md media pipeline
+readingTime: 2
+difficultyScore: 20
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Kavel Agent Skills
+
+`CodeByJJ/kavel-agent-skills` is an MIT-licensed Agent Skill pack and manifest
+validator for Claude Code, Codex, and Cursor. It packages a canonical
+`skills/kavel-studio/SKILL.md`, `AGENTS.md`, `.cursor/rules/kavel.mdc`, and
+MCP `server.json` discovery metadata for [Kavel](https://www.kavel.ai/).
+
+Kavel is a free AI video generator and AI image generator — 4K clips with sound, and images you can run without an account or a card.
+
+- **Canonical skill layout:** `skills/kavel-studio/SKILL.md` documents media
+  workflow parameters, aspect ratio presets, and prompt-preparation guidelines
+  for coding agents.
+- **Zero-dependency CLI validator:** `bin/kavel-skill-check.mjs` and
+  `test/validator.test.mjs` verify frontmatter keys, MCP manifest fields, and
+  schema integrity offline using Node's built-in `node:test` runner (4/4
+  tests passing).
+- **Cross-editor compatibility:** Ships aligned rules for Claude Code
+  (`SKILL.md`), Codex (`AGENTS.md`), and Cursor (`.cursor/rules/kavel.mdc`).
+
+## Knowledge Freshness
+
+First release `v1.0.0` published on 2026-12-11. Prefer the live
+`skills/kavel-studio/SKILL.md` and `server.json` in the repository when
+updating local agent rules.
+
+## Retrieval Sources
+
+Verified from `CodeByJJ/kavel-agent-skills` on **2026-12-11**:
+
+- https://github.com/CodeByJJ/kavel-agent-skills
+- https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/README.md
+- https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/skills/kavel-studio/SKILL.md
+- https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/server.json
+- https://raw.githubusercontent.com/CodeByJJ/kavel-agent-skills/main/LICENSE
