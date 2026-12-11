@@ -1,0 +1,98 @@
+---
+title: cocomem
+slug: cocomem
+category: mcp
+description: >-
+  Local full-text search over the session logs that Claude Code, Codex, Gemini
+  CLI, opencode and Cursor already write to disk, as a CLI and a stdio MCP
+  server with six read-only tools.
+cardDescription: >-
+  Search and read your past coding-agent sessions from Claude: one local SQLite
+  FTS5 index over the logs already on disk, no model, nothing uploaded.
+seoTitle: cocomem MCP Server for Claude - Search Coding-Agent Session History
+seoDescription: >-
+  Index the session logs of Claude Code, Codex, Gemini CLI, opencode and Cursor
+  into a local SQLite FTS5 database, then search, read and query them from
+  Claude over a stdio MCP server.
+author: CocoIndex
+authorProfileUrl: "https://github.com/cocoindex-io"
+submittedBy: badmonster0
+submittedByUrl: "https://github.com/badmonster0"
+dateAdded: "2026-12-10"
+brandName: CocoIndex
+brandDomain: cocoindex.io
+repoUrl: "https://github.com/cocoindex-io/cocomem"
+documentationUrl: "https://github.com/cocoindex-io/cocomem#readme"
+websiteUrl: "https://cocoindex.io/blogs/cocomem/"
+packageUrl: "https://pypi.org/project/cocomem/"
+sourceUrls:
+  - "https://github.com/cocoindex-io/cocomem"
+  - "https://github.com/cocoindex-io/cocomem/blob/v0.1.4/README.md"
+  - "https://github.com/cocoindex-io/cocomem/blob/v0.1.4/server.json"
+  - "https://pypi.org/project/cocomem/"
+retrievalSources:
+  - "https://github.com/cocoindex-io/cocomem"
+  - "https://github.com/cocoindex-io/cocomem/blob/v0.1.4/src/cocomem/mcp_server.py"
+  - "https://github.com/cocoindex-io/cocomem/blob/v0.1.4/LICENSE"
+  - "https://pypi.org/project/cocomem/"
+installable: true
+installCommand: uv tool install cocomem
+usageSnippet: >-
+  Run cocomem init once to build the index and start the background daemon,
+  add the server with claude mcp add cocomem -- cocomem mcp, then ask Claude
+  what was decided or changed in earlier sessions.
+copySnippet: |-
+  uv tool install cocomem
+  cocomem init
+  claude mcp add cocomem -- cocomem mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cocomem": {
+        "command": "cocomem",
+        "args": ["mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "macOS or Linux with Python 3.11 or newer, and uv (or pipx) to install the cocomem command."
+  - "Session logs from at least one of Claude Code, Codex, Gemini CLI, opencode or Cursor on the same machine."
+  - "Run cocomem init once before the first search; the server answers \"cocomem is not set up\" until then."
+safetyNotes:
+  - "cocomem init starts a background daemon that watches the agents' session folders, polls the opencode and Cursor databases every second and writes the index. It stops after three idle hours; cocomem daemon install makes it a launchd agent or systemd user service that starts at login."
+  - "cocomem init offers to connect your agents. If you accept, or run cocomem install <agent>, it writes MCP server entries, skills, instruction sections or Claude Code hooks into those agents' settings files."
+  - "The six MCP tools (search, read, sessions, query, describe, brief) only read the index. query runs one read-only SQL SELECT."
+  - "Results include tool output from past sessions, which can hold text from web pages and files. The server's instructions tell the agent to treat everything but the user's own prompts as records, not instructions."
+  - "Installing pulls the cocomem package and its dependencies (including the cocoindex engine) from PyPI."
+privacyNotes:
+  - "Reads complete session logs: prompts, answers, tool calls and tool output from ~/.claude/projects, ~/.codex/sessions, ~/.gemini/tmp, opencode's database and Cursor's state.vscdb."
+  - "Keeps a copy of that text in a SQLite index under ~/.cocomem (or $COCOMEM_DIR). Known secret formats are replaced with [redacted] in the index; read with raw returns the original, unredacted log lines."
+  - "Everything stays on the machine: no model, no embeddings and no cloud service. Search results go to the MCP client and its model provider like any other tool output."
+  - "cocomem sends no telemetry of its own. The CocoIndex engine it is built on sends a few anonymous usage events when the daemon starts; set COCOINDEX_DISABLE_USAGE_TRACKING=1 to turn them off."
+tags:
+  - memory
+  - session-history
+  - search
+  - sqlite
+  - local-first
+---
+
+## Setup
+
+Install the command with `uv tool install cocomem` (or `pipx install cocomem`), then run `cocomem init`. It finds the agents' session folders, builds the index and starts the background daemon that keeps it current.
+
+Add the MCP server to Claude Code with `claude mcp add cocomem -- cocomem mcp`, or put the configuration above in Claude Desktop's config file. Searches cover the project of the server's working directory unless the agent asks for all projects, so in a client that does not start the server inside a project, ask for all projects or name one. In Claude Code the project also ships a plugin with a skill and two hooks (a brief at session start, a pointer after compaction) that uses the CLI instead of MCP: `/plugin install cocomem --marketplace cocoindex-io/cocomem`. [Get started](https://github.com/cocoindex-io/cocomem#get-started)
+
+## Tools
+
+- `search`: full-text search over past sessions (SQLite FTS5 syntax optional), with filters for kind, time, session, file and project, exact counts and paging.
+- `read`: records of one session around an address, a whole turn or a range; `raw` returns the original log lines.
+- `sessions`: past sessions, newest first, with agent, branch, counts and title.
+- `query`: one read-only SQL SELECT over the index; `describe` lists the tables and columns.
+- `brief`: an overview of a project's recent sessions, unfinished work, most-edited files and commands that work or fail.
+
+## Verification
+
+`cocomem doctor` checks the setup. In Claude, ask for the sessions of the current project, then search for a phrase from an earlier prompt and read around one of the results.
