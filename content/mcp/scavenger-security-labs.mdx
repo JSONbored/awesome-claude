@@ -1,0 +1,87 @@
+---
+title: Scavenger Security Labs MCP Server
+slug: scavenger-security-labs
+category: mcp
+description: >-
+  Remote x402 v2 security audit MCP server for AI agents: live Solana SPL rug-pull risk, EVM token and Uniswap v4 hook bytecode audits, phishing URL scans, DNS/RDAP takeover checks, npm/PyPI supply-chain audits, and MCP tool-poisoning detection.
+cardDescription: >-
+  Remote x402 v2 security audit MCP server for Solana/EVM tokens, phishing URLs, DNS takeovers, npm/PyPI supply-chain & MCP tool checks.
+seoTitle: Scavenger Security Labs MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Scavenger Security Labs over remote Streamable HTTP MCP (x402 v2 Base USDC pay-per-call) for live Web3, Web2, and AI-agent security audits.
+author: Scavenger Security Labs
+authorProfileUrl: "https://api.leanupjs.org/docs"
+submittedBy: scavenger-osan
+submittedByUrl: "https://github.com/scavenger-osan"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://api.leanupjs.org/docs"
+websiteUrl: "https://api.leanupjs.org"
+retrievalSources:
+  - "https://api.leanupjs.org/docs"
+  - "https://api.leanupjs.org/openapi.json"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=org.leanupjs.api/scavenger-security-labs"
+installable: true
+installCommand: "claude mcp add --transport http scavenger-security-labs https://api.leanupjs.org/mcp"
+usageSnippet: >-
+  Add the remote Streamable HTTP endpoint, list the 8 security audit tools via tools/list, test free /example responses, or settle live audits per call over x402 v2 (Base USDC, $0.01-$0.05/call).
+copySnippet: |-
+  {
+    "mcpServers": {
+      "scavenger-security-labs": {
+        "url": "https://api.leanupjs.org/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "scavenger-security-labs": {
+        "url": "https://api.leanupjs.org/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with Streamable HTTP transport support (Claude Code, Claude Desktop, Cursor, etc.)."
+  - "For live paid calls: an x402 v2 compatible Base USDC wallet ($0.01-$0.05 per call, no API keys or subscriptions required; free /example sandboxes available without payment)."
+safetyNotes:
+  - "All 8 audit tools are strictly read-only and non-custodial: they never request private keys or sign transactions."
+  - "Verify x402 payment quotes ($0.01-$0.05 Base USDC) and per-call spend caps in your agent wallet before authorizing settlement."
+privacyNotes:
+  - "Query inputs (token mints, contract addresses, URLs, domains, package names, or MCP endpoint URLs) are sent to https://api.leanupjs.org to perform live security checks."
+tags:
+  - mcp
+  - security
+  - x402
+  - web3
+  - supply-chain
+keywords:
+  - Scavenger Security Labs MCP
+  - x402 security audit MCP
+  - MCP tool poisoning scanner
+  - Solana rug check MCP
+  - EVM bytecode audit MCP
+---
+
+## Overview
+
+**Scavenger Security Labs** provides a remote Streamable HTTP Model Context Protocol (MCP) server (`https://api.leanupjs.org/mcp`, listed in the Official MCP Registry as `org.leanupjs.api/scavenger-security-labs` v1.7.0) delivering 8 read-only security audit tools with per-call x402 v2 settlement on Base USDC (`$0.01-$0.05` per call) and zero API-key onboarding.
+
+## Available Tools
+
+- `solana_rug_check` (`$0.05`): Live Solana SPL token mint/freeze authority, top-10 holder concentration, and DexScreener liquidity risk score.
+- `evm_token_check` (`$0.03`): ERC-20 honeypot, fee/tax trap, proxy ownership, and liquidity posture across 5 EVM chains.
+- `evm_hook_check` (`$0.02`): EVM bytecode inspection for Uniswap v4 hooks, EIP-3009 patterns, proxy upgradeability, and dangerous opcodes.
+- `wallet_risk_check` (`$0.02`): EVM and Solana wallet sanctions/scam screening, EOA vs. contract posture, and counterparty risk.
+- `url_safety_check` (`$0.01`): Pre-fetch phishing, IDN/punycode spoofing, and redirect-chain risk scanner.
+- `domain_dns_check` (`$0.01`): Live DoH DNS posture (SPF/DMARC/MX/NS), dangling-CNAME subdomain-takeover detection across 25 providers, RDAP expiry, and TLS 443 audit.
+- `package_supply_chain_check` (`$0.01`): npm and PyPI install-script hooks, typosquatting, and maintainer churn analysis.
+- `mcp_server_check` (`$0.01`): MCP server schema and tool-poisoning, hidden Unicode instruction, and credential-exfiltration detector.
+
+## Quick Verification
+
+Free sample responses for every endpoint are available without payment at `https://api.leanupjs.org/example?service=mcp-server-check`, and full OpenAPI + Bazaar metadata is published at `https://api.leanupjs.org/openapi.json` and `https://api.leanupjs.org/.well-known/x402`.
