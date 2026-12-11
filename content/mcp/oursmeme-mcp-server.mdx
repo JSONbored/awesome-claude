@@ -1,0 +1,202 @@
+---
+title: OursMeme MCP Server for Claude
+slug: oursmeme-mcp-server
+category: mcp
+description: >-
+  Hosted Streamable HTTP Model Context Protocol server for OursMeme on BNB Chain Testnet exposing 48 tools: 30 read-only market, analytics, and account queries plus 18 unsigned EVM transaction and request builders covering perpetuals, subaccount authorization, LP, token spot, settlement, faucet, site setup, and market launch.
+cardDescription: >-
+  Connect Claude to OursMeme on BNB Chain Testnet for 30 read-only Pyth perpetual market queries and 18 unsigned EVM calldata and request builders over Streamable HTTP.
+seoTitle: OursMeme MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the official OursMeme Streamable HTTP MCP server on BNB Chain Testnet across 48 read-only market, analytics, and unsigned EVM transaction-building tools.
+author: OursMeme
+authorProfileUrl: "https://ours.meme/en"
+submittedBy: muranwirebaugh-cmyk
+submittedByUrl: "https://github.com/muranwirebaugh-cmyk"
+dateAdded: "2026-12-06"
+submittedAt: "2026-12-06"
+brandName: OursMeme
+brandDomain: ours.meme
+repoUrl: "https://github.com/muranwirebaugh-cmyk/ours-mcp"
+documentationUrl: "https://ours.meme/agent.md"
+websiteUrl: "https://ours.meme/en"
+installable: true
+installCommand: >-
+  claude mcp add --transport http oursmeme https://devapi.ours.meme/api/mcp
+usageSnippet: >-
+  Add https://devapi.ours.meme/api/mcp as a Streamable HTTP MCP server for 48 public BNB Chain Testnet tools (30 read-only queries and 18 unsigned transaction or request builders, including build_launch_market which stores submitted market metadata server-side before on-chain signing).
+copySnippet: |-
+  {
+    "mcpServers": {
+      "oursmeme": {
+        "url": "https://devapi.ours.meme/api/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "oursmeme": {
+        "url": "https://devapi.ours.meme/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports Streamable HTTP servers (protocol version 2025-03-26)."
+  - "No API key, account signup, or local wallet session is required to initialize the public testnet endpoint or call the 48 exposed tools."
+  - "A BNB Chain Testnet (chainId 97) wallet only if you choose to inspect and sign returned unsigned transactions or off-chain site setup payloads yourself."
+safetyNotes:
+  - "Runs on BNB Chain Testnet (chainId 97) and exposes all 48 tools together; no separate read-only URL exists, so deny or require approval for build_* tools in your MCP client for query-only use."
+  - "build_launch_market performs a server-side write before signature: it saves submitted market metadata (name, symbol, avatar, optional banner/tagline/links) on devapi.ours.meme before on-chain deployment."
+  - "The other 17 build_* tools build unsigned EVM calldata (perps, subaccount auth, LP, spot, claims, settlement, faucet, attach market) or off-chain site setup payloads; verify target, chainId, and amounts before signing."
+  - "Delegated wallet sessions (TradingSession or SubaccountRouter) are excluded from default setup; if enabled separately, contracts cap per-order margin, leverage, daily cap, and expiry, blocking withdrawals."
+  - "Revoke any separately enabled session on-chain anytime by signing build_agent_revoke from the main wallet (clearing quotas, expiry, gas reimbursement, and optional allowances) and deleting local session files."
+  - "Never treat model outputs or testnet market summaries as financial or trading advice."
+privacyNotes:
+  - "Tool arguments, wallet addresses, and market query parameters sent to the hosted Streamable HTTP endpoint are processed by devapi.ours.meme."
+  - "If you invoke build_launch_market, the market metadata you submit (token name, symbol, avatar, and any optional banner, tagline, X, Telegram, Discord, or website links) is stored server-side on devapi.ours.meme prior to on-chain signing."
+  - "If you invoke build_site_setup, the requested site configuration parameters are sent to devapi.ours.meme to assemble an off-chain personal_sign payload and PUT body; state is not updated unless you sign and submit the returned PUT request within 5 minutes."
+  - "Never paste main wallet private keys or seed phrases into prompts, MCP configs, or tool arguments."
+disclosure: >-
+  Connects to the official hosted Streamable HTTP endpoint on BNB Chain Testnet (chainId 97) at https://devapi.ours.meme/api/mcp. Publisher ownership of https://github.com/muranwirebaugh-cmyk/ours-mcp is referenced in the official Organization JSON-LD sameAs metadata at https://ours.meme/en and the official ARD 1.0 manifest at https://ours.meme/.well-known/ard.json. All 48 tools (30 read-only queries and 18 build_* transaction or request builders, including build_launch_market with pre-signature server-side metadata persistence) are exposed on this endpoint.
+sourceUrls:
+  - "https://ours.meme/en"
+  - "https://ours.meme/.well-known/ard.json"
+  - "https://ours.meme/agent.md"
+  - "https://docs.ours.meme/api-reference"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp/blob/main/README.md"
+  - "https://github.com/muranwirebaugh-cmyk/ours-mcp/blob/main/LICENSE"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.muranwirebaugh-cmyk%2Foursmeme/versions/latest"
+tags:
+  - finance
+  - crypto
+  - defi
+  - bnb-chain
+  - remote-mcp
+keywords:
+  - oursmeme mcp
+  - bnb chain perpetual dex mcp
+  - pyth perpetuals mcp
+  - crypto trading mcp claude
+  - non-custodial defi mcp
+readingTime: 5
+difficultyScore: 25
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+OursMeme is a permissionless perpetual futures DEX and market launchpad on BNB Chain Testnet (`chainId: 97`) covering 11 Pyth price feeds (`BTC`, `ETH`, `XAU` 24/7 Gold, `XAG` 24/7 Silver, `BNB`, `SOL`, `XRP`, `DOGE`, `HYPE`, `TRX`, and `PYTH`) with `0.02%` OI-balancing / `0.035%` standard fees, `0%` profit haircut, and zero-lockup LP shares.
+
+The default MCP setup connects directly to the public hosted Streamable HTTP endpoint at `https://devapi.ours.meme/api/mcp` with no API key and no local wallet setup. It exposes all **48 live BNB Chain Testnet tools** in one catalog: **30 read-only query tools** plus **18 unsigned transaction and request builders (`build_*`)**. Because the publisher does not currently expose a separate read-only MCP URL, users who only want query access should require explicit approval or disable `build_*` tools in their MCP client. Note that one builder (`build_launch_market`) writes submitted market metadata to the OursMeme backend before any on-chain transaction is signed.
+
+Publisher attribution is verifiable across official OursMeme surfaces: the homepage metadata at [ours.meme/en](https://ours.meme/en) lists [github.com/muranwirebaugh-cmyk/ours-mcp](https://github.com/muranwirebaugh-cmyk/ours-mcp) in its Schema.org `Organization.sameAs` array, the official ARD 1.0 trust manifest at [ours.meme/.well-known/ard.json](https://ours.meme/.well-known/ard.json) declares `https://devapi.ours.meme/api/mcp` under publisher `Ours`, and the official MCP Registry entry `io.github.muranwirebaugh-cmyk/oursmeme` points to the same repository and endpoint. Full tool documentation lives at [ours.meme/agent.md](https://ours.meme/agent.md) and [docs.ours.meme/api-reference](https://docs.ours.meme/api-reference).
+
+## Features
+
+The live `tools/list` catalog at `https://devapi.ours.meme/api/mcp` contains 48 tools across two functional scopes:
+
+- **30 read-only query tools (no on-chain or server-side writes)**:
+  - **Protocol metadata (`public_meta`, 2 tools)**: `get_rules`, `get_launch_params`.
+  - **Market & price feeds (`market_light`, 15 tools)**: `get_overview`, `list_markets`, `get_market`, `get_price`, `get_market_trades`, `get_candles`, `get_lp_history`, `list_creators`, `get_creator`, `get_feed`, `get_liquidations`, `get_token_holders`, `get_token_trades`, `get_trending`, `get_order`.
+  - **Analytics & quotes (`analytics_heavy`, 7 tools)**: `get_stats`, `get_leaderboard`, `get_market_positions`, `get_market_series`, `get_market_economics`, `get_creator_economics`, `quote_token`.
+  - **Account & subaccount inspection (`account_read`, 6 tools)**: `get_account_stats`, `get_account_rewards`, `get_account_referrals`, `get_account`, `get_account_trades`, `get_agent_access`.
+- **18 unsigned transaction and request builders (`tx_build`, no keys held by server)**:
+  - **Perpetual trading & margin (6 tools)**: `build_open_position`, `build_add_margin`, `build_remove_margin`, `build_close_position`, `build_set_tp_sl`, `build_cancel_orders`.
+  - **Subaccount authorization (2 tools)**: `build_agent_authorize`, `build_agent_revoke`.
+  - **Liquidity & meme token spot (4 tools)**: `build_deposit_lp`, `build_withdraw_lp`, `build_buy_token`, `build_sell_token`.
+  - **Rewards, settlement & testnet faucet (3 tools)**: `build_claim`, `build_trigger_settlement`, `build_testnet_faucet`.
+  - **Off-chain white-label site setup (1 tool)**: `build_site_setup` builds an off-chain `personal_sign` message and `PUT` request template (5-minute validity, no gas) for configuring a white-label storefront.
+  - **Market creation (2 tools)**: `build_attach_market` builds an unsigned transaction to attach a perpetual market to an existing platform token; **`build_launch_market` builds the unsigned launch transaction and persists the submitted market metadata on the OursMeme backend before signature** (see Security and Data Sent Before Signature below).
+
+## Use Cases
+
+- Inspect live Pyth bid/ask quotes, open interest skew, funding rates, LP vault history, and protocol rules across 11 BNB Chain Testnet markets.
+- Audit wallet positions, liquidation risk, creator economics, and active subaccount permissions without exposing private keys.
+- Build and inspect unsigned EVM calldata for perpetual orders, LP deposits/withdrawals, reward claims, settlement triggers, or subaccount authorization and revocation before deciding whether to sign in a self-custody wallet.
+
+## Installation
+
+### Claude Code (Default Hosted Streamable HTTP)
+
+```bash
+claude mcp add --transport http oursmeme https://devapi.ours.meme/api/mcp
+claude mcp list
+```
+
+This connects to the public BNB Chain Testnet Streamable HTTP server with all 48 tools enabled (30 read-only queries and 18 `build_*` builders). No API key, local bridge process, or wallet session is configured by default. If you want strictly read-only usage, keep manual tool approval enabled or deny `build_*` tools in your MCP client.
+
+## Configuration
+
+Add the hosted Streamable HTTP server to your MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "oursmeme": {
+      "url": "https://devapi.ours.meme/api/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Read-Only: Check Live Pyth Quotes and OI Skew
+
+```text
+Fetch the current Pyth quotes, open interest skew, and hourly funding rates for BTC, ETH, XAU, and XAG markets on OursMeme.
+```
+
+### Read-Only: Inspect Protocol Fee Rules and Launch Parameters
+
+```text
+Call get_rules and get_launch_params to summarize OursMeme fee tiers (OI-balancing vs standard) and market creation parameter bounds.
+```
+
+### Unsigned Calldata Builder: Preview Position Parameters Without Signing
+
+```text
+Use build_open_position to prepare unsigned EVM calldata for a 5x long position on the BTC testnet market, and display the target contract, chainId, value, and decoded parameters for manual review without broadcasting anything.
+```
+
+## Security
+
+### Default Public Testnet Scope and Data Sent Before Signature
+
+- The default endpoint targets BNB Chain Testnet (`chainId: 97`) and never requests a main wallet private key or seed phrase.
+- **No separate read-only endpoint**: `https://devapi.ours.meme/api/mcp` serves all 48 tools together. Configure client-side tool permissions if you wish to block `build_*` tools from running automatically.
+- **Pre-signature server-side write (`build_launch_market`)**: While preparing the unsigned market-launch transaction, `build_launch_market` sends and **saves market metadata on `devapi.ours.meme`** before any wallet signature occurs. This includes the required token name, symbol, and avatar, plus any optional banner, one-line tagline, X, Telegram, Discord, and website URL, which the backend links to the deterministic token address and creator once the on-chain deployment is indexed.
+- **Pre-signature request assembly (other `build_*` tools)**: Calling the other 17 `build_*` tools sends the specified wallet address, market identifier, collateral/token amounts, slippage, authorization caps, or site setup fields to `devapi.ours.meme` to compute unsigned EVM calldata (or, for `build_site_setup`, a 5-minute `personal_sign` message and `PUT` request template). No on-chain transaction is broadcast and no site configuration is persisted unless you sign and submit the returned payload yourself.
+- Always verify the returned `chainId` (`97`), target contract address, function selector, native `value`, and `maxGasPriceWei` in your wallet before signing any unsigned transaction.
+
+### Optional Delegated Wallet Sessions (Excluded from Default Setup)
+
+The open-source repository [github.com/muranwirebaugh-cmyk/ours-mcp](https://github.com/muranwirebaugh-cmyk/ours-mcp) and [ours.meme/agent.md](https://ours.meme/agent.md) also document an optional, separate delegated execution setup (`TradingSession` via `TradingSessionRegistry` or on-chain `SubaccountRouter`). That flow is intentionally kept out of the default installation above. If you choose to configure it separately:
+
+- **Signing authority**: Delegated keys (stored locally under `~/.ours/session.json` with mode `0600` for session pairing, or bound to a dedicated subaccount key) never touch the main wallet private key. On-chain contract rules restrict signing authority strictly to perpetual position execution within explicit user-configured bounds (`maxMarginPerOrderUsdc`, `maxLeverage`, `dailyMarginCapUsdc`, and expiration time). Withdrawals and arbitrary token transfers are prohibited at the contract layer, and settled funds return only to the main wallet or its own `SequencerVault`.
+- **Revocation**: You can revoke delegated signing authority on-chain at any time by calling `build_agent_revoke` and signing the resulting transaction with your main wallet. Revocation immediately clears order quotas, expiry, and gas reimbursement, and can optionally reset USDC or WBNB token allowances to zero. Remove `~/.ours/session.json` locally after revoking.
+
+## Troubleshooting
+
+### Connection Fails or Times Out
+
+Confirm that your MCP client supports Streamable HTTP (`2025-03-26`) and can reach `https://devapi.ours.meme/api/mcp`.
+
+### Unsigned Transaction Reverts on Mainnet
+
+The public endpoint generates calldata for BNB Chain Testnet (`chainId: 97`). Make sure your wallet network is switched to BSC Testnet before signing or broadcasting generated calldata.
+
+### Rate Limits on High-Frequency Polling
+
+Public unauthenticated access is rate-limited per IP. Keep polling intervals at 3 to 5 seconds or longer and respect `Retry-After` headers if you receive HTTP 429.
+
+## Duplicate Check
+
+Checked `content/mcp/` for any existing `oursmeme`, `ours-mcp`, or `ours.meme` slug or source URL. None existed before this submission. This entry covers the official BNB Chain Testnet hosted Streamable HTTP MCP server across all 48 live tools.
