@@ -1,0 +1,116 @@
+---
+title: MartLLM
+slug: martllm-mcp-server
+category: mcp
+description: >-
+  Remote MCP server for MartLLM, one account for 660 AI models. An agent can list models, quote a request, make and
+  edit pictures, start videos and music, wait for a job, and read the library and balance through a hosted OAuth
+  Streamable HTTP endpoint.
+cardDescription: >-
+  Make pictures, videos and music from Claude with one MartLLM account, and quote a request before anything is made.
+seoTitle: MartLLM MCP Server for Claude - Pictures, Videos and Music from One Account
+seoDescription: >-
+  Connect Claude to the hosted MartLLM MCP server with OAuth to list models, quote a request, make and edit pictures,
+  and start videos and music.
+author: MartLLM
+authorProfileUrl: "https://github.com/al-global-tech"
+submittedBy: al-global-tech
+submittedByUrl: "https://github.com/al-global-tech"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://martllm.com/docs/mcp"
+websiteUrl: "https://martllm.com"
+repoUrl: "https://github.com/al-global-tech/martllm"
+githubUrl: "https://github.com/al-global-tech/martllm"
+retrievalSources:
+  - "https://github.com/al-global-tech/martllm"
+  - "https://github.com/al-global-tech/martllm-claude-plugin"
+  - "https://martllm.com/docs/mcp"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/com.martllm%2Fmcp/versions/latest"
+installable: true
+installCommand: "claude mcp add --transport http martllm https://api.martllm.com/mcp/connect"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, and sign in to MartLLM in the browser. Then ask Claude to quote and make a
+  picture, or start a video from a picture and save it to your folder.
+copySnippet: |-
+  claude mcp add --transport http martllm https://api.martllm.com/mcp/connect
+configSnippet: |-
+  {
+    "mcpServers": {
+      "martllm": {
+        "type": "http",
+        "url": "https://api.martllm.com/mcp/connect"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A MartLLM account with prepaid credit for tools that make something. Listing models and quoting need no account."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "generate_image, edit_image, start_video and start_music spend credit from the signed-in account. Their tool descriptions say so and they are marked as not read-only. Quote first and review each call before approving it."
+  - "Video and music jobs are billed when the job finishes. A job that fails is not billed."
+  - "The keyless endpoint https://api.martllm.com/mcp/public only lists models, reads a model's options and quotes; it makes nothing and charges nothing."
+privacyNotes:
+  - "Sign-in uses OAuth against https://api.martllm.com/mcp/connect. Approving it gives the MCP client a key for your account, which you can disconnect on your Apps page at https://martllm.com/dashboard."
+  - "Tool calls send the model, prompt, settings and any picture you pass to MartLLM over HTTPS. Requests are served by third-party model providers."
+  - "Finished pictures, videos and music are kept in your MartLLM library and returned to the MCP client."
+tags:
+  - image-generation
+  - video-generation
+  - music
+  - remote-mcp
+  - oauth
+keywords:
+  - MartLLM MCP
+  - MartLLM MCP server
+  - video generation MCP
+  - image generation MCP
+  - com.martllm/mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**MartLLM** at `https://martllm.com` is one account for 660 AI models that make video, pictures, music, speech, 3D and
+text. The MCP server is a hosted Streamable HTTP endpoint at `https://api.martllm.com/mcp/connect`. You sign in once
+with OAuth, with no API key to copy. Nothing runs locally.
+
+## Installation
+
+```bash
+claude mcp add --transport http martllm https://api.martllm.com/mcp/connect
+```
+
+Then run `/mcp` in Claude Code and sign in to MartLLM in the browser. In claude.ai or Claude Desktop, add the same URL
+as a custom connector.
+
+Other endpoints:
+
+- `https://api.martllm.com/mcp` takes a MartLLM API key as a Bearer token instead of OAuth.
+- `https://api.martllm.com/mcp/public` needs no account and offers only `list_models`, `get_model` and `quote`.
+
+A Claude Code plugin with both servers and a usage skill is at
+https://github.com/al-global-tech/martllm-claude-plugin.
+
+## Tool Scope
+
+| Tool                                                          | Spends                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------- |
+| `list_models`, `get_model`, `quote`                           | no                                                   |
+| `generate_image`, `edit_image`                                | yes                                                  |
+| `start_video`, `start_music`                                  | yes, when the job finishes; failed jobs cost nothing |
+| `get_job`, `wait_job`, `list_library`, `list_kits`, `balance` | no                                                   |
+
+## Source Verification Notes
+
+- Repository: https://github.com/al-global-tech/martllm (MIT; setup, MCP config and the Claude Code installer).
+- Plugin: https://github.com/al-global-tech/martllm-claude-plugin (MIT; two remote MCP servers and one skill, no programs).
+- The official MCP Registry lists the server as `com.martllm/mcp` with the same remote URLs.
+- The endpoint answers an unauthenticated request with `401` and OAuth protected-resource metadata.
+
+## Editorial Disclosure
+
+Submitted by the MartLLM team. No paid placement.
