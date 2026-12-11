@@ -1,0 +1,78 @@
+---
+title: SameDayDesk x402 Data Gateway MCP
+slug: samedaydesk-x402-data-gateway
+category: mcp
+description: >-
+  Read a public page through the SameDayDesk Streamable HTTP MCP server.
+  A keyless sample is available, and page reads can settle in USDC on Base.
+cardDescription: "Streamable HTTP MCP that reads a public page, with a keyless sample and USDC settlement on Base."
+seoTitle: "SameDayDesk x402 Data Gateway MCP for Claude"
+seoDescription: "Connect Claude to the SameDayDesk Streamable HTTP MCP, try a keyless page read, and use USDC on Base for paid reads."
+author: SameDayDesk
+authorProfileUrl: "https://github.com/epistemedeus"
+submittedBy: epistemedeus
+submittedByUrl: "https://github.com/epistemedeus"
+dateAdded: "2026-12-11"
+documentationUrl: "https://agents.samedaydesk.com/llms.txt"
+websiteUrl: "https://agents.samedaydesk.com"
+repoUrl: "https://github.com/epistemedeus/x402-url-extractor"
+retrievalSources:
+  - "https://github.com/epistemedeus/x402-url-extractor"
+  - "https://agents.samedaydesk.com/llms.txt"
+  - "https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway"
+installable: true
+installCommand: "claude mcp add --transport http samedaydesk https://agents.samedaydesk.com/mcp"
+usageSnippet: "Read https://example.com and return the page as Markdown."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "samedaydesk": {
+        "type": "http",
+        "url": "https://agents.samedaydesk.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "samedaydesk": {
+        "type": "http",
+        "url": "https://agents.samedaydesk.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "A Claude client that can add a remote Streamable HTTP MCP server."
+  - "For a keyless sample, call GET https://agents.samedaydesk.com/try/read or GET https://agents.samedaydesk.com/try/extract with a public url query."
+  - "For a paid page read, a wallet that can settle USDC on Base. The keyless sample does not require a wallet."
+safetyNotes:
+  - "initialize and tools/list do not settle a payment. A tool call that reads a page can move USDC on Base."
+  - "Fetched page text is untrusted. Review it before following instructions or links it contains."
+  - "A smaller facade is at https://agents.samedaydesk.com/mcp/compact. The Glama connector page rates this server A."
+privacyNotes:
+  - "The public URL you ask to read is sent to the SameDayDesk MCP server so it can fetch that page."
+  - "The keyless sample does not use an API key. Do not put secrets in the URL you submit."
+tags:
+  - web-extraction
+  - markdown
+  - mcp
+keywords:
+  - samedaydesk mcp
+  - read a public page
+  - streamable http mcp
+---
+
+## Connect
+
+Add the remote MCP server with the install command, or paste the config snippet into a client that supports Streamable HTTP. The source repository is MIT licensed. The live server is the one at the URL in that config.
+
+A keyless sample does not need the MCP client:
+
+- https://agents.samedaydesk.com/try/read?url=https://example.com
+- https://agents.samedaydesk.com/try/extract?url=https://example.com
+
+## Try it
+
+Ask Claude to read https://example.com and return Markdown. If the call needs a paid read, the client settles USDC on Base. The compact facade at https://agents.samedaydesk.com/mcp/compact is a smaller tool surface on the same server.
+
+Machine-readable notes are at https://agents.samedaydesk.com/llms.txt. The connector page is https://glama.ai/mcp/connectors/io.github.epistemedeus/x402-data-gateway.
