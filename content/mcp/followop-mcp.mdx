@@ -1,0 +1,122 @@
+---
+title: Followop
+slug: followop-mcp
+category: mcp
+description: >-
+  Remote MCP server for Followop, a WhatsApp sales platform for businesses in Brazil. An agent can work the CRM boards,
+  build follow-up sequences, manage Meta official API templates, train the AI that answers leads, and read each lead's
+  history through a hosted OAuth 2.1 Streamable HTTP endpoint.
+cardDescription: >-
+  Run WhatsApp sales for a business in Brazil from Claude: CRM boards, follow-up sequences, Meta templates and an AI
+  attendant.
+seoTitle: Followop MCP Server for Claude - WhatsApp Sales and CRM in Brazil
+seoDescription: >-
+  Connect Claude to the hosted Followop MCP server with OAuth to run WhatsApp follow-ups, CRM boards, Meta official
+  templates and an AI attendant in Brazil.
+author: Followop
+authorProfileUrl: "https://github.com/LucasRobs"
+submittedBy: LucasRobs
+submittedByUrl: "https://github.com/LucasRobs"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://www.followop.com.br/en/for-agents"
+websiteUrl: "https://www.followop.com.br"
+repoUrl: "https://github.com/LucasRobs/followop-mcp"
+githubUrl: "https://github.com/LucasRobs/followop-mcp"
+retrievalSources:
+  - "https://github.com/LucasRobs/followop-mcp"
+  - "https://www.followop.com.br/en/for-agents"
+  - "https://www.followop.com.br/llms.txt"
+installable: true
+installCommand: "claude mcp add --transport http followop https://pay.followop.com.br/followop/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, and sign in to Followop in the browser. Then ask Claude to show the account
+  and the connected WhatsApp numbers, or to draft a follow-up sequence for you to review.
+copySnippet: |-
+  claude mcp add --transport http followop https://pay.followop.com.br/followop/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "followop": {
+        "type": "http",
+        "url": "https://pay.followop.com.br/followop/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Followop account. Followop is a paid hosted product with a free trial; plans are listed at https://www.followop.com.br/planos.json."
+  - "A WhatsApp number with Brazilian country code 55. The number's owner types a pairing code on the phone, or completes Meta's sign-up for the official API."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in, or one that can send a `fop_` API key as a Bearer header."
+safetyNotes:
+  - "`send_message`, `send_official_template`, `schedule_message` and `schedule_official_template` deliver WhatsApp messages to real leads. Show the text and the recipient to the account owner before approving a send."
+  - "`enroll_lead_in_flow` and `set_followup_automation` start sequences that keep messaging a lead on a schedule until the lead replies or the sequence is cancelled."
+  - "`create_official_template` registers a message template with Meta, and `connect_group` joins a WhatsApp group with the connected number."
+  - "The server can create, update and delete CRM boards, stages, leads, notes, tasks, forms, sequences and AI trainings, and book or cancel Google Meet calls, in the signed-in account."
+  - "`create_subscription_link` returns a Stripe checkout link for a Followop plan. No tool charges a card or moves money; the account owner opens the link and pays."
+  - "On the public endpoint, `start_account_signup` sends a 6-digit code to a WhatsApp number. Use it only while talking to the owner of that number."
+privacyNotes:
+  - "Sign-in uses OAuth 2.1 with PKCE against https://pay.followop.com.br/followop/mcp/oauth, or a `fop_` API key sent as a Bearer header. One credential works on one Followop account."
+  - "Read tools return lead names, phone numbers, emails, deal values, notes and WhatsApp conversation history, and that data enters the MCP client's model context."
+  - "Meeting tools return summaries and analyses of Google Meet calls stored on a lead's card."
+  - "Account data is stored by Followop. Messages are delivered over WhatsApp, so their content also reaches Meta and the recipient."
+  - "Changes an agent makes are recorded in the account's activity history under the credential's name."
+  - "Do not put passwords, card numbers or government IDs into notes, lead fields or message text."
+tags:
+  - whatsapp
+  - crm
+  - sales
+  - remote-mcp
+  - oauth
+keywords:
+  - Followop MCP
+  - Followop MCP server
+  - WhatsApp MCP server
+  - WhatsApp CRM MCP
+  - br.com.followop.www/followop
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Followop** is a WhatsApp sales platform for businesses in Brazil at `https://www.followop.com.br`. The MCP server is
+a hosted Streamable HTTP endpoint at `https://pay.followop.com.br/followop/mcp`. You sign in once with OAuth, or send a
+`fop_` API key as a Bearer header. Nothing runs locally. The server covers the connected WhatsApp numbers, the AI that
+answers leads, follow-up sequences, Meta official API templates, payment gateway events, CRM boards, group reminders
+and meetings.
+
+Followop works with Brazilian phone numbers and bills in reais. Tool descriptions and guides are in Portuguese.
+
+## Installation
+
+```bash
+claude mcp add --transport http followop https://pay.followop.com.br/followop/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Followop in the browser.
+
+## Tool Scope
+
+`TOOLS.md` in the repository lists 110 tools and gives each one a class: 44 read, 34 write and 32 sensitive write. The
+areas are account and plans, WhatsApp numbers, AI training, follow-up sequences, capture forms, Meta official
+templates, broadcast campaigns, groups and reminders, conversations, CRM leads and boards, the lead card, notes and
+tasks, and Google Meet meetings. Every tool carries `readOnlyHint`, `destructiveHint`, `idempotentHint` and
+`openWorldHint` annotations.
+
+A second endpoint, `https://pay.followop.com.br/followop/mcp/public`, needs no login and has 4 tools: `about_followop`,
+`list_plans`, `start_account_signup` and `confirm_account_signup`.
+
+## Source Verification Notes
+
+- Repository: https://github.com/LucasRobs/followop-mcp (MIT; documentation, registry manifest, plugin package and
+  client examples). The Followop service itself is hosted and closed source.
+- The official MCP Registry lists the server as `br.com.followop.www/followop` with the same remote URL.
+- The endpoint answers an unauthenticated `initialize` with `401` and OAuth protected-resource metadata. The
+  authorization server metadata lists dynamic client registration and PKCE `S256`.
+- Plans: https://www.followop.com.br/planos.json.
+
+## Editorial Disclosure
+
+Submitted by Followop, the vendor of the service. No paid placement.
