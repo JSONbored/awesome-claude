@@ -209,7 +209,7 @@ sudo systemctl start zabbix-mcp-server
 Then connect Claude Code to the HTTP endpoint:
 
 ```bash
-claude mcp add --transport http zabbix http://your-server:8080/mcp \
+claude mcp add --transport http zabbix https://your-server/mcp \
   --header "Authorization: Bearer zmcp_your-token-here"
 ```
 
@@ -221,15 +221,16 @@ over public HTTPS.
 
 The README groups the tools like this:
 
-| Group           | Examples                                                                                 |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| Monitoring      | `problem_get`, `problem_active_get`, `problem_history_get`, `event_acknowledge`, `history_get`, `trend_get`, `graph_render`, `sla_getsli` |
-| Data collection | `host_*`, `hostgroup_*`, `item_*`, `trigger_*`, `template_*`, `maintenance_*`, `discoveryrule_*`, `configuration_export` |
-| Alerts          | `action_*`, `mediatype_*`, `alert_get`, `script_execute`                                  |
-| Users and access | `user_*`, `usergroup_*`, `role_*`, `token_*`                                             |
-| Administration  | `proxy_*`, `proxygroup_*`, `auditlog_get`, `settings_get`                                 |
-| Extensions      | `host_status_get`, `infrastructure_summary_get`, `anomaly_detect`, `capacity_forecast`, `report_generate`, `health_check` |
-| Generic         | `zabbix_raw_api_call`, `apiinfo_version`                                                  |
+- Monitoring: `problem_get`, `problem_active_get`, `problem_history_get`,
+  `event_acknowledge`, `history_get`, `trend_get`, `graph_render`, `sla_getsli`
+- Data collection: `host_*`, `hostgroup_*`, `item_*`, `trigger_*`,
+  `template_*`, `maintenance_*`, `discoveryrule_*`, `configuration_export`
+- Alerts: `action_*`, `mediatype_*`, `alert_get`, `script_execute`
+- Users and access: `user_*`, `usergroup_*`, `role_*`, `token_*`
+- Administration: `proxy_*`, `proxygroup_*`, `auditlog_get`, `settings_get`
+- Extensions: `host_status_get`, `infrastructure_summary_get`,
+  `anomaly_detect`, `capacity_forecast`, `report_generate`, `health_check`
+- Generic: `zabbix_raw_api_call`, `apiinfo_version`
 
 Every tool carries MCP annotations that say whether it reads, adds, overwrites
 or removes. The exposed set can be limited by category or API prefix to keep
