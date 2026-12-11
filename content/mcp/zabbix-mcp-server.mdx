@@ -1,0 +1,275 @@
+---
+title: Zabbix MCP Server
+slug: zabbix-mcp-server
+category: mcp
+description: >-
+  Self-hosted MCP server for the Zabbix API (Zabbix 5.0 to 8.0). Claude reads
+  and manages hosts, items, triggers, problems, templates and dashboards, and
+  can render graphs, detect anomalies and forecast capacity.
+cardDescription: >-
+  The Zabbix API as MCP tools on your own server: problems, hosts, triggers,
+  templates, graphs and capacity forecasts, read-only by default.
+seoTitle: Zabbix MCP Server for Claude - Zabbix API as MCP Tools
+seoDescription: >-
+  Connect Claude to your own Zabbix with a self-hosted MCP server: query
+  problems, hosts, items and triggers, manage templates, render graphs and
+  forecast capacity on Zabbix 5.0 to 8.0.
+author: initMAX
+authorProfileUrl: "https://github.com/initMAX"
+submittedBy: hermanekt
+submittedByUrl: "https://github.com/hermanekt"
+dateAdded: "2026-12-11"
+repoUrl: "https://github.com/initMAX/zabbix-mcp-server"
+documentationUrl: "https://github.com/initMAX/zabbix-mcp-server/blob/main/INSTALL.md"
+sourceUrls:
+  - "https://github.com/initMAX/zabbix-mcp-server"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/README.md"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/INSTALL.md"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/LICENSE"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/server.json"
+retrievalSources:
+  - "https://github.com/initMAX/zabbix-mcp-server"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/README.md"
+  - "https://github.com/initMAX/zabbix-mcp-server/blob/main/LICENSE"
+installable: true
+installCommand: >-
+  docker run -i --rm -e ZABBIX_URL=https://zabbix.example.com -e
+  ZABBIX_API_TOKEN=<Zabbix API token>
+  ghcr.io/initmax/zabbix-mcp-server:latest --config
+  /etc/zabbix-mcp/config.toml --transport stdio
+usageSnippet: >-
+  Run the container over stdio with `ZABBIX_URL` and `ZABBIX_API_TOKEN`, or
+  install the server as a service and connect Claude to its Streamable HTTP
+  endpoint with a bearer token or OAuth, then ask Claude what is wrong in
+  Zabbix right now.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "zabbix": {
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "ZABBIX_URL",
+          "-e",
+          "ZABBIX_API_TOKEN",
+          "ghcr.io/initmax/zabbix-mcp-server:latest",
+          "--config",
+          "/etc/zabbix-mcp/config.toml",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "ZABBIX_URL": "https://zabbix.example.com",
+          "ZABBIX_API_TOKEN": "your-zabbix-api-token"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "zabbix": {
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "ZABBIX_URL",
+          "-e",
+          "ZABBIX_API_TOKEN",
+          "ghcr.io/initmax/zabbix-mcp-server:latest",
+          "--config",
+          "/etc/zabbix-mcp/config.toml",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "ZABBIX_URL": "https://zabbix.example.com",
+          "ZABBIX_API_TOKEN": "your-zabbix-api-token"
+        },
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 15 minutes
+difficulty: intermediate
+prerequisites:
+  - "A Zabbix installation, version 5.0 to 8.0, reachable from the machine that runs the server."
+  - "A Zabbix API token of a dedicated Zabbix user with only the permissions the assistant needs (Zabbix 5.0 and 5.2 have no API tokens and use a legacy password login)."
+  - "Docker for the container path, or a Linux server with Python 3.10 or newer for the service install with `deploy/install.sh`."
+safetyNotes:
+  - "Servers are read-only by default. With `ZABBIX_READ_ONLY=false` (or `read_only = false` in the config) the tools can create, change and delete Zabbix objects: hosts, items, triggers, templates, users, actions and global settings."
+  - "`script_execute` runs Zabbix global scripts on hosts when writes are allowed and the Zabbix user may run them. Keep human approval around it."
+  - "`zabbix_raw_api_call` can call any Zabbix API method by name. Limit the exposed tools with the tool filter and token scopes when the assistant needs only a part of the API."
+  - "The Zabbix API token decides what the server can reach. Use a dedicated Zabbix user with least privilege instead of a Super admin token."
+  - "The HTTP service should require an MCP bearer token or OAuth 2.1 when it listens beyond localhost; a container started from environment variables requires `MCP_AUTH_TOKEN` for the HTTP transport."
+privacyNotes:
+  - "Tool results carry monitoring data to the MCP client and its model provider: host names, IP addresses, item values, problem and event text, user names and audit log records."
+  - "The Zabbix API token stays on the machine that runs the server (environment or config file) and is not returned by tools. Keep it out of prompts, commits and shared logs."
+  - "The server keeps its own audit log and usage statistics of MCP calls on the machine it runs on."
+  - "No hosted backend: the server talks only to the configured Zabbix servers and to the MCP clients that connect to it."
+tags:
+  - zabbix
+  - monitoring
+  - observability
+  - self-hosted
+  - devops
+  - sre
+keywords:
+  - Zabbix MCP Server
+  - zabbix-mcp-server
+  - Zabbix API MCP
+  - Zabbix Claude
+  - monitoring MCP server
+  - self-hosted MCP server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Zabbix MCP Server by initMAX is a self-hosted MCP server that exposes the Zabbix
+API as MCP tools. It covers all 68 Zabbix API groups (hosts, items, triggers,
+problems, events, templates, dashboards, maintenance, users, proxies and more)
+on Zabbix 5.0 to 8.0, and adds extension tools for common monitoring work:
+active and past problems in one call, host and host group status, metric graphs
+as PNG, anomaly detection, capacity forecasts and PDF reports.
+
+The server runs on the user's own machine, next to their own Zabbix. It can
+serve several Zabbix servers behind one endpoint, speaks Streamable HTTP, SSE
+and stdio, and has an admin web portal for tokens, users, settings and the
+audit log.
+
+## Source Review
+
+This listing is grounded in:
+
+- https://github.com/initMAX/zabbix-mcp-server
+- https://github.com/initMAX/zabbix-mcp-server/blob/main/README.md
+- https://github.com/initMAX/zabbix-mcp-server/blob/main/INSTALL.md
+- https://github.com/initMAX/zabbix-mcp-server/blob/main/LICENSE
+- https://github.com/initMAX/zabbix-mcp-server/blob/main/server.json
+
+The server is written in Python and licensed AGPL-3.0. Release 1.48 is
+published as the container image `ghcr.io/initmax/zabbix-mcp-server` (amd64 and
+arm64) and in the official MCP Registry as
+`io.github.initMAX/zabbix-mcp-server`. It is not published on PyPI.
+
+## Install
+
+Container over stdio, started by the MCP client, from two environment
+variables:
+
+```bash
+docker run -i --rm \
+  -e ZABBIX_URL=https://zabbix.example.com \
+  -e ZABBIX_API_TOKEN=<Zabbix API token> \
+  ghcr.io/initmax/zabbix-mcp-server:latest \
+  --config /etc/zabbix-mcp/config.toml --transport stdio
+```
+
+For JSON-based MCP clients such as Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "zabbix": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "ZABBIX_URL",
+        "-e", "ZABBIX_API_TOKEN",
+        "ghcr.io/initmax/zabbix-mcp-server:latest",
+        "--config", "/etc/zabbix-mcp/config.toml",
+        "--transport", "stdio"
+      ],
+      "env": {
+        "ZABBIX_URL": "https://zabbix.example.com",
+        "ZABBIX_API_TOKEN": "your-zabbix-api-token"
+      }
+    }
+  }
+}
+```
+
+As a service on a Linux server, shared by several people and clients:
+
+```bash
+git clone https://github.com/initMAX/zabbix-mcp-server.git
+cd zabbix-mcp-server
+sudo ./deploy/install.sh
+sudo nano /etc/zabbix-mcp/config.toml   # Zabbix URL and API token
+sudo systemctl start zabbix-mcp-server
+```
+
+Then connect Claude Code to the HTTP endpoint:
+
+```bash
+claude mcp add --transport http zabbix http://your-server:8080/mcp \
+  --header "Authorization: Bearer zmcp_your-token-here"
+```
+
+With OAuth 2.1 enabled on the server, add the URL without a header and run
+`claude mcp login zabbix`. Claude.ai custom connectors need the server reachable
+over public HTTPS.
+
+## Tool Scope
+
+The README groups the tools like this:
+
+| Group           | Examples                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| Monitoring      | `problem_get`, `problem_active_get`, `problem_history_get`, `event_acknowledge`, `history_get`, `trend_get`, `graph_render`, `sla_getsli` |
+| Data collection | `host_*`, `hostgroup_*`, `item_*`, `trigger_*`, `template_*`, `maintenance_*`, `discoveryrule_*`, `configuration_export` |
+| Alerts          | `action_*`, `mediatype_*`, `alert_get`, `script_execute`                                  |
+| Users and access | `user_*`, `usergroup_*`, `role_*`, `token_*`                                             |
+| Administration  | `proxy_*`, `proxygroup_*`, `auditlog_get`, `settings_get`                                 |
+| Extensions      | `host_status_get`, `infrastructure_summary_get`, `anomaly_detect`, `capacity_forecast`, `report_generate`, `health_check` |
+| Generic         | `zabbix_raw_api_call`, `apiinfo_version`                                                  |
+
+Every tool carries MCP annotations that say whether it reads, adds, overwrites
+or removes. The exposed set can be limited by category or API prefix to keep
+the tool catalog small.
+
+## Operating Guidance
+
+- Start read-only, with a Zabbix user that sees only the host groups the
+  assistant should work with.
+- Limit the tool catalog (for example to `problem`, `host`, `trigger`, `event`,
+  `item`) when the client has a small context window.
+- Use `problem_active_get` for what is wrong now and `problem_history_get` for
+  a past time range.
+- Allow writes per server and per token only where they are needed, and keep
+  confirmation on for write tools in the client.
+- Give each person or client its own MCP token, or enable OAuth 2.1, so the
+  audit log shows who did what.
+
+## Best Use Cases
+
+- Ask what is wrong right now, which hosts are affected and what changed before
+  the problem started.
+- Review the problems of last night or last week, including resolved ones and
+  how long each lasted.
+- Find items close to a threshold and forecast when a disk or a table space
+  runs out.
+- Create or adjust hosts, templates, triggers and maintenance periods from a
+  description, on a server where writes are allowed.
+- Generate a PDF availability or capacity report for a host group.
+
+## Duplicate Review
+
+Checked current MCP entries for `zabbix`, `zabbix-mcp-server` and
+`initMAX/zabbix-mcp-server`. Prometheus MCP Server, Grafana MCP Server and
+Datadog MCP Server cover adjacent monitoring systems, but no Zabbix entry or
+matching source URL was found.
+
+## Disclosure
+
+Submitted by the maintainer of the project (the `hermanekt` GitHub account
+works at initMAX, the company that develops the server). No paid placement or
+affiliate link is used. The server is AGPL-3.0 licensed with no paid edition,
+and it works against Zabbix, which is open source itself.
