@@ -1,0 +1,109 @@
+---
+title: EDmedPrices.com
+slug: edmedprices-mcp
+category: mcp
+description: >-
+  Read-only remote MCP server for US erectile dysfunction medication cash prices from EDmedPrices.com.
+  Compare 293 verified quotes across 38 US online clinics and cash pharmacies for generic sildenafil
+  (Viagra), tadalafil (Cialis), daily tadalafil, vardenafil, and avanafil, including per-dose costs,
+  90-day refill totals, state availability, HSA/FSA acceptance, and verified promo codes.
+cardDescription: >-
+  Compare verified US cash prices per dose for sildenafil, tadalafil, Viagra, and Cialis across 38
+  online clinics and cash pharmacies via remote HTTP MCP.
+seoTitle: EDmedPrices.com MCP Server for Claude - US ED Medication Cash Prices
+seoDescription: >-
+  Connect Claude to the hosted read-only EDmedPrices.com MCP server to compare verified US cash prices
+  per dose for generic Viagra (sildenafil) and Cialis (tadalafil) across 38 US clinics and pharmacies.
+author: EDmedPrices.com
+authorProfileUrl: "https://github.com/founden-bot"
+submittedBy: founden-bot
+submittedByUrl: "https://github.com/founden-bot"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://edmedprices.com/assistants"
+websiteUrl: "https://edmedprices.com"
+repoUrl: "https://github.com/founden-bot/edmedprices-mcp"
+githubUrl: "https://github.com/founden-bot/edmedprices-mcp"
+retrievalSources:
+  - "https://github.com/founden-bot/edmedprices-mcp"
+  - "https://edmedprices.com/assistants"
+  - "https://edmedprices.com/.well-known/mcp/server-card.json"
+  - "https://edmedprices.com/llms.txt"
+installable: true
+installCommand: "claude mcp add --transport http edmedprices https://edmedprices.com/api/mcp"
+usageSnippet: >-
+  Add the hosted Streamable HTTP server with no API key or login required, then ask Claude to compare
+  cash prices for sildenafil or tadalafil by US state, strength, or refill schedule.
+copySnippet: |-
+  claude mcp add --transport http edmedprices https://edmedprices.com/api/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "edmedprices": {
+        "type": "http",
+        "url": "https://edmedprices.com/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers (no API key, login, or local installation required)."
+safetyNotes:
+  - "All 17 tools are strictly read-only price and eligibility lookups over published US seller pricing; no tool writes data, places orders, or gives medical advice."
+  - "Prices come from US telehealth clinics and US cash pharmacies; clinical eligibility and prescriptions always require a licensed US prescriber."
+privacyNotes:
+  - "No authentication, personal health information, or account credentials are required or stored."
+  - "Tool query inputs (such as drug name, dose count, or US state code) are sent to https://edmedprices.com/api/mcp to compute matching price rows."
+tags:
+  - healthcare
+  - pricing
+  - pharmacy
+  - remote-mcp
+  - read-only
+keywords:
+  - EDmedPrices MCP
+  - EDmedPrices MCP server
+  - sildenafil price MCP
+  - tadalafil cash price MCP
+  - com.edmedprices/ed-prices
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**EDmedPrices.com** tracks verified US cash prices for erectile dysfunction medications across 38 US online clinics and
+cash pharmacies (293 verified offers as of December 2026). The hosted remote MCP server at
+`https://edmedprices.com/api/mcp` uses Streamable HTTP with zero authentication and zero local install.
+
+Every returned quote is normalized to a comparable per-dose price (or monthly price for daily tadalafil) with exact
+visit fees, state coverage, HSA/FSA acceptance, and direct links back to source pricing pages.
+
+## Installation
+
+```bash
+claude mcp add --transport http edmedprices https://edmedprices.com/api/mcp
+```
+
+No API key or OAuth login is needed.
+
+## Tool Scope
+
+The server exposes 17 read-only tools:
+
+- **Price comparison & search**: `compare_ed_med_prices`, `find_ed_prices`, `find_seller_ed_prices`, `list_ed_medications`, `find_cheapest_ed_rx`
+- **Dose, monthly, 90-day & annual calculators**: `calculate_ed_dose_cost`, `calculate_ed_monthly_cost`, `compare_ed_90day_refill_cost`, `calculate_annual_ed_pill_savings`, `calculate_ed_per_dose_refill`, `calculate_ed_switch_refill_savings`
+- **Clinic & pharmacy workflows**: `compare_pharmacy_vs_telehealth_ed_cost`, `check_ed_telehealth_switch`, `check_state_ed_telehealth_eligibility`, `find_ed_deals_and_refills`, `match_ed_onset_duration_cost`, `run_ed_clinic_quiz`
+
+## Source Verification Notes
+
+- Official MCP Registry ID: `com.edmedprices/ed-prices` (v1.14.0).
+- Server card: https://edmedprices.com/.well-known/mcp/server-card.json
+- Repository & examples: https://github.com/founden-bot/edmedprices-mcp
+- Public REST API & OpenAPI spec: https://edmedprices.com/openapi.json and https://edmedprices.com/api/v1/prices
+- Machine-readable documentation: https://edmedprices.com/llms.txt
+
+## Editorial Disclosure
+
+Submitted by EDmedPrices.com, the publisher of the service. No paid placement.
