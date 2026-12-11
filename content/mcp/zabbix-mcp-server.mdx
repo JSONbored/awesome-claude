@@ -100,7 +100,7 @@ difficulty: intermediate
 prerequisites:
   - "A Zabbix installation, version 5.0 to 8.0, reachable from the machine that runs the server."
   - "A Zabbix API token of a dedicated Zabbix user with only the permissions the assistant needs (Zabbix 5.0 and 5.2 have no API tokens and use a legacy password login)."
-  - "Docker for the container path, or a Linux server with Python 3.10 or newer for the service install with `deploy/install.sh`."
+  - "Docker for the container path, or a Linux server with Python 3.10 or newer for the service install described in INSTALL.md."
 safetyNotes:
   - "Servers are read-only by default. With `ZABBIX_READ_ONLY=false` (or `read_only = false` in the config) the tools can create, change and delete Zabbix objects: hosts, items, triggers, templates, users, actions and global settings."
   - "`script_execute` runs Zabbix global scripts on hosts when writes are allowed and the Zabbix user may run them. Keep human approval around it."
@@ -196,17 +196,11 @@ For JSON-based MCP clients such as Claude Desktop:
 }
 ```
 
-As a service on a Linux server, shared by several people and clients:
+The server can also run as a shared service on a Linux server (systemd unit
+or docker compose), for several people and clients at once. The steps are in
+the install guide: https://github.com/initMAX/zabbix-mcp-server/blob/main/INSTALL.md
 
-```bash
-git clone https://github.com/initMAX/zabbix-mcp-server.git
-cd zabbix-mcp-server
-sudo ./deploy/install.sh
-sudo nano /etc/zabbix-mcp/config.toml   # Zabbix URL and API token
-sudo systemctl start zabbix-mcp-server
-```
-
-Then connect Claude Code to the HTTP endpoint:
+Then connect Claude Code to its HTTP endpoint:
 
 ```bash
 claude mcp add --transport http zabbix https://your-server/mcp \
