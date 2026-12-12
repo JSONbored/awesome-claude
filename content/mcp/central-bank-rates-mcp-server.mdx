@@ -22,14 +22,14 @@ brandDomain: allratestoday.com
 repoUrl: "https://github.com/AllRates-Today/central-bank-mcp"
 documentationUrl: "https://github.com/AllRates-Today/central-bank-mcp/blob/main/README.md"
 installable: true
-installCommand: "claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp"
+installCommand: "claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp@0.3.19"
 usageSnippet: "Add the server, then ask Claude for the latest ECB table or the HMRC monthly rate for a currency. The latest tables need no API key."
 copySnippet: |-
   {
     "mcpServers": {
       "central-bank-rates": {
         "command": "npx",
-        "args": ["-y", "@allratestoday/central-bank-mcp"]
+        "args": ["-y", "@allratestoday/central-bank-mcp@0.3.19"]
       }
     }
   }
@@ -38,7 +38,7 @@ configSnippet: |-
     "mcpServers": {
       "central-bank-rates": {
         "command": "npx",
-        "args": ["-y", "@allratestoday/central-bank-mcp"],
+        "args": ["-y", "@allratestoday/central-bank-mcp@0.3.19"],
         "env": {
           "ALLRATES_API_KEY": "YOUR_API_KEY"
         }
@@ -56,10 +56,12 @@ safetyNotes:
   - Each table carries the institution's own publication date. On weekends and holidays the latest table can be several days old.
   - The lookup tools are read-only. `request_trial_key` creates a short-lived trial key and uses it for the rest of the session.
   - Dated tables and rate history need a paid plan and return an explanation instead of data without one.
+  - A trial key allows 100 calls and expires after 7 days. The server returns it once, so save it as `ALLRATES_API_KEY` to keep using it.
 privacyNotes:
   - Institution codes, currency codes, and dates from tool calls are sent to the AllRatesToday API.
   - Store the optional API key in an environment variable or secret manager and keep it out of committed configuration.
   - Amounts, customer names, and invoice details are not needed for a lookup, so leave them out of tool arguments.
+  - "`request_trial_key` sends its optional `agent` and `purpose` text to AllRatesToday; trial keys are limited to 3 per IP address per day."
 disclosure: >-
   Uses the AllRatesToday API, a commercial service with a free tier. The
   submitter maintains this server.
@@ -100,13 +102,13 @@ looking up those official tables. It is licensed under MIT and runs locally over
 ## Installation
 
 ```bash
-claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp
+claude mcp add central-bank-rates -- npx -y @allratestoday/central-bank-mcp@0.3.19
 ```
 
 With an API key:
 
 ```bash
-claude mcp add central-bank-rates -e ALLRATES_API_KEY=YOUR_API_KEY -- npx -y @allratestoday/central-bank-mcp
+claude mcp add central-bank-rates -e ALLRATES_API_KEY=YOUR_API_KEY -- npx -y @allratestoday/central-bank-mcp@0.3.19
 ```
 
 ## Example prompts
