@@ -1,0 +1,103 @@
+---
+title: Rush
+slug: rush-mcp
+category: mcp
+description: >-
+  Remote MCP server for Rush, the platform for building your own agents and running them in the cloud. Claude can start
+  a run, wait for it, reply to it, stop it and read its result (a pull request with checks, a report or files) through a
+  hosted OAuth Streamable HTTP endpoint.
+cardDescription: >-
+  Hand a task to a Rush cloud agent from Claude and get back a pull request, a report or files.
+seoTitle: Rush MCP Server for Claude - Run Agents in the Cloud
+seoDescription: >-
+  Connect Claude to the hosted Rush MCP server with OAuth to start cloud agent runs, follow them and read their results:
+  pull requests with checks, reports and files.
+author: Phoenix
+authorProfileUrl: "https://github.com/phnx-labs"
+submittedBy: muqsitnawaz
+submittedByUrl: "https://github.com/muqsitnawaz"
+dateAdded: "2026-12-11"
+submittedAt: "2026-12-11"
+documentationUrl: "https://getrush.ai/docs/concepts/mcp-server/"
+websiteUrl: "https://getrush.ai"
+repoUrl: "https://github.com/phnx-labs/rush-mcp"
+githubUrl: "https://github.com/phnx-labs/rush-mcp"
+retrievalSources:
+  - "https://github.com/phnx-labs/rush-mcp"
+  - "https://getrush.ai/docs/concepts/mcp-server/"
+  - "https://getrush.ai/pricing/"
+installable: true
+installCommand: "claude mcp add --transport http rush https://api.phoenix.so/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, and sign in to Rush in the browser. Then ask Claude to hand a task to Rush,
+  for example "review this pull request" or "fix the failing test and open a PR".
+copySnippet: |-
+  claude mcp add --transport http rush https://api.phoenix.so/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "rush": {
+        "type": "http",
+        "url": "https://api.phoenix.so/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Rush account (free trial; paid plans at https://getrush.ai/pricing/)."
+  - "A connected GitHub repository only for tasks that change code."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "Each run executes an agent in its own cloud sandbox, not on your machine. A run on a connected repository can push a branch and open a pull request."
+  - "Starting a run spends usage on the signed-in Rush account. Stop a run with the cancel tool if it is no longer needed."
+privacyNotes:
+  - "The AI model is not included: runs use the Claude or ChatGPT subscription, or the API key, that you connect to your Rush account."
+  - "Sign-in uses OAuth with dynamic client registration and PKCE against https://api.phoenix.so; the sign-in pages are on api.phoenix.so, cloud.getrush.ai and id.phoenix.so."
+  - "The task text you give Claude, and the repository a run uses, are sent to Rush. Run results and steps are returned into the MCP client's model context."
+tags:
+  - cloud-agents
+  - code-review
+  - pull-requests
+  - remote-mcp
+  - oauth
+keywords:
+  - Rush MCP
+  - Rush MCP server
+  - cloud agent MCP
+  - so.phoenix/rush
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Rush** at `https://getrush.ai` is a platform for running agents in the cloud. The MCP server is a hosted
+Streamable HTTP endpoint at `https://api.phoenix.so/mcp`. You sign in once with OAuth; nothing runs locally. Each task
+runs in its own cloud sandbox and comes back as a pull request with checks, a report, files or an answer, with the
+record and cost of the run.
+
+## Installation
+
+```bash
+claude mcp add --transport http rush https://api.phoenix.so/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Rush in the browser. The repository also ships a Claude Code plugin with
+skills: `claude plugin install rush-cloud --marketplace phnx-labs/rush-mcp`.
+
+## Tool Scope
+
+The tools are task-shaped: start a session, check it, wait for one or more sessions, reply to it, stop it, read its
+steps, review its changes, read a file it made, and find, read or save reusable agents.
+
+## Source Verification Notes
+
+- Repository: https://github.com/phnx-labs/rush-mcp (plugin manifests and skills for Claude Code, Codex, Cursor and Gemini CLI).
+- The official MCP Registry lists the server as `so.phoenix/rush` with the same remote URL.
+- The endpoint answers an unauthenticated `initialize` with `401`.
+- Plans: https://getrush.ai/pricing/.
+
+## Editorial Disclosure
+
+Submitted by a member of the Rush team. No paid placement.
