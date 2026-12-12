@@ -1,0 +1,82 @@
+---
+title: /yolo - Pull Request Merge Risk Command for Claude Code
+slug: yolo
+category: commands
+description: "Slash command that reads the current branch's diff and answers YOLO or NO YOLO, with risk by area and likely bug types pinned to file and line."
+cardDescription: >-
+  YOLO or NO YOLO for the current branch: risk by area, likely bug types at
+  file and line, and the review skill to run on each hotspot.
+seoTitle: /yolo - Pull Request Merge Risk Command for Claude Code
+seoDescription: >-
+  A Claude Code slash command from the yolo-merge plugin that scores a branch
+  diff with fixed reviewer questions and prints a merge verdict, risky areas
+  and hotspots with file and line.
+author: huytieu
+submittedBy: huytieu
+submittedByUrl: "https://github.com/huytieu"
+dateAdded: "2026-12-12"
+documentationUrl: "https://decision.land/pr/"
+repoUrl: "https://github.com/huytieu/decision-model-leaderboard"
+installable: true
+installCommand: "claude plugin marketplace add huytieu/decision-model-leaderboard && claude plugin install yolo-merge@decision-model-leaderboard"
+commandSyntax: "/yolo [base-branch]"
+usageSnippet: "/yolo main"
+copySnippet: "/yolo [base-branch]"
+prerequisites:
+  - "A git repository with a branch that differs from its base branch (main or master by default)."
+safetyNotes:
+  - "The verdict is a model estimate of merge risk and does not replace a code review. The command never merges anything."
+  - "Runs git read commands (merge-base, diff, log) on the local repository; it does not commit, push or merge."
+  - "On NO YOLO it runs /security-review or /code-review on the flagged lines, and when tests look missing it proposes a test for you to accept."
+  - "It can offer to create a .yolo-merge.md rules file at the repo root from the commit history; it writes that file only if you agree."
+privacyNotes:
+  - "Everything runs inside your Claude Code session: the diff is read by the model you already use and is not sent to any other service by the command."
+tags:
+  - "code-review"
+  - "pull-request"
+  - "merge"
+  - "risk"
+  - "git"
+keywords:
+  - "yolo merge command"
+  - "pull request risk slash command"
+  - "is this safe to merge"
+  - "diff hotspot review"
+---
+
+The `/yolo` command comes from the [yolo-merge](https://decision.land/pr/) plugin. It answers one question before you merge: can I merge this without reading every line?
+
+## Usage
+
+```
+/yolo [base-branch]
+```
+
+- Without an argument: compare the current branch with `main` or `master`.
+- With a branch name: compare with that branch.
+
+## What it does
+
+1. Reads the changed files and the full diff against the merge base, uncommitted changes included.
+2. Reads `.yolo-merge.md` at the repo root if it exists: path rules (`deep`, `block`, `skim`) and ignore rules that this repo learned from its own reverts and fixes.
+3. Answers fixed reviewer questions as probabilities: risk for eight areas (auth, payments, data and migrations, API contract, concurrency, infra and CI, dependencies, UI), the most likely bug type per hunk, and whether tests are missing.
+4. Prints one panel with the verdict (YOLO, YOLO after a skim, NO YOLO read it line by line, NO YOLO do not merge), the risky areas and the hotspots with `file:start-end`.
+5. On NO YOLO, runs `/security-review` or `/code-review` on each hotspot and reports what was real and what was a false alarm.
+
+## Example output
+
+```
+╭─ yolo-merge  feat/session-refresh vs main
+│ Refresh tokens rotate on every request
+│
+│ ✗ NO YOLO · read it line by line  71%
+│
+│ Risk by area
+│ auth/permissions  ██████████████░░  0.88  src/auth/session.ts
+│
+│ Hotspots
+│ missing authz check  0.81  src/auth/session.ts:118-140  → /security-review
+│
+│ Tests needed  0.93
+╰─ 6 files · 14 hunks
+```
