@@ -1,0 +1,65 @@
+---
+title: SI Resets MCP Server for Claude
+slug: si-resets-mcp
+category: mcp
+description: >-
+  Look up public usage-limit resets and policy changes for Claude Code, Codex,
+  Gemini, and other AI tools, with dates and links to the original sources.
+cardDescription: "Public reset history and usage-limit changes for Claude Code and other AI tools."
+seoTitle: "SI Resets MCP Server for Claude: Usage-limit Reset History"
+seoDescription: "Connect Claude to the SI Resets remote MCP server to check dated usage-limit resets and policy changes with source links."
+author: SI Resets
+authorProfileUrl: "https://si-resets.com/"
+submittedBy: legitimate-apps
+submittedByUrl: "https://github.com/legitimate-apps"
+dateAdded: "2026-12-12"
+documentationUrl: "https://si-resets.com/api/docs"
+websiteUrl: "https://si-resets.com/"
+retrievalSources:
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/com.si-resets%2Fresets/versions/latest"
+  - "https://si-resets.com/api/docs"
+  - "https://si-resets.com/privacy"
+installable: true
+installCommand: "claude mcp add --transport http si-resets https://si-resets.com/mcp"
+usageSnippet: "When did Claude Code last have a public full reset? Give me the date and source link."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "si-resets": {
+        "type": "http",
+        "url": "https://si-resets.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "si-resets": {
+        "type": "http",
+        "url": "https://si-resets.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP. No account or API key is required."
+safetyNotes:
+  - "The lookup tools read public reset history and limit changes. The separate contribute_usage tool can submit a private usage report with the user's consent."
+privacyNotes:
+  - "Tool requests go to SI Resets. A usage report submitted through contribute_usage sends the supplied measurements to the service. See the linked privacy policy."
+tags:
+  - usage-limits
+  - reset-history
+  - remote-mcp
+keywords:
+  - Claude Code reset history
+  - AI usage limits
+  - SI Resets MCP
+---
+
+## Connect
+
+Run the command above in Claude Code, or add the remote server URL as a custom connector in a compatible Claude client.
+
+## Try it
+
+Ask for the latest public Claude Code full reset and its source. For changes to the limit itself, ask for policy changes. These events are public announcements and can differ from your account's reset schedule.
