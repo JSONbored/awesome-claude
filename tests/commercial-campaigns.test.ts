@@ -2,11 +2,15 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { approveBrief, getBriefByNumber } from "@/lib/brief-issues.server";
+import { buildBriefStory } from "@/lib/brief-story-lib";
 import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
 import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
 import { queryActiveJobs } from "@/lib/jobs";
 import {
   MCP_SPONSOR_QUERY,
+  loadMcpSponsor,
+  parseSponsorSnapshot,
   selectMcpSponsor,
   type McpSponsorRow,
 } from "@/lib/mcp-sponsor-lib";
@@ -231,6 +235,7 @@ describe("MCP sponsor window", () => {
     insertSponsor("tools:other");
     expect(activeSponsor("2026-12-09T23:59:59.999Z")).toBeNull();
     expect(activeSponsor(startsAt)).toMatchObject({
+      target: "mcp:example",
       campaign: "example-launch",
       expiresAt,
       href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
@@ -368,5 +373,118 @@ describe("commercial lead retries", () => {
     expect(
       db.prepare("SELECT COUNT(*) AS count FROM listing_leads").get()?.count,
     ).toBe(3);
+  });
+});
+
+function withSiteDb<T>(callback: () => Promise<T>): Promise<T> {
+  return runWithCloudflareRuntime(
+    new Request("https://heyclau.de/__test"),
+    { SITE_DB: sqliteSiteDb(db) },
+    null,
+    callback,
+  );
+}
+
+describe("placement slots", () => {
+  const nextBooking = {
+    starts: expiresAt,
+    expires: "2027-02-08T00:00:00Z",
+    url: "https://example.com/next",
+  };
+
+  it("selects the booking whose window covers the requested time", async () => {
+    insertSponsor("mcp:example");
+    insertSponsor("mcp:other", nextBooking);
+    const site = sqliteSiteDb(db);
+    expect(
+      await loadMcpSponsor(site, new Date("2026-12-09T00:00:00Z")),
+    ).toBeNull();
+    expect(
+      await loadMcpSponsor(site, new Date("2026-12-20T16:00:00Z")),
+    ).toMatchObject({
+      target: "mcp:example",
+      href: expect.stringContaining("/product?"),
+    });
+    expect(await loadMcpSponsor(site, new Date(expiresAt))).toMatchObject({
+      target: "mcp:other",
+      href: expect.stringContaining("/next?"),
+    });
+    expect(
+      await loadMcpSponsor(site, new Date("2027-02-08T00:00:00Z")),
+    ).toBeNull();
+  });
+
+  it("shows nothing for an expired booking or when two rows claim the slot", () => {
+    const row: McpSponsorRow = {
+      target_key: "mcp:example",
+      campaign_slug: "example-launch",
+      sponsor_name: "Example",
+      sponsor_description: "Developer tool",
+      sponsor_url: "https://example.com/product",
+      starts_at: startsAt,
+      expires_at: expiresAt,
+    };
+    expect(selectMcpSponsor([row], Date.parse(expiresAt))).toBeNull();
+    expect(
+      selectMcpSponsor(
+        [row, { ...row, target_key: "mcp:other" }],
+        Date.parse(startsAt),
+      ),
+    ).toBeNull();
+    expect(selectMcpSponsor([row], Date.parse(startsAt))?.target).toBe(
+      "mcp:example",
+    );
+  });
+
+  it("stores the send slot's sponsor with an approved issue and keeps it after expiry", async () => {
+    applyMigrations(["0010_brief_issues.sql"]);
+    insertSponsor("mcp:example");
+    const insertDraft = db.prepare(
+      `INSERT INTO brief_issues (number, slug, period_through, payload, status, generated_at)
+       VALUES (?, ?, ?, '{"sections":{}}', 'draft', '2026-12-18T00:00:00Z')`,
+    );
+    insertDraft.run(40, "weekly-brief-2026-12-18", "2026-12-18");
+    insertDraft.run(41, "weekly-brief-2027-02-12", "2027-02-12");
+
+    await withSiteDb(async () => {
+      expect(await approveBrief(40, "2026-12-20T16:00:00.000Z", "")).toBe(true);
+      expect(await approveBrief(41, "2027-02-14T16:00:00.000Z", "")).toBe(true);
+    });
+    db.prepare("UPDATE commercial_placements SET status = 'expired'").run();
+    expect(activeSponsor(startsAt)).toBeNull();
+
+    const archived = await withSiteDb(() => getBriefByNumber(40));
+    expect(buildBriefStory(archived?.payload).sponsor).toEqual({
+      target: "mcp:example",
+      campaign: "example-launch",
+      name: "Example",
+      description: "Developer tool",
+      href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+    });
+    const unbooked = await withSiteDb(() => getBriefByNumber(41));
+    expect(unbooked?.payload.sponsor).toBeNull();
+    expect(buildBriefStory(unbooked?.payload).sponsor).toBeNull();
+  });
+
+  it("rejects stored snapshots that are not a safe labelled link", () => {
+    const snapshot = {
+      target: "mcp:example",
+      campaign: "example-launch",
+      name: "Example",
+      description: "Developer tool",
+      href: "https://example.com/product",
+    };
+    expect(parseSponsorSnapshot(snapshot)).toEqual(snapshot);
+    expect(
+      parseSponsorSnapshot({ ...snapshot, href: "http://example.com/" }),
+    ).toBeNull();
+    expect(
+      parseSponsorSnapshot({ ...snapshot, href: "javascript:alert(1)" }),
+    ).toBeNull();
+    expect(
+      parseSponsorSnapshot({ ...snapshot, target: "tools:example" }),
+    ).toBeNull();
+    expect(parseSponsorSnapshot({ ...snapshot, name: " " })).toBeNull();
+    expect(parseSponsorSnapshot(null)).toBeNull();
   });
 });

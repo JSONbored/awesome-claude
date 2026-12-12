@@ -1,5 +1,6 @@
 import { getSiteDb } from "@/lib/db";
 import { lastGood, rememberGood } from "@/lib/last-good";
+import { loadMcpSponsor, sponsorSnapshot } from "@/lib/mcp-sponsor-lib";
 import {
   isMissingBriefIssuesInfra,
   parseBriefIssueRow,
@@ -160,6 +161,10 @@ export async function saveBriefPreviewReceipt(number: number, messageId: string)
  * Approve a draft and schedule its send. Only a `draft` can be approved (so a
  * replayed approval link can't reschedule an already-sent issue). Returns true
  * when a row transitioned to `approved`.
+ *
+ * The sponsor booked for the send slot is stored with the payload, so the
+ * audience email and the /brief archive show the sponsor that ran in this issue
+ * even after its booking ends. No booking stores null and the issue has no block.
  */
 export async function approveBrief(
   number: number,
@@ -174,16 +179,20 @@ export async function approveBrief(
     .replace(/\r\n/g, "\n")
     .trim()
     .slice(0, 600);
+  const sendAt = new Date(scheduledSendAt);
   try {
+    const sponsor = Number.isFinite(sendAt.getTime())
+      ? sponsorSnapshot(await loadMcpSponsor(db, sendAt))
+      : null;
     const result = await db
       .prepare(
         `UPDATE brief_issues
          SET status = 'approved', scheduled_send_at = ?, approved_at = ?,
-             payload = json_set(payload, '$.note', ?),
+             payload = json_set(payload, '$.note', ?, '$.sponsor', json(?)),
              updated_at = CURRENT_TIMESTAMP
          WHERE number = ? AND status = 'draft'`,
       )
-      .bind(scheduledSendAt, new Date().toISOString(), trimmedNote, number)
+      .bind(scheduledSendAt, new Date().toISOString(), trimmedNote, JSON.stringify(sponsor), number)
       .run();
     return Boolean(result?.meta?.changes);
   } catch (error) {

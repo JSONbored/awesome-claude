@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Brief preview and send (lib/brief-send.server.ts, plugins/newsletter-digest-scheduled.ts), which fit Workers Free.
 const mocks = vi.hoisted(() => ({
   env: {} as Record<string, string>,
+  siteDb: undefined as unknown,
+  buildBriefEmail: vi.fn(),
   getDirectoryEntries: vi.fn(),
   getJobs: vi.fn(),
   refreshSourceRepoSignalsForEntries: vi.fn(),
@@ -31,6 +33,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("nitro", () => ({ definePlugin: (setup: unknown) => setup }));
 vi.mock("@/lib/cloudflare-env.server", () => ({
   getEnvString: (name: string) => mocks.env[name] ?? "",
+  getCloudflareBinding: () => mocks.siteDb,
   runWithCloudflareRuntime: mocks.runWithCloudflareRuntime,
 }));
 vi.mock("@/lib/content.server", () => ({
@@ -63,11 +66,7 @@ vi.mock("@/lib/newsletter-send.server", () => ({
   recordUmamiEvent: mocks.recordUmamiEvent,
 }));
 vi.mock("@/lib/brief-email", () => ({
-  buildBriefEmail: () => ({
-    subject: "Weekly Brief",
-    html: "<p>brief</p>",
-    text: "brief",
-  }),
+  buildBriefEmail: mocks.buildBriefEmail,
 }));
 vi.mock("@heyclaude/registry/weekly-brief", () => ({
   buildWeeklyBrief: mocks.buildWeeklyBrief,
@@ -97,6 +96,12 @@ const SECRETS = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.env = {};
+  mocks.siteDb = undefined;
+  mocks.buildBriefEmail.mockReturnValue({
+    subject: "Weekly Brief",
+    html: "<p>brief</p>",
+    text: "brief",
+  });
   mocks.hasBriefPreviewReceipt.mockResolvedValue(false);
   mocks.saveBriefPreviewReceipt.mockResolvedValue(undefined);
   mocks.submitResendEmail.mockResolvedValue({
@@ -276,6 +281,64 @@ describe("Weekly Brief preview (Worker cron)", () => {
     await expect(
       sendFreshBriefDraftPreview({ now: NOW + 6 * 60 * 60 * 1000 }),
     ).resolves.toEqual({ sent: false });
+    expect(mocks.submitResendEmail).toHaveBeenCalledOnce();
+  });
+
+  it("shows the maintainer the sponsor booked for the next send slot", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    const binds: unknown[][] = [];
+    mocks.siteDb = {
+      prepare: () => ({
+        bind: (...values: unknown[]) => {
+          binds.push(values);
+          return {
+            all: async () => ({
+              results: [
+                {
+                  target_key: "mcp:example",
+                  campaign_slug: "example-launch",
+                  sponsor_name: "Example",
+                  sponsor_description: "Developer tool",
+                  sponsor_url: "https://example.com/product",
+                  starts_at: "2026-11-25T00:00:00.000Z",
+                  expires_at: "2026-12-25T00:00:00.000Z",
+                },
+              ],
+            }),
+          };
+        },
+      }),
+    };
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: true,
+    });
+    expect(binds).toEqual([["2026-11-29T16:00:00.000Z"]]);
+    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsor).toEqual({
+      target: "mcp:example",
+      campaign: "example-launch",
+      name: "Example",
+      description: "Developer tool",
+      href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+    });
+  });
+
+  it("still sends the preview without a sponsor block when the sponsor lookup fails", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    mocks.siteDb = {
+      prepare: () => ({
+        bind: () => ({
+          all: async () => {
+            throw new Error("D1 unavailable");
+          },
+        }),
+      }),
+    };
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: true,
+    });
+    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsor).toBeNull();
     expect(mocks.submitResendEmail).toHaveBeenCalledOnce();
   });
 

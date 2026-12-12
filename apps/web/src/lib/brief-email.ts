@@ -16,6 +16,8 @@ export {
   freshHtml,
   pickRowHtml,
   statsHtml,
+  sponsorHtml,
+  sponsorText,
   briefSubject,
   buildBriefEmail,
   type BriefPayload,

@@ -250,6 +250,70 @@ describe("buildBriefEmail", () => {
     expect(email.html).toMatch(/display:none[^>]*>Hello &lt;readers&gt;</);
   });
 
+  const sponsor = {
+    target: "mcp:example",
+    campaign: "example-launch",
+    name: "Example <Tool>",
+    description: "A developer tool for MCP servers.",
+    href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+  };
+
+  it("labels one sponsor block after the pick of the week in HTML and text", () => {
+    for (const approveUrl of [
+      undefined,
+      "https://heyclau.de/brief/approve?token=t",
+    ]) {
+      const email = buildBriefEmail({
+        brief: { ...payload, sponsor },
+        siteUrl,
+        dateLabel: "2026-12-09",
+        approveUrl,
+        number: 30,
+      });
+      const lead = email.html.indexOf("Pick of the week");
+      const block = email.html.indexOf(">Sponsored<");
+      expect(lead).toBeGreaterThan(-1);
+      expect(block).toBeGreaterThan(lead);
+      expect(block).toBeLessThan(email.html.indexOf("Also new this week"));
+      expect(email.html.match(/>Sponsored</g)).toHaveLength(1);
+      expect(email.html).toContain(
+        'href="https://example.com/product?utm_source=heyclaude&amp;utm_medium=sponsorship&amp;utm_campaign=example-launch" rel="sponsored"',
+      );
+      expect(email.html).toContain("Example &lt;Tool&gt;");
+      expect(email.html).toContain(
+        "The block marked Sponsored is a paid placement.",
+      );
+
+      const text = email.text;
+      expect(text.indexOf("SPONSORED")).toBeGreaterThan(
+        text.indexOf("PICK OF THE WEEK"),
+      );
+      expect(text.indexOf("SPONSORED")).toBeLessThan(
+        text.indexOf("ALSO NEW THIS WEEK"),
+      );
+      expect(text).toContain(
+        `SPONSORED\nExample <Tool>\n    A developer tool for MCP servers.\n    ${sponsor.href}`,
+      );
+    }
+  });
+
+  it("renders no sponsor block or disclosure without a valid booking", () => {
+    for (const value of [
+      undefined,
+      null,
+      { ...sponsor, href: "http://example.com/" },
+    ]) {
+      const email = buildBriefEmail({
+        brief: { ...payload, sponsor: value },
+        siteUrl,
+        dateLabel: "2026-12-09",
+      });
+      expect(email.html).not.toContain("Sponsored");
+      expect(email.html).not.toContain('rel="sponsored"');
+      expect(email.text).not.toContain("SPONSORED");
+    }
+  });
+
   it("degrades to a quiet-week email", () => {
     const email = buildBriefEmail({
       brief: {},

@@ -5808,13 +5808,14 @@
                     "sponsor": {
                       "type": ["object", "null"],
                       "properties": {
+                        "target": { "type": "string" },
                         "campaign": { "type": "string", "pattern": "^[a-z0-9-]+$" },
                         "name": { "type": "string" },
                         "description": { "type": "string" },
                         "href": { "type": "string" },
                         "expiresAt": { "type": "string", "format": "date-time" }
                       },
-                      "required": ["campaign", "name", "description", "href", "expiresAt"]
+                      "required": ["target", "campaign", "name", "description", "href", "expiresAt"]
                     }
                   },
                   "required": ["serverTime", "sponsor"]

@@ -3,6 +3,7 @@
 // week, what else is new, recent picks worth a second look, and jobs. Tolerant
 // of partial payloads from older issues.
 
+import { useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 import {
   briefEntryAnalyticsEvent,
@@ -16,6 +17,8 @@ import {
   type BriefStoryItem,
   type BriefStoryPayloadItem,
 } from "@/lib/brief-story-lib";
+import type { SponsorCreative } from "@/lib/mcp-sponsor-lib";
+import { trackSponsorClick, useSponsorImpression } from "@/lib/sponsor-placement";
 
 export type BriefSectionItem = BriefStoryPayloadItem & { reasons?: string[] };
 
@@ -111,6 +114,41 @@ function LeadPick({ item, issueNumber }: { item: BriefStoryItem; issueNumber: nu
         </div>
       </div>
     </section>
+  );
+}
+
+// The sponsor stored with the issue when it was approved, so the archive keeps
+// the sponsor that ran in it. Labelled, quiet, and linked with rel="sponsored".
+function SponsorBlock({ sponsor }: { sponsor: SponsorCreative }) {
+  const block = useRef<HTMLElement>(null);
+  useSponsorImpression(block, sponsor.campaign, "brief");
+  return (
+    <aside
+      ref={block}
+      aria-label="Sponsored placement"
+      className="flex flex-col items-start gap-3 rounded-xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="min-w-0">
+        <p className="eyebrow font-mono text-ink-subtle">Sponsored</p>
+        <a
+          href={sponsor.href}
+          rel="sponsored"
+          onClick={() => trackSponsorClick(sponsor.campaign, "brief")}
+          className="mt-1 block font-display text-lg font-semibold text-ink hover:underline"
+        >
+          {sponsor.name}
+        </a>
+        <p className="mt-1 text-sm text-ink-muted">{sponsor.description}</p>
+      </div>
+      <a
+        href={sponsor.href}
+        rel="sponsored"
+        onClick={() => trackSponsorClick(sponsor.campaign, "brief")}
+        className="shrink-0 text-sm text-ink-muted underline hover:text-ink"
+      >
+        Visit sponsor ↗
+      </a>
+    </aside>
   );
 }
 
@@ -212,18 +250,27 @@ function NumberedList({
 
 export function BriefSections({
   sections,
+  sponsor = null,
   issueNumber,
 }: {
   sections: BriefSectionsData;
+  sponsor?: SponsorCreative | null;
   issueNumber: number;
 }) {
-  const story = buildBriefStory({ sections });
+  const story = buildBriefStory({ sections, sponsor });
+  const sponsorBlock = story.sponsor ? <SponsorBlock sponsor={story.sponsor} /> : null;
   if (!story.lead && story.picks.length === 0 && story.jobs.length === 0) {
-    return <p className="text-sm text-ink-muted">No notable activity in this issue.</p>;
+    return (
+      <div className="space-y-10">
+        {sponsorBlock}
+        <p className="text-sm text-ink-muted">No notable activity in this issue.</p>
+      </div>
+    );
   }
   return (
     <div className="space-y-10">
       {story.lead ? <LeadPick item={story.lead} issueNumber={issueNumber} /> : null}
+      {sponsorBlock}
       {story.fresh.length ? <FreshGrid items={story.fresh} issueNumber={issueNumber} /> : null}
       {story.picks.length ? (
         <NumberedList
