@@ -35,7 +35,7 @@ installable: true
 installCommand: >-
   docker run -i --rm -e ZABBIX_URL=https://zabbix.example.com -e
   ZABBIX_API_TOKEN=<Zabbix API token>
-  ghcr.io/initmax/zabbix-mcp-server:latest --config
+  ghcr.io/initmax/zabbix-mcp-server:1.50 --config
   /etc/zabbix-mcp/config.toml --transport stdio
 usageSnippet: >-
   Run the container over stdio with `ZABBIX_URL` and `ZABBIX_API_TOKEN`, or
@@ -55,7 +55,7 @@ copySnippet: |-
           "ZABBIX_URL",
           "-e",
           "ZABBIX_API_TOKEN",
-          "ghcr.io/initmax/zabbix-mcp-server:latest",
+          "ghcr.io/initmax/zabbix-mcp-server:1.50",
           "--config",
           "/etc/zabbix-mcp/config.toml",
           "--transport",
@@ -81,7 +81,7 @@ configSnippet: |-
           "ZABBIX_URL",
           "-e",
           "ZABBIX_API_TOKEN",
-          "ghcr.io/initmax/zabbix-mcp-server:latest",
+          "ghcr.io/initmax/zabbix-mcp-server:1.50",
           "--config",
           "/etc/zabbix-mcp/config.toml",
           "--transport",
@@ -111,7 +111,7 @@ privacyNotes:
   - "Tool results carry monitoring data to the MCP client and its model provider: host names, IP addresses, item values, problem and event text, user names and audit log records."
   - "The Zabbix API token stays on the machine that runs the server (environment or config file) and is not returned by tools. Keep it out of prompts, commits and shared logs."
   - "The server keeps its own audit log and usage statistics of MCP calls on the machine it runs on."
-  - "No hosted backend: the server talks only to the configured Zabbix servers and to the MCP clients that connect to it."
+  - "No hosted backend: the server talks only to the configured Zabbix servers and to the MCP clients that connect to it, apart from an update check against the GitHub releases API that `update_check_enabled = false` turns off."
 tags:
   - zabbix
   - monitoring
@@ -154,7 +154,7 @@ This listing is grounded in:
 - https://github.com/initMAX/zabbix-mcp-server/blob/main/LICENSE
 - https://github.com/initMAX/zabbix-mcp-server/blob/main/server.json
 
-The server is written in Python and licensed AGPL-3.0. Release 1.48 is
+The server is written in Python and licensed AGPL-3.0. Release 1.50 is
 published as the container image `ghcr.io/initmax/zabbix-mcp-server` (amd64 and
 arm64) and in the official MCP Registry as
 `io.github.initMAX/zabbix-mcp-server`. It is not published on PyPI.
@@ -168,7 +168,7 @@ variables:
 docker run -i --rm \
   -e ZABBIX_URL=https://zabbix.example.com \
   -e ZABBIX_API_TOKEN=<Zabbix API token> \
-  ghcr.io/initmax/zabbix-mcp-server:latest \
+  ghcr.io/initmax/zabbix-mcp-server:1.50 \
   --config /etc/zabbix-mcp/config.toml --transport stdio
 ```
 
@@ -183,7 +183,7 @@ For JSON-based MCP clients such as Claude Desktop:
         "run", "-i", "--rm",
         "-e", "ZABBIX_URL",
         "-e", "ZABBIX_API_TOKEN",
-        "ghcr.io/initmax/zabbix-mcp-server:latest",
+        "ghcr.io/initmax/zabbix-mcp-server:1.50",
         "--config", "/etc/zabbix-mcp/config.toml",
         "--transport", "stdio"
       ],
