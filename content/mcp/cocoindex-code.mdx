@@ -1,0 +1,96 @@
+---
+title: CocoIndex Code
+slug: cocoindex-code
+category: mcp
+description: >-
+  AST-based semantic code search over a local repository for coding agents:
+  tree-sitter chunks, embeddings in a local sqlite-vec index from a local model
+  or a cloud provider, and incremental re-indexing, as the ccc CLI and a stdio
+  MCP server with one search tool.
+cardDescription: >-
+  Find code by meaning in a local repository from Claude: AST-based chunks,
+  local embeddings by default, incremental re-indexing.
+seoTitle: CocoIndex Code (ccc) MCP Server for Claude - Semantic Code Search
+seoDescription: >-
+  Index a local repository with tree-sitter chunks and embeddings in sqlite-vec,
+  then search it by meaning from Claude Code and other MCP clients with the ccc
+  mcp stdio server.
+author: CocoIndex
+authorProfileUrl: "https://github.com/cocoindex-io"
+submittedBy: badmonster0
+submittedByUrl: "https://github.com/badmonster0"
+dateAdded: "2026-12-10"
+brandName: CocoIndex
+brandDomain: cocoindex.io
+repoUrl: "https://github.com/cocoindex-io/cocoindex-code"
+documentationUrl: "https://github.com/cocoindex-io/cocoindex-code#readme"
+websiteUrl: "https://cocoindex.io"
+packageUrl: "https://pypi.org/project/cocoindex-code/"
+sourceUrls:
+  - "https://github.com/cocoindex-io/cocoindex-code"
+  - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/README.md"
+  - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/llms-install.md"
+  - "https://pypi.org/project/cocoindex-code/"
+retrievalSources:
+  - "https://github.com/cocoindex-io/cocoindex-code"
+  - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/src/cocoindex_code/server.py"
+  - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/LICENSE"
+  - "https://pypi.org/project/cocoindex-code/"
+installable: true
+installCommand: uv tool install 'cocoindex-code[full]==0.2.44'
+usageSnippet: >-
+  Run ccc init and ccc index in the repository, add the server with claude mcp
+  add cocoindex-code -- ccc mcp, then ask Claude to find code by what it does.
+copySnippet: |-
+  uv tool install 'cocoindex-code[full]==0.2.44'
+  cd /path/to/your/repository
+  ccc init
+  ccc index
+  claude mcp add cocoindex-code -- ccc mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cocoindex-code": {
+        "command": "ccc",
+        "args": ["mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - "Python 3.11 or newer, and uv or pipx to install the ccc command."
+  - "The full extra adds about 1 GB of dependencies for local embeddings. Without it (uv tool install cocoindex-code==0.2.44), ccc needs a LiteLLM cloud embedding model and that provider's API key."
+  - "ccc mcp finds the project from its working directory, so start it inside a repository set up with ccc init. For a client that cannot set the working directory, the cocoindex-code serve command reads the repository from COCOINDEX_CODE_ROOT_PATH."
+safetyNotes:
+  - "The MCP server exposes one tool, search. It updates the index in the background when it starts and before each search by default (refresh_index): this reads the repository's files and writes the local index, never the source files."
+  - "A background daemon indexes the code and holds the embedding model in memory. It starts on first use and exits after 180 idle minutes by default; an open MCP session keeps it running."
+  - "ccc init writes .cocoindex_code/settings.yml in the repository and adds .cocoindex_code/ to .gitignore; the first ccc init also writes ~/.cocoindex_code/global_settings.yml."
+  - "Installing pulls the cocoindex-code package and its dependencies from PyPI; the full extra adds sentence-transformers and PyTorch."
+  - "Search results are code from the repository and are returned to the MCP client as they are."
+privacyNotes:
+  - "Reads the source files of the indexed repository that match the project's include and exclude patterns, and stores code chunks and their embeddings in .cocoindex_code/ inside the repository."
+  - "With the default local model (Snowflake/snowflake-arctic-embed-xs), embeddings are computed on the machine; the model is downloaded from Hugging Face on first use. With a cloud embedding provider configured through LiteLLM, code chunks and search queries are sent to that provider."
+  - "Search results go to the MCP client and its model provider like any other tool output."
+  - "Sends anonymous usage telemetry through CocoIndex. It does not include source code, file paths, queries, search results, embeddings or settings. Set COCOINDEX_DISABLE_USAGE_TRACKING=1 to opt out."
+tags:
+  - code-search
+  - semantic-search
+  - tree-sitter
+  - embeddings
+  - local-first
+---
+
+## Setup
+
+Install the command with `uv tool install 'cocoindex-code[full]==0.2.44'` (or `pipx install 'cocoindex-code[full]'`). In the repository to search, run `ccc init`, then `ccc index` once; later runs are incremental. The first `ccc init` on a machine chooses the embedding model, and the full install defaults to a local one. [Get started](https://github.com/cocoindex-io/cocoindex-code#get-started)
+
+Add the server to Claude Code with `claude mcp add cocoindex-code -- ccc mcp`, or use the configuration above in a client that starts the server inside the repository. In Claude Code the project also ships a plugin with the ccc skill, the `ccc mcp` server, and hooks that run `ccc index` at session start and after every Edit or Write in an initialized repository: `/plugin marketplace add cocoindex-io/cocoindex-code`, then `/plugin install cocoindex-code@cocoindex-code`. [MCP server](https://github.com/cocoindex-io/cocoindex-code#mcp-server)
+
+## Tool
+
+- `search`: a natural-language query or a code snippet in; matching chunks with file paths, line ranges and relevance scores out. Optional `limit`, `offset`, `languages` and `paths` filters, and `refresh_index` to skip the refresh for consecutive queries.
+
+## Verification
+
+`ccc doctor` checks the settings, the daemon, the embedding model and the index. `ccc search <query>` in the repository shows the same results the MCP tool returns. In Claude, the `cocoindex-code` server should list the `search` tool; the first call can take a few seconds while the daemon loads the model.
