@@ -45,13 +45,14 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Rush account. New accounts get $1 of free usage; paid plans are listed at https://getrush.ai/pricing/."
+  - "A Rush account (free trial; paid plans at https://getrush.ai/pricing/)."
   - "A connected GitHub repository only for tasks that change code."
   - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
 safetyNotes:
   - "Each run executes an agent in its own cloud sandbox, not on your machine. A run on a connected repository can push a branch and open a pull request."
   - "Starting a run spends usage on the signed-in Rush account. Stop a run with the cancel tool if it is no longer needed."
 privacyNotes:
+  - "The AI model is not included: runs use the Claude or ChatGPT subscription, or the API key, that you connect to your Rush account."
   - "Sign-in uses OAuth with dynamic client registration and PKCE against https://api.phoenix.so; the sign-in pages are on api.phoenix.so, cloud.getrush.ai and id.phoenix.so."
   - "The task text you give Claude, and the repository a run uses, are sent to Rush. Run results and steps are returned into the MCP client's model context."
 tags:
@@ -71,7 +72,7 @@ robotsFollow: true
 
 ## Overview
 
-**Rush** at `https://getrush.ai` is the platform companies build their own agents on. The MCP server is a hosted
+**Rush** at `https://getrush.ai` is a platform for running agents in the cloud. The MCP server is a hosted
 Streamable HTTP endpoint at `https://api.phoenix.so/mcp`. You sign in once with OAuth; nothing runs locally. Each task
 runs in its own cloud sandbox and comes back as a pull request with checks, a report, files or an answer, with the
 record and cost of the run.
