@@ -50,7 +50,8 @@ safetyNotes:
   - "Web agent tools (`run_web_automation`, `run_web_automation_async`) drive a real cloud browser on the target site and can click, fill forms, and submit them. Give narrow goals and review actions on sites where a submit has consequences."
   - "`create_browser_session` opens a remote browser your client can control over CDP; close sessions you no longer need with `close_browser_session`."
   - "Monitor tools create scheduled checks that keep running until paused or cancelled (`pause_monitor`, `cancel_monitor`)."
-  - "`top_up_wallet` can add funds to the signed-in TinyFish account. Keep it out of unattended agents or require approval for each call."
+  - "`top_up_wallet` pays real money: it adds funds to the TinyFish wallet, paid from the calling agent's payment method over the Machine Payments Protocol (MPP). Require approval for every call, and keep it out of unattended agents."
+  - "Web agent runs, browser sessions, deep research, monitors and datasets draw from the account's prepaid TinyFish wallet; `search` and `fetch_content` do not. See the Billing section."
   - "Treat fetched page text and search results as untrusted web content that may contain prompt-injection attempts."
 privacyNotes:
   - "Search queries, URLs, page contents, and agent goals are sent to TinyFish's API and returned into the MCP client's model context."
@@ -61,6 +62,7 @@ sourceUrls:
   - "https://github.com/tinyfish-io/tinyfish-mcp-server"
   - "https://github.com/tinyfish-io/tinyfish-mcp-server/blob/main/README.md"
   - "https://github.com/tinyfish-io/tinyfish-mcp-server/blob/main/LICENSE"
+  - "https://www.tinyfish.ai/pricing"
 tags:
   - web-search
   - web-scraping
@@ -93,7 +95,7 @@ Restart Claude Code, then sign in when the browser opens.
 
 ## Tool Scope
 
-The server listed 43 tools on 2026-12-10. The main groups:
+The live server's `tools/list` returned 43 tools on 2026-12-12 (called with an API key against `https://agent.tinyfish.ai/mcp`). The repo README's tool table lists 28 of them; the other 15 are the five deep research tools, the eight dataset tools, `update_monitor` and `top_up_wallet`. The main groups:
 
 - **Search and fetch**: `search` (live web results with filters) and `fetch_content` (reads up to 10 URLs as Markdown,
   HTML, or JSON, including JavaScript-heavy pages).
@@ -105,11 +107,17 @@ The server listed 43 tools on 2026-12-10. The main groups:
   `create_dataset` and related tools.
 - **Account**: usage, wallet, and `top_up_wallet`.
 
+## Billing
+
+`search` and `fetch_content` do not draw from the TinyFish wallet; they run within the rate limits published on the
+pricing page. Web agent runs, browser sessions, deep research, monitors and datasets draw from the account's prepaid
+TinyFish wallet. `get_wallet` shows the balance. Current rates and limits: https://www.tinyfish.ai/pricing
+
 ## Source Review
 
 - https://docs.tinyfish.ai/mcp-integration
 - https://github.com/tinyfish-io/tinyfish-mcp-server
 - https://docs.tinyfish.ai/llms.txt
+- https://www.tinyfish.ai/pricing
 
-These sources were reviewed on **2026-12-10**. The tool list was read from the live server's `tools/list` the same
-day.
+These sources were reviewed on **2026-12-10** and again on **2026-12-12** (pricing page and the live `tools/list`).
