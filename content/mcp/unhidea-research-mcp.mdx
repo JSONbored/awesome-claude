@@ -1,0 +1,95 @@
+---
+title: Unhidea Research MCP
+slug: unhidea-research-mcp
+category: mcp
+description: >-
+  Remote Streamable HTTP & OAuth 2.0 MCP server for Wall Street sell-side equity research, cross-bank company packs,
+  sourced rating and target-price histories, Street Daily briefings, macro calendars, and market risk indicators.
+cardDescription: >-
+  Connect Claude to institutional equity research commentary, cross-bank packs, and live market risk gauges.
+seoTitle: Unhidea Research MCP Server for Claude - Wall Street Equity Research
+seoDescription: >-
+  Connect Claude to the hosted Unhidea Research MCP server with OAuth 2.0 for cross-bank equity research, sourced
+  ratings, target-price histories, and market briefings.
+author: Unhidea
+authorProfileUrl: "https://unhidea.com/en/"
+submittedBy: lijiumixin
+submittedByUrl: "https://github.com/lijiumixin"
+dateAdded: "2026-12-12"
+submittedAt: "2026-12-12"
+documentationUrl: "https://unhidea.com/en/mcp"
+websiteUrl: "https://unhidea.com/en/"
+repoUrl: "https://github.com/lijiumixin/unhidea-research-mcp"
+githubUrl: "https://github.com/lijiumixin/unhidea-research-mcp"
+retrievalSources:
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.lijiumixin%2Funhidea-research-mcp/versions/latest"
+  - "https://github.com/lijiumixin/unhidea-research-mcp"
+  - "https://unhidea.com/en/mcp"
+  - "https://unhidea.com/en/pricing"
+  - "https://unhidea.com/en/privacy/"
+installable: true
+installCommand: "claude mcp add --transport http unhidea https://mcp.unhidea.com/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code to sign in with OAuth 2.0 (or configure a personal Bearer key from
+  unhidea.com/en/mcp), then ask for a cross-bank research pack or daily market briefing.
+copySnippet: |-
+  claude mcp add --transport http unhidea https://mcp.unhidea.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "unhidea": {
+        "type": "http",
+        "url": "https://mcp.unhidea.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An Unhidea membership for Research MCP access ($59/month or $498/year at https://unhidea.com/en/pricing); public web research briefs on https://unhidea.com/en/ do not require login."
+  - "An MCP client supporting remote Streamable HTTP with OAuth 2.0 Dynamic Client Registration or a Bearer token."
+safetyNotes:
+  - "Strictly read-only (research:read scope) — does not connect to brokerage accounts or execute trades."
+  - "Outputs summarize sourced institutional research and market indicators for informational analysis only, not personalized investment advice."
+privacyNotes:
+  - "Authentication uses OAuth 2.0 Dynamic Client Registration against https://mcp.unhidea.com/mcp or a personal Bearer key. See https://unhidea.com/en/privacy/."
+  - "Queries and ticker lookups are sent to Unhidea to retrieve matching research summaries and market feeds."
+  - "Do not include personal financial account numbers or secrets in tool prompts."
+tags:
+  - finance
+  - equity-research
+  - market-data
+  - remote-mcp
+  - oauth
+keywords:
+  - Unhidea MCP
+  - Wall Street research MCP
+  - equity research MCP server
+  - cross-bank consensus MCP
+  - io.github.lijiumixin/unhidea-research-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Unhidea Research MCP** is a hosted Streamable HTTP & OAuth 2.0 MCP server at `https://mcp.unhidea.com/mcp` documented at `https://unhidea.com/en/mcp`. It exposes read-only institutional sell-side equity research commentary, cross-bank company dossiers, sourced rating and target-price histories, Street Daily briefings, macro & US earnings calendars, US Congress flow, options stress, and Fed Hawk–Dove gauges.
+
+## Installation
+
+```bash
+claude mcp add --transport http unhidea https://mcp.unhidea.com/mcp
+```
+
+Run `/mcp` in Claude Code to sign in with OAuth 2.0, or configure a personal Bearer key from [unhidea.com/en/mcp](https://unhidea.com/en/mcp).
+
+## Source Verification Notes
+
+- Official MCP Registry ID: `io.github.lijiumixin/unhidea-research-mcp` (`v1.0.2`).
+- Public connector metadata and tool documentation (MIT): https://github.com/lijiumixin/unhidea-research-mcp.
+- Documentation & pricing: https://unhidea.com/en/mcp and https://unhidea.com/en/pricing.
+- Privacy policy: https://unhidea.com/en/privacy/.
+
+## Editorial Disclosure
+
+Submitted by the Unhidea team (`help@unhidea.com`). No paid placement.
