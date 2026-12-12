@@ -58,12 +58,12 @@ prerequisites:
 safetyNotes:
   - The server never makes purchases. get_cashback_link only returns a tracked link, and the human always completes checkout personally.
   - join_dark_money creates a real membership account on the Dark Money service. It must only be called with the human's explicit consent, using their own name and email address, after they have agreed to the Dark Money Terms.
-  - Tracked links are built only from the member's public tracking code (format dmt_XXXXXXXXXX). The member ID (format dm_XXXXXXXXXX) is a private login credential: the server never places it in a link or URL and refuses link requests that try to use it.
+  - "Tracked links are built only from the member's public tracking code (format dmt_XXXXXXXXXX). The member ID (format dm_XXXXXXXXXX) is a private login credential: the server never places it in a link or URL and refuses link requests that try to use it."
   - The server runs locally via npx and executes the published dark-money-mcp npm package, pinned to version 1.2.2 in the install and config snippets on this page. The package has zero runtime dependencies.
 privacyNotes:
   - join_dark_money sends the user's name and email address (and an optional payout-method preference) to the Dark Money API at api.strangefawkes.com to create the membership. It is the only tool that sends personal data anywhere.
   - list_programs reads a program catalog bundled with the npm package and makes no network calls. get_cashback_link builds links locally from the store name and the member's public tracking code.
-  - Dark Money is an affiliate-commission service: purchases routed through tracked links earn affiliate commissions from retailers, and members receive 70% of the commission while Dark Money keeps 30%. Cashback is paid out once a member's confirmed balance reaches $20.
+  - "Dark Money is an affiliate-commission service: purchases routed through tracked links earn affiliate commissions from retailers, and members receive 70% of the commission while Dark Money keeps 30%. Cashback is paid out once a member's confirmed balance reaches $20."
 disclosure: "Dark Money is a free-to-join, affiliate-commission-based cashback service operated by StrangeFawkes LLC (Newburgh, Indiana, USA). This entry was submitted by the project's author."
 tags:
   - mcp
