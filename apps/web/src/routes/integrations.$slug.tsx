@@ -164,7 +164,7 @@ function IntegrationDetail() {
         </div>
       </header>
 
-      <section className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Block title="What it gives you">
             <ul className="space-y-2 text-sm text-ink-muted">

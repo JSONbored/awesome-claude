@@ -182,7 +182,7 @@ function ChangelogPage() {
         </span>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_280px]">
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_280px]">
         <ol className="relative space-y-6 border-l border-border pl-6">
           {items.map((note, i) => {
             const meta = STREAM_META[note.stream];

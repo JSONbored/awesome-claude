@@ -227,7 +227,7 @@ function JobDetail() {
       />
 
       <header className="mt-5 overflow-hidden rounded-xl border border-border bg-gradient-to-br from-surface to-accent/[0.04] surface-raised p-6">
-        <div className="flex items-start gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row">
           <div
             aria-hidden
             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold"
@@ -290,7 +290,7 @@ function JobDetail() {
         </div>
       </header>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-5">
           <Block title="About this role">
             <p className="text-sm leading-relaxed text-ink-muted">{job.description}</p>

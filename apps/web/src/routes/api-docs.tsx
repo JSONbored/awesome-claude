@@ -59,7 +59,7 @@ function ApiDocsPage() {
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6">
-      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <div className="eyebrow">API · v1</div>
           <h1 className="mt-2 h-display-2 text-ink text-balance">Reference</h1>

@@ -20,7 +20,8 @@ export const Route = createFileRoute("/advertise")({
       { title: "Advertise on HeyClaude" },
       {
         name: "description",
-        content: "Sponsor the HeyClaude MCP directory and the awesome-claude README for 30 days.",
+        content:
+          "Sponsor the HeyClaude MCP directory, the Weekly Brief and the awesome-claude README for 30 days.",
       },
       { property: "og:url", content: absoluteUrl("/advertise") },
     ],
@@ -51,7 +52,7 @@ const AUDIENCE = [
 /** The two placements as a buyer will see them, using the live sponsor card's layout. */
 function PlacementPreview() {
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <figure className="overflow-hidden rounded-xl border border-border bg-background">
         <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
           heyclau.de/mcp
@@ -193,19 +194,28 @@ function AdvertisePage() {
             </Link>
             .
           </li>
-          <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
           <li>
-            A recap with measured card views, tracked outbound clicks, and tagged GitHub visits.
+            A labeled block in the{" "}
+            <Link to="/brief" className="underline">
+              Weekly Brief
+            </Link>{" "}
+            email and its public archive for each issue sent in your window.
           </li>
+          <li>
+            A Sponsored label on your own listing page when your tool is listed in the MCP
+            directory.
+          </li>
+          <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
+          <li>A recap with measured views, tracked outbound clicks, and tagged GitHub visits.</li>
         </ul>
         <PlacementPreview />
         <p className="mt-4 text-sm text-ink-muted">
           Send your product name, HTTPS landing page, short description, and preferred dates. Your
-          order confirms both placements, the 30-day window, approved copy, reporting, and
+          order confirms the placements, the 30-day window, approved copy, reporting, and
           cancellation and refund terms before invoicing.
         </p>
         <p className="mt-2 text-sm text-ink-muted">
-          Both placements end on the agreed date. Sponsorship is labeled and has no effect on
+          Every placement ends on the agreed date. Sponsorship is labeled and has no effect on
           editorial ranking or trust badges.
         </p>
       </section>
@@ -231,7 +241,7 @@ function AdvertisePage() {
         .
       </p>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <form onSubmit={submitLead} className="rounded-xl border border-border bg-surface p-6">
           <div className="eyebrow">Get in touch</div>
           <p className="mt-2 text-sm text-ink-muted">

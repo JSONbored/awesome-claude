@@ -81,7 +81,7 @@ function LegalPage() {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
       <Breadcrumbs home items={[{ label: "Legal" }]} />
-      <div className="mt-4 grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <div className="eyebrow">Legal</div>
           <h1 className="mt-2 h-display-2 text-ink text-balance">Plain-English legal</h1>

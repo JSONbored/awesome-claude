@@ -316,7 +316,7 @@ function QualityPage() {
         ))}
       </div>
 
-      <section className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <h2 className="h-display-2 text-ink text-balance">Recent quality events</h2>
           <p className="mt-2 text-sm text-ink-muted">

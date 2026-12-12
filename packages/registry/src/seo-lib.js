@@ -302,7 +302,92 @@ const JOB_COUNTRIES = {
   canada: ["CA", "Canada"],
   france: ["FR", "France"],
   india: ["IN", "India"],
+  usa: ["US", "United States"],
+  "south korea": ["KR", "South Korea"],
+  korea: ["KR", "South Korea"],
+  japan: ["JP", "Japan"],
+  australia: ["AU", "Australia"],
+  brazil: ["BR", "Brazil"],
+  singapore: ["SG", "Singapore"],
+  ireland: ["IE", "Ireland"],
+  germany: ["DE", "Germany"],
+  netherlands: ["NL", "Netherlands"],
+  sweden: ["SE", "Sweden"],
+  switzerland: ["CH", "Switzerland"],
+  spain: ["ES", "Spain"],
+  poland: ["PL", "Poland"],
+  mexico: ["MX", "Mexico"],
+  "saudi arabia": ["SA", "Saudi Arabia"],
+  "united arab emirates": ["AE", "United Arab Emirates"],
+  uae: ["AE", "United Arab Emirates"],
+  israel: ["IL", "Israel"],
+  italy: ["IT", "Italy"],
+  portugal: ["PT", "Portugal"],
+  czechia: ["CZ", "Czechia"],
+  hungary: ["HU", "Hungary"],
+  croatia: ["HR", "Croatia"],
+  denmark: ["DK", "Denmark"],
+  norway: ["NO", "Norway"],
+  finland: ["FI", "Finland"],
+  belgium: ["BE", "Belgium"],
+  austria: ["AT", "Austria"],
+  "new zealand": ["NZ", "New Zealand"],
 };
+
+// Well-known hiring cities an ATS often lists by name alone ("San Francisco",
+// "London", "sf"). Only unambiguous metro names: anything else still needs a
+// region or country to earn a JobPosting location.
+const JOB_CITIES = {
+  "san francisco": ["San Francisco", "CA", "US"],
+  sf: ["San Francisco", "CA", "US"],
+  "san francisco bay area": ["San Francisco", "CA", "US"],
+  "new york": ["New York", "NY", "US"],
+  "new york city": ["New York", "NY", "US"],
+  nyc: ["New York", "NY", "US"],
+  seattle: ["Seattle", "WA", "US"],
+  boston: ["Boston", "MA", "US"],
+  austin: ["Austin", "TX", "US"],
+  "los angeles": ["Los Angeles", "CA", "US"],
+  london: ["London", undefined, "GB"],
+  dublin: ["Dublin", undefined, "IE"],
+  paris: ["Paris", undefined, "FR"],
+  berlin: ["Berlin", undefined, "DE"],
+  amsterdam: ["Amsterdam", undefined, "NL"],
+  stockholm: ["Stockholm", undefined, "SE"],
+  zurich: ["Zurich", undefined, "CH"],
+  toronto: ["Toronto", "ON", "CA"],
+  montreal: ["Montreal", "QC", "CA"],
+  tokyo: ["Tokyo", undefined, "JP"],
+  seoul: ["Seoul", undefined, "KR"],
+  singapore: ["Singapore", undefined, "SG"],
+  sydney: ["Sydney", "NSW", "AU"],
+  "sao paulo": ["São Paulo", undefined, "BR"],
+  "são paulo": ["São Paulo", undefined, "BR"],
+  bangalore: ["Bengaluru", undefined, "IN"],
+  bengaluru: ["Bengaluru", undefined, "IN"],
+  hyderabad: ["Hyderabad", undefined, "IN"],
+  riyadh: ["Riyadh", undefined, "SA"],
+};
+
+function jobCityPlace(name) {
+  const known =
+    JOB_CITIES[
+      String(name || "")
+        .trim()
+        .toLowerCase()
+    ];
+  if (!known) return null;
+  const [city, region, country] = known;
+  return {
+    "@type": "Place",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: city,
+      addressRegion: region,
+      addressCountry: country,
+    },
+  };
+}
 
 const US_JOB_REGIONS = new Set(
   "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
@@ -312,12 +397,40 @@ const US_JOB_REGIONS = new Set(
 
 function jobPostingLocations(location) {
   return String(location || "")
+    .replace(/^\s*hybrid\s*[-–:]\s*/i, "")
     .replace(/\s*\((?:on[- ]site|hybrid|office attendance required)\)\s*$/i, "")
-    .split(/\s+\/\s+|\s*;\s*/)
-    .flatMap((place) => {
-      const [city, region, country, ...extra] = place
-        .split(",")
-        .map((part) => part.trim());
+    .split(/\s+\/\s+|\s*;\s*|\s+\|\s+/)
+    .flatMap((rawPlace) => {
+      const place = rawPlace
+        .replace(
+          /\s*\((?:on[- ]site|hybrid|office attendance required)\)\s*$/i,
+          "",
+        )
+        .replace(/\s+office$/i, "")
+        .trim();
+      const parts = place.split(",").map((part) => part.trim());
+      const [city, region, country, ...extra] = parts;
+      // A bare well-known city ("London", "sf"), or a list of them
+      // ("San Francisco, New York City"), maps through JOB_CITIES.
+      if (parts.length === 1) {
+        const known = jobCityPlace(city);
+        if (known) return [known];
+        const named = JOB_COUNTRIES[city.toLowerCase()];
+        return named && Object.hasOwn(JOB_COUNTRIES, city.toLowerCase())
+          ? [
+              {
+                "@type": "Place",
+                address: { "@type": "PostalAddress", addressCountry: named[0] },
+              },
+            ]
+          : [];
+      }
+      const cityPlaces = parts.map(jobCityPlace);
+      const regionKnown =
+        US_JOB_REGIONS.has(region) ||
+        Object.hasOwn(JOB_COUNTRIES, String(country || region).toLowerCase()) ||
+        (country && /^[A-Z]{2}$/.test(country));
+      if (!regionKnown && cityPlaces.every(Boolean)) return cityPlaces;
       if (!city || !region || extra.length) return [];
       const explicitCountry = country || region;
       const namedCountry = Object.hasOwn(
@@ -347,14 +460,27 @@ function jobPostingLocations(location) {
 }
 
 function jobApplicantLocations(location) {
-  const country = String(location || "")
-    .trim()
-    .replace(/^remote\s*\((.+)\)$/i, "$1")
-    .replace(/^(?:US|UK)\s*\((.+)\)$/i, "$1")
-    .toLowerCase();
-  return Object.hasOwn(JOB_COUNTRIES, country)
-    ? { "@type": "Country", name: JOB_COUNTRIES[country][1] }
-    : undefined;
+  // Remote eligibility is only ever an explicitly named country ("US",
+  // "Remote - Brazil", "Remote (US)"); an office city is never read as one.
+  const names = String(location || "")
+    .split(/\s*;\s*|\s+\/\s+/)
+    .map((part) =>
+      part
+        .trim()
+        .replace(/^remote\s*\((.+)\)$/i, "$1")
+        .replace(/^remote\s*[-–,:]\s*(.+)$/i, "$1")
+        .replace(/^(?:US|UK)\s*\((.+)\)$/i, "$1")
+        .toLowerCase(),
+    );
+  const countries = [];
+  for (const name of names) {
+    if (!Object.hasOwn(JOB_COUNTRIES, name)) continue;
+    const country = { "@type": "Country", name: JOB_COUNTRIES[name][1] };
+    if (!countries.some((item) => item.name === country.name))
+      countries.push(country);
+  }
+  if (!countries.length) return undefined;
+  return countries.length === 1 ? countries[0] : countries;
 }
 
 const JOB_EMPLOYMENT_TYPES = new Set([

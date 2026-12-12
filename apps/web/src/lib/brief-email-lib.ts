@@ -175,6 +175,27 @@ export function pickRowHtml(item: BriefStoryItem, index: number, link: Linker): 
     </tr>`;
 }
 
+// Invisible filler after the preheader so inbox previews stop at it instead of
+// pulling in the header and first headline.
+const PREHEADER_PAD = "&#847;&zwnj;&nbsp;".repeat(40);
+
+/**
+ * The inbox preview line: the editor's note when there is one, else a short
+ * summary written for the preview (pick of the week, what else is new, picks
+ * and roles), never the intro cut off mid-sentence.
+ */
+export function briefPreheader(story: BriefStory, note = "", intro = ""): string {
+  const trimmedNote = note.trim();
+  if (trimmedNote) return truncate(trimmedNote, 110);
+  if (!story.lead) return truncate(intro, 110);
+  const parts = [`Pick of the week: ${story.lead.title}`];
+  const moreNew = story.newCount - 1;
+  if (moreNew > 0) parts.push(`${moreNew} more new`);
+  if (story.picks.length) parts.push(`${story.picks.length} picks to check`);
+  if (story.jobs.length) parts.push(`${story.jobs.length} open roles`);
+  return truncate(parts.join(" · "), 110);
+}
+
 /** One quiet, labelled block for the issue's sponsor; the link carries rel="sponsored". */
 export function sponsorHtml(sponsor: SponsorCreative): string {
   const href = escapeHtml(sponsor.href);
@@ -320,15 +341,15 @@ export function buildBriefEmail(options: {
       </td></tr>
     </table>`;
 
-  const preheader = truncate(note || intro, 140);
+  const preheader = briefPreheader(story, note, intro);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background:${PAPER};font-family:${SANS};color:${INK};">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${PAPER};">${escapeHtml(preheader)}</div>
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${PAPER};">${escapeHtml(preheader)}${PREHEADER_PAD}</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER};"><tr><td align="center" style="padding:20px 12px 32px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
         <tr><td style="background:${INK};border-radius:14px 14px 0 0;padding:16px 22px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
             <td style="font-family:${DISPLAY};font-size:16px;font-weight:700;color:${CITRON};">HeyClaude <span style="color:#a39e93;font-weight:500;">/ Weekly Brief</span></td>
-            <td align="right" style="font-family:${MONO};font-size:12px;color:#d6d3c9;">${escapeHtml(issueLabel)}</td>
+            <td align="right" style="font-family:${MONO};font-size:12px;color:#d6d3c9;">${escapeHtml(issueLabel)}${readOnline ? ` &middot; <a href="${escapeHtml(readOnline)}" style="color:#d6d3c9;text-decoration:underline;">Read online</a>` : ""}</td>
           </tr></table>
         </td></tr>
         <tr><td style="background:${PAPER};padding:24px 4px 0;">
@@ -346,6 +367,7 @@ export function buildBriefEmail(options: {
           ${emptyBlock}
           ${ctaBlock}
           <p style="margin:26px 0 0;font-size:12px;line-height:1.6;color:${INK_SUBTLE};">Every entry links its source and discloses its safety and privacy notes on <a href="${escapeHtml(link("/"))}" style="color:${INK_MUTED};">heyclau.de</a>. Directory picks are editorial: no one pays to be included.${story.sponsor ? " The block marked Sponsored is a paid placement." : ""}${readOnline ? ` <a href="${escapeHtml(readOnline)}" style="color:${INK_MUTED};">Read this issue online</a>.` : ""}</p>
+          <p style="margin:8px 0 0;font-size:12px;color:${INK_SUBTLE};">Forwarded this? <a href="${escapeHtml(link("/brief"))}" style="color:${INK_MUTED};">Get the Weekly Brief free</a>, one email every Sunday.</p>
           ${unsubscribeUrl ? `<p style="margin:8px 0 0;font-size:12px;color:${INK_SUBTLE};">You get this because you subscribed at heyclau.de. One email a week. <a href="${unsubscribeUrl}" style="color:${INK_MUTED};">Unsubscribe</a></p>` : ""}
         </td></tr>
       </table>
@@ -393,6 +415,7 @@ export function buildBriefEmail(options: {
     `Claude jobs: ${link("/jobs")}`,
   );
   if (readOnline) lines.push(`Read this issue online: ${readOnline}`);
+  lines.push("", `Forwarded this? Get the Weekly Brief free: ${link("/brief")}`);
   if (unsubscribeUrl) lines.push("", `Unsubscribe: ${unsubscribeUrl}`);
   const text = `${lines.join("\n")}\n`;
 
