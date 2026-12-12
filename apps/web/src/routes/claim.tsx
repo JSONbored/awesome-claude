@@ -286,7 +286,7 @@ function ClaimPage() {
       </p>
 
       <form
-        className="mt-10 grid gap-6 lg:grid-cols-[1fr_320px]"
+        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]"
         onSubmit={(e) => {
           e.preventDefault();
           void submitClaim();

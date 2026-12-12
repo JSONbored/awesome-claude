@@ -107,7 +107,7 @@ function BriefPage() {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
       <Breadcrumbs home items={[{ label: "Weekly Brief" }]} />
-      <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <div className="eyebrow flex items-center gap-1.5">
             <Calendar className="h-3 w-3" /> Weekly Brief

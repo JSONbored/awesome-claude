@@ -4,6 +4,7 @@ import {
   FRESH_CARDS,
   MONTHS,
   absolute,
+  briefPreheader,
   briefSubject,
   buildBriefEmail,
   categoryLabel,
@@ -247,7 +248,49 @@ describe("buildBriefEmail", () => {
     });
     expect(email.html).toContain("From the editor");
     expect(email.html).toContain("Hello &lt;readers&gt;");
-    expect(email.html).toMatch(/display:none[^>]*>Hello &lt;readers&gt;</);
+    expect(email.html).toMatch(/display:none[^>]*>Hello &lt;readers&gt;&#847;/);
+  });
+
+  it("summarises the issue in the preheader without an editor note", () => {
+    const story = buildBriefStory(payload);
+    const preheader = briefPreheader(story);
+    expect(preheader.startsWith("Pick of the week: New 0 · ")).toBe(true);
+    expect(preheader).toContain("more new");
+    expect(preheader.length).toBeLessThanOrEqual(110);
+    expect(briefPreheader(story, "  A note  ")).toBe("A note");
+    const email = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+    });
+    expect(email.html).toMatch(/display:none[^>]*>Pick of the week: New 0 · /);
+    expect(email.html).toContain("&#847;&zwnj;&nbsp;");
+  });
+
+  it("links the archive copy and invites forwarded readers to subscribe", () => {
+    const numbered = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+      number: 30,
+    });
+    expect(numbered.html).toMatch(
+      /href="https:\/\/heyclau\.de\/brief\/30\?[^"]*"[^>]*>Read online</,
+    );
+    expect(numbered.text).toContain(
+      "Read this issue online: https://heyclau.de/brief/30?",
+    );
+    expect(numbered.html).toContain("Forwarded this?");
+    expect(numbered.text).toMatch(
+      /Forwarded this\? Get the Weekly Brief free: https:\/\/heyclau\.de\/brief\?/,
+    );
+    const unnumbered = buildBriefEmail({
+      brief: payload,
+      siteUrl,
+      dateLabel: "2026-12-09",
+    });
+    expect(unnumbered.html).not.toContain(">Read online<");
+    expect(unnumbered.text).not.toContain("Read this issue online");
   });
 
   const sponsor = {

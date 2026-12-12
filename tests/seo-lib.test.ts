@@ -532,6 +532,112 @@ describe("buildJobPostingJsonLd", () => {
   });
 });
 
+describe("buildJobPostingJsonLd locations from employer job boards", () => {
+  const place = (doc: Record<string, unknown> | null) =>
+    (doc?.jobLocation as { address: Record<string, string> } | undefined)
+      ?.address;
+
+  it("maps a bare well-known city to its locality, region and country", () => {
+    expect(
+      place(buildJobPostingJsonLd(validJob({ location: "San Francisco" }))),
+    ).toMatchObject({
+      addressLocality: "San Francisco",
+      addressRegion: "CA",
+      addressCountry: "US",
+    });
+    expect(
+      place(buildJobPostingJsonLd(validJob({ location: "sf" }))),
+    ).toMatchObject({
+      addressCountry: "US",
+    });
+    expect(
+      place(buildJobPostingJsonLd(validJob({ location: "London Office" }))),
+    ).toMatchObject({
+      addressLocality: "London",
+      addressCountry: "GB",
+    });
+    expect(
+      place(buildJobPostingJsonLd(validJob({ location: "Stockholm" }))),
+    ).toMatchObject({
+      addressCountry: "SE",
+    });
+  });
+
+  it("reads named countries, pipes and hybrid prefixes", () => {
+    expect(
+      place(
+        buildJobPostingJsonLd(validJob({ location: "Seoul, South Korea" })),
+      ),
+    ).toMatchObject({
+      addressLocality: "Seoul",
+      addressCountry: "KR",
+    });
+    expect(
+      place(
+        buildJobPostingJsonLd(
+          validJob({ location: "New York, New York, USA" }),
+        ),
+      ),
+    ).toMatchObject({ addressRegion: "New York", addressCountry: "US" });
+    expect(
+      place(buildJobPostingJsonLd(validJob({ location: "South Korea" }))),
+    ).toEqual({
+      "@type": "PostalAddress",
+      addressCountry: "KR",
+    });
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "San Francisco, CA | New York City, NY" }),
+      )?.jobLocation,
+    ).toHaveLength(2);
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "Hybrid - San Francisco, New York City" }),
+      )?.jobLocation,
+    ).toMatchObject([
+      { address: { addressLocality: "San Francisco", addressCountry: "US" } },
+      { address: { addressLocality: "New York", addressCountry: "US" } },
+    ]);
+  });
+
+  it("still refuses places it cannot resolve", () => {
+    expect(
+      buildJobPostingJsonLd(validJob({ location: "In-Office" })),
+    ).toBeNull();
+    expect(buildJobPostingJsonLd(validJob({ location: "Hybrid" }))).toBeNull();
+    expect(
+      buildJobPostingJsonLd(validJob({ location: "Springfield" })),
+    ).toBeNull();
+  });
+
+  it("reads remote eligibility only from an explicitly named country", () => {
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "Remote - US", isRemote: true }),
+      )?.applicantLocationRequirements,
+    ).toEqual({ "@type": "Country", name: "United States" });
+    expect(
+      buildJobPostingJsonLd(
+        validJob({
+          location: "Remote - Brazil; Sao Paulo, Brazil",
+          isRemote: true,
+        }),
+      )?.applicantLocationRequirements,
+    ).toEqual({ "@type": "Country", name: "Brazil" });
+    // An office city is not a remote-eligibility claim.
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "San Francisco", isRemote: true }),
+      ),
+    ).toBeNull();
+    expect(
+      buildJobPostingJsonLd(
+        validJob({ location: "Remote - EU", isRemote: true }),
+      ),
+    ).toBeNull();
+  });
+});
+
 describe("buildEntryJsonLdSnapshot", () => {
   it("assembles breadcrumb, webpage, and entry documents", () => {
     const snapshot = buildEntryJsonLdSnapshot({
