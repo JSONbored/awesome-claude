@@ -22,6 +22,8 @@ import type { resolveEntryPageCards } from "@/data/entry-page-cards";
 import { getEntryRedirectTarget } from "@/lib/entry-redirects";
 import { entryRef } from "@/lib/entry-identity";
 import { LinkedEntryAuthor } from "@/components/linked-entry-author";
+import { EntrySponsorLabel, EntrySponsorNotice } from "@/components/entry-sponsor";
+import { useEntrySponsor } from "@/lib/sponsor-placement";
 import {
   CategoryPill,
   PlatformChip,
@@ -337,6 +339,7 @@ function Dossier() {
     hasFeaturedLinks,
     showDossierCompareSection,
   } = compareUi;
+  const sponsor = useEntrySponsor(entry.category, entry.slug);
   const recents = useRecents();
   useEffect(() => {
     recents.pushEntry({ category: entry.category, slug: entry.slug, title: entry.title });
@@ -729,13 +732,22 @@ function Dossier() {
             />
           </div>
 
-          <div className="mt-4 flex min-w-0 items-start gap-4">
+          <div
+            className={cn(
+              "mt-4 flex min-w-0 items-start gap-4",
+              sponsor && "-mx-3 rounded-xl bg-accent/5 px-3 py-2",
+            )}
+          >
             <EntryBrandMark entry={entry} size="lg" priority className="mt-1" />
-            <h1 className="min-w-0 flex-1 h-display-1 text-ink text-balance">{entry.title}</h1>
+            <div className="min-w-0 flex-1">
+              {sponsor ? <EntrySponsorLabel /> : null}
+              <h1 className="h-display-1 text-ink text-balance">{entry.title}</h1>
+            </div>
           </div>
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             {entry.description}
           </p>
+          {sponsor ? <EntrySponsorNotice sponsor={sponsor} /> : null}
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
             <LinkedEntryAuthor entry={entry} links={attribution} />
             <span>·</span>

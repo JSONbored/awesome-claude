@@ -10,8 +10,11 @@ import {
   saveBriefPreviewReceipt,
 } from "@/lib/brief-issues.server";
 import { buildBriefEmail } from "@/lib/brief-email";
+import { nextSendSlot } from "@/lib/brief-schedule";
 import { signBriefApproveToken } from "@/lib/brief-token.server";
 import { getEnvString } from "@/lib/cloudflare-env.server";
+import { getSiteDb } from "@/lib/db";
+import { loadMcpSponsor, sponsorSnapshot } from "@/lib/mcp-sponsor-lib";
 import {
   createResendBroadcast,
   getResendBroadcastStatus,
@@ -54,8 +57,20 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
     exp: generated + APPROVE_TOKEN_TTL_MS,
   });
   const approveUrl = `${siteConfig.url}/brief/approve?token=${encodeURIComponent(token)}`;
+  // Show the sponsor booked for the next send slot, which approval stores with the issue.
+  // A failed lookup must not stop the preview (and so the approval link); the
+  // preview then shows no block, and approval reads the booking again.
+  const db = getSiteDb();
+  let sponsor = null;
+  if (db) {
+    try {
+      sponsor = sponsorSnapshot(await loadMcpSponsor(db, new Date(nextSendSlot(new Date(now)))));
+    } catch {
+      console.warn("[brief-preview] sponsor lookup failed", { number: draft.number });
+    }
+  }
   const { subject, html, text } = buildBriefEmail({
-    brief: draft.payload,
+    brief: { ...draft.payload, sponsor },
     siteUrl: siteConfig.url,
     dateLabel: draft.period_through,
     approveUrl,

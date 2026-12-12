@@ -24,6 +24,7 @@ const loadBriefIssue = createServerFn({ method: "GET" })
       summary?: { totalEntries?: number };
       note?: string;
       sections?: BriefSectionsData;
+      sponsor?: unknown;
     };
     const story = buildBriefStory(payload);
     return {
@@ -34,6 +35,7 @@ const loadBriefIssue = createServerFn({ method: "GET" })
       theme: briefStoryIntro(story),
       note: typeof payload.note === "string" ? payload.note : "",
       sections: payload.sections ?? {},
+      sponsor: story.sponsor,
     };
   });
 
@@ -132,7 +134,11 @@ function BriefIssuePage() {
         </div>
       ) : null}
       <div className="mt-8">
-        <BriefSections sections={issue.found ? issue.sections : {}} issueNumber={issue.number} />
+        <BriefSections
+          sections={issue.found ? issue.sections : {}}
+          sponsor={issue.found ? issue.sponsor : null}
+          issueNumber={issue.number}
+        />
       </div>
     </div>
   );
