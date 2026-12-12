@@ -6761,6 +6761,8 @@ paths:
                       - object
                       - "null"
                     properties:
+                      target:
+                        type: string
                       campaign:
                         type: string
                         pattern: ^[a-z0-9-]+$
@@ -6774,6 +6776,7 @@ paths:
                         type: string
                         format: date-time
                     required:
+                      - target
                       - campaign
                       - name
                       - description

@@ -1261,6 +1261,7 @@ export const apiRouteDefinitions = {
       serverTime: z.number().int(),
       sponsor: z
         .object({
+          target: z.string(),
           campaign: safeSlugSchema,
           name: z.string(),
           description: z.string(),

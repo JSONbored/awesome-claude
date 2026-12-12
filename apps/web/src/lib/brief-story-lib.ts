@@ -9,6 +9,8 @@
  * state: the same payload always yields the same model.
  */
 
+import { parseSponsorSnapshot, type SponsorCreative } from "@/lib/mcp-sponsor-lib";
+
 export type BriefStoryItem = {
   key: string;
   title: string;
@@ -41,6 +43,8 @@ export type BriefStoryPayloadItem = {
 export type BriefStoryPayload = {
   summary?: { totalEntries?: number };
   sections?: Record<string, BriefStoryPayloadItem[] | undefined>;
+  /** The sponsor booked for the issue's send time, stored when the issue is approved. */
+  sponsor?: unknown;
 };
 
 export type BriefStory = {
@@ -50,6 +54,8 @@ export type BriefStory = {
   /** Recent source-backed picks and clear installs not already shown above, newest first. */
   picks: BriefStoryItem[];
   jobs: BriefStoryItem[];
+  /** One labelled sponsor block, shown after the pick of the week; null when no booking covered the issue. */
+  sponsor: SponsorCreative | null;
   newCount: number;
   totalEntries: number;
   /** A concrete headline naming what shipped, for the h1 and subject line. */
@@ -201,6 +207,7 @@ export function buildBriefStory(payload: BriefStoryPayload | null | undefined): 
     fresh,
     picks,
     jobs,
+    sponsor: parseSponsorSnapshot(payload?.sponsor),
     newCount: newEntries.length,
     totalEntries:
       typeof total === "number" && Number.isFinite(total) ? Math.max(0, Math.trunc(total)) : 0,
