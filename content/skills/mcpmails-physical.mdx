@@ -1,0 +1,122 @@
+---
+title: MCPMails Physical Mail
+slug: mcpmails-physical
+category: skills
+description: >-
+  MIT-licensed Agent Skill suite (mcpmails-physical, mcpmails-hyper-abm,
+  mcpmails-bespoke-negotiator) and Streamable HTTP MCP server for sending real
+  physical USPS mail (photo postcards, First-Class letters, Certified Mail with
+  Electronic Return Receipt, MICR checks, bulk CSV, EDDM) and managed email.
+cardDescription: >-
+  Design, proof, and send real physical USPS postcards, letters, Certified Mail,
+  checks, and EDDM drops from Claude Code via Streamable HTTP MCP.
+seoTitle: MCPMails Physical Mail Agent Skill for Claude Code and Codex
+seoDescription: >-
+  Install the MCPMails Agent Skill for Claude Code and Codex to quote USPS
+  routes, proof designs, and mail physical postcards, letters, Certified Mail,
+  checks, and EDDM campaigns over Streamable HTTP MCP.
+author: FlicLabs
+authorProfileUrl: "https://github.com/FlicLabs"
+submittedBy: theguysaccount
+submittedByUrl: "https://github.com/theguysaccount"
+dateAdded: "2026-12-12"
+submittedAt: "2026-12-12"
+repoUrl: "https://github.com/FlicLabs/mcpmails-mcp"
+documentationUrl: "https://mcpmails.com/docs"
+downloadUrl: "https://github.com/FlicLabs/mcpmails-mcp/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add FlicLabs/mcpmails-mcp"
+usageSnippet: >-
+  Install the skills with npx skills add FlicLabs/mcpmails-mcp and connect the
+  Streamable HTTP MCP server (claude mcp add --transport http mcpmails
+  https://mcpmails.com/mcp), then ask Claude to quote USPS carrier routes,
+  preview a 6x9 postcard proof, or send USPS Certified Mail with Return Receipt.
+copySnippet: |-
+  npx skills add FlicLabs/mcpmails-mcp
+
+  # Connect the remote Streamable HTTP MCP endpoint:
+  claude mcp add --transport http mcpmails https://mcpmails.com/mcp
+skillType: general
+skillLevel: foundational
+verificationStatus: validated
+verifiedAt: "2026-12-12"
+retrievalSources:
+  - "https://github.com/FlicLabs/mcpmails-mcp"
+  - "https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/README.md"
+  - "https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/skills/mcpmails-physical/SKILL.md"
+  - "https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+  - Cursor
+prerequisites:
+  - "Claude Code, Codex, Cursor, or another SKILL.md-compatible agent."
+  - "Streamable HTTP MCP connection to https://mcpmails.com/mcp (keyless for quotes, USPS carrier routes, and $5 agent vouchers; Bearer key, Stripe Checkout, or HTTP x402 Base USDC for live physical mail)."
+safetyNotes:
+  - "Read-only USPS pricing quotes, address checks, and EDDM carrier-route lookups require no credentials and incur no charges."
+  - "Live physical mail dispatches spend real money and transmit recipient addresses to USPS print/mail carriers; agents should verify proofs and obtain explicit user approval before triggering paid sends."
+  - "Repository contains only Markdown skills and JSON manifests with no local executable binaries or scripts."
+privacyNotes:
+  - "Recipient names, postal addresses, and mailpiece HTML/PDF payloads are sent to https://mcpmails.com/mcp when creating proofs or mailing live pieces."
+  - "Privacy policy: https://mcpmails.com/privacy."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - mcp-server
+  - physical-mail
+  - direct-mail
+keywords:
+  - MCPMails agent skill
+  - USPS physical mail MCP
+  - Certified Mail AI agent
+  - direct mail ABM skill
+  - EDDM carrier routes MCP
+  - x402 physical mail
+readingTime: 3
+difficultyScore: 25
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# MCPMails Physical Mail
+
+`FlicLabs/mcpmails-mcp` is an MIT-licensed Agent Skill suite and remote
+Streamable HTTP MCP plugin (`https://mcpmails.com/mcp`) for Claude Code, Codex,
+Cursor, and other `SKILL.md` hosts. It bridges digital agents into real USPS
+physical mail and managed custom-domain email.
+
+- **`mcpmails-physical`:** Quote, CASS-verify, proof, and send real USPS 4x6 and
+  6x9 photo postcards, First-Class and legal letters, USPS Certified Mail with
+  Electronic Return Receipt, MICR checks, bulk CSV mailings, and EDDM street
+  saturation drops.
+- **`mcpmails-hyper-abm`:** Run 1-to-1 physical direct-mail ABM campaigns with
+  bespoke company artwork, per-recipient tracked QR landing pages
+  (`/p/<slug>`), and real-time scan notifications for timely email follow-up.
+- **`mcpmails-bespoke-negotiator`:** Scope and run multi-vendor RFQs for custom
+  CNC/NFC keychains, executive swag kits, custom CPG packaging, and local
+  guerrilla activations.
+- **Payment rails:** Read-only quotes and USPS carrier-route lookups require no
+  API key; live mailpieces settle per piece via Stripe Checkout, HTTP x402 Base
+  Mainnet USDC (`https://mcpmails.com/api/physical/x402/pay`), or zero-signup
+  `$5` agent vouchers.
+
+## Knowledge Freshness
+
+Verified against `FlicLabs/mcpmails-mcp` commit `919b583` (v1.5.0). Prefer the
+live `skills/mcpmails-physical/SKILL.md` and `https://mcpmails.com/docs` for
+current postage pricing and tool schemas.
+
+## Retrieval Sources
+
+Verified from `FlicLabs/mcpmails-mcp` on **2026-12-12**:
+
+- https://github.com/FlicLabs/mcpmails-mcp
+- https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/README.md
+- https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/skills/mcpmails-physical/SKILL.md
+- https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/.claude-plugin/plugin.json
+- https://raw.githubusercontent.com/FlicLabs/mcpmails-mcp/main/LICENSE
