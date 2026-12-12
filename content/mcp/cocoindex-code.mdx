@@ -29,7 +29,7 @@ packageUrl: "https://pypi.org/project/cocoindex-code/"
 sourceUrls:
   - "https://github.com/cocoindex-io/cocoindex-code"
   - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/README.md"
-  - "https://github.com/cocoindex-io/cocoindex-code/blob/main/llms-install.md"
+  - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/llms-install.md"
   - "https://pypi.org/project/cocoindex-code/"
 retrievalSources:
   - "https://github.com/cocoindex-io/cocoindex-code"
@@ -37,12 +37,12 @@ retrievalSources:
   - "https://github.com/cocoindex-io/cocoindex-code/blob/v0.2.44/LICENSE"
   - "https://pypi.org/project/cocoindex-code/"
 installable: true
-installCommand: uv tool install --upgrade 'cocoindex-code[full]'
+installCommand: uv tool install 'cocoindex-code[full]==0.2.44'
 usageSnippet: >-
   Run ccc init and ccc index in the repository, add the server with claude mcp
   add cocoindex-code -- ccc mcp, then ask Claude to find code by what it does.
 copySnippet: |-
-  uv tool install --upgrade 'cocoindex-code[full]'
+  uv tool install 'cocoindex-code[full]==0.2.44'
   cd /path/to/your/repository
   ccc init
   ccc index
@@ -60,7 +60,7 @@ estimatedSetupTime: 10 minutes
 difficulty: beginner
 prerequisites:
   - "Python 3.11 or newer, and uv or pipx to install the ccc command."
-  - "The full extra adds about 1 GB of dependencies for local embeddings. Without it (uv tool install --upgrade cocoindex-code), ccc needs a LiteLLM cloud embedding model and that provider's API key."
+  - "The full extra adds about 1 GB of dependencies for local embeddings. Without it (uv tool install cocoindex-code==0.2.44), ccc needs a LiteLLM cloud embedding model and that provider's API key."
   - "ccc mcp finds the project from its working directory, so start it inside a repository set up with ccc init. For a client that cannot set the working directory, the cocoindex-code serve command reads the repository from COCOINDEX_CODE_ROOT_PATH."
 safetyNotes:
   - "The MCP server exposes one tool, search. It updates the index in the background when it starts and before each search by default (refresh_index): this reads the repository's files and writes the local index, never the source files."
@@ -83,9 +83,9 @@ tags:
 
 ## Setup
 
-Install the command with `uv tool install --upgrade 'cocoindex-code[full]'` (or `pipx install 'cocoindex-code[full]'`). In the repository to search, run `ccc init`, then `ccc index` once; later runs are incremental. The first `ccc init` on a machine chooses the embedding model, and the full install defaults to a local one. [Get started](https://github.com/cocoindex-io/cocoindex-code#get-started)
+Install the command with `uv tool install 'cocoindex-code[full]==0.2.44'` (or `pipx install 'cocoindex-code[full]'`). In the repository to search, run `ccc init`, then `ccc index` once; later runs are incremental. The first `ccc init` on a machine chooses the embedding model, and the full install defaults to a local one. [Get started](https://github.com/cocoindex-io/cocoindex-code#get-started)
 
-Add the server to Claude Code with `claude mcp add cocoindex-code -- ccc mcp`, or use the configuration above in a client that starts the server inside the repository. In Claude Code the project also ships a plugin with the ccc skill: `/plugin marketplace add cocoindex-io/cocoindex-code`, then `/plugin install cocoindex-code@cocoindex-code`. [MCP server](https://github.com/cocoindex-io/cocoindex-code#mcp-server)
+Add the server to Claude Code with `claude mcp add cocoindex-code -- ccc mcp`, or use the configuration above in a client that starts the server inside the repository. In Claude Code the project also ships a plugin with the ccc skill, the `ccc mcp` server, and hooks that run `ccc index` at session start and after every Edit or Write in an initialized repository: `/plugin marketplace add cocoindex-io/cocoindex-code`, then `/plugin install cocoindex-code@cocoindex-code`. [MCP server](https://github.com/cocoindex-io/cocoindex-code#mcp-server)
 
 ## Tool
 
