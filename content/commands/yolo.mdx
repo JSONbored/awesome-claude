@@ -18,13 +18,14 @@ dateAdded: "2026-12-12"
 documentationUrl: "https://decision.land/pr/"
 repoUrl: "https://github.com/huytieu/decision-model-leaderboard"
 installable: true
-installCommand: "/plugin marketplace add huytieu/decision-model-leaderboard && /plugin install yolo-merge@decision-model-leaderboard"
+installCommand: "claude plugin marketplace add huytieu/decision-model-leaderboard && claude plugin install yolo-merge@decision-model-leaderboard"
 commandSyntax: "/yolo [base-branch]"
 usageSnippet: "/yolo main"
 copySnippet: "/yolo [base-branch]"
 prerequisites:
   - "A git repository with a branch that differs from its base branch (main or master by default)."
 safetyNotes:
+  - "The verdict is a model estimate of merge risk and does not replace a code review. The command never merges anything."
   - "Runs git read commands (merge-base, diff, log) on the local repository; it does not commit, push or merge."
   - "On NO YOLO it runs /security-review or /code-review on the flagged lines, and when tests look missing it proposes a test for you to accept."
   - "It can offer to create a .yolo-merge.md rules file at the repo root from the commit history; it writes that file only if you agree."
@@ -79,7 +80,3 @@ The `/yolo` command comes from the [yolo-merge](https://decision.land/pr/) plugi
 │ Tests needed  0.93
 ╰─ 6 files · 14 hunks
 ```
-
-## Also available
-
-The same check runs as a GitHub App on every pull request (summary comment, line notes and a check run) and as a CLI: `npx -y yolo-merge`. See [decision.land/pr](https://decision.land/pr/).
