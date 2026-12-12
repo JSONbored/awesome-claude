@@ -58,10 +58,17 @@ export async function sendFreshBriefDraftPreview(options: { now?: number } = {})
   });
   const approveUrl = `${siteConfig.url}/brief/approve?token=${encodeURIComponent(token)}`;
   // Show the sponsor booked for the next send slot, which approval stores with the issue.
+  // A failed lookup must not stop the preview (and so the approval link); the
+  // preview then shows no block, and approval reads the booking again.
   const db = getSiteDb();
-  const sponsor = db
-    ? sponsorSnapshot(await loadMcpSponsor(db, new Date(nextSendSlot(new Date(now)))))
-    : null;
+  let sponsor = null;
+  if (db) {
+    try {
+      sponsor = sponsorSnapshot(await loadMcpSponsor(db, new Date(nextSendSlot(new Date(now)))));
+    } catch {
+      console.warn("[brief-preview] sponsor lookup failed", { number: draft.number });
+    }
+  }
   const { subject, html, text } = buildBriefEmail({
     brief: { ...draft.payload, sponsor },
     siteUrl: siteConfig.url,

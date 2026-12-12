@@ -323,6 +323,25 @@ describe("Weekly Brief preview (Worker cron)", () => {
     });
   });
 
+  it("still sends the preview without a sponsor block when the sponsor lookup fails", async () => {
+    mocks.env = { ...SECRETS };
+    mocks.getLatestDraft.mockResolvedValue(draft("2026-11-27T14:00:43.974Z"));
+    mocks.siteDb = {
+      prepare: () => ({
+        bind: () => ({
+          all: async () => {
+            throw new Error("D1 unavailable");
+          },
+        }),
+      }),
+    };
+    await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
+      sent: true,
+    });
+    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsor).toBeNull();
+    expect(mocks.submitResendEmail).toHaveBeenCalledOnce();
+  });
+
   it("does nothing without its secrets or a draft", async () => {
     await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
       sent: false,
