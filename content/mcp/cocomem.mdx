@@ -36,13 +36,13 @@ retrievalSources:
   - "https://github.com/cocoindex-io/cocomem/blob/v0.1.4/LICENSE"
   - "https://pypi.org/project/cocomem/"
 installable: true
-installCommand: uv tool install cocomem
+installCommand: uv tool install cocomem==0.1.4
 usageSnippet: >-
   Run cocomem init once to build the index and start the background daemon,
   add the server with claude mcp add cocomem -- cocomem mcp, then ask Claude
   what was decided or changed in earlier sessions.
 copySnippet: |-
-  uv tool install cocomem
+  uv tool install cocomem==0.1.4
   cocomem init
   claude mcp add cocomem -- cocomem mcp
 configSnippet: |-
@@ -81,9 +81,9 @@ tags:
 
 ## Setup
 
-Install the command with `uv tool install cocomem` (or `pipx install cocomem`), then run `cocomem init`. It finds the agents' session folders, builds the index and starts the background daemon that keeps it current.
+Install the command with `uv tool install cocomem==0.1.4` (or `pipx install cocomem`), then run `cocomem init`. It finds the agents' session folders, builds the index and starts the background daemon that keeps it current.
 
-Add the MCP server to Claude Code with `claude mcp add cocomem -- cocomem mcp`, or put the configuration above in Claude Desktop's config file. Searches cover the project of the server's working directory unless the agent asks for all projects, so in a client that does not start the server inside a project, ask for all projects or name one. In Claude Code the project also ships a plugin with a skill and two hooks (a brief at session start, a pointer after compaction) that uses the CLI instead of MCP: `/plugin install cocomem --marketplace cocoindex-io/cocomem`. [Get started](https://github.com/cocoindex-io/cocomem#get-started)
+Add the MCP server to Claude Code with `claude mcp add cocomem -- cocomem mcp`, or put the configuration above in Claude Desktop's config file. Searches cover the project of the server's working directory unless the agent asks for all projects, so in a client that does not start the server inside a project, ask for all projects or name one. In Claude Code the project also ships a plugin with a skill and two hooks (a brief at session start, a pointer after compaction) that uses the CLI instead of MCP: `/plugin marketplace add cocoindex-io/cocomem`, then `/plugin install cocomem@cocomem`. [Get started](https://github.com/cocoindex-io/cocomem#get-started)
 
 ## Tools
 
