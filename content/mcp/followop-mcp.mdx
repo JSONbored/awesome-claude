@@ -50,6 +50,7 @@ prerequisites:
   - "A WhatsApp number with Brazilian country code 55. The number's owner types a pairing code on the phone, or completes Meta's sign-up for the official API."
   - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in, or one that can send a `fop_` API key as a Bearer header."
 safetyNotes:
+  - "`connect_whatsapp_lite` pairs a number with a pairing code through an unofficial WhatsApp API, not Meta's official API. WhatsApp does not support unofficial connections and may restrict or ban a number linked this way. `connect_whatsapp_official` connects through Meta's official API instead."
   - "`send_message`, `send_official_template`, `schedule_message` and `schedule_official_template` deliver WhatsApp messages to real leads. Show the text and the recipient to the account owner before approving a send."
   - "`enroll_lead_in_flow` and `set_followup_automation` start sequences that keep messaging a lead on a schedule until the lead replies or the sequence is cancelled."
   - "`create_official_template` registers a message template with Meta, and `connect_group` joins a WhatsApp group with the connected number."
@@ -61,6 +62,8 @@ privacyNotes:
   - "Read tools return lead names, phone numbers, emails, deal values, notes and WhatsApp conversation history, and that data enters the MCP client's model context."
   - "Meeting tools return summaries and analyses of Google Meet calls stored on a lead's card."
   - "Account data is stored by Followop. Messages are delivered over WhatsApp, so their content also reaches Meta and the recipient."
+  - "`configure_instance_webhook` creates a webhook URL on the instance for the payment gateway (such as Hotmart, Kiwify, Eduzz or Stripe) and for Followop capture forms. The gateway posts its purchase events to that URL, so the buyer data in each event reaches Followop."
+  - "Gateway events accepted: purchase approved, cart abandoned, purchase declined and payment pending (Pix or boleto generated). Each can cancel or replace the lead's follow-up sequences, and the first three can also send the lead a WhatsApp message you set. Purchase approved also marks the lead as won in the CRM."
   - "Changes an agent makes are recorded in the account's activity history under the credential's name."
   - "Do not put passwords, card numbers or government IDs into notes, lead fields or message text."
 tags:
