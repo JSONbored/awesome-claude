@@ -1,0 +1,102 @@
+---
+title: Revyl
+slug: revyl-mcp
+category: mcp
+description: >-
+  Remote MCP server for Revyl, which gives coding agents cloud iOS simulators, Android emulators, web browsers and macOS
+  computers. Claude can start a device session, tap and type through an app in plain-language steps, check the screen,
+  and run or save end-to-end tests through a hosted OAuth Streamable HTTP endpoint.
+cardDescription: >-
+  Let Claude run and check your app on cloud iOS simulators, Android emulators, browsers and Macs.
+seoTitle: Revyl MCP Server for Claude - Cloud iOS and Android Devices
+seoDescription: >-
+  Connect Claude to Revyl's hosted MCP server with OAuth to start cloud iOS, Android, web and macOS sessions, step
+  through an app, check the screen and run end-to-end tests.
+author: Revyl
+authorProfileUrl: "https://github.com/RevylAI"
+submittedBy: KayaanT
+submittedByUrl: "https://github.com/KayaanT"
+dateAdded: "2026-12-13"
+submittedAt: "2026-12-13"
+documentationUrl: "https://docs.revyl.com/agents/mcp"
+websiteUrl: "https://revyl.com"
+repoUrl: "https://github.com/RevylAI/revyl-cli"
+githubUrl: "https://github.com/RevylAI/revyl-cli"
+retrievalSources:
+  - "https://docs.revyl.com/agents/mcp"
+  - "https://github.com/RevylAI/revyl-cli"
+  - "https://revyl.com/pricing"
+installable: true
+installCommand: "claude mcp add --transport http revyl https://backend.revyl.ai/api/v1/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, and sign in to Revyl in the browser. Then ask Claude to open your app on a
+  cloud iOS or Android device, walk through the change you just made and show a screenshot of each step.
+copySnippet: |-
+  claude mcp add --transport http revyl https://backend.revyl.ai/api/v1/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "revyl": {
+        "type": "http",
+        "url": "https://backend.revyl.ai/api/v1/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Revyl account (free tier up to 1,200 device minutes a month; pay-as-you-go above that, see https://revyl.com/pricing)."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in, or a Revyl API key sent as a Bearer header for headless clients."
+safetyNotes:
+  - "Device sessions, test runs and cloud builds run on Revyl's cloud devices and Macs, not on your machine, and use the signed-in organization's device minutes."
+  - "Tools can create or update saved tests and start builds from a linked GitHub repository when asked."
+privacyNotes:
+  - "Sign-in uses OAuth 2.1 with dynamic client registration and PKCE against https://auth.revyl.ai; headless clients can send a personal Revyl API key instead."
+  - "Screenshots, step results and session recordings are stored in the user's Revyl organization and returned into the MCP client's model context."
+tags:
+  - mobile-testing
+  - ios-simulator
+  - android-emulator
+  - remote-mcp
+  - oauth
+keywords:
+  - Revyl MCP
+  - Revyl MCP server
+  - iOS simulator MCP
+  - com.revyl/revyl
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Revyl** at `https://revyl.com` runs cloud iOS simulators, Android emulators, web browsers and macOS computers for
+coding agents. The MCP server is a hosted Streamable HTTP endpoint at `https://backend.revyl.ai/api/v1/mcp`. You sign
+in once with OAuth; nothing runs locally.
+
+## Installation
+
+```bash
+claude mcp add --transport http revyl https://backend.revyl.ai/api/v1/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Revyl in the browser. The repository also ships a Claude Code plugin with
+skills: `/plugin marketplace add RevylAI/revyl-cli`, then `/plugin install revyl-cli@revyl`.
+
+## Tool Scope
+
+Tools list apps and builds, start and stop device sessions, carry out and check plain-language steps on a running
+session, take screenshots, drive a Mac computer, read the app's Atlas map of screens and flows, and list, run, create
+and update saved tests.
+
+## Source Verification Notes
+
+- Repository: https://github.com/RevylAI/revyl-cli (MIT CLI, skills and plugin manifests; `revyl mcp serve` relays
+  stdio clients to the same hosted server).
+- The official MCP Registry lists the server as `com.revyl/revyl` with the same remote URL.
+- The endpoint answers an unauthenticated `initialize` with `401`.
+- Plans: https://revyl.com/pricing.
+
+## Editorial Disclosure
+
+Submitted by a member of the Revyl team. No paid placement.
