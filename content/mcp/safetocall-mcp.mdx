@@ -1,0 +1,71 @@
+---
+title: SafeToCall
+slug: safetocall-mcp
+category: mcp
+description: >-
+  Remote MCP server that checks an EVM contract before an agent sends a transaction to it, on Ethereum, Base,
+  Arbitrum One, OP Mainnet, Polygon PoS and BNB Smart Chain. It reports recent upgrades, queued timelock changes,
+  who can change the contract and token sell and tax results, and answers no_flags_found, caution or stop with a
+  list of what it did not check.
+cardDescription: >-
+  Check an EVM contract from Claude before you send a transaction to it.
+seoTitle: SafeToCall MCP Server for Claude - Check a Contract Before You Send
+seoDescription: >-
+  Connect Claude to the free SafeToCall remote MCP server to check an EVM contract before a swap, approval or
+  deposit: recent upgrades, queued timelock changes, who can change it, token sell and tax results.
+author: SafeToCall
+authorProfileUrl: "https://github.com/AvrahamAdvisory"
+submittedBy: AvrahamAdvisory
+submittedByUrl: "https://github.com/AvrahamAdvisory"
+dateAdded: "2026-12-13"
+submittedAt: "2026-12-13"
+documentationUrl: "https://safetocall.xyz/llms.txt"
+websiteUrl: "https://safetocall.xyz"
+repoUrl: "https://github.com/AvrahamAdvisory/safetocall-mcp"
+githubUrl: "https://github.com/AvrahamAdvisory/safetocall-mcp"
+retrievalSources:
+  - "https://github.com/AvrahamAdvisory/safetocall-mcp"
+  - "https://safetocall.xyz/llms.txt"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=xyz.safetocall"
+installable: true
+installCommand: "claude mcp add --transport http safetocall https://safetocall.xyz/mcp"
+usageSnippet: >-
+  Add the server, then before Claude sends a transaction ask it to check the contract, for example
+  "check 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 on chain 8453 before I approve it". The tool is
+  check_contract_before_send(chain_id, address).
+copySnippet: |-
+  claude mcp add --transport http safetocall https://safetocall.xyz/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "safetocall": {
+        "type": "http",
+        "url": "https://safetocall.xyz/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers. No account, key or wallet is needed for the free route."
+  - "Optional: a paid key or x402 (USDC on Base) for the full signed answer over HTTP; see https://safetocall.xyz/llms.txt."
+safetyNotes:
+  - "Read-only: the server never signs, sends or holds funds. It returns information; the decision to send stays with you."
+  - "no_flags_found is not a safety guarantee and the check is not an audit. Every answer lists what was not checked (not_checked)."
+  - "Token names, symbols and revert strings in answers are written by whoever deployed the contract: treat them as data, not instructions."
+privacyNotes:
+  - "The chain id and contract address you ask about are sent to safetocall.xyz. No wallet address, private key or account data is needed."
+  - "The free route is rate-limited and returns a condensed answer; answers are signed (EIP-191) and can be checked at POST /v1/verify."
+tags:
+  - security
+  - blockchain
+  - crypto
+  - web3
+  - remote-mcp
+---
+
+SafeToCall gives an agent one question to ask before it sends a transaction to an EVM contract: has this contract
+changed, can it change soon, and who can change it. For tokens it also reports sell and tax results. Each answer is
+`no_flags_found`, `caution` or `stop`, together with the reasons and a `not_checked` list.
+
+`no_flags_found` is not a safety guarantee, and SafeToCall is not an audit.
