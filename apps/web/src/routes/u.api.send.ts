@@ -21,6 +21,28 @@ const RATE_LIMIT = {
 } as const;
 const DEFAULT_ALLOWED_UPSTREAM_ORIGINS = ["https://tasty.aethereal.dev"] as const;
 
+/** A bounded, secret-free description of a failed upstream fetch. */
+export function upstreamFailureReason(error: unknown): {
+  kind: string;
+  name: string;
+  message: string;
+} {
+  const name = error instanceof Error ? error.name : typeof error;
+  const message = (error instanceof Error ? error.message : String(error)).slice(0, 160);
+  const lower = `${name} ${message}`.toLowerCase();
+  const kind =
+    name === "TimeoutError" || name === "AbortError" || lower.includes("timed out")
+      ? "timeout"
+      : lower.includes("redirect")
+        ? "redirect"
+        : lower.includes("dns") || lower.includes("resolve") || lower.includes("not found")
+          ? "dns"
+          : lower.includes("tls") || lower.includes("ssl") || lower.includes("certificate")
+            ? "tls"
+            : "network";
+  return { kind, name, message };
+}
+
 function getRequestId(request: Request) {
   return (
     request.headers.get("cf-ray") || request.headers.get("x-request-id") || crypto.randomUUID()
@@ -102,11 +124,12 @@ export async function POST(request: Request): Promise<Response> {
       body: scrubSensitiveAnalyticsBody(body),
       signal: AbortSignal.timeout(8000),
     });
-  } catch {
-    return new Response("", {
-      status: 502,
-      headers: { "cache-control": "no-store" },
-    });
+  } catch (error) {
+    // Say why the upstream was unreachable, so a DNS, TLS, redirect or
+    // timeout failure is diagnosable from the response alone.
+    const reason = upstreamFailureReason(error);
+    logApiWarn(request, "umami.collector.upstream_unreachable", reason);
+    return apiError("analytics_upstream_unreachable", 502, { requestId, details: reason });
   }
 
   const text = await response.text();
