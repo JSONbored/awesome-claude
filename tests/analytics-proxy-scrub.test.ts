@@ -111,7 +111,7 @@ describe("Umami collector proxy", () => {
     expect(await response.json()).toEqual({ cache: "next.session.token" });
     expect(fetchMock).toHaveBeenCalledWith(
       "https://collector.example/api/send",
-      expect.objectContaining({ redirect: "error" }),
+      expect.objectContaining({ redirect: "manual" }),
     );
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(new Headers(options.headers).get("x-umami-cache")).toBe(

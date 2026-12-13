@@ -1089,6 +1089,33 @@ describe("umami collector proxy security", () => {
     });
   });
 
+  it("forwards without the Workers-unsupported redirect mode and refuses redirects", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://elsewhere.example/" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { POST } = await import("../apps/web/src/routes/u.api.send");
+
+    const response = await POST(analyticsRequest('{"payload":{}}'));
+
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit).redirect).toBe(
+      "manual",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as {
+      error: { details: { kind: string; message: string } };
+    };
+    expect(body.error.details).toMatchObject({
+      kind: "redirect",
+      message: "upstream answered 302",
+    });
+  });
+
   it("classifies timeouts and redirects, and bounds the message", async () => {
     const { upstreamFailureReason } =
       await import("../apps/web/src/routes/u.api.send");
