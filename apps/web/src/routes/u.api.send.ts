@@ -119,7 +119,10 @@ export async function POST(request: Request): Promise<Response> {
   try {
     response = await fetch(joinAnalyticsUpstreamUrl(upstream, "/api/send"), {
       method: "POST",
-      redirect: "error",
+      // Workers reject the "error" redirect mode unless the
+      // fetch_redirect_error compatibility flag is set, so refuse redirects
+      // explicitly below instead.
+      redirect: "manual",
       headers,
       body: scrubSensitiveAnalyticsBody(body),
       signal: AbortSignal.timeout(8000),
@@ -128,6 +131,16 @@ export async function POST(request: Request): Promise<Response> {
     // Say why the upstream was unreachable, so a DNS, TLS, redirect or
     // timeout failure is diagnosable from the response alone.
     const reason = upstreamFailureReason(error);
+    logApiWarn(request, "umami.collector.upstream_unreachable", reason);
+    return apiError("analytics_upstream_unreachable", 502, { requestId, details: reason });
+  }
+
+  if (response.status >= 300 && response.status < 400) {
+    const reason = {
+      kind: "redirect",
+      name: "Redirect",
+      message: `upstream answered ${response.status}`,
+    };
     logApiWarn(request, "umami.collector.upstream_unreachable", reason);
     return apiError("analytics_upstream_unreachable", 502, { requestId, details: reason });
   }
