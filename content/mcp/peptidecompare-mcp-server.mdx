@@ -1,0 +1,65 @@
+---
+title: PeptideCompare.co MCP Server
+slug: peptidecompare-mcp-server
+category: mcp
+description: >-
+  Free, no-auth Streamable HTTP remote MCP server returning verified 30-day cash prices across 455 US prescribing peptide & NAD+ telehealth clinics and FDA 503A compounding status.
+cardDescription: >-
+  Query verified US prescribing peptide & NAD+ telehealth clinic cash prices and FDA 503A standing from Claude.
+seoTitle: PeptideCompare.co MCP Server for Claude
+seoDescription: >-
+  Connect Claude to PeptideCompare.co's no-auth remote MCP server (https://peptidecompare.co/mcp) for live US peptide and NAD+ clinic pricing and FDA 503A compounding status.
+author: PeptideCompare.co
+authorProfileUrl: "https://peptidecompare.co"
+submittedBy: founden-bot
+submittedByUrl: "https://github.com/founden-bot"
+dateAdded: "2026-12-13"
+submittedAt: "2026-12-13"
+documentationUrl: "https://peptidecompare.co/developers"
+websiteUrl: "https://peptidecompare.co"
+retrievalSources:
+  - "https://peptidecompare.co/developers"
+  - "https://peptidecompare.co/llms.txt"
+  - "https://zenodo.org/records/25139094"
+installable: true
+installCommand: "claude mcp add --transport http peptide-prices https://peptidecompare.co/mcp"
+usageSnippet: >-
+  Add PeptideCompare.co's read-only remote MCP server to query verified US prescribing telehealth clinic cash prices by compound, state, and formulation.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "peptide-prices": {
+        "url": "https://peptidecompare.co/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "peptide-prices": {
+        "url": "https://peptidecompare.co/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with Streamable HTTP transport support (Claude Desktop, Claude Code, Cursor, Windsurf)."
+safetyNotes:
+  - "Read-only informational price and FDA status lookup; not medical advice."
+privacyNotes:
+  - "No API key or user account required; queries contain no protected health information."
+---
+
+# PeptideCompare.co MCP Server
+
+**PeptideCompare.co** exposes a free, read-only, no-auth Streamable HTTP remote MCP server (`https://peptidecompare.co/mcp`) covering verified self-pay cash prices across **455 US prescribing telehealth clinics** (2,346 verified cash prices normalized to 30-day pricing) alongside **FDA 503A compounding status**.
+
+## Open Dataset & Mirrors (CC BY 4.0)
+
+- Live Price Index: https://peptidecompare.co/prices/2027
+- 2026 Benchmark Study: https://peptidecompare.co/blog/2026-us-prescribed-peptide-nad-price-benchmark-study
+- Zenodo DOI: https://doi.org/10.5281/zenodo.25139094
+- Figshare DOI: https://doi.org/10.6084/m9.figshare.35306641.v1
