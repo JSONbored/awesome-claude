@@ -54,6 +54,8 @@ safetyNotes:
 privacyNotes:
   - "Sign-in uses OAuth against the HeyGen account; the server is reached at mcp.heygen.com."
   - "The prompts and any material you give the chat for the video are sent to HeyGen. Tool results, including composition and render identifiers and the MP4 link, are returned into the MCP client's model context."
+  - "Footage you upload through the connector is stored by HeyGen in your HeyGen project, together with its renders."
+  - "Each project's share page starts private (only you). It opens to people in your HeyGen workspace, or to anyone with the link, only when you ask for that; comments from people outside the project are only counted unless you ask to read them."
 tags:
   - video
   - video-editing
@@ -88,9 +90,14 @@ Grok.
 
 ## Tool Scope
 
-The tools create a composition from a description, revise it, and render it to MP4. Each run renders on its own when it
-finishes, so there is no separate export step. The hosted connector renders MP4 at default settings; frame rate, 4K,
-and WebM or MOV output need the local CLI and skills from the repository.
+The tools create a composition from a description (`compose`), revise it, and render it to MP4 (`get_project_status`
+reports progress). The connector can also edit footage you upload: it opens an upload panel in the chat
+(`video_edits_open_panel`), lists and applies edits such as cuts, captions, titles and motion effects (`video_edits_list`,
+`video_edits_apply`, `video_edits_auto`) and waits for the render (`video_edits_wait`). Every project has a share page:
+`video_share_page` sets who can open it and returns the link, and `video_comments_read` reads comments people leave there.
+
+Each run renders on its own when it finishes, so there is no separate export step. The hosted connector renders MP4 at
+default settings; frame rate, 4K, and WebM or MOV output need the local CLI and skills from the repository.
 
 ## Source Verification Notes
 
