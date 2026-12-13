@@ -1061,6 +1061,53 @@ describe("umami collector proxy security", () => {
     expect(response.headers.get("content-type")).toBeNull();
   });
 
+  it("says why the upstream was unreachable instead of an empty 502", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError(
+          "Fetch failed: DNS lookup failed for umami.example",
+        );
+      }),
+    );
+    const { POST } = await import("../apps/web/src/routes/u.api.send");
+
+    const response = await POST(analyticsRequest('{"payload":{}}'));
+
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+        details: { kind: string; name: string; message: string };
+      };
+    };
+    expect(body.error.code).toBe("analytics_upstream_unreachable");
+    expect(body.error.details).toEqual({
+      kind: "dns",
+      name: "TypeError",
+      message: "Fetch failed: DNS lookup failed for umami.example",
+    });
+  });
+
+  it("classifies timeouts and redirects, and bounds the message", async () => {
+    const { upstreamFailureReason } =
+      await import("../apps/web/src/routes/u.api.send");
+    const timeout = new Error("The operation was aborted due to timeout");
+    timeout.name = "TimeoutError";
+    expect(upstreamFailureReason(timeout).kind).toBe("timeout");
+    expect(
+      upstreamFailureReason(new TypeError("Unexpected redirect")).kind,
+    ).toBe("redirect");
+    expect(
+      upstreamFailureReason(new Error("x".repeat(500))).message,
+    ).toHaveLength(160);
+    expect(upstreamFailureReason("boom")).toEqual({
+      kind: "network",
+      name: "string",
+      message: "boom",
+    });
+  });
+
   it("rate-limits repeated analytics posts per client", async () => {
     const fetchMock = vi.fn(async () => new Response("ok", { status: 202 }));
     vi.stubGlobal("fetch", fetchMock);
