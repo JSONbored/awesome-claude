@@ -60,7 +60,8 @@ prerequisites:
 safetyNotes:
   - "Six read-only, idempotent tools. None writes files, changes data or calls a provider's inference API."
   - "npx downloads free-llm-api-hub-mcp 0.2.1 and its dependencies (@modelcontextprotocol/sdk, zod) from npm."
-  - "Network access: on first use the server fetches up to three public JSON files over HTTPS from freellmapihub.com/api/v1 (providers.json, openai-clients.json, status.json) and keeps them in memory while it runs. Set FLAH_DATA, FLAH_CLIENTS and FLAH_STATUS (or --data, --clients, --status) to local files to avoid those requests."
+  - "Network access: on first use the server fetches up to three public JSON files over HTTPS from freellmapihub.com/api/v1 (providers.json, openai-clients.json, status.json) and keeps them in memory while it runs."
+  - "Set FLAH_DATA, FLAH_CLIENTS and FLAH_STATUS (or --data, --clients, --status) to local files to avoid those requests."
   - "Free-tier terms change without notice. Each result carries the provider's docs_url and last_verified date; check the provider's page before relying on a limit."
 privacyNotes:
   - "Needs no API key, account or credentials. openai_client_config returns the name of the environment variable a provider's key goes in, never a key."
