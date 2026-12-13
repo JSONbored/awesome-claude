@@ -1,0 +1,99 @@
+---
+title: CutVoke MCP Server
+slug: cutvoke-mcp-server
+category: mcp
+description: >-
+  Local, open-source video editor with a stdio MCP server, so Claude can cut,
+  caption and export on a real timeline you can also edit by hand.
+cardDescription: >-
+  Let Claude cut, caption and export video on a local, editable multi-track
+  timeline in the free CutVoke desktop editor.
+seoTitle: CutVoke MCP Server for Claude - Local Video Editing
+seoDescription: >-
+  Connect Claude Code, Codex, Cursor or Claude Desktop to the local CutVoke
+  stdio MCP server to create projects, import media, cut, add captions and
+  export video on a timeline you can also edit by hand.
+author: frankShan001
+authorProfileUrl: "https://github.com/frankShan001"
+submittedBy: frankShan001
+submittedByUrl: "https://github.com/frankShan001"
+dateAdded: "2026-12-13"
+repoUrl: "https://github.com/frankShan001/CutVoke"
+documentationUrl: "https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md"
+sourceUrls:
+  - "https://github.com/frankShan001/CutVoke"
+  - "https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md"
+  - "https://github.com/frankShan001/CutVoke/blob/main/LICENSE"
+retrievalSources:
+  - "https://github.com/frankShan001/CutVoke"
+  - "https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md"
+  - "https://github.com/frankShan001/CutVoke/releases"
+installable: true
+installCommand: >-
+  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+usageSnippet: >-
+  Launch the CutVoke desktop app once, copy the cutvoke entry from
+  profile/mcp-config.json in the CutVoke data folder into your MCP client, then
+  ask Claude to create a project from your clips, cut silences, add captions and
+  export.
+copySnippet: |-
+  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cutvoke": {
+        "type": "stdio",
+        "command": "/absolute/path/to/cutvoke-engine",
+        "args": ["mcp", "--data", "/absolute/path/to/data/projects.sqlite"]
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - "CutVoke desktop app (Windows, macOS or Linux), downloaded from https://github.com/frankShan001/CutVoke/releases and launched once."
+  - "An MCP client with stdio support, such as Claude Code, Codex, Cursor or Claude Desktop."
+  - "Optional: automatic captions use a local speech model that downloads on first use."
+safetyNotes:
+  - "Runs locally and writes to disk: it creates and edits CutVoke project files, imports media, and renders previews and exports with a bundled FFmpeg."
+  - "Timeline edits are undoable."
+  - "Current desktop packages are unsigned preview builds."
+privacyNotes:
+  - "Everything stays on your machine. It reads the media files you import and the CutVoke project database."
+  - "No account is needed, and no telemetry was found in the source."
+  - "The optional local speech model is downloaded once from a fixed source."
+tags:
+  - video
+  - video-editing
+  - ffmpeg
+  - captions
+  - local-first
+---
+
+## Overview
+
+**CutVoke** is a free, MIT-licensed desktop video editor (Windows, macOS, Linux) that ships a local stdio MCP server. Claude Code, Codex, Cursor or Claude Desktop can create projects, import media, cut, add captions and effects, render preview frames and export, all on a non-destructive multi-track timeline. You can open the same project in the editor and fix anything by hand. Rendering runs on a bundled local FFmpeg; no account needed.
+
+## Installation
+
+1. [Download CutVoke](https://github.com/frankShan001/CutVoke/releases) and launch it once.
+2. Open `profile/mcp-config.json` in the CutVoke data folder and copy the `cutvoke` entry (`command`, `args` and `env`).
+3. Add it to Claude Code with the values from that file:
+
+```bash
+claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+```
+
+From a source checkout, the server command is `cutvoke-mcp --data <path to projects.sqlite>`.
+
+Check it with `claude mcp list`, then start a new Claude Code session (or run `/mcp`) so it loads the CutVoke tools.
+
+## Try it
+
+Keep the CutVoke editor open on the same project to watch the timeline change. For example, ask Claude to create a project from the clips in a folder, cut the silences, and add captions, or to make a 9:16 version and show a few preview frames before exporting.
+
+## Links
+
+- [GitHub Repository](https://github.com/frankShan001/CutVoke)
+- [Claude Code setup guide](https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md)
+- [Releases](https://github.com/frankShan001/CutVoke/releases)
