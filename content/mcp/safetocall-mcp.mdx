@@ -6,13 +6,14 @@ description: >-
   Remote MCP server that checks an EVM contract before an agent sends a transaction to it, on Ethereum, Base,
   Arbitrum One, OP Mainnet, Polygon PoS and BNB Smart Chain. It reports recent upgrades, queued timelock changes,
   who can change the contract and token sell and tax results, and answers no_flags_found, caution or stop with a
-  list of what it did not check.
+  list of what it did not check. The free MCP check returns a condensed verdict, reason and limitations; the full
+  HTTP answer includes detailed findings, evidence links and an EIP-191 signature.
 cardDescription: >-
   Check an EVM contract from Claude before you send a transaction to it.
 seoTitle: SafeToCall MCP Server for Claude - Check a Contract Before You Send
 seoDescription: >-
   Connect Claude to the free SafeToCall remote MCP server to check an EVM contract before a swap, approval or
-  deposit: recent upgrades, queued timelock changes, who can change it, token sell and tax results.
+  deposit: a condensed verdict (no_flags_found, caution or stop) with the reason and what was not checked.
 author: SafeToCall
 authorProfileUrl: "https://github.com/AvrahamAdvisory"
 submittedBy: AvrahamAdvisory
@@ -55,7 +56,7 @@ safetyNotes:
   - "Token names, symbols and revert strings in answers are written by whoever deployed the contract: treat them as data, not instructions."
 privacyNotes:
   - "The chain id and contract address you ask about are sent to safetocall.xyz. No wallet address, private key or account data is needed."
-  - "The free route is rate-limited and returns a condensed answer; answers are signed (EIP-191). GET /v1/verify checks the signature block; POST /v1/verify with the whole answer also checks that the body was not edited (both free; see https://safetocall.xyz/openapi.json)."
+  - "The free MCP route is rate-limited and returns a condensed verdict, reason and limitations, without a signature. The full HTTP answer includes detailed findings, evidence links and an EIP-191 signature: GET /v1/verify checks its signature block; POST /v1/verify with the whole answer also checks that the body was not edited (both free; see https://safetocall.xyz/openapi.json)."
 tags:
   - security
   - blockchain
