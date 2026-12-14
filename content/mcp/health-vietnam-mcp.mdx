@@ -1,0 +1,68 @@
+---
+title: Health Vietnam MCP Server
+slug: health-vietnam-mcp
+category: mcp
+description: >-
+  Zero-auth Remote Streamable HTTP MCP server exposing 5 read-only clinical and
+  medical knowledge tools: 8-language health topic search, 2-level medical
+  knowledge graph, and 13 WHO Asia-Pacific clinical calculators.
+cardDescription: "Zero-auth Remote Health MCP for clinical calculators, lab ranges, and 8-language medical search."
+seoTitle: "Health Vietnam MCP Server for Claude: Medical Knowledge & Clinical Calculators"
+seoDescription: "Connect Claude to Health Vietnam's zero-auth Streamable HTTP MCP server for WHO Asia-Pacific clinical calculators, lab interpretation, and medical guides."
+author: Health Vietnam
+authorProfileUrl: "https://github.com/healthvietnam"
+submittedBy: pluginmd
+submittedByUrl: "https://github.com/pluginmd"
+dateAdded: "2026-12-14"
+repoUrl: "https://github.com/healthvietnam/healthvietnam.com"
+documentationUrl: "https://healthvietnam.com/en/ai-agent"
+websiteUrl: "https://healthvietnam.com/en"
+retrievalSources:
+  - "https://healthvietnam.com/en/ai-agent"
+  - "https://healthvietnam.com/.well-known/mcp.json"
+  - "https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md"
+installable: true
+installCommand: "claude mcp add --transport http healthvietnam https://healthvietnam.com/mcp"
+usageSnippet: "Calculate WHO Asia-Pacific BMI/TDEE and interpret an HbA1c of 6.8% with fasting glucose 7.2 mmol/L using Health Vietnam citations."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "healthvietnam": {
+        "type": "http",
+        "url": "https://healthvietnam.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "healthvietnam": {
+        "type": "http",
+        "url": "https://healthvietnam.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP. No account or API key is required."
+safetyNotes:
+  - "All 5 tools are read-only and stateless; outputs provide educational clinical reference information and enforce emergency red-flag escalation rather than medical diagnosis."
+privacyNotes:
+  - "MCP queries are sent to healthvietnam.com/mcp without authentication headers; avoid sending personally identifiable patient information."
+tags:
+  - healthcare
+  - medical
+  - clinical-calculators
+  - remote-mcp
+keywords:
+  - Health Vietnam MCP
+  - Medical knowledge MCP
+  - Clinical calculators MCP
+---
+
+## Connect
+
+Run the command above in Claude Code, or add the remote server URL (`https://healthvietnam.com/mcp`) as a custom connector in any Streamable HTTP MCP client.
+
+## Try it
+
+Ask Claude to look up evidence-based health topics across 8 languages, explore the 2-level medical knowledge graph across 28 specialties, or run WHO Asia-Pacific clinical calculations (BMI/TDEE, CKD-EPI 2021 eGFR, FIB-4, HbA1c, lipids, blood pressure).
