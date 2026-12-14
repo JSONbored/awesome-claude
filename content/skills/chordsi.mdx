@@ -28,25 +28,29 @@ downloadUrl: "https://github.com/tuantqse90/chordsi/archive/refs/heads/main.zip"
 installable: true
 installCommand: "/plugin marketplace add tuantqse90/chordsi"
 usageSnippet: >-
-  Add the marketplace, install the category plugin you need, then ask the agent
-  things like "is this token safe to buy", "what have I approved", or "who is
-  making money on this token". Trade skills show the quote and wait for a yes
-  before they prepare anything.
+  Start with the free, read-only Chain Status skill: add the marketplace,
+  install chordsi-research, then ask "is Chord's Solana data up to date right
+  now?". It needs no API key, costs nothing and builds no transaction. Install
+  other category plugins when you need them; query skills draw the free
+  allowance, and trade skills show the quote and wait for a yes before they
+  prepare anything.
 copySnippet: |-
+  # Free, read only, no API key
   /plugin marketplace add tuantqse90/chordsi
-  /plugin install chordsi-tokens@chordsi
-  /plugin install chordsi-safety@chordsi
+  /plugin install chordsi-research@chordsi
+  # then ask: "Is Chord's Solana data up to date right now?"
 
   # Any agent that reads SKILL.md folders
   npx skills add tuantqse90/chordsi
 skillType: general
 skillLevel: advanced
 verificationStatus: validated
-verifiedAt: "2026-12-03"
+verifiedAt: "2026-12-14"
 retrievalSources:
   - "https://github.com/tuantqse90/chordsi"
   - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/README.md"
   - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/.claude-plugin/marketplace.json"
+  - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/chain-status/SKILL.md"
   - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/token-check/SKILL.md"
   - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/approval-check/SKILL.md"
   - "https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/swap/SKILL.md"
@@ -57,15 +61,21 @@ testedPlatforms:
   - Agent Skills compatible hosts
 prerequisites:
   - "Python 3 (standard library only) and outbound HTTPS to api.getchord.xyz."
-  - "Optional `CHORD_API_KEY`, free at chordsi.xyz/me."
+  - "No key for the default Chain Status example. Other skills read `CHORD_API_KEY`, free at chordsi.xyz/me."
   - "For trade skills, a wallet the user controls to sign the prepared transaction."
 safetyNotes:
   - "No skill signs a transaction, sends funds, or asks for a private key or seed phrase."
-  - "Trade skills show amount, route, fee and minimum received, wait for the user's yes, and only then print an unsigned transaction for the user's own wallet to sign. The approval check prints unsigned revoke calls only after the same yes."
+  - "Trade skills show amount, route, fee and minimum received, then stop. Only after the user's yes in a later message does the agent run the build step with `--user-confirmed`, which prints an unsigned transaction for the user's own wallet to sign."
+  - "The approval check lists what a revoke would remove; it prints the unsigned revoke calls only with `--user-confirmed`, after the same yes. The skills tell the agent never to pass that flag on the user's behalf."
+  - "The Solana swap skill can also send a transaction the user already signed in their own wallet (`send`, again only with `--user-confirmed`). It cannot sign."
   - "The scripts make network calls to api.getchord.xyz. The RPC skill calls a public keyless RPC host instead."
-  - "Installing is free and trade calls are free. Other calls use a free allowance per key, then a prepaid credit the key owner tops up; a script stops with exit code 4 when the credit is empty and never pays on its own."
+  - "Current allowance and prices: https://github.com/tuantqse90/chordsi#api-key-and-cost. Installing is free. Quoting, building and simulating a swap, cross-chain move or transfer is never billed, and neither are Chain Status and the MoltNode RPC skill."
+  - "Every other query call is billable: 300 calls and 5 Ask Chord questions are free per key in any 30 days, then $0.006 a call and $0.05 a question from a prepaid credit."
+  - "Reading a wallet's approvals is one billable call, and a revoke run reads them again, so it is one more. So is a trade skill's lookup of a token that is not a listed major (safety check, Solana `find`, decimals). With allowance and credit used up a script stops with exit code 4; it never pays on its own."
 privacyNotes:
-  - "Requests send the chain, token addresses, amounts and public wallet addresses the user gives to Chord's API, which answers from Chord's own on-chain index and routing engine."
+  - "Query skills send the chain, token addresses and public wallet addresses the user gives to Chord's API (api.getchord.xyz), which answers from Chord's own on-chain index."
+  - "A quote sends the chain, both token addresses, the amount and the slippage. Building and simulating the transaction also sends the public address of the wallet that will sign. The approval check sends the wallet address and chain."
+  - "Private keys, seed phrases and signatures never leave the client, with one exception the user starts: the Solana swap `send` step uploads the transaction the user signed so Chord can submit it. EVM transactions are sent by the user's own wallet."
   - "`CHORD_API_KEY` is read from the environment and sent only as a header to api.getchord.xyz. The skills say never to print it."
   - "Trade scripts save the quote JSON to the system temp folder so the build step can reuse it."
 tags:
@@ -103,7 +113,7 @@ with one plugin per category, so a user installs only the group they need.
 ## Knowledge Freshness
 
 This entry was checked against the README, the plugin marketplace file and
-several `SKILL.md` files on **2026-12-03**, when the repository held 46 skills.
+several `SKILL.md` files on **2026-12-14**, when the repository held 64 skills.
 Prefer the live README and `SKILL.md` files over this summary.
 
 ## Retrieval Sources
@@ -111,16 +121,26 @@ Prefer the live README and `SKILL.md` files over this summary.
 - https://github.com/tuantqse90/chordsi
 - https://raw.githubusercontent.com/tuantqse90/chordsi/main/README.md
 - https://raw.githubusercontent.com/tuantqse90/chordsi/main/.claude-plugin/marketplace.json
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/chain-status/SKILL.md
 - https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/token-check/SKILL.md
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/approval-check/SKILL.md
+- https://raw.githubusercontent.com/tuantqse90/chordsi/main/skills/swap/SKILL.md
 - https://raw.githubusercontent.com/tuantqse90/chordsi/main/LICENSE
 - https://chordsi.xyz
 
 ## Install
 
+Start with the free, read-only example. Chain Status needs no API key, is never
+billed and builds no transaction:
+
 ```text
 /plugin marketplace add tuantqse90/chordsi
-/plugin install chordsi-tokens@chordsi
+/plugin install chordsi-research@chordsi
 ```
+
+Then ask: "Is Chord's Solana data up to date right now?" The agent runs
+`python3 scripts/chain_status.py solana` and reports whether quotes and the
+trade tape are fresh, lagging or down.
 
 Plugins: `chordsi-trade`, `chordsi-tokens`, `chordsi-wallets`,
 `chordsi-safety`, `chordsi-markets`, `chordsi-defi`, `chordsi-research`. Any
@@ -149,6 +169,54 @@ or `npx skills add tuantqse90/chordsi`.
 | chordsi-defi     | Yields and lending positions near liquidation                        |
 | chordsi-research | Market questions with sources, backtests, chain data status          |
 
+## Cost: what is free and what draws credit
+
+The current allowance and prices are in the README's
+[API key and cost](https://github.com/tuantqse90/chordsi#api-key-and-cost)
+section; each `SKILL.md` has its own Cost section, and a key's own usage and
+limits are at [chordsi.xyz/me](https://chordsi.xyz/me). As checked on
+2026-12-14:
+
+| Call                                                                                                                                                                                  | Cost                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Installing any skill                                                                                                                                                                  | Free                                                    |
+| Chain Status, MoltNode RPC                                                                                                                                                            | Free, no key needed                                     |
+| Quote, build and simulate a swap, cross-chain move or token transfer                                                                                                                  | Free: preparing an unsigned transaction is never billed |
+| Every other query (token checks, holders, charts, wallets, markets)                                                                                                                   | 300 free per key in any 30 days, then $0.006 a call     |
+| Reading a wallet's approvals, and each revoke run (it reads them again)                                                                                                               | One billable query call each                            |
+| Token lookups before a trade: the safety check on a token that is not a listed major (Swap, Solana Swap), Solana Swap's `find`, decimals of a token Chord does not list (Send Tokens) | One billable query call each                            |
+| Ask Chord question                                                                                                                                                                    | 5 free per key in any 30 days, then $0.05 a question    |
+
+Paid calls come from a prepaid credit the key owner tops up. A script never
+pays on its own: with the allowance and the credit used up it stops with exit
+code 4 and prints where the owner can top up.
+
+## Requests that build transactions
+
+Swap, Stock Tokens, Solana Swap, Cross-chain Move, Send Tokens and the revoke
+step of Approval Check prepare a transaction. None of them signs.
+
+**User confirmation.** The quote step shows amount, route, fee and minimum
+received, then the agent stops. The build step runs only with
+`--user-confirmed`, and the skills instruct the agent to pass that flag only
+after the user says yes to those numbers in a new message, never on the user's
+behalf. A revoke run without the flag only lists what it would remove. The
+output is an unsigned transaction; the user reviews and signs it in their own
+wallet.
+
+**Data that leaves the client.** All of it goes to api.getchord.xyz over HTTPS:
+
+- Quote: chain, both token addresses, amount, slippage.
+- Build and simulate: the same, plus the public address of the wallet that will
+  sign, so the transaction can be built for and simulated from that wallet.
+- Approval Check: the public wallet address and the chain.
+- `CHORD_API_KEY`, as a request header.
+- Solana Swap `send` only: the transaction the user already signed, so Chord
+  can submit it. This step is optional and needs `--user-confirmed` too.
+
+Private keys, seed phrases and EVM signatures never leave the client. The quote
+JSON is saved in the system temp folder so the build step can reuse it.
+
 ## Limits
 
 - Data comes from Chord's own index and the sources each answer names; a check
@@ -159,13 +227,13 @@ or `npx skills add tuantqse90/chordsi`.
 
 ## Safety and Privacy
 
-- No skill signs anything, sends funds, or asks for a private key or seed
-  phrase. Trade skills print unsigned transactions only after the user's yes.
+- No skill signs anything or asks for a private key or seed phrase. Trade
+  skills print unsigned transactions only after the user's yes; see "Requests
+  that build transactions" above.
 - Scripts call api.getchord.xyz over HTTPS. The key, when set, goes only there
   and is never printed.
-- Installing is free and trade calls are free. Other calls draw a free
-  allowance, then a prepaid credit; a script stops with exit code 4 instead of
-  paying.
+- What is free and what draws credit is in the cost table above; a script
+  stops with exit code 4 instead of paying.
 
 ## Troubleshooting
 
@@ -181,6 +249,7 @@ guess an answer.
 ## License and Disclosure
 
 ChordSI is MIT-licensed. This listing was submitted by Chord, which builds and
-runs the skills and the API they call. Installing is free; metered calls are
-paid from a prepaid credit after a free allowance. No referral or tracking
-parameters are used.
+runs the skills and the API they call. Installing is free; preparing a trade
+is free; other calls are paid from a prepaid credit after the free allowance
+linked above. Chord earns a fee on chain on swaps routed through its router,
+shown in each quote. No referral or tracking parameters are used.
