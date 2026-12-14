@@ -24,6 +24,9 @@ retrievalSources:
   - "https://docs.devplan.com/mcp-integration/claude-code"
   - "https://github.com/devplaninc/devplan-plugins"
   - "https://code.claude.com/docs/en/mcp"
+  - "https://www.devplan.com/pricing"
+  - "https://www.devplan.com/terms"
+  - "https://docs.devplan.com/advanced/access-control"
 installable: true
 installCommand: "claude mcp add --transport http devplan https://app.devplan.com/api/v1/mcp"
 usageSnippet: >-
@@ -51,7 +54,7 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Devplan account with a code repository connected. Sign in to Devplan when your client opens the OAuth sign-in."
+  - "A Devplan account (free plan includes MCP access and $100 in credits, no credit card) with a code repository connected. Sign in to Devplan when your client opens the OAuth sign-in."
   - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code, Claude Desktop or claude.ai."
 safetyNotes:
   - "Some Devplan MCP tools can update Devplan content, depending on workspace configuration. Review each requested change before approving it."
@@ -115,6 +118,18 @@ Any client that supports remote MCP servers over HTTP can use:
   }
 }
 ```
+
+## Plans and access
+
+MCP access is included on every Devplan plan, including Free. The Free plan starts with $100 in credits and needs no credit card; plug-in dashboards and skills use those credits. See [pricing](https://www.devplan.com/pricing) and [terms](https://www.devplan.com/terms).
+
+The server returns content from the Devplan workspace you sign in to. Every workspace role, including Viewer, can read workspace content, so what Claude can retrieve depends on which sources a workspace admin connected and their configured scope, not on your role. Devplan notes that source-system permissions are not always reproduced identically for each member, so review [access control](https://docs.devplan.com/advanced/access-control) before connecting sensitive sources.
+
+### Free workflow to try
+
+1. Sign up free at https://app.devplan.com (no credit card) and connect a code repository.
+2. Run `claude mcp add --transport http devplan https://app.devplan.com/api/v1/mcp`, then `/mcp` and sign in.
+3. Ask: "Use Devplan to list projects in this workspace, including their names and status."
 
 ## Verify the connection
 
