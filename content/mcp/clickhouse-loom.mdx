@@ -25,8 +25,11 @@ websiteUrl: "https://loom.clickhouse.com"
 repoUrl: "https://github.com/ClickHouse/loom"
 documentationUrl: "https://loom.clickhouse.com/docs/features/integrations/mcp-clients"
 installable: true
-installCommand: "curl -fsSL https://github.com/ClickHouse/loom/releases/latest/download/install.sh -o loom-install.sh && sh loom-install.sh && rm loom-install.sh"
-usageSnippet: "Run the installer, open the dashboard at http://localhost:7777/, then install the Claude Code plugin (claude plugin marketplace add ClickHouse/loom, then claude plugin install clickhouse-loom@loom) or add the MCP entry below and start a new session."
+installCommand: |-
+  loom_dir="$(mktemp -d)"
+  curl -fsSL https://github.com/ClickHouse/loom/releases/download/v1.4.2/install.sh -o "$loom_dir/install.sh"
+  echo "Review $loom_dir/install.sh, then run it with: sh $loom_dir/install.sh"
+usageSnippet: "Download the v1.4.2 installer into a new private directory, read it, then run it with sh. Open the dashboard at http://localhost:7777/, then either install the Claude Code plugin (claude plugin marketplace add ClickHouse/loom, then claude plugin install clickhouse-loom@loom), which adds session capture and code-read hooks, or add only the MCP entry below and start a new session."
 copySnippet: |-
   {
     "mcpServers": {
@@ -56,11 +59,15 @@ prerequisites:
 safetyNotes:
   - The installer starts Loom and ClickHouse containers, applies database migrations, and stores its Compose file and settings in ~/.loom.
   - On a terminal the installer offers to connect Claude Code, Codex, and VS Code, which writes MCP entries into those clients' configuration.
-  - The Claude Code plugin adds hooks that show a file's saved lessons before an edit and capture session activity into Loom.
+  - The install command only downloads the release-pinned installer into a new directory from mktemp; nothing runs until you start it with sh, and no existing loom-install.sh is overwritten or deleted.
+  - The Claude Code plugin is more than an MCP connection. Its lifecycle hooks capture tool calls (input, output, or error), chat turns, a run record, a working-memory note, and a session brief into Loom, with no model call from the hooks.
+  - In a Loom-indexed repository the plugin can refuse or redirect some reads and searches. A whole-file read of a file over 800 lines gets the file's declarations instead, and a one-file grep for a symbol gets its definition. LOOM_CODE_SHUNT=off turns this off.
+  - A plain MCP entry only makes Loom's tools available; the agent decides when to call them, and nothing is captured unless it does.
   - Agents with a writer token can save, update, and link memories, documents, and decision records that other agents then read.
 privacyNotes:
   - Memories, documents, decision records, run history, and indexed source metadata (definitions, callers, file paths) are stored in your own ClickHouse, and optionally Postgres, deployment.
   - When an embedding or LLM provider is configured, stored text and queries are sent to that provider; the stock install uses a local embedding model and no external LLM.
+  - With the Claude Code plugin, tool call inputs and outputs, prompts, and session briefs go to the configured Loom server; chat turns and briefs are stored only when the namespace has conversation logging on, and LOOM_SESSION_MEMORY=off and LOOM_SESSION_BRIEF=off stop those sends.
   - MCP entries for authenticated deployments hold a bearer token or reference one through an environment variable; keep tokens out of committed config.
 sourceUrls:
   - "https://github.com/ClickHouse/loom"
@@ -125,14 +132,39 @@ for current install options, MCP tools, and client setup.
 
 ## Installation
 
-Run the installer (Docker required):
+Docker is required. Download the installer for a pinned release into a new
+directory that only you can write to, and read it before running anything:
 
 ```bash
-curl -fsSL https://github.com/ClickHouse/loom/releases/latest/download/install.sh -o loom-install.sh && sh loom-install.sh && rm loom-install.sh
+loom_dir="$(mktemp -d)"
+curl -fsSL https://github.com/ClickHouse/loom/releases/download/v1.4.2/install.sh -o "$loom_dir/install.sh"
+less "$loom_dir/install.sh"
 ```
 
-Then install the Claude Code plugin, which needs no token on the machine running
-a personal installation:
+When it looks right, run it:
+
+```bash
+sh "$loom_dir/install.sh"
+```
+
+The installer starts Loom and ClickHouse, applies migrations, and prints the
+dashboard URL (http://localhost:7777/). Each release's installer installs that
+release; see the [quickstart](https://loom.clickhouse.com/docs/getting-started/quickstart)
+for other pinned versions and for checking the stack bundle before installing.
+
+### Claude Code plugin or a plain MCP entry
+
+There are two ways to connect Claude Code, and they behave differently.
+
+The plugin mounts the same MCP tools and adds lifecycle hooks. The hooks capture
+the session into Loom: tool calls, chat turns, a run record, a working-memory
+note, and a session brief. Inside a Loom-indexed repository they also steer the
+agent to the code index: a whole-file read of a file over 800 lines is refused
+and answered with the file's declarations, a one-file grep for a symbol is
+answered with its definition, and an edit gets the file's saved rules before it
+and its blast radius after it. The
+[Claude Code plugin guide](https://loom.clickhouse.com/docs/features/integrations/claude-code)
+lists everything the hooks send and the switches that turn each part off.
 
 ```bash
 claude plugin marketplace add ClickHouse/loom
@@ -140,7 +172,9 @@ claude plugin marketplace update loom
 claude plugin install clickhouse-loom@loom
 ```
 
-Without the plugin, add the MCP entry to a repository's `.mcp.json`:
+A plain MCP entry only makes Loom's tools available. Nothing is captured or
+redirected; the agent calls the tools when it chooses to. Add it to a
+repository's `.mcp.json`:
 
 ```json
 {
@@ -153,7 +187,8 @@ Without the plugin, add the MCP entry to a repository's `.mcp.json`:
 }
 ```
 
-For a shared deployment, use its URL and a token from **Settings → Tokens**.
+A personal installation needs no token for either. For a shared deployment, use
+its URL and a token from **Settings → Tokens**.
 
 ## Use Cases
 
@@ -167,7 +202,8 @@ For a shared deployment, use its URL and a token from **Settings → Tokens**.
 ClickHouse Loom runs on infrastructure you control, and its data stays in your
 ClickHouse (or Postgres) deployment unless you configure an external embedding
 or LLM provider. The installer starts containers and can write MCP entries into
-detected clients; the Claude Code plugin adds hooks. Review what agents can write
+detected clients; the Claude Code plugin adds hooks that capture the session and
+can refuse or redirect some reads and searches. Review what agents can write
 with their token's role, and keep tokens out of committed configuration.
 
 ## Duplicate Check
