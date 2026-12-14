@@ -1453,6 +1453,25 @@ diff --git a/README.md b/README.md
     });
   });
 
+  it("allows for delayed npm visibility before publishing the MCP registry entry", () => {
+    const workflow = fs.readFileSync(
+      path.join(repoRoot, ".github/workflows/publish-mcp-registry.yml"),
+      "utf8",
+    );
+    const step =
+      workflow
+        .split("name: Wait for npm package visibility")[1]
+        ?.split("- name:")[0] ?? "";
+    // The 0.15.0 release was still returning 404 after a minute.
+    const retries = Number(step.match(/--retry (\d+)/)?.[1]);
+    const delay = Number(step.match(/--retry-delay (\d+)/)?.[1]);
+    const timeout = Number(step.match(/--retry-max-time (\d+)/)?.[1]);
+    expect(step).toContain("curl -f");
+    expect(step).toContain("--retry-all-errors");
+    expect(Math.min(retries * delay, timeout)).toBeGreaterThanOrEqual(120);
+    expect(timeout).toBeLessThan(15 * 60);
+  });
+
   it("uses package-scoped MCP releases and keeps shell-consumed outputs in env", () => {
     const releaseSource = fs.readFileSync(
       path.join(repoRoot, ".github/workflows/publish-mcp-npm.yml"),
