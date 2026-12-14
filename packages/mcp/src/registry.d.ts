@@ -21,6 +21,7 @@ export const READ_ONLY_TOOL_NAMES: string[];
 export const LOCAL_DRAFT_TOOL_NAMES: string[];
 export const TOOL_DEFINITIONS: Array<{
   name: string;
+  title: string;
   description: string;
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
