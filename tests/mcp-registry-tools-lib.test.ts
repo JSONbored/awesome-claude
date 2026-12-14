@@ -37,6 +37,14 @@ describe("registry-tools-lib policy and tool lists", () => {
     ).toBe(true);
   });
 
+  it("describes draft tools accurately for both local and remote clients", () => {
+    for (const name of LOCAL_DRAFT_TOOL_NAMES) {
+      const tool = TOOL_DEFINITIONS.find((item) => item.name === name);
+      expect(tool?.description).toMatch(/draft/i);
+      expect(tool?.description).not.toMatch(/\blocal(ly)?\b/i);
+    }
+  });
+
   it("fills default output schemas and read-only annotations", () => {
     for (const tool of TOOL_DEFINITIONS) {
       expect(tool.inputSchema).toBeTruthy();

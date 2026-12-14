@@ -89,7 +89,7 @@ export function buildRecommendForTaskResponse({
     installPlan,
     trustSummary,
     notes: [
-      "Best-match recommendations for the task; unlike workflow.plan they are not forced to span categories.",
+      "Recommendations are ranked by fit for the task and can come from the same category.",
       "This is metadata review only — it does not execute, install, or scan entries. Review trust before running anything.",
       "Use entry.compare to weigh the top picks and entry.trust before relying on any entry.",
     ],

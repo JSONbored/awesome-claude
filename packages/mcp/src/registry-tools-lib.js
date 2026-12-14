@@ -78,7 +78,7 @@ export const TOOL_DEFINITIONS = [
     name: "registry.recommend",
     title: "Recommend resources for a task",
     description:
-      "Answer 'what should I use to do X' in one call. Given a plain-language task (and optional platform/category), returns the best-match HeyClaude entries ranked by fit — each with why it fits, trust summary, disclosed safety/privacy notes, and an inline install block — plus a topPick and a consolidated installPlan. Unlike workflow.plan it does not force category diversity; it returns the genuinely best matches. Collapses the search → compare → detail → asset loop into a single answer-shaped response.",
+      "Rank HeyClaude entries for a plain-language task, optionally filtered by platform or category. Returns reasons, trust and safety notes, a top pick and installation guidance. Results can all come from one category.",
     inputSchema: jsonSchemaForTool("registry.recommend"),
     outputSchema: jsonSchemaForToolOutput("registry.recommend"),
   },
@@ -184,7 +184,7 @@ export const TOOL_DEFINITIONS = [
     name: "submission.validate",
     title: "Validate a submission draft",
     description:
-      "Validate a HeyClaude content submission draft locally without creating GitHub issues, pull requests, or publishing content.",
+      "Validate the fields of a HeyClaude submission draft against the category schema without publishing it.",
     inputSchema: jsonSchemaForTool("submission.validate"),
   },
   {
@@ -198,7 +198,7 @@ export const TOOL_DEFINITIONS = [
     name: "submission.urls",
     title: "Build submission preview links",
     description:
-      "Build prefilled HeyClaude submit and review URLs for a validated PR-first submission draft without making write calls.",
+      "Build prefilled submission and review links from a validated HeyClaude draft. The links include draft fields. No content is published.",
     inputSchema: jsonSchemaForTool("submission.urls"),
   },
   {
@@ -212,7 +212,7 @@ export const TOOL_DEFINITIONS = [
     name: "submission.prepare",
     title: "Prepare a submission draft",
     description:
-      "Build a read-only maintainer-reviewed HeyClaude submission draft with canonical PR text and URLs.",
+      "Prepare a HeyClaude submission draft with pull request text and links for maintainer review. No pull request is opened.",
     inputSchema: jsonSchemaForTool("submission.prepare"),
   },
   {
@@ -226,7 +226,7 @@ export const TOOL_DEFINITIONS = [
     name: "submission.review",
     title: "Review a submission draft",
     description:
-      "Review a HeyClaude submission draft locally for schema errors, duplicate risk, and maintainer checklist items without writing to GitHub.",
+      "Review a HeyClaude submission draft for schema errors, possible duplicates and maintainer checklist items without writing to GitHub.",
     inputSchema: jsonSchemaForTool("submission.review"),
   },
   {
