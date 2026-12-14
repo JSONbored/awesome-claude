@@ -1,0 +1,139 @@
+---
+title: ZeroLog Firmware Index MCP Server for Claude
+slug: zerolog-firmware-index-mcp-server
+category: mcp
+description: >-
+  Free, read-only remote Streamable HTTP MCP server for querying verified
+  hardware firmware release histories, security advisories, CVEs, and CISA KEV
+  status across servers, NAS, networking gear, NICs, SSDs, and UPS devices.
+cardDescription: >-
+  Look up hardware firmware releases, CVEs, and CISA KEV advisories across
+  servers, storage, networking, and UPS equipment over a free read-only remote
+  MCP endpoint.
+seoTitle: ZeroLog Firmware Index MCP Server for Claude
+seoDescription: >-
+  Connect Claude to ZeroLog Firmware Index over Streamable HTTP for read-only
+  hardware firmware lookups, version checks, batch fleet checks, and CISA KEV
+  advisory queries with no API key required.
+author: ZeroLog
+authorProfileUrl: "https://github.com/ZerologCH"
+submittedBy: ZeroLogAdminCH
+submittedByUrl: "https://github.com/ZeroLogAdminCH"
+dateAdded: "2026-12-14"
+brandName: ZeroLog Firmware Index
+brandDomain: firmware-index.zerolog.ch
+websiteUrl: "https://firmware-index.zerolog.ch/"
+documentationUrl: "https://firmware-index.zerolog.ch/api-docs"
+retrievalSources:
+  - "https://firmware-index.zerolog.ch/api-docs"
+  - "https://firmware-index.zerolog.ch/methodology"
+  - "https://firmware-index.zerolog.ch/openapi.json"
+installable: true
+installCommand: >-
+  claude mcp add --transport http zerolog-firmware-index
+  https://firmware-index.zerolog.ch/mcp
+usageSnippet: >-
+  Add https://firmware-index.zerolog.ch/mcp as a remote HTTP MCP connector with
+  no API key, then call search_hardware, check_firmware, get_advisories, or
+  batch_check (up to 500 entries) to check installed hardware firmware versions
+  against documented vendor advisories and CISA KEV entries.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "zerolog-firmware-index": {
+        "type": "http",
+        "url": "https://firmware-index.zerolog.ch/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "zerolog-firmware-index": {
+        "type": "http",
+        "url": "https://firmware-index.zerolog.ch/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - An MCP client that supports remote Streamable HTTP servers, such as Claude Code or Claude Desktop.
+  - Outbound HTTPS access to `firmware-index.zerolog.ch`.
+  - No account, login, or API key is required.
+safetyNotes:
+  - All seven exposed tools are strictly read-only catalog lookups against public vendor firmware and security advisory records; the server executes no local commands and makes no modifications to user devices or accounts.
+  - Do not treat `check_firmware` or `batch_check` responses as a safety guarantee; results return `affected`, `not_affected`, `fixed`, `unknown`, or `conflicting_evidence` from documented advisories and should be cross-checked against vendor bulletins.
+  - Because the endpoint is a remote hosted HTTP service rather than a local open-source binary, operators control availability and indexing methodology; verify critical patch decisions against primary vendor advisories.
+privacyNotes:
+  - Tool queries (hardware vendor, model, SKU, and installed firmware version strings) are sent over HTTPS to `firmware-index.zerolog.ch`, operated by ZeroLog in Switzerland.
+  - Never include device serial numbers, asset tags, hostnames, internal IP addresses, or customer identifiers in tool calls. The `batch_check` tool explicitly strips and ignores serial numbers if passed, and callers should omit sensitive inventory identifiers entirely.
+  - No account credentials, authentication tokens, or local files are read or transmitted by the MCP connector.
+disclosure: "Free, no-account public technical reference and hosted read-only MCP service (closed-source backend) operated by ZeroLog (https://zerolog.ch)."
+tags:
+  - mcp
+  - firmware
+  - security
+  - cve
+  - infrastructure
+  - hardware
+keywords:
+  - zerolog firmware index mcp
+  - hardware firmware advisory mcp server
+  - cisa kev firmware lookup mcp
+  - server nas firmware cve mcp for claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+ZeroLog Firmware Index provides a free, read-only remote Streamable HTTP MCP server at `https://firmware-index.zerolog.ch/mcp` for checking documented hardware firmware releases, vendor security advisories, CVEs, and CISA Known Exploited Vulnerabilities (KEV) across servers, NAS, networking gear, NICs, SSDs, and UPS devices.
+
+## Available Tools
+
+- `search_hardware` — Search indexed hardware models, SKUs, ROM families, and components by free-text query, vendor slug, or category (`server`, `nas`, `network`, `nic`, `ssd`, `ups`).
+- `get_firmware` — Retrieve documented firmware release history for a hardware model, separating latest, recommended, and security-fix versions.
+- `check_firmware` — Evaluate an installed firmware version against documented vendor advisories and release catalogs (`affected`, `not_affected`, `fixed`, `unknown`, or `conflicting_evidence`).
+- `get_advisories` — List verified security advisories, CVEs, CISA KEV flags, affected version ranges, and fix versions for a hardware model.
+- `batch_check` — Evaluate up to 500 installed hardware firmware entries in one read-only call (serial numbers are stripped and ignored; omit them from requests).
+- `get_recent_advisories` — List recently published hardware security advisories and CVEs across indexed vendors with optional vendor, severity, KEV, and search filters.
+- `get_kev_advisories` — List indexed hardware firmware advisories flagged in the CISA KEV catalog, ordered by CVSS and recency.
+
+## Setup
+
+### Claude Code
+
+```bash
+claude mcp add --transport http zerolog-firmware-index https://firmware-index.zerolog.ch/mcp
+```
+
+### MCP Client JSON Configuration
+
+```json
+{
+  "mcpServers": {
+    "zerolog-firmware-index": {
+      "type": "http",
+      "url": "https://firmware-index.zerolog.ch/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+- "Check whether HPE ProLiant DL380 Gen10 ROM family U30 version 2.72 has any documented security advisories or CISA KEV entries."
+- "List recent high-severity CISA KEV hardware firmware advisories for networking and NAS vendors."
+
+## Requirements
+
+- An MCP client supporting Streamable HTTP (`2025-03-26`) remote servers.
+- Outbound HTTPS connectivity to `https://firmware-index.zerolog.ch/mcp`.
+- No account or API key required.
+
+## Safety and Privacy
+
+- Read-only reference service: performs no local execution, no device connections, and no remote state mutations.
+- Do not pass serial numbers, internal hostnames, private IP addresses, or confidential CMDB fields in queries.
+- Advisory results reflect documented public vendor sources and methodology published at `https://firmware-index.zerolog.ch/methodology`; always verify production firmware updates against official vendor release notes.
