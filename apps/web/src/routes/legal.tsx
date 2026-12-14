@@ -85,7 +85,7 @@ function LegalPage() {
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <div className="eyebrow">Legal</div>
           <h1 className="mt-2 h-display-2 text-ink text-balance">Plain-English legal</h1>
-          <p className="mt-2 text-xs text-ink-muted">Last updated 2026-05-26.</p>
+          <p className="mt-2 text-xs text-ink-muted">Last updated 2026-12-14.</p>
           <nav className="mt-5 space-y-1 text-sm">
             {SECTIONS.map((s, rowIndex) => {
               const destination = legalPageSectionDestination(s.id);
@@ -120,6 +120,18 @@ function LegalPage() {
             We collect minimal analytics: page views, search queries (truncated), and anonymous
             trust votes. No accounts are required to browse or submit. Submission forms collect only
             the metadata you provide. We never sell user data.
+            <span className="mt-3 block">
+              <strong>Remote MCP tools.</strong> When you use the hosted connector, your client
+              sends tool inputs such as searches and draft fields to HeyClaude on Cloudflare. We
+              process them to answer the request. The server does not save those inputs to a
+              database or send them to the projects you look up. Draft links can contain the fields
+              you entered. Keep sensitive information out of drafts and review links before sharing.
+            </span>
+            <span className="mt-3 block">
+              We use the connecting IP address for rate limits in one-minute windows. The server can
+              report request metadata and errors for troubleshooting. Persistent Worker logging is
+              disabled. Your MCP client and Cloudflare have their own data retention policies.
+            </span>
           </Section>
 
           <Section id="content" title="Content policy">

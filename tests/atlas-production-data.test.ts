@@ -13,7 +13,7 @@ import {
 } from "@/data/entries";
 import briefPreview from "@/generated/brief-preview.json";
 import claimIndex from "../apps/web/public/data/claim-index.json";
-import { getIntegration } from "@/data/integrations";
+import { CLAUDE_CONNECTOR_URL, getIntegration } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
 import { REVIEW_COVERAGE, REVIEW_SUMMARY } from "@/data/validators";
@@ -125,6 +125,22 @@ describe("Atlas production data wiring", () => {
       fs.readFileSync(path.join(repoRoot, "packages/mcp/package.json"), "utf8"),
     ) as { version: string };
     expect(getIntegration("mcp-server")?.version).toBe(packageJson.version);
+  });
+
+  it("prefills Claude's custom connector dialog with the public remote endpoint", () => {
+    const url = new URL(CLAUDE_CONNECTOR_URL);
+    expect(url.origin + url.pathname).toBe(
+      "https://claude.ai/customize/connectors",
+    );
+    const endpoint = getIntegration("mcp-server")?.install?.find(
+      (item) => item.client === "Remote HTTP",
+    )?.snippet;
+    expect(endpoint).toBe("https://heyclau.de/api/mcp");
+    expect([...url.searchParams]).toEqual([
+      ["modal", "add-custom-connector"],
+      ["connectorName", "HeyClaude"],
+      ["connectorUrl", endpoint],
+    ]);
   });
 
   it("does not treat source-backed body copy as install trust", () => {

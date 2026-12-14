@@ -4,6 +4,11 @@ import mcpPackage from "../../../../packages/mcp/package.json";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
 export const PUBLIC_MCP_URL = "https://heyclau.de/api/mcp";
+export const CLAUDE_CONNECTOR_URL = `https://claude.ai/customize/connectors?${new URLSearchParams({
+  modal: "add-custom-connector",
+  connectorName: "HeyClaude",
+  connectorUrl: PUBLIC_MCP_URL,
+})}`;
 export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
 export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
 
@@ -71,7 +76,7 @@ export const INTEGRATIONS: Integration[] = [
     npmPackage: "@heyclaude/mcp",
     githubRepo: "jsonbored/awesome-claude",
     bullets: [
-      "20+ tools: search, trending, compare, entry.detail, submission.prepare, entry.trust",
+      "Search for tools by task, compare sources and check safety and privacy notes",
       "Prompts and resources for workflow planning",
       "Stdio + remote HTTP transport",
     ],

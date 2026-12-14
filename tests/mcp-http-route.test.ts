@@ -112,10 +112,21 @@ describe("HeyClaude remote MCP route", () => {
       "entry.safety",
       "entry.coverage",
     ]);
-    expect(payload.result.tools[0]).toMatchObject({
-      outputSchema: { type: "object" },
-      annotations: { readOnlyHint: true, destructiveHint: false },
-    });
+    const titles = new Set<string>();
+    for (const tool of payload.result.tools) {
+      expect(tool.title).toMatch(/\S/);
+      expect(tool.title).not.toBe(tool.name);
+      titles.add(tool.title);
+      expect(tool).toMatchObject({
+        outputSchema: { type: "object" },
+        annotations: {
+          title: tool.title,
+          readOnlyHint: true,
+          destructiveHint: false,
+        },
+      });
+    }
+    expect(titles.size).toBe(toolNames.length);
     expect(toolNames.join(" ")).not.toMatch(
       /create_issue|create_pull_request|publish_content|write_file|delete/i,
     );

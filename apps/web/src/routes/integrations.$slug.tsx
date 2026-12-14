@@ -1,6 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { getIntegration, INTEGRATIONS } from "@/data/integrations";
+import {
+  CLAUDE_CONNECTOR_URL,
+  getIntegration,
+  INTEGRATIONS,
+  PUBLIC_MCP_URL,
+} from "@/data/integrations";
 import { IntegrationMarkTile } from "@/components/integration-marks";
 import { IntegrationCard } from "@/components/integration-card";
 import { LiveVersionBadge } from "@/components/live-version-badge";
@@ -164,8 +169,9 @@ function IntegrationDetail() {
         </div>
       </header>
 
-      <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+      <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          {integration.slug === "mcp-server" && <ClaudeConnector />}
           <Block title="What it gives you">
             <ul className="space-y-2 text-sm text-ink-muted">
               {integration.bullets.map((b: string) => (
@@ -248,6 +254,45 @@ function IntegrationDetail() {
         </aside>
       </section>
     </div>
+  );
+}
+
+function ClaudeConnector() {
+  return (
+    <Block title="Use HeyClaude in Claude">
+      <div className="space-y-3 text-sm leading-relaxed text-ink-muted">
+        <p>
+          Review the server address in Claude, then add HeyClaude as a custom connector. You can use
+          the public directory without a HeyClaude account or API key.
+        </p>
+        <a
+          href={CLAUDE_CONNECTOR_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-2 font-medium text-background hover:bg-ink/90"
+        >
+          Add to Claude <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </a>
+        <p>
+          If the dialog doesn’t open, choose <strong>Add custom connector</strong> in Claude’s
+          connector settings and paste <code className="break-all">{PUBLIC_MCP_URL}</code>. If the
+          option is missing, your organization may need to enable it.
+        </p>
+        <p className="font-medium text-ink">Try asking in a chat with HeyClaude enabled</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Find Car Listing Check MCP and show me its source.</li>
+          <li>Compare the safety and privacy notes for Car Listing Check MCP and SI Resets MCP.</li>
+          <li>Recommend a tool for drafting release notes and show me how to install it.</li>
+        </ul>
+        <p>
+          Remote tools send their inputs to HeyClaude. Leave private information out of searches and
+          drafts.{" "}
+          <Link to="/legal" hash="privacy" className="text-ink underline">
+            How HeyClaude handles tool inputs
+          </Link>
+        </p>
+      </div>
+    </Block>
   );
 }
 
