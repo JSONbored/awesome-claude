@@ -30,21 +30,31 @@ retrievalSources:
   - "https://github.com/frankShan001/CutVoke/releases"
 installable: true
 installCommand: >-
-  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"],"env":{"CUTVOKE_HOME":"/absolute/path/to/data-folder","CUTVOKE_FONT_CACHE":"/absolute/path/to/data-folder/data/font-cache","CUTVOKE_GPU_ACCELERATION":"1"}}'
 usageSnippet: >-
   Launch the CutVoke desktop app once, copy the cutvoke entry from
-  profile/mcp-config.json in the CutVoke data folder into your MCP client, then
+  profile/mcp-config.json in the CutVoke data folder into your MCP client,
+  including command, args and the entire generated env block. Then
   ask Claude to create a project from your clips, cut silences, add captions and
   export.
 copySnippet: |-
-  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+  claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"],"env":{"CUTVOKE_HOME":"/absolute/path/to/data-folder","CUTVOKE_FONT_CACHE":"/absolute/path/to/data-folder/data/font-cache","CUTVOKE_GPU_ACCELERATION":"1"}}'
 configSnippet: |-
   {
     "mcpServers": {
       "cutvoke": {
         "type": "stdio",
         "command": "/absolute/path/to/cutvoke-engine",
-        "args": ["mcp", "--data", "/absolute/path/to/data/projects.sqlite"]
+        "args": [
+          "mcp",
+          "--data",
+          "/absolute/path/to/data/projects.sqlite"
+        ],
+        "env": {
+          "CUTVOKE_HOME": "/absolute/path/to/data-folder",
+          "CUTVOKE_FONT_CACHE": "/absolute/path/to/data-folder/data/font-cache",
+          "CUTVOKE_GPU_ACCELERATION": "1"
+        }
       }
     }
   }
@@ -57,10 +67,10 @@ prerequisites:
 safetyNotes:
   - "Runs locally and writes to disk: it creates and edits CutVoke project files, imports media, and renders previews and exports with a bundled FFmpeg."
   - "Timeline edits are undoable."
-  - "Current desktop packages are unsigned preview builds."
+  - "Check the CutVoke release and installation notes for platform-specific signing and first-launch requirements."
 privacyNotes:
-  - "Everything stays on your machine. It reads the media files you import and the CutVoke project database."
-  - "No account is needed, and no telemetry was found in the source."
+  - "CutVoke edits and renders locally. MCP tool results can include project metadata, local media paths, caption text or preview frames. A connected client may send those results to its configured model provider."
+  - "No CutVoke account is needed for local editing. Check your MCP client’s data settings before opening sensitive projects."
   - "The optional local speech model is downloaded once from a fixed source."
 tags:
   - video
@@ -78,10 +88,10 @@ tags:
 
 1. [Download CutVoke](https://github.com/frankShan001/CutVoke/releases) and launch it once.
 2. Open `profile/mcp-config.json` in the CutVoke data folder and copy the `cutvoke` entry (`command`, `args` and `env`).
-3. Add it to Claude Code with the values from that file:
+3. Add it to Claude Code. The values below are examples; copy your generated `command`, `args` and entire `env` as-is.
 
 ```bash
-claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"]}'
+claude mcp add-json cutvoke --scope user '{"type":"stdio","command":"/absolute/path/to/cutvoke-engine","args":["mcp","--data","/absolute/path/to/data/projects.sqlite"],"env":{"CUTVOKE_HOME":"/absolute/path/to/data-folder","CUTVOKE_FONT_CACHE":"/absolute/path/to/data-folder/data/font-cache","CUTVOKE_GPU_ACCELERATION":"1"}}'
 ```
 
 From a source checkout, the server command is `cutvoke-mcp --data <path to projects.sqlite>`.
@@ -97,3 +107,5 @@ Keep the CutVoke editor open on the same project to watch the timeline change. F
 - [GitHub Repository](https://github.com/frankShan001/CutVoke)
 - [Claude Code setup guide](https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md)
 - [Releases](https://github.com/frankShan001/CutVoke/releases)
+
+
