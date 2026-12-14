@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.15.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.12...mcp-v0.15.0) (2026-12-14)
+
+
+### Features
+
+* **mcp:** add custom connector setup and tool display titles ([#6144](https://github.com/JSONbored/awesome-claude/issues/6144)) ([dfd1dfc](https://github.com/JSONbored/awesome-claude/commit/dfd1dfcff74f20fe5527e38bc1d0b982af79fc19))
+
 ## [0.14.12](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.11...mcp-v0.14.12) (2026-12-10)
 
 
