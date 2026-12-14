@@ -1,0 +1,93 @@
+---
+title: Free LLM API Hub MCP Server
+slug: free-llm-api-hub-mcp
+category: mcp
+description: >-
+  Read-only stdio MCP server over an open dataset of LLM API providers with a
+  free tier or trial credit: search and filter providers, read one entry with
+  its source page and verification date, ask whether a provider is free, check
+  freshness, and get an OpenAI-client config. No API key.
+cardDescription: >-
+  Ask Claude which LLM APIs are free to try, with limits, the provider's own
+  docs page and the date each entry was last checked.
+seoTitle: Free LLM API Hub MCP Server for Claude - Free-Tier LLM APIs
+seoDescription: >-
+  Search LLM API providers with a free tier or trial credit from Claude Code,
+  Claude Desktop and other MCP clients: limits, card and phone requirements,
+  source pages, verification dates and OpenAI-client configs.
+author: Free LLM API Hub
+authorProfileUrl: "https://github.com/pacocartones"
+submittedBy: pacocartones
+submittedByUrl: "https://github.com/pacocartones"
+dateAdded: "2026-12-13"
+brandName: Free LLM API Hub
+brandDomain: freellmapihub.com
+repoUrl: "https://github.com/pacocartones/free-llm-api-hub"
+documentationUrl: "https://github.com/pacocartones/free-llm-api-hub/blob/main/packages/mcp/README.md"
+websiteUrl: "https://freellmapihub.com"
+packageUrl: "https://www.npmjs.com/package/free-llm-api-hub-mcp"
+sourceUrls:
+  - "https://github.com/pacocartones/free-llm-api-hub/tree/main/packages/mcp"
+  - "https://github.com/pacocartones/free-llm-api-hub/blob/mcp-v0.2.1/packages/mcp/README.md"
+  - "https://github.com/pacocartones/free-llm-api-hub/blob/mcp-v0.2.1/packages/mcp/server.json"
+  - "https://www.npmjs.com/package/free-llm-api-hub-mcp"
+retrievalSources:
+  - "https://github.com/pacocartones/free-llm-api-hub/blob/mcp-v0.2.1/packages/mcp/src/data.js"
+  - "https://github.com/pacocartones/free-llm-api-hub/blob/mcp-v0.2.1/packages/mcp/src/server.js"
+  - "https://github.com/pacocartones/free-llm-api-hub/blob/mcp-v0.2.1/packages/mcp/LICENSE"
+  - "https://www.npmjs.com/package/free-llm-api-hub-mcp"
+installable: true
+installCommand: claude mcp add --transport stdio free-llm-api-hub -- npx -y free-llm-api-hub-mcp@0.2.1
+usageSnippet: >-
+  Add the server with the install command, then ask Claude which providers have
+  a free text tier with no card required, whether a provider's API is free, or
+  for an OpenAI-client config for one of them.
+copySnippet: |-
+  claude mcp add --transport stdio free-llm-api-hub -- npx -y free-llm-api-hub-mcp@0.2.1
+configSnippet: |-
+  {
+    "mcpServers": {
+      "free-llm-api-hub": {
+        "command": "npx",
+        "args": ["-y", "free-llm-api-hub-mcp@0.2.1"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 22.14 or newer, for npx."
+safetyNotes:
+  - "Six read-only, idempotent tools. None writes files, changes data or calls a provider's inference API."
+  - "npx downloads free-llm-api-hub-mcp 0.2.1 and its dependencies (@modelcontextprotocol/sdk, zod) from npm."
+  - "Network access: on first use the server fetches up to three public JSON files over HTTPS from freellmapihub.com/api/v1 (providers.json, openai-clients.json, status.json) and keeps them in memory while it runs."
+  - "Set FLAH_DATA, FLAH_CLIENTS and FLAH_STATUS (or --data, --clients, --status) to local files to avoid those requests."
+  - "Free-tier terms change without notice. Each result carries the provider's docs_url and last_verified date; check the provider's page before relying on a limit."
+privacyNotes:
+  - "Needs no API key, account or credentials. openai_client_config returns the name of the environment variable a provider's key goes in, never a key."
+  - "Requests to freellmapihub.com are plain GET requests for fixed dataset files; search terms and tool arguments are processed locally and are not sent. The host sees the usual request metadata, such as the IP address."
+  - "No telemetry. The server writes no logs or files."
+  - "Tool results go to the MCP client and its model provider like any other tool output."
+tags:
+  - free-tier
+  - llm-api
+  - openai-compatible
+  - dataset
+  - read-only
+---
+
+## Setup
+
+Run `claude mcp add --transport stdio free-llm-api-hub -- npx -y free-llm-api-hub-mcp@0.2.1` in Claude Code, or add the JSON configuration above to `claude_desktop_config.json` for Claude Desktop. The version is pinned so an update never changes the tools under you. To read local copies of the dataset instead of the published files, add `"env": { "FLAH_DATA": "/absolute/path/to/providers.json" }` (and `FLAH_CLIENTS`, `FLAH_STATUS`) next to `args`. [Run it](https://github.com/pacocartones/free-llm-api-hub/blob/main/packages/mcp/README.md#run-it)
+
+## Tools
+
+- `search_providers`: filter by text, modality, ongoing free tier or trial, `no_card`, `no_phone`, `commercial_ok` and `openai_compatible`. Flag filters match confirmed values only; providers whose value nobody has confirmed are counted apart, not treated as "no".
+- `get_provider`: the full entry, with unconfirmed fields labeled as such.
+- `is_free`: the answer to "Is this provider's API free?" in the provider page's words, with each fact's source URL and the date it was read.
+- `get_provider_status` and `dataset_info`: freshness against the dataset's 60/90-day check schedule, and dataset version and counts.
+- `openai_client_config`: base URL, the API-key variable name and Python and JavaScript snippets for the official `openai` SDK, for verified OpenAI-compatible providers.
+
+## Verification
+
+Ask Claude to call `dataset_info`: it returns the dataset version, the generated date and the counts. Sources reviewed on **2026-12-13** at tag `mcp-v0.2.1`.
