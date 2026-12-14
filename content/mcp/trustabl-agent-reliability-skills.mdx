@@ -1,0 +1,145 @@
+---
+title: Trustabl Agent Reliability Skills (Forge) MCP Server
+slug: trustabl-agent-reliability-skills
+category: mcp
+description: >-
+  MCP server for Trustabl Forge that reads a repository's dependency manifests,
+  finds the agent SDKs it uses, and generates a repository-specific pre-coding
+  SKILL.md from Trustabl's detection rules for those SDKs.
+cardDescription: >-
+  Generate a repo-specific reliability SKILL.md so Claude applies agent SDK
+  rules while it writes code.
+seoTitle: Trustabl Forge MCP Server for Claude (Agent Reliability Skills)
+seoDescription: >-
+  Use the Agent Reliability Skills MCP server with Claude Code, Cursor or Claude
+  Desktop to generate a SKILL.md tailored to the agent SDKs a repository uses.
+author: Trustabl
+authorProfileUrl: "https://github.com/trustabl"
+submittedBy: Brendan-trustabl
+submittedByUrl: "https://github.com/Brendan-trustabl"
+dateAdded: "2026-12-13"
+repoUrl: "https://github.com/trustabl/agent-reliability-skills"
+documentationUrl: "https://github.com/trustabl/agent-reliability-skills/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add agent-reliability-skills -- npx -y https://github.com/trustabl/agent-reliability-skills/releases/download/v0.1.0-rc.5/agent-reliability-skills-0.1.0-rc.5.tgz"
+usageSnippet: "Generate the Trustabl pre-coding skill for this repository and write it to .claude/skills/trustabl-pre-coding/SKILL.md."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "agent-reliability-skills": {
+        "command": "npx",
+        "args": ["-y", "https://github.com/trustabl/agent-reliability-skills/releases/download/v0.1.0-rc.5/agent-reliability-skills-0.1.0-rc.5.tgz"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "agent-reliability-skills": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "https://github.com/trustabl/agent-reliability-skills/releases/download/v0.1.0-rc.5/agent-reliability-skills-0.1.0-rc.5.tgz"
+        ],
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 22 or later."
+  - "An MCP client that can run local stdio servers, such as Claude Code, Cursor or Claude Desktop."
+safetyNotes:
+  - "On first use the server downloads the Trustabl analyzer release for your OS and architecture from GitHub, verifies it against the release's checksums.txt (a mismatch is a hard failure), and caches it in ~/.agent-reliability-skills/<version>/."
+  - "The first call also fetches Trustabl's public rules repository, which the analyzer caches; after that both work offline from cache."
+  - "The `trustabl_forge` tool writes a file only when `output_path` is given; the path must stay inside the repository, and an existing file is replaced only if Forge generated it."
+privacyNotes:
+  - "Forge reads the repository's dependency manifests (package.json, pyproject.toml, requirements.txt, go.mod and others) locally."
+  - "An optional GITHUB_TOKEN is used only to download the analyzer. The analyzer's telemetry is off until you configure it."
+  - "The generated SKILL.md content is returned to the MCP client and can appear in the model transcript."
+sourceUrls:
+  - "https://github.com/trustabl/agent-reliability-skills"
+  - "https://github.com/trustabl/agent-reliability-skills/blob/main/README.md"
+  - "https://github.com/trustabl/agent-reliability-skills/blob/main/SECURITY.md"
+  - "https://github.com/trustabl/agent-reliability-analyzer"
+tags:
+  - skills
+  - agents
+  - code-quality
+  - security
+  - local-mcp
+keywords:
+  - Trustabl Forge
+  - agent reliability skill
+  - SKILL.md generator
+  - Claude Agent SDK rules
+  - pre-coding skill
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Agent Reliability Skills is the MCP server for Trustabl Forge. It writes a
+pre-coding reliability skill for your repository: Forge reads the repository's
+dependency manifests, finds the agent SDKs it uses, and builds a `SKILL.md` from
+Trustabl's detection rules for exactly those SDKs. An agent that reads the skill
+applies the rules while it writes code, instead of meeting them later as findings
+in a scan.
+
+The skill is generated per repository, and it changes as your dependencies and
+Trustabl's rules change. Supported SDKs include the Claude Agent SDK, OpenAI
+Agents SDK, Google ADK, MCP, LangChain and LangGraph, CrewAI, Pydantic AI, the
+Vercel AI SDK and AutoGen.
+
+## Source Review
+
+- https://github.com/trustabl/agent-reliability-skills
+- https://github.com/trustabl/agent-reliability-skills/blob/main/README.md
+- https://github.com/trustabl/agent-reliability-skills/blob/main/SECURITY.md
+- https://github.com/trustabl/agent-reliability-analyzer
+
+These sources were reviewed on **2026-12-13**.
+
+## Features
+
+- `trustabl_forge` tool with inputs `path`, `policy` (extra SDK categories),
+  `lang` (`python`, `typescript`, `go`) and `output_path`.
+- Returns a summary of the SDKs covered and the `SKILL.md` content.
+- Writes the file only when `output_path` is given, and never overwrites a
+  hand-written file.
+- Settings: `TRUSTABL_VERSION` to pin the analyzer release, `TRUSTABL_BIN` to use
+  a local build, `GITHUB_TOKEN` for the download.
+
+## Installation
+
+Claude Code:
+
+```bash
+claude mcp add agent-reliability-skills -- npx -y https://github.com/trustabl/agent-reliability-skills/releases/download/v0.1.0-rc.5/agent-reliability-skills-0.1.0-rc.5.tgz
+```
+
+The repository also has a Claude Code plugin marketplace
+(`/plugin marketplace add trustabl/agent-reliability-skills`) with a
+`/agent-reliability-skills:forge` command.
+
+For Claude Desktop, add the same `mcpServers` entry to
+`claude_desktop_config.json` and name the repository path when you ask.
+
+## Use Cases
+
+- Generate a reliability skill before Claude starts writing agent code in a repo.
+- Regenerate the skill after adding a new agent SDK dependency.
+- Keep `.claude/skills/trustabl-pre-coding/SKILL.md` current in a team repository.
+
+## Safety and Privacy
+
+Forge runs locally. It downloads and checksum-verifies the analyzer binary and
+fetches the public rules repository on first use, then works offline from cache.
+File writes are limited to `output_path` inside the repository.
+
+## Duplicate Check
+
+No `trustabl/agent-reliability-skills` repository URL or Forge entry was found
+in `content/`.
