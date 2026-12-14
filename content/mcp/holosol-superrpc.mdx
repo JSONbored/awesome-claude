@@ -1,0 +1,123 @@
+---
+title: Holosol SuperRPC
+slug: holosol-superrpc
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server for 14-chain blockchain JSON-RPC (Solana plus 13 EVM networks), live dynamic x402
+  v2 pricing quotes, free read probes, cross-chain bridge quotes, and on-chain Token-2022 metadata reads without account
+  signup.
+cardDescription: >-
+  Query Solana and 13 EVM chains from Claude via remote Streamable HTTP MCP with free probes, live x402 quotes, and
+  zero account signup.
+seoTitle: Holosol SuperRPC MCP Server for Claude - 14-Chain Solana and EVM RPC
+seoDescription: >-
+  Connect Claude Code to the remote Holosol SuperRPC Streamable HTTP MCP server for 14-chain Solana and EVM JSON-RPC
+  probes, live x402 v2 pricing quotes, bridge quotes, and on-chain reads.
+author: Holosol
+authorProfileUrl: "https://holosol.xyz"
+submittedBy: staccDOTsol
+submittedByUrl: "https://github.com/staccDOTsol"
+dateAdded: "2026-12-14"
+submittedAt: "2026-12-14"
+documentationUrl: "https://holosol.xyz/llms.txt"
+websiteUrl: "https://holosol.xyz"
+repoUrl: "https://github.com/staccDOTsol/holosol-iaas"
+githubUrl: "https://github.com/staccDOTsol/holosol-iaas"
+retrievalSources:
+  - "https://github.com/staccDOTsol/holosol-iaas"
+  - "https://holosol.xyz/llms.txt"
+  - "https://holosol.xyz/.well-known/mcp.json"
+  - "https://holosol.xyz/.well-known/x402.json"
+installable: true
+installCommand: "claude mcp add --transport http holosol-superrpc https://holosol.xyz/mcp"
+usageSnippet: >-
+  Add the remote HTTP server in Claude Code, then call holosol_chains, holosol_pricing, holosol_quote, or
+  holosol_rpc_call for free probe methods (getHealth, getVersion, eth_chainId) and live multi-chain x402 quotes.
+copySnippet: |-
+  claude mcp add --transport http holosol-superrpc https://holosol.xyz/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "holosol-superrpc": {
+        "url": "https://holosol.xyz/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP servers (such as Claude Code or Claude Desktop)."
+  - "No account, credit card, or API key is required for discovery, pricing, quoting, or free RPC probes (getHealth, getVersion, eth_chainId)."
+  - "Paid RPC calls beyond free probes use standard x402 v2 micropayments or a prepaid session header (X-Holosol-Session)."
+safetyNotes:
+  - "Holosol SuperRPC is non-custodial and never requests private keys or seed phrases; read-only tools only query public blockchain RPC state and pricing metadata."
+  - "`holosol_claim_session` verifies a previously confirmed on-chain transaction hash to mint a session token; never paste private keys or secrets into tool arguments."
+  - "Paid RPC execution beyond free probe methods requires explicit x402 payment authorization or a user-supplied session token, so unintended spend cannot occur automatically."
+privacyNotes:
+  - "Tool arguments (chain names, RPC method parameters, public wallet or mint addresses, and transaction hashes) are sent over HTTPS to https://holosol.xyz/mcp."
+  - "Aggregate non-PII traffic and conversion metrics are exposed at https://holosol.xyz/api/fleet-stats without storing raw client IP addresses or private keys."
+tags:
+  - blockchain
+  - solana
+  - ethereum
+  - rpc
+  - remote-mcp
+  - x402
+keywords:
+  - Holosol SuperRPC MCP
+  - Solana EVM RPC MCP server
+  - x402 v2 MCP
+  - xyz.holosol/superrpc
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Holosol SuperRPC** is an open-source (MIT) multi-chain RPC gateway and hosted Streamable HTTP MCP server covering
+Solana plus 13 EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Monad, Sei, Berachain,
+Blast, Linea, and Robinhood Chain). The remote endpoint at `https://holosol.xyz/mcp` requires no account signup or local
+installation: discovery, chain metadata, pricing quotes, bridge quotes, on-chain Token-2022 reads, and basic RPC probes
+work directly over HTTP, while high-throughput paid RPC calls use x402 v2 or a prepaid session header.
+
+## Installation
+
+```bash
+claude mcp add --transport http holosol-superrpc https://holosol.xyz/mcp
+```
+
+No local Node.js or Python runtime is needed.
+
+## Tools
+
+| Tool                      | What it does                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| `holosol_chains`          | List all 14 supported Solana and EVM chains with endpoints and CAIP-2 identifiers         |
+| `holosol_pricing`         | Fetch live dynamic per-method pricing multipliers and credit schedule                     |
+| `holosol_quote`           | Compute an exact x402 v2 quote for any Solana or EVM JSON-RPC method and params           |
+| `holosol_rpc_call`        | Execute free probes (`getHealth`, `getVersion`, `eth_chainId`) or return live x402 quotes |
+| `holosol_bridge_quote`    | Compare live Relay.link and deBridge DLN cross-chain bridge quotes                        |
+| `holosol_read_x402_t22`   | Read on-chain Solana Token-2022 x402 v2 metadata terms for a mint                         |
+| `holosol_claim_session`   | Verify a confirmed deposit hash to mint a reusable `X-Holosol-Session` token              |
+| `holosol_fleet_stats`     | Inspect live node health, chain sync status, and gateway telemetry                        |
+| `holosol_funnel`          | Read live x402 discovery and conversion funnel statistics                                 |
+| `holosol_arena_games`     | List live on-chain verifiable games and state snapshots                                   |
+| `holosol_arena_allocate`  | Compute deterministic fractional-Kelly allocation quotes                                  |
+
+## Source Verification Notes
+
+- Repository https://github.com/staccDOTsol/holosol-iaas (MIT) contains the gateway source, pricing engine, and
+  documentation.
+- Listed in the official MCP Registry as `xyz.holosol/superrpc` (`1.0.0`) with the same remote URL
+  `https://holosol.xyz/mcp`.
+- Verified live `POST https://holosol.xyz/mcp` (`tools/list`) returning 12 tools and `GET https://holosol.xyz/llms.txt`
+  returning HTTP 200.
+
+## Duplicate Check
+
+No existing `content/mcp/` entry documents Holosol SuperRPC, `holosol.xyz/mcp`, or `staccDOTsol/holosol-iaas`.
+
+## Editorial Disclosure
+
+Free community listing submitted by the Holosol maintainers (`staccDOTsol`). No paid placement.
