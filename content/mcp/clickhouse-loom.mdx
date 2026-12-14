@@ -1,0 +1,176 @@
+---
+title: ClickHouse Loom
+slug: clickhouse-loom
+category: mcp
+description: >-
+  Self-hosted, Apache-2.0 MCP memory server that a team's coding agents share:
+  memory linked to code, a code index, document search, decision records, and
+  run history, stored in ClickHouse.
+cardDescription: >-
+  Shared memory for Claude Code and other agents, linked to the code it is
+  about, plus a code index, docs, decisions, and run history.
+seoTitle: ClickHouse Loom MCP Server for Claude
+seoDescription: >-
+  Run ClickHouse Loom with Docker and connect Claude Code over MCP for memory
+  linked to code, a code index with callers and change impact, document search,
+  decision records, and run history that sessions and agents share.
+author: ClickHouse
+authorProfileUrl: "https://github.com/ClickHouse"
+submittedBy: zlareb1
+submittedByUrl: "https://github.com/zlareb1"
+dateAdded: "2026-12-14"
+brandName: ClickHouse Loom
+brandDomain: clickhouse.com
+websiteUrl: "https://loom.clickhouse.com"
+repoUrl: "https://github.com/ClickHouse/loom"
+documentationUrl: "https://loom.clickhouse.com/docs/features/integrations/mcp-clients"
+installable: true
+installCommand: "curl -fsSL https://github.com/ClickHouse/loom/releases/latest/download/install.sh -o loom-install.sh && sh loom-install.sh && rm loom-install.sh"
+usageSnippet: "Run the installer, open the dashboard at http://localhost:7777/, then install the Claude Code plugin (claude plugin marketplace add ClickHouse/loom, then claude plugin install clickhouse-loom@loom) or add the MCP entry below and start a new session."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "loom": {
+        "type": "http",
+        "url": "http://localhost:7777/mcp?toolset=coding"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "loom": {
+        "type": "http",
+        "url": "https://loom.example.com/mcp?toolset=coding",
+        "headers": { "Authorization": "Bearer ${LOOM_API_KEY}" }
+      }
+    }
+  }
+estimatedSetupTime: 15 minutes
+difficulty: intermediate
+prerequisites:
+  - Docker (on Windows, inside a WSL 2 distribution) for the default personal installation.
+  - Claude Code, Claude Desktop, or another MCP client that can reach the Loom server.
+  - A token from the dashboard's Settings → Tokens tab when connecting to a shared, authenticated team deployment.
+  - Optional embedding and LLM provider keys for stronger retrieval and AI-generated answers; the stock install runs without keys.
+safetyNotes:
+  - The installer starts Loom and ClickHouse containers, applies database migrations, and stores its Compose file and settings in ~/.loom.
+  - On a terminal the installer offers to connect Claude Code, Codex, and VS Code, which writes MCP entries into those clients' configuration.
+  - The Claude Code plugin adds hooks that show a file's saved lessons before an edit and capture session activity into Loom.
+  - Agents with a writer token can save, update, and link memories, documents, and decision records that other agents then read.
+privacyNotes:
+  - Memories, documents, decision records, run history, and indexed source metadata (definitions, callers, file paths) are stored in your own ClickHouse, and optionally Postgres, deployment.
+  - When an embedding or LLM provider is configured, stored text and queries are sent to that provider; the stock install uses a local embedding model and no external LLM.
+  - MCP entries for authenticated deployments hold a bearer token or reference one through an environment variable; keep tokens out of committed config.
+sourceUrls:
+  - "https://github.com/ClickHouse/loom"
+  - "https://github.com/ClickHouse/loom/blob/main/README.md"
+  - "https://github.com/ClickHouse/loom/blob/main/docs/features/integrations/mcp-clients.md"
+  - "https://github.com/ClickHouse/loom/blob/main/docs/features/integrations/claude-code.md"
+  - "https://github.com/ClickHouse/loom/blob/main/docs/use-cases/memory-linked-to-code.md"
+  - "https://github.com/ClickHouse/loom/blob/main/LICENSE"
+  - "https://pypi.org/project/clickhouse-loom/"
+tags:
+  - memory
+  - code-analysis
+  - knowledge-base
+  - self-hosted
+  - developer-tools
+keywords:
+  - ClickHouse Loom
+  - MCP memory server
+  - memory for coding agents
+  - code index MCP
+  - shared agent memory
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+ClickHouse Loom is an open-source (Apache-2.0), self-hosted MCP server that a
+team's coding agents share. Memories are linked to the symbols and files they
+are about. When that code is renamed or moved, the link follows it, and when the
+code changes or disappears the memory reads `changed`, `missing`, or
+`unresolved` instead of being served as current. The same server holds a code
+index (definitions, callers, change impact), document search, decision records,
+and run history.
+
+Agents reach it over MCP at `<loom>/mcp`, over HTTP, or through the Python
+(`clickhouse-loom`) and TypeScript (`@clickhouse/loom`) clients. It runs with
+Docker or on Kubernetes with the Helm chart.
+
+## Source Review
+
+- https://github.com/ClickHouse/loom
+- https://github.com/ClickHouse/loom/blob/main/README.md
+- https://github.com/ClickHouse/loom/blob/main/docs/features/integrations/mcp-clients.md
+- https://github.com/ClickHouse/loom/blob/main/docs/features/integrations/claude-code.md
+- https://github.com/ClickHouse/loom/blob/main/docs/use-cases/memory-linked-to-code.md
+- https://github.com/ClickHouse/loom/blob/main/LICENSE
+- https://pypi.org/project/clickhouse-loom/
+
+These sources were reviewed on **2026-12-14**. Prefer the live README and docs
+for current install options, MCP tools, and client setup.
+
+## Features
+
+- Memory linked to code that follows renames and moves and flags changed, missing, or unresolved code.
+- Code index with definitions, callers, and change impact.
+- Document search, decision records, and run history in the same server.
+- Claude Code and Codex plugins that show a file's lessons before an edit.
+- Namespaces, roles, and scoped tokens for a multi-user team deployment.
+- Dashboard at http://localhost:7777/ on a personal install.
+- Storage in ClickHouse, with Postgres as an option at first boot.
+
+## Installation
+
+Run the installer (Docker required):
+
+```bash
+curl -fsSL https://github.com/ClickHouse/loom/releases/latest/download/install.sh -o loom-install.sh && sh loom-install.sh && rm loom-install.sh
+```
+
+Then install the Claude Code plugin, which needs no token on the machine running
+a personal installation:
+
+```bash
+claude plugin marketplace add ClickHouse/loom
+claude plugin marketplace update loom
+claude plugin install clickhouse-loom@loom
+```
+
+Without the plugin, add the MCP entry to a repository's `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "loom": {
+      "type": "http",
+      "url": "http://localhost:7777/mcp?toolset=coding"
+    }
+  }
+}
+```
+
+For a shared deployment, use its URL and a token from **Settings → Tokens**.
+
+## Use Cases
+
+- Keep a lesson about a function attached to it across refactors so later sessions see it before editing.
+- Let several agents and teammates read the same decisions and conventions.
+- Ask who calls a function or what a change affects before editing it.
+- Search internal docs and decision records from the same MCP server.
+
+## Safety and Privacy
+
+ClickHouse Loom runs on infrastructure you control, and its data stays in your
+ClickHouse (or Postgres) deployment unless you configure an external embedding
+or LLM provider. The installer starts containers and can write MCP entries into
+detected clients; the Claude Code plugin adds hooks. Review what agents can write
+with their token's role, and keep tokens out of committed configuration.
+
+## Duplicate Check
+
+No `ClickHouse/loom` entry, `clickhouse-loom` slug, or matching source URL was
+found in `content/`.
