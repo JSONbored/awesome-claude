@@ -54,13 +54,18 @@ safetyNotes:
   - "With `vuln_scan: true`, an OSV vulnerability snapshot is downloaded from osv.dev on first use and cached."
   - "Applying fixes is a separate CLI step (`trustabl enrich`) that edits source files and uses the user's own Anthropic, OpenAI or Google API key."
 privacyNotes:
-  - "Scanning runs on the local machine with no account and no code upload, and no LLM is used for detection."
+  - "Scanning (the MCP `scan` tool and the `trustabl scan` CLI) runs on the local machine with no account and no code upload, and no LLM is used for detection. Its only network use is fetching the public rule pack and, with `vuln_scan`, the OSV snapshot."
   - "Scan results, including file paths and code findings, are returned to the MCP client and can appear in the model transcript."
+  - "Telemetry is off by default and opt-in. The first interactive CLI scan asks the user to choose Disabled, Minimal or Full; CI defaults to Disabled; `TRUSTABL_TELEMETRY=disabled|minimal|full` overrides the choice at any time. The MCP server follows the same setting."
+  - "When enabled, Minimal sends one event per scan: a random installation ID, CLI version, CI provider, new-install flag and exit code. Full adds scan metadata: OS and architecture, SDKs and languages detected, tool, agent and finding counts, rule IDs fired, duration, and a one-way hashed CI repository ID. Source code, file paths, repository and user names, finding text and LLM provider details are never sent. The complete event list is in TELEMETRY.md."
+  - "The separate `trustabl enrich` step is not local-only. For each finding it sends the file path, rule ID, title and severity, the rule's explanation and suggested fix, and the enclosing function or class block (or about 5 lines around the finding) to the LLM provider the user configures (Anthropic, OpenAI, Google Gemini or a custom endpoint) using the user's own key. It does not upload the whole repository. With the opt-in `--langsmith` flag it also includes LangSmith trace statistics (error rate, latency, recent errors) for flagged tools."
+  - "Crash reports are written locally and are sent only if the user chooses to send one at an interactive prompt."
 sourceUrls:
   - "https://github.com/trustabl/agent-reliability-analyzer"
   - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/README.md"
   - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/COVERAGE.md"
   - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/LICENSE"
+  - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/TELEMETRY.md"
 tags:
   - security
   - static-analysis
@@ -97,8 +102,9 @@ AutoGen / AG2, Pydantic AI and the Vercel AI SDK.
 - https://github.com/trustabl/agent-reliability-analyzer/blob/main/README.md
 - https://github.com/trustabl/agent-reliability-analyzer/blob/main/COVERAGE.md
 - https://github.com/trustabl/agent-reliability-analyzer/blob/main/LICENSE
+- https://github.com/trustabl/agent-reliability-analyzer/blob/main/TELEMETRY.md
 
-These sources were reviewed on **2026-12-13**.
+These sources were reviewed on **2026-12-14**.
 
 ## Features
 
@@ -133,7 +139,9 @@ The MCP `scan` tool only reads the given directory and returns results; it does
 not modify files. Rules are pulled from a public git repository and cached, and
 the optional vulnerability scan downloads an OSV snapshot. Fixes are applied
 only through the separate `trustabl enrich` CLI command, which uses your own LLM
-API key.
+API key and sends the code around each finding (not the whole repository) to
+that provider. Telemetry is off by default and opt-in; when enabled it sends
+anonymous usage metadata only, never source code or paths (see TELEMETRY.md).
 
 ## Duplicate Check
 
