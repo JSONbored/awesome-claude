@@ -1,0 +1,95 @@
+---
+title: 12happy MCP Server
+slug: 12happy-mcp
+category: mcp
+description: >-
+  Stdio MCP server for 12happy uptime monitoring: list, create, update, pause
+  and resume monitors, read uptime reports and incidents, run a check now,
+  acknowledge incidents and start maintenance windows. Needs a 12happy API key;
+  a key with only read scopes can't change anything.
+cardDescription: >-
+  Ask Claude what is down, how a site's uptime looked last week, or to start
+  watching a new URL, from your 12happy account.
+seoTitle: 12happy MCP Server for Claude - Uptime Monitoring
+seoDescription: >-
+  Manage 12happy uptime monitors from Claude Code, Claude Desktop and other MCP
+  clients: monitors, uptime and response-time reports, incidents and
+  maintenance windows, with scoped API keys.
+author: 12happy
+authorProfileUrl: "https://github.com/12happyhq"
+submittedBy: elfbrg
+submittedByUrl: "https://github.com/elfbrg"
+dateAdded: "2026-12-14"
+brandName: 12happy
+brandDomain: 12hpy.com
+repoUrl: "https://github.com/12happyhq/12happy-mcp"
+documentationUrl: "https://github.com/12happyhq/12happy-mcp/blob/main/README.md"
+websiteUrl: "https://www.12hpy.com/mcp"
+packageUrl: "https://www.npmjs.com/package/12happy-mcp"
+sourceUrls:
+  - "https://github.com/12happyhq/12happy-mcp"
+  - "https://github.com/12happyhq/12happy-mcp/blob/main/README.md"
+  - "https://github.com/12happyhq/12happy-mcp/blob/main/server.json"
+  - "https://www.npmjs.com/package/12happy-mcp"
+retrievalSources:
+  - "https://github.com/12happyhq/12happy-mcp/blob/main/src/client.ts"
+  - "https://github.com/12happyhq/12happy-mcp/blob/main/LICENSE"
+  - "https://www.npmjs.com/package/12happy-mcp"
+installable: true
+installCommand: claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2
+usageSnippet: >-
+  Create an API key in the 12happy console (API keys, Create key), add the
+  server with the install command, then ask Claude what is down right now, for
+  last week's uptime of a monitor, or to start monitoring a URL.
+copySnippet: |-
+  claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2
+configSnippet: |-
+  {
+    "mcpServers": {
+      "12happy": {
+        "command": "npx",
+        "args": ["-y", "12happy-mcp@0.1.2"],
+        "env": { "TWELVEHAPPY_API_KEY": "<your-key>" }
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 20 or newer, for npx."
+  - "A 12happy account and an API key from the console's API keys page. The Free plan includes one key."
+safetyNotes:
+  - "Write tools: create_monitor, update_monitor, pause_monitor, check_now, delete_monitor, acknowledge_incident, start_maintenance and set_monitor_alerts change data in the 12happy account. Read-only tools are marked as such."
+  - "delete_monitor deletes a monitor and its history; it is marked destructive, so clients that ask before risky actions will ask."
+  - "Scopes are enforced by the API: a key with only the read scopes can't change anything, and a key without monitors:write gets a missing-scope error instead of a change."
+  - "npx downloads 12happy-mcp 0.1.2 and its dependencies (@modelcontextprotocol/sdk, zod) from npm. No install scripts."
+privacyNotes:
+  - "Tool calls and their arguments are sent to the 12happy API (https://be.12hpy.com/v1 by default, or TWELVEHAPPY_API_URL) with the API key."
+  - "The API key is read from the TWELVEHAPPY_API_KEY environment variable; the server writes no files or logs."
+  - "Tool results go to the MCP client and its model provider like any other tool output."
+tags:
+  - uptime
+  - monitoring
+  - incidents
+  - heartbeat
+  - devops
+---
+
+## Setup
+
+In the 12happy console, open **API keys** and choose **Create key**, picking only the scopes the assistant should have. Then run `claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2` in Claude Code, or add the JSON configuration above to `claude_desktop_config.json` for Claude Desktop. Agencies can set `TWELVEHAPPY_ORG` to the client organization to act on by default. [README](https://github.com/12happyhq/12happy-mcp/blob/main/README.md)
+
+## Tools
+
+- `get_overview`: monitors up, down, slow and paused, open incidents, and uptime over N days.
+- `list_monitors`, `get_monitor`: all monitors (filter by status or text), and one monitor's settings and latest result per location.
+- `get_uptime_report`: uptime % and p50/p95/p99 response time for a period or location.
+- `list_incidents`, `acknowledge_incident`: outages and slowdowns with cause and confirming locations; take ownership to stop escalation.
+- `list_alert_channels`, `set_monitor_alerts`: alert channels and their health; choose which channels a monitor alerts, with escalation delays.
+- `list_regions`: the locations checks can run from.
+- `create_monitor`, `update_monitor`, `pause_monitor`, `check_now`, `delete_monitor`: watch a URL, keyword, hostname (ping, DNS, SSL certificate), TCP port, or a cron job by heartbeat; change, pause or resume it; run a check immediately; delete it.
+- `start_maintenance`: silence alerts or pause checks for a deploy.
+
+## Verification
+
+Ask Claude to call `get_overview`: it returns the account's monitor counts and open incidents. Sources reviewed on **2026-12-14** at npm version `0.1.2`.
