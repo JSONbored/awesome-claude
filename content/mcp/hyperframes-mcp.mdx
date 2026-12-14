@@ -1,0 +1,112 @@
+---
+title: HyperFrames by HeyGen
+slug: hyperframes-mcp
+category: mcp
+description: >-
+  Hosted MCP server for HyperFrames, HeyGen's open-source framework for making videos as HTML. Claude can create a video
+  composition from a description, revise it in conversation and render it to MP4 on HeyGen's infrastructure, through an
+  OAuth Streamable HTTP endpoint.
+cardDescription: >-
+  Describe a video in Claude, revise it in plain language and get back a rendered MP4.
+seoTitle: HyperFrames MCP Server for Claude - Make and Render Videos
+seoDescription: >-
+  Connect Claude to the hosted HyperFrames MCP server from HeyGen with OAuth to create video compositions, revise them in
+  conversation and render them to MP4.
+author: HeyGen
+authorProfileUrl: "https://github.com/heygen-com"
+submittedBy: ukimsanov
+submittedByUrl: "https://github.com/ukimsanov"
+dateAdded: "2026-12-12"
+submittedAt: "2026-12-12"
+documentationUrl: "https://hyperframes.heygen.com/guides/mcp"
+websiteUrl: "https://hyperframes.heygen.com"
+repoUrl: "https://github.com/heygen-com/hyperframes"
+githubUrl: "https://github.com/heygen-com/hyperframes"
+retrievalSources:
+  - "https://hyperframes.heygen.com/guides/mcp"
+  - "https://claude.com/connectors/hyperframes-heygen"
+  - "https://github.com/heygen-com/hyperframes"
+installable: true
+installCommand: "claude mcp add --transport http hyperframes https://mcp.heygen.com/mcp/hyperframes/"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and sign in to HeyGen in the browser. Then name HyperFrames in the request,
+  for example "Use HyperFrames to make a 15-second vertical intro for a meditation app", revise it in the same chat and
+  ask for the MP4 download link.
+copySnippet: |-
+  claude mcp add --transport http hyperframes https://mcp.heygen.com/mcp/hyperframes/
+configSnippet: |-
+  {
+    "mcpServers": {
+      "hyperframes": {
+        "type": "http",
+        "url": "https://mcp.heygen.com/mcp/hyperframes/"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A HeyGen account with access to the HyperFrames connector."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "Compositions are built and rendered on HeyGen's servers, not on your machine; nothing is installed locally."
+  - "Renders use the signed-in HeyGen account's plan, limits and credits. The connector is in beta, so check them in the account before long or repeated renders."
+privacyNotes:
+  - "Sign-in uses OAuth against the HeyGen account; the server is reached at mcp.heygen.com."
+  - "The prompts and any material you give the chat for the video are sent to HeyGen. Tool results, including composition and render identifiers and the MP4 link, are returned into the MCP client's model context."
+  - "Footage you upload through the connector is stored by HeyGen in your HeyGen project, together with its renders."
+  - "Each project's share page starts private (only you). It opens to people in your HeyGen workspace, or to anyone with the link, only when you ask for that; comments from people outside the project are only counted unless you ask to read them."
+tags:
+  - video
+  - video-editing
+  - motion-graphics
+  - remote-mcp
+  - oauth
+keywords:
+  - HyperFrames MCP
+  - HyperFrames MCP server
+  - HeyGen MCP
+  - video MCP server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**HyperFrames** is HeyGen's open-source (Apache-2.0) framework for writing videos as HTML, CSS and JavaScript and
+rendering them to MP4. The hosted MCP server at `https://mcp.heygen.com/mcp/hyperframes/` exposes HyperFrames creation
+and rendering tools to an AI chat, so you can describe a video, revise it in plain language and get the rendered MP4
+without installing the local CLI.
+
+## Installation
+
+```bash
+claude mcp add --transport http hyperframes https://mcp.heygen.com/mcp/hyperframes/
+```
+
+Then run `/mcp` in Claude Code and sign in to HeyGen in the browser. In the Claude apps, HyperFrames by HeyGen is in the
+connector directory (Customize → Connectors → Discover). The same address works as a custom connector in ChatGPT and
+Grok.
+
+## Tool Scope
+
+The tools create a composition from a description (`compose`), revise it, and render it to MP4 (`get_project_status`
+reports progress). The connector can also edit footage you upload: it opens an upload panel in the chat
+(`video_edits_open_panel`), lists and applies edits such as cuts, captions, titles and motion effects (`video_edits_list`,
+`video_edits_apply`, `video_edits_auto`) and waits for the render (`video_edits_wait`). Every project has a share page:
+`video_share_page` sets who can open it and returns the link, and `video_comments_read` reads comments people leave there.
+
+Each run renders on its own when it finishes, so there is no separate export step. The hosted connector renders MP4 at
+default settings; frame rate, 4K, and WebM or MOV output need the local CLI and skills from the repository.
+
+## Source Verification Notes
+
+- Docs: https://hyperframes.heygen.com/guides/mcp (production address and per-host setup).
+- Claude connector directory: https://claude.com/connectors/hyperframes-heygen.
+- Repository: https://github.com/heygen-com/hyperframes (the framework, CLI and agent skills; the hosted server itself is
+  not in that repository).
+- The endpoint answers an unauthenticated `initialize` with `401`.
+
+## Editorial Disclosure
+
+Submitted by a member of the HyperFrames team at HeyGen. No paid placement.
