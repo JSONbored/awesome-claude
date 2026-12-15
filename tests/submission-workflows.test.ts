@@ -605,6 +605,61 @@ usageSnippet: "claude mcp add no-provenance -- npx -y no-provenance"
     );
   });
 
+  it("allows a direct source correction on the listed site while keeping attribution intact", () => {
+    const repo = "https://github.com/example/project";
+    const docs = "https://www.example.org/docs/mcp";
+    const heading = "## Source Verification Notes";
+    const base = contentFixture(
+      `title: Existing MCP
+slug: existing-mcp
+category: mcp
+description: Existing MCP server entry.
+websiteUrl: https://example.org
+documentationUrl: ${repo}
+repoUrl: ${repo}
+retrievalSources:
+  - ${repo}
+  - https://example.org
+installCommand: "npx -y existing-mcp"`,
+      `Use the official server.\n\n${heading}\n\n- Old source`,
+    );
+    const corrected = base
+      .replace(`repoUrl: ${repo}\n`, "")
+      .replaceAll(repo, docs)
+      .replace("Old source", `Current source ${docs}`);
+    const check = (content: string, baseContent = base) =>
+      runContentPolicyForChangedFiles({
+        "content/mcp/existing-mcp.mdx": {
+          status: "modified",
+          baseContent,
+          content,
+        },
+      });
+    expect(check(corrected).ok).toBe(true);
+    const withCredit = (s: string) =>
+      s.replace(
+        "category: mcp",
+        "category: mcp\nsubmittedBy: original\nsubmittedByUrl: https://github.com/original",
+      );
+    expect(check(withCredit(corrected), withCredit(base)).ok).toBe(true);
+    for (const changed of [
+      corrected.replaceAll(docs, "https://other.example.org/docs"),
+      corrected.replaceAll(docs, docs + "?ref=test"),
+      corrected.replaceAll(docs, "http://example.org/docs"),
+      corrected.replace("npx -y existing-mcp", "npx -y other"),
+      corrected.replace("Use the official server.", "Try a different command."),
+      corrected.replace("Current source", "https://elsewhere.example"),
+      corrected.replace("Current source", docs + "/different"),
+      corrected + "\n## Installation\nNew setup\n",
+      corrected.replace("category: mcp", "category: mcp\nreviewedBy: example"),
+      corrected.replace(
+        "category: mcp",
+        "category: mcp\nsubmittedBy: contributor",
+      ),
+    ])
+      expect(check(changed).ok).toBe(false);
+  });
+
   it("allows external metadata updates to existing content without submitter provenance", () => {
     const baseContent = contentFixture(
       `
