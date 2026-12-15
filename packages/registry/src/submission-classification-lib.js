@@ -146,26 +146,47 @@ export function looksLikeMcpServerSubmission(fields = {}, text = "") {
  * @returns {boolean}
  */
 export function looksLikeToolAppListing(fields = {}, text = "") {
-  const category = lower(fields.category);
-  if (category === "mcp" && looksLikeMcpServerSubmission(fields, text)) {
+  // Look at what is being submitted. Setup notes, URLs and examples often
+  // mention subscriptions, products and dashboards used by the integration.
+  const description = lower(fields.description || text);
+  if (
+    /\b(sponsorship options|(?:featured|sponsored|preferred) (?:listing|placement))\b/.test(
+      description,
+    ) ||
+    lower(fields.disclosure) === "sponsored"
+  )
+    return true;
+
+  const signals = toolListingSignals(fields, description);
+  if (
+    /\b(mcp|integration|connector|skill|hook|agent|slash command|guide|statusline|plugin)\b/.test(
+      description,
+    )
+  )
+    return false;
+  if (
+    /^(?:(?:a|an|our|the|this|paid|hosted|commercial|free|standalone|cloud|new|enterprise) )*(?:saas (?:platform|product|web app)|(?:web|desktop|mobile|native) (?:app|application)|software product)\b/.test(
+      description,
+    )
+  )
+    return true;
+  if (
+    lower(fields.category) === "mcp" &&
+    looksLikeMcpServerSubmission(fields, text)
+  ) {
     return false;
   }
-  const signals = toolListingSignals(fields, text);
-  const hardSignals = new Set([
-    "hosted_app",
-    "desktop_app",
-    "web_app",
-    "mobile_app",
-    "runtime_app",
-    "product",
-    "software",
-    "saas",
-    "subscription",
-    "features_page",
-    "placement",
-  ]);
   return (
-    signals.length >= 2 || signals.some((signal) => hardSignals.has(signal))
+    (signals.includes("website_url") && signals.includes("pricing_model")) ||
+    signals.some((signal) =>
+      [
+        "desktop_app",
+        "mobile_app",
+        "runtime_app",
+        "web_app",
+        "features_page",
+      ].includes(signal),
+    )
   );
 }
 
@@ -185,10 +206,10 @@ export function missingToolListingReviewFields(fields = {}) {
 
 /** @returns {string} */
 export function toolListingRoutingMessage() {
-  return `Tools, apps, services, and products belong in the tools/app listing flow: ${TOOLS_LISTING_FLOW_URL}`;
+  return `For standalone apps or featured placement, use the tools/app listing flow at ${TOOLS_LISTING_FLOW_URL}`;
 }
 
 /** @returns {string} */
 export function toolListingApprovalMessage() {
-  return `Tools, apps, services, and products are not merged from the free resource queue without maintainer approval. Use ${TOOLS_LISTING_FLOW_URL} or have a maintainer apply accepted after review.`;
+  return `Standalone tools require maintainer approval. Use the tools/app listing flow at ${TOOLS_LISTING_FLOW_URL}. Standard review is free.`;
 }

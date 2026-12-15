@@ -627,6 +627,7 @@ export function buildSubmissionPrDraft(
 ): SubmissionPrDraft;
 
 export type SubmissionValidationReport = {
+  toolListingRequired?: boolean;
   ok: boolean;
   skipped: boolean;
   reason: string;

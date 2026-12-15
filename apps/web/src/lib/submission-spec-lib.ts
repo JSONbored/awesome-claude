@@ -41,6 +41,7 @@ const COMMON: SpecField[] = [
     required: true,
     maxLen: 1000,
     placeholder: "What it does, when to use it, and what makes it useful.",
+    help: "Describe one practical workflow. Include any account, subscription or usage credit requirements.",
   },
   {
     key: "card_description",
@@ -306,7 +307,7 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
   },
   tools: {
     category: "tools",
-    blurb: "Commercial or hosted tools route through the lead intake, not free content import.",
+    blurb: "Standalone apps use the tool listing form. Integrations use their own category.",
     riskBearing: false,
     webOnly: true,
     fields: [...COMMON],

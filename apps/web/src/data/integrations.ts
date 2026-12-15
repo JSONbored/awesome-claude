@@ -61,7 +61,7 @@ export const INTEGRATIONS: Integration[] = [
       snippet: "raycast://extensions/jsonbored/heyclaude",
     },
     trustPosture:
-      "Read-only consumer of /data/raycast-index.json. No credentials are stored on disk; content writes route through the PR-first submission gate.",
+      "Reads /data/raycast-index.json without storing credentials on disk. Contributors submit changes through GitHub pull requests.",
   },
   {
     slug: "mcp-server",
@@ -207,13 +207,13 @@ export const INTEGRATIONS: Integration[] = [
   {
     slug: "github-actions",
     name: "Submission pipeline",
-    tagline: "GitHub Actions for submission validation, PR import, and integrity scans",
+    tagline: "GitHub Actions for submission validation and integrity scans",
     kind: "package",
     tier: "Public feed",
     status: "live",
     mark: "github",
     bullets: [
-      "PR-first preflight and private gate flow",
+      "Submission preflight and maintainer review",
       "Package artifact security scan",
       "Auto-refreshed GitHub stats and README",
     ],

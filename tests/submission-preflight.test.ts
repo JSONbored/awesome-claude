@@ -35,6 +35,71 @@ describe("buildSubmissionPreflight", () => {
     directoryEntriesMock.mockResolvedValue([]);
   });
 
+  it.each([
+    "MCP server that exports paid SaaS invoices. An enterprise subscription is required.",
+    "MCP server that searches a hosted platform for customer records using usage credits.",
+    "Look up product reports in a paid SaaS dashboard and summarize them in Claude.",
+  ])("keeps paid integrations on the PR path: %s", async (description) => {
+    const { buildSubmissionPreflight } =
+      await import("@/lib/submission-preflight");
+    const result = await buildSubmissionPreflight(validFields({ description }));
+    expect(result.routeSuggestion).toBe("submit_pr");
+    expect(result.blockers).toEqual([]);
+  });
+
+  it.each([
+    [
+      "MCP server that reads a crypto wallet and builds unsigned transactions with paid credits.",
+      "financial_or_identity_sensitive",
+    ],
+    [
+      "MCP server that queries an API gateway using paid credits.",
+      "metered_relay_review",
+    ],
+    [
+      "MCP server to earn cashback and referral rewards by inviting friends.",
+      "referral_incentive_review",
+    ],
+  ])(
+    "asks for manual evidence without routing to placement: %s",
+    async (description, flag) => {
+      const { buildSubmissionPreflight } =
+        await import("@/lib/submission-preflight");
+      const result = await buildSubmissionPreflight(
+        validFields({ description }),
+      );
+      expect(result.routeSuggestion).toBe("manual_review");
+      expect(result.risk.reviewFlags).toContainEqual(
+        expect.objectContaining({ id: flag }),
+      );
+      expect(result.warnings).toContainEqual(
+        expect.objectContaining({ code: flag }),
+      );
+      expect(result.nextAction).not.toHaveProperty("url");
+    },
+  );
+
+  it("distinguishes safety notes from incentives and blocks actual referral links", async () => {
+    const { buildSubmissionPreflight } =
+      await import("@/lib/submission-preflight");
+    const clean = await buildSubmissionPreflight(
+      validFields({
+        safety_notes:
+          "No referral rewards or affiliate commissions. Requires a paid plan.",
+      }),
+    );
+    expect(clean.routeSuggestion).toBe("submit_pr");
+    const tracked = await buildSubmissionPreflight(
+      validFields({ docs_url: "https://example.com/docs?ref=partner" }),
+    );
+    expect(tracked.routeSuggestion).toBe("fix_required");
+    expect(tracked.blockers).toContainEqual(
+      expect.objectContaining({
+        message: expect.stringContaining("affiliate/referral"),
+      }),
+    );
+  });
+
   it("returns route-specific next actions and PR preview only for submit_pr", async () => {
     const { buildSubmissionPreflight } =
       await import("@/lib/submission-preflight");
@@ -56,7 +121,7 @@ describe("buildSubmissionPreflight", () => {
     );
     expect(commercial.routeSuggestion).toBe("route_away");
     expect(commercial.nextAction).toEqual({
-      label: "Use the paid/editorial tool listing flow",
+      label: "Open the standalone tool listing form",
       url: TOOL_LISTING_FORM_URL,
     });
     expect(commercial).not.toHaveProperty("prPreview");

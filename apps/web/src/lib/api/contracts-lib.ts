@@ -1219,7 +1219,7 @@ export const apiRouteDefinitions = {
     path: "/api/submissions/preflight",
     summary: "Preflight a content submission draft",
     description:
-      "Runs read-only schema, duplicate, source, package, and safety/privacy checks before a contributor opens a single-entry content PR through the private submission gate. This endpoint never creates issues, labels, branches, pull requests, registry content, or package artifacts.",
+      "Runs read-only schema, duplicate, source, package, and safety/privacy checks before a contributor opens a single-entry content PR for maintainer review. This endpoint never creates issues, labels, branches, pull requests, registry content, or package artifacts.",
     tags: ["Submissions"],
     originCheck: true,
     bodySchema: submissionPreflightBodySchema,

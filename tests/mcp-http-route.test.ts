@@ -369,7 +369,7 @@ describe("HeyClaude remote MCP route", () => {
       ok: true,
       valid: true,
       reviewUrl: expect.stringContaining("https://heyclau.de/submit"),
-      reviewModel: expect.stringContaining("PR-first"),
+      reviewModel: expect.stringContaining("Maintainers review every entry"),
     });
     expect(JSON.stringify(result)).not.toMatch(/token|secret|authorization/i);
   });
@@ -408,7 +408,9 @@ describe("HeyClaude remote MCP route", () => {
       prDraft: {
         body: expect.stringContaining("### Guide content"),
       },
-      submissionPolicy: expect.stringContaining("may be merged automatically"),
+      submissionPolicy: expect.stringContaining(
+        "Maintainers review every entry",
+      ),
       artifactPolicy: expect.stringContaining("quarantine/review"),
     });
     expect(JSON.stringify(result)).not.toMatch(

@@ -168,7 +168,7 @@ Native macOS MCP server.`);
 
     expect(validation.ok).toBe(false);
     expect(validation.errors.join("\n")).toContain(
-      "not merged from the free resource queue without maintainer approval",
+      "Standalone tools require maintainer approval",
     );
   });
 

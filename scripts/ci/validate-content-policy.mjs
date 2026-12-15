@@ -370,26 +370,47 @@ function looksLikeMcpServerSubmission(fields = {}, text = "") {
 }
 
 function looksLikeToolAppListing(fields = {}, text = "") {
-  const category = lower(fields.category);
-  if (category === "mcp" && looksLikeMcpServerSubmission(fields, text)) {
+  // Look at what is being submitted. Setup notes, URLs and examples often
+  // mention subscriptions, products and dashboards used by the integration.
+  const description = lower(fields.description || text);
+  if (
+    /\b(sponsorship options|(?:featured|sponsored|preferred) (?:listing|placement))\b/.test(
+      description,
+    ) ||
+    lower(fields.disclosure) === "sponsored"
+  )
+    return true;
+
+  const signals = toolListingSignals(fields, description);
+  if (
+    /\b(mcp|integration|connector|skill|hook|agent|slash command|guide|statusline|plugin)\b/.test(
+      description,
+    )
+  )
+    return false;
+  if (
+    /^(?:(?:a|an|our|the|this|paid|hosted|commercial|free|standalone|cloud|new|enterprise) )*(?:saas (?:platform|product|web app)|(?:web|desktop|mobile|native) (?:app|application)|software product)\b/.test(
+      description,
+    )
+  )
+    return true;
+  if (
+    lower(fields.category) === "mcp" &&
+    looksLikeMcpServerSubmission(fields, text)
+  ) {
     return false;
   }
-  const signals = toolListingSignals(fields, text);
-  const hardSignals = new Set([
-    "hosted_app",
-    "desktop_app",
-    "web_app",
-    "mobile_app",
-    "runtime_app",
-    "product",
-    "software",
-    "saas",
-    "subscription",
-    "features_page",
-    "placement",
-  ]);
   return (
-    signals.length >= 2 || signals.some((signal) => hardSignals.has(signal))
+    (signals.includes("website_url") && signals.includes("pricing_model")) ||
+    signals.some((signal) =>
+      [
+        "desktop_app",
+        "mobile_app",
+        "runtime_app",
+        "web_app",
+        "features_page",
+      ].includes(signal),
+    )
   );
 }
 
@@ -408,7 +429,7 @@ function addToolListingClassificationSignals(report, fields, text) {
       addClassificationWarning(
         report,
         "tools_category_routing",
-        "This looks like a hosted tool/app/service/product and should route to tools listing review",
+        "Check whether this describes a standalone app or placement request. Describe the integration workflow if applicable",
         `Use content/tools or ${TOOLS_LISTING_FLOW_URL}`,
       );
     }
@@ -872,6 +893,7 @@ function frontmatterFields(data = {}, category = "") {
     slug: normalizeText(data.slug),
     title: normalizeText(data.title),
     description: normalizeText(data.description),
+    card_description: normalizeText(data.cardDescription),
     github_url: normalizeText(data.repoUrl),
     source_url: normalizeText(data.sourceUrl),
     source_urls: stringList(data.sourceUrls).join("\n"),
@@ -1076,13 +1098,36 @@ function addContentRiskSignals(report, fields, content) {
     fields.affiliate_url,
   ].filter(Boolean);
 
+  // Referral incentives warrant a conversation about the underlying workflow.
+  // Never infer an editorial decline from a keyword or from safety notes.
+  if (
+    /\b(earn (?:cashback|cash back|commissions?|referral rewards?)|refer friends|referral (?:bonus|rewards?)|affiliate commissions?)\b/i.test(
+      [
+        fields.title,
+        fields.name,
+        fields.description,
+        fields.card_description,
+      ].join(" "),
+    )
+  ) {
+    addFlag(
+      report,
+      "high",
+      "referral_incentive_review",
+      "Verify the workflow works independently of referrals, commissions or cashback",
+      "Ask for a redacted example and direct links. Decline referral funnels.",
+    );
+  }
+
   if (looksLikeCommercialApiRelay(fields, text)) {
     addFlag(
       report,
       "high",
-      "commercial_listing_route",
-      "Commercial API relays, paid gateways, and pay-per-use proxy services belong in the tools/listing flow",
-      "Use the commercial listing route instead of the free content queue",
+      lower(fields.category) === TOOLS_CATEGORY
+        ? "commercial_listing_route"
+        : "metered_relay_review",
+      "Verify the gateway operator, billing, upstream data handling and working integration",
+      "Standalone gateways use the tools form. Review metered integrations on their merits.",
     );
   }
 
@@ -1457,7 +1502,7 @@ function directContentRequestChangesReasons(report = {}) {
     community_local_download_request:
       "Community PRs cannot request HeyClaude-hosted /downloads package URLs.",
     commercial_listing_route:
-      "Commercial API relays, paid gateways, and pay-per-use proxy services belong in the tools/listing flow.",
+      "Submit standalone gateways through the tools/app listing flow.",
     affiliate_referral_url:
       "Contributor content cannot include affiliate or referral URL parameters.",
     non_https_executable_source:
@@ -1502,7 +1547,7 @@ function directContentRequestChangesReasons(report = {}) {
     missing_privacy_notes:
       "Credential, local data, telemetry, or third-party data behavior needs privacyNotes disclosure.",
     tools_category_routing:
-      "Hosted tool/app/service/product submissions should route to the tools listing review flow.",
+      "Use the tools form for standalone apps or placement requests. Describe the workflow for integrations.",
     tools_listing_metadata_missing:
       "Tools listings need website, docs/demo, pricing, disclosure, application category, and operating system fields.",
   };

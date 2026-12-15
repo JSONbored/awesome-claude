@@ -488,7 +488,7 @@ describe("website submission preflight API", () => {
     expect(body.routeSuggestion).toBe("route_away");
     expect(body.valid).toBe(false);
     expect(body.schema.errors.join("\n")).toContain(
-      "not merged from the free resource queue without maintainer approval",
+      "Standalone tools require maintainer approval",
     );
   });
 

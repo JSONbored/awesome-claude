@@ -27,11 +27,11 @@ import {
 export const Route = createFileRoute("/tools/submit")({
   head: () => ({
     meta: [
-      { title: "Submit a commercial tool — HeyClaude" },
+      { title: "Submit a standalone tool — HeyClaude" },
       {
         name: "description",
         content:
-          "Route commercial Claude tools, sponsorships, listing claims, and paid review interest through HeyClaude lead capture.",
+          "Suggest a standalone Claude tool or ask about labeled placements. Directory listings are free.",
       },
       { property: "og:url", content: absoluteUrl("/tools/submit") },
     ],
@@ -64,10 +64,10 @@ function SubmitTool() {
         ]}
       />
       <section className="mt-6 rounded-2xl border border-border bg-surface p-6">
-        <div className="eyebrow">Commercial routing</div>
-        <h1 className="mt-3 h-display-1 text-ink text-balance">Submit a commercial tool</h1>
+        <div className="eyebrow">Tool listings</div>
+        <h1 className="mt-3 h-display-1 text-ink text-balance">Submit a standalone tool</h1>
         <p className="mt-4 max-w-2xl text-ink-muted">
-          Free, source-backed resources belong in the community directory via{" "}
+          For an MCP server, skill or other integration, use{" "}
           {communityDestination ? (
             <Link
               to={communityDestination.to}
@@ -84,8 +84,8 @@ function SubmitTool() {
           ) : (
             "/submit"
           )}
-          . Use the forms below for commercial listings, paid trust/source review interest, or route
-          sponsorship and claim requests through the dedicated lead flows.
+          , even if the service requires a paid account. Use the forms below for a standalone app or
+          a separate source review.
         </p>
       </section>
 
@@ -173,13 +173,11 @@ function CommercialToolListingForm() {
 
   return (
     <section className="rounded-xl border border-border bg-surface p-6">
-      <div className="eyebrow">Commercial tool listing</div>
-      <h2 className="mt-2 font-display text-xl font-semibold text-ink">
-        Featured listing interest
-      </h2>
+      <div className="eyebrow">Standalone tools</div>
+      <h2 className="mt-2 font-display text-xl font-semibold text-ink">Suggest a tool</h2>
       <p className="mt-2 text-sm text-ink-muted">
-        For paid or commercial Claude tools that need a maintainer-reviewed listing path. This does
-        not replace free community submissions.
+        Standard listings are free and reviewed on merit. Include a working example and any access
+        requirements. Featured placements are optional and clearly labeled.
       </p>
       {done ? (
         <p className="mt-4 text-sm text-trust-trusted">
@@ -206,11 +204,12 @@ function CommercialToolListingForm() {
             <div className="eyebrow mb-1.5">Placement interest</div>
             <select
               name="tierInterest"
-              defaultValue="featured"
+              defaultValue="free"
               className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink"
             >
-              <option value="featured">Featured listing (waitlist)</option>
-              <option value="sponsored">Sponsored placement (waitlist)</option>
+              <option value="free">Standard listing (free editorial review)</option>
+              <option value="featured">Featured listing (paid, waitlist)</option>
+              <option value="sponsored">Sponsored placement (paid, waitlist)</option>
             </select>
           </label>
           <TextArea name="notes" label="What should maintainers know?" rows={4} />
@@ -277,8 +276,8 @@ function PaidReviewInterestForm() {
         Trust and source review interest
       </h2>
       <p className="mt-2 text-sm text-ink-muted">
-        Request a maintainer-led trust or source review for an existing or upcoming listing. This is
-        separate from free community submissions and does not buy ranking.
+        Request a separate assessment of a tool’s source. Payment cannot secure a listing, higher
+        ranking or a trust badge.
       </p>
       {done ? (
         <p className="mt-4 text-sm text-trust-trusted">

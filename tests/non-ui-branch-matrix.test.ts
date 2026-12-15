@@ -383,7 +383,7 @@ describe("non-UI branch matrix", () => {
           disclosure: "paid-partner",
         }),
         expectedErrors: [
-          "not merged from the free resource queue without maintainer approval",
+          "Standalone tools require maintainer approval",
           "pricing_model is not recognized",
           "disclosure must be editorial",
         ],
@@ -1222,7 +1222,7 @@ describe("non-UI branch matrix", () => {
           pricing_model: "paid",
           docs_url: "https://example.com/paid-gateway",
         },
-        expected: ["commercial_listing_route"],
+        expected: ["metered_relay_review"],
       },
       {
         name: "executable secret",

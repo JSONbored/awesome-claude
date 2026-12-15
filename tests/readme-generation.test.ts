@@ -12,6 +12,7 @@ import {
   hasReadmeSponsorExpired,
   needsReadmeSponsorRemoval,
 } from "../scripts/lib/readme-sponsor.mjs";
+import { editorialPolicy } from "../packages/mcp/src/editorial-policy.js";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 type ReadmeEntry = {
@@ -84,6 +85,47 @@ describe("generated README catalog", () => {
   // Prettier escapes markdown punctuation in prose (e.g. `*.md` -> `\*.md`), so
   // compare descriptions against an un-escaped view of the rendered README.
   const unescapedReadme = readme.replace(/\\([^0-9A-Za-z\s])/g, "$1");
+
+  it("keeps product eligibility separate from sponsored visibility", () => {
+    expect(editorialPolicy.standard).toContain("No free tier is required");
+    expect(editorialPolicy.sponsorship).toContain(
+      "never buys acceptance, organic ranking or trust badges",
+    );
+    expect(
+      Object.fromEntries(
+        editorialPolicy.examples.map(({ submission, decision }) => [
+          submission,
+          decision,
+        ]),
+      ),
+    ).toEqual({
+      "Open-source tools": "Eligible",
+      "Paid SaaS integrations": "Eligible",
+      "Subscription or metered MCP servers": "Eligible",
+      "Crypto, trading and finance": "Eligible",
+      "New or little-known projects": "Show evidence",
+      "Unclear or unsupported claims": "Clarify",
+      "Affiliate, cashback or referral funnels": "Decline",
+      "Promotion without a usable workflow": "Decline",
+    });
+  });
+
+  it("publishes the shared editorial criteria above the catalog", () => {
+    const intro = readme.split("## Content Catalog")[0];
+    for (const text of [
+      editorialPolicy.standard,
+      editorialPolicy.sponsorship,
+      editorialPolicy.review,
+      editorialPolicy.evidence,
+    ]) {
+      expect(intro).toContain(text);
+    }
+    for (const { submission, decision, guidance } of editorialPolicy.examples) {
+      const row = intro.split("\n").find((line) => line.includes(submission));
+      expect(row).toContain(decision);
+      expect(row).toContain(guidance);
+    }
+  });
 
   it("includes every file-backed content entry with its canonical URL and description", () => {
     for (const entry of entries) {

@@ -4,6 +4,7 @@
  * Static maintainer review and artifact policy live here. Runtime handlers
  * stay in `registry.js`.
  */
+import { editorialPolicy } from "./editorial-policy.js";
 import { MCP_PUBLIC_POLICY } from "./registry-tools-lib.js";
 
 /**
@@ -24,14 +25,9 @@ export function buildSubmissionPolicyEnvelope() {
     reviewModel: {
       prFirst: true,
       maintainerReviewRequired: true,
-      autoMerge: "content_only_private_gate",
-      autoMergeRequires: [
-        "single content file only",
-        "validate-content",
-        "Superagent Security Scan",
-        "private maintainer-agent review",
-      ],
-      mutatingAutomationOwner: "private submission gate",
+      autoMerge: "disabled",
+      autoMergeRequires: [],
+      mutatingAutomationOwner: "none",
     },
     artifactPolicy: {
       communityHostedArchivesAllowed: false,
@@ -45,7 +41,14 @@ export function buildSubmissionPolicyEnvelope() {
       "Do not request public HeyClaude /downloads hosting for community ZIP/MCPB artifacts.",
       "Add safety_notes when a submission runs code, writes externally, uses permissions, or starts background workers.",
       "Add privacy_notes when a submission reads local files, logs, credentials, telemetry, or third-party user data.",
-      "Commercial, affiliate, sponsored, or paid product listings go through maintainer review and disclosure, not the free content queue.",
+      editorialPolicy.standard,
+      editorialPolicy.evidence,
+      editorialPolicy.sponsorship,
+      editorialPolicy.review,
+      ...editorialPolicy.examples.map(
+        ({ submission, decision, guidance }) =>
+          `${submission} — ${decision}. ${guidance}`,
+      ),
     ],
   };
 }

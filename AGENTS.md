@@ -6,7 +6,7 @@ These instructions are for AI coding agents working in this repository. Keep the
 
 HeyClaude is a curated, GitHub-native directory for Claude and AI workflow resources: agents, MCP servers, skills, hooks, commands, rules, guides, collections, statuslines, and related tools.
 
-The growth path is useful community submissions, not low-quality promotion. Free, source-backed, practical resources belong in the content directory. Paid tools, commercial listings, jobs, sponsorships, and listing claims should go through the website lead flows unless a maintainer explicitly routes them into content.
+Directory inclusion is free and earned on merit. Free and paid resources follow the same editorial criteria. Sponsorship buys labeled visibility only. It never affects acceptance, organic ranking or trust badges.
 
 ## Source Of Truth
 
@@ -25,7 +25,9 @@ Do not hand-edit generated artifacts unless the task is explicitly maintainer/in
 - Prefer PR-first content submissions for community UGC.
 - Direct content PRs should be focused on exactly one source content entry only.
 - Preserve original submitter attribution when converting issues or PRs into real content.
-- Reject or route away thin promo, paid listing attempts, affiliate-style submissions, and unsupported categories.
+- Read the [listing criteria](README.md#how-we-choose-listings) and [review checklist](docs/submission-queue-ops.md) before any contributor decision. The shared criteria live in `packages/mcp/src/editorial-policy.js`.
+- Judge the workflow, operator and evidence. Paid SaaS, subscriptions, credits, crypto, web3, trading and finance are eligible. Never require a free tier, a minimum star count or an existing sponsorship.
+- Ask for clarification on borderline cases. Request concrete changes for fixable gaps. Decline demonstrated referral, affiliate or cashback funnels, spam and thin promotion. Keep placements, jobs and claims in their separate website forms.
 - Do not accept community-submitted ZIP/MCPB hosting requests.
 - Local `/downloads/...` artifacts are maintainer-built convenience packages only, with checksums and package trust metadata after review.
 - Do not mark `packageVerified: true` for community packages unless maintainers have verified the artifact and source path.
@@ -43,7 +45,9 @@ Risk-bearing hooks, MCP servers, skills, commands, and statuslines should disclo
 
 ## Automation Boundaries
 
-- GitHub Actions may validate content PRs, but maintainers make the final merge or close decision.
+- Maintainers decide every PR. Before approving a run or merging, audit the full diff at the current head SHA. Repeat on each push. Never run contributor code on the host.
+- Read prior reviews and author replies. Verify claims against sources and a working example. Never push to or edit another contributor’s PR. Leave a specific, polite comment for each decision.
+- Check native GitHub validation and the reviewed SHA before a manual merge. A green check alone establishes no editorial verdict.
 - Automation must never auto-merge.
 - Public issue events must not trigger write-scoped import PR creation.
 - Do not run, install, or execute untrusted submitted code in privileged workflows.
@@ -125,4 +129,4 @@ v8 instrumentation is slow; `validate-web` still runs the plain `pnpm test`.
 
 ## Communication
 
-Be direct and specific. State what changed, what was validated, and what remains blocked. If a submission is not good enough for free content, say why plainly and route it to the right path instead of trying to force it into the directory.
+Be direct and specific. State what changed, what was validated, and what remains blocked. Cite the observed issue and what would resolve it. Keep private details out of public comments.

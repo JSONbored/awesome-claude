@@ -1,6 +1,6 @@
 # Content expansion backlog
 
-A demand-guided backlog for adding free, source-backed entries and guides. It is
+A demand-guided backlog for adding useful, source-backed entries and guides. It is
 generated from registry coverage gaps, then filled with specific, verified
 candidates so follow-up content issues can be opened without rediscovering the
 evidence.
@@ -18,13 +18,12 @@ evidence** — where the directory under-serves a real intent.
 
 ## Acceptance criteria (a candidate is in-scope only if all hold)
 
-- **Free and source-backed.** Open-source or first-party, with a verifiable
-  repository or official documentation URL. No paywalled-only tools.
+- **Source-backed.** Verify the repository or official documentation and a
+  practical example. Paid tools are eligible with clear cost disclosures.
 - **Category fit.** Maps cleanly to an existing category (mcp, hooks, skills,
   commands, rules, statuslines, agents, guides, tools, collections).
-- **Not commercial intake.** Paid listings, sponsorships, jobs, affiliate, and
-  claim requests go through the website lead flows, never this backlog (see
-  `AGENTS.md`).
+- **Editorial scope.** Route sponsorships, jobs and claims to their own forms.
+  Decline affiliate, referral and cashback funnels.
 - **Not thin promo.** Real, practical utility — not a landing page, wrapper, or
   duplicate of an existing entry.
 - **One source content entry per eventual PR.** Submissions stay PR-first and

@@ -12,76 +12,16 @@ pnpm install --frozen-lockfile
 
 ---
 
-## 1. The two kinds of contribution — and why they're really different systems
+## 1. Contribution paths
 
-| | Community content | Platform/code |
-|---|---|---|
-| What it touches | Exactly one `content/<category>/<slug>.mdx` | `apps/web/src/`, `packages/registry/src/`, `packages/mcp/`, `scripts/`, `.github/workflows/`, tests |
-| Who decides merge/close | The **private HeyClaude submission gate** (a Cloudflare Worker, `heyclaude-submission-gate`) | Standard required CI (`validate-content`, `validate-web`, etc.) + maintainer review |
-| Is it one-shot? | Yes — intentionally "one-shot and slightly aggressive": ambiguity usually closes the PR with a public reason so the contributor can resubmit cleanly (`docs/submission-queue-ops.md`) | No — normal iterate/fix/re-push |
-| Where gittensory-orb fits | **Advisory context only** — linked-issue/no-issue rationale, duplicate/overlap clusters, review burden, Gittensor contributor context. It does **not** replace the HeyClaude gate verdict and does not itself decide content-PR merge/close. | Posts its own advisory readiness/coverage/linked-issue comment on the PR; does not auto-merge. |
-| Required validation source-of-truth | `content/SCHEMA.md`, `examples/content/SUBMISSION_EXAMPLES.md`, `pnpm validate:content:strict` | AGENTS.md's command lists (§3 below) |
+One source entry per community PR. Keep code, workflows, tests and generated
+outputs separate. A linked issue is optional.
 
-This split is documented almost entirely in **`docs/submission-queue-ops.md`** — it does not
-appear in AGENTS.md or CONTRIBUTING.md, so it's easy to miss if you only skim the top-level
-docs. Read that file if anything below is unclear.
+## 2. Maintainer review
 
----
-
-## 2. The two-gate architecture in detail
-
-### 2a. The private HeyClaude submission gate (content PRs)
-
-- Not deployed, and its Worker code is no longer in this repo: until a gate runs,
-  maintainers review content PRs directly by the rules below.
-- Governs **single-file content PRs only** — either opened via the website `/submit` flow
-  (which authenticates through GitHub App user auth and creates/updates a user-fork PR) or
-  a direct single-entry PR opened manually.
-- Labels immediately (`submission-under-review`), waits for **required public validation**
-  (`validate-content` + Superagent) before running private corpus review, then posts one
-  stable marker comment and takes a terminal action:
-
-  | Label | Meaning |
-  |---|---|
-  | `submission-under-review` | Private worker accepted the webhook, queued a serialized review job |
-  | `submission-manual-review` | Source/provenance/package/credentials/safety/category-fit risk needs maintainer judgment |
-  | `submission-closed-by-gate` | Worker closed a hard failure or route-away submission |
-  | `submission-merged-by-gate` | Worker approved and merged a passing one-file content PR |
-
-- Failed required validation → one terminal comment, PR closed. Green validation is the
-  **only** path into private corpus review (category fit, source truth, duplicates,
-  package/provenance risk, capability/safety, quality).
-- `close` covers: spam, promo/listing attempts, duplicates, unsupported categories,
-  generated-artifact tampering, unsafe package/install patterns, missing source of truth,
-  protected-field edits, non-content PRs.
-- `manual` is rare — reserved for Superagent/private-review outages, merge failures after
-  retries, or genuinely close high-risk calls.
-- A scheduled sweeper re-queues stale `validation_pending` / `merge_pending` /
-  `error_retryable` rows every minute so a missed GitHub check webhook never leaves a PR
-  stuck silently.
-
-### 2b. The shared gittensory-orb bot (platform/code PRs)
-
-- The same review bot used across the JSONbored gittensory-gate family
-  (gittensory, metagraphed, awesome-claude).
-- Posts a PR comment with a readiness score, CI-status summary, linked-issue /
-  no-issue-rationale check, duplicate/overlap detection, and (for code changes) a
-  coverage-evidence note.
-- **Advisory only for this repo's content PRs** — per `docs/submission-queue-ops.md`'s
-  Review Fallback Checklist: "Gittensory does not replace the HeyClaude content gate
-  verdict." Use it as supporting context (e.g. no-issue rationale, overlap clusters), never
-  as the deciding signal for whether a content PR merges or closes.
-- For platform/code PRs it is likewise advisory — the merge decision runs through normal
-  required CI + maintainer review, not an autonomous gittensory-orb merge/close action (this
-  repo does **not** run gittensory's auto-merge/auto-close disposition model; see
-  `.gittensory.yml`'s `gate.linkedIssue: advisory` / `duplicates: block` / `readiness:
-  advisory` — even the "block" mode here is a duplicate-submission check, not an
-  auto-close-on-any-red-CI policy like gittensory/metagraphed run).
-- **Automation must never auto-merge** — an explicit boundary from AGENTS.md's Automation
-  Boundaries section. Don't design or expect a flow where gittensory-orb merges anything on
-  its own in this repo.
-
----
+Read `AGENTS.md`, the listing criteria in `README.md` and the decision checklist in
+`docs/submission-queue-ops.md` before reviewing a submission. A real paid or
+financial integration is eligible. Ask about ambiguous claims before deciding.
 
 ## 3. Validation commands — pulled verbatim from AGENTS.md
 
@@ -247,8 +187,8 @@ as a requirement.
 - **Don't chase reviews.** Pinging, @-mentioning, or commenting to ask about status
   *deprioritizes* the submission (CONTRIBUTING.md: expect at least 5 days added to the
   manual-queue position) and repeated pestering is itself a conduct violation.
-- **Paid/commercial/jobs/claims do not belong in a content PR** — route to the relevant
-  website lead flow (`heyclau.de/tools/submit`, jobs board, claim/update) instead.
+- **Placements, jobs and claims** have dedicated website forms. Paid integrations
+  use the same content PR path as free integrations.
 
 ---
 

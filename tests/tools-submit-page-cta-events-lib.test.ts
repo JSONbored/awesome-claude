@@ -56,6 +56,9 @@ describe("tools submit page cta events lib", () => {
     expect(toolsSubmitListingSubmitAnalyticsEvent()).toBe(
       "tools_submit_listing_submit_click",
     );
+    expect(toolsSubmitListingSubmitAnalyticsData("free").tierInterest).toBe(
+      "free",
+    );
     expect(toolsSubmitListingSubmitAnalyticsData("featured")).toEqual({
       surface: TOOLS_SUBMIT_PAGE_SURFACE,
       form: "listing",

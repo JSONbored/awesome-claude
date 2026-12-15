@@ -1,3 +1,4 @@
+import { editorialPolicy } from "@heyclaude/mcp/editorial-policy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { trackEvent } from "@/lib/analytics";
@@ -135,12 +136,19 @@ function LegalPage() {
           </Section>
 
           <Section id="content" title="Content policy">
-            Submitted resources must be free to use, source-backed, and not malicious. Commercial
-            tools go through the{" "}
-            <LegalEgressLink destination="advertise">commercial intake</LegalEgressLink> and are
-            clearly labeled. Jobs go through{" "}
-            <LegalEgressLink destination="jobs-post">post a job</LegalEgressLink>. Maintainers may
-            remove anything that violates these rules.
+            {editorialPolicy.standard} Resources must be useful, accurately described and backed by
+            a verifiable source. Disclose costs, permissions, risks and data sharing. We decline
+            malicious content, thin promotion and affiliate, cashback or referral funnels.{" "}
+            <Link to="/submit" hash="editorial-policy" className="text-ink underline">
+              See the listing criteria
+            </Link>
+            .
+            <span className="mt-3 block">
+              {editorialPolicy.sponsorship} For placements,{" "}
+              <LegalEgressLink destination="advertise">advertise</LegalEgressLink>. To hire,{" "}
+              <LegalEgressLink destination="jobs-post">post a job</LegalEgressLink>. Maintainers may
+              remove anything that violates these rules.
+            </span>
           </Section>
 
           <Section id="trademarks" title="Trademarks">

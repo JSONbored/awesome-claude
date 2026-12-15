@@ -3188,7 +3188,7 @@ function submissionPolicyLibTests() {
     "ZIP/MCPB",
     "safety_notes",
     "privacy_notes",
-    "Commercial",
+    "No free tier",
   ];
   for (let i = 0; i < guidanceKeywords.length; i++) {
     lines.push(`  it("submissionGuidance includes keyword ${i}", () => {`);
@@ -3201,21 +3201,17 @@ function submissionPolicyLibTests() {
     lines.push(`  });`);
   }
 
-  for (let i = 0; i < 250; i++) {
-    lines.push(
-      `  it("buildSubmissionPolicyEnvelope stable shape ${i}", () => {`,
-    );
-    lines.push(`    const envelope = buildSubmissionPolicyEnvelope();`);
-    lines.push(
-      `    expect(envelope.reviewModel.autoMerge).toBe("content_only_private_gate");`,
-    );
-    lines.push(
-      `    expect(envelope.reviewModel.autoMergeRequires).toHaveLength(4);`,
-    );
-    lines.push(`    expect(envelope.submissionGuidance).toHaveLength(5);`);
-    lines.push(`    expect(envelope.publicPolicy.readOnly).toBe(true);`);
-    lines.push(`  });`);
-  }
+  lines.push(`  it("publishes the listing criteria and requires an explicit merge", () => {
+    const envelope = buildSubmissionPolicyEnvelope();
+    expect(envelope.reviewModel.autoMerge).toBe("disabled");
+    expect(envelope.reviewModel.autoMergeRequires).toEqual([]);
+    expect(envelope.reviewModel.mutatingAutomationOwner).toBe("none");
+    expect(envelope.publicPolicy.readOnly).toBe(true);
+    const guidance = envelope.submissionGuidance.join(" ");
+    expect(guidance).toContain("Maintainers review every entry");
+    expect(guidance).toContain("referral funnels");
+    expect(guidance).toContain("trust badges");
+  });`);
   lines.push(`});`);
 
   return lines.join("\n") + "\n";

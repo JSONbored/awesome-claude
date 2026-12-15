@@ -892,15 +892,18 @@ export function validateSubmission(draft) {
     errors.push("brand_domain must be a canonical domain such as asana.com");
   }
 
-  const productLike = looksLikeToolAppListing(fields, draft.body ?? "");
-  if (category !== TOOLS_CATEGORY && productLike) {
+  const toolListingRequired =
+    category === TOOLS_CATEGORY
+      ? !hasProtectedSubmissionLabel(draft)
+      : looksLikeToolAppListing(fields, draft.body ?? "");
+  if (category !== TOOLS_CATEGORY && toolListingRequired) {
     errors.push(
-      `${toolListingRoutingMessage()}. Change the category to tools for maintainer-reviewed editorial listing prep, or submit the tools/app lead form instead.`,
+      `${toolListingRoutingMessage()}. For an integration, describe its actual workflow in the selected category.`,
     );
   }
 
   if (category === TOOLS_CATEGORY) {
-    if (!hasProtectedSubmissionLabel(draft)) {
+    if (toolListingRequired) {
       errors.push(toolListingApprovalMessage());
     }
 
@@ -1039,6 +1042,7 @@ export function validateSubmission(draft) {
   return {
     ok: errors.length === 0,
     skipped: false,
+    ...(toolListingRequired ? { toolListingRequired: true } : {}),
     reason: "",
     category,
     errors,

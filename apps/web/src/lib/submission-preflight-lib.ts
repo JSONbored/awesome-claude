@@ -229,41 +229,9 @@ export function preflightWarning(code: string, message: string): PreflightIssue 
   return { code, message };
 }
 
-export function isToolsRouteError(message: string) {
-  const normalized = message.toLowerCase();
-  return (
-    normalized.includes("tools/app lead form") ||
-    normalized.includes("tools/app listing flow") ||
-    normalized.includes("free resource queue without maintainer approval") ||
-    normalized.includes("change the category to tools")
-  );
-}
-
-export function looksLikeCommercialListing(fields: Record<string, unknown>) {
-  const text = [
-    fields.name,
-    fields.title,
-    fields.description,
-    fields.card_description,
-    fields.docs_url,
-    fields.website_url,
-    fields.pricing_model,
-    fields.disclosure,
-  ]
-    .map(normalizeComparablePreflightText)
-    .filter(Boolean)
-    .join(" ");
-  if (!text) return false;
-  return /\b(paid|pricing|enterprise|saas|hosted platform|sponsorship|sponsored|affiliate|listing)\b/.test(
-    text,
-  );
-}
-
 export function buildPreflightIssues(params: {
   validationSkipped: boolean;
   validationErrors: string[];
-  category: string;
-  fields: Record<string, unknown>;
   duplicates: DuplicateCandidate[];
   sourceGateSummary?: string | undefined;
   sourceGateStatus?: string | undefined;
@@ -284,17 +252,6 @@ export function buildPreflightIssues(params: {
 
   for (const error of params.validationErrors) {
     blockers.push(preflightBlocker("schema_invalid", error));
-  }
-
-  const shouldRouteCommercial =
-    params.category !== "tools" && looksLikeCommercialListing(params.fields);
-  if (shouldRouteCommercial) {
-    blockers.push(
-      preflightBlocker(
-        "route_away",
-        "Commercial tools, hosted services, paid listings, sponsorships, and affiliate-style submissions should use the tools/app listing flow.",
-      ),
-    );
   }
 
   for (const duplicate of params.duplicates) {
@@ -346,17 +303,16 @@ export function buildPreflightIssues(params: {
     warnings.push(preflightWarning("missing_privacy_notes", params.missingPrivacySummary));
   }
 
-  return { blockers, warnings, shouldRouteCommercial };
+  return { blockers, warnings };
 }
 
 export function resolvePreflightRouteSuggestion(params: {
-  validationErrors: string[];
-  shouldRouteCommercial: boolean;
+  toolListingRequired?: boolean | undefined;
   blockers: PreflightIssue[];
   policyDecision?: string | undefined;
   riskTier?: string | undefined;
 }): PreflightRouteSuggestion {
-  if (params.validationErrors.some(isToolsRouteError) || params.shouldRouteCommercial) {
+  if (params.toolListingRequired) {
     return "route_away";
   }
   if (params.blockers.length) return "fix_required";

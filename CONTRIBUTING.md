@@ -2,21 +2,20 @@
 
 HeyClaude is a curated directory for Claude agents, MCP servers, skills, commands, hooks, rules, guides, collections, statuslines, and related AI workflow resources.
 
-The website can turn a source-backed directory submission into a single-entry GitHub pull request. Follow the checks and review status on that pull request.
-
 ## Contribution paths
 
-### 1. Submit a free resource
+### 1. Submit a resource
 
-Use the website form:
+[Submit a resource](https://heyclau.de/submit) to check one entry and prepare a GitHub pull request for `content/<category>/<slug>.mdx` on `main`.
 
-- [heyclau.de/submit](https://heyclau.de/submit)
+Directory listings are free. We welcome useful open-source projects and paid integrations, including services that require a subscription or usage credits. No free tier is required. Review the [listing criteria](README.md#how-we-choose-listings).
 
-The form runs preflight checks and asks you to continue with GitHub. It opens a pull request with one `content/<category>/<slug>.mdx` file targeting `main`.
+- Show one task a Claude user can complete. Link the canonical source or official docs, give setup steps and include a working example. Redact personal data, credentials and private URLs.
+- State your relationship to the project, any account or paid access requirements and which actions consume credits. Describe permissions, data sharing, writes and costs.
+- For crypto, trading and financial tools, distinguish read-only queries from preparing, signing or broadcasting transactions. Identify custody, spending authority and confirmation steps where applicable.
+- Use direct links. We decline affiliate, cashback and referral funnels, deceptive claims and sales pitches without a usable workflow.
 
-Low-risk, source-backed entries can merge after automated validation and review pass. Maintainers review flagged entries and changes to the site, workflows, and packages.
-
-Use the [tool listing form](https://heyclau.de/tools/submit) for commercial tool listings and the [advertising page](https://heyclau.de/advertise) for paid placements.
+For standalone apps, use the [tool listing form](https://heyclau.de/tools/submit). [Sponsorship](https://heyclau.de/advertise) buys labeled placement only. It cannot change acceptance, organic ranking or trust badges. [Post a job](https://heyclau.de/jobs/post) or [claim a listing](https://heyclau.de/claim) separately.
 
 No CLA signature is required. Repo checks focus on submission quality, source verification, contributor trust, and security review.
 
@@ -161,13 +160,11 @@ Maintainers may ask for:
 - safety/privacy notes for sensitive behavior
 - source-only resubmission instead of uploaded artifacts
 
-Submissions may be closed when they are incomplete, promotional without enough utility, unsafe to list, off-topic, duplicated, or abandoned.
+Maintainers review every submission. We ask for clarification when evidence is unclear, especially for new projects. If something is fixable, we request specific changes on the same PR. Reply there or push your update. We may close a PR after seven full days without an author reply or push following a change request.
 
-Review time varies with the submission and queue. Check your pull request for validation results and requests for changes.
+We explain decisions on the PR. If we misunderstood a submission, please point us to the relevant evidence there. Review time varies with the queue.
 
-**If we close your submission by mistake, that's on us** — we may reopen or re-review at our discretion as time permits. There is no fixed window, and a fresh submission is usually fastest.
-
-**Don't chase reviews.** The queue is automated and best-effort, and the bot posts its status on your PR. Do **not** DM, @-mention, or comment asking for a review or status — it will not speed anything up and **will deprioritize your submission (expect at least 5 days added to its place in the manual queue)**. Persistent pestering (here, Discord, or elsewhere) is a conduct violation and may get the submission closed and the account blocked.
+**Don't chase reviews.** Check your PR for validation results and feedback. Do **not** DM, @-mention, or comment asking for a review or status — it will not speed anything up and **will deprioritize your submission (expect at least 5 days added to its place in the manual queue)**. Persistent pestering (here, Discord, or elsewhere) is a conduct violation and may get the submission closed and the account blocked.
 
 ## Conduct
 

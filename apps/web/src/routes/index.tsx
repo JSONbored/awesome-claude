@@ -681,11 +681,11 @@ function Home() {
                 Built something worth pinning?
               </h2>
               <p className="mt-2 max-w-md text-sm text-background/70">
-                Free, source-backed, useful. Submissions are reviewed for metadata, safety notes,
-                and provenance.
+                Free and paid tools are welcome. Show a useful Claude workflow, link the source and
+                explain any costs, permissions or risks.
               </p>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-background/50">
-                Free · one pull request · no paid placement in the directory
+                Free listing · one pull request · maintainer review
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

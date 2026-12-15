@@ -373,7 +373,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
       );
       assert(
         String(prepared.submissionPolicy || "").includes(
-          "may be merged automatically",
+          "Maintainers review every entry",
         ),
         "submission.prepare did not expose the maintainer-reviewed policy.",
       );
