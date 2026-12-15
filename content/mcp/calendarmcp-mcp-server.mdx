@@ -177,27 +177,13 @@ claude mcp add calendar https://calendarmcp.ai/api/mcp \
 }
 ```
 
-### Claude Desktop Through server-fetch
+### Check the connection
 
-CalendarMCP also documents a Claude Desktop configuration using
-`@modelcontextprotocol/server-fetch`:
-
-```json
-{
-  "mcpServers": {
-    "calendar": {
-      "command": "npx",
-      "args": [
-        "@modelcontextprotocol/server-fetch",
-        "https://calendarmcp.ai/api/mcp"
-      ],
-      "env": {
-        "MCP_AUTH_HEADER": "Authorization: Bearer YOUR_CALENDARMCP_API_KEY"
-      }
-    }
-  }
-}
-```
+Use a client that supports remote HTTP and custom authorization headers.
+Start with a test calendar set to read-only. Ask the assistant to list the
+connected calendars and their access levels. Confirm the result matches the
+dashboard before requesting event details. If the client cannot set a bearer
+header, use one of the supported HTTP setups above.
 
 ## Access Model
 

@@ -197,14 +197,14 @@ Each entry under `mcpServers` is keyed by a friendly name and describes how to l
 - `"@modelcontextprotocol/server-filesystem"` — the package name of the server.
 - The remaining array entries — arguments passed to the server. For the Filesystem Server, these are the directories it is allowed to access.
 
-To pass secrets such as API keys, add an `env` object to the server entry. The Windows `${APPDATA}` workaround from the official troubleshooting guide is a real example of the `env` shape:
+To pass secrets such as API keys, add an `env` object to the server entry. This example combines the Windows `${APPDATA}` workaround with the [Brave Search server](https://github.com/brave/brave-search-mcp-server) in stdio mode. Replace the path and placeholder locally. Keep the configuration out of version control.
 
 ```json
 {
   "mcpServers": {
     "brave-search": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "args": ["-y", "@brave/brave-search-mcp-server@2.2.0", "--transport", "stdio"],
       "env": {
         "APPDATA": "C:\\Users\\user\\AppData\\Roaming\\",
         "BRAVE_API_KEY": "your-key-here"
