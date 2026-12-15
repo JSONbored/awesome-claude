@@ -23,20 +23,11 @@ HeyClaude is a curated, GitHub-native registry for Claude and AI workflow conten
 
 ## Commands
 
-- `Search HeyClaude`: unified search across the registry.
-- `Search Agents`: Claude agent entries.
-- `Search MCP Servers`: MCP servers and config-oriented entries.
-- `Search Tools`: AI tools and supporting services.
-- `Search Skills`: reusable Agent Skill packages and guidance.
-- `Search Rules`: reusable AI coding rules.
-- `Search Commands`: slash-command style assets.
-- `Search Hooks`: Claude Code hook assets.
-- `Search Guides`: practical guides and reference content.
-- `Search Collections`: curated bundles and workflows.
-- `Search Statuslines`: Claude Code statusline configurations.
-- `Browse HeyClaude Jobs`: active AI, Claude, MCP, and agent roles.
-- `Submit New Content`: guided contribution form that opens reviewed submission URLs.
-- `Get Involved with HeyClaude`: newsletter, GitHub, contribution, jobs, API, feeds, and support links.
+- **Search HeyClaude** searches every category. Use the filter to narrow results or show favorites. Open **Contribute** in the action panel to submit a resource or get involved.
+- **Discover HeyClaude** opens Trending. Switch to Recent Updates from the filter menu.
+- **Browse HeyClaude Jobs** shows open roles and employer application links.
+
+Raycast keeps your existing command settings. In Raycast Settings → Extensions → HeyClaude, you can enable individual category shortcuts, Recent Updates, Submit New Content and Get Involved, or turn off any you rarely use.
 
 ## Raycast AI
 
@@ -47,7 +38,7 @@ Raycast AI features need a Raycast plan that includes AI.
 
 ## Install from Raycast
 
-Open **Search HeyClaude**, select a result and press **⌘ K**. Choose **Configure HeyClaude** to set a preferred app, CLI paths, MCP config files, skill folders or a Claude Code project. Press **⌘ D** to switch between previews and a compact list. Add **Discover HeyClaude** in **Manage Widgets** for trending or recently updated resources.
+Open **Search HeyClaude**, select a result and press **⌘ K**. Choose **Configure HeyClaude** to set a preferred app, CLI paths, MCP config files, skill folders or a Claude Code project. Press **⌘ D** to switch between previews and a compact list. Add **HeyClaude Updates** in **Manage Widgets** to see the newest MCP server and its listing date. Open the card to review the server in Raycast. You can also choose Trending or Recent Updates.
 
 Browsing needs no account. Review each destination and confirm before installing.
 

@@ -1,3 +1,5 @@
+import SubmitContent from "./submit-content";
+import GetInvolved from "./get-involved";
 import { previewTitle, entryOverview } from "./preview";
 import { InstallActions } from "./install-actions";
 import {
@@ -266,7 +268,7 @@ function createEmptyServerSearchState(): ServerSearchState {
 export function createRegistryCommand(options: RegistryCommandOptions = {}) {
   return function RegistryCommand({
     launchContext,
-  }: LaunchProps<{ launchContext: { key?: string } }>) {
+  }: LaunchProps<{ launchContext: { key?: string; category?: string } }>) {
     const [selected, setSelected] = useState(launchContext?.key);
     const paging = useRef<AbortController | null>(null);
     const { details, toggle } = useListLayout();
@@ -275,7 +277,11 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
       loadCachedFeed(configuredFeed.feedUrl),
     );
     const [isLoading, setIsLoading] = useState(entries.length === 0);
-    const [filter, setFilter] = useState("all");
+    const [filter, setFilter] = useState(
+      !options.fixedCategory && launchContext?.category === "mcp"
+        ? "mcp"
+        : "all",
+    );
     const [favorites, setFavorites] = useState<Set<string>>(new Set());
     const [searchText, setSearchText] = useState("");
     const [serverSearch, setServerSearch] = useState<ServerSearchState>(
@@ -1017,6 +1023,16 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                         title="Contribute…"
                         icon={Icon.Pencil}
                       >
+                        <Action.Push
+                          title="Submit New Content"
+                          icon={Icon.Plus}
+                          target={<SubmitContent />}
+                        />
+                        <Action.Push
+                          title="Get Involved with HeyClaude"
+                          icon={Icon.Person}
+                          target={<GetInvolved />}
+                        />
                         <Action.OpenInBrowser
                           title="Submit Similar Entry"
                           url={buildContributeEntryUrl({
@@ -1082,12 +1098,15 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                   icon={Icon.ArrowClockwise}
                   onAction={() => void refreshEntries(true)}
                 />
-                <Action.OpenInBrowser
-                  title="Contribute Entry"
-                  url={buildContributeEntryUrl({
-                    category: options.fixedCategory,
-                  })}
+                <Action.Push
+                  title="Submit New Content"
                   icon={Icon.Plus}
+                  target={<SubmitContent />}
+                />
+                <Action.Push
+                  title="Get Involved with HeyClaude"
+                  icon={Icon.Person}
+                  target={<GetInvolved />}
                 />
               </ActionPanel>
             }

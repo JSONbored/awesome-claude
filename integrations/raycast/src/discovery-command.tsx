@@ -148,7 +148,11 @@ function favoriteFilterOptions(entries: RaycastDiscoveryEntry[]) {
 }
 
 export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
-  return function DiscoveryCommand() {
+  return function DiscoveryCommand({
+    onSourceChange,
+  }: {
+    onSourceChange?: (source: DiscoveryCommandOptions["kind"]) => void;
+  } = {}) {
     const { details, toggle } = useListLayout();
     const [configuredFeed] = useState(getConfiguredFeed);
     const [feed, setFeed] = useState(() =>
@@ -358,15 +362,40 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
           <List.Dropdown
             tooltip="Filter entries"
             value={filter}
-            onChange={setFilter}
+            onChange={(value) => {
+              if (value === "source:recent" || value === "source:trending") {
+                onSourceChange?.(
+                  value === "source:recent" ? "recent" : "trending",
+                );
+              } else setFilter(value);
+            }}
           >
-            {categoryOptions.map((option) => (
-              <List.Dropdown.Item
-                key={option.value}
-                value={option.value}
-                title={option.title}
-              />
-            ))}
+            {onSourceChange ? (
+              <List.Dropdown.Section title="Discover">
+                <List.Dropdown.Item
+                  value={
+                    options.kind === "recent"
+                      ? "source:trending"
+                      : "source:recent"
+                  }
+                  title={
+                    options.kind === "recent"
+                      ? "Show Trending"
+                      : "Show Recent Updates"
+                  }
+                  icon={options.kind === "recent" ? Icon.BarChart : Icon.Clock}
+                />
+              </List.Dropdown.Section>
+            ) : null}
+            <List.Dropdown.Section title={options.title}>
+              {categoryOptions.map((option) => (
+                <List.Dropdown.Item
+                  key={option.value}
+                  value={option.value}
+                  title={option.value === "all" ? options.title : option.title}
+                />
+              ))}
+            </List.Dropdown.Section>
           </List.Dropdown>
         }
       >

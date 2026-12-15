@@ -20,6 +20,8 @@ import {
   buildEntrySummary,
   buildInstallNotesSummary,
   normalizeNotes,
+  newestMcp,
+  mcpWidgetDate,
   buildSuggestChangeUrl,
   buildSubmitPrUrl,
   categoryLabel,
@@ -1712,8 +1714,8 @@ describe("Raycast feed helpers", () => {
       fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"),
     ) as {
       preferences: { name: string }[];
-      widgets: { name: string }[];
-      commands?: { name?: string }[];
+      widgets: { name: string; preferences: { default: string }[] }[];
+      commands?: { name?: string; disabledByDefault?: boolean }[];
       tools?: { name?: string; functionalities?: string[] }[];
       resourceProvider?: unknown;
       ai?: { mcp?: unknown; skills?: unknown; modelProvider?: unknown };
@@ -1723,6 +1725,7 @@ describe("Raycast feed helpers", () => {
       manifest.widgets.map((w) => w.name),
       ["discover"],
     );
+    assert.equal(manifest.widgets[0].preferences[0].default, "mcp");
     assert.deepEqual(
       manifest.preferences.map((p) => p.name),
       [
@@ -1773,6 +1776,13 @@ describe("Raycast feed helpers", () => {
         "submit-content",
         "get-involved",
       ],
+    );
+
+    assert.deepEqual(
+      manifest.commands
+        ?.filter((command) => !command.disabledByDefault)
+        .map((command) => command.name),
+      ["search", "trending", "jobs"],
     );
 
     // The AI surface is HeyClaude's own public read-only MCP server plus a
@@ -2941,4 +2951,45 @@ describe("concise native previews", () => {
     assert.ok(!text.includes("\n"));
     assert.ok(!previewText("![image](https://example.com)").includes("!["));
   });
+});
+
+it("shows only the latest dated MCP addition and keeps stable ties", () => {
+  const entry = {
+    category: "mcp",
+    title: "Example",
+    slug: "example",
+    type: "added",
+    dateAdded: "2026-03-01",
+  };
+  const skip = [
+    { ...entry, type: "removed" },
+    { ...entry, type: "updated" },
+    { ...entry, category: "skills" },
+    { ...entry, dateAdded: "2026-03-02" },
+    { ...entry, dateAdded: "2026-02-31" },
+    { ...entry, title: "" },
+    { ...entry, dateAdded: "invalid" },
+    { ...entry, dateAdded: undefined },
+  ];
+  const parse = (entries: unknown[]) =>
+    newestMcp(JSON.stringify({ entries }), "2026-03-01");
+  assert.deepEqual(parse(skip), []);
+  const result = parse([
+    ...skip,
+    { ...entry, dateAdded: "2026-02-27", updatedAt: "2026-03-01" },
+    entry,
+    { ...entry, slug: "tied" },
+  ]);
+  assert.deepEqual(
+    result.map((e) => [e.slug, e.dateAdded]),
+    [["example", "2026-03-01"]],
+  );
+  assert.equal(
+    mcpWidgetDate("2026-03-01"),
+    new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(Date.UTC(2026, 2, 1)),
+  );
 });
