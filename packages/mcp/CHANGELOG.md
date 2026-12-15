@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.15.1](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.0...mcp-v0.15.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **submissions:** align directory eligibility and maintainer review ([#6149](https://github.com/JSONbored/awesome-claude/issues/6149)) ([c68efe8](https://github.com/JSONbored/awesome-claude/commit/c68efe8fefa2f2442e32c393489610d32440bc75))
+
 ## [0.15.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.14.12...mcp-v0.15.0) (2026-12-14)
 
 
