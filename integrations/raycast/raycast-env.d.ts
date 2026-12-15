@@ -8,6 +8,26 @@
 /* eslint-disable @typescript-eslint/ban-types */
 
 type ExtensionPreferences = {
+  /** Preferred App - Show this app first when a compatible installer is available. You can still choose another app. */
+  "preferredApp": "choose" | "claude-code" | "codex" | "cursor" | "antigravity",
+  /** List Layout - Toggle details at any time using the action panel. */
+  "showDetails": boolean,
+  /** Claude Code Project - Project folder for agents, commands, rules, hooks and statuslines. Leave blank for personal text resources. Scripts require a project. */
+  "claudeProject"?: string,
+  /** Claude Code Skills Folder - Destination for verified skills. Use a project skills folder for project scope. */
+  "claudeSkills"?: string,
+  /** Codex Skills Folder - Destination for verified skills. Use a project skills folder for project scope. */
+  "codexSkills"?: string,
+  /** Claude Code Executable - Optional absolute path to the Claude Code CLI for MCP installs. */
+  "claudeCli"?: string,
+  /** Codex Executable - Optional absolute path to the Codex CLI for MCP installs. */
+  "codexCli"?: string,
+  /** Cursor MCP File - Optional JSON file for Cursor MCP installs. */
+  "cursorConfig"?: string,
+  /** Antigravity MCP File - Optional JSON file for Antigravity MCP installs. */
+  "antigravityConfig"?: string,
+  /** Saved Resources Folder - Save full references here for offline reading. */
+  "libraryPath"?: string,
   /** Feed URL Override - Optional advanced feed URL for preview deployments or local ray develop smoke tests. Must end with /data/raycast-index.json. */
   "feedUrlOverride"?: string
 }
@@ -48,6 +68,15 @@ declare namespace Preferences {
   export type SubmitContent = ExtensionPreferences & {}
   /** Preferences accessible in the `get-involved` command */
   export type GetInvolved = ExtensionPreferences & {}
+}
+
+declare namespace Preferences {
+  namespace Widgets {
+    export type Discover = ExtensionPreferences & {
+  /** Show - Choose the resources shown in Root Search. */
+  "source": "trending" | "recent"
+}
+  }
 }
 
 declare namespace Arguments {
