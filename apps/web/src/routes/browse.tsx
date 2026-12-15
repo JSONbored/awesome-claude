@@ -1,4 +1,4 @@
-import { correctedQuery } from "@/lib/search-query-aliases";
+import { correctedQuery, shorterQueries } from "@/lib/search-query-aliases";
 import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
 import { isBrowseTrustSignalFilter } from "@/lib/trust-signal-filters";
 import * as React from "react";
@@ -776,24 +776,20 @@ function Browse() {
     // Clearing the only filter already has its own action. Keep the empty
     // state available for useful corrections and missing resources.
     if (activeFilters.length === 1) trials.length = 0;
-    const correction = correctedQuery(sp.q ?? "");
-    if (correction) trials.unshift({ label: `Try “${correction}”`, patch: { q: correction } });
-    return trials
-      .map((t) => {
-        const merged = { ...sp, ...t.patch };
-        const count = countSearchResults({
-          q: merged.q,
-          categories: merged.category ? [merged.category as Category] : undefined,
-          trust: merged.trust ? [merged.trust as TrustLevel] : undefined,
-          source: merged.source ? [merged.source as SourceStatus] : undefined,
-          signal: isBrowseTrustSignalFilter(merged.signal) ? merged.signal : "",
-          platforms: merged.platform ? [merged.platform as Platform] : undefined,
-          sort: merged.sort,
-        });
-        return { label: t.label, count, apply: () => set(t.patch) };
-      })
-      .filter((s) => s.count > 0)
-      .slice(0, 3);
+    const alternatives = new Set([correctedQuery(sp.q), ...shorterQueries(sp.q)]);
+    const candidates = [
+      ...Array.from(alternatives).flatMap((q) =>
+        q ? [{ label: `Try “${q}”`, patch: { q } }] : [],
+      ),
+      ...trials,
+    ];
+    const matches = [];
+    for (const { label, patch } of candidates) {
+      const count = countForSlice({ ...sp, ...patch });
+      if (count) matches.push({ label, count, apply: () => set(patch) });
+      if (matches.length === 3) break;
+    }
+    return matches;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp, results.length]);
 
@@ -1277,7 +1273,7 @@ function Browse() {
               <div className="font-display text-lg font-semibold text-ink">
                 {sp.q ? (
                   <>
-                    No matches for <span className="text-accent-ink">"{sp.q}"</span>
+                    No matches for <span className="text-ink">“{sp.q}”</span>
                   </>
                 ) : (
                   "No matches with current filters"
@@ -1289,7 +1285,7 @@ function Browse() {
                   : "Try fewer keywords or suggest a resource for review."}
               </p>
               {suggestions.length > 0 && (
-                <ul className="mt-1 flex flex-col items-stretch gap-1.5 text-sm">
+                <ul className="mt-1 flex w-full max-w-sm flex-col items-stretch gap-1.5 text-sm">
                   {suggestions.map((s) => (
                     <li key={s.label}>
                       <button
@@ -1301,10 +1297,10 @@ function Browse() {
                           );
                           s.apply();
                         }}
-                        className="inline-flex w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-1.5 text-ink transition-colors duration-200 ease-out hover:bg-surface-2 motion-safe:active:scale-[0.99]"
+                        className="inline-flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-1.5 text-left text-ink transition-colors duration-200 ease-out hover:bg-surface-2 motion-safe:active:scale-[0.99]"
                       >
-                        <span>{s.label}</span>
-                        <span className="font-mono text-xs text-ink-muted">
+                        <span className="min-w-0">{s.label}</span>
+                        <span className="shrink-0 font-mono text-xs text-ink-muted">
                           {s.count} match{s.count === 1 ? "" : "es"}
                         </span>
                       </button>
@@ -1312,38 +1308,36 @@ function Browse() {
                   ))}
                 </ul>
               )}
-              {suggestions.length === 0 && (
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs">
-                  {sp.q && (
-                    <a
-                      href={`https://github.com/search?q=${encodeURIComponent(sp.q)}&type=repositories`}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() =>
-                        trackEvent(
-                          browseEmptyEgressAnalyticsEvent(),
-                          browseEmptyEgressAnalyticsData("github-search", true, activeCount),
-                        )
-                      }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 font-medium text-ink hover:bg-surface-2"
-                    >
-                      Search GitHub <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+                {sp.q && suggestions.length === 0 && (
                   <a
-                    href="/submit"
+                    href={`https://github.com/search?q=${encodeURIComponent(sp.q)}&type=repositories`}
+                    target="_blank"
+                    rel="noreferrer"
                     onClick={() =>
                       trackEvent(
                         browseEmptyEgressAnalyticsEvent(),
-                        browseEmptyEgressAnalyticsData("submit", Boolean(sp.q), activeCount),
+                        browseEmptyEgressAnalyticsData("github-search", true, activeCount),
                       )
                     }
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium text-background hover:bg-ink/90"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 font-medium text-ink hover:bg-surface-2"
                   >
-                    Submit this resource
+                    Search GitHub <ExternalLink className="h-3 w-3" />
                   </a>
-                </div>
-              )}
+                )}
+                <a
+                  href="/submit"
+                  onClick={() =>
+                    trackEvent(
+                      browseEmptyEgressAnalyticsEvent(),
+                      browseEmptyEgressAnalyticsData("submit", Boolean(sp.q), activeCount),
+                    )
+                  }
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium text-background hover:bg-ink/90"
+                >
+                  Submit this resource
+                </a>
+              </div>
               {activeCount > 0 && (
                 <button
                   type="button"

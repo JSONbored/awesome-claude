@@ -98,3 +98,29 @@ export function correctedQuery(query: string) {
   }
   return null;
 }
+
+// Keep identifiers intact and never suggest a client or a category alone
+// for an unknown product. Browse counts these alternatives with all filters.
+const broadTerms = new Set(
+  "a an and the or for in on to with of from my me find show get best ai claude code claude-code codex mcp server servers tool tools skill skills agent agents command commands hook hooks rule rules statusline statuslines guide guides collection collections".split(
+    " ",
+  ),
+);
+
+export function shorterQueries(query: string) {
+  const clean = query.trim().toLowerCase();
+  if (clean.length > 100 || !/^[a-z0-9][a-z0-9+#. -]*$/.test(clean)) return [];
+  const words = clean.split(/ +/);
+  if (words.length < 2 || words.length > 6) return [];
+  const terms = words.filter((word) => !broadTerms.has(word) && /^[a-z0-9].+/.test(word));
+  if (!terms.length) return [];
+  const queries = new Set<string>();
+  if (terms.length < words.length) queries.add(terms.join(" "));
+  // Prefer longer phrases, dropping the last word first.
+  for (let i = terms.length - 1; i >= 0 && terms.length > 2; i--) {
+    queries.add(terms.filter((_, j) => i !== j).join(" "));
+  }
+  for (const term of terms) queries.add(term);
+  queries.delete(words.join(" "));
+  return [...queries].slice(0, 6);
+}
