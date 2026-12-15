@@ -93,9 +93,9 @@ function jobAccessories(job: RaycastJob, isFavorite: boolean) {
 
 export default function Command() {
   const configuredJobs = getConfiguredJobs();
-  const cachedJobs = loadCachedJobs(configuredJobs.jobsUrl);
-  const [jobs, setJobs] = useState<RaycastJob[]>(cachedJobs.entries);
-  const [generatedAt, setGeneratedAt] = useState(cachedJobs.generatedAt);
+  const [{ entries: jobs, generatedAt }, setFeed] = useState(() =>
+    loadCachedJobs(configuredJobs.jobsUrl),
+  );
   const [isLoading, setIsLoading] = useState(jobs.length === 0);
   const [filter, setFilter] = useState("all");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
@@ -104,8 +104,7 @@ export default function Command() {
     setIsLoading(true);
     try {
       const nextFeed = await fetchFreshJobs({ cache });
-      setJobs(nextFeed.entries);
-      setGeneratedAt(nextFeed.generatedAt);
+      setFeed(nextFeed);
       if (showSuccess) {
         await showToast({
           style: Toast.Style.Success,

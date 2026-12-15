@@ -1,6 +1,11 @@
 # HeyClaude Changelog
 
-## [Raycast 2 AI, Cross-Harness MCP Installer, and Safer Installs] - {PR_MERGE_DATE}
+## [Complete job search] - {PR_MERGE_DATE}
+
+- Search and favorite open roles beyond the first 100 results.
+- Keep the last complete list if a later page fails to load.
+
+## [Raycast 2 AI, Cross-Harness MCP Installer, and Safer Installs] - 2026-12-10
 
 - Mention HeyClaude entries in Raycast AI Chat: choose HeyClaude in the
   composer's `@` menu, search the registry, and attach an entry's details,
