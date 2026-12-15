@@ -1,5 +1,6 @@
-import { Color, Icon, List } from "@raycast/api";
-import { categoryLabel, type RaycastEntry } from "./feed";
+import { useState } from "react";
+import { Action, Color, Icon, List, getPreferenceValues } from "@raycast/api";
+import { absoluteDataUrl, categoryLabel, type RaycastEntry } from "./feed";
 import { type RaycastJob } from "./jobs-feed";
 
 function formatDate(value?: string) {
@@ -35,7 +36,7 @@ export function entryDetailMetadata(entry: RaycastEntry, generatedAt = "") {
   const platforms = Array.isArray(entry.platformCompatibility)
     ? entry.platformCompatibility.filter(Boolean)
     : [];
-  const sourceUrl = entry.repoUrl || entry.documentationUrl;
+  const sourceUrl = entry.repoUrl;
 
   return (
     <List.Item.Detail.Metadata>
@@ -56,20 +57,6 @@ export function entryDetailMetadata(entry: RaycastEntry, generatedAt = "") {
           title="Domain"
           text={entry.brandDomain}
           icon={Icon.Globe}
-        />
-      ) : null}
-      {entry.brandAssetSource ? (
-        <List.Item.Detail.Metadata.Label
-          title="Brand icon"
-          text={entry.brandAssetSource}
-          icon={Icon.Image}
-        />
-      ) : null}
-      {entry.brandVerifiedAt ? (
-        <List.Item.Detail.Metadata.Label
-          title="Brand verified"
-          text={formatDate(entry.brandVerifiedAt)}
-          icon={Icon.CheckCircle}
         />
       ) : null}
       {entry.author ? (
@@ -114,20 +101,6 @@ export function entryDetailMetadata(entry: RaycastEntry, generatedAt = "") {
           title="Verification"
           text={entry.verificationStatus}
           icon={Icon.CheckRosette}
-        />
-      ) : null}
-      {typeof entry.searchScore === "number" ? (
-        <List.Item.Detail.Metadata.Label
-          title="Search score"
-          text={String(entry.searchScore)}
-          icon={Icon.MagnifyingGlass}
-        />
-      ) : null}
-      {entry.copyTextTruncated ? (
-        <List.Item.Detail.Metadata.Label
-          title="Copy payload"
-          text="Loaded on demand"
-          icon={Icon.Download}
         />
       ) : null}
       {generatedAt ? (
@@ -212,6 +185,13 @@ export function jobDetailMetadata(job: RaycastJob, generatedAt = "") {
         text={job.location}
         icon={Icon.Pin}
       />
+      {job.sponsored || job.featured ? (
+        <List.Item.Detail.Metadata.Label
+          title="Placement"
+          text={job.sponsored ? "Sponsored" : "Featured"}
+          icon={Icon.Megaphone}
+        />
+      ) : null}
       {job.type ? (
         <List.Item.Detail.Metadata.Label
           title="Type"
@@ -312,4 +292,47 @@ export function jobDetailMetadata(job: RaycastJob, generatedAt = "") {
       ) : null}
     </List.Item.Detail.Metadata>
   );
+}
+
+const categoryIcons: Record<string, [Icon, Color]> = {
+  agents: [Icon.Person, Color.Purple],
+  mcp: [Icon.Network, Color.Blue],
+  tools: [Icon.AppWindow, Color.Magenta],
+  skills: [Icon.Hammer, Color.Green],
+  rules: [Icon.TextDocument, Color.Yellow],
+  commands: [Icon.Terminal, Color.Orange],
+  hooks: [Icon.Bolt, Color.Orange],
+  guides: [Icon.Book, Color.Blue],
+  collections: [Icon.Folder, Color.Purple],
+  statuslines: [Icon.BarChart, Color.Green],
+};
+export function categoryIcon(category: string) {
+  const [source, tintColor] = categoryIcons[category] ?? [
+    Icon.Document,
+    Color.SecondaryText,
+  ];
+  return { source, tintColor };
+}
+export function raycastEntryIcon(entry: RaycastEntry, feedUrl: string) {
+  const fallback = categoryIcon(entry.category);
+  return entry.brandIconUrl
+    ? {
+        source: absoluteDataUrl(entry.brandIconUrl, feedUrl),
+        fallback: fallback.source,
+      }
+    : fallback;
+}
+export function useListLayout() {
+  const [details, setDetails] = useState(
+    () => getPreferenceValues<Preferences>().showDetails ?? true,
+  );
+  const toggle = (
+    <Action
+      title={details ? "Hide Details" : "Show Details"}
+      icon={Icon.Sidebar}
+      shortcut={{ modifiers: ["cmd"], key: "d" }}
+      onAction={() => setDetails((value) => !value)}
+    />
+  );
+  return { details, toggle };
 }

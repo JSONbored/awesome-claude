@@ -33,7 +33,7 @@ import {
   loadCachedJobs as loadCachedJobsFromRuntime,
 } from "./jobs-runtime";
 import { markdownLink, withRaycastUtm } from "./links";
-import { jobDetailMetadata } from "./raycast-ui";
+import { jobDetailMetadata, useListLayout } from "./raycast-ui";
 
 const cache = new Cache();
 
@@ -65,7 +65,7 @@ async function persistFavoriteJobs(favorites: Set<string>) {
 }
 
 function jobIcon(job: RaycastJob) {
-  if (job.sponsored || job.featured) return Icon.Star;
+  if (job.sponsored || job.featured) return Icon.Megaphone;
   return Icon.Document;
 }
 
@@ -77,11 +77,13 @@ function jobAccessories(job: RaycastJob, isFavorite: boolean) {
       icon: { source: Icon.Star, tintColor: Color.Yellow },
     });
   }
-  if (!isFavorite && job.sponsored) {
-    accessories.push({ icon: { source: Icon.Star, tintColor: Color.Yellow } });
-  } else if (!isFavorite && job.featured) {
-    accessories.push({ icon: { source: Icon.Star, tintColor: Color.Blue } });
-  }
+  if (job.sponsored || job.featured)
+    accessories.push({
+      tag: {
+        value: job.sponsored ? "Sponsored" : "Featured",
+        color: Color.Blue,
+      },
+    });
   if (job.claimedEmployer) {
     accessories.push({
       icon: { source: Icon.CheckCircle, tintColor: Color.Green },
@@ -92,6 +94,7 @@ function jobAccessories(job: RaycastJob, isFavorite: boolean) {
 }
 
 export default function Command() {
+  const { details, toggle } = useListLayout();
   const configuredJobs = getConfiguredJobs();
   const [{ entries: jobs, generatedAt }, setFeed] = useState(() =>
     loadCachedJobs(configuredJobs.jobsUrl),
@@ -188,7 +191,7 @@ export default function Command() {
   return (
     <List
       isLoading={isLoading}
-      isShowingDetail
+      isShowingDetail={details}
       searchBarPlaceholder="Search Claude, MCP, AI, and agent jobs..."
       searchBarAccessory={
         <List.Dropdown
@@ -219,7 +222,7 @@ export default function Command() {
           <List.Item
             key={jobKey(job)}
             title={job.title}
-            subtitle={job.company}
+            subtitle={details ? undefined : job.company}
             keywords={[
               job.company,
               job.location,
@@ -229,12 +232,14 @@ export default function Command() {
               ...(job.labels ?? []),
             ].filter(Boolean)}
             icon={jobIcon(job)}
-            accessories={jobAccessories(job, isFavorite)}
+            accessories={details ? undefined : jobAccessories(job, isFavorite)}
             detail={
-              <List.Item.Detail
-                markdown={detailMarkdown}
-                metadata={jobDetailMetadata(job, generatedAt)}
-              />
+              details && (
+                <List.Item.Detail
+                  markdown={detailMarkdown}
+                  metadata={jobDetailMetadata(job, generatedAt)}
+                />
+              )
             }
             actions={
               <ActionPanel>
@@ -322,6 +327,7 @@ export default function Command() {
                   />
                 </ActionPanel.Section>
                 <ActionPanel.Section title="Save">
+                  {toggle}
                   <Action
                     title={isFavorite ? "Remove Favorite" : "Add Favorite"}
                     icon={isFavorite ? Icon.StarDisabled : Icon.Star}

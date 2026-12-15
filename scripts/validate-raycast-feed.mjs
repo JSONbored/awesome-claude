@@ -23,9 +23,9 @@ const raycastFeedSourcePath = path.join(
   repoRoot,
   "integrations/raycast/src/feed.ts",
 );
-const raycastRegistryCommandSourcePath = path.join(
+const raycastUiSourcePath = path.join(
   repoRoot,
-  "integrations/raycast/src/registry-command.tsx",
+  "integrations/raycast/src/raycast-ui.tsx",
 );
 const requiredEntryFields = [
   "category",
@@ -116,9 +116,9 @@ if (!fs.existsSync(feedPath)) {
 const payload = readJson(feedPath);
 const directoryPayload = readJson(directoryPath);
 const feedSource = readSource(raycastFeedSourcePath);
-const registryCommandSource = readSource(raycastRegistryCommandSourcePath);
+const uiSource = readSource(raycastUiSourcePath);
 const categoryLabelsBlock = objectBlock(feedSource, "categoryLabels");
-const categoryIconsBlock = objectBlock(registryCommandSource, "categoryIcons");
+const categoryIconsBlock = objectBlock(uiSource, "categoryIcons");
 
 assertNoLoneSurrogates(payload, "Raycast feed");
 

@@ -1,3 +1,4 @@
+import { InstallActions } from "./install-actions";
 import {
   Action,
   ActionPanel,
@@ -18,7 +19,6 @@ import { showFailureToast } from "@raycast/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FAVORITES_KEY,
-  absoluteDataUrl,
   attachDiscoveryEntries,
   buildContributeEntryUrl,
   buildEntrySummary,
@@ -33,7 +33,6 @@ import {
   serializeFavoriteKeys,
   sortedCategoryOptions,
   type RaycastDiscoveryEntry,
-  type RaycastEntry,
 } from "./feed";
 import {
   CreateConfigSnippetAction,
@@ -50,7 +49,11 @@ import {
   loadEntrySnippet,
 } from "./runtime";
 import { markdownLink, withRaycastUtm } from "./links";
-import { entryDetailMetadata } from "./raycast-ui";
+import {
+  entryDetailMetadata,
+  raycastEntryIcon,
+  useListLayout,
+} from "./raycast-ui";
 
 const cache = new Cache();
 
@@ -60,19 +63,6 @@ type DiscoveryCommandOptions = {
   emptyTitle: string;
   emptyDescription: string;
   searchPlaceholder: string;
-};
-
-const categoryIcons: Record<string, Icon> = {
-  agents: Icon.Person,
-  mcp: Icon.Network,
-  tools: Icon.AppWindow,
-  skills: Icon.Hammer,
-  rules: Icon.TextDocument,
-  commands: Icon.Terminal,
-  hooks: Icon.Bolt,
-  guides: Icon.Book,
-  collections: Icon.Folder,
-  statuslines: Icon.BarChart,
 };
 
 function getConfiguredFeed() {
@@ -117,13 +107,6 @@ async function loadFavorites() {
 
 async function persistFavorites(favorites: Set<string>) {
   await LocalStorage.setItem(FAVORITES_KEY, serializeFavoriteKeys(favorites));
-}
-
-function raycastEntryIcon(entry: RaycastEntry, feedUrl: string) {
-  const brandIconUrl = String(entry.brandIconUrl || "").trim();
-  return brandIconUrl
-    ? { source: absoluteDataUrl(brandIconUrl, feedUrl) }
-    : (categoryIcons[entry.category] ?? Icon.Document);
 }
 
 function updateKindLabel(value?: string) {
@@ -207,17 +190,17 @@ function favoriteFilterOptions(entries: RaycastDiscoveryEntry[]) {
 
 export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
   return function DiscoveryCommand() {
-    const configuredFeed = getConfiguredFeed();
-    const cachedFeed = loadCachedFeed(configuredFeed.feedUrl);
-    const cachedDiscovery = loadCachedDiscovery(
-      options.kind,
-      configuredFeed.feedUrl,
+    const { details, toggle } = useListLayout();
+    const [configuredFeed] = useState(getConfiguredFeed);
+    const [feed, setFeed] = useState(() =>
+      loadCachedFeed(configuredFeed.feedUrl),
     );
-    const [entries, setEntries] = useState<RaycastEntry[]>(cachedFeed.entries);
-    const [references, setReferences] = useState(cachedDiscovery.entries);
-    const [generatedAt, setGeneratedAt] = useState(
-      cachedDiscovery.generatedAt || cachedFeed.generatedAt,
+    const [discovery, setDiscovery] = useState(() =>
+      loadCachedDiscovery(options.kind, configuredFeed.feedUrl),
     );
+    const { entries } = feed;
+    const references = discovery.entries;
+    const generatedAt = discovery.generatedAt || feed.generatedAt;
     const [isLoading, setIsLoading] = useState(
       entries.length === 0 || references.length === 0,
     );
@@ -237,9 +220,8 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
           fetchFreshDiscovery(options.kind, configuredFeed.feedUrl),
         ]);
         entriesCountRef.current = nextFeed.entries.length;
-        setEntries(nextFeed.entries);
-        setReferences(nextDiscovery.entries);
-        setGeneratedAt(nextDiscovery.generatedAt || nextFeed.generatedAt);
+        setFeed(nextFeed);
+        setDiscovery(nextDiscovery);
 
         if (showSuccess) {
           const stale =
@@ -411,7 +393,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
     return (
       <List
         isLoading={isLoading}
-        isShowingDetail
+        isShowingDetail={details}
         searchBarPlaceholder={options.searchPlaceholder}
         searchBarAccessory={
           <List.Dropdown
@@ -439,7 +421,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
             <List.Item
               key={`${options.kind}:${entryKey(entry)}`}
               title={entry.title}
-              subtitle={categoryLabel(entry.category)}
+              subtitle={details ? undefined : categoryLabel(entry.category)}
               keywords={[
                 entry.category,
                 categoryLabel(entry.category),
@@ -450,16 +432,26 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                 ...entry.tags,
               ].filter(Boolean)}
               icon={raycastEntryIcon(entry, configuredFeed.feedUrl)}
-              accessories={discoveryAccessories(entry, isFavorite)}
+              accessories={
+                details ? undefined : discoveryAccessories(entry, isFavorite)
+              }
               detail={
-                <List.Item.Detail
-                  markdown={discoveryMarkdown(entry, options.kind)}
-                  metadata={entryDetailMetadata(entry, generatedAt)}
-                />
+                details && (
+                  <List.Item.Detail
+                    markdown={discoveryMarkdown(entry, options.kind)}
+                    metadata={entryDetailMetadata(entry, generatedAt)}
+                  />
+                )
               }
               actions={
                 <ActionPanel>
                   <ActionPanel.Section title="Use">
+                    <InstallActions
+                      entry={entry}
+                      cache={cache}
+                      feedUrl={configuredFeed.feedUrl}
+                      onVisit={() => undefined}
+                    />
                     <Action
                       title="Copy Full Asset"
                       icon={Icon.Clipboard}
@@ -551,6 +543,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                     ) : null}
                   </ActionPanel.Section>
                   <ActionPanel.Section title="Save">
+                    {toggle}
                     <Action
                       title={isFavorite ? "Remove Favorite" : "Add Favorite"}
                       icon={isFavorite ? Icon.StarDisabled : Icon.Star}

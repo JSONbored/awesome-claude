@@ -1573,15 +1573,27 @@ describe("Raycast feed helpers", () => {
     assert.deepEqual(filterEntriesBySearchText(entries, "@@@ ///"), []);
   });
 
-  it("keeps local mutation scoped to the MCP installer", () => {
+  it("keeps local mutation scoped to reviewed installer modules", () => {
     const sourceDir = path.join(process.cwd(), "src");
     const sourceFiles = readSourceFiles(sourceDir);
     const installerPath = path.join(sourceDir, "mcp-installer.ts");
     const installerSource =
       sourceFiles.find(({ filePath }) => filePath === installerPath)?.source ||
       "";
+    const skillPath = path.join(sourceDir, "skill-installer.ts");
+    const resourcePath = path.join(sourceDir, "resource-installer.ts");
+    const skillSource = fs.readFileSync(skillPath, "utf8");
+    const resourceSource = fs.readFileSync(resourcePath, "utf8");
+    assert.doesNotMatch(resourceSource, /child_process/);
+    assert.doesNotMatch(skillSource, /\bexec\(/);
+    assert.match(skillSource, /"\/usr\/bin\/unzip"/);
+    assert.match(skillSource, /packageChecksum/);
+    assert.match(resourceSource, /flag: "wx"/);
     const browseSource = sourceFiles
-      .filter(({ filePath }) => filePath !== installerPath)
+      .filter(
+        ({ filePath }) =>
+          ![installerPath, skillPath, resourcePath].includes(filePath),
+      )
       .map(({ source }) => source)
       .join("\n");
     const forbiddenPatterns = [
@@ -1631,7 +1643,7 @@ describe("Raycast feed helpers", () => {
     assert.doesNotMatch(registrySource, /\n\s+subtitle=\{entry\.description\}/);
     assert.match(
       registrySource,
-      /\n\s+subtitle=\{categoryLabel\(entry\.category\)\}/,
+      /\n\s+subtitle=\{details \? undefined : categoryLabel\(entry\.category\)\}/,
     );
     assert.doesNotMatch(registrySource, /\{ text: categoryLabel/);
     assert.doesNotMatch(
@@ -1655,7 +1667,10 @@ describe("Raycast feed helpers", () => {
 
     assert.doesNotMatch(jobsSource, /\n\s+title=\{job\.company\}/);
     assert.match(jobsSource, /\n\s+title=\{job\.title\}/);
-    assert.match(jobsSource, /\n\s+subtitle=\{job\.company\}/);
+    assert.match(
+      jobsSource,
+      /\n\s+subtitle=\{details \? undefined : job\.company\}/,
+    );
     assert.doesNotMatch(jobsSource, /\{ text: job\.location \}/);
     assert.match(jobsSource, /metadata=\{jobDetailMetadata/);
     assert.match(jobsSource, /Action\.CreateQuicklink/);
@@ -1696,24 +1711,48 @@ describe("Raycast feed helpers", () => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"),
     ) as {
-      preferences?: unknown;
+      preferences: { name: string }[];
+      widgets: { name: string }[];
       commands?: { name?: string }[];
       tools?: { name?: string; functionalities?: string[] }[];
       resourceProvider?: unknown;
       ai?: { mcp?: unknown; skills?: unknown; modelProvider?: unknown };
     };
 
-    assert.deepEqual(manifest.preferences, [
-      {
-        name: "feedUrlOverride",
-        title: "Feed URL Override",
-        description:
-          "Optional advanced feed URL for preview deployments or local ray develop smoke tests. Must end with /data/raycast-index.json.",
-        type: "textfield",
-        placeholder: "https://preview.example.com/data/raycast-index.json",
-        required: false,
-      },
-    ]);
+    assert.deepEqual(
+      manifest.widgets.map((w) => w.name),
+      ["discover"],
+    );
+    assert.deepEqual(
+      manifest.preferences.map((p) => p.name),
+      [
+        "preferredApp",
+        "showDetails",
+        "claudeProject",
+        "claudeSkills",
+        "codexSkills",
+        "claudeCli",
+        "codexCli",
+        "cursorConfig",
+        "antigravityConfig",
+        "libraryPath",
+        "feedUrlOverride",
+      ],
+    );
+    assert.deepEqual(
+      manifest.preferences.filter((p) => p.name === "feedUrlOverride"),
+      [
+        {
+          name: "feedUrlOverride",
+          title: "Feed URL Override",
+          description:
+            "Optional advanced feed URL for preview deployments or local ray develop smoke tests. Must end with /data/raycast-index.json.",
+          type: "textfield",
+          placeholder: "https://preview.example.com/data/raycast-index.json",
+          required: false,
+        },
+      ],
+    );
     assert.deepEqual(
       (manifest.commands || []).map((command) => command.name),
       [
@@ -2616,6 +2655,231 @@ describe("Raycast feed helpers", () => {
       cache.get(detailCacheKey(sampleEntry, devFeed, "current-signature")) ||
         "",
       /current detail/,
+    );
+  });
+});
+import { appendSearchPage, FEED_URL } from "../src/feed";
+import {
+  checkedSkillFiles,
+  canInstallSkill,
+  prepareSkill,
+  installSkill,
+} from "../src/skill-installer";
+import {
+  mcpDestination,
+  preferredFirst,
+  skillRoot,
+} from "../src/install-preferences";
+import {
+  buildLocalFile,
+  mergeSettings,
+  prepareLocalFile,
+  saveLocalFile,
+} from "../src/resource-installer";
+
+describe("Native resource review", () => {
+  const prefs = { claudeProject: "/tmp/project" };
+  const hook = {
+    category: "hooks",
+    slug: "demo",
+    scriptLanguage: "bash",
+    scriptBody: "# Example only",
+    trigger: "PostToolUse",
+    configSnippet: JSON.stringify({
+      hooks: {
+        postToolUse: { script: "./demo.sh", matchers: ["write", "edit"] },
+      },
+    }),
+  };
+  const skill = {
+    ...sampleEntry,
+    slug: "example",
+    category: "skills",
+    installable: true,
+    downloadTrust: "first-party" as const,
+  };
+  it("preserves rank across overlapping search pages", () => {
+    const next = { ...sampleEntry, slug: "another" };
+    assert.deepEqual(
+      appendSearchPage([sampleEntry], [sampleEntry, next, next]),
+      [sampleEntry, next],
+    );
+  });
+  it("orders supported targets and resolves only explicit paths", async () => {
+    const targets = [{ id: "codex" }, { id: "claude-code" }];
+    assert.equal(preferredFirst(targets, "claude-code")[0].id, "claude-code");
+    assert.deepEqual(preferredFirst(targets, "cursor"), targets);
+    assert.equal(
+      skillRoot("codex", {}),
+      path.join(os.homedir(), ".agents/skills"),
+    );
+    assert.equal(
+      skillRoot("claude-code", { claudeSkills: "~/custom" }),
+      path.join(os.homedir(), "custom"),
+    );
+    assert.deepEqual(
+      await mcpDestination("codex", { codexCli: "/opt/bin/codex" }),
+      { cliPath: "/opt/bin/codex" },
+    );
+    assert.deepEqual(
+      await mcpDestination("cursor", { cursorConfig: "/tmp/profile.json" }),
+      { configPath: "/tmp/profile.json" },
+    );
+    await assert.rejects(mcpDestination("codex", { codexCli: "/tmp/other" }));
+    await assert.rejects(
+      mcpDestination("cursor", { cursorConfig: "relative.json" }),
+    );
+  });
+  it("limits skill installs to hosted verified Markdown packages", async () => {
+    assert.equal(canInstallSkill(skill, FEED_URL), true);
+    assert.equal(
+      canInstallSkill({ ...skill, downloadTrust: "external" }, FEED_URL),
+      false,
+    );
+    assert.equal(
+      canInstallSkill(skill, "http://localhost:3000/data/raycast-index.json"),
+      false,
+    );
+    for (const name of [
+      "../out",
+      "scripts/demo.sh",
+      "/tmp/demo",
+      "SKILL.md",
+      "references/../../out.md",
+    ])
+      assert.throws(() =>
+        checkedSkillFiles(["example/SKILL.md", "example/" + name], "example"),
+      );
+    assert.deepEqual(
+      checkedSkillFiles(
+        ["example/SKILL.md", "example/references/info.md"],
+        "example",
+      ),
+      ["SKILL.md", "references/info.md"],
+    );
+    await assert.rejects(
+      prepareSkill(skill, FEED_URL, async () => Response.json({})),
+      /verified/,
+    );
+    await assert.rejects(
+      prepareSkill(skill, FEED_URL, async () =>
+        Response.json({
+          ...skill,
+          packageVerified: true,
+          trustSignals: { packageChecksum: "0".repeat(64) },
+        }),
+      ),
+      /checksum/,
+    );
+  });
+  it("leaves an existing skill untouched", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hc-skill-"));
+    try {
+      const plan = {
+        slug: "demo",
+        files: new Map([["SKILL.md", "test"]]),
+        digest: "",
+        safetyNotes: [],
+        privacyNotes: [],
+      };
+      const dir = await installSkill(tmp, plan);
+      await assert.rejects(installSkill(tmp, plan), /Already exists/);
+      assert.equal(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"), "test");
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+  it("requires a project and preserves hook event scope", () => {
+    assert.throws(() => buildLocalFile(hook, {}), /project/);
+    assert.throws(() => buildLocalFile({ ...hook, slug: "../other" }, prefs));
+    assert.throws(() => buildLocalFile({ ...hook, trigger: "Stop" }, prefs));
+    const plan = buildLocalFile(hook, prefs);
+    const merged = JSON.parse(
+      mergeSettings(
+        '{"theme":"dark","hooks":{"PostToolUse":[{}]}}',
+        plan.patch!,
+      ),
+    );
+    assert.equal(merged.theme, "dark");
+    assert.equal(merged.hooks.PostToolUse[1].matcher, "Write|Edit");
+    assert.match(merged.hooks.PostToolUse[1].hooks[0].command, /demo\.sh/);
+    const status = buildLocalFile({ ...hook, category: "statuslines" }, prefs);
+    assert.throws(() => mergeSettings('{"statusLine":{}}', status.patch!));
+    assert.throws(() => mergeSettings("[]", status.patch!));
+  });
+  it("writes only reviewed project files, backs up settings and refuses duplicate activation", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hc-project-"));
+    try {
+      const plan = buildLocalFile(hook, { claudeProject: dir });
+      fs.mkdirSync(path.join(dir, ".claude"));
+      fs.writeFileSync(plan.settings!, '{"language":"en"}');
+      await saveLocalFile(plan);
+      assert.equal(fs.readFileSync(plan.file, "utf8"), plan.text);
+      assert.equal(
+        JSON.parse(fs.readFileSync(plan.settings!, "utf8")).language,
+        "en",
+      );
+      assert.ok(
+        fs
+          .readdirSync(path.join(dir, ".claude"))
+          .some((n) => n.includes(".bak.")),
+      );
+      await assert.rejects(saveLocalFile(plan), /EEXIST/);
+      assert.equal(
+        JSON.parse(fs.readFileSync(plan.settings!, "utf8")).hooks.PostToolUse
+          .length,
+        1,
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+  it("distinguishes text resources from built-in commands and plain references", () => {
+    const item = {
+      category: "commands",
+      slug: "demo",
+      description: "Description",
+      body: "Review documents",
+      commandSyntax: "/demo [args]",
+    };
+    assert.match(
+      buildLocalFile(item, prefs).text,
+      /disable-model-invocation: true/,
+    );
+    assert.throws(() =>
+      buildLocalFile({ ...item, commandSyntax: "/init" }, prefs),
+    );
+    assert.throws(() => buildLocalFile({ ...item, body: "!`example`" }, prefs));
+    assert.match(
+      buildLocalFile({ ...item, category: "agents" }, prefs).text,
+      /name: demo/,
+    );
+    assert.equal(
+      buildLocalFile({ ...item, category: "rules" }, prefs).text,
+      "Review documents\n",
+    );
+    const guide = { ...item, category: "guides" };
+    assert.throws(() => buildLocalFile(guide, prefs));
+    assert.match(buildLocalFile(guide, prefs, true).file, /guides-demo.md$/);
+  });
+  it("uses the API only after a transient static failure and checks identity", async () => {
+    const entry = { ...sampleEntry, category: "guides", slug: "demo" };
+    const urls: string[] = [];
+    await prepareLocalFile(entry, FEED_URL, {}, true, async (input) => {
+      urls.push(String(input));
+      return urls.length === 1
+        ? new Response(null, { status: 500 })
+        : Response.json({ entry: { ...entry, body: "Guide" } });
+    });
+    assert.deepEqual(urls, [
+      "https://heyclau.de/data/entries/guides/demo.json",
+      "https://heyclau.de/api/registry/entries/guides/demo",
+    ]);
+    await assert.rejects(
+      prepareLocalFile(entry, FEED_URL, {}, true, async () =>
+        Response.json({ entry: { ...entry, slug: "wrong" } }),
+      ),
+      /match/,
     );
   });
 });

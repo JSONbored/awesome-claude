@@ -1183,3 +1183,18 @@ export function parseFavoriteKeys(raw: string | null | undefined) {
 export function serializeFavoriteKeys(favorites: Iterable<string>) {
   return JSON.stringify([...new Set(favorites)].sort());
 }
+
+export function appendSearchPage(
+  current: RaycastEntry[],
+  more: RaycastEntry[],
+) {
+  const seen = new Set(current.map(entryKey));
+  return current.concat(
+    more.filter((entry) => {
+      const key = entryKey(entry);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  );
+}
