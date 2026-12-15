@@ -36,13 +36,14 @@ retrievalSources:
   - "https://github.com/12happyhq/12happy-mcp/blob/main/LICENSE"
   - "https://www.npmjs.com/package/12happy-mcp"
 installable: true
-installCommand: claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2
+installCommand: claude mcp add 12happy -e TWELVEHAPPY_API_KEY="$TWELVEHAPPY_API_KEY" -- npx -y 12happy-mcp@0.1.2
 usageSnippet: >-
-  Create an API key in the 12happy console (API keys, Create key), add the
-  server with the install command, then ask Claude what is down right now, for
+  Create an API key in the 12happy console (API keys, Create key), put it in
+  the TWELVEHAPPY_API_KEY environment variable without typing it on the command
+  line, add the server with the install command, then ask Claude what is down right now, for
   last week's uptime of a monitor, or to start monitoring a URL.
 copySnippet: |-
-  claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2
+  claude mcp add 12happy -e TWELVEHAPPY_API_KEY="$TWELVEHAPPY_API_KEY" -- npx -y 12happy-mcp@0.1.2
 configSnippet: |-
   {
     "mcpServers": {
@@ -60,12 +61,13 @@ prerequisites:
   - "A 12happy account and an API key from the console's API keys page. The Free plan includes one key."
 safetyNotes:
   - "Write tools: create_monitor, update_monitor, pause_monitor, check_now, delete_monitor, acknowledge_incident, start_maintenance and set_monitor_alerts change data in the 12happy account. Read-only tools are marked as such."
-  - "delete_monitor deletes a monitor and its history; it is marked destructive, so clients that ask before risky actions will ask."
+  - "delete_monitor deletes a monitor and its history. It carries the destructiveHint annotation, which is only a hint: whether the client asks before calling it depends on the client and its settings."
   - "Scopes are enforced by the API: a key with only the read scopes can't change anything, and a key without monitors:write gets a missing-scope error instead of a change."
   - "npx downloads 12happy-mcp 0.1.2 and its dependencies (@modelcontextprotocol/sdk, zod) from npm. No install scripts."
 privacyNotes:
   - "Tool calls and their arguments are sent to the 12happy API (https://be.12hpy.com/v1 by default, or TWELVEHAPPY_API_URL) with the API key."
-  - "The API key is read from the TWELVEHAPPY_API_KEY environment variable; the server writes no files or logs."
+  - "The API key is read from the TWELVEHAPPY_API_KEY environment variable; the server writes no files or logs. claude mcp add saves the value in your Claude Code configuration: keep the default local scope, and don't use --scope project, which writes it to .mcp.json in the repository."
+  - "create_monitor with check_type heartbeat returns the private URL the job calls on each run. Anyone with that URL can send beats, and like every tool result it reaches the MCP client and its model provider."
   - "Tool results go to the MCP client and its model provider like any other tool output."
 tags:
   - uptime
@@ -77,7 +79,7 @@ tags:
 
 ## Setup
 
-In the 12happy console, open **API keys** and choose **Create key**, picking only the scopes the assistant should have. Then run `claude mcp add 12happy -e TWELVEHAPPY_API_KEY=<your-key> -- npx -y 12happy-mcp@0.1.2` in Claude Code, or add the JSON configuration above to `claude_desktop_config.json` for Claude Desktop. Agencies can set `TWELVEHAPPY_ORG` to the client organization to act on by default. [README](https://github.com/12happyhq/12happy-mcp/blob/main/README.md)
+In the 12happy console, open **API keys** and choose **Create key**, picking only the scopes the assistant should have. Put the key in an environment variable without it reaching your shell history, for example `read -rs TWELVEHAPPY_API_KEY && export TWELVEHAPPY_API_KEY` and paste it at the prompt. Then run `claude mcp add 12happy -e TWELVEHAPPY_API_KEY="$TWELVEHAPPY_API_KEY" -- npx -y 12happy-mcp@0.1.2` in Claude Code, or add the JSON configuration above to `claude_desktop_config.json` for Claude Desktop, replacing `<your-key>` there; keep that file out of shared repositories. Agencies can set `TWELVEHAPPY_ORG` to the client organization to act on by default. [README](https://github.com/12happyhq/12happy-mcp/blob/main/README.md)
 
 ## Tools
 
