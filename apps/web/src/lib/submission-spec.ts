@@ -7,9 +7,12 @@
  */
 export {
   SUBMISSION_SPEC,
+  REVIEW_FIELDS,
   buildSubmissionPacket,
   preflight,
   slugify,
+  submissionFields,
+  type SubmissionDrafts,
   type CategorySpec,
   type FieldKind,
   type PreflightIssue,

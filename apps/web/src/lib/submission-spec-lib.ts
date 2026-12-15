@@ -32,7 +32,7 @@ const COMMON: SpecField[] = [
     required: true,
     maxLen: 120,
     placeholder: "kebab-case-name",
-    help: "Kebab-case only. Maintainers may adjust before import.",
+    help: "Use lowercase words separated by hyphens. The slug follows the name until you edit it.",
   },
   {
     key: "description",
@@ -83,6 +83,26 @@ const SAFETY_EXAMPLES = [
 const PRIVACY_EXAMPLES = [
   "May send prompts, files, logs, or credentials to a third-party service.",
   "Stores local config under the user's home directory.",
+];
+
+export const REVIEW_FIELDS: SpecField[] = [
+  {
+    key: "verification_steps",
+    label: "Working example",
+    kind: "textarea",
+    maxLen: 2000,
+    placeholder:
+      "I asked Claude to list open tasks in a test project. It returned the three tasks I had created.",
+    help: "Share one input and its actual result, or link a public demo. Skip this if your example is already in the description or usage snippet.",
+  },
+  {
+    key: "affiliation",
+    label: "Your relationship to the project",
+    kind: "text",
+    maxLen: 200,
+    placeholder: "I maintain this project.",
+    help: "Mention any role or financial interest you have in the project.",
+  },
 ];
 
 const COPY_FIELD: SpecField = {
@@ -328,6 +348,18 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export type SubmissionDrafts = Partial<Record<Category, Record<string, string>>>;
+
+// Keep each category's answers in this tab only. Store a slug only when the
+// contributor explicitly overrides the suggestion.
+export function submissionFields(
+  category: Category | "",
+  drafts: SubmissionDrafts,
+): Record<string, string> {
+  const draft = category ? drafts[category] : undefined;
+  return { ...draft, slug: draft?.slug ?? slugify(draft?.name ?? "") };
+}
+
 function httpsUrl(value: string) {
   if (!value.trim()) return true;
   return value.trim().toLowerCase().startsWith("https://");
@@ -373,20 +405,31 @@ export function preflight(category: Category | "", data: Record<string, string>)
   return issues;
 }
 
+// These friendly form labels differ from the headings recognized by the PR parser.
+const PACKET_HEADINGS: Record<string, string> = {
+  author: "Author",
+  config_snippet: "Config snippet",
+  download_url: "Download URL",
+  verification_steps: "Verification steps",
+  affiliation: "Affiliation",
+};
+
 export function buildSubmissionPacket(
   category: Category | "",
   data: Record<string, string>,
 ): string {
-  const spec = category ? SUBMISSION_SPEC[category] : null;
-  const fields = spec?.fields ?? COMMON;
-  return fields
-    .filter((field) => data[field.key]?.trim() || field.key === "category")
-    .flatMap((field) => [
-      `### ${field.label}`,
-      "",
-      field.key === "category" ? category || "" : data[field.key] || "",
-      "",
-    ])
-    .join("\n")
-    .trimEnd();
+  // Manual reviews and interrupted preflights have no server preview.
+  const fields = category
+    ? [
+        ...SUBMISSION_SPEC[category].fields,
+        { key: "safety_notes", label: "Safety notes" },
+        { key: "privacy_notes", label: "Privacy notes" },
+        ...REVIEW_FIELDS,
+      ]
+    : COMMON;
+  const sections = category ? [`### Category\n\n${category}`] : [];
+  for (const { key, label } of fields) {
+    if (data[key]?.trim()) sections.push(`### ${PACKET_HEADINGS[key] ?? label}\n\n${data[key]}`);
+  }
+  return sections.join("\n\n");
 }

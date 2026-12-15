@@ -12,10 +12,13 @@ import {
 } from "lucide-react";
 import { CATEGORIES, type Category } from "@/types/registry";
 import {
+  REVIEW_FIELDS,
   SUBMISSION_SPEC,
   buildSubmissionPacket,
   preflight,
   slugify,
+  submissionFields,
+  type SubmissionDrafts,
   type SpecField,
 } from "@/lib/submission-spec";
 import { logClientError } from "@/lib/client-logs";
@@ -113,11 +116,13 @@ type SubmitResult = {
 function SubmitPage() {
   const [step, setStep] = useState(0);
   const [category, setCategory] = useState<Category | "">("");
-  const [data, setData] = useState<Record<string, string>>({});
+  const [drafts, setDrafts] = useState<SubmissionDrafts>({});
+  const data = useMemo(() => submissionFields(category, drafts), [category, drafts]);
   const [done, setDone] = useState<SubmitResult | null>(null);
   const [preflightResult, setPreflightResult] = useState<PreflightResponse | null>(null);
   const [preflightError, setPreflightError] = useState("");
   const [preflightBusy, setPreflightBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [submitError, setSubmitError] = useState("");
   const [submitBusy, setSubmitBusy] = useState(false);
 
@@ -130,47 +135,57 @@ function SubmitPage() {
   );
   const prTitle =
     preflightResult?.prPreview?.title ?? `Add ${category || "Entry"}: ${data.name || "(untitled)"}`;
-  const prTarget = preflightResult?.prPreview?.targetPath || "content/<category>/<slug>.mdx";
+  const prTarget =
+    preflightResult?.prPreview?.targetPath ||
+    (category && data.slug && data.slug === slugify(data.slug)
+      ? `content/${category}/${data.slug}.mdx`
+      : "content/<category>/<slug>.mdx");
 
-  const set = (key: string, value: string) => {
-    setPreflightResult(null);
-    setPreflightError("");
+  const set = (key: string, value?: string) => {
+    if (!category) return;
     setSubmitError("");
-    setData((current) => {
-      const next = { ...current, [key]: value };
-      if (key === "name" && !current.slug?.trim()) next.slug = slugify(value);
-      return next;
+    setDrafts((current) => {
+      const next = { ...current[category] };
+      if (value === undefined) delete next[key];
+      else next[key] = value;
+      return { ...current, [category]: next };
     });
   };
 
-  async function runServerPreflight() {
-    if (!category) return null;
-    setPreflightBusy(true);
+  useEffect(() => {
+    setPreflightResult(null);
     setPreflightError("");
-    try {
-      const response = await fetch("/api/submissions/preflight", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ fields: { ...data, category } }),
-      });
-      const payload = (await response.json().catch(() => null)) as PreflightResponse | null;
-      if (!response.ok || !payload?.ok) {
-        throw new Error("Server preflight failed. Retry before continuing to GitHub.");
-      }
-      const safePayload = sanitizeNextActionUrl(payload);
-      setPreflightResult(safePayload);
-      return safePayload;
-    } catch (error) {
-      logClientError("submission.preflight.client_error", error, {
-        category,
-      });
-      const message = error instanceof Error ? error.message : "Server preflight failed.";
-      setPreflightError(message);
-      return null;
-    } finally {
+    if (step !== 3 || !category || blockers.length) {
       setPreflightBusy(false);
+      return;
     }
-  }
+
+    // Going back to edit must retire the old check, even if its response
+    // arrives after the contributor has already requested a new preview.
+    const controller = new AbortController();
+    async function checkDraft() {
+      setPreflightBusy(true);
+      try {
+        const response = await fetch("/api/submissions/preflight", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ fields: { ...data, category } }),
+          signal: controller.signal,
+        });
+        const payload = (await response.json().catch(() => null)) as PreflightResponse | null;
+        if (!response.ok || !payload?.ok) throw new Error("Preflight failed");
+        if (!controller.signal.aborted) setPreflightResult(sanitizeNextActionUrl(payload));
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        logClientError("submission.preflight.client_error", error, { category });
+        setPreflightError("We couldn’t check your draft. Your answers are still here.");
+      } finally {
+        if (!controller.signal.aborted) setPreflightBusy(false);
+      }
+    }
+    void checkDraft();
+    return () => controller.abort();
+  }, [step, category, data, blockers.length, attempt]);
 
   async function continueWithGitHub() {
     if (!category || submitBusy) return;
@@ -236,13 +251,6 @@ function SubmitPage() {
       setSubmitBusy(false);
     }
   }
-
-  useEffect(() => {
-    if (step === 3 && category && blockers.length === 0 && !preflightResult && !preflightBusy) {
-      void runServerPreflight();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, category, blockers.length]);
 
   if (done?.statusUrl || done?.manualPr) {
     return (
@@ -405,11 +413,7 @@ function SubmitPage() {
             setStep(toStep);
             return;
           }
-          if (!preflightResult) {
-            void runServerPreflight();
-            return;
-          }
-          if (!serverBlocked) void continueWithGitHub();
+          if (!finalDisabled) void continueWithGitHub();
         }}
         className="mt-8 rounded-xl border border-border bg-surface p-6"
       >
@@ -430,9 +434,6 @@ function SubmitPage() {
                         submitCategorySelectAnalyticsData(c.id, disabled, CATEGORIES.length),
                       );
                       setCategory(c.id);
-                      setData({});
-                      setPreflightResult(null);
-                      setPreflightError("");
                       setSubmitError("");
                     }}
                     className={cn(
@@ -473,12 +474,18 @@ function SubmitPage() {
         {step === 1 && spec && (
           <div className="space-y-4">
             {spec.fields.map((f) => (
-              <FieldRender
-                key={f.key}
-                field={f}
-                value={data[f.key] ?? ""}
-                onChange={(v) => set(f.key, v)}
-              />
+              <div key={f.key}>
+                <FieldRender field={f} value={data[f.key] ?? ""} onChange={(v) => set(f.key, v)} />
+                {f.key === "slug" && category && drafts[category]?.slug !== undefined && (
+                  <button
+                    type="button"
+                    className="mt-1 text-xs text-ink underline underline-offset-2"
+                    onClick={() => set("slug")}
+                  >
+                    Use suggested slug
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}
@@ -507,6 +514,23 @@ function SubmitPage() {
               onChange={(v) => set("privacy_notes", v)}
               examples={spec.examplePrivacy}
             />
+            <section className="space-y-4 border-t border-border pt-5">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-ink">For your public PR</h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Help reviewers verify your example. Remove credentials, private links and personal
+                  data before continuing.
+                </p>
+              </div>
+              {REVIEW_FIELDS.map((field) => (
+                <FieldRender
+                  key={field.key}
+                  field={field}
+                  value={data[field.key] ?? ""}
+                  onChange={(value) => set(field.key, value)}
+                />
+              ))}
+            </section>
           </div>
         )}
 
@@ -527,19 +551,21 @@ function SubmitPage() {
               )}
             </div>
 
-            <ServerPreflightBlock
-              result={preflightResult}
-              error={preflightError}
-              busy={preflightBusy}
-              category={category || ""}
-              onRun={() => {
-                trackEvent(
-                  submitPreflightRetryAnalyticsEvent(),
-                  submitPreflightRetryAnalyticsData(category || "", step),
-                );
-                void runServerPreflight();
-              }}
-            />
+            {blockers.length === 0 && (
+              <ServerPreflightBlock
+                result={preflightResult}
+                error={preflightError}
+                busy={preflightBusy}
+                category={category || ""}
+                onRun={() => {
+                  trackEvent(
+                    submitPreflightRetryAnalyticsEvent(),
+                    submitPreflightRetryAnalyticsData(category || "", step),
+                  );
+                  setAttempt((previous) => previous + 1);
+                }}
+              />
+            )}
 
             <div>
               <div className="mb-2 flex items-center justify-between">
@@ -551,7 +577,7 @@ function SubmitPage() {
                   eventData={submitDraftCopyAnalyticsData(category || "", "wizard")}
                 />
               </div>
-              <div className="mb-2 grid gap-2 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs text-ink-muted">
+              <div className="mb-2 grid gap-2 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs break-words text-ink-muted">
                 <span>{prTitle}</span>
                 <span>{prTarget}</span>
               </div>
@@ -580,7 +606,7 @@ function SubmitPage() {
               );
               setStep(toStep);
             }}
-            disabled={step === 0}
+            disabled={step === 0 || submitBusy}
             className="text-sm text-ink-muted hover:text-ink disabled:opacity-40"
           >
             Back
@@ -604,10 +630,10 @@ function SubmitPage() {
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
               {step === STEPS.length - 1
-                ? !preflightResult
-                  ? "Run server preflight"
-                  : serverBlocked
-                    ? "Fix blockers"
+                ? blockers.length || serverBlocked
+                  ? "Fix blockers"
+                  : !preflightResult
+                    ? "Awaiting preflight"
                     : siteConfig.submissionGateUrl
                       ? "Continue with GitHub"
                       : "Prepare PR draft"
