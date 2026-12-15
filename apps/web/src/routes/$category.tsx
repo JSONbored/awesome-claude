@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { MAX_QUERY_LENGTH, normalizeSearchQuery } from "@/lib/search-query-tokenization";
 import { ArrowRight, Search } from "lucide-react";
+import { readCategoryPage } from "@/lib/directory-navigation";
 import { isCategoryHub } from "@/lib/category-hub-paths";
 import {
   categoryLabels,
@@ -49,7 +50,13 @@ const loadCategoryHub = createServerFn({ method: "GET" })
   });
 
 export const Route = createFileRoute("/$category")({
-  loader: ({ params }) => loadCategoryHub({ data: params.category }),
+  loader: async ({ params }) => {
+    if (typeof window !== "undefined") {
+      const page = await readCategoryPage(params.category);
+      if (page) return page;
+    }
+    return loadCategoryHub({ data: params.category });
+  },
   head: ({ params, loaderData }) => {
     const id = params.category;
     if (!loaderData) return { meta: [] };
