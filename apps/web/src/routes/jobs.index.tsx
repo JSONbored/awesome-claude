@@ -112,7 +112,15 @@ export const Route = createFileRoute("/jobs/")({
       },
       { property: "og:url", content: absoluteUrl("/jobs") },
     ],
-    links: [{ rel: "canonical", href: absoluteUrl("/jobs") }],
+    links: [
+      { rel: "canonical", href: absoluteUrl("/jobs") },
+      {
+        rel: "preload",
+        as: "fetch",
+        href: "/api/jobs?limit=100&offset=0",
+        crossOrigin: "anonymous",
+      },
+    ],
     scripts: [
       breadcrumbScript([
         { name: "Directory", path: "/browse" },
@@ -464,6 +472,7 @@ function JobsPage() {
   }, [filterState, jobs.length, setFilters]);
 
   const postDestination = jobsIndexPostDestination("post");
+  const loading = jobsState === "loading" && jobs.length === 0;
   const visibleCompanies = showAllCompanies ? companies : companies.slice(0, 12);
   let rowIndex = -1;
 
@@ -471,39 +480,38 @@ function JobsPage() {
     <PageContainer>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="eyebrow">Hiring</div>
+          <div className="eyebrow">
+            Hiring
+            {verifiedAt && (
+              <span className="ml-3 text-ink-muted">Checked {relativePosted(verifiedAt)}</span>
+            )}
+          </div>
           <h1 className="mt-2 h-display-1 text-ink text-balance">
-            Jobs building with Claude, MCP and agents.
+            Jobs for Claude and AI agent developers
           </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
-            Agent, applied AI, forward deployed and developer relations roles at teams shipping with
-            Claude. Every role links to the employer's own posting and is checked against it daily.
+            Explore engineering, applied AI and developer relations roles. We check each listing
+            daily and link directly to the employer.
           </p>
-          {showCounts ? (
-            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-ink-subtle">
-              <span>
-                <span className="text-ink">{counts.total}</span> open roles
-              </span>
-              <span aria-hidden>·</span>
-              <span>
-                <span className="text-ink">{companies.length}</span> companies
-              </span>
-              <span aria-hidden>·</span>
-              <span>
-                <span className="text-ink">{counts.fresh}</span> posted this week
-              </span>
-              <span aria-hidden>·</span>
-              <span>
-                <span className="text-ink">{counts.remote}</span> remote
-              </span>
-              {verifiedAt ? (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>checked {relativePosted(verifiedAt)}</span>
-                </>
-              ) : null}
-            </p>
-          ) : null}
+          {(showCounts || loading) && (
+            <div className="mt-4" aria-busy={loading}>
+              <dl className="grid grid-cols-4 gap-2 sm:flex sm:gap-7">
+                {[
+                  ["Open roles", counts.total],
+                  ["Companies", companies.length],
+                  ["This week", counts.fresh],
+                  ["Remote", counts.remote],
+                ].map(([label, count]) => (
+                  <div key={label} className="flex flex-col-reverse gap-0.5">
+                    <dt className="text-[11px] text-ink-muted sm:text-xs">{label}</dt>
+                    <dd className="font-display text-xl font-semibold tabular-nums text-ink">
+                      {loading ? "–" : count}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
         {postDestination ? (
           <Link
@@ -522,7 +530,7 @@ function JobsPage() {
       </div>
 
       {/* Sticky filter bar */}
-      <div className="sticky top-0 z-20 -mx-4 mt-6 bg-background/85 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-14 z-20 -mx-4 mt-6 bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="rounded-xl border border-border bg-surface p-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
@@ -562,12 +570,13 @@ function JobsPage() {
                 onChange={onTierFilter}
               />
             ) : null}
-            {allTypes.length > 1 ? (
+            {loading || allTypes.length > 1 ? (
               <select
+                disabled={loading}
                 value={type}
                 onChange={(e) => onTypeFilter(e.target.value)}
                 aria-label="Filter by job type"
-                className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
+                className="h-9 min-w-24 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
               >
                 <option value="all">Any type</option>
                 {allTypes.map((t) => (
@@ -588,7 +597,7 @@ function JobsPage() {
                   : "border-border bg-background text-ink-muted hover:text-ink",
               )}
             >
-              This week{showCounts ? ` · ${counts.fresh}` : ""}
+              This week
             </button>
             {counts.featured > 0 ? (
               <button
@@ -629,7 +638,13 @@ function JobsPage() {
               </button>
             )}
           </div>
-          {families.length > 0 ? (
+          {loading ? (
+            <div aria-hidden className="mt-2 flex h-7 gap-2">
+              {[1, 2, 3].map((id) => (
+                <span key={id} className="w-24 rounded-full bg-surface-2" />
+              ))}
+            </div>
+          ) : families.length > 0 ? (
             <div
               role="group"
               aria-label="Role family"
@@ -710,12 +725,20 @@ function JobsPage() {
             ))}
             {sorted.length === 0 &&
               (jobsState === "loading" ? (
-                <p
-                  role="status"
-                  className="rounded-xl border border-dashed border-border bg-surface px-5 py-12 text-center text-sm text-ink-muted"
-                >
-                  Loading open roles…
-                </p>
+                <div role="status" className="min-h-[65vh] space-y-3 text-sm text-ink-muted">
+                  <span>Loading open roles…</span>
+                  {[1, 2, 3].map((id) => (
+                    <div
+                      key={id}
+                      aria-hidden
+                      className="space-y-3 rounded-xl border border-border bg-surface p-5"
+                    >
+                      <div className="h-4 w-1/3 rounded bg-surface-2" />
+                      <div className="h-5 w-3/4 rounded bg-surface-2" />
+                      <div className="h-3 w-1/2 rounded bg-surface-2" />
+                    </div>
+                  ))}
+                </div>
               ) : jobsState === "error" ? (
                 <div
                   role="status"

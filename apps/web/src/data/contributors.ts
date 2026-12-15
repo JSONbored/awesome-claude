@@ -224,3 +224,9 @@ export function entryAttributionLinks(entry: Entry): EntryAttributionLinks {
     submitter: contributorForSubmitter(entry)?.slug,
   };
 }
+
+export function cardAttribution(entries: Entry[]) {
+  return Object.fromEntries(
+    entries.map((entry) => [`${entry.category}/${entry.slug}`, entryAttributionLinks(entry)]),
+  );
+}

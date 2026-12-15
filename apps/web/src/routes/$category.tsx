@@ -138,9 +138,8 @@ function CategoryHub() {
   const navigate = useNavigate();
   const { category: id } = Route.useParams();
   const label = categoryLabels[id] ?? id;
-  const { total, top, highlights, stats, installableCount } = Route.useLoaderData() as Awaited<
-    ReturnType<typeof loadCategoryHub>
-  >;
+  const { total, top, highlights, stats, installableCount, attribution } =
+    Route.useLoaderData() as Awaited<ReturnType<typeof loadCategoryHub>>;
   const quickstart = categoryQuickstarts[id] ?? [];
   const faqs = faqFor(id, label);
 
@@ -267,6 +266,7 @@ function CategoryHub() {
               key={`${e.category}/${e.slug}`}
               entry={e}
               variant="grid"
+              attribution={attribution?.[`${e.category}/${e.slug}`]}
               analyticsSurface="category-hub"
             />
           ))}

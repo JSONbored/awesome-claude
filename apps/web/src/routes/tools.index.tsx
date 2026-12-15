@@ -3,7 +3,7 @@ import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, Search } from "lucide-react";
 import { z } from "zod";
-import { COMMERCIAL_TOOLS } from "@/data/tools";
+import { createServerFn } from "@tanstack/react-start";
 import { PageContainer } from "@/components/page-container";
 import { EntryBrandMark } from "@/components/entry-brand-mark";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
@@ -47,11 +47,18 @@ const PAGE_SIZE = 48;
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Tools that pair well with Claude", eyebrow: "Tools" });
 
+const loadToolsData = createServerFn({ method: "GET" }).handler(async () => {
+  const { COMMERCIAL_TOOLS } = await import("@/data/tools");
+  return [...COMMERCIAL_TOOLS];
+});
+
 export const Route = createFileRoute("/tools/")({
   validateSearch: toolsSearchSchema,
   search: { middlewares: [stripSearchParams(defaultSearch)] },
-  head: async () => {
-    const { COMMERCIAL_TOOLS } = await import("@/data/tools");
+  staleTime: 5 * 60 * 1000,
+  loader: () => loadToolsData(),
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [] };
     return {
       meta: [
         { title: "Tools — HeyClaude" },
@@ -64,7 +71,7 @@ export const Route = createFileRoute("/tools/")({
         {
           property: "og:description",
           content:
-            "Editorial picks and disclosed partners. Free, open-source resources live in the directory.",
+            "Explore open-source and commercial tools for Claude. Sponsored placements are labeled.",
         },
         { property: "og:url", content: absoluteUrl("/tools") },
         {
@@ -89,7 +96,7 @@ export const Route = createFileRoute("/tools/")({
           // Every tool the grid below renders, matching the other index routes
           // that pass their full array. A truncated ItemList advertised fewer
           // items to crawlers than the page actually shows (#5593).
-          COMMERCIAL_TOOLS.map((t) => ({
+          loaderData.map((t) => ({
             name: t.name,
             path: `/entry/tools/${t.slug}`,
           })),
@@ -102,6 +109,7 @@ export const Route = createFileRoute("/tools/")({
 });
 
 function ToolsPage() {
+  const tools = Route.useLoaderData();
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
   const browseDestination = toolsPageChromeDestination("browse");
@@ -115,11 +123,11 @@ function ToolsPage() {
     setQuery(sp.q);
   }
 
-  const families = React.useMemo(() => toolFamilyCounts(COMMERCIAL_TOOLS), []);
-  const pricing = React.useMemo(() => toolPricingCounts(COMMERCIAL_TOOLS), []);
+  const families = React.useMemo(() => toolFamilyCounts(tools), [tools]);
+  const pricing = React.useMemo(() => toolPricingCounts(tools), [tools]);
   const results = React.useMemo(
-    () => filterTools(COMMERCIAL_TOOLS, { q: query, family: sp.family, pricing: sp.pricing }),
-    [query, sp.family, sp.pricing],
+    () => filterTools(tools, { q: query, family: sp.family, pricing: sp.pricing }),
+    [tools, query, sp.family, sp.pricing],
   );
   const shown = results.slice(0, limit);
   const filtered = Boolean(query.trim() || sp.family || sp.pricing);
@@ -132,21 +140,20 @@ function ToolsPage() {
     <PageContainer>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">Tools · {COMMERCIAL_TOOLS.length} picks</div>
+          <div className="eyebrow">Tools · {tools.length} picks</div>
           <h1 className="mt-2 h-display-1 text-ink text-balance">
             Tools that pair well with Claude
           </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
-            Agent frameworks, coding agents, evals, browser automation and the rest of the stack
-            around Claude. Every card is an editorial pick unless it says otherwise. Skills, MCP
-            servers and other installable resources live in{" "}
+            Find coding agents, evaluation tools and frameworks that work with Claude. For MCP
+            servers, skills and hooks, browse{" "}
             {browseDestination ? (
               <Link
                 to={browseDestination.to}
                 onClick={() =>
                   trackEvent(
                     toolsPageBrowseAnalyticsEvent(),
-                    toolsPageBrowseAnalyticsData(COMMERCIAL_TOOLS.length),
+                    toolsPageBrowseAnalyticsData(tools.length),
                   )
                 }
                 className="text-ink underline"
@@ -165,7 +172,7 @@ function ToolsPage() {
             onClick={() =>
               trackEvent(
                 toolsPageSubmitAnalyticsEvent(),
-                toolsPageSubmitAnalyticsData(COMMERCIAL_TOOLS.length),
+                toolsPageSubmitAnalyticsData(tools.length),
               )
             }
             className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
@@ -177,7 +184,7 @@ function ToolsPage() {
 
       <ComparisonLinks category="tools" />
 
-      <div className="sticky top-16 z-20 -mx-4 mt-8 space-y-3 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-14 z-20 -mx-4 mt-8 space-y-3 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">Search tools</span>
@@ -198,26 +205,24 @@ function ToolsPage() {
               onKeyDown={(event) => {
                 if (event.key === "Enter") set({ q: query.trim() });
               }}
-              placeholder="Search by name, use or tag — try “tracing” or “browser”"
+              placeholder="Search by name, use or tag"
               className="h-10 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             />
           </label>
           <div role="radiogroup" aria-label="Pricing" className="flex flex-wrap gap-1.5">
-            {[{ id: "", label: "Any pricing", count: COMMERCIAL_TOOLS.length }, ...pricing].map(
-              (option) => (
-                <button
-                  key={option.id || "any"}
-                  type="button"
-                  role="radio"
-                  aria-checked={sp.pricing === option.id}
-                  onClick={() => set({ pricing: option.id })}
-                  className={chipClass(sp.pricing === option.id)}
-                >
-                  {option.label}
-                  <span className="ml-1 font-mono text-[10px] opacity-70">{option.count}</span>
-                </button>
-              ),
-            )}
+            {[{ id: "", label: "Any pricing", count: tools.length }, ...pricing].map((option) => (
+              <button
+                key={option.id || "any"}
+                type="button"
+                role="radio"
+                aria-checked={sp.pricing === option.id}
+                onClick={() => set({ pricing: option.id })}
+                className={chipClass(sp.pricing === option.id)}
+              >
+                {option.label}
+                <span className="ml-1 font-mono text-[10px] opacity-70">{option.count}</span>
+              </button>
+            ))}
           </div>
         </div>
         <div
@@ -225,28 +230,26 @@ function ToolsPage() {
           aria-label="What the tool does"
           className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {[{ id: "", label: "Everything", count: COMMERCIAL_TOOLS.length }, ...families].map(
-            (option) => (
-              <button
-                key={option.id || "all"}
-                type="button"
-                role="radio"
-                aria-checked={sp.family === option.id}
-                onClick={() => set({ family: sp.family === option.id ? "" : option.id })}
-                className={cn(chipClass(sp.family === option.id), "shrink-0")}
-              >
-                {option.label}
-                <span className="ml-1 font-mono text-[10px] opacity-70">{option.count}</span>
-              </button>
-            ),
-          )}
+          {[{ id: "", label: "Everything", count: tools.length }, ...families].map((option) => (
+            <button
+              key={option.id || "all"}
+              type="button"
+              role="radio"
+              aria-checked={sp.family === option.id}
+              onClick={() => set({ family: sp.family === option.id ? "" : option.id })}
+              className={cn(chipClass(sp.family === option.id), "shrink-0")}
+            >
+              {option.label}
+              <span className="ml-1 font-mono text-[10px] opacity-70">{option.count}</span>
+            </button>
+          ))}
         </div>
       </div>
 
       <p className="mt-5 text-sm text-ink-muted" aria-live="polite">
         {filtered
-          ? `${results.length} of ${COMMERCIAL_TOOLS.length} tools match`
-          : `${COMMERCIAL_TOOLS.length} tools, featured first then A–Z`}
+          ? `${results.length} of ${tools.length} tools match`
+          : `${tools.length} tools, featured first then A–Z`}
         {sp.pricing ? ` · ${PRICING_LABELS[sp.pricing] ?? sp.pricing}` : ""}
       </p>
 
@@ -254,7 +257,7 @@ function ToolsPage() {
         <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-12 text-center">
           <div className="font-display text-lg font-semibold text-ink">No tools match</div>
           <p className="max-w-sm text-sm text-ink-muted">
-            Try a broader word, or clear the filters to see all {COMMERCIAL_TOOLS.length}.
+            Try a broader word, or clear the filters to see all {tools.length}.
           </p>
           <button
             type="button"

@@ -58,7 +58,7 @@ import {
   type HomeTrustStatId,
 } from "@/lib/home-page-cta-events";
 import { useRecents } from "@/lib/recents";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { CATEGORIES, type Category, type Entry } from "@/types/registry";
 import { absoluteUrl } from "@/lib/seo";
@@ -70,7 +70,7 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const { ENTRIES, BRIEF_ISSUES, REGISTRY_GENERATED_AT } = await import("@/data/entries");
   const { entryMatchesTrustSignal, search } = await import("@/data/search");
   const { CHANGELOG } = await import("@/data/changelog");
-  const { CONTRIBUTORS } = await import("@/data/contributors");
+  const { CONTRIBUTORS, cardAttribution } = await import("@/data/contributors");
   const categoryCounts: Record<string, number> = {};
   for (const e of ENTRIES) categoryCounts[e.category] = (categoryCounts[e.category] ?? 0) + 1;
   const recentChangelog = filterRecentPulseEntries(CHANGELOG);
@@ -93,6 +93,11 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
     { sort: "popular" },
     communityWorkflows.filter((entry) => !compared.includes(entry)),
   );
+  const popular = recommended.slice(0, 6);
+  const newest = search(
+    { sort: "newest" },
+    ENTRIES.filter((e) => e.submittedBy && e.trust !== "blocked"),
+  ).slice(0, 4);
   return {
     stats: {
       total: ENTRIES.length,
@@ -102,11 +107,9 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
       safetyNotes: ENTRIES.filter((e) => Boolean(e.safetyNotes)).length,
       privacyNotes: ENTRIES.filter((e) => Boolean(e.privacyNotes)).length,
     },
-    popular: recommended.slice(0, 6),
-    newest: search(
-      { sort: "newest" },
-      ENTRIES.filter((e) => e.submittedBy && e.trust !== "blocked"),
-    ).slice(0, 4),
+    popular,
+    newest,
+    attribution: cardAttribution([...popular, ...newest, ...compared]),
     sourceBackedEntries: compared,
     categoryCounts,
     registryGeneratedAt: REGISTRY_GENERATED_AT,
@@ -203,6 +206,7 @@ function Home() {
     .slice(0, 3)
     .map((r) => `${r.category}/${r.slug}`)
     .join(",");
+  const recentRail = useRef<HTMLDivElement>(null);
   const [recentEntries, setRecentEntries] = useState<Entry[]>([]);
   useEffect(() => {
     const refs = recentsKey ? recentsKey.split(",") : [];
@@ -211,19 +215,35 @@ function Home() {
       return;
     }
     let cancelled = false;
-    void import("@/data/entries").then(({ ENTRIES }) => {
-      if (cancelled) return;
-      setRecentEntries(
-        refs
-          .map((ref) => {
-            const [category, slug] = ref.split("/");
-            return ENTRIES.find((e) => e.category === category && e.slug === slug);
-          })
-          .filter((e): e is Entry => !!e),
+    const load = () =>
+      void import("@/data/entries").then(({ entryByRef }) => {
+        if (cancelled) return;
+        setRecentEntries(
+          refs
+            .map((ref) => {
+              const [category, slug] = ref.split("/");
+              return entryByRef(category, slug);
+            })
+            .filter((e): e is Entry => !!e),
+        );
+      });
+    // Resolve local history only when its rail approaches the viewport.
+    const element = recentRail.current;
+    let observer: IntersectionObserver | undefined;
+    if (element && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([event]) => {
+          if (!event?.isIntersecting) return;
+          observer?.disconnect();
+          load();
+        },
+        { rootMargin: "250px" },
       );
-    });
+      observer.observe(element);
+    } else load();
     return () => {
       cancelled = true;
+      observer?.disconnect();
     };
   }, [recentsKey]);
 
@@ -249,7 +269,8 @@ function Home() {
                 viewTransitionName: "hero-title",
               }}
             >
-              Find tools for{" "}
+              Find tools <br className="min-[400px]:hidden" />
+              for{" "}
               <span className="relative inline-block">
                 <span className="relative z-10">Claude</span>
                 <span
@@ -259,13 +280,19 @@ function Home() {
               </span>
             </h1>
             <p className="mt-5 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-              Explore MCP servers, skills, hooks and agents. Compare setup steps, permissions and
-              data sharing before you install.
+              Find MCP servers, skills, hooks and agents. Compare setup, permissions and data
+              sharing before you install.
             </p>
 
-            <div className="mt-8 max-w-2xl">
+            <div className="mt-6 max-w-2xl sm:mt-8">
               <CommandBar size="lg" />
-              <IntentChips className="mt-4" />
+              <IntentChips className="mt-4 hidden sm:flex" />
+              <details className="mt-3 text-sm text-ink-muted sm:hidden">
+                <summary className="w-fit cursor-pointer py-2 font-medium text-ink">
+                  Browse by task
+                </summary>
+                <IntentChips className="mt-1 mb-4" />
+              </details>
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-subtle">
                 <span className="hidden sm:inline">Try</span>
                 {EXAMPLE_QUERIES.map((q, queryIndex) => {
@@ -495,6 +522,7 @@ function Home() {
         </div>
       </section>
 
+      {recentsKey && <div ref={recentRail} aria-hidden />}
       {recentEntries.length > 0 && (
         <section className="mx-auto max-w-page px-4 py-6 sm:px-6">
           <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -568,6 +596,7 @@ function Home() {
               key={`${e.category}/${e.slug}`}
               entry={e}
               variant="grid"
+              attribution={data.attribution[`${e.category}/${e.slug}`]}
               analyticsSurface="home-popular"
             />
           ))}
@@ -613,6 +642,7 @@ function Home() {
               <ResourceCard
                 key={`${e.category}/${e.slug}`}
                 entry={e}
+                attribution={data.attribution[`${e.category}/${e.slug}`]}
                 analyticsSurface="home-compare-rail"
               />
             ))}
@@ -660,6 +690,7 @@ function Home() {
                 key={`${e.category}/${e.slug}`}
                 entry={e}
                 variant="grid"
+                attribution={data.attribution[`${e.category}/${e.slug}`]}
                 analyticsSurface="home-newest"
               />
             ))}
