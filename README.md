@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1502+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1501+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>560</code><br>
+          <code>559</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -243,7 +243,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (560)
+## 🔌 MCP Servers (559)
 
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
@@ -672,7 +672,6 @@ packages use checksums and package trust metadata after review.
 - **[pocketnook MCP Server for Claude](https://heyclau.de/entry/mcp/pocketnook)** - Deploy a GitHub repository, or the working directory as it is on disk, to a private URL without leaving the agent that wrote it. The URL is private by default: only the owner can open it until they share it by GitHub username, and there is no public option.
 - **[Portainer MCP Server for Claude](https://heyclau.de/entry/mcp/portainer-mcp-server)** - Manage Docker and Kubernetes infrastructure from Claude — list environments, inspect containers, manage GitOps workflows, troubleshoot resources, and proxy Docker/K8s API calls — with the official Portainer MCP server generated from the Portainer OpenAPI spec.
 - **[Postgres MCP Pro](https://heyclau.de/entry/mcp/postgres-mcp-pro)** - PostgreSQL MCP server from Crystal DBA for schema inspection, SQL execution, EXPLAIN plans, index tuning, top-query analysis, and database health checks with configurable restricted or unrestricted access.
-- **[Postgresql MCP Server - MCP Servers](https://heyclau.de/entry/mcp/postgresql-mcp-server)** - Official MCP server providing read-only access to PostgreSQL databases with schema inspection and query capabilities
 - **[PostHog MCP Server for Claude](https://heyclau.de/entry/mcp/posthog-mcp-server)** - Connect Claude to PostHog's official MCP server for product analytics, feature flags, experiments, dashboards, error tracking, logs, surveys, data warehouse, and project operations.
 - **[Postman MCP Server for Claude](https://heyclau.de/entry/mcp/postman-mcp-server)** - Official Postman MCP Server for connecting Claude, Codex, Cursor, VS Code, Gemini CLI, and other MCP clients to Postman workspaces, collections, specifications, mocks, monitors, environments, API definitions, and code generation workflows.
 - **[Postmark MCP Server for Claude](https://heyclau.de/entry/mcp/postmark-mcp-server)** - ActiveCampaign's official server that wires Postmark into Claude over stdio, exposing 24 tools for outbound mail, template authoring, message lookup, bounce handling, and suppression list cleanup.

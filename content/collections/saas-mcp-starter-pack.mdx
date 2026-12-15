@@ -46,7 +46,7 @@ items:
     category: mcp
   - slug: sentry-mcp-server
     category: mcp
-  - slug: postgresql-mcp-server
+  - slug: postgres-mcp-pro
     category: mcp
   - slug: redis-mcp-server
     category: mcp
@@ -55,7 +55,7 @@ installationOrder:
   - mcp-server-authoring-security-capability-pack
   - github-mcp-server
   - supabase-mcp-server
-  - postgresql-mcp-server
+  - postgres-mcp-pro
   - redis-mcp-server
   - stripe-mcp-server
   - vercel-mcp-server
@@ -107,8 +107,9 @@ all-powerful integration.
 ### 2. Product code and data
 
 - **github-mcp-server** connects repository and pull request context.
-- **supabase-mcp-server**, **postgresql-mcp-server**, and **redis-mcp-server**
-  cover the common database and cache layer for SaaS products.
+- **supabase-mcp-server**, **postgres-mcp-pro**, and **redis-mcp-server**
+  cover the database and cache layer. For Postgres MCP Pro, start in restricted
+  mode with a read-only account on a test database.
 
 ### 3. Business workflow and operations
 

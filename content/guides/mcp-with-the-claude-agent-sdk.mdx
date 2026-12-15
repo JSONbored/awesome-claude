@@ -85,7 +85,7 @@ The Agent SDK accepts MCP servers in the `mcpServers` option of `query()`. Stdio
 | HTTP | `"http"` (alias `"streamable-http"` in JSON only) | `url` | `headers` (e.g. `Authorization`) | Docs give you a URL for a remote server |
 | SSE | `"sse"` | `url` | `headers` (e.g. `Authorization`) | Remote server exposing an SSE endpoint |
 
-A single `query()` call can mix all three transports, then gate each with `allowedTools` using the `mcp__<server-name>__<tool-name>` naming convention (wildcards like `mcp__github__*` allow a whole server):
+The following example assumes a GitHub account with remote MCP access, a scoped token provided through the environment and an SSE service you control. Replace the example paths and endpoint before use. A single `query()` call can mix all three transports, then gate each with `allowedTools` using the `mcp__<server-name>__<tool-name>` naming convention (wildcards like `mcp__github__*` allow a whole server):
 
 ```typescript
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -99,9 +99,9 @@ for await (const message of query({
         args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me/projects"]
       },
       github: {
-        command: "npx",
-        args: ["-y", "@modelcontextprotocol/server-github"],
-        env: { GITHUB_TOKEN: process.env.GITHUB_TOKEN }
+        type: "http",
+        url: "https://api.githubcopilot.com/mcp/",
+        headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
       },
       "remote-api": {
         type: "sse",

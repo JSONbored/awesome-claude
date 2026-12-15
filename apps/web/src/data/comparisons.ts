@@ -28,9 +28,9 @@ export const COMPARISONS: Comparison[] = [
     seoDescription:
       "Compare PostgreSQL, Redis, MongoDB, and Supabase MCP servers for Claude Code — trust, install, safety, and config side by side.",
     intro:
-      "The most-used database MCP servers for Claude Code, compared on trust, install, and safety signals.",
+      "Choose Postgres MCP Pro for query plans, Redis for cache data, MongoDB for document collections or Supabase for a hosted project. Check the database role and write permissions before connecting.",
     refs: [
-      "mcp/postgresql-mcp-server",
+      "mcp/postgres-mcp-pro",
       "mcp/redis-mcp-server",
       "mcp/mongodb-mcp-server",
       "mcp/supabase-mcp-server",
