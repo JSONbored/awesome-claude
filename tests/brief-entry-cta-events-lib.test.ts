@@ -2,6 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BriefSections } from "@/components/brief-sections";
+import { unavailableBriefLinks } from "@/lib/brief-issues-lib";
+import { buildBriefStory } from "@/lib/brief-story-lib";
 import {
   BRIEF_HUB_SURFACE,
   BRIEF_ISSUE_SURFACE,
@@ -22,6 +24,51 @@ import {
 } from "@/lib/brief-entry-cta-events-lib";
 
 describe("Brief archive sections", () => {
+  it("preserves historical titles without linking retired listings or closed roles", () => {
+    const sections = {
+      newEntries: [
+        {
+          title: "Former lead",
+          url: "/entry/mcp/old",
+          sourceUrls: ["https://example.org/old"],
+        },
+        { title: "Former addition", url: "/entry/skills/old/" },
+        { title: "Available", url: "/entry/skills/current" },
+      ],
+      sourceBacked: [
+        {
+          title: "Former pick",
+          url: "https://heyclau.de/entry/mcp/removed?ref=brief",
+        },
+        { title: "External", url: "https://example.org/entry/mcp/external" },
+      ],
+      jobs: [
+        { title: "Past role", url: "https://heyclau.de/jobs/closed" },
+        { title: "Current role", url: "/jobs/current" },
+      ],
+    };
+    const unavailable = unavailableBriefLinks(
+      buildBriefStory({ sections }),
+      [{ category: "skills", slug: "current" }],
+      [{ slug: "current" }],
+      "https://heyclau.de",
+    );
+    expect(unavailable).toHaveLength(4);
+    const html = renderToStaticMarkup(
+      createElement(BriefSections, { issueNumber: 30, sections, unavailable }),
+    );
+    for (const item of Object.values(sections).flat()) {
+      expect(html).toContain(item.title);
+      if (unavailable.includes(item.url)) expect(html).not.toContain(item.url);
+      else expect(html).toContain(`href="${item.url}"`);
+    }
+    expect(html).not.toContain("https://example.org/old");
+    expect(html).toContain('href="/browse"');
+    expect(html).toContain('href="/jobs"');
+    expect(html).not.toContain('href=""');
+    expect(sections.newEntries[0].url).toBe("/entry/mcp/old");
+  });
+
   it("renders a saved job link and still displays older issues without a jobs section", () => {
     const render = (
       sections: Parameters<typeof BriefSections>[0]["sections"],

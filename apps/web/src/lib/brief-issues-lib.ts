@@ -1,3 +1,5 @@
+import type { BriefStory } from "@/lib/brief-story-lib";
+
 export type BriefIssueStatus = "draft" | "approved" | "sent";
 
 export type BriefIssueRow = {
@@ -15,6 +17,30 @@ export type BriefIssueRow = {
 export type BriefIssue = Omit<BriefIssueRow, "payload"> & {
   payload: Record<string, unknown>;
 };
+
+// Keep the archived lineup intact, but don't send readers to retired entries or closed roles.
+export function unavailableBriefLinks(
+  story: BriefStory,
+  entries: readonly { category: string; slug: string }[],
+  jobs: readonly { slug: string }[],
+  origin: string,
+) {
+  const missing: string[] = [];
+  for (const item of [story.lead, ...story.fresh, ...story.picks, ...story.jobs]) {
+    if (!item) continue;
+    const url = URL.parse(item.url, origin);
+    if (!url || url.origin !== origin) continue;
+    const path = url.pathname.replace(/\/$/, "");
+    const entry = /^\/entry\/([^/]+)\/([^/]+)$/.exec(path);
+    const job = /^\/jobs\/([^/]+)$/.exec(path);
+    if (
+      (entry && !entries.some((e) => e.category === entry[1] && e.slug === entry[2])) ||
+      (job && !jobs.some((j) => j.slug === job[1]))
+    )
+      missing.push(item.url);
+  }
+  return missing;
+}
 
 // Fail open only for a not-yet-applied migration (the absent-binding case is
 // already short-circuited by the getSiteDb() null guards before any query

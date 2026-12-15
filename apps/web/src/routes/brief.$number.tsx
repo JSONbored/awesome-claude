@@ -11,6 +11,7 @@ import {
 } from "@/lib/brief-entry-cta-events";
 import { parseBriefNumber } from "@/lib/brief-number-parse-lib";
 import { briefStoryIntro, buildBriefStory } from "@/lib/brief-story-lib";
+import { unavailableBriefLinks } from "@/lib/brief-issues-lib";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -27,8 +28,13 @@ const loadBriefIssue = createServerFn({ method: "GET" })
       sponsor?: unknown;
     };
     const story = buildBriefStory(payload);
+    const { getDirectoryEntries } = await import("@/lib/content.server");
+    const entries = await getDirectoryEntries({ includeRepoSignals: false });
+    const jobs = story.jobs.length ? await (await import("@/lib/jobs")).getJobs() : [];
     return {
       found: true as const,
+      unavailable: unavailableBriefLinks(story, entries, jobs, new URL(absoluteUrl("/")).origin),
+      emailEdition: issue.status === "sent" && Boolean(issue.sent_at),
       number: issue.number,
       periodThrough: issue.period_through,
       title: story.headline,
@@ -121,6 +127,7 @@ function BriefIssuePage() {
       <header className="mt-6 max-w-3xl">
         <div className="eyebrow text-ink-subtle">
           Issue #{String(issue.number).padStart(2, "0")} · Week of {issue.periodThrough}
+          {issue.emailEdition && " · Email edition"}
         </div>
         <h1 className="mt-2 h-display-1 text-ink text-balance">{issue.title}</h1>
         {issue.found && issue.theme ? (
@@ -135,10 +142,22 @@ function BriefIssuePage() {
       ) : null}
       <div className="mt-8">
         <BriefSections
+          unavailable={issue.unavailable}
           sections={issue.found ? issue.sections : {}}
           sponsor={issue.found ? issue.sponsor : null}
           issueNumber={issue.number}
         />
+      </div>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+        <Link to="/brief" className="text-sm text-ink-muted underline underline-offset-4">
+          All Weekly Brief issues
+        </Link>
+        <a
+          href="#weekly-subscription"
+          className="inline-flex min-h-11 items-center rounded-md bg-ink px-4 text-sm font-medium text-background"
+        >
+          Get the next issue
+        </a>
       </div>
     </div>
   );

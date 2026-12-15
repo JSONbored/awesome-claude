@@ -20,6 +20,7 @@ import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { briefItemListJsonLd } from "@/lib/brief-jsonld-lib";
+import { buildBriefStory } from "@/lib/brief-story-lib";
 
 type PublishedBriefSummary = { number: number; periodThrough: string; title: string };
 
@@ -30,11 +31,10 @@ const loadPublishedBriefs = createServerFn({ method: "GET" }).handler(
     const { listPublishedBriefs } = await import("@/lib/brief-issues.server");
     const issues = await listPublishedBriefs(24);
     return issues.map((issue) => {
-      const payload = issue.payload as { title?: string };
       return {
         number: issue.number,
         periodThrough: issue.period_through,
-        title: typeof payload.title === "string" ? payload.title : `Weekly Brief #${issue.number}`,
+        title: buildBriefStory(issue.payload).headline,
       };
     });
   },
@@ -121,6 +121,8 @@ function BriefPage() {
 
           {newest && newestDestination ? (
             <Link
+              reloadDocument
+              preload={false}
               to={newestDestination.to}
               params={newestDestination.params}
               onClick={() =>
@@ -182,6 +184,8 @@ function BriefPage() {
                     className="group hover-lift rounded-xl border border-border bg-surface p-5 transition-[border-color,background-color] duration-200 ease-out hover:border-ink/20 hover:bg-surface-2"
                   >
                     <Link
+                      reloadDocument
+                      preload={false}
                       to={destination.to}
                       params={destination.params}
                       onClick={() =>

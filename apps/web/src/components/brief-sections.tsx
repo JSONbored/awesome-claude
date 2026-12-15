@@ -69,7 +69,27 @@ function SourceLink({ item, className }: { item: BriefStoryItem; className: stri
   );
 }
 
+function ArchivedPick({ item, job = false }: { item: BriefStoryItem; job?: boolean }) {
+  return (
+    <div>
+      <p className="font-medium text-ink">{item.title}</p>
+      <p className="mt-1 text-sm text-ink-muted">
+        {job ? "No longer on the jobs board." : "No longer listed."}{" "}
+        <a href={job ? "/jobs" : "/browse"} className="underline underline-offset-4">
+          {job ? "See current roles" : "Browse current resources"}
+        </a>
+      </p>
+    </div>
+  );
+}
+
 function LeadPick({ item, issueNumber }: { item: BriefStoryItem; issueNumber: number }) {
+  if (!item.url)
+    return (
+      <div className="rounded-xl border border-border bg-surface p-5">
+        <ArchivedPick item={item} />
+      </div>
+    );
   return (
     <section
       aria-labelledby="brief-lead"
@@ -172,28 +192,34 @@ function FreshGrid({ items, issueNumber }: { items: BriefStoryItem[]; issueNumbe
         intro="Fresh in the directory, each with its source linked."
       />
       <ul className="grid gap-3 sm:grid-cols-2">
-        {items.map((item, index) => (
-          <li
-            key={item.key}
-            className="flex flex-col rounded-xl border border-border bg-surface p-5"
-          >
-            <div className="eyebrow font-mono text-ink-subtle">{meta(item)}</div>
-            <a
-              href={item.url}
-              onClick={() => track(item, "newEntries", index, items.length, issueNumber)}
-              className="mt-1.5 font-display text-lg font-semibold text-ink hover:underline"
+        {items.map((item, index) =>
+          !item.url ? (
+            <li key={item.key} className="rounded-xl border border-border bg-surface p-5">
+              <ArchivedPick item={item} />
+            </li>
+          ) : (
+            <li
+              key={item.key}
+              className="flex flex-col rounded-xl border border-border bg-surface p-5"
             >
-              {item.title}
-            </a>
-            {item.description ? (
-              <p className="mt-1.5 line-clamp-3 text-sm text-ink-muted">{item.description}</p>
-            ) : null}
-            <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-ink-subtle">
-              <span>{item.tags.join(" · ")}</span>
-              <SourceLink item={item} className="underline hover:text-ink" />
-            </div>
-          </li>
-        ))}
+              <div className="eyebrow font-mono text-ink-subtle">{meta(item)}</div>
+              <a
+                href={item.url}
+                onClick={() => track(item, "newEntries", index, items.length, issueNumber)}
+                className="mt-1.5 font-display text-lg font-semibold text-ink hover:underline"
+              >
+                {item.title}
+              </a>
+              {item.description ? (
+                <p className="mt-1.5 line-clamp-3 text-sm text-ink-muted">{item.description}</p>
+              ) : null}
+              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-ink-subtle">
+                <span>{item.tags.join(" · ")}</span>
+                <SourceLink item={item} className="underline hover:text-ink" />
+              </div>
+            </li>
+          ),
+        )}
       </ul>
     </section>
   );
@@ -223,24 +249,28 @@ function NumberedList({
             <span className="w-6 shrink-0 pt-0.5 font-mono text-xs font-bold text-ink-subtle">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <div className="min-w-0">
-              <a
-                href={item.url}
-                onClick={() => {
-                  if (sectionId !== "jobs")
-                    track(item, sectionId, index, items.length, issueNumber);
-                }}
-                className="font-medium text-ink hover:underline"
-              >
-                {item.title}
-              </a>
-              <p className="mt-0.5 text-sm text-ink-muted">
-                <span className="font-mono text-[11px] uppercase tracking-wide text-ink-subtle">
-                  {storyCategoryLabel(item.category)}
-                </span>
-                {item.description ? ` — ${item.description}` : ""}
-              </p>
-            </div>
+            {!item.url ? (
+              <ArchivedPick item={item} job={sectionId === "jobs"} />
+            ) : (
+              <div className="min-w-0">
+                <a
+                  href={item.url}
+                  onClick={() => {
+                    if (sectionId !== "jobs")
+                      track(item, sectionId, index, items.length, issueNumber);
+                  }}
+                  className="font-medium text-ink hover:underline"
+                >
+                  {item.title}
+                </a>
+                <p className="mt-0.5 text-sm text-ink-muted">
+                  <span className="font-mono text-[11px] uppercase tracking-wide text-ink-subtle">
+                    {storyCategoryLabel(item.category)}
+                  </span>
+                  {item.description ? ` — ${item.description}` : ""}
+                </p>
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -250,14 +280,19 @@ function NumberedList({
 
 export function BriefSections({
   sections,
+  unavailable = [],
   sponsor = null,
   issueNumber,
 }: {
   sections: BriefSectionsData;
+  unavailable?: string[];
   sponsor?: SponsorCreative | null;
   issueNumber: number;
 }) {
   const story = buildBriefStory({ sections, sponsor });
+  for (const item of [story.lead, ...story.fresh, ...story.picks, ...story.jobs]) {
+    if (item && unavailable.includes(item.url)) item.url = "";
+  }
   const sponsorBlock = story.sponsor ? <SponsorBlock sponsor={story.sponsor} /> : null;
   if (!story.lead && story.picks.length === 0 && story.jobs.length === 0) {
     return (
