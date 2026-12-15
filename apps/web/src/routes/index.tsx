@@ -1,3 +1,4 @@
+import { EXAMPLE_QUERIES, POPULAR_SEARCHES, REVIEW_WORKFLOW } from "@/data/discovery";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -20,7 +21,6 @@ import {
 import { CommandBar } from "@/components/command-bar";
 import { IntentChips } from "@/components/intent-chips";
 import { ResourceCard } from "@/components/resource-card";
-import { CategoryPill, Kbd } from "@/components/badges";
 import { CountUp } from "@/components/count-up";
 import { HeroStatusRow } from "@/components/hero-status-row";
 import { HowItWorks } from "@/components/how-it-works";
@@ -104,7 +104,10 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
       privacyNotes: ENTRIES.filter((e) => Boolean(e.privacyNotes)).length,
     },
     popular: recommended.slice(0, 6),
-    newest: search({ sort: "newest" }).slice(0, 4),
+    newest: search(
+      { sort: "newest" },
+      ENTRIES.filter((e) => e.submittedBy && e.trust !== "blocked"),
+    ).slice(0, 4),
     sourceBackedEntries: compared,
     categoryCounts,
     registryGeneratedAt: REGISTRY_GENERATED_AT,
@@ -142,23 +145,6 @@ const CATEGORY_ICONS: Partial<Record<Category, typeof Bot>> = {
   collections: Layers,
   tools: Wrench,
 };
-
-const EXAMPLE_QUERIES = [
-  "postgres mcp",
-  "secret scanner hook",
-  "release notes agent",
-  "swiftui skill",
-  "code review agent",
-];
-
-const POPULAR_SEARCHES = [
-  "mcp",
-  "code review",
-  "secret scanner",
-  "release notes",
-  "test runner",
-  "react rules",
-];
 
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "The directory for Claude workflows", eyebrow: "HeyClaude" });
@@ -245,121 +231,163 @@ function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border">
+      <section className="relative border-b border-border">
         <div className="grid-bg absolute inset-0 opacity-40" aria-hidden />
-        <div className="relative mx-auto max-w-[1100px] px-4 py-16 sm:px-6 sm:py-24">
-          <HeroStatusRow
-            resourceCount={TOTAL}
-            reviewedCount={REVIEWED_COUNT}
-            briefNumber={null}
-            briefDate={latestBrief?.date ?? "this week"}
-            indexedAt={REGISTRY_GENERATED_AT}
-          />
+        <div className="relative mx-auto grid max-w-[1220px] items-center gap-8 px-4 py-9 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14 lg:py-16">
+          <div className="min-w-0">
+            <HeroStatusRow
+              resourceCount={TOTAL}
+              reviewedCount={REVIEWED_COUNT}
+              briefNumber={null}
+              briefDate={latestBrief?.date ?? "this week"}
+              indexedAt={REGISTRY_GENERATED_AT}
+            />
 
-          <h1
-            className="mt-6 max-w-3xl font-display font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance"
-            style={{
-              fontSize: "clamp(2.5rem, 1.4rem + 4.4vw, 4.25rem)",
-              viewTransitionName: "hero-title",
-            }}
-          >
-            What are you{" "}
-            <span className="relative inline-block">
-              <span className="relative z-10">trying to build</span>
-              <span
-                className="absolute inset-x-0 bottom-1 h-3 -skew-y-1 bg-accent/70"
-                aria-hidden
-              />
-            </span>
-            ?
-          </h1>
-          <p className="mt-5 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-            Search MCP servers, skills, hooks, commands, agents, and rules — or start with an
-            intent. Source-backed listings with safety and privacy notes, read before you install.
-          </p>
-
-          <div className="mt-8 max-w-2xl">
-            <CommandBar size="lg" />
-            <IntentChips className="mt-4" />
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-subtle">
-              <span className="hidden sm:inline">
-                Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> · try
+            <h1
+              className="mt-6 max-w-3xl font-display font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance"
+              style={{
+                fontSize: "clamp(2.375rem, 1.25rem + 3.8vw, 4rem)",
+                viewTransitionName: "hero-title",
+              }}
+            >
+              Find tools for{" "}
+              <span className="relative inline-block">
+                <span className="relative z-10">Claude</span>
+                <span
+                  className="absolute inset-x-0 bottom-1 h-3 -skew-y-1 bg-accent/70"
+                  aria-hidden
+                />
               </span>
-              {EXAMPLE_QUERIES.slice(0, 4).map((q, queryIndex) => {
-                const destination = homeBrowseSearchDestination(q);
-                if (!destination) return null;
-                return (
-                  <Link
-                    key={q}
-                    to={destination.to}
-                    search={destination.search}
-                    onClick={() =>
-                      trackEvent(
-                        homeHeroExampleSearchAnalyticsEvent(),
-                        homeHeroExampleSearchAnalyticsData(q.length, queryIndex),
-                      )
-                    }
-                    className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-ink-muted transition-colors duration-200 ease-out hover:border-border-strong hover:text-ink"
-                  >
-                    {q}
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-              {(() => {
-                const destination = homeHeroCtaDestination("browse-all");
-                if (!destination) return null;
-                return (
-                  <Link
-                    to={destination.to}
-                    onClick={() =>
-                      trackEvent(
-                        homeHeroCtaAnalyticsEvent(),
-                        homeHeroCtaAnalyticsData("browse-all"),
-                      )
-                    }
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
-                  >
-                    Browse all <ArrowRight className="h-4 w-4" />
-                  </Link>
-                );
-              })()}
-              {(() => {
-                const destination = homeHeroCtaDestination("setup-mcp");
-                if (!destination || !("params" in destination)) return null;
-                return (
-                  <Link
-                    to={destination.to}
-                    params={destination.params}
-                    title="View the MCP setup snippet and config"
-                    aria-label="Set up the HeyClaude MCP server inside Claude Code"
-                    onClick={() =>
-                      trackEvent(homeHeroCtaAnalyticsEvent(), homeHeroCtaAnalyticsData("setup-mcp"))
-                    }
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-4 font-medium text-ink hover:bg-surface-2"
-                  >
-                    <Server className="h-4 w-4" /> Set up MCP
-                  </Link>
-                );
-              })()}
-              {(() => {
-                const destination = homeHeroCtaDestination("best");
-                if (!destination) return null;
-                return (
-                  <Link
-                    to={destination.to}
-                    onClick={() =>
-                      trackEvent(homeHeroCtaAnalyticsEvent(), homeHeroCtaAnalyticsData("best"))
-                    }
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-transparent px-2 font-medium text-ink-muted hover:text-ink"
-                  >
-                    Best of HeyClaude →
-                  </Link>
-                );
-              })()}
+            </h1>
+            <p className="mt-5 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
+              Explore MCP servers, skills, hooks and agents. Compare setup steps, permissions and
+              data sharing before you install.
+            </p>
+
+            <div className="mt-8 max-w-2xl">
+              <CommandBar size="lg" />
+              <IntentChips className="mt-4" />
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-subtle">
+                <span className="hidden sm:inline">Try</span>
+                {EXAMPLE_QUERIES.map((q, queryIndex) => {
+                  const destination = homeBrowseSearchDestination(q);
+                  if (!destination) return null;
+                  return (
+                    <Link
+                      key={q}
+                      to={destination.to}
+                      search={destination.search}
+                      onClick={() =>
+                        trackEvent(
+                          homeHeroExampleSearchAnalyticsEvent(),
+                          homeHeroExampleSearchAnalyticsData(q.length, queryIndex),
+                        )
+                      }
+                      className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-ink-muted transition-colors duration-200 ease-out hover:border-border-strong hover:text-ink"
+                    >
+                      {q}
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+                {(() => {
+                  const destination = homeHeroCtaDestination("browse-all");
+                  if (!destination) return null;
+                  return (
+                    <Link
+                      to={destination.to}
+                      onClick={() =>
+                        trackEvent(
+                          homeHeroCtaAnalyticsEvent(),
+                          homeHeroCtaAnalyticsData("browse-all"),
+                        )
+                      }
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
+                    >
+                      Browse all <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  );
+                })()}
+                {(() => {
+                  const destination = homeHeroCtaDestination("setup-mcp");
+                  if (!destination || !("params" in destination)) return null;
+                  return (
+                    <Link
+                      to={destination.to}
+                      params={destination.params}
+                      title="View the MCP setup snippet and config"
+                      aria-label="Set up the HeyClaude MCP server inside Claude Code"
+                      onClick={() =>
+                        trackEvent(
+                          homeHeroCtaAnalyticsEvent(),
+                          homeHeroCtaAnalyticsData("setup-mcp"),
+                        )
+                      }
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-4 font-medium text-ink hover:bg-surface-2"
+                    >
+                      <Server className="h-4 w-4" /> Set up MCP
+                    </Link>
+                  );
+                })()}
+                {(() => {
+                  const destination = homeHeroCtaDestination("best");
+                  if (!destination) return null;
+                  return (
+                    <Link
+                      to={destination.to}
+                      onClick={() =>
+                        trackEvent(homeHeroCtaAnalyticsEvent(), homeHeroCtaAnalyticsData("best"))
+                      }
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-transparent px-2 font-medium text-ink-muted hover:text-ink"
+                    >
+                      Best of HeyClaude →
+                    </Link>
+                  );
+                })()}
+              </div>
             </div>
           </div>
+          <aside
+            aria-label="Editor’s picks"
+            className="relative min-w-0 rounded-2xl border border-border bg-surface shadow-sm"
+          >
+            <div className="border-b border-border px-5 py-5 sm:px-6">
+              <div className="eyebrow flex items-center gap-2">
+                <span className="size-2 rounded-full bg-accent ring-1 ring-ink/15" />
+                Editor’s picks
+              </div>
+              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">
+                Review a pull request
+              </h2>
+            </div>
+            <ol className="divide-y divide-border">
+              {REVIEW_WORKFLOW.map(({ category, slug, name, reason }, index) => (
+                <li key={slug}>
+                  <Link
+                    to="/entry/$category/$slug"
+                    params={{ category, slug }}
+                    onClick={() => trackEvent("home_editor_pick", { category, slug })}
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2 sm:px-6"
+                  >
+                    <span className="font-mono text-xs text-ink-subtle">0{index + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display font-semibold text-ink">{name}</span>
+                      <span className="mt-1 block text-sm leading-5 text-ink-muted">{reason}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-ink-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <Link
+              to="/brief"
+              onClick={() => trackEvent(homeBriefAnalyticsEvent(), homeBriefAnalyticsData(null))}
+              className="flex items-center justify-between gap-2 rounded-b-2xl border-t border-border bg-surface-2 px-5 py-4 text-sm font-medium text-ink hover:underline sm:px-6"
+            >
+              Get the Weekly Brief <ArrowRight className="size-4 shrink-0" />
+            </Link>
+          </aside>
         </div>
       </section>
 
@@ -621,7 +649,7 @@ function Home() {
       <section className="mx-auto grid max-w-page gap-8 px-4 py-6 sm:px-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RailHeader
-            eyebrow="New this week"
+            eyebrow="From the community"
             title="Just added"
             icon={Sparkles}
             ctaLabel="Browse all"

@@ -119,6 +119,21 @@ export function ShareMenu({
           <FileText className="mr-2 h-3.5 w-3.5" />
           Copy as markdown
         </DropdownMenuItem>
+        {analyticsEntry && (
+          <DropdownMenuItem asChild>
+            <a
+              href="#badge"
+              onClick={() =>
+                trackEvent("entry_badge_preview", {
+                  category: analyticsEntry.category,
+                  slug: analyticsEntry.slug,
+                })
+              }
+            >
+              <ImageIcon className="mr-2 size-3.5" /> Preview README badge
+            </a>
+          </DropdownMenuItem>
+        )}
         {llmsUrl && (
           <DropdownMenuItem asChild>
             <a
