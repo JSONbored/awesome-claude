@@ -1,0 +1,148 @@
+---
+title: Headshot Photo Check MCP
+slug: headshot-photo-check-mcp
+category: mcp
+description: >-
+  Keyless, stateless remote Streamable HTTP MCP server that runs technical
+  checks on one professional profile or job-application photo (resolution,
+  aspect ratio, brightness, contrast, color balance, coarse sharpness and
+  background structure) and returns a 0-100 score, a verdict, per-criterion
+  tips and crop recommendations for LinkedIn, XING or applications.
+cardDescription: >-
+  Check a profile or application photo for resolution, lighting, contrast,
+  blur and background issues and get crop recommendations, via a keyless
+  remote MCP server.
+seoTitle: Headshot Photo Check MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the keyless Headshot Photo Check MCP server to run
+  technical checks on a profile or job-application photo and get prioritised
+  tips plus LinkedIn, XING and application crop recommendations.
+author: TRW123123
+authorProfileUrl: "https://github.com/TRW123123"
+submittedBy: TRW123123
+submittedByUrl: "https://github.com/TRW123123"
+dateAdded: "2026-12-15"
+submittedAt: "2026-12-15"
+websiteUrl: "https://profilfoto-ki.de"
+repoUrl: "https://github.com/TRW123123/bewerbungsfoto-check-mcp"
+documentationUrl: "https://github.com/TRW123123/bewerbungsfoto-check-mcp#readme"
+installable: true
+installCommand: "claude mcp add --transport http headshot-photo-check https://mcp.profilfoto-ki.de/mcp"
+usageSnippet: >-
+  Ask Claude to check a headshot at a public HTTPS image URL you are allowed
+  to use (or a small base64 JPEG/PNG) for LinkedIn, XING or a job application
+  and to explain which checks failed or were skipped, or ask which crop and
+  resolution to prepare without uploading anything.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "headshot-photo-check": {
+        "type": "http",
+        "url": "https://mcp.profilfoto-ki.de/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "headshot-photo-check": {
+        "type": "http",
+        "url": "https://mcp.profilfoto-ki.de/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - An MCP client with remote Streamable HTTP support (Claude Code, Claude Desktop custom connectors, Cursor, or similar).
+  - No account, OAuth sign-in, or API key is required.
+safetyNotes:
+  - Two read-only tools (check_headshot_photo, get_headshot_photo_requirements); nothing is written, deleted, or executed on the user's side and no edited image is returned.
+  - check_headshot_photo fetches the user-supplied HTTPS image URL (8-second timeout, at most 3 redirects, IP literals, custom ports and internal hostnames rejected); that image host may log the request.
+  - No face recognition, biometric identification, or judgment of attractiveness, identity, age, gender, ethnicity or other personal attributes; face framing is reported as not checked.
+  - The score covers technical image properties only; crop sizes are recommendations, not official LinkedIn or XING specifications.
+privacyNotes:
+  - Built and operated by the repository author (TRW123123, profilfoto-ki.de); the endpoint runs as a Cloudflare Worker (with Cloudflare Images for resizing) behind a Netlify proxy.
+  - According to the README, photos and URLs are processed in memory and not stored by the application; tool-call logs contain event, tool, success and rounded duration, and no raw IP is logged by application code.
+  - Cloudflare and Netlify process request contents and network metadata under their own terms; only submit photos you are authorized to share.
+sourceUrls:
+  - "https://github.com/TRW123123/bewerbungsfoto-check-mcp"
+  - "https://github.com/TRW123123/bewerbungsfoto-check-mcp/blob/main/README.md"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=de.profilfoto-ki"
+tags:
+  - mcp
+  - photo
+  - image-quality
+  - remote-mcp
+  - linkedin
+keywords:
+  - headshot check MCP server
+  - profile photo quality check
+  - job application photo checklist
+  - headshot-photo-check-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Headshot Photo Check is a free, keyless remote Model Context Protocol server
+for people preparing a profile or job-application photo. It measures
+technical image properties and turns them into prioritised advice without
+judging the person pictured. It returns a score from 0 to 100 (averaged over
+checked criteria only), a verdict, per-criterion status, values, thresholds
+and tips, and crop recommendations for LinkedIn, XING or applications. It is
+published in the official MCP Registry as `de.profilfoto-ki/headshot-check`.
+
+## Installation
+
+Add the hosted Streamable HTTP endpoint in Claude Code:
+
+```sh
+claude mcp add --transport http headshot-photo-check https://mcp.profilfoto-ki.de/mcp
+```
+
+In Claude, add a custom connector with the remote URL
+`https://mcp.profilfoto-ki.de/mcp`.
+
+## Tools
+
+- `check_headshot_photo`: takes exactly one `image_url` (public HTTPS,
+  recommended) or `image_base64` (JPEG, PNG or WebP, up to 8 MB decoded) and
+  an optional `target` (`linkedin`, `xing`, `application`, `all`); returns
+  score, verdict, analysis mode, criteria (resolution, aspect ratio, size and
+  format, brightness and clipping, contrast, color balance, coarse sharpness,
+  background structure) with tips, crop recommendations and coverage notes.
+- `get_headshot_photo_requirements`: takes the same optional `target` and
+  returns static resolution, crop, format, lighting and background
+  recommendations plus a checklist, without any image input.
+
+## Use Cases
+
+- Check a LinkedIn or XING headshot before uploading and get the most important technical fixes first.
+- Ask which resolution and crop to prepare for a job-application photo before a shoot.
+- See which checks were skipped (for example face framing) so a high partial score is not mistaken for full approval.
+
+## Example
+
+On 2026-12-15, calling `get_headshot_photo_requirements` with
+`target: "linkedin"` against the live endpoint returned a 1:1 crop,
+600 × 800 px for digital use and 1200 × 1600 px for print. Calling
+`check_headshot_photo` with a public test image (a logo avatar, not a person)
+and `target: "linkedin"` returned score 58, verdict "Technical issues
+detected", analysis mode `images-binding`.
+
+## Safety and Privacy
+
+Both tools are read-only. Sharpness detects coarse blur only, and face size or
+framing is not checked. Base64 payloads above roughly 150 KB may exceed the
+Worker CPU budget, so `image_url` is preferred. The endpoint is operated by
+the repository author. Only submit photos you are allowed to share.
+
+## Source Review
+
+The following primary sources were reviewed on **2026-12-15**:
+
+- https://github.com/TRW123123/bewerbungsfoto-check-mcp
+- https://github.com/TRW123123/bewerbungsfoto-check-mcp/blob/main/README.md
+- https://registry.modelcontextprotocol.io/v0/servers?search=de.profilfoto-ki
