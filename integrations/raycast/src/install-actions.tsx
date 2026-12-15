@@ -226,7 +226,7 @@ function InstallPreview(props: PreviewProps) {
   );
   const busy = useRef(false);
   const { pop } = useNavigation();
-  const title = props.reference ? "Offline reference" : "Review installation";
+  const title = props.reference ? "Entry overview" : "Review installation";
   async function save() {
     if (!data || busy.current) return;
     busy.current = true;
@@ -356,7 +356,7 @@ export function InstallActions(props: ResourceProps) {
         />
       ) : null}
       <Action.Push
-        title="Read and Save Offline"
+        title="Read Notes and Full Entry"
         icon={Icon.Book}
         target={<InstallPreview {...props} reference />}
       />
