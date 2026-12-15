@@ -131,10 +131,20 @@ try {
       u.searchParams.get("category") === "mcp" &&
       u.searchParams.get("q") === "postgres",
   );
-  await p
+  const postgres = p
     .locator('a[href="/entry/mcp/postgres-mcp-pro"]:visible')
+    .first();
+  await postgres.click();
+  await p.waitForURL((u) => u.pathname === "/entry/mcp/postgres-mcp-pro");
+  await p
+    .getByRole("heading", { name: "Installation", exact: true })
     .first()
     .waitFor();
+  await p.goBack();
+  await postgres.waitFor();
+  await p.goBack();
+  await hub.waitFor();
+  console.log("Category search, complete entry and back navigation passed");
   await open("/entry/mcp/github-mcp-server");
   const summary = await p
     .locator('meta[name="description"]')
