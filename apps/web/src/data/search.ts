@@ -114,7 +114,7 @@ function entrySearchProfile(entry: Entry) {
     profile = {
       haystack,
       words,
-      title: `${entry.title || ""} ${entry.cardDescription || ""}`.toLowerCase(),
+      title: (entry.title || "").toLowerCase(),
       slug: String(entry.slug || "").toLowerCase(),
       category: String(entry.category || "").toLowerCase(),
       author: `${entry.author || ""} ${entry.submittedBy || ""}`.toLowerCase(),

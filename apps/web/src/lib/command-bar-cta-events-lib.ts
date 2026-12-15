@@ -130,15 +130,17 @@ export function commandBarEntryDestination(
   return { to: "/entry/$category/$slug", params: { category: cat, slug: id } };
 }
 
-export type CommandBarSearchDestination = { to: "/browse"; search: { q: string } };
+export type CommandBarSearchDestination = {
+  to: "/browse";
+  search: { q: string; category?: string };
+};
 
 /** Map a command bar search query to an in-app browse route. */
-export function commandBarSearchDestination(query: string): CommandBarSearchDestination | null {
+export function commandBarSearchDestination(
+  query: string,
+  category = "",
+): CommandBarSearchDestination | null {
   const q = query.trim();
-  switch (q) {
-    case "":
-      return null;
-    default:
-      return { to: "/browse", search: { q } };
-  }
+  if (!q) return null;
+  return { to: "/browse", search: category ? { q, category } : { q } };
 }

@@ -4,8 +4,7 @@ import path from "node:path";
 
 import { repoRoot } from "./helpers/registry-fixtures";
 
-// ARIA combobox keeps focus on the input; panel buttons are pointer affordances
-// driven via aria-activedescendant + Enter. They must stay out of the tab order
+// Pointer-only actions use aria-activedescendant + Enter. Keep them out of the tab order
 // so keyboard users are not stranded on onMouseDown-only controls (#5677).
 describe("command-bar keyboard focus model (#5677)", () => {
   const source = fs.readFileSync(
@@ -13,11 +12,22 @@ describe("command-bar keyboard focus model (#5677)", () => {
     "utf8",
   );
 
-  it("keeps scope pills, action buttons, and footer out of the tab order", () => {
-    const tabIndexNegOne = [...source.matchAll(/tabIndex=\{-1\}/g)];
-    expect(tabIndexNegOne.length).toBeGreaterThanOrEqual(3);
-    expect(source).toMatch(/onMouseDown=\{[\s\S]*?setQuickCat/);
-    expect(source).toMatch(/onMouseDown=\{[\s\S]*?activate\(/);
-    expect(source).toMatch(/onMouseDown=\{[\s\S]*?submit\(/);
+  it("keeps mouse-only action buttons out of the tab order", () => {
+    const buttons = source.match(/<button[\s\S]*?className=/g) ?? [];
+    const pointerButtons = buttons.filter(
+      (button) =>
+        button.includes("onMouseDown=") && !button.includes("onClick="),
+    );
+    expect(pointerButtons.length).toBeGreaterThan(0);
+    for (const button of pointerButtons)
+      expect(button).toContain("tabIndex={-1}");
+  });
+  it("allows keyboard category selection and submission with the active scope", () => {
+    expect(source).toMatch(
+      /<select\s+aria-label="Search category"[\s\S]*?onChange=/,
+    );
+    expect(source).toContain("commandBarSearchDestination(q, quickCat)");
+    expect(source).toContain("onClick={submit}");
+    expect(source).toContain("!e.shiftKey) activate(active)");
   });
 });

@@ -117,6 +117,11 @@ describe("command bar cta events lib", () => {
       to: "/browse",
       search: { q: "postgres" },
     });
+    expect(commandBarSearchDestination("  react  ", "rules")).toEqual({
+      to: "/browse",
+      search: { q: "react", category: "rules" },
+    });
+    expect(commandBarSearchDestination("", "rules")).toBeNull();
     expect(commandBarSearchDestination("")).toBeNull();
     expect(commandBarSearchDestination("   ")).toBeNull();
   });
