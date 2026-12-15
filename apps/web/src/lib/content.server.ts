@@ -225,8 +225,11 @@ export async function getAllEntries(): Promise<ContentEntry[]> {
   return applySourceRepoSignals(details.filter((entry): entry is ContentEntry => Boolean(entry)));
 }
 
-export async function getDirectoryEntries(): Promise<DirectoryEntry[]> {
-  return applySourceRepoSignals(await loadDirectoryIndex());
+export async function getDirectoryEntries({
+  includeRepoSignals = true,
+}: { includeRepoSignals?: boolean } = {}): Promise<DirectoryEntry[]> {
+  const entries = await loadDirectoryIndex();
+  return includeRepoSignals ? applySourceRepoSignals(entries) : entries;
 }
 
 export async function getEntry(category: string, slug: string) {

@@ -12,7 +12,8 @@ import registryManifest from "../../public/data/registry-manifest.json?raw";
 import relationGraph from "../../public/data/relation-graph.json?raw";
 import searchIndex from "../../public/data/search-index.json?raw";
 
-import { primeSharedJsonArtifacts } from "@/lib/content.server";
+import { primeSharedJsonArtifacts, type DirectoryEntry } from "@/lib/content.server";
+import { prepareDuplicateEntries } from "@/lib/submission-preflight-lib";
 
 const BUNDLED_TEXT: Readonly<Record<string, string>> = {
   "directory-index.json": directoryIndex,
@@ -31,5 +32,8 @@ export function primeBundledRegistryArtifacts(): number {
       // A file this build could not parse is left to the request path, which reads the static asset.
     }
   }
-  return primeSharedJsonArtifacts(parsed);
+  const primed = primeSharedJsonArtifacts(parsed);
+  const directory = parsed["directory-index.json"] as { entries?: DirectoryEntry[] } | undefined;
+  if (primed && Array.isArray(directory?.entries)) prepareDuplicateEntries(directory.entries);
+  return primed;
 }

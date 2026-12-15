@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   loadMcpServerModules,
@@ -26,8 +26,17 @@ describe("registry artifacts primed at startup", () => {
   it("parses the bundled registry-wide artifacts into the shared cache once", async () => {
     const { primeBundledRegistryArtifacts } =
       await import("@/lib/registry-bundled-artifacts.server");
-    const { loadJsonDataFile } = await import("@/lib/content.server");
+    const { loadJsonDataFile, getDirectoryEntries } =
+      await import("@/lib/content.server");
+    const preflight = await import("@/lib/submission-preflight-lib");
+    const prepare = vi.spyOn(preflight, "prepareDuplicateEntries");
     const first = primeBundledRegistryArtifacts();
+    const entries = await getDirectoryEntries({ includeRepoSignals: false });
+    expect(prepare.mock.calls[0][0]).toBe(entries);
+    expect(prepare.mock.results[0].value).toBe(
+      preflight.prepareDuplicateEntries(entries),
+    );
+    prepare.mockRestore();
     expect(first).toBeGreaterThan(0);
     // Already loaded: priming again keeps what is there.
     expect(primeBundledRegistryArtifacts()).toBe(0);

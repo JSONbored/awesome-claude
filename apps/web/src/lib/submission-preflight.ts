@@ -32,7 +32,9 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
   );
   const category = normalizePreflightText(validation.category || risk.subject?.category);
   const slug = normalizePreflightText(validation.fields?.slug || risk.subject?.slug);
-  const entries = await getDirectoryEntries().catch((error) => {
+  // Duplicate checks read the immutable directory. Live repository statistics
+  // would add D1 reads and replace the entries prepared at Worker startup.
+  const entries = await getDirectoryEntries({ includeRepoSignals: false }).catch((error) => {
     console.warn(
       JSON.stringify({
         ts: new Date().toISOString(),
