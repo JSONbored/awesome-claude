@@ -25,7 +25,7 @@ export function previewApps(entry: RaycastEntry) {
   return [...new Set(names)].slice(0, 3);
 }
 
-export function previewTitle(entry: RaycastEntry) {
+export function previewTitle(entry: Pick<RaycastEntry, "title" | "category">) {
   const title = entry.title.trim();
   const command =
     entry.category === "commands" && title.match(/^\/[a-z0-9-]+(?=\s|$)/i);

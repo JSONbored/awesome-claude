@@ -27,7 +27,13 @@
         "agents",
         "skills",
         "hooks",
-        "commands"
+        "commands",
+        "guides",
+        "tools",
+        "rules",
+        "collections",
+        "statuslines",
+        "favorites"
       ]
     },
     {
@@ -39,7 +45,8 @@
         "agents",
         "claude",
         "ai"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-mcp",
@@ -50,7 +57,8 @@
         "mcp",
         "servers",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-tools",
@@ -61,7 +69,8 @@
         "tools",
         "ai",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-skills",
@@ -72,7 +81,8 @@
         "skills",
         "agents",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-rules",
@@ -83,7 +93,8 @@
         "rules",
         "cursor",
         "agents"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-commands",
@@ -94,7 +105,8 @@
         "commands",
         "slash",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-hooks",
@@ -105,7 +117,8 @@
         "hooks",
         "claude",
         "automation"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-guides",
@@ -116,7 +129,8 @@
         "guides",
         "docs",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-collections",
@@ -127,7 +141,8 @@
         "collections",
         "curated",
         "ai"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "search-statuslines",
@@ -138,18 +153,21 @@
         "statuslines",
         "claude",
         "terminal"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "trending",
-      "title": "Trending Resources",
-      "description": "Browse trending HeyClaude resources from public registry signals.",
+      "title": "Discover HeyClaude",
+      "description": "Browse trending resources and recent updates in one place.",
       "mode": "view",
       "keywords": [
         "trending",
         "popular",
         "claude",
-        "discovery"
+        "discovery",
+        "recent",
+        "updates"
       ]
     },
     {
@@ -162,7 +180,8 @@
         "updates",
         "changelog",
         "claude"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "jobs",
@@ -188,7 +207,8 @@
         "pr",
         "github",
         "registry"
-      ]
+      ],
+      "disabledByDefault": true
     },
     {
       "name": "get-involved",
@@ -201,7 +221,8 @@
         "github",
         "jobs",
         "support"
-      ]
+      ],
+      "disabledByDefault": true
     }
   ],
   "tools": [
@@ -343,7 +364,7 @@
     "publish": "ray publish"
   },
   "dependencies": {
-    "@raycast/api": "2.17.0",
+    "@raycast/api": "2.17.1",
     "@raycast/utils": "2.3.3"
   },
   "devDependencies": {
@@ -355,18 +376,22 @@
   "widgets": [
     {
       "name": "discover",
-      "title": "Discover HeyClaude",
-      "description": "Browse trending resources or recent updates and open them in Raycast.",
-      "interval": "6h",
+      "title": "HeyClaude Updates",
+      "description": "See the newest MCP server and its listing date, or switch to trending resources or recent updates.",
+      "interval": "1h",
       "preferences": [
         {
           "name": "source",
           "title": "Show",
           "type": "dropdown",
           "required": false,
-          "default": "trending",
+          "default": "mcp",
           "description": "Choose the resources shown in Root Search.",
           "data": [
+            {
+              "title": "Newest MCP Server",
+              "value": "mcp"
+            },
             {
               "title": "Trending",
               "value": "trending"

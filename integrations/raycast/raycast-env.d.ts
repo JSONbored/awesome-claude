@@ -74,7 +74,7 @@ declare namespace Preferences {
   namespace Widgets {
     export type Discover = ExtensionPreferences & {
   /** Show - Choose the resources shown in Root Search. */
-  "source": "trending" | "recent"
+  "source": "mcp" | "trending" | "recent"
 }
   }
 }

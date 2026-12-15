@@ -91,14 +91,13 @@ export function TopBar() {
 
         <Link
           to="/"
+          aria-label="HeyClaude home"
           className="flex items-center gap-2"
           onClick={() =>
             trackEvent(appShellHeaderAnalyticsEvent(), appShellHeaderAnalyticsData("logo"))
           }
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-background">
-            <span className="font-display text-sm font-bold">hc</span>
-          </span>
+          <img src="/icon.svg" width="28" height="28" alt="" />
           <span className="hidden font-display text-[15px] font-semibold tracking-tight text-ink sm:inline">
             HeyClaude
           </span>
@@ -267,9 +266,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-page gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-12">
         <div className={cn("sm:col-span-2", shellFooterBrandSpanClass())}>
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-background">
-              <span className="font-display text-sm font-bold">hc</span>
-            </span>
+            <img src="/icon.svg" width="28" height="28" alt="" />
             <span className="font-display text-[15px] font-semibold text-ink">HeyClaude</span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-ink-muted">

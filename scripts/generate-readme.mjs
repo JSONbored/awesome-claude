@@ -255,7 +255,7 @@ ${sections}
 ---
 
 <p>
-  <a href="https://heyclau.de"><img alt="Website" src="https://img.shields.io/badge/Website-heyclau.de-c855a0?style=flat-square&logo=googlechrome&logoColor=white"></a>
+  <a href="https://heyclau.de"><img alt="Website" src="https://img.shields.io/badge/Website-heyclau.de-191a14?style=flat-square&logo=googlechrome&logoColor=white"></a>
   <a href="https://github.com/JSONbored/awesome-claude"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-repository-181717?style=flat-square&logo=github&logoColor=white"></a>
   <a href="https://discord.gg/Ax3Py4YDrq"><img alt="Discord" src="https://img.shields.io/badge/Discord-community-5865f2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://x.com/jsonbored"><img alt="X" src="https://img.shields.io/badge/X-jsonbored-000000?style=flat-square&logo=x&logoColor=white"></a>
