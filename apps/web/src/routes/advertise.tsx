@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
+import { addPlacementDraft, placementDraft, placementLimits } from "@/lib/placement-preview";
 import { placementContact } from "@/lib/placement-contact";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure, CommercialLeadSuccess } from "@/components/commercial-disclosure";
@@ -50,93 +51,183 @@ const AUDIENCE = [
 ];
 
 /** Illustrations only. These must never send campaign impressions or clicks. */
-function PlacementPreview() {
+function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const draft = placementDraft(name, description);
+  const product = name.trim() || "Your developer tool";
+  const line = description.trim();
   return (
-    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <figure className="overflow-hidden rounded-xl border border-border bg-background">
-        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
-          heyclau.de/mcp
-        </figcaption>
-        <div className="space-y-3 p-4">
-          <div className="font-display text-lg font-semibold text-ink">Claude MCP Servers</div>
-          <div className="flex flex-col items-start gap-3 rounded-xl border border-ink/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+    <>
+      <div className="mt-3 rounded-xl border border-border bg-background p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h4 className="font-display font-semibold text-ink">Try your own copy</h4>
+          <button
+            type="button"
+            disabled={!name && !description}
+            onClick={() => {
+              setName("");
+              setDescription("");
+            }}
+            className="min-h-9 text-xs text-ink underline underline-offset-4 disabled:text-ink-subtle disabled:no-underline"
+          >
+            Reset preview
+          </button>
+        </div>
+        <p className="text-sm text-ink-muted">
+          Preview text stays in this tab. You choose whether to add it to your inquiry.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <label className="min-w-0 text-sm font-medium text-ink">
+            Product name
+            <input
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={placementLimits.name}
+              placeholder="Your developer tool"
+              className="mt-1.5 min-h-11 w-full rounded-md border border-border bg-surface px-3 text-base font-normal focus-visible:ring-2 focus-visible:ring-accent"
+            />
+          </label>
+          <label className="min-w-0 text-sm font-medium text-ink">
+            <span className="flex justify-between gap-2">
+              One-line description{" "}
+              <span aria-hidden="true" className="font-mono text-xs font-normal text-ink-muted">
+                {description.length}/{placementLimits.description}
+              </span>
+            </span>
+            <input
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={placementLimits.description}
+              placeholder="What can someone do with it?"
+              className="mt-1.5 min-h-11 w-full rounded-md border border-border bg-surface px-3 text-base font-normal focus-visible:ring-2 focus-visible:ring-accent"
+            />
+          </label>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <figure className="overflow-hidden rounded-xl border border-border bg-background">
+          <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+            heyclau.de/mcp
+          </figcaption>
+          <div className="space-y-3 p-4">
+            <div className="font-display text-lg font-semibold text-ink">Claude MCP Servers</div>
+            <div className="flex flex-col items-start gap-3 rounded-xl border border-ink/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="eyebrow text-ink-muted">Sponsored</p>
+                <p className="mt-1 font-display text-base font-semibold text-ink">
+                  <bdi>{product}</bdi>
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  <bdi>{line || "One line on what it does for people building with Claude."}</bdi>
+                </p>
+              </div>
+              <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-ink px-3 text-xs font-medium text-background">
+                Visit sponsor ↗
+              </span>
+            </div>
+            {[0, 1].map((row) => (
+              <div key={row} className="rounded-xl border border-border bg-surface p-4 opacity-60">
+                <div className="h-3 w-40 max-w-full rounded bg-surface-2" />
+                <div className="mt-2 h-2.5 w-64 max-w-full rounded bg-surface-2" />
+              </div>
+            ))}
+            <p className="text-[11px] text-ink-subtle">Organic results follow, ranked as usual.</p>
+          </div>
+        </figure>
+        <figure className="overflow-hidden rounded-xl border border-border bg-background">
+          <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] break-all text-ink-subtle">
+            github.com/JSONbored/awesome-claude
+          </figcaption>
+          <div className="space-y-2 p-4 font-mono text-[11px] leading-5 text-ink-muted">
+            <div className="font-sans text-base font-semibold text-ink">Awesome Claude</div>
+            <div className="rounded-md border-l-2 border-ink/40 bg-surface px-3 py-2">
+              <span className="font-semibold text-ink">Sponsored:</span> <bdi>{product}</bdi> —{" "}
+              <bdi>{line || "one line on what it does."}</bdi>
+            </div>
+            <div className="h-2.5 w-48 max-w-full rounded bg-surface-2" />
+            <div className="h-2.5 w-56 max-w-full rounded bg-surface-2" />
+          </div>
+        </figure>
+        <figure className="overflow-hidden rounded-xl border border-border bg-background">
+          <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+            Weekly Brief · email and archive
+          </figcaption>
+          <div className="space-y-3 p-4">
+            <div className="font-display text-lg font-semibold text-ink">
+              HeyClaude Weekly Brief
+            </div>
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="eyebrow text-ink-muted">Sponsored</p>
-              <p className="mt-1 font-display text-base font-semibold text-ink">
-                Your developer tool
+              <p className="mt-1 text-sm text-ink">
+                <strong>
+                  <bdi>{product}</bdi>
+                </strong>{" "}
+                ·{" "}
+                <bdi>
+                  {line || "A short example of the task your product helps a team complete."}
+                </bdi>
               </p>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                One line on what it does for people building with Claude.
-              </p>
+              <span className="mt-2 block text-xs text-ink-muted">Visit sponsor ↗</span>
             </div>
-            <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-ink px-3 text-xs font-medium text-background">
-              Visit sponsor ↗
-            </span>
+            <p className="text-xs text-ink-muted">Included in issues sent during the campaign.</p>
           </div>
-          {[0, 1].map((row) => (
-            <div key={row} className="rounded-xl border border-border bg-surface p-4 opacity-60">
-              <div className="h-3 w-40 max-w-full rounded bg-surface-2" />
-              <div className="mt-2 h-2.5 w-64 max-w-full rounded bg-surface-2" />
+        </figure>
+        <figure className="overflow-hidden rounded-xl border border-border bg-background">
+          <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+            MCP entry · listed tools only
+          </figcaption>
+          <div className="p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <strong className="min-w-0 font-display text-lg text-ink">
+                <bdi>{product}</bdi>
+              </strong>
+              <span className="rounded-md border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] uppercase text-ink">
+                Sponsored
+              </span>
             </div>
-          ))}
-          <p className="text-[11px] text-ink-subtle">Organic results follow, ranked as usual.</p>
-        </div>
-      </figure>
-      <figure className="overflow-hidden rounded-xl border border-border bg-background">
-        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] break-all text-ink-subtle">
-          github.com/JSONbored/awesome-claude
-        </figcaption>
-        <div className="space-y-2 p-4 font-mono text-[11px] leading-5 text-ink-muted">
-          <div className="font-sans text-base font-semibold text-ink">Awesome Claude</div>
-          <div className="rounded-md border-l-2 border-ink/40 bg-surface px-3 py-2">
-            <span className="font-semibold text-ink">Sponsored:</span> Your developer tool — one
-            line on what it does.
-          </div>
-          <div className="h-2.5 w-48 max-w-full rounded bg-surface-2" />
-          <div className="h-2.5 w-56 max-w-full rounded bg-surface-2" />
-        </div>
-      </figure>
-      <figure className="overflow-hidden rounded-xl border border-border bg-background">
-        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
-          Weekly Brief · email and archive
-        </figcaption>
-        <div className="space-y-3 p-4">
-          <div className="font-display text-lg font-semibold text-ink">HeyClaude Weekly Brief</div>
-          <div className="rounded-lg border border-border bg-surface p-3">
-            <p className="eyebrow text-ink-muted">Sponsored</p>
-            <p className="mt-1 text-sm text-ink">
-              <strong>Your developer tool</strong> · A short example of the task your product helps
-              a team complete.
+            <p className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm text-ink-muted">
+              Paid placement. It does not change ranking or review.
             </p>
-            <span className="mt-2 block text-xs text-ink-muted">Visit sponsor ↗</span>
+            <p className="mt-3 text-xs text-ink-muted">
+              Only on the matching listing, after independent review.
+            </p>
           </div>
-          <p className="text-xs text-ink-muted">Included in issues sent during the campaign.</p>
+        </figure>
+      </div>
+      {draft && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onUse(draft)}
+            className="min-h-11 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
+          >
+            Add copy to inquiry
+          </button>
+          <span className="text-xs text-ink-muted">Review and edit your notes before sending.</span>
         </div>
-      </figure>
-      <figure className="overflow-hidden rounded-xl border border-border bg-background">
-        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
-          MCP entry · listed tools only
-        </figcaption>
-        <div className="p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <strong className="font-display text-lg text-ink">Your developer tool</strong>
-            <span className="rounded-md border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] uppercase text-ink">
-              Sponsored
-            </span>
-          </div>
-          <p className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm text-ink-muted">
-            Paid placement. It does not change ranking or review.
-          </p>
-          <p className="mt-3 text-xs text-ink-muted">
-            Only on the matching listing, after independent review.
-          </p>
-        </div>
-      </figure>
-    </div>
+      )}
+    </>
   );
 }
 
 function AdvertisePage() {
+  const notes = useRef<HTMLTextAreaElement>(null);
+
+  function insertDraft(draft: string) {
+    const field = notes.current;
+    if (!field) return;
+    field.value = addPlacementDraft(field.value, draft);
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center" });
+  }
+
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -257,7 +348,7 @@ function AdvertisePage() {
           <li>A recap with measured views, tracked outbound clicks, and tagged GitHub visits.</li>
         </ul>
         <h3 className="mt-6 font-display text-lg font-semibold text-ink">Placement examples</h3>
-        <PlacementPreview />
+        <PlacementPreview onUse={insertDraft} />
         <details className="mt-4 rounded-lg border border-border bg-background p-4 text-sm">
           <summary className="cursor-pointer font-medium text-ink">
             What your campaign recap includes
@@ -365,6 +456,7 @@ function AdvertisePage() {
             <label className="block">
               <div className="eyebrow mb-1.5">What are you launching?</div>
               <textarea
+                ref={notes}
                 name="launch"
                 rows={4}
                 placeholder="Campaign goals, audience, timing, and any category fit notes."
