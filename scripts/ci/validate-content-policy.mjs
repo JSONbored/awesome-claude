@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import matter from "gray-matter";
 
@@ -1000,6 +1001,77 @@ function frontmatterChangedOutsideAllowedMetadata(
   return false;
 }
 
+// A correction to an existing source citation does not transfer credit.
+// Keep the original site, authors, installation and review fields intact.
+function isSourceCorrection(entry) {
+  const base = entry.baseFrontmatterData;
+  const current = entry.frontmatterData;
+  const next = current.documentationUrl;
+  if (
+    entry.status !== "modified" ||
+    typeof base.websiteUrl !== "string" ||
+    typeof base.documentationUrl !== "string" ||
+    !base.documentationUrl ||
+    typeof next !== "string" ||
+    next === base.documentationUrl
+  )
+    return false;
+
+  if (!URL.canParse(next) || !URL.canParse(base.websiteUrl)) return false;
+  const docs = new URL(next);
+  const site = new URL(base.websiteUrl);
+  const domain = (url) => url.hostname.replace(/^www\./, "");
+  if (
+    site.protocol !== "https:" ||
+    docs.protocol !== "https:" ||
+    docs.username ||
+    docs.password ||
+    docs.port ||
+    docs.search ||
+    docs.hash ||
+    domain(docs) !== domain(site) ||
+    isLikelyAffiliateUrl(next)
+  )
+    return false;
+
+  const expected = { ...base, documentationUrl: next };
+  if (
+    !Object.hasOwn(current, "repoUrl") &&
+    base.repoUrl === base.documentationUrl
+  )
+    delete expected.repoUrl;
+  if (Array.isArray(base.retrievalSources)) {
+    expected.retrievalSources = base.retrievalSources.map((link) =>
+      link === base.documentationUrl ? next : link,
+    );
+  }
+  if (!isDeepStrictEqual(current, expected)) return false;
+
+  const original = entry.baseContentBody.trim();
+  const updated = entry.contentBody.trim();
+  if (original === updated) return true;
+  // Only an existing final citation section can change. New links must
+  // match the reviewed docs URL. Leave setup instructions outside it.
+  const heading = "\n## Source Verification Notes\n";
+  const [before, notes, ...extra] = original.split(heading);
+  if (!notes || extra.length || !updated.startsWith(before + heading))
+    return false;
+  const amended = updated.slice(before.length + heading.length);
+  if (
+    !amended.trim() ||
+    /^(?:\s*#|\s*\x60{3}|\s*~{3})/m.test(notes + "\n" + amended)
+  )
+    return false;
+  const originalLines = new Set(notes.split("\n"));
+  return amended.split("\n").every((line) => {
+    if (originalLines.has(line)) return true;
+    if (/[<>\[\]{}]/.test(line)) return false;
+    return (line.match(/https?:\/\/[^\s]+/gi) ?? []).every(
+      (url) => url.replace(/[.,]$/, "") === next,
+    );
+  });
+}
+
 function existingEntryHasOnlyMetadataUpdates(entry) {
   if (
     frontmatterChangedOutsideAllowedMetadata(
@@ -1429,7 +1501,10 @@ function validatePrProvenance(report, entries, prAuthor, sourceType) {
         continue;
       }
 
-      if (existingEntryHasOnlyMetadataUpdates(entry)) {
+      if (
+        existingEntryHasOnlyMetadataUpdates(entry) ||
+        isSourceCorrection(entry)
+      ) {
         continue;
       }
     }
