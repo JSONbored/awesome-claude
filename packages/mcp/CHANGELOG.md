@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.15.2](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.1...mcp-v0.15.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **directory:** apply referral criteria to listings and placements ([#6156](https://github.com/JSONbored/awesome-claude/issues/6156)) ([a0423c7](https://github.com/JSONbored/awesome-claude/commit/a0423c7496e3a262b9591e44d4a5462641e19271))
+
 ## [0.15.1](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.0...mcp-v0.15.1) (2026-12-15)
 
 
