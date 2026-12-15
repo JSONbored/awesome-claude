@@ -1,12 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { addPlacementDraft, placementDraft, placementLimits } from "@/lib/placement-preview";
 import { placementContact } from "@/lib/placement-contact";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CommercialDisclosure, CommercialLeadSuccess } from "@/components/commercial-disclosure";
-import { submitListingLead } from "@/lib/listing-lead-client";
+import {
+  LeadEmailFallback,
+  CommercialDisclosure,
+  CommercialLeadSuccess,
+} from "@/components/commercial-disclosure";
 import { trackEvent } from "@/lib/analytics";
 import {
   advertisePageEgressAnalyticsData,
@@ -229,6 +233,7 @@ function AdvertisePage() {
   }
 
   const [done, setDone] = useState(false);
+  const hydrated = useHydrated();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -262,8 +267,8 @@ function AdvertisePage() {
           .join("\n\n"),
       });
       setDone(true);
-    } catch {
-      setError("Sponsorship interest could not be submitted. Check required fields and try again.");
+    } catch (cause) {
+      setError(listingLeadError(cause));
     } finally {
       setSubmitting(false);
     }
@@ -415,6 +420,8 @@ function AdvertisePage() {
 
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <form
+          method="post"
+          aria-busy={!hydrated || submitting}
           id="sponsorship-form"
           onSubmit={submitLead}
           className="scroll-mt-24 rounded-xl border border-border bg-surface p-6"
@@ -465,7 +472,7 @@ function AdvertisePage() {
             </label>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={!hydrated || submitting}
               className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
             >
               {submitting ? "Sending…" : "Request a sponsorship"}
@@ -473,6 +480,7 @@ function AdvertisePage() {
             {error && (
               <Alert variant="destructive">
                 <AlertDescription>{error}</AlertDescription>
+                <LeadEmailFallback topic="sponsorship" />
               </Alert>
             )}
           </div>

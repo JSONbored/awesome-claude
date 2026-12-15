@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CommercialDisclosure } from "@/components/commercial-disclosure";
+import { LeadEmailFallback, CommercialDisclosure } from "@/components/commercial-disclosure";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -62,6 +63,7 @@ function PostJobPage() {
   const [tier, setTier] = useState<ListingOption>("free");
   const { tier: requestedTier } = Route.useSearch();
   const [done, setDone] = useState(false);
+  const hydrated = useHydrated();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -90,25 +92,20 @@ function PostJobPage() {
     ].join("\n");
 
     try {
-      const response = await fetch("/api/listing-leads", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          kind: "job",
-          tierInterest: tier,
-          contactName: company,
-          contactEmail: email,
-          companyName: company,
-          listingTitle: title,
-          websiteUrl: companyUrl,
-          applyUrl,
-          message,
-        }),
+      await submitListingLead({
+        kind: "job",
+        tierInterest: tier,
+        contactName: company,
+        contactEmail: email,
+        companyName: company,
+        listingTitle: title,
+        websiteUrl: companyUrl,
+        applyUrl,
+        message,
       });
-      if (!response.ok) throw new Error(`Lead intake returned ${response.status}`);
       setDone(true);
-    } catch {
-      setError("Job listing could not be submitted. Check required fields and try again.");
+    } catch (cause) {
+      setError(listingLeadError(cause));
     } finally {
       setSubmitting(false);
     }
@@ -156,6 +153,7 @@ function PostJobPage() {
             key={t.id}
             type="button"
             aria-pressed={tier === t.id}
+            disabled={!hydrated || submitting}
             onClick={() => {
               setTier(t.id);
               trackEvent(
@@ -198,6 +196,8 @@ function PostJobPage() {
       )}
 
       <form
+        method="post"
+        aria-busy={!hydrated || submitting}
         onSubmit={submitJob}
         className="mt-8 space-y-4 rounded-xl border border-border bg-surface p-6"
       >
@@ -222,7 +222,7 @@ function PostJobPage() {
           type="email"
           required
         />
-        <div className="flex items-center justify-between border-t border-border pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div className="text-xs text-ink-muted">
             Selected listing:{" "}
             <span className="font-medium text-ink">
@@ -231,7 +231,7 @@ function PostJobPage() {
           </div>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={!hydrated || submitting}
             className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
           >
             {submitting ? "Submitting…" : "Submit for review"}
@@ -240,6 +240,7 @@ function PostJobPage() {
         {error && (
           <Alert variant="destructive">
             <AlertDescription>{error}</AlertDescription>
+            <LeadEmailFallback topic="jobs" />
           </Alert>
         )}
       </form>

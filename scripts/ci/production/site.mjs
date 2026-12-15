@@ -234,6 +234,36 @@ try {
     await p.evaluate(() => navigator.clipboard.readText()),
     "sponsors@heyclau.de",
   );
+  // Keep the write blocked even when testing failure and recovery.
+  let intercepted = 0;
+  await p.route(site + "/api/listing-leads", (route) => {
+    intercepted++;
+    return route.fulfill({ status: 503, json: { ok: false } });
+  });
+  const inquiry = p.locator("#sponsorship-form");
+  await inquiry.locator('[name="contactName"]').fill("Example");
+  await inquiry.locator('[name="company"]').fill("Sample product");
+  await inquiry.locator('[name="email"]').fill("sample@example.com");
+  const website = inquiry.locator('[name="website"]');
+  await website.fill("http://example.org");
+  const request = inquiry.getByRole("button", {
+    name: "Request a sponsorship",
+  });
+  await request.click();
+  await inquiry.getByText(/Use a public HTTPS link/).waitFor();
+  assert.equal(intercepted, 0);
+  await website.fill("https://example.org");
+  await request.click();
+  await inquiry.getByText(/couldn’t confirm receipt/).waitFor();
+  assert.equal(intercepted, 1);
+  assert.match(await notes.inputValue(), /Keep existing notes/);
+  assert.equal(
+    await inquiry.getByRole("alert").getByRole("link").getAttribute("href"),
+    "mailto:sponsors@heyclau.de",
+  );
+  console.log(
+    "Inquiry validation and recovery passed with submission intercepted",
+  );
   await open("/submit");
   await size(375);
   const form = p

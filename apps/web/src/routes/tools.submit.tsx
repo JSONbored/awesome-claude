@@ -1,14 +1,14 @@
+import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
 import { toolListingTierInterest } from "@/lib/tool-listing-tier-lib";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CommercialDisclosure } from "@/components/commercial-disclosure";
+import { LeadEmailFallback, CommercialDisclosure } from "@/components/commercial-disclosure";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { trackEvent } from "@/lib/analytics";
 import { absoluteUrl } from "@/lib/seo";
-import { submitListingLead } from "@/lib/listing-lead-client";
 import {
   toolsSubmitAdvertiseAnalyticsData,
   toolsSubmitAdvertiseAnalyticsEvent,
@@ -138,6 +138,7 @@ function SubmitTool() {
 function CommercialToolListingForm() {
   const [paidInterest, setPaidInterest] = useState(false);
   const [done, setDone] = useState(false);
+  const hydrated = useHydrated();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -164,10 +165,8 @@ function CommercialToolListingForm() {
         message: String(form.get("notes") ?? "").trim(),
       });
       setDone(true);
-    } catch {
-      setError(
-        "Tool listing interest could not be submitted. Check required fields and try again.",
-      );
+    } catch (cause) {
+      setError(listingLeadError(cause));
     } finally {
       setSubmitting(false);
     }
@@ -187,7 +186,12 @@ function CommercialToolListingForm() {
           Interest received — we'll review fit and reply within two business days.
         </p>
       ) : (
-        <form onSubmit={onSubmit} className="mt-4 space-y-4">
+        <form
+          method="post"
+          aria-busy={!hydrated || submitting}
+          onSubmit={onSubmit}
+          className="mt-4 space-y-4"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field name="contactName" label="Your name" required />
             <Field name="company" label="Company" required />
@@ -207,6 +211,7 @@ function CommercialToolListingForm() {
             <div className="eyebrow mb-1.5">Placement interest</div>
             <select
               name="tierInterest"
+              disabled={!hydrated || submitting}
               defaultValue="free"
               onChange={(event) =>
                 setPaidInterest(toolListingTierInterest(event.target.value) !== "free")
@@ -222,7 +227,7 @@ function CommercialToolListingForm() {
           <TextArea name="notes" label="What should maintainers know?" rows={4} />
           <button
             type="submit"
-            disabled={submitting}
+            disabled={!hydrated || submitting}
             className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
           >
             {submitting ? "Sending…" : "Submit listing interest"}
@@ -230,6 +235,7 @@ function CommercialToolListingForm() {
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
+              <LeadEmailFallback topic={paidInterest ? "sponsorship" : "general"} />
             </Alert>
           )}
         </form>
@@ -240,6 +246,7 @@ function CommercialToolListingForm() {
 
 function PaidReviewInterestForm() {
   const [done, setDone] = useState(false);
+  const hydrated = useHydrated();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -269,8 +276,8 @@ function PaidReviewInterestForm() {
           .join("\n\n"),
       });
       setDone(true);
-    } catch {
-      setError("Review interest could not be submitted. Check required fields and try again.");
+    } catch (cause) {
+      setError(listingLeadError(cause));
     } finally {
       setSubmitting(false);
     }
@@ -291,7 +298,12 @@ function PaidReviewInterestForm() {
           Review interest received — maintainers will confirm scope before any paid step.
         </p>
       ) : (
-        <form onSubmit={onSubmit} className="mt-4 space-y-4">
+        <form
+          method="post"
+          aria-busy={!hydrated || submitting}
+          onSubmit={onSubmit}
+          className="mt-4 space-y-4"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field name="contactName" label="Your name" required />
             <Field name="company" label="Company or project" required />
@@ -320,7 +332,7 @@ function PaidReviewInterestForm() {
           />
           <button
             type="submit"
-            disabled={submitting}
+            disabled={!hydrated || submitting}
             className="inline-flex h-10 items-center rounded-md border border-border bg-background px-4 text-sm font-medium text-ink hover:bg-surface-2 disabled:opacity-50"
           >
             {submitting ? "Sending…" : "Submit review interest"}
@@ -328,6 +340,7 @@ function PaidReviewInterestForm() {
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
+              <LeadEmailFallback topic="general" />
             </Alert>
           )}
         </form>
