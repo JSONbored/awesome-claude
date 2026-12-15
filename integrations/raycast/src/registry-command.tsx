@@ -1,10 +1,10 @@
+import { previewTitle, entryOverview } from "./preview";
 import { InstallActions } from "./install-actions";
 import {
   Action,
   ActionPanel,
   Cache,
   Clipboard,
-  Color,
   Icon,
   Keyboard,
   List,
@@ -51,6 +51,7 @@ import {
 import { markdownLink, withRaycastUtm } from "./links";
 import {
   entryDetailMetadata,
+  resourceAccessories,
   raycastEntryIcon,
   categoryIcon,
   useListLayout,
@@ -132,48 +133,6 @@ async function loadFavorites() {
 
 async function persistFavorites(favorites: Set<string>) {
   await LocalStorage.setItem(FAVORITES_KEY, serializeFavoriteKeys(favorites));
-}
-
-function metadataAccessories(entry: RaycastEntry, isFavorite: boolean) {
-  const accessories: List.Item.Accessory[] = [];
-
-  if (isFavorite) {
-    accessories.push({
-      icon: { source: Icon.Star, tintColor: Color.Yellow },
-      tooltip: "Favorite",
-    });
-  }
-  if (entry.downloadTrust === "first-party") {
-    accessories.push({
-      icon: { source: Icon.CheckCircle, tintColor: Color.Green },
-      tooltip: "First-party package",
-    });
-  }
-  if (entry.installable || entry.hasConfigSnippet || entry.hasInstallCommand) {
-    accessories.push({
-      icon: { source: Icon.Download, tintColor: Color.Blue },
-      tooltip: "Installable — has an install command or config snippet",
-    });
-  }
-  if (entry.trustSignals?.sourceStatus === "available" || entry.repoUrl) {
-    accessories.push({
-      icon: { source: Icon.Shield, tintColor: Color.Green },
-      tooltip: "Source-backed",
-    });
-  }
-  if (
-    entry.trustSignals?.hasSafetyNotes ||
-    entry.trustSignals?.hasPrivacyNotes ||
-    entry.safetyNotes?.length ||
-    entry.privacyNotes?.length
-  ) {
-    accessories.push({
-      icon: { source: Icon.ExclamationMark, tintColor: Color.Orange },
-      tooltip: "Has safety / privacy notes — review before installing",
-    });
-  }
-
-  return accessories;
 }
 
 function fixedCategoryOptions(category: string) {
@@ -312,7 +271,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
     const paging = useRef<AbortController | null>(null);
     const { details, toggle } = useListLayout();
     const [configuredFeed] = useState(getConfiguredFeed);
-    const [{ entries, generatedAt }, setFeed] = useState(() =>
+    const [{ entries }, setFeed] = useState(() =>
       loadCachedFeed(configuredFeed.feedUrl),
     );
     const [isLoading, setIsLoading] = useState(entries.length === 0);
@@ -829,6 +788,11 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                 {group.items.map((option) => (
                   <List.Dropdown.Item
                     key={option.value}
+                    icon={
+                      group.title === "Filters" || group.title === "Library"
+                        ? undefined
+                        : categoryIcon(option.value)
+                    }
                     value={option.value}
                     title={option.title}
                   />
@@ -870,9 +834,10 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                 <List.Item
                   id={entryKey(entry)}
                   key={entryKey(entry)}
-                  title={entry.title}
+                  title={{ value: previewTitle(entry), tooltip: entry.title }}
                   subtitle={details ? undefined : categoryLabel(entry.category)}
                   keywords={[
+                    entry.title,
                     entry.category,
                     categoryLabel(entry.category),
                     entry.brandName || "",
@@ -882,13 +847,13 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                   ].filter(Boolean)}
                   icon={raycastEntryIcon(entry, configuredFeed.feedUrl)}
                   accessories={
-                    details ? undefined : metadataAccessories(entry, isFavorite)
+                    details ? undefined : resourceAccessories(entry, isFavorite)
                   }
                   detail={
                     details && (
                       <List.Item.Detail
-                        markdown={entry.detailMarkdown}
-                        metadata={entryDetailMetadata(entry, generatedAt)}
+                        markdown={entryOverview(entry)}
+                        metadata={entryDetailMetadata(entry, isFavorite)}
                       />
                     )
                   }
@@ -966,7 +931,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                           />
                         ) : null}
                       </ActionPanel.Section>
-                      <ActionPanel.Section title="Share">
+                      <ActionPanel.Submenu title="Share…" icon={Icon.Link}>
                         <Action.CopyToClipboard
                           title="Copy Canonical URL"
                           content={entry.webUrl}
@@ -994,8 +959,8 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                             onCopy={() => void visitItem(entry)}
                           />
                         ) : null}
-                      </ActionPanel.Section>
-                      <ActionPanel.Section title="Create">
+                      </ActionPanel.Submenu>
+                      <ActionPanel.Submenu title="Create…" icon={Icon.Plus}>
                         <Action.CreateQuicklink
                           title="Create Entry Quicklink"
                           quicklink={{
@@ -1031,7 +996,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                             onVisit={() => visitItem(entry)}
                           />
                         ) : null}
-                      </ActionPanel.Section>
+                      </ActionPanel.Submenu>
                       <ActionPanel.Section title="Save">
                         {toggle}
                         <Action
@@ -1048,7 +1013,10 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                           onAction={() => void resetRanking(entry)}
                         />
                       </ActionPanel.Section>
-                      <ActionPanel.Section title="Contribute">
+                      <ActionPanel.Submenu
+                        title="Contribute…"
+                        icon={Icon.Pencil}
+                      >
                         <Action.OpenInBrowser
                           title="Submit Similar Entry"
                           url={buildContributeEntryUrl({
@@ -1072,7 +1040,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
                           )}
                           icon={Icon.Person}
                         />
-                      </ActionPanel.Section>
+                      </ActionPanel.Submenu>
                       <ActionPanel.Section title="Refresh">
                         {isCurrentServerSearch &&
                         serverSearch.nextOffset !== null ? (

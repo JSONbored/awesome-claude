@@ -1,10 +1,10 @@
+import { previewTitle, entryOverview } from "./preview";
 import { InstallActions } from "./install-actions";
 import {
   Action,
   ActionPanel,
   Cache,
   Clipboard,
-  Color,
   Icon,
   Keyboard,
   List,
@@ -51,6 +51,7 @@ import {
 import { markdownLink, withRaycastUtm } from "./links";
 import {
   entryDetailMetadata,
+  resourceAccessories,
   raycastEntryIcon,
   useListLayout,
 } from "./raycast-ui";
@@ -131,34 +132,6 @@ function reasonLabel(value: string) {
     .join(" ");
 }
 
-function discoveryBadge(entry: RaycastDiscoveryEntry) {
-  if (typeof entry.discovery.score === "number") {
-    return `Score ${Math.round(entry.discovery.score)}`;
-  }
-  return updateKindLabel(entry.discovery.updateKind);
-}
-
-function discoveryAccessories(
-  entry: RaycastDiscoveryEntry,
-  isFavorite: boolean,
-): List.Item.Accessory[] {
-  const accessories: List.Item.Accessory[] = [];
-
-  if (isFavorite) {
-    accessories.push({
-      icon: { source: Icon.Star, tintColor: Color.Yellow },
-    });
-  }
-  accessories.push({ text: discoveryBadge(entry) });
-  if (entry.downloadTrust === "first-party") {
-    accessories.push({
-      icon: { source: Icon.CheckCircle, tintColor: Color.Green },
-    });
-  }
-
-  return accessories;
-}
-
 function buildDiscoverySummary(entry: RaycastDiscoveryEntry) {
   const reasons = entry.discovery.reasons.map(reasonLabel).join(", ");
   return [
@@ -168,20 +141,6 @@ function buildDiscoverySummary(entry: RaycastDiscoveryEntry) {
   ]
     .filter(Boolean)
     .join("\n");
-}
-
-function discoveryMarkdown(entry: RaycastDiscoveryEntry, kind: string) {
-  const lines = [
-    kind === "trending" ? "## Trending signal" : "## Recent update",
-    `- ${discoveryBadge(entry)}`,
-    entry.discovery.updatedAt ? `- Updated: ${entry.discovery.updatedAt}` : "",
-    entry.discovery.reasons.length
-      ? `- Reasons: ${entry.discovery.reasons.map(reasonLabel).join(", ")}`
-      : "",
-    "",
-    entry.detailMarkdown,
-  ];
-  return lines.filter((line) => line !== "").join("\n");
 }
 
 function favoriteFilterOptions(entries: RaycastDiscoveryEntry[]) {
@@ -200,7 +159,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
     );
     const { entries } = feed;
     const references = discovery.entries;
-    const generatedAt = discovery.generatedAt || feed.generatedAt;
+
     const [isLoading, setIsLoading] = useState(
       entries.length === 0 || references.length === 0,
     );
@@ -420,9 +379,10 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
           return (
             <List.Item
               key={`${options.kind}:${entryKey(entry)}`}
-              title={entry.title}
+              title={{ value: previewTitle(entry), tooltip: entry.title }}
               subtitle={details ? undefined : categoryLabel(entry.category)}
               keywords={[
+                entry.title,
                 entry.category,
                 categoryLabel(entry.category),
                 entry.brandName || "",
@@ -433,13 +393,24 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
               ].filter(Boolean)}
               icon={raycastEntryIcon(entry, configuredFeed.feedUrl)}
               accessories={
-                details ? undefined : discoveryAccessories(entry, isFavorite)
+                details ? undefined : resourceAccessories(entry, isFavorite)
               }
               detail={
                 details && (
                   <List.Item.Detail
-                    markdown={discoveryMarkdown(entry, options.kind)}
-                    metadata={entryDetailMetadata(entry, generatedAt)}
+                    markdown={entryOverview(entry)}
+                    metadata={entryDetailMetadata(
+                      entry,
+                      isFavorite,
+                      options.kind === "trending"
+                        ? reasonLabel(entry.discovery.reasons[0] || "trending")
+                        : [
+                            updateKindLabel(entry.discovery.updateKind),
+                            entry.discovery.updatedAt?.slice(0, 10),
+                          ]
+                            .filter(Boolean)
+                            .join(" · "),
+                    )}
                   />
                 )
               }
@@ -498,7 +469,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                       />
                     ) : null}
                   </ActionPanel.Section>
-                  <ActionPanel.Section title="Share">
+                  <ActionPanel.Submenu title="Share…" icon={Icon.Link}>
                     <Action.CopyToClipboard
                       title="Copy Discovery Summary"
                       content={buildDiscoverySummary(entry)}
@@ -517,8 +488,8 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                         content={entry.brandDomain}
                       />
                     ) : null}
-                  </ActionPanel.Section>
-                  <ActionPanel.Section title="Create">
+                  </ActionPanel.Submenu>
+                  <ActionPanel.Submenu title="Create…" icon={Icon.Plus}>
                     <Action.CreateQuicklink
                       title="Create Entry Quicklink"
                       quicklink={{
@@ -541,7 +512,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                         feedUrl={configuredFeed.feedUrl}
                       />
                     ) : null}
-                  </ActionPanel.Section>
+                  </ActionPanel.Submenu>
                   <ActionPanel.Section title="Save">
                     {toggle}
                     <Action
@@ -551,7 +522,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                       onAction={() => void toggleFavorite(entry)}
                     />
                   </ActionPanel.Section>
-                  <ActionPanel.Section title="Contribute">
+                  <ActionPanel.Submenu title="Contribute…" icon={Icon.Pencil}>
                     <Action.OpenInBrowser
                       title="Submit Similar Entry"
                       url={buildContributeEntryUrl({
@@ -567,7 +538,7 @@ export function createDiscoveryCommand(options: DiscoveryCommandOptions) {
                       url={buildSuggestChangeUrl(entry)}
                       icon={Icon.Pencil}
                     />
-                  </ActionPanel.Section>
+                  </ActionPanel.Submenu>
                   <ActionPanel.Section title="Refresh">
                     <Action
                       title={`Refresh ${options.title}`}

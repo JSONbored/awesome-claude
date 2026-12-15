@@ -2883,3 +2883,62 @@ describe("Native resource review", () => {
     );
   });
 });
+
+import {
+  previewTitle,
+  previewText,
+  entryOverview,
+  previewApps,
+} from "../src/preview";
+describe("concise native previews", () => {
+  it("hides category boilerplate without changing the source", () => {
+    const entry = {
+      ...sampleEntry,
+      category: "commands",
+      title: "/test - Test Command for Claude Code",
+      description: "Run the test suite.",
+      tags: ["a", "b"],
+    };
+    assert.equal(previewTitle(entry), "/test");
+    assert.equal(entryOverview(entry), "## /test\n\nRun the test suite.");
+    assert.match(entry.title, /Claude Code/);
+    assert.equal(
+      previewTitle({
+        ...entry,
+        category: "mcp",
+        title: "Calendar MCP Server for Claude",
+      }),
+      "Calendar",
+    );
+  });
+  it("limits platform tags and gives native targets priority", () => {
+    assert.deepEqual(
+      previewApps({
+        ...sampleEntry,
+        mcpInstallTargets: ["claude-code", "codex"],
+        platformCompatibility: ["cli"],
+      }),
+      ["Claude Code", "Codex"],
+    );
+    assert.deepEqual(
+      previewApps({
+        ...sampleEntry,
+        mcpInstallTargets: [],
+        platformCompatibility: [
+          "Codex: native-skill",
+          "Codex",
+          "Cursor",
+          "Windsurf",
+          "CLI",
+        ],
+      }),
+      ["Codex", "Cursor", "Windsurf"],
+    );
+  });
+  it("keeps preview text bounded and escapes inline markup", () => {
+    const text = previewText("preview\n" + "word ".repeat(100));
+    assert.ok(text.length <= 190 && text.endsWith("…"));
+    assert.ok(!text.includes("\n"));
+    assert.ok(!previewText("![image](https://example.com)").includes("!["));
+  });
+});

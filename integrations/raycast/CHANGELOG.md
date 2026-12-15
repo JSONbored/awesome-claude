@@ -2,6 +2,7 @@
 
 ## [Native installs and discovery] - {PR_MERGE_DATE}
 
+- Scan shorter titles and previews, open the full role in Raycast and find sharing or contribution actions in submenus.
 - Choose your preferred app and configure paths for MCP and skill installation.
 - Review verified skill files before installing in Claude Code or Codex.
 - Preview compatible Claude Code agents, commands and rules. Hooks and statuslines require a project and explicit approval of the script and local settings.

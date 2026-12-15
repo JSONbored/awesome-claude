@@ -1,7 +1,9 @@
+import { jobOverview } from "./preview";
 import {
   Action,
   ActionPanel,
   Cache,
+  Detail,
   Clipboard,
   Color,
   Icon,
@@ -96,7 +98,7 @@ function jobAccessories(job: RaycastJob, isFavorite: boolean) {
 export default function Command() {
   const { details, toggle } = useListLayout();
   const configuredJobs = getConfiguredJobs();
-  const [{ entries: jobs, generatedAt }, setFeed] = useState(() =>
+  const [{ entries: jobs }, setFeed] = useState(() =>
     loadCachedJobs(configuredJobs.jobsUrl),
   );
   const [isLoading, setIsLoading] = useState(jobs.length === 0);
@@ -211,7 +213,7 @@ export default function Command() {
     >
       {rankedJobs.map((job) => {
         const isFavorite = favorites.has(jobKey(job));
-        const detailMarkdown = buildJobMarkdown(job);
+
         const webUrl = withRaycastUtm(job.webUrl, "job-detail");
         const postJobUrl = withRaycastUtm(
           buildPostJobUrl(configuredJobs.jobsUrl),
@@ -236,14 +238,38 @@ export default function Command() {
             detail={
               details && (
                 <List.Item.Detail
-                  markdown={detailMarkdown}
-                  metadata={jobDetailMetadata(job, generatedAt)}
+                  markdown={jobOverview(job)}
+                  metadata={jobDetailMetadata(job, isFavorite)}
                 />
               )
             }
             actions={
               <ActionPanel>
                 <ActionPanel.Section title="Use">
+                  <Action.Push
+                    title="View Full Role"
+                    icon={Icon.Document}
+                    target={
+                      <Detail
+                        navigationTitle={job.company}
+                        markdown={buildJobMarkdown(job)}
+                        actions={
+                          <ActionPanel>
+                            <Action.OpenInBrowser
+                              title="Apply on Employer Site"
+                              url={job.applyUrl}
+                              icon={Icon.ArrowRight}
+                              onOpen={() => void visitItem(job)}
+                            />
+                            <Action.CopyToClipboard
+                              title="Copy Role Summary"
+                              content={buildJobSummary(job)}
+                            />
+                          </ActionPanel>
+                        }
+                      />
+                    }
+                  />
                   <Action.OpenInBrowser
                     title="Apply on Employer Site"
                     url={job.applyUrl}
@@ -285,7 +311,7 @@ export default function Command() {
                     />
                   ) : null}
                 </ActionPanel.Section>
-                <ActionPanel.Section title="Share">
+                <ActionPanel.Submenu title="Share…" icon={Icon.Link}>
                   <Action.CopyToClipboard
                     title="Copy Job URL"
                     content={job.webUrl}
@@ -304,8 +330,8 @@ export default function Command() {
                     content={job.company}
                     onCopy={() => void visitItem(job)}
                   />
-                </ActionPanel.Section>
-                <ActionPanel.Section title="Create">
+                </ActionPanel.Submenu>
+                <ActionPanel.Submenu title="Create…" icon={Icon.Plus}>
                   <Action.CreateQuicklink
                     title="Create Job Quicklink"
                     quicklink={{
@@ -325,7 +351,7 @@ export default function Command() {
                       icon: Icon.Document,
                     }}
                   />
-                </ActionPanel.Section>
+                </ActionPanel.Submenu>
                 <ActionPanel.Section title="Save">
                   {toggle}
                   <Action
@@ -340,7 +366,7 @@ export default function Command() {
                     onAction={() => void resetRanking(job)}
                   />
                 </ActionPanel.Section>
-                <ActionPanel.Section title="Contribute">
+                <ActionPanel.Submenu title="Contribute…" icon={Icon.Pencil}>
                   <Action.OpenInBrowser
                     title="Post a Job"
                     url={postJobUrl}
@@ -354,7 +380,7 @@ export default function Command() {
                     )}
                     icon={Icon.Person}
                   />
-                </ActionPanel.Section>
+                </ActionPanel.Submenu>
                 <ActionPanel.Section title="Refresh">
                   <Action
                     title="Refresh Jobs"

@@ -55,7 +55,7 @@ Browsing needs no account. Review each destination and confirm before installing
 - **Skills** use verified HeyClaude packages. The extension checks SHA-256 and previews the Markdown files. The defaults are `~/.claude/skills` and `~/.agents/skills`. Existing skill folders are preserved.
 - **Agents, commands and rules** install compatible instructions into the selected project's `.claude` directory or your personal `~/.claude` folder. Rules can load automatically. Agents inherit the parent’s tools.
 - **Hooks and statuslines** require an existing project. Review the script and the proposed change to `.claude/settings.local.json`. Claude Code can run the script automatically with your permissions. Existing settings are backed up and existing statuslines are preserved.
-- **Read and Save Offline** previews an article and lets you save a Markdown copy. External packages and custom setups can require manual installation.
+- **Read Notes and Full Entry** previews an article and lets you save a Markdown copy. External packages and custom setups can require manual installation.
 
 Configuration updates use a local sidecar lock. The extension never runs copied install commands. Contribution actions open the submission page for your review.
 
