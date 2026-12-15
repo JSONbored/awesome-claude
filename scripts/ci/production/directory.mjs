@@ -1,4 +1,5 @@
 import { appendFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const origin = "https://heyclau.de";
@@ -117,19 +118,15 @@ async function read(url, kind) {
   return [200, await response.json()];
 }
 
-export async function readDetail(key, load = read) {
-  const url = origin + "/data/entries/" + key + ".json";
+async function readArtifact(url, load) {
   const failures = [];
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await delay(1000);
     try {
-      const [code, detail] = await load(url);
-      if (code !== 200) {
-        failures.push("HTTP " + code);
-        if (code < 500 && code !== 408) break;
-      } else if (key !== detail?.entry?.category + "/" + detail?.entry?.slug) {
-        failures.push("entry identity mismatch");
-        break;
-      } else return { entry: detail.entry, failures };
+      const [code, data] = await load(url);
+      if (code === 200) return { data, failures };
+      failures.push("HTTP " + code);
+      if (code < 500 && code !== 408) break;
     } catch (error) {
       failures.push(
         error instanceof SyntaxError
@@ -140,18 +137,41 @@ export async function readDetail(key, load = read) {
       );
     }
   }
+  return { data: undefined, failures };
+}
+
+export async function readDetail(key, load = read) {
+  const { data, failures } = await readArtifact(
+    origin + "/data/entries/" + key + ".json",
+    load,
+  );
+  if (data?.entry && key === data.entry.category + "/" + data.entry.slug)
+    return { entry: data.entry, failures };
+  if (data !== undefined) failures.push("entry identity mismatch");
   return { entry: null, failures };
+}
+
+export async function readIndex(load = read) {
+  const { data, failures } = await readArtifact(
+    origin + "/data/directory-index.json",
+    load,
+  );
+  if (
+    !Array.isArray(data?.entries) ||
+    !data.entries.length ||
+    data.entries.length !== data.count
+  ) {
+    if (data !== undefined) failures.push("incomplete index");
+    throw Error(
+      "Live directory unavailable or incomplete · " + failures.join(" then "),
+    );
+  }
+  return { index: data, failures };
 }
 
 async function main() {
   const today = new Date();
-  const [status, index] = await read(origin + "/data/directory-index.json");
-  if (
-    status !== 200 ||
-    !index?.entries?.length ||
-    index.entries.length !== index.count
-  )
-    throw Error("Live directory unavailable or incomplete");
+  const { index, failures: indexFailures } = await readIndex();
   const list = index.entries
     .map((e) => {
       if (!slug.test(e.category) || !slug.test(e.slug))
@@ -208,6 +228,9 @@ async function main() {
   const report = [
     "## Directory review · " + today.toISOString().slice(0, 10),
     "",
+    ...(indexFailures.length
+      ? ["Index recovered after " + indexFailures.join(" then ") + ".", ""]
+      : []),
     "Batch " +
       (page + 1) +
       " of " +
