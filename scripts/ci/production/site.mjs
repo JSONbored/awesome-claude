@@ -121,7 +121,35 @@ try {
     .getByRole("radio", { name: /MCP servers/i })
     .click();
   await p.waitForURL((u) => u.searchParams.get("category") === "mcp");
+  await open("/mcp");
+  const hub = p.getByRole("search", { name: "Search MCP Servers" });
+  await hub.getByRole("searchbox").fill("postgres");
+  await hub.getByRole("searchbox").press("Enter");
+  await p.waitForURL(
+    (u) =>
+      u.pathname === "/browse" &&
+      u.searchParams.get("category") === "mcp" &&
+      u.searchParams.get("q") === "postgres",
+  );
+  await p
+    .locator('a[href="/entry/mcp/postgres-mcp-pro"]:visible')
+    .first()
+    .waitFor();
   await open("/entry/mcp/github-mcp-server");
+  const summary = await p
+    .locator('meta[name="description"]')
+    .first()
+    .getAttribute("content");
+  assert(
+    summary &&
+      summary.includes("GitHub") &&
+      !/Discover tools|HeyClaude adds/.test(summary),
+  );
+  for (const tag of [
+    'meta[property="og:description"]',
+    'meta[name="twitter:description"]',
+  ])
+    assert.equal(await p.locator(tag).first().getAttribute("content"), summary);
   const nav = p.getByRole("navigation", { name: "Entry actions" });
   for (const width of [320, 375, 390, 430, 768]) {
     await size(width);
