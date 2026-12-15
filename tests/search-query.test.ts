@@ -1,4 +1,7 @@
-import { correctedQuery } from "../apps/web/src/lib/search-query-aliases-lib";
+import {
+  correctedQuery,
+  shorterQueries,
+} from "../apps/web/src/lib/search-query-aliases-lib";
 import {
   EXAMPLE_QUERIES,
   POPULAR_SEARCHES,
@@ -403,5 +406,43 @@ describe("discovery links", () => {
       "unknown",
     ])
       expect(correctedQuery(q)).toBeNull();
+  });
+});
+
+describe("shorter queries for empty results", () => {
+  it("keeps product terms and whole identifiers, longest phrases first", () => {
+    expect(shorterQueries(" Postgres  spreadsheet ")).toEqual([
+      "postgres",
+      "spreadsheet",
+    ]);
+    expect(shorterQueries("mcp server for github")).toEqual(["github"]);
+    expect(shorterQueries("figma calendar tools")).toEqual([
+      "figma calendar",
+      "figma",
+      "calendar",
+    ]);
+    expect(shorterQueries("vs-code C++ docs")).toEqual([
+      "vs-code c++",
+      "vs-code docs",
+      "c++ docs",
+      "vs-code",
+      "c++",
+      "docs",
+    ]);
+    expect(shorterQueries("github github")).toEqual(["github"]);
+  });
+  it("never offers a generic category as an alternative for a missing tool", () => {
+    expect(shorterQueries("zznonexistent mcp")).toEqual(["zznonexistent"]);
+    for (const q of [
+      "",
+      "one",
+      "claude mcp server",
+      "a b",
+      "a/b tools",
+      "one two three four five six seven",
+      "q ".repeat(60),
+    ])
+      expect(shorterQueries(q)).toEqual([]);
+    expect(shorterQueries("one two three four five six")).toHaveLength(6);
   });
 });
