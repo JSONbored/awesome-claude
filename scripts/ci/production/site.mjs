@@ -1,0 +1,178 @@
+import { strict as assert } from "node:assert";
+import { chromium } from "playwright-core";
+import {
+  EXAMPLE_QUERIES,
+  POPULAR_SEARCHES,
+} from "../../../apps/web/src/lib/home-discovery.ts";
+
+const site = "https://heyclau.de";
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  const ctx = await browser.newContext({
+    serviceWorkers: "block",
+    reducedMotion: "reduce",
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const allowedPosts = new Set([
+    "/api/votes/query",
+    "/api/community-signals/query",
+  ]);
+  await ctx.route("**/*", (route) => {
+    const request = route.request();
+    const u = new URL(request.url());
+    const read =
+      ["GET", "HEAD"].includes(request.method()) ||
+      (request.method() === "POST" && allowedPosts.has(u.pathname));
+    if (!read || u.origin !== site || u.pathname.startsWith("/u/"))
+      return route.abort();
+    return route.continue();
+  });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(15000);
+  const errors = [];
+  p.on("pageerror", (err) => errors.push(err.name));
+  async function open(path) {
+    assert.equal(new URL(path, site).origin, site);
+    const r = await p.goto(new URL(path, site).href, {
+      waitUntil: "load",
+      timeout: 35000,
+    });
+    assert.equal(r?.status(), 200, path);
+    await p.evaluate(() => document.fonts.ready);
+  }
+  async function size(width) {
+    await p.setViewportSize({ width, height: 860 });
+    await p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    );
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth),
+      width,
+      "Horizontal overflow on " + new URL(p.url()).pathname + " at " + width,
+    );
+  }
+  await open("/");
+  const searches = [];
+  for (const q of [...EXAMPLE_QUERIES, ...POPULAR_SEARCHES]) {
+    const href = await p
+      .getByRole("link", { name: q, exact: true })
+      .first()
+      .getAttribute("href");
+    assert.equal(new URL(href, site).pathname, "/browse");
+    assert.equal(new URL(href, site).searchParams.get("q"), q);
+    searches.push(href);
+  }
+  await size(375);
+  const field = p
+    .locator('input[placeholder="Search Claude workflows"]:visible')
+    .first();
+  await field.fill("postgres mcp");
+  await p.getByRole("listbox").first().waitFor();
+  await field.press("Escape");
+  for (const href of searches) {
+    await open(href);
+    await p.waitForFunction(
+      (q) =>
+        document.querySelector('input[aria-label="Search the directory"]')
+          ?.value === q,
+      new URL(href, site).searchParams.get("q"),
+    );
+    await p.locator('a[href^="/entry/"]:visible').first().waitFor();
+    assert.equal(await p.getByText(/No matches for/).count(), 0);
+  }
+  console.log("Homepage examples and navigation passed");
+  await open("/browse?q=postgrse%20mcp");
+  assert.equal(
+    await p
+      .locator('[aria-label="Trust signal quick filters"]:visible')
+      .count(),
+    1,
+  );
+  await p.getByRole("button", { name: /Try .*postgres mcp/ }).click();
+  await p.waitForURL((u) => u.searchParams.get("q") === "postgres mcp");
+  await p
+    .getByRole("radiogroup", { name: "Filter by category" })
+    .getByRole("radio", { name: /MCP servers/i })
+    .click();
+  await p.waitForURL((u) => u.searchParams.get("category") === "mcp");
+  await open("/entry/mcp/github-mcp-server");
+  const nav = p.getByRole("navigation", { name: "Entry actions" });
+  for (const width of [320, 375, 390, 430, 768]) {
+    await size(width);
+    await nav.waitFor();
+    assert(
+      await nav
+        .getByRole("button")
+        .evaluateAll(
+          (buttons) =>
+            buttons.length >= 2 &&
+            buttons.every(
+              (b) => b.scrollWidth <= b.clientWidth && b.clientHeight >= 42,
+            ),
+        ),
+    );
+  }
+  await nav.getByRole("button", { name: "More" }).press("Enter");
+  await p.getByRole("menuitem", { name: "Source", exact: true }).waitFor();
+  await p.keyboard.press("Escape");
+  await size(1440);
+  assert(!(await nav.isVisible()));
+  await p.getByRole("button", { name: "Share this resource" }).first().click();
+  await p.getByText("Preview README badge").click();
+  await p.locator("#badge button").first().click();
+  assert.match(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    /heyclau\.de\/badge\/mcp\/github-mcp-server\.svg/,
+  );
+  console.log("Filters, corrections, responsive actions and badge copy passed");
+  await open("/advertise");
+  assert.equal(await p.locator("figure").count(), 4);
+  await p.getByText("What your campaign recap includes").click();
+  await p.getByRole("button", { name: "Copy email" }).first().click();
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    "sponsors@heyclau.de",
+  );
+  await open("/submit");
+  await size(375);
+  const form = p
+    .locator("form")
+    .filter({ has: p.getByRole("button", { name: /MCP servers/i }) });
+  await form.getByRole("button", { name: /MCP servers/i }).click();
+  await form.getByRole("button", { name: "Continue", exact: true }).click();
+  await p.locator("#f-name").fill("Directory preview");
+  await p.waitForFunction(
+    () => document.querySelector("#f-slug")?.value === "directory-preview",
+  );
+  await open("/compare/database-mcp-servers");
+  assert.equal(
+    await p.locator('link[rel="canonical"]').first().getAttribute("href"),
+    site + "/compare/database-mcp-servers",
+  );
+  assert.equal(await p.locator("#database-access").count(), 1);
+  for (const [path, needle] of [
+    ["/sitemap.xml", "/compare/database-mcp-servers"],
+    ["/feed.xml", "<rss"],
+    ["/atom.xml", "<feed"],
+    ["/api/registry/search?q=postgres&category=mcp", "postgres-mcp-pro"],
+    ["/api/registry/entries/mcp/github-mcp-server", "github-mcp-server"],
+  ]) {
+    const r = await fetch(site + path, {
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
+    });
+    assert.equal(r.status, 200, path);
+    assert((await r.text()).includes(needle), path);
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "Sponsorship, submission UI, canonical, feeds and read-only APIs passed",
+  );
+} finally {
+  await browser.close();
+}

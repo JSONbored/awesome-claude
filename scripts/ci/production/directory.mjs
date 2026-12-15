@@ -1,0 +1,216 @@
+import { appendFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const origin = "https://heyclau.de";
+const slug = /^[a-z0-9][a-z0-9-]{0,149}$/;
+const dayMs = 86400000;
+
+// Parse hints only. Never run commands, resolve arbitrary hosts or follow redirects.
+export function targets(entry) {
+  const commands = String(entry.installCommand ?? "").slice(0, 2000);
+  let npm = commands.match(
+    /\bnpx\s+(?:(?:-y|--yes)\s+)?((?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*)(?:@[^\s]+)?(?=\s|$)/i,
+  )?.[1];
+  let pypi = commands.match(
+    /\buvx\s+(?:--python\s+[0-9.]+\s+)?(?:--from\s+)?([a-z0-9][a-z0-9._-]*)(?=[\s@=]|$)/i,
+  )?.[1];
+  let repo;
+  let docs;
+  for (const raw of [
+    entry.repoUrl,
+    entry.githubUrl,
+    entry.packageUrl,
+    entry.documentationUrl,
+    entry.websiteUrl,
+  ]) {
+    if (!raw) continue;
+    let u;
+    try {
+      u = new URL(raw);
+    } catch {
+      continue;
+    }
+    if (u.protocol !== "https:" || u.port || u.username || u.password) continue;
+    if (u.hostname === "github.com") {
+      const match = u.pathname.match(
+        /^\/([a-z0-9-]+\/[a-z0-9_][a-z0-9._-]*)(?:\/|$)/i,
+      );
+      if (match) repo ??= match[1].replace(/\.git$/i, "");
+    } else if (["www.npmjs.com", "npmjs.com"].includes(u.hostname)) {
+      npm ??= u.pathname.match(
+        /^\/package\/((?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*)(?:\/|$)/i,
+      )?.[1];
+    } else if (u.hostname === "pypi.org") {
+      pypi ??= u.pathname.match(
+        /^\/(?:project|pypi)\/([a-z0-9][a-z0-9._-]*)(?:\/|$)/i,
+      )?.[1];
+    } else if (
+      [
+        "modelcontextprotocol.io",
+        "code.claude.com",
+        "docs.anthropic.com",
+        "platform.claude.com",
+        "docs.github.com",
+      ].includes(u.hostname) &&
+      /^\/[a-z0-9/_-]+$/i.test(u.pathname)
+    ) {
+      docs ??= u.origin + u.pathname;
+    }
+  }
+  return [
+    repo && ["GitHub", "https://api.github.com/repos/" + repo],
+    npm && [
+      "npm",
+      "https://registry.npmjs.org/" + encodeURIComponent(npm) + "/latest",
+    ],
+    pypi && ["PyPI", "https://pypi.org/pypi/" + pypi + "/json"],
+    docs && ["Docs", docs],
+  ].filter(Boolean);
+}
+
+export function finding(kind, status, data, now = Date.now()) {
+  if (status === 404 || status === 410) return "missing";
+  if (status >= 300 && status < 400) return "redirect";
+  if (status !== 200) return "unavailable (" + status + ")";
+  if (data?.archived) return "archived";
+  if (data?.deprecated || data?.info?.yanked) return "deprecated or yanked";
+  const released = data?.urls?.[0]?.upload_time_iso_8601;
+  if (released && now - Date.parse(released) > 730 * dayMs)
+    return "release over two years old";
+  if (kind === "GitHub" && now - Date.parse(data?.pushed_at) > 730 * dayMs)
+    return "no pushes for two years";
+  return null;
+}
+
+export function reviewNotes(entry) {
+  const notes = [];
+  if (
+    ["mcp", "skills", "hooks", "commands", "statuslines"].includes(
+      entry.category,
+    ) &&
+    (!entry.safetyNotes?.length || !entry.privacyNotes?.length)
+  )
+    notes.push("check safety and privacy notes");
+  const copy = [
+    entry.description,
+    entry.cardDescription,
+    entry.seoDescription,
+  ].join(" ");
+  if (/\b(?:free|paid|pricing|credits|subscription|unlimited)\b/i.test(copy))
+    notes.push("verify plan and access claims");
+  if (/\b(?:read[- ]only|no writes|\d+ tools?|never stores)\b/i.test(copy))
+    notes.push("verify capability claims");
+  return notes;
+}
+
+async function read(url, kind) {
+  const response = await fetch(url, {
+    method: kind === "Docs" ? "HEAD" : "GET",
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: { "user-agent": "HeyClaude directory maintenance" },
+  });
+  if (response.status !== 200 || kind === "Docs") {
+    await response.body?.cancel();
+    return [response.status, null];
+  }
+  return [200, await response.json()];
+}
+
+async function main() {
+  const today = new Date();
+  const [status, index] = await read(origin + "/data/directory-index.json");
+  if (
+    status !== 200 ||
+    !index?.entries?.length ||
+    index.entries.length !== index.count
+  )
+    throw Error("Live directory unavailable or incomplete");
+  const list = index.entries
+    .map((e) => {
+      if (!slug.test(e.category) || !slug.test(e.slug))
+        throw Error("Unexpected entry path");
+      return e.category + "/" + e.slug;
+    })
+    .sort();
+  const batch = 32;
+  const pages = Math.ceil(list.length / batch);
+  const page = Math.floor(+today / dayMs) % pages;
+  const slice = list.slice(page * batch, (page + 1) * batch);
+  const rows = [];
+  let checked = 0,
+    unavailable = 0,
+    loaded = 0;
+  for (const key of slice) {
+    const flags = [];
+    try {
+      const [code, detail] = await read(
+        origin + "/data/entries/" + key + ".json",
+      );
+      if (
+        code !== 200 ||
+        key !== detail?.entry?.category + "/" + detail?.entry?.slug
+      )
+        throw Error("entry unavailable");
+      loaded++;
+      const entry = detail.entry;
+      flags.push(...reviewNotes(entry));
+      const checks = targets(entry);
+      if (!checks.length) flags.push("source needs manual verification");
+      for (const [kind, url] of checks) {
+        checked++;
+        try {
+          const [code, data] = await read(url, kind);
+          const result = finding(kind, code, data);
+          if (result) flags.push(kind + " " + result);
+          if ([403, 429].includes(code) || code >= 500) unavailable++;
+        } catch {
+          flags.push(kind + " check unavailable");
+          unavailable++;
+        }
+      }
+    } catch {
+      flags.push("detail unavailable or mismatched");
+    }
+    if (flags.length)
+      rows.push(
+        "- [" +
+          key +
+          "](" +
+          origin +
+          "/entry/" +
+          key +
+          ") — " +
+          flags.join(", "),
+      );
+  }
+  const report = [
+    "## Directory review · " + today.toISOString().slice(0, 10),
+    "",
+    "Batch " +
+      (page + 1) +
+      " of " +
+      pages +
+      ". Loaded " +
+      loaded +
+      " of " +
+      slice.length +
+      " entries, attempted " +
+      checked +
+      " source checks, " +
+      unavailable +
+      " unavailable.",
+    "",
+    "Review these signals manually. Registry checks cover latest releases. Other hosts and exact install pins need separate verification.",
+    "",
+    ...rows,
+    "",
+  ].join("\n");
+  console.log(report);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+  if (loaded !== slice.length || (checked > 0 && unavailable === checked))
+    throw Error("Incomplete directory report");
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  await main();

@@ -48,7 +48,7 @@ import { ResourceCardTrustHint } from "@/components/resource-card-trust-hint";
 import { cn } from "@/lib/utils";
 import { trackEvent, outboundHost } from "@/lib/analytics";
 
-import { formatCompact, timeAgo } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 const fmtNum = (n?: number) => formatCompact(n);
 
 function SourceRepoStars({ entry, compact = false }: { entry: Entry; compact?: boolean }) {
@@ -307,9 +307,12 @@ function ResourceCardInner({
               <EntryFacets entry={entry} density="card" />
               {entry.dateAdded && (
                 <div className="mt-auto">
-                  <span className="font-mono text-[10px] text-ink-subtle">
-                    Added {timeAgo(entry.dateAdded)}
-                  </span>
+                  <time
+                    dateTime={entry.dateAdded}
+                    className="font-mono text-[10px] text-ink-subtle"
+                  >
+                    Added {entry.dateAdded.slice(0, 10)}
+                  </time>
                 </div>
               )}
             </Link>

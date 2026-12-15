@@ -333,6 +333,7 @@
 
   /* Long-form prose */
   .prose-editorial {
+    overflow-wrap: anywhere;
     color: var(--ink-muted);
     line-height: 1.7;
     max-width: 68ch;
