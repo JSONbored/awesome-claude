@@ -216,7 +216,7 @@ function AdvertisePage() {
         </p>
         <p className="mt-2 text-sm text-ink-muted">
           Every placement ends on the agreed date. Sponsorship is labeled and has no effect on
-          editorial ranking or trust badges.
+          acceptance, organic ranking or trust badges.
         </p>
       </section>
 
@@ -245,7 +245,7 @@ function AdvertisePage() {
         <form onSubmit={submitLead} className="rounded-xl border border-border bg-surface p-6">
           <div className="eyebrow">Get in touch</div>
           <p className="mt-2 text-sm text-ink-muted">
-            Free directory submissions stay on{" "}
+            Submit a free or paid integration for editorial review at{" "}
             {(() => {
               const destination = advertisePageEgressDestination("submit");
               if (!destination) return "/submit";

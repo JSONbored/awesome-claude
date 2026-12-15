@@ -61,8 +61,8 @@ dynamic endpoints. Registry publishing is not exposed over the public API.
 - Website submissions do not accept or publish package uploads. Community
   ZIP/MCPB artifacts are review/quarantine material only; public downloads are
   maintainer-built artifacts after review.
-- PR creation and final review happen in the private Cloudflare submission gate
-  through GitHub App user auth, webhooks, Queues, Durable Objects, and D1/R2.
+- Contributors prepare a draft and open a single-entry GitHub pull request.
+  Maintainers review the exact revision and decide whether to merge it.
 - Cloudflare rate-limit bindings are configured for registry, dynamic, strict,
   and MCP routes. The public no-key MCP endpoint uses a dedicated
   `API_MCP_RATE_LIMIT` binding with a `60 requests/minute/IP` production cap.
@@ -72,9 +72,7 @@ dynamic endpoints. Registry publishing is not exposed over the public API.
   headers: CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`,
   `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`.
 - No public website endpoint may import content into the registry or publish
-  submissions directly. Content PR creation and direct merge decisions are
-  isolated in the private submission gate after public checks and private
-  maintainer review pass.
+  submissions directly.
 - Job lead intake is intentionally shallow. Paid job publication remains gated
   by the token-protected D1 admin flow, which requires enriched reviewed listing
   content before active paid rows can publish.

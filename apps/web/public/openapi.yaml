@@ -5794,9 +5794,8 @@ paths:
       summary: Preflight a content submission draft
       description:
         Runs read-only schema, duplicate, source, package, and safety/privacy checks before a
-        contributor opens a single-entry content PR through the private submission gate. This
-        endpoint never creates issues, labels, branches, pull requests, registry content, or package
-        artifacts.
+        contributor opens a single-entry content PR for maintainer review. This endpoint never
+        creates issues, labels, branches, pull requests, registry content, or package artifacts.
       requestBody:
         content:
           application/json:
@@ -5869,8 +5868,27 @@ paths:
                           reviewFlags:
                             type: array
                             items:
-                              type: string
-                              maxLength: 120
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  maxLength: 120
+                                severity:
+                                  type: string
+                                  enum:
+                                    - info
+                                    - low
+                                    - medium
+                                    - high
+                                    - critical
+                                summary:
+                                  type: string
+                                detail:
+                                  type: string
+                              required:
+                                - id
+                                - severity
+                                - summary
                             maxItems: 32
                           classificationWarnings:
                             type: array
@@ -6077,8 +6095,27 @@ paths:
                           reviewFlags:
                             type: array
                             items:
-                              type: string
-                              maxLength: 120
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  maxLength: 120
+                                severity:
+                                  type: string
+                                  enum:
+                                    - info
+                                    - low
+                                    - medium
+                                    - high
+                                    - critical
+                                summary:
+                                  type: string
+                                detail:
+                                  type: string
+                              required:
+                                - id
+                                - severity
+                                - summary
                             maxItems: 32
                           classificationWarnings:
                             type: array

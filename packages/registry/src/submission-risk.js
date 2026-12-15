@@ -686,6 +686,8 @@ const CAPABILITY_BUCKET_BY_FLAG = {
   community_local_download_request: "package_policy",
   community_archive_download: "package_policy",
   commercial_listing_route: "commercial_or_listing_route",
+  metered_relay_review: "commercial_or_listing_route",
+  referral_incentive_review: "commercial_or_listing_route",
   non_https_executable_source: "unsafe_install_or_secret",
   unsafe_install_pipeline: "unsafe_install_or_secret",
   mutable_script_install_source: "unsafe_install_or_secret",
@@ -1212,13 +1214,36 @@ function addContentRiskSignals(report, fields, text) {
   );
   const executableSourceUrls = collectUrls(installText);
 
+  // Referral incentives warrant a conversation about the underlying workflow.
+  // Never infer an editorial decline from a keyword or from safety notes.
+  if (
+    /\b(earn (?:cashback|cash back|commissions?|referral rewards?)|refer friends|referral (?:bonus|rewards?)|affiliate commissions?)\b/i.test(
+      [
+        fields.title,
+        fields.name,
+        fields.description,
+        fields.card_description,
+      ].join(" "),
+    )
+  ) {
+    addFlag(
+      report,
+      "high",
+      "referral_incentive_review",
+      "Verify the workflow works independently of referrals, commissions or cashback",
+      "Ask for a redacted example and direct links. Decline referral funnels.",
+    );
+  }
+
   if (looksLikeCommercialApiRelay(fields, text)) {
     addFlag(
       report,
       "high",
-      "commercial_listing_route",
-      "Commercial API relays, paid gateways, and pay-per-use proxy services belong in the tools/listing flow",
-      "Use the commercial listing route instead of the free content queue",
+      lower(fields.category) === TOOLS_CATEGORY
+        ? "commercial_listing_route"
+        : "metered_relay_review",
+      "Verify the gateway operator, billing, upstream data handling and working integration",
+      "Standalone gateways use the tools form. Review metered integrations on their merits.",
     );
   }
 
@@ -1448,7 +1473,7 @@ function addToolListingClassificationSignals(report, fields, text) {
       addClassificationWarning(
         report,
         "tools_category_routing",
-        "This looks like a hosted tool/app/service/product and should route to tools listing review",
+        "Check whether this describes a standalone app or placement request. Describe the integration workflow if applicable",
         `Use content/tools or ${TOOLS_LISTING_FLOW_URL}`,
       );
     }
@@ -1722,7 +1747,7 @@ export function directContentRequestChangesReasons(report = {}) {
     community_local_download_request:
       "Community PRs cannot request HeyClaude-hosted /downloads package URLs.",
     commercial_listing_route:
-      "Commercial API relays, paid gateways, and pay-per-use proxy services belong in the tools/listing flow.",
+      "Submit standalone gateways through the tools/app listing flow.",
     affiliate_referral_url:
       "Contributor content cannot include affiliate or referral URL parameters.",
     mutable_script_install_source:

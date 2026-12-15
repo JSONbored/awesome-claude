@@ -7,8 +7,6 @@ import {
   duplicateReasonLabels,
   findDuplicateCandidates,
   isSimilarSubmissionTitle,
-  isToolsRouteError,
-  looksLikeCommercialListing,
   missingNoteWarnings,
   normalizePreflightError,
   normalizePreflightText,
@@ -213,43 +211,10 @@ describe("submission preflight duplicate detection", () => {
 });
 
 describe("submission preflight routing helpers", () => {
-  it("detects commercial listings and tools-route validation errors", () => {
-    expect(
-      looksLikeCommercialListing({
-        name: "Hosted SaaS Platform",
-        description: "Enterprise pricing and sponsorship options.",
-      }),
-    ).toBe(true);
-    expect(looksLikeCommercialListing({})).toBe(false);
-    expect(
-      looksLikeCommercialListing({
-        name: "Open MCP Server",
-        description: "Runs locally without subscription tiers.",
-      }),
-    ).toBe(false);
-    expect(isToolsRouteError("Use the tools/app listing flow instead.")).toBe(
-      true,
-    );
-    expect(
-      isToolsRouteError("Use the tools/app lead form for paid listings."),
-    ).toBe(true);
-    expect(
-      isToolsRouteError(
-        "not merged from the free resource queue without maintainer approval",
-      ),
-    ).toBe(true);
-    expect(isToolsRouteError("change the category to tools")).toBe(true);
-    expect(isToolsRouteError("Missing required field: safety_notes")).toBe(
-      false,
-    );
-  });
-
-  it("builds validation, commercial, and privacy warnings", () => {
+  it("builds validation and privacy warnings", () => {
     const skipped = buildPreflightIssues({
       validationSkipped: true,
       validationErrors: ["Missing required field: slug"],
-      category: "prompts",
-      fields: {},
       duplicates: [],
     });
     expect(skipped.blockers.map((item) => item.code)).toEqual([
@@ -257,38 +222,9 @@ describe("submission preflight routing helpers", () => {
       "schema_invalid",
     ]);
 
-    const commercial = buildPreflightIssues({
-      validationSkipped: false,
-      validationErrors: [],
-      category: "mcp",
-      fields: {
-        name: "Paid SaaS Platform",
-        description: "Enterprise pricing and sponsorship options.",
-      },
-      duplicates: [],
-    });
-    expect(commercial.shouldRouteCommercial).toBe(true);
-    expect(commercial.blockers).toEqual([
-      expect.objectContaining({ code: "route_away" }),
-    ]);
-
-    const toolsCategory = buildPreflightIssues({
-      validationSkipped: false,
-      validationErrors: [],
-      category: "tools",
-      fields: {
-        name: "Paid SaaS Platform",
-        description: "Enterprise pricing and sponsorship options.",
-      },
-      duplicates: [],
-    });
-    expect(toolsCategory.shouldRouteCommercial).toBe(false);
-
     const privacy = buildPreflightIssues({
       validationSkipped: false,
       validationErrors: [],
-      category: "mcp",
-      fields: { name: "Demo MCP Server" },
       duplicates: [
         {
           key: "mcp:demo-server",
@@ -316,11 +252,9 @@ describe("submission preflight routing helpers", () => {
   });
 
   it("builds blockers and warnings from duplicate and source-review signals", () => {
-    const { blockers, warnings, shouldRouteCommercial } = buildPreflightIssues({
+    const { blockers, warnings } = buildPreflightIssues({
       validationSkipped: false,
       validationErrors: [],
-      category: "mcp",
-      fields: { name: "Demo MCP Server" },
       duplicates: [
         {
           key: "mcp:demo-server",
@@ -337,7 +271,6 @@ describe("submission preflight routing helpers", () => {
       missingSafetySummary: "Add safety notes.",
     });
 
-    expect(shouldRouteCommercial).toBe(false);
     expect(blockers).toEqual([
       expect.objectContaining({
         code: "duplicate_existing",
@@ -356,53 +289,35 @@ describe("submission preflight routing helpers", () => {
   it("routes commercial and high-risk submissions away from direct PR submit", () => {
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: true,
-        blockers: [],
+        toolListingRequired: true,
+        blockers: [{ code: "schema_invalid", message: "Use the tools form." }],
       }),
     ).toBe("route_away");
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: ["Use the tools/app listing flow."],
-        shouldRouteCommercial: false,
-        blockers: [],
-      }),
-    ).toBe("route_away");
-    expect(
-      resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: false,
         blockers: [{ code: "duplicate_existing", message: "duplicate" }],
       }),
     ).toBe("fix_required");
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: false,
         blockers: [],
         riskTier: "high",
       }),
     ).toBe("manual_review");
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: false,
         blockers: [],
         policyDecision: "maintainer_review",
       }),
     ).toBe("manual_review");
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: false,
         blockers: [],
         riskTier: "critical",
       }),
     ).toBe("manual_review");
     expect(
       resolvePreflightRouteSuggestion({
-        validationErrors: [],
-        shouldRouteCommercial: false,
         blockers: [],
       }),
     ).toBe("submit_pr");
@@ -541,8 +456,6 @@ describe("submission-preflight-lib coverage gaps", () => {
     const result = buildPreflightIssues({
       validationSkipped: false,
       validationErrors: [],
-      category: "mcp",
-      fields: {},
       duplicates: [],
       sourceGateStatus: "fail",
     });

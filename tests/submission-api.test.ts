@@ -488,7 +488,7 @@ describe("website submission preflight API", () => {
     expect(body.routeSuggestion).toBe("route_away");
     expect(body.valid).toBe(false);
     expect(body.schema.errors.join("\n")).toContain(
-      "not merged from the free resource queue without maintainer approval",
+      "Standalone tools require maintainer approval",
     );
   });
 
@@ -512,11 +512,18 @@ describe("website submission preflight API", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
+    const body = await response.json();
+    expect(body).toMatchObject({
       ok: true,
       valid: false,
       routeSuggestion: "manual_review",
+      warnings: expect.arrayContaining([
+        expect.objectContaining({ code: "financial_or_identity_sensitive" }),
+      ]),
     });
+    const { submissionPreflightResponseSchema } =
+      await import("@/lib/api/contracts");
+    expect(submissionPreflightResponseSchema.parse(body)).toEqual(body);
   });
 
   it("silently discards honeypot submissions without queueing anything", async () => {

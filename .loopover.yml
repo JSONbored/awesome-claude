@@ -88,13 +88,14 @@ settings:
 
 publicNotes:
   - Content is PR-first — submit one source-backed entry per PR under content/<category>/.
-  - Prefer free, source-backed, practical resources. Paid tools, commercial listings, jobs, and
-    sponsorships go through the website lead flows, not direct content PRs.
+  - Free and paid tools are eligible on merit, including paid integrations and financial tools.
+    Disclose access requirements, costs and risks. Sponsorships, claims and jobs use separate forms.
   - Do not hand-edit generated artifacts (apps/web/public/data, apps/web/src/generated, README.md);
     maintainers regenerate them.
   - Keep platform/code changes separate from individual content imports.
 
 maintainerNotes:
   - Maintainer notes are private triage context and must not appear on public GitHub comments.
-  - Final gate decisions live in the private submission gate; automation never auto-merges.
-  - Thin promo, paid-listing attempts, and affiliate-style submissions are routed away, not merged.
+  - Maintainers decide after reviewing the diff, source and evidence. Automation never auto-merges.
+  - Follow AGENTS.md and docs/submission-queue-ops.md. Ask about ambiguous cases and request
+    fixable changes. Decline proven referral, affiliate and cashback funnels or thin promotion.

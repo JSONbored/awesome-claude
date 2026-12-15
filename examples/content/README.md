@@ -24,7 +24,7 @@ pnpm build
 
 Important:
 
-- Prefer the public Submit page or GitHub issue forms for free resource submissions.
+- Use the public Submit page or a single-entry pull request for free and paid resources.
 - Use `SUBMISSION_EXAMPLES.md` to compare accepted, rejected, and rerouted submissions before opening an issue or PR.
 - Pull requests are welcome for advanced contributors, but generated PRs and direct PRs are still maintainer-reviewed before merge.
 - Tools, apps, services, sponsored placements, claims, and jobs use the website lead forms rather than content issue templates.

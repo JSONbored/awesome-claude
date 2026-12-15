@@ -8,6 +8,7 @@
  * The public surface (`submissions.js`) re-exports everything below so
  * existing MCP imports stay unchanged.
  */
+import { editorialPolicy } from "./editorial-policy.js";
 import {
   RESERVED_OWNERS,
   isPublicGitHubProfileUrl,
@@ -85,7 +86,7 @@ function isHttpsUrl(value) {
 }
 
 // Keep in sync with packages/registry/src/source-url-lib.js AFFILIATE_PARAMS so
-// submission.validate/review/prepare match the private submission gate.
+// submission.validate/review/prepare match registry validation.
 const TRACKING_QUERY_KEYS = new Set([
   "aff",
   "affiliate",
@@ -117,7 +118,7 @@ function isLikelyAffiliateUrl(value) {
     }
     // Path-based checks mirror packages/registry/src/source-url-lib.js's
     // hasAffiliatePath (#5637 / #5687). Keep in sync with that canonical
-    // detector so MCP submission.validate agrees with the private gate.
+    // detector so MCP submission.validate agrees with registry validation.
     const pathname = url.pathname;
     if (/\/(referral|affiliate|partners?)(?:\/|$)/i.test(pathname)) {
       return true;
@@ -493,8 +494,7 @@ export function buildSubmissionUrlsFromSpec(spec, args = {}) {
       warnings: validation.warnings,
       missingRequiredFields: validation.missingRequiredFields || [],
     },
-    reviewModel:
-      "PR-first: source-backed submissions are opened as single-entry PRs. Content-only PRs may be merged automatically after content validation, Superagent, and private maintainer-agent review pass.",
+    reviewModel: editorialPolicy.review,
     artifactPolicy:
       "Community ZIP/MCPB artifacts are review material only and are not published as HeyClaude-hosted downloads.",
   };
@@ -546,9 +546,9 @@ export function validateSubmissionDraftFromSpec(spec, args = {}) {
     nextSteps: validation.valid
       ? [
           "Check for duplicate registry entries.",
-          "Open the generated HeyClaude submit URL and continue with GitHub.",
-          "Source-backed, non-artifact submissions are reviewed through the private PR gate.",
-          "Eligible content PRs may be merged automatically after validation, Superagent, and private maintainer-agent review pass.",
+          "Use the draft to open one pull request on GitHub.",
+          editorialPolicy.standard,
+          editorialPolicy.review,
         ]
       : ["Fix validation errors before opening a public submission PR."],
     artifactPolicy:
@@ -737,10 +737,11 @@ export function prepareSubmissionDraftFromSpec(spec, args = {}) {
       "Verify source URLs, install commands, and copied content before maintainer approval.",
       "Add safety_notes/privacy_notes when a submission runs code, handles credentials, reads local data, writes externally, or uses background workers.",
       "Use source-backed or copyable-content submissions; do not request public /downloads hosting for community ZIPs.",
-      "Disclose paid, sponsored, affiliate, or commercial content separately from free community submissions.",
+      editorialPolicy.standard,
+      editorialPolicy.evidence,
+      editorialPolicy.sponsorship,
     ],
-    submissionPolicy:
-      "This tool prepares a PR-first submission draft only. Eligible content-only PRs may be merged automatically after content validation, Superagent, and private maintainer-agent review pass; platform, workflow, package, and generated-artifact changes are never auto-merged by this path.",
+    submissionPolicy: editorialPolicy.review,
     artifactPolicy:
       "Community ZIP/MCPB artifacts are quarantine/review material only. Maintainer-built packages are the only HeyClaude-hosted downloads.",
   };
@@ -789,12 +790,13 @@ export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
       "Check category fit against the actual artifact, not only the submitter's selected category.",
       "Verify source availability, install commands, and any credential/payment-sensitive behavior.",
       "Keep packages source-backed unless maintainers explicitly rebuild and verify a first-party artifact.",
-      "Reject or request edits for affiliate/referral links, unsupported claims, or unclear paid/sponsored positioning.",
+      editorialPolicy.standard,
+      "Ask for evidence when claims are unclear. Request direct links and decline affiliate, cashback and referral funnels.",
     ],
     nextSteps: validation.valid
       ? [
           "Open or update the canonical single-entry GitHub submission PR.",
-          "Let the private gate apply review labels after source, duplicate, and safety checks.",
+          editorialPolicy.review,
         ]
       : ["Fix required fields and validation errors before opening a PR."],
     artifactPolicy:

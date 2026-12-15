@@ -1,3 +1,4 @@
+import { editorialPolicy } from "@heyclaude/mcp/editorial-policy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/submit")({
       { property: "og:title", content: "Submit a resource - HeyClaude" },
       {
         property: "og:description",
-        content: "Free, source-backed, useful. Paid tools route to the commercial intake.",
+        content: editorialPolicy.standard,
       },
       { property: "og:url", content: absoluteUrl("/submit") },
     ],
@@ -68,6 +69,7 @@ export const Route = createFileRoute("/submit")({
   component: SubmitPage,
 });
 
+const directPrUrl = `${siteConfig.githubUrl}/blob/main/CONTRIBUTING.md#2-open-a-direct-pr`;
 const STEPS = ["Category", "Details", "Safety & privacy", "Review"] as const;
 
 type PreflightResponse = {
@@ -209,7 +211,7 @@ function SubmitPage() {
         error?: string;
       } | null;
       if (!response.ok || !payload?.ok) {
-        throw new Error(payload?.error || "The private submission gate rejected the draft.");
+        throw new Error(payload?.error || "The submission service rejected the draft.");
       }
       trackEvent(submitSuccessAnalyticsEvent(), submitSuccessAnalyticsData(category, "gate"));
       const authUrl = payload.authUrl ? safeGitHubAuthUrl(payload.authUrl) : "";
@@ -254,7 +256,7 @@ function SubmitPage() {
         <p className="mt-2 text-sm text-ink-muted">
           {done.statusUrl
             ? "The status page will update as your GitHub pull request is created and reviewed."
-            : "Create a single-entry GitHub pull request with the file below."}
+            : "Use these details to prepare one source file and open a GitHub pull request."}
         </p>
         {done.statusUrl && (
           <a
@@ -274,8 +276,16 @@ function SubmitPage() {
         )}
         {done.manualPr && (
           <div className="mt-6 text-left">
+            <a
+              className="mb-4 block text-sm text-ink underline"
+              href={directPrUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              How to open a direct PR
+            </a>
             <div className="mb-2 flex items-center justify-between">
-              <div className="eyebrow">{done.manualPr.targetPath}</div>
+              <div className="eyebrow min-w-0 break-words">{done.manualPr.targetPath}</div>
               <CopyButton
                 value={done.manualPr.body}
                 label="Copy"
@@ -300,6 +310,7 @@ function SubmitPage() {
     (!preflightResult.valid ||
       ["fix_required", "route_away"].includes(preflightResult.routeSuggestion)),
   );
+  const manualReview = preflightResult?.routeSuggestion === "manual_review";
   const finalDisabled =
     !canContinue || preflightBusy || submitBusy || !preflightResult || serverBlocked;
 
@@ -308,11 +319,34 @@ function SubmitPage() {
       <div className="eyebrow">Contribute</div>
       <h1 className="mt-2 h-display-1 text-ink text-balance">Submit a resource</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Submit a free, source-backed resource as a single-entry GitHub pull request. Commercial
-        listing and sponsorship inquiries go through{" "}
+        {editorialPolicy.standard} Submit one resource per GitHub pull request.
+      </p>
+      <details
+        id="editorial-policy"
+        className="mt-4 scroll-mt-24 rounded-xl border border-border bg-surface text-sm"
+      >
+        <summary className="cursor-pointer rounded-xl px-4 py-3 font-medium text-ink focus-visible:outline-2">
+          What qualifies for a listing?
+        </summary>
+        <div className="px-4 pb-4 text-ink-muted">
+          <p className="leading-6">{editorialPolicy.evidence}</p>
+          <dl className="mt-3 divide-y divide-border border-y border-border">
+            {editorialPolicy.examples.map(({ submission, decision, guidance }) => (
+              <div key={submission} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                <dt className="font-medium text-ink">{submission}</dt>
+                <dd className="text-sm leading-5">
+                  <span className="mr-1 font-medium text-ink">{decision}.</span> {guidance}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 leading-6">{editorialPolicy.sponsorship}</p>
+        </div>
+      </details>
+      <p className="mt-3 text-sm text-ink-muted">
         {(() => {
           const destination = submitEgressDestination("advertise");
-          if (!destination) return "advertise";
+          if (!destination) return "Sponsor a placement";
           return (
             <Link
               to={destination.to}
@@ -321,14 +355,14 @@ function SubmitPage() {
                 trackEvent(submitEgressAnalyticsEvent(), submitEgressAnalyticsData("advertise"))
               }
             >
-              advertise
+              Sponsor a placement
             </Link>
           );
         })()}
-        . Jobs go through{" "}
+        {" · "}
         {(() => {
           const destination = submitEgressDestination("jobs-post");
-          if (!destination) return "post a job";
+          if (!destination) return "Post a job";
           return (
             <Link
               to={destination.to}
@@ -337,11 +371,10 @@ function SubmitPage() {
                 trackEvent(submitEgressAnalyticsEvent(), submitEgressAnalyticsData("jobs-post"))
               }
             >
-              post a job
+              Post a job
             </Link>
           );
         })()}
-        .
       </p>
 
       <ol className="mt-8 grid grid-cols-4 gap-2">
@@ -426,26 +459,12 @@ function SubmitPage() {
             {spec && <p className="mt-4 text-xs text-ink-muted">{spec.blurb}</p>}
             {unsupportedWebCategory && (
               <div className="mt-4 rounded-md border border-border bg-background p-3 text-xs text-ink-muted">
-                This category is not enabled for website-created PRs yet. Use{" "}
-                {(() => {
-                  const destination = submitEgressDestination("advertise");
-                  if (!destination) return "commercial intake";
-                  return (
-                    <Link
-                      to={destination.to}
-                      className="text-ink underline"
-                      onClick={() =>
-                        trackEvent(
-                          submitEgressAnalyticsEvent(),
-                          submitEgressAnalyticsData("advertise"),
-                        )
-                      }
-                    >
-                      commercial intake
-                    </Link>
-                  );
-                })()}{" "}
-                for tools or contact a maintainer for special routing.
+                For a standalone app, use the{" "}
+                <Link to="/tools/submit" className="text-ink underline">
+                  tool listing form
+                </Link>
+                . For an integration, choose its category above, even if the service requires a paid
+                account.
               </div>
             )}
           </div>
@@ -566,25 +585,38 @@ function SubmitPage() {
           >
             Back
           </button>
-          <button
-            type="submit"
-            disabled={step === STEPS.length - 1 ? finalDisabled : !canContinue}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-40"
-          >
-            {step === STEPS.length - 1 && (preflightBusy || submitBusy) && (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            )}
-            {step === STEPS.length - 1
-              ? !preflightResult
-                ? "Run server preflight"
-                : serverBlocked
-                  ? "Fix blockers"
-                  : "Continue with GitHub"
-              : "Continue"}
-            {step === STEPS.length - 1 && !serverBlocked && preflightResult && (
-              <ArrowRight className="h-4 w-4" />
-            )}
-          </button>
+          {step === STEPS.length - 1 && manualReview ? (
+            <a
+              className="text-sm font-medium text-ink underline"
+              href={directPrUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              How to open a direct PR
+            </a>
+          ) : (
+            <button
+              type="submit"
+              disabled={step === STEPS.length - 1 ? finalDisabled : !canContinue}
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-40"
+            >
+              {step === STEPS.length - 1 && (preflightBusy || submitBusy) && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              {step === STEPS.length - 1
+                ? !preflightResult
+                  ? "Run server preflight"
+                  : serverBlocked
+                    ? "Fix blockers"
+                    : siteConfig.submissionGateUrl
+                      ? "Continue with GitHub"
+                      : "Prepare PR draft"
+                : "Continue"}
+              {step === STEPS.length - 1 && !serverBlocked && preflightResult && (
+                <ArrowRight className="h-4 w-4" />
+              )}
+            </button>
+          )}
         </div>
       </form>
 
@@ -596,15 +628,15 @@ function SubmitPage() {
 const SUBMIT_STEPS = [
   {
     title: "Preflight",
-    body: "The form checks the source link, category fit and required notes before anything is sent.",
+    body: "Preflight checks the source link, category and required notes before you open a pull request.",
   },
   {
     title: "One pull request",
-    body: "Continue with GitHub opens a pull request with a single content file. Its checks and review status appear on that pull request.",
+    body: "Use the draft to open a GitHub pull request with one content file. Follow checks and review there.",
   },
   {
     title: "Review and publish",
-    body: "Low-risk, source-backed entries can merge once validation and review pass. Anything that runs code, touches files or holds credentials gets a maintainer's look first.",
+    body: "Maintainers check the source, example and disclosures. If something is unclear, we’ll ask for details on the pull request.",
   },
 ];
 
@@ -633,10 +665,10 @@ function SubmitGuide() {
         <div className="rounded-xl border border-border bg-surface p-4">
           <div className="eyebrow mb-2">What gets accepted</div>
           <ul className="space-y-1.5 text-xs leading-5 text-ink-muted">
-            <li>· A public source: repository, package or official docs that match the author.</li>
+            <li>· A public repository, package or official docs that identify the provider.</li>
             <li>· Safety notes for anything that runs code, touches files or holds credentials.</li>
             <li>· Privacy notes saying what data leaves the user&apos;s machine.</li>
-            <li>· An exact install command or config, copied from the source.</li>
+            <li>· Exact setup steps, a working example and any subscription or usage costs.</li>
           </ul>
         </div>
         <div className="rounded-xl border border-border bg-surface p-4">
@@ -651,7 +683,7 @@ function SubmitGuide() {
               Content Submission Factory skill
             </Link>{" "}
             prepares a complete, source-backed entry from Claude Code or Codex, ready to open as a
-            pull request. Directory listings are free and editorial; nobody pays to be included.
+            pull request.
           </p>
         </div>
       </div>
@@ -710,13 +742,13 @@ function ServerPreflightBlock({
     <div className="space-y-2">
       {result.valid && result.routeSuggestion === "submit_pr" ? (
         <div className="flex items-center gap-2 rounded-md border border-trust-trusted/40 bg-trust-trusted/10 px-3 py-2 text-sm text-ink">
-          <Check className="h-4 w-4 text-trust-trusted" /> Preflight passed. The next step opens a
-          single-entry PR through GitHub.
+          <Check className="h-4 w-4 text-trust-trusted" /> Preflight passed. Continue to prepare
+          your GitHub pull request.
         </div>
       ) : result.routeSuggestion === "manual_review" ? (
         <div className="flex items-center gap-2 rounded-md border border-trust-review/40 bg-trust-review/10 px-3 py-2 text-sm text-ink">
-          <ShieldAlert className="h-4 w-4 text-trust-review" /> You can submit this for manual
-          maintainer review.
+          <ShieldAlert className="h-4 w-4 text-trust-review" /> Open a single-entry PR on GitHub
+          with your example and safety notes for maintainer review.
         </div>
       ) : (
         <div className="rounded-md border border-trust-blocked/40 bg-trust-blocked/10 px-3 py-2 text-sm text-ink">

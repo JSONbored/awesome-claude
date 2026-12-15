@@ -111,6 +111,5 @@ when Cloudflare's binding is unavailable.
 - No local project-file writes.
 - No account, token, or GitHub OAuth handling.
 
-Submissions are PR-first through the website GitHub App flow. Source-backed
-single-entry content PRs may be merged directly by the private maintainer gate
-after content validation, Superagent, and private review pass.
+The website prepares a single-entry PR draft. Maintainers review the source,
+evidence and checks on GitHub and decide whether to merge.

@@ -83,7 +83,7 @@ export function AgentNativeStrip() {
           </Link>
         ) : null}
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {CARDS.map((c) => {
           const routeDestination = agentNativeStripEgressDestination(c.destination);
           return (

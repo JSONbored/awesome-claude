@@ -54,7 +54,7 @@ export function toolsSubmitClaimAnalyticsData(source: ToolsSubmitCommercialSourc
   };
 }
 
-export type ToolsSubmitListingTier = "featured" | "sponsored";
+export type ToolsSubmitListingTier = import("./tool-listing-tier-lib").ToolListingTier;
 
 export function toolsSubmitListingSubmitAnalyticsEvent(): string {
   return "tools_submit_listing_submit_click";

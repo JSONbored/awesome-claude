@@ -1418,13 +1418,10 @@ describe("HeyClaude read-only MCP helpers", () => {
         createsPullRequests: false,
       },
       reviewModel: {
-        autoMerge: "content_only_private_gate",
+        autoMerge: "disabled",
+        maintainerReviewRequired: true,
         prFirst: true,
-        autoMergeRequires: expect.arrayContaining([
-          "validate-content",
-          "Superagent Security Scan",
-          "private maintainer-agent review",
-        ]),
+        autoMergeRequires: [],
       },
       artifactPolicy: {
         communityZipHostingAllowed: false,
@@ -2209,7 +2206,9 @@ describe("HeyClaude read-only MCP helpers", () => {
         body: expect.stringContaining("### Install command"),
       },
       reviewUrl: expect.stringContaining("https://heyclau.de/submit"),
-      submissionPolicy: expect.stringContaining("may be merged automatically"),
+      submissionPolicy: expect.stringContaining(
+        "Maintainers review every entry",
+      ),
       artifactPolicy: expect.stringContaining("quarantine/review"),
     });
 

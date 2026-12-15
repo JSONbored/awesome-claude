@@ -51,11 +51,9 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
   });
   const noteWarnings = missingNoteWarnings(risk);
   const sourceGate = risk.policyMatrix?.source;
-  const { blockers, warnings, shouldRouteCommercial } = buildPreflightIssues({
+  const { blockers, warnings } = buildPreflightIssues({
     validationSkipped: Boolean(validation.skipped),
     validationErrors: validation.errors || [],
-    category,
-    fields: validation.fields || fields,
     duplicates,
     sourceGateStatus: sourceGate?.status,
     sourceGateSummary: sourceGate?.summary,
@@ -63,9 +61,32 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
     missingPrivacySummary: noteWarnings.privacy?.summary,
   });
 
+  for (const flag of risk.reviewFlags ?? []) {
+    if (flag.id === "referral_incentive_review") {
+      warnings.push({
+        code: flag.id,
+        message:
+          "Show what users can do without referrals or rewards. We decline affiliate, cashback and referral funnels.",
+      });
+    }
+    if (flag.id === "metered_relay_review") {
+      warnings.push({
+        code: flag.id,
+        message:
+          "Identify the gateway operator, who receives requests and which calls incur charges.",
+      });
+    }
+    if (flag.id === "financial_or_identity_sensitive") {
+      warnings.push({
+        code: flag.id,
+        message:
+          "Explain sensitive data access, permissions and any authority to sign or move funds. Use a redacted example.",
+      });
+    }
+  }
+
   const routeSuggestion = resolvePreflightRouteSuggestion({
-    validationErrors: validation.errors || [],
-    shouldRouteCommercial,
+    toolListingRequired: validation.toolListingRequired,
     blockers,
     policyDecision: risk.policyDecision,
     riskTier: risk.riskTier,
@@ -102,7 +123,7 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
     nextAction:
       routeSuggestion === "route_away"
         ? {
-            label: "Use the paid/editorial tool listing flow",
+            label: "Open the standalone tool listing form",
             url: TOOL_LISTING_FORM_URL,
           }
         : routeSuggestion === "fix_required"

@@ -62,6 +62,10 @@
       "types": "./src/schemas.d.ts",
       "default": "./src/schemas.js"
     },
+    "./editorial-policy": {
+      "types": "./src/editorial-policy.d.ts",
+      "default": "./src/editorial-policy.js"
+    },
     "./submissions": {
       "types": "./src/submissions.d.ts",
       "default": "./src/submissions.js"

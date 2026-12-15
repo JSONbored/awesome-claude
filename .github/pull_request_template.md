@@ -9,11 +9,15 @@
 For direct content PRs:
 
 - [ ] This PR changes exactly one `content/<category>/<slug>.mdx` file.
-- [ ] The entry includes source/provenance URLs and practical install/use details.
+- [ ] I checked the [listing criteria](https://heyclau.de/submit#editorial-policy) and used direct links to the source or official docs.
+- [ ] I disclosed any affiliation, accounts, subscriptions, credits, permissions, writes and data sharing.
+- [ ] For financial tools, I distinguished data access, transaction preparation, signing and spending where applicable.
 - [ ] `submittedBy` and `submittedByUrl` match the PR author.
 - [ ] I did not modify `README.md`, generated registry outputs, downloads, workflows, packages, scripts, or multiple content entries.
 - [ ] I did not request HeyClaude-hosted `/downloads/...` package hosting for community-submitted ZIP/MCPB artifacts.
 - [ ] This PR links the issue it resolves, or the no-issue rationale is written in **Notes**.
+
+**One working example** — Describe the task, setup, input and actual result, or link a reproducible example. Redact secrets and personal data.
 
 For platform/code/docs PRs:
 

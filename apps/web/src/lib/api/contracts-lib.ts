@@ -587,7 +587,16 @@ const submissionPreflightBaseResponseSchema = z.object({
     tier: z.string().optional(),
     policyDecision: z.string().optional(),
     policyMatrix: z.record(z.string(), z.unknown()),
-    reviewFlags: z.array(z.string().max(120)).max(32),
+    reviewFlags: z
+      .array(
+        z.object({
+          id: z.string().max(120),
+          severity: z.enum(["info", "low", "medium", "high", "critical"]),
+          summary: z.string(),
+          detail: z.string().optional(),
+        }),
+      )
+      .max(32),
     classificationWarnings: z.array(z.unknown()).max(32),
   }),
   expectedNotes: z.object({
@@ -1219,7 +1228,7 @@ export const apiRouteDefinitions = {
     path: "/api/submissions/preflight",
     summary: "Preflight a content submission draft",
     description:
-      "Runs read-only schema, duplicate, source, package, and safety/privacy checks before a contributor opens a single-entry content PR through the private submission gate. This endpoint never creates issues, labels, branches, pull requests, registry content, or package artifacts.",
+      "Runs read-only schema, duplicate, source, package, and safety/privacy checks before a contributor opens a single-entry content PR for maintainer review. This endpoint never creates issues, labels, branches, pull requests, registry content, or package artifacts.",
     tags: ["Submissions"],
     originCheck: true,
     bodySchema: submissionPreflightBodySchema,

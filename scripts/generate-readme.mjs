@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import prettier from "prettier";
+import { editorialPolicy } from "../packages/mcp/src/editorial-policy.js";
 import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
@@ -179,15 +180,30 @@ ${renderReadmeSponsor()}[API docs](https://heyclau.de/api-docs) · [Remote MCP](
 ${categoryGrid}
 </table>
 
+## How we choose listings
+
+${editorialPolicy.standard}
+${editorialPolicy.sponsorship}
+
+[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
+
+<details>
+<summary><strong>What qualifies for a listing?</strong></summary>
+
+${editorialPolicy.evidence}
+
+| Submission | Decision | What we look for |
+| --- | --- | --- |
+${editorialPolicy.examples.map(({ submission, decision, guidance }) => `| ${submission} | ${decision} | ${guidance} |`).join("\n")}
+
+</details>
+
 <details>
 <summary><strong>Contributor rules, docs, and local validation</strong></summary>
 
 ### Contributor Guardrails
 
-Free, source-backed resources are accepted through single-entry pull requests.
-The submission form prepares a pull request draft, validation checks it, and
-maintainers decide what to publish. Tool and service promotion, listing claims,
-and jobs use the website lead forms.
+${editorialPolicy.review}
 
 \`README.md\`, \`apps/web/public/data/**\`, \`apps/web/src/generated/**\`,
 \`apps/web/src/routeTree.gen.ts\`, and \`apps/web/public/downloads/**\` are
@@ -206,7 +222,7 @@ packages use checksums and package trust metadata after review.
 | Community | [Contributing](CONTRIBUTING.md), [Code of conduct](CODE_OF_CONDUCT.md), [Security policy](SECURITY.md), [License](LICENSE) |
 | Content model | [Registry schema](content/SCHEMA.md), [content examples](examples/content/README.md), [submit flow](https://heyclau.de/submit) |
 | Packages | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [Raycast extension](integrations/raycast) |
-| Operations | [Submission gate ops](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
+| Operations | [Submission review](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
 | Public policy | [Legal/disclaimer](https://heyclau.de/legal), [claim/update](https://heyclau.de/claim), [advertise](https://heyclau.de/advertise) |
 
 ### Local Validation

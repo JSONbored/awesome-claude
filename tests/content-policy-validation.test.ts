@@ -1573,6 +1573,63 @@ Body.
     );
   });
 
+  it.each([
+    [
+      "skills",
+      "A skill that reads paid SaaS subscription reports from a web app.",
+      "",
+    ],
+    [
+      "mcp",
+      "MCP server that checks crypto wallet balances using paid credits.",
+      "financial_or_identity_sensitive",
+    ],
+    [
+      "mcp",
+      "An MCP server to query a paid API gateway for usage totals.",
+      "metered_relay_review",
+    ],
+    [
+      "mcp",
+      "An MCP server to earn cashback through referral rewards.",
+      "referral_incentive_review",
+    ],
+  ])(
+    "keeps review signals distinct from automatic routing: %s %s",
+    (category, description, expectedFlag) => {
+      const tmpDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "heyclaude-content-policy-"),
+      );
+      const content = `---
+title: Example integration
+category: ${category}
+description: ${description}
+repoUrl: https://github.com/example/integration
+safetyNotes: ["Requests read access only. Calls consume credits."]
+privacyNotes: ["The service receives the lookup input."]
+submittedBy: contributor
+submittedByUrl: https://github.com/contributor
+---
+
+Use the integration to fetch an account summary.
+`;
+      const result = runContentPolicy(tmpDir, content, "external_direct", [
+        {
+          filename: `content/${category}/example-integration.mdx`,
+          status: "added",
+          content,
+        },
+      ]);
+      const output = JSON.parse(fs.readFileSync(result.outputJson, "utf8"));
+      expect(output.failures).toEqual([]);
+      if (expectedFlag) {
+        expect(output.reviewFlags).toContainEqual(
+          expect.objectContaining({ id: expectedFlag }),
+        );
+      }
+    },
+  );
+
   it("fails misrouted hosted SaaS submitted under a non-tools category (#5681)", () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "heyclaude-content-policy-"),

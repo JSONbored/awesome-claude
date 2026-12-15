@@ -18,15 +18,11 @@ export function CommercialDisclosure({ className = "" }: { className?: string })
       <div className="flex items-start gap-2">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-trust-trusted" />
         <div className="space-y-2">
-          <p className="font-medium text-ink">Paid placement stays separate from free content</p>
+          <p className="font-medium text-ink">How editorial review works</p>
           <ul className="ml-4 list-disc space-y-1 text-xs">
-            <li>
-              Free, source-backed directory entries are reviewed the same way regardless of payment.
-            </li>
-            <li>
-              Paid placements are labeled sponsor or featured — they never buy organic ranking.
-            </li>
-            <li>Trust and source badges reflect registry metadata, not sponsorship.</li>
+            <li>Directory listings are free. We apply the same criteria to free and paid tools.</li>
+            <li>We label paid placements. They have no effect on acceptance or organic ranking.</li>
+            <li>Trust and source badges depend on verified evidence.</li>
             <li>Maintainers confirm fit and terms before checkout or publication.</li>
           </ul>
           <p className="text-xs">

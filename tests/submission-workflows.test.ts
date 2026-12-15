@@ -1298,29 +1298,44 @@ diff --git a/README.md b/README.md
     expect(summary).not.toContain("by @");
   });
 
-  it("moves submission queue context into the private gate docs", () => {
+  it("keeps reviewer guidance aligned with the maintainer checklist", () => {
+    const read = (file: string) =>
+      fs.readFileSync(path.join(repoRoot, file), "utf8");
     expect(
       fs.existsSync(
         path.join(repoRoot, ".github/workflows/submission-queue.yml"),
       ),
     ).toBe(false);
-
-    const source = fs.readFileSync(
-      path.join(repoRoot, "docs/submission-queue-ops.md"),
-      "utf8",
+    expect(read("CLAUDE.md")).toContain("@AGENTS.md");
+    for (const file of [
+      "AGENTS.md",
+      ".loopover.yml",
+      ".claude/skills/contributing-to-awesome-claude/SKILL.md",
+      ".claude/skills/contributing-to-awesome-claude/reference.md",
+    ]) {
+      const instructions = read(file);
+      expect(instructions, file).toContain("docs/submission-queue-ops.md");
+      expect(instructions, file).not.toMatch(
+        /ambiguity usually closes|paid tools, commercial listings|one-shot and slightly aggressive/i,
+      );
+    }
+    const checklist = read("docs/submission-queue-ops.md");
+    for (const rule of [
+      "current head SHA",
+      "provenance",
+      "duplicates",
+      "working example",
+      "Ask for clarification",
+      "Request changes",
+      "Decline and close",
+      "manually merge only the reviewed SHA",
+      "seven full days",
+    ]) {
+      expect(checklist).toContain(rule);
+    }
+    expect(read(".github/pull_request_template.md")).toContain(
+      "One working example",
     );
-
-    expect(source).toContain("source of truth");
-    expect(source).toContain("safety");
-    expect(source).toContain("provenance");
-    expect(source).toContain("duplicates");
-    expect(source).toContain("generated-artifact");
-    expect(source).toContain("Review Fallback Checklist");
-    expect(source).toContain("CodeRabbit is skipped");
-    expect(source).toContain("gate-comment-v5");
-    expect(source).toContain("Gittensory as advisory context");
-    expect(source).toContain("no-issue rationale");
-    expect(source).toContain("deterministic source hash");
   });
 
   it("documents registry endpoint review as a separate contract checklist", () => {

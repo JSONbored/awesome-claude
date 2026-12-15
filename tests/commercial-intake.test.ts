@@ -510,6 +510,10 @@ describe("commercial intake contracts", () => {
     expect(advertise).not.toContain('websiteUrl: ""');
 
     expect(toolsSubmit).toContain("submitListingLead");
+    expect(toolsSubmit).toContain('defaultValue="free"');
+    expect(toolsSubmit).toContain('<option value="free">');
+    expect(readRoute("submit.tsx")).toContain("editorialPolicy.examples.map");
+    expect(readRoute("legal.tsx")).toContain("editorialPolicy.standard");
     expect(toolsSubmit).toContain("interest:paid-trust-source-review");
     expect(toolsSubmit).toContain("toolsSubmitChromeDestination");
     expect(toolsSubmit).toContain('toolsSubmitChromeDestination("community")');

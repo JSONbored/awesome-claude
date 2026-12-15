@@ -203,10 +203,10 @@ checks the HTTP guards used by the remote route.
 - The npm stdio remote bridge does not forward local draft-helper calls that
   carry submission fields; run local artifact mode before entering private draft
   content.
-- Source-backed, content-only PRs may be merged automatically after content
-  validation, Superagent, and private maintainer-agent review pass. Platform,
-  workflow, package, and generated-artifact changes are never auto-merged by
-  this path.
+- Maintainers review every entry. Free and paid tools are eligible on the same
+  [editorial criteria](https://heyclau.de/submit#editorial-policy). Include a
+  working example and disclose costs, permissions and data handling. Sponsorship
+  has no effect on acceptance, ranking or trust badges.
 - Community ZIP/MCPB artifacts are review/quarantine material only. Public
   HeyClaude-hosted downloads are maintainer-built package artifacts.
 
