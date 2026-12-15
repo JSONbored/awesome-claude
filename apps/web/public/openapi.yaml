@@ -5868,8 +5868,27 @@ paths:
                           reviewFlags:
                             type: array
                             items:
-                              type: string
-                              maxLength: 120
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  maxLength: 120
+                                severity:
+                                  type: string
+                                  enum:
+                                    - info
+                                    - low
+                                    - medium
+                                    - high
+                                    - critical
+                                summary:
+                                  type: string
+                                detail:
+                                  type: string
+                              required:
+                                - id
+                                - severity
+                                - summary
                             maxItems: 32
                           classificationWarnings:
                             type: array
@@ -6076,8 +6095,27 @@ paths:
                           reviewFlags:
                             type: array
                             items:
-                              type: string
-                              maxLength: 120
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  maxLength: 120
+                                severity:
+                                  type: string
+                                  enum:
+                                    - info
+                                    - low
+                                    - medium
+                                    - high
+                                    - critical
+                                summary:
+                                  type: string
+                                detail:
+                                  type: string
+                              required:
+                                - id
+                                - severity
+                                - summary
                             maxItems: 32
                           classificationWarnings:
                             type: array

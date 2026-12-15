@@ -587,7 +587,16 @@ const submissionPreflightBaseResponseSchema = z.object({
     tier: z.string().optional(),
     policyDecision: z.string().optional(),
     policyMatrix: z.record(z.string(), z.unknown()),
-    reviewFlags: z.array(z.string().max(120)).max(32),
+    reviewFlags: z
+      .array(
+        z.object({
+          id: z.string().max(120),
+          severity: z.enum(["info", "low", "medium", "high", "critical"]),
+          summary: z.string(),
+          detail: z.string().optional(),
+        }),
+      )
+      .max(32),
     classificationWarnings: z.array(z.unknown()).max(32),
   }),
   expectedNotes: z.object({
