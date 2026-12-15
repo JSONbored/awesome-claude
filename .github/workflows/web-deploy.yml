@@ -191,23 +191,12 @@ jobs:
         run: node apps/web/scripts/check-release-pages.mjs apps/web/dist/client
       - name: Deploy heyclaude-prod
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-        shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
-          SPONSORSHIP_CONTACT_EMAIL: ${{ secrets.SPONSORSHIP_CONTACT_EMAIL }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::notice::CLOUDFLARE_API_TOKEN is not set; built but not deployed"
             exit 0
           fi
-          # Only the deployed Worker gets the contact address. Keep it out of builds and artifacts.
-          contact_args=()
-          if [[ -n "$SPONSORSHIP_CONTACT_EMAIL" ]]; then
-            contact_file=$(mktemp "$RUNNER_TEMP/worker-contact.XXXXXXXX")
-            trap 'rm -f "$contact_file"' EXIT
-            jq -cn '{SPONSORSHIP_CONTACT_EMAIL: env.SPONSORSHIP_CONTACT_EMAIL}' > "$contact_file"
-            unset SPONSORSHIP_CONTACT_EMAIL
-            contact_args=(--secrets-file "$contact_file")
-          fi
-          cd apps/web && pnpm exec wrangler deploy --config wrangler.jsonc --env "" "${contact_args[@]}"
+          cd apps/web && pnpm exec wrangler deploy --config wrangler.jsonc --env ""

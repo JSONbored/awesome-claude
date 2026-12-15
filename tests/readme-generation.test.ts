@@ -13,6 +13,7 @@ import {
   needsReadmeSponsorRemoval,
 } from "../scripts/lib/readme-sponsor.mjs";
 import { editorialPolicy } from "../packages/mcp/src/editorial-policy.js";
+import { placementContact } from "@/lib/placement-contact";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 type ReadmeEntry = {
@@ -112,10 +113,9 @@ describe("generated README catalog", () => {
 
   it("publishes the shared editorial criteria above the catalog", () => {
     const intro = readme.split("## Content Catalog")[0];
-    expect(intro).toContain(
-      "[Email us about sponsorships](https://heyclau.de/advertise#contact)",
-    );
-    expect(intro).not.toMatch(/mailto:/i);
+    const contact = placementContact("sponsorship");
+    expect(intro).toContain(`[${contact.address}](${contact.href})`);
+    expect(intro.match(/mailto:/gi)).toHaveLength(1);
     for (const text of [
       editorialPolicy.standard,
       editorialPolicy.sponsorship,

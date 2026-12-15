@@ -185,7 +185,9 @@ ${categoryGrid}
 ${editorialPolicy.standard}
 ${editorialPolicy.sponsorship}
 
-[Submit a resource](https://heyclau.de/submit) · [Email us about sponsorships](https://heyclau.de/advertise#contact) · [Post a job](https://heyclau.de/jobs/post)
+[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
+
+For sponsorship questions or availability, email [sponsors@heyclau.de](mailto:sponsors@heyclau.de?subject=HeyClaude%20sponsorship%20inquiry).
 
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>

@@ -72,7 +72,9 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 Directory listings are free. We review free and paid tools on the same terms. No free tier is required.
 Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges.
 
-[Submit a resource](https://heyclau.de/submit) · [Email us about sponsorships](https://heyclau.de/advertise#contact) · [Post a job](https://heyclau.de/jobs/post)
+[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
+
+For sponsorship questions or availability, email [sponsors@heyclau.de](mailto:sponsors@heyclau.de?subject=HeyClaude%20sponsorship%20inquiry).
 
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>

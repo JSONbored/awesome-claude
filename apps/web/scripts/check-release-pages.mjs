@@ -57,11 +57,8 @@ async function initialScriptBytes(assets) {
 
 for (const page of pages) {
   const html = await readFile(join(clientDir, page.file), "utf8");
-  if (page.path === "/advertise" && !html.includes('id="contact"')) {
-    throw new Error("Missing the README sponsorship contact destination");
-  }
-  if (["/advertise", "/tools/submit", "/jobs/post"].includes(page.path) && /mailto:/i.test(html)) {
-    throw new Error(`${page.path} must not publish the email link before a visitor requests it`);
+  if (page.path === "/advertise" && !html.includes("mailto:sponsors@heyclau.de?subject=")) {
+    throw new Error("Missing the public sponsorship email link");
   }
   const canonicalLinks = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/g) ?? [];
   const canonical = `href="https://heyclau.de${page.path}"`;

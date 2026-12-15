@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
+import { placementContact } from "@/lib/placement-contact";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure, CommercialLeadSuccess } from "@/components/commercial-disclosure";
 import { submitListingLead } from "@/lib/listing-lead-client";
@@ -316,7 +317,10 @@ function AdvertisePage() {
         </form>
 
         <div className="space-y-4">
-          <a href="#contact" className="inline-block text-sm text-ink underline underline-offset-4">
+          <a
+            href={placementContact("sponsorship").href}
+            className="inline-block text-sm text-ink underline underline-offset-4"
+          >
             Prefer to ask by email?
           </a>
           <CommercialDisclosure />

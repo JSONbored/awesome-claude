@@ -20,9 +20,6 @@ type RateLimitBinding = {
   limit: (params: { key: string }) => Promise<{ success: boolean }>;
 };
 
-// UI server functions can share the Worker limits without becoming public API routes.
-type RateLimitPolicy = Pick<ApiRouteDefinition, "rateLimit">;
-
 export function getRequestId(request: Request) {
   return (
     request.headers.get("cf-ray") || request.headers.get("x-request-id") || crypto.randomUUID()
@@ -86,7 +83,7 @@ export function withApiHeaders(response: Response) {
 }
 
 export async function getCloudflareRateLimitBinding(
-  definition: RateLimitPolicy,
+  definition: ApiRouteDefinition,
 ): Promise<RateLimitBinding | null> {
   const bindingName = definition.rateLimit?.binding;
   if (!bindingName) return null;
@@ -99,7 +96,7 @@ export async function getCloudflareRateLimitBinding(
   return null;
 }
 
-export async function isCloudflareRateLimited(definition: RateLimitPolicy, request: Request) {
+export async function isCloudflareRateLimited(definition: ApiRouteDefinition, request: Request) {
   const binding = await getCloudflareRateLimitBinding(definition);
   if (!binding || !definition.rateLimit) return false;
 
@@ -112,7 +109,7 @@ export async function isCloudflareRateLimited(definition: RateLimitPolicy, reque
   }
 }
 
-export async function enforceRateLimit(definition: RateLimitPolicy, request: Request) {
+export async function enforceRateLimit(definition: ApiRouteDefinition, request: Request) {
   const limit = definition.rateLimit;
   if (!limit) return false;
 
