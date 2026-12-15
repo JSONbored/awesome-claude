@@ -68,7 +68,7 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
       warnings.push({
         code: flag.id,
         message:
-          "Show what users can do without referrals or rewards. We decline affiliate, cashback and referral funnels.",
+          "Share a redacted result and direct links. Listings and tool results must be free of affiliate links, referral codes and cashback offers.",
       });
     }
     if (flag.id === "metered_relay_review") {

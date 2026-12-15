@@ -5,7 +5,7 @@ export const editorialPolicy = {
   evidence:
     "Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.",
   sponsorship:
-    "Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges.",
+    "Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges. We do not accept commissions for sign-ups or sales.",
   review:
     "Submit one source-backed entry per pull request. Maintainers review every entry and decide what to publish. Checks never merge a PR automatically.",
   examples: [
@@ -47,7 +47,7 @@ export const editorialPolicy = {
       submission: "Affiliate, cashback or referral funnels",
       decision: "Decline",
       guidance:
-        "We decline products built mainly to drive sign-ups, commissions or rewards. Use direct links.",
+        "Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.",
     },
     {
       submission: "Promotion without a usable workflow",

@@ -1,3 +1,4 @@
+import { hasAffiliatePath, isAffiliateParam } from "@heyclaude/registry/source-url";
 import { SETTLED_PLACEMENT_SQL } from "@/lib/commercial-placement-sql";
 import type { D1DatabaseLike } from "@/lib/db";
 
@@ -63,11 +64,22 @@ function validCreativeText(campaign: string, name: string, description: string):
   );
 }
 
-function httpsUrl(value: unknown): URL | null {
+function sponsorDestination(value: unknown): URL | null {
   if (typeof value !== "string" || !value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password ? url : null;
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    // Archived placements contain our own UTM attribution. Referral codes
+    // must not reach either a live card or a saved newsletter placement.
+    if (hasAffiliatePath(url)) return null;
+    for (const key of url.searchParams.keys()) {
+      const name = key.trim().toLowerCase();
+      if (name.startsWith("utm_")) continue;
+      if (isAffiliateParam(name) || /^(aff_?id|ref_?code|referrer|referral_?id)$/.test(name)) {
+        return null;
+      }
+    }
+    return url;
   } catch {
     return null;
   }
@@ -81,7 +93,7 @@ export function selectMcpSponsor(rows: McpSponsorRow[], now: number): McpSponsor
   const description = row.sponsor_description?.trim() ?? "";
   const startsAt = Date.parse(row.starts_at ?? "");
   const expiresAt = Date.parse(row.expires_at ?? "");
-  const href = httpsUrl(row.sponsor_url);
+  const href = sponsorDestination(row.sponsor_url);
 
   if (
     !TARGET_PATTERN.test(row.target_key) ||
@@ -136,7 +148,7 @@ export function parseSponsorSnapshot(value: unknown): SponsorCreative | null {
   const campaign = text(raw.campaign);
   const name = text(raw.name);
   const description = text(raw.description);
-  const href = httpsUrl(raw.href);
+  const href = sponsorDestination(raw.href);
   if (!TARGET_PATTERN.test(target) || !validCreativeText(campaign, name, description) || !href) {
     return null;
   }

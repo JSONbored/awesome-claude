@@ -179,7 +179,8 @@ function CommercialToolListingForm() {
       <h2 className="mt-2 font-display text-xl font-semibold text-ink">Suggest a tool</h2>
       <p className="mt-2 text-sm text-ink-muted">
         Standard listings are free and reviewed on merit. Include a working example and any access
-        requirements. Featured placements are optional and clearly labeled.
+        requirements. Featured placements are optional and clearly labeled. Use direct links. We
+        decline affiliate links and referral codes in listings and tool results.
       </p>
       {done ? (
         <p className="mt-4 text-sm text-trust-trusted">

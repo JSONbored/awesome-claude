@@ -70,7 +70,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 ## How we choose listings
 
 Directory listings are free. We review free and paid tools on the same terms. No free tier is required.
-Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges.
+Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges. We do not accept commissions for sign-ups or sales.
 
 [Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
 
@@ -81,16 +81,16 @@ For sponsorship questions or availability, email [sponsors@heyclau.de](mailto:sp
 
 Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.
 
-| Submission                              | Decision      | What we look for                                                                                          |
-| --------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
-| Open-source tools                       | Eligible      | Show a practical task and how to reproduce it.                                                            |
-| Paid SaaS integrations                  | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                     |
-| Subscription or metered MCP servers     | Eligible      | Say which calls consume credits or incur charges.                                                         |
-| Crypto, trading and finance             | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks. |
-| New or little-known projects            | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                         |
-| Unclear or unsupported claims           | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.             |
-| Affiliate, cashback or referral funnels | Decline       | We decline products built mainly to drive sign-ups, commissions or rewards. Use direct links.             |
-| Promotion without a usable workflow     | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                         |
+| Submission                              | Decision      | What we look for                                                                                                        |
+| --------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Open-source tools                       | Eligible      | Show a practical task and how to reproduce it.                                                                          |
+| Paid SaaS integrations                  | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                   |
+| Subscription or metered MCP servers     | Eligible      | Say which calls consume credits or incur charges.                                                                       |
+| Crypto, trading and finance             | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.               |
+| New or little-known projects            | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                       |
+| Unclear or unsupported claims           | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                           |
+| Affiliate, cashback or referral funnels | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed. |
+| Promotion without a usable workflow     | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                       |
 
 </details>
 

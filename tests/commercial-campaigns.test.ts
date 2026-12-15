@@ -252,6 +252,42 @@ describe("MCP sponsor window", () => {
     expect(activeSponsor(startsAt)).toBeNull();
   });
 
+  it.each([
+    "/product?ref=partner",
+    "/product?utm_source=site&AFFILIATE_ID=vendor",
+    "/product?%72eferral_code=vendor",
+    "/product?affid=vendor",
+    "/referral/example",
+    "/affiliate/example",
+  ])(
+    "excludes referral destinations from cards and Brief snapshots: %s",
+    (path) => {
+      const url = "https://example.com" + path;
+      insertSponsor("mcp:example", { url });
+      expect(activeSponsor(startsAt)).toBeNull();
+      expect(
+        parseSponsorSnapshot({
+          target: "mcp:example",
+          campaign: "example-launch",
+          name: "Example",
+          description: "Developer tool",
+          href: url,
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it("preserves direct product links and sponsorship measurement", () => {
+    insertSponsor("mcp:example", {
+      url: "https://example.com/product?lang=en&utm_source=site",
+    });
+    const sponsor = activeSponsor(startsAt);
+    const href = new URL(sponsor!.href);
+    expect(href.searchParams.get("lang")).toBe("en");
+    expect(href.searchParams.get("utm_source")).toBe("heyclaude");
+    expect(parseSponsorSnapshot(sponsor)?.href).toBe(href.href);
+  });
+
   it("rejects overlapping paid bookings and allows the next booking to start on expiry", () => {
     insertSponsor("mcp:example");
     expect(() => insertSponsor("mcp:other")).toThrow(

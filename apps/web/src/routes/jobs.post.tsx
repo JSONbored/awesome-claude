@@ -146,7 +146,8 @@ function PostJobPage() {
       <h1 className="mt-2 h-display-1 text-ink text-balance">Post a role</h1>
       <p className="mt-2 text-sm text-ink-muted">
         We review each role and confirm the application link. For a paid placement, we agree on the
-        copy, dates, and price with you before invoicing. Candidates apply on your site.
+        copy, dates, and price with you before invoicing. Link directly to the employer’s
+        application page without a referral code.
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
