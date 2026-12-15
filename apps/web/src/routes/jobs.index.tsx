@@ -570,12 +570,13 @@ function JobsPage() {
                 onChange={onTierFilter}
               />
             ) : null}
-            {allTypes.length > 1 ? (
+            {loading || allTypes.length > 1 ? (
               <select
+                disabled={loading}
                 value={type}
                 onChange={(e) => onTypeFilter(e.target.value)}
                 aria-label="Filter by job type"
-                className="h-9 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
+                className="h-9 min-w-24 rounded-md border border-border bg-background px-2 text-xs text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
               >
                 <option value="all">Any type</option>
                 {allTypes.map((t) => (

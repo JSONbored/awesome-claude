@@ -269,7 +269,8 @@ function Home() {
                 viewTransitionName: "hero-title",
               }}
             >
-              Find tools for{" "}
+              Find tools <br className="min-[400px]:hidden" />
+              for{" "}
               <span className="relative inline-block">
                 <span className="relative z-10">Claude</span>
                 <span
