@@ -49,7 +49,7 @@ const AUDIENCE = [
   },
 ];
 
-/** The two placements as a buyer will see them, using the live sponsor card's layout. */
+/** Illustrations only. These must never send campaign impressions or clicks. */
 function PlacementPreview() {
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -57,7 +57,7 @@ function PlacementPreview() {
         <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
           heyclau.de/mcp
         </figcaption>
-        <div className="space-y-3 p-4" aria-hidden>
+        <div className="space-y-3 p-4">
           <div className="font-display text-lg font-semibold text-ink">Claude MCP Servers</div>
           <div className="flex flex-col items-start gap-3 rounded-xl border border-ink/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -75,7 +75,7 @@ function PlacementPreview() {
           </div>
           {[0, 1].map((row) => (
             <div key={row} className="rounded-xl border border-border bg-surface p-4 opacity-60">
-              <div className="h-3 w-40 rounded bg-surface-2" />
+              <div className="h-3 w-40 max-w-full rounded bg-surface-2" />
               <div className="mt-2 h-2.5 w-64 max-w-full rounded bg-surface-2" />
             </div>
           ))}
@@ -83,17 +83,53 @@ function PlacementPreview() {
         </div>
       </figure>
       <figure className="overflow-hidden rounded-xl border border-border bg-background">
-        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] break-all text-ink-subtle">
           github.com/JSONbored/awesome-claude
         </figcaption>
-        <div className="space-y-2 p-4 font-mono text-[11px] leading-5 text-ink-muted" aria-hidden>
+        <div className="space-y-2 p-4 font-mono text-[11px] leading-5 text-ink-muted">
           <div className="font-sans text-base font-semibold text-ink">Awesome Claude</div>
           <div className="rounded-md border-l-2 border-ink/40 bg-surface px-3 py-2">
             <span className="font-semibold text-ink">Sponsored:</span> Your developer tool — one
             line on what it does.
           </div>
-          <div className="h-2.5 w-48 rounded bg-surface-2" />
+          <div className="h-2.5 w-48 max-w-full rounded bg-surface-2" />
           <div className="h-2.5 w-56 max-w-full rounded bg-surface-2" />
+        </div>
+      </figure>
+      <figure className="overflow-hidden rounded-xl border border-border bg-background">
+        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+          Weekly Brief · email and archive
+        </figcaption>
+        <div className="space-y-3 p-4">
+          <div className="font-display text-lg font-semibold text-ink">HeyClaude Weekly Brief</div>
+          <div className="rounded-lg border border-border bg-surface p-3">
+            <p className="eyebrow text-ink-muted">Sponsored</p>
+            <p className="mt-1 text-sm text-ink">
+              <strong>Your developer tool</strong> · A short example of the task your product helps
+              a team complete.
+            </p>
+            <span className="mt-2 block text-xs text-ink-muted">Visit sponsor ↗</span>
+          </div>
+          <p className="text-xs text-ink-muted">Included in issues sent during the campaign.</p>
+        </div>
+      </figure>
+      <figure className="overflow-hidden rounded-xl border border-border bg-background">
+        <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
+          MCP entry · listed tools only
+        </figcaption>
+        <div className="p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="font-display text-lg text-ink">Your developer tool</strong>
+            <span className="rounded-md border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] uppercase text-ink">
+              Sponsored
+            </span>
+          </div>
+          <p className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm text-ink-muted">
+            Paid placement. It does not change ranking or review.
+          </p>
+          <p className="mt-3 text-xs text-ink-muted">
+            Only on the matching listing, after independent review.
+          </p>
         </div>
       </figure>
     </div>
@@ -185,6 +221,7 @@ function AdvertisePage() {
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <a
           href="#sponsorship-form"
+          onClick={() => trackEvent("placement_form_open", { topic: "sponsorship" })}
           className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
         >
           Ask about availability
@@ -192,7 +229,7 @@ function AdvertisePage() {
         <SponsorshipContact topic="sponsorship" />
       </div>
 
-      <section className="mt-8 rounded-xl border border-border bg-surface p-6">
+      <section className="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-6">
         <h2 className="font-display text-2xl font-semibold text-ink">{PACKAGE_NAME}</h2>
         <p className="mt-2 text-sm text-ink-muted">
           Ask about availability and pricing for your launch dates.
@@ -219,7 +256,38 @@ function AdvertisePage() {
           <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
           <li>A recap with measured views, tracked outbound clicks, and tagged GitHub visits.</li>
         </ul>
+        <h3 className="mt-6 font-display text-lg font-semibold text-ink">Placement examples</h3>
         <PlacementPreview />
+        <details className="mt-4 rounded-lg border border-border bg-background p-4 text-sm">
+          <summary className="cursor-pointer font-medium text-ink">
+            What your campaign recap includes
+          </summary>
+          <dl className="mt-3 divide-y divide-border text-ink-muted">
+            {[
+              ["Campaign window", "Start and end dates, with links to published placements."],
+              [
+                "On-site placements",
+                "Recorded views and outbound clicks by placement, where available.",
+              ],
+              [
+                "GitHub README",
+                "Tagged visits to HeyClaude. GitHub does not report individual mention views.",
+              ],
+              [
+                "Weekly Brief",
+                "Issue dates and archive links. Archive views are separate from email opens.",
+              ],
+            ].map(([label, detail]) => (
+              <div key={label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
+                <dt className="font-medium text-ink">{label}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-ink-muted">
+            We mark missing data as unavailable. We never infer sales or unique reach from clicks.
+          </p>
+        </details>
         <p className="mt-4 text-sm text-ink-muted">
           Send your product name, HTTPS landing page, short description, and preferred dates. Your
           order confirms the placements, the 30-day window, approved copy, reporting, and
@@ -321,6 +389,7 @@ function AdvertisePage() {
         <div className="space-y-4">
           <a
             href={placementContact("sponsorship").href}
+            onClick={() => trackEvent("placement_email_click", { topic: "sponsorship" })}
             className="inline-block text-sm text-ink underline underline-offset-4"
           >
             Prefer to ask by email?

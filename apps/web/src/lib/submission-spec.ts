@@ -9,6 +9,7 @@ export {
   SUBMISSION_SPEC,
   REVIEW_FIELDS,
   buildSubmissionPacket,
+  noteLimits,
   preflight,
   slugify,
   submissionFields,

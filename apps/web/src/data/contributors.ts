@@ -89,14 +89,13 @@ function upsertContributor(
   const slug = contributorSlug(name);
   if (!slug) return;
   const handle = githubHandle(profileUrl) || name.replace(/^@/, "");
-  const existing =
+  const existing: MutableContributor =
     grouped.get(slug) ??
     ({
       slug,
       handle,
       name,
       github: profileUrl,
-      bio: "Contributor credited on accepted HeyClaude registry entries.",
       acceptedCount: 0,
       reviewedCount: 0,
       sourceSubmissionCount: 0,
@@ -105,6 +104,10 @@ function upsertContributor(
     } satisfies MutableContributor);
 
   existing.acceptedCount += 1;
+  existing.bio =
+    existing.acceptedCount === 1
+      ? `${existing.name} is credited on “${entry.title}” in the HeyClaude directory. See the entry and its sources below.`
+      : `${existing.name} is credited on ${existing.acceptedCount} HeyClaude entries. Explore their contributions by category and find the original sources.`;
   if (options.creditSourceSubmission && (entry.sourceSubmissionUrl || entry.importPrUrl)) {
     existing.sourceSubmissionCount += 1;
   }

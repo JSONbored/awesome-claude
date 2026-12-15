@@ -42,7 +42,7 @@ export const Route = createFileRoute("/tags/$tag")({
     if (!group) return { meta: [] };
     const url = absoluteUrl(`/tags/${params.tag}`);
     const title = `Claude ${group.name} resources — HeyClaude`;
-    const description = `${group.entries.length} Claude Code resources tagged "${group.name}" — MCP servers, agents, skills, hooks, commands, rules, and more, curated in HeyClaude.`;
+    const description = `${group.entries.length} Claude Code ${group.entries.length === 1 ? "resource" : "resources"} tagged "${group.name}" — MCP servers, agents, skills, hooks, commands, rules, and more, curated in HeyClaude.`;
     const ogImage = ogImageUrl({ title: `Tagged "${group.name}"`, eyebrow: "Tag", description });
     const itemList = tagItemListJsonLd(group.name, description, group.entries, absoluteUrl);
     const breadcrumbs = breadcrumbListJsonLd([
