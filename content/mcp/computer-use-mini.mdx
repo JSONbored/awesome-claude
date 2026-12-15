@@ -1,0 +1,93 @@
+---
+title: Computer Use Mini MCP Server for Claude
+slug: computer-use-mini
+safetyNotes:
+  - Review destructive shell, file, or browser actions carefully since the server operates on your local machine and signed-in Chrome tabs.
+privacyNotes:
+  - Local file contents, terminal output, and browser DOM or screenshot data from targeted tabs may be returned to the model through tool calls.
+category: mcp
+description: "Single Rust binary MCP server and Chrome MV3 extension for signed-in Chrome control, persistent PTY shells, local files, and optional desktop automation over Streamable HTTP."
+cardDescription: "Local Rust MCP server for signed-in Chrome, PTY shells, files, and optional desktop control."
+seoTitle: Computer Use Mini MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code to Computer Use Mini over local Streamable HTTP for signed-in Chrome automation, persistent PTY terminals, filesystem tools, and optional desktop GUI control.
+author: Joel Mayer
+authorProfileUrl: "https://github.com/joenayer"
+dateAdded: "2026-12-15"
+brandName: Computer Use Mini
+brandDomain: github.com/joenayer/computer-use-mini
+websiteUrl: "https://joenayer.github.io/computer-use-mini/"
+repoUrl: "https://github.com/joenayer/computer-use-mini"
+documentationUrl: "https://github.com/joenayer/computer-use-mini/blob/main/README.md"
+installable: true
+installCommand: >-
+  claude mcp add --transport http computer-use-mini http://127.0.0.1:8765/mcp
+usageSnippet: claude mcp get computer-use-mini
+copySnippet: |-
+  {
+    "mcpServers": {
+      "computer-use-mini": {
+        "type": "http",
+        "url": "http://127.0.0.1:8765/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "computer-use-mini": {
+        "type": "http",
+        "url": "http://127.0.0.1:8765/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "Claude Code with Streamable HTTP MCP support."
+  - "The mini-mcpd binary running locally (Windows, Linux, or macOS) and the unpacked Chrome MV3 extension loaded for browser tools."
+tags:
+  - mcp
+  - browser-automation
+  - desktop-automation
+  - rust
+  - chrome
+keywords:
+  - computer use mini mcp server
+  - claude signed-in chrome mcp
+  - local rust mcp server
+  - desktop automation mcp
+readingTime: 1
+difficultyScore: 0
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Computer Use Mini (`mini-mcpd`) is an open-source (MIT/Apache-2.0) single-binary Rust MCP server that exposes 21 tools over local Streamable HTTP without requiring Node.js, Python, or Docker.
+
+## Features
+
+- Control your signed-in Chrome browser tabs via a companion MV3 extension (ARIA+DOM snapshots, clicks, typing, form fills, and screenshots).
+- Run commands in persistent interactive PTY shells and read, search, or edit local files.
+- Optionally connect to a local `cua-driver` HTTP service for native desktop window inspection and background GUI actions.
+
+## Installation
+
+### Claude Code
+
+Start `mini-mcpd` locally, then register the Streamable HTTP endpoint:
+
+```bash
+claude mcp add --transport http computer-use-mini http://127.0.0.1:8765/mcp
+```
+
+Run `claude mcp get computer-use-mini` to verify registration, then test with a read-only call such as listing open tabs or reading `system_info`.
+
+## Troubleshooting
+
+If Claude cannot connect, confirm `mini-mcpd` is listening on `http://127.0.0.1:8765/mcp` and check the Chrome extension popup to verify the local bridge is connected.
