@@ -221,7 +221,13 @@ try {
   const form = p
     .locator("form")
     .filter({ has: p.getByRole("button", { name: /MCP servers/i }) });
-  await form.getByRole("button", { name: /MCP servers/i }).click();
+  const mcp = form.getByRole("button", { name: /MCP servers/i });
+  await mcp.click();
+  assert.equal(
+    await mcp.getAttribute("aria-pressed"),
+    "true",
+    "First category selection",
+  );
   await form.getByRole("button", { name: "Continue", exact: true }).click();
   await p.locator("#f-name").fill("Directory preview");
   await p.waitForFunction(
