@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
-import { publicEnv } from "@/lib/site-lib";
+import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure, CommercialLeadSuccess } from "@/components/commercial-disclosure";
 import { submitListingLead } from "@/lib/listing-lead-client";
@@ -32,7 +32,6 @@ export const Route = createFileRoute("/advertise")({
 
 const PACKAGE_NAME = "30-day MCP sponsorship";
 const SPONSORSHIP_TIER = "sponsored";
-const sponsorshipEmail = publicEnv("VITE_HEYCLAUDE_SPONSORSHIP_EMAIL");
 
 const AUDIENCE = [
   {
@@ -172,7 +171,9 @@ function AdvertisePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <div className="eyebrow">Sponsorship</div>
+      <div id="contact" className="eyebrow scroll-mt-24">
+        Sponsorship
+      </div>
       <h1 className="mt-2 h-display-1 text-ink text-balance">
         Reach the people building with Claude.
       </h1>
@@ -180,6 +181,15 @@ function AdvertisePage() {
         Feature your developer tool where people browse MCP servers and discover new Claude
         workflows.
       </p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <a
+          href="#sponsorship-form"
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
+        >
+          Ask about availability
+        </a>
+        <SponsorshipContact topic="sponsorship" />
+      </div>
 
       <section className="mt-8 rounded-xl border border-border bg-surface p-6">
         <h2 className="font-display text-2xl font-semibold text-ink">{PACKAGE_NAME}</h2>
@@ -242,7 +252,11 @@ function AdvertisePage() {
       </p>
 
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-        <form onSubmit={submitLead} className="rounded-xl border border-border bg-surface p-6">
+        <form
+          id="sponsorship-form"
+          onSubmit={submitLead}
+          className="scroll-mt-24 rounded-xl border border-border bg-surface p-6"
+        >
           <div className="eyebrow">Get in touch</div>
           <p className="mt-2 text-sm text-ink-muted">
             Submit a free or paid integration for editorial review at{" "}
@@ -302,15 +316,9 @@ function AdvertisePage() {
         </form>
 
         <div className="space-y-4">
-          {sponsorshipEmail ? (
-            <p className="text-sm text-ink-muted">
-              For sponsorship questions, email{" "}
-              <a href={`mailto:${sponsorshipEmail}`} className="text-ink underline">
-                {sponsorshipEmail}
-              </a>
-              .
-            </p>
-          ) : null}
+          <a href="#contact" className="inline-block text-sm text-ink underline underline-offset-4">
+            Prefer to ask by email?
+          </a>
           <CommercialDisclosure />
         </div>
       </div>

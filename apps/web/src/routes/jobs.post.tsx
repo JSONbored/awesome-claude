@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure } from "@/components/commercial-disclosure";
+import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { trackEvent } from "@/lib/analytics";
 import {
   jobsPostPageEgressAnalyticsData,
@@ -187,6 +188,13 @@ function PostJobPage() {
           </button>
         ))}
       </div>
+
+      {tier === "featured" && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-sm text-ink-muted">Questions about featuring a role?</span>
+          <SponsorshipContact topic="job" />
+        </div>
+      )}
 
       <form
         onSubmit={submitJob}

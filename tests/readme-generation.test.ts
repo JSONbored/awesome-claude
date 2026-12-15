@@ -112,6 +112,10 @@ describe("generated README catalog", () => {
 
   it("publishes the shared editorial criteria above the catalog", () => {
     const intro = readme.split("## Content Catalog")[0];
+    expect(intro).toContain(
+      "[Email us about sponsorships](https://heyclau.de/advertise#contact)",
+    );
+    expect(intro).not.toMatch(/mailto:/i);
     for (const text of [
       editorialPolicy.standard,
       editorialPolicy.sponsorship,
