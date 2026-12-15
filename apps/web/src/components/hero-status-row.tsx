@@ -42,7 +42,8 @@ export function HeroStatusRow({
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-trust-trusted/60" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-trust-trusted" />
         </span>
-        Indexed {indexedLabel} · {resourceCount} resources
+        <span className="hidden sm:inline">Indexed {indexedLabel} ·</span>
+        <span>{resourceCount.toLocaleString("en-US")} resources</span>
       </span>
       {mcpDestination?.to === "/integrations/$slug" ? (
         <Link
@@ -67,8 +68,8 @@ export function HeroStatusRow({
           <span className="font-mono text-ink">
             {briefNumber === null ? "Weekly Brief" : `Brief #${briefNumber}`}
           </span>
-          <span className="text-ink-subtle">·</span>
-          <span>{briefDate}</span>
+          <span className="hidden text-ink-subtle sm:inline">·</span>
+          <span className="hidden sm:inline">{briefDate}</span>
           <span aria-hidden>→</span>
         </Link>
       ) : null}

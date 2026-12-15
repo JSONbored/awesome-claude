@@ -54,6 +54,29 @@ try {
     assert.equal(r?.status(), 200, path);
     await p.evaluate(() => document.fonts.ready);
   }
+  // Check before interacting with search, which intentionally loads the
+  // local catalog. Use resource sizes rather than connection speed.
+  async function checkInitialScripts() {
+    await p.waitForLoadState("networkidle");
+    const largeScripts = await p.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .filter(
+          (e) =>
+            new URL(e.name).pathname.endsWith(".js") &&
+            e.decodedBodySize > 3 * 1024 * 1024,
+        )
+        .map((e) => new URL(e.name).pathname),
+    );
+    assert.deepEqual(
+      largeScripts,
+      [],
+      "Oversized initial script on " +
+        new URL(p.url()).pathname +
+        ": " +
+        largeScripts.join(", "),
+    );
+  }
   async function size(width) {
     await p.setViewportSize({ width, height: 860 });
     await p.evaluate(
@@ -82,6 +105,11 @@ try {
     searches.push(href);
   }
   await size(375);
+  await checkInitialScripts();
+  const byTask = p.locator("summary").filter({ hasText: "Browse by task" });
+  await byTask.click();
+  await p.getByRole("link", { name: "Connect data", exact: true }).waitFor();
+  await byTask.click();
   const field = p
     .locator('input[placeholder="Search Claude workflows"]:visible')
     .first();
@@ -136,6 +164,7 @@ try {
     .click();
   await p.waitForURL((u) => u.searchParams.get("category") === "mcp");
   await open("/mcp");
+  await checkInitialScripts();
   const hub = p.getByRole("search", { name: "Search MCP Servers" });
   await hub.getByRole("searchbox").fill("postgres");
   await hub.getByRole("searchbox").press("Enter");
@@ -245,13 +274,27 @@ try {
     exact: true,
   });
   assert.equal(await sponsorship.getAttribute("href"), "/advertise");
+  await topics.getByRole("link", { name: "Web search" }).click();
+  await p.waitForURL((u) => u.pathname === "/compare/search-mcp-servers");
+  await p.locator("#comparison-table").waitFor();
+  await checkInitialScripts();
   await open("/compare/search-mcp-servers");
+  await checkInitialScripts();
   await size(375);
   assert.equal(
     await p.locator('section[aria-labelledby="choice-guide"] article').count(),
     3,
   );
   assert.equal(await p.locator("#comparison-table").count(), 1);
+  await size(1440);
+  await open("/tools");
+  await size(375);
+  await checkInitialScripts();
+  const toolsField = p.getByRole("searchbox", { name: "Search tools" });
+  await toolsField.fill("browser");
+  await toolsField.press("Enter");
+  await p.waitForURL((u) => u.searchParams.get("q") === "browser");
+  await p.locator('a[href^="/entry/tools/"]:visible').first().waitFor();
   await size(1440);
   await open("/advertise");
   assert.equal(await p.locator("figure").count(), 4);

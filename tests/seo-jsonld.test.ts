@@ -480,9 +480,12 @@ describe("index route ItemList completeness (#5593)", () => {
   it("builds the /tools ItemList from every rendered tool", () => {
     const source = routeSource("tools.index.tsx");
     // Drift guard: the JSON-LD must not re-introduce a cap that the visible
-    // grid does not apply. The grid maps COMMERCIAL_TOOLS directly.
+    // grid does not apply. The grid filters the same complete loader result.
     expect(source).toContain("itemListScript(");
-    expect(source).not.toMatch(/COMMERCIAL_TOOLS\s*\.\s*slice\s*\(/);
+    expect(source).toContain("loaderData.map(");
+    expect(source).not.toMatch(
+      /(?:loaderData|COMMERCIAL_TOOLS)\s*\.\s*slice\s*\(/,
+    );
 
     // The emitted schema covers the whole array, so numberOfItems matches the
     // number of cards the page renders rather than a truncated prefix.

@@ -12,15 +12,18 @@ import type { Category } from "@/types/registry";
 // structured data required by this hub.
 export const buildCategoryHubData = cache(async (category: Category) => {
   const { search } = await import("@/data/search");
+  const { cardAttribution } = await import("@/data/contributors");
   const entries = search({ categories: [category] });
   const label = categoryLabels[category] ?? category;
   const description =
     categorySeoDescriptions[category] ??
     categoryDescriptions[category] ??
     `Browse ${entries.length} source-backed Claude ${label} in the HeyClaude directory.`;
+  const top = entries.slice(0, 24);
   return {
     total: entries.length,
-    top: entries.slice(0, 24),
+    top,
+    attribution: cardAttribution(top),
     highlights: hubHighlights(entries),
     stats: hubStats(entries),
     installableCount: entries.filter((entry) => Boolean(entry.installCommand)).length,

@@ -52,7 +52,7 @@ export function IntentChips({
 }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      <span className="eyebrow mr-1">What are you building?</span>
+      <span className="eyebrow mr-1 hidden sm:inline">What are you building?</span>
       {INTENTS.map((i) => {
         const Icon = i.Icon;
         const search = homeIntentBrowseSearch(i.id);
@@ -75,7 +75,7 @@ export function IntentChips({
             }
             className={cn(
               "group inline-flex items-center gap-1.5 rounded-full border border-border bg-surface text-ink-muted transition-colors duration-200 ease-out hover:border-accent/40 hover:bg-accent/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
-              size === "sm" ? "h-6 px-2 text-[11px]" : "h-7 px-2.5 text-xs",
+              size === "sm" ? "h-6 px-2 text-[11px]" : "h-9 px-2.5 text-xs sm:h-7",
             )}
           >
             <Icon

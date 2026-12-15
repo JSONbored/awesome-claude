@@ -1,3 +1,5 @@
+import { parseEntryRef } from "@/lib/entry-identity";
+import type { Entry } from "@/types/registry";
 import type { EntryPageContext } from "@/data/entry-page-context";
 import type { buildCategoryHubData } from "@/lib/category-hub-data.server";
 import { categoryHubArtifactPath, isCategoryHub } from "@/lib/category-hub-paths";
@@ -34,6 +36,32 @@ export async function readCategoryPage(category: string) {
   return data;
 }
 
+// Resolve only the cards used by this page. Preserve editorial order and
+// fall back as a unit if a deploy is missing a card or serves stale data.
+export async function readEntryCards(refs: string[]): Promise<Entry[] | null> {
+  const identities = refs.map(parseEntryRef);
+  if (!identities.every((id) => id && isCategoryHub(id.category) && isSafeContentPathPart(id.slug)))
+    return null;
+  try {
+    const { buildEntry } = await import("@/data/entry-normalize");
+    const cards = await Promise.all(
+      identities.map(async (id) => {
+        if (!id) return null;
+        const detail = await readPage<Parameters<typeof normalizeEntryDetailPayload>[0]>(
+          `/data/entries/${id.category}/${id.slug}.json`,
+        );
+        const entry = detail && normalizeEntryDetailPayload(detail);
+        if (!entry || entry.category !== id.category || entry.slug !== id.slug || !entry.title)
+          return null;
+        return buildEntry({ ...entry, bodyHtml: undefined, sections: undefined });
+      }),
+    );
+    return cards.every((card): card is Entry => card !== null) ? cards : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function readEntryPage(category: string, slug: string) {
   if (!isCategoryHub(category) || !isSafeContentPathPart(slug)) return null;
   const ref = `${category}/${slug}.json`;
@@ -47,11 +75,13 @@ export async function readEntryPage(category: string, slug: string) {
   // Never reuse HTML from a listing. Render the source with the same sanitizer
   // as the server, loading it only on a client-side entry navigation.
   try {
-    const [{ renderMarkdown }, { buildEntry }, { resolveEntryPageCards }] = await Promise.all([
+    const refs = Object.keys(context.cardAttribution);
+    const [{ renderMarkdown }, { buildEntry }, entries] = await Promise.all([
       import("@/lib/detail-assembly"),
       import("@/data/entry-normalize"),
-      import("@/data/entry-page-cards"),
+      readEntryCards(refs),
     ]);
+    if (!entries) return null;
     const bodyHtml = entry.body ? await renderMarkdown(entry.body) : undefined;
     const sections = await Promise.all(
       (entry.sections ?? []).map(async (section) => ({
@@ -62,7 +92,12 @@ export async function readEntryPage(category: string, slug: string) {
     return {
       entry: buildEntry({ ...entry, bodyHtml, sections }),
       context,
-      cards: resolveEntryPageCards(context),
+      cards: Object.fromEntries(
+        refs.map((ref, i) => [
+          ref,
+          { entry: entries[i], attribution: context.cardAttribution[ref] },
+        ]),
+      ),
     };
   } catch {
     return null;

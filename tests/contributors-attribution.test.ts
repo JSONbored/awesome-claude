@@ -94,6 +94,7 @@ vi.mock("@/data/entries", () => ({
 
 import {
   CONTRIBUTORS,
+  cardAttribution,
   authorMatchesSubmitter,
   contributorAcceptedEntryRole,
   contributorForDisplayAuthor,
@@ -107,6 +108,22 @@ import {
 } from "../apps/web/src/data/contributors";
 
 describe("contributors attribution aggregation", () => {
+  it("keys card credits by category and slug, even without a contributor link", () => {
+    const card = fixture({
+      author: "reviewer",
+      submittedBy: "reviewer",
+      submittedByUrl: "https://github.com/reviewer",
+    });
+    const other = fixture({ category: "skills", author: "!!!" });
+    const links = cardAttribution([card, other]);
+    expect(Object.keys(links)).toEqual([
+      "mcp/fixture-entry",
+      "skills/fixture-entry",
+    ]);
+    expect(links["mcp/fixture-entry"].submitter).toBe("reviewer");
+    expect(links["skills/fixture-entry"].author).toBeUndefined();
+  });
+
   it("builds submitter and distinct author profiles from fixture entries", () => {
     expect(getContributor("import-submitter")?.sourceSubmissionCount).toBe(1);
     expect(getContributor("distinct-author")?.sourceSubmissionCount ?? 0).toBe(

@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readCategoryPage, readEntryPage } from "@/lib/directory-navigation";
+import {
+  readCategoryPage,
+  readEntryPage,
+  readEntryCards,
+} from "@/lib/directory-navigation";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -74,6 +78,40 @@ describe("public directory navigation", () => {
     ).toBeUndefined();
     serveEntry({ entry }, { cardAttribution: { "mcp/absent-fixture": {} } });
     expect(await readEntryPage("mcp", "example")).toBeNull();
+  });
+
+  it("reads just the requested cards in order, discards HTML and preserves attribution", async () => {
+    const request = vi.fn(async (path: string) => {
+      if (path.startsWith("/data/entry-context/"))
+        return Response.json({
+          cardAttribution: { "mcp/example": { submitter: "test" } },
+        });
+      return Response.json({
+        entry: {
+          ...entry,
+          slug: path.endsWith("other.json") ? "other" : "example",
+        },
+      });
+    });
+    vi.stubGlobal("fetch", request);
+    expect(await readEntryCards(["mcp/../bad"])).toBeNull();
+    expect(await readEntryCards(["mcp/.."])).toBeNull();
+    expect(await readEntryCards(["unknown/test"])).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+    const cards = await readEntryCards(["mcp/other", "mcp/example"]);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(cards?.map((card) => card.slug)).toEqual(["other", "example"]);
+    expect(cards?.[0].bodyHtml).toBeUndefined();
+    expect(cards?.[1].sections).toBeUndefined();
+    expect(await readEntryCards(["mcp/example", "mcp/missing"])).toBeNull();
+    expect(await readEntryCards(["skills/example"])).toBeNull();
+    const page = await readEntryPage("mcp", "other");
+    expect(page?.cards["mcp/example"]).toMatchObject({
+      entry: { slug: "example" },
+      attribution: { submitter: "test" },
+    });
+    serve(Response.json({}));
+    expect(await readEntryCards(["mcp/example"])).toBeNull();
   });
 
   it("falls back on older, incomplete and unavailable responses", async () => {

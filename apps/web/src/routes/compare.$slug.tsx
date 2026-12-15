@@ -1,7 +1,9 @@
+import { readEntryCards } from "@/lib/directory-navigation";
 import { comparisonGuidance } from "@/data/comparison-guidance";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { ENTRIES } from "@/data/entries";
+import { createServerFn } from "@tanstack/react-start";
+import { parseEntryRef } from "@/lib/entry-identity";
 import { ComparisonTable } from "@/components/comparison-table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
@@ -12,11 +14,8 @@ import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 import { getComparison } from "@/data/comparisons";
-import {
-  compareCuratedInteractivePageRenderable,
-  compareCuratedInteractiveUiState,
-} from "@/lib/compare-curated-interactive-ui-lib";
-import { compareCuratedResolvedEntries } from "@/lib/compare-curated-ui-lib";
+import { compareCuratedInteractiveUiState } from "@/lib/compare-curated-interactive-ui-lib";
+
 import { trackEvent } from "@/lib/analytics";
 import {
   compareCuratedEgressAnalyticsData,
@@ -26,14 +25,34 @@ import {
   compareCuratedNotFoundEgressAnalyticsEvent,
 } from "@/lib/compare-curated-egress-cta-events";
 
+const loadComparisonEntries = createServerFn({ method: "GET" })
+  .validator((slug: string) => {
+    if (typeof slug !== "string") throw notFound();
+    return slug;
+  })
+  .handler(async ({ data: slug }) => {
+    const comparison = getComparison(slug);
+    if (!comparison) throw notFound();
+    const { entryByRef } = await import("@/data/entries");
+    return comparison.refs.flatMap((ref) => {
+      const id = parseEntryRef(ref);
+      const entry = id && entryByRef(id.category, id.slug);
+      return entry ? [entry] : [];
+    });
+  });
+
 export const Route = createFileRoute("/compare/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const comparison = getComparison(params.slug);
-    if (!comparison || !compareCuratedInteractivePageRenderable(comparison.refs, ENTRIES)) {
-      throw notFound();
-    }
-    const entries = compareCuratedResolvedEntries(comparison.refs, ENTRIES);
-    return { comparison, itemList: comparisonItemListJsonLd(comparison, entries, absoluteUrl) };
+    if (!comparison) throw notFound();
+    const cards = typeof window !== "undefined" ? await readEntryCards(comparison.refs) : null;
+    const entries = cards ?? (await loadComparisonEntries({ data: params.slug }));
+    if (entries.length < 2) throw notFound();
+    return {
+      comparison,
+      entries,
+      itemList: comparisonItemListJsonLd(comparison, entries, absoluteUrl),
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [] };
@@ -91,12 +110,11 @@ export const Route = createFileRoute("/compare/$slug")({
 });
 
 function ComparisonPage() {
-  const { slug } = Route.useParams();
-  const comparison = getComparison(slug);
-  if (!comparison) return null;
+  const { comparison, entries: catalog } = Route.useLoaderData();
+  const { slug } = comparison;
   const guide = comparisonGuidance[comparison.slug];
   const guideId = slug === "database-mcp-servers" ? "database-access" : "choice-guide";
-  const curatedUi = compareCuratedInteractiveUiState(comparison.refs, ENTRIES);
+  const curatedUi = compareCuratedInteractiveUiState(comparison.refs, catalog);
   if (!curatedUi.renderable) return null;
   const { entries, bannerTexts, interactiveSearch, interactiveLinkLabel } = curatedUi;
 

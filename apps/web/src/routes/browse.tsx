@@ -899,14 +899,14 @@ function Browse() {
 
         {/* Results */}
         <div>
-          <div className="sticky top-16 z-20 -mx-4 flex flex-col gap-3 border-b border-border bg-background/95 px-4 pb-4 pt-2 backdrop-blur supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6">
+          <div className="sticky top-14 z-20 -mx-4 flex flex-col gap-3 border-b border-border bg-background/95 px-4 pb-4 pt-2 backdrop-blur supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6">
             <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:border-accent/50 focus-within:ring-2 focus-within:ring-accent/40">
               <SearchIcon className="h-4 w-4 text-ink-muted" />
               <input
                 ref={searchRef}
                 value={qInput}
                 onChange={(e) => setQInput(e.target.value)}
-                placeholder="Search title, description, tags, author"
+                placeholder="Search by name, tag or author"
                 aria-label="Search the directory"
                 className="h-11 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
               />
@@ -990,7 +990,7 @@ function Browse() {
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Utility
+                  Trust
                   <select
                     value={sp.signal}
                     onChange={(e) => onTrustUtilityFilter(e.target.value)}
