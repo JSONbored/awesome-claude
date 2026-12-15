@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1504+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1503+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>563</code><br>
+          <code>561</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -29,7 +29,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#skills"><strong>🧠 Skills</strong></a><br>
-          <code>202</code><br>
+          <code>203</code><br>
           <sub>Source-backed skill packs and reusable capabilities.</sub>
         </td>
 <td align="center" width="20%">
@@ -243,7 +243,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (563)
+## 🔌 MCP Servers (561)
 
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
@@ -413,7 +413,6 @@ packages use checksums and package trust metadata after review.
 - **[Cypress Cloud MCP Server](https://heyclau.de/entry/mcp/cypress-cloud-mcp-server)** - Official remote MCP server for connecting Claude and other AI coding tools to Cypress Cloud runs, failures, flake data, accessibility reports, and UI Coverage results.
 - **[Dagu MCP Server](https://heyclau.de/entry/mcp/dagu-mcp-server)** - Built-in Streamable HTTP MCP server for Dagu that lets AI agents read workflow state, inspect DAG specs and logs, preview or apply workflow changes, and start, enqueue, retry, or stop DAG runs.
 - **[Daloopa MCP Server for Claude](https://heyclau.de/entry/mcp/daloopa-mcp-server)** - Access high-quality fundamental financial data from SEC filings and investor presentations
-- **[Dark Money MCP Server](https://heyclau.de/entry/mcp/dark-money-mcp-server)** - MCP server for Dark Money, a free affiliate-commission cashback service. Exposes exactly three tools: list_programs lists the stores where members earn cashback, get_cashback_link builds a member's tracked link for a store, and join_dark_money creates a free membership with the user's consent.
 - **[Data API Builder MCP Tools](https://heyclau.de/entry/mcp/data-api-builder-mcp-tools)** - MCP support in Azure Data API Builder for exposing configured database entities as MCP tools, including entity discovery and DML operations over Azure databases and supported on-premises data stores.
 - **[Datacircle MCP Server](https://heyclau.de/entry/mcp/datacircle-mcp-server)** - Datacircle's hosted MCP server lists every GTM API on its sheet and searches every plan by API, provider or price. It is open, with no key.
 - **[Datadog MCP Server for Claude](https://heyclau.de/entry/mcp/datadog-mcp-server)** - Official Datadog MCP Server for connecting Claude, Codex, Cursor, and other MCP clients to Datadog observability, incidents, logs, metrics, traces, dashboards, monitors, notebooks, services, and security signals.
@@ -798,7 +797,6 @@ packages use checksums and package trust metadata after review.
 - **[XcodeBuildMCP Server](https://heyclau.de/entry/mcp/xcodebuildmcp-server)** - MCP server and CLI for AI-assisted iOS and macOS development with Xcode project discovery, simulator management, builds, tests, app utilities, and device workflows.
 - **[Xero MCP Server](https://heyclau.de/entry/mcp/xero-mcp-server)** - The official Xero MCP server (@xeroapi/xero-mcp-server) that lets AI assistants work with a Xero accounting organisation — managing contacts, chart of accounts, invoices, credit notes, payments, bank transactions, manual journals, quotes, items, and payroll, and reading financial reports — using Xero OAuth2 custom connections or a bearer token.
 - **[Xquik MCP Server](https://heyclau.de/entry/mcp/xquik-mcp-server)** - Remote MCP server for X and Twitter automation: tweet search, profile timelines, follower export, media workflows, webhooks, and confirmation-gated write actions.
-- **[YIELD INTELLIGENCE MCP — Passive Income Analysis](https://heyclau.de/entry/mcp/yield-intelligence-mcp)** - Analyze passive income opportunities using live US Treasury rates, an AI-powered yield optimizer, and portfolio return calculator — no auth, no install, connect by URL
 - **[YouTube MCP Server](https://heyclau.de/entry/mcp/youtube-mcp-server)** - MCP server that uses yt-dlp to download YouTube subtitles so Claude can read, summarize, and analyze video transcripts from approved YouTube URLs.
 - **[Yuque MCP Server](https://heyclau.de/entry/mcp/yuque-mcp-server)** - Official Yuque MCP server that connects Claude to Yuque knowledge bases for user lookup, search, books, documents, notes, resources, and table-of-contents workflows, including read, create, and update tools over stdio with personal or group API tokens.
 - **[Zabbix MCP Server](https://heyclau.de/entry/mcp/zabbix-mcp-server)** - Self-hosted MCP server for the Zabbix API (Zabbix 5.0 to 8.0). Claude reads and manages hosts, items, triggers, problems, templates and dashboards, and can render graphs, detect anomalies and forecast capacity.
@@ -1026,7 +1024,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zapier AI](https://heyclau.de/entry/tools/zapier-ai)** - Automation platform with AI-assisted workflows, app integrations, agents, actions, and business process automation.
 - **[Zed](https://heyclau.de/entry/tools/zed)** - Collaborative code editor with AI assistance, fast native performance, and developer-focused collaboration workflows.
 
-## 🧠 Skills (202)
+## 🧠 Skills (203)
 
 - **[100x Engineer Skill](https://heyclau.de/entry/skills/100x-engineer-skill)** - A free, MIT-licensed suite of 13 Agent Skills for Claude Code, Cursor, Codex and Pi: setup and planning before code, a build loop, an overnight mode, a second-model judge review, and a report with screenshots, test results and anything still open.
 - **[Addy Osmani Agent Skills](https://heyclau.de/entry/skills/addy-osmani-agent-skills)** - Addy Osmani's production-grade Agent Skills pack for AI coding agents, with lifecycle slash commands, engineering workflow skills, review personas, quality gates, and cross-agent setup guidance for Claude Code, Cursor, Gemini CLI, Antigravity CLI, OpenCode, GitHub Copilot, and other agents.
@@ -1162,6 +1160,7 @@ Get a free API key on https://app.zyntra.app/
 - **[NestJS Backend API Development Skill](https://heyclau.de/entry/skills/nestjs-backend-api-development)** - Build and maintain NestJS backend APIs with modules, controllers, providers, dependency injection, configuration, validation pipes, guards, interceptors, exception filters, OpenAPI docs, testing, and production safety review.
 - **[NetSuite Agent Skills](https://heyclau.de/entry/skills/netsuite-agent-skills)** - 100 SKILL.md packages that teach Claude Code, Codex and Cursor how Oracle NetSuite behaves: SuiteScript, SuiteQL and saved searches, finance and period close, order to cash, procure to pay, inventory, integrations, SDF deploys and SuiteCommerce. Each skill cites the Oracle Help Center pages it relies on.
 - **[next-intl Next.js Internationalization Skill](https://heyclau.de/entry/skills/next-intl-nextjs-internationalization)** - Add or maintain next-intl internationalization in a Next.js App Router project with messages, request configuration, locale-based routing, proxy or middleware behavior, Server and Client Components, typed message keys, localized navigation, SEO review, testing, and rollout planning.
+- **[Nightjar lite morning brief](https://heyclau.de/entry/skills/nightjar-lite-morning-brief)** - Claude Code plugin skill that writes a short morning brief (Today, Open threads, Yesterday, One suggestion) into today's daily note from a local Markdown or Obsidian notes folder, with a dry-run mode. Free, MIT. Written and maintained by a Claude Code agent.
 - **[NVIDIA Agent Skills](https://heyclau.de/entry/skills/nvidia-agent-skills)** - Official NVIDIA-verified Agent Skills catalog for AI agents working with CUDA-X, RAG Blueprint, NemoClaw and OpenClaw, NeMo, TAO, cuOpt, Omniverse, Physical AI, vision AI, simulation, robotics, and GPU workflows.
 - **[Obsidian Agent Skills](https://heyclau.de/entry/skills/obsidian-agent-skills)** - Agent Skills for Obsidian by Steph Ango, teaching Claude Code, Codex, OpenCode, and skills-compatible agents to work with Obsidian Flavored Markdown, Bases, JSON Canvas, Obsidian CLI, vaults, plugins, themes, and Defuddle-powered web-to-markdown extraction.
 - **[Open GovCon Recompete Audit](https://heyclau.de/entry/skills/open-govcon-recompete-audit)** - Agent skill that ranks the US federal prime contracts ending from December 2026 to December 2028 for recompete capture, by NAICS code, agency or incumbent, with contracts that have no option years left first.

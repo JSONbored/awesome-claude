@@ -1559,17 +1559,45 @@ Use this hook after reviewing the notes.`,
   });
 
   it("keeps generated entry LLM exports free of duplicated code blocks", () => {
-    const yieldLlms = renderEntryLlmsByKey("mcp:yield-intelligence-mcp");
+    const install =
+      "claude mcp add --transport http demo https://example.com/mcp";
+    const prompt = 'Ask Claude: "Which tasks are due today?"';
+    const entry = buildContentEntryFromMdx({
+      category: "mcp",
+      fileName: "demo.mdx",
+      filePath: path.join(repoRoot, "content/mcp/demo.mdx"),
+      repoRoot,
+      contentRoot: path.join(repoRoot, "content"),
+      source: `---
+title: Demo MCP
+slug: demo
+category: mcp
+description: List tasks from a sample workspace.
+cardDescription: List tasks for today.
+dateAdded: 2026-05-19
+tags: [tasks]
+---
+## Installation
 
-    expect(yieldLlms.match(/^## Content$/gm)).toHaveLength(1);
-    expect(
-      yieldLlms.match(
-        /claude mcp add --transport sse yield-intelligence https:\/\/api\.intuitek\.ai\/yield\/mcp/g,
-      ),
-    ).toHaveLength(1);
-    expect(
-      yieldLlms.match(/Ask Claude: "What are the best passive income/g),
-    ).toHaveLength(1);
+### Claude Code
+
+\`\`\`bash
+${install}
+\`\`\`
+
+## Examples
+
+### Open tasks
+
+\`\`\`plaintext
+${prompt}
+\`\`\``,
+    });
+
+    const text = renderEntryLlms(entry);
+    expect(text.match(/^## Content$/gm)).toHaveLength(1);
+    expect(text.split(install)).toHaveLength(2);
+    expect(text.split(prompt)).toHaveLength(2);
   });
 });
 
