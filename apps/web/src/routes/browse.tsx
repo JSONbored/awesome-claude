@@ -7,6 +7,7 @@ import {
   Link,
   redirect,
   stripSearchParams,
+  useHydrated,
   useNavigate,
 } from "@tanstack/react-router";
 import { z } from "zod";
@@ -253,7 +254,10 @@ const PLATFORM_IDS: Platform[] = [
 ];
 
 function Browse() {
-  const sp = Route.useSearch();
+  // Static hosting serves the same /browse HTML for every query string.
+  // Match that markup on hydration, then apply the validated URL before paint.
+  const requested = Route.useSearch();
+  const sp: typeof requested = useHydrated() ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
   const recents = useRecents();
@@ -278,7 +282,7 @@ function Browse() {
   React.useEffect(() => {
     if (urlHasView) {
       try {
-        localStorage.setItem("hc:density", sp.view);
+        localStorage.setItem("hc:density", requested.view);
       } catch {
         /* noop */
       }
@@ -288,7 +292,7 @@ function Browse() {
       const stored = localStorage.getItem("hc:density");
       if (
         stored &&
-        stored !== sp.view &&
+        stored !== requested.view &&
         (stored === "row" || stored === "grid" || stored === "compact")
       ) {
         navigate({
@@ -440,7 +444,7 @@ function Browse() {
   );
 
   // --- Compare URL <-> context round-trip ----------------------------------
-  const compareParam = sp.compare;
+  const compareParam = requested.compare;
   // Hydrate from URL on mount + whenever the param changes externally
   React.useEffect(() => {
     compare.hydrate(compareParam);

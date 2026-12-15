@@ -1,0 +1,41 @@
+name: Production checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 14 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: heyclaude-production-checks
+  cancel-in-progress: false
+
+jobs:
+  directory:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+      - run: node --test scripts/ci/production/directory.test.mjs
+      - run: node scripts/ci/production/directory.mjs
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: scripts/ci/production
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node site.mjs
