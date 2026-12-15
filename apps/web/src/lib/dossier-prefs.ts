@@ -37,8 +37,11 @@ export function writeCopyPref(v: CopyVariant) {
 
 /** Subscribe to copy-pref changes (same tab + cross tab). */
 export function useCopyPref(): [CopyVariant | null, (v: CopyVariant) => void] {
-  const [pref, setPref] = React.useState<CopyVariant | null>(() => readCopyPref());
+  // The server renders the first available snippet. Restore the user's choice
+  // only after hydration so the first client render uses the same text.
+  const [pref, setPref] = React.useState<CopyVariant | null>(null);
   React.useEffect(() => {
+    setPref(readCopyPref());
     const onCustom = (e: Event) => {
       const detail = (e as CustomEvent<CopyVariant>).detail;
       if (isCopyVariant(detail)) setPref(detail);
