@@ -1793,6 +1793,70 @@ describe("Raycast feed helpers", () => {
     );
   });
 
+  it("loads later job pages in order and keeps favorites across overlapping pages", async () => {
+    const cache = new MemoryCache();
+    const last = { ...sampleJob, slug: "next-page-role" };
+    const calls: string[] = [];
+    const feed = await fetchFreshJobs({
+      cache,
+      fetchFn: async (url) => {
+        calls.push(String(url));
+        return calls.length === 1
+          ? response({
+              generatedAt: "first",
+              entries: [sampleJob],
+              nextOffset: 1,
+            })
+          : response({
+              generatedAt: "second",
+              entries: [sampleJob, last],
+              nextOffset: null,
+            });
+      },
+    });
+    assert.deepEqual(calls, [resolveJobsUrl(), resolveJobsUrl() + "&offset=1"]);
+    assert.equal(feed.generatedAt, "first");
+    assert.equal(feed.count, 2);
+    const cached = loadCachedJobs(cache);
+    assert.deepEqual(cached.entries.map(jobKey), [sampleJob.slug, last.slug]);
+    assert.deepEqual(
+      filterJobs(cached.entries, "favorites", new Set([last.slug])).map(jobKey),
+      [last.slug],
+    );
+  });
+
+  it("keeps a good snapshot on invalid cursors or an incomplete refresh", async () => {
+    const cache = new MemoryCache();
+    cache.set(jobsCacheKey(), "previous");
+    for (const nextOffset of [0, -1, 1.5, "1", 10001, 2]) {
+      await assert.rejects(
+        fetchFreshJobs({
+          cache,
+          fetchFn: async () => response({ entries: [sampleJob], nextOffset }),
+        }),
+        /offset/,
+      );
+    }
+    for (const second of [
+      response({}),
+      response({}, { status: 503 }),
+      response({ entries: [] }),
+      response({ entries: [], count: 1 }),
+    ]) {
+      await assert.rejects(
+        fetchFreshJobs({
+          cache,
+          fetchFn: async (url) =>
+            String(url) === resolveJobsUrl()
+              ? response({ entries: [sampleJob], nextOffset: 1 })
+              : second,
+        }),
+        /Jobs feed|Incomplete jobs/,
+      );
+    }
+    assert.equal(cache.get(jobsCacheKey()), "previous");
+  });
+
   it("loads and clears cached feed snapshots deterministically", () => {
     const cache = new MemoryCache();
     cache.set(
