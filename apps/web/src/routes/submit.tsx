@@ -1,5 +1,5 @@
 import { editorialPolicy } from "@heyclaude/mcp/editorial-policy";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -115,6 +115,7 @@ type SubmitResult = {
 };
 
 function SubmitPage() {
+  const hydrated = useHydrated();
   const [step, setStep] = useState(0);
   const [category, setCategory] = useState<Category | "">("");
   const [drafts, setDrafts] = useState<SubmissionDrafts>({});
@@ -415,6 +416,7 @@ function SubmitPage() {
       </ol>
 
       <form
+        aria-busy={!hydrated}
         onSubmit={(e) => {
           e.preventDefault();
           if (!canContinue) return;
@@ -433,29 +435,40 @@ function SubmitPage() {
       >
         {step === 0 && (
           <div>
-            <div className="eyebrow mb-3">Category</div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="eyebrow">{hydrated ? "Category" : "Loading…"}</span>
+              <a className="text-xs text-ink-muted underline" href={directPrUrl}>
+                Direct PR instructions
+              </a>
+            </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {CATEGORIES.map((c) => {
                 const categorySpec = SUBMISSION_SPEC[c.id];
-                const disabled = Boolean(categorySpec.webOnly);
+                const maintainerRouted = Boolean(categorySpec.webOnly);
                 return (
                   <button
                     key={c.id}
                     type="button"
+                    disabled={!hydrated}
+                    aria-pressed={category === c.id}
                     onClick={() => {
                       trackEvent(
                         submitCategorySelectAnalyticsEvent(),
-                        submitCategorySelectAnalyticsData(c.id, disabled, CATEGORIES.length),
+                        submitCategorySelectAnalyticsData(
+                          c.id,
+                          maintainerRouted,
+                          CATEGORIES.length,
+                        ),
                       );
                       setCategory(c.id);
                       setSubmitError("");
                     }}
                     className={cn(
-                      "rounded-lg border px-3 py-3 text-left text-sm transition-colors duration-200 ease-out",
+                      "rounded-lg border px-3 py-3 text-left text-sm transition-colors duration-200 ease-out disabled:cursor-wait disabled:opacity-50",
                       category === c.id
                         ? "border-ink bg-ink text-background"
                         : "border-border bg-background text-ink hover:bg-surface-2",
-                      disabled && "opacity-60",
+                      maintainerRouted && "opacity-60",
                     )}
                   >
                     <div className="font-medium">{c.label}</div>
@@ -465,7 +478,7 @@ function SubmitPage() {
                         category === c.id ? "text-background/70" : "text-ink-muted",
                       )}
                     >
-                      {disabled ? "Maintainer-routed" : c.blurb}
+                      {maintainerRouted ? "Maintainer-routed" : c.blurb}
                     </div>
                   </button>
                 );
