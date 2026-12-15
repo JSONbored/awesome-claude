@@ -223,6 +223,39 @@ describe("weighted search ranking", () => {
     ]);
   });
 
+  it("keeps card text searchable without treating it as the resource name", () => {
+    const mobile = entry({
+      category: "rules",
+      title: "Mobile app rules",
+      cardDescription: "React rules for mobile apps",
+      dateAdded: "2026-03-01",
+    });
+    const react = entry({
+      category: "rules",
+      title: "React component rules",
+    });
+    const rows = [mobile, react];
+    expect(search({ q: "react rules" }, rows)).toEqual([react, mobile]);
+    expect(search({ q: "mobile apps" }, rows)).toEqual([mobile]);
+  });
+
+  it("ranks a general review agent above a specialist mentioning code in its card", () => {
+    const specialist = entry({
+      category: "agents",
+      title: "Integration Reviewer Agent",
+      cardDescription: "Review Claude Code integrations",
+      dateAdded: "2026-03-01",
+    });
+    const reviewer = entry({
+      category: "agents",
+      title: "Code Reviewer Agent",
+    });
+    expect(search({ q: "code review agent" }, [specialist, reviewer])).toEqual([
+      reviewer,
+      specialist,
+    ]);
+  });
+
   it("keeps recommended-score fallback when relevance ties", () => {
     const lowerTrust = entry({
       slug: "browser-helper-a",

@@ -773,6 +773,9 @@ function Browse() {
       platform: sp.platform,
       sort: sp.sort,
     });
+    // Clearing the only filter already has its own action. Keep the empty
+    // state available for useful corrections and missing resources.
+    if (activeFilters.length === 1) trials.length = 0;
     const correction = correctedQuery(sp.q ?? "");
     if (correction) trials.unshift({ label: `Try “${correction}”`, patch: { q: correction } });
     return trials
@@ -1281,8 +1284,9 @@ function Browse() {
                 )}
               </div>
               <p className="max-w-sm text-sm text-ink-muted">
-                The directory is curated, so some long-tail resources may not yet be indexed.
-                {suggestions.length > 0 ? " Try relaxing a filter:" : ""}
+                {suggestions.length > 0
+                  ? "Try one of these searches with matching resources."
+                  : "Try fewer keywords or suggest a resource for review."}
               </p>
               {suggestions.length > 0 && (
                 <ul className="mt-1 flex flex-col items-stretch gap-1.5 text-sm">
@@ -1323,11 +1327,11 @@ function Browse() {
                       }
                       className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 font-medium text-ink hover:bg-surface-2"
                     >
-                      Search GitHub for "{sp.q}" <ExternalLink className="h-3 w-3" />
+                      Search GitHub <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                   <a
-                    href={sp.q ? `/submit?title=${encodeURIComponent(sp.q)}` : "/submit"}
+                    href="/submit"
                     onClick={() =>
                       trackEvent(
                         browseEmptyEgressAnalyticsEvent(),
@@ -1346,7 +1350,8 @@ function Browse() {
                   onClick={onClearAllFilters}
                   className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-2"
                 >
-                  <X className="h-3.5 w-3.5" /> Clear all filters
+                  <X className="h-3.5 w-3.5" />
+                  {sp.q && activeFilters.length === 1 ? "Clear search" : "Clear all filters"}
                 </button>
               )}
             </div>

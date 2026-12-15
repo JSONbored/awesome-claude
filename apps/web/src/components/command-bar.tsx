@@ -21,7 +21,8 @@ import { CategoryPill, Kbd, TrustBadge } from "./badges";
 import { useTheme } from "@/lib/theme";
 import { useShortcuts } from "./shortcuts-dialog";
 import { cn } from "@/lib/utils";
-import { filterCommandActions } from "@/lib/command-bar-actions-lib";
+import { CATEGORIES } from "@/types/registry";
+import { commandPreview, filterCommandActions } from "@/lib/command-bar-actions-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
   commandBarActionDestination,
@@ -85,15 +86,15 @@ export function CommandBar({
     };
   }, [open, q, searchFn]);
 
-  const results = React.useMemo(
-    () =>
-      q.trim() && searchFn
-        ? searchFn({ q, sort: "popular" })
-            .slice(0, 6)
-            .filter((r) => !quickCat || r.category === quickCat)
-        : [],
-    [q, quickCat, searchFn],
+  const matches = React.useMemo(
+    () => (q.trim() && searchFn ? searchFn({ q, sort: "popular" }) : []),
+    [q, searchFn],
   );
+  const { counts, results, total } = React.useMemo(
+    () => commandPreview(matches, quickCat),
+    [matches, quickCat],
+  );
+  const showCounts = Boolean(q.trim() && searchFn);
 
   const actions = React.useMemo<ActionItem[]>(() => {
     const nav = (actionId: string) => {
@@ -189,15 +190,17 @@ export function CommandBar({
 
   React.useEffect(() => {
     setActive(0);
-  }, [q]);
+  }, [q, quickCat]);
 
   const submit = () => {
-    const destination = commandBarSearchDestination(q);
+    const destination = commandBarSearchDestination(q, quickCat);
     if (!destination) return;
     trackEvent(
       commandBarSearchSubmitAnalyticsEvent(),
       commandBarSearchSubmitAnalyticsData(queryLength, results.length, quickCat),
     );
+    setOpen(false);
+    inputRef.current?.blur();
     navigate({ to: destination.to, search: destination.search });
   };
 
@@ -247,10 +250,21 @@ export function CommandBar({
 
   const activeOptionId = options[active] ? `${listboxId}-opt-${active}` : undefined;
 
-  const showPanel = open && options.length > 0;
+  const showPanel = open && (options.length > 0 || Boolean(q.trim()));
 
   return (
-    <div ref={wrapperRef} onBlur={handleBlur} className={cn("relative w-full", className)}>
+    <div
+      ref={wrapperRef}
+      onBlur={handleBlur}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && e.target !== inputRef.current) {
+          e.preventDefault();
+          inputRef.current?.focus();
+          setOpen(false);
+        }
+      }}
+      className={cn("relative w-full", className)}
+    >
       <label htmlFor={COMMAND_BAR_INPUT_ID} className="sr-only">
         Search the HeyClaude registry
       </label>
@@ -277,7 +291,7 @@ export function CommandBar({
           role="searchbox"
           aria-autocomplete="list"
           aria-controls={listboxId}
-          aria-keyshortcuts="/ Meta+K Control+K"
+          aria-keyshortcuts="/ Meta+K Control+K Shift+Enter"
           aria-activedescendant={activeOptionId}
           value={q}
           onChange={(e) => {
@@ -300,7 +314,7 @@ export function CommandBar({
               setActive(Math.max(options.length - 1, 0));
             } else if (e.key === "Enter") {
               e.preventDefault();
-              if (options.length) activate(active);
+              if (options.length && !e.shiftKey) activate(active);
               else submit();
             } else if (e.key === "Escape") {
               setOpen(false);
@@ -325,7 +339,7 @@ export function CommandBar({
 
       <span className="sr-only" aria-live="polite" role="status">
         {q.trim()
-          ? `${results.length} ${results.length === 1 ? "result" : "results"} and ${actions.length} ${actions.length === 1 ? "action" : "actions"} for ${q}`
+          ? `${total} ${total === 1 ? "result" : "results"} and ${actions.length} ${actions.length === 1 ? "action" : "actions"} for ${q}`
           : ""}
       </span>
 
@@ -335,44 +349,43 @@ export function CommandBar({
         // while the fixed width lets it grow leftward out of a narrow one
         // (header) instead of inheriting a ~200px column.
         <div className="absolute right-0 top-full z-50 mt-2 w-[min(34rem,calc(100vw-2rem))] min-w-full overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-surface-2 px-3 py-2">
-            <span className="eyebrow mr-1">Scope</span>
-            {[
-              { id: "", label: "All" },
-              { id: "mcp", label: "MCP" },
-              { id: "skills", label: "Skills" },
-              { id: "hooks", label: "Hooks" },
-              { id: "agents", label: "Agents" },
-              { id: "commands", label: "Commands" },
-              { id: "rules", label: "Rules" },
-            ].map((c) => (
-              <button
-                key={c.id || "all"}
-                type="button"
-                // Combobox keeps focus on the input; these are mouse/pointer
-                // affordances activated via aria-activedescendant + Enter (#5677).
-                tabIndex={-1}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  if (quickCat !== c.id) {
-                    trackEvent(
-                      commandBarScopeSelectAnalyticsEvent(),
-                      commandBarScopeSelectAnalyticsData(c.id, queryLength),
-                    );
-                  }
-                  setQuickCat(c.id);
-                }}
-                className={cn(
-                  "inline-flex h-6 items-center rounded-full border px-2 text-[11px] transition-colors",
-                  quickCat === c.id
-                    ? "border-accent bg-accent text-accent-ink"
-                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink",
-                )}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-2">
+            <select
+              aria-label="Search category"
+              value={quickCat}
+              onChange={(e) => {
+                const category = e.target.value;
+                trackEvent(
+                  commandBarScopeSelectAnalyticsEvent(),
+                  commandBarScopeSelectAnalyticsData(category, queryLength),
+                );
+                setQuickCat(category);
+              }}
+              className="min-w-0 max-w-full rounded-md border border-border bg-surface px-2 py-2 text-sm text-ink focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <option value="">All categories{showCounts ? ` (${matches.length})` : ""}</option>
+              {CATEGORIES.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                  {showCounts ? ` (${counts.get(id) ?? 0})` : ""}
+                </option>
+              ))}
+            </select>
+            {showCounts && (
+              <span className="shrink-0 text-xs tabular-nums text-ink-muted">
+                {total > results.length
+                  ? `Top ${results.length} of ${total}`
+                  : `${total} ${total === 1 ? "match" : "matches"}`}
+              </span>
+            )}
           </div>
+          {showCounts && !total && (
+            <p className="px-4 pt-3 text-sm text-ink-muted">
+              {matches.length
+                ? "No matches in this category. Choose All categories to see other results."
+                : "No matches. Try fewer words or open Browse for suggestions."}
+            </p>
+          )}
 
           {/*
             overflow-x-hidden is load-bearing: with only `overflow-y-auto`, CSS
@@ -383,7 +396,7 @@ export function CommandBar({
             id={listboxId}
             role="listbox"
             aria-label="Search results and actions"
-            className="max-h-96 overflow-y-auto overflow-x-hidden py-1"
+            className="max-h-[min(24rem,42dvh)] overflow-y-auto overflow-x-hidden py-1"
           >
             {results.length > 0 && (
               <li
@@ -512,17 +525,15 @@ export function CommandBar({
           {q.trim() && (
             <button
               type="button"
-              tabIndex={-1}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                submit();
-              }}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={submit}
               className="flex w-full items-center justify-between border-t border-border bg-surface-2 px-4 py-2 text-xs text-ink-muted hover:text-ink"
             >
-              <span>
-                See all results for <span className="text-ink">"{q}"</span>
+              <span className="flex min-w-0 items-center gap-2">
+                {showCounts && !total ? "Open Browse" : "See all results"}
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span className="hidden font-mono sm:inline">Shift + Enter</span>
             </button>
           )}
         </div>

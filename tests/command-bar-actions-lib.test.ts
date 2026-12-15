@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   MAX_MATCHED_ACTIONS,
+  commandPreview,
   filterCommandActions,
 } from "../apps/web/src/lib/command-bar-actions-lib";
 
@@ -44,5 +45,41 @@ describe("filterCommandActions", () => {
 
   it("returns an empty array when nothing matches", () => {
     expect(filterCommandActions(actions, "zzzz")).toEqual([]);
+  });
+});
+
+describe("commandPreview", () => {
+  const agents = Array.from({ length: 8 }, (_, id) => ({
+    id,
+    category: "agents",
+  }));
+  const skills = [
+    { id: 8, category: "skills" },
+    { id: 9, category: "skills" },
+  ];
+  const matches = [...agents, ...skills];
+  it("finds matches beyond the first six and keeps the original ranking", () => {
+    const preview = commandPreview(matches, "skills");
+    expect(preview.total).toBe(2);
+    expect(preview.results).toEqual(skills);
+    expect([...preview.counts]).toEqual([
+      ["agents", 8],
+      ["skills", 2],
+    ]);
+  });
+  it("counts all matches without expanding the preview or substituting a different category", () => {
+    expect(commandPreview(matches, "")).toMatchObject({
+      total: 10,
+      results: agents.slice(0, 6),
+    });
+    expect(commandPreview(matches, "agents")).toMatchObject({
+      total: 8,
+      results: agents.slice(0, 6),
+    });
+    expect(commandPreview(matches, "guides")).toMatchObject({
+      total: 0,
+      results: [],
+    });
+    expect(commandPreview([], "")).toMatchObject({ total: 0, results: [] });
   });
 });

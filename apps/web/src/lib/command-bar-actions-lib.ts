@@ -15,3 +15,15 @@ export function filterCommandActions<T extends { label: string }>(all: T[], q: s
   const needle = q.toLowerCase();
   return all.filter((a) => a.label.toLowerCase().includes(needle)).slice(0, MAX_MATCHED_ACTIONS);
 }
+
+/** Count the full ranked list, then limit the preview within the chosen category. */
+export function commandPreview<T extends { category: string }>(matches: T[], scope: string) {
+  const counts = new Map<string, number>();
+  const results: T[] = [];
+  for (const match of matches) {
+    counts.set(match.category, (counts.get(match.category) ?? 0) + 1);
+    if (results.length < 6 && (!scope || scope === match.category)) results.push(match);
+  }
+  const total = scope ? (counts.get(scope) ?? 0) : matches.length;
+  return { counts, results, total };
+}

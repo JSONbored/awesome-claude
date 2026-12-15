@@ -73,7 +73,24 @@ try {
     .first();
   await field.fill("postgres mcp");
   await p.getByRole("listbox").first().waitFor();
-  await field.press("Escape");
+  await field.fill("react");
+  const category = p.getByRole("combobox", {
+    name: "Search category",
+    exact: true,
+  });
+  await category.selectOption("rules");
+  await p
+    .locator('[role="listbox"] a[href^="/entry/rules/"]')
+    .first()
+    .waitFor();
+  assert.equal(await category.locator("option").count(), 11);
+  await field.press("Shift+Enter");
+  await p.waitForURL(
+    (u) =>
+      u.pathname === "/browse" &&
+      u.searchParams.get("category") === "rules" &&
+      u.searchParams.get("q") === "react",
+  );
   for (const href of searches) {
     await open(href);
     await p.waitForFunction(
@@ -86,6 +103,10 @@ try {
     assert.equal(await p.getByText(/No matches for/).count(), 0);
   }
   console.log("Homepage examples and navigation passed");
+  await open("/browse?q=zznomatchdirectory");
+  await p
+    .getByRole("link", { name: "Submit this resource", exact: true })
+    .waitFor();
   await open("/browse?q=postgrse%20mcp");
   assert.equal(
     await p
