@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseSubmissionPrBody } from "@heyclaude/registry/submission";
 
 import type { Category } from "@/types/registry";
 
@@ -7,6 +8,8 @@ import {
   buildSubmissionPacket,
   preflight,
   slugify,
+  submissionFields,
+  type SubmissionDrafts,
 } from "@/lib/submission-spec-lib";
 
 const RISK_BEARING_CATEGORIES: Category[] = [
@@ -107,6 +110,39 @@ function fieldsForRiskCategory(category: Category): Record<string, string> {
 }
 
 describe("submission-spec-lib slugify", () => {
+  it("suggests the whole name as it is typed, leaving explicit edits alone", () => {
+    const name = "Sample Example Connector";
+    for (let i = 1; i <= name.length; i++) {
+      const part = name.slice(0, i);
+      expect(submissionFields("mcp", { mcp: { name: part } }).slug).toBe(
+        slugify(part),
+      );
+    }
+    const edited = { mcp: { name, slug: "chosen-name" } };
+    expect(submissionFields("mcp", edited).slug).toBe("chosen-name");
+    expect(submissionFields("mcp", { mcp: { name, slug: "" } }).slug).toBe("");
+  });
+
+  it("restores only the chosen category's own draft", () => {
+    const drafts: SubmissionDrafts = {
+      mcp: { name: "One", privacy_notes: "Remote requests." },
+      agents: { name: "Two", full_copyable_content: "Agent prompt." },
+    };
+    expect(submissionFields("mcp", drafts)).toEqual({
+      ...drafts.mcp,
+      slug: "one",
+    });
+    expect(submissionFields("agents", drafts)).toEqual({
+      ...drafts.agents,
+      slug: "two",
+    });
+    expect(submissionFields("mcp", drafts)).toEqual({
+      ...drafts.mcp,
+      slug: "one",
+    });
+    expect(submissionFields("", drafts)).toEqual({ slug: "" });
+    expect(submissionFields("guides", drafts)).toEqual({ slug: "" });
+  });
   it("normalizes titles into lowercase kebab-case slugs", () => {
     expect(slugify("Claude's Helpful MCP!")).toBe("claudes-helpful-mcp");
     expect(slugify('  Foo   "Bar"  ')).toBe("foo-bar");
@@ -335,6 +371,42 @@ describe("submission-spec-lib preflight", () => {
 });
 
 describe("submission-spec-lib buildSubmissionPacket", () => {
+  it.each([...RISK_BEARING_CATEGORIES, ...NON_RISK_CATEGORIES])(
+    "keeps every %s form field under a heading the PR parser understands",
+    (category) => {
+      const fields = Object.fromEntries(
+        SUBMISSION_SPEC[category].fields.map(({ key }) => [
+          key,
+          key === "slug" ? "example" : `Value for ${key}`,
+        ]),
+      );
+      const packet = buildSubmissionPacket(category, fields);
+      expect(parseSubmissionPrBody(packet)).toMatchObject({
+        category,
+        ...fields,
+      });
+    },
+  );
+
+  it("keeps the review evidence, category and notes in a copyable manual draft", () => {
+    const fields = validMcpFields({
+      verification_steps:
+        "Asked for all tasks in a test workspace.\nReceived three tasks.",
+      affiliation: "Project maintainer",
+      config_snippet: "{}",
+    });
+    const packet = buildSubmissionPacket("mcp", {
+      ...fields,
+      guide_content: "Different draft",
+      unlisted: "Unrelated input",
+    });
+    expect(parseSubmissionPrBody(packet)).toMatchObject({
+      category: "mcp",
+      ...fields,
+    });
+    expect(packet).not.toContain("Different draft");
+    expect(packet).not.toContain("Unrelated input");
+  });
   it("renders labeled markdown sections for populated fields", () => {
     const packet = buildSubmissionPacket("mcp", {
       name: "Example MCP",

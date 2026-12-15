@@ -138,6 +138,7 @@ export const HEADING_KEY_MAP = {
   "tested-platforms": "tested_platforms",
   items: "items",
   "items-category-slug-list": "items",
+  "guide-content": "guide_content",
   "guide-content-markdown": "guide_content",
   prerequisites: "prerequisites",
   "safety-notes": "safety_notes",
