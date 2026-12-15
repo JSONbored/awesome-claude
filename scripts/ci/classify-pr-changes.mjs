@@ -111,6 +111,48 @@ function changedFiles() {
     .sort((a, b) => a.filename.localeCompare(b.filename));
 }
 
+// Include the old path of a rename. Read committed JSON as data, never import PR code.
+function checkRemovedEntries() {
+  if (eventName !== "pull_request") return;
+  const [range] = pullRequestDiffRange();
+  const deleted = execFileSync(
+    "git",
+    [
+      "diff",
+      "--no-renames",
+      "--diff-filter=D",
+      "--name-only",
+      "-z",
+      range,
+      "--",
+      "content",
+    ],
+    { encoding: "utf8" },
+  )
+    .split("\0")
+    .map((file) => /^content\/([a-z]+)\/([a-z0-9-]+)\.mdx$/.exec(file))
+    .filter((match) => match && CONTENT_CATEGORIES.includes(match[1]));
+  if (!deleted.length) return;
+  const head = range.split("...").at(-1);
+  const manifest = "apps/web/src/lib/entry-history.json";
+  const history = JSON.parse(
+    execFileSync("git", ["show", head + ":" + manifest], { encoding: "utf8" }),
+  );
+  for (const [, category, slug] of deleted) {
+    const key = category + "/" + slug;
+    const moved = Object.hasOwn(history.redirects, key);
+    if (moved === history.retired.includes(key))
+      throw Error(
+        "Record " +
+          key +
+          " once in " +
+          manifest +
+          " as a redirect to a replacement or a retired entry.",
+      );
+  }
+}
+
+checkRemovedEntries();
 const fileEntries = changedFiles();
 // Bare filename list — every lane flag below classifies on path only; status
 // rides along solely in the emitted `changed_files_json` for the policy scanner.

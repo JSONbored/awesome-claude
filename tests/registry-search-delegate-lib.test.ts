@@ -40,6 +40,28 @@ describe("filterEntriesByQuery (#5643)", () => {
     ]);
   });
 
+  it("does not promote generic terms when a named entry is missing", () => {
+    for (const query of [
+      "zznonexistent MCP",
+      "zznonexistent MCP servers for Claude Code",
+      "zznonexistent skills",
+    ]) {
+      expect(filterEntriesByQuery(entries, query)).toEqual([]);
+    }
+    expect(filterEntriesByQuery(entries, "mcp")).toEqual([entries[0]]);
+    expect(
+      filterEntriesByQuery(entries, "postgres zznonexistent skill"),
+    ).toEqual([entries[0]]);
+  });
+
+  it("keeps the original category scope for partial matches", async () => {
+    const result = await searchRegistry(
+      { category: "mcp", query: "spreadsheet zznonexistent mcp" },
+      artifactOptions,
+    );
+    expect(result.entries).toEqual([]);
+  });
+
   it("returns all entries for an empty query", () => {
     expect(filterEntriesByQuery(entries, "")).toHaveLength(2);
   });

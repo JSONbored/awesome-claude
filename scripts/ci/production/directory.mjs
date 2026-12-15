@@ -117,6 +117,32 @@ async function read(url, kind) {
   return [200, await response.json()];
 }
 
+export async function readDetail(key, load = read) {
+  const url = origin + "/data/entries/" + key + ".json";
+  const failures = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const [code, detail] = await load(url);
+      if (code !== 200) {
+        failures.push("HTTP " + code);
+        if (code < 500 && code !== 408) break;
+      } else if (key !== detail?.entry?.category + "/" + detail?.entry?.slug) {
+        failures.push("entry identity mismatch");
+        break;
+      } else return { entry: detail.entry, failures };
+    } catch (error) {
+      failures.push(
+        error instanceof SyntaxError
+          ? "invalid JSON"
+          : error?.name === "TimeoutError"
+            ? "timeout"
+            : "request failed",
+      );
+    }
+  }
+  return { entry: null, failures };
+}
+
 async function main() {
   const today = new Date();
   const [status, index] = await read(origin + "/data/directory-index.json");
@@ -143,17 +169,14 @@ async function main() {
     loaded = 0;
   for (const key of slice) {
     const flags = [];
-    try {
-      const [code, detail] = await read(
-        origin + "/data/entries/" + key + ".json",
+    const { entry, failures } = await readDetail(key);
+    if (failures.length)
+      flags.push(
+        (entry ? "detail recovered after " : "detail failed · ") +
+          failures.join(" then "),
       );
-      if (
-        code !== 200 ||
-        key !== detail?.entry?.category + "/" + detail?.entry?.slug
-      )
-        throw Error("entry unavailable");
+    if (entry) {
       loaded++;
-      const entry = detail.entry;
       flags.push(...reviewNotes(entry));
       const checks = targets(entry);
       if (!checks.length) flags.push("source needs manual verification");
@@ -169,8 +192,6 @@ async function main() {
           unavailable++;
         }
       }
-    } catch {
-      flags.push("detail unavailable or mismatched");
     }
     if (flags.length)
       rows.push(

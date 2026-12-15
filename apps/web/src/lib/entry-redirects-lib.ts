@@ -1,3 +1,5 @@
+import history from "./entry-history.json";
+
 /**
  * Permanent (301) redirects for entry detail pages that were removed and
  * consolidated into another entry (e.g. de-duplication).
@@ -11,28 +13,15 @@
  * crawler holds. Entries listed here should also be removed from `content/` so
  * they drop out of the catalog and sitemap; the redirect remains permanently.
  */
-export const ENTRY_REDIRECTS: Record<string, { category: string; slug: string }> = {
-  // Duplicate Mintlify skill consolidated into the richer `/mintlify-docs` command.
-  "skills/mintlify-documentation-automation": {
-    category: "commands",
-    slug: "mintlify-docs",
-  },
-  // Duplicate dependency vulnerability-scan hook consolidated into `package-vulnerability-scanner`.
-  "hooks/dependency-security-scanner": {
-    category: "hooks",
-    slug: "package-vulnerability-scanner",
-  },
-  // Duplicate security-audit rule consolidated into `security-auditor`.
-  "rules/security-auditor-penetration-tester": {
-    category: "rules",
-    slug: "security-auditor",
-  },
-};
+export const ENTRY_REDIRECTS: Record<string, { category: string; slug: string }> =
+  history.redirects;
 
-/**
- * Returns the consolidation redirect target for a removed entry, or `null` if
- * the entry is not a consolidated/removed page.
- */
+export const RETIRED_ENTRIES = new Set(history.retired);
+
+export function isRetiredEntry(category: string, slug: string) {
+  return RETIRED_ENTRIES.has(category + "/" + slug);
+}
+
 export function getEntryRedirectTarget(
   category: string,
   slug: string,

@@ -1,0 +1,24 @@
+{
+  "redirects": {
+    "skills/mintlify-documentation-automation": {
+      "category": "commands",
+      "slug": "mintlify-docs"
+    },
+    "hooks/dependency-security-scanner": {
+      "category": "hooks",
+      "slug": "package-vulnerability-scanner"
+    },
+    "rules/security-auditor-penetration-tester": {
+      "category": "rules",
+      "slug": "security-auditor"
+    }
+  },
+  "retired": [
+    "mcp/dark-money-mcp-server",
+    "mcp/deepwiki-mcp-server",
+    "mcp/domain-search-king",
+    "mcp/postgresql-mcp-server",
+    "mcp/transformer-gg-mcp-server",
+    "mcp/yield-intelligence-mcp"
+  ]
+}
