@@ -15,6 +15,7 @@ import {
   REVIEW_FIELDS,
   SUBMISSION_SPEC,
   buildSubmissionPacket,
+  noteLimits,
   preflight,
   slugify,
   submissionFields,
@@ -266,6 +267,10 @@ function SubmitPage() {
             ? "The status page will update as your GitHub pull request is created and reviewed."
             : "Use these details to prepare one source file and open a GitHub pull request."}
         </p>
+        <p className="mt-4 text-sm text-ink-muted">
+          Once the entry is merged and live, open its Share menu to copy the listing link or preview
+          the README badge.
+        </p>
         {done.statusUrl && (
           <a
             href={done.statusUrl}
@@ -312,7 +317,16 @@ function SubmitPage() {
 
   const unsupportedWebCategory = Boolean(spec?.webOnly);
   const canContinue =
-    step === 0 ? !!category && !unsupportedWebCategory : step === 3 ? blockers.length === 0 : true;
+    step === 0
+      ? !!category && !unsupportedWebCategory
+      : step === 2
+        ? [data.safety_notes, data.privacy_notes].every((raw) => {
+            const { tooLong, tooMany } = noteLimits(raw ?? "");
+            return !tooLong && !tooMany;
+          })
+        : step === 3
+          ? blockers.length === 0
+          : true;
   const serverBlocked = Boolean(
     preflightResult &&
     (!preflightResult.valid ||
@@ -415,7 +429,7 @@ function SubmitPage() {
           }
           if (!finalDisabled) void continueWithGitHub();
         }}
-        className="mt-8 rounded-xl border border-border bg-surface p-6"
+        className="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-6"
       >
         {step === 0 && (
           <div>
@@ -502,6 +516,17 @@ function SubmitPage() {
                 Optional for this category, but add notes if the resource has runtime side effects.
               </p>
             )}
+            <div className="rounded-lg border border-border bg-background p-4 text-sm leading-6 text-ink-muted">
+              <h2 className="font-medium text-ink">What will a reader need?</h2>
+              <p>
+                Include required accounts, paid plans or usage credits in your description. Explain
+                which actions can change data and what leaves the device.
+              </p>
+              <p className="mt-2">
+                For financial tools, distinguish viewing balances, preparing unsigned transactions,
+                signing and moving funds. State who confirms each step.
+              </p>
+            </div>
             <TextArea
               label={spec.riskBearing ? "Safety notes *" : "Safety notes"}
               value={data.safety_notes ?? ""}
@@ -536,6 +561,25 @@ function SubmitPage() {
 
         {step === 3 && (
           <div className="space-y-5">
+            <section
+              aria-label="Listing preview"
+              className="rounded-lg border border-border bg-background p-4 [overflow-wrap:anywhere]"
+            >
+              <div className="eyebrow">Listing preview</div>
+              <h2 className="mt-2 font-display text-xl font-semibold text-ink">
+                {data.name || "Untitled"}
+              </h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                {data.card_description || data.description}
+              </p>
+              {data.verification_steps?.trim() && (
+                <p className="mt-3 whitespace-pre-wrap text-sm text-ink-muted">
+                  <strong className="text-ink">Working example</strong>
+                  <br />
+                  {data.verification_steps}
+                </p>
+              )}
+            </section>
             <div>
               <div className="eyebrow mb-2">Preflight</div>
               {issues.length === 0 ? (
@@ -577,7 +621,7 @@ function SubmitPage() {
                   eventData={submitDraftCopyAnalyticsData(category || "", "wizard")}
                 />
               </div>
-              <div className="mb-2 grid gap-2 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs break-words text-ink-muted">
+              <div className="mb-2 grid min-w-0 grid-cols-1 gap-2 rounded-md border border-border bg-background px-3 py-2 font-mono text-xs break-words text-ink-muted">
                 <span>{prTitle}</span>
                 <span>{prTarget}</span>
               </div>
@@ -916,6 +960,7 @@ function TextArea({
   examples?: string[];
 }) {
   const id = useId();
+  const { lengths, tooMany, tooLong } = noteLimits(value);
   return (
     <div>
       <label htmlFor={id} className="eyebrow mb-1.5 block">
@@ -926,8 +971,30 @@ function TextArea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={4}
+        aria-describedby={id + "-limits"}
+        aria-invalid={tooMany || tooLong}
         className="w-full rounded-md border border-border bg-background p-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
       />
+      <div id={id + "-limits"} className="mt-1 text-xs text-ink-muted">
+        <p>One note per line · {lengths.length}/8 notes · 320 characters each</p>
+        <div className="mt-1 flex flex-wrap gap-1">
+          {lengths.slice(0, 8).map((count, index) => (
+            <span
+              key={index}
+              className={cn(
+                "rounded bg-surface-2 px-2 py-1 font-mono",
+                count > 320 && "font-bold text-destructive",
+              )}
+            >
+              Note {index + 1} · {count}/320
+            </span>
+          ))}
+        </div>
+        <p aria-live="polite" className="font-medium text-destructive">
+          {tooMany && "Combine or remove notes until at most eight remain. "}
+          {tooLong && "Shorten each note to 320 characters or fewer."}
+        </p>
+      </div>
       {examples && examples.length > 0 && (
         <div className="mt-1.5 text-[11px] text-ink-subtle">
           Examples:{" "}

@@ -6,6 +6,7 @@ import type { Category } from "@/types/registry";
 import {
   SUBMISSION_SPEC,
   buildSubmissionPacket,
+  noteLimits,
   preflight,
   slugify,
   submissionFields,
@@ -477,5 +478,47 @@ describe("submission-spec-lib buildSubmissionPacket", () => {
     expect(packet).toContain("/refactor <path>");
     expect(packet).toContain("Run inside Claude Code:\n/refactor src/");
     expect(packet).toContain("Command body\nwith multiple lines");
+  });
+});
+
+describe("submission guidance", () => {
+  it("counts normalized notes without splitting commas", () => {
+    expect(noteLimits("  One, two  \r\n\n three ")).toEqual({
+      lengths: [8, 5],
+      tooLong: false,
+      tooMany: false,
+    });
+    expect(noteLimits("_No response_").lengths).toEqual([]);
+    const max = Array(8).fill("a".repeat(320)).join("\n");
+    expect(
+      preflight(
+        "mcp",
+        validMcpFields({
+          privacy_notes: max,
+          description: "Requires a paid service account and usage credits.",
+        }),
+      ),
+    ).toEqual([]);
+    for (const notes of [max + "\nx", "b".repeat(321), "_No response_"]) {
+      expect(
+        preflight("mcp", validMcpFields({ safety_notes: notes })),
+      ).toContainEqual(expect.objectContaining({ kind: "blocker" }));
+    }
+  });
+  it("flags mismatched scoped package examples for review", () => {
+    const check = (pkg: string) =>
+      preflight(
+        "mcp",
+        validMcpFields({
+          config_snippet: JSON.stringify({ command: "npx", args: [pkg] }),
+        }),
+      );
+    expect(check("@example/mcp@1.2.3")).toEqual([]);
+    expect(check("@example/another")).toEqual([
+      {
+        kind: "warning",
+        message: expect.stringContaining("different packages"),
+      },
+    ]);
   });
 });

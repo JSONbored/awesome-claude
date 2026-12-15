@@ -360,6 +360,21 @@ export function submissionFields(
   return { ...draft, slug: draft?.slug ?? slugify(draft?.name ?? "") };
 }
 
+export function noteLimits(input: string) {
+  const notes =
+    input.trim() === "_No response_"
+      ? []
+      : input
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+  return {
+    lengths: notes.map((note) => note.length),
+    tooMany: notes.length > 8,
+    tooLong: notes.some((note) => note.length > 320),
+  };
+}
+
 function httpsUrl(value: string) {
   if (!value.trim()) return true;
   return value.trim().toLowerCase().startsWith("https://");
@@ -394,11 +409,38 @@ export function preflight(category: Category | "", data: Record<string, string>)
   if (!data.github_url?.trim() && !data.docs_url?.trim()) {
     issues.push({ kind: "blocker", message: "Add at least one source or docs URL." });
   }
+  for (const [label, raw] of [
+    ["Safety", data.safety_notes],
+    ["Privacy", data.privacy_notes],
+  ] as const) {
+    const { tooMany, tooLong } = noteLimits(raw ?? "");
+    if (tooMany || tooLong)
+      issues.push({
+        kind: "blocker",
+        message: label + " notes allow up to 8 lines of 320 characters each.",
+      });
+  }
+  if (category === "mcp" && data.install_command && data.config_snippet) {
+    const packages = (s: string): string[] => s.match(/@[a-z0-9._-]+\/[a-z0-9._-]+/gi) ?? [];
+    const configPackages = packages(data.config_snippet);
+    const commandPackages = packages(data.install_command);
+    if (
+      configPackages.length &&
+      commandPackages.length &&
+      !commandPackages.some((name) => configPackages.includes(name))
+    ) {
+      issues.push({
+        kind: "warning",
+        message:
+          "The install and config examples name different packages. Check that they start the same server.",
+      });
+    }
+  }
   if (spec.riskBearing) {
-    if (!data.safety_notes?.trim()) {
+    if (!noteLimits(data.safety_notes ?? "").lengths.length) {
       issues.push({ kind: "blocker", message: "Safety notes are required for this category." });
     }
-    if (!data.privacy_notes?.trim()) {
+    if (!noteLimits(data.privacy_notes ?? "").lengths.length) {
       issues.push({ kind: "blocker", message: "Privacy notes are required for this category." });
     }
   }

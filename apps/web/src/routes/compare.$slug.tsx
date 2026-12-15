@@ -89,6 +89,17 @@ export const Route = createFileRoute("/compare/$slug")({
   },
 });
 
+const databaseGuidance: Partial<Record<string, string>> = {
+  "postgres-mcp-pro":
+    "For a slow query, start with an EXPLAIN plan. Use restricted mode and a database role limited to the schemas you need.",
+  "redis-mcp-server":
+    "For cache inspection, restrict the Redis user to the keys and commands you need. A broadly scoped account can also alter or delete data.",
+  "mongodb-mcp-server":
+    "For a collection summary, enable read-only mode and limit the documents returned. Check Atlas management permissions separately.",
+  "supabase-mcp-server":
+    "For a hosted project, specify the project reference, enable read-only mode and select only the feature groups you need.",
+};
+
 function ComparisonPage() {
   const { slug } = Route.useParams();
   const comparison = getComparison(slug);
@@ -149,6 +160,65 @@ function ComparisonPage() {
       <div className="mt-8">
         <ComparisonTable entries={entries} showNextActions />
       </div>
+
+      {slug === "database-mcp-servers" && (
+        <section className="mt-10 border-t border-border pt-8" aria-labelledby="database-access">
+          <h2 id="database-access" className="font-display text-2xl font-semibold text-ink">
+            Which connection fits your task?
+          </h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {entries
+              .filter((entry) => databaseGuidance[entry.slug])
+              .map((entry) => (
+                <article
+                  key={entry.slug}
+                  className="rounded-xl border border-border bg-surface p-5"
+                >
+                  <h3 className="font-medium text-ink">
+                    <Link
+                      to="/entry/$category/$slug"
+                      params={{ category: entry.category, slug: entry.slug }}
+                      className="underline underline-offset-4"
+                    >
+                      {entry.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">
+                    {databaseGuidance[entry.slug]}
+                  </p>
+                  {entry.sourceUrl && (
+                    <a
+                      className="mt-3 inline-block text-sm text-ink underline underline-offset-4"
+                      href={entry.sourceUrl}
+                      rel="noreferrer"
+                    >
+                      Source for {entry.title}
+                    </a>
+                  )}
+                </article>
+              ))}
+          </div>
+          <p className="mt-4 text-sm leading-6 text-ink-muted">
+            Start with the{" "}
+            <Link
+              className="text-ink underline"
+              to="/entry/$category/$slug"
+              params={{ category: "guides", slug: "claude-mcp-server-setup-guide" }}
+            >
+              MCP setup guide
+            </Link>{" "}
+            and review{" "}
+            <Link
+              className="text-ink underline"
+              to="/entry/$category/$slug"
+              params={{ category: "guides", slug: "mcp-server-auth-least-privilege" }}
+            >
+              how to scope access
+            </Link>{" "}
+            before connecting a database.
+          </p>
+        </section>
+      )}
 
       <NewsletterInline
         variant="quiet"

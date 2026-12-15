@@ -24,6 +24,25 @@ describe("placement contact", () => {
     },
   );
 
+  it("keeps all previews separate from paid campaign events", () => {
+    const read = (file: string) =>
+      fs.readFileSync(path.join(repoRoot, "apps/web/src", file), "utf8");
+    const page = read("routes/advertise.tsx");
+    const preview = page.slice(
+      page.indexOf("function PlacementPreview"),
+      page.indexOf("function AdvertisePage"),
+    );
+    expect(preview.match(/<figure /g)).toHaveLength(4);
+    expect(preview).toContain("listed tools only");
+    expect(preview).not.toMatch(
+      /trackEvent|useSponsorImpression|trackSponsorClick/,
+    );
+    const contact = read("components/sponsorship-contact.tsx");
+    expect(contact).toContain('event="placement_email_copy"');
+    expect(contact).toContain("placement_email_click");
+    expect(page).toContain("placement_form_open");
+  });
+
   it("uses the general alias on About and keeps placements separate from editorial review", () => {
     const route = (name: string) =>
       fs.readFileSync(

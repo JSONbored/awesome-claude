@@ -18,6 +18,19 @@ function contributor(overrides: Partial<Contributor> = {}): Contributor {
 }
 
 describe("contributor profile summary", () => {
+  it("credits contributors using accepted entries without implying ownership", () => {
+    const single = contributors.CONTRIBUTORS.find(
+      (c) => c.acceptedCount === 1,
+    )!;
+    const many = contributors.CONTRIBUTORS.find((c) => c.acceptedCount > 1)!;
+    expect(single.bio).toContain(single.name + " is credited on “");
+    expect(many.bio).toContain(
+      many.name +
+        " is credited on " +
+        many.acceptedCount +
+        " HeyClaude entries",
+    );
+  });
   it("summarizes contributor stats for profile cards", () => {
     expect(contributorProfileStats(contributor())).toEqual({
       accepted: 3,
