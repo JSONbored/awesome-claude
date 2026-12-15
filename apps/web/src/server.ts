@@ -4,6 +4,7 @@ import { logAiSignals } from "./lib/ai-signals.server";
 import { runWithCloudflareRuntime } from "./lib/cloudflare-env.server";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { withEdgeCache } from "./lib/edge-cache";
+import { historicalEntryResponse } from "./lib/historical-entry.server";
 import { renderErrorPage } from "./lib/error-page";
 import { isProbePath } from "./lib/probe-path-lib";
 import { applyEdgeCacheHeaders, applySecurityHeaders } from "./lib/security-headers";
@@ -273,6 +274,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     if (isWarmup(request)) return warmServerModules();
+    const historical = historicalEntryResponse(request);
+    if (historical) return withSecurityHeaders(historical, request);
     const probe = await probeNotFound(request, env);
     if (probe) return probe;
     // Best-effort AI-citation signal tap (crawler hits + AI-referral landings). Synchronous,

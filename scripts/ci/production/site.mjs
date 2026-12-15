@@ -6,6 +6,20 @@ import {
 } from "../../../apps/web/src/lib/home-discovery.ts";
 
 const site = "https://heyclau.de";
+const retired = await fetch(site + "/entry/mcp/transformer-gg-mcp-server", {
+  redirect: "manual",
+});
+assert.equal(retired.status, 410);
+assert.equal(retired.headers.get("x-robots-tag"), "noindex");
+assert.match(await retired.text(), /href="\/mcp"/);
+const moved = await fetch(site + "/skills/mintlify-documentation-automation", {
+  redirect: "manual",
+});
+assert.equal(moved.status, 301);
+assert.equal(
+  new URL(moved.headers.get("location"), site).pathname,
+  "/entry/commands/mintlify-docs",
+);
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const ctx = await browser.newContext({

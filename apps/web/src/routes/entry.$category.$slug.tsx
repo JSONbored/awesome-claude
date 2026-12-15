@@ -20,7 +20,7 @@ import {
 import { readEntryPage } from "@/lib/directory-navigation";
 import type { EntryPageContext } from "@/data/entry-page-context";
 import type { resolveEntryPageCards } from "@/data/entry-page-cards";
-import { getEntryRedirectTarget } from "@/lib/entry-redirects";
+import { getEntryRedirectTarget, isRetiredEntry } from "@/lib/entry-redirects";
 import { entryRef } from "@/lib/entry-identity";
 import { LinkedEntryAuthor } from "@/components/linked-entry-author";
 import { EntrySponsorLabel, EntrySponsorNotice } from "@/components/entry-sponsor";
@@ -219,6 +219,13 @@ const entryJsonLd = (e: Entry) =>
 
 export const Route = createFileRoute("/entry/$category/$slug")({
   loader: async ({ params }) => {
+    if (typeof window !== "undefined" && isRetiredEntry(params.category, params.slug)) {
+      throw redirect({
+        href: "/entry/" + params.category + "/" + params.slug,
+        reloadDocument: true,
+        replace: true,
+      });
+    }
     // Consolidated/removed entries 301 to their surviving canonical page so the
     // old URL keeps its SEO signal instead of 404ing.
     const consolidated = getEntryRedirectTarget(params.category, params.slug);

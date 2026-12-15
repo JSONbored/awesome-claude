@@ -244,9 +244,25 @@ describe("PR change classifier", () => {
 
     git(cwd, ["rm", "content/agents/example.mdx"]);
     git(cwd, ["commit", "-m", "remove content entry"]);
+    const history = "apps/web/src/lib/entry-history.json";
+    fs.mkdirSync(path.dirname(path.join(cwd, history)), { recursive: true });
+    const saveHistory = (retired: string[]) => {
+      fs.writeFileSync(
+        path.join(cwd, history),
+        JSON.stringify({ redirects: {}, retired }),
+      );
+      git(cwd, ["add", history]);
+      git(cwd, ["commit", "-m", "record removals"]);
+    };
+    saveHistory([]);
+    expect(() => runClassifier(cwd, baseSha)).toThrow(
+      /Record agents\/example once/,
+    );
+    saveHistory(["agents/example"]);
 
     const outputs = runClassifier(cwd, baseSha);
     expect(JSON.parse(outputs.changed_files_json)).toEqual([
+      { filename: history, status: "added" },
       { filename: "content/agents/example.mdx", status: "removed" },
     ]);
   });

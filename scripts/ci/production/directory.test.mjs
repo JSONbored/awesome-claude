@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { targets, finding, reviewNotes } from "./directory.mjs";
+import { targets, finding, reviewNotes, readDetail } from "./directory.mjs";
 
 test("maps package hints and public sources to bounded metadata calls", () => {
   assert.deepEqual(
@@ -85,4 +85,38 @@ test("surfaces disclosures, billing and capability claims for people to review",
     }),
     [],
   );
+});
+
+test("retries a transient read once and reports both attempts", async () => {
+  const entry = { category: "mcp", slug: "example" };
+  const responses = [
+    [500, null],
+    [200, { entry }],
+  ];
+  assert.deepEqual(
+    await readDetail("mcp/example", async () => responses.shift()),
+    { entry, failures: ["HTTP 500"] },
+  );
+  assert.deepEqual(
+    (
+      await readDetail("mcp/example", async () => {
+        throw new SyntaxError();
+      })
+    ).failures,
+    ["invalid JSON", "invalid JSON"],
+  );
+});
+test("fails directly on a missing or mismatched listing", async () => {
+  for (const [code, expected] of [
+    [404, "HTTP 404"],
+    [200, "entry identity mismatch"],
+  ]) {
+    assert.deepEqual(
+      await readDetail("mcp/example", async () => [
+        code,
+        { entry: { category: "mcp", slug: "other" } },
+      ]),
+      { entry: null, failures: [expected] },
+    );
+  }
 });
