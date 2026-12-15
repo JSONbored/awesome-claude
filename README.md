@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1501+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1500+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>559</code><br>
+          <code>558</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -243,7 +243,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (559)
+## 🔌 MCP Servers (558)
 
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
@@ -758,7 +758,6 @@ packages use checksums and package trust metadata after review.
 - **[Todoist MCP Server](https://heyclau.de/entry/mcp/todoist-mcp-server)** - MCP server for Todoist task and project management, with tools for tasks, subtasks, projects, sections, labels, comments, reminders, filters, activity, backups, collaboration, bulk operations, and dry-run testing.
 - **[ToolHive MCP Platform](https://heyclau.de/entry/mcp/toolhive-mcp-platform)** - Open-source MCP platform for running MCP servers in isolated containers, managing registries, enforcing access policy, and operating local or Kubernetes-based MCP infrastructure.
 - **[TradingMCP](https://heyclau.de/entry/mcp/tradingview-mcp-server)** - A Python MCP server for market research in Claude. Look up quotes, compare market snapshots and test strategies on historical data. News and sentiment queries require a separate Marketaux account.
-- **[Transformer.gg MCP Server](https://heyclau.de/entry/mcp/transformer-gg-mcp-server)** - Find X creators and send sponsored-post offers from Claude through the official hosted Transformer.gg MCP server at transformer.gg/mcp.
 - **[Transica MCP Server for Claude](https://heyclau.de/entry/mcp/transica-mcp-server)** - Public streamable HTTP MCP server with two read-only tools: an AI readiness scan for any public web page, and a ChatGPT and Claude directory-rules check for any public remote MCP server.
 - **[Trello MCP Server](https://heyclau.de/entry/mcp/trello-mcp-server)** - MCP server for Trello boards, cards, lists, comments, checklists, attachments, labels, board activity, workspace selection, and rate-limited Trello API automation from Claude.
 - **[TrendRadar MCP Server](https://heyclau.de/entry/mcp/trendradar-mcp-server)** - MCP server for querying, searching, analyzing, syncing, reading, and sending alerts from a self-hosted TrendRadar news, RSS, and public-opinion monitoring workspace.
