@@ -21,24 +21,18 @@ submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-05"
 brandName: Browserbase MCP
 brandDomain: browserbase.com
-repoUrl: "https://github.com/browserbase/mcp-server-browserbase"
-documentationUrl: "https://docs.browserbase.com/integrations/mcp/introduction"
+documentationUrl: "https://docs.browserbase.com/integrations/mcp/setup"
 websiteUrl: "https://www.browserbase.com"
-packageUrl: "https://www.npmjs.com/package/@browserbasehq/mcp"
 installable: true
-installCommand: "npx @browserbasehq/mcp"
-usageSnippet: "Use the hosted `https://mcp.browserbase.com/mcp` endpoint, or run `npx @browserbasehq/mcp` with Browserbase project credentials and model API configuration."
+installCommand: >-
+  claude mcp add --transport http browserbase 'https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}'
+usageSnippet: claude mcp get browserbase
 copySnippet: |-
   {
     "mcpServers": {
       "browserbase": {
-        "command": "npx",
-        "args": ["@browserbasehq/mcp"],
-        "env": {
-          "BROWSERBASE_API_KEY": "YOUR_BROWSERBASE_API_KEY",
-          "BROWSERBASE_PROJECT_ID": "YOUR_BROWSERBASE_PROJECT_ID",
-          "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY"
-        }
+        "type": "http",
+        "url": "https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}"
       }
     }
   }
@@ -46,36 +40,30 @@ configSnippet: |-
   {
     "mcpServers": {
       "browserbase": {
-        "command": "npx",
-        "args": ["@browserbasehq/mcp"],
-        "env": {
-          "BROWSERBASE_API_KEY": "YOUR_BROWSERBASE_API_KEY",
-          "BROWSERBASE_PROJECT_ID": "YOUR_BROWSERBASE_PROJECT_ID",
-          "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY"
-        }
+        "type": "http",
+        "url": "https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}"
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - Browserbase account, API key, and project ID for self-hosted npm usage.
-  - Model provider key when using a custom or self-hosted Stagehand model configuration.
-  - MCP client with hosted HTTP support or a stdio bridge.
-  - Clear target websites and automation boundaries for each browser session.
+  - "Claude Code with HTTP MCP support."
+  - "A Browserbase account and API key. Check your plan for session limits and usage charges."
+  - "Set BROWSERBASE_API_KEY in the environment that launches Claude Code. Keep the variable reference in the command as written."
 safetyNotes:
   - Browserbase MCP can create browser sessions, navigate URLs, perform page actions, observe actionable elements, extract data, and close sessions.
   - Cloud browser automation can submit forms, change account state, trigger transactions, scrape sites, or violate website terms if not scoped.
   - Require human approval before login, purchase, messaging, account-change, destructive, or high-volume browsing actions.
   - Review proxy, verified identity, persisted context, and keep-alive options before using them with sensitive sites.
 privacyNotes:
+  - The hosted service takes the API key in the request URL. Protect logs and avoid sharing resolved URLs.
   - Browser session URLs, page content, extracted data, screenshots or observations, cookies or persisted context, API keys, and prompts may be sent to Browserbase, Stagehand/model providers, and the MCP client.
   - Persisted browser contexts can retain login state, cookies, and site data across sessions.
   - Protect Browserbase, project, and model-provider keys in config files, logs, screenshots, and shared prompts.
 sourceUrls:
   - "https://github.com/browserbase/mcp-server-browserbase"
-  - "https://docs.browserbase.com/integrations/mcp/introduction"
-  - "https://www.npmjs.com/package/@browserbasehq/mcp"
+  - "https://docs.browserbase.com/integrations/mcp/setup"
   - "https://stagehand.dev"
   - "https://docs.stagehand.dev/"
 tags:
@@ -96,83 +84,28 @@ robotsFollow: true
 
 ## Content
 
-Browserbase MCP Server gives AI agents cloud browser automation through
-Browserbase and Stagehand. It exposes tools for starting or reusing a browser
-session, navigating to URLs, acting on pages, observing actionable elements,
-extracting data, and ending sessions.
-
-The repository describes this project as the self-hostable version of
-Browserbase's hosted MCP server, with support for hosted HTTP and self-hosted
-stdio usage through the `@browserbasehq/mcp` npm package.
-
-## Source Review
-
-- https://github.com/browserbase/mcp-server-browserbase
-- https://docs.browserbase.com/integrations/mcp/introduction
-- https://www.npmjs.com/package/@browserbasehq/mcp
-- https://stagehand.dev
-- https://docs.stagehand.dev/
-
-These sources were reviewed on **2026-06-05**. Prefer the live docs for current
-hosted endpoint behavior, package name, Stagehand model options, Browserbase
-flags, and client-specific setup.
+Browserbase gives Claude a hosted browser through Stagehand. The publisher has archived its earlier npm reference implementation. Use the hosted setup in the [Browserbase documentation](https://docs.browserbase.com/integrations/mcp/setup).
 
 ## Features
 
-- Hosted Browserbase MCP endpoint and self-hostable npm package.
-- Tools for `start`, `end`, `navigate`, `act`, `observe`, and `extract`.
-- Browserbase cloud browser sessions.
-- Stagehand-powered browser automation and extraction.
-- Optional proxies, verified identity, keep-alive, persisted contexts, viewport
-  sizing, and custom model configuration.
-- Docker and local build options for self-hosting.
+- Start and close a cloud browser session.
+- Navigate to a page, inspect controls and extract structured information.
+- Review actions before allowing the browser to submit a form or change account data.
 
 ## Installation
 
-For self-hosted stdio usage through npm:
+### Claude Code
 
-```json
-{
-  "mcpServers": {
-    "browserbase": {
-      "command": "npx",
-      "args": ["@browserbasehq/mcp"],
-      "env": {
-        "BROWSERBASE_API_KEY": "YOUR_BROWSERBASE_API_KEY",
-        "BROWSERBASE_PROJECT_ID": "YOUR_BROWSERBASE_PROJECT_ID",
-        "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY"
-      }
-    }
-  }
-}
+Set `BROWSERBASE_API_KEY` in the environment that starts Claude Code. In Bash or Zsh, keep the single quotes below so the saved configuration references the variable and keeps the key out of the command.
+
+```bash
+claude mcp add --transport http browserbase 'https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}'
 ```
 
-For clients with hosted MCP support, the docs also describe the hosted
-Browserbase MCP endpoint. Use the repository and Browserbase docs for current
-transport, key, and model-provider setup.
+Browserbase requires the key in the request URL for tool calls. The resolved URL may appear in logs. Avoid sharing request traces or using clients that cannot expand the variable.
 
-## Use Cases
+Run `claude mcp get browserbase` to check registration. Open `/mcp` in Claude Code to check the connection. Check the tool list before starting a billable browser session. Close each session when finished.
 
-- Give an agent a cloud browser for web UI testing.
-- Extract structured data from pages after navigation.
-- Use Stagehand actions to interact with web apps.
-- Run browser automation without launching a local browser.
-- Compare hosted MCP and self-hosted npm setups for different client support.
+## Troubleshooting
 
-## Safety and Privacy
-
-Cloud browser automation can affect real web accounts and third-party services.
-Keep sessions scoped, avoid high-volume automation unless authorized, and require
-review before submitting forms, making purchases, sending messages, changing
-account settings, or collecting personal data.
-
-Treat Browserbase contexts, cookies, extracted page content, prompts, API keys,
-and model-provider traffic as sensitive. Review persisted-context settings before
-automating logged-in workflows.
-
-## Duplicate Check
-
-No `browserbase/mcp-server-browserbase` entry or source URL was found in
-`content/mcp`. This entry is separate from local browser-profile tools,
-Playwright MCP, Chrome MCP, and BrowserMCP because it focuses on Browserbase
-cloud sessions and Stagehand.
+If authorization fails, confirm that `BROWSERBASE_API_KEY` is available to the process launching Claude Code, then restart the client. Never paste the value into chat.

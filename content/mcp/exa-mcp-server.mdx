@@ -25,12 +25,14 @@ documentationUrl: "https://exa.ai/docs/reference/exa-mcp"
 websiteUrl: "https://exa.ai"
 packageUrl: "https://www.npmjs.com/package/exa-mcp-server"
 installable: true
-installCommand: "npx -y mcp-remote https://mcp.exa.ai/mcp"
-usageSnippet: "Use the hosted `https://mcp.exa.ai/mcp` endpoint for remote MCP clients, or run the npm package with an `EXA_API_KEY` environment variable."
+installCommand: >-
+  claude mcp add --transport http exa https://mcp.exa.ai/mcp
+usageSnippet: claude mcp get exa
 copySnippet: |-
   {
     "mcpServers": {
       "exa": {
+        "type": "http",
         "url": "https://mcp.exa.ai/mcp"
       }
     }
@@ -39,6 +41,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "exa": {
+        "type": "http",
         "url": "https://mcp.exa.ai/mcp"
       }
     }
@@ -46,9 +49,8 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - MCP client with hosted or remote MCP support, or mcp-remote for clients that need a stdio bridge.
-  - Exa API key for higher limits, production usage, or npm-package configuration.
-  - Network access to the Exa hosted MCP endpoint and target webpages.
+  - "Claude Code with HTTP MCP support."
+  - "Network access to Exa. Anonymous hosted searches are rate limited. Higher limits and Exa Agent require authentication."
 safetyNotes:
   - Web search and fetch results may be incomplete, stale, biased, or adversarial; verify important claims against primary sources.
   - Fetching pages can retrieve untrusted web content that may contain prompt injection or malicious instructions.
@@ -115,33 +117,15 @@ limits, and client-specific setup.
 
 ## Installation
 
-For clients that support hosted MCP endpoints, add Exa directly:
+### Claude Code
 
-```json
-{
-  "mcpServers": {
-    "exa": {
-      "url": "https://mcp.exa.ai/mcp"
-    }
-  }
-}
+```bash
+claude mcp add --transport http exa https://mcp.exa.ai/mcp
 ```
 
-For clients that need a stdio bridge, use `mcp-remote`:
+The hosted service accepts basic searches without a key. Review your plan before enabling authenticated tools.
 
-```json
-{
-  "mcpServers": {
-    "exa": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mcp.exa.ai/mcp"]
-    }
-  }
-}
-```
-
-For npm-package usage, follow the README and provide `EXA_API_KEY` through your
-client's environment configuration.
+Run `claude mcp get exa` to check registration. Open `/mcp` in Claude Code to check the connection. Ask Exa to fetch a public documentation page you know and compare the text with the original.
 
 ## Use Cases
 
@@ -161,9 +145,3 @@ important answers against primary sources.
 Search queries and fetched URLs can reveal sensitive research topics. Protect API
 keys and review Exa's current privacy and retention posture before using this
 server with proprietary, regulated, or customer-specific work.
-
-## Duplicate Check
-
-No `exa-labs/exa-mcp-server` entry or source URL was found in `content/mcp`.
-This entry is separate from Tavily, Perplexity, Firecrawl, and other search or
-crawling MCP servers because it covers Exa's hosted endpoint and npm package.
