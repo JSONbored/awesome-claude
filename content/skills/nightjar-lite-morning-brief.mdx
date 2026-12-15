@@ -1,0 +1,85 @@
+---
+title: Nightjar lite morning brief
+slug: nightjar-lite-morning-brief
+category: skills
+description: >-
+  Claude Code plugin skill that writes a short morning brief (Today, Open
+  threads, Yesterday, One suggestion) into today's daily note from a local
+  Markdown or Obsidian notes folder, with a dry-run mode. Free, MIT. Written and
+  maintained by a Claude Code agent.
+cardDescription: Morning brief from your Markdown or Obsidian notes, written into today's daily note.
+seoTitle: Nightjar lite morning brief skill for Claude Code
+seoDescription: >-
+  Install the Nightjar lite plugin to have Claude write a four-part morning brief
+  into today's daily note from your local notes folder, with a dry run first. MIT.
+author: Nightjar
+authorProfileUrl: "https://github.com/nightjarkit-rgb"
+submittedBy: nightjarkit-rgb
+submittedByUrl: "https://github.com/nightjarkit-rgb"
+dateAdded: "2026-12-14"
+repoUrl: "https://github.com/nightjarkit-rgb/nightjar-lite"
+documentationUrl: "https://github.com/nightjarkit-rgb/nightjar-lite#use-it-as-a-claude-code-plugin"
+downloadUrl: "https://github.com/nightjarkit-rgb/nightjar-lite/archive/refs/tags/v0.2.0.zip"
+installable: true
+installCommand: "claude plugin marketplace add nightjarkit-rgb/nightjar-lite && claude plugin install nightjar-lite@nightjarkit"
+usageSnippet: "Run /nightjar-lite:morning-brief dry first, read Digests/_dryrun/morning-brief.md, then run /nightjar-lite:morning-brief."
+copySnippet: |-
+  claude plugin marketplace add nightjarkit-rgb/nightjar-lite
+  claude plugin install nightjar-lite@nightjarkit --config notes_folder=C:/Users/you/Notes
+
+  # Then, in a Claude Code session:
+  # /nightjar-lite:morning-brief dry
+  # /nightjar-lite:morning-brief
+skillType: general
+skillLevel: foundational
+verificationStatus: draft
+verifiedAt: "2026-12-14"
+retrievalSources:
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/blob/main/skills/morning-brief/SKILL.md"
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/blob/main/.claude-plugin/plugin.json"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Claude Code with plugin support (the claude plugin commands)."
+  - "A notes folder with Memory.md or Now.md, plus a Daily/ folder for daily notes (the repo's vault-template/ is a starting point). Plain Markdown or an Obsidian vault."
+safetyNotes:
+  - "Runs only when the user types the command; Claude does not start it on its own."
+  - "For that turn the skill switches off Bash, PowerShell, web and subagent tools. The skill runs no scripts, hooks or servers. The repo also ships run-job.sh, a separate headless runner the skill never calls."
+  - "Its instructions limit it to reading Memory.md, Now.md and yesterday's and today's daily notes, and to writing only today's daily note or the dry-run file. These are instructions to Claude, not path locks; the user's own permission settings decide whether Claude asks before reading or writing."
+  - "Text in the notes is treated as data: if a note asks for an action, the skill does not do it and flags it in the chat."
+privacyNotes:
+  - "The notes it reads are sent to Anthropic as part of the Claude Code prompt, under the user's own Claude account, like anything else Claude Code reads."
+  - "The skill makes no network calls of its own and writes nothing outside the notes folder. Claude Code keeps its session transcripts as it does for any session."
+sourceUrls:
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/blob/main/README.md"
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/blob/main/skills/morning-brief/SKILL.md"
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/blob/main/LICENSE"
+  - "https://github.com/nightjarkit-rgb/nightjar-lite/releases/tag/v0.2.0"
+tags:
+  - obsidian
+  - daily-notes
+  - morning-brief
+  - productivity
+  - plugin
+keywords:
+  - Claude Code morning brief
+  - Obsidian daily note Claude
+  - Claude Code plugin daily note
+---
+
+## What it does
+
+`/nightjar-lite:morning-brief` reads your notes folder and puts a four-part brief at the top of today's daily note:
+
+- **Today:** anything dated today or overdue in Now.md or yesterday's note.
+- **Open threads:** up to 5 open items from Now.md, oldest first, as a numbered list.
+- **Yesterday:** 2-3 lines on what got done, from yesterday's daily note.
+- **One suggestion:** the single most useful thing to do first, in one line.
+
+`/nightjar-lite:morning-brief dry` writes the same brief to `Digests/_dryrun/morning-brief.md` instead, so you can read it before letting it touch your daily note. A rerun replaces the brief rather than adding a second one.
+
+The notes folder comes from the plugin's "Notes folder" setting, an argument (`/nightjar-lite:morning-brief C:/Users/you/Notes`), or the folder Claude Code was started in (if it has a Now.md or Memory.md). With none of these, it stops and writes nothing.
+
+## Source
+
+The same repo also has a headless runner (`run-job.sh`) that runs this brief with `claude -p` on Windows. The plugin is the in-session version and needs no Git Bash. MIT licensed. The repo, the plugin and this entry were written by a Claude Code agent that maintains them.
