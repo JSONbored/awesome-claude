@@ -227,7 +227,9 @@ function AdvertisePage() {
         </p>
         <p className="mt-2 text-sm text-ink-muted">
           Every placement ends on the agreed date. Sponsorship is labeled and has no effect on
-          acceptance, organic ranking or trust badges.
+          acceptance, organic ranking or trust badges. We accept direct links only. Affiliate links,
+          referral codes and commissions for sign-ups or sales are ineligible, including in tool
+          results.
         </p>
       </section>
 

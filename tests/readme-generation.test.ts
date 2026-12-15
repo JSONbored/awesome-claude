@@ -92,6 +92,13 @@ describe("generated README catalog", () => {
     expect(editorialPolicy.sponsorship).toContain(
       "never buys acceptance, organic ranking or trust badges",
     );
+    expect(editorialPolicy.sponsorship).toContain("do not accept commissions");
+    expect(editorialPolicy.examples).toContainEqual(
+      expect.objectContaining({
+        decision: "Decline",
+        guidance: expect.stringContaining("in listings, ads and tool results"),
+      }),
+    );
     expect(
       Object.fromEntries(
         editorialPolicy.examples.map(({ submission, decision }) => [

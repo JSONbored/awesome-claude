@@ -61,6 +61,8 @@ describe("registry-submission-policy-lib buildSubmissionPolicyEnvelope", () => {
     const guidance = envelope.submissionGuidance.join(" ");
     expect(guidance).toContain("Maintainers review every entry");
     expect(guidance).toContain("referral funnels");
+    expect(guidance).toContain("in listings, ads and tool results");
+    expect(guidance).toContain("do not accept commissions");
     expect(guidance).toContain("trust badges");
   });
 });

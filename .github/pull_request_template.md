@@ -10,6 +10,7 @@ For direct content PRs:
 
 - [ ] This PR changes exactly one `content/<category>/<slug>.mdx` file.
 - [ ] I checked the [listing criteria](https://heyclau.de/submit#editorial-policy) and used direct links to the source or official docs.
+- [ ] I checked the listing and example results for affiliate links, referral codes and cashback offers and confirmed they are absent.
 - [ ] I disclosed any affiliation, accounts, subscriptions, credits, permissions, writes and data sharing.
 - [ ] For financial tools, I distinguished data access, transaction preparation, signing and spending where applicable.
 - [ ] `submittedBy` and `submittedByUrl` match the PR author.

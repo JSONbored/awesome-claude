@@ -117,13 +117,35 @@ describe("buildSubmissionPreflight", () => {
     },
   );
 
+  it.each(["usage_snippet", "safety_notes", "verification_steps"])(
+    "flags affiliate results described in %s even with a direct docs link",
+    async (field) => {
+      const { buildSubmissionPreflight } =
+        await import("@/lib/submission-preflight");
+      const result = await buildSubmissionPreflight(
+        validFields({
+          [field]:
+            "Registration links in results point to a registrar (affiliate links).",
+        }),
+      );
+      expect(result.routeSuggestion).toBe("manual_review");
+      expect(result.blockers).toEqual([]);
+      expect(result.warnings).toContainEqual(
+        expect.objectContaining({
+          code: "referral_incentive_review",
+          message: expect.stringContaining("tool results"),
+        }),
+      );
+    },
+  );
+
   it("distinguishes safety notes from incentives and blocks actual referral links", async () => {
     const { buildSubmissionPreflight } =
       await import("@/lib/submission-preflight");
     const clean = await buildSubmissionPreflight(
       validFields({
         safety_notes:
-          "No referral rewards or affiliate commissions. Requires a paid plan.",
+          "Results contain no affiliate links. No referral rewards or affiliate commissions. Requires a paid plan.",
       }),
     );
     expect(clean.routeSuggestion).toBe("submit_pr");

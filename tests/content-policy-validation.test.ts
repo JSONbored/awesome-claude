@@ -1594,6 +1594,11 @@ Body.
       "An MCP server to earn cashback through referral rewards.",
       "referral_incentive_review",
     ],
+    [
+      "mcp",
+      "Each result includes a registrar affiliate link.",
+      "referral_incentive_review",
+    ],
   ])(
     "keeps review signals distinct from automatic routing: %s %s",
     (category, description, expectedFlag) => {

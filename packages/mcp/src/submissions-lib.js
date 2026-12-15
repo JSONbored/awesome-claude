@@ -791,7 +791,7 @@ export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
       "Verify source availability, install commands, and any credential/payment-sensitive behavior.",
       "Keep packages source-backed unless maintainers explicitly rebuild and verify a first-party artifact.",
       editorialPolicy.standard,
-      "Ask for evidence when claims are unclear. Request direct links and decline affiliate, cashback and referral funnels.",
+      "Check a sample result for affiliate links or referral codes. Ask for clarification if unclear. Apply the same rule to sponsored placements.",
     ],
     nextSteps: validation.valid
       ? [

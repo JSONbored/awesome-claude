@@ -13,7 +13,7 @@ Directory listings are free. We welcome useful open-source projects and paid int
 - Show one task a Claude user can complete. Link the canonical source or official docs, give setup steps and include a working example. Redact personal data, credentials and private URLs.
 - State your relationship to the project, any account or paid access requirements and which actions consume credits. Describe permissions, data sharing, writes and costs.
 - For crypto, trading and financial tools, distinguish read-only queries from preparing, signing or broadcasting transactions. Identify custody, spending authority and confirmation steps where applicable.
-- Use direct links. We decline affiliate, cashback and referral funnels, deceptive claims and sales pitches without a usable workflow.
+- Use direct links. We decline affiliate links, referral codes and cashback offers in submissions and tool results, even when disclosed or sponsored. We also decline deceptive claims and sales pitches without a usable workflow.
 
 For standalone apps, use the [tool listing form](https://heyclau.de/tools/submit). [Sponsorship](https://heyclau.de/advertise) buys labeled placement only. It cannot change acceptance, organic ranking or trust badges. [Post a job](https://heyclau.de/jobs/post) or [claim a listing](https://heyclau.de/claim) separately.
 

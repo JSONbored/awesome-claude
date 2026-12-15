@@ -1098,8 +1098,22 @@ function addContentRiskSignals(report, fields, content) {
     fields.affiliate_url,
   ].filter(Boolean);
 
-  // Referral incentives warrant a conversation about the underlying workflow.
-  // Never infer an editorial decline from a keyword or from safety notes.
+  // A direct homepage can still lead to referral links in the tool's output.
+  // Flag concrete claims for a human to check, never auto-decline by keyword.
+  const outputEvidence = [
+    fields.description,
+    fields.card_description,
+    fields.usage_snippet,
+    fields.verification_steps,
+    fields.disclosure,
+    fields.safety_notes,
+    fields.privacy_notes,
+  ]
+    .join("\n")
+    .replace(
+      /\b(?:no|without|does not use) (?:affiliate|referral) (?:links?|codes?)\b/gi,
+      "",
+    );
   if (
     /\b(earn (?:cashback|cash back|commissions?|referral rewards?)|refer friends|referral (?:bonus|rewards?)|affiliate commissions?)\b/i.test(
       [
@@ -1108,14 +1122,17 @@ function addContentRiskSignals(report, fields, content) {
         fields.description,
         fields.card_description,
       ].join(" "),
+    ) ||
+    /\b(?:results?|outputs?|returns?|includes?|adds?|provides?|generates?)\b[^\n.!?]{0,80}\b(?:affiliate|referral) (?:links?|codes?)\b/i.test(
+      outputEvidence,
     )
   ) {
     addFlag(
       report,
       "high",
       "referral_incentive_review",
-      "Verify the workflow works independently of referrals, commissions or cashback",
-      "Ask for a redacted example and direct links. Decline referral funnels.",
+      "Check the destination and tool output for affiliate links or referral rewards",
+      "Ask for a redacted result. Apply the same criteria to sponsored placements.",
     );
   }
 
