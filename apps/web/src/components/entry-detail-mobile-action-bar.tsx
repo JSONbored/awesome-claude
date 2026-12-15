@@ -1,6 +1,14 @@
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { Copy, ExternalLink, Package, FileText, Terminal, GitCompare } from "lucide-react";
+import {
+  Copy,
+  ExternalLink,
+  Package,
+  FileText,
+  Terminal,
+  GitCompare,
+  Ellipsis,
+} from "lucide-react";
 import type { Entry } from "@/types/registry";
 import {
   ENTRY_COMMAND_CENTER_ID,
@@ -18,7 +26,13 @@ import {
   entryDetailMobileLinkIntentType,
 } from "@/lib/entry-detail-cta-events";
 import { recordIntentEvent } from "@/lib/intent-event-client";
-import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 type EntryDetailMobileActionBarProps = {
   entry: Entry;
@@ -78,7 +92,11 @@ export function EntryDetailMobileActionBar({
           await navigator.clipboard.writeText(action.copyValue);
           trackEvent(entryDetailMobileActionAnalyticsEvent(actionId), analyticsData);
           void recordIntentEvent(entryDetailMobileCopyIntentType(entry), entry);
-          toast.success("Copied install command");
+          toast.success(
+            entry.installCommand === action.copyValue
+              ? "Copied install command"
+              : "Copied to clipboard",
+          );
         } catch {
           toast.error("Copy failed");
         }
@@ -106,60 +124,84 @@ export function EntryDetailMobileActionBar({
     [actions, entry],
   );
 
+  const direct = (id: string) => id === "install" || id === "copy";
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 py-2 backdrop-blur lg:hidden">
-      <div className="pointer-events-auto mx-auto flex max-w-[1200px] gap-2">
-        <button
-          type="button"
-          onClick={onCompare}
-          disabled={compareAction.disabled}
-          aria-label={compareAction.label}
-          className={cn(
-            "inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium",
-            compareAction.inCompare
-              ? "border border-accent/40 bg-accent/10 text-ink"
-              : "border border-border bg-surface text-ink hover:bg-surface-2",
-            compareAction.disabled && "cursor-not-allowed opacity-60",
-          )}
-        >
-          <GitCompare className="h-3.5 w-3.5" />
-          <span className="truncate">{compareAction.label}</span>
-          <span className="rounded bg-ink/10 px-1 font-mono text-[10px] text-ink-muted">
-            {compareAction.compareCount}/{compareAction.maxCount}
-          </span>
-        </button>
-        {actions.map((action) => {
-          const icon =
-            action.id === "install" ? (
-              <Package className="h-3.5 w-3.5" />
-            ) : action.id === "copy" ? (
-              <Copy className="h-3.5 w-3.5" />
-            ) : action.id === "llms" ? (
-              <Terminal className="h-3.5 w-3.5" />
-            ) : action.id === "source" || action.id === "suggest" ? (
-              <ExternalLink className="h-3.5 w-3.5" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" />
-            );
-
-          return (
+    <nav
+      aria-label="Entry actions"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+    >
+      <div className="mx-auto flex max-w-md gap-2">
+        {actions
+          .filter((action) => direct(action.id))
+          .map((action) => (
             <button
               key={action.id}
               type="button"
               onClick={() => onAction(action.id)}
-              className={cn(
-                "inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium",
-                action.primary
-                  ? "bg-ink text-background hover:bg-ink/90"
-                  : "border border-border bg-surface text-ink hover:bg-surface-2",
-              )}
+              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium ${action.primary ? "bg-ink text-background" : "border border-border bg-surface text-ink"}`}
             >
-              {icon}
-              <span className="truncate">{action.label}</span>
+              {action.id === "install" ? (
+                <Package className="size-4" />
+              ) : (
+                <Copy className="size-4" />
+              )}
+              {action.id === "install" && !entry.installCommand && !entry.configSnippet
+                ? "View"
+                : action.label}
             </button>
-          );
-        })}
+          ))}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface text-sm font-medium text-ink"
+            >
+              <Ellipsis className="size-4" /> More
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side="top"
+            align="end"
+            sideOffset={10}
+            collisionPadding={12}
+            className="w-60 rounded-xl border-border bg-surface p-1.5 text-ink"
+          >
+            <DropdownMenuItem
+              className="min-h-11 gap-2"
+              onSelect={onCompare}
+              disabled={compareAction.disabled}
+            >
+              <GitCompare /> {compareAction.label}
+              <span className="ml-auto font-mono text-xs">
+                {compareAction.compareCount}/{compareAction.maxCount}
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {actions
+              .filter((action) => !direct(action.id))
+              .map((action) => (
+                <DropdownMenuItem
+                  className="min-h-11 gap-2"
+                  key={action.id}
+                  onSelect={() => void onAction(action.id)}
+                >
+                  {action.id === "llms" ? (
+                    <Terminal />
+                  ) : action.external ? (
+                    <ExternalLink />
+                  ) : (
+                    <FileText />
+                  )}
+                  {action.id === "llms"
+                    ? "View plain text"
+                    : action.id === "claim"
+                      ? "Claim listing"
+                      : action.label}
+                </DropdownMenuItem>
+              ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-    </div>
+    </nav>
   );
 }

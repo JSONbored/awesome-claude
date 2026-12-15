@@ -37,14 +37,6 @@ import {
   commandBarSearchSubmitAnalyticsEvent,
 } from "@/lib/command-bar-cta-events";
 
-const EXAMPLES = [
-  "postgres MCP",
-  "code review agent",
-  "safety hook",
-  "react rules",
-  "scaffold command",
-];
-
 export const COMMAND_BAR_INPUT_ID = "hc-command-bar-input";
 
 type ActionItem = {
@@ -68,7 +60,6 @@ export function CommandBar({
 }) {
   const [q, setQ] = React.useState("");
   const [open, setOpen] = React.useState(false);
-  const [placeholderIdx, setPlaceholderIdx] = React.useState(0);
   const [active, setActive] = React.useState(0);
   const [quickCat, setQuickCat] = React.useState<string>("");
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -93,11 +84,6 @@ export function CommandBar({
       cancelled = true;
     };
   }, [open, q, searchFn]);
-
-  React.useEffect(() => {
-    const id = setInterval(() => setPlaceholderIdx((i) => (i + 1) % EXAMPLES.length), 2800);
-    return () => clearInterval(id);
-  }, []);
 
   const results = React.useMemo(
     () =>
@@ -321,7 +307,7 @@ export function CommandBar({
               inputRef.current?.blur();
             }
           }}
-          placeholder={`Search Claude workflows — try "${EXAMPLES[placeholderIdx]}"`}
+          placeholder="Search Claude workflows"
           className={cn(
             // min-w-0: an <input> carries a default intrinsic width (~200px), so
             // without this the header row cannot shrink below it and overflows.

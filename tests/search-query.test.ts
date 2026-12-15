@@ -1,7 +1,14 @@
+import { correctedQuery } from "../apps/web/src/lib/search-query-aliases-lib";
+import {
+  EXAMPLE_QUERIES,
+  POPULAR_SEARCHES,
+  REVIEW_WORKFLOW,
+} from "../apps/web/src/lib/home-discovery";
 import { describe, expect, it } from "vitest";
 
 import {
   countSearchResults,
+  getEntry,
   entryMatchesTrustSignal,
   filterSearchEntries,
   matchesEntryQuery,
@@ -314,5 +321,54 @@ describe("weighted search ranking", () => {
         (item) => item.slug,
       ),
     ).toEqual(["alpha", "zebra"]);
+  });
+});
+
+describe("discovery links", () => {
+  it("keeps every suggested search and editorial link usable", () => {
+    for (const q of [...EXAMPLE_QUERIES, ...POPULAR_SEARCHES]) {
+      expect(search({ q }).length, q).toBeGreaterThan(0);
+    }
+    for (const { category, slug } of REVIEW_WORKFLOW) {
+      expect(getEntry(category, slug)?.slug).toBe(slug);
+    }
+  });
+  it("respects the requested type without discarding related results", () => {
+    const rule = entry({ title: "React Next.js Expert", category: "rules" });
+    const agent = entry({
+      title: "React Router Agent",
+      category: "agents",
+      description: "React conventions and rules",
+    });
+    expect(search({ q: "react rules" }, [agent, rule])).toEqual([rule, agent]);
+    expect(
+      search({ q: "react rules", categories: ["agents"] }, [agent, rule]),
+    ).toEqual([agent]);
+    expect(
+      search({ q: "github" }, [
+        entry({ title: "GitHub integration" }),
+        entry({ title: "GitHub" }),
+      ])[0]?.title,
+    ).toBe("GitHub");
+    expect(matchesEntryQuery(entry({ title: "Kubernetes" }), "k8s")).toBe(true);
+    expect(matchesEntryQuery(entry({ title: "Postgres" }), "pg")).toBe(true);
+  });
+  it("suggests bounded spelling fixes without rewriting identifiers", () => {
+    for (const q of [
+      "postgrse mcp",
+      "postgre mcp",
+      "postgress mcp",
+      "postgrxs mcp",
+    ])
+      expect(correctedQuery(q)).toBe("postgres mcp");
+    for (const q of [
+      "postgres mcp",
+      "github",
+      "gh",
+      "custom-id",
+      "a".repeat(101),
+      "unknown",
+    ])
+      expect(correctedQuery(q)).toBeNull();
   });
 });

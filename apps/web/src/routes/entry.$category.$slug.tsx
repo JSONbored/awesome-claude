@@ -778,6 +778,19 @@ function Dossier() {
             </div>
           )}
           <EntryFacets entry={entry} density="card" className="mt-3" />
+          {(entry.prerequisites?.length || entry.disclosure) && (
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-ink-muted">
+              {entry.prerequisites?.length ? (
+                <a
+                  href="#prerequisites"
+                  className="font-medium text-ink underline underline-offset-4"
+                >
+                  Setup requirements ({entry.prerequisites.length})
+                </a>
+              ) : null}
+              {entry.disclosure && <span className="break-words">{entry.disclosure}</span>}
+            </div>
+          )}
           <div id="dossier-header-sentinel" aria-hidden className="h-px w-full" />
         </header>
 

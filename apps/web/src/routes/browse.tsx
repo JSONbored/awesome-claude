@@ -1,3 +1,4 @@
+import { correctedQuery } from "@/lib/search-query-aliases";
 import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
 import { isBrowseTrustSignalFilter } from "@/lib/trust-signal-filters";
 import * as React from "react";
@@ -768,6 +769,8 @@ function Browse() {
       platform: sp.platform,
       sort: sp.sort,
     });
+    const correction = correctedQuery(sp.q ?? "");
+    if (correction) trials.unshift({ label: `Try “${correction}”`, patch: { q: correction } });
     return trials
       .map((t) => {
         const merged = { ...sp, ...t.patch };
@@ -1055,19 +1058,21 @@ function Browse() {
               onSave={saveCurrent}
               onApplySaved={applySavedSearch}
             />
-            <FilterChipGroup label="Trust signal quick filters" multi={false}>
-              {BROWSE_TRUST_SIGNAL_OPTIONS.map((option) => (
-                <FilterChip
-                  key={option.id}
-                  role="radio"
-                  active={sp.signal === option.id}
-                  onClick={() => onTrustSignalFilter(option.id)}
-                  count={axisCount("signal", option.id)}
-                >
-                  {option.label}
-                </FilterChip>
-              ))}
-            </FilterChipGroup>
+            <div className="hidden lg:block">
+              <FilterChipGroup label="Trust signal quick filters" multi={false}>
+                {BROWSE_TRUST_SIGNAL_OPTIONS.map((option) => (
+                  <FilterChip
+                    key={option.id}
+                    role="radio"
+                    active={sp.signal === option.id}
+                    onClick={() => onTrustSignalFilter(option.id)}
+                    count={axisCount("signal", option.id)}
+                  >
+                    {option.label}
+                  </FilterChip>
+                ))}
+              </FilterChipGroup>
+            </div>
             <div className="hidden text-[10px] text-ink-subtle sm:block">
               <kbd className="rounded border border-border bg-surface px-1 font-mono">/</kbd> search
               · <kbd className="rounded border border-border bg-surface px-1 font-mono">[ ]</kbd>{" "}
@@ -1260,7 +1265,7 @@ function Browse() {
           )}
 
           {results.length === 0 ? (
-            <div className="mt-12 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-12 text-center">
+            <div className="mt-12 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-5 sm:p-12 text-center [overflow-wrap:anywhere]">
               <SlidersHorizontal className="h-5 w-5 text-ink-muted" />
               <div className="font-display text-lg font-semibold text-ink">
                 {sp.q ? (

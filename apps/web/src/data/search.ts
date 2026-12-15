@@ -192,6 +192,14 @@ function queryRelevanceScore(entry: Entry, queryProfile: QuerySearchProfile) {
   const { normalizedQuery, tokens } = queryProfile;
   let score = 0;
 
+  // A requested resource type should outrank an incidental mention in another category.
+  // Keep the other categories available, particularly for sparse queries.
+  if (
+    tokens.length > 1 &&
+    tokens.some((token) => profile.category === token || profile.category === token + "s")
+  )
+    score += 96;
+  if (entry.title.trim().toLowerCase() === normalizedQuery) score += 120;
   if (profile.title.startsWith(normalizedQuery)) score += 100;
   else if (profile.title.includes(normalizedQuery)) score += normalizedQuery.length >= 4 ? 64 : 26;
 
