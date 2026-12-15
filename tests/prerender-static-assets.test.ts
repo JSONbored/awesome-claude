@@ -4,9 +4,25 @@ import { describe, expect, it } from "vitest";
 
 import {
   dynamic,
+  isSocialCard,
   pageAssetRefs,
 } from "../apps/web/scripts/prerender-static.mjs";
 import { repoRoot } from "./helpers/registry-fixtures";
+
+describe("social card responses", () => {
+  it("accepts the branded card and rejects empty, partial or incorrectly sized PNGs", () => {
+    const png = fs.readFileSync(
+      path.join(repoRoot, "apps/web/public/og-image.png"),
+    );
+    expect(isSocialCard(png)).toBe(true);
+    expect(isSocialCard(Buffer.alloc(0))).toBe(false);
+    expect(isSocialCard(png.subarray(0, -1))).toBe(false);
+    expect(isSocialCard(Buffer.alloc(100))).toBe(false);
+    const wrongSize = Buffer.from(png);
+    wrongSize.writeUInt32BE(32, 16);
+    expect(isSocialCard(wrongSize)).toBe(false);
+  });
+});
 
 // The prerender ships every OG card and badge a built page names as a static file, so the Worker (10 ms of CPU a
 // request on Workers Free) never renders one.

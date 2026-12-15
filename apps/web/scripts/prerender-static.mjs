@@ -42,6 +42,19 @@ const DYNAMIC_PATTERNS = [/^\/jobs\/(?!post$)[^/]+/, /^\/brief\/.+/];
 // (a Satori + resvg card costs about 80-200 ms of CPU; Workers Free allows 10 ms a request). The workflow runs
 // `wrangler dev` with the production origin (--local-upstream), so a page names its images on that origin.
 const SITE_ORIGIN = process.env.PRERENDER_SITE_ORIGIN ?? "https://heyclau.de";
+// A failed render can return HTTP 200 with an empty or truncated PNG stream.
+// Reject it before writing so the queue retries and the Worker fallback stays available.
+export function isSocialCard(body) {
+  return (
+    body.length > 45 &&
+    body.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" &&
+    body.toString("ascii", 12, 16) === "IHDR" &&
+    body.readUInt32BE(16) === 1200 &&
+    body.readUInt32BE(20) === 630 &&
+    body.subarray(-12).toString("hex") === "0000000049454e44ae426082"
+  );
+}
+
 const ASSET_PREFIXES = ["/og/", "/badge/"];
 // Text routes generated from build content, beside the HTML pages the sitemap lists.
 const TEXT_ROUTES = [
@@ -330,9 +343,13 @@ async function main() {
       await response.body?.cancel();
       return;
     }
+    const body = Buffer.from(await response.arrayBuffer());
+    if (url.pathname.startsWith("/og/") && !isSocialCard(body)) {
+      throw new Error("Missing or incomplete social card");
+    }
     const file = join(outDir, relative);
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, Buffer.from(await response.arrayBuffer()));
+    await writeFile(file, body);
     assetCounts.written += 1;
   }
 

@@ -62,7 +62,6 @@ import { useEffect, useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { CATEGORIES, type Category, type Entry } from "@/types/registry";
 import { absoluteUrl } from "@/lib/seo";
-import { ogImageUrl } from "@/lib/og-image";
 import { filterRecentPulseEntries } from "@/lib/ecosystem-pulse-window";
 
 // Home featured/brief/stats are computed server-side so the ~1 MB registry dataset stays out of
@@ -147,7 +146,7 @@ const CATEGORY_ICONS: Partial<Record<Category, typeof Bot>> = {
 };
 
 // Same card for og:image and twitter:image; the inputs are static.
-const OG_IMAGE = ogImageUrl({ title: "The directory for Claude workflows", eyebrow: "HeyClaude" });
+const OG_IMAGE = absoluteUrl("/og-image.png");
 
 export const Route = createFileRoute("/")({
   head: () => ({
