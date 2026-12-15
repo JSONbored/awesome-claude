@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CommercialDisclosure } from "@/components/commercial-disclosure";
+import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { trackEvent } from "@/lib/analytics";
 import { absoluteUrl } from "@/lib/seo";
 import { submitListingLead } from "@/lib/listing-lead-client";
@@ -135,6 +136,7 @@ function SubmitTool() {
 }
 
 function CommercialToolListingForm() {
+  const [paidInterest, setPaidInterest] = useState(false);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -205,6 +207,9 @@ function CommercialToolListingForm() {
             <select
               name="tierInterest"
               defaultValue="free"
+              onChange={(event) =>
+                setPaidInterest(toolListingTierInterest(event.target.value) !== "free")
+              }
               className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink"
             >
               <option value="free">Standard listing (free editorial review)</option>
@@ -212,6 +217,7 @@ function CommercialToolListingForm() {
               <option value="sponsored">Sponsored placement (paid, waitlist)</option>
             </select>
           </label>
+          {paidInterest && <SponsorshipContact topic="tool" />}
           <TextArea name="notes" label="What should maintainers know?" rows={4} />
           <button
             type="submit"

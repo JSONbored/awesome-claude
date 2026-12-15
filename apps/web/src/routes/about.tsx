@@ -11,6 +11,7 @@ import {
 } from "@/lib/about-page-cta-events";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 
 function trackAboutEgress(destination: AboutPageDestination) {
   trackEvent(aboutPageEgressAnalyticsEvent(), aboutPageEgressAnalyticsData(destination));
@@ -126,9 +127,16 @@ function AboutPage() {
           <AboutEgressLink destination="submit">Submit a resource</AboutEgressLink>,{" "}
           <AboutEgressLink destination="claim">claim a listing</AboutEgressLink>, or browse the{" "}
           <AboutEgressLink destination="contributors">contributors page</AboutEgressLink>.
-          Commercial paths (<AboutEgressLink destination="advertise">advertise</AboutEgressLink>,{" "}
-          <AboutEgressLink destination="jobs-post">post a job</AboutEgressLink>) are deliberately
-          separate.
+        </p>
+        <p className="mt-3 text-sm text-ink-muted">
+          You can also{" "}
+          <AboutEgressLink destination="advertise">sponsor a placement</AboutEgressLink> or{" "}
+          <AboutEgressLink destination="jobs-post">post a job</AboutEgressLink>. For general
+          questions, email{" "}
+          <a className="text-ink underline" href={`mailto:${siteConfig.contactEmail}`}>
+            {siteConfig.contactEmail}
+          </a>
+          .
         </p>
       </section>
 

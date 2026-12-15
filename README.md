@@ -74,6 +74,8 @@ Sponsorship buys clearly labeled visibility. It never buys acceptance, organic r
 
 [Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
 
+For sponsorship questions or availability, email [sponsors@heyclau.de](mailto:sponsors@heyclau.de?subject=HeyClaude%20sponsorship%20inquiry).
+
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
