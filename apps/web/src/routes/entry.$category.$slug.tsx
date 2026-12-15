@@ -42,7 +42,7 @@ import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
 import { hasSchemaDetails } from "@/lib/entry-schema-details-lib";
 import { booleanLabel } from "@/lib/boolean-label-lib";
-import { absoluteUrl, clampDescription } from "@/lib/seo";
+import { absoluteUrl, entrySearchMetadata } from "@/lib/seo";
 import { categoryLabels, categoryUsageHints, siteConfig } from "@/lib/site";
 import { tagSlug } from "@/lib/tags-lib";
 // (HoverChevrons removed — related uses static grid)
@@ -255,10 +255,10 @@ export const Route = createFileRoute("/entry/$category/$slug")({
     const breadcrumbs = entryBreadcrumbJsonLd(e, url, absoluteUrl);
     const ogUrl = absoluteUrl(`/og/${params.category}/${params.slug}`);
     const ogTitle = `${e.title} — HeyClaude`;
-    const metaDescription = clampDescription(e.seoDescription ?? e.description);
+    const { title, description: metaDescription } = entrySearchMetadata(e);
     return {
       meta: [
-        { title: e.seoTitle ? `${e.seoTitle} — HeyClaude` : ogTitle },
+        { title: `${title} — HeyClaude` },
         { name: "description", content: metaDescription },
         // robotsIndex:false entries are already dropped from the sitemap
         // (isSitemapIndexableEntry); emit the matching noindex on the detail

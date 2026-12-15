@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { MAX_QUERY_LENGTH, normalizeSearchQuery } from "@/lib/search-query-tokenization";
+import { ArrowRight, Search } from "lucide-react";
 import { isCategoryHub } from "@/lib/category-hub-paths";
 import {
   categoryLabels,
@@ -126,6 +127,7 @@ export const Route = createFileRoute("/$category")({
 });
 
 function CategoryHub() {
+  const navigate = useNavigate();
   const { category: id } = Route.useParams();
   const label = categoryLabels[id] ?? id;
   const { total, top, highlights, stats, installableCount } = Route.useLoaderData() as Awaited<
@@ -155,27 +157,61 @@ function CategoryHub() {
       />
 
       <div className="mt-6 max-w-3xl">
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          {(() => {
-            const destination = categoryHubBrowseDestination(id);
-            if (!destination) return null;
-            return (
-              <Link
-                to={destination.to}
-                search={destination.search}
-                onClick={() =>
-                  trackEvent(
-                    categoryHubBrowseAnalyticsEvent(),
-                    categoryHubBrowseAnalyticsData(id, total),
-                  )
-                }
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
-              >
-                Browse &amp; filter all {label} <ArrowRight className="h-4 w-4" />
-              </Link>
+        <form
+          key={id}
+          action="/browse"
+          method="get"
+          role="search"
+          aria-label={`Search ${label}`}
+          className="flex min-w-0 items-center gap-2 rounded-xl border border-border-strong bg-surface p-1.5 pl-3 focus-within:ring-2 focus-within:ring-accent/40"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const q = normalizeSearchQuery(
+              String(new FormData(event.currentTarget).get("q") ?? ""),
             );
-          })()}
-        </div>
+            trackEvent(
+              categoryHubBrowseAnalyticsEvent(),
+              categoryHubBrowseAnalyticsData(id, total),
+            );
+            navigate({ to: "/browse", search: { category: id, q } });
+          }}
+        >
+          <input type="hidden" name="category" value={id} />
+          <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+          <input
+            type="search"
+            name="q"
+            aria-label={`Search ${label}`}
+            maxLength={MAX_QUERY_LENGTH}
+            placeholder={`Search ${label}`}
+            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
+          />
+          <button
+            type="submit"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-ink px-3 text-sm font-medium text-background hover:opacity-90"
+          >
+            Search
+          </button>
+        </form>
+        {(() => {
+          const destination = categoryHubBrowseDestination(id);
+          if (!destination) return null;
+          return (
+            <Link
+              to={destination.to}
+              search={destination.search}
+              onClick={() =>
+                trackEvent(
+                  categoryHubBrowseAnalyticsEvent(),
+                  categoryHubBrowseAnalyticsData(id, total),
+                )
+              }
+              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink hover:underline"
+            >
+              Browse &amp; filter all {label} <ArrowRight className="h-4 w-4" />
+            </Link>
+          );
+        })()}
         {quickstart.length > 0 && (
           <div className="mt-6 hidden rounded-xl border border-border bg-surface p-4 sm:block">
             <div className="eyebrow mb-2">Quick start</div>
