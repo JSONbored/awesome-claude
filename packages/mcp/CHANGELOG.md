@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.15.3](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.2...mcp-v0.15.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **directory:** handle retired links and avoid unrelated MCP results ([#6180](https://github.com/JSONbored/awesome-claude/issues/6180)) ([e914bd6](https://github.com/JSONbored/awesome-claude/commit/e914bd683a216d20435063407aa1d49f452b8056))
+
 ## [0.15.2](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.1...mcp-v0.15.2) (2026-12-15)
 
 
