@@ -104,13 +104,18 @@ export function isSimilarSubmissionTitle(submittedTitle: string, entryTitle: str
   const submitted = normalizeComparablePreflightText(submittedTitle);
   const existing = normalizeComparablePreflightText(entryTitle);
   if (!submitted || !existing || submitted === existing) return false;
-  const submittedWords = titleWords(submitted);
-  const existingWords = titleWords(existing);
-  if (!submittedWords.size || !existingWords.size) return false;
-  const shared = [...submittedWords].filter((word) => existingWords.has(word));
-  return (
-    shared.length >= 2 && shared.length / Math.min(submittedWords.size, existingWords.size) >= 0.6
-  );
+  return similarWords(titleWords(submitted), titleWords(existing));
+}
+
+function similarWords(submitted: Set<string>, existing: Set<string>) {
+  if (submitted.size < 2 || existing.size < 2) return false;
+  const smaller = submitted.size < existing.size ? submitted : existing;
+  const larger = smaller === submitted ? existing : submitted;
+  let shared = 0;
+  for (const word of smaller) {
+    if (larger.has(word)) shared++;
+  }
+  return shared >= 2 && shared / smaller.size >= 0.6;
 }
 
 function sourceProfile(values: unknown[]) {
@@ -118,7 +123,8 @@ function sourceProfile(values: unknown[]) {
   const hosts = new Set<string>();
   const githubRepos = new Set<string>();
 
-  for (const value of values) {
+  for (const value of new Set(values)) {
+    if (!value) continue;
     const canonical = canonicalizeSourceUrl(value);
     if (canonical) canonicalUrls.add(canonical);
 
@@ -133,7 +139,10 @@ function sourceProfile(values: unknown[]) {
 }
 
 function intersects(left: Set<string>, right: Set<string>) {
-  return [...left].some((value) => right.has(value));
+  for (const value of left) {
+    if (right.has(value)) return true;
+  }
+  return false;
 }
 
 export function submittedSourceValues(fields: Record<string, unknown>) {
@@ -167,6 +176,29 @@ export function entrySourceValues(entry: DirectoryEntry) {
   ];
 }
 
+// Cache only profiles of published entries. Draft fields never enter this cache.
+// The array belongs to one immutable build and is shared by the startup and request paths.
+type PreparedEntry = {
+  entry: DirectoryEntry;
+  title: string;
+  words: Set<string>;
+  profile: ReturnType<typeof sourceProfile>;
+};
+const preparedDirectories = new WeakMap<readonly DirectoryEntry[], PreparedEntry[]>();
+
+export function prepareDuplicateEntries(entries: readonly DirectoryEntry[]) {
+  const cached = preparedDirectories.get(entries);
+  if (cached) return cached;
+  const prepared = entries.map((entry) => ({
+    entry,
+    title: normalizeComparablePreflightText(entry.title),
+    words: titleWords(entry.title),
+    profile: sourceProfile(entrySourceValues(entry)),
+  }));
+  preparedDirectories.set(entries, prepared);
+  return prepared;
+}
+
 export function findDuplicateCandidates(params: {
   entries: DirectoryEntry[];
   fields: Record<string, unknown>;
@@ -174,12 +206,17 @@ export function findDuplicateCandidates(params: {
   slug: string;
 }) {
   const title = normalizeComparablePreflightText(params.fields.name || params.fields.title || "");
-  const submittedValues = submittedSourceValues(params.fields);
-  const submittedProfile = sourceProfile(submittedValues);
-  const sourceUrlSet = new Set(submittedSourceUrls(params.fields));
-  const candidates: DuplicateCandidate[] = [];
+  const words = titleWords(title);
+  const submittedProfile = sourceProfile(submittedSourceValues(params.fields));
+  const blockers: DuplicateCandidate[] = [];
+  const related: DuplicateCandidate[] = [];
 
-  for (const entry of params.entries) {
+  for (const {
+    entry,
+    title: existingTitle,
+    words: existingWords,
+    profile,
+  } of prepareDuplicateEntries(params.entries)) {
     const reasons: string[] = [];
     if (params.category && params.slug) {
       if (entry.category === params.category && entry.slug === params.slug) {
@@ -187,38 +224,34 @@ export function findDuplicateCandidates(params: {
       }
     }
 
-    if (title && normalizeComparablePreflightText(entry.title) === title) {
+    if (title && existingTitle === title) {
       reasons.push("title");
-    } else if (title && isSimilarSubmissionTitle(title, entry.title)) {
+    } else if (title && similarWords(words, existingWords)) {
       reasons.push("similar_title");
     }
 
-    const entryProfile = sourceProfile(entrySourceValues(entry));
-    if (sourceUrlSet.size) {
-      const shared = [...entryProfile.canonicalUrls].find((url) => sourceUrlSet.has(url));
-      if (shared) reasons.push("source_url");
-    }
-    if (intersects(submittedProfile.githubRepos, entryProfile.githubRepos)) {
-      reasons.push("same_repo");
-    }
-    if (intersects(submittedProfile.hosts, entryProfile.hosts)) {
-      reasons.push("same_host");
-    }
-
+    if (intersects(submittedProfile.canonicalUrls, profile.canonicalUrls))
+      reasons.push("source_url");
+    if (intersects(submittedProfile.githubRepos, profile.githubRepos)) reasons.push("same_repo");
+    if (intersects(submittedProfile.hosts, profile.hosts)) reasons.push("same_host");
     if (!reasons.length) continue;
-    const uniqueReasons = [...new Set(reasons)];
+    // A common host can match many entries. Keep exact duplicates visible even
+    // when they appear after the first five related entries in catalog order.
+    const candidates =
+      reasons.includes("slug") || reasons.includes("source_url") ? blockers : related;
+    if (candidates.length === 5) continue;
     candidates.push({
       key: `${entry.category}:${entry.slug}`,
       category: entry.category,
       slug: entry.slug,
       title: entry.title,
       url: entry.canonicalUrl || `${siteConfig.url}/entry/${entry.category}/${entry.slug}`,
-      reasons: uniqueReasons,
-      reasonLabels: duplicateReasonLabels(uniqueReasons),
+      reasons,
+      reasonLabels: duplicateReasonLabels(reasons),
     });
   }
 
-  return candidates.slice(0, 5);
+  return [...blockers, ...related].slice(0, 5);
 }
 
 export function preflightBlocker(code: string, message: string): PreflightIssue {

@@ -106,6 +106,9 @@ describe("buildSubmissionPreflight", () => {
 
     const submit = await buildSubmissionPreflight(validFields());
     expect(submit.routeSuggestion).toBe("submit_pr");
+    expect(directoryEntriesMock).toHaveBeenCalledWith({
+      includeRepoSignals: false,
+    });
     expect(submit.nextAction).toEqual({
       label: "Prepare a single-entry content PR",
     });

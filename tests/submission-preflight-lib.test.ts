@@ -12,6 +12,7 @@ import {
   normalizePreflightText,
   preflightBlocker,
   preflightWarning,
+  prepareDuplicateEntries,
   resolvePreflightRouteSuggestion,
   submittedSourceUrls,
   submittedSourceValues,
@@ -37,6 +38,58 @@ describe("submission preflight duplicate detection", () => {
       "same source",
     ]);
     expect(duplicateReasonLabels(["constructor"])).toEqual(["constructor"]);
+  });
+
+  it("reuses profiles only for the same catalog and never caches draft fields", () => {
+    const entries = [
+      directoryEntry({ category: "mcp", slug: "one", title: "Example One" }),
+    ];
+    const prepared = prepareDuplicateEntries(entries);
+    const draft = {
+      category: "mcp",
+      slug: "draft",
+      entries,
+      fields: { name: "Example One" },
+    };
+    expect(findDuplicateCandidates(draft)).toHaveLength(1);
+    expect(
+      findDuplicateCandidates({ ...draft, fields: { name: "Unrelated tool" } }),
+    ).toEqual([]);
+    expect(prepareDuplicateEntries(entries)).toBe(prepared);
+    expect(prepareDuplicateEntries([...entries])).not.toBe(prepared);
+  });
+
+  it("reserves space for exact matches after a common host fills the preview", () => {
+    const entries = Array.from({ length: 12 }, (_, i) =>
+      directoryEntry({
+        category: "mcp",
+        slug: "demo-" + i,
+        title: "Demo " + i,
+        docsUrl: "https://docs.example.com/" + i,
+      }),
+    );
+    const result = findDuplicateCandidates({
+      entries,
+      fields: { docs_url: "https://docs.example.com/11" },
+      category: "mcp",
+      slug: "demo-10",
+    });
+    expect(result).toHaveLength(5);
+    expect(result[0].reasons).toContain("slug");
+    expect(result[1].reasons).toContain("source_url");
+    expect(result[2].key).toBe("mcp:demo-0");
+    const crowded = entries.map((e) => ({
+      ...e,
+      docsUrl: "https://docs.example.com/11",
+    }));
+    expect(
+      findDuplicateCandidates({
+        entries: crowded,
+        fields: { docs_url: "https://docs.example.com/11" },
+        category: "skills",
+        slug: "other",
+      }),
+    ).toHaveLength(5);
   });
 
   it("detects slug, title, source-url, repo, and host duplicates", () => {
