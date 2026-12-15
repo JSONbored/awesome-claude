@@ -153,6 +153,25 @@ try {
   console.log("Filters, corrections, responsive actions and badge copy passed");
   await open("/advertise");
   assert.equal(await p.locator("figure").count(), 4);
+  const notes = p.locator('textarea[name="launch"]');
+  await notes.fill("Keep existing notes");
+  await p.getByLabel("Product name", { exact: true }).fill("Sample product");
+  await p.getByLabel("One-line description").fill("Compare release notes.");
+  assert.equal(
+    await p.locator("figure").filter({ hasText: "Sample product" }).count(),
+    4,
+  );
+  assert.equal(await notes.inputValue(), "Keep existing notes");
+  await p.getByRole("button", { name: "Add copy to inquiry" }).click();
+  assert.equal(
+    await notes.inputValue(),
+    "Keep existing notes\n\nSample product — Compare release notes.",
+  );
+  await p.getByRole("button", { name: "Reset preview" }).click();
+  assert.equal(
+    await p.locator("figure").filter({ hasText: "Sample product" }).count(),
+    0,
+  );
   await p.getByText("What your campaign recap includes").click();
   await p.getByRole("button", { name: "Copy email" }).first().click();
   assert.equal(

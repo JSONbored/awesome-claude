@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import {
+  addPlacementDraft,
+  placementDraft,
+  placementLimits,
+} from "@/lib/placement-preview";
 import { placementContact } from "@/lib/placement-contact";
 import { siteConfig } from "@/lib/site";
 import { repoRoot } from "./helpers/registry-fixtures";
@@ -35,7 +40,7 @@ describe("placement contact", () => {
     expect(preview.match(/<figure /g)).toHaveLength(4);
     expect(preview).toContain("listed tools only");
     expect(preview).not.toMatch(
-      /trackEvent|useSponsorImpression|trackSponsorClick/,
+      /trackEvent|useSponsorImpression|trackSponsorClick|localStorage|sessionStorage|fetch\(|submitListingLead|dangerouslySetInnerHTML|URLSearchParams/,
     );
     const contact = read("components/sponsorship-contact.tsx");
     expect(contact).toContain('event="placement_email_copy"');
@@ -64,5 +69,30 @@ describe("placement contact", () => {
       'paidInterest && <SponsorshipContact topic="tool"',
     );
     expect(route("submit")).not.toContain("SponsorshipContact");
+  });
+});
+
+describe("placement preview", () => {
+  it("uses only complete draft copy within the placement limits", () => {
+    expect(placementDraft(" ", "First line")).toBe("");
+    expect(placementDraft("App", " ")).toBe("");
+    const name = "n".repeat(placementLimits.name);
+    const line = "x".repeat(placementLimits.description);
+    expect(placementDraft(name, line)).toBe(`${name} — ${line}`);
+    expect(placementDraft(name + "x", line)).toBe("");
+    expect(placementDraft(name, line + "x")).toBe("");
+  });
+
+  it("preserves notes and adds a draft only once", () => {
+    const draft = placementDraft(" Example ", " Compare release notes. ");
+    expect(draft).toBe("Example — Compare release notes.");
+    expect(addPlacementDraft("", draft)).toBe(draft);
+    expect(addPlacementDraft("Keep this", "")).toBe("Keep this");
+    const notes = addPlacementDraft("Keep this", draft);
+    expect(notes).toBe("Keep this\n\n" + draft);
+    expect(addPlacementDraft(notes, draft)).toBe(notes);
+    expect(addPlacementDraft(notes + "\nOne more line", draft)).toBe(
+      notes + "\nOne more line",
+    );
   });
 });
