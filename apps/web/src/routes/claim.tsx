@@ -1,3 +1,4 @@
+import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -23,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { absoluteUrl } from "@/lib/seo";
-import { CommercialDisclosure } from "@/components/commercial-disclosure";
+import { LeadEmailFallback, CommercialDisclosure } from "@/components/commercial-disclosure";
 
 type ClaimType = "maintain" | "transfer" | "correct" | "remove";
 type ClaimEntry = (typeof claimIndex)[number];
@@ -213,36 +214,31 @@ function ClaimPage() {
       .filter(Boolean);
 
     try {
-      const response = await fetch("/api/listing-leads", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          kind: "claim",
-          tierInterest: "free",
-          contactName: proof.github?.trim() || "Listing claimant",
-          contactEmail,
-          companyName: picked.author || picked.brandName || "Listing owner",
-          listingTitle: picked.title,
-          websiteUrl: resolveClaimWebsiteUrl(picked, proof),
-          message: [
-            `Claim type: ${CLAIM_TYPE_LABEL[type]}`,
-            `Entry: ${picked.category}/${picked.slug}`,
-            ...proofLines,
-          ].join("\n"),
-        }),
+      await submitListingLead({
+        kind: "claim",
+        tierInterest: "free",
+        contactName: proof.github?.trim() || "Listing claimant",
+        contactEmail,
+        companyName: picked.author || picked.brandName || "Listing owner",
+        listingTitle: picked.title,
+        websiteUrl: resolveClaimWebsiteUrl(picked, proof),
+        message: [
+          `Claim type: ${CLAIM_TYPE_LABEL[type]}`,
+          `Entry: ${picked.category}/${picked.slug}`,
+          ...proofLines,
+        ].join("\n"),
       });
-      if (!response.ok) throw new Error(`Claim intake returned ${response.status}`);
       trackEvent(
         claimPageFileAnalyticsEvent(),
         claimPageFileAnalyticsData(type, "success", PROOF_FIELDS.length, filled.length),
       );
       setDone(true);
-    } catch {
+    } catch (cause) {
       trackEvent(
         claimPageFileAnalyticsEvent(),
         claimPageFileAnalyticsData(type, "error", PROOF_FIELDS.length, filled.length),
       );
-      setError("Claim could not be submitted. Check the required fields and try again.");
+      setError(listingLeadError(cause));
     } finally {
       setSubmitting(false);
     }
@@ -286,6 +282,7 @@ function ClaimPage() {
       </p>
 
       <form
+        method="post"
         className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]"
         onSubmit={(e) => {
           e.preventDefault();
@@ -452,6 +449,7 @@ function ClaimPage() {
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
+              <LeadEmailFallback topic="general" />
             </Alert>
           )}
         </div>

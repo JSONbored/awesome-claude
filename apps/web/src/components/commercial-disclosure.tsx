@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
+import { siteConfig } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
 import {
   commercialDisclosureEgressAnalyticsData,
@@ -66,5 +67,22 @@ export function CommercialLeadSuccess({
       <p className="mt-2 text-sm text-ink-muted">{body}</p>
       <div className="mt-6">{action}</div>
     </div>
+  );
+}
+
+export function LeadEmailFallback({ topic }: { topic: "jobs" | "sponsorship" | "general" }) {
+  const address =
+    topic === "jobs"
+      ? siteConfig.jobsEmail
+      : topic === "sponsorship"
+        ? siteConfig.sponsorshipEmail
+        : siteConfig.contactEmail;
+  return (
+    <a
+      className="mt-2 inline-block break-all text-ink underline underline-offset-4"
+      href={`mailto:${address}`}
+    >
+      Email {address} instead
+    </a>
   );
 }
