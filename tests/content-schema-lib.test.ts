@@ -843,6 +843,39 @@ describe("inferStructuredFields", () => {
 });
 
 describe("validateEntry", () => {
+  it.each([
+    "claude mcp add",
+    "claude mcp add media --env CLOUD_NAME=sample --env KEY=placeholder",
+    "claude mcp add --transport http example && claude mcp list",
+    "claude mcp add -s user -t stdio example --",
+    "claude mcp add --transport=http example",
+    'claude mcp add example --header "X-Test: demo text"',
+    "claude mcp add --env KEY=placeholder -- npx server",
+  ])("rejects incomplete MCP registration %s", (installCommand) => {
+    const result = validateEntry("mcp", { ...BASE_ENTRY, installCommand });
+    expect(result.semanticErrors).toContainEqual(
+      expect.stringContaining("HTTP endpoint or executable"),
+    );
+  });
+
+  it.each([
+    "claude mcp add --transport http media https://example.com/mcp",
+    "claude mcp add --env 'KEY=${KEY}' --transport stdio demo -- npx -y server",
+    "claude mcp add example local-server",
+    "claude mcp add --transport http example \\\n https://example.com/mcp",
+    "claude mcp add --new-flag demo local-server",
+    "claude mcp add-json example '{}'",
+    "npx -y server",
+  ])(
+    "does not reject a target or other setup syntax in %s",
+    (installCommand) => {
+      const result = validateEntry("mcp", { ...BASE_ENTRY, installCommand });
+      expect(result.semanticErrors).not.toContainEqual(
+        expect.stringContaining("HTTP endpoint or executable"),
+      );
+    },
+  );
+
   it.each(CATEGORIES)(
     "reports missing required fields for incomplete %s entries",
     (category) => {
