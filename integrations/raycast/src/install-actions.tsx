@@ -312,8 +312,9 @@ export function InstallActions(props: ResourceProps) {
           preferredApp,
         )
       : [];
-  return (
+  const choices = (
     <>
+      {" "}
       {targets.map((target) => (
         <Action
           key={target.id}
@@ -332,6 +333,21 @@ export function InstallActions(props: ResourceProps) {
             />
           ))
         : null}
+    </>
+  );
+  const compatible = canInstallSkill(entry, feedUrl) ? skillTargets : targets;
+  const choose =
+    compatible.length > 1 &&
+    !compatible.some((target) => target.id === preferredApp);
+  return (
+    <>
+      {choose ? (
+        <ActionPanel.Submenu title="Install in…" icon={Icon.Download}>
+          {choices}
+        </ActionPanel.Submenu>
+      ) : (
+        choices
+      )}
       {claudeCategories.includes(entry.category) ? (
         <Action.Push
           title="Review for Claude Code"

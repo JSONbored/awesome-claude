@@ -169,7 +169,12 @@ export function buildLocalFile(
       );
     const lang = optionalString(asset.scriptLanguage);
     const text = optionalString(asset.scriptBody);
-    if (!Object.hasOwn(interpreters, lang) || !text || text.includes("\0"))
+    if (
+      !Object.hasOwn(interpreters, lang) ||
+      !text ||
+      text.includes("\0") ||
+      /[\u202a-\u202e\u2066-\u2069]/u.test(text)
+    )
       throw new Error("Review setup manually for this script.");
     const [runtime, ext] = interpreters[lang as keyof typeof interpreters];
     const filename = slug + "." + ext;
