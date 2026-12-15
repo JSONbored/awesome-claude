@@ -17,6 +17,7 @@ import {
   validateJobPublicationQuality,
   validateListingLeadPayload,
 } from "@heyclaude/registry/commercial";
+import { PACKAGE_NAME } from "@/lib/sponsorship-inquiry";
 import { loadContentEntries, repoRoot } from "./helpers/registry-fixtures";
 
 describe("commercial intake contracts", () => {
@@ -504,7 +505,9 @@ describe("commercial intake contracts", () => {
 
     expect(advertise).toContain("submitListingLead");
     expect(advertise).toContain("Request a sponsorship");
-    expect(advertise).toContain("30-day MCP sponsorship");
+    expect(PACKAGE_NAME).toBe("30-day MCP sponsorship");
+    expect(advertise).toContain("{PACKAGE_NAME}</h2>");
+    expect(advertise).toContain("listingTitle: `${PACKAGE_NAME} interest`");
     expect(advertise).toContain('name="contactName"');
     expect(advertise).toContain('name="website"');
     expect(advertise).not.toContain('websiteUrl: ""');
