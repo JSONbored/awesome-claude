@@ -103,11 +103,11 @@ describe("compare curated interactive ui lib", () => {
     expect(
       compareCuratedInteractiveUiState(refs, extendedCatalog).bannerTexts,
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     const entries = compareCuratedResolvedEntries(refs, extendedCatalog);
     expect(compareCuratedHeaderBannerTexts(entries)).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(compareCuratedInteractiveSearch(entries)).toEqual({
       ids: refs.join(","),

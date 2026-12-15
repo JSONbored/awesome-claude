@@ -79,7 +79,7 @@ describe("compare dossier summary", () => {
           reviewedAt: "2026-01-02",
         }),
       ]),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
   });
 
   it("formats dossier action banner copy for inline table CTAs", () => {
@@ -97,7 +97,7 @@ describe("compare dossier summary", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareDossierBannerTexts(primary, [reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       compareDossierBannerTexts(primary, [
@@ -116,7 +116,7 @@ describe("compare dossier summary", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
       "Next steps differ across entries — use the actions in the table below to copy install commands and source links per resource.",
     ]);
   });

@@ -84,7 +84,7 @@ describe("comparison tray ui lib", () => {
         entry({ packageVerified: true, verifiedAt: "2026-01-02" }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Package trust).",
+      "1 trust signal differs across this comparison (Package trust).",
     ]);
   });
 
@@ -112,7 +112,7 @@ describe("comparison tray ui lib", () => {
       entry({ reviewedBy: "maintainer", reviewedAt: "2026-01-02" }),
     ]);
     expect(hints).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       comparisonTrayUiState([
@@ -137,8 +137,8 @@ describe("comparison tray ui lib", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
-      "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+      "1 trust signal differs across this comparison (Review status).",
+      "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
     ]);
   });
 
@@ -151,8 +151,8 @@ describe("comparison tray ui lib", () => {
     expect(comparisonTrayTrustDivergenceBadgeLabel(false)).toBeNull();
     expect(
       comparisonTraySecondaryHint([
-        "1 trust signal differ across this comparison (Review status).",
-        "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+        "1 trust signal differs across this comparison (Review status).",
+        "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
       ]),
     ).toContain("Next steps differ");
   });

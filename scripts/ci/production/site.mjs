@@ -221,6 +221,25 @@ try {
     /heyclau\.de\/badge\/mcp\/github-mcp-server\.svg/,
   );
   console.log("Filters, corrections, responsive actions and badge copy passed");
+  await open("/mcp");
+  const topics = p.getByRole("navigation", { name: "Compare by task" });
+  assert.equal(
+    await topics.getByRole("link", { name: "Web search" }).getAttribute("href"),
+    "/compare/search-mcp-servers",
+  );
+  const sponsorship = p.getByRole("link", {
+    name: "Explore sponsorship",
+    exact: true,
+  });
+  assert.equal(await sponsorship.getAttribute("href"), "/advertise");
+  await open("/compare/search-mcp-servers");
+  await size(375);
+  assert.equal(
+    await p.locator('section[aria-labelledby="choice-guide"] article').count(),
+    3,
+  );
+  assert.equal(await p.locator("#comparison-table").count(), 1);
+  await size(1440);
   await open("/advertise");
   assert.equal(await p.locator("figure").count(), 4);
   const notes = p.locator('textarea[name="launch"]');
@@ -250,7 +269,9 @@ try {
   );
   // Keep the write blocked even when testing failure and recovery.
   let intercepted = 0;
+  let submittedMessage;
   await p.route(site + "/api/listing-leads", (route) => {
+    submittedMessage = route.request().postDataJSON().message;
     intercepted++;
     return route.fulfill({ status: 503, json: { ok: false } });
   });
@@ -267,9 +288,23 @@ try {
   await inquiry.getByText(/Use a public HTTPS link/).waitFor();
   assert.equal(intercepted, 0);
   await website.fill("https://example.org");
+  await inquiry
+    .locator('[name="goal"]')
+    .selectOption({ label: "Promote a release" });
+  await inquiry
+    .locator('[name="timing"]')
+    .selectOption({ label: "Within a month" });
+  await inquiry.getByRole("button", { name: "Copy email draft" }).click();
+  await inquiry.getByText(/Draft copied/).waitFor();
+  const draft = await p.evaluate(() => navigator.clipboard.readText());
+  assert.match(draft, /Promote a release/);
+  assert.match(draft, /Within a month/);
+  assert(!draft.includes("sample@example.com"));
+  assert.equal(intercepted, 0);
   await request.click();
   await inquiry.getByText(/couldn’t confirm receipt/).waitFor();
   assert.equal(intercepted, 1);
+  assert(submittedMessage && draft.includes(submittedMessage));
   assert.match(await notes.inputValue(), /Keep existing notes/);
   assert.equal(
     await inquiry.getByRole("alert").getByRole("link").getAttribute("href"),

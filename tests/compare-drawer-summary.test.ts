@@ -85,7 +85,7 @@ describe("compare drawer summary", () => {
         entry(),
         entry({ reviewedBy: "maintainer", reviewedAt: "2026-01-02" }),
       ]),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
   });
 
   it("formats drawer action banner copy", () => {
@@ -101,7 +101,7 @@ describe("compare drawer summary", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareDrawerBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       compareDrawerBannerTexts([
@@ -121,7 +121,7 @@ describe("compare drawer summary", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
       "Next steps differ across this comparison — review install, source, and claim actions per entry.",
     ]);
   });

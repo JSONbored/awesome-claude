@@ -1,3 +1,9 @@
+import {
+  campaignChoices,
+  PACKAGE_NAME,
+  sponsorshipMessage,
+  sponsorshipEmailDraft,
+} from "@/lib/sponsorship-inquiry";
 import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
@@ -36,7 +42,6 @@ export const Route = createFileRoute("/advertise")({
   component: AdvertisePage,
 });
 
-const PACKAGE_NAME = "30-day MCP sponsorship";
 const SPONSORSHIP_TIER = "sponsored";
 
 const AUDIENCE = [
@@ -227,9 +232,23 @@ function AdvertisePage() {
   function insertDraft(draft: string) {
     const field = notes.current;
     if (!field) return;
+    setCopyStatus("");
     field.value = addPlacementDraft(field.value, draft);
     field.focus({ preventScroll: true });
     field.scrollIntoView({ block: "center" });
+  }
+
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyInquiry(form: HTMLFormElement) {
+    try {
+      await navigator.clipboard.writeText(sponsorshipEmailDraft(new FormData(form)));
+      setCopyStatus(
+        `Draft copied. Paste it into your email to ${placementContact("sponsorship").address}.`,
+      );
+    } catch {
+      setCopyStatus("Clipboard unavailable. You can still select and copy your notes.");
+    }
   }
 
   const [done, setDone] = useState(false);
@@ -251,7 +270,6 @@ function AdvertisePage() {
     const company = String(form.get("company") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
     const website = String(form.get("website") ?? "").trim();
-    const launch = String(form.get("launch") ?? "").trim();
 
     try {
       await submitListingLead({
@@ -262,9 +280,7 @@ function AdvertisePage() {
         companyName: company,
         listingTitle: `${PACKAGE_NAME} interest`,
         websiteUrl: website,
-        message: [`Plan: ${PACKAGE_NAME}`, launch ? `Launch context: ${launch}` : ""]
-          .filter(Boolean)
-          .join("\n\n"),
+        message: sponsorshipMessage(form),
       });
       setDone(true);
     } catch (cause) {
@@ -424,6 +440,7 @@ function AdvertisePage() {
           aria-busy={!hydrated || submitting}
           id="sponsorship-form"
           onSubmit={submitLead}
+          onInput={() => setCopyStatus("")}
           className="scroll-mt-24 rounded-xl border border-border bg-surface p-6"
         >
           <div className="eyebrow">Get in touch</div>
@@ -460,23 +477,63 @@ function AdvertisePage() {
               required
               placeholder="https://example.com"
             />
+            <fieldset className="min-w-0 border-t border-border pt-4">
+              <legend className="sr-only">Optional campaign details</legend>
+              <p className="mb-3 text-sm text-ink-muted">
+                Optional details help us suggest a suitable window.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {campaignChoices.map(({ name, label, options }) => (
+                  <label key={name} className="block min-w-0">
+                    <span className="eyebrow mb-1.5 block">{label}</span>
+                    <select
+                      name={name}
+                      defaultValue=""
+                      className="h-10 w-full rounded-md border border-border bg-background px-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+                    >
+                      <option value="">Undecided</option>
+                      {options.map((option) => (
+                        <option key={option}>{option}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="block">
-              <div className="eyebrow mb-1.5">What are you launching?</div>
+              <div className="eyebrow mb-1.5">Launch notes (optional)</div>
               <textarea
                 ref={notes}
                 name="launch"
                 rows={4}
-                placeholder="Campaign goals, audience, timing, and any category fit notes."
+                placeholder="Tell us who the product helps and any dates you have in mind."
                 className="w-full rounded-md border border-border bg-background p-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
               />
             </label>
-            <button
-              type="submit"
-              disabled={!hydrated || submitting}
-              className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
-            >
-              {submitting ? "Sending…" : "Request a sponsorship"}
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                disabled={!hydrated || submitting}
+                className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
+              >
+                {submitting ? "Sending…" : "Request a sponsorship"}
+              </button>
+              <button
+                type="button"
+                disabled={!hydrated || submitting}
+                onClick={(event) => {
+                  const form = event.currentTarget.form;
+                  if (form) void copyInquiry(form);
+                }}
+                className="inline-flex min-h-10 items-center rounded-md border border-border px-4 text-sm font-medium text-ink hover:bg-surface-2 disabled:opacity-50"
+              >
+                Copy email draft
+              </button>
+            </div>
+            <p role="status" className="text-xs leading-5 text-ink-muted">
+              {copyStatus ||
+                "The email draft includes your company, website and campaign details. Copying it sends nothing."}
+            </p>
             {error && (
               <Alert variant="destructive">
                 <AlertDescription>{error}</AlertDescription>

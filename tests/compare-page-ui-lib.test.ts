@@ -45,7 +45,7 @@ describe("compare page ui lib", () => {
       reviewedAt: "2026-01-02",
     });
     expect(comparePageHeaderBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
   });
 
@@ -112,7 +112,7 @@ describe("compare page ui lib", () => {
     ).toEqual({
       actionRowDiverges: true,
       bannerTexts: [
-        "1 trust signal differ across this comparison (Review status).",
+        "1 trust signal differs across this comparison (Review status).",
         "Next steps differ across this comparison — review install, source, and claim actions in the table below.",
       ],
       singleItemHint: null,

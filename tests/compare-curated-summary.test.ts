@@ -74,7 +74,7 @@ describe("compare curated summary", () => {
         divergingCount: 1,
         divergingLabels: ["Review status"],
       }),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
     expect(
       compareCuratedDecisionBannerText({
         comparedCount: 3,
@@ -89,7 +89,7 @@ describe("compare curated summary", () => {
   it("formats action divergence banner copy for curated headers", () => {
     expect(compareCuratedActionBannerText(false)).toBeNull();
     expect(compareCuratedActionBannerText(true)).toBe(
-      "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+      "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
     );
   });
 
@@ -99,7 +99,7 @@ describe("compare curated summary", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareCuratedBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       compareCuratedBannerTexts([
@@ -107,7 +107,7 @@ describe("compare curated summary", () => {
         entry({ installCommand: "npm i fixture" }),
       ]),
     ).toEqual([
-      "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+      "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
     ]);
     expect(compareCuratedBannerTexts([entry()])).toEqual([]);
     expect(
@@ -121,8 +121,8 @@ describe("compare curated summary", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
-      "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+      "1 trust signal differs across this comparison (Review status).",
+      "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
     ]);
   });
 

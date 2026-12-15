@@ -1,3 +1,4 @@
+import { ComparisonLinks } from "@/components/comparison-links";
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, Search } from "lucide-react";
@@ -173,6 +174,8 @@ function ToolsPage() {
           </Link>
         ) : null}
       </div>
+
+      <ComparisonLinks category="tools" />
 
       <div className="sticky top-16 z-20 -mx-4 mt-8 space-y-3 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">

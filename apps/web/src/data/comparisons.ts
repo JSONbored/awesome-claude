@@ -42,7 +42,8 @@ export const COMPARISONS: Comparison[] = [
     heading: "DevOps MCP servers compared",
     seoDescription:
       "Compare GitHub, GitLab, Cloudflare, and Netlify MCP servers for Claude Code side by side.",
-    intro: "Ship-and-deploy MCP servers for Claude Code, compared on trust, platforms, and setup.",
+    intro:
+      "Choose a connection for reviewing code, diagnosing a pipeline or checking a deployment. Start with read access to a single project.",
     refs: [
       "mcp/github-mcp-server",
       "mcp/gitlab-mcp-server",
@@ -66,7 +67,8 @@ export const COMPARISONS: Comparison[] = [
     heading: "LLM observability tools compared",
     seoDescription:
       "Compare Arize Phoenix, Langfuse, LangSmith, Helicone, and Braintrust — LLM observability and eval tools — side by side.",
-    intro: "Observability and eval platforms for LLM apps, compared on trust, source, and setup.",
+    intro:
+      "Compare tools for inspecting a failed run, tracking inference costs and testing whether a prompt change improved your results.",
     refs: [
       "tools/arize-phoenix",
       "tools/langfuse",
@@ -82,7 +84,7 @@ export const COMPARISONS: Comparison[] = [
     seoDescription:
       "Compare the Brave Search, Exa, and Perplexity MCP servers for Claude Code — trust, install, safety, and config side by side.",
     intro:
-      "Web-search MCP servers that give Claude live retrieval, compared on trust, setup, and safety signals.",
+      "Compare Brave Search for result lists, Exa for page text and Perplexity for cited research. Check what leaves your device and when API access is required.",
     refs: ["mcp/brave-search-mcp-server", "mcp/exa-mcp-server", "mcp/perplexity-mcp-server"],
   },
   {
@@ -102,7 +104,7 @@ export const COMPARISONS: Comparison[] = [
     seoDescription:
       "Compare the Playwright and Browserbase MCP servers for Claude Code — trust, install, safety, and config side by side.",
     intro:
-      "Browser-automation MCP servers that let Claude drive a real browser, compared on trust, setup, and safety.",
+      "Compare Playwright for local browser testing with Browserbase for hosted sessions. Consider site access, login state and where page data goes.",
     refs: ["mcp/playwright-mcp-server", "mcp/browserbase-mcp-server"],
   },
   {
@@ -112,7 +114,7 @@ export const COMPARISONS: Comparison[] = [
     seoDescription:
       "Compare the Linear, Jira, Notion, and Asana MCP servers for Claude Code — trust, install, safety, and config side by side.",
     intro:
-      "Project- and issue-tracking MCP servers for Claude Code, compared on trust, platforms, and setup.",
+      "Compare Linear, Jira, Notion and Asana for sprint planning, issue tracking and project notes. Check workspace access before letting Claude update shared records.",
     refs: [
       "mcp/linear-mcp-server",
       "mcp/jira-mcp-server",
@@ -209,7 +211,8 @@ export const COMPARISONS: Comparison[] = [
     heading: "ML & AI app UI frameworks compared",
     seoDescription:
       "Compare Streamlit, Gradio, Chainlit, and Marimo — Python frameworks for building ML and LLM app UIs — side by side.",
-    intro: "Python UI frameworks for data and LLM apps, compared on focus, source, and setup.",
+    intro:
+      "Compare Streamlit, Gradio, Chainlit and marimo for dashboards, model demos, chat apps and interactive notebooks.",
     refs: ["tools/streamlit", "tools/gradio", "tools/chainlit", "tools/marimo"],
   },
   {

@@ -88,7 +88,7 @@ describe("compare page summary", () => {
         entry(),
         entry({ reviewedBy: "maintainer", reviewedAt: "2026-01-02" }),
       ]),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
   });
 
   it("formats page action banner copy for inline table CTAs", () => {
@@ -104,7 +104,7 @@ describe("compare page summary", () => {
       reviewedAt: "2026-01-02",
     });
     expect(comparePageBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       comparePageBannerTexts([

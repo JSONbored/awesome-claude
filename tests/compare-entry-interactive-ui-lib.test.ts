@@ -192,7 +192,7 @@ describe("compare entry interactive ui lib", () => {
       catalog,
     );
     expect(state.dossierUi.bannerTexts).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
       "Next steps differ across entries — use the actions in the table below to copy install commands and source links per resource.",
     ]);
     expect(state.featuredUi.bestListLinks[0]?.label).toBe(
