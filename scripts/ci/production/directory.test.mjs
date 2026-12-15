@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { targets, finding, reviewNotes, readDetail } from "./directory.mjs";
+import {
+  targets,
+  finding,
+  reviewNotes,
+  readDetail,
+  readIndex,
+} from "./directory.mjs";
 
 test("maps package hints and public sources to bounded metadata calls", () => {
   assert.deepEqual(
@@ -119,4 +125,50 @@ test("fails directly on a missing or mismatched listing", async () => {
       { entry: null, failures: [expected] },
     );
   }
+});
+
+test("recovers a temporary index outage and keeps the reason", async () => {
+  const index = { count: 1, entries: [{ slug: "example", category: "mcp" }] };
+  const responses = [
+    [503, null],
+    [200, index],
+  ];
+  assert.deepEqual(await readIndex(async () => responses.shift()), {
+    index,
+    failures: ["HTTP 503"],
+  });
+});
+test("rejects partial, empty and missing indexes without a retry", async () => {
+  for (const index of [
+    { count: 1, entries: [] },
+    { count: 0, entries: [] },
+    { count: 2, entries: [{}] },
+    { count: 1, entries: "x" },
+    null,
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      readIndex(async () => {
+        calls++;
+        return [200, index];
+      }),
+      /incomplete index/,
+    );
+    assert.equal(calls, 1);
+  }
+  await assert.rejects(
+    readIndex(async () => [404, null]),
+    /HTTP 404$/,
+  );
+});
+test("keeps a failed retry visible and bounded", async () => {
+  let calls = 0;
+  await assert.rejects(
+    readIndex(async () => {
+      calls++;
+      throw new DOMException("Timeout", "TimeoutError");
+    }),
+    /timeout then timeout/,
+  );
+  assert.equal(calls, 2);
 });
