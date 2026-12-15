@@ -9,7 +9,7 @@ type CategoryPage = Awaited<ReturnType<typeof buildCategoryHubData>>;
 // loader handle these cases.
 async function readPage<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(path, { redirect: "error" });
+    const response = await fetch(path, { redirect: "manual" });
     if (!response.ok || !response.headers.get("content-type")?.startsWith("application/json"))
       return null;
     return (await response.json()) as T;

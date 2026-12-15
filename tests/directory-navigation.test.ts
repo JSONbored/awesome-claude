@@ -46,7 +46,7 @@ describe("public directory navigation", () => {
     const request = serve(Response.json(hub));
     expect(await readCategoryPage("mcp")).toEqual(hub);
     expect(request).toHaveBeenCalledWith("/data/category-hubs/mcp.json", {
-      redirect: "error",
+      redirect: "manual",
     });
     expect(await readCategoryPage("skills")).toBeNull();
   });
@@ -61,11 +61,11 @@ describe("public directory navigation", () => {
     expect(result?.entry.sections?.[1].html).toBeUndefined();
     expect(result?.cards).toEqual({});
     expect(request).toHaveBeenCalledWith("/data/entries/mcp/example.json", {
-      redirect: "error",
+      redirect: "manual",
     });
     expect(request).toHaveBeenCalledWith(
       "/data/entry-context/mcp/example.json",
-      { redirect: "error" },
+      { redirect: "manual" },
     );
     expect(await readEntryPage("mcp", "other")).toBeNull();
     serveEntry({ entry: { ...entry, body: undefined, sections: undefined } });
@@ -80,6 +80,7 @@ describe("public directory navigation", () => {
     for (const response of [
       Response.json({}),
       Response.json({ cardAttribution: {} }),
+      new Response(null, { status: 302 }),
       new Response("not found", { status: 404 }),
       new Response("html", { headers: { "content-type": "text/html" } }),
       new Response("invalid", {
