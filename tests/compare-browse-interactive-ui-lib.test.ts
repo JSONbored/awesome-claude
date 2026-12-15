@@ -73,7 +73,7 @@ describe("compare browse interactive ui lib", () => {
     ).toEqual({
       search: { ids: "mcp/fixture,mcp/mixed" },
       selectedCount: 2,
-      hint: "1 trust signal differ · next steps differ — open compare for details.",
+      hint: "1 trust signal differs · next steps differ — open compare for details.",
       overflowHint: null,
       showHint: true,
     });

@@ -20,13 +20,13 @@ export function compareCuratedSummary(entries: Entry[]): CompareCuratedSummary {
 
 export function compareCuratedDecisionBannerText(decision: CompareDecisionSummary): string | null {
   if (decision.divergingCount === 0) return null;
-  const signalWord = decision.divergingCount === 1 ? "signal" : "signals";
-  return `${decision.divergingCount} trust ${signalWord} differ across this comparison (${decision.divergingLabels.join(", ")}).`;
+  const signalPhrase = decision.divergingCount === 1 ? "signal differs" : "signals differ";
+  return `${decision.divergingCount} trust ${signalPhrase} across this comparison (${decision.divergingLabels.join(", ")}).`;
 }
 
 export function compareCuratedActionBannerText(actionsDiverge: boolean): string | null {
   if (!actionsDiverge) return null;
-  return "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.";
+  return "Next steps differ. Open the interactive comparison for setup commands, source links and export options.";
 }
 
 export function compareCuratedBannerTexts(entries: Entry[]): string[] {

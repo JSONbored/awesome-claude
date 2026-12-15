@@ -69,7 +69,7 @@ describe("compare curated ui lib", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareCuratedHeaderBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(compareCuratedHeaderBannerTexts([entry()])).toEqual([]);
   });
@@ -105,8 +105,8 @@ describe("compare curated ui lib", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
-      "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+      "1 trust signal differs across this comparison (Review status).",
+      "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
     ]);
   });
 
@@ -145,8 +145,8 @@ describe("compare curated ui lib", () => {
         }),
       ],
       bannerTexts: [
-        "1 trust signal differ across this comparison (Review status).",
-        "Next steps differ across entries — open the interactive comparison to compare install/config copy, source links, API JSON, and LLM/MCP handoff links per resource.",
+        "1 trust signal differs across this comparison (Review status).",
+        "Next steps differ. Open the interactive comparison for setup commands, source links and export options.",
       ],
       interactiveSearch: { ids: "skills/alpha,hooks/beta" },
       interactiveLinkLabel: "Open in the interactive comparison tool",

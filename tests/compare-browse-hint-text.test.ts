@@ -45,7 +45,7 @@ describe("compare-browse-summary-lib browseCompareHintText", () => {
         { category: "mcp", slug: "a", title: "A", reviewedBy: "maintainer" },
         { category: "mcp", slug: "b", title: "B" },
       ] as never),
-    ).toBe("1 trust signal differ — open compare for details.");
+    ).toBe("1 trust signal differs — open compare for details.");
   });
 
   it("uses the plural signal wording for multiple diverging rows", () => {
@@ -86,7 +86,7 @@ describe("compare-browse-summary-lib browseCompareHintText", () => {
         { category: "mcp", slug: "b", title: "B" },
       ] as never),
     ).toBe(
-      "1 trust signal differ · next steps differ — open compare for details.",
+      "1 trust signal differs · next steps differ — open compare for details.",
     );
   });
 });

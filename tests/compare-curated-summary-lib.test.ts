@@ -4824,7 +4824,7 @@ describe("compare-curated-summary-lib divergence and banner branches", () => {
       divergingLabels: ["trust"],
       comparedCount: 2,
     });
-    expect(text).toBe("1 trust signal differ across this comparison (trust).");
+    expect(text).toBe("1 trust signal differs across this comparison (trust).");
   });
 
   it("compareCuratedDecisionBannerText uses the plural for multiple diverging signals", () => {

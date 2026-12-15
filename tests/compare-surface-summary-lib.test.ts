@@ -84,7 +84,7 @@ describe("compare surface summary lib", () => {
         entry(),
         entry({ reviewedBy: "maintainer", reviewedAt: "2026-01-02" }),
       ]),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
   });
 
   it("returns ordered banner messages with optional action copy", () => {
@@ -93,7 +93,7 @@ describe("compare surface summary lib", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareSurfaceBannerTexts([entry(), reviewed], null)).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(compareSurfaceBannerTexts([entry()], null)).toEqual([]);
     expect(
@@ -108,7 +108,7 @@ describe("compare surface summary lib", () => {
         "Next steps differ across this comparison.",
       ),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
       "Next steps differ across this comparison.",
     ]);
   });

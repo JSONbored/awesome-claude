@@ -73,7 +73,7 @@ describe("compare best summary", () => {
           reviewedAt: "2026-01-02",
         }),
       ]),
-    ).toBe("1 trust signal differ across this comparison (Review status).");
+    ).toBe("1 trust signal differs across this comparison (Review status).");
   });
 
   it("formats best-list action banner copy for inline table CTAs", () => {
@@ -90,7 +90,7 @@ describe("compare best summary", () => {
       reviewedAt: "2026-01-02",
     });
     expect(compareBestBannerTexts([entry(), reviewed])).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
     ]);
     expect(
       compareBestBannerTexts([
@@ -111,7 +111,7 @@ describe("compare best summary", () => {
         }),
       ]),
     ).toEqual([
-      "1 trust signal differ across this comparison (Review status).",
+      "1 trust signal differs across this comparison (Review status).",
       "Next steps differ across picks — use the actions in the table below to copy install commands and source links per resource.",
     ]);
   });

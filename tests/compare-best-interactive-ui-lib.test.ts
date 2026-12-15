@@ -91,7 +91,7 @@ describe("compare best interactive ui lib", () => {
     ).toEqual({
       showCompareSection: true,
       bannerTexts: [
-        "1 trust signal differ across this comparison (Review status).",
+        "1 trust signal differs across this comparison (Review status).",
         "Next steps differ across picks — use the actions in the table below to copy install commands and source links per resource.",
       ],
       interactiveSearch: { ids: "mcp/fixture,mcp/mixed" },

@@ -66,7 +66,7 @@ describe("compare browse summary", () => {
           reviewedAt: "2026-01-02",
         }),
       ]),
-    ).toBe("1 trust signal differ — open compare for details.");
+    ).toBe("1 trust signal differs — open compare for details.");
   });
 
   it("highlights action divergence in compact browse hints", () => {
@@ -104,7 +104,7 @@ describe("compare browse summary", () => {
         }),
       ]),
     ).toBe(
-      "1 trust signal differ · next steps differ — open compare for details.",
+      "1 trust signal differs · next steps differ — open compare for details.",
     );
   });
 

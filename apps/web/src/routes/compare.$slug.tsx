@@ -1,3 +1,4 @@
+import { comparisonGuidance } from "@/data/comparison-guidance";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { ENTRIES } from "@/data/entries";
@@ -89,21 +90,12 @@ export const Route = createFileRoute("/compare/$slug")({
   },
 });
 
-const databaseGuidance: Partial<Record<string, string>> = {
-  "postgres-mcp-pro":
-    "For a slow query, start with an EXPLAIN plan. Use restricted mode and a database role limited to the schemas you need.",
-  "redis-mcp-server":
-    "For cache inspection, restrict the Redis user to the keys and commands you need. A broadly scoped account can also alter or delete data.",
-  "mongodb-mcp-server":
-    "For a collection summary, enable read-only mode and limit the documents returned. Check Atlas management permissions separately.",
-  "supabase-mcp-server":
-    "For a hosted project, specify the project reference, enable read-only mode and select only the feature groups you need.",
-};
-
 function ComparisonPage() {
   const { slug } = Route.useParams();
   const comparison = getComparison(slug);
   if (!comparison) return null;
+  const guide = comparisonGuidance[comparison.slug];
+  const guideId = slug === "database-mcp-servers" ? "database-access" : "choice-guide";
   const curatedUi = compareCuratedInteractiveUiState(comparison.refs, ENTRIES);
   if (!curatedUi.renderable) return null;
   const { entries, bannerTexts, interactiveSearch, interactiveLinkLabel } = curatedUi;
@@ -157,18 +149,19 @@ function ComparisonPage() {
           : null}
       </header>
 
-      <div className="mt-8">
-        <ComparisonTable entries={entries} showNextActions />
-      </div>
-
-      {slug === "database-mcp-servers" && (
-        <section className="mt-10 border-t border-border pt-8" aria-labelledby="database-access">
-          <h2 id="database-access" className="font-display text-2xl font-semibold text-ink">
-            Which connection fits your task?
-          </h2>
+      {guide && (
+        <section className="mt-10 border-t border-border pt-8" aria-labelledby={guideId}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id={guideId} className="font-display text-2xl font-semibold text-ink">
+              {guide.question}
+            </h2>
+            <a href="#comparison-table" className="text-sm text-ink underline underline-offset-4">
+              Jump to comparison table ↓
+            </a>
+          </div>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {entries
-              .filter((entry) => databaseGuidance[entry.slug])
+              .filter((entry) => guide.advice[entry.slug])
               .map((entry) => (
                 <article
                   key={entry.slug}
@@ -184,41 +177,47 @@ function ComparisonPage() {
                     </Link>
                   </h3>
                   <p className="mt-2 text-sm leading-6 text-ink-muted">
-                    {databaseGuidance[entry.slug]}
+                    {guide.advice[entry.slug]}
                   </p>
-                  {entry.sourceUrl && (
+                  {(entry.docsUrl ?? entry.sourceUrl) && (
                     <a
                       className="mt-3 inline-block text-sm text-ink underline underline-offset-4"
-                      href={entry.sourceUrl}
+                      href={entry.docsUrl ?? entry.sourceUrl}
                       rel="noreferrer"
                     >
-                      Source for {entry.title}
+                      View source<span className="sr-only"> for {entry.title}</span>
                     </a>
                   )}
                 </article>
               ))}
           </div>
-          <p className="mt-4 text-sm leading-6 text-ink-muted">
-            Start with the{" "}
-            <Link
-              className="text-ink underline"
-              to="/entry/$category/$slug"
-              params={{ category: "guides", slug: "claude-mcp-server-setup-guide" }}
-            >
-              MCP setup guide
-            </Link>{" "}
-            and review{" "}
-            <Link
-              className="text-ink underline"
-              to="/entry/$category/$slug"
-              params={{ category: "guides", slug: "mcp-server-auth-least-privilege" }}
-            >
-              how to scope access
-            </Link>{" "}
-            before connecting a database.
-          </p>
+          {entries.every((entry) => entry.category === "mcp") && (
+            <p className="mt-4 text-sm leading-6 text-ink-muted">
+              Start with the{" "}
+              <Link
+                className="text-ink underline"
+                to="/entry/$category/$slug"
+                params={{ category: "guides", slug: "claude-mcp-server-setup-guide" }}
+              >
+                MCP setup guide
+              </Link>{" "}
+              and review{" "}
+              <Link
+                className="text-ink underline"
+                to="/entry/$category/$slug"
+                params={{ category: "guides", slug: "mcp-server-auth-least-privilege" }}
+              >
+                how to scope access
+              </Link>{" "}
+              before connecting a server.
+            </p>
+          )}
         </section>
       )}
+
+      <div id="comparison-table" tabIndex={-1} className="mt-8 scroll-mt-24">
+        <ComparisonTable entries={entries} showNextActions />
+      </div>
 
       <NewsletterInline
         variant="quiet"

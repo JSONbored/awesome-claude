@@ -30,8 +30,9 @@ export function browseCompareHintText(items: Entry[]): string | null {
   }
   const parts: string[] = [];
   if (summary.decision.divergingCount > 0) {
-    const signalWord = summary.decision.divergingCount === 1 ? "signal" : "signals";
-    parts.push(`${summary.decision.divergingCount} trust ${signalWord} differ`);
+    const signalPhrase =
+      summary.decision.divergingCount === 1 ? "signal differs" : "signals differ";
+    parts.push(`${summary.decision.divergingCount} trust ${signalPhrase}`);
   }
   if (summary.actionsDiverge) {
     parts.push("next steps differ");

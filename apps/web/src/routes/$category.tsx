@@ -1,3 +1,4 @@
+import { ComparisonLinks } from "@/components/comparison-links";
 import { createServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { MAX_QUERY_LENGTH, normalizeSearchQuery } from "@/lib/search-query-tokenization";
@@ -249,6 +250,8 @@ function CategoryHub() {
         </p>
       )}
 
+      {id === "mcp" && <ComparisonLinks category="mcp" />}
+
       {id === "mcp" ? <McpSponsorCard /> : null}
 
       <HubHighlights
@@ -292,6 +295,26 @@ function CategoryHub() {
           </div>
         )}
       </section>
+
+      {id === "mcp" && (
+        <aside
+          aria-label="MCP sponsorship"
+          className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-border py-5"
+        >
+          <div className="text-sm">
+            <h2 className="font-medium text-ink">Reach developers choosing an MCP server</h2>
+            <p className="mt-1 text-ink-muted">
+              Sponsored placements are labeled. Payment never affects editorial review or rankings.
+            </p>
+          </div>
+          <Link
+            to="/advertise"
+            className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink underline underline-offset-4"
+          >
+            Explore sponsorship <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </aside>
+      )}
 
       {/* On a phone the quick start follows the listings it explains. */}
       {quickstart.length > 0 && (
