@@ -3,7 +3,7 @@ import {
   EXAMPLE_QUERIES,
   POPULAR_SEARCHES,
   REVIEW_WORKFLOW,
-} from "../apps/web/src/data/discovery";
+} from "../apps/web/src/lib/home-discovery";
 import { describe, expect, it } from "vitest";
 
 import {

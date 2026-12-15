@@ -1,4 +1,4 @@
-import { EXAMPLE_QUERIES, POPULAR_SEARCHES, REVIEW_WORKFLOW } from "@/data/discovery";
+import { EXAMPLE_QUERIES, POPULAR_SEARCHES, REVIEW_WORKFLOW } from "@/lib/home-discovery";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,

@@ -9,6 +9,9 @@ import {
 
 describe("search query aliases", () => {
   it("expands common shorthand tokens", () => {
+    expect(queryAliasExpansions("js")).toEqual(["javascript"]);
+    expect(queryAliasExpansions("ts")).toEqual(["typescript"]);
+    expect(queryAliasExpansions("postgresql")).toEqual(["postgres"]);
     expect(queryAliasExpansions("gh")).toEqual(["github"]);
     expect(queryAliasExpansions("mcp")).toEqual(["model-context-protocol"]);
     expect(queryAliasExpansions("cc")).toEqual(["claude", "claude-code"]);
@@ -62,6 +65,11 @@ describe("search query aliases", () => {
         "mcp",
         "ms",
         "msteams",
+        "pg",
+        "postgresql",
+        "k8s",
+        "js",
+        "ts",
         "repo",
         "repos",
         "safe",
