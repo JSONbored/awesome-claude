@@ -637,6 +637,43 @@ export function inferStructuredFields(data, body, category) {
   };
 }
 
+// Catch incomplete registrations without interpreting shell code. Leave unfamiliar
+// options and compound shell expressions for manual review.
+function missingMcpTarget(command) {
+  const first = String(command ?? "")
+    .trim()
+    .replace(/\\\r?\n/g, "")
+    .replace(/"[^"]*"|'[^']*'/g, "quoted")
+    .split(/&&|[;|\n]/, 1)[0];
+  const words = first.trim().split(/\s+/);
+  if (words.slice(0, 3).join(" ") !== "claude mcp add") return false;
+  let hasName = false;
+  for (let i = 3; i < words.length; i++) {
+    const word = words[i];
+    if (word === "--") return !hasName || !words[i + 1];
+    if (
+      [
+        "--env",
+        "-e",
+        "--scope",
+        "-s",
+        "--transport",
+        "-t",
+        "--header",
+        "-H",
+      ].includes(word)
+    ) {
+      i++;
+      continue;
+    }
+    if (/^--(env|scope|transport|header)=/.test(word)) continue;
+    if (word.startsWith("-")) return false;
+    if (hasName) return false;
+    hasName = true;
+  }
+  return true;
+}
+
 export function validateEntry(category, data, inferred = {}) {
   const schema = CATEGORY_SCHEMAS[category];
   const merged = { ...data, ...inferred };
@@ -676,6 +713,12 @@ export function validateEntry(category, data, inferred = {}) {
   const enumErrors = [];
   const semanticErrors = [];
   const slug = String(merged.slug || "").trim();
+
+  if (category === "mcp" && missingMcpTarget(merged.installCommand)) {
+    semanticErrors.push(
+      "installCommand must give claude mcp add a server name and an HTTP endpoint or executable",
+    );
+  }
 
   if (slug && !SAFE_CONTENT_SLUG_PATTERN.test(slug)) {
     semanticErrors.push(

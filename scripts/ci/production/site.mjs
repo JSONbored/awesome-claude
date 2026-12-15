@@ -213,6 +213,19 @@ try {
   await p.keyboard.press("Escape");
   await size(1440);
   assert(!(await nav.isVisible()));
+  const snippets = p.getByRole("radiogroup", { name: "Choose payload view" });
+  const config = snippets.getByRole("radio", { name: /^config$/i });
+  await config.click();
+  await p.waitForFunction(
+    () => localStorage.getItem("hc:dossier-copy-pref") === "config",
+  );
+  await p.reload({ waitUntil: "load" });
+  await snippets
+    .locator('[role="radio"][aria-checked="true"]')
+    .filter({ hasText: /^config$/i })
+    .waitFor();
+  await snippets.getByRole("radio", { name: /^install$/i }).click();
+
   await p.getByRole("button", { name: "Share this resource" }).first().click();
   await p.getByText("Preview README badge").click();
   await p.locator("#badge button").first().click();
