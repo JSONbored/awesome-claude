@@ -145,6 +145,24 @@ try {
   await p.goBack();
   await hub.waitFor();
   console.log("Category search, complete entry and back navigation passed");
+  await open("/brief");
+  const latest = p.locator('main a[href^="/brief/"]').first();
+  await latest.waitFor();
+  const headline = await latest.locator("h2").innerText();
+  const issue = await latest.getAttribute("href");
+  assert.match(issue, /^\/brief\/\d+$/);
+  await latest.click();
+  await p.waitForURL((u) => u.pathname === issue);
+  await p
+    .getByRole("heading", { name: headline, exact: true, level: 1 })
+    .waitFor();
+  await p.getByRole("link", { name: "Get the next issue" }).click();
+  await p.locator("#weekly-subscription input[type=email]").waitFor();
+  await p
+    .getByRole("link", { name: "All Weekly Brief issues", exact: true })
+    .click();
+  await latest.waitFor();
+  console.log("Weekly Brief archive, headline and subscription link passed");
   await open("/entry/mcp/github-mcp-server");
   const summary = await p
     .locator('meta[name="description"]')
