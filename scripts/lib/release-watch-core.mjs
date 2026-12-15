@@ -162,12 +162,7 @@ export function buildRaycastReleaseReport({
   packageVersion,
   commits,
 }) {
-  const relevant = relevantCommits(commits, [
-    "integrations/raycast",
-    "scripts/validate-raycast-feed.mjs",
-    "tests/registry-artifacts.test.ts",
-    ".github/workflows/raycast-extension.yml",
-  ]);
+  const relevant = relevantCommits(commits, ["integrations/raycast"]);
 
   return {
     kind: "raycast",

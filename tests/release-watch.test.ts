@@ -148,8 +148,12 @@ describe("release watch", () => {
       commits: [
         {
           sha: "aaaaaaaaaaaaaaaa",
-          subject: "docs(readme): update intro",
-          files: ["README.md"],
+          subject: "ci: update feed checks and validation",
+          files: [
+            "scripts/validate-raycast-feed.mjs",
+            "tests/registry-artifacts.test.ts",
+            ".github/workflows/raycast-extension.yml",
+          ],
         },
         {
           sha: "bbbbbbbbbbbbbbbb",
@@ -212,6 +216,7 @@ describe("release watch", () => {
       );
       runGit("add", ".");
       runGit("commit", "--quiet", "-m", "Initial Raycast release");
+      expect(report()).toMatchObject({ due: true, latestTag: null });
       runGit("tag", "raycast-v1.0.0");
       writeFileSync(
         join(root, "integrations/raycast/README.md"),
@@ -236,6 +241,23 @@ describe("release watch", () => {
         latestTag: "raycast-store-34279",
         packageVersion: "1.0.0",
       });
+      writeFileSync(join(root, "README.md"), "Directory change");
+      runGit("add", "README.md");
+      runGit("rm", "--quiet", "integrations/raycast/README.md");
+      runGit("commit", "--quiet", "-m", "Change extension and directory");
+      expect(report()).toMatchObject({
+        due: true,
+        commits: [{ files: ["integrations/raycast/README.md"] }],
+      });
+      runGit(
+        "restore",
+        "--source=HEAD~1",
+        "--",
+        "integrations/raycast/README.md",
+      );
+      runGit("add", "integrations/raycast/README.md");
+      runGit("commit", "--quiet", "-m", "Restore published extension");
+      expect(report()).toMatchObject({ due: false, commits: [] });
     } finally {
       rmSync(root, { recursive: true });
     }

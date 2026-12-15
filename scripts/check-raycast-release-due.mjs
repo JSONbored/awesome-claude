@@ -31,7 +31,7 @@ async function main() {
   const latestTag = /^raycast-store-[1-9]\d*$/.test(storeTag)
     ? { tag: storeTag }
     : latestSemverTag(readTags("raycast-v*"), "raycast-v");
-  const commits = readCommits(latestTag ? `${latestTag.tag}..HEAD` : "HEAD");
+  const commits = readCommits(latestTag?.tag);
   const report = buildRaycastReleaseReport({
     latestTag,
     packageVersion: packageJson.version,
@@ -70,22 +70,41 @@ function readTags(pattern) {
     .filter(Boolean);
 }
 
-function readCommits(revisionRange) {
+function readCommits(tag) {
+  const paths = ["--", "integrations/raycast"];
+  const changed = new Set(
+    git(
+      tag
+        ? ["diff", "--name-only", "--no-renames", tag, "HEAD", ...paths]
+        : ["ls-tree", "-r", "--name-only", "HEAD", ...paths],
+    )
+      .split("\n")
+      .filter(Boolean),
+  );
+  if (!changed.size) return [];
   return parseCommitLog(
     git([
       "log",
       "--reverse",
-      "--no-merges",
+      "--first-parent",
       `--format=${COMMIT_LOG_FORMAT}`,
-      revisionRange,
+      tag ? `${tag}..HEAD` : "HEAD",
+      ...paths,
     ]),
-  ).map((commit) => ({ ...commit, files: readCommitFiles(commit.sha) }));
-}
-
-function readCommitFiles(sha) {
-  return git(["diff-tree", "--no-commit-id", "--name-only", "-r", sha])
-    .split("\n")
-    .filter(Boolean);
+  ).map((commit) => ({
+    ...commit,
+    files: git([
+      "show",
+      "--format=",
+      "--name-only",
+      "--no-renames",
+      "--diff-merges=first-parent",
+      commit.sha,
+      ...paths,
+    ])
+      .split("\n")
+      .filter((file) => changed.has(file)),
+  }));
 }
 
 function git(args) {
