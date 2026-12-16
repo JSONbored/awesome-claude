@@ -1,0 +1,77 @@
+---
+title: Vibe Alloy
+slug: vibe-alloy
+category: mcp
+description: >-
+  Local MCP server that lets a coding agent see granted GitHub, AWS, Google Cloud, and Hugging Face connections and activate the matching CLI.
+cardDescription: >-
+  Stdio MCP server for the Vibe Alloy vault. Tool results do not include secret values.
+seoTitle: Vibe Alloy MCP server for Claude Code
+seoDescription: >-
+  Add the Vibe Alloy stdio MCP server to Claude Code. It lists granted connections and activates local CLIs without returning secrets.
+author: Ira
+authorProfileUrl: "https://github.com/irasigman"
+submittedBy: irasigman
+submittedByUrl: "https://github.com/irasigman"
+dateAdded: "2026-12-13"
+submittedAt: "2026-12-13"
+repoUrl: "https://github.com/irasigman/vibealloy-sdk"
+documentationUrl: "https://github.com/irasigman/vibealloy-sdk"
+websiteUrl: "https://vibealloy.app"
+retrievalSources:
+  - "https://github.com/irasigman/vibealloy-sdk"
+  - "https://vibealloy.app"
+installable: true
+installCommand: "claude mcp add vibealloy -- npx -y --package=https://vault.vibealloy.app/sdk/vibealloy-sdk-0.12.1.tgz vibealloy mcp --session"
+usageSnippet: >-
+  Connect a Vibe Alloy agent session first. Then call vault_status before asking the user to sign in, and activate only the connections the task needs.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "vibealloy": {
+        "command": "npx",
+        "args": ["-y", "--package=https://vault.vibealloy.app/sdk/vibealloy-sdk-0.12.1.tgz", "vibealloy", "mcp", "--session"]
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: intermediate
+prerequisites:
+  - "Node.js 20.6 or later."
+  - "A Vibe Alloy account and one connected agent session on this machine."
+  - "Bash 4.4 or later when using the shell command returned by activate."
+safetyNotes:
+  - "tools/call is signed and sent to api.vibealloy.app. initialize and tools/list in the GitHub copy do not contact Vault."
+  - "activate returns a shell command. Running it places a session credential in that shell. The MCP result does not include the secret."
+  - "request_access asks the Vault owner to approve AWS, GitHub, Google Cloud, or OpenCode. It does not grant access by itself."
+privacyNotes:
+  - "The signing key stays on the machine, under ~/.config/vibealloy."
+  - "MCP tool results are not supposed to contain secret values. The Vault stores the long-lived credentials."
+tags:
+  - mcp
+  - vault
+  - credentials
+keywords:
+  - Vibe Alloy MCP
+  - Claude Code secrets
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Vibe Alloy is a hosted vault at [vibealloy.app](https://vibealloy.app). This entry is the local stdio bridge in [irasigman/vibealloy-sdk](https://github.com/irasigman/vibealloy-sdk).
+
+The tools are `vault_status`, `activate`, `request_access`, and `request_status`. GitHub is on the free tier. AWS and Cloudflare are on the paid tier.
+
+## Installation
+
+Connect an agent session from the Vault Agents page, then:
+
+```bash
+claude mcp add vibealloy -- npx -y --package=https://vault.vibealloy.app/sdk/vibealloy-sdk-0.12.1.tgz vibealloy mcp --session
+```
+
+## Source
+
+The install command uses the SDK package served by Vault, version 0.12.1. The public repository is the listing copy of that client.
