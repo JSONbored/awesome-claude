@@ -22,7 +22,7 @@
  * so a variant that is present is one the harness can load.
  */
 
-import { buildSubagentFile } from "./presentation-lib.js";
+import { buildSubagentFile, getCopyText } from "./presentation-lib.js";
 
 const isRecord = (value) =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -328,6 +328,59 @@ export function buildAgentHarnessVariants(entry) {
       configSnippet: "",
       fullCopy: toml,
       note: `Save as .codex/agents/${slug}.toml in the project, or under ~/.codex/agents/ for every project.`,
+    },
+  };
+}
+
+/**
+ * A rule as the file each harness loads. The rule text is the same everywhere;
+ * what differs is the file, its location and the frontmatter that makes the
+ * harness apply it in every session.
+ *
+ * - Cursor: `.cursor/rules/<name>.mdc` with `description` and `alwaysApply`.
+ *   A plain `.md` file there is ignored by the rules system.
+ *   https://docs.grok.com/build/agents-window/rules
+ * - Windsurf and Devin: `.devin/rules/<name>.md` (or `.windsurf/rules/`) with
+ *   a `trigger`. https://docs.devin.ai/cli/extensibility/rules
+ * - Codex: no rule files; it reads `AGENTS.md`.
+ */
+export function buildRuleHarnessVariants(entry) {
+  const slug = String(entry?.slug || "").trim();
+  const hasRule =
+    String(entry?.copySnippet || "").trim() || String(entry?.body || "").trim();
+  if (!slug || !hasRule) return undefined;
+  const rule = String(
+    getCopyText({ ...entry, category: "rules" }) || "",
+  ).trim();
+  // A rule that carries its own frontmatter is already written for one
+  // harness; wrapping it in another's would nest two headers.
+  if (!rule || rule.startsWith("---")) return undefined;
+  const description = JSON.stringify(
+    String(entry.cardDescription || entry.description || entry.title || slug)
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+  const file = (frontmatter) =>
+    `---\n${frontmatter.join("\n")}\n---\n\n${rule}\n`;
+  return {
+    "claude-code": {},
+    codex: {
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: rule,
+      note: "Codex has no rule files. Paste this into AGENTS.md at the repository root.",
+    },
+    cursor: {
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: file([`description: ${description}`, "alwaysApply: true"]),
+      note: `Save as .cursor/rules/${slug}.mdc. Cursor ignores a plain .md file in that folder.`,
+    },
+    windsurf: {
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: file([`description: ${description}`, "trigger: always_on"]),
+      note: `Save as .devin/rules/${slug}.md, or .windsurf/rules/${slug}.md on older Windsurf versions.`,
     },
   };
 }

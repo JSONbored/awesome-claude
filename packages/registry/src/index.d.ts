@@ -937,6 +937,7 @@ export type NativeFileSource = {
   description?: unknown;
   cardDescription?: unknown;
   body?: unknown;
+  copySnippet?: unknown;
   commandSyntax?: unknown;
   installCommand?: unknown;
   installable?: unknown;
@@ -960,6 +961,9 @@ export type McpServerConfig = {
 };
 export function parseMcpServers(snippet?: unknown): McpServerConfig[];
 export function buildAgentHarnessVariants(
+  entry?: NativeFileSource,
+): Record<string, HarnessVariant> | undefined;
+export function buildRuleHarnessVariants(
   entry?: NativeFileSource,
 ): Record<string, HarnessVariant> | undefined;
 export function buildMcpHarnessVariants(entry?: {

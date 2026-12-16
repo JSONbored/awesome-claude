@@ -25,6 +25,7 @@ export {
 } from "./presentation-lib.js";
 export {
   buildAgentHarnessVariants,
+  buildRuleHarnessVariants,
   buildMcpHarnessVariants,
   parseMcpServers,
 } from "./harness-variants-lib.js";

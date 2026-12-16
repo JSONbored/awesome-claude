@@ -1,6 +1,7 @@
 import { normalizePlatform } from "@heyclaude/registry";
 import {
   buildAgentHarnessVariants,
+  buildRuleHarnessVariants,
   buildCommandFile,
   buildMcpHarnessVariants,
   buildSubagentFile,
@@ -466,13 +467,15 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     installCommand,
     configSnippet: entry.configSnippet,
     fullCopy: copyPayload,
-    // MCP configs and agent prompts are translated into each harness's own
-    // format, so the harness picker shows a file that harness can load.
+    // MCP configs, agent prompts and rules are translated into each harness's
+    // own format, so the harness picker shows a file that harness can load.
     harnessVariants: (category === "mcp"
       ? buildMcpHarnessVariants(entry)
       : category === "agents"
         ? buildAgentHarnessVariants(entry)
-        : undefined) as Entry["harnessVariants"],
+        : category === "rules"
+          ? buildRuleHarnessVariants(entry)
+          : undefined) as Entry["harnessVariants"],
     usageSnippet: entry.usageSnippet,
     copySnippet: entry.copySnippet,
     // Match inferSource: the always-present directory githubUrl is not real
