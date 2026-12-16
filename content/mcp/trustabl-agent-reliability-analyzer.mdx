@@ -54,7 +54,7 @@ safetyNotes:
   - "With `vuln_scan: true`, an OSV vulnerability snapshot is downloaded from osv.dev on first use and cached."
   - "Applying fixes is a separate CLI step (`trustabl enrich`) that edits source files and uses the user's own Anthropic, OpenAI or Google API key."
 privacyNotes:
-  - "Scanning (the MCP `scan` tool and the `trustabl scan` CLI) runs on the local machine with no account and no code upload, and no LLM is used for detection. Its only network use is fetching the public rule pack and, with `vuln_scan`, the OSV snapshot."
+  - "Scanning (the MCP `scan` tool and the `trustabl scan` CLI) runs on the local machine with no account and no code upload, and no LLM is used for detection. With telemetry disabled, its only network use is fetching the public rule pack and, with `vuln_scan`, the OSV snapshot."
   - "Scan results, including file paths and code findings, are returned to the MCP client and can appear in the model transcript."
   - "Telemetry is off by default and opt-in. The first interactive CLI scan asks the user to choose Disabled, Minimal or Full; CI defaults to Disabled; `TRUSTABL_TELEMETRY=disabled|minimal|full` overrides the choice at any time. The MCP server follows the same setting."
   - "When enabled, Minimal sends one event per scan: a random installation ID, CLI version, CI provider, new-install flag and exit code. Full adds scan metadata: OS and architecture, SDKs and languages detected, tool, agent and finding counts, rule IDs fired, duration, and a one-way hashed CI repository ID."
