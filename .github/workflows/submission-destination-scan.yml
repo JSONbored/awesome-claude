@@ -1,9 +1,10 @@
 name: submission-destination-scan
 
-# On a content pull request, reads the GitHub repository each submitted entry names and notes what a
-# reviewer checks by hand: referral links in the README, a repository or owner account created days
-# ago, an archive or a fork. Report only, in the job summary. It never fails a pull request, runs
-# the script from the base branch, calls api.github.com alone and executes no submitted code.
+# On a content pull request, reads the GitHub repository each submitted entry names and the pages it
+# links to, and notes what a reviewer checks by hand: referral links in the README and on those
+# pages, a repository or owner account created days ago, an archive or a fork. Report only, in the
+# job summary. It never fails a pull request, runs the script from the base branch, sends the token
+# to api.github.com alone and executes no submitted code.
 on:
   pull_request:
     paths:
@@ -42,7 +43,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Scan source repositories
+      - name: Scan destinations
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -50,5 +51,5 @@ jobs:
           if node scripts/scan-submission-destination.mjs --pr "$PR_NUMBER" --markdown destination-scan.md; then
             cat destination-scan.md >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::The source repository scan could not finish. Check the entry's repository by hand."
+            echo "::warning::The destination scan could not finish. Check the entry's repository and linked pages by hand."
           fi

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Reads the GitHub repository each submitted entry names and reports what a
-// reviewer checks by hand: referral links in the README, a repository or owner
-// account created days ago, an archived repository or a fork. Report only.
-// It talks to api.github.com and nothing else, and runs no submitted code.
+// Reads the GitHub repository each submitted entry names and the pages it
+// links to, and reports what a reviewer checks by hand: referral links in the
+// README and on those pages, a repository or owner account created days ago,
+// an archived repository or a fork. Report only. It runs no submitted code,
+// and the GitHub token goes to api.github.com alone.
 //
 //   node scripts/scan-submission-destination.mjs --pr 6193
 //   node scripts/scan-submission-destination.mjs --file content/mcp/example.mdx
@@ -12,8 +13,10 @@ import fs from "node:fs";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
 import {
+  entryPages,
   entryRepositories,
   renderDestinationReport,
+  scanPage,
   scanRepository,
 } from "./lib/destination-scan.mjs";
 
@@ -52,6 +55,38 @@ async function github(pathname, accept = "application/vnd.github+json") {
 
 const segment = encodeURIComponent;
 
+const MAX_PAGE_BYTES = 1_000_000;
+
+// A linked page, fetched with no credentials. Null when it cannot be read.
+async function fetchPage(url) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        accept: "text/html,*/*;q=0.5",
+        "user-agent": "heyclaude-destination-scan (+https://heyclau.de)",
+      },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) return null;
+    if (!/html|text/i.test(response.headers.get("content-type") ?? ""))
+      return "";
+    const reader = response.body?.getReader();
+    if (!reader) return "";
+    const chunks = [];
+    let size = 0;
+    while (size < MAX_PAGE_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.length;
+    }
+    await reader.cancel().catch(() => {});
+    return Buffer.concat(chunks).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
 async function pullRequestEntries(repository, number) {
   const pull = await github(`/repos/${repository}/pulls/${segment(number)}`);
   if (!pull) throw new Error(`Pull request ${number} was not found.`);
@@ -75,11 +110,17 @@ async function pullRequestEntries(repository, number) {
 
 async function scanEntry({ file, content }) {
   let data = {};
+  let body = "";
   try {
-    data = parseSafeFrontmatter(content).data ?? {};
+    const parsed = parseSafeFrontmatter(content);
+    data = parsed.data ?? {};
+    body = parsed.content ?? "";
   } catch {
-    return { file, repositories: [] };
+    return { file, repositories: [], pages: [] };
   }
+  const pages = [];
+  for (const url of entryPages(data, body))
+    pages.push(scanPage({ url, html: await fetchPage(url) }));
   const repositories = [];
   for (const repo of entryRepositories(data)) {
     const base = `/repos/${segment(repo.owner)}/${segment(repo.repo)}`;
@@ -92,7 +133,7 @@ async function scanEntry({ file, content }) {
       : [null, null];
     repositories.push(scanRepository({ repo, repository, owner, readme }));
   }
-  return { file, repositories };
+  return { file, repositories, pages };
 }
 
 async function main() {

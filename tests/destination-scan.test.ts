@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  MAX_PAGES,
+  entryPages,
   entryRepositories,
   extractUrls,
   githubRepoOf,
@@ -8,6 +10,7 @@ import {
   referralSignal,
   renderDestinationReport,
   repositoryNotes,
+  scanPage,
   scanRepository,
 } from "../scripts/lib/destination-scan.mjs";
 
@@ -73,6 +76,76 @@ describe("extractUrls", () => {
       "https://example.com/end",
     ]);
     expect(extractUrls(null)).toEqual([]);
+  });
+});
+
+describe("entryPages", () => {
+  it("collects the website, the documentation and the body's links", () => {
+    expect(
+      entryPages(
+        {
+          websiteUrl: "https://www.example.org",
+          documentationUrl: "https://www.example.org/docs#start",
+        },
+        "Sign up at <https://app.example.org/signup>, then read https://www.example.org/docs.",
+      ),
+    ).toEqual([
+      "https://www.example.org/",
+      "https://www.example.org/docs",
+      "https://app.example.org/signup",
+    ]);
+  });
+
+  it("leaves out GitHub and anything that is not a public https page", () => {
+    expect(
+      entryPages(
+        { websiteUrl: "https://github.com/acme/tool" },
+        [
+          "http://plain.example.org",
+          "https://localhost/x",
+          "https://127.0.0.1/x",
+          "https://intranet/x",
+          "https://service.internal/x",
+          "https://user:pw@secret.example.org/",
+          "https://example.org:8443/x",
+          "https://raw.githubusercontent.com/acme/tool/main/README.md",
+          "https://img.shields.io/badge/a-b-green",
+        ].join(" "),
+      ),
+    ).toEqual([]);
+    expect(entryPages()).toEqual([]);
+  });
+
+  it("stops at the page limit", () => {
+    const body = Array.from(
+      { length: MAX_PAGES + 4 },
+      (_, index) => `https://site${index}.example.org/`,
+    ).join(" ");
+    expect(entryPages({}, body)).toHaveLength(MAX_PAGES);
+  });
+});
+
+describe("scanPage", () => {
+  it("lists a page's referral links once, however the page spells them", () => {
+    const link = "https://railway.com/deploy/app?referralCode=abc&utm_source=x";
+    expect(
+      scanPage({
+        url: "https://www.example.org/",
+        html: `<a href="${link.replace("&", "&amp;")}">Deploy</a><script>{"href":"${link.replace("&", "\\u0026")}"}</script>`,
+      }),
+    ).toEqual({
+      url: "https://www.example.org/",
+      read: true,
+      referralLinks: [{ url: link, reason: "parameter referralCode" }],
+    });
+  });
+
+  it("marks a page that could not be read", () => {
+    expect(scanPage({ url: "https://www.example.org/", html: null })).toEqual({
+      url: "https://www.example.org/",
+      read: false,
+      referralLinks: [],
+    });
   });
 });
 
@@ -253,15 +326,35 @@ describe("renderDestinationReport", () => {
           { repository: "acme/clean", notes: [], referralLinks: [] },
         ],
       },
-      { file: "content/guides/b.mdx", repositories: [] },
+      {
+        file: "content/guides/b.mdx",
+        repositories: [],
+        pages: [
+          { url: "https://a.example.org/", read: false, referralLinks: [] },
+          { url: "https://b.example.org/", read: true, referralLinks: [] },
+          {
+            url: "https://c.example.org/",
+            read: true,
+            referralLinks: [
+              {
+                url: "https://x.example.org/?via=sam",
+                reason: "parameter via",
+              },
+            ],
+          },
+        ],
+      },
     ]);
+    expect(report).toContain("- `https://a.example.org/`: could not be read.");
+    expect(report).toContain("- `https://b.example.org/`: nothing to note.");
+    expect(report).toContain(
+      "- `https://c.example.org/`:\n  - Page link looks like a referral (parameter via): `https://x.example.org/?via=sam`",
+    );
     expect(report).toContain("### `content/mcp/a.mdx`");
     expect(report).toContain(
       "- `acme/tool`:\n  - Repository was created 4 days ago.\n  - README link looks like a referral (parameter via): `https://example.com/?via= sam x`",
     );
     expect(report).toContain("- `acme/clean`: nothing to note.");
-    expect(report).toContain(
-      "### `content/guides/b.mdx`\n\n- Names no GitHub repository, so nothing was scanned.",
-    );
+    expect(report).toContain("- Names no GitHub repository.");
   });
 });

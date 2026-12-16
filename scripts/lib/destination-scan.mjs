@@ -1,5 +1,6 @@
-// What a submitted entry's own repository says about it: referral links in the
-// README, and how old the repository and its owner's account are. Pure logic
+// What a submitted entry's destinations say about it: referral links in the
+// repository README and on the pages the entry links to, and how old the
+// repository and its owner's account are. Pure logic
 // for scripts/scan-submission-destination.mjs. Every result is a note for the
 // reviewer. None of them decides a submission.
 
@@ -78,11 +79,74 @@ export function entryRepositories(entry = {}) {
   return repos;
 }
 
+export const MAX_PAGES = 6;
+
+function isPublicWebUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.port)
+    return false;
+  const host = url.hostname.toLowerCase();
+  if (!host.includes(".") || /^[\d.]+$/.test(host) || host.includes(":"))
+    return false;
+  return !/(?:^|\.)(?:localhost|local|internal|lan|test|invalid|example)$/.test(
+    host,
+  );
+}
+
+/**
+ * The web pages an entry sends its reader to: the website, the documentation
+ * and the links in its body. GitHub is left out (the repository scan reads
+ * it), and so is anything that is not a public https address.
+ *
+ * @param {Record<string, unknown>} [entry] frontmatter
+ * @param {unknown} [body] the Markdown under the frontmatter
+ * @returns {string[]} at most MAX_PAGES URLs, without fragments
+ */
+export function entryPages(entry = {}, body = "") {
+  const candidates = [
+    entry.websiteUrl,
+    entry.documentationUrl,
+    ...extractUrls(body),
+  ];
+  const pages = [];
+  for (const candidate of candidates) {
+    const text = String(candidate ?? "").trim();
+    if (!isPublicWebUrl(text)) continue;
+    const url = new URL(text);
+    if (REF_IS_NOT_REFERRAL.test(url.hostname.toLowerCase())) continue;
+    url.hash = "";
+    const page = url.toString();
+    if (!pages.includes(page)) pages.push(page);
+    if (pages.length >= MAX_PAGES) break;
+  }
+  return pages;
+}
+
+/**
+ * One fetched page: its referral links, or a note that it could not be read.
+ *
+ * @param {{ url: string, html?: string | null }} input
+ */
+export function scanPage({ url, html }) {
+  return {
+    url,
+    read: html != null,
+    referralLinks: html == null ? [] : referralLinks(html).slice(0, 10),
+  };
+}
+
 /** Every http(s) URL in a Markdown or HTML text, in order, without duplicates. */
 export function extractUrls(text) {
   const urls = [];
-  const source = String(text ?? "").replace(/&amp;/g, "&");
-  for (const match of source.matchAll(/https?:\/\/[^\s<>"'`)\]]+/g)) {
+  // Pages repeat their links inside HTML attributes (`&amp;`) and embedded
+  // JSON (`\\u0026`); both spell the same `&`.
+  const source = String(text ?? "").replace(/&amp;|\\u0026/g, "&");
+  for (const match of source.matchAll(/https?:\/\/[^\s<>"'`)\]\\]+/g)) {
     const url = match[0].replace(/[.,;:!?*_]+$/, "");
     if (!urls.includes(url)) urls.push(url);
   }
@@ -184,22 +248,35 @@ const code = (value) =>
 /**
  * The Markdown report for a pull request's entries.
  *
- * @param {{ file: string, repositories: ReturnType<typeof scanRepository>[] }[]} entries
+ * @param {{ file: string, repositories: ReturnType<typeof scanRepository>[], pages?: ReturnType<typeof scanPage>[] }[]} entries
  */
 export function renderDestinationReport(entries = []) {
-  const lines = ["## Source repository scan", ""];
+  const lines = ["## Destination scan", ""];
   if (!entries.length) {
     lines.push("No content entry in this pull request.", "");
     return lines.join("\n");
   }
   lines.push(
-    "Notes for the reviewer from each entry's own GitHub repository. Nothing here decides the submission.",
+    "Notes for the reviewer from each entry's GitHub repository and the pages it links to. Nothing here decides the submission.",
     "",
   );
   for (const entry of entries) {
     lines.push(`### ${code(entry.file)}`, "");
+    for (const page of entry.pages ?? []) {
+      if (!page.read) {
+        lines.push(`- ${code(page.url)}: could not be read.`);
+      } else if (page.referralLinks.length) {
+        lines.push(`- ${code(page.url)}:`);
+        for (const link of page.referralLinks)
+          lines.push(
+            `  - Page link looks like a referral (${link.reason}): ${code(link.url)}`,
+          );
+      } else {
+        lines.push(`- ${code(page.url)}: nothing to note.`);
+      }
+    }
     if (!entry.repositories.length) {
-      lines.push("- Names no GitHub repository, so nothing was scanned.", "");
+      lines.push("- Names no GitHub repository.", "");
       continue;
     }
     for (const result of entry.repositories) {
