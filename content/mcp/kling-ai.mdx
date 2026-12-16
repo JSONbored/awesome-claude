@@ -1,0 +1,141 @@
+---
+title: Kling AI MCP Server for Claude
+slug: kling-ai
+category: mcp
+description: >-
+  Official hosted Kling AI Streamable HTTP MCP server that connects Claude and
+  other MCP clients to Kling AI text-to-video, image-to-video, text-to-image,
+  image-to-image, reference motion control, reusable Element subjects, credit
+  inspection, and asynchronous task polling with OAuth 2.1.
+cardDescription: >-
+  Connect Claude to Kling AI hosted video, image, motion control, and Element
+  subject generation over OAuth 2.1.
+seoTitle: Kling AI MCP Server for Claude
+seoDescription: >-
+  Configure the official Kling AI hosted Streamable HTTP MCP server with Claude
+  for text-to-video, image-to-video, reference motion transfer, reusable Element
+  character consistency, credit checks, and task polling.
+author: KLING AI Pte Ltd
+authorProfileUrl: "https://kling.ai"
+submittedBy: Wlain
+submittedByUrl: "https://github.com/Wlain"
+dateAdded: "2026-12-06"
+websiteUrl: "https://kling.ai"
+documentationUrl: "https://github.com/klingai-tech/claude-plugin/blob/main/README.md"
+repoUrl: "https://github.com/klingai-tech/claude-plugin"
+pricingModel: freemium
+disclosure: "Submitted by an R&D engineer on the Kling AI team (KLING AI Pte Ltd)."
+installable: true
+installCommand: "claude mcp add --transport http kling-ai https://kling.ai/mcp/plugin"
+usageSnippet: "claude mcp add --transport http kling-ai https://kling.ai/mcp/plugin"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "kling-ai": {
+        "type": "http",
+        "url": "https://kling.ai/mcp/plugin"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "kling-ai": {
+        "type": "http",
+        "url": "https://kling.ai/mcp/plugin"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Kling AI Global account at https://kling.ai with available credits for media generation actions.
+  - MCP client supporting Streamable HTTP transport and RFC 9728 / OAuth 2.1 Dynamic Client Registration with S256 PKCE.
+  - Regional account alignment: https://kling.ai/mcp/plugin serves Global accounts, whereas China accounts use a separate regional endpoint and credit balance.
+safetyNotes:
+  - >-
+    Seven generation tools (text_to_video, image_to_video, omni_ref_video,
+    motion_control, text_to_image, image_to_image, element_create) consume Kling
+    AI account credits; require explicit user confirmation of prompt, aspect
+    ratio, and duration before invoking them.
+  - >-
+    Twelve inspection and management tools (who_am_i,
+    query_membership_and_credits, query_tasks, skill_catalog,
+    motion_library_list, element_list, element_get, element_update,
+    element_delete, file_upload, feedback, logout) do not spend generation
+    credits.
+  - >-
+    Check remaining credit balance via query_membership_and_credits before
+    submitting multi-shot or long-duration video batches.
+privacyNotes:
+  - >-
+    Prompts, uploaded reference images or videos, and subject Element assets are
+    sent to KLING AI Pte Ltd servers for media generation under the Kling AI
+    Privacy Policy (https://kling.ai/protocol/privacy-policy).
+  - >-
+    OAuth 2.1 authorization grants the connected MCP client scoped access
+    (generation.create, generation.read, account.credit.read) without storing
+    static API keys in local configuration files.
+tags:
+  - kling-ai
+  - video-generation
+  - image-generation
+  - motion-control
+  - mcp
+keywords:
+  - kling ai mcp
+  - kling.ai/mcp/plugin
+  - claude video generation mcp
+  - text to video mcp
+  - image to video mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+The Kling AI MCP server connects Claude Code, Claude Desktop, and other MCP-capable clients directly to Kling AI's Global media generation platform through a hosted Streamable HTTP endpoint at `https://kling.ai/mcp/plugin`. Authentication uses RFC 9728 OAuth 2.1 Protected Resource Metadata (`https://kling.ai/.well-known/oauth-protected-resource/mcp/plugin`) and Dynamic Client Registration (`https://kling.ai/auth/register`) with `S256` PKCE, so no long-lived API keys need to be stored on disk.
+
+## Features
+
+- Hosted Streamable HTTP MCP endpoint at `https://kling.ai/mcp/plugin` (MCP Registry ID `io.github.klingai-dev/kling-ai`).
+- OAuth 2.1 sign-in with scoped permissions (`generation.create`, `generation.read`, `account.credit.read`).
+- Video and motion generation tools: `text_to_video`, `image_to_video`, `omni_ref_video`, and `motion_control` with `motion_library_list`.
+- Image generation and editing tools: `text_to_image` and `image_to_image`.
+- Reusable character, product, and style consistency across shots via `element_create`, `element_list`, `element_get`, `element_update`, and `element_delete`.
+- Free operational tools: `query_membership_and_credits` for pre-flight balance checks and `query_tasks` for polling asynchronous `generationId` jobs until completion.
+
+## Use Cases
+
+- Draft a multi-shot storyboard in Claude, inspect credit balance with `query_membership_and_credits`, and generate approved 16:9 or 9:16 video clips.
+- Lock a character or product reference into a reusable `Element` ID and maintain visual consistency across sequential scenes.
+- Animate UI mockups, key art, or product stills into short launch videos with `image_to_video` or `motion_control`.
+- Poll asynchronous `generationId` tasks with `query_tasks` and download finished MP4 or image URLs into a local project workspace.
+
+## Installation
+
+Add the hosted Streamable HTTP server in Claude Code:
+
+```bash
+claude mcp add --transport http kling-ai https://kling.ai/mcp/plugin
+```
+
+Or install the companion Claude Code plugin with bundled storyboard and prompt skills:
+
+```text
+/plugin marketplace add klingai-tech/claude-plugin
+/plugin install kling-ai@klingai
+```
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "kling-ai": {
+      "type": "http",
+      "url": "https://kling.ai/mcp/plugin"
+    }
+  }
+}
+```
