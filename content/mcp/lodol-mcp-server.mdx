@@ -3,15 +3,15 @@ title: Lodol MCP Server
 slug: lodol-mcp-server
 category: mcp
 description: >-
-  Hosted MCP server for Lodol, a workflow automation platform. Claude builds workflows in your
-  Lodol workspace that run on a schedule or when something happens in another app, across 3,600+
-  apps, then runs them, follows each run step by step, and fixes a workflow when a run fails.
+  Hosted MCP server for Lodol, a workflow automation platform. Claude builds workflows that run on
+  a schedule or when something happens in another app, runs them, follows each run step by step,
+  and fixes failed runs.
 cardDescription: >-
   Have Claude build, run and fix automations that keep running in Lodol after the chat ends.
 seoTitle: Lodol MCP Server for Claude - Build and Run Workflow Automations
 seoDescription: >-
-  Connect Claude to Lodol's hosted MCP server to build workflows that run on a schedule or trigger
-  across 3,600+ apps, run them, read each run step by step and fix failures. OAuth sign-in.
+  Connect Claude to Lodol's hosted MCP server to build workflows that run on a schedule or trigger,
+  run them, read each run step by step and fix failures. OAuth sign-in.
 author: Lodol
 authorProfileUrl: "https://www.lodol.com"
 submittedBy: ryanskipflow
@@ -64,7 +64,6 @@ keywords:
   - lodol mcp server
   - workflow automation mcp
   - claude workflow automation
-  - zapier alternative mcp
 robotsIndex: true
 robotsFollow: true
 ---
@@ -76,8 +75,7 @@ workflow on every trigger, whether or not Claude is open.
 ## What Claude can do
 
 - Find and explain the workflows in your workspace
-- Build new workflows and change existing ones, across 3,600+ apps and 55,000+ actions, with a
-  schedule or an app event as the trigger
+- Build new workflows and change existing ones, with a schedule or an app event as the trigger
 - Run a workflow, follow the run step by step, and retry or stop it
 - Work out why a run failed and fix the workflow
 - Turn workflows on and off, and answer approval requests a run is waiting on
@@ -91,7 +89,11 @@ claude mcp add --transport http lodol https://mcp.lodol.com/mcp
 
 Then run `/mcp` in Claude Code and choose Lodol to sign in. The server uses OAuth 2.1 with PKCE, and
 supports dynamic client registration and client ID metadata documents, so there is no key to copy.
-Claude.ai and Claude Desktop users can add Lodol from the Connectors directory instead.
+Claude.ai and Claude Desktop users can add Lodol from
+[Claude's Connectors directory](https://claude.ai/plugins/id/plugin_01QKdKedkkg21QQVjWxY95cr)
+instead, or with the "Add Lodol to Claude" link in
+[Lodol's docs](https://docs.lodol.com/docs/build-with-ai), which opens Claude's connector settings
+with the server URL filled in.
 
 ## Source Verification Notes
 
@@ -102,6 +104,9 @@ Verified on **2026-12-16**:
 - An `initialize` with no token returns 401 with a `WWW-Authenticate` header pointing at
   `https://mcp.lodol.com/.well-known/oauth-protected-resource/mcp`.
 - The Official MCP Registry lists the server as `com.lodol/mcp` with this Streamable HTTP remote.
+- Claude's Connectors directory lists Lodol at
+  https://claude.ai/plugins/id/plugin_01QKdKedkkg21QQVjWxY95cr (viewing it needs a claude.ai
+  sign-in).
 
 ## Duplicate Check
 
