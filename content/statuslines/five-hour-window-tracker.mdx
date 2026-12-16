@@ -37,9 +37,11 @@ scriptBody: >-
   #!/usr/bin/env bash
 
 
-  # 5-Hour Session Window Tracker for Claude Code
+  # 5-Hour Session Timer for Claude Code
 
-  # Tracks Claude's unique 5-hour rolling session window
+  # Shows how long this session has run against a 5-hour (300-minute) mark.
+
+  # This is session time, not Claude's usage limit (see rate_limits.five_hour).
 
 
   # Read JSON from stdin
@@ -169,13 +171,15 @@ robotsIndex: true
 robotsFollow: true
 ---
 
+This statusline measures how long the current session has run. It does not read Claude's 5-hour usage limit, which is shared across sessions and reported in `rate_limits.five_hour`. For the real limit and its reset time, use the Block Timer Tracker statusline.
+
 ## Features
 
 - Tracks the current session's elapsed wall-clock duration from cost.total_duration_ms against a 300-minute (5-hour) ceiling
 - Visual progress bar showing window consumption (20-char bar, each █ = 5%)
 - Time remaining countdown in hours/minutes format
 - Color-coded status alerts (green <50%, yellow 50-80%, red >80%)
-- Expiry warning when window approaches limit
+- Red indicator once the session passes 80% of the mark
 - Percentage used calculation for quick assessment
 - Handles overflow gracefully (sessions beyond 5 hours)
 - Lightweight bash implementation (requires jq for JSON parsing)
@@ -183,8 +187,7 @@ robotsFollow: true
 ## Use Cases
 
 - Watching how long the current Claude Code session has run
-- Preventing unexpected session expiry during critical work
-- Planning work sessions around 5-hour limit
+- Pacing a working block of up to five hours
 - Visualizing session duration as a progress bar in the statusline
 - Reminding yourself to break up long sessions
 - Session planning for long coding marathons
@@ -214,7 +217,7 @@ robotsFollow: true
 
 ### Enhanced Five Hour Window Tracker with Session History
 
-Extended version tracking multiple sessions within the 5-hour window
+Extended version that falls back to a locally stored start time when the session duration is not available yet
 
 ```bash
 #!/usr/bin/env bash
@@ -396,8 +399,9 @@ fi
 cat > .claude/statuslines/five-hour-window-tracker.sh << 'SCRIPT_EOF'
 #!/usr/bin/env bash
 
-# 5-Hour Session Window Tracker for Claude Code
-# Tracks Claude's unique 5-hour rolling session window
+# 5-Hour Session Timer for Claude Code
+# Shows how long this session has run against a 5-hour (300-minute) mark.
+# This is session time, not Claude's usage limit (see rate_limits.five_hour).
 
 read -r input
 
@@ -465,7 +469,7 @@ else
 fi
 
 echo "Five Hour Window Tracker installed successfully!"
-echo "Note: This tracks Claude Code's unique 5-hour rolling session window (300 minutes)"
+echo "Note: This shows session time against a 300-minute mark, not Claude's usage limit"
 ```
 
 ## Troubleshooting
@@ -500,4 +504,4 @@ Verify bar_filled calculation: bar_filled=$((percentage_used / 5)) (each char = 
 
 ### Statusline not updating or stuck at 0%
 
-Check JSON input is being read: echo '$input' | jq .. Verify cost.total_duration_ms exists: echo '$input' | jq .cost.total_duration_ms. Check jq is installed: which jq. Verify duration_minutes calculation: duration_minutes=$((total_duration_ms / 60000)). Test with sample JSON: echo '{"cost":{"total_duration_ms":180000}}' | jq -r '.cost.total_duration_ms // 0' (should return 180000). Check refreshInterval in settings.json is set to 1000ms or lower.
+Check JSON input is being read: echo '$input' | jq .. Verify cost.total_duration_ms exists: echo '$input' | jq .cost.total_duration_ms. Check jq is installed: which jq. Verify duration_minutes calculation: duration_minutes=$((total_duration_ms / 60000)). Test with sample JSON: echo '{"cost":{"total_duration_ms":180000}}' | jq -r '.cost.total_duration_ms // 0' (should return 180000). Check refreshInterval in settings.json is set to 1 (the value is in seconds).
