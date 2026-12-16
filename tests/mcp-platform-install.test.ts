@@ -27,8 +27,9 @@ function options(entry: object) {
   };
 }
 const toml = '[mcp_servers.demo]\nurl = "https://example.com/mcp"';
+const codexCommand = "codex mcp add demo --url " + endpoint;
 describe("client-specific setup", () => {
-  it("returns Codex config without a Claude command through all three tools", async () => {
+  it("returns Codex config and Codex's own command through all three tools", async () => {
     const opts = options(demo);
     const result = await getInstallGuidance(
       { ...demo, platform: "openai" },
@@ -36,7 +37,7 @@ describe("client-specific setup", () => {
     );
     expect(result).toMatchObject({
       platform: "codex",
-      installCommand: "",
+      installCommand: codexCommand,
       configSnippet: toml,
       documentationUrl: demo.documentationUrl,
       safetyNotes: demo.safetyNotes,
@@ -49,11 +50,93 @@ describe("client-specific setup", () => {
       { task: "demo", platform: "codex" },
       opts,
     );
-    for (const r of [plan, rec]) expect(r.installPlan).toEqual([]);
     for (const row of [plan.entries[0], rec.recommendations[0]]) {
       expect(row.install.configSnippet).toBe(toml);
-      expect(row.install).not.toHaveProperty("installCommand");
+      expect(row.install.installCommand).toBe(codexCommand);
     }
+    expect(JSON.stringify([plan, rec])).not.toContain("claude mcp add");
+  });
+  it("translates a managed package runner with its environment", () => {
+    const input = {
+      ...demo,
+      configSnippet: JSON.stringify({
+        mcpServers: {
+          demo: {
+            command: "npx",
+            args: ["-y", "demo-mcp"],
+            env: { API_KEY: "${API_KEY}", MODE: "fast" },
+          },
+        },
+      }),
+    };
+    expect(forInstallPlatform(input, "codex")).toMatchObject({
+      installCommand:
+        'codex mcp add demo --env API_KEY="$API_KEY" --env MODE=fast -- npx -y demo-mcp',
+      configSnippet: [
+        "[mcp_servers.demo]",
+        'command = "npx"',
+        'args = ["-y", "demo-mcp"]',
+        'env_vars = ["API_KEY"]',
+        "",
+        "[mcp_servers.demo.env]",
+        'MODE = "fast"',
+      ].join("\n"),
+    });
+    const cursor = forInstallPlatform(input, "cursor");
+    expect(cursor.installCommand).toBe("");
+    expect(JSON.parse(cursor.configSnippet).mcpServers.demo.env).toEqual({
+      API_KEY: "${env:API_KEY}",
+      MODE: "fast",
+    });
+    expect(
+      JSON.parse(forInstallPlatform(input, "gemini").configSnippet).mcpServers
+        .demo.env.API_KEY,
+    ).toBe("${API_KEY}");
+  });
+  it("writes each client's own keys for a remote server", () => {
+    const headers = { Authorization: "Bearer ${TOKEN}" };
+    const input = {
+      ...demo,
+      configSnippet: JSON.stringify({
+        mcpServers: { demo: { ...config, headers } },
+      }),
+    };
+    expect(
+      JSON.parse(forInstallPlatform(input, "gemini").configSnippet),
+    ).toEqual({ mcpServers: { demo: { httpUrl: endpoint, headers } } });
+    expect(
+      JSON.parse(forInstallPlatform(input, "cursor").configSnippet),
+    ).toEqual({
+      mcpServers: {
+        demo: {
+          url: endpoint,
+          headers: { Authorization: "Bearer ${env:TOKEN}" },
+        },
+      },
+    });
+  });
+  it("leaves a server with settings it cannot carry untranslated", () => {
+    const configSnippet = JSON.stringify({
+      mcpServers: { demo: { ...config, oauth: { clientId: "demo" } } },
+    });
+    const input = { ...demo, configSnippet };
+    expect(forInstallPlatform(input, "gemini").configSnippet).toBe("");
+    expect(forInstallPlatform(input, "codex").configSnippet).toBe("");
+    expect(forInstallPlatform(input, "cursor").configSnippet).toBe(
+      configSnippet,
+    );
+    for (const snippet of [
+      "not json",
+      JSON.stringify({ mcpServers: { demo: 1 } }),
+    ]) {
+      const odd = { ...demo, configSnippet: snippet };
+      expect(forInstallPlatform(odd, "gemini").configSnippet).toBe("");
+      expect(forInstallPlatform(odd, "cursor").configSnippet).toBe(snippet);
+    }
+    expect(
+      forInstallPlatform({ ...demo, configSnippet: undefined }, "gemini")
+        .configSnippet,
+    ).toBe("");
   });
   it("keeps a skill discoverable without offering another client's plugin", async () => {
     const opts = options({
