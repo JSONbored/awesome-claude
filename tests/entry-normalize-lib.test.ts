@@ -660,6 +660,16 @@ describe("buildEntryFromRegistry", () => {
         { author: "Fixture Author" },
       ).harnessVariants?.codex?.fullCopy,
     ).toContain('name = "review_agent"');
+    expect(
+      buildEntryFromRegistry(
+        baseEntry({
+          category: "rules",
+          slug: "api-rules",
+          copySnippet: "Return JSON envelopes.",
+        }),
+        { author: "Fixture Author" },
+      ).harnessVariants?.cursor?.note,
+    ).toContain(".cursor/rules/api-rules.mdc");
   });
 
   it("copies brandVerifiedAt/brandColors from the registry entry", () => {

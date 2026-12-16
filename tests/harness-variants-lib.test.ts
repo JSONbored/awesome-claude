@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildAgentHarnessVariants,
   buildMcpHarnessVariants,
+  buildRuleHarnessVariants,
   parseMcpServers,
 } from "../packages/registry/src/harness-variants-lib.js";
 
@@ -337,5 +338,80 @@ describe("buildAgentHarnessVariants", () => {
       ),
     ).toBeUndefined();
     expect(buildAgentHarnessVariants()).toBeUndefined();
+  });
+});
+
+describe("buildRuleHarnessVariants", () => {
+  const rule = (overrides: Record<string, unknown> = {}) => ({
+    slug: "api-rules",
+    description: "Keeps   API handlers\nconsistent.",
+    body: "About this rule.",
+    copySnippet: "Return JSON envelopes.",
+    ...overrides,
+  });
+
+  it("writes the rule as each harness's own file", () => {
+    const variants = buildRuleHarnessVariants(rule());
+    expect(Object.keys(variants ?? {})).toEqual([
+      "claude-code",
+      "codex",
+      "cursor",
+      "windsurf",
+    ]);
+    expect(variants?.["claude-code"]).toEqual({});
+    expect(variants?.codex).toEqual({
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: "Return JSON envelopes.",
+      note: "Codex has no rule files. Paste this into AGENTS.md at the repository root.",
+    });
+    expect(variants?.cursor).toEqual({
+      installCommand: "",
+      configSnippet: "",
+      fullCopy:
+        '---\ndescription: "Keeps API handlers consistent."\nalwaysApply: true\n---\n\nReturn JSON envelopes.\n',
+      note: "Save as .cursor/rules/api-rules.mdc. Cursor ignores a plain .md file in that folder.",
+    });
+    expect(variants?.windsurf).toEqual({
+      installCommand: "",
+      configSnippet: "",
+      fullCopy:
+        '---\ndescription: "Keeps API handlers consistent."\ntrigger: always_on\n---\n\nReturn JSON envelopes.\n',
+      note: "Save as .devin/rules/api-rules.md, or .windsurf/rules/api-rules.md on older Windsurf versions.",
+    });
+  });
+
+  it("uses the body without its editorial sections when there is no snippet", () => {
+    const variants = buildRuleHarnessVariants(
+      rule({ copySnippet: undefined, body: "Use hooks.\n\n## Sources\n\n- a" }),
+    );
+    expect(variants?.codex?.fullCopy).toBe("Use hooks.");
+  });
+
+  it("quotes the description and falls back to the card text, title or slug", () => {
+    expect(
+      buildRuleHarnessVariants(rule({ cardDescription: 'Say "no": always' }))
+        ?.cursor?.fullCopy,
+    ).toContain('description: "Say \\"no\\": always"');
+    expect(
+      buildRuleHarnessVariants(rule({ description: "", title: "API Rules" }))
+        ?.cursor?.fullCopy,
+    ).toContain('description: "API Rules"');
+    expect(
+      buildRuleHarnessVariants(rule({ description: "" }))?.windsurf?.fullCopy,
+    ).toContain('description: "api-rules"');
+  });
+
+  it("returns nothing without a slug, a rule, or for a rule with its own frontmatter", () => {
+    expect(buildRuleHarnessVariants()).toBeUndefined();
+    expect(buildRuleHarnessVariants(rule({ slug: " " }))).toBeUndefined();
+    expect(
+      buildRuleHarnessVariants(rule({ copySnippet: "", body: " " })),
+    ).toBeUndefined();
+    expect(
+      buildRuleHarnessVariants(
+        rule({ copySnippet: "---\npaths:\n  - src/**\n---\n\nUse hooks." }),
+      ),
+    ).toBeUndefined();
   });
 });
