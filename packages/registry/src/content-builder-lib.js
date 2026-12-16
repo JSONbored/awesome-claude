@@ -156,7 +156,8 @@ export function buildDefaultSkillPlatformCompatibility(data, inferred) {
     {
       platform: "Windsurf",
       supportLevel: "native-skill",
-      installPath: ".windsurf/skills/<skill-name>/SKILL.md",
+      installPath:
+        ".devin/skills/<skill-name>/SKILL.md, .agents/skills/<skill-name>/SKILL.md or the legacy .windsurf/skills/<skill-name>/SKILL.md",
       verifiedAt,
     },
     {
@@ -168,8 +169,8 @@ export function buildDefaultSkillPlatformCompatibility(data, inferred) {
     },
     {
       platform: "Cursor",
-      supportLevel: "adapter",
-      installPath: ".cursor/rules/<skill-name>.mdc",
+      supportLevel: "native-skill",
+      installPath: ".cursor/skills/<skill-name>/SKILL.md",
       adapterPath: `/data/skill-adapters/cursor/${slug}.mdc`,
       verifiedAt,
     },

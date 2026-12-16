@@ -54,8 +54,8 @@ describe("platforms-lib skill compatibility", () => {
     expect(
       compatibility.find((item) => item.platform === "Cursor"),
     ).toMatchObject({
-      support: "adapter",
-      artifact: ".cursor/rules/branch-matrix.mdc",
+      support: "native-skill",
+      artifact: "SKILL.md package",
       adapterUrl: "/data/skill-adapters/cursor/branch-matrix.mdc",
     });
   });

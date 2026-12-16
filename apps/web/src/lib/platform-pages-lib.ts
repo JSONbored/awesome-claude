@@ -93,13 +93,13 @@ export const platformPageDefinitions: PlatformPageDefinition[] = [
   {
     slug: "cursor-rules",
     platform: "Cursor",
-    title: "Cursor rule adapters",
-    eyebrow: "Cursor rules",
+    title: "Cursor skills and rule adapters",
+    eyebrow: "Cursor skills",
     description:
-      "Generated Cursor `.mdc` rule adapters for Agent Skills packages that do not install natively in Cursor.",
-    seoTitle: "Cursor rule adapters for Agent Skills",
+      "Agent Skills that install into `.cursor/skills/`, each with a generated `.mdc` rule adapter for older Cursor versions.",
+    seoTitle: "Cursor Agent Skills and rule adapters",
     seoDescription:
-      "Find generated Cursor rule adapters for HeyClaude Agent Skills, with source packages, install paths, and adapter metadata.",
+      "Find Agent Skills for Cursor with native install paths, source packages, and generated rule adapters for older Cursor versions.",
     ctaLabel: "View Cursor adapter feed",
   },
   {

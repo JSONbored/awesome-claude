@@ -1500,13 +1500,9 @@ Use this hook after reviewing the notes.`,
           expect.objectContaining({ platform: "Codex" }),
           expect.objectContaining({ platform: "Windsurf" }),
           expect.objectContaining({ platform: "Gemini" }),
-        ]),
-      );
-      expect(entry.platformCompatibility).toEqual(
-        expect.arrayContaining([
           expect.objectContaining({
             platform: "Cursor",
-            supportLevel: "adapter",
+            adapterPath: expect.stringContaining("skill-adapters/cursor"),
           }),
         ]),
       );

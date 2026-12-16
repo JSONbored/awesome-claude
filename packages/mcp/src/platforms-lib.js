@@ -98,34 +98,37 @@ export function buildSkillPlatformCompatibility(entry) {
       platform: "Claude",
       support: "native-skill",
       artifact: "SKILL.md package",
-      installHint: "Install the skill package into your Claude skills folder.",
+      installHint:
+        "Install the skill under .claude/skills/<skill-name>/ or ~/.claude/skills/<skill-name>/.",
     },
     {
       platform: "Codex",
       support: "native-skill",
       artifact: "SKILL.md package",
-      installHint: "Install the skill package into your Codex skills folder.",
+      installHint:
+        "Install the skill under .agents/skills/<skill-name>/ or ~/.agents/skills/<skill-name>/.",
     },
     {
       platform: "Windsurf",
       support: "native-skill",
       artifact: "SKILL.md package",
-      installHint: "Install the skill under .windsurf/skills/<skill-name>/.",
+      installHint:
+        "Install the skill under .devin/skills/<skill-name>/ or .agents/skills/<skill-name>/. The legacy .windsurf/skills/ folder is still read.",
     },
     {
       platform: "Gemini",
       support: "native-skill",
       artifact: "SKILL.md package",
       installHint:
-        "Use the skill package with Gemini CLI extension skill support.",
+        "Install the skill under .gemini/skills/<skill-name>/ or .agents/skills/<skill-name>/.",
     },
     {
       platform: "Cursor",
-      support: "adapter",
-      artifact: `.cursor/rules/${slug}.mdc`,
+      support: "native-skill",
+      artifact: "SKILL.md package",
       adapterUrl: `/data/skill-adapters/cursor/${slug}.mdc`,
       installHint:
-        "Use the generated Cursor rule adapter because Cursor rules are the supported reusable instruction surface.",
+        "Install the skill under .cursor/skills/<skill-name>/. A generated .cursor/rules adapter is also published for older Cursor versions.",
     },
     {
       platform: "Generic AGENTS",
