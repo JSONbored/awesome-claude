@@ -25,19 +25,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/memory-usage-monitor.sh",
-        "timeout": 5000
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/memory-usage-monitor.sh",
+              "timeout": 5
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/memory-usage-monitor.sh",
-        "timeout": 5000
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/memory-usage-monitor.sh",
+              "timeout": 5
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -115,10 +129,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/memory-usage-monitor.sh",
-      "timeout": 5000
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/memory-usage-monitor.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }
 ```

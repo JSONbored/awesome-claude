@@ -27,17 +27,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/discord-activity-notifier.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/discord-activity-notifier.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/discord-activity-notifier.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/discord-activity-notifier.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -115,9 +129,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/discord-activity-notifier.sh"
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/discord-activity-notifier.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

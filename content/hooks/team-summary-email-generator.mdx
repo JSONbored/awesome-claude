@@ -26,23 +26,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/team-summary-email-generator.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/team-summary-email-generator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/team-summary-email-generator.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/team-summary-email-generator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -126,10 +134,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/team-summary-email-generator.sh",
-      "matchers": ["*"]
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/team-summary-email-generator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -428,10 +442,16 @@ Complete hook configuration for .claude/settings.json to enable team summary ema
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/team-summary-email-generator.sh",
-      "matchers": ["*"]
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/team-summary-email-generator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

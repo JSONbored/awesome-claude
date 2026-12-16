@@ -24,17 +24,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/documentation-auto-generator-on-stop.sh"
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/documentation-auto-generator-on-stop.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/documentation-auto-generator-on-stop.sh"
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/documentation-auto-generator-on-stop.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -112,9 +126,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/documentation-auto-generator-on-stop.sh"
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/documentation-auto-generator-on-stop.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

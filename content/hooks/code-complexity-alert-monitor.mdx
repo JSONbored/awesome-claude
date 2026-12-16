@@ -30,17 +30,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/code-complexity-alert-monitor.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-complexity-alert-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/code-complexity-alert-monitor.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-complexity-alert-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -118,9 +132,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/code-complexity-alert-monitor.sh"
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-complexity-alert-monitor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

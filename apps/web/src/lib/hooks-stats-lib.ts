@@ -4,21 +4,14 @@ import {
   SOURCE_LABEL,
   TRUST_LABEL,
   type Entry,
+  HOOK_TRIGGERS,
   type HookTrigger,
   type SourceStatus,
   type TrustLevel,
 } from "@/types/registry";
 
-/** Claude Code hook events in lifecycle order (matches the registry schema). */
-export const HOOK_EVENTS: HookTrigger[] = [
-  "PreToolUse",
-  "PostToolUse",
-  "UserPromptSubmit",
-  "Notification",
-  "Stop",
-  "SubagentStop",
-  "SessionStart",
-];
+/** Hook events in lifecycle order (matches the registry schema). */
+export const HOOK_EVENTS: readonly HookTrigger[] = HOOK_TRIGGERS;
 
 const UNSPECIFIED = "Unspecified";
 

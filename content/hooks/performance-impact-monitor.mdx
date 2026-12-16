@@ -25,17 +25,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/performance-impact-monitor.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-impact-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/performance-impact-monitor.sh"
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-impact-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -113,9 +127,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/performance-impact-monitor.sh"
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-impact-monitor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -564,7 +585,7 @@ exit 0
 
 ### Hook runs on every file save slowing workflow
 
-Use matchers to limit to specific file types or directories, or add file size check: `if [ "$FILE_SIZE" -lt 10000 ]; then exit 0; fi` to skip small files under 10KB and reduce overhead. Verify file path patterns. Test with various file sizes.
+Limit the script to specific file types or directories, or add file size check: `if [ "$FILE_SIZE" -lt 10000 ]; then exit 0; fi` to skip small files under 10KB and reduce overhead. Verify file path patterns. Test with various file sizes.
 
 ### False positives for nested loop warnings
 

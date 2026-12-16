@@ -30,25 +30,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/playwright-test-runner.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/playwright-test-runner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/playwright-test-runner.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/playwright-test-runner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -126,10 +134,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/playwright-test-runner.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/playwright-test-runner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -236,10 +251,17 @@ Complete hook configuration for .claude/settings.json to enable Playwright test 
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/playwright-test-runner.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/playwright-test-runner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -326,7 +348,7 @@ Hook lacks env variables or server not running. Check baseURL: set in playwright
 
 ### Hook triggers on every .tsx save running slow E2E tests
 
-No file type filtering. Restrict matchers: 'matchers': ['write:**/*.spec.{ts,js}', 'edit:**/*.spec.{ts,js}'] running only on test file changes. Or add path check excluding components. Verify matcher configuration. Test with various file types.
+No file type filtering. Exit early in the script unless FILE_PATH matches `*.spec.ts` or `*.spec.js`, so it runs only on test file changes. Test with various file types.
 
 ### Regression tests run instead of specific component tests showing wrong results
 

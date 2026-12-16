@@ -26,23 +26,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/sensitive-data-alert-scanner.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/sensitive-data-alert-scanner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/sensitive-data-alert-scanner.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/sensitive-data-alert-scanner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -125,10 +133,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/sensitive-data-alert-scanner.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/sensitive-data-alert-scanner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -326,10 +340,16 @@ Complete hook configuration for .claude/settings.json to enable sensitive data s
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/sensitive-data-alert-scanner.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/sensitive-data-alert-scanner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

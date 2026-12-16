@@ -30,23 +30,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/slack-progress-notifier.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/slack-progress-notifier.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/slack-progress-notifier.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/slack-progress-notifier.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -129,10 +137,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/slack-progress-notifier.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/slack-progress-notifier.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -329,10 +343,16 @@ Complete hook configuration for .claude/settings.json to enable Slack notificati
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/slack-progress-notifier.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/slack-progress-notifier.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

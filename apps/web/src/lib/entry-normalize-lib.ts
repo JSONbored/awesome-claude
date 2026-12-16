@@ -1,5 +1,6 @@
 import { normalizePlatform } from "@heyclaude/registry";
 
+import { HOOK_TRIGGERS } from "@/types/registry";
 import type {
   Category,
   Entry,
@@ -176,15 +177,7 @@ export function normalizeSupportLevel(raw: unknown): PlatformSupport {
   return "manual-context";
 }
 
-const HOOK_TRIGGERS = new Set<HookTrigger>([
-  "PreToolUse",
-  "PostToolUse",
-  "UserPromptSubmit",
-  "Notification",
-  "Stop",
-  "SubagentStop",
-  "SessionStart",
-]);
+const HOOK_TRIGGER_SET = new Set<string>(HOOK_TRIGGERS);
 
 export function asCategory(value: string): Category {
   return CATEGORIES.has(value as Category) ? (value as Category) : "tools";
@@ -507,7 +500,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
         ? entry.scriptLanguage
         : undefined,
     scriptBody: entry.scriptBody,
-    trigger: HOOK_TRIGGERS.has(entry.trigger as HookTrigger)
+    trigger: HOOK_TRIGGER_SET.has(entry.trigger as HookTrigger)
       ? (entry.trigger as HookTrigger)
       : undefined,
     items: normalizeItems(entry.items),

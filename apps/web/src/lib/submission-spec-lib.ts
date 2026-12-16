@@ -1,4 +1,4 @@
-import type { Category } from "@/types/registry";
+import { HOOK_TRIGGERS, type Category } from "@/types/registry";
 
 export type FieldKind = "date" | "text" | "textarea" | "url" | "code" | "tags" | "select";
 
@@ -237,15 +237,7 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
         label: "Trigger",
         kind: "select",
         required: true,
-        options: [
-          "PreToolUse",
-          "PostToolUse",
-          "UserPromptSubmit",
-          "Notification",
-          "Stop",
-          "SubagentStop",
-          "SessionStart",
-        ],
+        options: [...HOOK_TRIGGERS],
       },
       {
         key: "usage_snippet",

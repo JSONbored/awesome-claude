@@ -29,27 +29,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/code-test-runner-hook.sh",
-        "matchers": [
-          "write",
-          "edit",
-          "multiedit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-test-runner-hook.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/code-test-runner-hook.sh",
-        "matchers": [
-          "write",
-          "edit",
-          "multiedit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-test-runner-hook.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -127,10 +133,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/code-test-runner-hook.sh",
-      "matchers": ["write", "edit", "multiedit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/code-test-runner-hook.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -267,10 +280,17 @@ Complete hook configuration for .claude/settings.json to enable automatic test e
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/test-runner-hook.sh",
-      "matchers": ["write", "edit", "multiedit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/test-runner-hook.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

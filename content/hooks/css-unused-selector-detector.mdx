@@ -32,25 +32,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/css-unused-selector-detector.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/css-unused-selector-detector.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/css-unused-selector-detector.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/css-unused-selector-detector.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -128,10 +136,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/css-unused-selector-detector.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/css-unused-selector-detector.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -251,13 +266,13 @@ Complete hook configuration for .claude/settings.json to enable CSS unused selec
 ```json
 {
   "hooks": {
-    "postToolUse": [
+    "PostToolUse": [
       {
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "./.claude/hooks/css-unused-selector-detector.sh",
-            "matchers": ["write", "edit"]
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/css-unused-selector-detector.sh"
           }
         ]
       }
@@ -337,7 +352,7 @@ Verify content paths match your project structure: update --content patterns to 
 
 ### PostToolUse hook only runs for write, not edit operations
 
-Add both matchers to hook config: matchers array should include write and edit. Verify tool_name extraction from stdin matches expected values. Test with echo command to debug tool input parsing. Check hook configuration in .claude/settings.json.
+Set the matcher to `Edit|Write` in the hook config. Verify tool_name extraction from stdin matches expected values. Test with echo command to debug tool input parsing. Check hook configuration in .claude/settings.json.
 
 ### css-analysis directory not created or files missing
 

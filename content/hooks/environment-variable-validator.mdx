@@ -31,25 +31,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/environment-variable-validator.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/environment-variable-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/environment-variable-validator.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/environment-variable-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -127,10 +135,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/environment-variable-validator.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/environment-variable-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -424,10 +439,17 @@ Complete hook configuration for .claude/settings.json to enable environment vari
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/environment-variable-validator.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/environment-variable-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -525,7 +547,7 @@ exit 0
 
 ### Hook triggers on every file write, slowing development
 
-Narrow matchers to specific .env files only: matchers: ['write:.env*', 'edit:.env*'] in hookConfig to reduce unnecessary validations and improve performance. Use targeted file patterns to exclude non-environment files. Consider using file size thresholds to skip small files.
+Narrow the hook to .env files only: exit early in the script unless FILE_PATH matches `.env*`, which avoids unnecessary validations. Use targeted file patterns to exclude non-environment files. Consider using file size thresholds to skip small files.
 
 ### False positives for weak secrets in development environments
 
