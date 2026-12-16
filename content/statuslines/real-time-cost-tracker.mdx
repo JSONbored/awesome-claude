@@ -39,7 +39,7 @@ configSnippet: |-
     }
   }
 scriptLanguage: bash
-scriptBody: "#!/usr/bin/env bash\n\n# Real-Time Cost Tracker\n# Calculate session costs based on token usage\n\nread -r input\n\nmodel=$(echo \"$input\" | jq -r '.model // \"unknown\"')\ntokens=$(echo \"$input\" | jq -r '.session.totalTokens // 0')\n\n# 2025 Pricing (per 1M tokens)\nif [[ \"$model\" == *\"claude-sonnet-4\"* ]]; then\n  price_per_m=3.00\nelif [[ \"$model\" == *\"gpt-4\"* ]]; then\n  price_per_m=5.00\nelif [[ \"$model\" == *\"gemini\"* ]]; then\n  price_per_m=1.25\nelse\n  price_per_m=1.00\nfi\n\n# Calculate cost\ncost=$(awk \"BEGIN {printf \\\"%.4f\\\", ($tokens / 1000000) * $price_per_m}\")\n\n# Budget alert\nif (( $(echo \"$cost > 0.50\" | bc -l) )); then\n  color=\"\\033[31m\"  # Red\n  icon=\"⚠️\"\nelif (( $(echo \"$cost > 0.10\" | bc -l) )); then\n  color=\"\\033[33m\"  # Yellow\n  icon=\"\U0001F4B0\"\nelse\n  color=\"\\033[32m\"  # Green\n  icon=\"\U0001F4B5\"\nfi\n\necho -e \"${icon} ${color}$${cost}${color}\\033[0m │ ${tokens} tokens\""
+scriptBody: "#!/usr/bin/env bash\n\n# Real-Time Cost Tracker\n# Calculate session costs based on token usage\n\nread -r input\n\nmodel=$(echo \"$input\" | jq -r '.model.display_name // \"unknown\"')\ntokens=$(echo \"$input\" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')\n\n# 2025 Pricing (per 1M tokens)\nif [[ \"$model\" == *\"claude-sonnet-4\"* ]]; then\n  price_per_m=3.00\nelif [[ \"$model\" == *\"gpt-4\"* ]]; then\n  price_per_m=5.00\nelif [[ \"$model\" == *\"gemini\"* ]]; then\n  price_per_m=1.25\nelse\n  price_per_m=1.00\nfi\n\n# Calculate cost\ncost=$(awk \"BEGIN {printf \\\"%.4f\\\", ($tokens / 1000000) * $price_per_m}\")\n\n# Budget alert\nif (( $(echo \"$cost > 0.50\" | bc -l) )); then\n  color=\"\\033[31m\"  # Red\n  icon=\"⚠️\"\nelif (( $(echo \"$cost > 0.10\" | bc -l) )); then\n  color=\"\\033[33m\"  # Yellow\n  icon=\"\U0001F4B0\"\nelse\n  color=\"\\033[32m\"  # Green\n  icon=\"\U0001F4B5\"\nfi\n\necho -e \"${icon} ${color}$${cost}${color}\\033[0m │ ${tokens} tokens\""
 prerequisites:
   - Claude Code CLI installed and configured
   - >-
@@ -135,7 +135,7 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 # Daily budget (configurable via environment variable)
 DAILY_BUDGET=${COST_TRACKER_DAILY_BUDGET:-10.00}
@@ -237,7 +237,7 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 # Custom pricing via environment variables (defaults to 2025 pricing)
 CLAUDE_SONNET_PRICE=${CLAUDE_SONNET_PRICE:-3.00}
@@ -395,7 +395,7 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 # 2025 Pricing (per 1M tokens)
 if [[ "$model" == *"claude-sonnet-4"* ]] || [[ "$model" == *"sonnet-4"* ]] || [[ "$model" == *"Sonnet 4"* ]]; then
@@ -496,7 +496,7 @@ Install bc calculator: macOS (brew install bc), Linux (sudo apt-get install bc o
 
 ### Cost displays as $0.0000 despite high token usage
 
-Check printf precision: use %.4f for micro-dollars. Verify tokens populated: echo '$input' | jq '.cost.total_lines_added' (should return number). If zero, test JSON parsing: echo '$input' | jq '.session.totalTokens'. Check field names: Script checks cost.total_lines_added and session.totalTokens. Verify calculation: echo 'scale=4; (1000000 / 1000000) \* 3.00' | bc -l (should return 3.0000). Check model detection: If model not recognized, default price is 1.00 - verify model name matches patterns.
+Check printf precision: use %.4f for micro-dollars. Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.
 
 ### Budget alert colors not changing or always showing same color
 

@@ -45,7 +45,7 @@ scriptBody: |-
   main() {
   read -r input || input="${input:-}"
   limit="${CLAUDE_CONTEXT_LIMIT:-200000}"
-  used=$(printf '%s' "$input" | jq -r '.session.totalTokens // .usage.input_tokens // .cost.total_tokens // 0')
+  used=$(printf '%s' "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
   case "$limit" in
     "" | *[!0-9]*) limit=200000 ;;

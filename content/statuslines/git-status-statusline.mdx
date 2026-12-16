@@ -46,9 +46,9 @@ scriptBody: |-
   read -r input
 
   # Extract Claude session data
-  model=$(echo "$input" | jq -r '.model // "unknown"' | sed 's/claude-//')
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
-  workdir=$(echo "$input" | jq -r '.workspace.path // "."')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"' | sed 's/claude-//')
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
+  workdir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "."')
 
   # Get git information from workspace
   cd "$workdir" 2>/dev/null || cd .
@@ -191,7 +191,7 @@ Extended version detecting merge conflicts and showing conflict count
 input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "."')
 
 cd "$workdir" 2>/dev/null || cd .
@@ -264,7 +264,7 @@ Version showing remote repository name and URL
 input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "."')
 
 cd "$workdir" 2>/dev/null || cd .
@@ -368,7 +368,7 @@ cat > .claude/statuslines/git-status-statusline.sh << 'SCRIPT_EOF'
 read -r input
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "."')
 
 cd "$workdir" 2>/dev/null || cd .
@@ -456,7 +456,7 @@ Verify stashes exist: git stash list. Check stash count calculation: git stash l
 
 ### Token count not displaying or showing 0
 
-Check JSON input structure: echo '$input' | jq .. Verify cost.total_tokens exists: echo '$input' | jq .cost.total_tokens. Check alternative field: echo '$input' | jq .session.totalTokens. Verify jq is installed: which jq. Test with sample JSON: echo '{"cost":{"total_tokens":1234}}' | jq -r '.cost.total_tokens // 0' (should return 1234).
+Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.
 
 ### Model name not displaying correctly
 

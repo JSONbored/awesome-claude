@@ -54,11 +54,11 @@ scriptBody: >-
 
   # Extract values
 
-  model=$(echo "$input" | jq -r '.model // "unknown"')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 
-  dir=$(echo "$input" | jq -r '.workspace.path // "~"' | sed "s|$HOME|~|")
+  dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
 
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 
   # Check for PREFERS_REDUCED_MOTION environment variable
@@ -236,7 +236,7 @@ input=$(cat)
 # Safe extraction with defaults
 model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
 
 # Reduced motion support
@@ -293,7 +293,7 @@ ANNOUNCE_THRESHOLD=${STATUSLINE_ANNOUNCE_THRESHOLD:-1000}
 
 model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 # Reduced motion
 if [ "$PREFERS_REDUCED_MOTION" = "1" ]; then
@@ -390,4 +390,4 @@ Verify script is executable: chmod +x .claude/statuslines/accessibility-first-st
 
 ### Token count always shows 0 or incorrect value
 
-Check JSON input structure: jq -r '.cost.total_tokens' should extract token count. Verify Claude Code is passing cost data in JSON. Use fallback: jq -r '.cost.total_tokens // 0' for missing values. Test JSON parsing: echo '$input' | jq '.cost' to inspect cost object structure.
+Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.

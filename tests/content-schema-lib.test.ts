@@ -27,6 +27,7 @@ import {
   orderFrontmatter,
   remoteServersWithoutType,
   stripCodeBlocks,
+  unsentStatuslineFields,
   validateEntry,
 } from "../packages/registry/src/content-schema-lib.js";
 import { parseSafeFrontmatter } from "../packages/registry/src/frontmatter-lib.js";
@@ -832,6 +833,37 @@ describe("remote MCP servers without a type", () => {
     expect(
       validateEntry("skills", { slug: "demo", configSnippet }).semanticErrors,
     ).not.toContainEqual(expect.stringContaining("has a url but no type"));
+  });
+});
+
+describe("statusline stdin fields", () => {
+  it.each([
+    [
+      "tokens=$(jq -r '.session.totalTokens // .cost.total_tokens // 0')",
+      [".session.totalTokens", ".cost.total_tokens"],
+    ],
+    [
+      "a=$(jq '.workspace.path'); b=$(jq '.workspace.path')",
+      [".workspace.path"],
+    ],
+    ["jq -r '.cost.total_cost_usd, .workspace.current_dir'", []],
+    ["jq '.context_window.current_usage.cache_read_input_tokens'", []],
+    ["jq '.cost.total_tokens_seen, .workspace.pathname'", []],
+    [undefined, []],
+  ])("finds unsent fields in %j", (script, expected) => {
+    expect(unsentStatuslineFields(script)).toEqual(expected);
+  });
+
+  it("reports them on statusline entries only", () => {
+    const scriptBody = "start=$(jq -r '.session.startTime')";
+    expect(
+      validateEntry("statuslines", { slug: "demo", scriptBody }).semanticErrors,
+    ).toEqual([
+      "scriptBody reads .session.startTime, which Claude Code does not send to statuslines",
+    ]);
+    expect(
+      validateEntry("hooks", { slug: "demo", scriptBody }).semanticErrors,
+    ).toEqual([]);
   });
 });
 

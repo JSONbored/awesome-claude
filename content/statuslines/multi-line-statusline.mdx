@@ -50,22 +50,19 @@ scriptBody: >-
 
   # Extract all available data
 
-  model=$(echo "$input" | jq -r '.model // "unknown"')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 
-  dir=$(echo "$input" | jq -r '.workspace.path // "~"' | sed "s|$HOME|~|")
+  dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
 
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
-  cost=$(echo "$input" | jq -r '.session.estimatedCost // 0' | awk '{printf
+  cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0' | awk '{printf
   "%.3f", $0}')
-
-  memory=$(echo "$input" | jq -r '.system.memoryUsage // 0' | awk '{printf
-  "%.1f", $0/1024/1024}')
 
 
   # Get git info if in repo
 
-  workdir=$(echo "$input" | jq -r '.workspace.path // "."')
+  workdir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "."')
 
   cd "$workdir" 2>/dev/null || cd .
 
@@ -115,15 +112,11 @@ scriptBody: >-
   ${DIR_C}${dir}${RESET}${git_display}"
 
 
-  # Build bottom line: Tokens | Cost | Memory
+  # Build bottom line: Tokens | Cost
 
   bottom_line="${BOT_LEFT}${RESET} ${TOKEN_C} ${tokens:,} tokens${RESET} ${VSEP}
   ${COST_C}\$${cost}${RESET}"
 
-
-  if [ "$memory" != "0.0" ]; then
-    bottom_line="${bottom_line} ${VSEP} ${MEM_C}${memory} MB${RESET}"
-  fi
 
 
   # Output both lines
@@ -178,11 +171,10 @@ robotsFollow: true
 
 - Two-line display for comprehensive information
 - Top line: Model, directory, git status
-- Bottom line: Tokens, cost, session time, memory usage
+- Bottom line: Tokens, cost, session time
 - Powerline separators and section dividers
 - Color-coded sections for easy scanning
 - Box drawing characters for visual structure
-- Optional memory usage monitoring
 - Collapsible display mode for single-line view
 
 ## Use Cases
@@ -419,7 +411,6 @@ model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
 tokens=$(echo "$input" | jq -r '.cost.total_lines_added // 0')
 cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0' | awk '{printf "%.3f", $0}')
-memory=$(echo "$input" | jq -r '.system.memoryUsage // 0' | awk '{printf "%.1f", $0/1024/1024}' 2>/dev/null || echo "0.0")
 
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "."')
 cd "$workdir" 2>/dev/null || cd .
@@ -457,10 +448,6 @@ top_line="${TOP_LEFT}${RESET} ${MODEL_C}${model}${RESET} ${VSEP} ${DIR_C}${dir}$
 
 bottom_line="${BOT_LEFT}${RESET} ${TOKEN_C}${tokens_formatted} tokens${RESET} ${VSEP} ${COST_C}$${cost}${RESET}"
 
-if [ "$memory" != "0.0" ] && [ "$memory" != "" ]; then
-  bottom_line="${bottom_line} ${VSEP} ${MEM_C}${memory} MB${RESET}"
-fi
-
 echo -e "$top_line"
 echo -e "$bottom_line"
 SCRIPT_EOF
@@ -489,10 +476,6 @@ Ensure terminal has UTF-8 encoding enabled. Set: export LANG=en_US.UTF-8. Test w
 ### Second line overwriting first line or display corruption
 
 Terminal may not support multi-line statuslines properly. Check Claude Code configuration for multi-line support or use single-line statusline instead. Verify terminal supports ANSI escape sequences: echo -e '\033[0m'. Test multi-line output: echo -e 'Line 1\nLine 2'. If issues persist, consider single-line statusline format.
-
-### Memory usage always showing 0.0 MB
-
-Memory monitoring may not be available in your Claude Code version. This field is optional - statusline works without it. Check if system.memoryUsage field exists: echo '$input' | jq .system.memoryUsage. If null, memory display is automatically hidden. Verify memory calculation: awk '{printf "%.1f", $0/1024/1024}' (converts bytes to MB).
 
 ### Lines not aligned or wrapped incorrectly
 

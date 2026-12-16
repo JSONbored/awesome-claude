@@ -57,10 +57,10 @@ scriptBody: >-
 
   # Extract values
 
-  dir=$(echo "$input" | jq -r '.workspace.path // "~"' | sed "s|$HOME|~|" |
+  dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|" |
   xargs basename)
 
-  model=$(echo "$input" | jq -r '.model // "unknown"')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 
 
   # Git status
@@ -212,7 +212,7 @@ read -r input
 # Extract exit status from previous command (if available)
 last_exit_status=${LAST_EXIT_STATUS:-0}
 
-dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.path // .cwd // "~"' | sed "s|$HOME|~|" | xargs basename)
+dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|" | xargs basename)
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"')
 
 git_branch=""
@@ -271,7 +271,7 @@ read -r input
 # Option to show full path (default: basename only, like robbyrussell)
 SHOW_FULL_PATH=${ROBBYRUSSELL_FULL_PATH:-false}
 
-dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.path // .cwd // "~"' | sed "s|$HOME|~|")
+dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
 
 if [ "$SHOW_FULL_PATH" != "true" ]; then
   dir=$(basename "$dir")
@@ -379,7 +379,7 @@ cat > .claude/statuslines/oh-my-zsh-robbyrussell.sh << 'SCRIPT_EOF'
 
 read -r input
 
-dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.path // .cwd // "~"' | sed "s|$HOME|~|" | xargs basename)
+dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|" | xargs basename)
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"')
 
 git_branch=""
