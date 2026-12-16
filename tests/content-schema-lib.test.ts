@@ -25,6 +25,7 @@ import {
   looksLikeRawScript,
   normalizeBody,
   orderFrontmatter,
+  remoteServersWithoutType,
   stripCodeBlocks,
   validateEntry,
 } from "../packages/registry/src/content-schema-lib.js";
@@ -793,6 +794,44 @@ describe("hook settings validation", () => {
         configSnippet: settings({ stop: {} }),
       }).semanticErrors,
     ).toEqual([]);
+  });
+});
+
+describe("remote MCP servers without a type", () => {
+  const config = (servers: unknown) => JSON.stringify({ mcpServers: servers });
+
+  it.each([
+    [config({ a: { url: "https://example.com/mcp" } }), ["a"]],
+    [
+      config({
+        a: { type: "http", url: "https://example.com/mcp" },
+        b: { url: "https://example.com/sse", headers: {} },
+        c: { command: "npx", args: ["-y", "server"] },
+        d: { command: "proxy", url: "https://example.com/mcp" },
+        e: null,
+      }),
+      ["b"],
+    ],
+    [config({ a: { type: "sse", url: "https://example.com/sse" } }), []],
+    [config({ a: { url: 42 } }), []],
+    ['{"servers": {"a": {"url": "https://example.com/mcp"}}}', []],
+    ['{"mcpServers": "none"}', []],
+    ["claude mcp add --transport http a https://example.com/mcp", []],
+    [undefined, []],
+  ])("reads %j", (snippet, expected) => {
+    expect(remoteServersWithoutType(snippet)).toEqual(expected);
+  });
+
+  it("reports the server on MCP entries only", () => {
+    const configSnippet = config({ docs: { url: "https://example.com/mcp" } });
+    expect(
+      validateEntry("mcp", { slug: "demo", configSnippet }).semanticErrors,
+    ).toEqual([
+      'configSnippet server "docs" has a url but no type; add "type": "http" or "sse"',
+    ]);
+    expect(
+      validateEntry("skills", { slug: "demo", configSnippet }).semanticErrors,
+    ).not.toContainEqual(expect.stringContaining("has a url but no type"));
   });
 });
 

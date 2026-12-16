@@ -36,8 +36,11 @@ configSnippet: |-
   {
     "mcpServers": {
       "buddy": {
+        "type": "http",
         "url": "https://mcp.buddy.works/mcp",
-        "headers": { "Authorization": "Bearer <YOUR_TOKEN>" }
+        "headers": {
+          "Authorization": "Bearer <YOUR_TOKEN>"
+        }
       }
     }
   }
@@ -115,8 +118,11 @@ Send the token as a `Bearer` header, for CI and agents without a browser:
 {
   "mcpServers": {
     "buddy": {
+      "type": "http",
       "url": "https://mcp.buddy.works/mcp",
-      "headers": { "Authorization": "Bearer <YOUR_TOKEN>" }
+      "headers": {
+        "Authorization": "Bearer <YOUR_TOKEN>"
+      }
     }
   }
 }

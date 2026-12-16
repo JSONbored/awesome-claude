@@ -31,6 +31,7 @@ export {
   looksLikeRawScript,
   normalizeBody,
   orderFrontmatter,
+  remoteServersWithoutType,
   stripCodeBlocks,
   validateEntry,
 } from "./content-schema-lib.js";
