@@ -14,9 +14,15 @@
  * Gemini CLI reads it as is, and Codex has no expansion: it forwards variables
  * by name (`env_vars`, `env_http_headers`, `bearer_token_env_var`).
  *
+ * Codex loads a custom agent from `.codex/agents/<name>.toml` with `name`,
+ * `description` and `developer_instructions`.
+ * https://learn.chatgpt.com/docs/agent-configuration/subagents
+ *
  * A harness is left out whenever a server cannot be expressed in its format,
  * so a variant that is present is one the harness can load.
  */
+
+import { buildSubagentFile } from "./presentation-lib.js";
 
 const isRecord = (value) =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -285,4 +291,43 @@ export function buildMcpHarnessVariants(entry) {
   };
 
   return variants;
+}
+
+// A TOML multi-line string holding `text` exactly. The literal form needs no
+// escaping; it cannot contain three single quotes, so fall back to the basic
+// form, which escapes backslashes and double quotes.
+function tomlMultiline(text) {
+  if (!text.includes("'''")) return `'''\n${text}\n'''`;
+  const escaped = text.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+  return `"""\n${escaped}\n"""`;
+}
+
+/**
+ * Harness variants for an agent entry. Claude Code keeps the entry's own
+ * subagent file; Codex gets the same instructions as a custom agent TOML file.
+ * Returns `undefined` when the entry has no prompt to carry over.
+ */
+export function buildAgentHarnessVariants(entry) {
+  const slug = String(entry?.slug || "").trim();
+  const file = buildSubagentFile(entry);
+  if (!slug || !file) return undefined;
+  const instructions = file.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "").trim();
+  if (!instructions) return undefined;
+  const description = String(entry.cardDescription || entry.description || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const toml = [
+    `name = ${tomlString(slug.replaceAll("-", "_"))}`,
+    `description = ${tomlString(description || entry.title || slug)}`,
+    `developer_instructions = ${tomlMultiline(instructions)}`,
+  ].join("\n");
+  return {
+    "claude-code": {},
+    codex: {
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: toml,
+      note: `Save as .codex/agents/${slug}.toml in the project, or under ~/.codex/agents/ for every project.`,
+    },
+  };
 }

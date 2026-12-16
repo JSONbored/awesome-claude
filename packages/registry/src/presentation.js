@@ -24,6 +24,7 @@ export {
   getEntryAccessSummary,
 } from "./presentation-lib.js";
 export {
+  buildAgentHarnessVariants,
   buildMcpHarnessVariants,
   parseMcpServers,
 } from "./harness-variants-lib.js";
