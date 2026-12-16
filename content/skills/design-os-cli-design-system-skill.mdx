@@ -1,0 +1,100 @@
+---
+title: DESIGN:OS CLI Design System Skill
+slug: design-os-cli-design-system-skill
+category: skills
+description: >-
+  Agent skill and local CLI that compile a project's existing design tokens,
+  components and docs into one sealed design/ store, so Claude Code, Codex or
+  Antigravity loads the project's own design system before every UI task and
+  checks the output with local linters.
+cardDescription: Compile your project's tokens and components into a local design store your coding agent loads before UI work.
+seoTitle: DESIGN:OS CLI Design System Skill for Claude Code
+seoDescription: >-
+  Install the DESIGN:OS CLI skill for Claude Code, Codex, Gemini CLI or
+  Antigravity to onboard an existing design system into DTCG tokens and a
+  component registry, then lint generated UI for layout, taste, accessibility
+  and copy issues. Free and source-available (PolyForm Shield 1.0.0).
+author: Jang Trinh
+authorProfileUrl: "https://github.com/jangtrinh"
+submittedBy: jangtrinh
+submittedByUrl: "https://github.com/jangtrinh"
+dateAdded: "2026-12-16"
+repoUrl: "https://github.com/jangtrinh/design-os"
+documentationUrl: "https://github.com/jangtrinh/design-os/blob/main/skills/design-os/SKILL.md"
+websiteUrl: "https://jangtrinh.github.io/design-os/"
+downloadUrl: "https://github.com/jangtrinh/design-os/archive/refs/heads/main.zip"
+installable: true
+installCommand: "/plugin marketplace add jangtrinh/design-os"
+usageSnippet: "Run npx ease-design scan in your project, then npx ease-design init --runtime claude, and ask your agent to build or review UI with the project's design system."
+copySnippet: |-
+  # Claude Code: install the skill
+  /plugin marketplace add jangtrinh/design-os
+  /plugin install design-os@design-os
+
+  # In your project (Node 20 or later)
+  npx ease-design scan                    # detect framework, styling and component folders (read-only)
+  npx ease-design init --runtime claude   # or codex, antigravity, or --all
+  npx ease-design onboard                 # setup checklist and the next command to run
+skillType: general
+skillLevel: advanced
+verificationStatus: draft
+verifiedAt: "2026-12-16"
+retrievalSources:
+  - "https://github.com/jangtrinh/design-os/blob/main/README.md"
+  - "https://github.com/jangtrinh/design-os/blob/main/skills/design-os/SKILL.md"
+testedPlatforms:
+  - Claude
+  - Codex
+  - Gemini
+  - Antigravity
+prerequisites:
+  - "Node.js 20 or later for the ease-design CLI (npx ease-design, command ui)."
+  - "A supported coding agent: Claude Code, Codex, Gemini CLI or Antigravity. No API key or account is needed by the CLI itself."
+safetyNotes:
+  - "ui init and ui agents init write skill files, /ui command files and routing rules into the project (and ui ds import writes a design/ folder); review the diff before committing."
+  - "The CLI compiles, checks and seals files. It never calls a model and never installs dependencies; the agent that acts on the output is your own coding agent under its own permission model."
+  - "ui gate and ui ds a11y are floors, not accessibility or conformance claims."
+privacyNotes:
+  - "Per the repository's PRIVACY.md, the skill and CLI make no network calls, collect no analytics and send no source code, prompts or generated files to any server; all reads and builds stay in the local workspace."
+sourceUrls:
+  - "https://github.com/jangtrinh/design-os/blob/main/README.md"
+  - "https://github.com/jangtrinh/design-os/blob/main/skills/design-os/SKILL.md"
+  - "https://github.com/jangtrinh/design-os/blob/main/LICENSE"
+  - "https://github.com/jangtrinh/design-os/blob/main/PRIVACY.md"
+tags:
+  - design-system
+  - design-tokens
+  - ui
+  - frontend
+  - linting
+keywords:
+  - design system agent skill
+  - Claude Code design system
+  - DTCG tokens skill
+  - UI lint for coding agents
+---
+
+## What it does
+
+DESIGN:OS CLI reads the tokens, components and docs a project already has and compiles them into a local `design/` store:
+
+- `design.tokens.json`: W3C DTCG tokens with primitives, semantic aliases and Light and Dark modes.
+- `component-registry.json`: every component by its owner name, with variants, states and the tokens it uses.
+- `soul.md` and `ds.manifest.json`: the declared design stance and a hash-sealed manifest.
+
+`ui init` writes the skill, `/ui` commands and routing rules for Claude Code, Codex or Antigravity. The agent loads `ui ds context` before a UI task, and `ui gate` runs local linters for layout, accessibility, taste, design tells, copy and design-system usage.
+
+## Example
+
+In a small React + Tailwind project with one CSS file and one component, `npx ease-design scan` printed:
+
+```text
+framework: react
+styling: tailwind, css
+css files: src/styles.css (46b)
+verdict: brownfield-code — existing UI detected. Next: /ui:learn
+```
+
+## Licence
+
+Free, no account. Source-available under PolyForm Shield 1.0.0 (not an OSI open-source licence): https://github.com/jangtrinh/design-os/blob/main/LICENSE
