@@ -26,6 +26,11 @@ function taskTopic(query) {
     has(/\b(librar(?:y|ies)|package|sdk|framework)\b/) &&
     has(/\b(docs?|documentation|api reference)\b/)
   ) {
+    if (
+      !has(/\b(gitmcp|ref|github|private)\b/) &&
+      has(/\b(versions?|installed)\b/)
+    )
+      return ["docs", "context7-mcp-server"];
     return ["docs"];
   }
   if (has(/\bweb search\b/) && !has(/\b(local|offline)\b/)) return ["search"];
@@ -33,7 +38,7 @@ function taskTopic(query) {
     !remote &&
     !has(/\b(phone|spam|telephone|inbound|voip)\b/) &&
     has(
-      /\b(callers|call graph|calls? (this|a|the|my) (function|method)|who calls|call sites?)\b/,
+      /\b(callers|call graph|(?:functions?|methods?|classes) depend on|calls? (this|a|the|my) (function|method)|who calls|call sites?)\b/,
     )
   ) {
     return ["code-search", "codegraphcontext-mcp-server"];
@@ -50,6 +55,11 @@ function taskTopic(query) {
     if (remote) return null;
     if (has(/\b(tree[- ]sitter)\b/))
       return ["code-search", "jcodemunch-mcp-server"];
+    if (
+      has(/\b(symbols?|definitions?)\b/) &&
+      has(/\b(references|navigate|go to)\b/)
+    )
+      return ["code-search", "serena-mcp-server"];
     if (has(/\bsemantic\b/)) return ["code-search", "chunkhound-mcp-server"];
     return ["code-search"];
   }
@@ -76,6 +86,18 @@ function taskTopic(query) {
 export function rankWorkflow(entries, query, category) {
   const fallback = () =>
     rankSearchEntries(filterEntriesByQuery(entries, query), query);
+  // A generic model mention is insufficient for a tracing request.
+  if (
+    /\b(llms?|model)\b/.test(query) &&
+    /\b(traces?|tracing|observability)\b/.test(query)
+  ) {
+    const relevant = entries.filter((entry) =>
+      /\b(traces?|tracing|observability|opentelemetry)\b/i.test(
+        [entry.title, entry.description, ...(entry.tags || [])].join(" "),
+      ),
+    );
+    return rankSearchEntries(filterEntriesByQuery(relevant, query), query);
+  }
   if (category && category !== "mcp") return fallback();
   const topic = taskTopic(query);
   if (!topic) return fallback();

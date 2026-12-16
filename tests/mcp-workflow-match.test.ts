@@ -85,6 +85,45 @@ describe("task guidance", () => {
     ).toBe(entries[0]);
     expect(rankWorkflow(entries, "semantic code search", "mcp")).toEqual([]);
   });
+  it.each([
+    ["which methods depend on this method", "codegraphcontext-mcp-server"],
+    ["look up package docs for my installed version", "context7-mcp-server"],
+    ["locate references to a local TypeScript symbol", "serena-mcp-server"],
+    ["find the assignee of a ticket in Linear", "linear-mcp-server"],
+    ["inspect an Asana task", "asana-mcp-server"],
+    ["find the issue owner in Jira", "jira-mcp-server"],
+    ["run an end to end test against 127.0.0.1", "playwright-mcp-server"],
+  ])("recognizes %s without a category filter", async (task, slug) => {
+    for (const platform of ["codex", "claude-code"]) {
+      const picks = await recommendForTask(
+        { platform, task, limit: 1 },
+        { dataDir },
+      );
+      expect(picks.recommendations[0].slug).toBe(slug);
+    }
+  });
+  it("respects client limitations and requires tracing evidence", async () => {
+    for (const platform of ["codex", "claude-code"]) {
+      const result = await recommendForTask(
+        { platform, task: "inspect GitLab pipelines", limit: 1 },
+        { dataDir },
+      );
+      expect(result.recommendations.map((x) => x.slug)).toEqual(
+        platform === "codex" ? [] : ["gitlab-mcp-server"],
+      );
+    }
+    const model = { category: "mcp", title: "LLM router", slug: "llm-router" };
+    const trace = {
+      category: "tools",
+      title: "LLM tracing",
+      slug: "llm-tracing",
+    };
+    expect(
+      rankWorkflow([model, trace], "trace the steps of an llm request", "").map(
+        (x) => x.entry,
+      ),
+    ).toEqual([trace]);
+  });
   it("links guide recommendations to readable source Markdown", async () => {
     const result = await recommendForTask(
       { category: "guides", task: "choose claude extension surface", limit: 1 },
