@@ -39,6 +39,7 @@ import { CopyButton } from "@/components/copy-button";
 import { ResourceCard } from "@/components/resource-card";
 import { ComparisonTable } from "@/components/comparison-table";
 import { buildEntryJsonLd } from "@heyclaude/registry";
+import { commandFilePath } from "@heyclaude/registry/presentation";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
@@ -1588,7 +1589,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
         )}
 
         <CodeDisclosure
-          label="Full copyable content"
+          label={fullCopyLabel(entry)}
           value={entry.fullCopy ?? entry.copySnippet}
           category={entry.category}
           slug={entry.slug}
@@ -1743,6 +1744,16 @@ function CollectionItemList({
       </div>
     </div>
   );
+}
+
+// Agents and custom commands copy as a file; say where the harness reads it.
+function fullCopyLabel(entry: Entry) {
+  const isFile = entry.fullCopy?.startsWith("---\n");
+  if (isFile && entry.category === "agents")
+    return `Subagent file: save as .claude/agents/${entry.slug}.md`;
+  if (isFile && entry.category === "commands")
+    return `Command file: save as ${commandFilePath(entry)}`;
+  return "Full copyable content";
 }
 
 function CodeDisclosure({
