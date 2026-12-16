@@ -1,0 +1,136 @@
+---
+title: FeedMCP MCP Server
+slug: feedmcp-mcp-server
+category: mcp
+description: >-
+  Hosted Streamable HTTP MCP server for reading live public posts, comments,
+  video transcripts, creator metrics and public ad libraries across 21 global
+  and Chinese social platforms via 4 compact discovery and execution tools.
+cardDescription: >-
+  Query public social media posts, transcripts, comments and 4 ad libraries
+  through FeedMCP's 4-tool OAuth MCP server.
+seoTitle: FeedMCP MCP Server for Claude Code and Codex
+seoDescription: >-
+  Connect FeedMCP to Claude, Claude Code, Cursor or Codex over Streamable HTTP
+  with OAuth 2.1 or a spend-capped API key to read public data across YouTube,
+  X, Instagram, TikTok, LinkedIn, Reddit and 4 public ad libraries.
+author: FeedMCP
+authorProfileUrl: "https://github.com/FeedMCP"
+submittedBy: xiaoming-student
+submittedByUrl: "https://github.com/xiaoming-student"
+dateAdded: "2026-12-16"
+brandName: FeedMCP
+brandDomain: feedmcp.com
+websiteUrl: "https://feedmcp.com/mcp/"
+repoUrl: "https://github.com/FeedMCP/social-media-mcp"
+documentationUrl: "https://feedmcp.com/docs/mcp/"
+packageUrl: "https://registry.npmjs.org/%40feedmcp%2Fmcp"
+installable: true
+installCommand: "claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp"
+usageSnippet: >-
+  Search YouTube videos and fetch the transcript and top comments for a topic,
+  checking the endpoint price with find and describe before running call.
+configSnippet: |-
+  {
+    "mcpServers": {
+      "feedmcp": {
+        "type": "http",
+        "url": "https://api.feedmcp.com/mcp"
+      }
+    }
+  }
+copySnippet: |-
+  {
+    "feedmcp": {
+      "type": "http",
+      "url": "https://api.feedmcp.com/mcp"
+    }
+  }
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP (Claude Desktop, Claude.ai, Claude Code, Cursor, ChatGPT or Codex), or Node.js / uvx if using the local stdio bridge."
+  - "No account is needed for `find` and `describe`. Calling paid data endpoints requires signing in via OAuth 2.1 or setting a `FEEDMCP_API_KEY` (new accounts include $0.10 trial credit without a card)."
+safetyNotes:
+  - "Read-only public web data only; FeedMCP does not publish posts, modify accounts or access content behind personal platform logins."
+  - "`find`, `describe` and `account` are free; `call` charges per successful request ($0.0003–$0.04, failed calls cost $0.00). Pass `max_price` or configure a per-key spend cap to prevent runaway agent loops."
+privacyNotes:
+  - "Search queries, target URLs and endpoint parameters are sent to `api.feedmcp.com`, and returned public posts, comments and transcripts enter the AI client and model provider context."
+  - "Avoid sending confidential internal notes or personally identifiable customer data inside search queries."
+tags:
+  - social-media
+  - research
+  - marketing
+  - ad-library
+  - analytics
+keywords:
+  - feedmcp mcp
+  - social media data api
+  - youtube transcript mcp
+  - reddit x linkedin mcp
+  - ad library mcp
+  - claude code
+  - codex
+hasPrerequisites: true
+hasTroubleshooting: true
+robotsIndex: true
+robotsFollow: true
+---
+
+## Query public social and ad data without context bloat
+
+Instead of registering 100+ separate platform tools into every turn, FeedMCP's
+hosted Streamable HTTP server (`https://api.feedmcp.com/mcp`) exposes 4 compact
+tools over 193 normalized public-data endpoints across 21 platforms (YouTube,
+X, Instagram, TikTok, LinkedIn, Reddit, Meta Ad Library, Google Ads
+Transparency Center, LinkedIn Ad Library, TikTok European Ads Library, plus
+Xiaohongshu/RedNote, Douyin, WeChat, Bilibili, Weibo and Zhihu):
+
+- `find` (free, no key required) — search endpoints by plain-language intent and inspect USD unit prices
+- `describe` (free, no key required) — inspect parameters, normalized fields and an example call
+- `call` (billed only on success) — execute one endpoint with optional `max_price` and 24-hour `idempotency_key`
+- `account` (free) — check remaining balance and key spend cap
+
+## Setup
+
+In Claude Code, register the hosted Streamable HTTP server:
+
+```sh
+claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp
+```
+
+Then run `/mcp` and complete OAuth 2.1 sign-in in the browser. For headless CLI
+or spend-capped workflows, pass a Bearer key header instead:
+
+```sh
+claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp \
+  --header "Authorization: Bearer $FEEDMCP_API_KEY"
+```
+
+For Codex:
+
+```sh
+codex mcp add feedmcp --url https://api.feedmcp.com/mcp
+codex mcp login feedmcp
+```
+
+## Example
+
+Ask Claude to discover the relevant endpoint and verify its unit cost before
+fetching public data:
+
+```text
+Use FeedMCP's `find` and `describe` tools to check the endpoints and prices for
+YouTube video transcripts and Reddit post search, then fetch the top 5 recent
+discussions about "MCP OAuth 2.1" with max_price set to 0.01.
+```
+
+## Billing and permissions
+
+- FeedMCP is read-only and never requires personal social media logins or browser cookies.
+- `find`, `describe` and `account` are always free.
+- `call` is pay-per-call ($0.0003–$0.04/call) with no monthly subscription; failed calls, 404s and timeouts are not charged.
+- Use a dedicated API key with a hard spend cap (or pass `max_price` per call) when running autonomous loops.
+
+## Troubleshooting
+
+- If `call` returns an authentication error, reconnect OAuth via `/mcp` or confirm `FEEDMCP_API_KEY` is exported in the shell before starting Claude Code.
+- If an endpoint is temporarily degraded upstream, check live status at [feedmcp.com/status](https://feedmcp.com/status/) or consult the [MCP tools reference](https://feedmcp.com/docs/mcp/).
