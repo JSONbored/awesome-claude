@@ -3,14 +3,14 @@ title: /cursor-rules - Cursor Rules Generator for Claude Code
 slug: cursor-rules
 category: commands
 description: >-
-  Generate .cursorrules files for AI-native development with project-specific
+  Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific
   patterns, coding standards, and intelligent context awareness
 cardDescription: >-
-  Generate .cursorrules files for AI-native development with project-specific
+  Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific
   patterns, coding standards, and intelligent context awareness
 seoTitle: /cursor-rules - Cursor Rules Generator for Claude Code
 seoDescription: >-
-  Generate .cursorrules files for AI-native development with project-specific
+  Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific
   patterns, coding standards, and intelligent context awareness Discover tools
   for ...
 author: JSONbored
@@ -54,7 +54,18 @@ robotsFollow: true
 commandSyntax: "/cursor-rules [options] <project_type>"
 ---
 
-The `/cursor-rules` command generates comprehensive `.cursorrules` files tailored to your project's technology stack, coding standards, and architectural patterns for optimal AI-assisted development.
+The `/cursor-rules` command generates comprehensive Cursor project rules tailored to your project's technology stack, coding standards, and architectural patterns for optimal AI-assisted development.
+
+Cursor reads project rules from `.cursor/rules/` as `.mdc` files. Each file starts with frontmatter that decides when the rule applies:
+
+```markdown
+---
+description: Project conventions for this codebase
+alwaysApply: true
+---
+```
+
+Use `globs: src/components/**/*.tsx` with `alwaysApply: false` to attach a rule only to matching files. Put the generated rules below that frontmatter. The single `.cursorrules` file from earlier Cursor versions is no longer in Cursor's rules documentation. A plain `AGENTS.md` at the project root also works when you do not need scoping.
 
 ## Usage
 
@@ -105,7 +116,7 @@ The `/cursor-rules` command generates comprehensive `.cursorrules` files tailore
 /cursor-rules --nextjs --typescript --tailwind --prisma --trpc --strict --security-focused --accessibility
 ```
 
-**Generated `.cursorrules`:**
+**Generated rule (save as `.cursor/rules/project.mdc`):**
 
 ````markdown
 # Next.js 15 + React 19 Project Rules
@@ -516,7 +527,7 @@ When reviewing code:
 
 ````
 
-**Generated `.cursorrules`:**
+**Generated rule (save as `.cursor/rules/project.mdc`):**
 ```markdown
 # Python + FastAPI Backend Rules
 
