@@ -23,6 +23,7 @@ export {
   HOOK_EVENTS,
   HOOK_HANDLER_TYPES,
   hookSettingsErrors,
+  hookToolFieldsWithoutToolEvent,
   inferHookTrigger,
   inferLanguageFromCategory,
   inferRepoUrl,

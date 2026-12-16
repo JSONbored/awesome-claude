@@ -17,6 +17,7 @@ import {
   headingId,
   HOOK_EVENTS,
   hookSettingsErrors,
+  hookToolFieldsWithoutToolEvent,
   inferHookTrigger,
   inferLanguageFromCategory,
   inferRepoUrl,
@@ -833,6 +834,53 @@ describe("remote MCP servers without a type", () => {
     expect(
       validateEntry("skills", { slug: "demo", configSnippet }).semanticErrors,
     ).not.toContainEqual(expect.stringContaining("has a url but no type"));
+  });
+});
+
+describe("hook tool fields", () => {
+  const script =
+    "name=$(jq -r '.tool_name'); path=$(jq -r '.tool_input.file_path // .tool_input.path')";
+
+  it.each([
+    ["Notification", [".tool_name", ".tool_input"]],
+    ["Stop", [".tool_name", ".tool_input"]],
+    ["PostToolUse", []],
+    ["PreToolUse", []],
+    ["PermissionRequest", []],
+    [undefined, []],
+  ])("on %s finds %j", (trigger, expected) => {
+    expect(hookToolFieldsWithoutToolEvent(trigger, script)).toEqual(expected);
+  });
+
+  it("ignores scripts that read only what the event sends", () => {
+    expect(
+      hookToolFieldsWithoutToolEvent(
+        "Notification",
+        "jq -r '.message, .notification_type, .tool_names_seen'",
+      ),
+    ).toEqual([]);
+    expect(hookToolFieldsWithoutToolEvent("Notification", undefined)).toEqual(
+      [],
+    );
+  });
+
+  it("is reported by entry validation", () => {
+    expect(
+      validateEntry("hooks", {
+        slug: "demo",
+        trigger: "Notification",
+        scriptBody: "jq -r '.tool_name'",
+      }).semanticErrors,
+    ).toEqual([
+      "scriptBody reads .tool_name, which Notification hooks do not receive; use a tool event such as PostToolUse",
+    ]);
+    expect(
+      validateEntry("hooks", {
+        slug: "demo",
+        trigger: "PostToolUse",
+        scriptBody: "jq -r '.tool_name'",
+      }).semanticErrors,
+    ).toEqual([]);
   });
 });
 

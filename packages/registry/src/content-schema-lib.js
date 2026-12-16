@@ -493,6 +493,30 @@ export function inferHookTrigger(text = "") {
   return HOOK_EVENT_PATTERN.exec(String(text))?.[0] || "";
 }
 
+// Events whose stdin carries no tool call, per the Claude Code and Codex hook
+// references. A script that reads `tool_name` there gets null.
+const HOOK_EVENTS_WITHOUT_TOOL_INPUT = new Set([
+  "Notification",
+  "PostCompact",
+  "PreCompact",
+  "SessionEnd",
+  "SessionStart",
+  "Stop",
+  "SubagentStop",
+  "UserPromptSubmit",
+]);
+
+/** Tool fields a hook script reads on an event that does not send them. */
+export function hookToolFieldsWithoutToolEvent(trigger, script) {
+  if (!HOOK_EVENTS_WITHOUT_TOOL_INPUT.has(String(trigger ?? "").trim()))
+    return [];
+  return [
+    ...new Set(
+      String(script ?? "").match(/\.tool_(?:name|input|response)\b/g) ?? [],
+    ),
+  ];
+}
+
 /**
  * Problems in a hook settings snippet. A snippet that is not JSON, or has no
  * `hooks` object, is some other kind of config and is left alone.
@@ -858,6 +882,14 @@ export function validateEntry(category, data, inferred = {}) {
       for (const error of hookSettingsErrors(merged[field])) {
         semanticErrors.push(`${field} ${error}`);
       }
+    }
+    for (const field of hookToolFieldsWithoutToolEvent(
+      trigger,
+      merged.scriptBody,
+    )) {
+      semanticErrors.push(
+        `scriptBody reads ${field}, which ${trigger} hooks do not receive; use a tool event such as PostToolUse`,
+      );
     }
   }
 
