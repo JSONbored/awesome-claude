@@ -406,7 +406,11 @@ async function main() {
     : null;
   const siteStatsPayload = {
     directoryRepo: DEFAULT_DIRECTORY_REPO_URL,
-    githubStars: directoryStats?.stars ?? existingSiteStats?.stars ?? null,
+    githubStars:
+      directoryStats?.stars ??
+      (/^\d+$/.test(process.env.DIRECTORY_STARS ?? "")
+        ? Number(process.env.DIRECTORY_STARS)
+        : (existingSiteStats?.stars ?? null)),
     githubForks: directoryStats?.forks ?? existingSiteStats?.forks ?? null,
     repoUpdatedAt:
       directoryStats?.updatedAt ?? existingSiteStats?.updatedAt ?? null,

@@ -296,7 +296,19 @@ try {
   await p.waitForURL((u) => u.searchParams.get("q") === "browser");
   await p.locator('a[href^="/entry/tools/"]:visible').first().waitFor();
   await size(1440);
-  await open("/advertise");
+  await open("/sponsor");
+  await size(375);
+  assert.equal(
+    await p
+      .getByRole("link", { name: "GitHub Sponsors", exact: true })
+      .getAttribute("href"),
+    "https://github.com/sponsors/JSONbored",
+  );
+  await size(1024);
+  await size(1440);
+  await p.getByRole("link", { name: "Explore placements" }).click();
+  await p.waitForURL((u) => u.pathname === "/advertise");
+  await p.locator('textarea[name="launch"]').waitFor();
   assert.equal(await p.locator("figure").count(), 4);
   const notes = p.locator('textarea[name="launch"]');
   await notes.fill("Keep existing notes");

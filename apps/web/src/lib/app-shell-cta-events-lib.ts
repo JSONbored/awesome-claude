@@ -179,6 +179,7 @@ export type AppShellNavRouteDestination =
   | { to: "/about" }
   | { to: "/changelog" }
   | { to: "/brief" }
+  | { to: "/sponsor" }
   | { to: "/advertise" }
   | { to: "/subscriptions" };
 
@@ -227,6 +228,8 @@ export function appShellNavRouteDestination(path: string): AppShellNavRouteDesti
       return { to: "/changelog" };
     case "/brief":
       return { to: "/brief" };
+    case "/sponsor":
+      return { to: "/sponsor" };
     case "/advertise":
       return { to: "/advertise" };
     case "/subscriptions":

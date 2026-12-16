@@ -459,15 +459,16 @@ export const COMPARISONS: Comparison[] = [
   },
   {
     slug: "code-search-mcp-servers",
-    title: "Serena vs Code Index vs CodeGraphContext vs ChunkHound MCP servers for Claude",
+    title: "Code search MCP servers for Claude, from Serena to jCodeMunch",
     heading: "Code search & indexing MCP servers compared",
     seoDescription:
-      "Compare the Serena, Code Index, CodeGraphContext, and ChunkHound MCP servers for Claude Code — trust, install, safety, and config side by side.",
+      "Compare Serena, Code Index, jCodeMunch, CodeGraphContext and ChunkHound for symbol lookup, call graphs and semantic search in Claude Code.",
     intro:
       "Code-indexing and semantic-search MCP servers that give Claude codebase context, compared on trust, setup, and approach.",
     refs: [
       "mcp/serena-mcp-server",
       "mcp/code-index-mcp-server",
+      "mcp/jcodemunch-mcp-server",
       "mcp/codegraphcontext-mcp-server",
       "mcp/chunkhound-mcp-server",
     ],

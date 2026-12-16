@@ -1,6 +1,6 @@
 import type { Category } from "@/types/registry";
 
-export type FieldKind = "text" | "textarea" | "url" | "code" | "tags" | "select";
+export type FieldKind = "date" | "text" | "textarea" | "url" | "code" | "tags" | "select";
 
 export interface SpecField {
   key: string;
@@ -175,6 +175,7 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
         kind: "select",
         required: true,
         options: ["general", "capability-pack"],
+        help: "For a capability pack, select expert and include the verification date and retrieval sources.",
       },
       {
         key: "skill_level",
@@ -189,6 +190,12 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
         kind: "select",
         required: true,
         options: ["draft", "validated", "production"],
+      },
+      {
+        key: "verified_at",
+        label: "Verified date",
+        kind: "date",
+        help: "When did you last check the skill? Required for capability packs.",
       },
       {
         key: "install_command",
@@ -420,6 +427,17 @@ export function preflight(category: Category | "", data: Record<string, string>)
         message: label + " notes allow up to 8 lines of 320 characters each.",
       });
   }
+  if (category === "skills" && data.skill_type === "capability-pack") {
+    if (!data.verified_at?.trim())
+      issues.push({ kind: "blocker", message: "Add the date you verified this capability pack." });
+    if (data.skill_level !== "expert")
+      issues.push({ kind: "blocker", message: "Choose expert for a capability pack." });
+    if (!data.retrieval_sources?.trim())
+      issues.push({
+        kind: "blocker",
+        message: "Add the retrieval sources used to verify this capability pack.",
+      });
+  }
   if (category === "mcp" && data.install_command && data.config_snippet) {
     const packages = (s: string): string[] => s.match(/@[a-z0-9._-]+\/[a-z0-9._-]+/gi) ?? [];
     const configPackages = packages(data.config_snippet);
@@ -449,6 +467,7 @@ export function preflight(category: Category | "", data: Record<string, string>)
 
 // These friendly form labels differ from the headings recognized by the PR parser.
 const PACKET_HEADINGS: Record<string, string> = {
+  verified_at: "Verified date (YYYY-MM-DD)",
   author: "Author",
   config_snippet: "Config snippet",
   download_url: "Download URL",

@@ -26,7 +26,7 @@ describe("app-shell-nav-lib", () => {
       "/ecosystem",
       "/jobs",
       "/brief",
-      "/advertise",
+      "/sponsor",
     ]);
     // Pages that leave the primary bar stay reachable from the mobile menu.
     for (const to of [
@@ -34,6 +34,7 @@ describe("app-shell-nav-lib", () => {
       "/quality",
       "/jobs",
       "/brief",
+      "/sponsor",
       "/advertise",
     ]) {
       expect(flattenShellMobileNav().some((link) => link.to === to)).toBe(true);

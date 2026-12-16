@@ -450,6 +450,29 @@ describe("submission-spec-lib buildSubmissionPacket", () => {
     expect(packet).not.toContain("### Install command");
   });
 
+  it("checks capability pack requirements and preserves the verified date in a manual draft", () => {
+    const incomplete = validSkillsFields({ skill_type: "capability-pack" });
+    expect(
+      preflight("skills", incomplete).filter((i) => i.kind === "blocker"),
+    ).toHaveLength(3);
+    const complete = {
+      ...incomplete,
+      skill_level: "expert",
+      verified_at: "2026-07-26",
+      retrieval_sources: "https://example.com/docs",
+    };
+    expect(
+      preflight("skills", complete).filter((i) => i.kind === "blocker"),
+    ).toEqual([]);
+    expect(
+      parseSubmissionPrBody(buildSubmissionPacket("skills", complete)),
+    ).toMatchObject({
+      verified_at: complete.verified_at,
+      skill_level: "expert",
+      skill_type: "capability-pack",
+    });
+  });
+
   it("includes skills-specific metadata fields when provided", () => {
     const packet = buildSubmissionPacket("skills", {
       ...validSkillsFields(),

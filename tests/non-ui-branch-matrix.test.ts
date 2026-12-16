@@ -408,6 +408,17 @@ describe("non-UI branch matrix", () => {
         expectedErrors: ["affiliate tools listings require affiliate_url"],
       },
       {
+        name: "skills capability pack missing verification date",
+        draft: draftFromFields({
+          category: "skills",
+          name: "Undated Capability Pack",
+          skill_type: "capability-pack",
+          skill_level: "expert",
+          retrieval_sources: "https://example.com/skill",
+        }),
+        expectedErrors: ["capability-pack skills require verified_at"],
+      },
+      {
         name: "skills capability pack metadata",
         draft: draftFromFields({
           category: "skills",
@@ -438,7 +449,7 @@ describe("non-UI branch matrix", () => {
           "Forbidden counters detected",
           "Invalid skill_level: beginner",
           "Invalid verification_status",
-          "capability-pack skills require verified_at",
+          "verified_at must use YYYY-MM-DD format",
           "capability-pack skills must use skill_level=expert",
           "safety_notes must include 8 items or fewer",
           "privacy_notes items must be 320 characters or fewer",
