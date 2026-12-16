@@ -1,0 +1,77 @@
+name: scheduled-entry-freshness
+
+# Checks what every listed entry depends on outside this repository: its links, the package its
+# install command runs and its remote MCP endpoints. Report only. It never edits content; findings
+# go to the job summary, an artifact and one tracking issue for a maintainer to act on.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-entry-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Check entries
+        run: node scripts/check-entry-freshness.mjs --output entry-freshness.json --markdown entry-freshness.md
+
+      - name: Summarize
+        run: cat entry-freshness.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: entry-freshness
+          path: |
+            entry-freshness.json
+            entry-freshness.md
+          retention-days: 30
+
+      - name: Update tracking issue
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: Entry freshness report
+        run: |
+          findings="$(node -e 'const r=require("./entry-freshness.json");process.stdout.write(String(r.counts.broken+r.counts.outdated))')"
+          existing="$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title --jq "map(select(.title == \"$ISSUE_TITLE\")) | .[0].number // empty")"
+          if [ "$findings" = "0" ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The latest run found nothing broken or outdated."
+            fi
+            exit 0
+          fi
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file entry-freshness.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file entry-freshness.md
+          fi
