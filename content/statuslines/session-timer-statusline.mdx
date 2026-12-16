@@ -35,7 +35,7 @@ configSnippet: |-
     }
   }
 scriptLanguage: bash
-scriptBody: "#!/usr/bin/env bash\n\n# Session Timer Statusline for Claude Code\n# Tracks session duration and productivity metrics\n\n# Read JSON from stdin\nread -r input\n\n# Extract session data\nmodel=$(echo \"$input\" | jq -r '.model // \"unknown\"' | sed 's/claude-//')\ntokens=$(echo \"$input\" | jq -r '.session.totalTokens // 0')\ncost=$(echo \"$input\" | jq -r '.session.estimatedCost // 0' | awk '{printf \"%.3f\", $0}')\nsession_start=$(echo \"$input\" | jq -r '.session.startTime // \"\"')\n\n# Calculate session duration\nif [ -n \"$session_start\" ]; then\n  start_epoch=$(date -j -f \"%Y-%m-%dT%H:%M:%S\" \"${session_start%.*}\" \"+%s\" 2>/dev/null || echo \"0\")\n  current_epoch=$(date +%s)\n  duration=$((current_epoch - start_epoch))\n  \n  # Format duration as HH:MM:SS\n  hours=$((duration / 3600))\n  minutes=$(((duration % 3600) / 60))\n  seconds=$((duration % 60))\n  formatted_time=$(printf \"%02d:%02d:%02d\" $hours $minutes $seconds)\n  \n  # Calculate tokens per minute\n  if [ $duration -gt 0 ]; then\n    tokens_per_min=$((tokens * 60 / duration))\n    \n    # Productivity rating\n    if [ $tokens_per_min -gt 500 ]; then\n      prod_color=\"\\033[32m\"  # Green - high productivity\n      prod_indicator=\"\U0001F525\"\n    elif [ $tokens_per_min -gt 200 ]; then\n      prod_color=\"\\033[33m\"  # Yellow - medium productivity\n      prod_indicator=\"⚡\"\n    else\n      prod_color=\"\\033[36m\"  # Cyan - normal\n      prod_indicator=\"\U0001F4AD\"\n    fi\n  else\n    tokens_per_min=0\n    prod_color=\"\\033[36m\"\n    prod_indicator=\"\U0001F4AD\"\n  fi\n  \n  # Calculate cost per hour\n  if [ $duration -gt 0 ]; then\n    cost_per_hour=$(echo \"$cost * 3600 / $duration\" | bc -l | awk '{printf \"%.2f\", $0}')\n  else\n    cost_per_hour=\"0.00\"\n  fi\nelse\n  formatted_time=\"00:00:00\"\n  tokens_per_min=0\n  cost_per_hour=\"0.00\"\n  prod_indicator=\"\U0001F4AD\"\nfi\n\n# Build statusline\necho -e \"\\033[35m⏱  ${formatted_time}\\033[0m │ \\033[36m${model}\\033[0m │ ${prod_color}${prod_indicator} ${tokens_per_min}/min\\033[0m │ \\033[33m\\$${cost_per_hour}/hr\\033[0m\""
+scriptBody: "#!/usr/bin/env bash\n\n# Session Timer Statusline for Claude Code\n# Tracks session duration and productivity metrics\n\n# Read JSON from stdin\nread -r input\n\n# Extract session data\nmodel=$(echo \"$input\" | jq -r '.model.display_name // \"unknown\"' | sed 's/claude-//')\ntokens=$(echo \"$input\" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')\ncost=$(echo \"$input\" | jq -r '.cost.total_cost_usd // 0' | awk '{printf \"%.3f\", $0}')\nsession_start=$(echo \"$input\" | jq -r '(.cost.total_duration_ms // \"\") | if type == \"number\" then floor else \"\" end')\n\n# Calculate session duration\nif [ -n \"$session_start\" ]; then\n  start_epoch=$(( $(date +%s) - session_start / 1000 ))\n  current_epoch=$(date +%s)\n  duration=$((current_epoch - start_epoch))\n  \n  # Format duration as HH:MM:SS\n  hours=$((duration / 3600))\n  minutes=$(((duration % 3600) / 60))\n  seconds=$((duration % 60))\n  formatted_time=$(printf \"%02d:%02d:%02d\" $hours $minutes $seconds)\n  \n  # Calculate tokens per minute\n  if [ $duration -gt 0 ]; then\n    tokens_per_min=$((tokens * 60 / duration))\n    \n    # Productivity rating\n    if [ $tokens_per_min -gt 500 ]; then\n      prod_color=\"\\033[32m\"  # Green - high productivity\n      prod_indicator=\"🔥\"\n    elif [ $tokens_per_min -gt 200 ]; then\n      prod_color=\"\\033[33m\"  # Yellow - medium productivity\n      prod_indicator=\"⚡\"\n    else\n      prod_color=\"\\033[36m\"  # Cyan - normal\n      prod_indicator=\"💭\"\n    fi\n  else\n    tokens_per_min=0\n    prod_color=\"\\033[36m\"\n    prod_indicator=\"💭\"\n  fi\n  \n  # Calculate cost per hour\n  if [ $duration -gt 0 ]; then\n    cost_per_hour=$(echo \"$cost * 3600 / $duration\" | bc -l | awk '{printf \"%.2f\", $0}')\n  else\n    cost_per_hour=\"0.00\"\n  fi\nelse\n  formatted_time=\"00:00:00\"\n  tokens_per_min=0\n  cost_per_hour=\"0.00\"\n  prod_indicator=\"💭\"\nfi\n\n# Build statusline\necho -e \"\\033[35m⏱  ${formatted_time}\\033[0m │ \\033[36m${model}\\033[0m │ ${prod_color}${prod_indicator} ${tokens_per_min}/min\\033[0m │ \\033[33m\\$${cost_per_hour}/hr\\033[0m\""
 prerequisites:
   - Claude Code CLI installed and configured
   - >-
@@ -138,9 +138,9 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // .session.estimatedCost // 0')
-session_start=$(echo "$input" | jq -r '.session.startTime // ""')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
+cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
+session_start=$(echo "$input" | jq -r '(.cost.total_duration_ms // "") | if type == "number" then floor else "" end')
 
 # Detect OS for date command
 if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -153,14 +153,12 @@ fi
 
 # Calculate session duration
 if [ -n "$session_start" ]; then
-  start_clean=$(echo "$session_start" | sed 's/\.\{0,1\}[0-9]\{0,3\}Z\{0,1\}$//' | sed 's/T/ /')
-
   if [[ "$OSTYPE" == "darwin"* ]]; then
-    start_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$start_clean" "+%s" 2>/dev/null || echo "0")
-    start_formatted=$(date -j -f "%Y-%m-%d %H:%M:%S" "$start_clean" "+%H:%M" 2>/dev/null || echo "")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
+    start_formatted=$(date -r "$start_epoch" "+%H:%M" 2>/dev/null || echo "")
   else
-    start_epoch=$(date -d "$start_clean" "+%s" 2>/dev/null || echo "0")
-    start_formatted=$(date -d "$start_clean" "+%H:%M" 2>/dev/null || echo "")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
+    start_formatted=$(date -d "@$start_epoch" "+%H:%M" 2>/dev/null || echo "")
   fi
 
   current_epoch=$(date +%s 2>/dev/null || echo "0")
@@ -244,9 +242,9 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // .session.estimatedCost // 0')
-session_start=$(echo "$input" | jq -r '.session.startTime // ""')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
+cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
+session_start=$(echo "$input" | jq -r '(.cost.total_duration_ms // "") | if type == "number" then floor else "" end')
 
 # Pomodoro interval (25 minutes = 1500 seconds)
 POMODORO_INTERVAL=${POMODORO_INTERVAL:-1500}
@@ -260,12 +258,10 @@ fi
 
 # Calculate session duration
 if [ -n "$session_start" ]; then
-  start_clean=$(echo "$session_start" | sed 's/\.\{0,1\}[0-9]\{0,3\}Z\{0,1\}$//' | sed 's/T/ /')
-
   if [[ "$OSTYPE" == "darwin"* ]]; then
-    start_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$start_clean" "+%s" 2>/dev/null || echo "0")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
   else
-    start_epoch=$(date -d "$start_clean" "+%s" 2>/dev/null || echo "0")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
   fi
 
   current_epoch=$(date +%s 2>/dev/null || echo "0")
@@ -448,9 +444,9 @@ export LC_NUMERIC=C
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"' | sed 's/claude-//')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // .session.estimatedCost // 0')
-session_start=$(echo "$input" | jq -r '.session.startTime // ""')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
+cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
+session_start=$(echo "$input" | jq -r '(.cost.total_duration_ms // "") | if type == "number" then floor else "" end')
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
   DATE_CMD="date -j"
@@ -459,12 +455,10 @@ else
 fi
 
 if [ -n "$session_start" ]; then
-  start_clean=$(echo "$session_start" | sed 's/\.\{0,1\}[0-9]\{0,3\}Z\{0,1\}$//' | sed 's/T/ /')
-
   if [[ "$OSTYPE" == "darwin"* ]]; then
-    start_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$start_clean" "+%s" 2>/dev/null || echo "0")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
   else
-    start_epoch=$(date -d "$start_clean" "+%s" 2>/dev/null || echo "0")
+    start_epoch=$(( $(date +%s) - session_start / 1000 ))
   fi
 
   current_epoch=$(date +%s 2>/dev/null || echo "0")
@@ -540,18 +534,18 @@ fi
 echo "Session Timer Statusline installed successfully!"
 echo "Note: Ensure LC_NUMERIC=C is set for correct decimal formatting"
 echo "Note: Script detects OS automatically (macOS uses 'date -j', Linux uses 'date -d')"
-echo "Test timer: Verify session.startTime is provided by Claude Code in JSON input"
+echo "Test timer: Verify cost.total_duration_ms is present in the JSON input"
 ```
 
 ## Troubleshooting
 
 ### Timer showing 00:00:00 or not incrementing
 
-Ensure Claude Code is providing session.startTime in JSON. Check with: echo '$input' | jq '.session.startTime'. May require Claude Code update. Verify date command works: macOS (date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-01 12:00:00' '+%s'), Linux (date -d '2024-01-01 12:00:00' '+%s'). Test timestamp parsing: start_clean=$(echo '$session_start' | sed 's/\.\{0,1\}[0-9]\{0,3\}Z\{0,1\}$//' | sed 's/T/ /'). Check epoch calculation: current_epoch=$(date +%s) (should return current Unix timestamp).
+Session time comes from cost.total_duration_ms. Check it with: echo "$input" | jq '.cost.total_duration_ms'. It counts wall-clock milliseconds while the session runs and accumulates across resumes, so no date parsing is needed.
 
 ### date command error: illegal time format
 
-macOS uses 'date -j -f', Linux uses 'date -d'. Script detects OS automatically using OSTYPE. For macOS: date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-01 12:00:00' '+%s'. For Linux: date -d '2024-01-01 12:00:00' '+%s'. Verify OS detection: echo $OSTYPE (should be 'darwin*' for macOS, 'linux-gnu*' for Linux). Check timestamp format: session.startTime should be ISO 8601 (e.g., '2024-01-01T12:00:00' or '2024-01-01T12:00:00.123Z'). Script cleans timestamp: removes milliseconds and 'Z' suffix, replaces 'T' with space.
+The script only uses date to print the session start time. macOS uses date -r <epoch> and Linux uses date -d @<epoch>. Verify OS detection: echo $OSTYPE (should be 'darwin*' for macOS, 'linux-gnu*' for Linux).
 
 ### bc: command not found
 
@@ -563,7 +557,7 @@ This is normal at session start. Metric stabilizes after 2-3 minutes of usage. V
 
 ### Cost per hour showing 0.00 or incorrect value
 
-Check cost value: echo '$input' | jq '.cost.total_cost_usd' (should return decimal like 0.05). If zero, check alternative field: echo '$input' | jq '.session.estimatedCost'. Verify duration is greater than 0: echo $duration (should be > 0). Check calculation: cost*per_hour = cost * 3600 / duration. Test with bc: echo 'scale=2; 0.05 \_ 3600 / 1800' | bc -l (should return 0.10). Test with awk: awk 'BEGIN {printf "%.2f", 0.05 \* 3600 / 1800}' (should return 0.10). If both fail, check that bc or awk is installed.
+Check cost value: echo '$input' | jq '.cost.total_cost_usd' (should return decimal like 0.05). Verify duration is greater than 0: echo $duration (should be > 0). Check calculation: cost*per_hour = cost * 3600 / duration. Test with bc: echo 'scale=2; 0.05 \_ 3600 / 1800' | bc -l (should return 0.10). Test with awk: awk 'BEGIN {printf "%.2f", 0.05 \* 3600 / 1800}' (should return 0.10). If both fail, check that bc or awk is installed.
 
 ### Productivity indicators not changing colors
 
@@ -571,7 +565,7 @@ Verify tokens_per_min calculation: echo $tokens_per_min (should be number). Chec
 
 ### Negative duration or timer counting backwards
 
-Check epoch calculation: start_epoch and current_epoch should be valid Unix timestamps. Verify: date +%s (should return current timestamp). Check timestamp parsing: start_clean should be valid date string. Test: if [["$OSTYPE" == "darwin"*]]; then date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-01 12:00:00' '+%s'; else date -d '2024-01-01 12:00:00' '+%s'; fi. Script has protection: if [ $duration -lt 0 ]; then duration=0; fi. If still negative, check system clock: date (should show correct time). Verify session.startTime is not in future: Compare with current time.
+Duration is read from cost.total_duration_ms, so it cannot run backwards within a session. The script still clamps negative values to 0. If the timer looks wrong, check the field: echo "$input" | jq '.cost.total_duration_ms'.
 
 ### Model name showing as 'unknown' or incorrect
 

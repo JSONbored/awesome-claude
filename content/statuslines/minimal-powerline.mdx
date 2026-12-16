@@ -56,11 +56,11 @@ scriptBody: >-
 
   # Extract values using jq
 
-  model=$(echo "$input" | jq -r '.model // "unknown"')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
 
-  dir=$(echo "$input" | jq -r '.workspace.path // "~"' | sed "s|$HOME|~|")
+  dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
 
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 
   # Powerline separators
@@ -184,7 +184,7 @@ input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 if [ "$tokens" -gt 1000 ]; then
   tokens_formatted=$(printf "%'d" $tokens 2>/dev/null || echo $tokens)
@@ -244,7 +244,7 @@ input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 if [ "$tokens" -gt 1000 ]; then
   tokens_formatted=$(printf "%'d" $tokens 2>/dev/null || echo $tokens)
@@ -317,7 +317,7 @@ read -r input
 
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "unknown"' | sed 's/claude-//')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.cost.total_tokens // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
 if [ "$tokens" -gt 1000 ]; then
   tokens_formatted=$(printf "%'d" $tokens 2>/dev/null || echo $tokens)
@@ -387,4 +387,4 @@ Verify HOME environment variable: echo $HOME. Check sed replacement: echo '/User
 
 ### Token count not displaying or showing 0
 
-Check JSON input structure: echo '$input' | jq .. Verify cost.total_tokens exists: echo '$input' | jq .cost.total_tokens. Check alternative field: echo '$input' | jq .session.totalTokens. Verify jq is installed: which jq. Test with sample JSON: echo '{"cost":{"total_tokens":1234}}' | jq -r '.cost.total_tokens // 0' (should return 1234). Check thousands separator: printf '%'d 1234 (should return 1,234 on systems with locale support).
+Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.

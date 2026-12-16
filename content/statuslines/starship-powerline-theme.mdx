@@ -49,12 +49,12 @@ scriptBody: >-
 
   # Extract data
 
-  model=$(echo "$input" | jq -r '.model // "unknown"' | sed 's/claude-//' | sed
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"' | sed 's/claude-//' | sed
   's/sonnet/snnt/' | sed 's/-4-5//')
 
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 
-  workdir=$(echo "$input" | jq -r '.workspace.path // "."')
+  workdir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "."')
 
 
   # Git info
@@ -188,8 +188,8 @@ Extended version showing cost alongside tokens and git status
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"' | sed 's/claude-//' | sed 's/sonnet/snnt/' | sed 's/-4-5//' | sed 's/-4//' | sed 's/opus/ops/' | sed 's/haiku/hk/')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // .session.estimatedCost // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
+cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // .cwd // "."')
 
 # Git info
@@ -282,7 +282,7 @@ elif [[ "$model" == *"gemini"* ]]; then
   model=$GEMINI_ABBR
 fi
 
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // .cwd // "."')
 
 # Git info
@@ -418,7 +418,7 @@ cat > .claude/statuslines/starship-powerline-theme.sh << 'SCRIPT_EOF'
 read -r input
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"' | sed 's/claude-//' | sed 's/sonnet/snnt/' | sed 's/-4-5//' | sed 's/-4//' | sed 's/opus/ops/' | sed 's/haiku/hk/')
-tokens=$(echo "$input" | jq -r '.cost.total_lines_added // .session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 workdir=$(echo "$input" | jq -r '.workspace.current_dir // .workspace.project_dir // .cwd // "."')
 
 if [ -n "$workdir" ] && [ "$workdir" != "." ]; then
@@ -505,7 +505,7 @@ Modify sed patterns to preserve model info. Script shortens 'claude-sonnet-4-5' 
 
 ### Token count always showing 0k or incorrect value
 
-Check token extraction: echo '$input' | jq '.cost.total_lines_added' (should return number). Try alternative: echo '$input' | jq '.session.totalTokens'. Verify calculation: token_k=$((tokens / 1000)) (should calculate thousands). Test with sample: tokens=12345; echo $((tokens / 1000)) (should return 12). Check if tokens is zero: echo $tokens (should be > 0). Verify JSON structure: echo '$input' | jq .cost (should show cost object with total_lines_added). If still 0k, JSON structure may have changed - update jq extraction path.
+Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.
 
 ### Colors not displaying or showing wrong colors
 

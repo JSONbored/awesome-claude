@@ -566,6 +566,18 @@ export function remoteServersWithoutType(snippet) {
     .map(([name]) => name);
 }
 
+// Fields older statusline scripts read from stdin that Claude Code never sent.
+// The documented payload is at https://code.claude.com/docs/en/statusline
+const UNSENT_STATUSLINE_FIELDS =
+  /\.(?:session\.(?:startTime|totalTokens|estimatedCost|promptTokens|completionTokens)|cost\.(?:total_tokens|input_tokens|output_tokens|cache_read_input_tokens|cache_creation_input_tokens)|workspace\.path|system\.memoryUsage)\b/g;
+
+/** Stdin paths in a statusline script that Claude Code does not provide. */
+export function unsentStatuslineFields(script) {
+  return [
+    ...new Set(String(script ?? "").match(UNSENT_STATUSLINE_FIELDS) ?? []),
+  ];
+}
+
 const FIRST_CODE_BLOCK_INSTALL_CATEGORIES = new Set([
   "mcp",
   "skills",
@@ -853,6 +865,14 @@ export function validateEntry(category, data, inferred = {}) {
     for (const name of remoteServersWithoutType(merged.configSnippet)) {
       semanticErrors.push(
         `configSnippet server "${name}" has a url but no type; add "type": "http" or "sse"`,
+      );
+    }
+  }
+
+  if (category === "statuslines") {
+    for (const field of unsentStatuslineFields(merged.scriptBody)) {
+      semanticErrors.push(
+        `scriptBody reads ${field}, which Claude Code does not send to statuslines`,
       );
     }
   }

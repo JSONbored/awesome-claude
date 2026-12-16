@@ -45,9 +45,9 @@ scriptBody: |-
   read -r input
 
   # Extract values
-  model=$(echo "$input" | jq -r '.model // "unknown"')
-  dir=$(echo "$input" | jq -r '.workspace.path // "~"' | sed "s|$HOME|~|")
-  tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+  model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
+  dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "~"' | sed "s|$HOME|~|")
+  tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
   git_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 
   # Catppuccin Mocha Palette (256-color approximations)
@@ -205,7 +205,7 @@ input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
 git_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 
@@ -271,7 +271,7 @@ input=$(cat)
 
 model=$(echo "$input" | jq -r '.model.id // .model.display_name // "unknown"')
 dir=$(echo "$input" | jq -r '.workspace.current_dir // "~"' | sed "s|$HOME|~|")
-tokens=$(echo "$input" | jq -r '.session.totalTokens // 0')
+tokens=$(echo "$input" | jq -r '(.context_window.total_input_tokens // 0) + (.context_window.total_output_tokens // 0)')
 git_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 
 # Catppuccin Mocha colors
@@ -394,7 +394,7 @@ Verify JSON structure: echo '$input' | jq '.model, .workspace'. Check field name
 
 ### Token count always showing 0
 
-Check token field exists: echo '$input' | jq '.session.totalTokens, .cost.total_tokens'. Verify field name matches: session.totalTokens or cost.total_tokens. Test extraction: echo '$input' | jq -r '.session.totalTokens // .cost.total_tokens // 0'. Check Claude Code version supports token tracking.
+Print what the script reads: echo "$input" | jq '.context_window'. Token counts come from context_window.total_input_tokens and context_window.total_output_tokens. They describe the current context window and are null until the first API response.
 
 ### Statusline output showing raw ANSI codes instead of colors
 
