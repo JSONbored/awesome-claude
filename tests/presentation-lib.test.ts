@@ -354,6 +354,35 @@ describe("getCopyText", () => {
         entry({ category: "rules", copySnippet: "Rule copy", body: "" }),
       ),
     ).toBe("Rule copy");
+    // The snippet is the rule; the body is the page about it.
+    expect(
+      getCopyText(
+        entry({
+          category: "rules",
+          copySnippet: "You review diffs.\n",
+          body: "Use this rule when reviewing.\n\n## Sources\n\n- a",
+        }),
+      ),
+    ).toBe("You review diffs.");
+    // A snippet inherited from the whole body drops the editorial sections.
+    expect(
+      getCopyText(
+        entry({
+          category: "rules",
+          copySnippet: "Keep diffs small.\n\n## Sources\n\n- a",
+          body: "Keep diffs small.\n\n## Sources\n\n- a",
+        }),
+      ),
+    ).toBe("Keep diffs small.");
+    expect(
+      getCopyText(
+        entry({
+          category: "rules",
+          copySnippet: "## Sources\n\n- a",
+          body: "## Sources\n\n- a",
+        }),
+      ),
+    ).toBe("## Sources\n\n- a");
     expect(
       getCopyText(
         entry({

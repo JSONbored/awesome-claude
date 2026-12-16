@@ -1753,6 +1753,8 @@ function fullCopyLabel(entry: Entry) {
     return `Subagent file: save as .claude/agents/${entry.slug}.md`;
   if (isFile && entry.category === "commands")
     return `Command file: save as ${commandFilePath(entry)}`;
+  if (entry.category === "rules" && entry.fullCopy)
+    return `Rule: save as .claude/rules/${entry.slug}.md, or paste into CLAUDE.md or AGENTS.md`;
   return "Full copyable content";
 }
 
