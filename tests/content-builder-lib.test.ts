@@ -211,7 +211,8 @@ describe("platform compatibility", () => {
     });
     expect(platforms[4]).toMatchObject({
       platform: "Cursor",
-      supportLevel: "adapter",
+      supportLevel: "native-skill",
+      installPath: ".cursor/skills/<skill-name>/SKILL.md",
       adapterPath: "/data/skill-adapters/cursor/demo.mdc",
     });
   });

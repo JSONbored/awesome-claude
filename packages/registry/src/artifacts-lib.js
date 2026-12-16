@@ -413,7 +413,8 @@ export function buildSkillPlatformCompatibility(entry) {
     {
       platform: "Windsurf",
       supportLevel: "native-skill",
-      installPath: ".windsurf/skills/<skill-name>/SKILL.md",
+      installPath:
+        ".devin/skills/<skill-name>/SKILL.md, .agents/skills/<skill-name>/SKILL.md or the legacy .windsurf/skills/<skill-name>/SKILL.md",
       verifiedAt,
     },
     {
@@ -425,8 +426,8 @@ export function buildSkillPlatformCompatibility(entry) {
     },
     {
       platform: "Cursor",
-      supportLevel: "adapter",
-      installPath: ".cursor/rules/<skill-name>.mdc",
+      supportLevel: "native-skill",
+      installPath: ".cursor/skills/<skill-name>/SKILL.md",
       adapterPath: dataUrl("skill-adapters", "cursor", `${entry.slug}.mdc`),
       verifiedAt,
     },
@@ -526,7 +527,7 @@ function normalizedIsoTimestamp(value) {
 export function buildEntryTrustSignals(entry) {
   const platformCompatibility = buildSkillPlatformCompatibility(entry);
   const adapterGenerated = platformCompatibility.some(
-    (item) => item.supportLevel === "adapter" && item.adapterPath,
+    (item) => item.adapterPath,
   );
   const packageChecksum =
     entry.downloadSha256 || entry.skillPackage?.sha256 || "";

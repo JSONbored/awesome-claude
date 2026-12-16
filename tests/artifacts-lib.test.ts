@@ -466,8 +466,8 @@ describe("buildSkillPlatformCompatibility", () => {
       (item) => item.platform === "Cursor",
     );
     expect(cursor).toMatchObject({
-      supportLevel: "adapter",
-      installPath: ".cursor/rules/<skill-name>.mdc",
+      supportLevel: "native-skill",
+      installPath: ".cursor/skills/<skill-name>/SKILL.md",
       adapterPath: dataUrl("skill-adapters", "cursor", "lint-helper.mdc"),
     });
   });

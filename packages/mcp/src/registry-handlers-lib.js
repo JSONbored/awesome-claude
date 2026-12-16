@@ -432,7 +432,7 @@ export function buildPlatformAdapterUnavailableResponse(platform, slug) {
     slug,
     adapterAvailable: false,
     message:
-      "Native Agent Skill platforms use the SKILL.md package directly; generated adapters are currently provided for Cursor rules.",
+      "Agent Skill platforms use the SKILL.md package directly. A generated rule adapter is published for Cursor versions without skill support.",
   };
 }
 

@@ -328,6 +328,7 @@ describe("install metadata defaults", () => {
     const page = buildPlatformPage(findPlatformPageDefinition("windsurf")!, [
       skill({ slug: "wind", title: "Wind" }),
     ]);
+    expect(page.items[0]?.installPath).toContain(".devin/skills");
     expect(page.items[0]?.installPath).toContain(".windsurf/skills");
   });
 
@@ -343,7 +344,10 @@ describe("install metadata defaults", () => {
       findPlatformPageDefinition("cursor-rules")!,
       [skill({ slug: "cursor-default", title: "Cursor Default" })],
     );
-    expect(page.items[0]?.supportLevel).toBe("adapter");
+    expect(page.items[0]?.supportLevel).toBe("native-skill");
+    expect(page.items[0]?.installPath).toBe(
+      ".cursor/skills/<skill-name>/SKILL.md",
+    );
     expect(page.items[0]?.adapterPath).toContain("skill-adapters/cursor");
   });
 

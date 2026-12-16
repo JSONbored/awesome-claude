@@ -12,7 +12,7 @@ const PLATFORM_TAGLINES: Record<Platform, string> = {
   "claude-code": "Claude Code resources and compatible workflows",
   "claude-desktop": "MCP servers and desktop-compatible setup paths",
   codex: "Codex-compatible prompts, commands, MCP, and workflows",
-  cursor: "Cursor-compatible rules, adapters, and MCP resources",
+  cursor: "Cursor-compatible skills, rules, and MCP resources",
   windsurf: "Windsurf-compatible rules and manual-context workflows",
   gemini: "Gemini-compatible prompts and manual-context resources",
   vscode: "VS Code-compatible tools and extensions",
