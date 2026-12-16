@@ -12,6 +12,11 @@ import {
   getDistributionBadges,
   getEntryAccessSummary,
 } from "../packages/registry/src/presentation-lib.js";
+import {
+  agentPrompt,
+  buildSubagentFile,
+  reusableBody,
+} from "../packages/registry/src/presentation-lib.js";
 
 function entry(overrides: Record<string, unknown> = {}) {
   return {
@@ -329,8 +334,19 @@ describe("getPreviewLine", () => {
 describe("getCopyText", () => {
   it("copies agents, rules, and guides from body or snippets", () => {
     expect(getCopyText(entry({ category: "agents", body: "Agent body" }))).toBe(
-      "Agent body",
+      '---\nname: demo\ndescription: "A demo entry"\n---\n\nAgent body',
     );
+    expect(
+      getCopyText(entry({ category: "agents", slug: "", body: "Agent body" })),
+    ).toBe("Agent body");
+    expect(
+      getCopyText(
+        entry({
+          category: "rules",
+          body: "Lead in.\n\n## Purpose\n\nKeep diffs small.\n\n## Sources\n\n- https://example.com",
+        }),
+      ),
+    ).toBe("Lead in.\n\n## Purpose\n\nKeep diffs small.");
     expect(
       getCopyText(
         entry({ category: "rules", copySnippet: "Rule copy", body: "" }),
@@ -662,5 +678,108 @@ describe("public wrapper re-exports", () => {
     expect(wrapper.getDistributionBadges).toBe(getDistributionBadges);
     expect(wrapper.getEntryAccessSummary).toBe(getEntryAccessSummary);
     expect(wrapper.compactCount).toBe(compactCount);
+  });
+});
+
+describe("subagent files", () => {
+  const editorial = [
+    "## Content",
+    "",
+    "About this listing.",
+    "",
+    "## Agent Prompt",
+    "",
+    "You are a careful reviewer.",
+    "",
+    "```md",
+    "## Not a section",
+    "```",
+    "",
+    "## Duplicate Check",
+    "",
+    "No overlap found.",
+  ].join("\n");
+
+  it("uses the Agent Prompt section when the entry has one", () => {
+    expect(agentPrompt({ body: editorial })).toBe(
+      "You are a careful reviewer.\n\n```md\n## Not a section\n```",
+    );
+    expect(agentPrompt({ body: "" })).toBe("");
+    expect(agentPrompt(undefined)).toBe("");
+  });
+
+  it("drops only the sections that describe the listing", () => {
+    expect(
+      reusableBody(
+        "## Role\n\nReview.\n\n## Scope Note\n\nx\n\n## Output\n\nA list.\n\n## Editorial Disclosure\n\ny",
+      ),
+    ).toBe("## Role\n\nReview.\n\n## Output\n\nA list.");
+    expect(reusableBody("## Sources\n\n- a")).toBe("");
+  });
+
+  it("builds a file with the required frontmatter", () => {
+    expect(
+      buildSubagentFile({
+        slug: "careful-reviewer",
+        cardDescription: 'Reviews "risky"\n  diffs: carefully',
+        body: editorial,
+      }),
+    ).toBe(
+      [
+        "---",
+        "name: careful-reviewer",
+        'description: "Reviews \\"risky\\" diffs: carefully"',
+        "---",
+        "",
+        "You are a careful reviewer.",
+        "",
+        "```md",
+        "## Not a section",
+        "```",
+      ].join("\n"),
+    );
+    expect(
+      buildSubagentFile({ slug: "x", title: "X Agent", body: "Prompt" }),
+    ).toContain('description: "X Agent"');
+    expect(buildSubagentFile({ slug: "x", body: "## Sources\n\n- a" })).toBe(
+      "",
+    );
+    expect(buildSubagentFile({ body: "Prompt" })).toBe("");
+  });
+
+  it("prefers the file an entry already publishes for .claude/agents", () => {
+    const file =
+      "---\nname: repo-helper\ndescription: Use for repo work.\ntools: Read\n---\n\nYou help.";
+    const body = [
+      "## Agent Definition",
+      "",
+      "Create this file as `.claude/agents/repo-helper.md`:",
+      "",
+      "````markdown",
+      file,
+      "````",
+      "",
+      "## Use Cases",
+      "",
+      "- Reviews",
+    ].join("\n");
+    expect(buildSubagentFile({ slug: "repo-helper-agent", body })).toBe(file);
+  });
+
+  it("ignores frontmatter examples for other file types", () => {
+    const body = [
+      "You orchestrate commands.",
+      "",
+      "Save a skill at `.claude/skills/draft/SKILL.md`:",
+      "",
+      "```markdown",
+      "---\nname: draft\ndescription: Draft an issue.\n---\n\nDraft it.",
+      "```",
+    ].join("\n");
+    expect(
+      buildSubagentFile({ slug: "orchestrator", description: "D", body }),
+    ).toMatch(
+      /^---\nname: orchestrator\ndescription: "D"\n---\n\nYou orchestrate/,
+    );
   });
 });

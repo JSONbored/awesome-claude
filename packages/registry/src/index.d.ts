@@ -929,6 +929,9 @@ export function extractConfigCommand(value?: string | null): string;
 export function buildCollectionSequence(entry: Partial<DirectoryEntry>): string;
 export function getPreviewLine(entry: Partial<DirectoryEntry>): string;
 export function getCopyText(entry: Partial<DirectoryEntry>): string;
+export function agentPrompt(entry?: Partial<DirectoryEntry>): string;
+export function buildSubagentFile(entry?: Partial<DirectoryEntry>): string;
+export function reusableBody(body?: string): string;
 export function getDistributionBadges(
   entry: Partial<DirectoryEntry>,
 ): DistributionBadge[];

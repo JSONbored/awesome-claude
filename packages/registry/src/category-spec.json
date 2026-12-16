@@ -75,14 +75,14 @@
       "label": "Agents",
       "description": "Specialized Claude agents and expert roles.",
       "seoDescription": "Browse specialized Claude agents, expert role prompts, and reusable AI operator profiles with source links, usage notes, and review-ready metadata.",
-      "usageHint": "Copy the full prompt into a Claude agent definition and adapt it to your workflow.",
+      "usageHint": "Copy the subagent file, save it under .claude/agents/, and adapt it to your workflow.",
       "template": "",
       "contentRequired": ["title", "slug", "description", "cardDescription"],
       "contentRecommended": ["usageSnippet", "copySnippet"],
       "submissionRequired": ["full_copyable_content"],
       "quickstart": [
         "Open the full asset and review the role boundaries.",
-        "Copy the complete prompt into your Claude agent definition.",
+        "Save the copied file as .claude/agents/<name>.md. Its frontmatter carries the name and description Claude Code needs.",
         "Test on a small task before using it in regular work."
       ]
     },

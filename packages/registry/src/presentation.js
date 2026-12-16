@@ -15,6 +15,9 @@ export {
   getPreviewLine,
   appendLabeledBlock,
   getCopyText,
+  agentPrompt,
+  buildSubagentFile,
+  reusableBody,
   getDistributionBadges,
   getEntryAccessSummary,
 } from "./presentation-lib.js";
