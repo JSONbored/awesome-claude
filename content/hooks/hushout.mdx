@@ -43,7 +43,6 @@ configSnippet: |-
   {
     "env": {
       "HUSHOUT_PROMPT_SCAN": "block",
-      "HUSHOUT_WRAP_SECRET_COMMANDS": "0",
       "HUSHOUT_FAIL_OPEN": "0"
     }
   }
@@ -59,10 +58,11 @@ prerequisites:
   - "Claude Code with hooks enabled."
   - "Node.js 22 or newer. hushout has no runtime dependencies."
 safetyNotes:
-  - "Rewrites the output of successful tool calls (Bash, Read, Grep, MCP, subagents) before Claude sees it. Output of failed tool calls can't be replaced by a hook, so hushout only warns there; an opt-in mode covers failing Bash commands that read secret sources."
+  - "Rewrites the output of successful tool calls (Bash, Read, Grep, MCP, subagents) before Claude sees it. Output of failed tool calls can't be replaced by a hook, so hushout only warns there."
   - "Blocks a prompt that contains a recognised secret or @-attaches a secret file; the prompt is never sent to the model."
   - "Asks before Write or Edit adds [REDACTED:...] markers to a file, so a rewrite of .env can't replace your real values with markers. The hooks never edit the files they protect. The CLI command `hushout install` does edit your Claude Code settings file, after saving a one-time backup."
-  - "If an error is caught inside the redactor, the tool output is withheld from the model. This does not cover the hook itself being stopped: if it times out, the original output can still reach the model and the transcript. Reduces exposure rather than guaranteeing it: secrets in unknown formats or transformed (base64, split) can still get through."
+  - "If an error is caught inside the redactor, the tool output is withheld from the model. This does not cover the hook itself being stopped: if it times out, the original output can still reach the model and the transcript."
+  - "Reduces exposure rather than guaranteeing it: secrets in unknown formats or transformed (base64, split) can still get through."
 privacyNotes:
   - "Runs entirely on your machine and makes no network calls; no telemetry."
   - "Reads local .env* files, ~/.npmrc, ~/.pypirc and secret-named environment variables only to learn exact values, keeps them in memory for one hook call, and never writes or logs them."
@@ -119,7 +119,7 @@ hushout doctor
 
 ## Limitations
 
-- Output of failed tool calls isn't redacted by default; an experimental option covers failing Bash commands that read secret sources.
+- Output of failed tool calls isn't redacted: a hook can't replace it, so hushout only warns Claude.
 - Secrets in unknown formats that aren't in `.env` or the environment, or that are transformed (base64, split across lines), are missed.
 - If the hook times out or can't start, Claude Code uses the original output, so it can reach the model and the transcript.
 - WebFetch can send a page's content to a model before the hook receives the result, so secrets on a fetched page aren't protected from that step.
