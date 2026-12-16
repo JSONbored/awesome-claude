@@ -905,6 +905,7 @@ function frontmatterFields(data = {}, category = "") {
     install_command: normalizeText(data.installCommand),
     usage_snippet: normalizeText(data.usageSnippet),
     full_copyable_content: normalizeText(data.copySnippet),
+    config_snippet: normalizeText(data.configSnippet),
     pricing_model: normalizeText(data.pricingModel),
     disclosure: normalizeText(data.disclosure),
     application_category: normalizeText(data.applicationCategory),
@@ -1139,6 +1140,74 @@ function addGeneratedArtifactSignals(report, files, sourceType) {
   }
 }
 
+// Keep in sync with packages/registry/src/submission-evidence-lib.js. This
+// script runs alone from a temporary directory, so it cannot import that file.
+const RUNNER_PATTERN =
+  /(?:^|[\s"'`[,(])(npx|uvx)\s+((?:(?:-y|--yes|-q|--quiet|--)\s+)*)([^\s"'`,)]+)/g;
+const NPM_SPEC_PATTERN =
+  /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*(?:@(.+))?$/i;
+const PYPI_SPEC_PATTERN =
+  /^[a-z0-9][a-z0-9._-]*(?:\[[^\]]*\])?(?:(?:==|@)(.+))?$/i;
+const EXACT_VERSION_PATTERN = /^\d+(?:\.\d+)*(?:[-+.][0-9a-z.-]+)?$/i;
+
+function installTextOf(fields = {}) {
+  const copy = fields.full_copyable_content;
+  const copyIsInstall = /^\s*(?:\{|(?:claude|npx|uvx|codex|gemini)\s)/.test(
+    String(copy ?? ""),
+  );
+  return [
+    fields.install_command,
+    fields.config_snippet,
+    copyIsInstall ? copy : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function unpinnedPackageRuns(installText) {
+  const flat = String(installText ?? "")
+    .replace(/"args"\s*:/g, " ")
+    .replace(/\[\s*(?=")|(?<=")\s*\]/g, " ")
+    .replace(/["'`,]/g, " ");
+  const names = [];
+  for (const match of flat.matchAll(RUNNER_PATTERN)) {
+    const [, runner, , spec] = match;
+    if (spec.startsWith("-") || /[:/\\]/.test(spec.replace(/^@[^/]+\//, "")))
+      continue;
+    const parsed = spec.match(
+      runner === "npx" ? NPM_SPEC_PATTERN : PYPI_SPEC_PATTERN,
+    );
+    if (!parsed) continue;
+    const version = parsed[runner === "npx" ? 2 : 1] ?? "";
+    if (EXACT_VERSION_PATTERN.test(version)) continue;
+    const name = version
+      ? spec.slice(0, spec.length - version.length).replace(/(?:==|@)$/, "")
+      : spec;
+    const bare = name.replace(/\[.*\]$/, "");
+    if (!names.includes(bare)) names.push(bare);
+  }
+  return names;
+}
+
+function githubOwnerOf(value) {
+  try {
+    const url = new URL(String(value ?? "").trim());
+    if (url.hostname.toLowerCase().replace(/^www\./, "") !== "github.com")
+      return "";
+    return (url.pathname.split("/").filter(Boolean)[0] ?? "").toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function isSelfSubmission(login, urls = []) {
+  const submitter = String(login ?? "")
+    .trim()
+    .toLowerCase();
+  if (!submitter) return false;
+  return urls.some((url) => githubOwnerOf(url) === submitter);
+}
+
 function addContentRiskSignals(report, fields, content) {
   const text = [
     fields.github_url,
@@ -1169,6 +1238,33 @@ function addContentRiskSignals(report, fields, content) {
     fields.download_url,
     fields.affiliate_url,
   ].filter(Boolean);
+
+  const unpinnedPackages = unpinnedPackageRuns(installTextOf(fields));
+  if (unpinnedPackages.length) {
+    addFlag(
+      report,
+      "low",
+      "unpinned_package_install",
+      "Install runs a package with no exact version, so readers get whatever is published that day",
+      unpinnedPackages.join(", "),
+    );
+  }
+
+  if (
+    !normalizeText(fields.disclosure) &&
+    isSelfSubmission(report.pullRequest?.user?.login, [
+      fields.github_url,
+      fields.source_url,
+    ])
+  ) {
+    addFlag(
+      report,
+      "low",
+      "self_submission_without_disclosure",
+      "Submitter owns the listed project and the entry states no relationship",
+      "Ask for the relationship in disclosure and for an observed result.",
+    );
+  }
 
   // A direct homepage can still lead to referral links in the tool's output.
   // Flag concrete claims for a human to check, never auto-decline by keyword.
@@ -1785,6 +1881,13 @@ function writeOutput(outputPath, report, failures) {
   );
 }
 
+// Contributor-controlled text, shown as inline code in the job summary.
+function summaryCode(value) {
+  return normalizeText(value)
+    .replace(/[`\r\n]+/g, " ")
+    .slice(0, 300);
+}
+
 function writeSummary(summaryPath, report, failures) {
   if (!summaryPath) return;
   const lines = [
@@ -1799,6 +1902,18 @@ function writeSummary(summaryPath, report, failures) {
   if (failures.length) {
     lines.push("### Blockers", "");
     for (const failure of failures) lines.push(`- ${failure}`);
+    lines.push("");
+  }
+  const notes = (report.reviewFlags || []).filter(
+    (flag) => flag.severity === "low" || flag.severity === "info",
+  );
+  if (notes.length) {
+    lines.push("### For the reviewer", "");
+    for (const flag of notes) {
+      lines.push(
+        `- ${flag.summary}${flag.detail ? `: \`${summaryCode(flag.detail)}\`` : ""}`,
+      );
+    }
     lines.push("");
   }
   fs.appendFileSync(summaryPath, lines.join("\n"));

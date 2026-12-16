@@ -30,7 +30,8 @@ const looksLikeInstall = (snippet) =>
  * @param {Record<string, unknown>} [fields]
  */
 export function installTextOf(fields = {}) {
-  const copy = fields.copySnippet ?? fields.copy_snippet;
+  const copy =
+    fields.copySnippet ?? fields.copy_snippet ?? fields.full_copyable_content;
   return [
     fields.installCommand ?? fields.install_command,
     fields.configSnippet ?? fields.config_snippet,
