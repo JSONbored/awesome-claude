@@ -831,7 +831,7 @@ function ServerPreflightBlock({
       ) : result.routeSuggestion === "manual_review" ? (
         <div className="flex items-center gap-2 rounded-md border border-trust-review/40 bg-trust-review/10 px-3 py-2 text-sm text-ink">
           <ShieldAlert className="h-4 w-4 text-trust-review" /> Open a single-entry PR on GitHub
-          with your example and safety notes for maintainer review.
+          with your example and safety notes for maintainer review. No linked issue is required.
         </div>
       ) : (
         <div className="rounded-md border border-trust-blocked/40 bg-trust-blocked/10 px-3 py-2 text-sm text-ink">
@@ -947,7 +947,7 @@ function FieldRender({
       ) : (
         <input
           id={id}
-          type={field.kind === "url" ? "url" : "text"}
+          type={field.kind === "url" || field.kind === "date" ? field.kind : "text"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={field.required}

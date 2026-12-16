@@ -26,6 +26,7 @@ describe("app-shell-footer-lib", () => {
       "/claim",
       "/contributors",
       "/validators",
+      "/sponsor",
       "/advertise",
     ]);
   });

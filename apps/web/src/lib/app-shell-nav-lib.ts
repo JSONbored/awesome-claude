@@ -17,7 +17,7 @@ export const SHELL_PRIMARY_NAV: ShellNavLink[] = [
   { to: "/ecosystem", label: "Ecosystem" },
   { to: "/jobs", label: "Jobs" },
   { to: "/brief", label: "Brief" },
-  { to: "/advertise", label: "Advertise" },
+  { to: "/sponsor", label: "Sponsor" },
 ];
 
 /** Grouped mobile navigation aligned with Technical Atlas shell paths. */
@@ -63,6 +63,7 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
       { to: "/claim", label: "Claim a listing" },
       { to: "/contributors", label: "Contributors" },
       { to: "/about", label: "About HeyClaude" },
+      { to: "/sponsor", label: "Sponsor" },
       { to: "/advertise", label: "Advertise" },
     ],
   },

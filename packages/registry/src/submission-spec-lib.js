@@ -208,6 +208,13 @@ export const FIELD_LIBRARY = {
 
 export const OPTIONAL_FIELDS = [
   {
+    id: "verified_at",
+    label: "Verified date (YYYY-MM-DD)",
+    type: "text",
+    required: false,
+    placeholder: "Required for capability packs.",
+  },
+  {
     id: "download_url",
     label: "Download URL",
     type: "url",
@@ -294,6 +301,7 @@ export function buildSubmissionFieldModel(category) {
       "install_command",
       "download_url",
       "full_copyable_content",
+      "verified_at",
       "retrieval_sources",
       "tested_platforms",
     );

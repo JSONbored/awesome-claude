@@ -36,6 +36,7 @@ function renderSitemap() {
     "/jobs/post",
     "/submit",
     "/legal",
+    "/sponsor",
     "/advertise",
     "/api-docs",
     "/claim",

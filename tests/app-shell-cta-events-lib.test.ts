@@ -156,6 +156,7 @@ describe("app shell cta events lib", () => {
       to: "/changelog",
     });
     expect(appShellNavRouteDestination("/brief")).toEqual({ to: "/brief" });
+    expect(appShellNavRouteDestination("/sponsor")).toEqual({ to: "/sponsor" });
     expect(appShellNavRouteDestination("/advertise")).toEqual({
       to: "/advertise",
     });

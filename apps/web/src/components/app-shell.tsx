@@ -1,4 +1,6 @@
 import * as React from "react";
+import siteStats from "@/generated/site-stats.json";
+import { formatCompact } from "@/lib/format";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Moon, Sun, Send, Rss, Menu } from "lucide-react";
 import { GithubIcon } from "@/components/integration-marks";
@@ -124,6 +126,7 @@ export function TopBar() {
                 }
                 className={cn(
                   "relative rounded-md px-2.5 py-1.5 text-sm transition-colors duration-200 ease-out",
+                  item.to === "/sponsor" && "bg-surface-2 font-medium",
                   active ? "text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
@@ -176,13 +179,16 @@ export function TopBar() {
             href="https://github.com/jsonbored/awesome-claude"
             target="_blank"
             rel="noreferrer"
-            className="hidden h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-ink-muted hover:text-ink sm:inline-flex"
-            aria-label="GitHub"
+            className="hidden h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-xs font-medium tabular-nums text-ink-muted hover:text-ink sm:inline-flex"
+            aria-label={
+              siteStats.githubStars == null ? "GitHub" : `GitHub · ${siteStats.githubStars} stars`
+            }
             onClick={() =>
               trackEvent(appShellHeaderAnalyticsEvent(), appShellHeaderAnalyticsData("github"))
             }
           >
             <GithubIcon className="h-4 w-4" />
+            {siteStats.githubStars != null && <span>{formatCompact(siteStats.githubStars)}</span>}
           </a>
           {submitDestination ? (
             <Link

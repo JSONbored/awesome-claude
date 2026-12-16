@@ -1,5 +1,6 @@
 export const comparisonTopics = {
   mcp: [
+    { slug: "code-search-mcp-servers", label: "Code search" },
     {
       slug: "search-mcp-servers",
       label: "Web search",

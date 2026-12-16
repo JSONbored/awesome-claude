@@ -4,6 +4,21 @@ type Guidance = {
 };
 
 export const comparisonGuidance: Partial<Record<string, Guidance>> = {
+  "code-search-mcp-servers": {
+    question: "Do you have a symbol name, a call chain or just a description?",
+    advice: {
+      "serena-mcp-server":
+        "Use language servers to navigate definitions and references, then edit symbols. Check language support and file permissions before enabling edits.",
+      "code-index-mcp-server":
+        "Find files by name or search for a known string across a local project. Refresh the index after a large branch change.",
+      "jcodemunch-mcp-server":
+        "Find a symbol in a local tree-sitter index and retrieve just its source. Commercial use requires a paid license. Review the telemetry settings before indexing private code.",
+      "codegraphcontext-mcp-server":
+        "Trace who calls a function and which modules depend on it. Choose this when you need to follow several relationships through a code graph.",
+      "chunkhound-mcp-server":
+        "Search by meaning when you know what the code does but lack its name. Check where your embedding provider processes code before indexing a private repository.",
+    },
+  },
   "search-mcp-servers": {
     question: "Do you need links, page text or a cited answer?",
     advice: {
