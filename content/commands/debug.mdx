@@ -18,9 +18,9 @@ authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2025-09-16"
 documentationUrl: "https://code.claude.com/docs/en/slash-commands"
 installable: true
-installCommand: /debug
-usageSnippet: /debug
-copySnippet: /debug
+installCommand: "/debug [options] <error_or_file>"
+usageSnippet: "/debug [options] <error_or_file>"
+copySnippet: "/debug [options] <error_or_file>"
 safetyNotes:
   - "Review generated changes and commands before applying them; slash commands can ask the agent to read, write, edit, or run tools in the current project."
   - "Limit scope to the intended files and run in a trusted checkout when the command analyzes code, tests, security findings, or generated output."
@@ -51,7 +51,7 @@ hasPrerequisites: false
 hasBreakingChanges: false
 robotsIndex: true
 robotsFollow: true
-commandSyntax: /debug
+commandSyntax: "/debug [options] <error_or_file>"
 ---
 
 The `/debug` command provides intelligent debugging assistance with root cause analysis, systematic troubleshooting, performance profiling, and automated fix generation across common languages and frameworks.
@@ -100,3 +100,7 @@ The `/debug` command provides intelligent debugging assistance with root cause a
 ```
 
 For each issue it finds — missing input validation, race conditions in ID generation, unhandled async errors, case-sensitive lookups, or mutating an array while iterating — the assistant reports the location and severity, explains the root cause, and proposes a concrete fix with a prevention strategy.
+
+## Scope note
+
+Claude Code ships its own `/debug`, a bundled skill that turns on debug logging and reads the session log. A project or personal command file with the same name replaces it in local terminal sessions. To keep both, save this file under another name, such as `.claude/commands/debug-assist.md`, and run `/debug-assist`.
