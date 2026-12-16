@@ -1,3 +1,4 @@
+import { forInstallPlatform } from "./registry-platform-install-lib.js";
 import {
   buildSkillPlatformCompatibility,
   platformFeedSlug,
@@ -231,7 +232,7 @@ export async function planWorkflowToolbox(args = {}, options = {}) {
         searchReasons: item.reasons,
         toolboxReasons: toolboxFitReasons(item.entry, item),
         caveats: toolboxCaveats(item.entry),
-        install: toolboxInstall(full || item.entry),
+        install: toolboxInstall(full || item.entry, args.platform),
         nextActions: toolboxNextActions(item.entry),
       };
     }),
@@ -288,7 +289,7 @@ export async function recommendForTask(args = {}, options = {}) {
         searchReasons: item.reasons,
         why: toolboxFitReasons(item.entry, item),
         caveats: toolboxCaveats(item.entry),
-        install: toolboxInstall(full || item.entry),
+        install: toolboxInstall(full || item.entry, args.platform),
       };
     }),
   );
@@ -881,7 +882,7 @@ export async function getInstallGuidance(args = {}, options = {}) {
     : null;
 
   return buildInstallGuidanceResponse({
-    entry,
+    entry: forInstallPlatform(entry, args.platform),
     platform,
     selectedCompatibility,
     compatibility,
