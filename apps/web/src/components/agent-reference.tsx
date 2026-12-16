@@ -11,7 +11,7 @@ export function AgentReference({ entry }: { entry: Pick<Entry, "slug" | "categor
   React.useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    fetch(path, { redirect: "error", signal: controller.signal })
+    fetch(path, { redirect: "manual", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok || !response.headers.get("content-type")?.startsWith("text/plain"))
           throw Error();
@@ -40,7 +40,9 @@ export function AgentReference({ entry }: { entry: Pick<Entry, "slug" | "categor
         <ChevronDown className="ml-auto size-4 group-open:rotate-180" aria-hidden />
       </summary>
       <div className="space-y-3 border-t border-border p-4 text-sm">
-        <p className="whitespace-pre-line break-words leading-6 text-ink-muted">{prompt}</p>
+        <p className="whitespace-pre-line [overflow-wrap:anywhere] leading-6 text-ink-muted">
+          {prompt}
+        </p>
         <div className="flex flex-wrap items-center gap-3">
           <CopyButton label="Copy prompt" value={prompt} toastLabel="Prompt copied" />
           {markdown && (
