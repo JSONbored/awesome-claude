@@ -3,17 +3,17 @@ title: Block Timer Tracker - Statuslines
 slug: block-timer-tracker
 category: statuslines
 description: >-
-  Claude 5-hour conversation block tracker with visual countdown, expiration
-  warnings, and color-coded indicators to prevent unexpected session
-  terminations.
+  Claude Code statusline for the 5-hour usage window: a progress bar of how
+  much of the limit is used and a countdown to the reset, read from the
+  rate_limits fields Claude Code sends.
 cardDescription: >-
-  Claude 5-hour conversation block tracker with visual countdown, expiration
-  warnings, and color-coded indicators to prevent unexpected ses...
+  Shows how much of Claude's 5-hour usage window is used and how long until it
+  resets, with a color-coded progress bar.
 seoTitle: Block Timer Tracker - Statuslines
 seoDescription: >-
-  Claude 5-hour conversation block tracker with visual countdown, expiration
-  warnings, and color-coded indicators to prevent unexpected session
-  terminations.
+  Claude Code statusline for the 5-hour usage window: a progress bar of how
+  much of the limit is used and a countdown to the reset, read from the
+  rate_limits fields Claude Code sends.
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2025-10-23"
@@ -22,13 +22,13 @@ retrievalSources:
   - "https://code.claude.com/docs/en/statusline"
   - "https://code.claude.com/docs/en/costs"
 installable: true
-usageSnippet: "✓ Block: [████████████████░░░░] 3h 42m 15s (74%)"
+usageSnippet: "✓ 5h: [████░░░░░░░░░░░░░░░░] 23% used · resets in 3h 42m"
 copySnippet: |-
   {
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-      "refreshInterval": 1
+      "refreshInterval": 30
     }
   }
 configSnippet: |-
@@ -36,35 +36,32 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-      "refreshInterval": 1
+      "refreshInterval": 30
     }
   }
 scriptLanguage: bash
-scriptBody: "#!/usr/bin/env bash\n\n# Block Timer Tracker for Claude Code\n# Monitors Claude's 5-hour conversation block limit with countdown\n\n# Read JSON from stdin\nread -r input\n\n# Extract session start time and current timestamp\nsession_start=$(echo \"$input\" | jq -r '(.cost.total_duration_ms // \"\") | if type == \"number\" then floor else \"\" end')\ncurrent_time=$(date +%s)\n\n# Calculate elapsed time in seconds\nif [ -n \"$session_start\" ]; then\n  start_epoch=$(( $(date +%s) - session_start / 1000 ))\n  elapsed=$((current_time - start_epoch))\nelse\n  elapsed=0\nfi\n\n# 5-hour block = 18000 seconds\nBLOCK_LIMIT=18000\nremaining=$((BLOCK_LIMIT - elapsed))\n\n# Convert to hours:minutes:seconds\nhours=$((remaining / 3600))\nminutes=$(((remaining % 3600) / 60))\nseconds=$((remaining % 60))\n\n# Calculate percentage remaining\nif [ $BLOCK_LIMIT -gt 0 ]; then\n  percent=$((remaining * 100 / BLOCK_LIMIT))\nelse\n  percent=0\nfi\n\n# Color codes based on time remaining\nif [ $percent -gt 50 ]; then\n  # Green: > 2.5 hours remaining\n  COLOR=\"\\033[38;5;46m\"\n  ICON=\"✓\"\nelif [ $percent -gt 20 ]; then\n  # Yellow: 1-2.5 hours remaining\n  COLOR=\"\\033[38;5;226m\"\n  ICON=\"⚠\"\nelif [ $percent -gt 0 ]; then\n  # Red: < 1 hour remaining\n  COLOR=\"\\033[38;5;196m\"\n  ICON=\"⚠\"\nelse\n  # Expired\n  COLOR=\"\\033[38;5;160m\"\n  ICON=\"✗\"\nfi\n\nRESET=\"\\033[0m\"\n\n# Progress bar (20 chars)\nbar_filled=$((percent / 5))\nbar_empty=$((20 - bar_filled))\nbar=\"\"\nfor ((i=0; i<bar_filled; i++)); do bar+=\"█\"; done\nfor ((i=0; i<bar_empty; i++)); do bar+=\"░\"; done\n\n# Format time display\nif [ $remaining -gt 0 ]; then\n  time_display=$(printf \"%dh %02dm %02ds\" $hours $minutes $seconds)\nelse\n  time_display=\"EXPIRED\"\nfi\n\n# Build statusline\necho -e \"${COLOR}${ICON} Block: [${bar}] ${time_display} (${percent}%)${RESET}\"\n\n# Warning messages (stderr for alerts)\nif [ $percent -le 10 ] && [ $percent -gt 0 ]; then\n  echo \"⚠ WARNING: Less than 30 minutes remaining in conversation block!\" >&2\nelif [ $remaining -le 0 ]; then\n  echo \"✗ BLOCK EXPIRED: Start new conversation to continue.\" >&2\nfi"
+scriptBody: "#!/usr/bin/env bash\n\n# Block Timer Tracker for Claude Code\n# Shows the 5-hour rate limit window: how much is used and when it resets.\n\ninput=$(cat)\n\n# rate_limits is sent to claude.ai subscribers after the first response of a\n# session, and a window is dropped once its reset time passes.\nused=$(echo \"$input\" | jq -r '(.rate_limits.five_hour.used_percentage // empty) | floor')\nresets_at=$(echo \"$input\" | jq -r '(.rate_limits.five_hour.resets_at // empty) | floor')\n\nif [ -z \"$used\" ] || [ -z \"$resets_at\" ]; then\n  echo \"5h window: no usage data yet\"\n  exit 0\nfi\n\nremaining=$((resets_at - $(date +%s)))\n[ \"$remaining\" -lt 0 ] && remaining=0\nhours=$((remaining / 3600))\nminutes=$(((remaining % 3600) / 60))\n\n# Color by how much of the window is used\nif [ \"$used\" -lt 50 ]; then\n  COLOR=\"\\033[38;5;46m\"\n  ICON=\"✓\"\nelif [ \"$used\" -lt 80 ]; then\n  COLOR=\"\\033[38;5;226m\"\n  ICON=\"⚠\"\nelse\n  COLOR=\"\\033[38;5;196m\"\n  ICON=\"⚠\"\nfi\nRESET=\"\\033[0m\"\n\n# Progress bar (20 chars, one per 5% used)\nbar_filled=$((used / 5))\n[ \"$bar_filled\" -gt 20 ] && bar_filled=20\nbar_empty=$((20 - bar_filled))\nbar=\"\"\nfor ((i=0; i<bar_filled; i++)); do bar+=\"█\"; done\nfor ((i=0; i<bar_empty; i++)); do bar+=\"░\"; done\n\necho -e \"${COLOR}${ICON} 5h: [${bar}] ${used}% used · resets in ${hours}h $(printf '%02d' \"$minutes\")m${RESET}\""
 prerequisites:
   - Claude Code CLI installed and configured
   - >-
-    Bash shell available (bash 4.0+ recommended for arithmetic operations and
-    C-style for loops)
-  - >-
-    jq command-line JSON processor (jq 1.6+ recommended for safe extraction with
-    // defaults)
-  - "date command with epoch conversion support (macOS: -j flag, Linux: -d flag)"
+    A claude.ai Pro, Max or Ultra subscription. Claude Code sends the
+    rate_limits fields only to subscribers, so API-key sessions show no data
+  - Bash shell available (bash 3.2+ for arithmetic and C-style for loops)
+  - jq command-line JSON processor (jq 1.6+ recommended)
   - >-
     Terminal with ANSI color code support (256-color mode recommended for
     color-coded indicators)
-  - System clock accuracy (NTP sync recommended for accurate time calculations)
 tags:
   - timer
   - session-block
   - countdown
   - 5-hour-limit
-  - warnings
+  - rate-limits
   - productivity
 safetyNotes:
   - "Runs as a Claude Code statusline command on every refresh and depends on the local shell environment; a failure only affects status rendering, not your session."
 privacyNotes:
-  - "Reads the Claude Code statusline JSON from stdin (model, workspace path, token usage) and renders it in the local terminal; it does not send data off-machine."
+  - "Reads the Claude Code statusline JSON from stdin (rate limit usage and reset time) and renders it in the local terminal; it does not send data off-machine."
 keywords:
   - claude 5 hour block timer
   - session block countdown statusline
@@ -81,32 +78,27 @@ robotsFollow: true
 
 ## Features
 
-- Real-time countdown from 5-hour conversation block limit
-- Visual progress bar showing time remaining (20-character bar)
-- Color-coded indicators: green (>50%), yellow (20-50%), red (<20%)
-- Percentage display for quick at-a-glance assessment
-- Automatic warnings at 10% remaining (~30 minutes)
-- Expiration alerts when block time exceeded
-- Time display in hours, minutes, seconds format
-- Icons indicating block health status (✓, ⚠, ✗)
+- Reads the real 5-hour window from `rate_limits.five_hour`, so the numbers match Claude's own limit
+- Progress bar of usage so far (20 characters, one per 5%)
+- Countdown to the window reset in hours and minutes
+- Color-coded by usage: green (under 50%), yellow (50-79%), red (80% and up)
+- Icons for at-a-glance status (✓, ⚠)
+- Plain fallback line when Claude Code has not sent usage data yet
 
 ## Use Cases
 
-- Preventing unexpected session terminations mid-conversation
-- Planning work sessions around 5-hour block limits
-- Visual reminder to save context before block expiration
-- Productivity tracking for extended Claude Code sessions
-- Warning system for time-sensitive development tasks
-- Team coordination for shared Claude Code sessions with block awareness
+- Seeing how close you are to the 5-hour limit before starting a long task
+- Planning heavy work for after the next reset
+- Pacing usage across a working day
+- Noticing early when a session is burning through the window quickly
 
 ## Requirements
 
 - Claude Code CLI installed and configured
-- Bash shell available (bash 4.0+ recommended for arithmetic operations and C-style for loops)
-- jq command-line JSON processor (jq 1.6+ recommended for safe extraction with // defaults)
-- date command with epoch conversion support (macOS: -j flag, Linux: -d flag)
+- A claude.ai Pro, Max or Ultra subscription. Claude Code sends the `rate_limits` fields only to subscribers, so API-key sessions show no data
+- Bash shell available (bash 3.2+ for arithmetic and C-style for loops)
+- jq command-line JSON processor (jq 1.6+ recommended)
 - Terminal with ANSI color code support (256-color mode recommended for color-coded indicators)
-- System clock accuracy (NTP sync recommended for accurate time calculations)
 
 ## Configuration
 
@@ -115,176 +107,58 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-    "refreshInterval": 1
+    "refreshInterval": 30
   }
 }
 ```
 
+`refreshInterval` is in seconds. Claude Code also reruns the statusline after each response, which is when the usage percentage changes; the interval only keeps the countdown moving while the session is idle.
+
 ## Examples
 
-### Enhanced Block Timer with Custom Block Limit
+### 5-hour and 7-day windows on one line
 
-Extended version with configurable block limit via environment variable
-
-```bash
-#!/usr/bin/env bash
-
-# Block Timer Tracker with Custom Block Limit
-# Configure via BLOCK_LIMIT_SECONDS environment variable (default: 18000 = 5 hours)
-
-BLOCK_LIMIT=${BLOCK_LIMIT_SECONDS:-18000}
-
-input=$(cat)
-
-session_start=$(echo "$input" | jq -r '(.cost.total_duration_ms // "") | if type == "number" then floor else "" end')
-current_time=$(date +%s)
-
-if [ -n "$session_start" ]; then
-  start_epoch=$(( $(date +%s) - session_start / 1000 ))
-  elapsed=$((current_time - start_epoch))
-else
-  elapsed=0
-fi
-
-remaining=$((BLOCK_LIMIT - elapsed))
-
-hours=$((remaining / 3600))
-minutes=$(((remaining % 3600) / 60))
-seconds=$((remaining % 60))
-
-if [ $BLOCK_LIMIT -gt 0 ]; then
-  percent=$((remaining * 100 / BLOCK_LIMIT))
-else
-  percent=0
-fi
-
-if [ $percent -gt 50 ]; then
-  COLOR="\033[38;5;46m"
-  ICON="✓"
-elif [ $percent -gt 20 ]; then
-  COLOR="\033[38;5;226m"
-  ICON="⚠"
-elif [ $percent -gt 0 ]; then
-  COLOR="\033[38;5;196m"
-  ICON="⚠"
-else
-  COLOR="\033[38;5;160m"
-  ICON="✗"
-fi
-
-RESET="\033[0m"
-
-bar_filled=$((percent / 5))
-bar_empty=$((20 - bar_filled))
-bar=""
-for ((i=0; i<bar_filled; i++)); do bar+="█"; done
-for ((i=0; i<bar_empty; i++)); do bar+="░"; done
-
-if [ $remaining -gt 0 ]; then
-  time_display=$(printf "%dh %02dm %02ds" $hours $minutes $seconds)
-else
-  time_display="EXPIRED"
-fi
-
-echo -e "${COLOR}${ICON} Block: [${bar}] ${time_display} (${percent}%)${RESET}"
-
-if [ $percent -le 10 ] && [ $percent -gt 0 ]; then
-  echo "⚠ WARNING: Less than ${BLOCK_LIMIT} seconds remaining!" >&2
-elif [ $remaining -le 0 ]; then
-  echo "✗ BLOCK EXPIRED: Start new conversation to continue." >&2
-fi
-```
-
-### Block Timer with Multiple Warning Thresholds
-
-Enhanced version with configurable warning thresholds at different time intervals
+A compact version that shows both windows and skips whichever one Claude Code has not sent.
 
 ```bash
 #!/usr/bin/env bash
 
-# Block Timer with Multiple Warning Thresholds
-
-WARN_50_PERCENT=${WARN_50_PERCENT:-true}
-WARN_25_PERCENT=${WARN_25_PERCENT:-true}
-WARN_10_PERCENT=${WARN_10_PERCENT:-true}
-
-BLOCK_LIMIT=18000
+# Block Timer Tracker with the 7-day window
 
 input=$(cat)
+now=$(date +%s)
 
-session_start=$(echo "$input" | jq -r '(.cost.total_duration_ms // "") | if type == "number" then floor else "" end')
-current_time=$(date +%s)
+window() {
+  local label=$1 key=$2 used resets_at remaining
+  used=$(echo "$input" | jq -r --arg k "$key" '(.rate_limits[$k].used_percentage // empty) | floor')
+  resets_at=$(echo "$input" | jq -r --arg k "$key" '(.rate_limits[$k].resets_at // empty) | floor')
+  [ -z "$used" ] || [ -z "$resets_at" ] && return
+  remaining=$((resets_at - now))
+  [ "$remaining" -lt 0 ] && remaining=0
+  if [ "$remaining" -ge 86400 ]; then
+    printf '%s %s%% (%dd %dh)' "$label" "$used" $((remaining / 86400)) $(((remaining % 86400) / 3600))
+  else
+    printf '%s %s%% (%dh %02dm)' "$label" "$used" $((remaining / 3600)) $(((remaining % 3600) / 60))
+  fi
+}
 
-if [ -n "$session_start" ]; then
-  start_epoch=$(( $(date +%s) - session_start / 1000 ))
-  elapsed=$((current_time - start_epoch))
+five=$(window "5h" five_hour)
+seven=$(window "7d" seven_day)
+
+if [ -z "$five" ] && [ -z "$seven" ]; then
+  echo "Rate limits: no usage data yet"
+elif [ -n "$five" ] && [ -n "$seven" ]; then
+  echo "$five · $seven"
 else
-  elapsed=0
-fi
-
-remaining=$((BLOCK_LIMIT - elapsed))
-
-hours=$((remaining / 3600))
-minutes=$(((remaining % 3600) / 60))
-seconds=$((remaining % 60))
-
-if [ $BLOCK_LIMIT -gt 0 ]; then
-  percent=$((remaining * 100 / BLOCK_LIMIT))
-else
-  percent=0
-fi
-
-if [ $percent -gt 50 ]; then
-  COLOR="\033[38;5;46m"
-  ICON="✓"
-elif [ $percent -gt 20 ]; then
-  COLOR="\033[38;5;226m"
-  ICON="⚠"
-elif [ $percent -gt 0 ]; then
-  COLOR="\033[38;5;196m"
-  ICON="⚠"
-else
-  COLOR="\033[38;5;160m"
-  ICON="✗"
-fi
-
-RESET="\033[0m"
-
-bar_filled=$((percent / 5))
-bar_empty=$((20 - bar_filled))
-bar=""
-for ((i=0; i<bar_filled; i++)); do bar+="█"; done
-for ((i=0; i<bar_empty; i++)); do bar+="░"; done
-
-if [ $remaining -gt 0 ]; then
-  time_display=$(printf "%dh %02dm %02ds" $hours $minutes $seconds)
-else
-  time_display="EXPIRED"
-fi
-
-echo -e "${COLOR}${ICON} Block: [${bar}] ${time_display} (${percent}%)${RESET}"
-
-# Multiple warning thresholds
-if [ "$WARN_50_PERCENT" = "true" ] && [ $percent -le 50 ] && [ $percent -gt 25 ]; then
-  echo "⚠ 50% remaining: ~2.5 hours left" >&2
-fi
-
-if [ "$WARN_25_PERCENT" = "true" ] && [ $percent -le 25 ] && [ $percent -gt 10 ]; then
-  echo "⚠ 25% remaining: ~1.25 hours left" >&2
-fi
-
-if [ "$WARN_10_PERCENT" = "true" ] && [ $percent -le 10 ] && [ $percent -gt 0 ]; then
-  echo "⚠ 10% remaining: ~30 minutes left" >&2
-fi
-
-if [ $remaining -le 0 ]; then
-  echo "✗ BLOCK EXPIRED: Start new conversation to continue." >&2
+  echo "${five}${seven}"
 fi
 ```
+
+Example output: `5h 23% (3h 42m) · 7d 41% (3d 11h)`
 
 ### Block Timer Tracker Installation Example
 
-Complete setup script with date command verification
+Setup script that creates the statusline file and registers it in the project settings.
 
 ```bash
 #!/bin/bash
@@ -292,20 +166,9 @@ Complete setup script with date command verification
 
 mkdir -p .claude/statuslines
 
-# Verify date command supports epoch conversion
-if ! date +%s &> /dev/null; then
-  echo "Error: date command does not support epoch conversion"
+if ! command -v jq &> /dev/null; then
+  echo "Error: jq is required"
   exit 1
-fi
-
-# Test date parsing (macOS vs Linux)
-TEST_DATE="2025-10-23T10:00:00Z"
-if date -j -f "%Y-%m-%dT%H:%M:%SZ" "$TEST_DATE" +%s &> /dev/null; then
-  echo "macOS date format detected"
-elif date -d "$TEST_DATE" +%s &> /dev/null; then
-  echo "Linux date format detected"
-else
-  echo "Warning: Date parsing may not work correctly on this system"
 fi
 
 cat > .claude/statuslines/block-timer-tracker.sh << 'SCRIPT_EOF'
@@ -317,46 +180,37 @@ chmod +x .claude/statuslines/block-timer-tracker.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1}}' > .claude/settings.json
+  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":30}}' > .claude/settings.json
 else
-  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
+  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":30}' .claude/settings.json > .claude/settings.json.tmp
   mv .claude/settings.json.tmp .claude/settings.json
 fi
 
 echo "Block Timer Tracker installed successfully!"
-echo "Note: Script refreshes every 1 second to show real-time countdown."
 ```
 
 ## Troubleshooting
 
-### Time showing as 0h 00m 00s or EXPIRED immediately on start
+### The line says "5h window: no usage data yet"
 
-Session time comes from cost.total_duration_ms. Check it with: echo "$input" | jq '.cost.total_duration_ms'. It counts wall-clock milliseconds while the session runs and accumulates across resumes, so no date parsing is needed.
+Claude Code sends `rate_limits` only to claude.ai Pro, Max and Ultra subscribers, and only after the first API response of a session. Send one message and the line fills in. With an API key, Bedrock or Vertex the field never arrives, so this statusline has nothing to show. Claude Code also drops the window once its reset time passes, until the next response opens a new one.
 
-### Progress bar showing all filled or all empty incorrectly
+### Checking what Claude Code sends
 
-Verify BLOCK_LIMIT=18000 (5 hours in seconds). Check percent calculation: echo $((remaining * 100 / BLOCK_LIMIT)). Ensure remaining time calculated correctly from session start. Test: remaining=$((18000 - 9000)); percent=$((remaining * 100 / 18000)); echo $percent (should be 50). Verify bar_filled calculation: bar_filled=$((percent / 5)) (each char = 5%).
+Run the script by hand with sample input: echo '{"rate_limits":{"five_hour":{"used_percentage":23.5,"resets_at":1999999999}}}' | bash .claude/statuslines/block-timer-tracker.sh. `used_percentage` runs from 0 to 100 and `resets_at` is Unix epoch seconds.
 
-### Warning messages not appearing when time low
+### The countdown is off by hours
 
-Warnings output to stderr (>&2) for alerts. Check stderr visible in terminal. Test: bash statusline.sh 2>&1 | grep WARNING. Ensure percent calculation under 10 triggers warning: if [ $percent -le 10 ] && [ $percent -gt 0 ]. Verify warning condition logic. Check terminal emulator displays stderr output.
+The countdown is `resets_at` minus the local clock. Check the clock with: date. A wrong system time or a clock that is not synced shifts the countdown by the same amount.
 
 ### Colors not displaying, showing escape codes instead
 
-Terminal may not support ANSI colors. Test: echo -e '\033[38;5;46mGreen\033[0m'. Enable color support in terminal settings. For screen/tmux ensure TERM=screen-256color or xterm-256color. Verify echo -e flag is used for escape sequence interpretation. Check terminal emulator color support settings.
+Terminal may not support ANSI colors. Test: echo -e '\033[38;5;46mGreen\033[0m'. For screen/tmux ensure TERM=screen-256color or xterm-256color.
 
-### Countdown refreshing too slowly or appearing static
+### The countdown looks static
 
-Set refreshInterval to 1, the minimum, in configuration: {"refreshInterval": 1}. The value is in seconds. Verify script executes on each refresh. Check system clock accurate: date. Test manual execution shows changing countdown: Run script multiple times with different current_time values. Verify Claude Code is calling script on each refresh interval.
-
-### Time remaining showing negative values
-
-This indicates elapsed time exceeds BLOCK_LIMIT. Check elapsed calculation: elapsed=$((current_time - start_epoch)). Verify start_epoch is correct (not future time). Add protection: if [ $remaining -lt 0 ]; then remaining=0; fi. Check system clock is accurate and not set to future time.
+Minutes are the smallest unit shown. Set `refreshInterval` (in seconds) to 30 or lower so the line reruns while the session is idle; without it the line updates only when Claude responds.
 
 ### Progress bar characters (█ ░) not displaying correctly
 
-Verify terminal supports Unicode characters. Test: echo '█░'. Check terminal font includes block characters. Some terminals require UTF-8 locale: export LANG=en_US.UTF-8. Alternative: Use ASCII characters: # for filled, - for empty. Verify echo command supports Unicode output.
-
-### Percentage calculation showing incorrect values (e.g., 100% when time remaining)
-
-Verify integer division is working correctly: echo $((100 * 50 / 100)) (should be 50). Check remaining and BLOCK_LIMIT are numeric: echo "$remaining" | grep -E '^[0-9]+$'. Ensure BLOCK_LIMIT > 0 before division. Test calculation: percent=$((remaining \* 100 / BLOCK_LIMIT)). Check for integer overflow if values are very large.
+Verify terminal supports Unicode characters. Test: echo '█░'. Some terminals require a UTF-8 locale: export LANG=en_US.UTF-8. Alternative: use ASCII characters, # for filled and - for empty.
