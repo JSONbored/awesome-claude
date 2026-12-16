@@ -30,7 +30,7 @@ export function EntryBrandMark({
     if (img && img.complete && img.naturalWidth === 0) setFailedSrc(img.getAttribute("src"));
   }, []);
 
-  if (!src || failedSrc === src) return null;
+  if (!src) return null;
 
   return (
     <span
@@ -40,16 +40,26 @@ export function EntryBrandMark({
         className,
       )}
     >
-      <img
-        src={src}
-        alt={`${brandDisplayName(entry)} logo`}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="h-full w-full object-contain"
-        ref={checkLoaded}
-        onError={() => setFailedSrc(src)}
-      />
+      {failedSrc === src ? (
+        <span
+          aria-hidden="true"
+          className="font-semibold text-ink-muted"
+          style={{ fontSize: size === "xs" ? 11 : size === "sm" ? 14 : 18 }}
+        >
+          {Array.from(brandDisplayName(entry).trim())[0]?.toUpperCase()}
+        </span>
+      ) : (
+        <img
+          src={src}
+          alt={`${brandDisplayName(entry)} logo`}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="h-full w-full object-contain"
+          ref={checkLoaded}
+          onError={() => setFailedSrc(src)}
+        />
+      )}
     </span>
   );
 }

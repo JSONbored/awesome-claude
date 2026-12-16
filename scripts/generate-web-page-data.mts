@@ -1,3 +1,5 @@
+import { browseCard } from "@/data/browse-card";
+import { cardAttribution } from "@/data/contributors";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildEntry } from "@/data/entry-normalize";
@@ -57,3 +59,11 @@ const claimIndex = ENTRIES.map((entry) => ({
   websiteUrl: resolveClaimWebsiteUrl(entry, {}),
 }));
 writeFileSync(join(dataDir, "claim-index.json"), JSON.stringify(claimIndex));
+
+writeFileSync(
+  join(generatedDir, "browse-cards.json"),
+  JSON.stringify({
+    entries: ENTRIES.map(browseCard),
+    attribution: cardAttribution(ENTRIES),
+  }),
+);

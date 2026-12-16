@@ -263,6 +263,7 @@ function ResourceCardInner({
           />
         </span>
         <PeekButton
+          attribution={attribution}
           ref={peekRef}
           entry={entry}
           className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
@@ -374,7 +375,7 @@ function ResourceCardInner({
         </div>
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md border border-border bg-surface/95 p-0.5 opacity-0 shadow-sm backdrop-blur transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100">
           <div className="pointer-events-auto">
-            <PeekButton ref={peekRef} entry={entry} />
+            <PeekButton ref={peekRef} entry={entry} attribution={attribution} />
           </div>
           {installPayload && (
             <div className="pointer-events-auto">
@@ -509,7 +510,7 @@ function ResourceCardInner({
           )}
         </div>
         <div className="flex items-center gap-1.5">
-          <PeekButton ref={peekRef} entry={entry} />
+          <PeekButton ref={peekRef} entry={entry} attribution={attribution} />
           <div className="w-[78px]">
             {installPayload ? (
               <CopyButton

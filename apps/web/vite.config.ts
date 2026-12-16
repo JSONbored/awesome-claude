@@ -100,7 +100,10 @@ function serverOnlyClientStubs(): Plugin {
       }
       return null;
     },
-    load(id) {
+    load(id, options) {
+      if (!options?.ssr && id.endsWith("/src/data/browse-source.ts")) {
+        return 'export * from "./browse-source.client";';
+      }
       return SERVER_ONLY_STUBS[id] ?? null;
     },
   };
