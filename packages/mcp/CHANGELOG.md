@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.15.4](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.3...mcp-v0.15.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **mcp:** tailor install guidance and plans to the requested client ([#6197](https://github.com/JSONbored/awesome-claude/issues/6197)) ([6bdc13a](https://github.com/JSONbored/awesome-claude/commit/6bdc13a7dcea870f1778b103c9ce17067f09d930))
+
 ## [0.15.3](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.2...mcp-v0.15.3) (2026-12-15)
 
 
