@@ -2,16 +2,27 @@
 title: Weave
 slug: weave
 category: tools
-description: Weights and Biases toolkit for tracking, evaluating, and debugging LLM applications and agent workflows.
-cardDescription: Tracking and evaluation toolkit for LLM applications.
-seoTitle: Weave LLM tracking and evaluation
-seoDescription: Weave helps teams track, evaluate, and debug LLM applications and agent workflows with W&B tooling.
+description: Inspect the inputs and outputs of individual steps in an AI application with W&B Weave. Use a trace to see whether a wrong answer started in retrieval or generation.
+cardDescription: Trace a wrong answer back to retrieval or generation in W&B Weave.
+seoTitle: Weave traces for debugging AI applications
+seoDescription: Diagnose a wrong answer using a Weave trace. Compare a retrieval result with the model input and output using a small example with a known answer.
 author: Weights and Biases
 dateAdded: "2026-04-27"
-websiteUrl: "https://wandb.ai/site/weave"
-documentationUrl: "https://docs.wandb.ai/weave"
+websiteUrl: "https://wandb.ai/site/weave/"
+documentationUrl: "https://docs.coreweave.com/products/wandb/weave/quickstart"
+sourceUrls:
+  - "https://docs.coreweave.com/products/wandb/weave/guides/tracking/tracing"
+  - "https://docs.coreweave.com/products/wandb/weave/guides/tracking/redact-pii"
 pricingModel: freemium
 disclosure: editorial
+prerequisites:
+  - "The example below needs only the supplied sample. To inspect real calls, use a Weave project with access to the relevant traces."
+usageSnippet: >-
+  Given a question, a known answer and a trace, compare the retrieved passage,
+  the input sent to the model and the final answer in order. Quote the first
+  mismatch. If a step is missing, say what evidence you need.
+privacyNotes:
+  - "Tracked functions can send code, inputs, outputs and execution metadata to the configured project. Use synthetic data for a first check and review project access and redaction before recording real requests."
 applicationCategory: DeveloperApplication
 operatingSystem: Web
 tags:
@@ -22,9 +33,44 @@ keywords:
   - wandb weave
 ---
 
-## Editorial notes
+## Find where an answer went wrong
 
-Weave belongs in the directory for teams already using W&B or needing experiment tracking around LLM behavior.
+A support assistant says a product has a 14-day return window. Its policy says 30 days.
+Before changing the prompt, check which policy the model actually received. If your
+existing logs already show each step, use those.
+
+In a Weave project, open **Traces** and select the request. Expand the child calls
+for retrieval and generation. A tracked function is an Op and each invocation is a
+Call. The [Weave quickstart](https://docs.coreweave.com/products/wandb/weave/quickstart)
+explains where to find calls recorded with `weave.op`.
+
+## Try this sample
+
+Ask your assistant to identify the first mismatch using only these synthetic values.
+
+```text
+Question — How long do I have to return a blue widget?
+Current policy — Blue widget returns are accepted within 30 days.
+Retrieved passage — Blue widget returns are accepted within 30 days.
+Policy in the model input — Red widget returns are accepted within 14 days.
+Final answer — You have 14 days.
+```
+
+## Expected result
+
+The first mismatch is the **model input**. Retrieval found the right passage.
+Inspect how the app selects and assembles context between those two calls. The
+trace alone cannot explain why the red widget policy was substituted.
+
+Change only the model input to the blue widget policy and leave the answer at
+14 days. The first mismatch now moves to the **final answer**. Remove the model
+input entirely and the cause becomes uncertain. Ask for the missing call before
+assigning blame.
+
+## Sources
+
+- [How Weave groups calls into traces](https://docs.coreweave.com/products/wandb/weave/guides/tracking/tracing)
+- [Redacting sensitive data from traces](https://docs.coreweave.com/products/wandb/weave/guides/tracking/redact-pii)
 
 ## Disclosure
 

@@ -14,6 +14,7 @@
     }
   },
   "retired": [
+    "mcp/affixio-mcp-server",
     "mcp/dark-money-mcp-server",
     "mcp/deepwiki-mcp-server",
     "mcp/domain-search-king",
