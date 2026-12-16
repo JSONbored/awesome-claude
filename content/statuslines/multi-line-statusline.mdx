@@ -22,7 +22,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 configSnippet: |-
@@ -30,7 +30,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 scriptLanguage: bash
@@ -202,7 +202,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh",
-    "refreshInterval": 1000
+    "refreshInterval": 1
   }
 }
 ```
@@ -456,9 +456,9 @@ chmod +x .claude/statuslines/multi-line-statusline.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh","refreshInterval":1000}}' > .claude/settings.json
+    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh","refreshInterval":1}}' > .claude/settings.json
 else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh","refreshInterval":1000}' .claude/settings.json > .claude/settings.json.tmp
+    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-line-statusline.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
     mv .claude/settings.json.tmp .claude/settings.json
 fi
 

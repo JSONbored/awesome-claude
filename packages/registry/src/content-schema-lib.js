@@ -569,13 +569,28 @@ export function remoteServersWithoutType(snippet) {
 // Fields older statusline scripts read from stdin that Claude Code never sent.
 // The documented payload is at https://code.claude.com/docs/en/statusline
 const UNSENT_STATUSLINE_FIELDS =
-  /\.(?:session\.(?:startTime|totalTokens|estimatedCost|promptTokens|completionTokens)|cost\.(?:total_tokens|input_tokens|output_tokens|cache_read_input_tokens|cache_creation_input_tokens)|workspace\.path|system\.memoryUsage)\b/g;
+  /\.(?:session\.(?:startTime|totalTokens|estimatedCost|promptTokens|completionTokens)|cost\.(?:total_tokens|input_tokens|output_tokens|cache_read_input_tokens|cache_creation_input_tokens)|workspace\.path|system\.memoryUsage|mcp\.servers)\b/g;
 
 /** Stdin paths in a statusline script that Claude Code does not provide. */
 export function unsentStatuslineFields(script) {
   return [
     ...new Set(String(script ?? "").match(UNSENT_STATUSLINE_FIELDS) ?? []),
   ];
+}
+
+/**
+ * `refreshInterval` values in a statusline config that look like milliseconds.
+ * Claude Code reads the field in seconds, so 1000 means about 17 minutes.
+ */
+export function statuslineRefreshMilliseconds(snippet) {
+  const values = [];
+  for (const match of String(snippet ?? "").matchAll(
+    /"refreshInterval"\s*:\s*(\d+)/g,
+  )) {
+    const value = Number(match[1]);
+    if (value >= 100 && !values.includes(value)) values.push(value);
+  }
+  return values;
 }
 
 const FIRST_CODE_BLOCK_INSTALL_CATEGORIES = new Set([
@@ -874,6 +889,13 @@ export function validateEntry(category, data, inferred = {}) {
       semanticErrors.push(
         `scriptBody reads ${field}, which Claude Code does not send to statuslines`,
       );
+    }
+    for (const field of ["copySnippet", "configSnippet"]) {
+      for (const value of statuslineRefreshMilliseconds(merged[field])) {
+        semanticErrors.push(
+          `${field} sets refreshInterval to ${value}; the field is in seconds, so use ${Math.max(1, Math.round(value / 1000))}`,
+        );
+      }
     }
   }
 

@@ -23,7 +23,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh",
-      "refreshInterval": 500
+      "refreshInterval": 1
     }
   }
 configSnippet: |-
@@ -31,7 +31,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh",
-      "refreshInterval": 500
+      "refreshInterval": 1
     }
   }
 scriptLanguage: bash
@@ -113,7 +113,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh",
-    "refreshInterval": 500
+    "refreshInterval": 1
   }
 }
 ```
@@ -279,14 +279,14 @@ chmod +x .claude/statuslines/burn-rate-monitor.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh","refreshInterval":500}}' > .claude/settings.json
+  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh","refreshInterval":1}}' > .claude/settings.json
 else
-  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh","refreshInterval":500}' .claude/settings.json > .claude/settings.json.tmp
+  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/burn-rate-monitor.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
   mv .claude/settings.json.tmp .claude/settings.json
 fi
 
 echo "Burn Rate Monitor installed successfully!"
-echo "Note: bc is required for floating point calculations. Script refreshes every 500ms for real-time monitoring."
+echo "Note: bc is required for floating point calculations. Script refreshes every second for real-time monitoring."
 ```
 
 ## Troubleshooting

@@ -23,7 +23,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 2
     }
   }
 configSnippet: |-
@@ -31,7 +31,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 2
     }
   }
 scriptLanguage: bash
@@ -171,7 +171,7 @@ prerequisites:
     Write access to home directory (~/.claude-code-sessions) for persistent
     session tracking files
 safetyNotes:
-  - "Runs as a shell command on every statusline refresh (configured refreshInterval 2000ms), executing jq, find, grep, date and arithmetic each time."
+  - "Runs as a shell command on every statusline refresh (configured refreshInterval of 2 seconds), executing jq, find, grep, date and arithmetic each time."
   - "Creates the directory ~/.claude-code-sessions and writes a per-session file there on every refresh."
   - "Automatically deletes session files older than 10 minutes (configurable via SESSION_STALE_THRESHOLD in one variant) using rm."
   - "The installation-example variant installs jq via brew or apt-get/yum with sudo and rewrites .claude/settings.json; review before running."
@@ -234,7 +234,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh",
-    "refreshInterval": 2000
+    "refreshInterval": 2
   }
 }
 ```
@@ -563,9 +563,9 @@ chmod +x .claude/statuslines/multi-session-overlap-indicator.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh","refreshInterval":2000}}' > .claude/settings.json
+    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh","refreshInterval":2}}' > .claude/settings.json
 else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh","refreshInterval":2000}' .claude/settings.json > .claude/settings.json.tmp
+    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/multi-session-overlap-indicator.sh","refreshInterval":2}' .claude/settings.json > .claude/settings.json.tmp
     mv .claude/settings.json.tmp .claude/settings.json
 fi
 

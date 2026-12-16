@@ -33,6 +33,7 @@ export {
   orderFrontmatter,
   remoteServersWithoutType,
   stripCodeBlocks,
+  statuslineRefreshMilliseconds,
   unsentStatuslineFields,
   validateEntry,
 } from "./content-schema-lib.js";
