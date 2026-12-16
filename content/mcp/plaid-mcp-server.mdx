@@ -23,21 +23,21 @@ retrievalSources:
   - "https://modelcontextprotocol.io/introduction"
 installable: true
 installCommand: >-
-  claude mcp add --transport sse plaid https://api.dashboard.plaid.com/mcp/sse
+  claude mcp add --transport http plaid https://api.dashboard.plaid.com/mcp/
 usageSnippet: claude mcp get plaid
 copySnippet: |-
   {
     "plaid": {
-      "url": "https://api.dashboard.plaid.com/mcp/sse",
-      "transport": "sse"
+      "url": "https://api.dashboard.plaid.com/mcp/",
+      "type": "http"
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "plaid": {
-        "url": "https://api.dashboard.plaid.com/mcp/sse",
-        "type": "sse"
+        "url": "https://api.dashboard.plaid.com/mcp/",
+        "type": "http"
       }
     }
   }
@@ -47,9 +47,8 @@ prerequisites:
   - Plaid account (create account on Plaid Dashboard to get API credentials)
   - API credentials (client_id and secret from Plaid Dashboard)
   - >-
-    SSE or HTTP transport support (remote MCP server at
-    https://api.dashboard.plaid.com/mcp/sse or
-    https://api.dashboard.plaid.com/mcp)
+    Streamable HTTP transport support (remote MCP server at
+    https://api.dashboard.plaid.com/mcp/)
   - Internet connection (remote Plaid API access required)
   - >-
     Understanding of Plaid API rate limits (per endpoint, not published but
@@ -122,7 +121,7 @@ Streamline your banking data integration and financial services by connecting Cl
 1. Create Plaid account on Plaid Dashboard (https://dashboard.plaid.com/)
 2. Navigate to Team Settings > Keys to get your client_id and secret
 3. Copy your API credentials (client_id and secret)
-4. claude mcp add --transport sse plaid https://api.dashboard.plaid.com/mcp/sse
+4. claude mcp add --transport http plaid https://api.dashboard.plaid.com/mcp/
 5. Authenticate with your Plaid API credentials when prompted
 6. Verify installation: claude mcp list
 7. Test connection: claude mcp get plaid
@@ -133,7 +132,7 @@ Streamline your banking data integration and financial services by connecting Cl
 2. Navigate to Team Settings > Keys to get your client_id and secret
 3. Copy your API credentials (client_id and secret)
 4. Open Claude Desktop configuration file (see configPath below)
-5. Add the Plaid server configuration with SSE or HTTP transport pointing to https://api.dashboard.plaid.com/mcp/sse
+5. Add the Plaid server configuration with Streamable HTTP transport pointing to https://api.dashboard.plaid.com/mcp/
 6. Add API credentials (client_id and secret) to environment variables or configuration
 7. Restart Claude Desktop
 8. Authenticate with Plaid Dashboard when prompted
@@ -142,7 +141,7 @@ Streamline your banking data integration and financial services by connecting Cl
 
 - Plaid account (create account on Plaid Dashboard to get API credentials)
 - API credentials (client_id and secret from Plaid Dashboard)
-- SSE or HTTP transport support (remote MCP server at https://api.dashboard.plaid.com/mcp/sse or https://api.dashboard.plaid.com/mcp)
+- Streamable HTTP transport support (remote MCP server at https://api.dashboard.plaid.com/mcp/)
 - Internet connection (remote Plaid API access required)
 - Understanding of Plaid API rate limits (per endpoint, not published but enforced)
 - Understanding of Plaid Item lifecycle (Items can expire, require re-authentication)
@@ -156,8 +155,8 @@ Streamline your banking data integration and financial services by connecting Cl
 ```json
 {
   "plaid": {
-    "url": "https://api.dashboard.plaid.com/mcp/sse",
-    "transport": "sse"
+    "url": "https://api.dashboard.plaid.com/mcp/",
+    "type": "http"
   }
 }
 ```
