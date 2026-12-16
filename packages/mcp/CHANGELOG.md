@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.16.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.4...mcp-v0.16.0) (2026-12-16)
+
+
+### Features
+
+* **mcp:** connect task recommendations to comparisons and agent-ready Markdown ([#6207](https://github.com/JSONbored/awesome-claude/issues/6207)) ([80e1021](https://github.com/JSONbored/awesome-claude/commit/80e1021303802d3d205723d005c38fb1b6f9f808))
+
 ## [0.15.4](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.3...mcp-v0.15.4) (2026-12-16)
 
 
