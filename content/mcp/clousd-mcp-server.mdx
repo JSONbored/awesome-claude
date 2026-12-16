@@ -51,8 +51,11 @@ configSnippet: |-
   {
     "mcpServers": {
       "clousd": {
+        "type": "http",
         "url": "https://api.clousd.com/mcp",
-        "headers": { "Authorization": "Bearer cl_live_..." }
+        "headers": {
+          "Authorization": "Bearer cl_live_..."
+        }
       }
     }
   }
@@ -137,8 +140,11 @@ For JSON-based MCP clients:
 {
   "mcpServers": {
     "clousd": {
+      "type": "http",
       "url": "https://api.clousd.com/mcp",
-      "headers": { "Authorization": "Bearer cl_live_..." }
+      "headers": {
+        "Authorization": "Bearer cl_live_..."
+      }
     }
   }
 }

@@ -29,6 +29,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "enscan-go": {
+        "type": "sse",
         "url": "<loopback-sse-url>"
       }
     }
@@ -37,6 +38,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "enscan-go": {
+        "type": "sse",
         "url": "<loopback-sse-url>"
       }
     }
@@ -156,12 +158,13 @@ server on loopback host `127.0.0.1`, port `8080`, and path `/sse`:
 
 ```json
 {
-    "mcpServers": {
-      "enscan-go": {
-        "url": "<loopback-sse-url>"
-      }
+  "mcpServers": {
+    "enscan-go": {
+      "type": "sse",
+      "url": "<loopback-sse-url>"
     }
   }
+}
 ```
 
 If your MCP client only supports stdio servers, use a trusted local SSE bridge

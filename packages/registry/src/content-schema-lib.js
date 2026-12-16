@@ -540,6 +540,32 @@ export function hookSettingsErrors(snippet) {
   return errors;
 }
 
+/**
+ * Names of `mcpServers` entries that give a `url` without a `type`. Claude Code
+ * reads an entry with no `type` as stdio and skips it with an error:
+ * https://code.claude.com/docs/en/mcp
+ */
+export function remoteServersWithoutType(snippet) {
+  let config;
+  try {
+    config = JSON.parse(String(snippet ?? ""));
+  } catch {
+    return [];
+  }
+  const servers = config?.mcpServers;
+  if (!servers || typeof servers !== "object") return [];
+  return Object.entries(servers)
+    .filter(
+      ([, server]) =>
+        server &&
+        typeof server === "object" &&
+        typeof server.url === "string" &&
+        !server.type &&
+        !server.command,
+    )
+    .map(([name]) => name);
+}
+
 const FIRST_CODE_BLOCK_INSTALL_CATEGORIES = new Set([
   "mcp",
   "skills",
@@ -820,6 +846,14 @@ export function validateEntry(category, data, inferred = {}) {
       for (const error of hookSettingsErrors(merged[field])) {
         semanticErrors.push(`${field} ${error}`);
       }
+    }
+  }
+
+  if (category === "mcp") {
+    for (const name of remoteServersWithoutType(merged.configSnippet)) {
+      semanticErrors.push(
+        `configSnippet server "${name}" has a url but no type; add "type": "http" or "sse"`,
+      );
     }
   }
 
