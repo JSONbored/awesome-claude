@@ -1,0 +1,342 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  FRESHNESS_ISSUE_TITLE,
+  classifyPackage,
+  classifyResponse,
+  entryTargets,
+  isCheckableUrl,
+  isImplausible,
+  renderFreshnessReport,
+  summarizeFreshness,
+  targetUrl,
+} from "../scripts/lib/entry-freshness.mjs";
+
+const config = (mcpServers: unknown) => JSON.stringify({ mcpServers });
+
+describe("isCheckableUrl", () => {
+  it.each([
+    "https://example.dev/docs",
+    "https://sub.example.dev:8443/a?b=c",
+    "https://8.8.8.8/",
+  ])("accepts %s", (url) => expect(isCheckableUrl(url)).toBe(true));
+
+  it.each([
+    "",
+    "not a url",
+    "http://example.dev",
+    "https://user:pass@example.dev",
+    "https://localhost/mcp",
+    "https://intranet/mcp",
+    "https://printer.local",
+    "https://svc.internal/x",
+    "https://[::1]/",
+    "https://127.0.0.1/",
+    "https://10.1.2.3/",
+    "https://0.0.0.0/",
+    "https://169.254.169.254/latest",
+    "https://172.20.0.1/",
+    "https://192.168.1.1/",
+    "https://example.com/mcp",
+    "https://api.vendor.dev/<your-id>",
+    "https://api.vendor.dev/{id}",
+    "https://api.vendor.dev/YOUR_KEY",
+    "https://api.vendor.dev/${TOKEN}",
+    "/downloads/skill.zip",
+  ])("refuses %s", (url) => expect(isCheckableUrl(url)).toBe(false));
+});
+
+describe("entryTargets", () => {
+  it("collects links, the install package and remote endpoints once each", () => {
+    const targets = entryTargets({
+      category: "mcp",
+      repoUrl: "https://github.com/acme/server",
+      documentationUrl: " https://docs.acme.dev/mcp ",
+      websiteUrl: "http://acme.dev",
+      downloadUrl: "/downloads/acme.zip",
+      installCommand: "claude mcp add acme -- npx -y @acme/server@1.2.3",
+      configSnippet: config({
+        local: { command: "npx", args: ["-y", "@acme/server@1.2.3"] },
+        remote: { type: "http", url: "https://mcp.acme.dev/mcp" },
+        loop: { type: "http", url: "http://127.0.0.1:8080/mcp" },
+        junk: "nope",
+      }),
+    });
+    expect(targets).toEqual([
+      { kind: "link", field: "repoUrl", url: "https://github.com/acme/server" },
+      {
+        kind: "link",
+        field: "documentationUrl",
+        url: "https://docs.acme.dev/mcp",
+      },
+      {
+        kind: "npm",
+        field: "configSnippet",
+        name: "@acme/server",
+        version: "1.2.3",
+      },
+      {
+        kind: "endpoint",
+        field: "configSnippet",
+        url: "https://mcp.acme.dev/mcp",
+      },
+    ]);
+  });
+
+  it("reads uvx packages, package flags and unpinned specs", () => {
+    const pkg = (installCommand: string) =>
+      entryTargets({ category: "skills", installCommand });
+    expect(pkg("uvx acme-mcp==2.0.1")).toEqual([
+      {
+        kind: "pypi",
+        field: "installCommand",
+        name: "acme-mcp",
+        version: "2.0.1",
+      },
+    ]);
+    expect(pkg("uvx --from acme-mcp[cli]@0.3 acme")[0]).toMatchObject({
+      name: "acme-mcp",
+      version: "0.3",
+    });
+    expect(pkg("npx -y acme-mcp@latest")[0]).toMatchObject({
+      kind: "npm",
+      name: "acme-mcp",
+      version: "",
+    });
+    expect(pkg("npx -y acme-mcp -- --flag")[0]).toMatchObject({ version: "" });
+    expect(pkg("npx -y -p acme-tools acme")[0]).toMatchObject({
+      name: "acme-tools",
+    });
+    expect(pkg("npx -- acme-mcp@1.0.0-beta.1")[0]).toMatchObject({
+      version: "1.0.0-beta.1",
+    });
+  });
+
+  it("skips what it cannot name as a registry package", () => {
+    const pkg = (installCommand: string) =>
+      entryTargets({ category: "skills", installCommand });
+    for (const command of [
+      "",
+      "pip install acme",
+      "npx",
+      "npx -y",
+      "npx -y github:acme/server",
+      "npx -y https://acme.dev/server.tgz",
+      "npx -y ./local",
+      "npx -y Bad_Name!",
+      "uvx bad!name",
+      "uvx --from",
+    ])
+      expect(pkg(command)).toEqual([]);
+    expect(
+      entryTargets({
+        category: "mcp",
+        configSnippet: config({ a: { command: "node", args: ["server.js"] } }),
+      }),
+    ).toEqual([]);
+    expect(
+      entryTargets({ category: "mcp", configSnippet: config(["x"]) }),
+    ).toEqual([]);
+    expect(entryTargets({ category: "mcp", configSnippet: "prose" })).toEqual(
+      [],
+    );
+    // A remote URL in a hook's config is not an MCP endpoint.
+    expect(
+      entryTargets({
+        category: "hooks",
+        configSnippet: config({ a: { url: "https://mcp.acme.dev/mcp" } }),
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe("targetUrl", () => {
+  it("builds registry URLs and passes links through", () => {
+    expect(targetUrl({ kind: "npm", name: "@acme/server" })).toBe(
+      "https://registry.npmjs.org/@acme%2Fserver",
+    );
+    expect(targetUrl({ kind: "pypi", name: "acme-mcp" })).toBe(
+      "https://pypi.org/pypi/acme-mcp/json",
+    );
+    expect(targetUrl({ kind: "link", url: "https://acme.dev" })).toBe(
+      "https://acme.dev",
+    );
+  });
+});
+
+describe("classifyResponse", () => {
+  const link = { kind: "link" };
+  const endpoint = { kind: "endpoint" };
+
+  it("calls only gone resources broken", () => {
+    expect(classifyResponse(link, { status: 404 })).toEqual({
+      state: "broken",
+      detail: "HTTP 404",
+    });
+    expect(classifyResponse(endpoint, { status: 410 }).state).toBe("broken");
+    expect(classifyResponse(link, { errorCode: "ENOTFOUND" })).toEqual({
+      state: "broken",
+      detail: "host does not resolve",
+    });
+  });
+
+  it("treats blocks, limits, timeouts and server errors as unknown", () => {
+    for (const status of [401, 403, 429, 500, 503, 530])
+      expect(classifyResponse(link, { status })).toEqual({
+        state: "unknown",
+        detail: `HTTP ${status}`,
+      });
+    expect(classifyResponse(link, { errorCode: "TimeoutError" })).toEqual({
+      state: "unknown",
+      detail: "TimeoutError",
+    });
+    expect(classifyResponse(link)).toEqual({
+      state: "unknown",
+      detail: "no response",
+    });
+    expect(classifyResponse(endpoint, { status: 500 }).state).toBe("unknown");
+  });
+
+  it("accepts success, and sign-in or method refusals from an endpoint", () => {
+    expect(classifyResponse(link, { status: 200 }).state).toBe("ok");
+    expect(classifyResponse(link, { status: 304 }).state).toBe("ok");
+    for (const status of [400, 401, 403, 405, 406, 415])
+      expect(classifyResponse(endpoint, { status }).state).toBe("ok");
+  });
+});
+
+describe("classifyPackage", () => {
+  const npm = (version: string) => ({ kind: "npm", name: "acme", version });
+  const record = {
+    versions: { "1.0.0": {}, "1.1.0": {} },
+    "dist-tags": { latest: "1.1.0" },
+  };
+
+  it("checks an npm pin against the published versions", () => {
+    expect(classifyPackage(npm("1.1.0"), record)).toEqual({
+      state: "ok",
+      detail: "",
+      latest: "1.1.0",
+    });
+    expect(classifyPackage(npm("1.0.0"), record)).toEqual({
+      state: "outdated",
+      detail: "latest is 1.1.0",
+      latest: "1.1.0",
+    });
+    expect(classifyPackage(npm("9.9.9"), record)).toEqual({
+      state: "broken",
+      detail: "version 9.9.9 is not published",
+      latest: "1.1.0",
+    });
+    expect(classifyPackage(npm(""), record).state).toBe("ok");
+    expect(
+      classifyPackage(npm("1.0.0"), { versions: { "1.0.0": {} } }).state,
+    ).toBe("ok");
+  });
+
+  it("checks a PyPI pin and gives up on an empty record", () => {
+    const pypi = { kind: "pypi", name: "acme", version: "2.0.0" };
+    expect(
+      classifyPackage(pypi, {
+        releases: { "2.0.0": [], "2.1.0": [] },
+        info: { version: "2.1.0" },
+      }).state,
+    ).toBe("outdated");
+    expect(classifyPackage(pypi, { releases: { "2.0.0": [] } }).state).toBe(
+      "ok",
+    );
+    for (const empty of [null, {}, { releases: {} }])
+      expect(classifyPackage(pypi, empty)).toEqual({
+        state: "unknown",
+        detail: "registry record has no versions",
+      });
+    expect(classifyPackage(npm("1.0.0"), undefined).state).toBe("unknown");
+  });
+});
+
+describe("summarizeFreshness and renderFreshnessReport", () => {
+  const result = (
+    slug: string,
+    state: string,
+    target: object,
+    detail = "",
+  ) => ({
+    category: "mcp",
+    slug,
+    target,
+    state,
+    detail,
+  });
+  const results = [
+    result(
+      "b",
+      "broken",
+      { kind: "link", field: "repoUrl", url: "https://b.dev" },
+      "HTTP 404",
+    ),
+    result(
+      "a",
+      "broken",
+      { kind: "npm", field: "installCommand", name: "a|pkg", version: "1.0.0" },
+      "version 1.0.0 is not published",
+    ),
+    result(
+      "a",
+      "outdated",
+      { kind: "pypi", field: "configSnippet", name: "a", version: "" },
+      "latest is 2",
+    ),
+    result(
+      "a",
+      "unknown",
+      { kind: "endpoint", field: "configSnippet", url: "https://a.dev/mcp" },
+      "HTTP 503",
+    ),
+    result("c", "ok", {
+      kind: "link",
+      field: "websiteUrl",
+      url: "https://c.dev",
+    }),
+  ];
+
+  it("counts states and sorts findings by entry", () => {
+    const summary = summarizeFreshness(results);
+    expect(summary).toMatchObject({
+      entries: 3,
+      checked: 5,
+      counts: { ok: 1, broken: 2, outdated: 1, unknown: 1 },
+    });
+    expect(summary.broken.map((row) => row.entry)).toEqual(["mcp/a", "mcp/b"]);
+    expect(summary.broken[0].what).toBe("npm a|pkg@1.0.0");
+    expect(summary.outdated[0].what).toBe("pypi a");
+    expect(summary.unknown[0].what).toBe("https://a.dev/mcp");
+  });
+
+  it("renders both sections, escapes pipes and truncates long tables", () => {
+    const summary = summarizeFreshness(results);
+    const report = renderFreshnessReport(summary, { date: "2026-12-16" });
+    expect(report).toContain(
+      "Checked 5 resources across 3 entries on 2026-12-16.",
+    );
+    expect(report).toContain("- Broken: 2");
+    expect(report).toContain("## Broken");
+    expect(report).toContain("## Pinned to an older version");
+    expect(report).toContain("npm a\\|pkg@1.0.0");
+    expect(report).not.toContain("https://a.dev/mcp");
+    expect(renderFreshnessReport(summary, { limit: 1 })).toContain(
+      "…and 1 more in the JSON report.",
+    );
+    const clean = renderFreshnessReport(summarizeFreshness([results[4]]));
+    expect(clean).toContain("Checked 1 resources across 1 entries.");
+    expect(clean).not.toContain("##");
+    expect(FRESHNESS_ISSUE_TITLE).toBe("Entry freshness report");
+  });
+
+  it("flags a run where the runner, not the entries, is broken", () => {
+    const run = (broken: number, checked: number) =>
+      isImplausible({ checked, counts: { broken } } as never);
+    expect(run(5, 20)).toBe(true);
+    expect(run(4, 20)).toBe(false);
+    expect(run(10, 19)).toBe(false);
+  });
+});

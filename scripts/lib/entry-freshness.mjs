@@ -1,0 +1,322 @@
+// Pure logic behind scripts/check-entry-freshness.mjs: which outside resources
+// a listed entry depends on, how to read the answer each one gives, and how to
+// report the result. The CLI does the network calls; nothing here does.
+
+const LINK_FIELDS = [
+  "repoUrl",
+  "documentationUrl",
+  "websiteUrl",
+  "packageUrl",
+  "downloadUrl",
+];
+
+const NPM_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
+const PLACEHOLDER = /[<>{}$\s]|YOUR[_-]|example\.(?:com|org|net)/i;
+
+function isPrivateHost(hostname) {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    host === "localhost" ||
+    host === "::1" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    !host.includes(".")
+  )
+    return true;
+  const ipv4 = host.match(/^(\d+)\.(\d+)\.\d+\.\d+$/);
+  if (!ipv4) return false;
+  const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+/**
+ * True for a public HTTPS URL with no credentials and no placeholder text. The
+ * checker only ever requests URLs that pass this.
+ */
+export function isCheckableUrl(value) {
+  const text = String(value ?? "").trim();
+  if (!text || PLACEHOLDER.test(text)) return false;
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return false;
+  }
+  return (
+    url.protocol === "https:" &&
+    !url.username &&
+    !url.password &&
+    !isPrivateHost(url.hostname)
+  );
+}
+
+function linkTargets(entry) {
+  return LINK_FIELDS.filter((field) => isCheckableUrl(entry[field])).map(
+    (field) => ({ kind: "link", field, url: String(entry[field]).trim() }),
+  );
+}
+
+// The package a runner command names: the first argument that is not a flag.
+// `-p`/`--package`/`--from` name the package themselves.
+function runnerPackage(args) {
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = String(args[index]);
+    if (["-p", "--package", "--from"].includes(arg))
+      return String(args[index + 1] ?? "");
+    if (arg === "--") continue;
+    if (!arg.startsWith("-")) return arg;
+  }
+  return "";
+}
+
+function packageTarget(command, args, field) {
+  const runner = String(command ?? "").trim();
+  const spec = runnerPackage(args);
+  if (!spec || /[:/\\]/.test(spec.replace(/^@[^/]+\//, ""))) return null;
+  if (runner === "npx") {
+    const at = spec.lastIndexOf("@");
+    const name = at > 0 ? spec.slice(0, at) : spec;
+    const version = at > 0 ? spec.slice(at + 1) : "";
+    if (!NPM_NAME.test(name)) return null;
+    return { kind: "npm", field, name, version: exactVersion(version) };
+  }
+  if (runner === "uvx") {
+    const [name, version = ""] = spec.split(/==|@/);
+    const bare = name.replace(/\[.*\]$/, "");
+    if (!PYPI_NAME.test(bare)) return null;
+    return { kind: "pypi", field, name: bare, version: exactVersion(version) };
+  }
+  return null;
+}
+
+// Only an exact version can be checked against a registry; a tag or range
+// (`latest`, `^1`) is treated as unpinned.
+function exactVersion(value) {
+  return /^\d+(?:\.\d+)*(?:[-+.][0-9A-Za-z.-]+)?$/.test(value) ? value : "";
+}
+
+function configServers(entry) {
+  try {
+    const parsed = JSON.parse(String(entry.configSnippet ?? ""));
+    const servers = parsed?.mcpServers;
+    return servers && typeof servers === "object" && !Array.isArray(servers)
+      ? Object.values(servers).filter(
+          (server) => server && typeof server === "object",
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function commandTokens(command) {
+  const tokens = String(command ?? "")
+    .trim()
+    .split(/\s+/);
+  const runner = tokens.findIndex(
+    (token) => token === "npx" || token === "uvx",
+  );
+  return runner < 0 ? null : [tokens[runner], tokens.slice(runner + 1)];
+}
+
+function packageTargets(entry) {
+  const targets = [];
+  for (const server of configServers(entry)) {
+    if (Array.isArray(server.args))
+      targets.push(packageTarget(server.command, server.args, "configSnippet"));
+  }
+  const tokens = commandTokens(entry.installCommand);
+  if (tokens)
+    targets.push(packageTarget(tokens[0], tokens[1], "installCommand"));
+  return targets.filter(Boolean);
+}
+
+function endpointTargets(entry) {
+  if (entry.category !== "mcp") return [];
+  return configServers(entry)
+    .filter((server) => isCheckableUrl(server.url))
+    .map((server) => ({
+      kind: "endpoint",
+      field: "configSnippet",
+      url: String(server.url).trim(),
+    }));
+}
+
+const targetKey = (target) =>
+  target.kind === "npm" || target.kind === "pypi"
+    ? `${target.kind}:${target.name}@${target.version}`
+    : `${target.kind}:${target.url}`;
+
+/**
+ * Everything outside the repository that an entry depends on: its links, the
+ * package its install runs and the remote MCP endpoints in its config.
+ */
+export function entryTargets(entry) {
+  const seen = new Set();
+  return [
+    ...linkTargets(entry),
+    ...packageTargets(entry),
+    ...endpointTargets(entry),
+  ].filter((target) => {
+    const key = targetKey(target);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** The URL to request for a target. */
+export function targetUrl(target) {
+  if (target.kind === "npm")
+    return `https://registry.npmjs.org/${target.name.replace("/", "%2F")}`;
+  if (target.kind === "pypi")
+    return `https://pypi.org/pypi/${encodeURIComponent(target.name)}/json`;
+  return target.url;
+}
+
+const GONE = new Set([404, 410]);
+// An MCP endpoint that asks for sign-in or refuses a plain GET is alive.
+const ENDPOINT_ALIVE = new Set([400, 401, 403, 405, 406, 415]);
+
+/**
+ * Read one HTTP answer. `broken` is reserved for answers that mean the thing
+ * is gone (404, 410, a host that no longer resolves). Blocks, rate limits,
+ * timeouts and server errors are `unknown`: they say nothing about the entry.
+ */
+export function classifyResponse(target, { status, errorCode } = {}) {
+  if (errorCode === "ENOTFOUND")
+    return { state: "broken", detail: "host does not resolve" };
+  if (!status) return { state: "unknown", detail: errorCode || "no response" };
+  if (GONE.has(status)) return { state: "broken", detail: `HTTP ${status}` };
+  if (status >= 200 && status < 400) return { state: "ok", detail: "" };
+  if (target.kind === "endpoint" && ENDPOINT_ALIVE.has(status))
+    return { state: "ok", detail: "" };
+  return { state: "unknown", detail: `HTTP ${status}` };
+}
+
+/**
+ * Read a package registry record: is the pinned version published, and is it
+ * still the latest one?
+ */
+export function classifyPackage(target, record) {
+  const versions =
+    target.kind === "npm"
+      ? Object.keys(record?.versions ?? {})
+      : Object.keys(record?.releases ?? {});
+  const latest =
+    target.kind === "npm"
+      ? String(record?.["dist-tags"]?.latest ?? "")
+      : String(record?.info?.version ?? "");
+  if (!versions.length)
+    return { state: "unknown", detail: "registry record has no versions" };
+  if (!target.version) return { state: "ok", detail: "", latest };
+  if (!versions.includes(target.version))
+    return {
+      state: "broken",
+      detail: `version ${target.version} is not published`,
+      latest,
+    };
+  if (latest && latest !== target.version)
+    return { state: "outdated", detail: `latest is ${latest}`, latest };
+  return { state: "ok", detail: "", latest };
+}
+
+const describe = (target) =>
+  target.kind === "npm" || target.kind === "pypi"
+    ? `${target.kind} ${target.name}${target.version ? `@${target.version}` : ""}`
+    : target.url;
+
+/**
+ * Group checked targets by entry.
+ *
+ * @param {Array<{category: string, slug: string, target: object, state: string, detail: string}>} results
+ */
+export function summarizeFreshness(results) {
+  const counts = { ok: 0, broken: 0, outdated: 0, unknown: 0 };
+  const rows = { broken: [], outdated: [], unknown: [] };
+  const entries = new Set();
+  for (const result of results) {
+    entries.add(`${result.category}/${result.slug}`);
+    counts[result.state] += 1;
+    if (result.state === "ok") continue;
+    rows[result.state].push({
+      entry: `${result.category}/${result.slug}`,
+      field: result.target.field,
+      what: describe(result.target),
+      detail: result.detail,
+    });
+  }
+  for (const list of Object.values(rows))
+    list.sort(
+      (a, b) => a.entry.localeCompare(b.entry) || a.what.localeCompare(b.what),
+    );
+  return { entries: entries.size, checked: results.length, counts, ...rows };
+}
+
+/**
+ * A run where a large share of resources look broken says more about the
+ * machine that ran it (no DNS, a blocking proxy) than about the entries.
+ */
+export function isImplausible(summary) {
+  return summary.checked >= 20 && summary.counts.broken / summary.checked > 0.2;
+}
+
+const cell = (value) => String(value).replaceAll("|", "\\|");
+
+function table(rows, limit) {
+  const lines = [
+    "| Entry | Field | Resource | Finding |",
+    "| --- | --- | --- | --- |",
+    ...rows
+      .slice(0, limit)
+      .map(
+        (row) =>
+          `| \`${cell(row.entry)}\` | ${cell(row.field)} | ${cell(row.what)} | ${cell(row.detail)} |`,
+      ),
+  ];
+  if (rows.length > limit)
+    lines.push("", `…and ${rows.length - limit} more in the JSON report.`);
+  return lines;
+}
+
+export const FRESHNESS_ISSUE_TITLE = "Entry freshness report";
+
+/** Markdown for the job summary and the tracking issue. */
+export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
+  const { counts } = summary;
+  const lines = [
+    `Checked ${summary.checked} resources across ${summary.entries} entries${date ? ` on ${date}` : ""}.`,
+    "",
+    `- Broken: ${counts.broken}`,
+    `- Pinned to an older version: ${counts.outdated}`,
+    `- Could not be checked: ${counts.unknown}`,
+    `- Fine: ${counts.ok}`,
+  ];
+  if (summary.broken.length)
+    lines.push(
+      "",
+      "## Broken",
+      "",
+      "The link returns 404 or 410, the host no longer resolves, or the pinned package version is not published.",
+      "",
+      ...table(summary.broken, limit),
+    );
+  if (summary.outdated.length)
+    lines.push(
+      "",
+      "## Pinned to an older version",
+      "",
+      "The pinned version exists but a newer one is published. Review the release before changing the pin.",
+      "",
+      ...table(summary.outdated, limit),
+    );
+  return `${lines.join("\n")}\n`;
+}
