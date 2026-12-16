@@ -1,0 +1,54 @@
+name: submission-destination-scan
+
+# On a content pull request, reads the GitHub repository each submitted entry names and notes what a
+# reviewer checks by hand: referral links in the README, a repository or owner account created days
+# ago, an archive or a fork. Report only, in the job summary. It never fails a pull request, runs
+# the script from the base branch, calls api.github.com alone and executes no submitted code.
+on:
+  pull_request:
+    paths:
+      - "content/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: submission-destination-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Scan source repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if node scripts/scan-submission-destination.mjs --pr "$PR_NUMBER" --markdown destination-scan.md; then
+            cat destination-scan.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::The source repository scan could not finish. Check the entry's repository by hand."
+          fi
