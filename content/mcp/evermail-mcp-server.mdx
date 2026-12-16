@@ -1,0 +1,131 @@
+---
+title: Evermail MCP Server
+slug: evermail-mcp-server
+category: mcp
+description: >-
+  Ask Claude to find a renewal notice in an uploaded Outlook, MBOX, EML or
+  Google Takeout archive and quote the deadline from the original message.
+cardDescription: Search archived email and check a deadline against the original message.
+seoTitle: Evermail MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Evermail over Streamable HTTP with OAuth to search PST,
+  OST, MBOX, EML and Google Takeout archives and read matching messages.
+author: Evermail
+authorProfileUrl: "https://www.evermail.ai"
+submittedBy: kallehiitola
+submittedByUrl: "https://github.com/kallehiitola"
+dateAdded: "2026-12-16"
+repoUrl: "https://github.com/kallehiitola/evermail-mcp"
+documentationUrl: "https://www.evermail.ai/integrations/mcp"
+pricingModel: subscription
+disclosure: "Official submission from the Evermail team. MCP requires a paid Starter plan or higher."
+installable: true
+installCommand: "claude mcp add --transport http evermail https://mcp.evermail.ai/mcp"
+usageSnippet: >-
+  Find the email with subject Orchard renewal 4821 in Evermail. Quote the
+  sentence that gives the cancellation deadline and include the message date.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "evermail": {
+        "type": "http",
+        "url": "https://mcp.evermail.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "evermail": {
+        "type": "http",
+        "url": "https://mcp.evermail.ai/mcp"
+      }
+    }
+  }
+difficulty: beginner
+estimatedSetupTime: 5 minutes
+retrievalSources:
+  - "https://www.evermail.ai/integrations/mcp"
+  - "https://www.evermail.ai/docs/connecting-claude"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/ai.evermail%2Fmcp/versions/latest"
+prerequisites:
+  - Claude Code with remote MCP support
+  - An Evermail account on Starter or higher
+  - An indexed archive available to AI in that account
+safetyNotes:
+  - Seven tools read account, mailbox, search and message data. Two others create saved searches or prepare exports.
+  - No tool edits or deletes mail. Review the selected messages before approving an export.
+privacyNotes:
+  - Claude sends tool requests to Evermail over HTTPS. Results can include message bodies, recipients and attachment metadata in Claude's context.
+  - Zero-Access archives stay encrypted and unreadable to AI.
+tags:
+  - email
+  - archives
+  - outlook
+  - mbox
+  - claude-code
+keywords:
+  - Evermail MCP server
+  - search PST archives with Claude
+  - Google Takeout email search
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Use Claude to check the exact wording of a cancellation deadline in old mail.
+Evermail searches archives you have already uploaded, including Outlook PST
+and OST files, Thunderbird and Apple Mail MBOX files, EML messages and Google
+Takeout exports.
+
+## Installation
+
+1. Upload an archive to Evermail and wait for indexing. For a reproducible
+   example, save the sample below as `orchard.eml` and upload it.
+2. Run this command in the project where you use Claude Code.
+
+```sh
+claude mcp add --transport http evermail https://mcp.evermail.ai/mcp
+```
+
+3. Open `/mcp` in Claude Code, select Evermail and authenticate. Sign in to
+   Evermail and review the access request before approving it.
+
+The [Claude setup guide](https://www.evermail.ai/docs/connecting-claude)
+also covers Claude Desktop and the web app. The hosted connection uses
+OAuth 2.1 with PKCE. It runs without a local bridge.
+
+## Usage
+
+Use this fictional message to test the search without sharing private mail.
+
+```text
+From: Orchard <billing@example.org>
+To: Reader <reader@example.org>
+Date: Tue, 1 Dec 2026 10:00:00 +0000
+Subject: Orchard renewal 4821
+Message-ID: <orchard-4821@example.org>
+
+Your plan renews on 1 February 2027. Cancel by 15 January 2027 to avoid renewal.
+```
+
+Ask Claude to find the email with subject "Orchard renewal 4821" in Evermail,
+quote the sentence that gives the cancellation deadline and include the message
+date. Do not save or export anything.
+
+Claude can use `search_emails` to locate the message and `get_email` to read it.
+The expected result is the message date of 1 December 2026 and the quote
+"Cancel by 15 January 2027 to avoid renewal."
+
+## Access and privacy
+
+The Evermail team submitted this entry. [MCP access](https://www.evermail.ai/integrations/mcp)
+requires a paid Starter plan or higher. The Free plan lets you upload and
+search up to 1 GB in the browser and read full messages in archives up to
+100 MB. Claude usage counts against your own Claude plan.
+
+Search results and requested message content pass from Evermail to Claude.
+Zero-Access archives remain unreadable to AI. Seven tools are read-only.
+The other two, `create_saved_search` and `export_emails`, save a filter or
+prepare a download. None of the tools edit or delete mail.
