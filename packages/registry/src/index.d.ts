@@ -931,6 +931,8 @@ export function getPreviewLine(entry: Partial<DirectoryEntry>): string;
 export function getCopyText(entry: Partial<DirectoryEntry>): string;
 export function agentPrompt(entry?: Partial<DirectoryEntry>): string;
 export function buildSubagentFile(entry?: Partial<DirectoryEntry>): string;
+export function buildCommandFile(entry?: Partial<DirectoryEntry>): string;
+export function commandFilePath(entry?: Partial<DirectoryEntry>): string;
 export function reusableBody(body?: string): string;
 export function getDistributionBadges(
   entry: Partial<DirectoryEntry>,

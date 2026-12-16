@@ -183,7 +183,7 @@
       "label": "Commands",
       "description": "Slash commands and reusable command prompts.",
       "seoDescription": "Discover Claude slash commands and reusable command prompts with copy-ready syntax, source assets, usage snippets, and repository-backed metadata.",
-      "usageHint": "Use the exact slash command syntax shown for the best starting point, then inspect the full source if needed.",
+      "usageHint": "Save the copied command file under .claude/commands/, then run it with the slash syntax shown.",
       "template": "",
       "contentRequired": ["title", "slug", "description", "cardDescription"],
       "contentRecommended": ["commandSyntax", "usageSnippet", "copySnippet"],
@@ -193,9 +193,9 @@
         "full_copyable_content"
       ],
       "quickstart": [
-        "Copy the command syntax.",
-        "Paste the full command asset into your command registry.",
-        "Run it once against a safe test input."
+        "Copy the command file.",
+        "Save it as .claude/commands/<name>.md in your project, or ~/.claude/commands/<name>.md for every project.",
+        "Run the slash command once against a safe test input."
       ]
     },
     "hooks": {

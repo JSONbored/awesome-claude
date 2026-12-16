@@ -17,6 +17,8 @@ export {
   getCopyText,
   agentPrompt,
   buildSubagentFile,
+  buildCommandFile,
+  commandFilePath,
   reusableBody,
   getDistributionBadges,
   getEntryAccessSummary,

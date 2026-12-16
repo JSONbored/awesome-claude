@@ -14,7 +14,9 @@ import {
 } from "../packages/registry/src/presentation-lib.js";
 import {
   agentPrompt,
+  buildCommandFile,
   buildSubagentFile,
+  commandFilePath,
   reusableBody,
 } from "../packages/registry/src/presentation-lib.js";
 
@@ -491,7 +493,18 @@ describe("getCopyText", () => {
           body: "ref",
         }),
       ),
-    ).toContain("Command:\n/demo");
+    ).toBe('---\ndescription: "A demo entry"\n---\n\nref');
+    expect(
+      getCopyText(
+        entry({
+          category: "commands",
+          commandSyntax: "/rewind",
+          installable: false,
+          copySnippet: "copy",
+          body: "ref",
+        }),
+      ),
+    ).toContain("Command:\n/rewind");
     expect(
       getCopyText(
         entry({ category: "commands", description: "desc", body: "" }),
@@ -780,6 +793,149 @@ describe("subagent files", () => {
       buildSubagentFile({ slug: "orchestrator", description: "D", body }),
     ).toMatch(
       /^---\nname: orchestrator\ndescription: "D"\n---\n\nYou orchestrate/,
+    );
+  });
+});
+
+describe("command files", () => {
+  const command = (overrides: Record<string, unknown> = {}) => ({
+    category: "commands",
+    slug: "contract-check",
+    description: "Verify   provider\ncontracts.",
+    commandSyntax: "/contract-check [provider]",
+    installCommand: "/contract-check [provider]",
+    body: "Follow these steps.\n\n## Sources\n\n- a",
+    ...overrides,
+  });
+
+  it("builds a loadable file from the syntax, description and body", () => {
+    expect(buildCommandFile(command())).toBe(
+      [
+        "---",
+        'description: "Verify provider contracts."',
+        'argument-hint: "[provider]"',
+        "---",
+        "",
+        "Follow these steps.",
+      ].join("\n"),
+    );
+    expect(commandFilePath(command())).toBe(
+      ".claude/commands/contract-check.md",
+    );
+  });
+
+  it("names the file after the invoked command, not the slug", () => {
+    const entry = command({ commandSyntax: "/deploy-readiness" });
+    expect(commandFilePath(entry)).toBe(".claude/commands/deploy-readiness.md");
+    expect(buildCommandFile(entry)).not.toContain("argument-hint");
+    expect(commandFilePath({ slug: "docs", commandSyntax: "Create it" })).toBe(
+      ".claude/commands/docs.md",
+    );
+    expect(commandFilePath({})).toBe("");
+    expect(commandFilePath()).toBe("");
+  });
+
+  it("prefers the card description and falls back to the title or name", () => {
+    expect(buildCommandFile(command({ cardDescription: "Card" }))).toContain(
+      'description: "Card"',
+    );
+    expect(
+      buildCommandFile(command({ description: "", title: "Contract Check" })),
+    ).toContain('description: "Contract Check"');
+    expect(buildCommandFile(command({ description: "" }))).toContain(
+      'description: "contract-check"',
+    );
+  });
+
+  it("carries the declared argument hint and allowed tools", () => {
+    expect(
+      buildCommandFile(
+        command({
+          argumentHint: "[consumer] [provider]",
+          allowedTools: ["Bash(git diff:*)", " ", "Read"],
+        }),
+      ),
+    ).toBe(
+      [
+        "---",
+        'description: "Verify provider contracts."',
+        'argument-hint: "[consumer] [provider]"',
+        "allowed-tools:",
+        '  - "Bash(git diff:*)"',
+        '  - "Read"',
+        "---",
+        "",
+        "Follow these steps.",
+      ].join("\n"),
+    );
+  });
+
+  it("builds nothing for built-in, plugin-installed or empty commands", () => {
+    expect(buildCommandFile(command({ installable: false }))).toBe("");
+    expect(
+      buildCommandFile(command({ commandSyntax: "claude mcp add x" })),
+    ).toBe("");
+    expect(
+      buildCommandFile(
+        command({ installCommand: "claude plugin marketplace add a/b" }),
+      ),
+    ).toBe("");
+    expect(buildCommandFile(command({ body: "## Sources\n\n- a" }))).toBe("");
+    expect(buildCommandFile({ body: "Prompt" })).toBe("");
+    expect(buildCommandFile()).toBe("");
+  });
+
+  it("uses the file an entry already publishes at its path", () => {
+    const file =
+      "---\ndescription: Draft docs\n---\n\nDraft docs for $ARGUMENTS.";
+    const body = [
+      "Usage:",
+      "",
+      "```",
+      "/docs src/api.ts",
+      "```",
+      "",
+      "Save this as `.claude/commands/docs.md`:",
+      "",
+      "```markdown",
+      file,
+      "```",
+    ].join("\n");
+    expect(
+      buildCommandFile(
+        command({
+          slug: "docs",
+          commandSyntax: "Create it",
+          body,
+          installable: false,
+        }),
+      ),
+    ).toBe(file);
+  });
+
+  it("adds frontmatter to a published prompt that has none", () => {
+    const body = [
+      "Prompt to save at `.claude/commands/contract-check.md`:",
+      "",
+      "```markdown",
+      "Verify: $ARGUMENTS",
+      "```",
+      "",
+      "An example for `.claude/commands/other.md`:",
+      "",
+      "```markdown",
+      "Other",
+      "```",
+    ].join("\n");
+    expect(buildCommandFile(command({ body }))).toBe(
+      [
+        "---",
+        'description: "Verify provider contracts."',
+        'argument-hint: "[provider]"',
+        "---",
+        "",
+        "Verify: $ARGUMENTS",
+      ].join("\n"),
     );
   });
 });

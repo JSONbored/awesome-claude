@@ -279,6 +279,93 @@ export function buildSubagentFile(entry) {
   ].join("\n");
 }
 
+// The name a custom command is invoked by: `/name` in its syntax, else the slug.
+function commandName(entry) {
+  const syntax = String(entry?.commandSyntax || "").trim();
+  const match = syntax.match(/^\/([a-z0-9][a-z0-9:_-]*)/i);
+  return (match?.[1] || String(entry?.slug || "")).trim();
+}
+
+// A command entry that publishes its own file names it by path, such as
+// `.claude/commands/<name>.md`. Example files for other commands and usage
+// examples are left alone.
+function publishedCommandFile(entry) {
+  const text = String(entry?.body || "");
+  const names = new Set([commandName(entry), String(entry?.slug || "")]);
+  names.delete("");
+  const fence = /^(`{3,})(?:markdown|md)?[ \t]*\n([\s\S]*?)\n\1[ \t]*$/gm;
+  for (const match of text.matchAll(fence)) {
+    const block = match[2].trim();
+    const lead = text.slice(Math.max(0, match.index - 240), match.index);
+    const named = [...names].some(
+      (name) =>
+        lead.includes(`.claude/commands/${name}.md`) ||
+        lead.includes(`.claude/skills/${name}/SKILL.md`),
+    );
+    const usageOnly = block
+      .split("\n")
+      .every((line) => !line.trim() || line.trim().startsWith("/"));
+    if (named && block && !usageOnly) return block;
+  }
+  return "";
+}
+
+function commandFrontmatter(entry, name) {
+  const syntax = String(entry?.commandSyntax || "").trim();
+  const description = String(entry?.cardDescription || entry?.description || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const hint =
+    String(entry?.argumentHint || "").trim() ||
+    (syntax.startsWith(`/${name}`) ? syntax.slice(name.length + 1).trim() : "");
+  const tools = (Array.isArray(entry?.allowedTools) ? entry.allowedTools : [])
+    .map((tool) => String(tool || "").trim())
+    .filter(Boolean);
+  return [
+    "---",
+    `description: ${JSON.stringify(description || entry?.title || name)}`,
+    ...(hint ? [`argument-hint: ${JSON.stringify(hint)}`] : []),
+    ...(tools.length
+      ? [
+          "allowed-tools:",
+          ...tools.map((tool) => `  - ${JSON.stringify(tool)}`),
+        ]
+      : []),
+    "---",
+    "",
+  ].join("\n");
+}
+
+/**
+ * A custom command file Claude Code loads from `.claude/commands/<name>.md`:
+ * `description` and `argument-hint` frontmatter, then the instructions. Entries
+ * that document a built-in command or install through a plugin have no file.
+ * https://code.claude.com/docs/en/skills
+ */
+export function buildCommandFile(entry) {
+  const name = commandName(entry);
+  if (!name) return "";
+  const published = publishedCommandFile(entry);
+  if (published) {
+    return /^---\n[\s\S]*?^description:/m.test(published)
+      ? published
+      : `${commandFrontmatter(entry, name)}\n${published}`;
+  }
+  const syntax = String(entry?.commandSyntax || "").trim();
+  const install = String(entry?.installCommand || "").trim();
+  if (entry?.installable === false || !syntax.startsWith("/")) return "";
+  if (install && !install.startsWith("/")) return "";
+  const prompt = reusableBody(entry?.body);
+  if (!prompt) return "";
+  return `${commandFrontmatter(entry, name)}\n${prompt}`;
+}
+
+/** Where the copied command file is saved. */
+export function commandFilePath(entry) {
+  const name = commandName(entry);
+  return name ? `.claude/commands/${name}.md` : "";
+}
+
 export function getCopyText(entry) {
   const body = String(entry.body || "").trim();
 
@@ -347,6 +434,8 @@ export function getCopyText(entry) {
   }
 
   if (entry.category === "commands") {
+    const file = buildCommandFile(entry);
+    if (file) return file;
     const lines = [];
     appendLabeledBlock(lines, "Command", entry.commandSyntax);
     appendLabeledBlock(lines, "Usage", entry.copySnippet || entry.usageSnippet);
