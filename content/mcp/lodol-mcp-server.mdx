@@ -1,0 +1,108 @@
+---
+title: Lodol MCP Server
+slug: lodol-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for Lodol, a workflow automation platform. Claude builds workflows in your
+  Lodol workspace that run on a schedule or when something happens in another app, across 3,600+
+  apps, then runs them, follows each run step by step, and fixes a workflow when a run fails.
+cardDescription: >-
+  Have Claude build, run and fix automations that keep running in Lodol after the chat ends.
+seoTitle: Lodol MCP Server for Claude - Build and Run Workflow Automations
+seoDescription: >-
+  Connect Claude to Lodol's hosted MCP server to build workflows that run on a schedule or trigger
+  across 3,600+ apps, run them, read each run step by step and fix failures. OAuth sign-in.
+author: Lodol
+authorProfileUrl: "https://www.lodol.com"
+submittedBy: ryanskipflow
+submittedByUrl: "https://github.com/ryanskipflow"
+dateAdded: "2026-12-16"
+submittedAt: "2026-12-16"
+documentationUrl: "https://docs.lodol.com/docs/build-with-ai"
+websiteUrl: "https://www.lodol.com/mcp"
+retrievalSources:
+  - "https://docs.lodol.com/docs/build-with-ai"
+  - "https://www.lodol.com/mcp"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=com.lodol/mcp"
+installable: true
+installCommand: "claude mcp add --transport http lodol https://mcp.lodol.com/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code to sign in to Lodol, then describe the automation you
+  want, for example "every weekday at 8am, post yesterday's new HubSpot deals to #sales in Slack".
+  Claude builds the workflow in your workspace and gives you a link to it.
+copySnippet: |-
+  claude mcp add --transport http lodol https://mcp.lodol.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "lodol": {
+        "type": "http",
+        "url": "https://mcp.lodol.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "A Lodol account. The free plan includes 100 workflow runs a month; after that, runs are priced per run (https://www.lodol.com/pricing)."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in. A Lodol workspace API key also works as a bearer token for clients without OAuth."
+  - "The apps a workflow uses (Gmail, Slack, HubSpot and so on) are connected in Lodol itself, not through Claude."
+safetyNotes:
+  - "A workflow that is turned on runs by itself on its schedule or trigger, and can send messages or change data in connected apps. Read what Claude built before turning it on."
+  - "Claude can only do what your own Lodol role allows. It can delete a workflow or a run only if you ticked Delete workflows or Delete runs when you connected."
+  - "Claude can't connect apps, read the values of secrets or API keys, or manage members and billing."
+privacyNotes:
+  - "Workflow definitions, run inputs and outputs, and stored values that Claude reads enter the model's context."
+  - "App connections and secrets stay in Lodol, and Claude can't read the values of secrets or API keys."
+tags:
+  - automation
+  - workflow
+  - integration
+  - no-code
+  - remote-mcp
+keywords:
+  - lodol mcp server
+  - workflow automation mcp
+  - claude workflow automation
+  - zapier alternative mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+Lodol is a workflow automation platform. Its hosted MCP server at `https://mcp.lodol.com/mcp` lets
+Claude build a workflow in your Lodol workspace instead of handing you a script. Lodol then runs that
+workflow on every trigger, whether or not Claude is open.
+
+## What Claude can do
+
+- Find and explain the workflows in your workspace
+- Build new workflows and change existing ones, across 3,600+ apps and 55,000+ actions, with a
+  schedule or an app event as the trigger
+- Run a workflow, follow the run step by step, and retry or stop it
+- Work out why a run failed and fix the workflow
+- Turn workflows on and off, and answer approval requests a run is waiting on
+- Rebuild workflows brought over from Zapier, Make or n8n
+
+## Installation
+
+```bash
+claude mcp add --transport http lodol https://mcp.lodol.com/mcp
+```
+
+Then run `/mcp` in Claude Code and choose Lodol to sign in. The server uses OAuth 2.1 with PKCE, and
+supports dynamic client registration and client ID metadata documents, so there is no key to copy.
+Claude.ai and Claude Desktop users can add Lodol from the Connectors directory instead.
+
+## Source Verification Notes
+
+Verified on **2026-12-16**:
+
+- https://docs.lodol.com/docs/build-with-ai names the endpoint, the sign-in and what Claude can and
+  can't do.
+- An `initialize` with no token returns 401 with a `WWW-Authenticate` header pointing at
+  `https://mcp.lodol.com/.well-known/oauth-protected-resource/mcp`.
+- The Official MCP Registry lists the server as `com.lodol/mcp` with this Streamable HTTP remote.
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers Lodol.
