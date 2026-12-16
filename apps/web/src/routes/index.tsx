@@ -207,7 +207,9 @@ function Home() {
     .map((r) => `${r.category}/${r.slug}`)
     .join(",");
   const recentRail = useRef<HTMLDivElement>(null);
-  const [recentEntries, setRecentEntries] = useState<Entry[]>([]);
+  const [recentEntries, setRecentEntries] = useState<
+    Array<{ entry: Entry; attribution: import("@/lib/contributor-identity").EntryAttributionLinks }>
+  >([]);
   useEffect(() => {
     const refs = recentsKey ? recentsKey.split(",") : [];
     if (refs.length === 0) {
@@ -216,7 +218,7 @@ function Home() {
     }
     let cancelled = false;
     const load = () =>
-      void import("@/data/entries").then(({ entryByRef }) => {
+      void import("@/data/browse-source").then(({ entryByRef, entryAttributionLinks }) => {
         if (cancelled) return;
         setRecentEntries(
           refs
@@ -224,7 +226,8 @@ function Home() {
               const [category, slug] = ref.split("/");
               return entryByRef(category, slug);
             })
-            .filter((e): e is Entry => !!e),
+            .filter((e): e is Entry => !!e)
+            .map((entry) => ({ entry, attribution: entryAttributionLinks(entry) })),
         );
       });
     // Resolve local history only when its rail approaches the viewport.
@@ -547,12 +550,13 @@ function Home() {
             })()}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {recentEntries.map((e) => (
+            {recentEntries.map(({ entry: e, attribution }) => (
               <ResourceCard
                 key={`${e.category}/${e.slug}`}
                 entry={e}
                 variant="grid"
                 analyticsSurface="home-recent"
+                attribution={attribution}
               />
             ))}
           </div>

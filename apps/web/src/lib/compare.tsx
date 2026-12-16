@@ -76,7 +76,7 @@ function createCompareStore(): CompareStore {
       }
       // Lazy-load the dataset only when a compare selection is hydrated from the
       // URL, keeping the registry dataset out of the universal client bundle.
-      void import("@/data/entries").then(({ ENTRIES }) => {
+      void import("@/data/browse-source").then(({ ENTRIES }) => {
         const next = resolveCompareParam(ENTRIES, param);
         if (compareContextSelectionChanged(next, state.items)) {
           setState({ ...state, items: next });

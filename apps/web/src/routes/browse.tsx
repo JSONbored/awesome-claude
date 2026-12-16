@@ -16,7 +16,12 @@ import { toast } from "sonner";
 import { ResourceCard } from "@/components/resource-card";
 import { FilterChip, FilterChipGroup } from "@/components/filter-chip";
 import { platformLabel, sourceLabel, trustLabel } from "@/lib/facet-label-lib";
-import { countSearchResults, search, type TrustSignalFilter } from "@/data/search";
+import {
+  countSearchResults,
+  filterSearchEntries,
+  search,
+  type TrustSignalFilter,
+} from "@/data/browse-search";
 import {
   BROWSE_TRUST_SIGNAL_OPTIONS,
   browseTrustRelaxationTrials,
@@ -107,7 +112,7 @@ import {
 } from "@/lib/browse-saved-search-cta-events";
 import { trackEvent } from "@/lib/analytics";
 import { useRecents, type SavedSearch } from "@/lib/recents";
-import { entryByRef } from "@/data/entries";
+import { entryByRef, entryAttributionLinks } from "@/data/browse-source";
 import { SavedSearchManager } from "@/components/saved-search-manager";
 import { FilterSummaryBar, type ActiveFilter } from "@/components/filter-summary-bar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
@@ -652,38 +657,44 @@ function Browse() {
   // Per-axis facet counts: how many results if this value were the only filter
   // in its axis. Memoized on the search params and counted without sorting so
   // sidebar counts do not pay for result ranking on every filter change.
+  const queryMatches = useMemo(() => (sp.q ? filterSearchEntries({ q: sp.q }) : undefined), [sp.q]);
   const facetCounts = useMemo(() => {
     const countFor = (
       axis: "category" | "trust" | "source" | "signal" | "platform",
       value: string,
     ) => {
       const merged = { ...sp, [axis]: value } as typeof sp;
-      return countSearchResults({
-        q: merged.q,
-        categories: merged.category ? [merged.category as Category] : undefined,
-        trust: merged.trust ? [merged.trust as TrustLevel] : undefined,
-        source: merged.source ? [merged.source as SourceStatus] : undefined,
-        signal: isBrowseTrustSignalFilter(merged.signal) ? merged.signal : "",
-        platforms: merged.platform ? [merged.platform as Platform] : undefined,
-        sort: merged.sort,
-      });
+      return countSearchResults(
+        {
+          categories: merged.category ? [merged.category as Category] : undefined,
+          trust: merged.trust ? [merged.trust as TrustLevel] : undefined,
+          source: merged.source ? [merged.source as SourceStatus] : undefined,
+          signal: isBrowseTrustSignalFilter(merged.signal) ? merged.signal : "",
+          platforms: merged.platform ? [merged.platform as Platform] : undefined,
+          sort: merged.sort,
+        },
+        queryMatches,
+      );
     };
     return {
       category: Object.fromEntries(CATEGORIES.map((c) => [c.id, countFor("category", c.id)])),
       trust: Object.fromEntries(TRUST_LEVELS.map((t) => [t, countFor("trust", t)])),
       source: Object.fromEntries(SOURCE_STATUSES.map((s) => [s, countFor("source", s)])),
-      signal: buildBrowseTrustSignalCounts({
-        q: sp.q,
-        category: sp.category,
-        trust: sp.trust,
-        source: sp.source,
-        signal: sp.signal,
-        platform: sp.platform,
-        sort: sp.sort,
-      }),
+      signal: buildBrowseTrustSignalCounts(
+        {
+          q: "",
+          category: sp.category,
+          trust: sp.trust,
+          source: sp.source,
+          signal: sp.signal,
+          platform: sp.platform,
+          sort: sp.sort,
+        },
+        (filters) => countSearchResults(filters, queryMatches),
+      ),
       platform: Object.fromEntries(PLATFORM_IDS.map((p) => [p, countFor("platform", p)])),
     } as Record<string, Record<string, number>>;
-  }, [sp]);
+  }, [sp, queryMatches]);
 
   const axisCount = (
     axis: "category" | "trust" | "source" | "signal" | "platform",
@@ -1364,6 +1375,7 @@ function Browse() {
                     <ResourceCard
                       key={`${e.category}/${e.slug}`}
                       entry={e}
+                      attribution={entryAttributionLinks(e)}
                       variant="grid"
                       compareItems={compare.items}
                       analyticsSurface="browse-grid"
@@ -1376,6 +1388,7 @@ function Browse() {
                     <ResourceCard
                       key={`${e.category}/${e.slug}`}
                       entry={e}
+                      attribution={entryAttributionLinks(e)}
                       variant="compact"
                       rank={i + 1}
                       compareItems={compare.items}
@@ -1389,6 +1402,7 @@ function Browse() {
                     <ResourceCard
                       key={`${e.category}/${e.slug}`}
                       entry={e}
+                      attribution={entryAttributionLinks(e)}
                       compareItems={compare.items}
                       analyticsSurface="browse-row"
                     />

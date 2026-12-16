@@ -1,3 +1,5 @@
+import type { EntryAttributionLinks } from "@/lib/contributor-identity";
+import { SourceCitations } from "./source-citations";
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { Eye, ExternalLink, Star, ArrowUpRight, BookOpen, GitBranch } from "lucide-react";
@@ -64,6 +66,7 @@ export interface PeekHandle {
 
 interface Props {
   entry: Entry;
+  attribution?: EntryAttributionLinks;
   className?: string;
 }
 
@@ -73,7 +76,7 @@ interface Props {
  * global `P` hotkey to the focused/hovered card.
  */
 export const PeekButton = React.forwardRef<PeekHandle, Props>(function PeekButton(
-  { entry, className },
+  { entry, className, attribution },
   ref,
 ) {
   const peekId = entryDomId(entry);
@@ -132,13 +135,13 @@ export const PeekButton = React.forwardRef<PeekHandle, Props>(function PeekButto
         className="w-full overflow-y-auto sm:max-w-md"
         aria-labelledby={`peek-title-${peekId}`}
       >
-        <PeekBody entry={entry} peekId={peekId} />
+        <PeekBody entry={entry} peekId={peekId} attribution={attribution} />
       </SheetContent>
     </Sheet>
   );
 });
 
-function PeekBody({ entry, peekId }: { entry: Entry; peekId: string }) {
+function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
   const categoryDestination = peekPanelCategoryDestination(entry.category);
   const entryDestination = peekPanelEntryDestination(entry.category, entry.slug);
   const harnessAvailable = React.useMemo<Harness[]>(
@@ -237,7 +240,7 @@ function PeekBody({ entry, peekId }: { entry: Entry; peekId: string }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-          <LazyEntryAuthorAttribution entry={entry} />
+          <LazyEntryAuthorAttribution entry={entry} links={attribution} />
           {typeof entry.repoStats?.stars === "number" && (
             <span className="inline-flex items-center gap-1 tabular-nums" title="Source repo stars">
               <Star className="h-3 w-3" aria-hidden />
@@ -311,7 +314,15 @@ function PeekBody({ entry, peekId }: { entry: Entry; peekId: string }) {
 
       <div className="mt-5">
         <div className="eyebrow mb-2">Sources</div>
-        <LazyLinkedSourceCitations entry={entry} />
+        {attribution ? (
+          <SourceCitations
+            entry={entry}
+            surface={PEEK_PANEL_SURFACE}
+            submitterSlug={attribution.submitter}
+          />
+        ) : (
+          <LazyLinkedSourceCitations entry={entry} />
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">

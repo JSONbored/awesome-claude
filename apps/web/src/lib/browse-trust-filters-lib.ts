@@ -6,7 +6,7 @@
  * and URL state the output is deterministic.
  */
 
-import { countSearchResults } from "@/data/search";
+import { countSearchResults } from "@/data/browse-search";
 import { isBrowseTrustSignalFilter, type TrustSignalFilter } from "@/lib/trust-signal-filters";
 import type { Category, Platform, SourceStatus, TrustLevel } from "@/types/registry";
 

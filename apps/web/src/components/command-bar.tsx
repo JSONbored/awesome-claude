@@ -72,13 +72,13 @@ export function CommandBar({
 
   // Lazy-load the in-memory search index (and the registry dataset it pulls in) only when the
   // bar is opened or typed into, so the ~1 MB dataset stays out of the universal client bundle.
-  const [searchFn, setSearchFn] = React.useState<(typeof import("@/data/search"))["search"] | null>(
-    null,
-  );
+  const [searchFn, setSearchFn] = React.useState<
+    (typeof import("@/data/browse-search"))["search"] | null
+  >(null);
   React.useEffect(() => {
     if ((!open && !q) || searchFn) return;
     let cancelled = false;
-    void import("@/data/search").then((m) => {
+    void import("@/data/browse-search").then((m) => {
       if (!cancelled) setSearchFn(() => m.search);
     });
     return () => {

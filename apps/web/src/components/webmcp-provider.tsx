@@ -42,7 +42,7 @@ export function WebMcpProvider() {
               const query = String(args.query ?? "");
               const category = typeof args.category === "string" ? args.category : "";
               // Lazy-load the dataset only when an agent actually calls the tool.
-              const { search } = await import("@/data/search");
+              const { search } = await import("@/data/browse-search");
               const results = search({ q: query })
                 .filter((e) => !category || e.category === category)
                 .slice(0, 10)
