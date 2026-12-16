@@ -60,7 +60,7 @@ Custom commands are documented here: https://code.claude.com/docs/en/slash-comma
 - A file at `.claude/commands/<name>.md` (project scope, checked into the repo) or `~/.claude/commands/<name>.md` (personal scope) becomes the slash command `/<name>`. The command name is the file name without the `.md` extension.
 - The Markdown body is the prompt that gets sent to Claude when you invoke the command.
 - Optional YAML frontmatter controls behavior. Documented fields include `description`, `argument-hint`, `arguments`, `allowed-tools`, `disallowed-tools`, `disable-model-invocation`, `model`, and `shell`.
-- Arguments are substituted into the body: `$ARGUMENTS` expands to everything you typed after the command; `$1`/`$2` (shorthand for `$ARGUMENTS[1]`/`$ARGUMENTS[2]`, 0-based) access positional arguments; named placeholders like `$feature` work when you declare them in the `arguments` frontmatter.
+- Arguments are substituted into the body: `$ARGUMENTS` expands to everything you typed after the command; `$0`/`$1` (shorthand for `$ARGUMENTS[0]`/`$ARGUMENTS[1]`) access the first and second positional arguments, counted from zero; named placeholders like `$feature` work when you declare them in the `arguments` frontmatter.
 - The body can run shell commands at expansion time with `` !`command` `` and reference files with `@path/to/file`.
 
 > Note: As of the current docs, custom commands have been merged into skills. A file at `.claude/commands/tdd-workflow.md` and a skill at `.claude/skills/tdd-workflow/SKILL.md` both create `/tdd-workflow` and behave the same way; existing `.claude/commands/` files keep working. Use the skill form if you want supporting files or automatic invocation.

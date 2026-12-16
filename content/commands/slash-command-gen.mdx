@@ -64,7 +64,7 @@ The `/slash-command-gen` command creates custom slash commands stored as Markdow
 ## Features
 
 - **Template Library**: Pre-built command templates for common workflows
-- **Argument Support**: Use $ARGUMENTS, $1, $2, $3 for dynamic parameters
+- **Argument Support**: Use `$ARGUMENTS` for everything typed after the command, or `$0`, `$1`, `$2` for single arguments (positions count from zero)
 - **Frontmatter Metadata**: Add descriptions, tags, and configuration
 - **Project Scope**: Commands in `.claude/commands/` (git-tracked)
 - **User Scope**: Commands in `~/.claude/commands/` (personal)
@@ -117,7 +117,7 @@ description: Fix GitHub issue with TDD workflow
 tags: [github, tdd, workflow]
 ---
 
-Fix GitHub issue #$1 using test-driven development:
+Fix GitHub issue #$0 using test-driven development:
 
 1. Fetch issue details from GitHub
 2. Understand the problem and requirements
@@ -125,7 +125,7 @@ Fix GitHub issue #$1 using test-driven development:
 4. Implement minimal fix to make tests pass
 5. Refactor for code quality
 6. Run full test suite
-7. Create PR with reference to issue #$1
+7. Create PR with reference to issue #$0
 8. Request review
 
 Follow TDD best practices:
@@ -160,7 +160,7 @@ description: Comprehensive PR review with security focus
 tags: [review, security, quality]
 ---
 
-Perform comprehensive code review of PR #$1:
+Perform comprehensive code review of PR #$0:
 
 ## Security Review
 
@@ -222,17 +222,17 @@ description: Create new feature with full stack implementation
 tags: [feature, fullstack, tdd]
 ---
 
-Create feature "$1" in module "$2" with priority $3:
+Create feature "$0" in module "$1" with priority $2:
 
 ## Planning Phase
 
-1. Review existing $2 module architecture
+1. Review existing $1 module architecture
 2. Design feature integration approach
 3. Identify affected files and dependencies
 
 ## Implementation (TDD)
 
-1. Write comprehensive test suite for $1
+1. Write comprehensive test suite for $0
 2. Implement backend:
    - Database schema changes
    - API endpoints
@@ -252,7 +252,7 @@ Create feature "$1" in module "$2" with priority $3:
 
 1. Update API documentation
 2. Add usage examples
-3. Update CHANGELOG with feature: $1
+3. Update CHANGELOG with feature: $0
 
 ## Deployment
 
@@ -260,7 +260,7 @@ Create feature "$1" in module "$2" with priority $3:
 2. Generate migration scripts
 3. Create deployment checklist
 
-Priority: $3
+Priority: $2
 Deadline: Based on priority
 ```
 
@@ -269,9 +269,9 @@ Deadline: Based on priority
 ```bash
 /create-feature "user notifications" "messaging" "high"
 
-# $1 = user notifications
-# $2 = messaging
-# $3 = high
+# $0 = user notifications
+# $1 = messaging
+# $2 = high
 ```
 
 ### Simple Workflow Command
@@ -346,11 +346,11 @@ description: Generate comprehensive API documentation
 tags: [documentation, api]
 ---
 
-Generate comprehensive documentation for API endpoint $1:
+Generate comprehensive documentation for API endpoint $0:
 
 ## Endpoint Analysis
 
-1. Read implementation: $1
+1. Read implementation: $0
 2. Extract:
    - HTTP method and path
    - Request parameters
@@ -363,7 +363,7 @@ Generate comprehensive documentation for API endpoint $1:
 
 Create markdown documentation with:
 
-### Endpoint: $1
+### Endpoint: $0
 
 **Method:** [GET/POST/PUT/DELETE]
 **Path:** [Full path]
@@ -388,7 +388,7 @@ interface ResponseBody {
 #### Example
 
 \`\`\`bash
-curl -X POST https://api.example.com$1 \
+curl -X POST https://api.example.com$0 \
  -H "Authorization: Bearer TOKEN" \
  -d '{"example": "data"}'
 \`\`\`
@@ -399,7 +399,7 @@ curl -X POST https://api.example.com$1 \
 - 401: Unauthorized - [Details]
 - 500: Server Error - [Details]
 
-Save to: docs/api/$1.md
+Save to: docs/api/$0.md
 ```
 
 **Usage:**
@@ -434,27 +434,27 @@ Run: git add . && git commit -m "$ARGUMENTS"
 # $ARGUMENTS = "feat(auth): add OAuth2 support"
 ```
 
-**Using Positional ($1, $2, $3):**
+**Using Positional ($0, $1, $2 — counted from zero):**
 
 ```markdown
 # .claude/commands/commit-structured.md
 
 Create conventional commit:
 
-- Type: $1
-- Scope: $2
-- Message: $3
+- Type: $0
+- Scope: $1
+- Message: $2
 
-Run: git commit -m "$1($2): $3"
+Run: git commit -m "$0($1): $2"
 ```
 
 **Usage:**
 
 ```bash
 /commit-structured feat auth "add OAuth2 support"
-# $1 = feat
-# $2 = auth
-# $3 = add OAuth2 support
+# $0 = feat
+# $1 = auth
+# $2 = add OAuth2 support
 ```
 
 ## Advanced Patterns
@@ -466,9 +466,9 @@ Run: git commit -m "$1($2): $3"
 description: Deploy to environment
 ---
 
-Deploy to $1 environment:
+Deploy to $0 environment:
 
-If $1 is "production":
+If $0 is "production":
 
 1. Run full test suite
 2. Require approval
@@ -476,13 +476,13 @@ If $1 is "production":
 4. Deploy with zero-downtime strategy
 5. Monitor for 30 minutes
 
-If $1 is "staging":
+If $0 is "staging":
 
 1. Run release regression tests
 2. Deploy immediately
 3. Notify team in Slack
 
-If $1 is "dev":
+If $0 is "dev":
 
 1. Skip tests
 2. Fast deployment
@@ -495,16 +495,16 @@ If $1 is "dev":
 description: Full feature workflow
 ---
 
-Complete feature workflow for "$1":
+Complete feature workflow for "$0":
 
 1. Create feature branch:
-   Run: git checkout -b feat/$1
+   Run: git checkout -b feat/$0
 
 2. Implement with TDD:
-   Use /tdd-workflow "$1" --unit
+   Use /tdd-workflow "$0" --unit
 
 3. Create PR:
-   Use /create-pr "feat: $1"
+   Use /create-pr "feat: $0"
 
 4. Deploy to staging:
    After approval, use /deploy staging
@@ -667,8 +667,8 @@ description: Deploy to environment
 ---
 
 Arguments:
-$1 - Environment (dev, staging, production)
-$2 - Version tag (optional)
+$0 - Environment (dev, staging, production)
+$1 - Version tag (optional)
 
 Example: /deploy production v1.2.3
 ```
