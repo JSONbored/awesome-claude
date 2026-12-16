@@ -1,0 +1,119 @@
+---
+title: Mercury MCP Server
+slug: mercury-mcp-server
+category: mcp
+description: >-
+  Connect an AI assistant to Mercury to review account activity, find statements
+  and organize business expenses. Write access can change records immediately or
+  prepare payments and transfers for approval in Mercury.
+cardDescription: >-
+  Find monthly statements and review spending with Mercury's hosted MCP server.
+  Check the permissions before allowing changes to financial records.
+seoTitle: Mercury MCP Server for Claude Code and Codex
+seoDescription: >-
+  Connect Mercury to Claude Code or Codex over HTTP with OAuth. Review account
+  permissions, find statements and understand which changes require approval.
+author: Mercury
+authorProfileUrl: "https://mercury.com/"
+dateAdded: "2026-12-15"
+documentationUrl: "https://docs.mercury.com/docs/connecting-mercury-mcp"
+websiteUrl: "https://mercury.com/mcp"
+installable: true
+installCommand: "claude mcp add --transport http mercury https://mcp.mercury.com/mcp"
+usageSnippet: >-
+  List the months with statements available for my checking account last quarter.
+  Return only the month names. Do not download files or make any changes.
+configSnippet: |-
+  {
+    "mcpServers": {
+      "mercury": {
+        "type": "http",
+        "url": "https://mcp.mercury.com/mcp"
+      }
+    }
+  }
+copySnippet: |-
+  {
+    "mercury": {
+      "type": "http",
+      "url": "https://mcp.mercury.com/mcp"
+    }
+  }
+prerequisites:
+  - "A Mercury account with permission to access the relevant financial records. Available tools depend on your account, role and consent."
+  - "An MCP client that supports remote Streamable HTTP and browser-based OAuth."
+safetyNotes:
+  - "Check the account and permissions on the Mercury consent screen. Use read access alone for reporting when available."
+  - "Write access can immediately change transaction notes, categories, budgets, receipts and some reimbursement records."
+  - "Payments, internal transfers, new recipients and reimbursement approvals require a separate approval in Mercury. Review the recipient, account and amount there."
+privacyNotes:
+  - "Requests go to Mercury. Returned balances, transactions, statements and recipient information can enter the AI client and model provider's context and logs."
+  - "Use an approved workspace and limit requests to the records you need. Keep account identifiers and financial documents out of shared chats."
+tags:
+  - finance
+  - accounting
+  - banking
+  - mercury
+  - expenses
+keywords:
+  - mercury mcp
+  - business banking
+  - account statements
+  - expense categories
+  - claude code
+  - codex
+hasPrerequisites: true
+hasTroubleshooting: true
+robotsIndex: true
+robotsFollow: true
+---
+
+## Find a statement
+
+Use Mercury's hosted connector to check which statements are available before
+opening a document. The server runs at Mercury, so there is no local server
+package to install.
+
+## Setup
+
+In Claude Code, register the endpoint for the current project.
+
+```sh
+claude mcp add --transport http mercury https://mcp.mercury.com/mcp
+```
+
+Open `/mcp`, select Mercury and follow the sign-in flow. For Codex, use its
+native remote server registration and sign in through the browser.
+
+```sh
+codex mcp add mercury --url https://mcp.mercury.com/mcp
+codex mcp login mercury
+```
+
+Check the selected account and requested permissions before granting access.
+Registration alone grants no access to account data.
+
+## Example
+
+Ask your assistant to list the months with statements available for a checking
+account last quarter, returning only month names. Mercury documents
+`getAccounts` for finding checking and savings accounts and
+`getAccountStatements` for looking up monthly statements by account.
+Check the returned months against Mercury before using them in a report.
+
+## Permissions and privacy
+
+For a reporting workflow, start with the narrowest available read permissions.
+Keep in mind that even a short answer may require the assistant to process
+more detailed records. Check the client and model provider's retention settings.
+
+With write access, some bookkeeping changes take effect immediately. Mercury
+requires a separate approval for payments, internal transfers, new recipients
+and reimbursement approvals. Review pending requests directly in Mercury.
+
+## Troubleshooting
+
+If a tool is missing, check the selected account, your role and the permissions
+granted during sign-in. A reporting workflow should not need payment permissions.
+Consult Mercury's [connection guide](https://docs.mercury.com/docs/connecting-mercury-mcp)
+and [tool and permission reference](https://docs.mercury.com/docs/supported-tools-on-mercury-mcp).
