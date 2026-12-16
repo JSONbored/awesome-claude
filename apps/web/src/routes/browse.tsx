@@ -1,3 +1,4 @@
+import { staticSearchScript } from "@/lib/static-search";
 import { correctedQuery, shorterQueries } from "@/lib/search-query-aliases";
 import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
 import { isBrowseTrustSignalFilter } from "@/lib/trust-signal-filters";
@@ -228,6 +229,7 @@ export const Route = createFileRoute("/browse")({
     }
   },
   head: () => ({
+    scripts: [staticSearchScript(defaultSearch)],
     meta: [
       { title: "Browse — HeyClaude directory" },
       {
@@ -262,7 +264,8 @@ function Browse() {
   // Static hosting serves the same /browse HTML for every query string.
   // Match that markup on hydration, then apply the validated URL before paint.
   const requested = Route.useSearch();
-  const sp: typeof requested = useHydrated() ? requested : defaultSearch;
+  const hydrated = useHydrated();
+  const sp: typeof requested = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
   const recents = useRecents();
@@ -810,7 +813,13 @@ function Browse() {
   );
 
   return (
-    <div className="mx-auto max-w-page px-4 py-6 sm:px-6">
+    <div
+      className="mx-auto max-w-page px-4 py-6 sm:px-6"
+      data-static-search={hydrated ? undefined : ""}
+    >
+      <p className="hidden text-sm text-ink-muted" role="status" data-search-loading="">
+        Applying directory filters…
+      </p>
       <h1 className="sr-only">Browse the directory</h1>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
         {/* Filter sidebar */}
