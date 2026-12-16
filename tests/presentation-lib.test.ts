@@ -847,6 +847,29 @@ describe("command files", () => {
     );
   });
 
+  it("carries the declared argument hint and allowed tools", () => {
+    expect(
+      buildCommandFile(
+        command({
+          argumentHint: "[consumer] [provider]",
+          allowedTools: ["Bash(git diff:*)", " ", "Read"],
+        }),
+      ),
+    ).toBe(
+      [
+        "---",
+        'description: "Verify provider contracts."',
+        'argument-hint: "[consumer] [provider]"',
+        "allowed-tools:",
+        '  - "Bash(git diff:*)"',
+        '  - "Read"',
+        "---",
+        "",
+        "Follow these steps.",
+      ].join("\n"),
+    );
+  });
+
   it("builds nothing for built-in, plugin-installed or empty commands", () => {
     expect(buildCommandFile(command({ installable: false }))).toBe("");
     expect(

@@ -315,13 +315,22 @@ function commandFrontmatter(entry, name) {
   const description = String(entry?.cardDescription || entry?.description || "")
     .replace(/\s+/g, " ")
     .trim();
-  const hint = syntax.startsWith(`/${name}`)
-    ? syntax.slice(name.length + 1).trim()
-    : "";
+  const hint =
+    String(entry?.argumentHint || "").trim() ||
+    (syntax.startsWith(`/${name}`) ? syntax.slice(name.length + 1).trim() : "");
+  const tools = (Array.isArray(entry?.allowedTools) ? entry.allowedTools : [])
+    .map((tool) => String(tool || "").trim())
+    .filter(Boolean);
   return [
     "---",
     `description: ${JSON.stringify(description || entry?.title || name)}`,
     ...(hint ? [`argument-hint: ${JSON.stringify(hint)}`] : []),
+    ...(tools.length
+      ? [
+          "allowed-tools:",
+          ...tools.map((tool) => `  - ${JSON.stringify(tool)}`),
+        ]
+      : []),
     "---",
     "",
   ].join("\n");
