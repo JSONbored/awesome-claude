@@ -1,3 +1,4 @@
+import { forInstallPlatform } from "./registry-platform-install-lib.js";
 import { categoryPrimaryAsset } from "./registry-asset-lib.js";
 import { unique } from "./registry-collection-lib.js";
 import { notes } from "./registry-response-lib.js";
@@ -115,8 +116,9 @@ export function toolboxNextActions(entry) {
 // payload so the planner returns copy-pasteable commands instead of pointing at
 // more tool calls. Large config snippets are summarized rather than inlined to
 // preserve the lean response contract (callers use entry.asset for them).
-export function toolboxInstall(entry) {
-  if (!entry) return null;
+export function toolboxInstall(source, platform = "") {
+  if (!source) return null;
+  const entry = forInstallPlatform(source, platform);
   const installCommand = String(
     entry.installCommand || entry.commandSyntax || "",
   ).trim();
@@ -140,7 +142,16 @@ export function toolboxInstall(entry) {
         "Config snippet is large; call entry.asset for the full snippet.";
     }
   }
-  if (!installCommand && !downloadUrl && !configSnippet && !usageSnippet) {
+  if (platform && !installCommand && !configSnippet) {
+    install.installable = false;
+    install.note =
+      "No client-specific setup available. Review the source and client documentation before installing.";
+  } else if (
+    !installCommand &&
+    !downloadUrl &&
+    !configSnippet &&
+    !usageSnippet
+  ) {
     install.note =
       "No install command published; use the source or canonical URL.";
   }
