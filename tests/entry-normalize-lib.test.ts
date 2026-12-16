@@ -650,6 +650,16 @@ describe("buildEntryFromRegistry", () => {
         author: "Fixture Author",
       }).harnessVariants,
     ).toBeUndefined();
+    expect(
+      buildEntryFromRegistry(
+        baseEntry({
+          category: "agents",
+          slug: "review-agent",
+          body: "Review.",
+        }),
+        { author: "Fixture Author" },
+      ).harnessVariants?.codex?.fullCopy,
+    ).toContain('name = "review_agent"');
   });
 
   it("copies brandVerifiedAt/brandColors from the registry entry", () => {

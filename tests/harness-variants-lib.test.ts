@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildAgentHarnessVariants,
   buildMcpHarnessVariants,
   parseMcpServers,
 } from "../packages/registry/src/harness-variants-lib.js";
@@ -252,5 +253,89 @@ describe("buildMcpHarnessVariants", () => {
         }),
       }),
     ).toBeUndefined();
+  });
+});
+
+describe("buildAgentHarnessVariants", () => {
+  const agent = (overrides: Record<string, unknown> = {}) => ({
+    slug: "review-agent",
+    description: "Reviews   diffs\nfor regressions.",
+    body: "You review diffs.\n\n## Sources\n\n- a",
+    ...overrides,
+  });
+
+  it("writes a Codex custom agent file from the prompt", () => {
+    const variants = buildAgentHarnessVariants(agent());
+    expect(Object.keys(variants ?? {})).toEqual(["claude-code", "codex"]);
+    expect(variants?.["claude-code"]).toEqual({});
+    expect(variants?.codex).toEqual({
+      installCommand: "",
+      configSnippet: "",
+      fullCopy: [
+        'name = "review_agent"',
+        'description = "Reviews diffs for regressions."',
+        "developer_instructions = '''",
+        "You review diffs.",
+        "'''",
+      ].join("\n"),
+      note: "Save as .codex/agents/review-agent.toml in the project, or under ~/.codex/agents/ for every project.",
+    });
+  });
+
+  it("prefers the card description and falls back to the title or slug", () => {
+    expect(
+      buildAgentHarnessVariants(agent({ cardDescription: "Card" }))?.codex
+        ?.fullCopy,
+    ).toContain('description = "Card"');
+    expect(
+      buildAgentHarnessVariants(
+        agent({ description: "", title: "Review Agent" }),
+      )?.codex?.fullCopy,
+    ).toContain('description = "Review Agent"');
+    expect(
+      buildAgentHarnessVariants(agent({ description: "" }))?.codex?.fullCopy,
+    ).toContain('description = "review-agent"');
+  });
+
+  it("uses the instructions of a published subagent file", () => {
+    const body = [
+      "Save as `.claude/agents/review-agent.md`:",
+      "",
+      "```markdown",
+      "---",
+      "name: reviewer",
+      "description: Reviews diffs",
+      "---",
+      "",
+      "Check the diff for regressions.",
+      "```",
+    ].join("\n");
+    expect(
+      buildAgentHarnessVariants(agent({ body }))?.codex?.fullCopy,
+    ).toContain(
+      "developer_instructions = '''\nCheck the diff for regressions.\n'''",
+    );
+  });
+
+  it("escapes a prompt that contains three single quotes", () => {
+    const body = "Quote '''code''' with \"double\" quotes and a \\ backslash.";
+    expect(
+      buildAgentHarnessVariants(agent({ body }))?.codex?.fullCopy,
+    ).toContain(
+      'developer_instructions = """\nQuote \'\'\'code\'\'\' with \\"double\\" quotes and a \\\\ backslash.\n"""',
+    );
+  });
+
+  it("returns undefined without a slug or a prompt", () => {
+    expect(buildAgentHarnessVariants(agent({ slug: "" }))).toBeUndefined();
+    expect(buildAgentHarnessVariants(agent({ body: "" }))).toBeUndefined();
+    expect(
+      buildAgentHarnessVariants(
+        agent({
+          body: "Save as `.claude/agents/x.md`:\n\n```markdown\n---\nname: x\ndescription: d\n---\n  \n```",
+        }),
+      ),
+    ).toBeUndefined();
+    expect(buildAgentHarnessVariants()).toBeUndefined();
   });
 });

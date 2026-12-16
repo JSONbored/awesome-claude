@@ -959,6 +959,9 @@ export type McpServerConfig = {
   headers?: Record<string, string>;
 };
 export function parseMcpServers(snippet?: unknown): McpServerConfig[];
+export function buildAgentHarnessVariants(
+  entry?: NativeFileSource,
+): Record<string, HarnessVariant> | undefined;
 export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
 }): Record<string, HarnessVariant> | undefined;
