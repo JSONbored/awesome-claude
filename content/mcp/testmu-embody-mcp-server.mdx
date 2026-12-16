@@ -1,0 +1,165 @@
+---
+title: TestMu Embody MCP Server
+slug: testmu-embody-mcp-server
+category: mcp
+description: >-
+  Remote MCP server for TestMu Embody. Claude leases its own machine by the minute (a real iPhone or Android phone, an
+  Android emulator, the iOS Simulator on a macOS VM, or a Linux desktop), looks at the screen, taps, types, runs
+  commands, installs builds and reads device logs, then releases it.
+cardDescription: >-
+  Lease a real phone, emulator, iOS Simulator, Mac or Linux desktop for Claude to see, tap, type and run commands on.
+seoTitle: TestMu Embody MCP Server for Claude - Real Phones, Macs and Linux Desktops
+seoDescription: >-
+  Connect Claude to the hosted TestMu Embody MCP server with OAuth to lease real iPhones and Android phones, Android
+  emulators, iOS Simulators, macOS VMs and Linux desktops by the minute.
+author: TestMu AI
+authorProfileUrl: "https://github.com/LambdaTest"
+submittedBy: kavya-bit8
+submittedByUrl: "https://github.com/kavya-bit8"
+dateAdded: "2026-12-16"
+submittedAt: "2026-12-16"
+brandName: TestMu AI
+brandDomain: testmuai.com
+documentationUrl: "https://www.testmuai.com/support/docs/embody-overview/"
+websiteUrl: "https://www.testmuai.com/embody/"
+repoUrl: "https://github.com/LambdaTest/embody"
+githubUrl: "https://github.com/LambdaTest/embody"
+packageUrl: "https://registry.npmjs.org/@testmuai/embody"
+retrievalSources:
+  - "https://github.com/LambdaTest/embody"
+  - "https://github.com/LambdaTest/embody/blob/main/server.json"
+  - "https://github.com/LambdaTest/embody/blob/main/docs/guide/security.md"
+  - "https://github.com/LambdaTest/embody/blob/main/docs/guide/limits.md"
+  - "https://github.com/LambdaTest/embody/blob/main/docs/guide/credits.md"
+  - "https://www.testmuai.com/support/docs/embody-overview/"
+  - "https://www.testmuai.com/embody/"
+installable: true
+installCommand: "claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code, choose embody and sign in with a TestMu AI account in the browser. Then ask
+  Claude to lease an Android emulator, take a screenshot and release it.
+copySnippet: |-
+  claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "embody": {
+        "type": "http",
+        "url": "https://embody-mcp.lambdatest.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A TestMu AI account. The Free plan costs nothing and includes one-time credits; paid plans add monthly credits."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+  - "Node.js only for the optional `npx @testmuai/embody` installer or its stdio bridge."
+safetyNotes:
+  - "Every minute of a lease, from ready to release, spends credits on the signed-in account, idle time included. Ask Claude to release the machine when the task ends."
+  - "`buy_credits` and `subscribe_plan` spend real money through a wallet or payment token the user provides. Keep human approval on both."
+  - "`exec`, `file_transfer`, `app_upload` and `app_control` run commands, move files and install builds on the leased machine, not on your computer."
+  - "`lease_release` wipes a phone and replaces a VM. Anything left on the machine is gone."
+  - "The server refuses some actions by policy, such as changing sensitive device settings on real phones or scanning networks, and may end the lease."
+privacyNotes:
+  - "Sign-in is OAuth with a TestMu AI account at auth.lambdatest.com. The docs state that the OAuth token stays on the MCP server."
+  - "Screenshots, UI trees, command output, device logs and pulled files are returned into the MCP client and its model provider's context."
+  - "Builds, files and typed text you send go to a machine in the TestMu AI cloud. Mark secrets `sensitive: true` so they are redacted in logs."
+  - "The server logs one line per tool call with arguments shortened and redacted; the docs state that screenshots, UI trees and file content are not logged or stored by it."
+  - "Each lease keeps an action log of the calls made on it, which stays in the account after release."
+tags:
+  - mobile
+  - testing
+  - computer-use
+  - remote-mcp
+  - oauth
+keywords:
+  - TestMu Embody MCP
+  - TestMu Embody MCP server
+  - real device MCP
+  - iOS Simulator MCP
+  - Android emulator MCP
+  - com.testmuai/embody
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**TestMu Embody** from TestMu AI (formerly LambdaTest) gives an AI agent its own machine to work on. The MCP server is
+a hosted Streamable HTTP endpoint at `https://embody-mcp.lambdatest.com/mcp`. You sign in once with OAuth and nothing
+runs locally. Claude leases a machine, looks at its screen, acts on it, checks the result and releases it, and the
+machine is wiped for the next user.
+
+Machine templates: `real-ios` (a real iPhone), `real-android` (a real Android phone), `android-emulator`,
+`ios-simulator` (a macOS VM with the Simulator booted), `macos-…` (a macOS VM with Xcode) and `ubuntu` (a Linux
+desktop VM). Real phones come from a shared pool and can queue until one is free.
+
+## Installation
+
+```bash
+claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `embody` and authenticate in the browser. For Claude Desktop and Claude.ai, add
+the same URL under Settings → Connectors → Add custom connector.
+
+`npx @testmuai/embody` adds the server to the MCP clients it finds and installs the two agent skills from the
+repository. `npx -y @testmuai/embody mcp` runs a stdio bridge for clients with no browser sign-in.
+
+## Tools
+
+The server lists 26 tools. The core loop is five of them:
+
+- `lease_create` leases a machine from a template; `lease_get`, `lease_extend`, `lease_metrics` manage it.
+- `look` returns a screenshot and, where the machine has one, a numbered UI tree.
+- `act` runs 1 to 20 steps such as tap, type and click against those references.
+- `wait_for` waits for text or a screen change, to verify that an action worked.
+- `lease_release` ends the lease and wipes the machine.
+
+Around the loop: `exec` and `file_transfer` on desktops and the Android emulator, `simulator` for the iOS Simulator
+inside a macOS lease, `app_upload`, `app_control` and `device_control` for builds and device keys, `device_logs` and
+`logs` for logcat, the iOS syslog and the lease's action log, `record` for screen recordings, `browser_endpoint` for a
+cloud Chrome over CDP, and `guide` for how-to text from the server itself. Account tools are `credits_balance`,
+`buy_credits`, `plan_status`, `subscribe_plan`, `cancel_plan` and `set_billing_details`; `report_issue` builds a
+pre-filled issue link for the public repository.
+
+## Example
+
+```plaintext
+Lease an Android emulator on TestMu Embody, open Settings, take a screenshot,
+tell me the Android version shown under "About emulated device", and release the machine.
+```
+
+Claude calls `lease_create` with the `android-emulator` template, `look` to read the screen, `act` to tap through
+Settings, `wait_for` to confirm each screen, and `lease_release` at the end.
+
+## Limits and Cost
+
+- A lease defaults to 30 minutes and ends after 10 minutes with no machine call. Free accounts are capped at 30
+  minutes per lease; paid plans allow longer leases.
+- Leases are charged per minute in TestMu AI credits. The published rates are 0.3 credits a minute for `ubuntu`, 1.5
+  for the emulator, simulator and macOS templates, and 8 for real phones; 100 credits cost $1. Rates can change, so
+  check https://www.testmuai.com/support/docs/embody-overview/ before relying on them.
+- With no account, an agent can start a free trial itself after asking the person: 60 minutes and 100 credits on the
+  Android emulator, Linux and macOS with the iOS Simulator.
+
+## Source Verification Notes
+
+- Repository: https://github.com/LambdaTest/embody (docs, agent skills, CLI source, `server.json`; Apache-2.0). The
+  hosted service itself is closed source and provided under the TestMu AI terms of service.
+- `server.json` names the server `com.testmuai/embody` with the same remote URL and the `@testmuai/embody` npm package.
+- Checked on 2026-12-16: the endpoint answers an unauthenticated `initialize` with `200` and `tools/list` with 26
+  tools; `/.well-known/oauth-protected-resource` names `https://auth.lambdatest.com` as the authorization server.
+- Machine templates, the tool loop and client setup are from the repository README; limits, logging and credit
+  behavior are from `docs/guide/limits.md`, `docs/guide/security.md` and `docs/guide/credits.md`.
+
+## Duplicate Check
+
+No `LambdaTest/embody`, TestMu or LambdaTest entry was found under `content/`. The catalog has
+`browserstack-mcp-server` (test automation on BrowserStack), `mobile-mcp-server` and `agent-device-mcp-server` (local
+device automation). TestMu Embody is a separate hosted service with its own endpoint, repository and npm package.
+
+## Editorial Disclosure
+
+Submitted by an employee of TestMu AI, the company that makes TestMu Embody. No paid placement.
