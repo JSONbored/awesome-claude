@@ -1,0 +1,111 @@
+---
+title: DataXAPI MCP Server for Claude
+slug: dataxapi-mcp-server
+category: mcp
+description: >-
+  Remote MCP server that lets Claude read public Douyin, Xiaohongshu, WeChat, TikTok and YouTube
+  data through five tools, billed per call.
+cardDescription: "Ask Claude for RedNote comments, Douyin videos or WeChat articles and it fetches them over one HTTP MCP connection."
+seoTitle: "DataXAPI MCP Server for Claude: Douyin, Xiaohongshu and WeChat Data"
+seoDescription: "Connect Claude Code or another MCP client to DataXAPI (dataxapi.com) to read public posts, comments, creators and ads from Douyin, Xiaohongshu, WeChat, TikTok, YouTube and more. Remote HTTP server, API key auth, pay per call."
+author: DataXAPI
+authorProfileUrl: "https://dataxapi.com"
+submittedBy: data-x-api
+submittedByUrl: "https://github.com/data-x-api"
+dateAdded: "2026-12-16"
+documentationUrl: "https://dataxapi.com/mcp/"
+websiteUrl: "https://dataxapi.com"
+retrievalSources:
+  - "https://dataxapi.com/mcp/"
+  - "https://dataxapi.com/docs/"
+  - "https://dataxapi.com/agents.md"
+  - "https://dataxapi.com/pricing/"
+  - "https://www.npmjs.com/package/dataxapi"
+installable: true
+installCommand: "claude mcp add --transport http dataxapi https://api.dataxapi.com/mcp --header \"Authorization: Bearer ${DATAXAPI_API_KEY}\""
+usageSnippet: >-
+  Ask Claude to get the latest comments on a Xiaohongshu note and group them by complaint, to
+  list what a Douyin creator posted this week and how each video did, or to transcribe a Douyin
+  video and give the three main points.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "dataxapi": {
+        "type": "http",
+        "url": "https://api.dataxapi.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${DATAXAPI_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "dataxapi": {
+        "type": "http",
+        "url": "https://api.dataxapi.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${DATAXAPI_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A DataXAPI account and API key, exported as DATAXAPI_API_KEY. The trial covers up to 333 calls with no card; after that, calls are paid from a prepaid USD balance (dataxapi.com/pricing)."
+  - "An MCP client that supports remote Streamable HTTP servers with a header, such as Claude Code or Cursor."
+safetyNotes:
+  - "Read-only: the tools fetch public data and never post, write or delete anything on the platforms."
+  - "Only the call tool is charged; find, describe, the long-result reader and the account check are free. Failed calls are not charged and every result states its cost. Set a daily spending limit on the key."
+  - "The trial is limited to 1 request per second."
+privacyNotes:
+  - "Requests and the API key are sent to api.dataxapi.com, operated by Aurevant LLC (United States)."
+  - "Returned posts, comments and creator profiles are public third-party content and may contain personal data. Do not paste the API key into prompts, issues or committed files."
+tags:
+  - dataxapi
+  - social-media
+  - douyin
+  - xiaohongshu
+  - wechat
+  - market-research
+keywords:
+  - dataxapi mcp server
+  - xiaohongshu mcp
+  - douyin mcp
+  - wechat articles mcp
+  - social media data claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **DataXAPI MCP Server** is the hosted Model Context Protocol server of [DataXAPI](https://dataxapi.com). It runs at `https://api.dataxapi.com/mcp` over Streamable HTTP and authenticates with an API key sent as a Bearer header.
+
+## What it does
+
+- Finds the right endpoint from a request written in English or Chinese, and describes its parameters.
+- Calls the endpoint and pages through long results, so Claude can work with full comment threads.
+- Covers public data from Douyin, Xiaohongshu (RedNote), WeChat Official Accounts and Channels, Kuaishou, Bilibili, Weibo, Zhihu, TikTok, YouTube, Instagram, Facebook, Threads, Reddit, LinkedIn, X and the major ad libraries: posts, comments, creators, ads, shop products and search trends.
+- Checks the account balance.
+
+## Example
+
+In Claude Code, ask: "Get the latest comments on this Xiaohongshu note and group them by complaint". Claude uses find to locate the note-comments endpoint, reads its description, runs it with call, and reads the long result before grouping the comments.
+
+## Connect
+
+Claude Code:
+
+```bash
+export DATAXAPI_API_KEY="dx_..."
+claude mcp add --transport http dataxapi https://api.dataxapi.com/mcp --header "Authorization: Bearer ${DATAXAPI_API_KEY}"
+```
+
+Or run `dataxapi setup --client claude-code` from the DataXAPI CLI, which writes the same entry to `~/.claude.json`. Restart Claude Code and ask it to list the DataXAPI tools; you should see five.
+
+## Limits
+
+DataXAPI returns public data only. It is a paid, usage-based service with a free trial. The DataXAPI team submitted this entry.
