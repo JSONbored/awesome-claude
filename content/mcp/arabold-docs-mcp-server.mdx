@@ -19,7 +19,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/arabold/docs-mcp-server/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add --transport http docs-mcp http://localhost:6280/sse"
+installCommand: "claude mcp add --transport http docs-mcp http://localhost:6280/mcp"
 usageSnippet: >-
   Start the server with `npx @arabold/docs-mcp-server@latest`, open the web UI at
   http://localhost:6280 to index a library's docs (e.g. React 18 reference), then ask Claude
@@ -28,8 +28,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "docs-mcp-server": {
-        "type": "sse",
-        "url": "http://localhost:6280/sse"
+        "type": "http",
+        "url": "http://localhost:6280/mcp"
       }
     }
   }
@@ -37,8 +37,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "docs-mcp-server": {
-        "type": "sse",
-        "url": "http://localhost:6280/sse"
+        "type": "http",
+        "url": "http://localhost:6280/mcp"
       }
     }
   }
@@ -131,7 +131,7 @@ documentation via the web UI.
 ### Step 2: Connect Claude Code
 
 ```bash
-claude mcp add --transport http docs-mcp http://localhost:6280/sse
+claude mcp add --transport http docs-mcp http://localhost:6280/mcp
 ```
 
 ### Step 2 (alternative): Claude Desktop
@@ -140,8 +140,8 @@ claude mcp add --transport http docs-mcp http://localhost:6280/sse
 {
   "mcpServers": {
     "docs-mcp-server": {
-      "type": "sse",
-      "url": "http://localhost:6280/sse"
+      "type": "http",
+      "url": "http://localhost:6280/mcp"
     }
   }
 }
@@ -184,8 +184,8 @@ npx @arabold/docs-mcp-server@latest search react "useEffect cleanup" --output ya
 Verified on **2026-06-18**:
 
 - Official GitHub repository `arabold/docs-mcp-server` (MIT, 1400+ stars) documents the
-  `@arabold/docs-mcp-server` npm package, SSE endpoint at `http://localhost:6280/sse`,
+  `@arabold/docs-mcp-server` npm package, Streamable HTTP endpoint at `http://localhost:6280/mcp`,
   the five tools (scrape, search, list, remove, fetch-url), CLI mode, Docker image, Node.js 22+
   requirement, and all supported file formats.
 - Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the `--transport http`
-  SSE connection pattern used above.
+  connection pattern used above.

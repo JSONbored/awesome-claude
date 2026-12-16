@@ -19,24 +19,24 @@ retrievalSources:
   - "https://developer.squareup.com/reference/square"
 installable: true
 installCommand: >-
-  claude mcp add --transport sse square https://mcp.squareup.com/sse && claude
+  claude mcp add --transport http square https://mcp.squareup.com/mcp && claude
   mcp list
 usageSnippet: >-
-  claude mcp add --transport sse square https://mcp.squareup.com/sse && claude
+  claude mcp add --transport http square https://mcp.squareup.com/mcp && claude
   mcp list
 copySnippet: |-
   {
     "square": {
-      "url": "https://mcp.squareup.com/sse",
-      "transport": "sse"
+      "url": "https://mcp.squareup.com/mcp",
+      "type": "http"
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "square": {
-        "url": "https://mcp.squareup.com/sse",
-        "type": "sse"
+        "url": "https://mcp.squareup.com/mcp",
+        "type": "http"
       }
     }
   }
@@ -46,7 +46,7 @@ prerequisites:
   - Square merchant account (free or paid plan)
   - OAuth authentication setup (for mcp.squareup.com MCP connection)
   - Square application registration (in Square Developer Console)
-  - "Network access to mcp.squareup.com (HTTPS required, SSE transport)"
+  - "Network access to mcp.squareup.com (HTTPS required, Streamable HTTP transport)"
   - >-
     Understanding of Square commerce concepts (payments, orders, inventory,
     customers)
@@ -114,7 +114,7 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 
 ### Claude Code
 
-1. Run: claude mcp add --transport sse square https://mcp.squareup.com/sse
+1. Run: claude mcp add --transport http square https://mcp.squareup.com/mcp
 2. Verify installation: claude mcp list
 3. Test connection: claude mcp get square
 4. Authenticate with your Square account (OAuth flow)
@@ -123,7 +123,7 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 ### Claude Desktop
 
 1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Square server configuration with SSE transport and URL
+2. Add the Square server configuration with Streamable HTTP transport and URL
 3. Restart Claude Desktop
 4. Authenticate with your Square account (OAuth flow)
 5. Grant required permissions (ORDERS_READ, PAYMENTS_WRITE, etc.)
@@ -134,7 +134,7 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 - Square merchant account (free or paid plan)
 - OAuth authentication setup (for mcp.squareup.com MCP connection)
 - Square application registration (in Square Developer Console)
-- Network access to mcp.squareup.com (HTTPS required, SSE transport)
+- Network access to mcp.squareup.com (HTTPS required, Streamable HTTP transport)
 - Understanding of Square commerce concepts (payments, orders, inventory, customers)
 - Square location ID (active location required for API operations)
 - Claude Desktop 0.7.0+ or Claude Code with MCP support
@@ -147,8 +147,8 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 ```json
 {
   "square": {
-    "url": "https://mcp.squareup.com/sse",
-    "transport": "sse"
+    "url": "https://mcp.squareup.com/mcp",
+    "type": "http"
   }
 }
 ```

@@ -20,21 +20,21 @@ dateAdded: "2025-09-18"
 documentationUrl: "https://www.paypal.ai/"
 installable: true
 installCommand: >-
-  claude mcp add --transport sse paypal https://mcp.paypal.com/sse
+  claude mcp add --transport http paypal https://mcp.paypal.com/mcp
 usageSnippet: claude mcp get paypal
 copySnippet: |-
   {
     "paypal": {
-      "url": "https://mcp.paypal.com/sse",
-      "transport": "sse"
+      "url": "https://mcp.paypal.com/mcp",
+      "type": "http"
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "paypal": {
-        "url": "https://mcp.paypal.com/sse",
-        "type": "sse"
+        "url": "https://mcp.paypal.com/mcp",
+        "type": "http"
       }
     }
   }
@@ -48,8 +48,8 @@ prerequisites:
     OAuth 2.0 Client Credentials (Client ID and Client Secret from PayPal
     Developer Dashboard)
   - >-
-    SSE or HTTP transport support (remote MCP server at
-    https://mcp.paypal.com/sse or https://mcp.paypal.com/mcp)
+    Streamable HTTP transport support (remote MCP server at
+    https://mcp.paypal.com/mcp)
   - Internet connection (remote PayPal API access required)
   - >-
     Understanding of PayPal API rate limits (not published, but anomalous
@@ -123,7 +123,7 @@ Streamline your payment processing and financial operations by connecting Claude
 2. Log into PayPal Developer Dashboard (https://developer.paypal.com/dashboard/)
 3. Navigate to Apps & Credentials and create a new app or use Default Application
 4. Copy your Client ID and Client Secret from the app credentials
-5. claude mcp add --transport sse paypal https://mcp.paypal.com/sse
+5. claude mcp add --transport http paypal https://mcp.paypal.com/mcp
 6. Authenticate with your PayPal OAuth credentials when prompted
 7. Verify installation: claude mcp list
 8. Test connection: claude mcp get paypal
@@ -135,7 +135,7 @@ Streamline your payment processing and financial operations by connecting Claude
 3. Navigate to Apps & Credentials and create a new app or use Default Application
 4. Copy your Client ID and Client Secret from the app credentials
 5. Open Claude Desktop configuration file (see configPath below)
-6. Add the PayPal server configuration with SSE or HTTP transport pointing to https://mcp.paypal.com/sse
+6. Add the PayPal server configuration with Streamable HTTP transport pointing to https://mcp.paypal.com/mcp
 7. Add OAuth credentials (Client ID and Client Secret) to environment variables or configuration
 8. Restart Claude Desktop
 9. Authenticate with your PayPal account when prompted
@@ -144,7 +144,7 @@ Streamline your payment processing and financial operations by connecting Claude
 
 - PayPal Business account (not Personal account - Business account required for API access)
 - OAuth 2.0 Client Credentials (Client ID and Client Secret from PayPal Developer Dashboard)
-- SSE or HTTP transport support (remote MCP server at https://mcp.paypal.com/sse or https://mcp.paypal.com/mcp)
+- Streamable HTTP transport support (remote MCP server at https://mcp.paypal.com/mcp)
 - Internet connection (remote PayPal API access required)
 - Understanding of PayPal API rate limits (not published, but anomalous traffic is blocked)
 - Understanding of PayPal OAuth token management (tokens valid 8 hours, should be cached)
@@ -158,8 +158,8 @@ Streamline your payment processing and financial operations by connecting Claude
 ```json
 {
   "paypal": {
-    "url": "https://mcp.paypal.com/sse",
-    "transport": "sse"
+    "url": "https://mcp.paypal.com/mcp",
+    "type": "http"
   }
 }
 ```
