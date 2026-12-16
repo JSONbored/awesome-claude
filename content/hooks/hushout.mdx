@@ -1,0 +1,133 @@
+---
+title: hushout - Claude Code Hook
+slug: hushout
+category: hooks
+description: "Local hooks that redact recognised secrets from successful tool output before Claude sees them, block prompts that contain secrets or attach files like @.env, and ask before redaction markers are written back to files."
+cardDescription: >-
+  Redact API keys from tool output and block @.env attachments. Local, MIT,
+  zero dependencies.
+seoTitle: hushout - Claude Code Hook
+seoDescription: >-
+  A Claude Code plugin and Node CLI that replaces secrets from your .env files
+  and common key formats with [REDACTED] markers in tool output, and blocks
+  prompts that attach secret files, all on your own machine.
+author: Nivethan Karalasingam
+submittedBy: Nivethan1
+submittedByUrl: "https://github.com/Nivethan1"
+dateAdded: "2026-12-15"
+documentationUrl: "https://github.com/Nivethan1/hushout#readme"
+repoUrl: "https://github.com/Nivethan1/hushout"
+installable: true
+installCommand: >-
+  claude plugin marketplace add Nivethan1/hushout#stable &&
+  claude plugin install hushout@hushout
+usageSnippet: "STRIPE_SECRET_KEY=[REDACTED:env:STRIPE_SECRET_KEY]"
+copySnippet: |-
+  {
+    "hooks": {
+      "PostToolUse": [
+        { "matcher": "*", "hooks": [ { "type": "command", "command": "hushout hook", "timeout": 30 } ] }
+      ],
+      "PostToolUseFailure": [
+        { "matcher": "*", "hooks": [ { "type": "command", "command": "hushout hook", "timeout": 30 } ] }
+      ],
+      "PreToolUse": [
+        { "matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [ { "type": "command", "command": "hushout hook", "timeout": 10 } ] }
+      ],
+      "UserPromptSubmit": [
+        { "hooks": [ { "type": "command", "command": "hushout hook", "timeout": 10 } ] }
+      ]
+    }
+  }
+configSnippet: |-
+  {
+    "env": {
+      "HUSHOUT_PROMPT_SCAN": "block",
+      "HUSHOUT_FAIL_OPEN": "0"
+    }
+  }
+scriptLanguage: bash
+scriptBody: |-
+  #!/usr/bin/env bash
+  # Without the plugin: install the npm CLI, register the four hooks, then check the setup.
+  npm install -g hushout
+  hushout install        # writes the hooks above into ~/.claude/settings.json (--project or --local also work)
+  hushout doctor         # runs a self-test with a fake token; prints names, never values
+trigger: PostToolUse
+prerequisites:
+  - "Claude Code with hooks enabled."
+  - "Node.js 22 or newer. hushout has no runtime dependencies."
+safetyNotes:
+  - "Rewrites the output of successful tool calls (Bash, Read, Grep, MCP, subagents) before Claude sees it. Output of failed tool calls can't be replaced by a hook, so hushout only warns there."
+  - "Blocks a prompt that contains a recognised secret or @-attaches a secret file; the prompt is never sent to the model."
+  - "Asks before Write or Edit adds [REDACTED:...] markers to a file, so a rewrite of .env can't replace your real values with markers. The hooks never edit the files they protect. The CLI command `hushout install` does edit your Claude Code settings file, after saving a one-time backup."
+  - "If an error is caught inside the redactor, the tool output is withheld from the model. This does not cover the hook itself being stopped: if it times out, the original output can still reach the model and the transcript."
+  - "Reduces exposure rather than guaranteeing it: secrets in unknown formats or transformed (base64, split) can still get through."
+privacyNotes:
+  - "Runs entirely on your machine and makes no network calls; no telemetry."
+  - "Reads local .env* files, ~/.npmrc, ~/.pypirc and secret-named environment variables only to learn exact values, keeps them in memory for one hook call, and never writes or logs them."
+  - "Claude Code itself may keep a local copy of a blocked prompt, and its telemetry records the original tool output (per its docs)."
+tags:
+  - "security"
+  - "secrets"
+  - "privacy"
+  - "redaction"
+  - "posttooluse"
+keywords:
+  - "claude code secret redaction hook"
+  - "keep api keys out of claude code"
+  - "block @.env attachment claude code"
+  - "redact env values from tool output"
+---
+
+## Features
+
+- Replaces secrets in successful tool output (Bash, Read, Grep, MCP tools, subagents) with markers such as `[REDACTED:env:STRIPE_SECRET_KEY]` before Claude sees them.
+- Knows the exact values in your local `.env*` files, `~/.npmrc`, `~/.pypirc` and secret-named environment variables, plus common formats (GitHub, GitLab, AWS, Stripe, Slack, Google, Anthropic, OpenAI, npm, JWT, PEM keys, passwords in connection URLs).
+- Blocks a prompt that contains a recognised secret or attaches a secret file with `@`. Attached files skip every tool hook, so this is the only point where they can be caught.
+- Asks before Claude writes `[REDACTED:...]` markers into a file, so a rewrite of `.env` can't replace your real values.
+- `hushout doctor` checks the setup with a fake token; `hushout scan` counts secrets already stored in old transcripts (names and counts only).
+
+## How it works
+
+`PostToolUse` rewrites successful output with `updatedToolOutput`. `PostToolUseFailure` can't change a failed call's output, so it tells Claude not to repeat what it saw. `PreToolUse` on Write, Edit, MultiEdit and NotebookEdit is the write-back guard. `UserPromptSubmit` is the prompt check. If nothing matches, hushout prints nothing and the original output is used. A hook call takes about 80 ms, mostly Node start-up.
+
+## Use cases
+
+- Working in a project with real `.env` files next to the code.
+- Letting Claude run commands that may print tokens, such as `env` or a CLI's config dump.
+- Checking whether earlier sessions already stored keys in local transcripts.
+
+## Installation
+
+As a Claude Code plugin:
+
+```text
+claude plugin marketplace add Nivethan1/hushout#stable
+claude plugin install hushout@hushout
+```
+
+As a command line tool:
+
+```bash
+npm install -g hushout
+hushout install
+hushout doctor
+```
+
+`hushout install` backs up your settings file once before changing it, and `hushout uninstall` removes only hushout's hooks.
+
+## Limitations
+
+- Output of failed tool calls isn't redacted: a hook can't replace it, so hushout only warns Claude.
+- Secrets in unknown formats that aren't in `.env` or the environment, or that are transformed (base64, split across lines), are missed.
+- If the hook times out or can't start, Claude Code uses the original output, so it can reach the model and the transcript.
+- WebFetch can send a page's content to a model before the hook receives the result, so secrets on a fetched page aren't protected from that step.
+- The hooks don't edit the files they protect. The CLI installer does update your Claude Code settings file, and backs it up first.
+- Claude Code's own telemetry and its local copy of a blocked prompt are outside a hook's reach.
+- Live-tested on Windows; macOS and Linux run in CI on every change.
+
+## Requirements
+
+- Claude Code with hooks enabled.
+- Node.js 22 or newer, with no other dependencies.
