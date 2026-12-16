@@ -943,6 +943,25 @@ export type NativeFileSource = {
   argumentHint?: unknown;
   allowedTools?: unknown;
 };
+export type HarnessVariant = {
+  installCommand?: string;
+  configSnippet?: string;
+  fullCopy?: string;
+  note?: string;
+};
+export type McpServerConfig = {
+  name: string;
+  transport: "stdio" | "http" | "sse";
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  url?: string;
+  headers?: Record<string, string>;
+};
+export function parseMcpServers(snippet?: unknown): McpServerConfig[];
+export function buildMcpHarnessVariants(entry?: {
+  configSnippet?: unknown;
+}): Record<string, HarnessVariant> | undefined;
 export function buildSubagentFile(entry?: NativeFileSource): string;
 export function buildCommandFile(entry?: NativeFileSource): string;
 export function commandFilePath(entry?: NativeFileSource): string;

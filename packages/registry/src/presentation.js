@@ -23,3 +23,7 @@ export {
   getDistributionBadges,
   getEntryAccessSummary,
 } from "./presentation-lib.js";
+export {
+  buildMcpHarnessVariants,
+  parseMcpServers,
+} from "./harness-variants-lib.js";
