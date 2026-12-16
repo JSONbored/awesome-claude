@@ -292,6 +292,11 @@ export function EntryDetailCommandCenter({
                   )
                 }
               />
+              {harness && entry.harnessVariants?.[harness]?.note && (
+                <p className="mt-2 text-xs leading-5 text-ink-muted">
+                  {entry.harnessVariants[harness]?.note}
+                </p>
+              )}
             </div>
           )}
           <div

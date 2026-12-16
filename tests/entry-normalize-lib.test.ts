@@ -623,6 +623,35 @@ describe("buildEntryFromRegistry", () => {
     expect(plugin.installType).toBe("cli");
   });
 
+  it("derives harness variants for MCP configs only", () => {
+    const configSnippet = JSON.stringify({
+      mcpServers: { docs: { type: "http", url: "https://example.com/mcp" } },
+    });
+    const mcp = buildEntryFromRegistry(
+      baseEntry({ category: "mcp", configSnippet }),
+      { author: "Fixture Author" },
+    );
+    expect(Object.keys(mcp.harnessVariants ?? {})).toEqual([
+      "claude-code",
+      "codex",
+      "cursor",
+      "gemini",
+    ]);
+    expect(mcp.harnessVariants?.codex?.installCommand).toBe(
+      "codex mcp add docs --url https://example.com/mcp",
+    );
+    expect(
+      buildEntryFromRegistry(baseEntry({ category: "hooks", configSnippet }), {
+        author: "Fixture Author",
+      }).harnessVariants,
+    ).toBeUndefined();
+    expect(
+      buildEntryFromRegistry(baseEntry({ category: "mcp" }), {
+        author: "Fixture Author",
+      }).harnessVariants,
+    ).toBeUndefined();
+  });
+
   it("copies brandVerifiedAt/brandColors from the registry entry", () => {
     const entry = buildEntryFromRegistry(
       baseEntry({

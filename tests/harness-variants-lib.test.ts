@@ -1,0 +1,256 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  buildMcpHarnessVariants,
+  parseMcpServers,
+} from "../packages/registry/src/harness-variants-lib.js";
+
+const config = (mcpServers: unknown) => JSON.stringify({ mcpServers });
+
+describe("parseMcpServers", () => {
+  it("normalizes stdio, HTTP and SSE servers", () => {
+    expect(
+      parseMcpServers(
+        config({
+          files: {
+            command: " npx ",
+            args: ["-y", 7, "files-mcp"],
+            env: { ROOT: "/srv", DEBUG: true },
+          },
+          docs: { type: "http", url: " https://example.com/mcp " },
+          legacy: {
+            type: "SSE",
+            url: "https://example.com/sse",
+            headers: { "X-Team": "core", "X-Bad": 1 },
+          },
+          bare: { command: "bare-mcp" },
+        }),
+      ),
+    ).toEqual([
+      {
+        name: "files",
+        transport: "stdio",
+        command: "npx",
+        args: ["-y", "files-mcp"],
+        env: { ROOT: "/srv" },
+      },
+      {
+        name: "docs",
+        transport: "http",
+        url: "https://example.com/mcp",
+        headers: {},
+      },
+      {
+        name: "legacy",
+        transport: "sse",
+        url: "https://example.com/sse",
+        headers: { "X-Team": "core" },
+      },
+      {
+        name: "bare",
+        transport: "stdio",
+        command: "bare-mcp",
+        args: [],
+        env: {},
+      },
+    ]);
+  });
+
+  it.each([
+    ["not json"],
+    ["[]"],
+    ['{"servers":{}}'],
+    ['{"mcpServers":[]}'],
+    [config({ broken: "npx" })],
+    [config({ empty: {} })],
+    [config({ blank: { url: " ", command: "" } })],
+    [undefined],
+  ])("returns nothing for %j", (snippet) => {
+    expect(parseMcpServers(snippet)).toEqual([]);
+  });
+});
+
+describe("buildMcpHarnessVariants", () => {
+  it("keeps Claude Code first with no overrides", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        docs: { type: "http", url: "https://e.com/mcp" },
+      }),
+    });
+    expect(Object.keys(variants ?? {})).toEqual([
+      "claude-code",
+      "codex",
+      "cursor",
+      "gemini",
+    ]);
+    expect(variants?.["claude-code"]).toEqual({});
+  });
+
+  it("returns undefined when there is no server config", () => {
+    expect(
+      buildMcpHarnessVariants({ configSnippet: "npx demo" }),
+    ).toBeUndefined();
+    expect(buildMcpHarnessVariants({})).toBeUndefined();
+    expect(buildMcpHarnessVariants()).toBeUndefined();
+  });
+
+  it("translates a stdio server for each harness", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        "my files": {
+          command: "npx",
+          args: ["-y", "files-mcp", "--root=/srv/my dir"],
+          env: { MODE: "read only", API_KEY: "${API_KEY}" },
+        },
+      }),
+    });
+    expect(variants?.codex?.installCommand).toBe(
+      "codex mcp add 'my files' --env 'MODE=read only' --env API_KEY=\"$API_KEY\" -- npx -y files-mcp '--root=/srv/my dir'",
+    );
+    expect(variants?.codex?.configSnippet).toBe(
+      [
+        '[mcp_servers."my files"]',
+        'command = "npx"',
+        'args = ["-y", "files-mcp", "--root=/srv/my dir"]',
+        'env_vars = ["API_KEY"]',
+        "",
+        '[mcp_servers."my files".env]',
+        'MODE = "read only"',
+      ].join("\n"),
+    );
+    expect(variants?.codex?.fullCopy).toBe(variants?.codex?.configSnippet);
+    expect(JSON.parse(variants?.cursor?.configSnippet ?? "")).toEqual({
+      mcpServers: {
+        "my files": {
+          command: "npx",
+          args: ["-y", "files-mcp", "--root=/srv/my dir"],
+          env: { MODE: "read only", API_KEY: "${env:API_KEY}" },
+        },
+      },
+    });
+    expect(JSON.parse(variants?.gemini?.configSnippet ?? "")).toEqual({
+      mcpServers: {
+        "my files": {
+          command: "npx",
+          args: ["-y", "files-mcp", "--root=/srv/my dir"],
+          env: { MODE: "read only", API_KEY: "${API_KEY}" },
+        },
+      },
+    });
+    // Neither harness installs with the Claude Code command.
+    expect(variants?.cursor?.installCommand).toBe("");
+    expect(variants?.gemini?.installCommand).toBe("");
+    expect(variants?.cursor?.note).toContain(".cursor/mcp.json");
+    expect(variants?.gemini?.note).toContain("settings.json");
+    expect(variants?.codex?.note).toContain("config.toml");
+  });
+
+  it("translates a remote server and its headers", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        api: {
+          type: "http",
+          url: "https://api.example.com/mcp",
+          headers: {
+            Authorization: "Bearer ${API_TOKEN}",
+            "X-Region": "us",
+            "X-Team": "${TEAM}",
+          },
+        },
+        open: { type: "http", url: "https://open.example.com/mcp" },
+      }),
+    });
+    expect(variants?.codex?.installCommand).toBe(
+      "codex mcp add api --url https://api.example.com/mcp\ncodex mcp add open --url https://open.example.com/mcp",
+    );
+    expect(variants?.codex?.configSnippet).toBe(
+      [
+        "[mcp_servers.api]",
+        'url = "https://api.example.com/mcp"',
+        'bearer_token_env_var = "API_TOKEN"',
+        'http_headers = { "X-Region" = "us" }',
+        'env_http_headers = { "X-Team" = "TEAM" }',
+        "",
+        "[mcp_servers.open]",
+        'url = "https://open.example.com/mcp"',
+      ].join("\n"),
+    );
+    expect(
+      JSON.parse(variants?.cursor?.configSnippet ?? "").mcpServers,
+    ).toEqual({
+      api: {
+        url: "https://api.example.com/mcp",
+        headers: {
+          Authorization: "Bearer ${env:API_TOKEN}",
+          "X-Region": "us",
+          "X-Team": "${env:TEAM}",
+        },
+      },
+      open: { url: "https://open.example.com/mcp" },
+    });
+    expect(
+      JSON.parse(variants?.gemini?.configSnippet ?? "").mcpServers.open,
+    ).toEqual({ httpUrl: "https://open.example.com/mcp" });
+  });
+
+  it("gives Gemini an SSE url and leaves Codex out for SSE servers", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        legacy: { type: "sse", url: "https://example.com/sse" },
+      }),
+    });
+    expect(variants?.codex).toBeUndefined();
+    expect(
+      JSON.parse(variants?.gemini?.configSnippet ?? "").mcpServers.legacy,
+    ).toEqual({ url: "https://example.com/sse" });
+    expect(
+      JSON.parse(variants?.cursor?.configSnippet ?? "").mcpServers.legacy,
+    ).toEqual({ url: "https://example.com/sse" });
+  });
+
+  it.each([
+    ["an expanded argument", { command: "npx", args: ["--key=${KEY}"] }],
+    ["an expanded command", { command: "${BIN}/server" }],
+    ["a renamed variable", { command: "npx", env: { TOKEN: "${OTHER}" } }],
+    [
+      "an embedded variable",
+      { command: "npx", env: { URL: "https://${HOST}" } },
+    ],
+    ["an expanded url", { type: "http", url: "https://${HOST}/mcp" }],
+    [
+      "an embedded header variable",
+      {
+        type: "http",
+        url: "https://e.com/mcp",
+        headers: { "X-Key": "key ${KEY}" },
+      },
+    ],
+  ])("leaves Codex out for %s", (_label, server) => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({ s: server }),
+    });
+    expect(variants?.codex).toBeUndefined();
+    expect(variants?.cursor).toBeDefined();
+  });
+
+  it("derives nothing when a value uses a default expansion", () => {
+    expect(
+      buildMcpHarnessVariants({
+        configSnippet: config({
+          s: { command: "npx", args: ["${CLAUDE_PROJECT_DIR:-.}"] },
+        }),
+      }),
+    ).toBeUndefined();
+    expect(
+      buildMcpHarnessVariants({
+        configSnippet: config({
+          s: {
+            type: "http",
+            url: "https://e.com/mcp",
+            headers: { A: "${B:-c}" },
+          },
+        }),
+      }),
+    ).toBeUndefined();
+  });
+});
