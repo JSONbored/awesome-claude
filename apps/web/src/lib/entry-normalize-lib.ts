@@ -1,4 +1,5 @@
 import { normalizePlatform } from "@heyclaude/registry";
+import { buildCommandFile, buildSubagentFile } from "@heyclaude/registry/presentation";
 
 import { HOOK_TRIGGERS } from "@/types/registry";
 import type {
@@ -410,7 +411,21 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
   const source = inferSource(entry);
   const safetyNotes = compactText(entry.safetyNotes);
   const privacyNotes = compactText(entry.privacyNotes);
-  const copyPayload = entry.copySnippet ?? entry.body ?? entry.usageSnippet;
+  // Agents and custom commands copy as the file the harness loads, built by the
+  // same registry code that feeds Raycast and the MCP package.
+  const nativeFile =
+    category === "agents"
+      ? buildSubagentFile(entry)
+      : category === "commands"
+        ? buildCommandFile(entry)
+        : "";
+  const copyPayload = nativeFile || (entry.copySnippet ?? entry.body ?? entry.usageSnippet);
+  // A command's slash syntax invokes it; it does not install it. Once the file
+  // is the copy payload, leave the syntax to `commandSyntax`.
+  const installCommand =
+    category === "commands" && nativeFile && String(entry.installCommand || "").startsWith("/")
+      ? undefined
+      : entry.installCommand;
   const platforms = inferPlatforms(entry);
   const reviewedAt =
     entry.reviewedAt ?? entry.trustSignals?.lastVerifiedAt ?? entry.contentUpdatedAt;
@@ -442,8 +457,8 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     tags: entry.tags ?? [],
     keywords: entry.keywords ?? [],
     platforms,
-    installType: inferInstallType(entry),
-    installCommand: entry.installCommand,
+    installType: inferInstallType({ ...entry, installCommand }),
+    installCommand,
     configSnippet: entry.configSnippet,
     fullCopy: copyPayload,
     usageSnippet: entry.usageSnippet,

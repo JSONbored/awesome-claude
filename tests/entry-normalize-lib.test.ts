@@ -553,6 +553,76 @@ describe("buildEntryFromRegistry", () => {
     ]);
   });
 
+  it("copies agents and custom commands as the file the harness loads", () => {
+    const attribution = { author: "Fixture Author" };
+    const agent = buildEntryFromRegistry(
+      baseEntry({
+        category: "agents",
+        slug: "review-agent",
+        description: "Reviews diffs.",
+        copySnippet: "old prompt",
+        body: "You review diffs.",
+      }),
+      attribution,
+    );
+    expect(agent.fullCopy).toBe(
+      '---\nname: review-agent\ndescription: "Reviews diffs."\n---\n\nYou review diffs.',
+    );
+
+    const command = buildEntryFromRegistry(
+      baseEntry({
+        category: "commands",
+        slug: "contract-check",
+        description: "Verify contracts.",
+        commandSyntax: "/contract-check [provider]",
+        installCommand: "/contract-check [provider]",
+        copySnippet: "/contract-check [provider]",
+        body: "Follow these steps.",
+      }),
+      attribution,
+    );
+    expect(command.fullCopy).toBe(
+      '---\ndescription: "Verify contracts."\nargument-hint: "[provider]"\n---\n\nFollow these steps.',
+    );
+    // The slash syntax invokes the command; it is not an install step.
+    expect(command.installCommand).toBeUndefined();
+    expect(command.installType).toBe("copy");
+    expect(command.commandSyntax).toBe("/contract-check [provider]");
+  });
+
+  it("keeps the reference copy for built-in and plugin-installed commands", () => {
+    const attribution = { author: "Fixture Author" };
+    const builtIn = buildEntryFromRegistry(
+      baseEntry({
+        category: "commands",
+        slug: "checkpoint-manager",
+        commandSyntax: "/rewind",
+        installable: false,
+        copySnippet: "/rewind",
+        body: "How checkpoints work.",
+      }),
+      attribution,
+    );
+    expect(builtIn.fullCopy).toBe("/rewind");
+
+    const plugin = buildEntryFromRegistry(
+      baseEntry({
+        category: "commands",
+        slug: "yolo",
+        commandSyntax: "/yolo [base-branch]",
+        installCommand: "claude plugin marketplace add owner/repo",
+        copySnippet: "/yolo",
+        body: "Ships the branch.",
+      }),
+      attribution,
+    );
+    expect(plugin.fullCopy).toBe("/yolo");
+    expect(plugin.installCommand).toBe(
+      "claude plugin marketplace add owner/repo",
+    );
+    expect(plugin.installType).toBe("cli");
+  });
+
   it("copies brandVerifiedAt/brandColors from the registry entry", () => {
     const entry = buildEntryFromRegistry(
       baseEntry({

@@ -930,9 +930,22 @@ export function buildCollectionSequence(entry: Partial<DirectoryEntry>): string;
 export function getPreviewLine(entry: Partial<DirectoryEntry>): string;
 export function getCopyText(entry: Partial<DirectoryEntry>): string;
 export function agentPrompt(entry?: Partial<DirectoryEntry>): string;
-export function buildSubagentFile(entry?: Partial<DirectoryEntry>): string;
-export function buildCommandFile(entry?: Partial<DirectoryEntry>): string;
-export function commandFilePath(entry?: Partial<DirectoryEntry>): string;
+/** The entry fields the native file builders read. */
+export type NativeFileSource = {
+  slug?: unknown;
+  title?: unknown;
+  description?: unknown;
+  cardDescription?: unknown;
+  body?: unknown;
+  commandSyntax?: unknown;
+  installCommand?: unknown;
+  installable?: unknown;
+  argumentHint?: unknown;
+  allowedTools?: unknown;
+};
+export function buildSubagentFile(entry?: NativeFileSource): string;
+export function buildCommandFile(entry?: NativeFileSource): string;
+export function commandFilePath(entry?: NativeFileSource): string;
 export function reusableBody(body?: string): string;
 export function getDistributionBadges(
   entry: Partial<DirectoryEntry>,
