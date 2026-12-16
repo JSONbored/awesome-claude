@@ -572,6 +572,11 @@ export type SourceProvenance = {
 };
 
 export type EntryQualityReport = {
+  evidence: {
+    distinctUsage: boolean;
+    prerequisites: boolean;
+    outcomeHeading: boolean;
+  };
   key: string;
   category: string;
   slug: string;

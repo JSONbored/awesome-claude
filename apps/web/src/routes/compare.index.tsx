@@ -5,6 +5,7 @@ import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { z } from "zod";
 import { X, ArrowRight, ExternalLink, Plus, Search as SearchIcon } from "lucide-react";
 import { ENTRIES } from "@/data/entries";
+import { comparisonGuidance } from "@/data/comparison-guidance";
 import { COMPARISONS } from "@/data/comparisons";
 import { CategoryPill } from "@/components/badges";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -290,22 +291,55 @@ function ComparePage() {
 
   const copyShare = () => pageUi.shareUrl;
 
+  const [comparisonFilter, setComparisonFilter] = React.useState("");
   if (items.length === 0) {
     const resolvedFromUrl = resolveIds(sp.ids);
     if (resolvedFromUrl.length > 0) {
       // Render directly from URL while context hydrates.
       return <Skeleton ids={sp.ids} />;
     }
+    const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
+    const matches = emptyUi.popularComparisonLinks
+      .flatMap((comparison) => {
+        const details = COMPARISONS.find((c) => c.slug === comparison.slug);
+        const guide = comparisonGuidance[comparison.slug];
+        const text = [
+          comparison.heading,
+          details?.title,
+          details?.refs.join(" "),
+          guide?.task,
+          guide?.question,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return terms.every((term) => text.includes(term))
+          ? [{ comparison, guide, refCount: details?.refs.length ?? 0 }]
+          : [];
+      })
+      .sort((a, b) => Number(!!b.guide) - Number(!!a.guide));
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <div className="min-w-0">
           <div className="eyebrow">Comparison</div>
-          <h1 className="mt-2 h-display-2 text-ink text-balance">Nothing to compare yet</h1>
-          <p className="mt-2 text-sm text-ink-muted">{emptyUi.description}</p>
+          <h1 className="mt-2 h-display-2 text-ink text-balance">Compare tools by task</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            Start with a decision below or build a comparison from the directory.
+          </p>
           {emptyUi.invalidUrlHint ? (
             <p className="mt-2 text-sm text-amber-800">{emptyUi.invalidUrlHint}</p>
           ) : null}
-          <div className="mt-5 flex justify-center gap-2">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <label className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:border-ink sm:max-w-md">
+              <SearchIcon className="size-4 text-ink-muted" aria-hidden />
+              <input
+                aria-label="Filter comparisons"
+                type="search"
+                placeholder="Search by task or tool"
+                className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
+                value={comparisonFilter}
+                onChange={(event) => setComparisonFilter(event.target.value)}
+              />
+            </label>
             {(() => {
               const destination = comparePageEmptyEgressDestination("browse-directory");
               if (!destination) return null;
@@ -326,11 +360,16 @@ function ComparePage() {
             })()}
           </div>
           <div className="mt-6">
-            <div className="eyebrow mb-2">Popular comparisons</div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {emptyUi.popularComparisonLinks.map((comparison) => {
-                const refCount =
-                  COMPARISONS.find((item) => item.slug === comparison.slug)?.refs.length ?? 0;
+            <p role="status" className="mb-3 text-sm text-ink-muted">
+              {matches.length} {matches.length === 1 ? "comparison" : "comparisons"}
+              {!matches.length && (
+                <button className="ml-3 text-ink underline" onClick={() => setComparisonFilter("")}>
+                  Clear search
+                </button>
+              )}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {matches.map(({ comparison, guide, refCount }) => {
                 const curatedDestination = comparePageEmptyEgressDestination(
                   "curated-page",
                   comparison.slug,
@@ -345,12 +384,12 @@ function ComparePage() {
                 return (
                   <div
                     key={comparison.slug}
-                    className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5"
+                    className="flex flex-col items-start gap-2 rounded-xl border border-border bg-surface px-4 py-3 hover:border-border-strong"
                   >
                     <Link
                       to={curatedDestination.to}
                       params={curatedDestination.params}
-                      className="text-xs text-ink-muted hover:text-ink"
+                      className="flex-1 text-base font-medium text-ink hover:underline"
                       onClick={() =>
                         trackEvent(
                           comparePageEmptyEgressAnalyticsEvent(),
@@ -362,13 +401,18 @@ function ComparePage() {
                         )
                       }
                     >
-                      {comparison.heading}
+                      {guide?.task ?? comparison.heading}
+                      {guide && (
+                        <span className="mt-1 block text-sm font-normal text-ink-muted">
+                          {guide.question}
+                        </span>
+                      )}
                     </Link>
                     {interactiveDestination && "search" in interactiveDestination ? (
                       <Link
                         to={interactiveDestination.to}
                         search={interactiveDestination.search}
-                        className="text-[10px] text-ink-subtle hover:text-ink"
+                        className="py-1 text-xs text-ink-muted hover:text-ink hover:underline"
                         onClick={() =>
                           trackEvent(
                             comparePageEmptyEgressAnalyticsEvent(),

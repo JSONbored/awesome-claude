@@ -143,7 +143,27 @@ export function buildEntryCitationFacts(entry, params = {}) {
     .join("\n");
 }
 
+// Do not label an inferred install command as an example of real use.
+export function distinctUsage(entry) {
+  const usage = clean(entry.usageSnippet);
+  if (
+    !usage ||
+    [
+      entry.installCommand,
+      entry.configSnippet,
+      entry.commandSyntax,
+      entry.copySnippet,
+      entry.scriptBody,
+      entry.description,
+    ].some((value) => clean(value) === usage)
+  )
+    return "";
+  return usage;
+}
+
 export function renderEntryLlms(entry, params = {}) {
+  const usage = distinctUsage(entry);
+  const requirements = bulletList(entry.prerequisites);
   const siteUrl = params.siteUrl || "https://heyclau.de";
   const permalink = `${siteUrl.replace(/\/$/, "")}/entry/${entry.category}/${entry.slug}`;
   // `undefined` marks a line to omit entirely; `""` is an intentional blank-line
@@ -174,6 +194,13 @@ export function renderEntryLlms(entry, params = {}) {
     "## Summary",
     clean(entry.description),
     "",
+    ...(clean(entry.disclosure)
+      ? ["## Disclosure", clean(entry.disclosure), ""]
+      : []),
+    ...(requirements.length ? ["## Prerequisites", ...requirements, ""] : []),
+    ...(usage && !clean(entry.body).includes(usage)
+      ? ["## Usage", usage, ""]
+      : []),
     "## Tags",
     entry.tags?.length
       ? entry.tags.map((tag) => `- ${tag}`).join("\n")

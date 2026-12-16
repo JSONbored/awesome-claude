@@ -1,3 +1,4 @@
+import { AgentReference } from "@/components/agent-reference";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -803,6 +804,7 @@ function Dossier() {
               {entry.disclosure && <span className="break-words">{entry.disclosure}</span>}
             </div>
           )}
+          <AgentReference key={entry.category + "/" + entry.slug} entry={entry} />
           <div id="dossier-header-sentinel" aria-hidden className="h-px w-full" />
         </header>
 

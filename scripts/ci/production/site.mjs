@@ -398,6 +398,77 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#f-slug")?.value === "directory-preview",
   );
+  await open("/compare");
+  await size(375);
+  const filter = p.getByRole("searchbox", { name: "Filter comparisons" });
+  await filter.fill("jCodeMunch");
+  await p.getByRole("link", { name: /Find code in a repository/ }).waitFor();
+  await p
+    .getByRole("status")
+    .filter({ hasText: /^1 comparison$/ })
+    .waitFor();
+  await size(1440);
+  await open("/guides");
+  await size(375);
+  const path = "/entry/guides/choose-claude-extension-surface";
+  assert.equal(
+    await p
+      .getByRole("link", { name: "Choose a Claude extension type" })
+      .getAttribute("href"),
+    path,
+  );
+  await open(path);
+  const panel = p
+    .locator("details")
+    .filter({ hasText: "Use with an AI assistant" })
+    .last();
+  await panel.locator("summary").click();
+  await panel
+    .getByRole("button", { name: "Copy Markdown", exact: true })
+    .click();
+  const markdown = await p.evaluate(() => navigator.clipboard.readText());
+  assert(markdown.includes("URL: " + site + path + "\n"));
+  assert(markdown.includes("## Prerequisites"));
+  await size(375);
+  await size(1440);
+  const rpc = await fetch(site + "/api/mcp", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(20000),
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: {
+        name: "registry.recommend",
+        arguments: {
+          task: "reproduce a browser bug against localhost",
+          category: "mcp",
+          platform: "codex",
+          limit: 1,
+        },
+      },
+    }),
+  });
+  assert.equal(rpc.status, 200);
+  const { result } = await rpc.json();
+  const pick = (result.structuredContent ?? JSON.parse(result.content[0].text))
+    .recommendations[0];
+  assert.equal(pick.slug, "playwright-mcp-server");
+  assert(
+    pick.safetyNotes.length && pick.privacyNotes.length && pick.workflow.check,
+  );
+  assert.equal(
+    pick.workflow.comparisonUrl,
+    site + "/compare/browser-automation-mcp-servers",
+  );
+  console.log(
+    "Comparison filter, guide Markdown and hosted task recommendation passed",
+  );
   await open("/compare/database-mcp-servers");
   assert.equal(
     await p.locator('link[rel="canonical"]').first().getAttribute("href"),

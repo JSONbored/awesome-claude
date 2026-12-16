@@ -61,6 +61,11 @@ export function buildPlanWorkflowResponse({
       "entry.asset",
     ],
     plannerNotes: [
+      ...(!selected.length
+        ? [
+            "No matching setup found for these constraints. Check the client name and try a more specific task.",
+          ]
+        : []),
       "This planner is metadata review only; it is not install approval or malware scanning, and it does not execute or install entries.",
       "Each entry carries an inline install block and the recommended stack is summarized in installPlan; still review trust before running anything.",
       "Recommendations are bounded and category-diverse where matching entries allow it.",
@@ -89,6 +94,11 @@ export function buildRecommendForTaskResponse({
     installPlan,
     trustSummary,
     notes: [
+      ...(!recommendations.length
+        ? [
+            "No matching setup found for these constraints. Check the client name and try a more specific task.",
+          ]
+        : []),
       "Recommendations are ranked by fit for the task and can come from the same category.",
       "This is metadata review only — it does not execute, install, or scan entries. Review trust before running anything.",
       "Use entry.compare to weigh the top picks and entry.trust before relying on any entry.",

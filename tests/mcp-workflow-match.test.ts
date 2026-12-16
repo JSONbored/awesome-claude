@@ -1,0 +1,136 @@
+import { describe, it, expect } from "vitest";
+import { join } from "node:path";
+import {
+  planWorkflowToolbox,
+  recommendForTask,
+} from "../packages/mcp/src/registry-tool-orchestration-lib.js";
+import { rankWorkflow } from "../packages/mcp/src/workflow-match.js";
+
+const dataDir = join(process.cwd(), "apps/web/public/data");
+const cases = [
+  [
+    "find callers of a function in a local repository",
+    "codegraphcontext-mcp-server",
+  ],
+  ["retrieve one symbol from a tree-sitter index", "jcodemunch-mcp-server"],
+  ["reproduce a browser bug against localhost", "playwright-mcp-server"],
+  ["run a cloud browser on a public page", "browserbase-mcp-server"],
+  ["find the owner of a Linear issue", "linear-mcp-server"],
+  ["check who owns a pull request on GitHub", "github-mcp-server"],
+  ["inspect Redis cache keys", "redis-mcp-server"],
+  ["check DNS records in Cloudflare", "cloudflare-mcp-server"],
+];
+describe("task guidance", () => {
+  for (const platform of ["codex", "claude-code"]) {
+    it.each(cases)("matches %s on " + platform, async (task, slug) => {
+      const result = await recommendForTask(
+        { platform, task, category: "mcp", limit: 1 },
+        { dataDir },
+      );
+      const pick = result.recommendations[0];
+      expect(pick.slug).toBe(slug);
+      expect(pick.platforms).toContain(platform);
+      expect(pick.workflow.comparisonUrl).toMatch(
+        /^https:\/\/heyclau\.de\/compare\//,
+      );
+      for (const field of ["fit", "tryFirst", "check"])
+        expect(pick.workflow[field].length).toBeGreaterThan(20);
+      expect(pick.safetyNotes.length).toBeGreaterThan(0);
+      expect(pick.privacyNotes.length).toBeGreaterThan(0);
+      expect(pick.caveats.join(" ")).not.toContain("No structured");
+    });
+  }
+  it.each([
+    ["look up current library documentation", "context7-mcp-server"],
+    ["search code locally in Claude Code", "jcodemunch-mcp-server"],
+    ["trace the call graph", "codegraphcontext-mcp-server"],
+    ["semantic code search", "chunkhound-mcp-server"],
+    ["check a browser on my machine", "playwright-mcp-server"],
+    ["use a hosted browser for a test", "browserbase-mcp-server"],
+  ])("explains the workflow for %s", async (goal, slug) => {
+    const result = await planWorkflowToolbox(
+      { goal, platform: "codex" },
+      { dataDir },
+    );
+    const pick = result.entries[0];
+    expect(pick.slug).toBe(slug);
+    if (slug.startsWith("jcode"))
+      expect(pick.workflow.fit).toMatch(
+        /commercial use requires a paid license/i,
+      );
+    expect(pick.workflow.check).toBeTruthy();
+    expect(pick.trust.disclosures.hasPrivacyNotes).toBe(true);
+  });
+  it("keeps explicit scope and declines unsupported matches", async () => {
+    for (const [platform, task] of [
+      ["codex", "find a tool for quuxzzyybork mcp on claude code"],
+      ["unknown", "inspect Redis cache keys"],
+      ["codex", "run a local browser with browserbase"],
+    ]) {
+      const rec = await recommendForTask({ task, platform }, { dataDir });
+      expect(rec.count).toBe(0);
+      expect(rec.notes[0]).toContain("No matching");
+    }
+    const result = await planWorkflowToolbox(
+      { goal: "find callers", platform: "unknown" },
+      { dataDir },
+    );
+    expect(result.entries).toEqual([]);
+    expect(result.plannerNotes[0]).toContain("No matching");
+    const entries = [
+      { category: "skills", slug: "demo", title: "Semantic code search" },
+    ];
+    expect(
+      rankWorkflow(entries, "semantic code search", "skills")[0].entry,
+    ).toBe(entries[0]);
+    expect(rankWorkflow(entries, "semantic code search", "mcp")).toEqual([]);
+  });
+  it("links guide recommendations to readable source Markdown", async () => {
+    const result = await recommendForTask(
+      { category: "guides", task: "choose claude extension surface", limit: 1 },
+      { dataDir },
+    );
+    const pick = result.recommendations[0];
+    expect(pick.markdownUrl).toBe(
+      "https://heyclau.de/api/registry/entries/guides/choose-claude-extension-surface/llms",
+    );
+    expect(pick.prerequisites.length).toBeGreaterThan(0);
+  });
+  it("does not force unrelated tasks into code search", () => {
+    for (const text of [
+      "identify phone callers",
+      "search code on github",
+      "search a remote repository",
+      "search with Claude Code",
+    ]) {
+      const entry = { category: "mcp", title: text, slug: "example" };
+      expect(rankWorkflow([entry], text, "mcp")[0].entry).toBe(entry);
+    }
+    const search = rankWorkflow(
+      [
+        {
+          category: "mcp",
+          title: "Brave Search",
+          slug: "brave-search-mcp-server",
+        },
+      ],
+      "web search with brave",
+      "mcp",
+    );
+    expect(search[0].workflow.comparisonUrl).toContain(
+      "/compare/search-mcp-servers",
+    );
+  });
+  it("does not copy install commands from a mismatched detail response", async () => {
+    const entry = { category: "mcp", slug: "demo", title: "Demo service" };
+    const opts = {
+      readJsonArtifact: async (path: string) =>
+        path === "search-index.json"
+          ? { entries: [entry] }
+          : { entry: { ...entry, slug: "other", installCommand: "wrong" } },
+    };
+    const plan = await planWorkflowToolbox({ goal: "demo" }, opts);
+    expect(plan.entries[0].slug).toBe("demo");
+    expect(plan.installPlan).toEqual([]);
+  });
+});

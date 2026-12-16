@@ -177,6 +177,7 @@ function ComparisonPage() {
               Jump to comparison table ↓
             </a>
           </div>
+          <p className="mt-3 text-sm text-ink-muted">{guide.first}</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {entries
               .filter((entry) => guide.advice[entry.slug])
@@ -230,6 +231,10 @@ function ComparisonPage() {
               before connecting a server.
             </p>
           )}
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-ink-muted">
+            <strong className="font-medium text-ink">Check the result. </strong>
+            {guide.check}
+          </p>
         </section>
       )}
 

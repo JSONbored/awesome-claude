@@ -1,3 +1,4 @@
+import { distinctUsage } from "./llms-lib.js";
 /**
  * Pure content-quality and source-health report builders.
  *
@@ -191,6 +192,16 @@ export function buildEntryQuality(entry, referenceDate) {
     category: entry.category,
     slug: entry.slug,
     title: entry.title,
+    // Review cues only. Section headings and usage text cannot establish
+    // that a workflow has been tested. Keep them out of trust and ranking.
+    evidence: {
+      distinctUsage: Boolean(distinctUsage(entry)),
+      prerequisites: Boolean(entry.prerequisites?.length),
+      outcomeHeading:
+        /^#{2,4}\s+[^\n]*\b(?:verification|verify|validation|expected (?:output|results?|behavior)|success criteria|acceptance criteria|how to test|testing|checklist|output format)\b/im.test(
+          clean(entry.body).replace(/```[\s\S]*?```/g, ""),
+        ),
+    },
     scores: {
       total,
       usefulness,
