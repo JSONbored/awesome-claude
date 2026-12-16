@@ -1,5 +1,7 @@
+import { rankWorkflow } from "./workflow-match.js";
 import { forInstallPlatform } from "./registry-platform-install-lib.js";
 import {
+  SITE_URL,
   buildSkillPlatformCompatibility,
   platformFeedSlug,
 } from "./platforms.js";
@@ -26,11 +28,8 @@ import {
 } from "./submissions.js";
 import {
   entryMatchesPlatform,
-  entryMatchesQuery,
-  entrySearchText,
   filterEntriesByQuery,
   rankSearchEntries,
-  searchTokens,
 } from "./registry-search-delegate-lib.js";
 
 import {
@@ -193,6 +192,36 @@ export async function searchRegistry(args = {}, options = {}) {
   });
 }
 
+// Only attach setup and disclosure details for the exact selected entry.
+async function workflowSummary(item, options) {
+  const full = await readEntry(
+    item.entry.category,
+    item.entry.slug,
+    options,
+  ).catch(() => null);
+  const entry =
+    full?.category === item.entry.category && full?.slug === item.entry.slug
+      ? { ...item.entry, ...full }
+      : item.entry;
+  const summary = {
+    ...toEntrySummary(entry),
+    searchScore: item.score,
+    searchReasons: item.reasons,
+    ...(item.workflow ? { workflow: item.workflow } : {}),
+
+    markdownUrl:
+      SITE_URL +
+      "/api/registry/entries/" +
+      encodeURIComponent(entry.category) +
+      "/" +
+      encodeURIComponent(entry.slug) +
+      "/llms",
+    prerequisites: entry.prerequisites || [],
+    disclosure: entry.disclosure || "",
+  };
+  return { entry, summary };
+}
+
 export async function planWorkflowToolbox(args = {}, options = {}) {
   const goal = String(args.goal || "").trim();
   if (goal.length < 2) {
@@ -208,31 +237,22 @@ export async function planWorkflowToolbox(args = {}, options = {}) {
   const scoped = searchIndex
     .filter((entry) => !category || entry.category === category)
     .filter((entry) => entryMatchesPlatform(entry, platform));
-  let matched = scoped.filter((entry) => entryMatchesQuery(entry, query));
-  const queryTokens = searchTokens(query);
-  if (!matched.length && queryTokens.length) {
-    matched = scoped.filter((entry) =>
-      queryTokens.some((token) => entrySearchText(entry).includes(token)),
-    );
-  }
-  const ranked = rankSearchEntries(matched, query);
+  const ranked = rankWorkflow(
+    args.platform && !platform ? [] : scoped,
+    query,
+    category,
+  );
   // Read the full payload for each selected entry so the planner can inline
   // ready-to-run install commands; fall back to the search-index summary if a
   // detail read fails so one bad entry never breaks the whole plan.
   const selected = await Promise.all(
     selectDiverseRankedEntries(ranked, limit).map(async (item) => {
-      const full = await readEntry(
-        item.entry.category,
-        item.entry.slug,
-        options,
-      ).catch(() => null);
+      const { entry, summary } = await workflowSummary(item, options);
       return {
-        ...toEntrySummary(item.entry),
-        searchScore: item.score,
-        searchReasons: item.reasons,
-        toolboxReasons: toolboxFitReasons(item.entry, item),
-        caveats: toolboxCaveats(item.entry),
-        install: toolboxInstall(full || item.entry, args.platform),
+        ...summary,
+        toolboxReasons: toolboxFitReasons(entry, item),
+        caveats: toolboxCaveats(entry),
+        install: toolboxInstall(entry, args.platform),
         nextActions: toolboxNextActions(item.entry),
       };
     }),
@@ -266,30 +286,19 @@ export async function recommendForTask(args = {}, options = {}) {
   const scoped = searchIndex
     .filter((entry) => !category || entry.category === category)
     .filter((entry) => entryMatchesPlatform(entry, platform));
-  let matched = scoped.filter((entry) => entryMatchesQuery(entry, query));
-  const queryTokens = searchTokens(query);
-  if (!matched.length && queryTokens.length) {
-    matched = scoped.filter((entry) =>
-      queryTokens.some((token) => entrySearchText(entry).includes(token)),
-    );
-  }
-  // Best-match ranking, top-N — unlike the toolbox planner this does NOT force
-  // category diversity; it returns the genuinely closest entries for the task.
-  const ranked = rankSearchEntries(matched, query).slice(0, limit);
+  const ranked = rankWorkflow(
+    args.platform && !platform ? [] : scoped,
+    query,
+    category,
+  ).slice(0, limit);
   const recommendations = await Promise.all(
     ranked.map(async (item) => {
-      const full = await readEntry(
-        item.entry.category,
-        item.entry.slug,
-        options,
-      ).catch(() => null);
+      const { entry, summary } = await workflowSummary(item, options);
       return {
-        ...toEntrySummary(item.entry),
-        searchScore: item.score,
-        searchReasons: item.reasons,
-        why: toolboxFitReasons(item.entry, item),
-        caveats: toolboxCaveats(item.entry),
-        install: toolboxInstall(full || item.entry, args.platform),
+        ...summary,
+        why: toolboxFitReasons(entry, item),
+        caveats: toolboxCaveats(entry),
+        install: toolboxInstall(entry, args.platform),
       };
     }),
   );

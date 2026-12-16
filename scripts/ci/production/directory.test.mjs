@@ -172,3 +172,26 @@ test("keeps a failed retry visible and bounded", async () => {
   );
   assert.equal(calls, 2);
 });
+
+test("checks exact pins alongside latest without treating ranges or paths as versions", () => {
+  assert.deepEqual(
+    targets({ installCommand: "npx --yes @example/weather@2.0.4" }).at(-1),
+    ["npm pin", "https://registry.npmjs.org/%40example%2Fweather/2.0.4"],
+  );
+  assert.deepEqual(
+    targets({ installCommand: "uvx --from weather==2.1.3 weather-cli" }).at(-1),
+    ["PyPI pin", "https://pypi.org/pypi/weather/2.1.3/json"],
+  );
+  for (const value of [
+    "latest",
+    "2.x",
+    "^2.1.0",
+    "1.2.3/extra",
+    "1.2.3?token",
+    "0.1.2#frag",
+    "1.2.3-beta",
+  ]) {
+    for (const command of ["npx weather@", "uvx weather=="])
+      assert.equal(targets({ installCommand: command + value }).length, 1);
+  }
+});

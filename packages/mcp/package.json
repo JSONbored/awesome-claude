@@ -50,6 +50,10 @@
       "types": "./src/remote-proxy.d.ts",
       "default": "./src/remote-proxy.js"
     },
+    "./comparison-guidance": {
+      "types": "./src/comparison-guidance.d.ts",
+      "default": "./src/comparison-guidance.js"
+    },
     "./search-ranking": {
       "types": "./src/search-ranking.d.ts",
       "default": "./src/search-ranking.js"

@@ -9,12 +9,17 @@ const dayMs = 86400000;
 // Parse hints only. Never run commands, resolve arbitrary hosts or follow redirects.
 export function targets(entry) {
   const commands = String(entry.installCommand ?? "").slice(0, 2000);
-  let npm = commands.match(
-    /\bnpx\s+(?:(?:-y|--yes)\s+)?((?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*)(?:@[^\s]+)?(?=\s|$)/i,
-  )?.[1];
-  let pypi = commands.match(
-    /\buvx\s+(?:--python\s+[0-9.]+\s+)?(?:--from\s+)?([a-z0-9][a-z0-9._-]*)(?=[\s@=]|$)/i,
-  )?.[1];
+  const npmCommand = commands.match(
+    /\bnpx\s+(?:(?:-y|--yes)\s+)?((?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*)(?:@([^\s]+))?(?=\s|$)/i,
+  );
+  let npm = npmCommand?.[1];
+  const pythonCommand = commands.match(
+    /\buvx\s+(?:--python\s+[0-9.]+\s+)?(?:--from\s+)?([a-z0-9][a-z0-9._-]*)(?:(?:==|@)([^\s]+))?(?=\s|$)/i,
+  );
+  let pypi = pythonCommand?.[1];
+  const exact = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+  const npmPin = npmCommand?.[2];
+  const pythonPin = pythonCommand?.[2];
   let repo;
   let docs;
   for (const raw of [
@@ -65,6 +70,16 @@ export function targets(entry) {
       "https://registry.npmjs.org/" + encodeURIComponent(npm) + "/latest",
     ],
     pypi && ["PyPI", "https://pypi.org/pypi/" + pypi + "/json"],
+    npm &&
+      exact.test(npmPin) && [
+        "npm pin",
+        "https://registry.npmjs.org/" + encodeURIComponent(npm) + "/" + npmPin,
+      ],
+    pypi &&
+      exact.test(pythonPin) && [
+        "PyPI pin",
+        "https://pypi.org/pypi/" + pypi + "/" + pythonPin + "/json",
+      ],
     docs && ["Docs", docs],
   ].filter(Boolean);
 }
@@ -245,7 +260,7 @@ async function main() {
       unavailable +
       " unavailable.",
     "",
-    "Review these signals manually. Registry checks cover latest releases. Other hosts and exact install pins need separate verification.",
+    "Review these signals manually. Registry checks cover latest releases and simple x.y.z pins in npx and uvx commands. Other versions, hosts and runtime behavior need separate verification.",
     "",
     ...rows,
     "",

@@ -249,6 +249,36 @@ function CategoryHub() {
         </p>
       )}
 
+      {id === "guides" && (
+        <nav aria-label="Start with a task" className="mt-6">
+          <h2 className="eyebrow mb-3">Start with a task</h2>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["choose-claude-extension-surface", "Choose a Claude extension type"],
+              ["claude-mcp-server-setup-guide", "Connect an MCP server"],
+              ["mcp-server-auth-least-privilege", "Limit a server’s permissions"],
+            ].map(([slug, title]) => (
+              <Link
+                key={slug}
+                to="/entry/$category/$slug"
+                params={{ category: "guides", slug }}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-medium hover:border-border-strong"
+              >
+                {title}
+                <ArrowRight className="size-4 shrink-0" aria-hidden />
+              </Link>
+            ))}
+            <Link
+              to="/compare"
+              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-medium hover:border-border-strong"
+            >
+              Compare tools by task
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+        </nav>
+      )}
+
       {id === "mcp" && <ComparisonLinks category="mcp" />}
 
       {id === "mcp" ? <McpSponsorCard /> : null}

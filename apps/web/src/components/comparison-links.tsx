@@ -18,6 +18,12 @@ export function ComparisonLinks({ category }: { category: keyof typeof compariso
           {label}
         </Link>
       ))}
+      <Link
+        to="/compare"
+        className="inline-flex min-h-9 items-center font-medium text-ink hover:underline"
+      >
+        All comparisons
+      </Link>
     </nav>
   );
 }

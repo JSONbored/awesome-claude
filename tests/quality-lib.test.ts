@@ -809,3 +809,27 @@ describe("public wrapper re-exports", () => {
     );
   });
 });
+
+it("flags review evidence independently of the trust score", () => {
+  const sample = entry({
+    prerequisites: ["Sample"],
+    usageSnippet: "do this",
+    installCommand: "do this",
+    body: "```md\n## Testing\n```",
+  });
+  expect(buildEntryQuality(sample, REFERENCE).evidence).toEqual({
+    prerequisites: true,
+    distinctUsage: false,
+    outcomeHeading: false,
+  });
+  expect(
+    buildEntryQuality(
+      {
+        ...sample,
+        usageSnippet: "try the sample",
+        body: "### Expected results",
+      },
+      REFERENCE,
+    ).evidence,
+  ).toEqual({ prerequisites: true, distinctUsage: true, outcomeHeading: true });
+});

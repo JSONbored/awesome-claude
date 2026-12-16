@@ -70,7 +70,7 @@ export const TOOL_DEFINITIONS = [
     name: "registry.plan",
     title: "Plan a workflow toolkit",
     description:
-      "Plan a read-only Claude or Codex workflow toolbox from ranked HeyClaude registry entries. Each entry includes an inline install block (install command, config snippet, download URL) and the recommended stack is summarized as a copy-pasteable installPlan, alongside trust and follow-up guidance.",
+      "Plan a read-only Claude or Codex workflow toolbox from ranked HeyClaude registry entries. Guided tasks include a built-in option, comparison link and result check. Review trust and permissions before using any installPlan commands.",
     inputSchema: jsonSchemaForTool("registry.plan"),
     outputSchema: jsonSchemaForToolOutput("registry.plan"),
   },
@@ -78,7 +78,7 @@ export const TOOL_DEFINITIONS = [
     name: "registry.recommend",
     title: "Recommend resources for a task",
     description:
-      "Rank HeyClaude entries for a plain-language task, optionally filtered by platform or category. Returns reasons, trust and safety notes, a top pick and installation guidance. Results can all come from one category.",
+      "Rank HeyClaude entries for a plain-language task, optionally filtered by platform or category. Returns reasons, trust and safety notes, a top pick and installation guidance. For guided tasks, check workflow.tryFirst before installing, then use workflow.check to verify the result.",
     inputSchema: jsonSchemaForTool("registry.recommend"),
     outputSchema: jsonSchemaForToolOutput("registry.recommend"),
   },

@@ -399,3 +399,30 @@ describe("renderCorpusLlms", () => {
     expect(output).toContain("Total entries: 1");
   });
 });
+
+it("keeps context for an assistant and avoids duplicating setup or the body", () => {
+  const text = renderEntryLlms(
+    entry({
+      prerequisites: ["Sample project"],
+      usageSnippet: "Ask for the current branch",
+      disclosure: "Requires credits",
+    }),
+  );
+  expect(text).toContain("## Prerequisites\n- Sample project");
+  expect(text).toContain("## Usage\nAsk for the current branch");
+  expect(text).toContain("## Disclosure\nRequires credits");
+  for (const key of [
+    "description",
+    "installCommand",
+    "copySnippet",
+    "configSnippet",
+    "commandSyntax",
+    "scriptBody",
+    "body",
+  ]) {
+    const copy = renderEntryLlms(
+      entry({ usageSnippet: "demo", [key]: "demo" }),
+    );
+    expect(copy).not.toContain("## Usage");
+  }
+});
