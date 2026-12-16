@@ -1,0 +1,171 @@
+---
+title: Knovum MCP Server
+slug: knovum-mcp-server
+category: mcp
+description: >-
+  Loopback-only MCP server built into Knovum, a local-first desktop knowledge
+  workspace, so a Claude client can search a Space, read passages that carry
+  their own citations, and write back through the app's own change sets when the
+  client is granted write access.
+cardDescription: Give Claude a local-first knowledge base where every passage comes back with a citation.
+seoTitle: Knovum MCP Server for Claude
+seoDescription: >-
+  Connect Claude Desktop or Claude Code to Knovum's embedded MCP server over
+  loopback Streamable HTTP to search notes, documents and recordings, read cited
+  passages, and write validated change sets back into a Space.
+author: madebyzan
+authorProfileUrl: "https://github.com/madebyzan"
+submittedBy: madebyzan
+submittedByUrl: "https://github.com/madebyzan"
+dateAdded: "2026-12-16"
+websiteUrl: "https://madebyzan.github.io/knovum/"
+repoUrl: "https://github.com/madebyzan/knovum"
+documentationUrl: "https://github.com/madebyzan/knovum#readme"
+installable: true
+installCommand: "brew tap madebyzan/knovum && brew install --cask knovum"
+usageSnippet: >-
+  Open a Space, turn on the local gateway in Knovum Settings under Local Access,
+  then add the endpoint to your client. A client that supports MCP OAuth is
+  approved in a native dialog; a client that only takes a static header uses a
+  token you generate for it on the same page.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "knovum": {
+        "url": "http://127.0.0.1:47821/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "knovum": {
+        "url": "http://127.0.0.1:47821/mcp",
+        "headers": {
+          "Authorization": "Bearer knv_gw_YOUR_TOKEN"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Knovum 0.6.0 or later on macOS 14+ or Windows 10 2004+ (x64). The MCP server first shipped in v0.6.0 on 11 December 2026 and the current release is v0.6.1. macOS has a Homebrew cask, Windows installs from the release page.
+  - The local gateway switched on in Settings under Local Access, which is where the endpoint, the client list and the tokens appear. Serving is opt-in, and with it off there is no listening socket.
+  - A Space with material in it. The client reads whatever its grant is allowed to reach, so an empty Space gives it nothing.
+  - A decision about scope, because a client with no Space allowlist can reach every non-archived Space in the library.
+  - An MCP client that speaks Streamable HTTP. Claude Desktop and Claude Code both do, and either OAuth or a static Authorization header works.
+safetyNotes:
+  - The gateway binds to 127.0.0.1, validates the Host header and denies cross-origin requests, so a browser cannot reach it through DNS rebinding.
+  - A static token is prefixed knv_gw_, shown once at creation, and only its digest is stored, so the database holds no usable secret. Tokens can be rotated per client.
+  - A client that supports MCP OAuth goes through protected-resource and authorization-server discovery, dynamic client registration and PKCE S256. Knovum comes to the foreground and shows a native approval dialog where you name the client, pick an access level and choose which Spaces it may reach.
+  - Each client carries an access level. Read-only is the default, Capture may only add material, and Read & write may run mutating actions. Deletes stay behind a separate explicit opt-in even at Read & write.
+  - Which actions a client can see and run is projected from each action's own category, impact, execution mode and scope against that policy, rather than a fixed allowlist, and the read-only tools are annotated so a client can tell before calling.
+  - Changing a client's access level or allowlist, disabling it or revoking it takes effect on the next request, and disabling a client also revokes its OAuth token family so re-enabling never resurrects old tokens.
+  - Requests are rate limited and answer 429 with a Retry-After, and request bodies are size-capped.
+  - Every POST and DELETE is written to a local audit log with the client name, the method, the Space id and the status code. Responses are not stored and the log keeps the last 500 entries.
+  - Writes go through the same validated change sets the app uses, so a rejected write leaves nothing behind and the client never opens the database or the source files.
+privacyNotes:
+  - Transcription (whisper.cpp with Silero VAD and pyannote speaker separation, plus audio.cpp's Qwen3-ASR), OCR (PP-OCRv6) and indexing (a small Qwen3 embedding model into an embedded LanceDB) run on the machine. There is no Knovum cloud service and no account.
+  - Model choice is yours. Pick a local endpoint such as Ollama and the material stays on the device, pick a cloud provider and only the passages a question needs go to it.
+  - Release builds send usage analytics by default, at most one app-start event per installation per UTC day, carrying a random installation ID, the app version, the operating-system platform and the event name. It never carries Spaces, files, notes, searches or AI content, and it can be switched off in Settings under About, where the opt-out persists across restarts. The server side keeps only an HMAC-SHA-256 digest of the installation ID, no IP or headers, and deletes rows after 90 days.
+  - The audit log and the client records live in local application data beside the library, so nothing about an agent session leaves the machine.
+sourceUrls:
+  - "https://github.com/madebyzan/knovum"
+  - "https://github.com/madebyzan/knovum/releases/tag/v0.6.1"
+  - "https://github.com/madebyzan/homebrew-knovum/blob/main/Casks/knovum.rb"
+  - "https://madebyzan.github.io/knovum/"
+tags:
+  - mcp
+  - local-first
+  - knowledge-base
+  - notes
+  - desktop
+  - streamable-http
+  - on-device
+  - rag
+keywords:
+  - "local knowledge base MCP server"
+  - "on-device RAG for Claude"
+  - "cited retrieval over Streamable HTTP"
+  - "desktop knowledge workspace"
+---
+
+## What it does
+
+Knovum is a desktop knowledge workspace (MIT) where notes, web pages, PDFs, images, audio and video
+share one infinite canvas. While the app runs, it can serve the Model Context Protocol on
+`127.0.0.1`, so a Claude client works with that library instead of a folder of loose files.
+
+The server is built with rmcp over Streamable HTTP and is aimed at a local desktop agent rather than
+a remote client. There is no hosted endpoint to connect to and nothing to expose publicly. It shipped
+in v0.6.0 on 11 December 2026 and is in the current v0.6.1 release.
+
+## Tools offered to an external client
+
+| Group | Tools | What the client can do |
+| --- | --- | --- |
+| Read | `list_spaces`, `list_nodes`, `search_nodes`, `read_node`, `read_node_chunks`, `get_structure`, `get_node_asset` | Hybrid semantic and keyword search in one Space or across the ones the grant reaches, and every returned passage carries a cite id |
+| Actions | `list_actions`, `query_action`, `run_action` | Read an action's JSON Schema, run the read-only ones such as `list-relations` and `list-provenance`, and run mutating ones only when the access level allows it |
+| Runs | `get_run` | Observe a durable Run and its steps, offered only at Read & write |
+
+`control_run` and the skill tools need an active Knovum desktop Agent turn, so an external client
+cannot call them.
+
+## Setup
+
+1. Install Knovum 0.6.0 or later and open a Space.
+2. In Settings under Local Access, switch on the local gateway and add a client. Choose an access
+   level and, if you want, restrict it to specific Spaces.
+3. Point your MCP client at `http://127.0.0.1:47821/mcp`. A client that supports MCP OAuth only needs
+   that address, and Knovum raises a native approval dialog to confirm the grant. A client that only
+   accepts a static header takes the `knv_gw_` token generated for it, which is shown once.
+4. Restart the client. Seven read tools plus the action discovery tools show up on a read-only grant,
+   and mutating actions appear once the client is allowed to write.
+
+```json
+{
+  "mcpServers": {
+    "knovum": {
+      "url": "http://127.0.0.1:47821/mcp"
+    }
+  }
+}
+```
+
+For a client without OAuth support, add the header instead.
+
+```json
+{
+  "mcpServers": {
+    "knovum": {
+      "url": "http://127.0.0.1:47821/mcp",
+      "headers": {
+        "Authorization": "Bearer knv_gw_YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## Why it is worth a look
+
+Retrieval tools usually hand back a chunk of text and leave you guessing where it came from. Knovum
+attaches a cite id to each passage, so an agent can point at the page, paragraph or video timestamp
+behind a claim, and a citation is flagged stale when its source file changes, which stops an answer
+from quoting a document that no longer says it. The read paths are cheap enough to call repeatedly,
+and the write path is the same one the app uses, so nothing arrives on the canvas half applied.
+
+## Duplicate Check
+
+Nothing under `content/mcp/` covers Knovum. The nearest entries solve adjacent problems —
+`basic-memory-mcp-server` keeps a Markdown knowledge base, `chunkhound-mcp-server` indexes code
+repositories with tree-sitter, and `cyanheads-obsidian-mcp-server` exposes an existing Obsidian vault.
+What is not listed here is a desktop workspace where audio, video, PDFs and images enter the same
+Space and the transcription, OCR and embedding run on the machine, so the citations point at a video
+timestamp or a scan as easily as at a paragraph.
+
+## Disclosure
+
+I wrote Knovum, so this is a self-submission. The app is MIT licensed, free, has no paid tier, and the
+links above go to the source repository and the project page without referral or tracking parameters.
