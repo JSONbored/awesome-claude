@@ -34,6 +34,18 @@ copySnippet: |-
       ]
     }
   }
+configSnippet: |-
+  {
+    "settings": {
+      "mode": "standard"
+    }
+  }
+scriptLanguage: bash
+scriptBody: |-
+  #!/usr/bin/env bash
+  # node9's hook entry point. The installer writes this same call into settings.json.
+  # Claude Code passes the tool call as JSON on stdin; node9 answers allow, block or ask.
+  exec node9 check
 trigger: PreToolUse
 prerequisites:
   - "Claude Code with hooks enabled."
@@ -89,6 +101,10 @@ npm install -g node9-ai
 ```
 
 The installer asks whether to run locally with no account or connect the optional team dashboard, then wires the hooks into Claude Code.
+
+## Hook configuration
+
+Settings live in `~/.node9/config.json`. `settings.mode` sets how strict the policy is, from `observe` and `audit` (log only) through `standard` to `strict`.
 
 ## Example
 
