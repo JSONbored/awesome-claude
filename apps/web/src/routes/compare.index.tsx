@@ -1,5 +1,6 @@
+import { staticSearchScript } from "@/lib/static-search";
 import * as React from "react";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { z } from "zod";
@@ -118,6 +119,7 @@ export const Route = createFileRoute("/compare/")({
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/compare") }],
     scripts: [
+      staticSearchScript(defaultSearch),
       breadcrumbScript([
         { name: "Directory", path: "/browse" },
         { name: "Compare", path: "/compare" },
@@ -139,15 +141,17 @@ function resolveIds(ids: string): Entry[] {
 }
 
 function ComparePage() {
-  const sp = Route.useSearch();
+  const requested = Route.useSearch();
+  const hydrated = useHydrated();
+  const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
 
   // Hydrate items from URL on mount/change.
   React.useEffect(() => {
-    compare.hydrate(sp.ids);
+    compare.hydrate(requested.ids);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sp.ids]);
+  }, [requested.ids]);
 
   const items = compare.items;
   const [hoverRow, setHoverRow] = React.useState<number | null>(null);
@@ -292,11 +296,16 @@ function ComparePage() {
   const copyShare = () => pageUi.shareUrl;
 
   const [comparisonFilter, setComparisonFilter] = React.useState("");
+  // A visitor can type while the catalog bundle is still downloading.
+  const filterInput = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (filterInput.current?.value) setComparisonFilter(filterInput.current.value);
+  }, []);
   if (items.length === 0) {
     const resolvedFromUrl = resolveIds(sp.ids);
     if (resolvedFromUrl.length > 0) {
       // Render directly from URL while context hydrates.
-      return <Skeleton ids={sp.ids} />;
+      return <Skeleton />;
     }
     const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
     const matches = emptyUi.popularComparisonLinks
@@ -318,7 +327,13 @@ function ComparePage() {
       })
       .sort((a, b) => Number(!!b.guide) - Number(!!a.guide));
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <div
+        className="mx-auto max-w-5xl px-4 py-10 sm:px-6"
+        data-static-search={hydrated ? undefined : ""}
+      >
+        <p role="status" data-search-loading="" className="hidden text-sm text-ink-muted">
+          Loading comparison…
+        </p>
         <div className="min-w-0">
           <div className="eyebrow">Comparison</div>
           <h1 className="mt-2 h-display-2 text-ink text-balance">Compare tools by task</h1>
@@ -336,7 +351,8 @@ function ComparePage() {
                 type="search"
                 placeholder="Search by task or tool"
                 className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
-                value={comparisonFilter}
+                ref={filterInput}
+                defaultValue={comparisonFilter}
                 onChange={(event) => setComparisonFilter(event.target.value)}
               />
             </label>
@@ -363,7 +379,16 @@ function ComparePage() {
             <p role="status" className="mb-3 text-sm text-ink-muted">
               {matches.length} {matches.length === 1 ? "comparison" : "comparisons"}
               {!matches.length && (
-                <button className="ml-3 text-ink underline" onClick={() => setComparisonFilter("")}>
+                <button
+                  className="ml-3 text-ink underline"
+                  onClick={() => {
+                    setComparisonFilter("");
+                    if (filterInput.current) {
+                      filterInput.current.value = "";
+                      filterInput.current.focus();
+                    }
+                  }}
+                >
                   Clear search
                 </button>
               )}
@@ -804,12 +829,13 @@ function CompareActionButton({ entry, action }: { entry: Entry; action: CompareA
   return null;
 }
 
-function Skeleton({ ids }: { ids: string }) {
+function Skeleton() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <div className="rounded-xl border border-border bg-surface p-6 text-sm text-ink-muted">
-        Loading comparison for <code className="font-mono text-ink">{ids}</code>…
-      </div>
+    <div
+      role="status"
+      className="mx-auto min-h-screen max-w-5xl px-4 py-10 text-sm text-ink-muted sm:px-6"
+    >
+      Loading comparison…
     </div>
   );
 }

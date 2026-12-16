@@ -398,10 +398,57 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#f-slug")?.value === "directory-preview",
   );
-  await open("/compare");
+  // Delay the client modules so we exercise the prerendered HTML before React.
+  async function beforeHydration(path, check) {
+    let resume;
+    const ready = new Promise((resolve) => {
+      resume = resolve;
+    });
+    const pause = async (route) => {
+      if (route.request().resourceType() === "script") await ready;
+      await route.fallback();
+    };
+    await p.route("**/*", pause);
+    try {
+      const response = await p.goto(site + path, {
+        waitUntil: "commit",
+        timeout: 35000,
+      });
+      assert.equal(response?.status(), 200);
+      await p.locator("[data-static-search]").waitFor({ state: "attached" });
+      await check();
+    } finally {
+      resume();
+      await p.unroute("**/*", pause);
+    }
+    await p.waitForLoadState("load");
+  }
+  await beforeHydration("/browse?q=mercury", async () => {
+    await p.locator("[data-search-loading]").waitFor();
+    assert.equal(
+      await p.locator('#main a[href^="/entry/"]:visible').count(),
+      0,
+    );
+  });
+  await p
+    .locator('#main a[href="/entry/mcp/mercury-mcp-server"]:visible')
+    .first()
+    .waitFor();
+  await beforeHydration(
+    "/compare?ids=mcp/playwright-mcp-server,mcp/browserbase-mcp-server",
+    async () => {
+      await p.locator("[data-search-loading]").waitFor();
+    },
+  );
+  await p.getByRole("heading", { name: "2 resources side by side" }).waitFor();
   await size(375);
-  const filter = p.getByRole("searchbox", { name: "Filter comparisons" });
-  await filter.fill("jCodeMunch");
+  await beforeHydration("/compare", async () => {
+    await p
+      .getByRole("searchbox", { name: "Filter comparisons" })
+      .fill("jCodeMunch");
+  });
+  await size(375);
+
   await p.getByRole("link", { name: /Find code in a repository/ }).waitFor();
   await p
     .getByRole("status")
