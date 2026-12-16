@@ -27,7 +27,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 configSnippet: |-
@@ -35,7 +35,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 scriptLanguage: bash
@@ -57,7 +57,7 @@ prerequisites:
     model history files
 safetyNotes:
   - Creates and writes to ~/.claude-code-model-history/ to persist model switch history across Claude Code invocations.
-  - Runs as a background statusline command on every Claude Code refresh (every 1000ms by default).
+  - Runs as a background statusline command on every Claude Code refresh (every second with the config below).
 tags:
   - model-switching
   - opus-sonnet-haiku
@@ -116,7 +116,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh",
-    "refreshInterval": 1000
+    "refreshInterval": 1
   }
 }
 ```
@@ -427,9 +427,9 @@ chmod +x .claude/statuslines/model-switch-history-tracker.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh","refreshInterval":1000}}' > .claude/settings.json
+    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh","refreshInterval":1}}' > .claude/settings.json
 else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh","refreshInterval":1000}' .claude/settings.json > .claude/settings.json.tmp
+    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/model-switch-history-tracker.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
     mv .claude/settings.json.tmp .claude/settings.json
 fi
 

@@ -25,7 +25,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 2
     }
   }
 configSnippet: |-
@@ -33,7 +33,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 2
     }
   }
 scriptLanguage: bash
@@ -117,7 +117,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh",
-    "refreshInterval": 2000
+    "refreshInterval": 2
   }
 }
 ```
@@ -656,9 +656,9 @@ chmod +x .claude/statuslines/session-health-score.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh","refreshInterval":2000}}' > .claude/settings.json
+    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh","refreshInterval":2}}' > .claude/settings.json
 else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh","refreshInterval":2000}' .claude/settings.json > .claude/settings.json.tmp
+    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/session-health-score.sh","refreshInterval":2}' .claude/settings.json > .claude/settings.json.tmp
     mv .claude/settings.json.tmp .claude/settings.json
 fi
 

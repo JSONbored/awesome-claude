@@ -23,7 +23,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 configSnippet: |-
@@ -31,7 +31,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 scriptLanguage: bash
@@ -169,7 +169,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh",
-    "refreshInterval": 1000
+    "refreshInterval": 1
   }
 }
 ```
@@ -468,9 +468,9 @@ chmod +x .claude/statuslines/starship-powerline-theme.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh","refreshInterval":1000}}' > .claude/settings.json
+    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh","refreshInterval":1}}' > .claude/settings.json
 else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh","refreshInterval":1000}' .claude/settings.json > .claude/settings.json.tmp
+    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/starship-powerline-theme.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
     mv .claude/settings.json.tmp .claude/settings.json
 fi
 
@@ -497,7 +497,7 @@ Add to settings.json: "terminal.integrated.fontFamily": "'FiraCode Nerd Font Mon
 
 ### Statusline displays incorrectly after git operations
 
-Increase refreshInterval if statusline lags git state. Use git status --porcelain for reliable scripting. Verify read access: test -r .git && echo OK. Check git command execution: git status --porcelain (should return empty or file list). Test git branch: git symbolic-ref --short HEAD (should return branch name). If statusline not updating, increase refreshInterval in settings.json: {"refreshInterval": 2000} (2 seconds). Verify git repository: git rev-parse --git-dir (should return .git path, not error).
+Increase refreshInterval if statusline lags git state. Use git status --porcelain for reliable scripting. Verify read access: test -r .git && echo OK. Check git command execution: git status --porcelain (should return empty or file list). Test git branch: git symbolic-ref --short HEAD (should return branch name). If statusline not updating, increase refreshInterval in settings.json: {"refreshInterval": 2} (2 seconds). Verify git repository: git rev-parse --git-dir (should return .git path, not error).
 
 ### Model name abbreviation too aggressive or unclear
 

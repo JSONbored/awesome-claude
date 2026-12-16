@@ -1,29 +1,29 @@
 ---
-title: MCP Server Status Monitor - Statuslines
+title: MCP Server Config Monitor - Statuslines
 slug: mcp-server-status-monitor
 category: statuslines
 description: >-
-  Real-time MCP server monitoring statusline showing connected servers, active
-  tools, and performance metrics for Claude Code MCP integration
+  Claude Code statusline that shows the MCP servers configured for the current
+  project and user: how many, how many are remote, and their names, read from
+  .mcp.json and ~/.claude.json.
 cardDescription: >-
-  Real-time MCP server monitoring statusline showing connected servers, active
-  tools, and performance metrics for Claude Code MCP integration
-seoTitle: MCP Server Status Monitor - Statuslines
+  Show how many MCP servers are configured for this project, how many are
+  remote, and their names.
+seoTitle: MCP Server Config Statusline for Claude Code
 seoDescription: >-
-  Real-time MCP server monitoring statusline showing connected servers, active
-  tools, and performance metrics for Claude Code MCP integration Discover tools
-  fo...
+  Bash statusline for Claude Code that counts the MCP servers configured in
+  .mcp.json and ~/.claude.json and lists their names.
 author: JSONbored
-authorProfileUrl: "https://github.com/JSONbored"
-dateAdded: "2025-10-16"
+authorProfileUrl: 'https://github.com/JSONbored'
+dateAdded: '2025-10-16'
 installable: true
-usageSnippet: "\U0001F50C MCP 3 servers │ 12 tools │ filesystem,git,database"
+usageSnippet: "\U0001F50C MCP 3 configured │ 1 remote │ filesystem,git,github"
 copySnippet: |-
   {
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/mcp-server-status-monitor.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 5
     }
   }
 configSnippet: |-
@@ -31,381 +31,168 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/mcp-server-status-monitor.sh",
-      "refreshInterval": 2000
+      "refreshInterval": 5
     }
   }
 scriptLanguage: bash
-scriptBody: "#!/usr/bin/env bash\n\n# MCP Server Status Monitor\n# Shows connected MCP servers and active tools\n\nread -r input\n\n# Extract MCP server info (if available in Claude Code context)\nmcp_servers=$(echo \"$input\" | jq -r '.mcp.servers // []' 2>/dev/null || echo \"[]\")\nserver_count=$(echo \"$mcp_servers\" | jq 'length' 2>/dev/null || echo \"0\")\n\n# Count active tools across all servers\nactive_tools=0\nfor server in $(echo \"$mcp_servers\" | jq -r '.[] | @base64'); do\n  tools=$(echo $server | base64 -d | jq '.tools | length' 2>/dev/null || echo \"0\")\n  active_tools=$((active_tools + tools))\ndone\n\n# Color based on server status\nif [ \"$server_count\" -gt 0 ]; then\n  color=\"\\033[32m\"  # Green - servers connected\n  icon=\"\U0001F50C\"\nelse\n  color=\"\\033[90m\"  # Gray - no servers\n  icon=\"⚫\"\nfi\n\n# List server names\nserver_names=$(echo \"$mcp_servers\" | jq -r '.[].name' 2>/dev/null | tr '\\n' ',' | sed 's/,$//')\n\n# Output\nif [ \"$server_count\" -gt 0 ]; then\n  echo -e \"${icon} MCP ${color}${server_count}${color}\\033[0m servers │ ${active_tools} tools │ ${server_names:0:30}\"\nelse\n  echo -e \"${icon} MCP ${color}disconnected${color}\\033[0m\"\nfi"
+scriptBody: "#!/usr/bin/env bash\n\n# MCP Server Config Monitor\n# Shows the MCP servers configured for this project and for you.\n#\n# Claude Code does not send MCP connection state or tool lists to statuslines,\n# so this reads the config files instead:\n#   <project>/.mcp.json   project scope, shared with the team\n#   ~/.claude.json        user scope, and local scope under projects[<path>]\n\ninput=$(cat)\nproject_dir=$(echo \"$input\" | jq -r '.workspace.project_dir // .cwd // \".\"' 2>/dev/null || echo \".\")\n\nproject_servers=$(jq -c '(.mcpServers // {}) | to_entries' \"$project_dir/.mcp.json\" 2>/dev/null || echo \"[]\")\nuser_servers=$(jq -c --arg dir \"$project_dir\" \\\n  '((.mcpServers // {}) + (.projects[$dir].mcpServers // {})) | to_entries' \\\n  \"$HOME/.claude.json\" 2>/dev/null || echo \"[]\")\nservers=$(jq -cn --argjson a \"$project_servers\" --argjson b \"$user_servers\" \\\n  '$a + $b | unique_by(.key)' 2>/dev/null || echo \"[]\")\n\nserver_count=$(echo \"$servers\" | jq 'length' 2>/dev/null || echo \"0\")\nremote_count=$(echo \"$servers\" | jq '[.[] | select(.value.url != null)] | length' 2>/dev/null || echo \"0\")\nserver_names=$(echo \"$servers\" | jq -r '[.[].key] | join(\",\")' 2>/dev/null)\nif [ ${#server_names} -gt 30 ]; then\n  server_names=\"${server_names:0:27}...\"\nfi\n\nRESET=\"\\033[0m\"\nif [ \"$server_count\" -gt 0 ]; then\n  echo -e \"\U0001F50C MCP \\033[32m${server_count}${RESET} configured │ ${remote_count} remote │ ${server_names}\"\nelse\n  echo -e \"⚫ MCP \\033[90mnone configured${RESET}\"\nfi"
 prerequisites:
-  - Claude Code CLI installed and configured with MCP support
-  - >-
-    Bash shell available (bash 4.0+ recommended for associative arrays and
-    string manipulation)
-  - >-
-    jq command-line JSON processor (jq 1.6+ recommended for safe extraction with
-    // defaults)
-  - >-
-    base64 command (usually pre-installed, required for base64 encoding/decoding
-    of server data)
-  - >-
-    Terminal with ANSI color code support (256-color mode recommended for
-    color-coded connection status)
-  - >-
-    MCP servers configured in ~/.mcp.json or via Claude Code MCP configuration
-    (statusline reads from Claude Code context)
+  - Claude Code CLI with statusline support
+  - Bash and jq 1.6 or later
+  - MCP servers added with `claude mcp add` or listed in the project's .mcp.json
+  - A terminal that renders ANSI colors and emoji
 tags:
   - mcp
   - monitoring
   - servers
   - tools
   - performance
-documentationUrl: "https://code.claude.com/docs/en/statusline"
-retrievalSources:
-  - "https://code.claude.com/docs/en/statusline"
+documentationUrl: 'https://code.claude.com/docs/en/statusline'
 safetyNotes:
-  - "Runs as a Claude Code statusline command on every refresh and depends on the local shell environment; a failure only affects status rendering, not your session."
+  - >-
+    The script only reads files. It starts no MCP server and makes no network
+    request.
+  - >-
+    It shows configured servers, not connected ones. Use `claude mcp list` or
+    `/mcp` to check connection and approval status.
 privacyNotes:
-  - "Reads the Claude Code statusline JSON from stdin (model, workspace path, token usage) and renders it in the local terminal; it does not send data off-machine."
+  - >-
+    Reads the project directory from the statusline JSON on stdin, then reads
+    .mcp.json in that directory and ~/.claude.json.
+  - >-
+    Prints only server names and counts. It does not print URLs, headers,
+    environment values or any other part of ~/.claude.json, and sends nothing
+    off the machine.
+  - >-
+    Server names appear in the terminal, so pick a different statusline for
+    screen sharing if the names themselves are sensitive.
 keywords:
-  - mcp server status statusline
-  - claude mcp monitor
-  - mcp connection statusline
-  - claude code statusline
-readingTime: 1
+  - mcp statusline
+  - claude code mcp servers statusline
+  - mcp.json statusline
+  - configured mcp servers
+readingTime: 3
 difficultyScore: 3
 hasTroubleshooting: true
-hasPrerequisites: false
+hasPrerequisites: true
 hasBreakingChanges: false
 robotsIndex: true
 robotsFollow: true
+sourceUrls:
+  - 'https://code.claude.com/docs/en/statusline'
+  - 'https://code.claude.com/docs/en/mcp'
 ---
 
-## Features
+## What it shows
 
-- Real-time connected server count
-- Active tools aggregation across all servers
-- Server name display with truncation
-- Color-coded connection status
-- Performance-optimized JSON parsing
-- Graceful fallback when MCP unavailable
-- Tool category breakdown (database, filesystem, API, etc.)
-- Server health monitoring with error detection
+- The number of MCP servers configured for the current project and for you
+- How many of them are remote (have a `url`)
+- Their names, truncated to 30 characters
 
-## Use Cases
+Claude Code does not send MCP connection state or tool lists to statusline scripts. The [documented stdin payload](https://code.claude.com/docs/en/statusline) has no MCP fields. This script therefore reads the same config files Claude Code does:
 
-- Monitoring MCP server connectivity during development
-- Tracking available tools across connected servers
-- Debugging MCP connection issues
-- Verifying server plugin installations
-- Multi-server workflows requiring tool availability awareness
-- Troubleshooting MCP integration problems with real-time status
+| Scope | File | Key |
+| --- | --- | --- |
+| Project | `<project>/.mcp.json` | `mcpServers` |
+| User | `~/.claude.json` | `mcpServers` |
+| Local | `~/.claude.json` | `projects["<project path>"].mcpServers` |
+
+A server defined in more than one scope is counted once.
+
+## What it does not show
+
+It cannot tell whether a server is connected, pending approval or failing, and it cannot count tools. Run `claude mcp list` or `/mcp` for that. Servers supplied by plugins, managed settings or claude.ai connectors are not in these files and are not counted.
 
 ## Requirements
 
-- Claude Code CLI installed and configured with MCP support
-- Bash shell available (bash 4.0+ recommended for associative arrays and string manipulation)
-- jq command-line JSON processor (jq 1.6+ recommended for safe extraction with // defaults)
-- base64 command (usually pre-installed, required for base64 encoding/decoding of server data)
-- Terminal with ANSI color code support (256-color mode recommended for color-coded connection status)
-- MCP servers configured in ~/.mcp.json or via Claude Code MCP configuration (statusline reads from Claude Code context)
+- Claude Code CLI with statusline support
+- Bash and jq 1.6 or later
+- MCP servers added with `claude mcp add` or listed in the project's `.mcp.json`
 
-## Configuration
+## Install
+
+Save the script as `.claude/statuslines/mcp-server-status-monitor.sh` in your project and make it executable:
+
+```bash
+mkdir -p .claude/statuslines
+# paste the script into .claude/statuslines/mcp-server-status-monitor.sh
+chmod +x .claude/statuslines/mcp-server-status-monitor.sh
+```
+
+Then add this to `.claude/settings.json`:
 
 ```json
 {
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/mcp-server-status-monitor.sh",
-    "refreshInterval": 2000
+    "refreshInterval": 5
   }
 }
 ```
 
-## Examples
+`refreshInterval` is in seconds. Five seconds is enough to pick up a server you add in another terminal. Remove the field to refresh only when Claude Code updates the statusline on its own.
 
-### Enhanced MCP Server Status Monitor with Health Checks
-
-Extended version checking individual server health and connection status
+## Script
 
 ```bash
 #!/usr/bin/env bash
 
-# Enhanced MCP Server Status Monitor with Health Checks
+# MCP Server Config Monitor
+# Shows the MCP servers configured for this project and for you.
+#
+# Claude Code does not send MCP connection state or tool lists to statuslines,
+# so this reads the config files instead:
+#   <project>/.mcp.json   project scope, shared with the team
+#   ~/.claude.json        user scope, and local scope under projects[<path>]
 
 input=$(cat)
+project_dir=$(echo "$input" | jq -r '.workspace.project_dir // .cwd // "."' 2>/dev/null || echo ".")
 
-mcp_servers=$(echo "$input" | jq -r '.mcp.servers // []' 2>/dev/null || echo "[]")
-server_count=$(echo "$mcp_servers" | jq 'length' 2>/dev/null || echo "0")
+project_servers=$(jq -c '(.mcpServers // {}) | to_entries' "$project_dir/.mcp.json" 2>/dev/null || echo "[]")
+user_servers=$(jq -c --arg dir "$project_dir" \
+  '((.mcpServers // {}) + (.projects[$dir].mcpServers // {})) | to_entries' \
+  "$HOME/.claude.json" 2>/dev/null || echo "[]")
+servers=$(jq -cn --argjson a "$project_servers" --argjson b "$user_servers" \
+  '$a + $b | unique_by(.key)' 2>/dev/null || echo "[]")
 
-active_tools=0
-healthy_servers=0
-unhealthy_servers=0
-
-if [ "$server_count" -gt 0 ]; then
-  for server in $(echo "$mcp_servers" | jq -r '.[] | @base64'); do
-    decoded=$(echo "$server" | base64 -d 2>/dev/null || echo "{}")
-    tools=$(echo "$decoded" | jq '.tools | length // 0' 2>/dev/null || echo "0")
-    status=$(echo "$decoded" | jq -r '.status // "unknown"' 2>/dev/null || echo "unknown")
-
-    active_tools=$((active_tools + tools))
-
-    if [ "$status" = "connected" ] || [ "$status" = "healthy" ]; then
-      healthy_servers=$((healthy_servers + 1))
-    else
-      unhealthy_servers=$((unhealthy_servers + 1))
-    fi
-  done
-fi
-
-# Color based on server health
-if [ "$unhealthy_servers" -gt 0 ]; then
-  color="\033[33m"  # Yellow - some servers unhealthy
-  icon="⚠️"
-elif [ "$server_count" -gt 0 ]; then
-  color="\033[32m"  # Green - all servers healthy
-  icon="🔌"
-else
-  color="\033[90m"  # Gray - no servers
-  icon="⚫"
-fi
-
-server_names=$(echo "$mcp_servers" | jq -r '.[].name // empty' 2>/dev/null | tr '\n' ',' | sed 's/,$//')
-if [ -n "$server_names" ] && [ ${#server_names} -gt 30 ]; then
+server_count=$(echo "$servers" | jq 'length' 2>/dev/null || echo "0")
+remote_count=$(echo "$servers" | jq '[.[] | select(.value.url != null)] | length' 2>/dev/null || echo "0")
+server_names=$(echo "$servers" | jq -r '[.[].key] | join(",")' 2>/dev/null)
+if [ ${#server_names} -gt 30 ]; then
   server_names="${server_names:0:27}..."
 fi
 
 RESET="\033[0m"
-
 if [ "$server_count" -gt 0 ]; then
-  health_info=""
-  if [ "$unhealthy_servers" -gt 0 ]; then
-    health_info=" (${unhealthy_servers} unhealthy)"
-  fi
-
-  if [ -n "$server_names" ]; then
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers${health_info} │ ${active_tools} tools │ ${server_names}"
-  else
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers${health_info} │ ${active_tools} tools"
-  fi
+  echo -e "🔌 MCP \033[32m${server_count}${RESET} configured │ ${remote_count} remote │ ${server_names}"
 else
-  echo -e "${icon} MCP ${color}disconnected${RESET}"
+  echo -e "⚫ MCP \033[90mnone configured${RESET}"
 fi
 ```
 
-### MCP Server Status Monitor with Tool Categories
+## Test it
 
-Version grouping tools by category for better organization
-
-```bash
-#!/usr/bin/env bash
-
-# MCP Server Status Monitor with Tool Categories
-
-input=$(cat)
-
-mcp_servers=$(echo "$input" | jq -r '.mcp.servers // []' 2>/dev/null || echo "[]")
-server_count=$(echo "$mcp_servers" | jq 'length' 2>/dev/null || echo "0")
-
-active_tools=0
-declare -A tool_categories
-
-if [ "$server_count" -gt 0 ]; then
-  for server in $(echo "$mcp_servers" | jq -r '.[] | @base64'); do
-    decoded=$(echo "$server" | base64 -d 2>/dev/null || echo "{}")
-    tools=$(echo "$decoded" | jq '.tools | length // 0' 2>/dev/null || echo "0")
-    server_name=$(echo "$decoded" | jq -r '.name // "unknown"' 2>/dev/null || echo "unknown")
-
-    active_tools=$((active_tools + tools))
-
-    # Categorize by server name prefix
-    if [[ "$server_name" == *"filesystem"* ]] || [[ "$server_name" == *"file"* ]]; then
-      tool_categories["filesystem"]=1
-    elif [[ "$server_name" == *"git"* ]]; then
-      tool_categories["git"]=1
-    elif [[ "$server_name" == *"database"* ]] || [[ "$server_name" == *"db"* ]]; then
-      tool_categories["database"]=1
-    fi
-  done
-fi
-
-if [ "$server_count" -gt 0 ]; then
-  color="\033[32m"
-  icon="🔌"
-else
-  color="\033[90m"
-  icon="⚫"
-fi
-
-categories_list=""
-for category in "${!tool_categories[@]}"; do
-  if [ -z "$categories_list" ]; then
-    categories_list="$category"
-  else
-    categories_list="$categories_list,$category"
-  fi
-done
-
-server_names=$(echo "$mcp_servers" | jq -r '.[].name // empty' 2>/dev/null | tr '\n' ',' | sed 's/,$//')
-if [ -n "$server_names" ] && [ ${#server_names} -gt 30 ]; then
-  server_names="${server_names:0:27}..."
-fi
-
-RESET="\033[0m"
-
-if [ "$server_count" -gt 0 ]; then
-  if [ -n "$categories_list" ]; then
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers │ ${active_tools} tools │ ${categories_list}"
-  elif [ -n "$server_names" ]; then
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers │ ${active_tools} tools │ ${server_names}"
-  else
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers │ ${active_tools} tools"
-  fi
-else
-  echo -e "${icon} MCP ${color}disconnected${RESET}"
-fi
-```
-
-### MCP Server Status Monitor Installation Example
-
-Complete setup script with MCP configuration verification
+Run the script by hand with a sample payload from your project root:
 
 ```bash
-#!/bin/bash
-# Installation script for MCP Server Status Monitor
-
-# Check for jq (required for JSON parsing)
-if ! command -v jq &> /dev/null; then
-    echo "Installing jq for JSON parsing..."
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        brew install jq
-    elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-        sudo apt-get install -y jq || sudo yum install -y jq
-    else
-        echo "Please install jq manually: https://stedolan.github.io/jq/"
-    fi
-fi
-
-# Check for base64 (usually available, but verify)
-if ! command -v base64 &> /dev/null; then
-    echo "Warning: base64 command not found. Script may not work correctly."
-    echo "Install base64: macOS (usually pre-installed), Linux (coreutils package)"
-fi
-
-# Check MCP configuration
-if [ -f ~/.mcp.json ]; then
-    echo "MCP configuration found: ~/.mcp.json"
-    echo "Verifying configuration..."
-    if jq empty ~/.mcp.json 2>/dev/null; then
-        echo "MCP configuration is valid JSON"
-    else
-        echo "Warning: MCP configuration may be invalid JSON"
-    fi
-else
-    echo "Note: MCP configuration not found at ~/.mcp.json"
-    echo "MCP servers can be configured in ~/.mcp.json or via 'claude mcp add' command"
-fi
-
-# Test Unicode characters
-if echo -e '🔌 ⚫ ⚠️' &> /dev/null; then
-    echo "Unicode characters supported"
-else
-    echo "Warning: Unicode characters may not be supported in your terminal"
-fi
-
-mkdir -p .claude/statuslines
-
-cat > .claude/statuslines/mcp-server-status-monitor.sh << 'SCRIPT_EOF'
-#!/usr/bin/env bash
-
-# MCP Server Status Monitor
-# Shows connected MCP servers and active tools
-
-read -r input
-
-mcp_servers=$(echo "$input" | jq -r '.mcp.servers // []' 2>/dev/null || echo "[]")
-server_count=$(echo "$mcp_servers" | jq 'length' 2>/dev/null || echo "0")
-
-active_tools=0
-if [ "$server_count" -gt 0 ]; then
-  for server in $(echo "$mcp_servers" | jq -r '.[] | @base64'); do
-    decoded=$(echo "$server" | base64 -d 2>/dev/null || echo "{}")
-    tools=$(echo "$decoded" | jq '.tools | length // 0' 2>/dev/null || echo "0")
-    active_tools=$((active_tools + tools))
-  done
-fi
-
-if [ "$server_count" -gt 0 ]; then
-  color="\033[32m"
-  icon="🔌"
-else
-  color="\033[90m"
-  icon="⚫"
-fi
-
-server_names=$(echo "$mcp_servers" | jq -r '.[].name // empty' 2>/dev/null | tr '\n' ',' | sed 's/,$//')
-if [ -n "$server_names" ] && [ ${#server_names} -gt 30 ]; then
-  server_names="${server_names:0:27}..."
-fi
-
-RESET="\033[0m"
-
-if [ "$server_count" -gt 0 ]; then
-  if [ -n "$server_names" ]; then
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers │ ${active_tools} tools │ ${server_names}"
-  else
-    echo -e "${icon} MCP ${color}${server_count}${RESET} servers │ ${active_tools} tools"
-  fi
-else
-  echo -e "${icon} MCP ${color}disconnected${RESET}"
-fi
-SCRIPT_EOF
-
-chmod +x .claude/statuslines/mcp-server-status-monitor.sh
-
-# Add to settings.json
-if [ ! -f .claude/settings.json ]; then
-    echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/mcp-server-status-monitor.sh","refreshInterval":2000}}' > .claude/settings.json
-else
-    jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/mcp-server-status-monitor.sh","refreshInterval":2000}' .claude/settings.json > .claude/settings.json.tmp
-    mv .claude/settings.json.tmp .claude/settings.json
-fi
-
-echo "MCP Server Status Monitor installed successfully!"
-echo "Note: MCP server status requires Claude Code to expose MCP context in statusline JSON"
-echo "Verify MCP servers: claude mcp list"
-echo "Add MCP server: claude mcp add --transport stdio server-name command"
+echo "{\"workspace\":{\"project_dir\":\"$PWD\"}}" | .claude/statuslines/mcp-server-status-monitor.sh
 ```
 
 ## Troubleshooting
 
-### Statusline shows 'MCP disconnected' despite configured servers
+### It shows "none configured" but `claude mcp list` lists servers
 
-Verify servers are actually connected: run 'claude mcp list' to check server status. Ensure servers are properly configured in ~/.mcp.json and restart Claude Code if needed. Check MCP context is available in statusline JSON: echo '$input' | jq .mcp. Verify Claude Code version supports MCP statusline API. Check server startup logs for errors.
+The servers probably come from a plugin, managed settings or a claude.ai connector. Those are not stored in `.mcp.json` or `~/.claude.json`, so the script cannot see them.
 
-### Server count shows 0 but MCP servers are running in terminal
+### The count is lower than expected in a subdirectory
 
-Check that MCP context data is accessible. Verify Claude Code version supports MCP statusline API. Run 'claude mcp get [server-name]' to verify individual server status. Check if MCP context is exposed in statusline JSON: echo '$input' | jq .mcp.servers. Ensure servers are registered with Claude Code, not just running externally. Restart Claude Code to refresh MCP connections.
+Local-scope servers are stored under the path you ran `claude mcp add` from. The script looks them up by `workspace.project_dir`. Start Claude Code from the same project root you added the servers in.
 
-### Tool count incorrect or not updating
+### The line is empty or shows a jq error
 
-This indicates silent tool registration failure. Run '/mcp' in Claude Code to verify tool registration. Restart connected servers if tools remain unavailable despite connection. Check tool count calculation: for each server, verify tools array exists. Verify base64 decoding works: echo 'test' | base64 | base64 -d. Check jq parsing: echo '$input' | jq '.mcp.servers[0].tools | length'.
+Check that jq is installed with `jq --version`, and that the config files are valid JSON with `jq empty .mcp.json` and `jq empty ~/.claude.json`.
 
-### MCP server startup failures or connection timeouts
+### A server is listed but its tools do not work
 
-Launch with --mcp-debug flag. Check logs: ~/Library/Logs/Claude/mcp.log (macOS) or ~/.local/share/claude/mcp.log (Linux). Verify server.connect() is called and transport listener is active. Check server configuration in ~/.mcp.json. Verify server command is executable: which [server-command]. Test server manually: [server-command] --help.
-
-### JSON-RPC errors like 'Method not found' or invalid JSON
-
-Server may not support prompts/list or resources/list, or writes non-JSON to stdout. Ensure JSON-RPC 2.0 compliance. Use MCP Inspector for interactive testing. Check server implementation follows MCP protocol. Verify server stdout/stderr separation. Check for error messages in server logs.
-
-### Server names not displaying or showing as empty
-
-Verify server name extraction: echo '$input' | jq '.mcp.servers[].name'. Check server name field exists in MCP context. Verify jq parsing works: echo '$input' | jq '.mcp.servers | length'. Check string truncation logic if names are too long. Verify tr and sed commands work: echo 'test\ntest' | tr '\n' ',' | sed 's/,$//'.
-
-### Base64 decoding errors or script failures
-
-Verify base64 command is available: which base64. Test base64 encoding/decoding: echo 'test' | base64 | base64 -d (should return 'test'). Check base64 -d flag syntax (may vary by OS). Verify jq @base64 encoding works: echo '[{"name":"test"}]' | jq -r '.[] | @base64'. Add error handling for base64 decode failures.
-
-### Statusline not updating or stuck at 'disconnected'
-
-Check JSON input is being read: echo '$input' | jq .. Verify mcp.servers field exists: echo '$input' | jq .mcp.servers. Check jq is installed: which jq. Verify MCP context is available in Claude Code statusline JSON (may require Claude Code version with MCP support). Check refreshInterval in settings.json is set to 2000ms or lower. Restart Claude Code to refresh MCP connections.
+The statusline reports configuration only. Run `claude mcp get <name>` to see whether the server connected, needs authentication or is waiting for approval.

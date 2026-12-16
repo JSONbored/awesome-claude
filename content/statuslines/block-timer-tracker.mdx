@@ -28,7 +28,7 @@ copySnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 configSnippet: |-
@@ -36,7 +36,7 @@ configSnippet: |-
     "statusLine": {
       "type": "command",
       "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-      "refreshInterval": 1000
+      "refreshInterval": 1
     }
   }
 scriptLanguage: bash
@@ -115,7 +115,7 @@ robotsFollow: true
   "statusLine": {
     "type": "command",
     "command": "$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh",
-    "refreshInterval": 1000
+    "refreshInterval": 1
   }
 }
 ```
@@ -317,9 +317,9 @@ chmod +x .claude/statuslines/block-timer-tracker.sh
 
 # Add to settings.json
 if [ ! -f .claude/settings.json ]; then
-  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1000}}' > .claude/settings.json
+  echo '{"statusLine":{"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1}}' > .claude/settings.json
 else
-  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1000}' .claude/settings.json > .claude/settings.json.tmp
+  jq '.statusLine = {"type":"command","command":"$CLAUDE_PROJECT_DIR/.claude/statuslines/block-timer-tracker.sh","refreshInterval":1}' .claude/settings.json > .claude/settings.json.tmp
   mv .claude/settings.json.tmp .claude/settings.json
 fi
 
@@ -347,7 +347,7 @@ Terminal may not support ANSI colors. Test: echo -e '\033[38;5;46mGreen\033[0m'.
 
 ### Countdown refreshing too slowly or appearing static
 
-Decrease refreshInterval to 1000ms (1 second) in configuration: {"refreshInterval": 1000}. Verify script executes on each refresh. Check system clock accurate: date. Test manual execution shows changing countdown: Run script multiple times with different current_time values. Verify Claude Code is calling script on each refresh interval.
+Set refreshInterval to 1, the minimum, in configuration: {"refreshInterval": 1}. The value is in seconds. Verify script executes on each refresh. Check system clock accurate: date. Test manual execution shows changing countdown: Run script multiple times with different current_time values. Verify Claude Code is calling script on each refresh interval.
 
 ### Time remaining showing negative values
 

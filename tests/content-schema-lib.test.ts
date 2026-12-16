@@ -27,6 +27,7 @@ import {
   orderFrontmatter,
   remoteServersWithoutType,
   stripCodeBlocks,
+  statuslineRefreshMilliseconds,
   unsentStatuslineFields,
   validateEntry,
 } from "../packages/registry/src/content-schema-lib.js";
@@ -846,6 +847,7 @@ describe("statusline stdin fields", () => {
       "a=$(jq '.workspace.path'); b=$(jq '.workspace.path')",
       [".workspace.path"],
     ],
+    ["jq -c '.mcp.servers // []'", [".mcp.servers"]],
     ["jq -r '.cost.total_cost_usd, .workspace.current_dir'", []],
     ["jq '.context_window.current_usage.cache_read_input_tokens'", []],
     ["jq '.cost.total_tokens_seen, .workspace.pathname'", []],
@@ -863,6 +865,36 @@ describe("statusline stdin fields", () => {
     ]);
     expect(
       validateEntry("hooks", { slug: "demo", scriptBody }).semanticErrors,
+    ).toEqual([]);
+  });
+});
+
+describe("statusline refresh interval", () => {
+  it.each([
+    ['{"statusLine":{"refreshInterval": 1000}}', [1000]],
+    ['{"refreshInterval":500} {"refreshInterval": 500}', [500]],
+    ['{"refreshInterval": 300, "x": {"refreshInterval": 2000}}', [300, 2000]],
+    ['{"statusLine":{"refreshInterval": 5}}', []],
+    ['{"statusLine":{"refreshInterval": 60}}', []],
+    ['{"statusLine":{"type":"command"}}', []],
+    [undefined, []],
+  ])("finds millisecond values in %j", (snippet, expected) => {
+    expect(statuslineRefreshMilliseconds(snippet)).toEqual(expected);
+  });
+
+  it("reports them with the value in seconds, on statuslines only", () => {
+    const configSnippet = '{"statusLine":{"refreshInterval": 2000}}';
+    const copySnippet = '{"statusLine":{"refreshInterval": 300}}';
+    expect(
+      validateEntry("statuslines", { slug: "demo", configSnippet, copySnippet })
+        .semanticErrors,
+    ).toEqual([
+      "copySnippet sets refreshInterval to 300; the field is in seconds, so use 1",
+      "configSnippet sets refreshInterval to 2000; the field is in seconds, so use 2",
+    ]);
+    expect(
+      validateEntry("guides", { slug: "demo", configSnippet, copySnippet })
+        .semanticErrors,
     ).toEqual([]);
   });
 });

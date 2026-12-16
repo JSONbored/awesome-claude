@@ -3,9 +3,9 @@ title: MCP Auth Surface Statusline
 slug: mcp-auth-surface-statusline
 category: statuslines
 description: >-
-  Claude Code statusline that summarizes MCP server count, remote endpoint
-  count, and credential-surface hints without printing tokens, secrets, local
-  paths, or full endpoint URLs.
+  Claude Code statusline that summarizes the project's .mcp.json: server count,
+  remote endpoint count, and credential-surface hints, without printing tokens,
+  secrets, local paths, or full endpoint URLs.
 cardDescription: Show MCP auth-surface hints without exposing secrets in the terminal.
 seoTitle: MCP Auth Surface Claude Code Statusline
 seoDescription: >-
@@ -33,10 +33,11 @@ installCommand: |-
     exit 0
   fi
 
-  servers=$(printf '%s' "$input" | jq -c '.mcp.servers // []' 2>/dev/null || printf '[]')
+  project_dir=$(printf '%s' "$input" | jq -r '.workspace.project_dir // .cwd // "."' 2>/dev/null || printf '.')
+  servers=$(jq -c '[(.mcpServers // {})[]]' "$project_dir/.mcp.json" 2>/dev/null || printf '[]')
   server_count=$(printf '%s' "$servers" | jq 'length' 2>/dev/null || printf '0')
-  remote_count=$(printf '%s' "$servers" | jq '[.[] | select((.url // .endpoint // "") | test("^https?://"))] | length' 2>/dev/null || printf '0')
-  credential_hint=$(printf '%s' "$servers" | jq '[.[] | select((.auth // .authorization // .headers // .env // null) != null)] | length' 2>/dev/null || printf '0')
+  remote_count=$(printf '%s' "$servers" | jq '[.[] | select((.url // "") | test("^https?://"))] | length' 2>/dev/null || printf '0')
+  credential_hint=$(printf '%s' "$servers" | jq '[.[] | select((.headers // .headersHelper // .oauth // .env // null) != null)] | length' 2>/dev/null || printf '0')
 
   if [ "$credential_hint" -gt 0 ]; then
     state="credentials: review"
@@ -74,10 +75,11 @@ scriptBody: |-
     exit 0
   fi
 
-  servers=$(printf '%s' "$input" | jq -c '.mcp.servers // []' 2>/dev/null || printf '[]')
+  project_dir=$(printf '%s' "$input" | jq -r '.workspace.project_dir // .cwd // "."' 2>/dev/null || printf '.')
+  servers=$(jq -c '[(.mcpServers // {})[]]' "$project_dir/.mcp.json" 2>/dev/null || printf '[]')
   server_count=$(printf '%s' "$servers" | jq 'length' 2>/dev/null || printf '0')
-  remote_count=$(printf '%s' "$servers" | jq '[.[] | select((.url // .endpoint // "") | test("^https?://"))] | length' 2>/dev/null || printf '0')
-  credential_hint=$(printf '%s' "$servers" | jq '[.[] | select((.auth // .authorization // .headers // .env // null) != null)] | length' 2>/dev/null || printf '0')
+  remote_count=$(printf '%s' "$servers" | jq '[.[] | select((.url // "") | test("^https?://"))] | length' 2>/dev/null || printf '0')
+  credential_hint=$(printf '%s' "$servers" | jq '[.[] | select((.headers // .headersHelper // .oauth // .env // null) != null)] | length' 2>/dev/null || printf '0')
 
   if [ "$credential_hint" -gt 0 ]; then
     state="credentials: review"
@@ -89,13 +91,13 @@ scriptBody: |-
 prerequisites:
   - Claude Code CLI with statusline support.
   - jq installed locally.
-  - MCP server metadata available in the Claude Code statusline input.
+  - "A project .mcp.json. Claude Code does not send MCP servers to statuslines, so the script reads that file. Servers added at user or local scope live in ~/.claude.json and are not counted."
 safetyNotes:
   - "This statusline is advisory and should not be used as the only MCP authorization review."
   - "It intentionally avoids printing full URLs, local paths, header names, tokens, or environment variable values."
   - "Remote endpoints and credential hints should trigger a separate review of protected resource metadata, scopes, and token handling."
 privacyNotes:
-  - "The statusline reads Claude Code session metadata from stdin and prints only counts plus a generic credential hint."
+  - "The statusline reads the project directory from stdin and the server entries in that project's .mcp.json, then prints only counts plus a generic credential hint."
   - "Avoid modifying the script to print full server URLs, headers, tokens, local config paths, or account identifiers on shared screens."
 tags:
   - mcp
@@ -114,7 +116,7 @@ robotsFollow: true
 
 ## Features
 
-- Counts configured MCP servers from Claude Code statusline input.
+- Counts the MCP servers configured in the project's `.mcp.json`.
 - Counts remote HTTP and HTTPS MCP endpoints.
 - Shows whether credential-like metadata appears without printing values.
 - Keeps terminal output compact enough for repeated refreshes.
