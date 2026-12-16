@@ -103,6 +103,14 @@ describe("registry presentation helpers", () => {
     );
     expect(
       getCopyText({
+        category: "agents",
+        slug: "reviewer",
+        title: "Reviewer",
+        body: "Full prompt",
+      }),
+    ).toBe('---\nname: reviewer\ndescription: "Reviewer"\n---\n\nFull prompt');
+    expect(
+      getCopyText({
         category: "hooks",
         trigger: "PreToolUse",
         installCommand: "npm i hook",

@@ -177,11 +177,128 @@ export function appendLabeledBlock(lines, label, value) {
   lines.push(normalized);
 }
 
+// Sections that document the listing for readers. They are not part of the
+// prompt or rule someone saves into a project.
+const EDITORIAL_SECTIONS = new Set([
+  "duplicate check",
+  "duplicate and history check",
+  "editorial disclosure",
+  "scope note",
+  "source notes",
+  "source review",
+  "source scope",
+  "source verification notes",
+  "sources",
+]);
+
+// Split a body at its `## ` headings, leaving fenced code alone.
+function bodySections(body) {
+  const sections = [{ key: "", lines: [], markdown: [] }];
+  let fenced = false;
+  for (const line of String(body || "").split("\n")) {
+    if (line.trim().startsWith("```")) fenced = !fenced;
+    if (!fenced && line.startsWith("## ")) {
+      sections.push({
+        key: line.slice(3).trim().toLowerCase(),
+        lines: [line],
+        markdown: [],
+      });
+      continue;
+    }
+    const current = sections.at(-1);
+    current.lines.push(line);
+    current.markdown.push(line);
+  }
+  return sections
+    .map((section) => ({
+      key: section.key,
+      text: section.lines.join("\n").trim(),
+      markdown: section.markdown.join("\n").trim(),
+    }))
+    .filter((section) => section.text);
+}
+
+/** An entry body without the sections that only describe the listing. */
+export function reusableBody(body) {
+  return bodySections(body)
+    .filter((section) => !EDITORIAL_SECTIONS.has(section.key))
+    .map((section) => section.text)
+    .join("\n\n")
+    .trim();
+}
+
+/** The system prompt an agent entry publishes. */
+export function agentPrompt(entry) {
+  const body = String(entry?.body || "").trim();
+  const prompt = bodySections(body).find(
+    (section) => section.key === "agent prompt",
+  );
+  return (prompt?.markdown || reusableBody(body)).trim();
+}
+
+// Some entries already publish the complete file in a fenced block, introduced
+// by its `.claude/agents/` path. Other frontmatter examples are left alone.
+function publishedSubagentFile(body) {
+  const text = String(body || "");
+  const fence =
+    /^(`{3,})(?:markdown|md)?[ \t]*\n(---\n[\s\S]*?\n---\n[\s\S]*?)\n\1[ \t]*$/gm;
+  for (const match of text.matchAll(fence)) {
+    const frontmatter = match[2].split("\n---\n", 1)[0];
+    const lead = text.slice(Math.max(0, match.index - 240), match.index);
+    if (
+      lead.includes(".claude/agents/") &&
+      /^name:\s*\S/m.test(frontmatter) &&
+      /^description:/m.test(frontmatter)
+    )
+      return match[2].trim();
+  }
+  return "";
+}
+
+/**
+ * A subagent file Claude Code loads from `.claude/agents/<slug>.md`: required
+ * `name` and `description` frontmatter, then the prompt.
+ * https://code.claude.com/docs/en/sub-agents
+ */
+export function buildSubagentFile(entry) {
+  const published = publishedSubagentFile(entry?.body);
+  if (published) return published;
+  const prompt = agentPrompt(entry);
+  const name = String(entry?.slug || "").trim();
+  if (!prompt || !name) return "";
+  const description = String(entry.cardDescription || entry.description || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [
+    "---",
+    `name: ${name}`,
+    `description: ${JSON.stringify(description || entry.title || name)}`,
+    "---",
+    "",
+    prompt,
+  ].join("\n");
+}
+
 export function getCopyText(entry) {
   const body = String(entry.body || "").trim();
 
-  if (entry.category === "agents" || entry.category === "rules") {
-    return body || entry.copySnippet || entry.usageSnippet || entry.description;
+  if (entry.category === "agents") {
+    return (
+      buildSubagentFile(entry) ||
+      agentPrompt(entry) ||
+      entry.copySnippet ||
+      entry.usageSnippet ||
+      entry.description
+    );
+  }
+
+  if (entry.category === "rules") {
+    return (
+      reusableBody(body) ||
+      entry.copySnippet ||
+      entry.usageSnippet ||
+      entry.description
+    );
   }
 
   if (entry.category === "hooks") {
