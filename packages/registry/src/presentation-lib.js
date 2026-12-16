@@ -380,9 +380,14 @@ export function getCopyText(entry) {
   }
 
   if (entry.category === "rules") {
+    // A rule's copySnippet is the rule; its body is the page about the rule.
+    // An entry without its own snippet inherits the whole body as one, so fall
+    // back to the body without its editorial sections.
+    const snippet = String(entry.copySnippet || "").trim();
     return (
+      (snippet !== body && snippet) ||
       reusableBody(body) ||
-      entry.copySnippet ||
+      snippet ||
       entry.usageSnippet ||
       entry.description
     );

@@ -168,14 +168,14 @@
       "label": "Rules",
       "description": "Prompt guardrails, project rules, and operating constraints.",
       "seoDescription": "Browse reusable Claude rules, project guardrails, operating constraints, and prompt policies for teams standardizing AI-assisted development.",
-      "usageHint": "Copy the full rule asset into CLAUDE.md or your project rule system instead of only taking the summary.",
+      "usageHint": "Save the copied rule as .claude/rules/<name>.md, or paste it into CLAUDE.md or AGENTS.md, instead of only taking the summary.",
       "template": "",
       "contentRequired": ["title", "slug", "description", "cardDescription"],
       "contentRecommended": ["copySnippet"],
       "submissionRequired": ["full_copyable_content"],
       "quickstart": [
         "Read the rule for scope and caveats.",
-        "Copy the full rule into CLAUDE.md or your rule system.",
+        "Save it as .claude/rules/<name>.md in Claude Code, or paste it into AGENTS.md for Codex, Cursor and other agents that read it.",
         "Run a normal workflow and adjust language that is too broad."
       ]
     },
