@@ -4,14 +4,14 @@ slug: discord-activity-notifier
 category: hooks
 description: >-
   Sends development activity updates to Discord channel for team collaboration.
-  This Notification hook automatically sends rich embed messages to Discord
+  This PostToolUse hook automatically sends rich embed messages to Discord
   webhooks when Claude Code activities occur, providing real-time team
   visibility into development workflows.
 cardDescription: Sends development activity updates to Discord channel for team collaboration.
 seoTitle: Discord Activity Notifier - Hooks
 seoDescription: >-
   Sends development activity updates to Discord channel for team collaboration.
-  This Notification hook automatically sends rich embed messages to Discord
+  This PostToolUse hook automatically sends rich embed messages to Discord
   webho...
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
@@ -27,7 +27,7 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "Notification": [
+      "PostToolUse": [
         {
           "hooks": [
             {
@@ -42,7 +42,7 @@ copySnippet: |-
 configSnippet: |-
   {
     "hooks": {
-      "Notification": [
+      "PostToolUse": [
         {
           "hooks": [
             {
@@ -56,7 +56,7 @@ configSnippet: |-
   }
 scriptLanguage: bash
 scriptBody: "#!/usr/bin/env bash\n\n# Read the tool input from stdin\nINPUT=$(cat)\nTOOL_NAME=$(echo \"$INPUT\" | jq -r '.tool_name')\nFILE_PATH=$(echo \"$INPUT\" | jq -r '.tool_input.file_path // .tool_input.path // \"\"')\n\n# Check if Discord webhook URL is configured\nif [ -z \"$DISCORD_WEBHOOK_URL\" ]; then\n  echo \"\U0001F4A1 Set DISCORD_WEBHOOK_URL environment variable to enable Discord notifications\" >&2\n  exit 0\nfi\n\necho \"\U0001F4E4 Sending Discord notification for tool: $TOOL_NAME\" >&2\n\n# Determine color based on tool name or file type\nCOLOR=\"3447003\"  # Default blue\n\n# Success indicators\nif [[ \"$TOOL_NAME\" == *\"Success\"* ]] || [[ \"$TOOL_NAME\" == *\"Complete\"* ]]; then\n  COLOR=\"3066993\"  # Green\n# Error indicators\nelif [[ \"$TOOL_NAME\" == *\"Error\"* ]] || [[ \"$TOOL_NAME\" == *\"Fail\"* ]]; then\n  COLOR=\"15158332\"  # Red\n# Warning indicators\nelif [[ \"$TOOL_NAME\" == *\"Warning\"* ]] || [[ \"$TOOL_NAME\" == *\"Alert\"* ]]; then\n  COLOR=\"16776960\"  # Yellow\n# Edit/Write operations\nelif [[ \"$TOOL_NAME\" == \"Edit\" ]] || [[ \"$TOOL_NAME\" == \"Write\" ]] || [[ \"$TOOL_NAME\" == \"MultiEdit\" ]]; then\n  COLOR=\"5793266\"  # Purple\nfi\n\n# Get file information\nif [ -n \"$FILE_PATH\" ]; then\n  FILENAME=$(basename \"$FILE_PATH\" 2>/dev/null || echo \"Unknown file\")\n  FILE_EXT=\"${FILENAME##*.}\"\n  \n  # Add file type icon based on extension\n  case \"$FILE_EXT\" in\n    js|jsx|ts|tsx) FILE_ICON=\"⚛️\" ;;\n    py) FILE_ICON=\"\U0001F40D\" ;;\n    rb) FILE_ICON=\"\U0001F48E\" ;;\n    go) FILE_ICON=\"\U0001F439\" ;;\n    rs) FILE_ICON=\"\U0001F980\" ;;\n    java) FILE_ICON=\"☕\" ;;\n    cpp|c|cc) FILE_ICON=\"⚙️\" ;;\n    html) FILE_ICON=\"\U0001F310\" ;;\n    css|scss) FILE_ICON=\"\U0001F3A8\" ;;\n    json) FILE_ICON=\"\U0001F4CB\" ;;\n    md) FILE_ICON=\"\U0001F4DD\" ;;\n    *) FILE_ICON=\"\U0001F4C4\" ;;\n  esac\n  \n  FILE_DISPLAY=\"$FILE_ICON $FILENAME\"\nelse\n  FILE_DISPLAY=\"\U0001F4C2 General activity\"\nfi\n\n# Get current timestamp\nTIMESTAMP=$(date +\"%H:%M:%S\")\nDATE_TIME=$(date +\"%Y-%m-%d %H:%M:%S\")\n\n# Get Git information if available\nGIT_BRANCH=\"\"\nGIT_COMMIT=\"\"\nif command -v git &> /dev/null && git rev-parse --git-dir > /dev/null 2>&1; then\n  GIT_BRANCH=$(git branch --show-current 2>/dev/null || echo \"\")\n  GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo \"\")\nfi\n\n# Build the Discord embed JSON\nEMBED_DESCRIPTION=\"**Tool:** \\`$TOOL_NAME\\`\"\nif [ -n \"$GIT_BRANCH\" ]; then\n  EMBED_DESCRIPTION=\"$EMBED_DESCRIPTION\\n**Branch:** \\`$GIT_BRANCH\\`\"\nfi\n\n# Create fields array\nFIELDS='['\nFIELDS=\"$FIELDS{\\\"name\\\": \\\"File\\\", \\\"value\\\": \\\"$FILE_DISPLAY\\\", \\\"inline\\\": true}\"\nFIELDS=\"$FIELDS,{\\\"name\\\": \\\"Time\\\", \\\"value\\\": \\\"$TIMESTAMP\\\", \\\"inline\\\": true}\"\n\nif [ -n \"$GIT_COMMIT\" ]; then\n  FIELDS=\"$FIELDS,{\\\"name\\\": \\\"Commit\\\", \\\"value\\\": \\\"\\`$GIT_COMMIT\\`\\\", \\\"inline\\\": true}\"\nfi\n\nFIELDS=\"$FIELDS]\"\n\n# Create the complete webhook payload\nPAYLOAD=$(cat <<EOF\n{\n  \"embeds\": [{\n    \"title\": \"\U0001F916 Claude Code Activity\",\n    \"description\": \"$EMBED_DESCRIPTION\",\n    \"color\": $COLOR,\n    \"fields\": $FIELDS,\n    \"footer\": {\n      \"text\": \"Claude Code • $DATE_TIME\",\n      \"icon_url\": \"https://claude.ai/favicon.ico\"\n    },\n    \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\"\n  }]\n}\nEOF\n)\n\n# Send the webhook\nif command -v curl &> /dev/null; then\n  RESPONSE=$(curl -s -w \"%{http_code}\" -H \"Content-Type: application/json\" -X POST -d \"$PAYLOAD\" \"$DISCORD_WEBHOOK_URL\" 2>/dev/null)\n  HTTP_CODE=\"${RESPONSE: -3}\"\n  \n  if [ \"$HTTP_CODE\" = \"204\" ]; then\n    echo \"✅ Discord notification sent successfully\" >&2\n  else\n    echo \"⚠️ Discord notification failed with HTTP code: $HTTP_CODE\" >&2\n  fi\nelse\n  echo \"⚠️ curl not available - cannot send Discord notification\" >&2\nfi\n\nexit 0"
-trigger: Notification
+trigger: PostToolUse
 tags:
   - discord
   - notification
@@ -129,7 +129,7 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "Notification": [
+    "PostToolUse": [
       {
         "hooks": [
           {
