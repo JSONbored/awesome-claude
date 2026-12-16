@@ -435,18 +435,109 @@ export function inferSectionBooleans(body = "") {
   };
 }
 
-export function inferHookTrigger(text = "") {
-  const triggers = [
-    "PreToolUse",
-    "PostToolUse",
-    "UserPromptSubmit",
-    "Notification",
-    "Stop",
-    "SubagentStop",
-    "SessionStart",
-  ];
+// Lifecycle events a hook entry may name. Claude Code and Codex read the same
+// settings shape, so the list is the union of both published references:
+// https://code.claude.com/docs/en/hooks and https://learn.chatgpt.com/docs/hooks
+export const HOOK_EVENTS = Object.freeze([
+  "SessionStart",
+  "Setup",
+  "UserPromptSubmit",
+  "UserPromptExpansion",
+  "PreSkillShellCommand",
+  "PreToolUse",
+  "PermissionRequest",
+  "PermissionDenied",
+  "PostToolUse",
+  "PostToolUseFailure",
+  "PostToolBatch",
+  "Notification",
+  "MessageDisplay",
+  "SubagentStart",
+  "SubagentStop",
+  "TaskCreated",
+  "TaskCompleted",
+  "Stop",
+  "StopFailure",
+  "Interrupt",
+  "TeammateIdle",
+  "InstructionsLoaded",
+  "ConfigChange",
+  "CwdChanged",
+  "DirectoryAdded",
+  "FileChanged",
+  "WorktreeCreate",
+  "WorktreeRemove",
+  "PreCompact",
+  "PostCompact",
+  "PreModelSwitch",
+  "PostModelSwitch",
+  "PreModelRequest",
+  "PostModelRequest",
+  "Elicitation",
+  "ElicitationResult",
+  "SessionEnd",
+]);
+export const HOOK_HANDLER_TYPES = Object.freeze([
+  "command",
+  "http",
+  "mcp_tool",
+  "prompt",
+  "agent",
+]);
+const HOOK_EVENT_PATTERN = new RegExp(
+  `(?<![A-Za-z])(?:${HOOK_EVENTS.join("|")})(?![A-Za-z])`,
+);
 
-  return triggers.find((trigger) => text.includes(trigger)) || "";
+/** The first hook event named as a whole word in the text. */
+export function inferHookTrigger(text = "") {
+  return HOOK_EVENT_PATTERN.exec(String(text))?.[0] || "";
+}
+
+/**
+ * Problems in a hook settings snippet. A snippet that is not JSON, or has no
+ * `hooks` object, is some other kind of config and is left alone.
+ */
+export function hookSettingsErrors(snippet) {
+  let settings;
+  try {
+    settings = JSON.parse(String(snippet ?? ""));
+  } catch {
+    return [];
+  }
+  const hooks = settings?.hooks;
+  if (!hooks || typeof hooks !== "object" || Array.isArray(hooks)) return [];
+  const errors = [];
+  for (const [event, groups] of Object.entries(hooks)) {
+    if (!HOOK_EVENTS.includes(event)) {
+      errors.push(`names an unknown hook event: ${event}`);
+      continue;
+    }
+    if (!Array.isArray(groups) || !groups.length) {
+      errors.push(`${event} must be a list of matcher groups`);
+      continue;
+    }
+    for (const group of groups) {
+      const handlers = group?.hooks;
+      if (!Array.isArray(handlers) || !handlers.length) {
+        errors.push(`${event} groups need a hooks list of handlers`);
+        break;
+      }
+      if (group.matcher !== undefined && typeof group.matcher !== "string") {
+        errors.push(`${event} matcher must be a string`);
+        break;
+      }
+      const invalid = handlers.find(
+        (handler) => !HOOK_HANDLER_TYPES.includes(handler?.type),
+      );
+      if (invalid) {
+        errors.push(
+          `${event} handlers need a type of ${HOOK_HANDLER_TYPES.join(", ")}`,
+        );
+        break;
+      }
+    }
+  }
+  return errors;
 }
 
 const FIRST_CODE_BLOCK_INSTALL_CATEGORIES = new Set([
@@ -718,6 +809,18 @@ export function validateEntry(category, data, inferred = {}) {
     semanticErrors.push(
       "installCommand must give claude mcp add a server name and an HTTP endpoint or executable",
     );
+  }
+
+  if (category === "hooks") {
+    const trigger = String(merged.trigger || "").trim();
+    if (trigger && !HOOK_EVENTS.includes(trigger)) {
+      semanticErrors.push(`trigger is not a known hook event: ${trigger}`);
+    }
+    for (const field of ["copySnippet", "configSnippet"]) {
+      for (const error of hookSettingsErrors(merged[field])) {
+        semanticErrors.push(`${field} ${error}`);
+      }
+    }
   }
 
   if (slug && !SAFE_CONTENT_SLUG_PATTERN.test(slug)) {

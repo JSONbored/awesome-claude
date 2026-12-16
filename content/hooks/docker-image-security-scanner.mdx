@@ -33,25 +33,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/docker-image-security-scanner.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/docker-image-security-scanner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/docker-image-security-scanner.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/docker-image-security-scanner.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -129,10 +137,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/docker-image-security-scanner.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/docker-image-security-scanner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -372,10 +387,17 @@ Complete hook configuration for .claude/settings.json to enable Docker image sec
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/docker-image-security-scanner.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/docker-image-security-scanner.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

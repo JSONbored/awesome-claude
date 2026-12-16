@@ -15,6 +15,8 @@ import {
   extractHeadings,
   extractSections,
   headingId,
+  HOOK_EVENTS,
+  hookSettingsErrors,
   inferHookTrigger,
   inferLanguageFromCategory,
   inferRepoUrl,
@@ -66,16 +68,6 @@ const VALID_TOOL = {
   pricingModel: "freemium",
   disclosure: "editorial",
 };
-
-const HOOK_TRIGGERS = [
-  "PreToolUse",
-  "PostToolUse",
-  "UserPromptSubmit",
-  "Notification",
-  "Stop",
-  "SubagentStop",
-  "SessionStart",
-] as const;
 
 const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
   agents: "Agents",
@@ -706,9 +698,8 @@ describe("inferSectionBooleans", () => {
 });
 
 describe("inferHookTrigger", () => {
-  it.each(HOOK_TRIGGERS)("finds %s when isolated in text", (trigger) => {
-    const expected = trigger === "SubagentStop" ? "Stop" : trigger;
-    expect(inferHookTrigger(`Configured for ${trigger} only`)).toBe(expected);
+  it.each(HOOK_EVENTS)("finds %s when isolated in text", (trigger) => {
+    expect(inferHookTrigger(`Configured for ${trigger} only`)).toBe(trigger);
   });
 
   it.each([
@@ -718,11 +709,90 @@ describe("inferHookTrigger", () => {
     ["Notification after Stop", "Notification"],
     ["SessionStart at beginning", "SessionStart"],
     ["UserPromptSubmit hook", "UserPromptSubmit"],
-    ["SubagentStop cleanup", "Stop"],
+    ["SubagentStop cleanup", "SubagentStop"],
+    ["Runs on PostToolUseFailure", "PostToolUseFailure"],
     ["pretooluse lowercase", ""],
-    ["Random PreToolUseExtra", "PreToolUse"],
-  ])("returns %j for %j", (text, expected) => {
+    ["Random PreToolUseExtra", ""],
+    ["Unstoppable Stopwatch", ""],
+  ])("returns the whole-word event in %j", (text, expected) => {
     expect(inferHookTrigger(text)).toBe(expected);
+  });
+});
+
+describe("hook settings validation", () => {
+  const settings = (hooks: unknown) => JSON.stringify({ hooks });
+  const handler = { type: "command", command: "./check.sh" };
+
+  it.each([
+    settings({ PostToolUse: [{ matcher: "Edit|Write", hooks: [handler] }] }),
+    settings({ Stop: [{ hooks: [handler, { type: "prompt", prompt: "x" }] }] }),
+    settings({ PreModelRequest: [{ hooks: [{ type: "mcp_tool" }] }] }),
+    "export VIBE=1",
+    '{"max_read_lines": 300}',
+    '{"hooks": []}',
+    "",
+    undefined,
+  ])("accepts %j", (snippet) => {
+    expect(hookSettingsErrors(snippet)).toEqual([]);
+  });
+
+  it.each([
+    [
+      settings({ postToolUse: { script: "./a.sh", matchers: ["write"] } }),
+      "unknown hook event: postToolUse",
+    ],
+    [settings({ Stop: { script: "./a.sh" } }), "Stop must be a list"],
+    [settings({ Stop: [] }), "Stop must be a list"],
+    [
+      settings({ Stop: [{ matchers: ["*"], description: "x" }] }),
+      "Stop groups need a hooks list",
+    ],
+    [settings({ Stop: [null] }), "Stop groups need a hooks list"],
+    [
+      settings({ PreToolUse: [{ matcher: ["Bash"], hooks: [handler] }] }),
+      "PreToolUse matcher must be a string",
+    ],
+    [
+      settings({ PreToolUse: [{ hooks: [{ command: "./a.sh" }] }] }),
+      "PreToolUse handlers need a type",
+    ],
+    [settings({ PreToolUse: [{ hooks: ["./a.sh"] }] }), "handlers need a type"],
+  ])("rejects %j", (snippet, message) => {
+    expect(hookSettingsErrors(snippet)).toEqual([
+      expect.stringContaining(message),
+    ]);
+  });
+
+  it("reports hook entries whose trigger or snippets are not native", () => {
+    const legacy = settings({ notification: { script: "./a.sh" } });
+    const { semanticErrors } = validateEntry("hooks", {
+      slug: "demo",
+      trigger: "OnSave",
+      copySnippet: legacy,
+      configSnippet: legacy,
+    });
+    expect(semanticErrors).toEqual([
+      "trigger is not a known hook event: OnSave",
+      "copySnippet names an unknown hook event: notification",
+      "configSnippet names an unknown hook event: notification",
+    ]);
+  });
+
+  it("leaves native hook entries and other categories alone", () => {
+    const native = settings({ Notification: [{ hooks: [handler] }] });
+    expect(
+      validateEntry("hooks", {
+        slug: "demo",
+        trigger: "Notification",
+        copySnippet: native,
+      }).semanticErrors,
+    ).toEqual([]);
+    expect(
+      validateEntry("mcp", {
+        slug: "demo",
+        configSnippet: settings({ stop: {} }),
+      }).semanticErrors,
+    ).toEqual([]);
   });
 });
 

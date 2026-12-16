@@ -26,25 +26,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/jest-snapshot-auto-updater.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/jest-snapshot-auto-updater.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/jest-snapshot-auto-updater.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/jest-snapshot-auto-updater.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -122,10 +130,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/jest-snapshot-auto-updater.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/jest-snapshot-auto-updater.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -494,10 +509,17 @@ Complete hook configuration for .claude/settings.json to enable Jest snapshot au
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/jest-snapshot-auto-updater.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/jest-snapshot-auto-updater.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -587,7 +609,7 @@ exit 0
 
 ### Hook runs tests for every file change even non-test files
 
-Detection too broad (matches all .js/.ts). Add matchers: 'matchers': ['write:**/*.{test,spec}.{js,ts,jsx,tsx}', 'edit:**/*.{test,spec}.{js,ts,jsx,tsx}'] to trigger only on test files. Verify file path patterns match test files. Test with various file types.
+Detection too broad (matches all .js/.ts). Exit early in the script unless FILE_PATH matches `*.test.*` or `*.spec.*`, so it runs only on test files. Verify file path patterns match test files. Test with various file types.
 
 ### Jest runs entire test suite instead of component-specific tests
 

@@ -30,25 +30,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/file-size-warning-monitor.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-size-warning-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/file-size-warning-monitor.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-size-warning-monitor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -126,10 +134,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/file-size-warning-monitor.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-size-warning-monitor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -445,10 +460,17 @@ Complete hook configuration for .claude/settings.json to enable file size monito
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/file-size-warning-monitor.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/file-size-warning-monitor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -559,7 +581,7 @@ Check if file is staged vs committed: use git show :"$FILE_PATH" for staged, git
 
 ### Hook slows down every file write operation significantly
 
-Add file size pre-check before running full analysis: skip hook if size < 100KB. Use matcher filters: matchers: ['write'] only, exclude 'edit' for incremental changes. Set timeout limits for file size operations. Consider using file modification time checks to skip unchanged files.
+Add file size pre-check before running full analysis: skip hook if size < 100KB. Set the matcher to `Write` alone to skip incremental edits. Set timeout limits for file size operations. Consider using file modification time checks to skip unchanged files.
 
 ### Image dimension detection with identify command fails
 

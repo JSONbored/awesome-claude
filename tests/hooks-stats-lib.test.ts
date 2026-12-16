@@ -12,6 +12,7 @@ import {
 import { buildHooksReport as buildHooksReportFromWrapper } from "@/lib/hooks-stats";
 import { buildReportDataset, REPORT_PATHS } from "@/lib/data-reports";
 import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
+import { HOOK_EVENTS as REGISTRY_HOOK_EVENTS } from "../packages/registry/src/content-schema-lib.js";
 import type { Entry } from "@/types/registry";
 
 function hook(partial: Partial<Entry>): Entry {
@@ -56,15 +57,8 @@ describe("hooks-stats-lib hook event classification", () => {
   });
 
   it("exposes the canonical hook lifecycle order constant", () => {
-    expect(HOOK_EVENTS).toEqual([
-      "PreToolUse",
-      "PostToolUse",
-      "UserPromptSubmit",
-      "Notification",
-      "Stop",
-      "SubagentStop",
-      "SessionStart",
-    ]);
+    expect(HOOK_EVENTS).toEqual(REGISTRY_HOOK_EVENTS);
+    expect(HOOK_EVENTS).toContain("SessionEnd");
   });
 });
 

@@ -30,27 +30,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/git-branch-protection.sh",
-        "matchers": [
-          "edit",
-          "write",
-          "multiEdit"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-branch-protection.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/git-branch-protection.sh",
-        "matchers": [
-          "edit",
-          "write",
-          "multiEdit"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-branch-protection.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -127,10 +133,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "preToolUse": {
-      "script": "./.claude/hooks/git-branch-protection.sh",
-      "matchers": ["edit", "write", "multiEdit"]
-    }
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-branch-protection.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -341,10 +354,17 @@ Complete hook configuration for .claude/settings.json to enable branch protectio
 ```json
 {
   "hooks": {
-    "preToolUse": {
-      "script": "./.claude/hooks/git-branch-protection.sh",
-      "matchers": ["edit", "write", "multiEdit"]
-    }
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-branch-protection.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

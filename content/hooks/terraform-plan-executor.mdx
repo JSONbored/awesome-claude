@@ -26,25 +26,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/terraform-plan-executor.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/terraform-plan-executor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/terraform-plan-executor.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/terraform-plan-executor.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -128,10 +136,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/terraform-plan-executor.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/terraform-plan-executor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -408,15 +423,17 @@ Complete hook configuration for .claude/settings.json to enable Terraform plan e
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/terraform-plan-executor.sh",
-      "matchers": [
-        "write:**/*.tf",
-        "write:**/*.tfvars",
-        "edit:**/*.tf",
-        "edit:**/*.tfvars"
-      ]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/terraform-plan-executor.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

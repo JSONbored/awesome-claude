@@ -26,25 +26,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/vue-composition-api-linter.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/vue-composition-api-linter.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/vue-composition-api-linter.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/vue-composition-api-linter.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -124,10 +132,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/vue-composition-api-linter.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/vue-composition-api-linter.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -443,10 +458,17 @@ Complete hook configuration for .claude/settings.json to enable automatic Vue Co
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/vue-composition-api-linter.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/vue-composition-api-linter.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

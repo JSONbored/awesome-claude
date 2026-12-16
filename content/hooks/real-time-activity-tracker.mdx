@@ -26,23 +26,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/real-time-activity-tracker.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/real-time-activity-tracker.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "notification": {
-        "script": "./.claude/hooks/real-time-activity-tracker.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/real-time-activity-tracker.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -124,10 +132,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/real-time-activity-tracker.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/real-time-activity-tracker.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -249,10 +263,16 @@ Complete hook configuration for .claude/settings.json to enable real-time activi
 ```json
 {
   "hooks": {
-    "notification": {
-      "script": "./.claude/hooks/real-time-activity-tracker.sh",
-      "matchers": ["*"]
-    }
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/real-time-activity-tracker.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -339,4 +359,4 @@ Optimize logging operations with asynchronous logging or buffering. Use efficien
 
 ### Activity logs missing some activities or incomplete data
 
-Verify notification hook matchers include all activities (\* matcher). Check file write permissions. Ensure activity data is properly captured. Verify hook execution. Test with various activity types.
+Verify the Notification hook has no matcher, so it receives every notification type. Check file write permissions. Ensure activity data is properly captured. Verify hook execution. Test with various activity types.

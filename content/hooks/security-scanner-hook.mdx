@@ -27,27 +27,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/security-scanner-hook.sh",
-        "matchers": [
-          "write",
-          "edit",
-          "multiedit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/security-scanner-hook.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/security-scanner-hook.sh",
-        "matchers": [
-          "write",
-          "edit",
-          "multiedit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/security-scanner-hook.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -132,10 +138,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/security-scanner-hook.sh",
-      "matchers": ["write", "edit", "multiedit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/security-scanner-hook.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -236,10 +249,17 @@ Complete hook configuration for .claude/settings.json to enable security scannin
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/security-scanner-hook.sh",
-      "matchers": ["write", "edit", "multiedit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/security-scanner-hook.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

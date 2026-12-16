@@ -27,23 +27,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/git-pre-commit-validator.sh",
-        "matchers": [
-          "git"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-pre-commit-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/git-pre-commit-validator.sh",
-        "matchers": [
-          "git"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-pre-commit-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -122,10 +130,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "preToolUse": {
-      "script": "./.claude/hooks/git-pre-commit-validator.sh",
-      "matchers": ["git"]
-    }
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-pre-commit-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -235,10 +249,16 @@ Complete hook configuration for .claude/settings.json to enable pre-commit valid
 ```json
 {
   "hooks": {
-    "preToolUse": {
-      "script": "./.claude/hooks/git-pre-commit-validator.sh",
-      "matchers": ["git"]
-    }
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-pre-commit-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -331,7 +351,7 @@ exit 0
 
 ### Hook blocks all git commits even when validation passes
 
-Ensure script exits with exit 0 on success. Check that matchers pattern ['git'] doesn't intercept non-commit git commands like status or diff which should bypass validation. Verify command detection logic: 'if [["$COMMAND" != *"git commit"*]]; then exit 0; fi'. Test with different git commands to ensure only commits are validated.
+Ensure script exits with exit 0 on success. Check that the `Bash` matcher doesn't make the script validate non-commit git commands like status or diff. Adding `"if": "Bash(git commit *)"` to the handler limits it to commits. Verify command detection logic: 'if [["$COMMAND" != *"git commit"*]]; then exit 0; fi'. Test with different git commands to ensure only commits are validated.
 
 ### npm run lint fails with 'script not found' error
 

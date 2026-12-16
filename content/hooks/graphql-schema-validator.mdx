@@ -26,25 +26,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/graphql-schema-validator.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/graphql-schema-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/graphql-schema-validator.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/graphql-schema-validator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -122,10 +130,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/graphql-schema-validator.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/graphql-schema-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -484,10 +499,17 @@ Complete hook configuration for .claude/settings.json to enable schema validatio
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/graphql-schema-validator.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/graphql-schema-validator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -572,7 +594,7 @@ exit 0
 
 ### Hook triggers on non-GraphQL files despite .graphql extension check
 
-Tighten matchers to specific paths: 'matchers': ['write:.*\\.(graphql|gql)$', 'edit:.*schema.*']. Prevents false positives on files with 'schema' in non-GraphQL contexts. Verify file extension matching logic. Test with various file names containing 'schema'.
+Tighten the path check in the script to `\.(graphql|gql)$` instead of any path containing 'schema'. This prevents false positives on files with 'schema' in non-GraphQL contexts. Verify file extension matching logic. Test with various file names containing 'schema'.
 
 ### graphql-inspector installation fails during hook execution
 

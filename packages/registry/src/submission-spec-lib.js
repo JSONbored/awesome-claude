@@ -10,6 +10,7 @@
  * existing imports stay unchanged.
  */
 import categorySpec from "./category-spec.json" with { type: "json" };
+import { HOOK_EVENTS } from "./content-schema-lib.js";
 
 export const SUBMISSION_SPEC_SCHEMA_VERSION = 3;
 
@@ -151,15 +152,7 @@ export const FIELD_LIBRARY = {
     label: "Trigger",
     type: "select",
     required: true,
-    options: [
-      "PreToolUse",
-      "PostToolUse",
-      "UserPromptSubmit",
-      "Notification",
-      "Stop",
-      "SubagentStop",
-      "SessionStart",
-    ],
+    options: [...HOOK_EVENTS],
   },
   guide_content: {
     id: "guide_content",

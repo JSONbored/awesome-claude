@@ -25,17 +25,31 @@ usageSnippet: "DRY_RUN=true bash .claude/hooks/dead-code-eliminator.sh   # analy
 copySnippet: |-
   {
     "hooks": {
-      "sessionEnd": {
-        "script": "./.claude/hooks/dead-code-eliminator.sh"
-      }
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dead-code-eliminator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "sessionEnd": {
-        "script": "./.claude/hooks/dead-code-eliminator.sh"
-      }
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dead-code-eliminator.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -117,9 +131,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "sessionEnd": {
-      "script": "./.claude/hooks/dead-code-eliminator.sh"
-    }
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dead-code-eliminator.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

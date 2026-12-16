@@ -29,23 +29,31 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/session-metrics-collector.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-metrics-collector.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/session-metrics-collector.sh",
-        "matchers": [
-          "*"
-        ]
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-metrics-collector.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -124,10 +132,16 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/session-metrics-collector.sh",
-      "matchers": ["*"]
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-metrics-collector.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -345,10 +359,16 @@ Complete hook configuration for .claude/settings.json to enable session metrics 
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/session-metrics-collector.sh",
-      "matchers": ["*"]
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-metrics-collector.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```

@@ -23,25 +23,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/svelte-component-compiler.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/svelte-component-compiler.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "postToolUse": {
-        "script": "./.claude/hooks/svelte-component-compiler.sh",
-        "matchers": [
-          "write",
-          "edit"
-        ]
-      }
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/svelte-component-compiler.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -278,10 +286,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/svelte-component-compiler.sh",
-      "matchers": ["write", "edit"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/svelte-component-compiler.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -486,10 +501,17 @@ Complete hook configuration for .claude/settings.json to enable Svelte component
 ```json
 {
   "hooks": {
-    "postToolUse": {
-      "script": "./.claude/hooks/svelte-component-compiler.sh",
-      "matchers": ["write:**/*.svelte", "edit:**/*.svelte"]
-    }
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/svelte-component-compiler.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -589,7 +611,7 @@ Missing @types or incorrect tsconfig paths. Install: npm install --save-dev @sve
 
 ### Hook runs validation on every file save not just .svelte files
 
-Matchers too broad catching all writes/edits. Restrict: 'matchers': ['write:**/*.svelte', 'edit:**/*.svelte'] targeting Svelte components only. Prevents unnecessary checks on JS/TS files. Verify matcher patterns. Test with various file types.
+The `Edit|Write` matcher fires on every file. Exit early in the script unless FILE_PATH ends in `.svelte`, which prevents unnecessary checks on JS/TS files. Test with various file types.
 
 ### SvelteKit detection fails despite valid svelte.config.js present
 

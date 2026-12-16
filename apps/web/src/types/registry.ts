@@ -29,14 +29,47 @@ export type Platform =
   | "zed"
   | "continue";
 
-export type HookTrigger =
-  | "PreToolUse"
-  | "PostToolUse"
-  | "UserPromptSubmit"
-  | "Notification"
-  | "Stop"
-  | "SubagentStop"
-  | "SessionStart";
+/** Hook lifecycle events, in the order of the registry's HOOK_EVENTS. */
+export const HOOK_TRIGGERS = [
+  "SessionStart",
+  "Setup",
+  "UserPromptSubmit",
+  "UserPromptExpansion",
+  "PreSkillShellCommand",
+  "PreToolUse",
+  "PermissionRequest",
+  "PermissionDenied",
+  "PostToolUse",
+  "PostToolUseFailure",
+  "PostToolBatch",
+  "Notification",
+  "MessageDisplay",
+  "SubagentStart",
+  "SubagentStop",
+  "TaskCreated",
+  "TaskCompleted",
+  "Stop",
+  "StopFailure",
+  "Interrupt",
+  "TeammateIdle",
+  "InstructionsLoaded",
+  "ConfigChange",
+  "CwdChanged",
+  "DirectoryAdded",
+  "FileChanged",
+  "WorktreeCreate",
+  "WorktreeRemove",
+  "PreCompact",
+  "PostCompact",
+  "PreModelSwitch",
+  "PostModelSwitch",
+  "PreModelRequest",
+  "PostModelRequest",
+  "Elicitation",
+  "ElicitationResult",
+  "SessionEnd",
+] as const;
+export type HookTrigger = (typeof HOOK_TRIGGERS)[number];
 
 export type ClaimStatus = "unclaimed" | "pending" | "verified";
 export type SkillLevel = "foundational" | "advanced" | "expert";

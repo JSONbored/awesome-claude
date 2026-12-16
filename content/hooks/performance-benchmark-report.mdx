@@ -22,19 +22,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/performance-benchmark-report.sh",
-        "timeout": 120000
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-benchmark-report.sh",
+              "timeout": 120
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "stop": {
-        "script": "./.claude/hooks/performance-benchmark-report.sh",
-        "timeout": 120000
-      }
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-benchmark-report.sh",
+              "timeout": 120
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -121,10 +135,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "stop": {
-      "script": "./.claude/hooks/performance-benchmark-report.sh",
-      "timeout": 120000
-    }
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/performance-benchmark-report.sh",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
   }
 }
 ```

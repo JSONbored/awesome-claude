@@ -32,27 +32,33 @@ usageSnippet: >-
 copySnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/auto-save-backup.sh",
-        "matchers": [
-          "edit",
-          "write",
-          "multiedit"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/auto-save-backup.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 configSnippet: |-
   {
     "hooks": {
-      "preToolUse": {
-        "script": "./.claude/hooks/auto-save-backup.sh",
-        "matchers": [
-          "edit",
-          "write",
-          "multiedit"
-        ]
-      }
+      "PreToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/auto-save-backup.sh"
+            }
+          ]
+        }
+      ]
     }
   }
 scriptLanguage: bash
@@ -129,10 +135,17 @@ robotsFollow: true
 ```json
 {
   "hooks": {
-    "preToolUse": {
-      "script": "./.claude/hooks/auto-save-backup.sh",
-      "matchers": ["edit", "write", "multiedit"]
-    }
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/auto-save-backup.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
