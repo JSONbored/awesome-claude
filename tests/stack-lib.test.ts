@@ -7,6 +7,7 @@ import {
   isStackClient,
   sanitizeStackName,
   splitStackByClient,
+  stackAsksFirst,
   stackCategoryCounts,
   stackInstallCommand,
   stackPath,
@@ -26,6 +27,7 @@ const stack = [
   entry("agents", "review-agent"),
   entry("rules", "no-secrets"),
   entry("hooks", "lint"),
+  entry("skills", "write-tests"),
 ];
 
 describe("stack clients", () => {
@@ -47,7 +49,34 @@ describe("stack clients", () => {
         configSnippet:
           '{"mcpServers":{"docs":{"type":"http","url":"https://example.com/mcp"}}}',
       },
-      hooks: { scriptBody: "echo" },
+      hooks: {
+        slug: "lint",
+        scriptBody: "#!/usr/bin/env bash\necho lint",
+        configSnippet: JSON.stringify({
+          hooks: {
+            Stop: [
+              {
+                hooks: [
+                  {
+                    type: "command",
+                    command: "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint.sh",
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      },
+      statuslines: {
+        slug: "git-line",
+        scriptBody: "#!/usr/bin/env bash\necho main",
+        configSnippet: JSON.stringify({
+          statusLine: {
+            type: "command",
+            command: "$CLAUDE_PROJECT_DIR/.claude/statuslines/git-line.sh",
+          },
+        }),
+      },
       skills: { body: "A skill." },
     };
     for (const client of STACK_CLIENTS) {
@@ -88,19 +117,19 @@ describe("sanitizeStackName", () => {
 describe("splitStackByClient and stackInstallCommand", () => {
   it("separates what a client can install from what stays manual", () => {
     expect(splitStackByClient(stack, "claude-code")).toEqual({
-      installable: [stack[0], stack[1], stack[2]],
-      manual: [stack[3]],
+      installable: [stack[0], stack[1], stack[2], stack[3]],
+      manual: [stack[4]],
     });
     expect(splitStackByClient(stack, "gemini")).toEqual({
       installable: [stack[0]],
-      manual: [stack[1], stack[2], stack[3]],
+      manual: [stack[1], stack[2], stack[3], stack[4]],
     });
   });
 
   it("builds a command the install command accepts", () => {
     const command = stackInstallCommand(stack, "claude-code");
     expect(command).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs,agents/review-agent,rules/no-secrets --write",
+      "npx -y @heyclaude/mcp install mcp/docs,agents/review-agent,rules/no-secrets,hooks/lint --write",
     );
     expect(stackInstallCommand(stack, "cursor")).toBe(
       "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --client cursor --write",
@@ -113,6 +142,16 @@ describe("splitStackByClient and stackInstallCommand", () => {
     });
     expect(stackInstallCommand([entry("hooks", "lint")], "codex")).toBe("");
     expect(stackInstallCommand([], "codex")).toBe("");
+  });
+
+  it("says when a command writes a script and so asks first", () => {
+    expect(stackAsksFirst(stack, "claude-code")).toBe(true);
+    expect(stackAsksFirst(stack, "cursor")).toBe(false);
+    expect(
+      stackAsksFirst([entry("statuslines", "git-line")], "claude-code"),
+    ).toBe(true);
+    expect(stackAsksFirst(stack.slice(0, 3), "claude-code")).toBe(false);
+    expect(stackAsksFirst([], "claude-code")).toBe(false);
   });
 });
 
@@ -140,6 +179,7 @@ describe("stackCategoryCounts", () => {
       { category: "agents", count: 1 },
       { category: "hooks", count: 1 },
       { category: "rules", count: 1 },
+      { category: "skills", count: 1 },
     ]);
     expect(stackCategoryCounts([])).toEqual([]);
   });

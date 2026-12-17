@@ -58,6 +58,7 @@ export function EntryInstallCli({ entry }: { entry: Entry }) {
       </div>
       <p className="mt-2 text-xs text-ink-muted">
         Paste it in your project. Files that already differ are left alone.
+        {cli.asksFirst[active.id] ? " It shows each script and asks before installing it." : null}
         {cli.collection && cli.collection.installable[active.id] < cli.collection.total
           ? ` Installs ${cli.collection.installable[active.id]} of ${cli.collection.total} entries for ${active.label}; the others have their own steps.`
           : null}

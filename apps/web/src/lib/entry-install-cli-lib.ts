@@ -16,6 +16,7 @@ import {
   STACK_CLIENTS,
   STACK_LIMIT,
   splitStackByClient,
+  stackAsksFirst,
   stackInstallCommand,
   stackPath,
   type StackClient,
@@ -24,8 +25,10 @@ import {
 export type EntryInstallCli = {
   /** Clients the command supports for this entry, in display order. */
   clients: { id: StackClient; label: string }[];
-  /** The command for each supported client. It prints the plan and writes nothing. */
+  /** The command for each supported client, ready to paste. */
   commands: Record<string, string>;
+  /** Clients whose command writes a script, and so asks before it installs. */
+  asksFirst: Record<string, boolean>;
   /** A stack link that holds this entry, or a collection's entries. */
   stackHref: string;
   /**
@@ -53,11 +56,13 @@ export function entryInstallCli(
   }));
   if (!clients.length) return null;
   const commands: Record<string, string> = {};
+  const asksFirst: Record<string, boolean> = {};
   for (const client of clients) {
     const flag = client.id === "claude-code" ? "" : ` --client ${client.id}`;
     commands[client.id] = `npx -y @heyclaude/mcp install ${entryRef(entry)}${flag} --write`;
+    asksFirst[client.id] = stackAsksFirst([entry], client.id);
   }
-  return { clients, commands, stackHref: stackPath([entry]) };
+  return { clients, commands, asksFirst, stackHref: stackPath([entry]) };
 }
 
 const SAFE_PART = /^[a-z0-9][a-z0-9-]*$/;
@@ -100,11 +105,13 @@ export function collectionInstallCli(
   if (!items.length) return null;
   const commands: Record<string, string> = {};
   const installable: Record<string, number> = {};
+  const asksFirst: Record<string, boolean> = {};
   for (const client of STACK_CLIENTS) {
     const command = stackInstallCommand(items, client.id);
     if (!command) continue;
     commands[client.id] = command;
     installable[client.id] = splitStackByClient(items, client.id).installable.length;
+    asksFirst[client.id] = stackAsksFirst(items, client.id);
   }
   const clients = STACK_CLIENTS.filter((client) => commands[client.id]).map((client) => ({
     id: client.id,
@@ -114,6 +121,7 @@ export function collectionInstallCli(
   return {
     clients,
     commands,
+    asksFirst,
     stackHref: stackPath(items, String(entry.title ?? "")),
     collection: { total: items.length, installable },
   };
