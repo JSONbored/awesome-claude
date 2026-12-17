@@ -112,6 +112,47 @@ describe("collectionInstallCli", () => {
     );
   });
 
+  it("reads items in the page's string form the same way", async () => {
+    const { collectionInstallCli } =
+      await import("../apps/web/src/lib/entry-install-cli-lib");
+    const cli = collectionInstallCli({
+      ...collection,
+      items: [
+        "mcp/docs",
+        "rules/no-secrets",
+        "hooks/lint",
+        "mcp/docs",
+        "a/b/c",
+        "nope",
+      ],
+    });
+    expect(cli?.commands["claude-code"]).toBe(
+      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --write",
+    );
+    expect(cli?.collection?.total).toBe(3);
+  });
+
+  it("builds a command for a real collection as the entry page loads it", async () => {
+    const { normalizeItems } =
+      await import("../apps/web/src/lib/entry-normalize-lib");
+    const { collectionInstallCli } =
+      await import("../apps/web/src/lib/entry-install-cli-lib");
+    const items = normalizeItems([
+      { category: "commands", slug: "frontend-visual-qa" },
+      { category: "mcp", slug: "playwright-mcp-server" },
+    ]);
+    expect(
+      collectionInstallCli({
+        category: "collections",
+        slug: "qa",
+        title: "QA",
+        items,
+      })?.commands["claude-code"],
+    ).toBe(
+      "npx -y @heyclaude/mcp install commands/frontend-visual-qa,mcp/playwright-mcp-server --write",
+    );
+  });
+
   it("returns nothing for other categories and for collections with nothing to install", async () => {
     const { collectionInstallCli } =
       await import("../apps/web/src/lib/entry-install-cli-lib");
