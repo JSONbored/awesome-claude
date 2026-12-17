@@ -98,12 +98,6 @@ export function browseTrustCoverageChips(entries: Entry[]): BrowseTrustCoverageC
       countWhere((entry) => entry.source !== "unverified"),
       total,
     ),
-    coverageChip(
-      "claimed",
-      "Claimed",
-      countWhere((entry) => Boolean(entry.claimed)),
-      total,
-    ),
   ];
 }
 

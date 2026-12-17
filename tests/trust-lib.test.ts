@@ -27,12 +27,11 @@ const byId = (reasons: ReturnType<typeof getTrustReasons>, id: string) =>
   reasons.find((r) => r.id === id);
 
 describe("getTrustReasons core reasons", () => {
-  it("always emits the six core reasons", () => {
+  it("always emits the five core reasons", () => {
     const reasons = getTrustReasons(entry());
     for (const id of [
       "trust-level",
       "source",
-      "claim",
       "reviewed",
       "safety",
       "privacy",
@@ -142,16 +141,13 @@ describe("getTrustReasons core reasons", () => {
     expect(withoutUrls?.sourceLabel).toBeUndefined();
   });
 
-  it("describes claim and review status", () => {
-    const claimed = byId(getTrustReasons(entry({ claimed: true })), "claim");
-    expect(claimed?.severity).toBe("ok");
-    expect(claimed?.label).toBe("Listing claimed");
-    expect(claimed?.detail).toContain("can update it");
-
-    const unclaimed = byId(getTrustReasons(entry({ claimed: false })), "claim");
-    expect(unclaimed?.severity).toBe("info");
-    expect(unclaimed?.label).toBe("Listing unclaimed");
-    expect(unclaimed?.detail).toContain("proof of ownership");
+  it("has no claim reason, whatever the entry's claim state", () => {
+    expect(
+      byId(getTrustReasons(entry({ claimed: true })), "claim"),
+    ).toBeUndefined();
+    expect(
+      byId(getTrustReasons(entry({ claimed: false })), "claim"),
+    ).toBeUndefined();
 
     const reviewed = byId(
       getTrustReasons(entry({ reviewed: true })),
@@ -564,7 +560,6 @@ describe("combined trust drilldown scenarios", () => {
     for (const id of [
       "trust-level",
       "source",
-      "claim",
       "reviewed",
       "safety",
       "privacy",
@@ -579,12 +574,11 @@ describe("combined trust drilldown scenarios", () => {
     expect(byId(reasons, "command-safety")?.severity).toBe("ok");
   });
 
-  it("keeps sparse entries to the six core reasons only", () => {
+  it("keeps sparse entries to the five core reasons only", () => {
     const reasons = getTrustReasons(entry());
     expect(reasons.map((r) => r.id)).toEqual([
       "trust-level",
       "source",
-      "claim",
       "reviewed",
       "safety",
       "privacy",

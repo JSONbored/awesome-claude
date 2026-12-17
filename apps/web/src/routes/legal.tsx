@@ -157,8 +157,8 @@ function LegalPage() {
           </Section>
 
           <Section id="dmca" title="DMCA and takedown">
-            If you're an author or maintainer and want a listing removed, claimed, or corrected, use{" "}
-            <LegalEgressLink destination="claim">claim a listing</LegalEgressLink> or open an issue
+            If you're an author or maintainer and want a listing removed or corrected, use{" "}
+            <LegalEgressLink destination="claim">update a listing</LegalEgressLink> or open an issue
             on the public repo.
           </Section>
 

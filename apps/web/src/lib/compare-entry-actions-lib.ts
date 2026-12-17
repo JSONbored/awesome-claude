@@ -138,7 +138,7 @@ export function resolveCompareEntryActions(
   if (!entry.claimed) {
     actions.push({
       id: "claim",
-      label: "Claim listing",
+      label: "Update listing",
       kind: "link",
       analyticsEvent: claimCtaAnalyticsEvent(),
     });

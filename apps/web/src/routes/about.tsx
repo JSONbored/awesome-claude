@@ -74,7 +74,7 @@ const PRINCIPLES = [
   {
     icon: Users,
     title: "Contributors keep credit",
-    body: "Provenance is preserved on every entry. Maintainers can claim and update their own listings.",
+    body: "Provenance is preserved on every entry. Maintainers can update or remove their own listings.",
   },
   {
     icon: Sparkles,
@@ -125,7 +125,7 @@ function AboutPage() {
         <h2 className="h-display-2 text-ink text-balance">Contribute</h2>
         <p className="mt-3 text-sm text-ink-muted">
           <AboutEgressLink destination="submit">Submit a resource</AboutEgressLink>,{" "}
-          <AboutEgressLink destination="claim">claim a listing</AboutEgressLink>, or browse the{" "}
+          <AboutEgressLink destination="claim">update a listing</AboutEgressLink>, or browse the{" "}
           <AboutEgressLink destination="contributors">contributors page</AboutEgressLink>.
         </p>
         <p className="mt-3 text-sm text-ink-muted">

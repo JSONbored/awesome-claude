@@ -125,7 +125,7 @@ function SubmitTool() {
                   )
                 }
               >
-                Claim a listing
+                Update a listing
               </Link>
             ) : null}
           </div>

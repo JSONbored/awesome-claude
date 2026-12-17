@@ -4,7 +4,6 @@ import {
   ContributorProfileLink,
   UnverifiedAuthorLabel,
 } from "@/components/linked-entry-author";
-import { CLAIM_LABEL } from "@/types/registry";
 import { ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/integration-marks";
 import { trackEvent, outboundHost } from "@/lib/analytics";
@@ -23,7 +22,6 @@ export function ProvenanceBlock({
   authorSlug?: string;
   submitterSlug?: string;
 }) {
-  const claim = entry.claimStatus ?? (entry.claimed ? "verified" : "unclaimed");
   const submissionUrl = entry.sourceSubmissionUrl;
   const importPrUrl = entry.importPrUrl;
 
@@ -73,7 +71,6 @@ export function ProvenanceBlock({
           />
         )}
         <Row label="Added" value={entry.dateAdded} />
-        <Row label="Claim" value={CLAIM_LABEL[claim]} />
       </dl>
       <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3 text-xs">
         {submissionUrl && (

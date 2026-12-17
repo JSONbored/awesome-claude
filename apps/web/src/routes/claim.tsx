@@ -30,7 +30,7 @@ type ClaimType = "maintain" | "transfer" | "correct" | "remove";
 type ClaimEntry = (typeof claimIndex)[number];
 
 const CLAIM_TYPE_LABEL: Record<ClaimType, string> = {
-  maintain: "Maintain this listing",
+  maintain: "Update my listing",
   transfer: "Transfer ownership",
   correct: "Request correction",
   remove: "Request removal",
@@ -39,10 +39,11 @@ const CLAIM_TYPE_LABEL: Record<ClaimType, string> = {
 export const Route = createFileRoute("/claim")({
   head: () => ({
     meta: [
-      { title: "Claim a listing — HeyClaude" },
+      { title: "Update or remove a listing — HeyClaude" },
       {
         name: "description",
-        content: "Claim a HeyClaude listing, attach proof of ownership, and track claim status.",
+        content:
+          "Ask for an update, a correction or the removal of a HeyClaude listing you maintain.",
       },
       { property: "og:url", content: absoluteUrl("/claim") },
     ],
@@ -97,7 +98,7 @@ const PROOF_FIELDS = [
   },
 ] as const;
 
-const TYPE_OPTIONS: ClaimType[] = ["maintain", "transfer", "correct", "remove"];
+const TYPE_OPTIONS: ClaimType[] = ["maintain", "correct", "remove"];
 
 function ClaimPage() {
   const [done, setDone] = React.useState(false);
@@ -250,10 +251,10 @@ function ClaimPage() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-trust-trusted/15">
           <Check className="h-6 w-6 text-trust-trusted" />
         </div>
-        <h1 className="mt-4 h-display-2 text-ink text-balance">Claim submitted</h1>
+        <h1 className="mt-4 h-display-2 text-ink text-balance">Request sent</h1>
         <p className="mt-2 text-sm text-ink-muted">
-          We'll verify the proof you attached and reply by email. Claims do not change public
-          listings until maintainer review is complete.
+          We'll check the proof you attached and reply by email. The listing changes after a
+          maintainer has reviewed the request.
         </p>
         <button
           type="button"
@@ -266,7 +267,7 @@ function ClaimPage() {
           }}
           className="mt-6 inline-flex h-9 items-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-2"
         >
-          File another claim
+          Send another request
         </button>
       </div>
     );
@@ -275,10 +276,10 @@ function ClaimPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
       <div className="eyebrow">Maintainer</div>
-      <h1 className="mt-2 h-display-1 text-ink text-balance">Claim a listing</h1>
+      <h1 className="mt-2 h-display-1 text-ink text-balance">Update or remove a listing</h1>
       <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-        Take ownership of an entry, transfer it, request a correction, or pull it down. The more
-        proof you attach, the faster review goes.
+        Ask for an update, a correction or a removal. The more proof you attach, the faster review
+        goes.
       </p>
 
       <form
@@ -384,7 +385,7 @@ function ClaimPage() {
             </div>
           </Card>
 
-          <Card title="2. Claim type">
+          <Card title="2. What you need">
             <div className="grid gap-2 sm:grid-cols-2">
               {TYPE_OPTIONS.map((t) => (
                 <button
@@ -439,7 +440,7 @@ function ClaimPage() {
               disabled={!picked || !contactEmail || submitting}
               className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? "Submitting…" : "File claim"}
+              {submitting ? "Sending…" : "Send request"}
             </button>
             <span className="text-xs text-ink-subtle">
               {filled.length} of {PROOF_FIELDS.length} proof fields filled
@@ -494,7 +495,7 @@ function ClaimPage() {
               <div className="eyebrow">What we never do</div>
             </div>
             <ul className="mt-3 space-y-1.5 text-xs text-ink-muted">
-              <li>· Auto-merge claims without a maintainer review.</li>
+              <li>· Change a listing without a maintainer review.</li>
               <li>· Email anyone other than the GitHub identity on file.</li>
               <li>· Share proof attachments outside the review thread.</li>
             </ul>
@@ -505,8 +506,8 @@ function ClaimPage() {
       <section className="mt-16">
         <h2 className="h-display-2 text-ink text-balance">What happens next</h2>
         <p className="mt-2 text-sm text-ink-muted">
-          Claim requests enter the private listing lead queue. Public ownership metadata changes
-          only after maintainer verification.
+          Requests enter a private review queue. The listing changes only after a maintainer has
+          verified the proof.
         </p>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           {[
@@ -519,7 +520,7 @@ function ClaimPage() {
             [
               "3",
               "Public update",
-              "Verified claims are reflected in provenance only after normal review.",
+              "The listing is updated, corrected or removed after normal review.",
             ],
           ].map(([step, title, body]) => (
             <div key={step} className="rounded-xl border border-border bg-surface p-5">

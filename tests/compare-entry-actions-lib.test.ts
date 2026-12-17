@@ -449,7 +449,7 @@ describe("claim CTA", () => {
     );
     expect(claim).toEqual({
       id: "claim",
-      label: "Claim listing",
+      label: "Update listing",
       kind: "link",
       analyticsEvent: claimCtaAnalyticsEvent(),
     });

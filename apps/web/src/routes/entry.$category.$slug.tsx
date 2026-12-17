@@ -724,12 +724,6 @@ function Dossier() {
                 )
               }
             />
-            {entry.claimed && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] text-ink-muted">
-                <Sparkles className="h-3 w-3" />
-                Claimed
-              </span>
-            )}
             <WatchButton
               id={`entry:${entry.category}/${entry.slug}`}
               kind="entry"

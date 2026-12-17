@@ -85,17 +85,6 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
     sourceLabel: entry.sourceUrl || entry.repoUrl ? "Repository" : undefined,
   });
 
-  // Claim status
-  reasons.push({
-    id: "claim",
-    severity: entry.claimed ? "ok" : "info",
-    label: entry.claimed ? "Listing claimed" : "Listing unclaimed",
-    detail: entry.claimed
-      ? "The maintainer has claimed this listing and can update it."
-      : "Anyone can claim this listing with proof of ownership.",
-    docHref: "/claim",
-  });
-
   // Reviewer attribution
   reasons.push({
     id: "reviewed",

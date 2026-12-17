@@ -322,12 +322,6 @@ export const COMPARISON_ROWS: RowDef[] = [
       </div>
     ),
   },
-  {
-    label: "Claim",
-    render: (e) => (
-      <span className="text-xs text-ink-muted">{e.claimed ? "Claimed" : "Unclaimed"}</span>
-    ),
-  },
 ];
 
 /** Static side-by-side comparison table (no add/remove controls) for curated comparison pages. */

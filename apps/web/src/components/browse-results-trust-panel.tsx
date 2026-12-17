@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { GitCompare, Shield, Lock, BadgeCheck, GitBranch, UserCheck } from "lucide-react";
+import { GitCompare, Shield, Lock, BadgeCheck, GitBranch } from "lucide-react";
 import type { BrowseResultsTrustDecisionUiState } from "@/lib/browse-results-trust-decision";
 import {
   browseCompareOpenAnalyticsData,
@@ -20,7 +20,6 @@ const COVERAGE_ICONS = {
   privacy: Lock,
   reviewed: BadgeCheck,
   "source-backed": GitBranch,
-  claimed: UserCheck,
 } as const;
 
 type CompareLink = {

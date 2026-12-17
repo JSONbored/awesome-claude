@@ -179,7 +179,7 @@ function QualityPage() {
           <MethodologyCard
             id="maintainer-review"
             title="Maintainer review"
-            body="A reviewed badge records a maintainer's review of the listing metadata. A claimed badge records publisher ownership of the listing."
+            body="A reviewed badge records a maintainer's review of the listing metadata."
           />
           <MethodologyCard
             id="platform-testing"
@@ -409,7 +409,7 @@ function QualityPage() {
           <div>
             <div className="eyebrow text-background/60">See something off?</div>
             <h2 className="mt-1 font-display text-xl font-semibold">
-              Report an issue or claim a listing
+              Report an issue or update a listing
             </h2>
             <p className="mt-1 max-w-md text-sm text-background/70">
               Wrong metadata, stale source, broken install command? Authors and readers can both
@@ -429,7 +429,7 @@ function QualityPage() {
                 }
                 className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90"
               >
-                Claim a listing
+                Update a listing
               </Link>
             );
           })()}

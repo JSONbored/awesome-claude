@@ -225,7 +225,7 @@ export function resolveDetailMobileActions(
   if (!entry.claimed) {
     actions.push({
       id: "claim",
-      label: "Claim",
+      label: "Update listing",
       kind: "link",
       href: "/claim",
       external: false,
