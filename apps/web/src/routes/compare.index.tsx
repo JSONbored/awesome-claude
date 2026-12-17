@@ -487,6 +487,13 @@ function ComparePage() {
             event={comparePageShareLinkCopyAnalyticsEvent()}
             eventData={comparePageShareLinkCopyAnalyticsData(items.length)}
           />
+          <Link
+            to="/stack"
+            search={{ ids: serializeCompareItems(items) }}
+            className="inline-flex h-8 items-center rounded-md border border-border bg-surface px-3 text-xs text-ink-muted hover:border-ink/20 hover:text-ink"
+          >
+            Open as stack
+          </Link>
           <button
             type="button"
             onClick={onClearAll}
