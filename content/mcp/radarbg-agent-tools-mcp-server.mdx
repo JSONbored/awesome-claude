@@ -54,21 +54,26 @@ estimatedSetupTime: 2 minutes
 difficulty: beginner
 prerequisites:
   - A client with remote Streamable HTTP MCP support, such as Claude Code or Claude Desktop.
-  - Optional API key from https://radarbg.com/pricing (free 100-call trial key, or prepaid pay-per-call pass).
-  - Anonymous initialize and tools/list work without a key; tool calls beyond the per-IP free allowance need a trial key, API key, or x402 USDC payment.
+  - Optional API key: a free 100-call trial key minted at https://radarbg.com/api/trial-key (email address required) or a prepaid pass from https://radarbg.com/pricing.
+  - Anonymous initialize and tools/list work without a key; anonymous tool calls are limited to 5 free calls per day per IP, and higher volume needs a trial key, API key, or x402 USDC payment.
 safetyNotes:
   - The server calls RadarBG-hosted APIs over HTTPS and returns JSON data; it does not run local shell commands or edit local files.
+  - The full tools/list response is about 2.3 MB (1,105 tool definitions) and consumes a large share of client context.
+  - Prefer the focused packs at /mcp/x402-core (27 tools), /mcp/x402-compliance, /mcp/x402-cyber, /mcp/x402-crypto, /mcp/x402-defi (25 each), /mcp/x402-b2b (24) and /mcp/x402-bulk (25); each is under 35 KB.
   - Some tools return compliance, sanctions, financial, crypto or security data; treat results as decision support and verify against official sources before contractual or legal action.
-  - Paid tools consume credits: calls are metered per request, and x402 endpoints may require a signed USDC payment header.
+  - Paid tools consume credits. Calls are metered per request, and x402 endpoints may require a signed USDC payment header.
   - Do not send wallet private keys, API keys, or confidential customer data in prompts or tool arguments.
 privacyNotes:
   - Tool arguments (for example company names, domains, IBANs, URLs or wallet addresses) are sent to RadarBG APIs and processed to return results.
   - API keys and paid request headers are transmitted to https://radarbg.com; keep them in client environment variables and never in prompts or repositories.
-  - Request logs and quota counters are retained for rate limiting, billing and abuse prevention; results may include third-party public-source data.
+  - Minting the free 100-call trial key at https://radarbg.com/api/trial-key requires an email address; the key is tied to that email and a monthly call count (see https://radarbg.com/privacy-policy).
+  - Per the Radar privacy policy (https://radarbg.com/privacy-policy, last updated 2026-11-30), request bodies and API results are not stored after the answer is sent, and a daily visit count uses a hashed (not readable) IP code; quota counters in server memory enforce the 5 calls/day per IP allowance.
+  - AI gateway tools (for example /v1/ai-chat-completions) send their input to an outside AI sub-processor (Groq, USA, zero training on customer inputs per the privacy policy); deterministic lookup tools do not.
 sourceUrls:
   - "https://github.com/Radarbg/radar-mcp-server"
   - "https://radarbg.com/static/reports/radar-mcp/index.html"
   - "https://radarbg.com/.well-known/x402"
+  - "https://radarbg.com/privacy-policy"
 tags:
   - compliance
   - kyb
@@ -111,10 +116,14 @@ IBAN/SEPA, prediction markets and smart-contract risk.
   VAT, IBAN/SEPA validation, crypto and prediction markets, CVE/cyber risk, web
   extraction and general reference data.
 - Anonymous `initialize` and `tools/list` for client discovery.
-- Free 100-call trial API key and per-IP free allowance on selected tools.
+- Note that the full `tools/list` payload is about 2.3 MB (1,105 tools); use a
+  focused pack such as `/mcp/x402-compliance`, `/mcp/x402-cyber`, `/mcp/x402-core`
+  or `/mcp/x402-b2b` (24-27 tools, under 35 KB) to keep agent context small.
+- 5 free anonymous calls per day per IP, plus an optional 100-call trial API
+  key minted with an email address at https://radarbg.com/api/trial-key.
 - Metered pricing: low per-call USDC via x402, prepaid API passes, or monthly
   plans for higher volume.
-- Open-source MIT client repository with setup and self-hosting examples.
+- MIT-licensed client repository at https://github.com/Radarbg/radar-mcp-server (a stdio bridge to the hosted endpoint); the hosted RadarBG service itself is not open source and cannot be self-hosted from that repository.
 - Deterministic JSON responses designed for compact agent context.
 
 ## Installation
@@ -175,8 +184,9 @@ catalog or use the trial key.
 ## Safety and Privacy
 
 This is a remote data API server, not a local code execution tool. Tool
-arguments are sent to RadarBG over HTTPS and return JSON from public and
-licensed sources. Compliance, sanctions, financial and security results are
+arguments are sent to RadarBG over HTTPS and return JSON that each tool's
+server description names (official registers and third-party data APIs such as
+VIES, OFAC/EU/UK sanctions lists, OSV.dev, FAA and METAR feeds). Compliance, sanctions, financial and security results are
 decision support only; confirm them against official registries before legal or
 financial actions. Keep API keys and payment headers in client environment
 variables, never in prompts or repositories, and avoid sending confidential
