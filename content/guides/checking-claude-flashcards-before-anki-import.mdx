@@ -1,0 +1,97 @@
+---
+title: Checking Claude flashcards before an Anki import
+slug: checking-claude-flashcards-before-anki-import
+category: guides
+description: >-
+  Use a five-card Finnish lesson to test which answers Claude should accept,
+  narrow an ambiguous prompt and check the exported notes in Anki.
+cardDescription: Check acceptable answers, tags and accents on five cards before importing a full Anki deck.
+seoTitle: Check Claude flashcards before importing into Anki
+seoDescription: >-
+  Compare two kinds of Finnish question and check a five-card Anki import
+  for missing alternatives, broken accents and incorrect field mapping.
+author: ralihachev
+authorProfileUrl: "https://github.com/ralihachev"
+submittedBy: ralihachev
+submittedByUrl: "https://github.com/ralihachev"
+dateAdded: "2026-12-17"
+submittedAt: "2026-12-17"
+installable: false
+documentationUrl: "https://www.grizzlytemplates.com/blog/how-to-make-flashcards-with-claude#cafe-cards"
+sourceUrls:
+  - "https://github.com/ralihachev/grizzly-skills/tree/main/skills/tauko-flashcards"
+  - "https://docs.ankiweb.net/importing/text-files.html"
+usageSnippet: >-
+  Give Claude three acceptable Finnish questions, ask for a broad communication
+  card and a precise grammar card, then check the distinction in Anki.
+prerequisites:
+  - "A Claude chat for the prompt exercise and Anki desktop for the import exercise."
+  - "A temporary Anki profile or empty collection for the five-card test."
+safetyNotes:
+  - "Importing adds notes and may update matching notes. Use an empty test collection."
+  - "The optional skill runs a Python helper and writes course and export files. The prompt and sample import work without installing it."
+privacyNotes:
+  - "Claude receives the text pasted into chat. Use the fictional lesson and leave private study notes out of the test."
+  - "Keep the test profile local if the sample should stay off synced devices."
+tags:
+  - claude
+  - flashcards
+  - language-learning
+  - anki
+keywords:
+  - Claude flashcards
+  - Anki import
+  - Finnish practice
+readingTime: 3
+difficultyScore: 15
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+---
+
+## A two-card test for an ambiguous answer
+
+A learner asks a waiter for a recommendation. Three questions can work in the same conversation, but only one uses the present indicative of the requested verb. If the card asks for the first task and the answer key grades the second, a learner can get a correct response marked wrong.
+
+## Prerequisites
+
+Use a fresh Claude chat for the exercise. An account with chat access is enough. The sample import needs Anki desktop and an empty test profile. The two exercises can be run separately.
+
+## Ask Claude for two different answer keys
+
+Paste this into Claude. The source phrases are included so that the exercise tests question design without relying on generated translations.
+
+```text
+Use only these three polite ways of asking for a recommendation.
+
+Mitä suosittelette?
+Mitä suosittelisitte?
+Mitä voisitte suositella?
+
+Make two cards. The first should test whether I can ask a waiter
+for a recommendation. Accept every suitable example above.
+The second should test the present indicative of suositella
+with te. Show the blank and specify the required tense and mood.
+List the answers you would accept for each card.
+Then grade "Mitä suosittelisitte?" against the first task
+and "suosittelisitte" against the second. Explain each decision.
+```
+
+For the conversation card, the conditional is a valid polite choice. The back should contain all three questions. For the grammar card, the front should read something like “Mitä \_\_\_? Use the present indicative of suositella with te.” The missing word is **suosittelette**. The conditional **suosittelisitte** fails that narrower test.
+
+If the answers seem inconsistent, cover the back and try the front yourself. Could you tell which grammatical form the author wanted? Fix the question before changing the answer key.
+
+## Inspect five notes in Anki
+
+1. Open the [worked example and five-card file](https://www.grizzlytemplates.com/blog/how-to-make-flashcards-with-claude#cafe-cards). Save the sample as plain text with its three header lines intact.
+2. In an empty Anki desktop profile, choose **File → Import** and select the file. Check the preview for tab-separated fields and HTML formatting. Map the first two columns to Front and Back and the third to Tags. Choose a note type that produces one card per note.
+3. Import once. In Browse, search for `tag:cafe`. Expect five notes and five cards. Preview the card about asking a server for a recommendation. Check for all three answers, including the accents in **Mitä**.
+4. Open the fill-in card asking for the present indicative. It should show just the requested verb form in the answer, followed by an explanation.
+
+## Troubleshooting
+
+- **One long field appears.** Reopen the original text file and check the tab separator in the import preview. Spreadsheet exports can change the delimiter.
+- **Ten cards appear from five notes.** Check whether the note type also makes a reverse card. Repeat in a fresh test profile with a single-card note type.
+- **The back lists alternatives but typing is not graded.** This import puts the alternatives on the back for self-review. The optional [flashcard skill](https://github.com/ralihachev/grizzly-skills/tree/main/skills/tauko-flashcards) grades typed answers separately. The text import does not install its Python helper in Anki.
+
+The [Anki text import manual](https://docs.ankiweb.net/importing/text-files.html) explains separators, HTML handling and duplicate matching. Test a small export before adding a full course to your usual profile.
