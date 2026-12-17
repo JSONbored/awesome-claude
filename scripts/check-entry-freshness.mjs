@@ -13,11 +13,13 @@ import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 
 import {
+  ENDPOINT_PROBE,
   classifyPackage,
   isImplausible,
   classifyResponse,
   entryTargets,
   renderFreshnessReport,
+  saysGone,
   summarizeFreshness,
   targetUrl,
 } from "./lib/entry-freshness.mjs";
@@ -79,14 +81,17 @@ function onHost(url, task) {
   return next;
 }
 
-async function request(url, wantsJson) {
+async function request(url, wantsJson, probe) {
   try {
     const response = await fetch(url, {
       redirect: "follow",
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      method: probe?.method ?? "GET",
+      body: probe?.body,
       headers: {
         "user-agent": USER_AGENT,
         accept: wantsJson ? "application/json" : "text/html,*/*",
+        ...probe?.headers,
       },
     });
     const record =
@@ -96,6 +101,24 @@ async function request(url, wantsJson) {
   } catch (error) {
     return { errorCode: error?.cause?.code || error?.name || "error" };
   }
+}
+
+// One request, repeated once when the answer settles nothing (a timeout, a
+// rate limit, a server error).
+async function ask(url, wantsJson, probe) {
+  const first = await request(url, wantsJson, probe);
+  const settled = first.status && first.status < 500 && first.status !== 429;
+  return settled ? first : request(url, wantsJson, probe);
+}
+
+// An MCP endpoint is asked the protocol's first message. Only when that says
+// "gone" is it asked again with a plain GET, which is what an older SSE
+// endpoint answers; it counts as gone when both say so.
+async function askEndpoint(url) {
+  const posted = await ask(url, false, ENDPOINT_PROBE);
+  if (!saysGone(posted) || posted.errorCode) return posted;
+  const fetched = await ask(url, false);
+  return saysGone(fetched) ? posted : fetched;
 }
 
 const cache = new Map();
@@ -108,12 +131,9 @@ function check(target) {
   if (!cache.has(key))
     cache.set(
       key,
-      onHost(url, async () => {
-        const first = await request(url, isPackage);
-        const settled =
-          first.status && first.status < 500 && first.status !== 429;
-        return settled ? first : request(url, isPackage);
-      }),
+      onHost(url, () =>
+        target.kind === "endpoint" ? askEndpoint(url) : ask(url, isPackage),
+      ),
     );
   return cache.get(key).then((answer) => {
     const verdict = classifyResponse(target, answer);

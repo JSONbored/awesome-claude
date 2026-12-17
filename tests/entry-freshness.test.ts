@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   FRESHNESS_ISSUE_TITLE,
+  ENDPOINT_PROBE,
   classifyPackage,
   classifyResponse,
   entryTargets,
   isCheckableUrl,
   isImplausible,
   renderFreshnessReport,
+  saysGone,
   summarizeFreshness,
   targetUrl,
 } from "../scripts/lib/entry-freshness.mjs";
@@ -42,6 +44,10 @@ describe("isCheckableUrl", () => {
     "https://api.vendor.dev/{id}",
     "https://api.vendor.dev/YOUR_KEY",
     "https://api.vendor.dev/${TOKEN}",
+    "https://ACCOUNT.snowflakecomputing.com/api/v2/mcp-servers/x",
+    "https://mcp.vendor.dev/mcp/CONNECTION_ID",
+    "https://api.vendor.dev/v1/SERVER_NAME/mcp",
+    "https://TENANT/mcp",
     "/downloads/skill.zip",
   ])("refuses %s", (url) => expect(isCheckableUrl(url)).toBe(false));
 });
@@ -164,6 +170,63 @@ describe("targetUrl", () => {
   });
 });
 
+describe("placeholders and real capitals", () => {
+  it.each([
+    "https://github.com/acme/tool/blob/main/LICENSE",
+    "https://github.com/acme/tool/blob/main/README.md",
+    "https://github.com/wgpsec/ENScan_GO",
+    "https://github.com/acme/tool/blob/main/docs/MCP_SETUP.md",
+    "https://docs.vendor.dev/API",
+  ])("still checks %s", (url) => expect(isCheckableUrl(url)).toBe(true));
+});
+
+describe("runner flags that take a value", () => {
+  const pkg = (installCommand: string) =>
+    entryTargets({ category: "mcp", installCommand });
+
+  it("does not read a flag's value as the package", () => {
+    expect(pkg("uvx --python 3.13 acme-mcp")[0]).toMatchObject({
+      kind: "pypi",
+      name: "acme-mcp",
+    });
+    expect(pkg("uvx -p 3.12 --with httpx acme-mcp==1.2.0")[0]).toMatchObject({
+      name: "acme-mcp",
+      version: "1.2.0",
+    });
+    expect(pkg("npx --registry https://r.acme.dev acme-mcp")[0]).toMatchObject({
+      kind: "npm",
+      name: "acme-mcp",
+    });
+    // A git source is not a registry package, whatever precedes it.
+    expect(
+      pkg("uvx --python 3.13 --from git+https://github.com/acme/tool@abc tool"),
+    ).toEqual([]);
+    expect(pkg("uvx --python")).toEqual([]);
+  });
+});
+
+describe("saysGone and the endpoint probe", () => {
+  it("is true only for answers that mean gone", () => {
+    expect(saysGone({ status: 404 })).toBe(true);
+    expect(saysGone({ status: 410 })).toBe(true);
+    expect(saysGone({ errorCode: "ENOTFOUND" })).toBe(true);
+    expect(saysGone({ status: 405 })).toBe(false);
+    expect(saysGone({ errorCode: "TimeoutError" })).toBe(false);
+    expect(saysGone()).toBe(false);
+  });
+
+  it("asks an endpoint the protocol's first message", () => {
+    expect(ENDPOINT_PROBE.method).toBe("POST");
+    expect(ENDPOINT_PROBE.headers.accept).toBe(
+      "application/json, text/event-stream",
+    );
+    expect(JSON.parse(ENDPOINT_PROBE.body)).toMatchObject({
+      jsonrpc: "2.0",
+      method: "initialize",
+    });
+  });
+});
+
 describe("classifyResponse", () => {
   const link = { kind: "link" };
   const endpoint = { kind: "endpoint" };
@@ -200,8 +263,9 @@ describe("classifyResponse", () => {
   it("accepts success, and sign-in or method refusals from an endpoint", () => {
     expect(classifyResponse(link, { status: 200 }).state).toBe("ok");
     expect(classifyResponse(link, { status: 304 }).state).toBe("ok");
-    for (const status of [400, 401, 403, 405, 406, 415])
+    for (const status of [400, 401, 403, 405, 406, 415, 422])
       expect(classifyResponse(endpoint, { status }).state).toBe("ok");
+    expect(classifyResponse(endpoint, { status: 429 }).state).toBe("unknown");
   });
 });
 

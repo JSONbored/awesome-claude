@@ -13,6 +13,12 @@ const LINK_FIELDS = [
 const NPM_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 const PLACEHOLDER = /[<>{}$\s]|YOUR[_-]|example\.(?:com|org|net)/i;
+// A capitalized stand-in the reader replaces: a whole host label
+// (`ACCOUNT.vendor.com`) or a whole path segment with an underscore
+// (`/SERVER_NAME`). `/LICENSE` and `/README.md` are real paths and do not match.
+const PLACEHOLDER_HOST_LABEL =
+  /^https:\/\/(?:[^/?#]*\.)?[A-Z][A-Z0-9_]{2,}(?:\.|[/?#:]|$)/;
+const PLACEHOLDER_PATH_SEGMENT = /\/[A-Z][A-Z0-9]*_[A-Z0-9_]+(?:[/?#]|$)/;
 
 function isPrivateHost(hostname) {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
@@ -43,7 +49,13 @@ function isPrivateHost(hostname) {
  */
 export function isCheckableUrl(value) {
   const text = String(value ?? "").trim();
-  if (!text || PLACEHOLDER.test(text)) return false;
+  if (
+    !text ||
+    PLACEHOLDER.test(text) ||
+    PLACEHOLDER_HOST_LABEL.test(text) ||
+    PLACEHOLDER_PATH_SEGMENT.test(text)
+  )
+    return false;
   let url;
   try {
     url = new URL(text);
@@ -64,14 +76,40 @@ function linkTargets(entry) {
   );
 }
 
-// The package a runner command names: the first argument that is not a flag.
-// `-p`/`--package`/`--from` name the package themselves.
-function runnerPackage(args) {
+// Runner flags that take a value, so the next argument is not the package.
+const VALUE_FLAGS = {
+  npx: new Set(["-c", "--call", "--registry", "--cache", "--userconfig"]),
+  uvx: new Set([
+    "-p",
+    "--python",
+    "--with",
+    "--with-editable",
+    "--with-requirements",
+    "--index",
+    "--index-url",
+    "--default-index",
+    "--extra-index-url",
+    "--python-preference",
+    "--refresh-package",
+    "--constraints",
+    "--overrides",
+  ]),
+};
+const PACKAGE_FLAGS = {
+  npx: new Set(["-p", "--package"]),
+  uvx: new Set(["--from"]),
+};
+
+// The package a runner command names: the value of its package flag, or the
+// first argument that is neither a flag nor a flag's value.
+function runnerPackage(runner, args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = String(args[index]);
-    if (["-p", "--package", "--from"].includes(arg))
-      return String(args[index + 1] ?? "");
-    if (arg === "--") continue;
+    if (PACKAGE_FLAGS[runner].has(arg)) return String(args[index + 1] ?? "");
+    if (VALUE_FLAGS[runner].has(arg)) {
+      index += 1;
+      continue;
+    }
     if (!arg.startsWith("-")) return arg;
   }
   return "";
@@ -79,7 +117,8 @@ function runnerPackage(args) {
 
 function packageTarget(command, args, field) {
   const runner = String(command ?? "").trim();
-  const spec = runnerPackage(args);
+  if (!Object.hasOwn(PACKAGE_FLAGS, runner)) return null;
+  const spec = runnerPackage(runner, args);
   if (!spec || /[:/\\]/.test(spec.replace(/^@[^/]+\//, ""))) return null;
   if (runner === "npx") {
     const at = spec.lastIndexOf("@");
@@ -183,13 +222,41 @@ export function targetUrl(target) {
 }
 
 const GONE = new Set([404, 410]);
-// An MCP endpoint that asks for sign-in or refuses a plain GET is alive.
-const ENDPOINT_ALIVE = new Set([400, 401, 403, 405, 406, 415]);
+
+/** True when an answer says the thing is gone, not merely unreachable. */
+export function saysGone({ status, errorCode } = {}) {
+  return errorCode === "ENOTFOUND" || GONE.has(status);
+}
+
+/**
+ * The request that asks a remote MCP endpoint whether it is there: the
+ * protocol's own first message. Many servers route only POST, so a plain GET
+ * gets a 404 from an endpoint that works.
+ */
+export const ENDPOINT_PROBE = Object.freeze({
+  method: "POST",
+  headers: Object.freeze({
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+  }),
+  body: JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "heyclaude-entry-freshness", version: "1" },
+    },
+  }),
+});
 
 /**
  * Read one HTTP answer. `broken` is reserved for answers that mean the thing
  * is gone (404, 410, a host that no longer resolves). Blocks, rate limits,
  * timeouts and server errors are `unknown`: they say nothing about the entry.
+ * An endpoint that answers anything else below 500 is there: it replied,
+ * asked for sign-in or refused the method.
  */
 export function classifyResponse(target, { status, errorCode } = {}) {
   if (errorCode === "ENOTFOUND")
@@ -197,7 +264,7 @@ export function classifyResponse(target, { status, errorCode } = {}) {
   if (!status) return { state: "unknown", detail: errorCode || "no response" };
   if (GONE.has(status)) return { state: "broken", detail: `HTTP ${status}` };
   if (status >= 200 && status < 400) return { state: "ok", detail: "" };
-  if (target.kind === "endpoint" && ENDPOINT_ALIVE.has(status))
+  if (target.kind === "endpoint" && status < 500 && status !== 429)
     return { state: "ok", detail: "" };
   return { state: "unknown", detail: `HTTP ${status}` };
 }
