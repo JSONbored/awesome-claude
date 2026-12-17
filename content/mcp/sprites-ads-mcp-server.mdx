@@ -1,0 +1,141 @@
+---
+title: Sprites Ads MCP Server for Claude
+slug: sprites-ads-mcp-server
+category: mcp
+description: >-
+  Hosted Sprites MCP server for running Google, Meta, LinkedIn, TikTok, Reddit, Microsoft and Apple Ads, plus SEO content, from Claude with every change proposed for your approval first.
+cardDescription: >-
+  Connect Claude to Sprites to analyze, optimize and launch ads across seven ad platforms and publish SEO content, with each change approved by you first.
+seoTitle: Sprites Ads MCP Server for Claude
+seoDescription: >-
+  Use the hosted Sprites MCP server with Claude to analyze and optimize Google, Meta, LinkedIn, TikTok, Reddit, Microsoft and Apple Ads, with approval before any change.
+author: Sprites
+authorProfileUrl: "https://www.sprites.ai"
+submittedBy: siamakf
+submittedByUrl: "https://github.com/siamakf"
+dateAdded: "2026-12-17"
+submittedAt: "2026-12-17"
+repoUrl: "https://github.com/sprites-ai/ads-mcp-servers"
+documentationUrl: "https://www.sprites.ai/mcp"
+websiteUrl: "https://www.sprites.ai"
+installable: true
+installCommand: >-
+  claude mcp add --transport http sprites https://mcp.sprites.ai/mcp
+usageSnippet: >-
+  Add https://mcp.sprites.ai/mcp as a custom connector, sign in with OAuth, then ask Claude about your ad accounts.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "sprites": {
+        "type": "http",
+        "url": "https://mcp.sprites.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Sprites account (plans from $29/month, 7-day trial for $1) with the ad platforms you want to use connected inside Sprites."
+  - "Claude with custom connector support, or Claude Code, or another MCP client with streamable HTTP and OAuth."
+safetyNotes:
+  - "Every change to an ad account, website or CMS comes back as a proposal; nothing is applied until you approve it."
+  - "Approving a proposal can change live campaigns, budgets, targeting or published content on the connected accounts."
+privacyNotes:
+  - "Ad account performance data, campaign details and the goals you type are sent to Sprites to answer the request."
+  - "Sign-in uses OAuth to the Sprites endpoint; no ad platform credentials are stored in your MCP client."
+tags:
+  - advertising
+  - marketing
+  - google-ads
+  - meta-ads
+  - remote-mcp
+keywords:
+  - sprites mcp
+  - ads mcp server
+  - google ads claude
+  - meta ads claude
+  - linkedin ads mcp
+readingTime: 3
+difficultyScore: 20
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+Sprites is an AI ads agent that makes and runs ads on Google, Meta, LinkedIn, TikTok, Reddit, Microsoft and Apple Ads, and writes SEO and AI-visibility content. The hosted MCP server at `https://mcp.sprites.ai/mcp` exposes it to Claude, ChatGPT, Cursor, Codex and Gemini CLI over streamable HTTP with OAuth sign-in. It is listed in the official MCP registry as `ai.sprites/ads`.
+
+## Features
+
+- Task tools instead of raw API wrappers: `analyze`, `optimize`, `research`, `create_creative`, `launch`, `change`, `schedule_task` and `account_status`.
+- `write_seo_blog_post` and `create_seo_page` for content on your own site.
+- Any change to an ad account, website or CMS comes back as a proposal and is applied only after you approve it.
+- Longer jobs run in the background and are checked with `task_status`.
+
+## Use Cases
+
+- Ask how last week's campaigns performed across Google and Meta.
+- Audit an account and get proposed budget moves to approve.
+- Launch a new campaign or A/B test from a plain-language goal.
+- Schedule a weekly performance report.
+
+## Installation
+
+### Claude (Connectors)
+
+1. Open **Settings → Connectors → Add custom connector**.
+2. Set the URL to `https://mcp.sprites.ai/mcp`.
+3. Sign in with OAuth when prompted and connect your ad platforms inside Sprites.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http sprites https://mcp.sprites.ai/mcp
+```
+
+### Other MCP clients
+
+```json
+{
+  "mcpServers": {
+    "sprites": {
+      "type": "http",
+      "url": "https://mcp.sprites.ai/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+```text
+How are my Google and Meta campaigns doing this month?
+```
+
+```text
+Audit my Google Ads account and propose where to move budget.
+```
+
+```text
+Every Monday, send me a summary of spend and conversions by channel.
+```
+
+## Security
+
+- Proposals show the change before it is applied; review each one before approving.
+
+## Troubleshooting
+
+### The sign-in window does not open
+
+Run the first tool call again from the client; OAuth starts on the first call.
+
+### A platform returns no data
+
+Connect that platform in your Sprites account first; the tools work on whatever is connected.
+
+## Duplicate Check
+
+No existing `sprites` slug or `sprites.ai` source URL was found in `content/mcp/`. The entry covers the hosted Sprites endpoint, not a local server.
