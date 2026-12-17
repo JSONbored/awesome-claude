@@ -52,7 +52,8 @@ prerequisites:
   - "Node.js 22.12 or newer."
 safetyNotes:
   - "Setup adds a hooks block to ~/.claude/settings.json and runs node9 on every tool call and every prompt; review the change after setup."
-  - "A background service (the node9 daemon) handles approvals and policy sync. Locally it starts on agent activity; `node9 daemon install` registers it as a login service (launchd, systemd user unit or a Windows scheduled task), and connecting the team dashboard registers it automatically. `node9 daemon uninstall` removes it."
+  - "A background service (the node9 daemon) handles approvals and policy sync. Locally it starts on agent activity."
+  - "`node9 daemon install` makes it a login service (launchd, systemd user unit or Windows scheduled task); connecting the team dashboard does this automatically. `node9 daemon uninstall` removes it."
   - "If node9's hooks disappear from an agent's settings, the daemon by default only notifies you. It re-adds them itself only when `settings.agentAutoWire` is on (off by default; a dashboard admin can turn it on for a workspace), at most 3 times per agent in 7 days."
   - "Can wrap configured MCP servers so their tool calls pass through node9 before they run."
   - "Blocks or holds tool calls by policy; a strict policy can pause legitimate agent work until you approve or adjust the rule."
