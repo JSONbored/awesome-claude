@@ -53,10 +53,10 @@ prerequisites:
 safetyNotes:
   - "Holosol SuperRPC is non-custodial and never requests private keys or seed phrases; read-only tools only query public blockchain RPC state and pricing metadata."
   - "`holosol_claim_session` verifies a previously confirmed on-chain transaction hash to mint a session token; never paste private keys or secrets into tool arguments."
-  - "Paid RPC execution beyond free probe methods requires explicit x402 payment authorization or a user-supplied session token, so unintended spend cannot occur automatically."
+  - "Paid RPC execution beyond free probe methods requires either an x402 v2 payment authorization for that request or a user-supplied prepaid key or session token (`X-Holosol-Session` header or `/s/<token>` URL). Once a prepaid key or session is configured in the client, each metered call deducts credits from that key's balance automatically, with no fresh confirmation per call. The balance is shared across Holosol RPC and aichat.fyi, and every item in a JSON-RPC batch is billed, including items that return errors. Keep the key private and only prepay an amount you are comfortable having spent without per-call prompts (source: https://holosol.xyz/llms.txt)."
 privacyNotes:
   - "Tool arguments (chain names, RPC method parameters, public wallet or mint addresses, and transaction hashes) are sent over HTTPS to https://holosol.xyz/mcp."
-  - "Aggregate non-PII traffic and conversion metrics are exposed at https://holosol.xyz/api/fleet-stats without storing raw client IP addresses or private keys."
+  - "Aggregate traffic and conversion metrics are published at https://holosol.xyz/api/fleet-stats."
 tags:
   - blockchain
   - solana
@@ -76,8 +76,8 @@ robotsFollow: true
 ## Overview
 
 **Holosol SuperRPC** is an open-source (MIT) multi-chain RPC gateway and hosted Streamable HTTP MCP server covering
-Solana plus 13 EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Monad, Sei, Berachain,
-Blast, Linea, and Robinhood Chain). The remote endpoint at `https://holosol.xyz/mcp` requires no account signup or local
+Solana plus 13 EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Monad, Sei, X Layer
+(`xlayer`), HyperEVM (`hyperevm`), Elysium (`elysium`), and Robinhood Chain (`robinhood`, chain ID 4663)). The remote endpoint at `https://holosol.xyz/mcp` requires no account signup or local
 installation: discovery, chain metadata, pricing quotes, bridge quotes, on-chain Token-2022 reads, and basic RPC probes
 work directly over HTTP, while high-throughput paid RPC calls use x402 v2 or a prepaid session header.
 
@@ -112,8 +112,12 @@ No local Node.js or Python runtime is needed.
   documentation.
 - Listed in the official MCP Registry as `xyz.holosol/superrpc` (`1.0.0`) with the same remote URL
   `https://holosol.xyz/mcp`.
-- Verified live `POST https://holosol.xyz/mcp` (`tools/list`) returning 12 tools and `GET https://holosol.xyz/llms.txt`
-  returning HTTP 200.
+- Verified live `POST https://holosol.xyz/mcp` (`tools/list`) on 2026-12-17 UTC returning the same 12 tool names listed
+  above. The published manifest at https://holosol.xyz/.well-known/mcp.json lists the same 12 live tool names and the
+  remote endpoint. `GET https://holosol.xyz/llms.txt` returns HTTP 200.
+- The 13 EVM chains match the chain slugs in the repository README (`ethereum`, `base`, `arbitrum`, `optimism`,
+  `polygon`, `avalanche`, `bnb`, `monad`, `sei`, `xlayer`, `hyperevm`, `elysium`, `robinhood`) and the 13 EVM
+  chain IDs advertised at https://holosol.xyz/.well-known/x402.json.
 
 ## Duplicate Check
 
