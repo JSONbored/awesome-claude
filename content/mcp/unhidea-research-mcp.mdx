@@ -52,7 +52,7 @@ safetyNotes:
   - "Strictly read-only (research:read scope; optional offline_access for refresh tokens) — does not connect to brokerage accounts, accept write mutations, or execute trades."
   - "Outputs summarize sourced institutional research and market indicators for informational analysis only, not personalized investment advice; third-party PDF files are not distributed."
 privacyNotes:
-  - "OAuth 2.0 Dynamic Client Registration (PKCE) sign-in and authorization run on https://unhidea.com (authorization server metadata at https://unhidea.com/.well-known/oauth-authorization-server), while MCP tool calls go to https://mcp.unhidea.com/mcp (or via a personal Bearer key generated at https://unhidea.com/en/mcp). See https://unhidea.com/en/privacy/."
+  - "OAuth 2.0 (PKCE) sign-in and authorization run on https://unhidea.com, while MCP tool calls go to https://mcp.unhidea.com/mcp (or via a personal Bearer key from https://unhidea.com/en/mcp). Privacy: https://unhidea.com/en/privacy/."
   - "Queries, ticker lookups, and (when calling my_favorites) the signed-in member's saved website favorites are retrieved from Unhidea under the read-only research:read scope."
   - "Do not include personal financial account numbers or secrets in tool prompts."
 tags:
