@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.19.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.18.0...mcp-v0.19.0) (2026-12-17)
+
+
+### Features
+
+* **install:** record installs, list them and update the ones nobody edited ([#6269](https://github.com/JSONbored/awesome-claude/issues/6269)) ([0a2b738](https://github.com/JSONbored/awesome-claude/commit/0a2b738e14eabab2c112d986cde09b964f5bb00d))
+
 ## [0.18.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.17.0...mcp-v0.18.0) (2026-12-17)
 
 
