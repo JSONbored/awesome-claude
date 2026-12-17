@@ -1,5 +1,14 @@
 # @heyclaude/mcp Changelog
 
+## [0.17.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.16.0...mcp-v0.17.0) (2026-12-17)
+
+
+### Features
+
+* **install:** add an install command that writes an entry's files for five coding agents ([#6249](https://github.com/JSONbored/awesome-claude/issues/6249)) ([b75ed8c](https://github.com/JSONbored/awesome-claude/commit/b75ed8c2dbd2efd0fe2d63b872928baa85e78eff))
+* **mcp:** give Codex, Cursor and Gemini CLI their own config from the MCP package ([#6235](https://github.com/JSONbored/awesome-claude/issues/6235)) ([15d1df1](https://github.com/JSONbored/awesome-claude/commit/15d1df16f783453c995432d9b1ed614f47f945c6))
+* **skills:** list Cursor as a native skill platform and refresh install paths ([#6213](https://github.com/JSONbored/awesome-claude/issues/6213)) ([951c62a](https://github.com/JSONbored/awesome-claude/commit/951c62a44f989dedcfe9d85db6693879a01d3906))
+
 ## [0.16.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.15.4...mcp-v0.16.0) (2026-12-16)
 
 
