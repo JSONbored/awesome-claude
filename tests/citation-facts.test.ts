@@ -137,7 +137,8 @@ describe("entry page wiring", () => {
   });
 
   it("exposes the per-entry LLMS endpoint both as a visible link and a head alternate", () => {
-    expect(src).toContain(
+    expect(src).toContain("/${entry.category}/${entry.slug}/llms.txt");
+    expect(src).not.toContain(
       "/api/registry/entries/${entry.category}/${entry.slug}/llms",
     );
     expect(src).toContain('rel: "alternate"');
