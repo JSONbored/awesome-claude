@@ -32,6 +32,7 @@
     "mcp/socialmediascraper-local-mcp-planner",
     "mcp/transformer-gg-mcp-server",
     "mcp/yield-intelligence-mcp",
-    "tools/agent-island"
+    "tools/agent-island",
+    "tools/flowise"
   ]
 }
