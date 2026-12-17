@@ -12,17 +12,16 @@ seoDescription: >-
   Search products, compare prices, retrieve deals, and list categories via a remote streamable-HTTP
   MCP endpoint with bearer-token API key auth.
 author: BuyWhere
-authorProfileUrl: "https://github.com/BuyWhere"
+authorProfileUrl: "https://buywhere.ai"
 submittedBy: BuyWhere
-submittedByUrl: "https://github.com/BuyWhere"
 dateAdded: "2026-06-26"
 brandName: BuyWhere
 brandDomain: buywhere.ai
 websiteUrl: "https://buywhere.ai"
-repoUrl: "https://github.com/BuyWhere/buywhere-mcp"
-documentationUrl: "https://github.com/BuyWhere/buywhere-mcp/blob/main/README.md"
+documentationUrl: "https://buywhere.ai/docs"
 retrievalSources:
-  - "https://raw.githubusercontent.com/BuyWhere/buywhere-mcp/main/README.md"
+  - "https://buywhere.ai/docs"
+  - "https://buywhere.ai/mcp"
   - "https://buywhere.ai/api-keys"
   - "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
 installable: true
@@ -94,6 +93,8 @@ BuyWhere's MCP endpoint is a remote `streamable-http` server hosted at `https://
 Authentication uses a bearer-token API key. There is no local install — connect your MCP client to
 the hosted endpoint and the catalog is immediately available.
 
-## License
+## Access
 
-MIT licensed. Free API key available at https://buywhere.ai/api-keys.
+Free API key available at https://buywhere.ai/api-keys.
+
+Checked on **2026-12-17**: the `BuyWhere` GitHub organization and its `buywhere-mcp` repository return 404, so the repository links and the MIT license note taken from that repository were removed. The hosted endpoint still answers an MCP `initialize` request, and BuyWhere documents the server at https://buywhere.ai/docs.

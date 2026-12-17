@@ -23,7 +23,7 @@ importPrUrl: https://github.com/JSONbored/awesome-claude/pull/311
 reviewedBy: JSONbored
 reviewedAt: "2026-04-30T11:16:21Z"
 claimStatus: unclaimed
-repoUrl: https://github.com/UPinar/contrastapi
+repoUrl: https://github.com/UPinar/contrastapi-clients
 documentationUrl: https://api.contrastcyber.com
 installable: true
 installCommand: claude mcp add --transport http contrastapi https://api.contrastcyber.com/mcp/
@@ -87,3 +87,5 @@ None required for the free tier (hourly credits per IP address). An optional API
 1. `claude mcp list` shows contrastapi as connected
 2. Ask Claude: "Look up CVE-2021-44228 with EPSS and KEV data"
 3. The answer includes the CVSS score, the EPSS score and the KEV listing date
+
+Checked on 2026-12-17: the original `UPinar/contrastapi` repository returns 404. The repository link now points at `UPinar/contrastapi-clients` (MIT), the author's public repository for the Claude Desktop extension, VS Code extension and SDKs. The hosted endpoint still answers an MCP `initialize` request and the API documents itself at https://api.contrastcyber.com/docs.
