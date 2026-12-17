@@ -72,3 +72,61 @@ describe("entryInstallCli", () => {
     ).toBeNull();
   });
 });
+
+describe("collectionInstallCli", () => {
+  const collection = {
+    category: "collections",
+    slug: "review-kit",
+    title: "Review Kit",
+    items: [
+      { category: "mcp", slug: "docs" },
+      { category: "rules", slug: "no-secrets" },
+      { category: "hooks", slug: "lint" },
+      { category: "mcp", slug: "docs" },
+      { category: "../x", slug: "bad" },
+    ],
+  };
+
+  it("builds one command per client from the collection's entries", async () => {
+    const { collectionInstallCli } =
+      await import("../apps/web/src/lib/entry-install-cli-lib");
+    const cli = collectionInstallCli(collection);
+    expect(cli?.commands["claude-code"]).toBe(
+      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --write",
+    );
+    expect(cli?.commands.windsurf).toBe(
+      "npx -y @heyclaude/mcp install rules/no-secrets --client windsurf --write",
+    );
+    expect(cli?.collection).toEqual({
+      total: 3,
+      installable: {
+        "claude-code": 2,
+        codex: 2,
+        cursor: 2,
+        windsurf: 1,
+        gemini: 1,
+      },
+    });
+    expect(cli?.stackHref).toBe(
+      "/stack?ids=mcp/docs,rules/no-secrets,hooks/lint&name=Review+Kit",
+    );
+  });
+
+  it("returns nothing for other categories and for collections with nothing to install", async () => {
+    const { collectionInstallCli } =
+      await import("../apps/web/src/lib/entry-install-cli-lib");
+    expect(
+      collectionInstallCli({ ...collection, category: "guides" }),
+    ).toBeNull();
+    expect(
+      collectionInstallCli({ category: "collections", slug: "empty" }),
+    ).toBeNull();
+    expect(
+      collectionInstallCli({
+        category: "collections",
+        slug: "hooks-only",
+        items: [{ category: "hooks", slug: "lint" }],
+      }),
+    ).toBeNull();
+  });
+});
