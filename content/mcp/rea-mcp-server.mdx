@@ -16,7 +16,7 @@ dateAdded: "2026-10-10"
 repoUrl: "https://github.com/morluto/rea"
 documentationUrl: "https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md"
 installable: true
-installCommand: "npx -y rea-agents@6.1.0 mcp"
+installCommand: "npx -y rea-agents@7.2.0 mcp"
 usageSnippet: >-
   Connect the stdio MCP server, provide a local shipped artifact and a concrete
   question, then inspect the returned Evidence, limitations, and unknowns.
@@ -25,7 +25,7 @@ copySnippet: |-
     "mcpServers": {
       "rea": {
         "command": "npx",
-        "args": ["-y", "rea-agents@6.1.0", "mcp"]
+        "args": ["-y", "rea-agents@7.2.0", "mcp"]
       }
     }
   }
@@ -34,13 +34,13 @@ configSnippet: |-
     "mcpServers": {
       "rea": {
         "command": "npx",
-        "args": ["-y", "rea-agents@6.1.0", "mcp"]
+        "args": ["-y", "rea-agents@7.2.0", "mcp"]
       }
     }
   }
 difficulty: advanced
 prerequisites:
-  - "REA 6.1.0 supports Node.js ^22.19.0, ^24.11.0, or >=26.0.0; npm/npx and initial package-download network access are required."
+  - "REA 7.2.0 supports Node.js ^22.23.4, ^24.22.1, or >=26.12.1; npm/npx and initial package-download network access are required."
   - "An MCP client supporting local stdio servers."
   - "Your own Hopper, Ghidra, or IDA installation for deep native analysis; host and provider coverage differ."
 safetyNotes:
@@ -101,6 +101,8 @@ The published rea-agents@6.1.0 stdio server was connected to an MCP SDK client a
 The same package's CLI returned artifact identity, module/import information,
 IPC observations, and limitations. These checks establish the JavaScript workflow
 and stdio transport, not a new Claude-host or native-provider verification.
+The listing now pins 7.2.0, which was not run again: its npm metadata and
+installation guide keep the same `rea-agents` binary and `mcp` command.
 
 The companion skill was discoverable with skills@1.7.1. An isolated Cursor-targeted
 installation copied SKILL.md and all five reference guides. That checks installation,
