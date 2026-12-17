@@ -14,12 +14,19 @@
     }
   },
   "retired": [
+    "agents/allways-agent-quickstart",
     "mcp/affixio-mcp-server",
+    "mcp/ai-baselight-baselight-mcp-server",
+    "mcp/complyhat-mcp-server",
+    "mcp/cupertino-mcp-server",
     "mcp/dark-money-mcp-server",
     "mcp/deepwiki-mcp-server",
     "mcp/domain-search-king",
+    "mcp/enscan-go-mcp-server",
     "mcp/postgresql-mcp-server",
+    "mcp/socialmediascraper-local-mcp-planner",
     "mcp/transformer-gg-mcp-server",
-    "mcp/yield-intelligence-mcp"
+    "mcp/yield-intelligence-mcp",
+    "tools/agent-island"
   ]
 }
