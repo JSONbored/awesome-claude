@@ -64,6 +64,43 @@ Options:
 Examples:
   heyclaude-mcp install agents/api-builder-agent
   heyclaude-mcp install mcp/github-mcp-server --client cursor --write
+
+With --write the command records what it installed in
+.heyclaude/installed.json. See also: heyclaude-mcp list, heyclaude-mcp update.
+`;
+
+export const listHelpText = `Usage:
+  heyclaude-mcp list [options]
+
+Prints the entries recorded as installed in this project and the files each
+one wrote, noting a file that was changed or removed since. Reads only
+.heyclaude/installed.json and those files; it contacts nothing.
+
+Options:
+  --global          List what is installed for your user instead of the
+                    current project.
+  --dir <path>      Project directory. Default is the current directory.
+  --json            Print the result as JSON.
+  --help, -h        Print this help text.
+`;
+
+export const updateHelpText = `Usage:
+  heyclaude-mcp update [<category>/<slug>...] [options]
+
+Checks the installed entries against the site and, with --write, brings them
+up to date. Names no entry to check all of them. A file you changed since it
+was installed is left alone unless you pass --force.
+
+Options:
+  --write           Write the changes. Default is to print them only.
+  --global          Update what is installed for your user instead of the
+                    current project.
+  --dir <path>      Project directory. Default is the current directory.
+  --force           Also replace files and server entries you changed.
+  --allow-scripts   Update hooks and statuslines without asking. Without this
+                    flag the command shows the new script and asks first.
+  --json            Print the result as JSON.
+  --help, -h        Print this help text.
 `;
 
 function flagValue(argv, index, flag) {
@@ -73,8 +110,14 @@ function flagValue(argv, index, flag) {
   return value;
 }
 
-/** Parses the arguments after `install`. Throws on anything it does not know. */
-export function parseInstallArgs(argv = [], env = {}) {
+/**
+ * Parses the arguments after `install`, `list` or `update`. Throws on anything
+ * the command does not know or does not take.
+ */
+export function parseInstallArgs(argv = [], env = {}, command = "install") {
+  const refuse = (flag) => {
+    throw new Error(`heyclaude-mcp ${command} does not take ${flag}.`);
+  };
   const options = {
     entries: [],
     client: "claude-code",
@@ -90,12 +133,19 @@ export function parseInstallArgs(argv = [], env = {}) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") options.help = true;
-    else if (arg === "--write") options.write = true;
     else if (arg === "--global") options.global = true;
+    else if (arg === "--json") options.json = true;
+    else if (
+      command === "list" &&
+      ["--write", "--force", "--allow-scripts", "--client"].includes(arg)
+    )
+      refuse(arg);
+    else if (arg === "--write") options.write = true;
     else if (arg === "--force") options.force = true;
     else if (arg === "--allow-scripts") options.allowScripts = true;
-    else if (arg === "--json") options.json = true;
     else if (arg === "--client") {
+      // An update uses the client each entry was installed for.
+      if (command === "update") refuse(arg);
       options.client = flagValue(argv, index, arg);
       index += 1;
     } else if (arg === "--dir") {
@@ -103,6 +153,8 @@ export function parseInstallArgs(argv = [], env = {}) {
       index += 1;
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown option: ${arg}`);
+    } else if (command === "list") {
+      refuse("entries");
     } else {
       // A stack link lists entries separated by commas.
       for (const key of arg.split(",").filter(Boolean)) {
@@ -119,7 +171,7 @@ export function parseInstallArgs(argv = [], env = {}) {
     throw new Error(
       `Unknown client: ${options.client}. Use one of: ${INSTALL_CLIENTS.join(", ")}.`,
     );
-  if (!options.entries.length)
+  if (command === "install" && !options.entries.length)
     throw new Error("Name at least one entry, as <category>/<slug>.");
   if (options.entries.length > MAX_ENTRIES)
     throw new Error(`At most ${MAX_ENTRIES} entries per run.`);
