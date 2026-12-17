@@ -100,16 +100,16 @@ describe("splitStackByClient and stackInstallCommand", () => {
   it("builds a command the install command accepts", () => {
     const command = stackInstallCommand(stack, "claude-code");
     expect(command).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs,agents/review-agent,rules/no-secrets",
+      "npx -y @heyclaude/mcp install mcp/docs,agents/review-agent,rules/no-secrets --write",
     );
     expect(stackInstallCommand(stack, "cursor")).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --client cursor",
+      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --client cursor --write",
     );
     const argv = stackInstallCommand(stack, "cursor").split(" ").slice(4);
     expect(parseInstallArgs(argv)).toMatchObject({
       entries: ["mcp/docs", "rules/no-secrets"],
       client: "cursor",
-      write: false,
+      write: true,
     });
     expect(stackInstallCommand([entry("hooks", "lint")], "codex")).toBe("");
     expect(stackInstallCommand([], "codex")).toBe("");

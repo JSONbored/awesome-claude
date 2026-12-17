@@ -1,10 +1,12 @@
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
-import { Plus, Search as SearchIcon, X } from "lucide-react";
+import { Layers, Plus, Search as SearchIcon, TriangleAlert, X } from "lucide-react";
 import { z } from "zod";
 
 import { CategoryPill } from "@/components/badges";
+import { CommandBlock } from "@/components/command-block";
 import { CopyButton } from "@/components/copy-button";
+import { EntryTileMark } from "@/components/entry-tile-mark";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { ENTRIES } from "@/data/entries";
@@ -18,7 +20,6 @@ import {
   isStackClient,
   sanitizeStackName,
   splitStackByClient,
-  stackCategoryCounts,
   stackInstallCommand,
   stackPath,
   type StackClient,
@@ -60,6 +61,8 @@ export const Route = createFileRoute("/stack")({
   component: StackPage,
 });
 
+const STARTER_CATEGORIES = ["mcp", "rules", "agents", "commands"];
+
 function StackPage() {
   const requested = Route.useSearch();
   const hydrated = useHydrated();
@@ -69,149 +72,202 @@ function StackPage() {
   const entries = React.useMemo(() => resolveCompareParam(ENTRIES, sp.ids, STACK_LIMIT), [sp.ids]);
   const name = sanitizeStackName(sp.name);
   const client: StackClient = isStackClient(sp.client) ? sp.client : "claude-code";
-  const { installable, manual } = splitStackByClient(entries, client);
+  const { manual } = splitStackByClient(entries, client);
   const command = stackInstallCommand(entries, client);
-  const counts = stackCategoryCounts(entries);
   const clientLabel = STACK_CLIENTS.find((item) => item.id === client)?.label ?? client;
+  // Well-known entries to start from: the most starred sources the command can install.
+  const starters = React.useMemo(
+    () =>
+      ENTRIES.filter((entry) => STARTER_CATEGORIES.includes(entry.category))
+        .filter((entry) => (entry.repoStats?.stars ?? 0) > 0)
+        .sort((left, right) => (right.repoStats?.stars ?? 0) - (left.repoStats?.stars ?? 0))
+        .slice(0, 6),
+    [],
+  );
 
   const setEntries = (next: Entry[]) =>
     navigate({
       search: { ...requested, ids: next.map(entryRef).join(",") },
       replace: true,
     });
+  const add = (entry: Entry) => setEntries([...entries, entry]);
 
   return (
     <PageContainer>
-      <PageHeader
-        breadcrumbs={[{ label: "Directory", to: "/browse" }]}
-        eyebrow={entries.length ? `${entries.length} of ${STACK_LIMIT} entries` : "Stacks"}
-        title={name || "Stack"}
-        description={
-          entries.length ? (
-            <>
-              {counts.map((item) => `${item.count} ${item.category}`).join(", ")}. Share this page’s
-              link, or install the set with one command.
-            </>
-          ) : (
-            DESCRIPTION
-          )
-        }
-      />
+      <div className="mx-auto max-w-3xl">
+        <PageHeader
+          eyebrow="Stack"
+          title={
+            !hydrated ? (
+              <span className="skeleton-shimmer inline-block h-[1em] w-64 rounded-lg align-middle" />
+            ) : (
+              name || (entries.length ? "Untitled stack" : "Build a stack")
+            )
+          }
+          description={
+            !hydrated || entries.length
+              ? undefined
+              : "Pick entries, share them as one link, install them with one command."
+          }
+          actions={
+            entries.length ? (
+              <CopyButton value={absoluteUrl(stackPath(entries, name))} label="Copy stack link" />
+            ) : undefined
+          }
+        />
 
-      {entries.length > 0 && (
-        <section aria-labelledby="stack-install" className="mt-8 max-w-3xl">
-          <h2 id="stack-install" className="h-display-2 text-ink">
-            Install
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Coding agent">
-            {STACK_CLIENTS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={item.id === client}
-                onClick={() =>
-                  navigate({ search: { ...requested, client: item.id }, replace: true })
-                }
-                className={cn(
-                  "h-8 rounded-md border px-3 text-xs transition-colors",
-                  item.id === client
-                    ? "border-ink bg-ink text-background"
-                    : "border-border bg-surface text-ink-muted hover:border-ink/20 hover:text-ink",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
+        {!hydrated ? (
+          <div className="mt-10 space-y-4" aria-hidden>
+            <div className="skeleton-shimmer h-20 rounded-xl" />
+            <div className="skeleton-shimmer h-64 rounded-2xl" />
           </div>
-
-          {command ? (
-            <>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface p-3 text-xs text-ink">
-                <code>{command}</code>
-              </pre>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <CopyButton value={command} label="Copy command" />
-                <CopyButton value={absoluteUrl(stackPath(entries, name))} label="Copy stack link" />
-              </div>
-              <p className="mt-3 text-sm text-ink-muted">
-                The command prints every file it would write for {clientLabel} and changes nothing.
-                Read the plan, then run it again with <code>--write</code>. It never replaces a file
-                or server entry that already exists with different content.
-              </p>
-            </>
-          ) : (
-            <p className="mt-3 text-sm text-ink-muted">
-              None of these entries has a file {clientLabel} loads. Open each entry for its own
-              steps.
+        ) : entries.length === 0 ? (
+          <section
+            aria-label="Start a stack"
+            className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center"
+          >
+            <span className="mx-auto inline-flex size-12 items-center justify-center rounded-xl bg-accent text-accent-ink">
+              <Layers className="size-6" aria-hidden />
+            </span>
+            <p className="mx-auto mt-4 max-w-md text-sm text-ink-muted">
+              {sp.ids
+                ? "The entries in this link are no longer listed. Start a new stack below."
+                : "Nothing is saved on our side. The link is the stack."}
             </p>
-          )}
-          {command && manual.length > 0 && (
-            <p className="mt-2 text-sm text-ink-muted">
-              {installable.length} of {entries.length} install this way for {clientLabel}. The rest
-              are marked below; open them for their own steps.
-            </p>
-          )}
-        </section>
-      )}
-
-      <section aria-labelledby="stack-entries" className="mt-10 max-w-3xl">
-        <h2 id="stack-entries" className="h-display-2 text-ink">
-          Entries
-        </h2>
-        {entries.length === 0 ? (
-          <p className="mt-3 text-sm text-ink-muted">
-            {sp.ids
-              ? "None of the entries in this link is in the directory any more. Add entries below to start a new stack."
-              : "Add entries below. The link updates as you go, and nothing is saved on our side: the link is the stack."}
-          </p>
-        ) : (
-          <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
-            {entries.map((entry) => {
-              const isManual = manual.some((item) => sameEntry(item, entry));
-              return (
-                <li key={entryRef(entry)} className="flex items-start gap-3 p-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <CategoryPill>{entry.category}</CategoryPill>
-                      <Link
-                        to="/entry/$category/$slug"
-                        params={{ category: entry.category, slug: entry.slug }}
-                        className="text-sm font-medium text-ink hover:underline"
-                      >
-                        {entry.title}
-                      </Link>
-                      {isManual && (
-                        <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-ink-muted">
-                          Manual steps for {clientLabel}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-sm text-ink-muted">
-                      {entry.cardDescription || entry.description}
-                    </p>
-                  </div>
+            <div className="mx-auto mt-6 max-w-md text-left">
+              <StackPicker exclude={entries} onPick={add} />
+            </div>
+            {starters.length > 0 && (
+              <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+                {starters.map((entry) => (
                   <button
+                    key={entryRef(entry)}
                     type="button"
-                    aria-label={`Remove ${entry.title}`}
-                    onClick={() => setEntries(entries.filter((item) => !sameEntry(item, entry)))}
-                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-subtle hover:bg-surface-2 hover:text-ink"
+                    onClick={() => add(entry)}
+                    className="hover-lift inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-ink hover:border-ink/30"
                   >
-                    <X className="size-4" aria-hidden />
+                    <Plus className="size-3.5 text-ink-subtle" aria-hidden />
+                    {entry.title}
                   </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {entries.length < STACK_LIMIT ? (
-          <StackPicker exclude={entries} onPick={(entry) => setEntries([...entries, entry])} />
+                ))}
+              </div>
+            )}
+          </section>
         ) : (
-          <p className="mt-3 text-sm text-ink-muted">
-            A stack holds up to {STACK_LIMIT} entries. Remove one to add another.
-          </p>
+          <div className="mt-10 space-y-12">
+            <section aria-labelledby="stack-install">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 id="stack-install" className="font-display text-xl font-semibold text-ink">
+                  Install
+                </h2>
+                <div
+                  className="flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1"
+                  role="group"
+                  aria-label="Coding agent"
+                >
+                  {STACK_CLIENTS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={item.id === client}
+                      onClick={() =>
+                        navigate({ search: { ...requested, client: item.id }, replace: true })
+                      }
+                      className={cn(
+                        "h-8 rounded-md px-3 text-xs transition-colors",
+                        item.id === client
+                          ? "bg-background font-medium text-ink shadow-sm"
+                          : "text-ink-muted hover:text-ink",
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {command ? (
+                <>
+                  <CommandBlock command={command} className="mt-4" />
+                  <p className="mt-3 text-sm text-ink-muted">
+                    Paste it in your project. Files that already differ are left alone.
+                  </p>
+                </>
+              ) : (
+                <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-ink-muted">
+                  Nothing here installs by command for {clientLabel}. Open each entry for its steps.
+                </p>
+              )}
+            </section>
+
+            <section aria-labelledby="stack-entries">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="stack-entries" className="font-display text-xl font-semibold text-ink">
+                  In this stack
+                </h2>
+                <span className="font-mono text-xs text-ink-muted">
+                  {entries.length}/{STACK_LIMIT}
+                </span>
+              </div>
+              <ul className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+                {entries.map((entry) => {
+                  const isManual = manual.some((item) => sameEntry(item, entry));
+                  return (
+                    <li
+                      key={entryRef(entry)}
+                      className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2/60"
+                    >
+                      <EntryTileMark entry={entry} title={entry.title} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to="/entry/$category/$slug"
+                            params={{ category: entry.category, slug: entry.slug }}
+                            className="truncate text-[15px] font-medium text-ink after:absolute after:inset-0"
+                          >
+                            {entry.title}
+                          </Link>
+                          <CategoryPill>{entry.category}</CategoryPill>
+                          {isManual && (
+                            <span
+                              className="relative z-10 inline-flex items-center gap-1 rounded-full border border-trust-review/40 bg-trust-review/10 px-1.5 py-0.5 text-[11px] text-ink"
+                              title={`The install command has no file for ${clientLabel}. Open the entry for its own steps.`}
+                            >
+                              <TriangleAlert className="size-3" aria-hidden />
+                              Manual
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 line-clamp-1 text-sm text-ink-muted">
+                          {entry.cardDescription || entry.description}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${entry.title}`}
+                        onClick={() =>
+                          setEntries(entries.filter((item) => !sameEntry(item, entry)))
+                        }
+                        className="relative z-10 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-subtle hover:bg-surface-2 hover:text-ink"
+                      >
+                        <X className="size-4" aria-hidden />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {entries.length < STACK_LIMIT ? (
+                <div className="mt-4">
+                  <StackPicker exclude={entries} onPick={add} />
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-ink-muted">
+                  A stack holds up to {STACK_LIMIT} entries. Remove one to add another.
+                </p>
+              )}
+            </section>
+          </div>
         )}
-      </section>
+      </div>
     </PageContainer>
   );
 }
@@ -226,8 +282,8 @@ function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: En
   }, [query, exclude]);
 
   return (
-    <div className="mt-4">
-      <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:border-ink sm:max-w-md">
+    <div className="relative">
+      <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:border-ink">
         <SearchIcon className="size-4 text-ink-muted" aria-hidden />
         <input
           aria-label="Search entries to add"
@@ -239,7 +295,7 @@ function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: En
         />
       </label>
       {query.trim() && (
-        <ul className="mt-2 max-h-72 overflow-auto rounded-lg border border-border bg-surface sm:max-w-md">
+        <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-lg border border-border bg-surface shadow-lg">
           {results.length === 0 && <li className="p-3 text-sm text-ink-muted">No matches.</li>}
           {results.map((entry) => (
             <li key={entryRef(entry)}>

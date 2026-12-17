@@ -295,6 +295,62 @@
     }
   }
 
+  /* Sponsor nav button: a slowly turning rainbow ring with a soft glow outside it.
+     Both layers are masked to a ring, so the button's own fill stays untinted. */
+  .sponsor-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .sponsor-glow::before,
+  .sponsor-glow::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--sponsor-angle),
+      oklch(0.72 0.19 20),
+      oklch(0.8 0.17 70),
+      oklch(0.86 0.2 120),
+      oklch(0.78 0.15 180),
+      oklch(0.7 0.16 250),
+      oklch(0.68 0.2 300),
+      oklch(0.72 0.2 350),
+      oklch(0.72 0.19 20)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: sponsor-spin 6s linear infinite;
+  }
+  .sponsor-glow::before {
+    inset: 0;
+    padding: 1.5px;
+    z-index: 1;
+  }
+  .sponsor-glow::after {
+    inset: -5px;
+    padding: 5px;
+    z-index: -1;
+    filter: blur(5px);
+    opacity: 0.55;
+    transition: opacity 200ms ease-out;
+  }
+  .sponsor-glow:hover::after,
+  .sponsor-glow:focus-visible::after {
+    opacity: 0.9;
+  }
+  @keyframes sponsor-spin {
+    to {
+      --sponsor-angle: 360deg;
+    }
+  }
+
   /* Shimmer for skeletons */
   .skeleton-shimmer {
     position: relative;
@@ -403,4 +459,10 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+@property --sponsor-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }

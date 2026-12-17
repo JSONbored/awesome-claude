@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { CopyButton } from "@/components/copy-button";
+import { CommandBlock } from "@/components/command-block";
 import { entryInstallCli } from "@/lib/entry-install-cli-lib";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
@@ -47,11 +47,8 @@ export function EntryInstallCli({ entry }: { entry: Entry }) {
           ))}
         </div>
       ) : null}
-      <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-background p-2.5 text-xs text-ink">
-        <code>{command}</code>
-      </pre>
+      <CommandBlock command={command} className="mt-3" />
       <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-        <CopyButton value={command} label="Copy command" />
         <a
           href={cli.stackHref}
           className="text-ink-muted underline-offset-2 hover:text-ink hover:underline"
@@ -60,8 +57,7 @@ export function EntryInstallCli({ entry }: { entry: Entry }) {
         </a>
       </div>
       <p className="mt-2 text-xs text-ink-muted">
-        Prints every file it would write for {active.label} and changes nothing. Read the plan, then
-        run it again with <code>--write</code>.
+        Paste it in your project. Files that already differ are left alone.
       </p>
     </section>
   );

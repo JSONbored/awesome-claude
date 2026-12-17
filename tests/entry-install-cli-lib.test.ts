@@ -21,10 +21,10 @@ describe("entryInstallCli", () => {
       "gemini",
     ]);
     expect(cli?.commands["claude-code"]).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs",
+      "npx -y @heyclaude/mcp install mcp/docs --write",
     );
     expect(cli?.commands.cursor).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs --client cursor",
+      "npx -y @heyclaude/mcp install mcp/docs --client cursor --write",
     );
     expect(cli?.stackHref).toBe("/stack?ids=mcp/docs");
   });
