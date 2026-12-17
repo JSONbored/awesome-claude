@@ -53,7 +53,9 @@ prerequisites:
 safetyNotes:
   - "Holosol SuperRPC is non-custodial and never requests private keys or seed phrases; read-only tools only query public blockchain RPC state and pricing metadata."
   - "`holosol_claim_session` verifies a previously confirmed on-chain transaction hash to mint a session token; never paste private keys or secrets into tool arguments."
-  - "Paid RPC execution beyond free probe methods requires either an x402 v2 payment authorization for that request or a user-supplied prepaid key or session token (`X-Holosol-Session` header or `/s/<token>` URL). Once a prepaid key or session is configured in the client, each metered call deducts credits from that key's balance automatically, with no fresh confirmation per call. The balance is shared across Holosol RPC and aichat.fyi, and every item in a JSON-RPC batch is billed, including items that return errors. Keep the key private and only prepay an amount you are comfortable having spent without per-call prompts (source: https://holosol.xyz/llms.txt)."
+  - "Paid RPC calls beyond free probe methods require either an x402 v2 payment authorization for that request or a user-supplied prepaid key or session token (`X-Holosol-Session` header or `/s/<token>` URL)."
+  - "Once a prepaid key or session is configured in the client, each metered call deducts credits from that key's balance automatically, with no fresh confirmation per call. The balance is shared across Holosol RPC and aichat.fyi (source: https://holosol.xyz/llms.txt)."
+  - "Every item in a JSON-RPC batch is billed, including items that return errors. Keep the key private and only prepay an amount you are comfortable having spent without per-call prompts."
 privacyNotes:
   - "Tool arguments (chain names, RPC method parameters, public wallet or mint addresses, and transaction hashes) are sent over HTTPS to https://holosol.xyz/mcp."
   - "Aggregate traffic and conversion metrics are published at https://holosol.xyz/api/fleet-stats."
