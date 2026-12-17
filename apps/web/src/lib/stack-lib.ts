@@ -64,14 +64,14 @@ export function splitStackByClient<T extends EntryIdentity>(entries: T[], client
 
 /**
  * The command that installs a stack for a client, or an empty string when the
- * client can install none of its entries. It prints the plan; `--write` is
- * left for the reader to add after reading it.
+ * client can install none of its entries. It is ready to paste: `--write` is
+ * included, and the command skips any file that already differs.
  */
 export function stackInstallCommand(entries: EntryIdentity[], client: StackClient): string {
   const { installable } = splitStackByClient(entries, client);
   if (!installable.length) return "";
   const flag = client === "claude-code" ? "" : ` --client ${client}`;
-  return `npx -y @heyclaude/mcp install ${installable.map(entryRef).join(",")}${flag}`;
+  return `npx -y @heyclaude/mcp install ${installable.map(entryRef).join(",")}${flag} --write`;
 }
 
 /** The path and query of a stack link. */

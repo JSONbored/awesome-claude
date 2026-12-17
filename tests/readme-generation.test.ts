@@ -94,7 +94,7 @@ describe("generated README catalog", () => {
     );
     expect(readme).toContain("## Install From The Terminal");
     expect(readme).toContain(
-      "npx -y @heyclaude/mcp install mcp/context7-mcp-server",
+      "npx -y @heyclaude/mcp install mcp/context7-mcp-server --write",
     );
     expect(readme).toContain(
       "/plugin marketplace add JSONbored/awesome-claude#marketplace",

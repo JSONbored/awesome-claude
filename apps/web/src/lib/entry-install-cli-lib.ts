@@ -35,7 +35,7 @@ export function entryInstallCli(
   const commands: Record<string, string> = {};
   for (const client of clients) {
     const flag = client.id === "claude-code" ? "" : ` --client ${client.id}`;
-    commands[client.id] = `npx -y @heyclaude/mcp install ${entryRef(entry)}${flag}`;
+    commands[client.id] = `npx -y @heyclaude/mcp install ${entryRef(entry)}${flag} --write`;
   }
   return { clients, commands, stackHref: stackPath([entry]) };
 }

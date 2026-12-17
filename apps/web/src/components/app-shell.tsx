@@ -126,8 +126,9 @@ export function TopBar() {
                 }
                 className={cn(
                   "relative rounded-md px-2.5 py-1.5 text-sm transition-colors duration-200 ease-out",
-                  item.to === "/sponsor" && "bg-surface-2 font-medium",
                   active ? "text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
+                  item.to === "/sponsor" &&
+                    "sponsor-glow ml-1.5 bg-surface font-medium text-ink hover:bg-surface",
                 )}
               >
                 {item.label}

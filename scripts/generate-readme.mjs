@@ -183,11 +183,11 @@ ${categoryGrid}
 
 ## Install From The Terminal
 
-Install any agent, command, rule or MCP server entry with one command. It prints every file it would write and changes nothing until you add \`--write\`.
+Install any agent, command, rule or MCP server entry with one command. It leaves any file that already differs alone. Drop \`--write\` to print the plan first.
 
 \`\`\`sh
-npx -y @heyclaude/mcp install mcp/context7-mcp-server
-npx -y @heyclaude/mcp install rules/ai-assistant-secret-handling-rules --client cursor
+npx -y @heyclaude/mcp install mcp/context7-mcp-server --write
+npx -y @heyclaude/mcp install rules/ai-assistant-secret-handling-rules --client cursor --write
 \`\`\`
 
 Supported coding agents: Claude Code, Codex, Cursor, Windsurf and Gemini CLI. Share a set of entries as one link with a [stack](https://heyclau.de/stack).
