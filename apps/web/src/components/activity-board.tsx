@@ -82,7 +82,7 @@ function BoardRows({ entries }: { entries: BoardEntry[] }) {
             <span className="w-4 shrink-0 text-right font-mono text-[11px] text-ink-subtle">
               {index + 1}
             </span>
-            <EntryTileMark entry={getEntry(entry.category, entry.slug)} title={entry.title} />
+            <EntryTileMark entry={getEntry(entry.category, entry.slug)} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-ink group-hover:underline">
                 {entry.title}

@@ -153,29 +153,30 @@ describe("brand icon display helpers", () => {
     ).toBe("");
   });
 
-  it("renders displayable icons and returns no markup for suppressed generic hosts", () => {
+  it("renders the stored icon, and a category glyph for suppressed generic hosts", () => {
     expect(
       renderToStaticMarkup(
         React.createElement(EntryBrandMark, { entry: slackTarget }),
       ),
-    ).toContain('src="/api/brand-assets/icon/slack.com"');
+    ).toContain('src="/entry-icons/d/slack.com.webp"');
     expect(
       renderToStaticMarkup(
         React.createElement(EntryBrandMark, { entry: slackTarget }),
       ),
     ).toContain('alt="Slack logo"');
-    expect(
-      renderToStaticMarkup(
-        React.createElement(EntryBrandMark, {
-          entry: {
-            title: "Community MCP Server",
-            brandName: "Community MCP Server",
-            brandDomain: "github.com",
-            brandIconUrl: "/api/brand-assets/icon/github.com",
-            brandAssetSource: "brandfetch",
-          },
-        }),
-      ),
-    ).toBe("");
+    const community = renderToStaticMarkup(
+      React.createElement(EntryBrandMark, {
+        entry: {
+          category: "mcp",
+          title: "Community MCP Server",
+          brandName: "Community MCP Server",
+          brandDomain: "github.com",
+          brandIconUrl: "/api/brand-assets/icon/github.com",
+          brandAssetSource: "brandfetch",
+        },
+      }),
+    );
+    expect(community).not.toContain("<img");
+    expect(community).toContain("<svg");
   });
 });

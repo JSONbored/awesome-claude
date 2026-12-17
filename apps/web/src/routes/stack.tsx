@@ -216,7 +216,7 @@ function StackPage() {
                       key={entryRef(entry)}
                       className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2/60"
                     >
-                      <EntryTileMark entry={entry} title={entry.title} />
+                      <EntryTileMark entry={entry} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
