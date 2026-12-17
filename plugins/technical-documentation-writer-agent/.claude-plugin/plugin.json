@@ -1,0 +1,17 @@
+{
+  "name": "technical-documentation-writer-agent",
+  "displayName": "Technical Doc Writer",
+  "description": "Specialized in creating clear, comprehensive technical documentation for APIs, software, and complex systems",
+  "version": "2025-09-15",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/technical-documentation-writer-agent",
+  "keywords": [
+    "documentation",
+    "api",
+    "technical-writing",
+    "developer-resources"
+  ]
+}

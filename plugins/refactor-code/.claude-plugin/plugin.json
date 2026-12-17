@@ -1,0 +1,18 @@
+{
+  "name": "refactor-code",
+  "displayName": "/refactor-code - Scoped Refactor Command for Claude Code",
+  "description": "Custom slash command for behavior-preserving, scoped refactors of one file, function, or selection — stays inside a narrow ownership boundary for a reviewable, PR-sized change instead of a repo-wide pass",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/refactor-code",
+  "keywords": [
+    "refactoring",
+    "code-quality",
+    "scoped-change",
+    "cleanup",
+    "claude-code"
+  ]
+}

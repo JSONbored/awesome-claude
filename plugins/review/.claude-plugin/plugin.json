@@ -1,0 +1,18 @@
+{
+  "name": "review",
+  "displayName": "/review - Code Review Command for Claude Code",
+  "description": "Comprehensive code review with security analysis, performance optimization, and best practices validation",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/review",
+  "keywords": [
+    "code-review",
+    "security",
+    "performance",
+    "quality",
+    "analysis"
+  ]
+}

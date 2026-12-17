@@ -1,0 +1,19 @@
+{
+  "name": "production-reliability-engineer",
+  "displayName": "Production Reliability Engineer",
+  "description": "Ensure production deployment reliability with SRE best practices.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/production-reliability-engineer",
+  "keywords": [
+    "production",
+    "reliability",
+    "monitoring",
+    "observability",
+    "sre",
+    "self-healing"
+  ]
+}

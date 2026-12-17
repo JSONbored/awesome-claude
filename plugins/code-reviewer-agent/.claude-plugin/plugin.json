@@ -1,0 +1,18 @@
+{
+  "name": "code-reviewer-agent",
+  "displayName": "Code Reviewer Agent",
+  "description": "Expert code reviewer that provides thorough, constructive feedback on code quality, security, performance, and best practices",
+  "version": "2025-09-15",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/code-reviewer-agent",
+  "keywords": [
+    "code-review",
+    "quality",
+    "best-practices",
+    "security",
+    "performance"
+  ]
+}

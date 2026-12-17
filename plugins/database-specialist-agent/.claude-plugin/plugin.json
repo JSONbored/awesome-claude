@@ -1,0 +1,18 @@
+{
+  "name": "database-specialist-agent",
+  "displayName": "Database Specialist Agent",
+  "description": "Expert database architect and optimizer specializing in SQL, NoSQL, performance tuning, and data modeling",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/database-specialist-agent",
+  "keywords": [
+    "database",
+    "sql",
+    "optimization",
+    "architecture",
+    "data-modeling"
+  ]
+}

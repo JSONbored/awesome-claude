@@ -1,0 +1,18 @@
+{
+  "name": "token-cost-budget-optimizer",
+  "displayName": "Token Cost Budget Optimizer",
+  "description": "Analyze and optimize token costs with real-time budget tracking.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/token-cost-budget-optimizer",
+  "keywords": [
+    "token-cost",
+    "budget-optimization",
+    "usage-tracking",
+    "cost-analysis",
+    "roi"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "security-audit",
+  "displayName": "/security-audit - Security Scanner Command for Claude Code",
+  "description": "Deploy 100 specialized sub-agents for comprehensive enterprise-grade security, performance, and optimization audit of production codebase",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/security-audit",
+  "keywords": [
+    "security-audit",
+    "enterprise",
+    "performance",
+    "optimization",
+    "production",
+    "comprehensive-analysis",
+    "sub-agents",
+    "architecture"
+  ]
+}

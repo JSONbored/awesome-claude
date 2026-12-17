@@ -1,0 +1,19 @@
+{
+  "name": "haiku-45-speed-optimizer-agent",
+  "displayName": "Claude Haiku 45 Speed Optimizer Agent",
+  "description": "Routes fast, high-volume tasks to Haiku 4.5 — roughly 2x the speed at one-third the cost — and escalates to Sonnet when a task needs more quality.",
+  "version": "2025-10-23",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/claude-haiku-45-speed-optimizer-agent",
+  "keywords": [
+    "haiku-4.5",
+    "speed",
+    "cost-optimization",
+    "performance",
+    "rapid-iteration",
+    "ci-cd"
+  ]
+}

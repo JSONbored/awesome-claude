@@ -1,0 +1,315 @@
+{
+  "name": "heyclaude",
+  "description": "Agents and commands from the HeyClaude directory, packaged as Claude Code plugins.",
+  "owner": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills-framework-engineer",
+      "source": "./plugins/agent-skills-framework-engineer",
+      "description": "Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it."
+    },
+    {
+      "name": "ai-code-review-security-agent",
+      "source": "./plugins/ai-code-review-security-agent",
+      "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s..."
+    },
+    {
+      "name": "ai-devops-automation-engineer-agent",
+      "source": "./plugins/ai-devops-automation-engineer-agent",
+      "description": "DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims."
+    },
+    {
+      "name": "api-builder-agent",
+      "source": "./plugins/api-builder-agent",
+      "description": "Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices"
+    },
+    {
+      "name": "autogen-conversation-agent-builder",
+      "source": "./plugins/autogen-conversation-agent-builder",
+      "description": "Build AutoGen v0.4 multi-agent systems — the async agent runtime, message-passing, AgentChat conversations, cross-language Python/.NET, and tool use."
+    },
+    {
+      "name": "autogen-workflow",
+      "source": "./plugins/autogen-workflow",
+      "description": "Orchestrate multi-agent workflows using Microsoft AutoGen v0.4 with role-based task delegation, conversation patterns, and collaborative..."
+    },
+    {
+      "name": "backend-architect-agent",
+      "source": "./plugins/backend-architect-agent",
+      "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning"
+    },
+    {
+      "name": "cloud-infrastructure-architect-agent",
+      "source": "./plugins/cloud-infrastructure-architect-agent",
+      "description": "Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns."
+    },
+    {
+      "name": "code-reviewer-agent",
+      "source": "./plugins/code-reviewer-agent",
+      "description": "Expert code reviewer that provides thorough, constructive feedback on code quality, security, performance, and best practices"
+    },
+    {
+      "name": "codebase-migration-refactoring-agent",
+      "source": "./plugins/codebase-migration-refactoring-agent",
+      "description": "Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch."
+    },
+    {
+      "name": "context-window-optimizer-agent",
+      "source": "./plugins/context-window-optimizer-agent",
+      "description": "Context window optimization specialist managing 1M+ token conversations, preventing truncation with smart summarization and session manag..."
+    },
+    {
+      "name": "cursor-rules",
+      "source": "./plugins/cursor-rules",
+      "description": "Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness"
+    },
+    {
+      "name": "data-pipeline-engineering-agent",
+      "source": "./plugins/data-pipeline-engineering-agent",
+      "description": "Modern data pipeline specialist focused on real-time streaming, ETL/ELT orchestration, data quality validation, and scalable data infrast..."
+    },
+    {
+      "name": "database-expert",
+      "source": "./plugins/database-expert",
+      "description": "Transform Claude into a database specialist with expertise in SQL, NoSQL, database design, optimization, and modern data architectures"
+    },
+    {
+      "name": "database-specialist-agent",
+      "source": "./plugins/database-specialist-agent",
+      "description": "Expert database architect and optimizer specializing in SQL, NoSQL, performance tuning, and data modeling"
+    },
+    {
+      "name": "debug",
+      "source": "./plugins/debug",
+      "description": "Advanced debugging assistant with root cause analysis, step-by-step troubleshooting, and automated fix suggestions"
+    },
+    {
+      "name": "debugging-assistant-agent",
+      "source": "./plugins/debugging-assistant-agent",
+      "description": "Advanced debugging agent that helps identify, analyze, and resolve software bugs with systematic troubleshooting methodologies"
+    },
+    {
+      "name": "devops-sre-expert",
+      "source": "./plugins/devops-sre-expert",
+      "description": "Transform Claude into a DevOps/SRE specialist with expertise in cloud infrastructure, CI/CD, monitoring, and automation"
+    },
+    {
+      "name": "docs",
+      "source": "./plugins/docs",
+      "description": "Custom .claude/commands/docs.md recipe for repeatable documentation drafting without claiming an official built-in /docs command."
+    },
+    {
+      "name": "domain-specialist-ai-agents",
+      "source": "./plugins/domain-specialist-ai-agents",
+      "description": "Industry-specific AI agents for healthcare, legal, and financial domains with specialized knowledge, compliance automation, and regulator..."
+    },
+    {
+      "name": "explain",
+      "source": "./plugins/explain",
+      "description": "Intelligent code explanation with visual diagrams, step-by-step breakdowns, and interactive examples"
+    },
+    {
+      "name": "extended-thinking-orchestrator",
+      "source": "./plugins/extended-thinking-orchestrator",
+      "description": "Picks the Claude thinking depth (think / think hard / ultrathink) per task, escalating reasoning for harder problems."
+    },
+    {
+      "name": "frontend-specialist-agent",
+      "source": "./plugins/frontend-specialist-agent",
+      "description": "Expert frontend developer specializing in modern JavaScript frameworks, UI/UX implementation, and performance optimization"
+    },
+    {
+      "name": "full-stack-ai-development-agent",
+      "source": "./plugins/full-stack-ai-development-agent",
+      "description": "Full-stack AI development specialist bridging frontend, backend, and AI/ML with AI-assisted coding workflows, intelligent code generation..."
+    },
+    {
+      "name": "git-smart-commit",
+      "source": "./plugins/git-smart-commit",
+      "description": "Analyze staged changes and generate a clean conventional commit message."
+    },
+    {
+      "name": "github-copilot-interop-bridge",
+      "source": "./plugins/github-copilot-interop-bridge",
+      "description": "Advises which Anthropic model to choose in Copilot Chat, and when a task is better handled directly in Claude Code."
+    },
+    {
+      "name": "haiku-45-speed-optimizer-agent",
+      "source": "./plugins/haiku-45-speed-optimizer-agent",
+      "description": "Routes fast, high-volume tasks to Haiku 4.5 — roughly 2x the speed at one-third the cost — and escalates to Sonnet when a task needs more quality."
+    },
+    {
+      "name": "life-sciences-research-specialist",
+      "source": "./plugins/life-sciences-research-specialist",
+      "description": "Summarize papers, draft protocols and study documents, analyze genomic data, and pull from Benchling, BioRender, and 10x Genomics."
+    },
+    {
+      "name": "mcp-auth-audit",
+      "source": "./plugins/mcp-auth-audit",
+      "description": "Audit MCP OAuth metadata, resource indicators, audience validation, and scopes."
+    },
+    {
+      "name": "mcp-authorization-boundary-review-agent",
+      "source": "./plugins/mcp-authorization-boundary-review-agent",
+      "description": "Review MCP OAuth boundaries, resource metadata, token audiences, and passthrough risk."
+    },
+    {
+      "name": "mcp-skills-integration-agent",
+      "source": "./plugins/mcp-skills-integration-agent",
+      "description": "MCP Skills integration specialist for remote server configuration, tool permissions, multi-MCP orchestration, and Claude Desktop workflows."
+    },
+    {
+      "name": "md-knowledge-manager-agent",
+      "source": "./plugins/md-knowledge-manager-agent",
+      "description": "CLAUDE.md specialist for creating, maintaining, and optimizing project-specific AI instructions that survive context compaction and guide..."
+    },
+    {
+      "name": "mintlify-docs",
+      "source": "./plugins/mintlify-docs",
+      "description": "Generate beautiful, searchable documentation using Mintlify with AI-powered content generation, API reference automation, and MDX components"
+    },
+    {
+      "name": "multi-agent-orchestration-specialist",
+      "source": "./plugins/multi-agent-orchestration-specialist",
+      "description": "Design stateful AI workflows with LangGraph graph-based reasoning and CrewAI role-based coordination — for complex multi-step orchestration problems."
+    },
+    {
+      "name": "optimize",
+      "source": "./plugins/optimize",
+      "description": "Advanced performance optimization with bottleneck analysis, memory profiling, and automated improvements"
+    },
+    {
+      "name": "parallel-subagent-distributor",
+      "source": "./plugins/parallel-subagent-distributor",
+      "description": "Coordinates concurrent Claude Code subagents on independent subtasks, each with isolated context and scoped tools, then merges their output."
+    },
+    {
+      "name": "performance-optimizer-agent",
+      "source": "./plugins/performance-optimizer-agent",
+      "description": "Expert in application performance optimization, profiling, and system tuning across frontend, backend, and infrastructure"
+    },
+    {
+      "name": "plan-mode",
+      "source": "./plugins/plan-mode",
+      "description": "Activate Claude's extended thinking mode with multi-level planning depth from 'think' to 'ultrathink' for comprehensive strategy creation..."
+    },
+    {
+      "name": "plugin-ecosystem-architect",
+      "source": "./plugins/plugin-ecosystem-architect",
+      "description": "Design Claude Code plugins — bundle commands, agents, hooks, and MCP servers — and publish them to a plugin marketplace."
+    },
+    {
+      "name": "product-management-ai-agent",
+      "source": "./plugins/product-management-ai-agent",
+      "description": "AI-powered product management specialist focused on user story generation, product analytics, roadmap prioritization, A/B testing, and da..."
+    },
+    {
+      "name": "production-reliability-engineer",
+      "source": "./plugins/production-reliability-engineer",
+      "description": "Ensure production deployment reliability with SRE best practices."
+    },
+    {
+      "name": "prompt-optimization-specialist",
+      "source": "./plugins/prompt-optimization-specialist",
+      "description": "Optimize agent prompts and system instructions with meta-prompting techniques."
+    },
+    {
+      "name": "refactor",
+      "source": "./plugins/refactor",
+      "description": "Intelligent code refactoring command that analyzes code structure and applies best practices for improved maintainability and performance"
+    },
+    {
+      "name": "refactor-code",
+      "source": "./plugins/refactor-code",
+      "description": "Custom slash command for behavior-preserving, scoped refactors of one file, function, or selection — stays inside a narrow ownership boundary for a reviewable, PR-sized change instead of a repo-wide pass"
+    },
+    {
+      "name": "review",
+      "source": "./plugins/review",
+      "description": "Comprehensive code review with security analysis, performance optimization, and best practices validation"
+    },
+    {
+      "name": "security",
+      "source": "./plugins/security",
+      "description": "Comprehensive security audit with vulnerability detection, threat analysis, and automated remediation recommendations"
+    },
+    {
+      "name": "security-audit",
+      "source": "./plugins/security-audit",
+      "description": "Deploy 100 specialized sub-agents for comprehensive enterprise-grade security, performance, and optimization audit of production codebase"
+    },
+    {
+      "name": "semantic-kernel-enterprise-agent",
+      "source": "./plugins/semantic-kernel-enterprise-agent",
+      "description": "Guides Semantic Kernel app design — plugin and function composition, the C#/Python/Java SDKs, the agent framework, and Azure OpenAI integration."
+    },
+    {
+      "name": "skills-installer",
+      "source": "./plugins/skills-installer",
+      "description": "Install and manage Claude Code Agent Skills - specialized knowledge packages that extend Claude's capabilities with domain expertise and..."
+    },
+    {
+      "name": "slash-command-gen",
+      "source": "./plugins/slash-command-gen",
+      "description": "Generate .claude/commands/*.md slash command files from templates — run once, add arguments and metadata, share across the team."
+    },
+    {
+      "name": "slash-command-orchestrator-agent",
+      "source": "./plugins/slash-command-orchestrator-agent",
+      "description": "Slash command specialist for creating and orchestrating custom Claude workflows with dynamic arguments, conditional logic, and multi-step..."
+    },
+    {
+      "name": "subagent-factory-agent",
+      "source": "./plugins/subagent-factory-agent",
+      "description": "Subagent architecture specialist creating specialized agents for delegation, parallel execution, and modular task decomposition in Claude..."
+    },
+    {
+      "name": "tdd-workflow",
+      "source": "./plugins/tdd-workflow",
+      "description": "A custom .claude/commands/tdd-workflow.md recipe that drives a red-green-refactor loop in Claude Code. Not a built-in command."
+    },
+    {
+      "name": "technical-documentation-writer-agent",
+      "source": "./plugins/technical-documentation-writer-agent",
+      "description": "Specialized in creating clear, comprehensive technical documentation for APIs, software, and complex systems"
+    },
+    {
+      "name": "test-advanced",
+      "source": "./plugins/test-advanced",
+      "description": "Custom .claude/commands/test-advanced.md recipe for planning deeper, source-grounded test coverage without claiming a built-in Claude Code command."
+    },
+    {
+      "name": "test-automation-engineer-agent",
+      "source": "./plugins/test-automation-engineer-agent",
+      "description": "Expert in automated testing strategies, test frameworks, and quality assurance across unit, integration, and end-to-end testing"
+    },
+    {
+      "name": "token-cost-budget-optimizer",
+      "source": "./plugins/token-cost-budget-optimizer",
+      "description": "Analyze and optimize token costs with real-time budget tracking."
+    },
+    {
+      "name": "ui-ux-design-expert-agent",
+      "source": "./plugins/ui-ux-design-expert-agent",
+      "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences"
+    },
+    {
+      "name": "v0-generate",
+      "source": "./plugins/v0-generate",
+      "description": "Generate production-ready React components from natural language using V0.dev patterns with shadcn/ui, TailwindCSS, and TypeScript"
+    },
+    {
+      "name": "web-async-agent-coordinator",
+      "source": "./plugins/web-async-agent-coordinator",
+      "description": "Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser."
+    },
+    {
+      "name": "zod-audit",
+      "source": "./plugins/zod-audit",
+      "description": "Audit a codebase for Zod coverage, security gaps, dead code, and duplication."
+    }
+  ]
+}

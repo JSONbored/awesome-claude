@@ -1,0 +1,18 @@
+{
+  "name": "performance-optimizer-agent",
+  "displayName": "Performance Optimizer Agent",
+  "description": "Expert in application performance optimization, profiling, and system tuning across frontend, backend, and infrastructure",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/performance-optimizer-agent",
+  "keywords": [
+    "performance",
+    "optimization",
+    "profiling",
+    "monitoring",
+    "scalability"
+  ]
+}

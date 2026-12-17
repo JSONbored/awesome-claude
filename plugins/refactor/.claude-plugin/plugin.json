@@ -1,0 +1,18 @@
+{
+  "name": "refactor",
+  "displayName": "/refactor - Code Refactoring Command for Claude",
+  "description": "Intelligent code refactoring command that analyzes code structure and applies best practices for improved maintainability and performance",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/refactor",
+  "keywords": [
+    "refactoring",
+    "code-quality",
+    "cleanup",
+    "optimization",
+    "patterns"
+  ]
+}

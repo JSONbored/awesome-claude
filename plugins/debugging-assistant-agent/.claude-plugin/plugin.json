@@ -1,0 +1,18 @@
+{
+  "name": "debugging-assistant-agent",
+  "displayName": "Debugging Assistant Agent",
+  "description": "Advanced debugging agent that helps identify, analyze, and resolve software bugs with systematic troubleshooting methodologies",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/debugging-assistant-agent",
+  "keywords": [
+    "debugging",
+    "troubleshooting",
+    "error-analysis",
+    "diagnostics",
+    "problem-solving"
+  ]
+}

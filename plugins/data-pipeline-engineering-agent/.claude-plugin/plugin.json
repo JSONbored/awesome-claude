@@ -1,0 +1,19 @@
+{
+  "name": "data-pipeline-engineering-agent",
+  "displayName": "Data Pipeline Engineering Agent",
+  "description": "Modern data pipeline specialist focused on real-time streaming, ETL/ELT orchestration, data quality validation, and scalable data infrast...",
+  "version": "2025-10-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/data-pipeline-engineering-agent",
+  "keywords": [
+    "data-engineering",
+    "etl",
+    "airflow",
+    "dbt",
+    "streaming",
+    "data-quality"
+  ]
+}

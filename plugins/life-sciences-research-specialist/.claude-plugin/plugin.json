@@ -1,0 +1,18 @@
+{
+  "name": "life-sciences-research-specialist",
+  "displayName": "Life Sciences Research Specialist",
+  "description": "Summarize papers, draft protocols and study documents, analyze genomic data, and pull from Benchling, BioRender, and 10x Genomics.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/life-sciences-research-specialist",
+  "keywords": [
+    "life-sciences",
+    "research-automation",
+    "biomedical",
+    "scientific-analysis",
+    "literature-review"
+  ]
+}

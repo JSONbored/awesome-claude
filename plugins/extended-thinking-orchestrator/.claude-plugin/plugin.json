@@ -1,0 +1,18 @@
+{
+  "name": "extended-thinking-orchestrator",
+  "displayName": "Extended Thinking Orchestrator",
+  "description": "Picks the Claude thinking depth (think / think hard / ultrathink) per task, escalating reasoning for harder problems.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/extended-thinking-orchestrator",
+  "keywords": [
+    "extended-thinking",
+    "deep-reasoning",
+    "thinking-budget",
+    "ultrathink",
+    "complexity"
+  ]
+}

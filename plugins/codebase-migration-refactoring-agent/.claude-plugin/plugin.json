@@ -1,0 +1,21 @@
+{
+  "name": "codebase-migration-refactoring-agent",
+  "displayName": "Codebase Migration Refactoring Agent",
+  "description": "Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch.",
+  "version": "2025-10-19",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/codebase-migration-refactoring-agent",
+  "keywords": [
+    "migration",
+    "refactoring",
+    "modernization",
+    "agent",
+    "AI",
+    "automation",
+    "legacy-code",
+    "framework-upgrade"
+  ]
+}

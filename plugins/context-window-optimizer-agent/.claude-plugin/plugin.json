@@ -1,0 +1,19 @@
+{
+  "name": "context-window-optimizer-agent",
+  "displayName": "Context Window Optimizer Agent",
+  "description": "Context window optimization specialist managing 1M+ token conversations, preventing truncation with smart summarization and session manag...",
+  "version": "2025-10-23",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/context-window-optimizer-agent",
+  "keywords": [
+    "context-management",
+    "optimization",
+    "summarization",
+    "truncation-prevention",
+    "memory",
+    "long-conversations"
+  ]
+}

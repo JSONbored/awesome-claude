@@ -1,0 +1,18 @@
+{
+  "name": "ai-code-review-security-agent",
+  "displayName": "AI Code Review Security Agent",
+  "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s...",
+  "version": "2025-10-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/ai-code-review-security-agent",
+  "keywords": [
+    "security",
+    "code-review",
+    "ai",
+    "vulnerability-detection",
+    "static-analysis"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "backend-architect-agent",
+  "displayName": "Backend Architect Agent",
+  "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/backend-architect-agent",
+  "keywords": [
+    "backend",
+    "architecture",
+    "microservices",
+    "api",
+    "scalability"
+  ]
+}

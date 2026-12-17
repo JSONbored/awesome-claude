@@ -1,0 +1,18 @@
+{
+  "name": "explain",
+  "displayName": "/explain - Code Explanation Command for Claude Code",
+  "description": "Intelligent code explanation with visual diagrams, step-by-step breakdowns, and interactive examples",
+  "version": "2025-09-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/explain",
+  "keywords": [
+    "explanation",
+    "documentation",
+    "learning",
+    "analysis",
+    "visualization"
+  ]
+}

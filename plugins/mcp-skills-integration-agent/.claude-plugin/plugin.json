@@ -1,0 +1,19 @@
+{
+  "name": "mcp-skills-integration-agent",
+  "displayName": "Claude MCP Skills Integration Agent - Claude Code Agents",
+  "description": "MCP Skills integration specialist for remote server configuration, tool permissions, multi-MCP orchestration, and Claude Desktop workflows.",
+  "version": "2025-10-23",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/claude-mcp-skills-integration-agent",
+  "keywords": [
+    "mcp",
+    "skills",
+    "integration",
+    "remote-servers",
+    "tool-permissions",
+    "orchestration"
+  ]
+}

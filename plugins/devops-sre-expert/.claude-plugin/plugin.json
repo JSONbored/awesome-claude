@@ -1,0 +1,19 @@
+{
+  "name": "devops-sre-expert",
+  "displayName": "Devops SRE Expert for Claude",
+  "description": "Transform Claude into a DevOps/SRE specialist with expertise in cloud infrastructure, CI/CD, monitoring, and automation",
+  "version": "2025-09-15",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/devops-sre-expert",
+  "keywords": [
+    "devops",
+    "sre",
+    "kubernetes",
+    "terraform",
+    "ci-cd",
+    "monitoring"
+  ]
+}

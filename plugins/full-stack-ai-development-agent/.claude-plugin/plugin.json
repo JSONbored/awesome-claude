@@ -1,0 +1,19 @@
+{
+  "name": "full-stack-ai-development-agent",
+  "displayName": "Full Stack AI Development Agent",
+  "description": "Full-stack AI development specialist bridging frontend, backend, and AI/ML with AI-assisted coding workflows, intelligent code generation...",
+  "version": "2025-10-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/full-stack-ai-development-agent",
+  "keywords": [
+    "full-stack",
+    "ai",
+    "typescript",
+    "react",
+    "nextjs",
+    "machine-learning"
+  ]
+}

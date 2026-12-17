@@ -1,0 +1,18 @@
+{
+  "name": "v0-generate",
+  "displayName": "V0 Component Generator for Claude",
+  "description": "Generate production-ready React components from natural language using V0.dev patterns with shadcn/ui, TailwindCSS, and TypeScript",
+  "version": "2025-10-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/v0-generate",
+  "keywords": [
+    "v0",
+    "ui-generation",
+    "shadcn",
+    "react",
+    "tailwind"
+  ]
+}

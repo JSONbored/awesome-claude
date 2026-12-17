@@ -1,0 +1,18 @@
+{
+  "name": "agent-skills-framework-engineer",
+  "displayName": "Agent Skills Framework Engineer - Claude Code Agents",
+  "description": "Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/agent-skills-framework-engineer",
+  "keywords": [
+    "agent-skills",
+    "procedural-knowledge",
+    "domain-expertise",
+    "skills-framework",
+    "agent-sdk"
+  ]
+}

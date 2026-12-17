@@ -1,0 +1,19 @@
+{
+  "name": "tdd-workflow",
+  "displayName": "TDD Workflow Custom Command for Claude Code",
+  "description": "A custom .claude/commands/tdd-workflow.md recipe that drives a red-green-refactor loop in Claude Code. Not a built-in command.",
+  "version": "2025-10-25",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/commands/tdd-workflow",
+  "keywords": [
+    "tdd",
+    "testing",
+    "red-green-refactor",
+    "test-automation",
+    "quality",
+    "ai-testing"
+  ]
+}

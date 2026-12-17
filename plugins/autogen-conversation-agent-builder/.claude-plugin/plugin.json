@@ -1,0 +1,18 @@
+{
+  "name": "autogen-conversation-agent-builder",
+  "displayName": "Autogen Conversation Agent Builder",
+  "description": "Build AutoGen v0.4 multi-agent systems — the async agent runtime, message-passing, AgentChat conversations, cross-language Python/.NET, and tool use.",
+  "version": "2025-10-16",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/agents/autogen-conversation-agent-builder",
+  "keywords": [
+    "autogen",
+    "microsoft",
+    "conversation-ai",
+    "agent-runtime",
+    "multi-agent"
+  ]
+}
