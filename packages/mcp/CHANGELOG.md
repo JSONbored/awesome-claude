@@ -1,5 +1,12 @@
 # @heyclaude/mcp Changelog
 
+## [0.18.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.17.0...mcp-v0.18.0) (2026-12-17)
+
+
+### Features
+
+* **install:** install hooks and statuslines for Claude Code, asking before a script is written ([#6265](https://github.com/JSONbored/awesome-claude/issues/6265)) ([b679482](https://github.com/JSONbored/awesome-claude/commit/b6794823c9be86e0a5f9340be2447bfdb2221128))
+
 ## [0.17.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.16.0...mcp-v0.17.0) (2026-12-17)
 
 
