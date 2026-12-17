@@ -256,12 +256,6 @@ const ROWS: RowDef[] = [
     label: "Source",
     render: (e) => <CompareDrawerSourceCell entry={e} />,
   },
-  {
-    label: "Claim",
-    render: (e) => (
-      <span className="text-xs text-ink-muted">{e.claimed ? "Claimed" : "Unclaimed"}</span>
-    ),
-  },
 ];
 
 function CompareSignalCell({ value }: { value: CompareSignalValue }) {

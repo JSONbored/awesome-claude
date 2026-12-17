@@ -61,7 +61,7 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
     label: "Community",
     links: [
       { to: "/submit", label: "Submit a resource" },
-      { to: "/claim", label: "Claim a listing" },
+      { to: "/claim", label: "Update a listing" },
       { to: "/contributors", label: "Contributors" },
       { to: "/about", label: "About HeyClaude" },
       { to: "/sponsor", label: "Sponsor" },

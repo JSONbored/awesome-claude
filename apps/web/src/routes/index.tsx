@@ -767,7 +767,7 @@ function Home() {
                     ctaId: "claim" as const,
                     className:
                       "inline-flex h-10 items-center rounded-md border border-background/20 px-4 text-sm font-medium hover:bg-background/10",
-                    children: <>Claim listing</>,
+                    children: <>Update a listing</>,
                   },
                   {
                     ctaId: "api-docs" as const,

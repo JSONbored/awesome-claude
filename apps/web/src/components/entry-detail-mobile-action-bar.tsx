@@ -195,7 +195,7 @@ export function EntryDetailMobileActionBar({
                   {action.id === "llms"
                     ? "View plain text"
                     : action.id === "claim"
-                      ? "Claim listing"
+                      ? "Update listing"
                       : action.label}
                 </DropdownMenuItem>
               ))}

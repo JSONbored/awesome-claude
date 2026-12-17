@@ -502,7 +502,7 @@ export function EntryDetailCommandCenter({
                   )
                 }
               >
-                Claim this listing
+                Update or remove this listing
               </Link>
             )}
           </div>

@@ -34,7 +34,7 @@ export const SHELL_FOOTER_COLUMNS: FooterColumn[] = [
     span: 2,
     links: [
       { to: "/submit", label: "Submit a resource" },
-      { to: "/claim", label: "Claim a listing" },
+      { to: "/claim", label: "Update a listing" },
       { to: "/contributors", label: "Contributors" },
       { to: "/validators", label: "Review coverage" },
       { to: "/sponsor", label: "Sponsor" },

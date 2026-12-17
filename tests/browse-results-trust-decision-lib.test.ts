@@ -57,7 +57,7 @@ describe("browse results trust decision lib", () => {
       total: 3,
       percent: 33,
     });
-    expect(coverage.find((chip) => chip.id === "claimed")?.count).toBe(1);
+    expect(coverage.find((chip) => chip.id === "claimed")).toBeUndefined();
   });
 
   it("builds divergence and compare guidance for mixed trust sets", () => {
