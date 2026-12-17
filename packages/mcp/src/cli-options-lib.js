@@ -20,6 +20,10 @@ Read-only stdio MCP bridge for the HeyClaude registry.
 Usage:
   heyclaude-mcp [--url <endpoint>] [--timeout-ms <ms>]
   heyclaude-mcp --local --data-dir <path>
+  heyclaude-mcp install <category>/<slug>... [--client <id>] [--write]
+
+Run "heyclaude-mcp install --help" for the install command, which writes an
+entry's files for Claude Code, Codex, Cursor, Windsurf or Gemini CLI.
 
 Options:
   --url <endpoint>       Remote Streamable HTTP MCP endpoint.

@@ -427,6 +427,10 @@ export const entryParamsSchema = z.object({
   slug: safeSlugSchema,
 });
 
+export const entryInstallQuerySchema = z.object({
+  client: z.enum(["claude-code", "codex", "cursor", "windsurf", "gemini"]).optional(),
+});
+
 export const reportExportParamsSchema = z.object({
   // "<report-slug>.<json|csv>", e.g. "agent-skills.csv"
   report: z
@@ -994,6 +998,24 @@ export const apiRouteDefinitions = {
     responseContentType: "text/plain; charset=utf-8",
     rateLimit: {
       scope: "registry-entry-llms",
+      limit: 180,
+      windowMs: 60_000,
+      binding: "API_REGISTRY_RATE_LIMIT",
+    },
+  }),
+  "registry.entryInstall": route({
+    id: "registry.entryInstall",
+    method: "GET",
+    path: "/api/registry/entries/{category}/{slug}/install",
+    summary: "Registry entry install plan",
+    description:
+      "Returns the files an entry needs for one coding agent as steps: write a file, merge servers into a JSON config, or append to a file the agent reads. Used by `heyclaude-mcp install`. Entries whose install is a script or several files answer with supported false and a reason.",
+    tags: ["Registry"],
+    originCheck: true,
+    paramsSchema: entryParamsSchema,
+    querySchema: entryInstallQuerySchema,
+    rateLimit: {
+      scope: "registry-entry-install",
       limit: 180,
       windowMs: 60_000,
       binding: "API_REGISTRY_RATE_LIMIT",
