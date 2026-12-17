@@ -87,6 +87,28 @@ describe("generated README catalog", () => {
   // compare descriptions against an un-escaped view of the rendered README.
   const unescapedReadme = readme.replace(/\\([^0-9A-Za-z\s])/g, "$1");
 
+  it("shows the install command and the plugin marketplace", () => {
+    const readme = fs.readFileSync(
+      path.join(process.cwd(), "README.md"),
+      "utf8",
+    );
+    expect(readme).toContain("## Install From The Terminal");
+    expect(readme).toContain(
+      "npx -y @heyclaude/mcp install mcp/context7-mcp-server",
+    );
+    expect(readme).toContain(
+      "/plugin marketplace add JSONbored/awesome-claude#marketplace",
+    );
+    for (const ref of [
+      "mcp/context7-mcp-server",
+      "rules/ai-assistant-secret-handling-rules",
+    ]) {
+      expect(
+        fs.existsSync(path.join(process.cwd(), "content", `${ref}.mdx`)),
+      ).toBe(true);
+    }
+  });
+
   it("keeps product eligibility separate from sponsored visibility", () => {
     expect(editorialPolicy.standard).toContain("No free tier is required");
     expect(editorialPolicy.sponsorship).toContain(

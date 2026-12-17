@@ -22,6 +22,7 @@ export const SHELL_FOOTER_COLUMNS: FooterColumn[] = [
       { to: "/for", label: "Platforms" },
       { to: "/best", label: "Best lists" },
       { to: "/compare", label: "Compare" },
+      { to: "/stack", label: "Stacks" },
       { to: "/quality", label: "Quality" },
       { to: "/changelog", label: "Changelog" },
       { to: "/brief", label: "Weekly Brief" },

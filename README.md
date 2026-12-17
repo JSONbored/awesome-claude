@@ -67,6 +67,23 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 </tr>
 </table>
 
+## Install From The Terminal
+
+Install any agent, command, rule or MCP server entry with one command. It prints every file it would write and changes nothing until you add `--write`.
+
+```sh
+npx -y @heyclaude/mcp install mcp/context7-mcp-server
+npx -y @heyclaude/mcp install rules/ai-assistant-secret-handling-rules --client cursor
+```
+
+Supported coding agents: Claude Code, Codex, Cursor, Windsurf and Gemini CLI. Share a set of entries as one link with a [stack](https://heyclau.de/stack).
+
+In Claude Code, the agents and commands are also a plugin marketplace:
+
+```text
+/plugin marketplace add JSONbored/awesome-claude#marketplace
+```
+
 ## How we choose listings
 
 Directory listings are free. We review free and paid tools on the same terms. No free tier is required.

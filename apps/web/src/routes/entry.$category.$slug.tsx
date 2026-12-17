@@ -40,6 +40,7 @@ import { ResourceCard } from "@/components/resource-card";
 import { ComparisonTable } from "@/components/comparison-table";
 import { buildEntryJsonLd } from "@heyclaude/registry";
 import { commandFilePath } from "@heyclaude/registry/presentation";
+import { EntryInstallCli } from "@/components/entry-install-cli";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
@@ -831,6 +832,7 @@ function Dossier() {
               onOpenFullCompare,
             }}
           />
+          <EntryInstallCli entry={entry} />
         </div>
 
         {/* Body */}
