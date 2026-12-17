@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { categoryIcon } from "@/components/category-glyph";
+import { categoryHue, categoryIcon } from "@/components/category-glyph";
 import { brandDisplayName, type BrandIconTarget } from "@/lib/brand-icons";
 import { entryIconUrl } from "@/lib/entry-icon-lib";
 import type { EntryIconTarget } from "@/lib/entry-icon-keys-lib";
@@ -48,15 +48,21 @@ export function EntryBrandMark({
 
   const showImage = Boolean(src) && failedSrc !== src;
   const Glyph = categoryIcon(entry.category);
+  const hue = showImage ? undefined : categoryHue(entry.category);
 
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-border",
-        showImage ? "bg-white p-0.5 shadow-sm" : "bg-surface-2 text-ink-muted",
+        showImage
+          ? "bg-white p-0.5 shadow-sm"
+          : hue === undefined
+            ? "bg-surface-2 text-ink-muted"
+            : "entry-mark-tint",
         SIZE_CLASS[size],
         className,
       )}
+      style={hue === undefined ? undefined : ({ "--mark-hue": hue } as React.CSSProperties)}
     >
       {showImage ? (
         <img

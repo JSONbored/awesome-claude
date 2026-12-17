@@ -29,3 +29,24 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 export function categoryIcon(category: string | undefined): LucideIcon {
   return (category && CATEGORY_ICONS[category]) || Sparkles;
 }
+
+/**
+ * One hue per category (OKLCH degrees), spread around the wheel so two
+ * categories never read as the same colour in a mixed list.
+ */
+const CATEGORY_HUES: Record<string, number> = {
+  agents: 265,
+  mcp: 215,
+  skills: 310,
+  commands: 150,
+  hooks: 25,
+  rules: 60,
+  statuslines: 185,
+  guides: 240,
+  collections: 345,
+  tools: 95,
+};
+
+export function categoryHue(category: string | undefined): number | undefined {
+  return category ? CATEGORY_HUES[category] : undefined;
+}
