@@ -25,14 +25,14 @@ documentationUrl: "https://docs.snyk.io/evo-by-snyk/agentic-security-with-snyk-s
 repoUrl: "https://github.com/snyk/cli"
 packageUrl: "https://www.npmjs.com/package/snyk"
 installable: true
-installCommand: "npx -y snyk@1.1305.1 mcp -t stdio --profile=lite"
+installCommand: "npx -y snyk@1.1309.1 mcp -t stdio --profile=lite"
 usageSnippet: "Ask Claude to use Snyk MCP for a read-only scan of the current project before marking generated code complete."
 copySnippet: |-
   {
     "mcpServers": {
       "Snyk": {
         "command": "npx",
-        "args": ["-y", "snyk@1.1305.1", "mcp", "-t", "stdio", "--profile=lite"],
+        "args": ["-y", "snyk@1.1309.1", "mcp", "-t", "stdio", "--profile=lite"],
         "env": {}
       }
     }
@@ -44,7 +44,7 @@ configSnippet: |-
         "command": "npx",
         "args": [
           "-y",
-          "snyk@1.1305.1",
+          "snyk@1.1309.1",
           "mcp",
           "-t",
           "stdio",
@@ -205,7 +205,7 @@ checking the current Snyk docs and package metadata:
     "Snyk": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "snyk@1.1305.1", "mcp", "-t", "stdio", "--profile=lite"],
+      "args": ["-y", "snyk@1.1309.1", "mcp", "-t", "stdio", "--profile=lite"],
       "env": {}
     }
   }
@@ -223,7 +223,7 @@ Add Snyk to `.codex/config.toml`:
 ```toml
 [mcp_servers.snyk-security]
 command = "npx"
-args = ["-y", "snyk@1.1305.1", "mcp", "-t", "stdio", "--profile=lite"]
+args = ["-y", "snyk@1.1309.1", "mcp", "-t", "stdio", "--profile=lite"]
 ```
 
 Restart Codex and ask the agent to authenticate the Snyk account or scan the
@@ -239,7 +239,7 @@ Snyk's general MCP setup uses `npx` and stdio:
   "mcpServers": {
     "Snyk": {
       "command": "npx",
-      "args": ["-y", "snyk@1.1305.1", "mcp", "-t", "stdio"],
+      "args": ["-y", "snyk@1.1309.1", "mcp", "-t", "stdio"],
       "env": {
         "SNYK_MCP_PROFILE": "lite"
       }
@@ -271,7 +271,7 @@ Use profiles to keep the tool surface aligned with the task:
 Example:
 
 ```bash
-npx -y snyk@1.1305.1 mcp -t stdio --profile=lite
+npx -y snyk@1.1309.1 mcp -t stdio --profile=lite
 ```
 
 ## Examples
@@ -317,7 +317,7 @@ Before adding this dependency, use Snyk package health checks and explain the se
   `snyk_iac_scan`, `snyk_container_scan`, `snyk_sbom_scan`, `snyk_aibom`,
   `snyk_trust`, `snyk_auth`, `snyk_logout`, `snyk_version`,
   `snyk_send_feedback`, and `snyk_package_health_check`.
-- The npm package metadata checked at submission time showed `snyk@1.1305.1`
+- The npm package metadata checked on 2026-12-16 showed `snyk@1.1309.1`
   with MCP package name `io.snyk/mcp` and repository redirect target
   `https://github.com/snyk/cli`.
 
