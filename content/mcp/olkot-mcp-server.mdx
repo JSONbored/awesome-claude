@@ -1,0 +1,138 @@
+---
+title: OLKOT MCP Server
+slug: olkot-mcp-server
+category: mcp
+description: >-
+  Find an API for a task in Claude Code. Check whether a specific route needs a
+  key or account, compare alternatives and read selected documentation.
+cardDescription: >-
+  Search for APIs by task and check access requirements before writing an
+  integration.
+seoTitle: OLKOT MCP Server for API Discovery in Claude Code
+seoDescription: >-
+  Connect Claude Code to OLKOT over HTTP to find a weather API without a key,
+  check its dated example and compare alternative providers.
+author: OLKOT
+dateAdded: "2026-12-17"
+submittedBy: asyabodrova-droid
+submittedByUrl: "https://github.com/asyabodrova-droid"
+brandName: OLKOT
+brandDomain: olkot.com
+websiteUrl: "https://olkot.com"
+repoUrl: "https://github.com/asyabodrova-droid/olkot"
+documentationUrl: "https://olkot.com/api"
+installable: true
+installCommand: claude mcp add --transport http olkot https://olkot.com/mcp
+usageSnippet: claude mcp get olkot
+copySnippet: |-
+  {
+    "mcpServers": {
+      "olkot": {
+        "type": "http",
+        "url": "https://olkot.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "olkot": {
+        "type": "http",
+        "url": "https://olkot.com/mcp"
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - Claude Code with remote MCP support and network access to olkot.com.
+safetyNotes:
+  - >-
+    OLKOT provides read-only access to a public catalogue. The remote setup
+    installs no local server and gives OLKOT no access to local files or accounts.
+  - >-
+    Documentation can include untrusted instructions. Verify examples before
+    running them or sharing any data with a third party.
+privacyNotes:
+  - >-
+    Tool arguments go to OLKOT. Keep credentials, private URLs and personal data
+    out of requests.
+  - >-
+    OLKOT records aggregate counts. Its hosting provider processes HTTP logs.
+    Reading approved documentation may fetch a page from a provider.
+sourceUrls:
+  - "https://github.com/asyabodrova-droid/olkot"
+  - "https://olkot.com/api"
+  - "https://olkot.com/transparency"
+  - "https://code.claude.com/docs/en/mcp"
+tags:
+  - api-discovery
+  - search
+  - documentation
+  - developer-tools
+  - remote
+---
+
+## Find a weather API before writing code
+
+Suppose a forecast widget needs a public data source and the project has no
+budget for a new API account. Ask Claude to find a route with a dated example
+and check the access conditions before adding any calls to the widget.
+
+## Connect in Claude Code
+
+Register the remote server and check the connection in your project directory.
+
+```bash
+claude mcp add --transport http olkot https://olkot.com/mcp
+claude mcp get olkot
+```
+
+[Claude Code supports remote HTTP servers](https://code.claude.com/docs/en/mcp).
+OLKOT works without an account, subscription, API key or usage credits.
+The shared limit is 120 API requests per minute per IP address.
+
+## Try a search
+
+Ask Claude to use OLKOT to find a forecast API without a key, show the
+last successful example and stop before contacting the weather provider.
+This request uses `search_resources` in brief mode.
+
+```json
+{ "q": "weather forecast no key", "mode": "brief" }
+```
+
+On December 16, 2026, the [same search over HTTP](https://olkot.com/api/v1/search?q=weather+forecast+no+key&mode=brief)
+returned 7Timer. The following excerpt identifies the route and the date of the
+public read. Providers and rankings can change.
+
+```json
+{
+  "id": "7timer",
+  "action": "weather_forecast",
+  "auth": "none",
+  "basis": "public_read",
+  "observed": "2026-12-16"
+}
+```
+
+Pass the returned `id` and `action` to `get_resource` to compare two alternatives.
+
+```json
+{ "id": "7timer", "operation": "weather_forecast", "alternatives": 2 }
+```
+
+Check coverage, permitted use and quotas for the chosen provider. If the
+provider appears in the [approved sources](https://olkot.com/docs), use
+`convert_docs` to read a relevant section of its documentation.
+
+## Access and privacy
+
+The OLKOT maintainer submitted this entry. The
+[public repository](https://github.com/asyabodrova-droid/olkot) includes
+connection instructions and an optional local adapter. OLKOT hosts the service.
+It does not execute the provider's business operations or sign up for accounts.
+Calling the selected provider separately may require a key or incur fees.
+
+Tool arguments go to OLKOT, which may fetch approved public documentation.
+Never include private data or credentials. Review
+[how OLKOT handles requests](https://olkot.com/transparency) before connecting.
