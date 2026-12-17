@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1501+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1497+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -14,17 +14,17 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 <tr>
 <td align="center" width="20%">
           <a href="#ai-agents"><strong>🤖 Agents</strong></a><br>
-          <code>106</code><br>
+          <code>105</code><br>
           <sub>Specialized Claude agents and expert roles.</sub>
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>559</code><br>
+          <code>556</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
           <a href="#tools"><strong>🧰 Tools</strong></a><br>
-          <code>212</code><br>
+          <code>211</code><br>
           <sub>Apps, developer tools, services, and products for Claude-native builders.</sub>
         </td>
 <td align="center" width="20%">
@@ -46,7 +46,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#hooks"><strong>🪝 Hooks</strong></a><br>
-          <code>91</code><br>
+          <code>92</code><br>
           <sub>Claude Code hook configs and automation helpers.</sub>
         </td>
 <td align="center" width="20%">
@@ -134,7 +134,7 @@ packages use checksums and package trust metadata after review.
 
 ## Content Catalog
 
-## 🤖 AI Agents (106)
+## 🤖 AI Agents (105)
 
 - **[Agent Observability SRE Agent](https://heyclau.de/entry/agents/agent-observability-sre-agent)** - Community reusable agent prompt for Claude Code analytics and agent platform on-call using official analytics documentation: usage signals, session failure triage, MCP latency patterns, and SRE runbooks for agent hosting teams.
 - **[Agent SDK Production Architect Agent](https://heyclau.de/entry/agents/agent-sdk-production-architect-agent)** - An agent prompt for taking Claude Agent SDK apps to production: choosing the SDK vs CLI vs Managed Agents surface, least-privilege tool and permission scoping, session persistence, cost tracking, OpenTelemetry, and isolated hosting.
@@ -146,7 +146,6 @@ packages use checksums and package trust metadata after review.
 - **[AI Code Review Security Agent - Agents](https://heyclau.de/entry/agents/ai-code-review-security-agent)** - AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated security best practices enforcement
 - **[DevOps Engineer Agent - CI/CD, Terraform, Kubernetes](https://heyclau.de/entry/agents/ai-devops-automation-engineer-agent)** - A Claude Code DevOps engineer persona grounded in GitHub Actions, Terraform, Docker, and Kubernetes. It writes and reviews CI/CD workflows, IaC, and deployment manifests using real tooling and documented commands.
 - **[AI Workflow Privacy Compliance Review Agent](https://heyclau.de/entry/agents/ai-workflow-privacy-compliance-review-agent)** - Source-backed agent for reviewing AI workflow submissions before publication with data-flow mapping, privacy metadata, governance evidence, MCP/tool authority checks, retention disclosure, and compliance escalation gates.
-- **[Allways Agent Quickstart for Claude](https://heyclau.de/entry/agents/allways-agent-quickstart)** - Source-backed Claude agent prompt for using the Allways agent quickstart, live dashboards, API docs, and open source repo in a read-only-first workflow.
 - **[Angular Repository Contributor Agent for Claude](https://heyclau.de/entry/agents/angular-repository-contributor-agent)** - Source-backed Claude agent prompt for contributing to the official angular/angular repository using its AGENTS.md guidance for pnpm, Bazel test targets, coding standards, commit guidelines, zoneless tests, async stability, and PR handling.
 - **[Ansible Repository Contributor Agent for Claude](https://heyclau.de/entry/agents/ansible-repository-contributor-agent)** - Source-backed Claude agent prompt for contributing to the official ansible/ansible repository using its AGENTS.md guidance for licensing, ansible-test workflows, Docker container selection, changelog fragments, CI triage, module documentation, and devel-branch PRs.
 - **[API Builder Agent for Claude](https://heyclau.de/entry/agents/api-builder-agent)** - Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices
@@ -243,8 +242,9 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (559)
+## 🔌 MCP Servers (556)
 
+- **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
 - **[ABMeter MCP Server](https://heyclau.de/entry/mcp/abmeter-mcp-server)** - ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP for MCP clients.
 - **[Tandem Docs MCP Server for Claude](https://heyclau.de/entry/mcp/ac-tandem-docs-mcp-mcp-server)** - Public streamable HTTP MCP server for Tandem documentation—install guides, SDK references, workflow docs, headless deployment, and docs-grounded setup help for the Tandem governed runtime.
@@ -272,7 +272,6 @@ packages use checksums and package trust metadata after review.
 - **[SpotDB MCP Server for Claude](https://heyclau.de/entry/mcp/ai-aliengiraffe-spotdb-mcp-server)** - SpotDB local MCP server that exposes an ephemeral DuckDB sandbox for AI agents to upload CSV data, run guarded SQL queries, and explore datasets without touching production databases.
 - **[Artidrop MCP Server for Claude](https://heyclau.de/entry/mcp/ai-artidrop-artidrop-mcp-server)** - Artidrop remote MCP server for publishing HTML, Markdown, and multi-file sites from AI agents with shareable URLs via streamable HTTP, optional API keys, and AFAuth agent identities.
 - **[Auxen MCP Server for Claude](https://heyclau.de/entry/mcp/ai-auxen-auxen-mcp-server)** - Official Auxen.ai remote MCP server for listing GPU models and instances, checking account balance, and provisioning or destroying inference instances from Claude via OAuth 2.1 or API keys.
-- **[Baselight MCP Server for Claude](https://heyclau.de/entry/mcp/ai-baselight-baselight-mcp-server)** - Official Baselight remote MCP server for searching and querying a catalog of 70,000+ public datasets from Claude via OAuth or x-api-key authentication.
 - **[ButlerBrain MCP Server for Claude](https://heyclau.de/entry/mcp/ai-butlerbrain-mcp-mcp-server)** - ButlerBrain hosted MCP server providing persistent memory for AI assistants so Claude can store and recall context across sessions via api.butlerbrain.ai.
 - **[CueAPI MCP Server for Claude](https://heyclau.de/entry/mcp/ai-cueapi-mcp-mcp-server)** - Official CueAPI stdio MCP server for scheduling agent work, claiming executions, and reporting evidence-backed outcomes with verified handoffs across time and environments.
 - **[AI Game Developer Unity MCP Server](https://heyclau.de/entry/mcp/ai-game-developer-unity-mcp-server)** - Unity MCP server, plugin, CLI, and skill generator for controlling Unity Editor and runtime projects from MCP clients through built-in game-dev tools.
@@ -388,7 +387,6 @@ packages use checksums and package trust metadata after review.
 - **[CodeGraphContext MCP Server](https://heyclau.de/entry/mcp/codegraphcontext-mcp-server)** - MCP server and CLI toolkit that indexes local code into a graph database so Claude can query functions, call chains, dependencies, and repository structure.
 - **[Colab MCP Server](https://heyclau.de/entry/mcp/colab-mcp-server)** - Connect Claude to a Google Colab runtime. Colab MCP starts a local FastMCP server and websocket proxy, waits for an authorized Colab-origin browser connection, then exposes the session's notebook and runtime tools to your MCP client over stdio.
 - **[ComfyUI MCP Server](https://heyclau.de/entry/mcp/comfyui-mcp-server)** - Source-install MCP server for controlling a local ComfyUI instance so Claude can generate, view, regenerate, manage, and publish image, audio, and video assets through workflow-backed tools.
-- **[ComplyHat MCP Server for Claude](https://heyclau.de/entry/mcp/complyhat-mcp-server)** - ComplyHat remote MCP server that turns AI agents into compliance documenters for SR 26-2, EU AI Act, NIST AI RMF, and ISO/IEC 42001 with OAuth and audit-ready DOCX output.
 - **[ConfigCat MCP Server for Claude](https://heyclau.de/entry/mcp/configcat-mcp-server)** - Manage ConfigCat feature flags from Claude — create, update, and delete flags and targeting rules, manage environments, find and clean up stale flags, and audit change history — with the official ConfigCat MCP server and its 52 tools for the full ConfigCat Management API.
 - **[Confluent MCP Server for Claude](https://heyclau.de/entry/mcp/confluent-mcp-server)** - Connect Claude to Confluent Cloud and Apache Kafka — manage topics, produce and consume messages, run Flink SQL, and operate Schema Registry and connectors — with Confluent's official MCP server.
 - **[Contentful MCP Server for Claude](https://heyclau.de/entry/mcp/contentful-mcp-server)** - Create, update, publish, and manage content in Contentful from Claude — entries, assets, content types, locales, spaces, environments, and AI actions — with the official Contentful Management API MCP server supporting semantic search and vector-based content discovery.
@@ -403,7 +401,6 @@ packages use checksums and package trust metadata after review.
 - **[Couchbase MCP Server](https://heyclau.de/entry/mcp/couchbase-mcp-server)** - An MCP server from the official Couchbase-Ecosystem org that lets LLMs interact directly with Couchbase clusters — running SQL++/N1QL queries, performing document CRUD, discovering schema and data models, and analyzing query performance, with a read-only mode enabled by default.
 - **[Courier MCP Server for Claude](https://heyclau.de/entry/mcp/courier-mcp-server)** - Manage Courier notifications from Claude — send messages and templates, manage user profiles and preferences, configure notification routing, handle automations and journeys, and manage subscriber lists — with the official Courier remote MCP server.
 - **[Court Rules](https://heyclau.de/entry/mcp/court-rules)** - Remote MCP server for U.S. federal court rules, local rules, judge standing orders, court holidays, and filing deadline checks, with every rule cited back to the court's own source document.
-- **[Cupertino MCP Server](https://heyclau.de/entry/mcp/cupertino-mcp-server)** - Local Apple documentation CLI and MCP server that gives Claude searchable offline access to Apple Developer Documentation, Swift Evolution proposals, Human Interface Guidelines, sample code, Swift.org pages, the Swift Book, and Swift package metadata.
 - **[Curio MCP Server for Claude](https://heyclau.de/entry/mcp/curio-mcp-server)** - Curio is a design-style library for AI: hundreds of real design styles — movements, brands, and cultural traditions — packaged as token-complete, machine-readable specs.
 - **[Customer.io MCP Server for Claude](https://heyclau.de/entry/mcp/customerio-mcp-server)** - Manage Customer.io from Claude — create segments, inspect customer profiles, send broadcasts and campaigns, work with journeys, and access the full Journeys UI and CDP Data Pipelines APIs — with the official Customer.io remote MCP server.
 - **[CutVoke MCP Server](https://heyclau.de/entry/mcp/cutvoke-mcp-server)** - Local, open-source video editor with a stdio MCP server, so Claude can cut, caption and export on a real timeline you can also edit by hand.
@@ -451,7 +448,6 @@ packages use checksums and package trust metadata after review.
 - **[ElevenLabs MCP Server](https://heyclau.de/entry/mcp/elevenlabs-mcp-server)** - Official ElevenLabs MCP server for generating speech, designing voices, cloning voices, transcribing audio, creating sound effects, and working with conversational audio agents through the ElevenLabs API.
 - **[Embarko](https://heyclau.de/entry/mcp/embarko)** - Remote MCP server for Embarko, a hosting workspace for apps built with AI. An agent can deploy files to a live embarko.app URL, read status, logs and analytics, set environment variables and domains, roll back, rename or delete apps.
 - **[Engram MCP Server](https://heyclau.de/entry/mcp/engram-mcp-server)** - Local-first persistent memory MCP server for AI coding agents, backed by a single Go binary, SQLite, FTS5 search, CLI, HTTP API, and TUI.
-- **[ENScan_GO MCP Server](https://heyclau.de/entry/mcp/enscan-go-mcp-server)** - Go-based enterprise-information gathering MCP server for authorized security research, exposing local SSE tools for company search, ICP records, apps, Weibo, WeChat public accounts, mini programs, recruiting data, copyright records, suppliers, investments, branches, and paginated data-source queries.
 - **[Equibles MCP Server](https://heyclau.de/entry/mcp/equibles-mcp-server)** - Hosted MCP server that lets Claude query source-linked US company data: SEC filings, as-reported fundamentals, earnings-call transcripts, 13F holdings, and insider trades.
 - **[Exa MCP Server](https://heyclau.de/entry/mcp/exa-mcp-server)** - Web search and web fetch MCP server that connects AI assistants to Exa's hosted search, crawling, code search, and research capabilities.
 - **[Excalidraw Canvas MCP Server](https://heyclau.de/entry/mcp/excalidraw-canvas-mcp-server)** - MCP server and live Excalidraw canvas toolkit that lets Claude create, inspect, update, export, snapshot, and iteratively refine diagrams.
@@ -725,7 +721,6 @@ packages use checksums and package trust metadata after review.
 - **[Slack MCP Server for Claude](https://heyclau.de/entry/mcp/slack-mcp-server)** - Official Slack remote MCP server that connects Claude and other MCP clients to Slack search, messages, channels, threads, canvases, reactions, users, and workspace context through OAuth-backed Streamable HTTP.
 - **[Snowflake MCP Server for Claude](https://heyclau.de/entry/mcp/snowflake-mcp-server)** - Snowflake-managed MCP server for connecting Claude and other MCP clients to Cortex Analyst, Cortex Search, Cortex Agents, SQL execution, UDFs, stored procedures, and governed warehouse data.
 - **[Snyk MCP Server for Claude](https://heyclau.de/entry/mcp/snyk-mcp-server)** - Official Snyk Studio MCP Server for connecting Claude Code, Codex CLI, Cursor, Gemini CLI, and other local MCP clients to Snyk Code, Open Source, IaC, container, SBOM, AI-BOM, package-health, authentication, and secure-at-inception workflows.
-- **[SocialMediaScraper Local MCP Planner](https://heyclau.de/entry/mcp/socialmediascraper-local-mcp-planner)** - MIT stdio MCP adapter for searching a dated 197-operation social-data catalog, inspecting schemas and previewing unsent requests; the provided profile disables paid execution.
 - **[Socket MCP Server for Claude](https://heyclau.de/entry/mcp/socket-mcp-server)** - Security analysis and vulnerability scanning for dependencies
 - **[Softeria Microsoft 365 Graph MCP Server](https://heyclau.de/entry/mcp/softeria-ms-365-graph-mcp-server)** - Microsoft 365 Graph API MCP server for personal and organization accounts, with OAuth, read-only mode, scope allowlists, presets, multi-account support, and Streamable HTTP deployment.
 - **[Solana MCP Server](https://heyclau.de/entry/mcp/solana-mcp-server)** - Solana Agent Kit MCP server that lets Claude use a configured Solana wallet and RPC endpoint for on-chain actions such as wallet balance checks, asset lookup, token deployment, transfers, NFT minting, token trades, domain resolution, TPS checks, and test-fund requests.
@@ -779,6 +774,7 @@ packages use checksums and package trust metadata after review.
 - **[Vexa MCP Server](https://heyclau.de/entry/mcp/vexa-mcp-server)** - MCP server for Vexa meeting bots, real-time transcripts, recordings, meeting chat, bot speech, calendar workflows, webhooks, and self-hosted meeting APIs.
 - **[Vibe Check MCP](https://heyclau.de/entry/mcp/vibe-check-mcp)** - Maintenance-mode MCP server that adds metacognitive oversight tools for challenging an agent's plan, recording recurring mistakes, and applying session rules before complex or high-risk work continues.
 - **[Vibe Prospecting](https://heyclau.de/entry/mcp/vibe-prospecting)** - Power your chat with live B2B data to create lead lists, research companies, enrich contacts, personalize outreach, and inspect business signals, technology stacks, events, and website changes.
+- **[Vulnerability Exposure MCP Server for Claude](https://heyclau.de/entry/mcp/vulnerability-exposure-mcp)** - Check public IPs, domains, CVE IDs, software versions, lockfiles and SBOMs for confirmed vulnerabilities and exposure from Claude, using NVD, CISA KEV, FIRST EPSS, OSV.dev and Shodan. A CVE only counts as affecting a version when NVD's version ranges or the distro's backport data confirm it.
 - **[WA MCP](https://heyclau.de/entry/mcp/wa-mcp)** - Search messages and voice note transcripts from a linked WhatsApp account through a local bridge.
 - **[Weights & Biases MCP Server for Claude](https://heyclau.de/entry/mcp/wandb-mcp-server)** - Connect Claude to Weights & Biases — query runs, metrics, and experiments, analyze Weave traces, inspect registries and artifacts, and create reports — with the official W&B MCP server.
 - **[Wassette MCP Server](https://heyclau.de/entry/mcp/wassette-mcp-server)** - Microsoft-maintained MCP server and security-oriented WebAssembly component runtime for loading sandboxed tools, managing component permissions, and exposing Wasm component tools to Claude through MCP.
@@ -807,12 +803,11 @@ packages use checksums and package trust metadata after review.
 
 Get a free API key on https://app.zyntra.app/
 
-## 🧰 Tools (212)
+## 🧰 Tools (211)
 
 - **[Activepieces](https://heyclau.de/entry/tools/activepieces)** - Open-source, self-hostable workflow automation platform with AI workflows, TypeScript pieces, human-in-the-loop steps, and a built-in MCP server.
 - **[AG2 Agent Framework](https://heyclau.de/entry/tools/ag2-agent-framework)** - Open-source Python AgentOS and multi-agent framework, evolved from AutoGen, for building conversable agents, group chats, swarms, human-in-the-loop workflows, tool use, RAG, code execution, and provider-backed agent systems.
 - **[AgentBridge](https://heyclau.de/entry/tools/agent-bridge)** - Local bidirectional bridge that keeps Claude Code and Codex live as peers in one working session, with mid-turn injection, task splits, and optional quota-window handoff.
-- **[Agent Island](https://heyclau.de/entry/tools/agent-island)** - Open-source status companion for Claude Code and Codex with live local session state, your-turn alerts, usage views, and native macOS and Windows applications.
 - **[Agenta](https://heyclau.de/entry/tools/agenta)** - Open-source LLMOps platform for prompt management, prompt versioning, evaluation, and observability across LLM applications.
 - **[AgentOps](https://heyclau.de/entry/tools/agentops)** - Open-source observability platform and SDK for tracing, debugging, replaying, and cost-monitoring AI agent and LLM application runs.
 - **[AgentScope](https://heyclau.de/entry/tools/agentscope)** - Apache-2.0 Python framework for building visible, controllable, production AI agents and multi-agent services with event streaming, permission controls, workspaces, sandbox backends, middleware, MCP support, Mem0 memory, agent teams, and multi-tenant multi-session serving.
@@ -1331,7 +1326,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Bootstrap CLAUDE.md with /init in Claude Code](https://heyclau.de/entry/commands/claudemd-builder)** - Use the built-in /init command to generate a project CLAUDE.md from your codebase, then refine it by hand. Covers /memory, file locations, @path imports, and .claude/rules/.
 - **[/deploy-readiness - Cloudflare Deploy Readiness Command for Claude Code](https://heyclau.de/entry/commands/cloudflare-deploy-readiness)** - Slash command that runs a pre-deploy readiness check for a Cloudflare Workers project before you ship.
 - **[Inspect Claude Code Context Usage with /context](https://heyclau.de/entry/commands/context-analyzer)** - Use the built-in /context command to inspect Claude Code's context-window usage, plus a custom .claude/commands recipe for repeatable codebase-context analysis before refactors.
-- **[/cursor-rules - Cursor Rules Generator for Claude Code](https://heyclau.de/entry/commands/cursor-rules)** - Generate .cursorrules files for AI-native development with project-specific patterns, coding standards, and intelligent context awareness
+- **[/cursor-rules - Cursor Rules Generator for Claude Code](https://heyclau.de/entry/commands/cursor-rules)** - Generate Cursor project rules (.cursor/rules/\*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness
 - **[/debug - Debugging Assistant Command for Claude Code](https://heyclau.de/entry/commands/debug)** - Advanced debugging assistant with root cause analysis, step-by-step troubleshooting, and automated fix suggestions
 - **[/dependency-risk-review - Dependency Risk Review Command for Claude Code](https://heyclau.de/entry/commands/dependency-risk-review)** - Slash command that reviews the supply-chain risk of a project's dependencies using OpenSSF Scorecard health signals rather than CVE counts.
 - **[/docs - Documentation Drafting Custom Command](https://heyclau.de/entry/commands/docs)** - User-created Claude Code custom slash command recipe for drafting project documentation from source files, existing docs, and repository conventions.
@@ -1368,7 +1363,7 @@ Get a free API key on https://app.zyntra.app/
 - **[/yolo - Pull Request Merge Risk Command for Claude Code](https://heyclau.de/entry/commands/yolo)** - Slash command that reads the current branch's diff and answers YOLO or NO YOLO, with risk by area and likely bug types pinned to file and line.
 - **[/zod-audit - Zod Auditor Command for Claude Code](https://heyclau.de/entry/commands/zod-audit)** - Production codebase auditor specialized in Zod schema validation coverage, security vulnerability detection, and dead code elimination
 
-## 🪝 Hooks (91)
+## 🪝 Hooks (92)
 
 - **[Accessibility Checker - Claude Code Hooks](https://heyclau.de/entry/hooks/accessibility-checker)** - Automated accessibility testing and compliance checking for web applications following WCAG 2.1 and WCAG 2.2 guidelines. This hook automatically runs accessibility scans on HTML files after they are written or edited, using axe-core for comprehensive WCAG compliance testing.
 - **[API Doc Generator](https://heyclau.de/entry/hooks/api-endpoint-documentation-generator)** - PostToolUse hook that extracts JSDoc and pydoc comments from modified API endpoint files and generates OpenAPI 3.1.0-compatible YAML documentation on every save.
@@ -1389,7 +1384,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Dead Code Eliminator - Hooks](https://heyclau.de/entry/hooks/dead-code-eliminator)** - A Claude Code SessionEnd hook that scans a project for dead code and writes a report to .claude/reports. It runs available tools per language: ESLint and Knip for JS/TS, autoflake or pylint for Python, Knip for unused npm dependencies, ripgrep for unreferenced src files, and jq to flag zero-coverage files.
 - **[Dependency Security Audit](https://heyclau.de/entry/hooks/dependency-security-audit-on-stop)** - A Stop hook that runs npm audit, pip-audit, safety, or bundler-audit automatically at the end of every Claude Code session, detecting CVEs and outdated packages across Node.js, Python, and Ruby projects.
 - **[Dependency Update Checker - Hooks](https://heyclau.de/entry/hooks/dependency-update-checker)** - Automatically checks for outdated dependencies and suggests updates with security analysis. This PostToolUse hook triggers when dependency manifest files (package.json, requirements.txt, Gemfile, go.mod, Cargo.toml, pyproject.toml) are modified, providing real-time dependency health monitoring.
-- **[Discord Activity Notifier - Hooks](https://heyclau.de/entry/hooks/discord-activity-notifier)** - Sends development activity updates to Discord channel for team collaboration. This Notification hook automatically sends rich embed messages to Discord webhooks when Claude Code activities occur, providing real-time team visibility into development workflows.
+- **[Discord Activity Notifier - Hooks](https://heyclau.de/entry/hooks/discord-activity-notifier)** - Sends development activity updates to Discord channel for team collaboration. This PostToolUse hook automatically sends rich embed messages to Discord webhooks when Claude Code activities occur, providing real-time team visibility into development workflows.
 - **[Docker Container Auto Rebuild - Hooks](https://heyclau.de/entry/hooks/docker-container-auto-rebuild)** - A PostToolUse hook that watches for edits to Docker-related files (Dockerfile, docker-compose, .dockerfile, .dockerignore).
 - **[Docker Image Security Scanner - Hooks](https://heyclau.de/entry/hooks/docker-image-security-scanner)** - Comprehensive Docker image vulnerability scanning with layer analysis, base image recommendations, and security best practices enforcement. This PostToolUse hook automatically scans Docker images for vulnerabilities when Dockerfiles are modified, providing real-time security validation during development.
 - **[Doc Auto Generator](https://heyclau.de/entry/hooks/documentation-auto-generator-on-stop)** - Automatically generates or updates project documentation when session ends.
@@ -1409,6 +1404,7 @@ Get a free API key on https://app.zyntra.app/
 - **[GraphQL Schema Validator - Hooks](https://heyclau.de/entry/hooks/graphql-schema-validator)** - Validates GraphQL schema files and checks for breaking changes when modified.
 - **[Hadolint Dockerfile Diagnostics Hook for Claude Code](https://heyclau.de/entry/hooks/hadolint-dockerfile-diagnostics-hook)** - Read-only Claude Code PostToolUse hook that runs Hadolint diagnostics after Claude writes or edits Dockerfile-like files, surfacing Dockerfile best practice, inline shell, trusted registry, label, and configuration findings without rewriting files.
 - **[hushhook - Claude Code Hook](https://heyclau.de/entry/hooks/hushhook)** - Local PreToolUse and PostToolUse hooks that mask secrets in tool output, block reads of sensitive files, stop big dumps and catch risky commands before they reach the conversation.
+- **[hushout - Claude Code Hook](https://heyclau.de/entry/hooks/hushout)** - Local hooks that redact recognised secrets from successful tool output before Claude sees them, block prompts that contain secrets or attach files like @.env, and ask before redaction markers are written back to files.
 - **[I18n Translation Validator - Hooks](https://heyclau.de/entry/hooks/i18n-translation-validator)** - Validates translation files for missing keys and ensures consistency across different language files.
 - **[Jest Snapshot Auto Updater - Hooks](https://heyclau.de/entry/hooks/jest-snapshot-auto-updater)** - Automatically updates Jest snapshots when component files are modified significantly.
 - **[JSON Schema Validator - Hooks](https://heyclau.de/entry/hooks/json-schema-validator)** - Validates JSON files against their schemas when modified to ensure data integrity.
@@ -1627,7 +1623,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Accessibility First Statusline - Claude Code Statuslines](https://heyclau.de/entry/statuslines/accessibility-first-statusline)** - WCAG-compliant accessible statusline with screen reader announcements, high-contrast colors, semantic labels, keyboard hints, and reduced motion support.
 - **[AI Model Performance Dashboard - Statuslines](https://heyclau.de/entry/statuslines/ai-model-performance-dashboard)** - Multi-provider AI performance dashboard with context occupancy tracking, truncation warnings, TTFT latency, tokens/min rate, and model comparison metrics.
 - **[API Latency Breakdown - Statuslines](https://heyclau.de/entry/statuslines/api-latency-breakdown)** - A Claude Code statusline that reads the session JSON on stdin and splits total_duration_ms into API processing time versus network/waiting time (total minus API).
-- **[Block Timer Tracker - Statuslines](https://heyclau.de/entry/statuslines/block-timer-tracker)** - Claude 5-hour conversation block tracker with visual countdown, expiration warnings, and color-coded indicators to prevent unexpected session terminations.
+- **[Block Timer Tracker - Statuslines](https://heyclau.de/entry/statuslines/block-timer-tracker)** - Claude Code statusline for the 5-hour usage window: a progress bar of how much of the limit is used and a countdown to the reset, read from the rate_limits fields Claude Code sends.
 - **[Burn Rate Monitor - Statuslines](https://heyclau.de/entry/statuslines/burn-rate-monitor)** - Real-time burn rate monitor showing cost per minute, tokens per minute, and projected daily spend to prevent budget overruns during Claude Code sessions.
 - **[Cache Efficiency Monitor - Statuslines](https://heyclau.de/entry/statuslines/cache-efficiency-monitor)** - A Claude Code statusline that reads prompt-cache token metrics from session JSON and renders a color-coded hit-rate bar with an estimated token-savings readout.
 - **[Catppuccin Mocha Theme - Statuslines](https://heyclau.de/entry/statuslines/catppuccin-mocha-theme)** - Soothing Catppuccin Mocha theme statusline with 26 pastel colors, Powerline separators, and modular segments for Git, model info, and token tracking.
@@ -1646,8 +1642,8 @@ Get a free API key on https://app.zyntra.app/
 - **[Istanbul Coverage Delta Statusline](https://heyclau.de/entry/statuslines/istanbul-coverage-delta-statusline)** - Claude Code statusline that reads Istanbul JSON summary output and compares current line coverage with a local baseline percentage.
 - **[kubectl Deployment Context Statusline](https://heyclau.de/entry/statuslines/kubectl-deployment-context-statusline)** - Claude Code statusline that shows the active kubectl context and namespace with a deployment-environment risk label.
 - **[Lines Per Minute Tracker - Statuslines](https://heyclau.de/entry/statuslines/lines-per-minute-tracker)** - Real-time coding velocity monitor tracking lines added/removed per minute with productivity scoring and daily output projection for Claude Code sessions.
-- **[MCP Auth Surface Statusline](https://heyclau.de/entry/statuslines/mcp-auth-surface-statusline)** - Claude Code statusline that summarizes MCP server count, remote endpoint count, and credential-surface hints without printing tokens, secrets, local paths, or full endpoint URLs.
-- **[MCP Server Status Monitor - Statuslines](https://heyclau.de/entry/statuslines/mcp-server-status-monitor)** - Real-time MCP server monitoring statusline showing connected servers, active tools, and performance metrics for Claude Code MCP integration
+- **[MCP Auth Surface Statusline](https://heyclau.de/entry/statuslines/mcp-auth-surface-statusline)** - Claude Code statusline that summarizes the project's .mcp.json: server count, remote endpoint count, and credential-surface hints, without printing tokens, secrets, local paths, or full endpoint URLs.
+- **[MCP Server Config Monitor - Statuslines](https://heyclau.de/entry/statuslines/mcp-server-status-monitor)** - Claude Code statusline that shows the MCP servers configured for the current project and user: how many, how many are remote, and their names, read from .mcp.json and ~/.claude.json.
 - **[Minimal Powerline - Statuslines](https://heyclau.de/entry/statuslines/minimal-powerline)** - Clean, performance-optimized statusline with Powerline glyphs showing model, directory, and token count
 - **[Model Provider Statusline](https://heyclau.de/entry/statuslines/model-provider-statusline)** - Claude Code statusline that prints the current model label, provider label, and optional routing hint from local statusline input.
 - **[Model Switch History Tracker - Statuslines](https://heyclau.de/entry/statuslines/model-switch-history-tracker)** - Claude Code statusline that detects model switches between Opus, Sonnet, and Haiku — shows current tier, total session switch count, and the last few model transitions inline.
