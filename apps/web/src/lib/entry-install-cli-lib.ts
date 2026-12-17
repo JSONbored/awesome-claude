@@ -11,15 +11,27 @@
 import { installPlanClients } from "@heyclaude/registry/presentation";
 
 import { entryRef, type EntryIdentity } from "@/lib/entry-identity";
-import { STACK_CLIENTS, stackPath, type StackClient } from "@/lib/stack-lib";
+import {
+  STACK_CLIENTS,
+  STACK_LIMIT,
+  splitStackByClient,
+  stackInstallCommand,
+  stackPath,
+  type StackClient,
+} from "@/lib/stack-lib";
 
 export type EntryInstallCli = {
   /** Clients the command supports for this entry, in display order. */
   clients: { id: StackClient; label: string }[];
   /** The command for each supported client. It prints the plan and writes nothing. */
   commands: Record<string, string>;
-  /** A stack link that holds only this entry, as a starting point. */
+  /** A stack link that holds this entry, or a collection's entries. */
   stackHref: string;
+  /**
+   * Set for a collection: how many of its entries exist, and how many the
+   * command installs for each client. The rest keep their own steps.
+   */
+  collection?: { total: number; installable: Record<string, number> };
 };
 
 /** The install command for an entry, or null when no client can install it. */
@@ -38,4 +50,55 @@ export function entryInstallCli(
     commands[client.id] = `npx -y @heyclaude/mcp install ${entryRef(entry)}${flag} --write`;
   }
   return { clients, commands, stackHref: stackPath([entry]) };
+}
+
+const SAFE_PART = /^[a-z0-9][a-z0-9-]*$/;
+
+/** A collection's entries as identities, in order, without duplicates. */
+function collectionItems(entry: Record<string, unknown>): EntryIdentity[] {
+  const items = Array.isArray(entry.items) ? entry.items : [];
+  const seen = new Set<string>();
+  const result: EntryIdentity[] = [];
+  for (const item of items) {
+    const category = String((item as { category?: unknown })?.category ?? "");
+    const slug = String((item as { slug?: unknown })?.slug ?? "");
+    if (!SAFE_PART.test(category) || !SAFE_PART.test(slug)) continue;
+    const key = `${category}/${slug}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ category, slug });
+  }
+  return result.slice(0, STACK_LIMIT);
+}
+
+/**
+ * One command that installs a collection's entries, or null when the entry is
+ * not a collection or none of its entries installs by command. Which entries a
+ * client can install follows from their categories, as on the stack page.
+ */
+export function collectionInstallCli(
+  entry: EntryIdentity & Record<string, unknown>,
+): EntryInstallCli | null {
+  if (entry.category !== "collections") return null;
+  const items = collectionItems(entry);
+  if (!items.length) return null;
+  const commands: Record<string, string> = {};
+  const installable: Record<string, number> = {};
+  for (const client of STACK_CLIENTS) {
+    const command = stackInstallCommand(items, client.id);
+    if (!command) continue;
+    commands[client.id] = command;
+    installable[client.id] = splitStackByClient(items, client.id).installable.length;
+  }
+  const clients = STACK_CLIENTS.filter((client) => commands[client.id]).map((client) => ({
+    id: client.id,
+    label: client.label,
+  }));
+  if (!clients.length) return null;
+  return {
+    clients,
+    commands,
+    stackHref: stackPath(items, String(entry.title ?? "")),
+    collection: { total: items.length, installable },
+  };
 }
