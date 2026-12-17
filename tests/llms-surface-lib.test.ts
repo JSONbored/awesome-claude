@@ -6543,3 +6543,55 @@ describe("llms-surface-lib robotsIndex opt-out (#5471)", () => {
     expect(output).not.toContain("hidden-skill");
   });
 });
+
+describe("llms-surface-lib compact index and category files", () => {
+  const entries = [
+    fixtureEntry("agents", "one"),
+    fixtureEntry("agents", "two"),
+    fixtureEntry("mcp", "docs"),
+    fixtureEntry("rules", "hidden", { robotsIndex: false }),
+  ];
+  const context = { categories: FIXTURE_CATEGORIES, entries };
+
+  it("links one file per category with its count and lists no entry", async () => {
+    const { buildLlmsIndexTxt } =
+      await import("../apps/web/src/lib/llms-surface-lib");
+    const output = buildLlmsIndexTxt("https://heyclau.de", context);
+    expect(output).toContain(
+      "- [Agents](https://heyclau.de/llms/agents.txt): 2 entries",
+    );
+    expect(output).toContain(
+      "- [Mcp](https://heyclau.de/llms/mcp.txt): 1 entry,",
+    );
+    expect(output).not.toContain("/llms/rules.txt");
+    expect(output).not.toContain("/entry/agents/one");
+    expect(output).toContain("https://heyclau.de/{category}/{slug}/llms.txt");
+    expect(output).toContain(
+      "npx -y @heyclaude/mcp install {category}/{slug} --write",
+    );
+    expect(output).toContain("[Full corpus](https://heyclau.de/llms-full.txt)");
+  });
+
+  it("builds the link list of one category and nothing for an empty or unknown one", async () => {
+    const { buildLlmsCategoryTxt } =
+      await import("../apps/web/src/lib/llms-surface-lib");
+    const agents = buildLlmsCategoryTxt(
+      "https://heyclau.de",
+      context,
+      "agents",
+    );
+    expect(agents).toContain(
+      "[agents one](https://heyclau.de/entry/agents/one)",
+    );
+    expect(agents).toContain(
+      "[agents two](https://heyclau.de/entry/agents/two)",
+    );
+    expect(agents).not.toContain("/entry/mcp/docs");
+    expect(
+      buildLlmsCategoryTxt("https://heyclau.de", context, "rules"),
+    ).toBeNull();
+    expect(
+      buildLlmsCategoryTxt("https://heyclau.de", context, "nope"),
+    ).toBeNull();
+  });
+});

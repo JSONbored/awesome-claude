@@ -305,8 +305,8 @@ export const Route = createFileRoute("/entry/$category/$slug")({
         {
           rel: "alternate",
           type: "text/plain",
-          href: absoluteUrl(`/api/registry/entries/${params.category}/${params.slug}/llms`),
-          title: "Citation facts (plain text)",
+          href: absoluteUrl(`/${params.category}/${params.slug}/llms.txt`),
+          title: "This entry as plain text",
         },
       ],
       scripts: [
@@ -737,7 +737,7 @@ function Dossier() {
               title={entry.title}
               description={entry.description}
               ogUrl={`/og/${entry.category}/${entry.slug}`}
-              llmsUrl={`/api/registry/entries/${entry.category}/${entry.slug}/llms`}
+              llmsUrl={`/${entry.category}/${entry.slug}/llms.txt`}
               analyticsEntry={{ category: entry.category, slug: entry.slug }}
             />
           </div>
@@ -994,7 +994,7 @@ function Dossier() {
               Source-backed facts for citing this resource, derived directly from the registry —
               also available as{" "}
               <a
-                href={`/api/registry/entries/${entry.category}/${entry.slug}/llms`}
+                href={`/${entry.category}/${entry.slug}/llms.txt`}
                 onClick={() =>
                   trackEvent(
                     entryDetailCitationPlainTextAnalyticsEvent(),

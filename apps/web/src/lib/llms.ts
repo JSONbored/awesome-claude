@@ -14,7 +14,9 @@ import { ifNoneMatchMatches } from "@/lib/http-cache";
 import { applySecurityHeaders } from "@/lib/security-headers";
 import { buildEntryCitationFacts } from "@heyclaude/registry";
 import {
+  buildLlmsCategoryTxt as buildLlmsCategoryTxtFromContext,
   buildLlmsFullTxt as buildLlmsFullTxtFromContext,
+  buildLlmsIndexTxt as buildLlmsIndexTxtFromContext,
   buildLlmsTxt as buildLlmsTxtFromContext,
   originOf,
 } from "@/lib/llms-surface-lib";
@@ -26,6 +28,21 @@ export function buildLlmsTxt(origin: string): string {
     categories: CATEGORIES,
     entries: ENTRIES,
   });
+}
+
+export function buildLlmsIndexTxt(origin: string): string {
+  return buildLlmsIndexTxtFromContext(origin, {
+    categories: CATEGORIES,
+    entries: ENTRIES,
+  });
+}
+
+export function buildLlmsCategoryTxt(origin: string, categoryId: string): string | null {
+  return buildLlmsCategoryTxtFromContext(
+    origin,
+    { categories: CATEGORIES, entries: ENTRIES },
+    categoryId,
+  );
 }
 
 export function buildLlmsFullTxt(origin: string): string {
