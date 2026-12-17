@@ -1,0 +1,104 @@
+---
+title: Trawler MCP Server for Claude
+slug: trawler-mcp-server
+category: mcp
+description: >-
+  Hosted remote Streamable HTTP MCP server for searching and reading 14 live social, developer, and
+  research feeds (Reddit, X, HN, GitHub, arXiv, Bluesky, Stack Exchange, and more) plus focused URL fetch.
+cardDescription: "Give Claude live search, focused thread reading, and URL-to-Markdown across 14 social and dev platforms over one HTTP MCP connection."
+seoTitle: "Trawler MCP Server for Claude: Reddit, X, HN, GitHub & arXiv Feeds"
+seoDescription: "Connect Claude Code, OpenCode, or Cursor to Trawler (trawler-api.pages.dev) for live search, semantic comment filtering, and focused URL reading across 14 social and developer platforms. Remote HTTP MCP, no local install."
+author: Trawler
+authorProfileUrl: "https://trawler-api.pages.dev"
+submittedBy: tr1v1a
+submittedByUrl: "https://github.com/tr1v1a"
+dateAdded: "2026-12-17"
+documentationUrl: "https://github.com/tr1v1a/trawler-mcp"
+websiteUrl: "https://trawler-api.pages.dev"
+retrievalSources:
+  - "https://trawler-api.pages.dev"
+  - "https://trawler-api.pages.dev/.well-known/mcp.json"
+  - "https://trawler-api.pages.dev/openapi.json"
+  - "https://trawler-api.pages.dev/llms.txt"
+  - "https://github.com/tr1v1a/trawler-mcp"
+installable: true
+installCommand: "claude mcp add --transport http trawler https://trawler-api.pages.dev/mcp --header \"x-api-key: ${TRAWLER_API_KEY}\""
+usageSnippet: >-
+  Ask Claude to search Reddit, Hacker News, X, and arXiv for benchmarks on a new model, pull a
+  Reddit thread filtered to VRAM numbers with focus, or fetch a linked blog post as focused Markdown.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "trawler": {
+        "type": "http",
+        "url": "https://trawler-api.pages.dev/mcp",
+        "headers": {
+          "x-api-key": "${TRAWLER_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "trawler": {
+        "type": "http",
+        "url": "https://trawler-api.pages.dev/mcp",
+        "headers": {
+          "x-api-key": "${TRAWLER_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "A free Trawler API key from https://trawler-api.pages.dev (2,500 cached reads/day, no card required; pay-as-you-go USD balance from $5 after that)."
+  - "An MCP client supporting remote Streamable HTTP servers with custom headers (Claude Code, OpenCode, Cursor, Windsurf)."
+safetyNotes:
+  - "Read-only: all 8 tools only fetch public data and never post, write, or modify accounts."
+  - "No local npx or pip install required; connects strictly over HTTPS."
+privacyNotes:
+  - "Requests and your x-api-key header are sent to https://trawler-api.pages.dev/mcp."
+  - "Returned posts and comments are public third-party content. Do not commit API keys into git."
+tags:
+  - trawler
+  - social-media
+  - reddit
+  - hacker-news
+  - arxiv
+  - research
+keywords:
+  - trawler mcp server
+  - reddit mcp
+  - hacker news mcp
+  - arxiv mcp
+  - remote mcp server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **Trawler MCP Server** is a hosted Streamable HTTP MCP server at `https://trawler-api.pages.dev/mcp`. It gives Claude read-only access to 14 live social, developer, and research platforms through one token-compact schema with no local install required.
+
+## What it does (8 read-only tools)
+
+- **`trawler_search`**: Search across Reddit, X, Hacker News, Bluesky, GitHub, Stack Exchange, Lemmy, Mastodon, DEV, Lobsters, arXiv, Hugging Face, npm, and Wikipedia, with optional `rerank: true`, `focus`, `max_tokens`, and `format: "compact" | "md" | "full"`.
+- **`trawler_thread`**: Read a full Reddit or HN thread and top comments, with optional `focus` + `max_tokens` so Claude only receives relevant comments instead of full comment noise.
+- **`trawler_fetch`**: Fetch any linked blog post, docs page, or GitHub README as clean Markdown with semantic `focus` section scoring.
+- **`trawler_batch`**: Fan out up to 10 feed/search queries in one call, merged and deduplicated.
+- **`trawler_feed`**, **`trawler_trends`**, **`trawler_item`**, **`trawler_usage`**: Community feeds, rising topics, single-item lookups, and live usage/balance visibility.
+
+## Connect
+
+Claude Code:
+
+```bash
+export TRAWLER_API_KEY="tr_..."
+claude mcp add --transport http trawler https://trawler-api.pages.dev/mcp --header "x-api-key: ${TRAWLER_API_KEY}"
+```
+
+## Limits
+
+Public data only. Free tier includes 2,500 cached reads/day and 20 novel fetches/day with no credit card; pay-as-you-go USD balance starts at $5 ($0.12/1k cached, $0.60/1k fresh, $0 for 304 Not Modified). Submitted by the Trawler maintainer.
