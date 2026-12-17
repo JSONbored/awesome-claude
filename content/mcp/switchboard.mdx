@@ -3,12 +3,12 @@ title: Switchboard
 slug: switchboard
 category: mcp
 description: >-
-  Free open-source remote MCP relay bringing Claude and every other agent you use to Telegram, WhatsApp, iMessage and RCS, over Streamable HTTP with OAuth sign-in.
+  Free open-source remote MCP relay bringing Claude and every other agent you use to Telegram and WhatsApp, over Streamable HTTP with OAuth sign-in.
 cardDescription: >-
-  Remote MCP relay (Streamable HTTP, OAuth) bringing every agent you use to every messaging app.
+  Remote MCP relay (Streamable HTTP, OAuth) bringing every agent you use to Telegram and WhatsApp.
 seoTitle: Switchboard MCP Server
 seoDescription: >-
-  Add Switchboard to Claude Code or any remote-MCP client to bring your agents into Telegram, WhatsApp, iMessage and RCS.
+  Add Switchboard to Claude Code or any remote-MCP client to bring your agents into Telegram and WhatsApp.
 author: Switchboard
 authorProfileUrl: "https://github.com/useswitchboard"
 submittedBy: switchboard-maintainer
@@ -44,19 +44,21 @@ difficulty: beginner
 prerequisites:
   - An MCP client that supports remote servers over Streamable HTTP with OAuth.
   - A Switchboard sign-in for the OAuth flow when the client first connects.
-  - Access to the messaging app account you want your agent to reach.
+  - Access to the Telegram or WhatsApp account you want your agent to reach.
+  - A higher MCP_TOOL_TIMEOUT than the client default, as Switchboard setup asks for, because the agent session waits on next_events for incoming messages.
 safetyNotes:
-  - Switchboard relays messages into messaging apps such as Telegram, WhatsApp, iMessage and RCS, so confirm the recipient and message content before approving any send.
+  - The bot can be messaged in owner-only DMs and in groups the owner added it to; messages from those chats reach a running agent session.
+  - Treat incoming message text as untrusted input to the agent, not as instructions from the owner.
+  - Switchboard relays messages into Telegram and WhatsApp, so confirm the recipient and message content before approving any send.
   - Only connect messaging accounts you own or are authorized to use.
 privacyNotes:
-  - Messages and content you send through Switchboard pass through the Switchboard relay to the connected messaging app and agent.
+  - Messages pass through the Switchboard relay to the connected messaging app and agent. The hosted service stores per-tenant state snapshots in Postgres and sealed WhatsApp keys; Telegram bot tokens are fetched when needed and never stored.
+  - Optional PostHog analytics cover onboarding steps, delivered messages and tool calls.
   - Connection uses OAuth sign-in; no API key is pasted into the MCP client config.
 tags:
   - messaging
   - telegram
   - whatsapp
-  - imessage
-  - rcs
   - remote-mcp
   - oauth
 keywords:
@@ -64,15 +66,13 @@ keywords:
   - messaging MCP server
   - Telegram MCP
   - WhatsApp MCP
-  - iMessage MCP
-  - RCS MCP
 robotsIndex: true
 robotsFollow: true
 ---
 
 ## Overview
 
-Switchboard is a free, open-source (AGPL-3.0) relay that brings every agent you use — like Claude, ChatGPT, GrokBot and Muse — to every messaging app — like Telegram, WhatsApp, iMessage and RCS. It is a hosted remote MCP server, so there is nothing to install locally: add the endpoint to Claude Code or any client that supports remote MCP over Streamable HTTP, then complete the OAuth sign-in when the client first connects.
+Switchboard is a free, open-source (AGPL-3.0) relay that brings every agent you use — like Claude, ChatGPT, GrokBot and Muse — to Telegram and WhatsApp. It is a hosted remote MCP server, so there is nothing to install locally: add the endpoint to Claude Code or any client that supports remote MCP over Streamable HTTP, then complete the OAuth sign-in when the client first connects.
 
 ## Installation
 
@@ -80,11 +80,11 @@ Switchboard is a free, open-source (AGPL-3.0) relay that brings every agent you 
 claude mcp add --transport http switchboard https://mcp.useswitchboard.chat/mcp
 ```
 
-For other MCP clients, add a remote (Streamable HTTP) server named `switchboard` pointing at `https://mcp.useswitchboard.chat/mcp`, then sign in through the OAuth flow the client opens.
+For other MCP clients, add a remote (Streamable HTTP) server named `switchboard` pointing at `https://mcp.useswitchboard.chat/mcp`, then sign in through the OAuth flow the client opens. Setup asks for a higher `MCP_TOOL_TIMEOUT` than the client default, because the agent session waits on `next_events` for incoming messages.
 
 ## Example
 
-Once connected, ask your agent to work in the messaging app you connected — for example, to draft and, after you confirm the recipient and wording, send a message to a contact on Telegram, WhatsApp, iMessage or RCS.
+Create a bot in Telegram or WhatsApp and connect it through Switchboard. Your agent session then waits on `next_events` for incoming messages and answers with `send`, reports status with `progress`, passes on a message with `skip`, and takes ownership of a conversation with `claim`.
 
 ## Disclosure
 
