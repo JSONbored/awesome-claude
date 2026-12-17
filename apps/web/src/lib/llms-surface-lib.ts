@@ -92,6 +92,73 @@ export function buildLlmsTxt(origin: string, context: LlmsTxtContext): string {
   return lines.join("\n");
 }
 
+/**
+ * The compact /llms.txt: what the directory is, how an agent reads and
+ * installs from it, and one link per category. The full link list of a
+ * category lives in its own file, so this index stays small enough for a
+ * single fetch.
+ */
+export function buildLlmsIndexTxt(origin: string, context: LlmsTxtContext): string {
+  const lines: string[] = [];
+  lines.push("# HeyClaude registry");
+  lines.push("");
+  lines.push("> Curated directory for Claude Code, MCP servers, agents, skills, hooks, and rules.");
+  lines.push("");
+  lines.push(`Site: ${origin}`);
+  lines.push(`Feeds: ${origin}/feeds`);
+  lines.push("");
+  lines.push("## How to use this directory");
+  lines.push("");
+  lines.push(
+    `- Read one entry as plain text: ${origin}/{category}/{slug}/llms.txt (summary, install steps, safety and privacy notes, sources)`,
+  );
+  lines.push(`- Search: ${origin}/api/registry/search?q={query} (JSON)`);
+  lines.push(
+    "- Install an agent, command, rule or MCP server: `npx -y @heyclaude/mcp install {category}/{slug} --write` (add `--client codex|cursor|windsurf|gemini` for another coding agent)",
+  );
+  lines.push(`- Query it as an MCP server: ${origin}/api/mcp (streamable HTTP)`);
+  lines.push("");
+  lines.push("## Categories");
+  lines.push("");
+  const listableEntries = context.entries.filter((e) => e.robotsIndex !== false);
+  for (const c of context.categories) {
+    const count = listableEntries.filter((e) => e.category === c.id).length;
+    if (count === 0) continue;
+    lines.push(
+      `- [${c.label}](${origin}/llms/${c.id}.txt): ${count} ${count === 1 ? "entry" : "entries"}, each with a one-line description`,
+    );
+  }
+  lines.push("");
+  lines.push("## Optional");
+  lines.push("");
+  lines.push(
+    `- [Full corpus](${origin}/llms-full.txt): every entry with descriptions, metadata, and install/config snippets`,
+  );
+  lines.push(
+    `- [Trust methodology](${origin}/quality#methodology): source backing, safety/privacy notes, and package verification definitions`,
+  );
+  lines.push(`- [OpenAPI spec](${origin}/openapi.json): machine-readable REST API`);
+  lines.push(
+    `- [MCP server card](${origin}/.well-known/mcp/server-card.json): MCP tools and resources`,
+  );
+  lines.push("");
+  return lines.join("\n");
+}
+
+/** The link list of one category, or null when the category has no listed entry. */
+export function buildLlmsCategoryTxt(
+  origin: string,
+  context: LlmsTxtContext,
+  categoryId: string,
+): string | null {
+  const categories = context.categories.filter((c) => c.id === categoryId);
+  const hasEntries = context.entries.some(
+    (e) => e.category === categoryId && e.robotsIndex !== false,
+  );
+  if (!categories.length || !hasEntries) return null;
+  return buildLlmsTxt(origin, { categories, entries: context.entries });
+}
+
 export function buildLlmsFullTxt(origin: string, context: LlmsFullTxtContext): string {
   const rawEntriesByKey = new Map(
     context.registryEntries.map(
