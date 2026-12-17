@@ -1,0 +1,130 @@
+---
+title: ShipBastion Launch Audit MCP Server
+slug: shipbastion-launch-audit
+category: mcp
+description: >-
+  Free read-only Streamable HTTP and stdio MCP server with five pre-launch audit tools for web app
+  security headers, SPF/DKIM/DMARC email authentication, llms.txt AI search readiness, and
+  domain/USPTO trademark availability.
+cardDescription:
+  "Run pre-launch web security, SPF/DKIM/DMARC, llms.txt GEO, and brand availability audits from
+  Claude."
+seoTitle: "ShipBastion Launch Audit MCP Server: Web Security, DMARC and GEO"
+seoDescription:
+  "Connect Claude Code or Cursor to ShipBastion Launch Audit MCP (api.shipbastion.com/mcp) for
+  read-only web security header, SPF/DKIM/DMARC, llms.txt, and domain/trademark checks."
+author: ShipBastion
+authorProfileUrl: "https://github.com/zColdWater/mcp-launch-audit"
+submittedBy: zColdWater
+submittedByUrl: "https://github.com/zColdWater"
+dateAdded: "2026-12-17"
+repoUrl: "https://github.com/zColdWater/mcp-launch-audit"
+documentationUrl: "https://github.com/zColdWater/mcp-launch-audit#readme"
+websiteUrl: "https://shipbastion.com/llms.txt"
+disclosure: "First-party submission by the ShipBastion / OmniForge team."
+retrievalSources:
+  - "https://github.com/zColdWater/mcp-launch-audit"
+  - "https://api.shipbastion.com/.well-known/mcp/server-card.json"
+  - "https://shipbastion.com/llms.txt"
+  - "https://shipbastion.com/privacy"
+installable: true
+installCommand: "claude mcp add --transport http shipbastion https://api.shipbastion.com/mcp"
+usageSnippet: >-
+  Ask Claude to run a pre-launch security, SPF/DKIM/DMARC email authentication, and llms.txt
+  readiness audit on a domain you own, or check candidate brand and domain availability across top
+  TLDs and USPTO records.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "shipbastion": {
+        "type": "http",
+        "url": "https://api.shipbastion.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "shipbastion": {
+        "type": "http",
+        "url": "https://api.shipbastion.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers (such as Claude Code or Cursor), or
+    Node.js 18+ if running the MIT stdio server from source."
+  - "No API key or account is required for the five read-only MCP audit tools."
+safetyNotes:
+  - "Read-only diagnostics: all five tools inspect public HTTPS responses, authoritative DNS/RDAP
+    records, and public trademark metadata without modifying targets or executing active exploit
+    payloads."
+  - "Scan only domains and web applications that you own or are authorized to test."
+privacyNotes:
+  - "Remote HTTP tool calls send the target URL, domain, or candidate brand name to
+    api.shipbastion.com; diagnostic responses are cached briefly (~10 minutes) for rate-limit
+    protection and are not published or sold (shipbastion.com/privacy)."
+  - "Do not pass private internal URLs, credentials, or personal data in tool arguments."
+tags:
+  - security
+  - dmarc
+  - dns
+  - seo
+  - pre-launch
+  - audit
+keywords:
+  - shipbastion mcp server
+  - web security audit mcp
+  - spf dkim dmarc mcp
+  - llms txt readiness mcp
+  - domain trademark check claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **ShipBastion Launch Audit MCP Server**
+([`zColdWater/mcp-launch-audit`](https://github.com/zColdWater/mcp-launch-audit), MIT, official MCP
+Registry ID `io.github.zColdWater/mcp-launch-audit`) provides five read-only pre-launch diagnostic
+tools over remote Streamable HTTP (`https://api.shipbastion.com/mcp`) with no API key required, or
+locally over stdio from open-source Node.js code.
+
+## What it does
+
+- `audit_web_app_security`: Audits HTTPS/TLS configuration, CSP/HSTS/CORS headers, cookies, and
+  publicly exposed client-bundle secrets on an authorized URL.
+- `audit_email_deliverability`: Inspects recursive SPF lookup depth (10-lookup RFC limit), common
+  DKIM selectors, DMARC policy (`p=none|quarantine|reject`), BIMI, and MX records.
+- `audit_ai_search_visibility`: Checks `/llms.txt`, AI-crawler `robots.txt` directives, and
+  Schema.org JSON-LD structured data.
+- `check_brand_availability`: Checks candidate product names across `.com`/`.io`/`.ai`/`.dev` RDAP
+  records, developer handles, and USPTO federal trademark records.
+- `full_launch_readiness_audit`: Runs all four read-only checks in parallel and returns a
+  consolidated launch checklist.
+
+## Example
+
+In Claude Code, ask: "Run `audit_email_deliverability` and `audit_ai_search_visibility` on
+`shipbastion.com` and summarize any DNS or `llms.txt` fixes needed." Claude calls both read-only
+tools over `https://api.shipbastion.com/mcp` and lists the verified SPF lookup count, DMARC policy,
+and `/llms.txt` findings.
+
+## Connect
+
+Claude Code (remote Streamable HTTP, no API key required):
+
+```bash
+claude mcp add --transport http shipbastion https://api.shipbastion.com/mcp
+```
+
+After adding, run `claude mcp list` to confirm `shipbastion` is connected.
+
+## Limits
+
+All five MCP tools are free, keyless, and strictly read-only; optional web dashboard monitoring,
+PDF/SARIF exports, and one-time multi-file fix packs on ShipBastion are paid plans and are not
+required to use the MCP server. Test only domains and web apps you own or are authorized to audit.
+The ShipBastion team submitted this entry.
