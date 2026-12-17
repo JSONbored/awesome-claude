@@ -6,6 +6,11 @@ import {
 } from "./submission-classification.js";
 import { parseSafeFrontmatter } from "./frontmatter.js";
 import {
+  installTextOf,
+  isSelfSubmission,
+  unpinnedPackageRuns,
+} from "./submission-evidence-lib.js";
+import {
   hasBase64DecodedShell,
   hasPipeToShellInstall,
   hasWorldWritableChmod,
@@ -703,6 +708,8 @@ const CAPABILITY_BUCKET_BY_FLAG = {
   background_worker_or_daemon: "background_automation",
   downloadable_binary_or_installer: "binary_or_installer",
   no_canonical_source: "source_review",
+  unpinned_package_install: "source_review",
+  self_submission_without_disclosure: "source_review",
   non_https_source_url: "source_review",
   invalid_source_url: "source_review",
   schema_skipped: "schema_review",
@@ -1213,6 +1220,38 @@ function addContentRiskSignals(report, fields, text) {
     ].join("\n"),
   );
   const executableSourceUrls = collectUrls(installText);
+
+  const unpinnedPackages = unpinnedPackageRuns(installTextOf(fields));
+  if (unpinnedPackages.length) {
+    addFlag(
+      report,
+      "low",
+      "unpinned_package_install",
+      "Install runs a package with no exact version, so readers get whatever is published that day",
+      unpinnedPackages.join(", "),
+    );
+  }
+
+  if (
+    !normalizeText(fields.disclosure) &&
+    isSelfSubmission(report.subject?.author, [
+      fields.repoUrl,
+      fields.repo_url,
+      fields.githubUrl,
+      fields.github_url,
+      fields.source_url,
+      fields.authorProfileUrl,
+      fields.author_profile_url,
+    ])
+  ) {
+    addFlag(
+      report,
+      "low",
+      "self_submission_without_disclosure",
+      "Submitter owns the listed project and the entry states no relationship",
+      "Ask for the relationship in disclosure and for an observed result.",
+    );
+  }
 
   // A direct homepage can still lead to referral links in the tool's output.
   // Flag concrete claims for a human to check, never auto-decline by keyword.
