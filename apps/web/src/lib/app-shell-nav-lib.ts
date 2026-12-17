@@ -32,6 +32,7 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
       { to: "/tags", label: "Tags" },
       { to: "/for", label: "Platforms" },
       { to: "/compare", label: "Compare" },
+      { to: "/stack", label: "Stacks" },
       { to: "/jobs", label: "Jobs" },
       { to: "/brief", label: "Weekly Brief" },
     ],

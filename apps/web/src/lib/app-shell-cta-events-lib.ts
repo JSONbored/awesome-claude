@@ -167,6 +167,7 @@ export type AppShellNavRouteDestination =
   | { to: "/tags" }
   | { to: "/for" }
   | { to: "/compare" }
+  | { to: "/stack" }
   | { to: "/validators" }
   | { to: "/state-of-claude-tooling" }
   | { to: "/integrations" }
@@ -204,6 +205,8 @@ export function appShellNavRouteDestination(path: string): AppShellNavRouteDesti
       return { to: "/for" };
     case "/compare":
       return { to: "/compare" };
+    case "/stack":
+      return { to: "/stack" };
     case "/validators":
       return { to: "/validators" };
     case "/state-of-claude-tooling":
