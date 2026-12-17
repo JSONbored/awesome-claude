@@ -3,7 +3,11 @@
 // entries. Pure logic is in lib/plugin-marketplace.mjs.
 //
 //   node scripts/build-plugin-marketplace.mjs --out dist/plugin-marketplace
+//   node scripts/build-plugin-marketplace.mjs --check dist/plugin-marketplace
 //   claude plugin validate dist/plugin-marketplace
+//
+// .github/workflows/publish-plugin-marketplace.yml publishes the build to the
+// `marketplace` branch.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +15,10 @@ import { fileURLToPath } from "node:url";
 
 import matter from "gray-matter";
 
-import { buildMarketplace } from "./lib/plugin-marketplace.mjs";
+import {
+  buildMarketplace,
+  checkMarketplaceFiles,
+} from "./lib/plugin-marketplace.mjs";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -37,6 +44,33 @@ function readEntries() {
     }
   }
   return entries;
+}
+
+function readTree(root, folder = "") {
+  return fs
+    .readdirSync(path.join(root, folder), { withFileTypes: true })
+    .flatMap((item) => {
+      const relative = folder ? `${folder}/${item.name}` : item.name;
+      if (item.isDirectory()) return readTree(root, relative);
+      return [
+        {
+          path: relative,
+          content: fs.readFileSync(path.join(root, relative), "utf8"),
+        },
+      ];
+    });
+}
+
+const checkFlag = process.argv.indexOf("--check");
+if (checkFlag > -1) {
+  const checkDir = path.resolve(process.argv[checkFlag + 1] ?? "");
+  const problems = fs.existsSync(checkDir)
+    ? checkMarketplaceFiles(readTree(checkDir))
+    : [`${checkDir} does not exist`];
+  for (const problem of problems) process.stderr.write(`${problem}\n`);
+  if (problems.length === 0)
+    process.stdout.write("Marketplace is consistent\n");
+  process.exit(problems.length === 0 ? 0 : 1);
 }
 
 const outFlag = process.argv.indexOf("--out");

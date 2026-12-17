@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   MARKETPLACE_NAME,
+  MARKETPLACE_SOURCE,
   buildMarketplace,
   buildPlugin,
+  checkMarketplaceFiles,
   isPackagable,
   pluginName,
 } from "../scripts/lib/plugin-marketplace.mjs";
@@ -130,6 +132,7 @@ describe("buildMarketplace", () => {
     ]);
     expect(result.files.map((file) => file.path)).toEqual([
       ".claude-plugin/marketplace.json",
+      "README.md",
       "plugins/review-agent/.claude-plugin/plugin.json",
       "plugins/review-agent/agents/review-agent.md",
       "plugins/ship-it/.claude-plugin/plugin.json",
@@ -144,5 +147,108 @@ describe("buildMarketplace", () => {
     expect(
       marketplace.plugins.map((plugin: { name: string }) => plugin.name),
     ).toEqual(["review-agent", "ship-it"]);
+  });
+});
+
+describe("the published marketplace", () => {
+  const build = () =>
+    buildMarketplace([command({ cardDescription: "Ships a | b." }), agent()], {
+      firstPartyAuthors: ["JSONbored"],
+    }).files;
+  const without = (suffix: string) =>
+    build().filter((file) => !file.path.endsWith(suffix));
+  const withMarketplace = (change: (value: any) => void) =>
+    build().map((file) => {
+      if (file.path !== ".claude-plugin/marketplace.json") return file;
+      const value = JSON.parse(file.content);
+      change(value);
+      return { ...file, content: JSON.stringify(value) };
+    });
+
+  it("tells readers how to add it and lists each plugin", () => {
+    const readme = build().find((file) => file.path === "README.md")!.content;
+    expect(readme).toContain(`/plugin marketplace add ${MARKETPLACE_SOURCE}`);
+    expect(readme).toContain(`/plugin install <name>@${MARKETPLACE_NAME}`);
+    expect(readme).toContain("## Plugins (2)");
+    expect(readme).toContain(
+      "| `review-agent` | Reviews diffs for regressions. |",
+    );
+    expect(readme).toContain("| `ship-it` | Ships a \\| b. |");
+  });
+
+  it("passes its own consistency check", () => {
+    expect(checkMarketplaceFiles(build())).toEqual([]);
+  });
+
+  it("reports a missing or unreadable marketplace file", () => {
+    expect(checkMarketplaceFiles([])).toEqual([
+      "marketplace.json is missing or is not JSON",
+    ]);
+    expect(
+      checkMarketplaceFiles([
+        { path: ".claude-plugin/marketplace.json", content: "{" },
+      ]),
+    ).toEqual(["marketplace.json is missing or is not JSON"]);
+  });
+
+  it("reports a wrong name and an empty or absent plugin list", () => {
+    expect(
+      checkMarketplaceFiles([
+        { path: ".claude-plugin/marketplace.json", content: '{"name":"x"}' },
+      ]),
+    ).toEqual([
+      `marketplace name is not ${MARKETPLACE_NAME}`,
+      "marketplace lists no plugins",
+    ]);
+  });
+
+  it("reports plugins whose files do not match their listing", () => {
+    expect(checkMarketplaceFiles(without("agents/review-agent.md"))).toEqual([
+      "review-agent: no agent or command file",
+    ]);
+    expect(
+      checkMarketplaceFiles(without("review-agent/.claude-plugin/plugin.json")),
+    ).toEqual(["review-agent: plugin.json is missing or is not JSON"]);
+    expect(
+      checkMarketplaceFiles(
+        build().map((file) =>
+          file.path === "plugins/ship-it/.claude-plugin/plugin.json"
+            ? { ...file, content: '{"name":"other"}' }
+            : file,
+        ),
+      ),
+    ).toEqual(["ship-it: plugin.json names other"]);
+  });
+
+  it("reports bad names, duplicates, foreign sources and stray plugin files", () => {
+    expect(
+      checkMarketplaceFiles(
+        withMarketplace((value) => {
+          value.plugins[0].name = "Bad Name";
+        }),
+      ),
+    ).toEqual([
+      'plugin name "Bad Name" is not kebab-case',
+      "plugins/review-agent/.claude-plugin/plugin.json: belongs to no listed plugin",
+      "plugins/review-agent/agents/review-agent.md: belongs to no listed plugin",
+    ]);
+    expect(
+      checkMarketplaceFiles(
+        withMarketplace((value) => {
+          value.plugins.push(value.plugins[0]);
+          value.plugins[1].source = "./elsewhere";
+        }),
+      ),
+    ).toEqual([
+      "ship-it: source is not ./plugins/ship-it",
+      "review-agent: listed twice",
+    ]);
+    expect(
+      checkMarketplaceFiles(
+        withMarketplace((value) => {
+          value.plugins = [{}];
+        }),
+      ).at(0),
+    ).toBe('plugin name "" is not kebab-case');
   });
 });
