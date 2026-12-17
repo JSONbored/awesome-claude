@@ -1,0 +1,151 @@
+---
+title: Trustabl Agent Reliability Analyzer MCP Server
+slug: trustabl-agent-reliability-analyzer
+category: mcp
+description: >-
+  Local stdio MCP server (`trustabl mcp`) that lets Claude scan AI agent, tool
+  and MCP server code with Trustabl's deterministic static analyzer and read
+  back reliability and security findings as JSON.
+cardDescription: >-
+  Scan agent and MCP server code for reliability and security misconfigurations
+  from Claude, with a local deterministic analyzer.
+seoTitle: Trustabl Agent Reliability Analyzer MCP Server for Claude
+seoDescription: >-
+  Register `trustabl mcp` with Claude Code to scan AI agent and MCP server code
+  across 9 SDKs and 7 languages for vague tool descriptions, missing timeouts,
+  untyped parameters and over-broad tool grants.
+author: Trustabl
+authorProfileUrl: "https://github.com/trustabl"
+submittedBy: Brendan-trustabl
+submittedByUrl: "https://github.com/Brendan-trustabl"
+dateAdded: "2026-12-13"
+repoUrl: "https://github.com/trustabl/agent-reliability-analyzer"
+documentationUrl: "https://github.com/trustabl/agent-reliability-analyzer/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add trustabl -- trustabl mcp"
+usageSnippet: "Install the trustabl binary, register `trustabl mcp`, then ask Claude to scan the agent code it just wrote and summarise the findings."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "trustabl": {
+        "command": "trustabl",
+        "args": ["mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "trustabl": {
+        "command": "trustabl",
+        "args": ["mcp"],
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "The `trustabl` binary on PATH: `brew install trustabl/tap/trustabl` (macOS/Linux), `scoop bucket add trustabl https://github.com/trustabl/scoop-bucket` then `scoop install trustabl` (Windows), or the `ghcr.io/trustabl/trustabl` Docker image."
+  - "An MCP client that can run local stdio servers, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "The `scan` tool reads the directory it is given and returns findings; it does not edit files and opens no network port."
+  - "Detection rules are fetched from the public trustabl/agent-reliability-rules git repository and cached locally; the scan falls back to the cache when offline."
+  - "With `vuln_scan: true`, an OSV vulnerability snapshot is downloaded from osv.dev on first use and cached."
+  - "Applying fixes is a separate CLI step (`trustabl enrich`) that edits source files and uses the user's own Anthropic, OpenAI or Google API key."
+privacyNotes:
+  - "Scanning (the MCP `scan` tool and the `trustabl scan` CLI) runs on the local machine with no account and no code upload, and no LLM is used for detection. With telemetry disabled, its only network use is fetching the public rule pack and, with `vuln_scan`, the OSV snapshot."
+  - "Scan results, including file paths and code findings, are returned to the MCP client and can appear in the model transcript."
+  - "Telemetry is off by default and opt-in. The first interactive CLI scan asks the user to choose Disabled, Minimal or Full; CI defaults to Disabled; `TRUSTABL_TELEMETRY=disabled|minimal|full` overrides the choice at any time. The MCP server follows the same setting."
+  - "When enabled, Minimal sends one event per scan: a random installation ID, CLI version, CI provider, new-install flag and exit code. Full adds scan metadata: OS and architecture, SDKs and languages detected, tool, agent and finding counts, rule IDs fired, duration, and a one-way hashed CI repository ID."
+  - "Source code, file paths, repository and user names, finding text and LLM provider details are never sent as telemetry. The complete event list is in TELEMETRY.md."
+  - "The separate `trustabl enrich` step is not local-only. For each finding it sends the file path, rule ID, title and severity, the rule's explanation and suggested fix, and the enclosing function or class block (or about 5 lines around the finding) to the user's configured LLM provider, using the user's own key."
+  - "Enrich supports Anthropic, OpenAI, Google Gemini or a custom endpoint, and does not upload the whole repository. With the opt-in `--langsmith` flag it also sends LangSmith trace statistics (error rate, latency, recent errors) for flagged tools."
+  - "Crash reports are written locally and are sent only if the user chooses to send one at an interactive prompt."
+sourceUrls:
+  - "https://github.com/trustabl/agent-reliability-analyzer"
+  - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/README.md"
+  - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/COVERAGE.md"
+  - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/LICENSE"
+  - "https://github.com/trustabl/agent-reliability-analyzer/blob/main/TELEMETRY.md"
+tags:
+  - security
+  - static-analysis
+  - agents
+  - code-review
+  - local-mcp
+keywords:
+  - Trustabl
+  - agent reliability scanner
+  - MCP server security scan
+  - Claude Agent SDK linter
+  - AI agent static analysis
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Trustabl Agent Reliability Analyzer is an open-source (Apache-2.0) deterministic
+static analyzer for AI agent code. `trustabl mcp` runs it as a local stdio MCP
+server, so Claude can scan a directory it just edited and read the findings back.
+It is the same scan as `trustabl scan`, exposed as an MCP tool.
+
+It looks for the gaps that break agents in production: tool descriptions too
+vague for a model to know when to use them, missing retry and timeout handling,
+untyped parameters, absent guardrails, and tool grants that exceed what the
+agent claims to do. Coverage is deepest for the Claude Agent SDK, OpenAI Agents
+SDK, Google ADK and MCP servers, and also includes LangChain / LangGraph, CrewAI,
+AutoGen / AG2, Pydantic AI and the Vercel AI SDK.
+
+## Source Review
+
+- https://github.com/trustabl/agent-reliability-analyzer
+- https://github.com/trustabl/agent-reliability-analyzer/blob/main/README.md
+- https://github.com/trustabl/agent-reliability-analyzer/blob/main/COVERAGE.md
+- https://github.com/trustabl/agent-reliability-analyzer/blob/main/LICENSE
+- https://github.com/trustabl/agent-reliability-analyzer/blob/main/TELEMETRY.md
+
+These sources were reviewed on **2026-12-14**.
+
+## Features
+
+- `scan` tool: input `{ "path": "<dir>", "rules_ref": "<branch-or-tag>"?, "vuln_scan": true? }`,
+  returns findings, scores and the discovered agent/tool inventory as JSON.
+- `version` tool: reports the build version, commit and date.
+- Optional `vuln_scan` matches declared dependencies against a pinned OSV snapshot.
+- Same engine as the CLI, which also outputs human, JSON or SARIF 2.1.0 and has
+  CI-friendly exit codes.
+
+## Installation
+
+Install the binary, then register the server with Claude Code:
+
+```bash
+brew install trustabl/tap/trustabl
+claude mcp add trustabl -- trustabl mcp
+```
+
+For other MCP clients, add the `trustabl` server with `command: "trustabl"` and
+`args: ["mcp"]` as shown in the config above.
+
+## Use Cases
+
+- Ask Claude to scan an agent or MCP server it just wrote before committing it.
+- Review tool descriptions and tool grants in an existing agent repository.
+- Check declared dependencies for known CVEs with `vuln_scan`.
+
+## Safety and Privacy
+
+The MCP `scan` tool only reads the given directory and returns results; it does
+not modify files. Rules are pulled from a public git repository and cached, and
+the optional vulnerability scan downloads an OSV snapshot. Fixes are applied
+only through the separate `trustabl enrich` CLI command, which uses your own LLM
+API key and sends the code around each finding (not the whole repository) to
+that provider. Telemetry is off by default and opt-in; when enabled it sends
+anonymous usage metadata only, never source code or paths (see TELEMETRY.md).
+
+## Duplicate Check
+
+No `trustabl/agent-reliability-analyzer` repository URL or `trustabl` entry was
+found in `content/`.
