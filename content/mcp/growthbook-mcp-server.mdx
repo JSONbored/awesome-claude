@@ -3,37 +3,35 @@ title: GrowthBook MCP Server for Claude
 slug: growthbook-mcp-server
 category: mcp
 description: >-
-  Manage A/B tests and feature flags in GrowthBook from Claude — list and create
-  experiments, toggle rollouts, review test results, and interact with your
-  GrowthBook workspace — with the official GrowthBook MCP server.
-cardDescription: "Official GrowthBook MCP: A/B experiments, feature flags & results from Claude."
-seoTitle: "GrowthBook MCP Server for Claude — A/B Testing, Feature Flags & Experiment Management"
-seoDescription: "Connect Claude to GrowthBook with the official MCP server: list and create A/B experiments, manage feature flags, review experiment results, and interact with your GrowthBook workspace — MIT licensed."
+  Manage feature flags and A/B experiments in GrowthBook from Claude with the official
+  GrowthBook MCP server: a hosted OAuth endpoint for GrowthBook Cloud, or a local process for
+  self-hosted instances.
+cardDescription: "Official GrowthBook MCP: feature flags, A/B experiments and results from Claude."
+seoTitle: "GrowthBook MCP Server for Claude — Feature Flags and A/B Experiments"
+seoDescription: "Connect Claude to GrowthBook with the official MCP server. Use the hosted OAuth endpoint for GrowthBook Cloud or run @growthbook/mcp locally for a self-hosted instance."
 author: GrowthBook
 authorProfileUrl: "https://github.com/growthbook"
 dateAdded: "2026-06-18"
+contentUpdatedAt: "2026-12-16"
 documentationUrl: "https://docs.growthbook.io/integrations/mcp"
 websiteUrl: "https://growthbook.io"
 repoUrl: "https://github.com/growthbook/growthbook-mcp"
 retrievalSources:
-  - "https://raw.githubusercontent.com/growthbook/growthbook-mcp/main/README.md"
   - "https://docs.growthbook.io/integrations/mcp"
+  - "https://raw.githubusercontent.com/growthbook/growthbook-mcp/main/README.md"
+  - "https://docs.growthbook.io/integrations/ai-agents/api-keys"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add growthbook -e GB_API_KEY=your-api-key -e GB_EMAIL=you@example.com -- npx @growthbook/growthbook-mcp"
+installCommand: "claude mcp add --transport http growthbook https://mcp.growthbook.io/mcp"
 usageSnippet: >-
-  Ask Claude to list all running experiments, get the results of a specific A/B test, create
-  a new feature flag, or add a new experiment targeting a specific user segment in GrowthBook.
+  Ask Claude to create a boolean feature flag that defaults to false, to list stale feature
+  flags that are safe to clean up, or to report the results of an experiment.
 copySnippet: |-
   {
     "mcpServers": {
       "growthbook": {
-        "command": "npx",
-        "args": ["@growthbook/growthbook-mcp"],
-        "env": {
-          "GB_API_KEY": "your-api-key",
-          "GB_EMAIL": "you@example.com"
-        }
+        "type": "http",
+        "url": "https://mcp.growthbook.io/mcp"
       }
     }
   }
@@ -41,31 +39,25 @@ configSnippet: |-
   {
     "mcpServers": {
       "growthbook": {
-        "command": "npx",
-        "args": ["@growthbook/growthbook-mcp"],
-        "env": {
-          "GB_API_KEY": "your-api-key",
-          "GB_EMAIL": "you@example.com",
-          "GB_API_URL": "https://api.growthbook.io",
-          "GB_APP_ORIGIN": "https://app.growthbook.io"
-        }
+        "type": "http",
+        "url": "https://mcp.growthbook.io/mcp"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A GrowthBook account (cloud at growthbook.io or self-hosted)."
-  - "A GrowthBook API key (from API Keys settings or a Personal Access Token with appropriate permissions)."
-  - "Your GrowthBook account email (used when creating experiments and feature flags)."
-  - "Node.js with `npx` available."
-  - "An MCP client such as Claude Code or Claude Desktop."
+  - "A GrowthBook Cloud account for the hosted endpoint, or a self-hosted GrowthBook instance."
+  - "An MCP client that supports remote HTTP servers with OAuth, such as Claude Code or Claude Desktop."
+  - "Self-hosted with the local process only: Node.js 18 or later and a GrowthBook API key or personal access token."
 safetyNotes:
-  - "`create_experiment` and `create_feature` write to your GrowthBook workspace — capabilities are scoped by your API key/PAT permissions."
-  - "Creating experiments or feature flags may immediately affect production if they are in a live environment — review before confirming."
+  - "`growthbook_api_write` sends POST, PUT, PATCH and DELETE requests to the GrowthBook REST API, so the agent can create, change and delete feature flags and experiments within the access you grant."
+  - "The API tools are authenticated passthroughs and do not validate payloads. Changes to flags and experiments in a live environment can affect production."
+  - "On GrowthBook Cloud the OAuth consent page sets what the connection may do: Read only, Human-in-the-Loop (the default, where risky changes wait for your confirmation), Full access or custom permissions."
+  - "For a self-hosted key, turn on Require confirmation so a person confirms risky changes before they run."
 privacyNotes:
-  - "Experiment configurations, feature flag definitions, targeting rules, and experiment results from your GrowthBook workspace are surfaced in Claude's context."
-  - "Your `GB_API_KEY` is a secret — store it as an environment variable, not in version-controlled config files."
+  - "Feature flag definitions, targeting rules, experiment configuration and experiment results from your GrowthBook workspace enter Claude's context."
+  - "The hosted endpoint uses OAuth, so no API key goes in the MCP config. For the local process, `GB_API_KEY` is a secret: keep it out of version-controlled files."
 disclosure: "GrowthBook is an open-source A/B testing and feature flag platform. The MCP server is officially maintained by GrowthBook."
 tags:
   - growthbook
@@ -88,93 +80,83 @@ robotsFollow: true
 
 The **GrowthBook MCP Server** is the official Model Context Protocol server from
 [GrowthBook](https://growthbook.io), the open-source A/B testing and feature flag platform.
-It connects Claude directly to your GrowthBook workspace — listing and creating experiments,
-managing feature flags, reviewing experiment results, and more. Permissions follow your API
-key's access level. Licensed under MIT.
+Version 2 is a thin bridge: it loads GrowthBook Agent Skills (workflows and guardrails) and makes
+authenticated calls to the GrowthBook REST API. The npm package is MIT licensed.
 
-Supports both GrowthBook Cloud (`api.growthbook.io`) and self-hosted instances via the
-`GB_API_URL` and `GB_APP_ORIGIN` environment variables.
+GrowthBook Cloud users connect to the hosted endpoint `https://mcp.growthbook.io/mcp` and sign
+in with OAuth. Self-hosted users run the `@growthbook/mcp` package locally, or run GrowthBook's
+Docker image as their own HTTP endpoint.
 
-## Key capabilities
+## Tools
 
-- **Experiments** — list experiments, get details and results, create new A/B tests.
-- **Feature flags** — list feature flags, create new flags, update targeting rules.
-- **Self-hosted support** — point to any GrowthBook instance via `GB_API_URL`.
-- **Custom headers** — add tenant IDs, auth tokens, or proxy headers via
-  `GB_HTTP_HEADER_<NAME>` environment variables.
+| Tool                     | Purpose                                                               |
+| ------------------------ | --------------------------------------------------------------------- |
+| `growthbook_list_skills` | List the bundled skills                                               |
+| `growthbook_read_skill`  | Return a skill, or a child path it names                              |
+| `growthbook_api_read`    | Authenticated `GET` against the GrowthBook REST API                   |
+| `growthbook_api_write`   | Authenticated `POST`, `PUT`, `PATCH` or `DELETE` against the REST API |
 
-## How it compares
-
-| Server | A/B experiments | Feature flags | Self-hosted | Auth |
-| --- | --- | --- | --- | --- |
-| **GrowthBook MCP** | Yes | Yes | Yes | API key |
-| LaunchDarkly MCP | No | Yes | Limited | API key |
-| Unleash MCP | No | Yes | Yes | PAT |
-| ConfigCat MCP | No | Yes | Yes | API key |
-
-GrowthBook is the only open-source option with native A/B experiment management alongside
-feature flags — giving full control over the experiment lifecycle from Claude.
+Version 2 removed the earlier per-endpoint tools such as `create_feature_flag` and
+`get_experiments`. To expose only the two API tools, connect to
+`https://mcp.growthbook.io/mcp/api`, or set `GB_SKILLS_ENABLED=false` for a local process.
 
 ## Installation
 
-### Claude Code
+### GrowthBook Cloud with Claude Code
 
 ```bash
-claude mcp add growthbook \
-  -e GB_API_KEY=your-api-key \
-  -e GB_EMAIL=you@example.com \
-  -- npx @growthbook/growthbook-mcp
+claude mcp add --transport http growthbook https://mcp.growthbook.io/mcp
 ```
 
-### Claude Desktop
+Check it with `claude mcp get growthbook` or `/mcp` inside Claude Code, and complete OAuth
+when prompted.
+
+### GrowthBook Cloud with Claude Desktop
+
+Go to Settings → Connectors, add a custom connector pointed at
+`https://mcp.growthbook.io/mcp`, and complete the GrowthBook OAuth consent flow.
+
+### Self-hosted GrowthBook (local process)
+
+Create an API key under Settings → API Keys, or a personal access token under Account →
+Personal Access Tokens. GrowthBook recommends a personal access token, so actions are attributed
+to your user and scoped to your permissions.
 
 ```json
 {
   "mcpServers": {
     "growthbook": {
       "command": "npx",
-      "args": ["@growthbook/growthbook-mcp"],
+      "args": ["-y", "@growthbook/mcp@2.2.0"],
       "env": {
-        "GB_API_KEY": "your-api-key",
-        "GB_EMAIL": "you@example.com"
+        "GB_API_KEY": "YOUR_API_KEY",
+        "GB_API_URL": "https://growthbook-api.example.com"
       }
     }
   }
 }
 ```
 
-### Self-hosted GrowthBook
-
-```json
-{
-  "env": {
-    "GB_API_KEY": "your-api-key",
-    "GB_EMAIL": "you@example.com",
-    "GB_API_URL": "https://your-growthbook.example.com/api",
-    "GB_APP_ORIGIN": "https://your-growthbook.example.com"
-  }
-}
-```
-
-## Requirements
-
-- A GrowthBook account with an API key and your account email.
-- Node.js with `npx`.
-- An MCP client (Claude Code or Claude Desktop).
+`GB_API_URL` is your GrowthBook API base URL. `GB_HTTP_HEADER_*` variables add extra headers to
+every API request; they cannot override `Authorization` or `Content-Type`. GrowthBook's own
+examples use `@growthbook/mcp@latest`; the version here is pinned so you run a release you can
+review, and you can raise it when a new one is published.
 
 ## Security
 
-- Capabilities are scoped by your API key's permissions — use a least-privilege key.
-- Feature flags and experiments may affect production; review before creating or modifying.
+- Choose Read only or Human-in-the-Loop on the OAuth consent page unless the agent needs more.
+- Use a least-privilege key or token for a self-hosted instance.
+- Review proposed changes to flags and experiments in live environments before confirming them.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-16**:
 
-- Official GitHub repository `growthbook/growthbook-mcp` (MIT) documents the
-  `@growthbook/growthbook-mcp` npm package, `GB_API_KEY`/`GB_EMAIL`/`GB_API_URL`/
-  `GB_APP_ORIGIN` configuration, `GB_HTTP_HEADER_*` custom headers, and the official docs link.
-- GrowthBook documentation at `docs.growthbook.io/integrations/mcp` (HTTP 200) covers setup
-  and available capabilities.
-- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the stdio connector
-  pattern used above.
+- GrowthBook's documentation at `docs.growthbook.io/integrations/mcp` gives the hosted
+  endpoints, the four tools, the OAuth consent modes, the Claude Code command, the self-hosted
+  configuration and environment variables, and the note that version 2 removed the per-endpoint
+  tools.
+- The npm registry lists `@growthbook/mcp` at version 2.2.0, MIT licensed, requiring Node.js 18
+  or later. The earlier package name `@growthbook/growthbook-mcp` is not on the registry.
+- The hosted endpoint answered an MCP `initialize` request with HTTP 401 (sign-in required) on
+  2026-12-16.

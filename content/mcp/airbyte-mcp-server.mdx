@@ -3,148 +3,139 @@ title: Airbyte MCP Server for Claude
 slug: airbyte-mcp-server
 category: mcp
 description: >-
-  Connect Claude to your data through Airbyte's 50+ agent connectors — query CRMs, billing
-  systems, project management tools, communication platforms, and more — with the official Airbyte
-  remote MCP server for AI agents.
-cardDescription: "Official Airbyte Agent MCP: query 50+ data connectors from Claude via OAuth."
-seoTitle: "Airbyte MCP Server for Claude — 50+ Data Connectors for AI Agents"
-seoDescription: "Connect Claude to Airbyte's Agent MCP server: query and update data across 50+ connectors — CRMs, billing, project management, communication tools — all via OAuth with no local install."
+  Connect Claude to your Airbyte Cloud organization with the official hosted Airbyte MCP
+  server: build and troubleshoot data pipelines, read sync logs, and read data directly from
+  supported sources and destinations.
+cardDescription: "Official Airbyte MCP: manage pipelines and read connected data from Claude via OAuth."
+seoTitle: "Airbyte MCP Server for Claude — Pipelines and Data Access"
+seoDescription: "Connect Claude to the official hosted Airbyte MCP server. Manage sources, destinations and connections, read sync logs, and read data directly from supported connectors with OAuth."
 author: Airbyte
 authorProfileUrl: "https://github.com/airbytehq"
 dateAdded: "2026-06-18"
-documentationUrl: "https://docs.airbyte.com/ai-agents/interfaces/mcp/"
+contentUpdatedAt: "2026-12-16"
+documentationUrl: "https://docs.airbyte.com/platform/airbyte-mcp"
 websiteUrl: "https://airbyte.com"
 repoUrl: "https://github.com/airbytehq/airbyte"
 retrievalSources:
-  - "https://docs.airbyte.com/ai-agents/interfaces/mcp/"
-  - "https://docs.airbyte.com/developers/mcp-servers"
-  - "https://airbyte.com/blog/knowledge-mcp-server"
+  - "https://docs.airbyte.com/platform/airbyte-mcp"
+  - "https://docs.airbyte.com/platform/airbyte-mcp/install"
+  - "https://docs.airbyte.com/platform/airbyte-mcp/tools"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add --transport http airbyte-agent https://mcp.airbyte.ai/mcp"
+installCommand: "claude mcp add --transport http airbyte https://mcp.airbyte.com/mcp"
 usageSnippet: >-
-  Ask Claude to retrieve contacts from your CRM, list open deals, search invoices, or query project management data — across any Airbyte-connected data source.
+  Ask Claude to list the connections in your Airbyte workspace and say which ones failed in the last day, or to read the logs of a failed sync and suggest a fix.
 copySnippet: |-
   {
     "mcpServers": {
-      "airbyte-agent": {
+      "airbyte": {
         "type": "http",
-        "url": "https://mcp.airbyte.ai/mcp"
+        "url": "https://mcp.airbyte.com/mcp"
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "airbyte-agent": {
+      "airbyte": {
         "type": "http",
-        "url": "https://mcp.airbyte.ai/mcp"
+        "url": "https://mcp.airbyte.com/mcp"
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: beginner
 prerequisites:
-  - "An Airbyte account (free to start) and connected data sources."
-  - "Authenticate via OAuth on first tool use — credentials for third-party services are entered in the browser, not in the chat."
-  - "An MCP client such as Claude Code or Claude Desktop."
+  - "An Airbyte Cloud account. The hosted server works with Airbyte Cloud and Airbyte Flex."
+  - "An MCP client that supports remote servers with OAuth and Streamable HTTP, such as Claude Code or Claude."
+  - "To read data directly from sources and destinations, an organization admin must first enable the context layer. Managing pipelines works without it."
 safetyNotes:
-  - "The server is hosted and managed by Airbyte — credentials for connected services are entered via browser OAuth flows or secure forms, never in the AI chat."
-  - "Depending on the connector, the MCP can create and update records (not just read) — review Claude's proposed actions before confirming writes."
-  - "Access is scoped by the permissions granted during OAuth; use least-privilege scopes for each connected service."
+  - "The agent acts with your Airbyte permissions: it can create and change sources, destinations and connections, and start or cancel syncs."
+  - "Tools that permanently delete a source, destination, connection or custom connector only work when the resource's name contains `delete-me` or `deleteme`, so you rename it yourself first."
+  - "Use the read-only URL https://mcp.airbyte.com/mcp?read-only=true to give the agent read-only tools only."
+  - "Direct reads and searches are read-only and cannot create, update or delete records in a source or destination."
 privacyNotes:
-  - "Data retrieved from connected services (contacts, deals, invoices, messages) is surfaced in Claude's context."
-  - "All credential flows are browser-based and never transmitted through the AI chat interface."
+  - "Records read directly from a source or destination, sync logs and connector configuration enter Claude's context."
+  - "Direct reads use the credentials saved in the connector, not your own account in that system, so the agent may see records you cannot normally see there."
+  - "Sign-in is OAuth in the browser. Third-party credentials stay in Airbyte and are not shown to the agent."
 tags:
   - airbyte
   - data-integration
-  - crm
   - connectors
   - etl
   - data-pipeline
 keywords:
   - airbyte mcp server
   - airbyte mcp claude
-  - data connector mcp claude code
-  - crm data mcp ai
-  - airbyte agent connectors
-  - multi-source data mcp claude
+  - airbyte mcp claude code
+  - data pipeline mcp
+  - airbyte context layer
 robotsIndex: true
 robotsFollow: true
 ---
 
 ## Overview
 
-The **Airbyte Agent MCP Server** is the official remote Model Context Protocol server from
-Airbyte for AI agents. It exposes 50+ Airbyte agent connectors to Claude — enabling natural
-language queries and actions across CRMs, billing systems, project management platforms,
-communication tools, and more. The server is hosted and managed by Airbyte at
-`https://mcp.airbyte.ai/mcp`; no local installation is required.
+The **Airbyte MCP** is Airbyte's official hosted Model Context Protocol server. It connects
+Claude to your Airbyte organization, and the agent works with the same permissions you have in
+Airbyte. The server runs at `https://mcp.airbyte.com/mcp`; there is nothing to install locally.
 
-Authentication is via OAuth 2.0 with your Airbyte account; credentials for individual third-party
-services are entered in the browser, never in the AI chat, for security.
+Sign-in is OAuth 2.0 with your Airbyte Cloud account. The server never asks for a password or
+API key in the chat.
 
 ## Key capabilities
 
-- **CRM data** — list, search, and retrieve contacts, deals, leads, and accounts.
-- **Billing & finance** — access invoices, subscriptions, and billing records.
-- **Project management** — list issues, tasks, and project data.
-- **Communication** — access messages, tickets, and support records.
-- **Create & update** — some connectors support creating and updating records in addition to
-  reading.
-- **Entity discovery** — automatically discover available entities and actions per connected
-  service.
-
-Supported actions include `list`, `get`, `search`, `create`, and `update` — varying by connector.
-
-## How it compares
-
-| Server | Data sources covered | Write actions | No local install | Auth |
-| --- | --- | --- | --- | --- |
-| **Airbyte MCP** | 50+ connectors | Yes (per-connector) | Yes | OAuth |
-| Zapier MCP | 7000+ apps (read-heavy) | Limited | Yes | OAuth |
-| Composio MCP | 100+ tools | Yes | Yes | OAuth |
-| n8n MCP | 400+ integrations | Yes | No (self-hosted) | API key |
-
-Airbyte's MCP is notable for its deep, schema-aware data access — each connector exposes
-structured entity types rather than generic webhook actions.
+- **Build and manage pipelines**: deploy sources and destinations, create connections, select
+  streams and start syncs.
+- **Troubleshoot**: check sync status, read job logs, check connector configuration and explain
+  failures.
+- **Read data directly**: when your organization enables the context layer, read live data from
+  supported sources and query supported destinations without waiting for a sync.
+- **Search synced data**: find records by keyword or meaning with context layer search in
+  Airbyte Cloud.
+- **Answer questions about Airbyte**: search Airbyte's documentation, API specifications and
+  GitHub content.
 
 ## Installation
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http airbyte-agent https://mcp.airbyte.ai/mcp
+claude mcp add --transport http airbyte https://mcp.airbyte.com/mcp
 ```
 
-After adding, run `/mcp` in Claude Code to connect your Airbyte account and configure data
-source access.
+Start Claude Code, run `/mcp`, select `airbyte`, choose Authenticate and sign in to Airbyte Cloud.
 
-### Claude Desktop
+### Claude and Claude Desktop
 
-Open Settings → Connectors to add the Airbyte MCP server through the built-in interface.
+Add `https://mcp.airbyte.com/mcp` as a custom connector under Customize → Connectors, then
+sign in to Airbyte Cloud. Connectors added on the web are also available in Claude Desktop.
 
-## Requirements
+### Read-only mode
 
-- An Airbyte account with connected data sources.
-- An MCP client (Claude Code or Claude Desktop).
+Use `https://mcp.airbyte.com/mcp?read-only=true` in place of the main URL. The agent can then
+list and check sources, destinations and connections and read job logs, but cannot create,
+change or delete anything, or run or cancel syncs.
 
-## Security
+## Limits
 
-- Credentials are always entered in the browser — Airbyte's servers handle token storage.
-- Scope each connected service to the minimum required permissions during OAuth consent.
-- Review write operations (create/update) before confirming — these modify real data in connected
-  systems.
+- Each organization gets up to 100,000 direct reads and searches combined per month at no cost,
+  per Airbyte's documentation. Pipeline management tools do not count toward that limit.
+- Direct reads count toward the source's own API rate limits and can incur compute costs at the
+  destination.
+- Direct reads work only with supported connectors, and not with connectors whose secrets are in
+  an external secrets manager.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-16**:
 
-- Airbyte's Agent MCP documentation at `docs.airbyte.com/ai-agents/interfaces/mcp/` confirms the
-  hosted endpoint `https://mcp.airbyte.ai/mcp`, OAuth 2.0 authentication, browser-based
-  credential flows, and the Claude Code installation command.
-- Airbyte's developers MCP overview at `docs.airbyte.com/developers/mcp-servers` describes the
-  primary MCP use case for AI agents with Airbyte connectors.
-- Airbyte's main repository `github.com/airbytehq/airbyte` is the authoritative source for the
-  Airbyte platform.
-- Claude Code's MCP documentation describes the `--transport http` installation pattern used above.
+- Airbyte's documentation at `docs.airbyte.com/platform/airbyte-mcp` gives the hosted endpoint
+  `https://mcp.airbyte.com/mcp`, the OAuth sign-in, the capabilities above, the usage limit and
+  the limitations.
+- The install page gives the Claude Code command used above, the custom connector steps and the
+  read-only URL.
+- The tools page documents the deletion safeguard and states that direct reads cannot create,
+  update or delete records.
+- The endpoint answered an MCP `initialize` request with HTTP 403 (sign-in required) on
+  2026-12-16. The earlier endpoint `mcp.airbyte.ai` no longer resolves.
