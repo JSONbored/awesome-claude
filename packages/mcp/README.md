@@ -189,12 +189,58 @@ This check connects with an MCP client, lists tools, calls representative
 registry and submission-helper tools, verifies strict argument validation, and
 checks the HTTP guards used by the remote route.
 
+## Install Command
+
+`heyclaude-mcp install` writes the files an entry needs for a coding agent. It
+is a separate command from the MCP server and runs only when you call it.
+
+```bash
+npx -y @heyclaude/mcp install agents/api-builder-agent
+npx -y @heyclaude/mcp install mcp/github-mcp-server --client cursor --write
+```
+
+Without `--write` it prints each file and its content and changes nothing.
+
+| Option          | Effect                                                             |
+| --------------- | ------------------------------------------------------------------ |
+| `--client <id>` | `claude-code` (default), `codex`, `cursor`, `windsurf` or `gemini` |
+| `--write`       | Write the files                                                    |
+| `--global`      | Use the per-user location under your home directory                |
+| `--dir <path>`  | Project directory; default is the current directory                |
+| `--force`       | Replace a file or server entry that exists with different content  |
+| `--json`        | Print the result as JSON                                           |
+
+What it writes, by category:
+
+- Agents: `.claude/agents/<slug>.md`, or `.codex/agents/<slug>.toml`.
+- Commands: `.claude/commands/<name>.md`.
+- Rules: `.claude/rules/<slug>.md`, `.cursor/rules/<slug>.mdc`,
+  `.devin/rules/<slug>.md`, or a block appended to `AGENTS.md` for Codex.
+- MCP servers: merged into `.mcp.json`, `.cursor/mcp.json` or
+  `.gemini/settings.json`, or appended to `.codex/config.toml`.
+
+Skills, hooks and statuslines ship scripts or several files; the command points
+to the entry page for those.
+
+Safeguards:
+
+- The plan comes from `https://heyclau.de/api/registry/entries/<category>/<slug>/install`.
+  The command refuses any path outside the folders listed above.
+- An existing file with different content, or a server already defined with
+  different settings, is left alone unless you pass `--force`.
+- An entry is written only when all of its files can be; a conflict never
+  leaves it half installed.
+- An MCP server config can start a local command when your agent loads it.
+  Read the printed plan and the entry's safety notes before using `--write`,
+  and replace placeholder credentials yourself.
+
 ## Security Boundary
 
 - Read-only registry artifacts only.
 - Submission helpers generate URLs and validation reports only.
 - No GitHub OAuth, tokens, issue creation, PR creation, or repo writes.
-- No local project-file writes or config mutations.
+- The MCP server makes no local project-file writes or config mutations. The
+  separate `install` command writes files only when run with `--write`.
 - Remote endpoint requires JSON POST bodies, rejects payloads above 64 KiB, and
   uses the dedicated `API_MCP_RATE_LIMIT` Cloudflare binding at
   60 requests/minute/IP in production.

@@ -29,3 +29,9 @@ export {
   buildMcpHarnessVariants,
   parseMcpServers,
 } from "./harness-variants-lib.js";
+export {
+  INSTALL_PLAN_CATEGORIES,
+  INSTALL_PLAN_CLIENTS,
+  buildInstallPlan,
+  installPlanClients,
+} from "./install-plan-lib.js";

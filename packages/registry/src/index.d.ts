@@ -969,6 +969,31 @@ export function buildRuleHarnessVariants(
 export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
 }): Record<string, HarnessVariant> | undefined;
+export type InstallPlanStep =
+  | { action: "write"; path: string; globalPath?: string; content: string }
+  | { action: "append"; path: string; globalPath?: string; content: string }
+  | {
+      action: "merge-json";
+      path: string;
+      globalPath?: string;
+      key: string;
+      value: Record<string, unknown>;
+    };
+export type InstallPlan = {
+  schemaVersion: 1;
+  entry: string;
+  title: string;
+  client: string;
+  url: string;
+  supported: boolean;
+  reason?: string;
+  steps: InstallPlanStep[];
+  notes: Array<{ kind: "prerequisite" | "safety" | "privacy"; text: string }>;
+};
+export const INSTALL_PLAN_CLIENTS: string[];
+export const INSTALL_PLAN_CATEGORIES: string[];
+export function buildInstallPlan(entry?: unknown, client?: string): InstallPlan;
+export function installPlanClients(entry?: unknown): string[];
 export function buildSubagentFile(entry?: NativeFileSource): string;
 export function buildCommandFile(entry?: NativeFileSource): string;
 export function commandFilePath(entry?: NativeFileSource): string;

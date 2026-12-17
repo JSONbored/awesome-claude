@@ -338,6 +338,24 @@ const RESPONSE_EXAMPLES: Partial<Record<ApiRouteId, unknown>> = {
     entry: { category: "mcp", slug: "github-mcp-server", title: "GitHub MCP Server" },
   },
   "registry.entryLlms": "# GitHub MCP Server\n\nMachine-readable entry text.",
+  "registry.entryInstall": {
+    schemaVersion: 1,
+    entry: "agents/api-builder-agent",
+    title: "API Builder Agent",
+    client: "claude-code",
+    url: "https://heyclau.de/entry/agents/api-builder-agent",
+    supported: true,
+    steps: [
+      {
+        action: "write",
+        path: ".claude/agents/api-builder-agent.md",
+        globalPath: ".claude/agents/api-builder-agent.md",
+        content:
+          '---\nname: api-builder-agent\ndescription: "Designs and builds APIs."\n---\n\nYou design APIs.\n',
+      },
+    ],
+    notes: [],
+  },
   "mcp.streamable": { jsonrpc: "2.0", id: 1, result: { tools: [{ name: "registry.search" }] } },
   "brandAsset.read": "Binary image response.",
   "votes.query": {
