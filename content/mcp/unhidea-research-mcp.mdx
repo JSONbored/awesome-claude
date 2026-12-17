@@ -46,14 +46,14 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "An Unhidea membership for Research MCP access ($59/month or $498/year at https://unhidea.com/en/pricing); public web research briefs on https://unhidea.com/en/ do not require login."
-  - "An MCP client supporting remote Streamable HTTP with OAuth 2.0 Dynamic Client Registration or a Bearer token."
+  - "An active paid Unhidea membership is required for Research MCP access (see current plans at https://unhidea.com/en/pricing); public web research briefs on https://unhidea.com/en/ do not require login."
+  - "An MCP client supporting remote Streamable HTTP with OAuth 2.0 Dynamic Client Registration (PKCE) or a Bearer token."
 safetyNotes:
-  - "Strictly read-only (research:read scope) — does not connect to brokerage accounts or execute trades."
-  - "Outputs summarize sourced institutional research and market indicators for informational analysis only, not personalized investment advice."
+  - "Strictly read-only (research:read scope; optional offline_access for refresh tokens) — does not connect to brokerage accounts, accept write mutations, or execute trades."
+  - "Outputs summarize sourced institutional research and market indicators for informational analysis only, not personalized investment advice; third-party PDF files are not distributed."
 privacyNotes:
-  - "Authentication uses OAuth 2.0 Dynamic Client Registration against https://mcp.unhidea.com/mcp or a personal Bearer key. See https://unhidea.com/en/privacy/."
-  - "Queries and ticker lookups are sent to Unhidea to retrieve matching research summaries and market feeds."
+  - "OAuth 2.0 Dynamic Client Registration (PKCE) sign-in and authorization run on https://unhidea.com (authorization server metadata at https://unhidea.com/.well-known/oauth-authorization-server), while MCP tool calls go to https://mcp.unhidea.com/mcp (or via a personal Bearer key generated at https://unhidea.com/en/mcp). See https://unhidea.com/en/privacy/."
+  - "Queries, ticker lookups, and (when calling my_favorites) the signed-in member's saved website favorites are retrieved from Unhidea under the read-only research:read scope."
   - "Do not include personal financial account numbers or secrets in tool prompts."
 tags:
   - finance
@@ -73,7 +73,12 @@ robotsFollow: true
 
 ## Overview
 
-**Unhidea Research MCP** is a hosted Streamable HTTP & OAuth 2.0 MCP server at `https://mcp.unhidea.com/mcp` documented at `https://unhidea.com/en/mcp`. It exposes read-only institutional sell-side equity research commentary, cross-bank company dossiers, sourced rating and target-price histories, Street Daily briefings, macro & US earnings calendars, US Congress flow, options stress, and Fed Hawk–Dove gauges.
+**Unhidea Research MCP** (`v2.0.0`) is a hosted, strictly read-only Streamable HTTP & OAuth 2.0 MCP server at `https://mcp.unhidea.com/mcp` documented at [unhidea.com/en/mcp](https://unhidea.com/en/mcp). It exposes 11 read-only tools (`readOnlyHint: true`, `research:read` scope) and 8 built-in workflow prompts documented in the [upstream README](https://github.com/lijiumixin/unhidea-research-mcp#available-tools-11-read-only):
+
+- **Research:** `search`, `fetch`, `company_brief`, `research_analysis`
+- **Briefings:** `briefings` (Street Daily/Weekly, topic briefs, daily market briefs, and curated interviews)
+- **Live Market Feeds:** `market_pulse`, `market_flash`, `market_calendar` (macro & US earnings), `congress_trades`, `market_indicators` (US Options Risk / SPX Stress and Fed Hawk–Dove Index)
+- **Personal:** `my_favorites` (reads the signed-in member's saved website favorites)
 
 ## Installation
 
@@ -81,12 +86,14 @@ robotsFollow: true
 claude mcp add --transport http unhidea https://mcp.unhidea.com/mcp
 ```
 
-Run `/mcp` in Claude Code to sign in with OAuth 2.0, or configure a personal Bearer key from [unhidea.com/en/mcp](https://unhidea.com/en/mcp).
+Run `/mcp` in Claude Code to authorize via OAuth 2.0 on [unhidea.com](https://unhidea.com/en/mcp), or configure a personal Bearer key from [unhidea.com/en/mcp](https://unhidea.com/en/mcp). Additional client snippets are published at [mcp.unhidea.com/install.md](https://mcp.unhidea.com/install.md).
 
 ## Source Verification Notes
 
-- Official MCP Registry ID: `io.github.lijiumixin/unhidea-research-mcp` (`v1.0.2`).
-- Public connector metadata and tool documentation (MIT): https://github.com/lijiumixin/unhidea-research-mcp.
+- Official MCP Registry ID: `io.github.lijiumixin/unhidea-research-mcp` (`v2.0.0`, [latest Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.lijiumixin%2Funhidea-research-mcp/versions/latest)).
+- Server Card & machine-readable metadata: https://mcp.unhidea.com/.well-known/mcp/server-card.json.
+- OAuth authorization server metadata: https://unhidea.com/.well-known/oauth-authorization-server (protected resource metadata at https://mcp.unhidea.com/.well-known/oauth-protected-resource/mcp).
+- Public connector metadata, tool list, and example prompts (MIT): https://github.com/lijiumixin/unhidea-research-mcp.
 - Documentation & pricing: https://unhidea.com/en/mcp and https://unhidea.com/en/pricing.
 - Privacy policy: https://unhidea.com/en/privacy/.
 
