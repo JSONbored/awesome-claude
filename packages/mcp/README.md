@@ -248,13 +248,38 @@ Safeguards:
   Read the printed plan and the entry's safety notes before using `--write`,
   and replace placeholder credentials yourself.
 
+### List and update
+
+With `--write`, the command records what it installed in
+`.heyclaude/installed.json` in the project (in your home directory with
+`--global`): each entry, the client, the files it touched and a hash of what
+it wrote. Commit the file if you want your team to see the same list.
+
+```bash
+npx -y @heyclaude/mcp list
+npx -y @heyclaude/mcp update
+npx -y @heyclaude/mcp update agents/api-builder-agent --write
+```
+
+- `list` prints the recorded entries and their files, and marks a file that
+  was changed or removed since. It reads only the record and those files.
+- `update` fetches the current plan of each recorded entry, or of the entries
+  you name, and prints what would change. With `--write` it makes the changes.
+- A file you have not edited since it was installed is replaced by the newer
+  version. A file you changed is left alone unless you pass `--force`.
+- A changed hook or statusline script is shown and confirmed again before it
+  is written, as on install.
+- The record is checked like a plan: an entry in it that names a file outside
+  the folders listed above is reported and never read.
+
 ## Security Boundary
 
 - Read-only registry artifacts only.
 - Submission helpers generate URLs and validation reports only.
 - No GitHub OAuth, tokens, issue creation, PR creation, or repo writes.
 - The MCP server makes no local project-file writes or config mutations. The
-  separate `install` command writes files only when run with `--write`.
+  separate `install` and `update` commands write files only when run with
+  `--write`.
 - Remote endpoint requires JSON POST bodies, rejects payloads above 64 KiB, and
   uses the dedicated `API_MCP_RATE_LIMIT` Cloudflare binding at
   60 requests/minute/IP in production.

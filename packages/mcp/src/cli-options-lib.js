@@ -21,9 +21,12 @@ Usage:
   heyclaude-mcp [--url <endpoint>] [--timeout-ms <ms>]
   heyclaude-mcp --local --data-dir <path>
   heyclaude-mcp install <category>/<slug>... [--client <id>] [--write]
+  heyclaude-mcp list
+  heyclaude-mcp update [<category>/<slug>...] [--write]
 
 Run "heyclaude-mcp install --help" for the install command, which writes an
-entry's files for Claude Code, Codex, Cursor, Windsurf or Gemini CLI.
+entry's files for Claude Code, Codex, Cursor, Windsurf or Gemini CLI. "list"
+shows what it installed and "update" brings those entries up to date.
 
 Options:
   --url <endpoint>       Remote Streamable HTTP MCP endpoint.

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { parseCliArgs, renderHelp } from "./cli-options.js";
-import { runInstall } from "./install.js";
+import { runInstall, runList, runUpdate } from "./install.js";
 import { packageVersion } from "./package-metadata.js";
 import { runRemoteStdioProxy } from "./remote-proxy.js";
 import { runStdioServer } from "./server.js";
 
 async function main() {
-  if (process.argv[2] === "install") {
-    process.exitCode = await runInstall(process.argv.slice(3));
+  const commands = { install: runInstall, list: runList, update: runUpdate };
+  if (Object.hasOwn(commands, process.argv[2])) {
+    process.exitCode = await commands[process.argv[2]](process.argv.slice(3));
     return;
   }
   const options = parseCliArgs(process.argv.slice(2), process.env);
