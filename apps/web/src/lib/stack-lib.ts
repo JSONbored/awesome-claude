@@ -27,12 +27,18 @@ export type StackClient = (typeof STACK_CLIENTS)[number]["id"];
 
 /** The categories `heyclaude-mcp install` can write for each client. */
 export const STACK_CLIENT_CATEGORIES: Record<StackClient, readonly string[]> = {
-  "claude-code": ["agents", "commands", "rules", "mcp"],
+  "claude-code": ["agents", "commands", "rules", "mcp", "hooks", "statuslines"],
   codex: ["agents", "rules", "mcp"],
   cursor: ["rules", "mcp"],
   windsurf: ["rules"],
   gemini: ["mcp"],
 };
+
+/**
+ * Categories whose install writes a script the client then runs. The install
+ * command prints such a script and asks before it writes it.
+ */
+export const STACK_SCRIPT_CATEGORIES: readonly string[] = ["hooks", "statuslines"];
 
 export function isStackClient(value: unknown): value is StackClient {
   return STACK_CLIENTS.some((client) => client.id === value);
@@ -72,6 +78,13 @@ export function stackInstallCommand(entries: EntryIdentity[], client: StackClien
   if (!installable.length) return "";
   const flag = client === "claude-code" ? "" : ` --client ${client}`;
   return `npx -y @heyclaude/mcp install ${installable.map(entryRef).join(",")}${flag} --write`;
+}
+
+/** Whether a client's install command for these entries writes a script, and so asks first. */
+export function stackAsksFirst(entries: EntryIdentity[], client: StackClient): boolean {
+  return splitStackByClient(entries, client).installable.some((entry) =>
+    STACK_SCRIPT_CATEGORIES.includes(entry.category),
+  );
 }
 
 /** The path and query of a stack link. */

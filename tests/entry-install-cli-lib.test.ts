@@ -59,6 +59,34 @@ describe("entryInstallCli", () => {
     expect(entryInstallCli({ ...agent, body: "" })).toBeNull();
   });
 
+  it("offers a hook for Claude Code and says the command asks first", () => {
+    const cli = entryInstallCli({
+      category: "hooks",
+      slug: "lint",
+      title: "Lint",
+      scriptBody: "#!/usr/bin/env bash\necho lint",
+      configSnippet: JSON.stringify({
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                {
+                  type: "command",
+                  command: "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint.sh",
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    });
+    expect(cli?.clients.map((client) => client.id)).toEqual(["claude-code"]);
+    expect(cli?.commands["claude-code"]).toBe(
+      "npx -y @heyclaude/mcp install hooks/lint --write",
+    );
+    expect(cli?.asksFirst).toEqual({ "claude-code": true });
+  });
+
   it("returns null for entries the install command cannot write", () => {
     expect(
       entryInstallCli({ category: "hooks", slug: "lint", title: "Lint" }),
@@ -92,15 +120,19 @@ describe("collectionInstallCli", () => {
       await import("../apps/web/src/lib/entry-install-cli-lib");
     const cli = collectionInstallCli(collection);
     expect(cli?.commands["claude-code"]).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --write",
+      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets,hooks/lint --write",
     );
+    expect(cli?.asksFirst).toMatchObject({
+      "claude-code": true,
+      cursor: false,
+    });
     expect(cli?.commands.windsurf).toBe(
       "npx -y @heyclaude/mcp install rules/no-secrets --client windsurf --write",
     );
     expect(cli?.collection).toEqual({
       total: 3,
       installable: {
-        "claude-code": 2,
+        "claude-code": 3,
         codex: 2,
         cursor: 2,
         windsurf: 1,
@@ -127,7 +159,7 @@ describe("collectionInstallCli", () => {
       ],
     });
     expect(cli?.commands["claude-code"]).toBe(
-      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets --write",
+      "npx -y @heyclaude/mcp install mcp/docs,rules/no-secrets,hooks/lint --write",
     );
     expect(cli?.collection?.total).toBe(3);
   });
@@ -165,8 +197,8 @@ describe("collectionInstallCli", () => {
     expect(
       collectionInstallCli({
         category: "collections",
-        slug: "hooks-only",
-        items: [{ category: "hooks", slug: "lint" }],
+        slug: "skills-only",
+        items: [{ category: "skills", slug: "write-tests" }],
       }),
     ).toBeNull();
   });

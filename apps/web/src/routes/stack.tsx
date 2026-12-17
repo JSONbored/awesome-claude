@@ -20,6 +20,7 @@ import {
   isStackClient,
   sanitizeStackName,
   splitStackByClient,
+  stackAsksFirst,
   stackInstallCommand,
   stackPath,
   type StackClient,
@@ -190,6 +191,9 @@ function StackPage() {
                   <CommandBlock command={command} className="mt-4" />
                   <p className="mt-3 text-sm text-ink-muted">
                     Paste it in your project. Files that already differ are left alone.
+                    {stackAsksFirst(entries, client)
+                      ? " It shows each script and asks before installing it."
+                      : null}
                   </p>
                 </>
               ) : (
