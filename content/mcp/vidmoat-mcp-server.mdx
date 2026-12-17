@@ -1,0 +1,91 @@
+---
+title: Vidmoat MCP Server
+slug: vidmoat-mcp-server
+category: mcp
+description: >-
+  Hosted AI video editor with a remote MCP server: agents import footage, edit a multi-track timeline, preview frames and render MP4s.
+cardDescription: >-
+  Hosted AI video editor with a remote MCP server: agents import footage, edit a timeline, preview frames and render MP4s.
+seoTitle: Vidmoat MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the hosted Vidmoat video editor over remote MCP (Streamable HTTP) to import footage, edit a timeline, preview frames and render MP4s.
+author: Vidmoat
+authorProfileUrl: "https://www.vidmoat.com"
+submittedBy: fredabila
+submittedByUrl: "https://github.com/fredabila"
+dateAdded: "2026-12-10"
+submittedAt: "2026-12-10"
+documentationUrl: "https://developer.vidmoat.com/developer/docs/build"
+websiteUrl: "https://www.vidmoat.com"
+retrievalSources:
+  - "https://developer.vidmoat.com/developer/docs/build"
+  - "https://api.vidmoat.com/openapi.json"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp"
+usageSnippet: >-
+  Add the remote endpoint, sign in with OAuth or use an API key from the Vidmoat dashboard, then ask Claude to import footage and edit it.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "vidmoat": {
+        "url": "https://api.vidmoat.com/api/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "vidmoat": {
+        "url": "https://api.vidmoat.com/api/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with Streamable HTTP transport support."
+  - "A Vidmoat account. Test API keys are free on every plan; live MCP access needs the Studio plan ($49/month)."
+safetyNotes:
+  - "Tools can create, edit and delete projects and start renders in your Vidmoat account: use a scoped API key."
+  - "Treat API keys as secrets; never commit them to repositories."
+privacyNotes:
+  - "Footage you import and the tool payloads are processed by the hosted Vidmoat service."
+tags:
+  - mcp
+  - video
+  - video-editing
+keywords:
+  - Vidmoat MCP Server
+  - com.vidmoat/vidmoat MCP server
+  - AI video editor MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Vidmoat MCP Server** is listed in the official MCP Registry as **`com.vidmoat/vidmoat`**.
+Vidmoat is a hosted AI video editor. Over MCP, an agent can import footage, edit a multi-track timeline, preview rendered frames and render finished MP4s. The same projects open in the browser editor, so a person can review and adjust the edit.
+
+## Installation
+
+```bash
+claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp
+```
+
+Auth is OAuth, or a Bearer API key minted at https://www.vidmoat.com/dashboard/api.
+
+## Source Verification Notes
+
+Verified on **2026-12-10**:
+
+- The official MCP Registry search returns `com.vidmoat/vidmoat`.
+- Developer documentation https://developer.vidmoat.com/developer/docs/build is publicly reachable.
+- The REST API has an OpenAPI description at https://api.vidmoat.com/openapi.json.
+
+## Editorial Disclosure
+
+Submitted by the Vidmoat founder (Frederick Abila). Vidmoat is a commercial hosted service with a free plan; live MCP access is part of the paid Studio plan.
