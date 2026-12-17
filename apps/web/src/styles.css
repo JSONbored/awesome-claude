@@ -351,6 +351,19 @@
     }
   }
 
+  /* Entry mark without an icon: the category glyph on a soft tile in the
+     category's hue. The hue comes from --mark-hue on the element. */
+  .entry-mark-tint {
+    background-color: oklch(0.955 0.035 var(--mark-hue));
+    border-color: oklch(0.9 0.05 var(--mark-hue));
+    color: oklch(0.45 0.13 var(--mark-hue));
+  }
+  .dark .entry-mark-tint {
+    background-color: oklch(0.3 0.05 var(--mark-hue));
+    border-color: oklch(0.38 0.06 var(--mark-hue));
+    color: oklch(0.86 0.09 var(--mark-hue));
+  }
+
   /* Shimmer for skeletons */
   .skeleton-shimmer {
     position: relative;
