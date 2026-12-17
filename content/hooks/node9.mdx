@@ -2,7 +2,7 @@
 title: node9 - Claude Code Hook
 slug: node9
 category: hooks
-description: "Open-source PreToolUse hook for Claude Code (also Codex, Gemini CLI and Cursor) that checks every tool call against a local policy before it runs: blocks reads of credential files, holds destructive shell, git and SQL commands for approval, wraps MCP servers per tool, and keeps a local audit log."
+description: "Open-source hook for Claude Code, Codex, Gemini CLI and Cursor: checks each tool call against a local policy, scans prompts for pasted credentials, holds destructive commands for approval, keeps a local audit log."
 cardDescription: >-
   Check every Claude Code tool call before it runs, and keep a record of what
   the agent did.
@@ -18,8 +18,8 @@ dateAdded: "2026-12-16"
 documentationUrl: "https://node9.ai/docs/overview"
 repoUrl: "https://github.com/node9-ai/node9-proxy"
 installable: true
-installCommand: "npm install -g node9-ai"
-usageSnippet: "npm install -g node9-ai"
+installCommand: "npm install -g node9-ai && node9"
+usageSnippet: "npm install -g node9-ai && node9"
 copySnippet: |-
   {
     "hooks": {
@@ -43,7 +43,7 @@ configSnippet: |-
 scriptLanguage: bash
 scriptBody: |-
   #!/usr/bin/env bash
-  # node9's hook entry point. The installer writes this same call into settings.json.
+  # node9's hook entry point. Setup (the first `node9` run) writes this same call into settings.json.
   # Claude Code passes the tool call as JSON on stdin; node9 answers allow, block or ask.
   exec node9 check
 trigger: PreToolUse
@@ -51,7 +51,9 @@ prerequisites:
   - "Claude Code with hooks enabled."
   - "Node.js 22.12 or newer."
 safetyNotes:
-  - "Adds a hooks block to ~/.claude/settings.json and runs node9 on every tool call; review the change after install."
+  - "Setup adds a hooks block to ~/.claude/settings.json and runs node9 on every tool call and every prompt; review the change after setup."
+  - "A background service (the node9 daemon) handles approvals and policy sync. Locally it starts on agent activity; `node9 daemon install` registers it as a login service (launchd, systemd user unit or a Windows scheduled task), and connecting the team dashboard registers it automatically. `node9 daemon uninstall` removes it."
+  - "If node9's hooks disappear from an agent's settings, the daemon by default only notifies you. It re-adds them itself only when `settings.agentAutoWire` is on (off by default; a dashboard admin can turn it on for a workspace), at most 3 times per agent in 7 days."
   - "Can wrap configured MCP servers so their tool calls pass through node9 before they run."
   - "Blocks or holds tool calls by policy; a strict policy can pause legitimate agent work until you approve or adjust the rule."
   - "Enforcement depends on the agent calling its hooks; it is not a sandbox or process isolation."
@@ -79,6 +81,7 @@ keywords:
 ## Features
 
 - Checks every Claude Code tool call against a local policy before it runs.
+- Scans each prompt you send for credentials such as API keys, tokens and private keys; a match blocks the prompt before it reaches the model.
 - Blocks reads of credential files such as SSH keys and cloud credentials.
 - Holds destructive shell, git and SQL commands until you approve them.
 - Wraps configured MCP servers so each MCP tool call is checked the same way.
@@ -86,7 +89,7 @@ keywords:
 
 ## How it works
 
-The installer writes `PreToolUse`, `PostToolUse` and `UserPromptSubmit` hooks into Claude Code settings. `node9 check` runs before each tool call and returns allow, block or ask, with a reason the agent can read. `node9 log` runs after the call and records it in the local audit log. The same policy covers Codex, Gemini CLI and Cursor through their hook interfaces.
+Setup writes `PreToolUse`, `PostToolUse` and `UserPromptSubmit` hooks into Claude Code settings. `node9 check` runs before each tool call and returns allow, block or ask, with a reason the agent can read. On `UserPromptSubmit` it scans the prompt for credentials and for decoy credentials node9 planted; on a match the prompt is not submitted, you see which pattern matched, and the block is logged without the secret itself. `node9 log` runs after the call and records it in the local audit log. The same policy covers Codex, Gemini CLI and Cursor through their hook interfaces.
 
 ## Use cases
 
@@ -98,9 +101,10 @@ The installer writes `PreToolUse`, `PostToolUse` and `UserPromptSubmit` hooks in
 
 ```bash
 npm install -g node9-ai
+node9
 ```
 
-The installer asks whether to run locally with no account or connect the optional team dashboard, then wires the hooks into Claude Code.
+The npm install only puts `node9` on your PATH; it does not register any hooks. The first `node9` run starts setup: it asks whether to run locally with no account or connect the optional team dashboard, then wires the hooks into Claude Code.
 
 ## Hook configuration
 
