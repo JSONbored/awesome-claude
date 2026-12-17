@@ -63,6 +63,7 @@ import { StickyMetaBar } from "@/components/sticky-meta-bar";
 import { EntryDetailCommandCenter } from "@/components/entry-detail-command-center";
 import { EntryDetailMobileActionBar } from "@/components/entry-detail-mobile-action-bar";
 import { EntrySignalsPanel } from "@/components/entry-signals-panel";
+import { EntryActivityPanel } from "@/components/entry-activity-panel";
 import { EntryDetailDecisionPlaybook } from "@/components/entry-detail-decision-playbook";
 import { EntryDecisionTimelinePanel } from "@/components/entry-decision-timeline-panel";
 import { EntryBrandMark } from "@/components/entry-brand-mark";
@@ -1320,6 +1321,7 @@ function Dossier() {
           </details>
           <DossierSection id="signals" title="Signals">
             <EntrySignalsPanel category={entry.category} slug={entry.slug} />
+            <EntryActivityPanel category={entry.category} slug={entry.slug} />
           </DossierSection>
 
           <NewsletterInline
