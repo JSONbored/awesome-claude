@@ -142,6 +142,7 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
         path: ".claude-plugin/marketplace.json",
         content: `${JSON.stringify(marketplace, null, 2)}\n`,
       },
+      { path: "README.md", content: marketplaceReadme(marketplace.plugins) },
       ...sorted.flatMap((plugin) =>
         plugin.files.map((file) => ({
           path: `plugins/${plugin.name}/${file.path}`,
@@ -150,4 +151,90 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
       ),
     ],
   };
+}
+
+/** Where the published marketplace lives: a branch of the directory's own repository. */
+export const MARKETPLACE_SOURCE = "JSONbored/awesome-claude#marketplace";
+
+/** The README at the root of the published marketplace. */
+export function marketplaceReadme(pluginEntries) {
+  const rows = pluginEntries.map(
+    (plugin) =>
+      `| \`${plugin.name}\` | ${plugin.description.replaceAll("|", "\\|")} |`,
+  );
+  return [
+    "# HeyClaude plugin marketplace",
+    "",
+    `Agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as Claude Code plugins. Each plugin is one prompt file; none runs code on your machine.`,
+    "",
+    "This branch is generated from the directory's content. Do not edit it; change the entry under `content/` on `main` instead.",
+    "",
+    "## Install",
+    "",
+    "```",
+    `/plugin marketplace add ${MARKETPLACE_SOURCE}`,
+    `/plugin install <name>@${MARKETPLACE_NAME}`,
+    "```",
+    "",
+    `## Plugins (${pluginEntries.length})`,
+    "",
+    "| Name | Description |",
+    "| --- | --- |",
+    ...rows,
+    "",
+  ].join("\n");
+}
+
+/**
+ * Problems in a built marketplace, as messages; empty when it can be published.
+ * Takes the `{ path, content }` files of a build, so the same check runs on the
+ * build's result and on a directory read back from disk.
+ */
+export function checkMarketplaceFiles(files) {
+  const byPath = new Map(files.map((file) => [file.path, file.content]));
+  const parse = (filePath) => {
+    try {
+      return JSON.parse(byPath.get(filePath) ?? "");
+    } catch {
+      return null;
+    }
+  };
+  const marketplace = parse(".claude-plugin/marketplace.json");
+  if (!marketplace) return ["marketplace.json is missing or is not JSON"];
+  const problems = [];
+  if (marketplace.name !== MARKETPLACE_NAME)
+    problems.push(`marketplace name is not ${MARKETPLACE_NAME}`);
+  const plugins = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
+  if (plugins.length === 0) problems.push("marketplace lists no plugins");
+  const seen = new Set();
+  for (const plugin of plugins) {
+    const name = String(plugin?.name ?? "");
+    const root = `plugins/${name}/`;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+      problems.push(`plugin name ${JSON.stringify(name)} is not kebab-case`);
+      continue;
+    }
+    if (seen.has(name)) problems.push(`${name}: listed twice`);
+    seen.add(name);
+    if (plugin.source !== `./plugins/${name}`)
+      problems.push(`${name}: source is not ./plugins/${name}`);
+    const manifest = parse(`${root}.claude-plugin/plugin.json`);
+    if (!manifest)
+      problems.push(`${name}: plugin.json is missing or is not JSON`);
+    else if (manifest.name !== name)
+      problems.push(`${name}: plugin.json names ${manifest.name}`);
+    const components = [...byPath.keys()].filter(
+      (filePath) =>
+        filePath.startsWith(`${root}agents/`) ||
+        filePath.startsWith(`${root}commands/`),
+    );
+    if (components.length === 0)
+      problems.push(`${name}: no agent or command file`);
+  }
+  for (const filePath of byPath.keys()) {
+    const owner = /^plugins\/([^/]+)\//.exec(filePath)?.[1];
+    if (owner && !seen.has(owner))
+      problems.push(`${filePath}: belongs to no listed plugin`);
+  }
+  return problems;
 }

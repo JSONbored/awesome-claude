@@ -1,0 +1,89 @@
+name: publish-plugin-marketplace
+
+# Builds the Claude Code plugin marketplace from first-party agent and command entries and
+# publishes it to the `marketplace` branch of this repository. Claude Code clones the ref that
+# holds marketplace.json, so the generated files live on their own branch and stay out of main:
+#
+#   /plugin marketplace add JSONbored/awesome-claude#marketplace
+#
+# The branch holds generated output only. Nothing is merged into main and no pull request is
+# opened or changed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - content/agents/**
+      - content/commands/**
+      - scripts/build-plugin-marketplace.mjs
+      - scripts/lib/plugin-marketplace.mjs
+      - .github/workflows/publish-plugin-marketplace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-plugin-marketplace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      BRANCH_NAME: marketplace
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build marketplace
+        run: |
+          node scripts/build-plugin-marketplace.mjs --out "$RUNNER_TEMP/marketplace"
+          node scripts/build-plugin-marketplace.mjs --check "$RUNNER_TEMP/marketplace"
+
+      - name: Publish branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/marketplace-branch"
+          git init --quiet --initial-branch "$BRANCH_NAME" "$work"
+          cd "$work"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git config credential.helper ''
+          git config --add credential.helper '!gh auth git-credential'
+          if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH_NAME" >/dev/null; then
+            git fetch --quiet --depth 1 origin "refs/heads/$BRANCH_NAME"
+            git reset --quiet --soft FETCH_HEAD
+          fi
+          cp -R "$RUNNER_TEMP/marketplace/." .
+          git add --all
+          # Files the build no longer writes are staged as deletions, because the work tree
+          # holds only this build's output.
+          if git rev-parse --verify --quiet HEAD >/dev/null && git diff --cached --quiet; then
+            echo "Marketplace is unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "chore(marketplace): build from ${SOURCE_SHA}"
+          git push origin "HEAD:refs/heads/$BRANCH_NAME"
+          echo "Published $(git rev-parse HEAD) to \`$BRANCH_NAME\`." >> "$GITHUB_STEP_SUMMARY"
