@@ -1,0 +1,154 @@
+---
+title: AION Forecast Audit
+slug: ztxtech-aion-forecast-audit
+category: skills
+description: >-
+  Standalone agent skill that checks whether a forecast comparison scores the
+  same cases: verify forecast availability, pair predictions by series, origin,
+  horizon and target time, exclude off-schedule rows, and recompute paired MAE
+  alongside coverage.
+cardDescription: Audit forecast backtests for matched evaluation samples and coverage.
+seoTitle: AION Forecast Audit skill for matched forecast comparison
+seoDescription: >-
+  Use the AION Forecast Audit skill to verify forecast availability, pair
+  predictions by series and origin, report coverage, and recompute paired MAE
+  before ranking forecasting runs.
+author: ztxtech
+authorProfileUrl: "https://github.com/ztxtech"
+submittedBy: ztxtech
+submittedByUrl: "https://github.com/ztxtech"
+dateAdded: "2026-12-17"
+repoUrl: "https://github.com/ztxtech/aion"
+documentationUrl: "https://github.com/ztxtech/aion/blob/Orca/skills/ztxtech-aion-forecast-audit/SKILL.md"
+downloadUrl: "https://github.com/ztxtech/aion/archive/refs/heads/Orca.zip"
+installable: true
+installCommand: "npx skills add ztxtech/aion --skill ztxtech-aion-forecast-audit"
+usageSnippet: "Ask your agent to use the AION forecast audit on two prediction files plus the test schedule, list missing forecasts, report coverage by horizon, and recompute MAE on shared forecasts."
+copySnippet: |-
+  npx skills add ztxtech/aion --skill ztxtech-aion-forecast-audit
+
+  # Then ask the agent:
+  # Use the AION forecast audit to compare these prediction files on the same
+  # forecast schedule. List missing forecasts, report coverage by horizon,
+  # exclude off-schedule rows, and recompute MAE on shared forecasts.
+skillType: general
+skillLevel: advanced
+verificationStatus: draft
+verifiedAt: "2026-12-17"
+retrievalSources:
+  - "https://github.com/ztxtech/aion/blob/Orca/skills/ztxtech-aion-forecast-audit/SKILL.md"
+  - "https://github.com/ztxtech/aion/blob/Orca/README.md"
+  - "https://github.com/ztxtech/aion/blob/Orca/LICENSE"
+  - "https://github.com/ztxtech/aion/blob/Orca/package.json"
+testedPlatforms:
+  - Claude Code
+  - Codex
+  - Cursor
+prerequisites:
+  - "An agent host that can load a SKILL.md skill, or the ability to follow the checklist manually."
+  - "Row-level predictions for each run, the planned forecast origins, target observations, and the test mask."
+safetyNotes:
+  - "Instructions only: the skill adds no scripts, hooks, MCP server, executable code, or automatic file writes."
+  - "The agent reads the forecast files and schedule you provide; review its pairing, filtering, and arithmetic before relying on the score."
+  - "Off-schedule rows may signal a broken schedule or unavailable inputs; investigate them instead of silently dropping source data."
+privacyNotes:
+  - "Prediction files, target values, timestamps, and series names are sent to the model provider as part of the agent prompt, like other files an agent reads."
+  - "The skill has no network calls, telemetry, or storage of its own; agent hosts may retain session transcripts or generated reports."
+  - "Remove confidential series identifiers or private target values before sharing prediction data with a hosted model."
+sourceUrls:
+  - "https://github.com/ztxtech/aion/blob/Orca/README.md"
+  - "https://github.com/ztxtech/aion/blob/Orca/skills/ztxtech-aion-forecast-audit/SKILL.md"
+  - "https://github.com/ztxtech/aion/blob/Orca/LICENSE"
+tags:
+  - forecasting
+  - time-series
+  - evaluation
+  - research
+  - agent-skill
+keywords:
+  - AION Forecast Audit
+  - forecast audit skill
+  - time series forecast evaluation
+  - matched forecast origins
+  - forecast coverage
+  - paired MAE comparison
+readingTime: 6
+difficultyScore: 55
+hasPrerequisites: true
+hasTroubleshooting: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# AION Forecast Audit
+
+The AION Forecast Audit skill is a standalone checklist for comparing forecast
+runs when the amount of available history can change which forecast origins and
+targets are scored. It works by hand or with an agent and does not require an
+AION installation or extra software.
+
+## What it does
+
+The skill walks through five checks before trusting a forecast comparison:
+
+1. **Fix the evaluation set.** Collect the planned forecast origins, test split,
+   target observations, and each run's row-level predictions before looking at
+   errors.
+2. **Check availability.** Confirm that labels, features, revisions, and
+   preprocessing at each origin used only information available at that time.
+   Record insufficient history as missing coverage instead of shifting the
+   origin.
+3. **Pair one to one.** Key rows by series, target variable, origin in UTC,
+   horizon, and target timestamp. Confirm the timestamp agrees with the
+   horizon, list off-schedule rows separately, exclude them from scores and
+   coverage, and report duplicate or conflicting rows.
+4. **Rescore on the same keys.** Use the same evaluator, units, mask,
+   aggregation, and weights for both runs. For MAE, compare paired scores on
+   shared valid keys alongside each run's own-sample score.
+5. **Report coverage.** Show valid counts for each run and their intersection
+   over the same eligible schedule, describe which cases disappeared, and leave
+   deployment performance open when the fallback policy is unknown.
+
+## Synthetic check
+
+One hourly series, one-hour horizon, equal weights. History begins January 1 at
+00:00 UTC. Each cell is absolute error.
+
+| Origin (UTC) | 24h history |     96h history |
+| ------------ | ----------: | --------------: |
+| Jan 2 00:00  |          10 | Missing history |
+| Jan 5 00:00  |           1 |               2 |
+| Jan 6 00:00  |           1 |               2 |
+
+The 96h run looks better on each run's own sample: MAE 2 on 2 scored cases
+versus 4 on 3 cases for 24h. On the two shared origins, 24h is better, 1 versus 2. The 96h run skipped the hardest case for 24h, so its paired MAE is higher by
+
+1. The skill asks the agent to report both views rather than rank the runs by
+   their unequal samples.
+
+## Install and use
+
+Install the skill into a compatible agent host:
+
+```sh
+npx skills add ztxtech/aion --skill ztxtech-aion-forecast-audit
+```
+
+Then provide the two prediction files and the test schedule and ask the agent to
+use the AION forecast audit. For example:
+
+> Use the AION forecast audit to compare these prediction files on the same
+> forecast schedule. List missing forecasts, report coverage by horizon,
+> exclude off-schedule rows, and recompute MAE on shared forecasts.
+
+You can also copy the `SKILL.md` from the
+[source repository](https://github.com/ztxtech/aion/blob/Orca/skills/ztxtech-aion-forecast-audit/SKILL.md)
+and follow it manually.
+
+## Scope and limits
+
+The skill checks evaluation-set consistency and matched-sample scoring; it does
+not train forecasting models, choose a history window, or validate that a stated
+schedule matches policy. Paired scores apply only to shared valid cases, and
+deployment performance still depends on the real fallback or failure policy.
+The skill is MIT licensed.
