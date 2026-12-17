@@ -68,8 +68,16 @@ function collectionItems(entry: Record<string, unknown>): EntryIdentity[] {
   const seen = new Set<string>();
   const result: EntryIdentity[] = [];
   for (const item of items) {
-    const category = String((item as { category?: unknown })?.category ?? "");
-    const slug = String((item as { slug?: unknown })?.slug ?? "");
+    // The entry page holds items as "category/slug"; the registry API holds
+    // them as { category, slug }.
+    const [category = "", slug = "", extra] =
+      typeof item === "string"
+        ? item.split("/")
+        : [
+            String((item as { category?: unknown })?.category ?? ""),
+            String((item as { slug?: unknown })?.slug ?? ""),
+          ];
+    if (extra !== undefined) continue;
     if (!SAFE_PART.test(category) || !SAFE_PART.test(slug)) continue;
     const key = `${category}/${slug}`;
     if (seen.has(key)) continue;
