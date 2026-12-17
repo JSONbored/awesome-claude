@@ -28,6 +28,8 @@
     "validate:clean": "node scripts/validate-codebase-clean.mjs",
     "validate:web-build-log": "node scripts/validate-web-build-log.mjs",
     "generate:openapi": "tsx scripts/generate-openapi.ts",
+    "sync:entry-icons": "tsx scripts/sync-entry-icons.ts",
+    "validate:entry-icons": "tsx scripts/sync-entry-icons.ts --check",
     "validate:openapi": "tsx scripts/generate-openapi.ts --check",
     "validate:d1-jobs": "node scripts/validate-d1-jobs.mjs",
     "validate:tasks": "node scripts/validate-tasks.mjs",
@@ -77,6 +79,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "safety-agent-cli": "0.1.7",
+    "sharp": "0.35.5",
     "tsx": "4.23.15",
     "vitest": "5.1.2"
   }
