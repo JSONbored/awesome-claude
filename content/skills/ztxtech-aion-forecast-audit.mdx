@@ -20,7 +20,7 @@ submittedByUrl: "https://github.com/ztxtech"
 dateAdded: "2026-12-17"
 repoUrl: "https://github.com/ztxtech/aion"
 documentationUrl: "https://github.com/ztxtech/aion/blob/Orca/skills/ztxtech-aion-forecast-audit/SKILL.md"
-downloadUrl: "https://github.com/ztxtech/aion/archive/refs/heads/Orca.zip"
+downloadUrl: "https://github.com/ztxtech/aion/archive/0dbbc4ee3705a7a932001cf97986438848e12563.zip"
 installable: true
 installCommand: "npx skills add ztxtech/aion --skill ztxtech-aion-forecast-audit"
 usageSnippet: "Ask your agent to use the AION forecast audit on two prediction files plus the test schedule, list missing forecasts, report coverage by horizon, and recompute MAE on shared forecasts."
@@ -41,9 +41,7 @@ retrievalSources:
   - "https://github.com/ztxtech/aion/blob/Orca/LICENSE"
   - "https://github.com/ztxtech/aion/blob/Orca/package.json"
 testedPlatforms:
-  - Claude Code
-  - Codex
-  - Cursor
+  - Pi
 prerequisites:
   - "An agent host that can load a SKILL.md skill, or the ability to follow the checklist manually."
   - "Row-level predictions for each run, the planned forecast origins, target observations, and the test mask."
@@ -121,10 +119,10 @@ One hourly series, one-hour horizon, equal weights. History begins January 1 at
 | Jan 6 00:00  |           1 |               2 |
 
 The 96h run looks better on each run's own sample: MAE 2 on 2 scored cases
-versus 4 on 3 cases for 24h. On the two shared origins, 24h is better, 1 versus 2. The 96h run skipped the hardest case for 24h, so its paired MAE is higher by
-
-1. The skill asks the agent to report both views rather than rank the runs by
-   their unequal samples.
+versus 4 on 3 cases for 24h. On the two shared origins, 24h is better, 1 versus 2.
+The 96h run skipped the hardest case for 24h, so its paired MAE is higher by 1.
+The skill asks the agent to report both views rather than rank the runs by their
+unequal samples.
 
 ## Install and use
 
