@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1492+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1496+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>551</code><br>
+          <code>555</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -242,7 +242,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (551)
+## 🔌 MCP Servers (555)
 
 - **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
@@ -414,6 +414,7 @@ packages use checksums and package trust metadata after review.
 - **[data.gouv.fr MCP Server](https://heyclau.de/entry/mcp/datagouv-mcp-server)** - Official data.gouv.fr MCP server for searching French national open datasets, exploring organizations and data services, inspecting resources, querying tabular data, and retrieving dataset metrics through Claude.
 - **[DataHub MCP Server for Claude](https://heyclau.de/entry/mcp/datahub-mcp-server)** - Connect Claude to DataHub — search assets, trace data lineage, explore schemas, retrieve real query history, and enrich metadata — with the official DataHub MCP server from Acryl Data, supporting the full DataHub data catalog platform.
 - **[DataMerge MCP MCP Server for Claude](https://heyclau.de/entry/mcp/datamerge-mcp-mcp-server)** - DataMerge native MCP server for B2B company enrichment, corporate hierarchies, contact search, and lookalike discovery across 375M+ companies via remote HTTP or local @datamerge/mcp stdio.
+- **[DataXAPI MCP Server for Claude](https://heyclau.de/entry/mcp/dataxapi-mcp-server)** - Remote MCP server that lets Claude read public Douyin, Xiaohongshu, WeChat, TikTok and YouTube data through five tools, billed per call.
 - **[DaVinci Resolve MCP Server](https://heyclau.de/entry/mcp/davinci-resolve-mcp-server)** - MCP server for controlling DaVinci Resolve Studio through the official scripting API, with tools for projects, timelines, media pools, render setup, review markers, grading, Fusion, Fairlight, and source-safe media analysis.
 - **[DBHub MCP Server](https://heyclau.de/entry/mcp/dbhub-mcp-server)** - Token-efficient database MCP server for PostgreSQL, MySQL, MariaDB, SQL Server, and SQLite.
 - **[dbt MCP Server](https://heyclau.de/entry/mcp/dbt-mcp-server)** - Official dbt Labs MCP server that gives AI agents context from dbt Core, dbt Fusion, dbt Platform, project metadata, SQL tools, lineage, Admin API, and dbt documentation search.
@@ -447,6 +448,7 @@ packages use checksums and package trust metadata after review.
 - **[Embarko](https://heyclau.de/entry/mcp/embarko)** - Remote MCP server for Embarko, a hosting workspace for apps built with AI. An agent can deploy files to a live embarko.app URL, read status, logs and analytics, set environment variables and domains, roll back, rename or delete apps.
 - **[Engram MCP Server](https://heyclau.de/entry/mcp/engram-mcp-server)** - Local-first persistent memory MCP server for AI coding agents, backed by a single Go binary, SQLite, FTS5 search, CLI, HTTP API, and TUI.
 - **[Equibles MCP Server](https://heyclau.de/entry/mcp/equibles-mcp-server)** - Hosted MCP server that lets Claude query source-linked US company data: SEC filings, as-reported fundamentals, earnings-call transcripts, 13F holdings, and insider trades.
+- **[Evermail MCP Server](https://heyclau.de/entry/mcp/evermail-mcp-server)** - Ask Claude to find a renewal notice in an uploaded Outlook, MBOX, EML or Google Takeout archive and quote the deadline from the original message.
 - **[Exa MCP Server](https://heyclau.de/entry/mcp/exa-mcp-server)** - Web search and web fetch MCP server that connects AI assistants to Exa's hosted search, crawling, code search, and research capabilities.
 - **[Excalidraw Canvas MCP Server](https://heyclau.de/entry/mcp/excalidraw-canvas-mcp-server)** - MCP server and live Excalidraw canvas toolkit that lets Claude create, inspect, update, export, snapshot, and iteratively refine diagrams.
 - **[Excel MCP Server](https://heyclau.de/entry/mcp/excel-mcp-server)** - MCP server for creating, reading, updating, formatting, charting, validating, and analyzing Excel workbooks without requiring Microsoft Excel.
@@ -560,6 +562,7 @@ packages use checksums and package trust metadata after review.
 - **[LiveKit Docs MCP Server](https://heyclau.de/entry/mcp/livekit-docs-mcp-server)** - Connect Claude Code, Cursor, Codex, VS Code, Gemini CLI, Copilot CLI, and other MCP clients to LiveKit's free documentation MCP server for current realtime voice AI, WebRTC, SDK, CLI, and agent implementation context.
 - **[LLM Pulse MCP Server for Claude](https://heyclau.de/entry/mcp/llm-pulse-mcp-server)** - Hosted LLM Pulse MCP server for AI visibility analytics, brand mentions, citations, sentiment, share of voice, recommendations, GEO Writer, and AI traffic workflows.
 - **[lockdocs MCP Server for Claude](https://heyclau.de/entry/mcp/lockdocs)** - lockdocs is a local MCP server and CLI that answers library questions from the docs and type declarations of the exact package versions pinned in your lockfile, for npm, PyPI, crates.io and Go projects.
+- **[Lodol MCP Server](https://heyclau.de/entry/mcp/lodol-mcp-server)** - Hosted MCP server for Lodol, a workflow automation platform. Claude builds workflows that run on a schedule or when something happens in another app, runs them, follows each run step by step, and fixes failed runs.
 - **[Pydantic Logfire MCP Server for Claude](https://heyclau.de/entry/mcp/logfire-mcp-server)** - Query OpenTelemetry traces and metrics, manage dashboards, analyze distributed traces, and investigate exceptions from Claude — with the official Pydantic Logfire remote MCP server hosted at logfire-us.pydantic.dev/mcp.
 - **[LoopOver MCP Server for Claude](https://heyclau.de/entry/mcp/loopover-mcp)** - LoopOver MCP connects Claude and other MCP clients to private, metadata-only Gittensor contribution workflows for branch preflight, scoreability estimates, maintainer-fit checks, and public-safe PR packets.
 - **[LurkAPI MCP Server](https://heyclau.de/entry/mcp/lurkapi-mcp-server)** - LurkAPI's hosted MCP server gives Claude live public data from social platforms: profiles, posts, comments and video transcripts from TikTok, Instagram, YouTube, Reddit, X, LinkedIn and more, plus the Meta, Google, LinkedIn and TikTok ad libraries.
@@ -753,6 +756,7 @@ packages use checksums and package trust metadata after review.
 - **[Trello MCP Server](https://heyclau.de/entry/mcp/trello-mcp-server)** - MCP server for Trello boards, cards, lists, comments, checklists, attachments, labels, board activity, workspace selection, and rate-limited Trello API automation from Claude.
 - **[TrendRadar MCP Server](https://heyclau.de/entry/mcp/trendradar-mcp-server)** - MCP server for querying, searching, analyzing, syncing, reading, and sending alerts from a self-hosted TrendRadar news, RSS, and public-opinion monitoring workspace.
 - **[Trigger.dev MCP Server for Claude](https://heyclau.de/entry/mcp/triggerdev-mcp-server)** - Initialize projects, trigger task runs, deploy to environments, and monitor execution from Claude — with the official Trigger.dev MCP server for background job and AI agent workflow orchestration.
+- **[Trustabl Agent Reliability Analyzer MCP Server](https://heyclau.de/entry/mcp/trustabl-agent-reliability-analyzer)** - Local stdio MCP server (`trustabl mcp`) that lets Claude scan AI agent, tool and MCP server code with Trustabl's deterministic static analyzer and read back reliability and security findings as JSON.
 - **[Trustabl Agent Reliability Skills (Forge) MCP Server](https://heyclau.de/entry/mcp/trustabl-agent-reliability-skills)** - MCP server for Trustabl Forge that reads a repository's dependency manifests, finds the agent SDKs it uses, and generates a repository-specific pre-coding SKILL.md from Trustabl's detection rules for those SDKs.
 - **[Turso MCP Server for Claude](https://heyclau.de/entry/mcp/turso-mcp-server)** - Connect Claude to a local or in-memory Turso/libSQL database — query, insert, update, delete, and manage schemas with nine dedicated tools — using the official MCP server built into the Turso CLI with the `--mcp` flag.
 - **[TVWizard MCP Server for Claude](https://heyclau.de/entry/mcp/tvwizard-mcp-server)** - TVWizard MCP server and cloud relay that lets Claude control Android TV and Google TV devices remotely via six tv.\* tools, title resolution, and a bridge APK.
