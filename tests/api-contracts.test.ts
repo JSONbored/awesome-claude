@@ -26,6 +26,8 @@ const apiRoutes = [
   "/api/registry/entries/{category}/{slug}",
   "/api/registry/entries/{category}/{slug}/llms",
   "/api/registry/entries/{category}/{slug}/install",
+  "/api/registry/entries/{category}/{slug}/activity",
+  "/api/registry/activity",
   "/api/mcp",
   "/api/reports/{report}",
   "/api/brand-assets/{kind}/{domain}",

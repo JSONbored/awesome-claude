@@ -389,6 +389,8 @@ for (const route of [
   "/api/registry/entries/{category}/{slug}:",
   "/api/registry/entries/{category}/{slug}/llms:",
   "/api/registry/entries/{category}/{slug}/install:",
+  "/api/registry/entries/{category}/{slug}/activity:",
+  "/api/registry/activity:",
   "/api/submissions/preflight:",
   "/api/listing-leads:",
   "/api/jobs/{slug}:",

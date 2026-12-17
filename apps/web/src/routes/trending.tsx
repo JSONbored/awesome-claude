@@ -16,6 +16,7 @@ import {
   NotesPresenceChips,
 } from "@/components/badges";
 import { TrendingPodium } from "@/components/trending-podium";
+import { ActivityBoard } from "@/components/activity-board";
 import { ShareMenu } from "@/components/share-menu";
 import { FilterChip, FilterChipGroup } from "@/components/filter-chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -635,6 +636,7 @@ function TrendingPage() {
           })}
         </div>
       </div>
+      <ActivityBoard category={sp.category} />
     </PageContainer>
   );
 }

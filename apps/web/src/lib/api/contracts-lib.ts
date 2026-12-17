@@ -431,6 +431,23 @@ export const entryInstallQuerySchema = z.object({
   client: z.enum(["claude-code", "codex", "cursor", "windsurf", "gemini"]).optional(),
 });
 
+const activityDaysSchema = z.coerce
+  .number()
+  .int()
+  .refine((value) => [7, 30, 90].includes(value), "days must be 7, 30 or 90")
+  .optional()
+  .default(30);
+
+export const entryActivityQuerySchema = z.object({ days: activityDaysSchema }).strict();
+
+export const registryActivityQuerySchema = z
+  .object({
+    days: activityDaysSchema,
+    category: categorySchema,
+    limit: z.coerce.number().int().min(1).max(50).optional().default(10),
+  })
+  .strict();
+
 export const reportExportParamsSchema = z.object({
   // "<report-slug>.<json|csv>", e.g. "agent-skills.csv"
   report: z
@@ -1017,6 +1034,41 @@ export const apiRouteDefinitions = {
     rateLimit: {
       scope: "registry-entry-install",
       limit: 180,
+      windowMs: 60_000,
+      binding: "API_REGISTRY_RATE_LIMIT",
+    },
+  }),
+  "registry.entryActivity": route({
+    id: "registry.entryActivity",
+    method: "GET",
+    path: "/api/registry/entries/{category}/{slug}/activity",
+    summary: "Registry entry activity over time",
+    description:
+      "Returns how often visitors copied, opened, installed or downloaded an entry on each of the last 7, 30 or 90 days, the total for the same number of days before, and whether activity is rising, steady, falling or too quiet to tell. One session counts once per action per day. The counts are unauthenticated visitor actions and never rank entries.",
+    tags: ["Registry"],
+    originCheck: true,
+    paramsSchema: entryParamsSchema,
+    querySchema: entryActivityQuerySchema,
+    rateLimit: {
+      scope: "registry-entry-activity",
+      limit: 180,
+      windowMs: 60_000,
+      binding: "API_REGISTRY_RATE_LIMIT",
+    },
+  }),
+  "registry.activity": route({
+    id: "registry.activity",
+    method: "GET",
+    path: "/api/registry/activity",
+    summary: "Most used, rising and falling registry entries",
+    description:
+      "Returns the entries with the most visitor activity in the last 7, 30 or 90 days, and those that gained or lost the most against the same number of days before. The counts are unauthenticated visitor actions, shown as reported and never used to rank entries elsewhere. HeyClaude's own packages are left out.",
+    tags: ["Registry"],
+    originCheck: true,
+    querySchema: registryActivityQuerySchema,
+    rateLimit: {
+      scope: "registry-activity",
+      limit: 120,
       windowMs: 60_000,
       binding: "API_REGISTRY_RATE_LIMIT",
     },
