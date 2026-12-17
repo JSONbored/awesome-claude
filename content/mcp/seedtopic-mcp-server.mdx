@@ -1,0 +1,137 @@
+---
+title: SeedTopic MCP Server
+slug: seedtopic-mcp-server
+category: mcp
+description: >-
+  Local stdio Python 3.10+ MCP server (MIT, zero dependencies) that pre-checks Reddit drafts
+  against subreddit rules in offline demo mode and optionally connects to the SeedTopic REST API
+  v1 for order previews, submissions, and logged-out visibility checks.
+cardDescription: Pre-check Reddit drafts against subreddit rules offline with --demo or automate verified posting via SeedTopic API.
+seoTitle: SeedTopic MCP Server for Claude - Reddit Rule Pre-Check and Automation
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to SeedTopic MCP (v0.2.0, MIT Python stdlib-only stdio
+  server) for zero-key offline subreddit rule pre-checks (--demo) and optional pay-as-you-go
+  Reddit publishing workflows via SeedTopic REST API v1.
+author: SeedTopic
+authorProfileUrl: "https://seedtopic.com/en/home"
+submittedBy: Pocketaigc
+submittedByUrl: "https://github.com/Pocketaigc"
+dateAdded: "2026-12-17"
+repoUrl: "https://github.com/Pocketaigc/seedtopic-mcp"
+documentationUrl: "https://seedtopic.com/api-docs?lang=en#mcp"
+websiteUrl: "https://seedtopic.com/en/home"
+pricingModel: freemium
+disclosure: >-
+  Official submission from the SeedTopic team (@Pocketaigc). The MIT MCP server and offline
+  --demo mode are free with no API key required; live production posting and commenting via
+  seedtopic.com/api/client/v1 require a SeedTopic account and pay-as-you-go credits. SeedTopic is
+  an independent third-party tool and is not affiliated with Reddit.
+installable: true
+installCommand: "claude mcp add seedtopic -- uvx --from git+https://github.com/Pocketaigc/seedtopic-mcp@refs/tags/v0.2.0 seedtopic-mcp --demo"
+usageSnippet: >-
+  Run seedtopic_preview_order in offline demo mode to check whether my draft post for r/SaaS
+  violates link, self-promotion, or formatting rules before publishing.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "seedtopic": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/Pocketaigc/seedtopic-mcp@refs/tags/v0.2.0",
+          "seedtopic-mcp",
+          "--demo"
+        ]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "seedtopic": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/Pocketaigc/seedtopic-mcp@refs/tags/v0.2.0",
+          "seedtopic-mcp",
+          "--demo"
+        ]
+      }
+    }
+  }
+difficulty: beginner
+estimatedSetupTime: 2 minutes
+retrievalSources:
+  - "https://github.com/Pocketaigc/seedtopic-mcp"
+  - "https://seedtopic.com/api-docs?lang=en#mcp"
+  - "https://seedtopic.com/tools/subreddit-precheck"
+  - "https://seedtopic.com/en/home"
+prerequisites:
+  - Python 3.10+ with uv (uvx) or a local git clone of Pocketaigc/seedtopic-mcp
+  - No API key is needed for offline --demo mode; live production calls require SEEDTOPIC_API_KEY from seedtopic.com
+safetyNotes:
+  - In --demo mode, the server runs strictly read-only with zero network calls, zero write operations, and zero credit charges.
+  - In live mode (with SEEDTOPIC_API_KEY set), previewing orders and checking status are read-only, while creating a Reddit post, comment, or OP reply order consumes pay-as-you-go SeedTopic credits. Always review preview warnings before approving write calls.
+privacyNotes:
+  - In --demo mode, drafts stay completely local on your machine and no external network requests are made.
+  - In live mode, draft content and your Bearer token are sent over HTTPS to seedtopic.com/api/client/v1. Do not paste API keys into prompts or committed files.
+tags:
+  - reddit
+  - marketing
+  - local-mcp
+  - python
+  - community
+keywords:
+  - SeedTopic MCP server
+  - Reddit subreddit rule pre-check MCP
+  - Claude Reddit automation MCP
+  - zero-dependency Python MCP server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**SeedTopic MCP Server** (`v0.2.0`, MIT license) is a zero-dependency Python 3.10+ stdio Model
+Context Protocol server implementing JSON-RPC 2.0 (`2025-03-26`). It exposes 7 tools that let
+Claude check Reddit drafts against subreddit removal rules before publishing, with an offline
+read-only `--demo` mode and optional live integration with the SeedTopic Customer REST API v1.
+
+## What it does
+
+- Runs a 10-second offline self-check (`--demo --self-check`) verifying all 7 tool schemas with
+  zero API key and zero network calls.
+- Pre-checks draft titles and bodies against 10 built-in community rule baselines in offline
+  `--demo` mode, flagging common link, formatting, and self-promotion triggers.
+- In live mode (when `SEEDTOPIC_API_KEY` is configured), connects to `seedtopic.com/api/client/v1`
+  to search supported subreddits, preview compliance risk and credit pricing, submit scheduled
+  posts, comments, or OP replies, and inspect logged-out public visibility verification status.
+
+## Installation
+
+Verify locally with a one-shot offline self-check:
+
+```bash
+uvx --from git+https://github.com/Pocketaigc/seedtopic-mcp@refs/tags/v0.2.0 seedtopic-mcp --demo --self-check
+```
+
+Register the offline demo server in Claude Code:
+
+```bash
+claude mcp add seedtopic -- uvx --from git+https://github.com/Pocketaigc/seedtopic-mcp@refs/tags/v0.2.0 seedtopic-mcp --demo
+```
+
+To enable live API calls, omit `--demo` and pass your `SEEDTOPIC_API_KEY` environment variable
+in your MCP client configuration.
+
+## Example
+
+Ask Claude: "Pre-check this r/SaaS launch draft with SeedTopic in demo mode and list any rule
+risks before I post." Claude calls the preview tool locally and returns structured rule flags
+and suggested edits without making any network requests.
+
+## Safety and Privacy
+
+Offline `--demo` mode is strictly read-only, makes zero outbound requests, and incurs no cost.
+Live write actions require an explicit `SEEDTOPIC_API_KEY` and consume pay-as-you-go SeedTopic
+credits only when submitting an order. Submitted by the SeedTopic team (`@Pocketaigc`).
