@@ -19,7 +19,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/groq/groq-mcp-server/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add groq -- uvx groq-mcp"
+installCommand: "git clone https://github.com/groq/groq-mcp-server && cd groq-mcp-server && ./scripts/setup.sh"
 usageSnippet: >-
   Ask Claude to describe an image using a Groq vision model, convert text to speech with
   Arista-PlayAI voice, transcribe an audio file with Whisper-large-v3, process a batch of
@@ -29,8 +29,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "groq": {
-        "command": "uvx",
-        "args": ["groq-mcp"],
+        "command": "/absolute/path/to/groq-mcp-server/.venv/bin/python",
+        "args": ["/absolute/path/to/groq-mcp-server/server.py"],
         "env": {
           "GROQ_API_KEY": "your-api-key"
         }
@@ -41,8 +41,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "groq": {
-        "command": "uvx",
-        "args": ["groq-mcp"],
+        "command": "/absolute/path/to/groq-mcp-server/.venv/bin/python",
+        "args": ["/absolute/path/to/groq-mcp-server/server.py"],
         "env": {
           "GROQ_API_KEY": "your-api-key",
           "BASE_OUTPUT_PATH": "/path/to/output/directory"
@@ -50,13 +50,14 @@ configSnippet: |-
       }
     }
   }
-estimatedSetupTime: 5 minutes
-difficulty: beginner
+estimatedSetupTime: 15 minutes
+difficulty: intermediate
 prerequisites:
   - "A Groq API key (free at console.groq.com)."
-  - "Python with `uv` installed: `pip install uv` or `brew install uv`."
+  - "Git, Python and `uv` (`pip install uv` or `brew install uv`): Groq distributes the server from source only."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
+  - "Setup clones the repository and runs its `scripts/setup.sh`, which creates a virtual environment, installs the project's dependencies and installs pre-commit hooks in the checkout. Read the script before running it."
   - "The `compound-beta` tools include code execution and live web search — code runs in Groq's sandboxed environment but web requests are made to external URLs."
   - "Text-to-speech and speech-to-text outputs are saved to `BASE_OUTPUT_PATH` (default: ~/Desktop) — ensure this path has appropriate access controls."
 privacyNotes:
@@ -117,22 +118,38 @@ making it ideal for latency-sensitive workflows and real-time voice applications
 
 ## Installation
 
-### Claude Code
+Groq distributes this server from source only; there is no package to run with `uvx` or
+`pip install`.
+
+### 1. Clone and set up
 
 ```bash
-claude mcp add groq -- uvx groq-mcp
+git clone https://github.com/groq/groq-mcp-server
+cd groq-mcp-server
+./scripts/setup.sh
+cp .env.example .env
 ```
 
-Get your free API key at [console.groq.com](https://console.groq.com), then add it to your MCP client configuration (for example, in the Claude Desktop JSON shown below). Avoid pasting API keys into shell commands because they can be saved in shell history or exposed through process listings.
+Get an API key at [console.groq.com](https://console.groq.com) and put it in `.env` as
+`GROQ_API_KEY`. Editing the file keeps the key out of shell history and process listings.
 
-### Claude Desktop
+### 2. Register the server
+
+Print the client configuration for your checkout:
+
+```bash
+uv run python config.py --print
+```
+
+The output is an `mcpServers` entry that points at the checkout's Python interpreter and
+`server.py`. Paste it into your client's MCP configuration. It has this shape:
 
 ```json
 {
   "mcpServers": {
     "groq": {
-      "command": "uvx",
-      "args": ["groq-mcp"],
+      "command": "/absolute/path/to/groq-mcp-server/.venv/bin/python",
+      "args": ["/absolute/path/to/groq-mcp-server/server.py"],
       "env": {
         "GROQ_API_KEY": "your-api-key",
         "BASE_OUTPUT_PATH": "/path/to/outputs"
@@ -142,20 +159,13 @@ Get your free API key at [console.groq.com](https://console.groq.com), then add 
 }
 ```
 
-### Configuration generation
-
-```bash
-# Install the package
-pip install groq-mcp
-
-# Auto-generate and save configuration, then add GROQ_API_KEY in the generated client config
-groq-mcp-config
-```
+On macOS, `./scripts/install.sh` writes the same entry into Claude Desktop's
+`claude_desktop_config.json`; restart Claude Desktop afterwards.
 
 ## Requirements
 
 - A Groq API key (free tier available).
-- Python with `uv` installed (`pip install uv`).
+- Git, Python and `uv` (`pip install uv`).
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security
@@ -168,12 +178,15 @@ groq-mcp-config
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-17**:
 
-- Official GitHub repository `groq/groq-mcp-server` (MIT, 42 stars) documents the `groq-mcp`
-  PyPI package installed via `uvx`, `GROQ_API_KEY` and `BASE_OUTPUT_PATH` configuration,
-  vision (image analysis), TTS (PlayAI voices), STT (Whisper), batch processing (JSONL),
-  the compound-beta agentic system (web search + code execution), and the `groq-mcp-config`
-  utility for auto-generating client configs.
-- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the stdio connector
-  setup pattern used above.
+- The official repository `groq/groq-mcp-server` (MIT) now states that the server is installed
+  from source only. Its README documents `./scripts/setup.sh`, `.env` with `GROQ_API_KEY`,
+  `uv run python config.py --print` for other clients and `./scripts/install.sh` for Claude
+  Desktop on macOS.
+- `config.py` in that repository generates an entry whose command is the checkout's Python
+  interpreter and whose argument is `server.py`, with `GROQ_API_KEY` and `BASE_OUTPUT_PATH`
+  (default `~/Desktop`) in `env`.
+- The `groq-mcp` package this entry previously installed with `uvx` is not on PyPI.
+- The README describes vision, text-to-speech, speech-to-text, batch processing and the
+  compound-beta agentic tools.

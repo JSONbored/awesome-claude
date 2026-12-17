@@ -14,11 +14,9 @@ authorProfileUrl: "https://github.com/axiomhq"
 dateAdded: "2026-06-18"
 documentationUrl: "https://axiom.co/docs/console/intelligence/mcp-server"
 websiteUrl: "https://axiom.co"
-repoUrl: "https://github.com/axiomhq/mcp"
 retrievalSources:
   - "https://axiom.co/docs/console/intelligence/mcp-server"
   - "https://axiom.co/docs/apl"
-  - "https://github.com/axiomhq/mcp"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
 installCommand: "claude mcp add --transport http axiom https://mcp.axiom.co/mcp"
@@ -174,4 +172,6 @@ Verified on **2026-06-18**:
   dashboard management, and monitor tools.
 - Axiom's APL documentation at `axiom.co/docs/apl` documents the query language used by
   `queryApl` and related query tools.
-- GitHub repo `axiomhq/mcp` (MIT) is the open-source Cloudflare Workers reference implementation.
+- GitHub repo `axiomhq/mcp` (MIT) was the open-source Cloudflare Workers reference implementation.
+
+Checked on **2026-12-17**: `github.com/axiomhq/mcp` returns 404, so the repository link was removed. The hosted endpoint `https://mcp.axiom.co/mcp` still answers and asks for authorization, and Axiom's MCP documentation is unchanged.

@@ -1,5 +1,5 @@
 ---
-title: Kreuzberg MCP Server
+title: Xberg MCP Server (formerly Kreuzberg)
 slug: kreuzberg-mcp-server
 category: mcp
 description: >-
@@ -7,35 +7,34 @@ description: >-
   structured data, embeddings, chunks, cache state, and supported-format
   information from PDFs, Office files, images, code, and many other formats.
 cardDescription: >-
-  Run `kreuzberg mcp` to give Claude and other MCP clients stdio access to
-  Kreuzberg's document extraction engine, embedding tools, chunking, cache
-  management, structured extraction, and Docker-backed deployment options.
-seoTitle: Kreuzberg MCP Server for Claude
+  Run `xberg mcp` to give Claude and other MCP clients stdio access to Xberg's
+  document extraction engine, format detection and cache management. Xberg is
+  the renamed successor of Kreuzberg.
+seoTitle: Xberg (formerly Kreuzberg) MCP Server for Claude
 seoDescription: >-
-  Configure Kreuzberg MCP with Claude, Cursor, and custom MCP clients to extract
+  Configure Xberg MCP, formerly Kreuzberg, with Claude, Cursor, and custom MCP clients to extract
   text, metadata, OCR, embeddings, chunks, and structured data from PDFs, Office
   documents, images, code, archives, email, and more.
-author: Kreuzberg
-authorProfileUrl: "https://github.com/kreuzberg-dev"
+author: Xberg
+authorProfileUrl: "https://github.com/xberg-io"
 submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
-brandName: Kreuzberg
-brandDomain: kreuzberg.dev
-repoUrl: "https://github.com/kreuzberg-dev/kreuzberg"
-documentationUrl: "https://docs.kreuzberg.dev/guides/mcp-integration/"
-packageUrl: "https://pypi.org/pypi/kreuzberg/json"
+brandName: Xberg
+brandDomain: xberg.io
+repoUrl: "https://github.com/xberg-io/xberg"
+documentationUrl: "https://docs.xberg.io/guides/mcp-integration/"
 installable: true
-installCommand: "pip install \"kreuzberg[all]\" && kreuzberg mcp"
-usageSnippet: "Install Kreuzberg with `pip install \"kreuzberg[all]\"`, configure your MCP client to run `kreuzberg mcp`, and start with a small document extraction request."
+installCommand: "brew install xberg-io/tap/xberg && claude mcp add xberg -- xberg mcp"
+usageSnippet: "Install the Xberg CLI with `brew install xberg-io/tap/xberg`, configure your MCP client to run `xberg mcp`, and start with a small document extraction request."
 copySnippet: |-
-  pip install "kreuzberg[all]"
-  kreuzberg mcp
+  brew install xberg-io/tap/xberg
+  xberg mcp
 configSnippet: |-
   {
     "mcpServers": {
-      "kreuzberg": {
-        "command": "kreuzberg",
+      "xberg": {
+        "command": "xberg",
         "args": ["mcp"]
       }
     }
@@ -43,13 +42,13 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - Python environment suitable for installing `kreuzberg[all]`, or Docker if using the container path.
+  - The Xberg CLI from a prebuilt binary (Homebrew, the upstream install script or Docker), or a Rust toolchain to build it with the `mcp` feature.
   - MCP-capable client such as Claude Desktop, Cursor, or a custom stdio MCP client.
   - Local file paths or mounted volumes limited to documents you are authorized to process.
   - Optional OCR, embeddings, VLM OCR, and LLM provider dependencies configured only when those features are needed.
   - Understanding of document sensitivity before extracting, OCRing, embedding, or chunking private files.
 safetyNotes:
-  - Kreuzberg MCP can read local files supplied to extraction tools and can process batches of files when paths are provided.
+  - Xberg MCP can read local files supplied to extraction tools and can process batches of files when paths are provided.
   - OCR, structured extraction, embeddings, and VLM features may invoke local or provider-hosted models depending on configuration.
   - Cache tools can warm, inspect, or clear model/cache state; review cache directories and mounted volumes in shared environments.
   - Docker deployments should mount only the directories the agent is allowed to read.
@@ -61,13 +60,13 @@ privacyNotes:
   - Embedding and VLM/LLM configuration may send document-derived content to external model providers if configured that way.
   - Cache directories, logs, model downloads, and MCP transcripts may retain document-derived context.
 sourceUrls:
-  - "https://github.com/kreuzberg-dev/kreuzberg"
-  - "https://github.com/kreuzberg-dev/kreuzberg/blob/main/README.md"
-  - "https://docs.kreuzberg.dev/guides/mcp-integration/"
-  - "https://docs.kreuzberg.dev/cli/usage/"
-  - "https://docs.kreuzberg.dev/guides/docker/"
-  - "https://github.com/kreuzberg-dev/kreuzberg/pkgs/container/kreuzberg"
-  - "https://pypi.org/pypi/kreuzberg/json"
+  - "https://github.com/xberg-io/xberg"
+  - "https://github.com/xberg-io/xberg/blob/main/README.md"
+  - "https://docs.xberg.io/guides/mcp-integration/"
+  - "https://docs.xberg.io/cli/usage/"
+  - "https://docs.xberg.io/guides/docker/"
+  - "https://docs.xberg.io/migration/from-kreuzberg-v4/"
+  - "https://github.com/xberg-io/xberg/pkgs/container/xberg"
 tags:
   - documents
   - extraction
@@ -75,8 +74,9 @@ tags:
   - embeddings
   - chunking
 keywords:
+  - Xberg MCP
+  - xberg mcp
   - Kreuzberg MCP
-  - kreuzberg mcp
   - document extraction MCP
   - OCR MCP server
   - PDF extraction MCP
@@ -86,88 +86,99 @@ robotsFollow: true
 
 ## Content
 
-Kreuzberg MCP Server exposes Kreuzberg's document intelligence engine through
-the Model Context Protocol. It lets Claude, Cursor, and custom MCP clients
-extract content from files, generate embeddings, chunk text, manage cache state,
-detect formats, and inspect supported extraction capabilities without writing
-custom extraction code.
+Xberg MCP Server exposes the Xberg document intelligence engine through the
+Model Context Protocol. It lets Claude, Cursor, and custom MCP clients extract
+content from files, detect formats, list supported formats and manage cache
+state without writing custom extraction code.
 
-The upstream MCP guide documents stdio mode with `kreuzberg mcp` as the default
-local setup. Docker can also run the same MCP mode when file access and cache
-volumes need to be controlled more explicitly.
+Xberg is the next iteration of Kreuzberg: upstream describes it as the same
+document-intelligence engine, rebuilt and renamed under a new v1 line. This
+entry was listed as Kreuzberg MCP Server and keeps its address.
+
+The upstream MCP guide documents stdio mode with `xberg mcp` as the default
+local setup, and an HTTP transport. Docker can run the same MCP mode when file
+access and cache volumes need to be controlled more explicitly.
 
 ## Source Review
 
-- https://github.com/kreuzberg-dev/kreuzberg
-- https://github.com/kreuzberg-dev/kreuzberg/blob/main/README.md
-- https://docs.kreuzberg.dev/guides/mcp-integration/
-- https://docs.kreuzberg.dev/cli/usage/
-- https://docs.kreuzberg.dev/guides/docker/
-- https://github.com/kreuzberg-dev/kreuzberg/pkgs/container/kreuzberg
-- https://pypi.org/pypi/kreuzberg/json
+- https://github.com/xberg-io/xberg
+- https://github.com/xberg-io/xberg/blob/main/README.md
+- https://docs.xberg.io/guides/mcp-integration/
+- https://docs.xberg.io/cli/usage/
+- https://docs.xberg.io/guides/docker/
+- https://docs.xberg.io/migration/from-kreuzberg-v4/
+- https://github.com/xberg-io/xberg/pkgs/container/xberg
 
-These sources were reviewed on **2026-06-06**. Prefer the live MCP integration
-guide, CLI usage docs, Docker guide, repository README, container package, and
-PyPI metadata for current install commands, server modes, feature flags, and
-runtime dependencies.
+These sources were reviewed on **2026-12-17**, after the project was renamed and
+the Kreuzberg documentation pages this entry cited began returning 404. The
+`kreuzberg-dev/kreuzberg` repository now redirects to `xberg-io/xberg` (MIT).
+Prefer the live MCP integration guide, CLI usage docs, Docker guide and
+repository README for current install commands, server modes and feature flags.
+Upstream's migration guide covers moving an existing Kreuzberg v4 setup.
 
 ## Features
 
-- Run an MCP server over stdio with `kreuzberg mcp`.
+- Run an MCP server over stdio with `xberg mcp`, or over HTTP.
+- Nine tools per the upstream README: `extract`, `extract_batch`,
+  `detect_mime_type`, `list_formats`, `get_version`, `cache_stats`,
+  `cache_manifest`, `cache_warm` and `cache_clear`.
+- Three prompts: `extract_document`, `extract_with_ocr` and `semantic_search`.
 - Extract file content and metadata from PDFs, Office documents, images, HTML,
-  XML, email, archives, academic formats, text files, and code.
-- Detect MIME types and list supported formats.
-- Batch-extract several files.
-- Generate embeddings and chunk text when configured.
-- Extract structured data when the required LLM feature is available.
-- Inspect and clear cache state.
-- Use config files to apply extraction defaults.
+  XML, email, archives, text files, and code.
 - Run the MCP server through Docker with controlled file and cache mounts.
 
 ## Installation
 
-Install Kreuzberg with its optional feature bundle:
+Upstream's prebuilt binaries (Homebrew, the install script and Docker) include
+the MCP server. With Homebrew:
 
 ```bash
-pip install "kreuzberg[all]"
+brew install xberg-io/tap/xberg
 ```
 
 Start the stdio MCP server:
 
 ```bash
-kreuzberg mcp
+xberg mcp
 ```
 
-Configure an MCP client with the documented command:
+Register it with Claude Code:
+
+```bash
+claude mcp add xberg -- xberg mcp
+```
+
+Or configure another MCP client with the documented command:
 
 ```json
 {
   "mcpServers": {
-    "kreuzberg": {
-      "command": "kreuzberg",
+    "xberg": {
+      "command": "xberg",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-For containerized setups, mount only the document directories and config files
-the agent should access.
+To build from source instead, upstream documents
+`cargo install xberg-cli --features mcp`.
+
+For containerized setups, use `ghcr.io/xberg-io/xberg` and mount only the
+document directories and config files the agent should access.
 
 ## Use Cases
 
 - Extract text and metadata from PDFs, Office files, images, and email for
   analysis in Claude.
 - OCR scanned documents or screenshots before summarization.
-- Chunk long documents for RAG and agent workflows.
-- Generate embeddings for document-derived text when configured.
 - Detect file types before choosing an extraction path.
 - Build a local document-processing MCP workflow without exposing documents to
   a hosted extraction service.
 
 ## Safety and Privacy
 
-Kreuzberg can turn private files into model-visible text. That is useful, but it
+Xberg can turn private files into model-visible text. That is useful, but it
 also means access boundaries matter. Mount or expose only approved directories,
 avoid broad workspace paths, and start with a small file before batch
 processing.
@@ -179,5 +190,5 @@ are approved for publication.
 
 ## Duplicate Check
 
-No `kreuzberg-dev/kreuzberg` entry, Kreuzberg MCP entry, or matching Kreuzberg
-source URL was found in `content/mcp`.
+No other `xberg-io/xberg` or `kreuzberg-dev/kreuzberg` entry, or matching source
+URL, was found in `content/mcp`.
