@@ -62,6 +62,8 @@ describe("buildInstallPlan", () => {
       "commands",
       "rules",
       "mcp",
+      "hooks",
+      "statuslines",
     ]);
   });
 
@@ -259,11 +261,18 @@ describe("buildInstallPlan", () => {
   });
 
   it("explains categories, clients and entries it cannot plan", () => {
+    expect(
+      buildInstallPlan({ category: "skills", slug: "lint" }),
+    ).toMatchObject({
+      supported: false,
+      reason:
+        "Entries in skills install several files. Follow the steps on the entry page.",
+    });
     expect(buildInstallPlan({ category: "hooks", slug: "lint" })).toMatchObject(
       {
         supported: false,
         reason:
-          "Entries in hooks install scripts or several files. Follow the steps on the entry page.",
+          "This entry has no file claude-code loads. Follow the steps on the entry page.",
       },
     );
     expect(buildInstallPlan(agent(), "emacs").reason).toBe(
@@ -290,5 +299,121 @@ describe("installPlanClients", () => {
       "windsurf",
     ]);
     expect(installPlanClients({ category: "hooks", slug: "lint" })).toEqual([]);
+  });
+});
+
+describe("hook and statusline plans", () => {
+  const hook = (overrides = {}) => ({
+    category: "hooks",
+    slug: "lint",
+    title: "Lint",
+    scriptBody: "#!/usr/bin/env bash\necho lint",
+    configSnippet: JSON.stringify({
+      hooks: {
+        PostToolUse: [
+          {
+            matcher: "Edit|Write",
+            hooks: [
+              {
+                type: "command",
+                command: "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint.sh",
+              },
+            ],
+          },
+        ],
+      },
+    }),
+    ...overrides,
+  });
+  const statusline = (overrides = {}) => ({
+    category: "statuslines",
+    slug: "git-line",
+    title: "Git line",
+    scriptBody: "#!/usr/bin/env bash\necho main",
+    configSnippet: JSON.stringify({
+      statusLine: {
+        type: "command",
+        command: "$CLAUDE_PROJECT_DIR/.claude/statuslines/git-line.sh",
+      },
+    }),
+    ...overrides,
+  });
+
+  it("writes the script as executable and registers the hook, marked as running code", () => {
+    const plan = buildInstallPlan(hook());
+    expect(plan.supported).toBe(true);
+    expect(plan.runsCode).toBe(true);
+    expect(plan.steps).toEqual([
+      {
+        action: "write",
+        path: ".claude/hooks/lint.sh",
+        content: "#!/usr/bin/env bash\necho lint\n",
+        executable: true,
+      },
+      {
+        action: "merge-hooks",
+        path: ".claude/settings.json",
+        value: JSON.parse(hook().configSnippet).hooks,
+      },
+    ]);
+  });
+
+  it("registers a statusline through the settings file", () => {
+    const plan = buildInstallPlan(statusline());
+    expect(plan.runsCode).toBe(true);
+    expect(plan.steps[0]).toMatchObject({
+      path: ".claude/statuslines/git-line.sh",
+      executable: true,
+    });
+    expect(plan.steps[1]).toEqual({
+      action: "merge-json",
+      path: ".claude/settings.json",
+      key: "statusLine",
+      value: {
+        type: "command",
+        command: "$CLAUDE_PROJECT_DIR/.claude/statuslines/git-line.sh",
+      },
+    });
+  });
+
+  it("does not mark file-only plans as running code", () => {
+    expect(buildInstallPlan(agent()).runsCode).toBeUndefined();
+  });
+
+  it("has no plan for other clients or for entries that are not one script plus settings", () => {
+    const unsupported = (entry: Record<string, unknown>, client?: string) =>
+      expect(buildInstallPlan(entry, client).supported).toBe(false);
+    unsupported(hook(), "cursor");
+    unsupported(statusline(), "codex");
+    unsupported(hook({ scriptBody: "  " }));
+    unsupported(hook({ configSnippet: "not json" }));
+    unsupported(hook({ configSnippet: "[]" }));
+    unsupported(hook({ configSnippet: '{"hooks":{}}' }));
+    unsupported(hook({ configSnippet: '{"hooks":{"Stop":{}}}' }));
+    unsupported(
+      hook({
+        configSnippet:
+          '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"echo hi"}]}]}}',
+      }),
+    );
+    unsupported(
+      hook({
+        configSnippet:
+          '{"hooks":{"Stop":[{"hooks":[{"command":".claude/hooks/a.sh"},{"command":".claude/hooks/b.sh"}]}]}}',
+      }),
+    );
+    unsupported(
+      hook({
+        configSnippet:
+          '{"hooks":{"Stop":[{"hooks":[{"command":".claude/statuslines/a.sh"}]}]}}',
+      }),
+    );
+    unsupported(statusline({ configSnippet: '{"statusLine":"x"}' }));
+    unsupported(
+      statusline({
+        configSnippet:
+          '{"other":{"command":".claude/statuslines/git-line.sh"}}',
+      }),
+    );
   });
 });

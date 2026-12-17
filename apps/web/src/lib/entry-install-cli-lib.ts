@@ -12,6 +12,7 @@ import { installPlanClients } from "@heyclaude/registry/presentation";
 
 import { entryRef, type EntryIdentity } from "@/lib/entry-identity";
 import {
+  STACK_CLIENT_CATEGORIES,
   STACK_CLIENTS,
   STACK_LIMIT,
   splitStackByClient,
@@ -39,7 +40,14 @@ export function entryInstallCli(
   entry: EntryIdentity & Record<string, unknown>,
 ): EntryInstallCli | null {
   const supported = new Set<string>(installPlanClients(entry));
-  const clients = STACK_CLIENTS.filter((client) => supported.has(client.id)).map((client) => ({
+  // Offer the command only for categories the published installer handles
+  // (STACK_CLIENT_CATEGORIES), so the site never shows a command an installed
+  // version of the package would refuse.
+  const clients = STACK_CLIENTS.filter(
+    (client) =>
+      supported.has(client.id) &&
+      STACK_CLIENT_CATEGORIES[client.id].includes(String(entry.category)),
+  ).map((client) => ({
     id: client.id,
     label: client.label,
   }));

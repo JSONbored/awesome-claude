@@ -970,7 +970,14 @@ export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
 }): Record<string, HarnessVariant> | undefined;
 export type InstallPlanStep =
-  | { action: "write"; path: string; globalPath?: string; content: string }
+  | {
+      action: "write";
+      path: string;
+      globalPath?: string;
+      content: string;
+      executable?: boolean;
+    }
+  | { action: "merge-hooks"; path: string; value: Record<string, unknown[]> }
   | { action: "append"; path: string; globalPath?: string; content: string }
   | {
       action: "merge-json";
@@ -986,6 +993,8 @@ export type InstallPlan = {
   client: string;
   url: string;
   supported: boolean;
+  /** True when the plan installs something the harness runs on its own. */
+  runsCode?: boolean;
   reason?: string;
   steps: InstallPlanStep[];
   notes: Array<{ kind: "prerequisite" | "safety" | "privacy"; text: string }>;

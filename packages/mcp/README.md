@@ -201,14 +201,15 @@ npx -y @heyclaude/mcp install mcp/github-mcp-server --client cursor --write
 
 Without `--write` it prints each file and its content and changes nothing.
 
-| Option          | Effect                                                             |
-| --------------- | ------------------------------------------------------------------ |
-| `--client <id>` | `claude-code` (default), `codex`, `cursor`, `windsurf` or `gemini` |
-| `--write`       | Write the files                                                    |
-| `--global`      | Use the per-user location under your home directory                |
-| `--dir <path>`  | Project directory; default is the current directory                |
-| `--force`       | Replace a file or server entry that exists with different content  |
-| `--json`        | Print the result as JSON                                           |
+| Option            | Effect                                                             |
+| ----------------- | ------------------------------------------------------------------ |
+| `--client <id>`   | `claude-code` (default), `codex`, `cursor`, `windsurf` or `gemini` |
+| `--write`         | Write the files                                                    |
+| `--global`        | Use the per-user location under your home directory                |
+| `--dir <path>`    | Project directory; default is the current directory                |
+| `--force`         | Replace a file or server entry that exists with different content  |
+| `--allow-scripts` | Install hooks and statuslines without being asked first            |
+| `--json`          | Print the result as JSON                                           |
 
 What it writes, by category:
 
@@ -219,8 +220,14 @@ What it writes, by category:
 - MCP servers: merged into `.mcp.json`, `.cursor/mcp.json` or
   `.gemini/settings.json`, or appended to `.codex/config.toml`.
 
-Skills, hooks and statuslines ship scripts or several files; the command points
-to the entry page for those.
+- Hooks (Claude Code): the script as an executable file under
+  `.claude/hooks/`, and its registration added to `hooks` in
+  `.claude/settings.json`.
+- Statuslines (Claude Code): the script as an executable file under
+  `.claude/statuslines/`, and `statusLine` set in `.claude/settings.json`.
+
+Skills ship several files; the command points to the entry page for those. So
+does it for a hook or statusline that is not one script plus its settings.
 
 Safeguards:
 
@@ -230,6 +237,13 @@ Safeguards:
   different settings, is left alone unless you pass `--force`.
 - An entry is written only when all of its files can be; a conflict never
   leaves it half installed.
+- A hook or statusline is a script your coding agent runs on its own. With
+  `--write` the command prints the script and asks before installing it; in a
+  script or CI, where it cannot ask, it installs nothing unless you pass
+  `--allow-scripts`.
+- In `.claude/settings.json` the command only adds a hook or sets the status
+  line. It never writes permissions, environment or any other key, and it
+  never removes or reorders a hook that is already there.
 - An MCP server config can start a local command when your agent loads it.
   Read the printed plan and the entry's safety notes before using `--write`,
   and replace placeholder credentials yourself.
