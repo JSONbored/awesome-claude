@@ -68,7 +68,8 @@ privacyNotes:
   - Memories, documents, decision records, run history, and indexed source metadata (definitions, callers, file paths) are stored in your own ClickHouse, and optionally Postgres, deployment.
   - When an embedding or LLM provider is configured, stored text and queries are sent to that provider; the stock install uses a local embedding model and no external LLM.
   - With the Claude Code plugin, tool call inputs and outputs, prompts, chat turns, and session briefs go to the configured Loom server. Conversation logs (chat turns) and session briefs are stored only when the namespace has conversation logging on.
-  - Session memory is separate from conversation logging. The plugin sends the session's last turns (up to 200) to memory.set_from_messages, which keeps them as source evidence for the facts it extracts even with conversation logging off. LOOM_SESSION_MEMORY=off disables that memory path, and LOOM_SESSION_BRIEF=off stops sending session briefs.
+  - Session memory is separate from conversation logging. The plugin sends the session's last turns (up to 200) to memory.set_from_messages, which keeps them as source evidence for the facts it extracts even with conversation logging off.
+  - LOOM_SESSION_MEMORY=off disables that session memory path, and LOOM_SESSION_BRIEF=off stops sending session briefs.
   - MCP entries for authenticated deployments hold a bearer token or reference one through an environment variable; keep tokens out of committed config.
 sourceUrls:
   - "https://github.com/ClickHouse/loom"
