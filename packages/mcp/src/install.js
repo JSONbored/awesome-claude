@@ -5,6 +5,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import readline from "node:readline/promises";
 
 import {
   applyStep,
@@ -12,6 +13,7 @@ import {
   installPlanUrl,
   isInstallPlan,
   parseInstallArgs,
+  planRunsCode,
   renderInstallReport,
   resolveStepTarget,
 } from "./install-lib.js";
@@ -55,6 +57,21 @@ async function readIfPresent(file) {
   }
 }
 
+/** Asks a yes/no question on the terminal. Anything but y or yes is no. */
+async function askOnTerminal(question) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return false;
+  const terminal = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  try {
+    const answer = await terminal.question(`${question} [y/N] `);
+    return /^y(es)?$/i.test(answer.trim());
+  } finally {
+    terminal.close();
+  }
+}
+
 /**
  * Runs the command. Returns the process exit code: 0 when every entry was
  * planned or written, 1 when any step could not be.
@@ -66,6 +83,7 @@ export async function runInstall(argv, context = {}) {
     home = os.homedir(),
     fetchImpl = fetch,
     print = (line) => console.log(line),
+    confirm = askOnTerminal,
   } = context;
   const options = parseInstallArgs(argv, env);
   if (options.help) {
@@ -113,13 +131,36 @@ export async function runInstall(argv, context = {}) {
       failed = true;
     // Write an entry only when every one of its steps can be written, so a
     // conflict never leaves it half installed.
-    const writable =
-      options.write && !results.some((result) => result.status === "conflict");
+    const conflicted = results.some((result) => result.status === "conflict");
+    const pending = results.some(
+      (result) => result.status === "create" || result.status === "update",
+    );
+    // A hook or statusline is a script the coding agent runs on its own, so it
+    // is shown and confirmed before it is written, unless --allow-scripts.
+    let declined = false;
+    if (options.write && !conflicted && pending && planRunsCode(plan)) {
+      if (!options.allowScripts) {
+        if (!options.json)
+          print(
+            renderInstallReport(plan, results, {
+              write: false,
+              showContent: true,
+            }),
+          );
+        declined = !(await confirm(
+          `${plan.entry} installs a script ${plan.client} runs on its own. Install it?`,
+        ));
+      }
+    }
+    if (declined) failed = true;
+    const writable = options.write && !conflicted && !declined;
     if (writable) {
-      for (const result of results) {
+      for (const [index, result] of results.entries()) {
         if (result.status !== "create" && result.status !== "update") continue;
         await fs.mkdir(path.dirname(result.target), { recursive: true });
         await fs.writeFile(result.target, result.content);
+        if (plan.steps[index]?.executable === true)
+          await fs.chmod(result.target, 0o755);
       }
     }
     report.push({
@@ -128,19 +169,26 @@ export async function runInstall(argv, context = {}) {
       supported: plan.supported,
       ...(plan.supported ? {} : { reason: plan.reason }),
       written: writable,
+      ...(declined ? { declined: true } : {}),
       steps: results.map(({ status, target, message }) => ({
         status,
         ...(target ? { file: target } : {}),
         ...(message ? { message } : {}),
       })),
     });
-    if (!options.json)
-      print(
-        renderInstallReport(plan, results, {
-          write: writable,
-          showContent: !options.write,
-        }),
-      );
+    if (!options.json) {
+      if (declined)
+        print(
+          `  Not installed. Run again with --allow-scripts to install ${plan.entry} without being asked.`,
+        );
+      else
+        print(
+          renderInstallReport(plan, results, {
+            write: writable,
+            showContent: !options.write,
+          }),
+        );
+    }
   }
 
   if (options.json) print(JSON.stringify({ entries: report }, null, 2));

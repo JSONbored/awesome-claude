@@ -29,6 +29,8 @@ const MAX_ENTRIES = 25;
 // Every location a plan may write, relative to the project or home directory.
 const ALLOWED_PATHS = [
   /^\.claude\/(?:agents|commands|rules)\/[A-Za-z0-9][A-Za-z0-9:_-]*\.md$/,
+  /^\.claude\/(?:hooks|statuslines)\/[A-Za-z0-9][A-Za-z0-9_-]*\.(?:sh|bash|py|js|mjs|cjs|ts)$/,
+  /^\.claude\/settings\.json$/,
   /^\.codex\/agents\/[a-z0-9][a-z0-9-]*\.toml$/,
   /^\.codex\/(?:config\.toml|AGENTS\.md)$/,
   /^\.cursor\/rules\/[a-z0-9][a-z0-9-]*\.mdc$/,
@@ -53,6 +55,9 @@ Options:
   --dir <path>      Project directory. Default is the current directory.
   --force           Replace a file or server entry that already exists
                     with different content.
+  --allow-scripts   Install hooks and statuslines without asking. They are
+                    scripts your coding agent runs on its own; without this
+                    flag the command shows the script and asks first.
   --json            Print the result as JSON.
   --help, -h        Print this help text.
 
@@ -76,6 +81,7 @@ export function parseInstallArgs(argv = [], env = {}) {
     write: false,
     global: false,
     force: false,
+    allowScripts: false,
     json: false,
     help: false,
     dir: "",
@@ -87,6 +93,7 @@ export function parseInstallArgs(argv = [], env = {}) {
     else if (arg === "--write") options.write = true;
     else if (arg === "--global") options.global = true;
     else if (arg === "--force") options.force = true;
+    else if (arg === "--allow-scripts") options.allowScripts = true;
     else if (arg === "--json") options.json = true;
     else if (arg === "--client") {
       options.client = flagValue(argv, index, arg);
@@ -149,6 +156,19 @@ export function resolveStepTarget(step, scope) {
         : "The plan names no file for this step.",
     };
   if (!ALLOWED_PATHS.some((pattern) => pattern.test(relative)))
+    return {
+      error: `The plan names a file outside agent folders: ${relative}`,
+    };
+  // The settings file holds permissions and environment as well. A plan may
+  // only add a hook to it or set the status line, never write it or any other
+  // key.
+  if (
+    relative === ".claude/settings.json" &&
+    !(
+      step.action === "merge-hooks" ||
+      (step.action === "merge-json" && step.key === "statusLine")
+    )
+  )
     return {
       error: `The plan names a file outside agent folders: ${relative}`,
     };
@@ -272,6 +292,64 @@ export function applyStep(step, existing, { force = false } = {}) {
       content: `${JSON.stringify({ ...document, [key]: merged }, null, 2)}\n`,
     };
   }
+  if (step?.action === "merge-hooks") {
+    if (!isRecord(step.value) || !Object.keys(step.value).length)
+      return { status: "conflict", message: "The step is empty." };
+    let document = {};
+    if (existing !== null && existing.trim()) {
+      try {
+        document = JSON.parse(existing);
+      } catch {
+        return {
+          status: "conflict",
+          message:
+            "The file is not valid JSON. Fix it or add the hook by hand.",
+        };
+      }
+      if (!isRecord(document))
+        return {
+          status: "conflict",
+          message: "The file is not a JSON object.",
+        };
+    }
+    const current = document.hooks === undefined ? {} : document.hooks;
+    if (!isRecord(current))
+      return {
+        status: "conflict",
+        message: '"hooks" in the file is not an object.',
+      };
+    const merged = { ...current };
+    let changed = false;
+    for (const [event, groups] of Object.entries(step.value)) {
+      if (["__proto__", "constructor", "prototype"].includes(event))
+        return {
+          status: "conflict",
+          message: `Refusing the event name ${event}.`,
+        };
+      if (!Array.isArray(groups))
+        return { status: "conflict", message: "The step is malformed." };
+      const present = Object.hasOwn(current, event) ? current[event] : [];
+      if (!Array.isArray(present))
+        return {
+          status: "conflict",
+          message: `"hooks.${event}" in the file is not a list.`,
+        };
+      // A hook is added once: a group already in the list is left alone, and
+      // nothing that is there is removed or reordered.
+      const added = groups.filter(
+        (group) =>
+          !present.some((existingGroup) => sameJson(existingGroup, group)),
+      );
+      if (!added.length) continue;
+      merged[event] = [...present, ...added];
+      changed = true;
+    }
+    if (!changed) return { status: "unchanged" };
+    return {
+      status: existing === null ? "create" : "update",
+      content: `${JSON.stringify({ ...document, hooks: merged }, null, 2)}\n`,
+    };
+  }
   return {
     status: "conflict",
     message: `Unknown step: ${String(step?.action)}`,
@@ -313,6 +391,23 @@ export function renderInstallReport(plan, results, { write, showContent }) {
     lines.push(`  ${note.kind}: ${note.text}`);
   lines.push(`  ${plan.url}`);
   return lines.join("\n");
+}
+
+/**
+ * Whether a plan installs something the coding agent runs on its own: a
+ * script file, or a hook registration. Decided from the steps, not from the
+ * plan's own flag, so a plan cannot understate what it does.
+ */
+export function planRunsCode(plan) {
+  return (Array.isArray(plan?.steps) ? plan.steps : []).some(
+    (step) =>
+      step?.executable === true ||
+      step?.action === "merge-hooks" ||
+      (typeof step?.path === "string" &&
+        /^\.claude\/(?:hooks|statuslines)\/|^\.claude\/settings\.json$/.test(
+          step.path,
+        )),
+  );
 }
 
 /** Whether a plan response has the shape this client understands. */

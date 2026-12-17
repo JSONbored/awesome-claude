@@ -6,9 +6,11 @@
  * a file the harness reads. The `heyclaude-mcp install` command in
  * packages/mcp is the client; it prints a plan and writes it only when asked.
  *
- * Only categories whose install is a file the harness loads have a plan.
- * Skills, hooks and statuslines ship scripts or several files and keep their
- * own install instructions.
+ * Categories whose install is a file the harness loads have a plan. Hooks
+ * and statuslines have one for Claude Code when the entry is one script plus
+ * its settings: the plan is then marked `runsCode`, and the client asks before
+ * writing it, because Claude Code runs that script on its own. Skills ship
+ * several files and keep their own install instructions.
  *
  * File locations come from each harness's documentation; the per-harness
  * payloads come from harness-variants-lib.js, so the site's copy buttons and a
@@ -175,12 +177,88 @@ function mcpSteps(entry, client) {
   return [];
 }
 
+// The one script a hook or statusline entry registers, as a project path.
+const SCRIPT_PATH =
+  /\.claude\/(?:hooks|statuslines)\/[A-Za-z0-9][A-Za-z0-9_-]*\.(?:sh|bash|py|js|mjs|cjs|ts)\b/g;
+
+function parseSettings(snippet) {
+  try {
+    const settings = JSON.parse(text(snippet));
+    return settings && typeof settings === "object" && !Array.isArray(settings)
+      ? settings
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+const isObject = (value) =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * Steps for an entry that is one script plus the settings that register it.
+ * `folder` is where the script must live and `settingsStep` turns the parsed
+ * settings into the step that registers it. An entry whose settings name no
+ * script, several scripts, or a script outside `folder` has no plan.
+ */
+function scriptSteps(entry, client, folder, settingsStep) {
+  if (client !== "claude-code") return [];
+  const script = String(entry.scriptBody ?? "");
+  const settings = parseSettings(entry.configSnippet);
+  if (!script.trim() || !settings) return [];
+  const paths = [...new Set(JSON.stringify(settings).match(SCRIPT_PATH) ?? [])];
+  if (paths.length !== 1 || !paths[0].startsWith(`.claude/${folder}/`))
+    return [];
+  const register = settingsStep(settings);
+  if (!register) return [];
+  return [{ ...write(paths[0], script), executable: true }, register];
+}
+
+function hookSteps(entry, client) {
+  return scriptSteps(entry, client, "hooks", (settings) => {
+    const hooks = settings.hooks;
+    if (!isObject(hooks) || !Object.keys(hooks).length) return null;
+    if (
+      !Object.values(hooks).every(
+        (groups) => Array.isArray(groups) && groups.length,
+      )
+    )
+      return null;
+    return {
+      action: "merge-hooks",
+      path: ".claude/settings.json",
+      value: hooks,
+    };
+  });
+}
+
+function statuslineSteps(entry, client) {
+  return scriptSteps(entry, client, "statuslines", (settings) => {
+    const statusLine = settings.statusLine;
+    if (!isObject(statusLine) || !Object.keys(statusLine).length) return null;
+    return {
+      action: "merge-json",
+      path: ".claude/settings.json",
+      key: "statusLine",
+      value: statusLine,
+    };
+  });
+}
+
 const STEP_BUILDERS = {
   agents: agentSteps,
   commands: commandSteps,
   rules: ruleSteps,
   mcp: mcpSteps,
+  hooks: hookSteps,
+  statuslines: statuslineSteps,
 };
+
+/** Whether a plan's steps install something the harness runs on its own. */
+const runsCode = (steps) =>
+  steps.some(
+    (step) => step.executable === true || step.action === "merge-hooks",
+  );
 
 /** Categories that can have an install plan. */
 export const INSTALL_PLAN_CATEGORIES = Object.keys(STEP_BUILDERS);
@@ -219,7 +297,7 @@ export function buildInstallPlan(entry, client = "claude-code") {
   const build = STEP_BUILDERS[category];
   if (!build)
     return unsupported(
-      `Entries in ${category} install scripts or several files. Follow the steps on the entry page.`,
+      `Entries in ${category} install several files. Follow the steps on the entry page.`,
     );
   const steps = build(entry, client);
   if (!steps.length)
@@ -229,6 +307,7 @@ export function buildInstallPlan(entry, client = "claude-code") {
   return {
     ...base,
     supported: true,
+    ...(runsCode(steps) ? { runsCode: true } : {}),
     steps,
     notes: [
       ...list(entry.prerequisites).map((note) => ({

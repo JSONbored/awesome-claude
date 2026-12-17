@@ -10,6 +10,7 @@ import {
   installPlanUrl,
   isInstallPlan,
   parseInstallArgs,
+  planRunsCode,
   renderInstallReport,
   resolveStepTarget,
 } from "../packages/mcp/src/install-lib.js";
@@ -23,11 +24,15 @@ describe("parseInstallArgs", () => {
       write: false,
       global: false,
       force: false,
+      allowScripts: false,
       json: false,
       help: false,
       dir: "",
       siteUrl: "https://heyclau.de",
     });
+    expect(parseInstallArgs(["a/b", "--allow-scripts"]).allowScripts).toBe(
+      true,
+    );
     expect(
       parseInstallArgs(
         [
@@ -144,10 +149,44 @@ describe("resolveStepTarget", () => {
       expect(resolveStepTarget({ path: file }, scope).error).toContain(
         "outside agent folders",
       );
+    // The settings file takes a hook or the status line, nothing else.
+    for (const step of [
+      { action: "write", path: ".claude/settings.json" },
+      { action: "append", path: ".claude/settings.json" },
+      {
+        action: "merge-json",
+        key: "permissions",
+        path: ".claude/settings.json",
+      },
+      { action: "merge-json", key: "env", path: ".claude/settings.json" },
+    ])
+      expect(resolveStepTarget(step, scope).error).toContain(
+        "outside agent folders",
+      );
+    for (const step of [
+      { action: "merge-hooks", path: ".claude/settings.json" },
+      {
+        action: "merge-json",
+        key: "statusLine",
+        path: ".claude/settings.json",
+      },
+      { action: "write", path: ".claude/hooks/lint.sh" },
+      { action: "write", path: ".claude/statuslines/git-line.py" },
+    ])
+      expect(resolveStepTarget(step, scope).error).toBeUndefined();
+    for (const file of [
+      ".claude/hooks/../x.sh",
+      ".claude/hooks/a.exe",
+      ".claude/hooks/a/b.sh",
+    ])
+      expect(
+        resolveStepTarget({ action: "write", path: file }, scope).error,
+      ).toContain("outside agent folders");
     expect(resolveStepTarget({}, scope).error).toBe(
       "The plan names no file for this step.",
     );
     expect(resolveStepTarget(undefined, scope).error).toBeDefined();
+    expect(resolveStepTarget(null, scope).error).toBeDefined();
     expect(
       resolveStepTarget({ path: ".mcp.json" }, { ...scope, global: true })
         .error,
@@ -268,6 +307,75 @@ describe("applyStep", () => {
       "Unknown step: delete",
     );
     expect(applyStep(undefined, null).status).toBe("conflict");
+  });
+});
+
+describe("merge-hooks and planRunsCode", () => {
+  const step = {
+    action: "merge-hooks",
+    path: ".claude/settings.json",
+    value: { Stop: [{ hooks: [{ type: "command", command: "a.sh" }] }] },
+  };
+
+  it("creates the settings file, adds a hook once and keeps what is there", () => {
+    const created = applyStep(step, null);
+    expect(created.status).toBe("create");
+    expect(JSON.parse(created.content ?? "")).toEqual({ hooks: step.value });
+    expect(applyStep(step, created.content ?? "").status).toBe("unchanged");
+    const merged = applyStep(
+      step,
+      JSON.stringify({
+        hooks: { Stop: [{ hooks: [{ command: "b.sh" }] }], Start: [] },
+      }),
+    );
+    expect(merged.status).toBe("update");
+    expect(JSON.parse(merged.content ?? "").hooks).toEqual({
+      Stop: [{ hooks: [{ command: "b.sh" }] }, ...step.value.Stop],
+      Start: [],
+    });
+  });
+
+  it("refuses settings it cannot merge into and malformed steps", () => {
+    expect(applyStep(step, "{").status).toBe("conflict");
+    expect(applyStep(step, "[]").status).toBe("conflict");
+    expect(applyStep(step, '{"hooks":[]}').status).toBe("conflict");
+    expect(applyStep(step, '{"hooks":{"Stop":{}}}').status).toBe("conflict");
+    expect(applyStep({ ...step, value: {} }, null).status).toBe("conflict");
+    expect(applyStep({ ...step, value: { Stop: {} } }, null).status).toBe(
+      "conflict",
+    );
+    expect(
+      applyStep({ ...step, value: JSON.parse('{"__proto__":[]}') }, null)
+        .status,
+    ).toBe("conflict");
+  });
+
+  it("decides from the steps whether a plan runs code", () => {
+    expect(planRunsCode({ steps: [step] })).toBe(true);
+    expect(
+      planRunsCode({
+        steps: [
+          { action: "write", path: ".claude/agents/a.md", executable: true },
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      planRunsCode({
+        steps: [{ action: "write", path: ".claude/hooks/a.sh" }],
+      }),
+    ).toBe(true);
+    expect(
+      planRunsCode({
+        steps: [{ action: "merge-json", path: ".claude/settings.json" }],
+      }),
+    ).toBe(true);
+    expect(
+      planRunsCode({
+        steps: [{ action: "write", path: ".claude/agents/a.md" }],
+      }),
+    ).toBe(false);
+    expect(planRunsCode({})).toBe(false);
+    expect(planRunsCode(null)).toBe(false);
   });
 });
 
@@ -409,6 +517,33 @@ describe("runInstall", () => {
       notes: [],
     },
     "agents/odd": { schemaVersion: 9 },
+    "hooks/fmt": {
+      schemaVersion: 1,
+      entry: "hooks/fmt",
+      title: "Fmt",
+      client: "claude-code",
+      url: "https://heyclau.de/entry/hooks/fmt",
+      supported: true,
+      runsCode: true,
+      steps: [
+        {
+          action: "write",
+          path: ".claude/hooks/fmt.sh",
+          content: "#!/usr/bin/env bash\necho fmt\n",
+          executable: true,
+        },
+        {
+          action: "merge-hooks",
+          path: ".claude/settings.json",
+          value: {
+            Stop: [
+              { hooks: [{ type: "command", command: ".claude/hooks/fmt.sh" }] },
+            ],
+          },
+        },
+      ],
+      notes: [],
+    },
   };
 
   const fetchImpl = (async (url: string) => {
@@ -422,6 +557,8 @@ describe("runInstall", () => {
     return new Response(JSON.stringify(plans[key]), { status: 200 });
   }) as unknown as typeof fetch;
 
+  let answer = false;
+  let questions: string[] = [];
   const run = (argv: string[]) =>
     runInstall(argv, {
       env: {},
@@ -429,7 +566,72 @@ describe("runInstall", () => {
       home,
       fetchImpl,
       print: (line: string) => lines.push(line),
+      confirm: async (question: string) => {
+        questions.push(question);
+        return answer;
+      },
     });
+
+  it("shows a hook's script and asks before installing it, and installs nothing on no", async () => {
+    answer = false;
+    questions = [];
+    expect(await run(["hooks/fmt", "--write"])).toBe(1);
+    expect(questions).toEqual([
+      "hooks/fmt installs a script claude-code runs on its own. Install it?",
+    ]);
+    expect(lines.join("\n")).toContain("| echo fmt");
+    expect(lines.join("\n")).toContain("--allow-scripts");
+    expect(fs.existsSync(path.join(dir, ".claude"))).toBe(false);
+  });
+
+  it("installs a hook after a yes: executable script and a registered hook", async () => {
+    answer = true;
+    questions = [];
+    fs.mkdirSync(path.join(dir, ".claude"));
+    fs.writeFileSync(
+      path.join(dir, ".claude/settings.json"),
+      JSON.stringify({
+        model: "x",
+        hooks: { Stop: [{ hooks: [{ command: "keep" }] }] },
+      }),
+    );
+    expect(await run(["hooks/fmt", "--write"])).toBe(0);
+    expect(questions).toHaveLength(1);
+    const script = path.join(dir, ".claude/hooks/fmt.sh");
+    expect(fs.statSync(script).mode & 0o111).toBe(0o111);
+    expect(
+      JSON.parse(
+        fs.readFileSync(path.join(dir, ".claude/settings.json"), "utf8"),
+      ),
+    ).toEqual({
+      model: "x",
+      hooks: {
+        Stop: [
+          { hooks: [{ command: "keep" }] },
+          { hooks: [{ type: "command", command: ".claude/hooks/fmt.sh" }] },
+        ],
+      },
+    });
+    lines = [];
+    questions = [];
+    expect(await run(["hooks/fmt", "--write"])).toBe(0);
+    expect(questions).toEqual([]);
+    expect(lines.join("\n")).toContain("already up to date");
+  });
+
+  it("installs a hook without asking with --allow-scripts, and never asks for a dry run", async () => {
+    answer = false;
+    questions = [];
+    expect(await run(["hooks/fmt"])).toBe(0);
+    expect(questions).toEqual([]);
+    expect(
+      await run(["hooks/fmt", "--write", "--allow-scripts", "--json"]),
+    ).toBe(0);
+    expect(questions).toEqual([]);
+    expect(fs.existsSync(path.join(dir, ".claude/hooks/fmt.sh"))).toBe(true);
+    expect(await run(["agents/a", "--write"])).toBe(0);
+    expect(questions).toEqual([]);
+  });
 
   it("prints help", async () => {
     expect(await run(["--help"])).toBe(0);
