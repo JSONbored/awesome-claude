@@ -1,0 +1,84 @@
+---
+title: Sequenzy Email Marketing
+slug: sequenzy-email-marketing
+category: skills
+description: >-
+  Use the Sequenzy skill to check audience filters, draft onboarding campaigns,
+  inspect automated sequences, and review delivery results in Claude Code or Codex.
+cardDescription: >-
+  Review subscriber segments and draft onboarding emails with the Sequenzy skill
+  for Claude Code and Codex.
+seoTitle: Sequenzy Email Marketing Skill for Claude Code and Codex
+seoDescription: >-
+  Install the Sequenzy email marketing skill to review audience filters, draft
+  onboarding sequences, and inspect campaign results in Claude Code or Codex.
+author: Sequenzy
+authorProfileUrl: "https://github.com/Sequenzy"
+submittedBy: polnikale
+submittedByUrl: "https://github.com/polnikale"
+dateAdded: "2026-12-12"
+submittedAt: "2026-12-12"
+repoUrl: "https://github.com/Sequenzy/skills"
+documentationUrl: "https://github.com/Sequenzy/skills#readme"
+downloadUrl: "https://github.com/Sequenzy/skills/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add Sequenzy/skills --skill sequenzy-email-marketing"
+usageSnippet: >-
+  Review my onboarding sequence for overlapping audiences and missing exit
+  conditions. Return a proposed revision without changing the workspace.
+copySnippet: |-
+  npx skills add Sequenzy/skills --skill sequenzy-email-marketing
+skillType: general
+skillLevel: foundational
+verificationStatus: draft
+retrievalSources:
+  - "https://github.com/Sequenzy/skills/blob/main/skills/sequenzy-email-marketing/SKILL.md"
+  - "https://github.com/Sequenzy/skills#readme"
+prerequisites:
+  - A client that supports SKILL.md and a Sequenzy account for live workspace access.
+safetyNotes:
+  - The agent can change subscriber records, activate sequences, and send real email. Review recipients and schedules before approving writes.
+privacyNotes:
+  - Authenticated calls send workspace queries to api.sequenzy.com using an API key or OAuth. Subscriber details and message content returned to the agent may be processed by its model provider.
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - email-marketing
+keywords:
+  - Sequenzy email marketing skill
+  - onboarding sequence review
+  - campaign audience filters
+readingTime: 1
+difficultyScore: 20
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Sequenzy Email Marketing
+
+Use the [skill instructions](https://github.com/Sequenzy/skills/blob/main/skills/sequenzy-email-marketing/SKILL.md)
+to review how a subscriber moves through an email sequence.
+
+## Prerequisites
+
+Install the skill in a compatible client. For live queries, connect the
+Sequenzy CLI with a scoped API key or authorize the hosted MCP server via OAuth.
+
+```bash
+npx skills add Sequenzy/skills --skill sequenzy-email-marketing
+```
+
+## Review an onboarding sequence
+
+Start with read-only credentials and ask the agent to work with aggregate counts.
+
+> Inspect the welcome sequence. Which entry rules could enroll an existing
+> paying customer? Check whether upgrading stops future trial reminders.
+> Show the relevant filters and propose changes without editing or sending anything.
+
+Compare the proposed filters with the events your app actually emits. If the
+agent cannot find an upgrade event, confirm its name before changing exit rules.
