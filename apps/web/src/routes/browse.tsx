@@ -1,3 +1,4 @@
+import { generatedAt as REGISTRY_GENERATED_AT } from "@/generated/atlas-registry.meta.json";
 import { staticSearchScript } from "@/lib/static-search";
 import { correctedQuery, shorterQueries } from "@/lib/search-query-aliases";
 import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
@@ -545,7 +546,12 @@ function Browse() {
     },
     [confidencePreset, results.length],
   );
-  const nowIso = useMemo(() => new Date().toISOString(), []);
+  // The prerendered page and the first client render must agree, so both age
+  // entries against the registry build time; the real clock applies after hydration.
+  const nowIso = useMemo(
+    () => (hydrated ? new Date().toISOString() : REGISTRY_GENERATED_AT),
+    [hydrated],
+  );
   const browseThemes = useMemo(() => browseThemeDistributionState(results, 24), [results]);
   const browseFreshness = useMemo(
     () => browseFreshnessDistributionState(results, nowIso, 12),
