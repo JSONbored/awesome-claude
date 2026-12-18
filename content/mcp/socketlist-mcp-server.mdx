@@ -1,0 +1,79 @@
+---
+title: Socketlist MCP Server
+slug: socketlist-mcp-server
+category: mcp
+description: >-
+  Socketlist's hosted, read-only MCP server lets Claude search and compare MCP
+  servers from the official MCP Registry, scored 0-100 on maintenance, security
+  hygiene and adoption, and returns setup snippets and allowlist entries. No
+  sign-in or API key.
+cardDescription: >-
+  Ask Claude to find a well-maintained MCP server for a job and get its setup
+  snippets, no key needed.
+seoTitle: Socketlist MCP Server for Claude - Find and Compare MCP Servers
+seoDescription: >-
+  Configure the Socketlist MCP server in Claude Code and other MCP clients:
+  streamable HTTP endpoint, no key, three read-only tools for searching and
+  comparing scored MCP servers.
+author: Socketlist
+authorProfileUrl: "https://github.com/socketlist"
+submittedBy: socketlist
+submittedByUrl: "https://github.com/socketlist"
+dateAdded: "2026-12-18"
+repoUrl: "https://github.com/socketlist/socketlist-mcp"
+documentationUrl: "https://github.com/socketlist/socketlist-mcp#readme"
+websiteUrl: "https://socketlist.com"
+sourceUrls:
+  - "https://github.com/socketlist/socketlist-mcp"
+  - "https://github.com/socketlist/socketlist-mcp#readme"
+  - "https://socketlist.com/methodology/"
+installable: true
+installCommand: "claude mcp add --transport http socketlist https://socketlist.com/mcp"
+usageSnippet: >-
+  Add https://socketlist.com/mcp as an HTTP MCP server. It needs no key or
+  sign-in. Then ask Claude to search for an MCP server, for example a
+  well-maintained Postgres MCP server, or how to set one up in your client.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "socketlist": {
+        "url": "https://socketlist.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "socketlist": {
+        "url": "https://socketlist.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports streamable HTTP."
+safetyNotes:
+  - "All three tools (search_servers, get_server, list_categories) are read-only. Nothing is written, installed or run on your machine by the hosted server."
+  - "Scores are signals, not a security review. Read a server's README and code before connecting it to real data."
+privacyNotes:
+  - "Your search queries reach Socketlist's server. No account or API key is linked to them."
+  - "Tool results go to the MCP client and its model provider like any other tool output."
+tags:
+  - mcp
+  - directory
+  - discovery
+  - developer-tools
+keywords:
+  - socketlist mcp
+  - mcp server directory
+  - find mcp servers
+---
+
+## Overview
+
+Socketlist MCP Server is a free, read-only MCP server for finding MCP servers worth installing. It searches servers from the official MCP Registry that Socketlist scores on public signals: maintenance (40 points), security hygiene (35) and adoption (25). The hosted endpoint is `https://socketlist.com/mcp` (Streamable HTTP, no sign-in, no API key). The source is MIT licensed at [socketlist/socketlist-mcp](https://github.com/socketlist/socketlist-mcp).
+
+Disclosure: this entry was submitted by the Socketlist team.
