@@ -1,0 +1,97 @@
+---
+title: FirstSales Public Diagnostics
+slug: firstsales-public-diagnostics
+category: mcp
+description: >-
+  Free remote MCP server with read-only email and DNS checks: validate an
+  address, test SPF, DKIM and DMARC, spot catch-all and disposable domains, and
+  score a cold email or subject line. No account or API key.
+cardDescription: >-
+  Free, no-account remote MCP for email validation, DNS deliverability checks
+  and cold email content analysis.
+seoTitle: FirstSales Public Diagnostics - MCP Servers for Claude
+seoDescription: >-
+  Connect Claude to a free remote MCP server that checks SPF, DKIM, DMARC, MX,
+  catch-all and disposable domains, and scores cold email copy. No sign-in.
+author: FirstSales
+authorProfileUrl: "https://github.com/firstsalesio"
+submittedBy: uditgoenka
+submittedByUrl: "https://github.com/uditgoenka"
+dateAdded: "2026-12-19"
+brandName: FirstSales
+brandDomain: firstsales.io
+documentationUrl: "https://developer.firstsales.io/agents/mcp-server"
+websiteUrl: "https://firstsales.io"
+installable: true
+installCommand: "claude mcp add --transport http firstsales-diagnostics https://firstsales.io/mcp/"
+usageSnippet: |-
+  claude mcp add --transport http firstsales-diagnostics https://firstsales.io/mcp/
+
+  Then ask Claude, for example: "Check the DMARC record for github.com" (check_domain_dns with checkType dmarc) or "Is this address on a disposable domain?" (check_disposable_email).
+configSnippet: |-
+  {
+    "mcpServers": {
+      "firstsales-diagnostics": {
+        "type": "http",
+        "url": "https://firstsales.io/mcp/"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - An MCP client that supports remote Streamable HTTP servers. No account, OAuth or API key.
+safetyNotes:
+  - All tools are read-only. The server does not send email and does not access any FirstSales account or campaign data.
+  - check_catchall_domain and validate_email make DNS lookups and an SMTP probe against the target domain's mail server.
+privacyNotes:
+  - Email addresses, domains, subject lines and email bodies you pass to the tools are sent to firstsales.io for analysis.
+sourceUrls:
+  - "https://developer.firstsales.io/agents/mcp-server"
+  - "https://firstsales.io/mcp/"
+tags:
+  - email
+  - dns
+  - deliverability
+  - cold-email
+  - remote-mcp
+keywords:
+  - email validation mcp
+  - dmarc spf dkim checker mcp
+  - cold email analysis mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+FirstSales Public Diagnostics is a free remote MCP server at https://firstsales.io/mcp/. It answers email and DNS questions that come up before a cold email campaign: is this address real, is the sending domain set up, and does this copy look like spam. It does not need a FirstSales account.
+
+## Tools
+
+- `validate_email`: format, domain existence, MX records and disposable or free-provider signals for one address.
+- `check_disposable_email`: whether an address uses a known temporary email domain.
+- `check_catchall_domain`: whether a domain's mail server accepts mail for any mailbox.
+- `check_domain_dns`: one deliverability check for a domain (SPF, DKIM, DMARC, MX or general).
+- `check_dkim`: look up and validate DKIM records, optionally for one selector.
+- `get_domain_age`: registration date and age in days from RDAP or WHOIS.
+- `get_dns_records`: A, AAAA, MX, NS, TXT, CNAME and SOA records.
+- `analyze_spam_score`: spam-trigger words and patterns in an email body, with a risk score.
+- `analyze_subject_line`: spam risk and length of a subject line.
+- `analyze_cold_email`: personalization, length, call to action and tone of a cold email.
+- `list_tutorials` and `get_tutorial`: read the public FirstSales tutorials.
+
+## Usage
+
+claude mcp add --transport http firstsales-diagnostics https://firstsales.io/mcp/
+
+Example: asking for the DMARC record of github.com calls `check_domain_dns` with `{"domain": "github.com", "checkType": "dmarc"}` and returns the record `v=DMARC1; p=quarantine; sp=reject; ...` with pass or fail checks for the policy and reporting tags.
+
+## Auth Requirements
+
+None. The server is public and read-only. The separate FirstSales Product MCP at https://api.app.firstsales.io/mcp, which reads account data, uses OAuth and is not part of this listing.
+
+## Verification
+
+After adding, run: claude mcp list
+You should see firstsales-diagnostics listed as connected.
