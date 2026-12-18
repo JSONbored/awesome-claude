@@ -1,0 +1,91 @@
+---
+title: Spaces MCP Server
+slug: spaces-mcp
+category: mcp
+description: >-
+  Hosted remote MCP server over Streamable HTTP connecting Claude to WhatsApp,
+  Instagram, LinkedIn, and Messenger with OAuth 2.1 authentication.
+cardDescription: >-
+  Read and answer WhatsApp, Instagram, LinkedIn, and Messenger conversations
+  from Claude over a hosted remote MCP endpoint.
+seoTitle: Spaces MCP Server for Claude - Messaging Integrations
+seoDescription: >-
+  Connect Claude Code, Claude Desktop, and other MCP clients to WhatsApp,
+  Instagram, LinkedIn, and Messenger via Spaces hosted remote MCP server.
+author: Spaces
+authorProfileUrl: "https://github.com/spacesOS-com"
+submittedBy: spacesOS-com
+submittedByUrl: "https://github.com/spacesOS-com"
+dateAdded: "2026-12-19"
+brandName: Spaces
+brandDomain: spacesos.com
+repoUrl: "https://github.com/spacesOS-com/spaces-mcp"
+documentationUrl: "https://www.spacesos.com/mcp"
+websiteUrl: "https://www.spacesos.com"
+sourceUrls:
+  - "https://github.com/spacesOS-com/spaces-mcp"
+  - "https://www.spacesos.com/mcp"
+  - "https://www.spacesos.com/agents/claude"
+retrievalSources:
+  - "https://github.com/spacesOS-com/spaces-mcp"
+  - "https://www.spacesos.com/mcp"
+installable: true
+installCommand: "claude mcp add --transport http spaces https://api.spacesos.com/mcp"
+usageSnippet: >-
+  Add the hosted Streamable HTTP endpoint to Claude Code, complete the OAuth
+  2.1 sign-in flow in your browser, then ask Claude to list recent conversations
+  or draft replies across your connected messaging accounts.
+copySnippet: |-
+  claude mcp add --transport http spaces https://api.spacesos.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "spaces": {
+        "type": "http",
+        "url": "https://api.spacesos.com/mcp"
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - "Claude Code or another MCP client with Streamable HTTP and OAuth 2.1 support."
+  - "A Spaces account with at least one connected messaging channel (free plan covers one account with no card; paid plan is $19 per connected account a month, and LinkedIn requires the paid plan)."
+safetyNotes:
+  - "Sending messages writes to live external messaging accounts (WhatsApp, Instagram, LinkedIn, Messenger); review replies or require confirmation before sending."
+  - "Use least-privilege account connections and keep OAuth tokens scoped to intended workspaces."
+privacyNotes:
+  - "Message threads, metadata, and tool payloads pass through Spaces hosted infrastructure and enter Claude context when fetched."
+  - "Review Spaces privacy and data retention documentation before connecting production or customer accounts."
+tags:
+  - mcp
+  - messaging
+  - whatsapp
+  - instagram
+  - linkedin
+  - messenger
+keywords:
+  - Spaces MCP Server
+  - WhatsApp MCP server
+  - Instagram MCP server
+  - LinkedIn MCP server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Spaces** provides a hosted remote MCP server (`https://api.spacesos.com/mcp`) over Streamable HTTP with OAuth 2.1 dynamic client registration. It lets Claude read, search, and reply to WhatsApp, Instagram, LinkedIn, and Messenger conversations without sharing raw account passwords with the agent.
+
+Pricing: Free plan for one account, no card, then $19 per connected account a month. LinkedIn requires the paid plan.
+
+## Installation
+
+```bash
+claude mcp add --transport http spaces https://api.spacesos.com/mcp
+```
+
+## Documentation & Client Configs
+
+- Claude integration guide: https://www.spacesos.com/agents/claude
+- MCP documentation: https://www.spacesos.com/mcp
+- Open-source client configs & docs repo: https://github.com/spacesOS-com/spaces-mcp
