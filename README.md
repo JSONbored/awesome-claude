@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1495+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1494+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>555</code><br>
+          <code>554</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -259,7 +259,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (555)
+## 🔌 MCP Servers (554)
 
 - **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
@@ -581,7 +581,6 @@ packages use checksums and package trust metadata after review.
 - **[lockdocs MCP Server for Claude](https://heyclau.de/entry/mcp/lockdocs)** - lockdocs is a local MCP server and CLI that answers library questions from the docs and type declarations of the exact package versions pinned in your lockfile, for npm, PyPI, crates.io and Go projects.
 - **[Lodol MCP Server](https://heyclau.de/entry/mcp/lodol-mcp-server)** - Hosted MCP server for Lodol, a workflow automation platform. Claude builds workflows that run on a schedule or when something happens in another app, runs them, follows each run step by step, and fixes failed runs.
 - **[Pydantic Logfire MCP Server for Claude](https://heyclau.de/entry/mcp/logfire-mcp-server)** - Query OpenTelemetry traces and metrics, manage dashboards, analyze distributed traces, and investigate exceptions from Claude — with the official Pydantic Logfire remote MCP server hosted at logfire-us.pydantic.dev/mcp.
-- **[LoopOver MCP Server for Claude](https://heyclau.de/entry/mcp/loopover-mcp)** - LoopOver MCP connects Claude and other MCP clients to private, metadata-only Gittensor contribution workflows for branch preflight, scoreability estimates, maintainer-fit checks, and public-safe PR packets.
 - **[LurkAPI MCP Server](https://heyclau.de/entry/mcp/lurkapi-mcp-server)** - LurkAPI's hosted MCP server gives Claude live public data from social platforms: profiles, posts, comments and video transcripts from TikTok, Instagram, YouTube, Reddit, X, LinkedIn and more, plus the Meta, Google, LinkedIn and TikTok ad libraries.
 - **[Mac Messages MCP Server](https://heyclau.de/entry/mcp/mac-messages-mcp-server)** - macOS Messages MCP server that lets Claude read recent conversations, search messages, inspect contacts and chats, fetch attachments, and send iMessage or SMS/RCS messages.
 - **[Mach GTM MCP Server for Claude](https://heyclau.de/entry/mcp/mach-gtm-mcp-server)** - Free, open-source MCP server with five outbound sales helpers for B2B teams: build an ICP, draft cold emails and LinkedIn messages from signals you provide, get a prospect research checklist, score leads 0-100, and lay out multi-touch sequences. It works only from what you give it; it looks nothing up and sends nothing.

@@ -18,24 +18,18 @@ Three code surfaces gardening scopes to:
 `content/` (curated directory entries) is a real contribution surface but explicitly PR-first —
 never a gardening-issue target (see SKILL.md's "Scope" section for why).
 
-## The gate — advisory, not a hard block
+## No gate — maintainer review only
 
-Platform/code PRs go through required CI + maintainer review; the shared `gittensory-orb` bot
-posts an advisory readiness/coverage comment but never auto-merges or auto-closes here (unlike
-loopover/metagraphed's one-shot gate). `.gittensory.yml` sets `gate.linkedIssue: advisory` — a PR
-can merge without ever linking an issue. This means gardening's job is to make issues *worth*
-picking up, not to rely on a gate forcing contributors toward them.
-
-`.gittensory.yml`'s `linkedIssueLabelPropagation` block does auto-propagate `gittensor:bug`/
-`gittensor:feature` from a linked issue onto the PR (trusting a maintainer-authored issue's
-categorization) — `gittensor:priority` deliberately does NOT auto-propagate, since it's the
-scarce, reward-bearing label and requires more trust than a linked-issue mechanic alone provides.
+Platform/code PRs go through required CI + maintainer review. No bot auto-merges or
+auto-closes here, and a PR can merge without ever linking an issue. This means gardening's job
+is to make issues *worth* picking up, not to rely on a gate forcing contributors toward them.
+`gittensor:*` labels are applied by maintainers; `gittensor:priority` is the scarce,
+reward-bearing label and is set by hand.
 
 ## Codecov — why this matters for what NOT to file
 
 `codecov.yml`: `codecov/patch` target 70%, threshold 5%, **enforcing**; `codecov/project` target
-auto, threshold 1%, enforcing (base-relative per-PR). This is a soft bar compared to loopover's
-99% patch gate — trivially satisfied by adding tests to already-written code, which is the
+auto, threshold 1%, enforcing (base-relative per-PR). This is a soft bar — trivially satisfied by adding tests to already-written code, which is the
 mechanical reason contributors have defaulted to `test(...): cover X` PRs (path of least
 resistance to a green, mergeable PR). Gardening does not need to "fix" this gate — just avoid
 generating issues that invite the same low-effort response. See SKILL.md's "the one thing this
@@ -47,7 +41,7 @@ skill exists to prevent" section.
 |---|---|---|---|
 | `Code Quality — Round 5` | #3 | Closed | Historical sprint (CSP nonces, a11y fixes, perf memoization, timeout hardening — 20 issues, all closed). Reference for "what real value work looks like here," not a target. |
 | `Growth & Maintainability — Round 7` | #4 | Closed | Historical sprint (SEO recency scoring, submission-gate refactor of a 5,137-line file, Lighthouse CI budgets, Core Web Vitals reporting — 26 issues, all closed). Same: reference only. |
-| `Contributor Backlog (Gardening)` | #5 | **Open** | **Created 2026-07-17, the target for every gardening-generated issue.** Both Round milestones were fully closed/historical when this skill was built — nothing existing fit an ongoing, continuously-refreshed backlog, and this skill's own output is exactly the "recurring category that will keep needing a home" case that justifies a new milestone (same reasoning as loopover's `Miner Wave 4.5 — AMS Hardening Round 2`). Deliberately not numbered/dated like the Round milestones — it's evergreen, not a sprint, since gardening runs every 24h indefinitely. |
+| `Contributor Backlog (Gardening)` | #5 | **Open** | **Created 2026-07-17, the target for every gardening-generated issue.** Both Round milestones were fully closed/historical when this skill was built — nothing existing fit an ongoing, continuously-refreshed backlog, and this skill's own output is exactly the "recurring category that will keep needing a home" case that justifies a new milestone. Deliberately not numbered/dated like the Round milestones — it's evergreen, not a sprint, since gardening runs every 24h indefinitely. |
 
 **Every gardening-generated issue gets milestone #5.** If a future run finds #5 has grown stale or
 unwieldy (e.g. very old issues nobody picked up), that's a Pass 1 hygiene question (close/refresh
@@ -57,10 +51,8 @@ bar the original creation used.
 ## Labels
 
 - `gittensor:bug` (0.05x), `gittensor:feature` (0.25x), `gittensor:priority` (1.5x, scarce —
-  reserved for real urgency, same convention as loopover; this repo does not have metagraphed's
-  looser "used on a third of open issues" density) — same point-multiplier convention as the
-  sibling repos, since `.gittensory.yml` explicitly says it's "Modeled on the upstream
-  JSONbored/gittensory manifest."
+  reserved for real urgency; this repo does not have metagraphed's looser "used on a third of
+  open issues" density).
 - `help wanted` — paired with the points label, matching the existing `product-feature.yml`
   template's own default label.
 - `maintainer-only` — "Owner-only work — yields no Gittensor points" (the label's own repo
@@ -112,7 +104,7 @@ matching the field labels manually in the issue body if scripting the creation):
 <exact commands to run from repo root, e.g. `pnpm build`, `pnpm exec vitest run tests/<file>.test.ts`>
 ```
 
-No separate "Test Coverage Requirements" section like loopover's template — this repo's Codecov
+No separate "Test Coverage Requirements" section — this repo's Codecov
 gate is soft enough that a dedicated coverage callout isn't needed; "Validation" covers what to
 run, and "Acceptance criteria"/"Quality evidence" cover what must be true.
 

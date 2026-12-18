@@ -6,7 +6,7 @@
 // A preview URL for this project must be a HeyClaude PRODUCTION host. This
 // Cloudflare account hosts several unrelated projects, so GitHub
 // deployment/status lookups can surface a sibling project's URL (e.g.
-// gittensory.aethereal.dev) — running the artifact contract against that is
+// another-project.example.dev) — running the artifact contract against that is
 // wrong. Accept only the production site and Cloudflare Workers Builds preview
 // aliases for the prod worker (<version>-heyclaude-prod.<subdomain>.workers.dev).
 // Deliberately excludes the retired dev worker (heyclaude-dev.*.workers.dev and

@@ -25,6 +25,8 @@
     "mcp/deepwiki-mcp-server",
     "mcp/domain-search-king",
     "mcp/enscan-go-mcp-server",
+    "mcp/gittensory-mcp",
+    "mcp/loopover-mcp",
     "mcp/nhtsa-vehicle-recalls-vin-mcp",
     "mcp/oursmeme-mcp-server",
     "mcp/postgresql-mcp-server",

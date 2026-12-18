@@ -3131,16 +3131,6 @@
   },
   {
     "category": "mcp",
-    "filePath": "content/mcp/gittensory-mcp.mdx",
-    "slug": "gittensory-mcp",
-    "sourceType": "external",
-    "metadataOnly": false,
-    "missingRequired": [],
-    "missingRecommended": [],
-    "issues": []
-  },
-  {
-    "category": "mcp",
     "filePath": "content/mcp/glean-mcp-server.mdx",
     "slug": "glean-mcp-server",
     "sourceType": "external",

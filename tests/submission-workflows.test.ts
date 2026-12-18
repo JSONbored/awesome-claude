@@ -1364,7 +1364,6 @@ diff --git a/README.md b/README.md
     expect(read("CLAUDE.md")).toContain("@AGENTS.md");
     for (const file of [
       "AGENTS.md",
-      ".loopover.yml",
       ".claude/skills/contributing-to-awesome-claude/SKILL.md",
       ".claude/skills/contributing-to-awesome-claude/reference.md",
     ]) {
