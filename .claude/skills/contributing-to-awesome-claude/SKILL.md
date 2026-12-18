@@ -45,8 +45,7 @@ The listing criteria in the README apply to both free and paid tools.
 4. **A linked issue is genuinely optional here.** CONTRIBUTING.md says plainly: "a PR
    with no linked issue is fine." Filing your own issue and resolving it is fine too.
    What is *not* fine is multi-account farming (opening an issue on one account,
-   "resolving" it from another) — see `reference.md` §4 for the exact contrast with
-   gittensory/metagraphed's mandatory policy.
+   "resolving" it from another) — see `reference.md` §5.
 5. **Validate narrowly** — a content PR does not need the full platform test suite:
    ```sh
    pnpm install --frozen-lockfile
@@ -91,8 +90,8 @@ The listing criteria in the README apply to both free and paid tools.
   `/downloads/...` are not accepted — link the source repo, an install command, or
   copyable source content instead. Maintainer-built download artifacts are a separate,
   post-review, maintainer-only path.
-- **Bringing gittensory/metagraphed's mandatory-linked-issue habit here.** It does not
-  apply — see `reference.md` §4.
+- **Bringing another repo's mandatory-linked-issue habit here.** It does not apply — see
+  `reference.md` §5.
 - **Missing safety/privacy notes on a risk-bearing entry** (a hook, MCP server, skill,
   command, or statusline that executes code, writes files, calls out to third parties,
   or runs in the background). Generic boilerplate is a common review nit; be specific

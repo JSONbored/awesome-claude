@@ -130,16 +130,11 @@ trust the `codecov.yml` values above.
 
 ---
 
-## 5. Linked-issue policy — OPTIONAL here, unlike gittensory/metagraphed
+## 5. Linked-issue policy — OPTIONAL here
 
-This is the detail most likely to get imported wrong by an agent working across the whole
-JSONbored gittensory-gate family. Contrast:
-
-| Repo | `linkedIssuePolicy` | Gate mode | Practical effect |
-|---|---|---|---|
-| **JSONbored/awesome-claude** (this repo) | `optional` (`.gittensory.yml`) | `gate.linkedIssue: advisory` | A PR with no linked issue is **fine** — CONTRIBUTING.md says so explicitly. No auto-close for a missing/ineligible linked issue. |
-| JSONbored/gittensory | `preferred`/required depending on repo scoring | Deterministic **hard rule** | Linking an owner-assigned / maintainer-only / ineligible issue **auto-closes** the contributor PR. |
-| JSONbored/metagraphed | Similar hard-rule posture to gittensory | Deterministic **hard rule** | Same auto-close behavior on an ineligible linked issue. |
+A PR with no linked issue is **fine** — CONTRIBUTING.md says so explicitly, and nothing
+auto-closes a PR for a missing linked issue. Other JSONbored repos (metagraphed, for one)
+treat an ineligible linked issue as a hard rule; that rule does not apply here.
 
 CONTRIBUTING.md's exact language for this repo: *"Filing your own issue and then opening a
 PR that resolves it is welcome, and a PR with no linked issue is fine — neither is
@@ -147,7 +142,7 @@ farming."* The only thing that **is** against policy is multi-account farming (o
 opens an issue, a different account you also control "resolves" it to inflate credit) —
 that's a conduct violation with cross-repo enforcement, not a linked-issue technicality.
 
-**Do not** carry gittensory/metagraphed's stricter mandatory-linked-issue rule into
+**Do not** carry another repo's stricter mandatory-linked-issue rule into
 awesome-claude — it is not this repo's policy and is not documented anywhere in this repo
 as a requirement.
 
@@ -201,7 +196,7 @@ as a requirement.
 - Public issue-based content intake — it's retired; use the PR-first flow.
 - `pull_request_target` workflows that check out or execute fork code, or that run
   untrusted submitted code in privileged workflows.
-- Auto-merge by any automation, including gittensory-orb, for either contribution type.
+- Auto-merge by any automation, for either contribution type.
 - Overclaiming Gittensor rewards — state only that the repo is listed on Gittensor and that
   eligibility/rewards follow Gittensor's current rules.
 - Multi-account issue/PR farming — permanently blocked across all JSONbored repos on

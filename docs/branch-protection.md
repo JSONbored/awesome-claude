@@ -22,7 +22,7 @@ Advisory checks before merging:
   available for advisory runs.
 - `pipelock-advisory-scan`.
 
-Local Superagent repo scan, Pipelock, CodeRabbit, Gittensory, and other
+Local Superagent repo scan, Pipelock, CodeRabbit, and other
 assistant/advisory checks should stay non-required unless maintainers
 deliberately promote them. Socket should apply only to dependency PRs.
 

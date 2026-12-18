@@ -35,7 +35,7 @@ describe("isHeyClaudePreviewHost", () => {
   });
 
   it("rejects non-workers.dev sibling hosts and other domains", () => {
-    expect(isHeyClaudePreviewHost("gittensory.aethereal.dev")).toBe(false);
+    expect(isHeyClaudePreviewHost("other-project.aethereal.dev")).toBe(false);
     expect(isHeyClaudePreviewHost("example.com")).toBe(false);
   });
 

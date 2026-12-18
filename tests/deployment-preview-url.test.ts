@@ -40,10 +40,10 @@ describe("PR preview artifact validation flow", () => {
 
   it("ignores sibling-project and retired dev-worker URLs", () => {
     // The account hosts other projects; their deployment statuses must never be
-    // selected as a HeyClaude preview (regression: gittensory.aethereal.dev).
+    // selected as a HeyClaude preview (regression: a sibling project's deployment URL).
     // The retired dev worker hosts must also be rejected now that it is gone.
     for (const url of [
-      "https://gittensory.aethereal.dev",
+      "https://other-project.aethereal.dev",
       "https://heyclaude-dev.zeronode.workers.dev",
       "https://dev.heyclau.de",
       // Sibling workers whose name/subdomain merely contains the substring
@@ -59,8 +59,8 @@ describe("PR preview artifact validation flow", () => {
     expect(
       selectPreviewUrl([
         {
-          url: "https://gittensory.aethereal.dev",
-          source: "github-deployment:gittensory",
+          url: "https://other-project.aethereal.dev",
+          source: "github-deployment:other-project",
         },
         {
           url: "https://heyclau.de",
