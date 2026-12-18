@@ -1,0 +1,124 @@
+---
+title: PackOpt MCP Server for Claude
+slug: packopt-mcp-server
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server backed by a pure-Rust 3D bin-packing, carrier DIM-weight
+  optimization, box-fleet sizing, palletizing, and EU PPWR Article 24 empty-space audit engine.
+cardDescription: "Solve 3D cartonization, compare US/EU carrier DIM rates, plan pallet Ti-Hi loads, and audit EU PPWR 50% void limits over HTTP MCP."
+seoTitle: "PackOpt MCP Server for Claude: 3D Bin Packing, DIM Weight and EU PPWR"
+seoDescription: "Connect Claude Code or another MCP client to PackOpt (packopt.xyz/mcp) for deterministic Rust 3D cartonization, US/EU carrier DIM-weight quotes, palletizing, and EU PPWR Article 24 audits over Streamable HTTP."
+author: PackOpt
+authorProfileUrl: "https://packopt.xyz"
+submittedBy: bittee
+submittedByUrl: "https://github.com/bittee"
+dateAdded: "2026-12-17"
+documentationUrl: "https://packopt.xyz/mcp"
+websiteUrl: "https://packopt.xyz"
+repositoryUrl: "https://github.com/bittee/packopt-mcp"
+retrievalSources:
+  - "https://packopt.xyz/mcp"
+  - "https://packopt.xyz/openapi.json"
+  - "https://packopt.xyz/llms.txt"
+  - "https://github.com/bittee/packopt-mcp"
+installable: true
+installCommand: "claude mcp add --transport http packopt https://packopt.xyz/mcp"
+usageSnippet: >-
+  Ask Claude to pack an order with dimensions and weights into the cheapest shipping box across
+  USPS, UPS, and FedEx, compare carrier dimensional-weight rates, or check whether an EU shipment
+  violates the PPWR Article 24 50% empty-space ceiling.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "packopt": {
+        "type": "http",
+        "url": "https://packopt.xyz/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "packopt": {
+        "type": "http",
+        "url": "https://packopt.xyz/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers (MCP 2025-03-26), such as Claude Code or Cursor."
+  - "No API key or account is required for the free public tier. Higher rate limits and commercial tiers use a Bearer API key from packopt.xyz/pricing."
+safetyNotes:
+  - "Read-only and stateless: all eight tools run deterministic physics and rate calculations and never mutate external accounts, create shipments, or execute local code."
+  - "No local package installation or filesystem access is required when connecting to the hosted endpoint."
+privacyNotes:
+  - "Order item dimensions, weights, box catalogs, and region parameters sent to tool calls are transmitted over HTTPS to packopt.xyz (hosted in EU Frankfurt) to compute the packing solution."
+  - "Do not include customer PII, street addresses, or secrets in SKU names or order IDs."
+tags:
+  - packopt
+  - logistics
+  - shipping
+  - bin-packing
+  - ecommerce
+  - compliance
+keywords:
+  - packopt mcp server
+  - 3d bin packing mcp
+  - cartonization mcp
+  - dim weight calculator mcp
+  - eu ppwr compliance mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **PackOpt MCP Server** is a remote Model Context Protocol (`2025-03-26` Streamable HTTP) server hosted at `https://packopt.xyz/mcp`, backed by a deterministic pure-Rust 3D bin-packing and carrier-cost solver. It exposes eight read-only tools for warehouse cartonization, carrier DIM-weight optimization, palletizing, SKU dimension lookup, and EU Packaging and Packaging Waste Regulation (PPWR) Article 24 empty-space auditing without requiring an API key on the free tier.
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `pack_order` | Compute exact 3D bin-packing placements (`x, y, z, dx, dy, dz`), multi-box split arbitrage, and 11 physical constraints |
+| `audit_order_batch` | Audit a merchant order batch to quantify modeled shipping savings, invoice variance, and DIM-weight waste |
+| `compare_carrier_dim` | Compare exact US (USPS Cubic/Ground, UPS Ground DIM-139 + AHS, FedEx Home) and EU/UK carrier rates |
+| `optimize_box_fleet` | Compute an optimal `K=2..7` stock box-fleet Pareto curve across order histories |
+| `lookup_sku_dimensions` | Look up curated median retail package dimensions and weights for common SKU categories |
+| `calculate_pallet_tihi` | Calculate zero-overhang 2D pallet Ti-Hi layer layouts for GMA 48x40 and Euro EPAL pallets |
+| `audit_ppwr_compliance` | Audit EU PPWR Article 24(3) `<=50%` empty-space compliance using exact integer geometry |
+| `pack_mixed_pallet` | Compute 3D mixed-SKU palletization and container or trailer load plans |
+
+## Example
+
+In Claude Code, ask:
+
+> Pack 2 units of SKU-BOOT (330x220x130 mm, 1200 g) and 1 unit of SKU-KIT (180x140x90 mm, 400 g) for a US shipment and compare UPS, FedEx, and USPS total landed cost.
+
+Claude calls `pack_order`, receives exact millimeter placements (`x, y, z`), carton void ratio, and per-carrier dimensional-weight pricing in a single deterministic JSON response.
+
+## Connect
+
+### Claude Code
+
+```bash
+claude mcp add --transport http packopt https://packopt.xyz/mcp
+```
+
+### MCP JSON Configuration
+
+```json
+{
+  "mcpServers": {
+    "packopt": {
+      "type": "http",
+      "url": "https://packopt.xyz/mcp"
+    }
+  }
+}
+```
+
+## Limits and Disclosure
+
+The public remote endpoint is free for interactive and low-volume testing without credentials; paid monthly API/MCP plans (`packopt.xyz/pricing`) and self-hosted Rust OEM licenses (`packopt.xyz/acquire`) are offered commercially by PackOpt. Submitted by the project maintainer (`bittee`).
