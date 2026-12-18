@@ -44,7 +44,9 @@ try {
   const p = await ctx.newPage();
   p.setDefaultTimeout(15000);
   const errors = [];
-  p.on("pageerror", (err) => errors.push(err.name));
+  p.on("pageerror", (err) =>
+    errors.push(`${new URL(p.url()).pathname}: ${err.message.slice(0, 200)}`),
+  );
   async function open(path) {
     assert.equal(new URL(path, site).origin, site);
     const r = await p.goto(new URL(path, site).href, {
