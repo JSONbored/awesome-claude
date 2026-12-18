@@ -53,6 +53,12 @@ try {
     });
     assert.equal(r?.status(), 200, path);
     await p.evaluate(() => document.fonts.ready);
+    // Browse and Compare hide their static list until hydration applies the
+    // query string (static-search.ts). Assert on the hydrated page, not the
+    // brief loading state.
+    await p.waitForFunction(
+      () => !document.querySelector("[data-static-search]"),
+    );
   }
   // Check before interacting with search, which intentionally loads the
   // local catalog. Use resource sizes rather than connection speed.
@@ -150,6 +156,10 @@ try {
     .getByRole("link", { name: "Submit this resource", exact: true })
     .waitFor();
   await open("/browse?q=postgrse%20mcp");
+  await p
+    .locator('[aria-label="Trust signal quick filters"]:visible')
+    .first()
+    .waitFor();
   assert.equal(
     await p
       .locator('[aria-label="Trust signal quick filters"]:visible')
