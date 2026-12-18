@@ -8,20 +8,18 @@ description: >-
   subscriber lists — with the official Courier remote MCP server.
 cardDescription: "Official Courier MCP: send messages, manage users, routing & automations from Claude."
 seoTitle: "Courier MCP Server for Claude — Multi-Channel Notification Management"
-seoDescription: "Connect Claude to Courier with the official remote MCP server: send notifications, manage user profiles and preferences, configure routing and automations, and handle subscriber lists — 109 tools from Claude Code or Desktop."
+seoDescription: "Connect Claude to Courier with the official remote MCP server: send notifications, manage user profiles and preferences, configure routing and automations, and handle subscriber lists — 169 tools from Claude Code or Desktop."
 author: Courier
 authorProfileUrl: "https://github.com/trycourier"
 dateAdded: "2026-06-18"
-documentationUrl: "https://github.com/trycourier/courier-mcp"
+documentationUrl: "https://www.courier.com/docs/resources/mcp"
 websiteUrl: "https://courier.com"
-repoUrl: "https://github.com/trycourier/courier-mcp"
 retrievalSources:
-  - "https://github.com/trycourier/courier-mcp"
-  - "https://www.courier.com/blog/courier-mcp-server-open-source-how-it-works"
+  - "https://www.courier.com/docs/resources/mcp.md"
   - "https://courier.com"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add Courier --transport http --header \"api_key: YOUR_COURIER_API_KEY\" https://mcp.courier.com"
+installCommand: "claude mcp add --transport http courier https://mcp.courier.com --header api_key:YOUR_COURIER_API_KEY"
 usageSnippet: >-
   Ask Claude to send a notification to a user, list your notification templates, update a user profile, or configure a routing strategy in Courier.
 copySnippet: |-
@@ -55,7 +53,7 @@ prerequisites:
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "The server is hosted by Courier and authenticated via API key — it can send real notifications to real users and modify account data."
-  - "With 109 tools covering sends, user data, and automations, the blast radius is significant — scope your API key to the minimum required permissions and test in a Courier sandbox environment first."
+  - "With 169 tools covering sends, user data, and automations, the blast radius is significant — scope your API key to the minimum required permissions and test in a Courier sandbox environment first."
   - "Bulk operations and automation invocations are available — review Claude's proposed actions before executing in production."
 privacyNotes:
   - "User profile data, notification content, recipient identifiers, and audience lists are sent to Courier's servers when executing tools."
@@ -84,13 +82,12 @@ robotsFollow: true
 The **Courier MCP Server** is the official Model Context Protocol server from Courier. It exposes
 the full Courier notification platform to Claude — sending messages, managing user profiles and
 preferences, configuring routing and brands, invoking automations and journeys, and handling
-subscriber lists — through 109 tools via an HTTP-hosted endpoint at `https://mcp.courier.com`.
-Authentication requires a Courier API key. The server is MIT-licensed and wraps the official
-`@trycourier/courier` Node SDK.
+subscriber lists — through 169 tools via an HTTP-hosted endpoint at `https://mcp.courier.com`.
+Authentication requires a Courier API key.
 
 ## Key capabilities
 
-The server provides 109 tools across these categories:
+The server provides 169 tools across these categories:
 
 - **Messaging** — send notifications and templates; manage sent messages and their status.
 - **User profiles** — create, update, and retrieve user profiles and preferences.
@@ -112,7 +109,7 @@ The server provides 109 tools across these categories:
 | SendGrid MCP | Email only | Limited | Limited | Yes | API key |
 | Twilio MCP | SMS, voice | No | Limited | No | API key |
 
-Courier's MCP is notable for its breadth — 109 tools covering the full notification lifecycle,
+Courier's MCP is notable for its breadth — 169 tools covering the full notification lifecycle,
 including routing strategies and journey management — all through a single hosted HTTP endpoint.
 
 ## Installation
@@ -120,9 +117,8 @@ including routing strategies and journey management — all through a single hos
 ### Claude Code
 
 ```bash
-claude mcp add Courier --transport http \
-  --header "api_key: YOUR_COURIER_API_KEY" \
-  https://mcp.courier.com
+claude mcp add --transport http courier https://mcp.courier.com \
+  --header api_key:YOUR_COURIER_API_KEY
 ```
 
 ### Claude Desktop
@@ -157,12 +153,12 @@ Replace `YOUR_COURIER_API_KEY` with your key from app.courier.com/settings/api-k
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-17**:
 
-- The official repository `github.com/trycourier/courier-mcp` (MIT, v1.3.0 released March 2026)
-  documents the hosted endpoint `https://mcp.courier.com`, the `api_key` header authentication,
-  the Claude Code installation command, and the 109-tool catalog.
-- Courier's blog post on the MCP server explains the architecture (Stainless-generated SDK
-  wrapper, HTTP transport) and the design goal of being safe to hand to an AI agent.
+- Courier's MCP documentation (`courier.com/docs/resources/mcp`) documents the hosted endpoint
+  `https://mcp.courier.com`, `api_key` header authentication, the Claude Code installation
+  command and "169 tools across the API surface".
+- The earlier public repository `github.com/trycourier/courier-mcp` is no longer available, and
+  Courier's documentation does not link a public source repository.
 - Claude Code's MCP documentation describes the `--transport http` and `--header` patterns used
   above.
