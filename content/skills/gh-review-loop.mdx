@@ -2,16 +2,7 @@
 title: gh-review-loop
 slug: gh-review-loop
 category: skills
-description: >-
-  Clears AI reviewer feedback on a GitHub PR without leaving your coding agent.
-  Waits for the configured reviewer (Codex, CodeRabbit, Copilot, or any
-  compatible bot), reads real review-thread state via GraphQL so resolved,
-  outdated, and already-answered threads are skipped, then fixes what is
-  actionable in severity order. Findings are clustered by kind, so a pattern
-  flagged at two sites gets swept across the PR's changed files in one cycle
-  instead of dripping back over three reviews. Every fix is checked against
-  your repository's own tests and linters before the push, and re-review
-  requests are hard-capped at the write itself, so the loop cannot spam the PR.
+description: "Clears AI reviewer feedback on a GitHub PR from your coding agent: reads live review threads, fixes findings in severity order, sweeps repeats across the PR, runs your tests first and caps re-review requests."
 cardDescription: >-
   Fixes AI reviewer findings on your PR, including the sibling instances the
   bot missed. Verifies against your tests, hard capped at 3 rounds.

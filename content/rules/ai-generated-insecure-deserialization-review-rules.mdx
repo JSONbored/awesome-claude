@@ -2,12 +2,7 @@
 title: AI-Generated Insecure Deserialization Review Rules
 slug: ai-generated-insecure-deserialization-review-rules
 category: rules
-description: >-
-  Source-backed rules for reviewing AI-generated code that deserializes data
-  before merge for insecure deserialization risk, covering native
-  serialization formats (pickle, PyYAML, Java Serializable) that can execute
-  arbitrary code on untrusted input, safe data-interchange alternatives, and
-  class allowlisting/integrity checks when native formats can't be avoided.
+description: "Source-backed review rules for AI-generated deserialization code: flag pickle, unsafe YAML and Java Serializable on untrusted input, prefer safe data formats, and require allowlists or integrity checks otherwise."
 cardDescription: >-
   Review AI-generated deserialization code: avoid native formats like
   pickle/yaml.load/Java Serializable on untrusted input, prefer JSON, and

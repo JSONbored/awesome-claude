@@ -2,12 +2,7 @@
 title: SafeToCall
 slug: safetocall-mcp
 category: mcp
-description: >-
-  Remote MCP server that checks an EVM contract before an agent sends a transaction to it, on Ethereum, Base,
-  Arbitrum One, OP Mainnet, Polygon PoS and BNB Smart Chain. It reports recent upgrades, queued timelock changes,
-  who can change the contract and token sell and tax results, and answers no_flags_found, caution or stop with a
-  list of what it did not check. The free MCP check returns a condensed verdict, reason and limitations; the full
-  HTTP answer includes detailed findings, evidence links and an EIP-191 signature.
+description: "Remote MCP server that checks an EVM contract before an agent transacts with it on six chains: upgrades, queued timelock changes, who controls it and token sell tax. Answers no_flags_found, caution or stop."
 cardDescription: >-
   Check an EVM contract from Claude before you send a transaction to it.
 seoTitle: SafeToCall MCP Server for Claude - Check a Contract Before You Send
@@ -64,6 +59,12 @@ tags:
   - crypto
   - web3
   - remote-mcp
+keywords:
+  - evm contract check
+  - smart contract safety
+  - safetocall
+  - token tax check
+  - web3 mcp
 ---
 
 SafeToCall gives an agent one question to ask before it sends a transaction to an EVM contract: has this contract
