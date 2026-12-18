@@ -2,12 +2,7 @@
 title: vibestretch - Hooks
 slug: vibestretch
 category: hooks
-description: >-
-  Prints one stretch, micro-workout, or eye exercise into the session when an
-  agent turn has kept you waiting. Three hooks do the accounting: a turn opens
-  on prompt submit, PostToolUse adds the wait and fires the nudge when it is
-  due, and Stop closes the turn. It counts agent-wait time rather than desk
-  time, so short turns stay silent.
+description: "Prints a stretch, micro-workout or eye exercise into the session when an agent turn has kept you waiting. Three hooks count agent-wait time, not desk time, so short turns stay silent."
 cardDescription: >-
   Stretch nudges in your session while a coding agent works, counted from real
   waiting time.
@@ -399,6 +394,11 @@ privacyNotes:
   - >-
     State is a handful of plain files under ~/.cache/vibestretch, and the nudge
     is never added to the model context.
+keywords:
+  - stretch reminder hook
+  - claude code hooks
+  - break reminder
+  - vibestretch
 ---
 
 ## Overview

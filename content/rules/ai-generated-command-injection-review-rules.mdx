@@ -2,12 +2,7 @@
 title: AI-Generated OS Command Injection Review Rules
 slug: ai-generated-command-injection-review-rules
 category: rules
-description: >-
-  Source-backed rules for reviewing AI-generated code that builds or runs
-  operating-system commands, shell invocations, or subprocesses before merge
-  for command injection and argument injection risk, covering library
-  alternatives to shelling out, array-form process APIs, allowlist input
-  validation, and least-privilege execution.
+description: "Source-backed review rules for AI-generated code that runs OS commands or subprocesses: prefer libraries to shelling out, use array-form process APIs, allowlist inputs and run with least privilege."
 cardDescription: >-
   Review AI-generated shell/subprocess code for command injection: prefer
   library calls over shelling out, array-form exec APIs, allowlist
