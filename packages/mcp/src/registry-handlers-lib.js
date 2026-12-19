@@ -91,7 +91,7 @@ export function buildPlanWorkflowResponse({
           ]
         : []),
       "This planner is metadata review only; it is not install approval or malware scanning, and it does not execute or install entries.",
-      "Each entry carries an inline install block and the recommended stack is summarized in installPlan; still review trust before running anything.",
+      "The recommended stack's setup steps are in installPlan; still review trust before running anything.",
       "Recommendations are bounded and category-diverse where matching entries allow it.",
       "Prefer source-backed entries with safety/privacy notes for risk-bearing MCP, hooks, skills, commands, and statuslines.",
       "Use entry.detail, entry.trust, entry.compare, and entry.asset before relying on any entry.",

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 import {
+  assertCardSafetyFlags,
   assertSafetyMetadataShape,
   parseJsonOutput,
   parseToolPayload,
@@ -91,10 +92,7 @@ async function smokeMcpServer(command, args, label, options = {}) {
         Array.isArray(result.entries) && result.entries.length > 0,
         `${label} smoke search did not return entries for safety metadata validation.`,
       );
-      assertSafetyMetadataShape(
-        result.entries[0],
-        `${label} smoke search entry`,
-      );
+      assertCardSafetyFlags(result.entries[0], `${label} smoke search entry`);
     }
     if (toolNames.includes("registry.stats")) {
       assert(

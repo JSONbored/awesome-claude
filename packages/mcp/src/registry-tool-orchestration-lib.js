@@ -134,6 +134,7 @@ import {
   readTextArtifact,
 } from "./registry-artifact-loader-lib.js";
 import { fetchPublicApiJson, JSON_MIME_TYPE } from "./registry-fetch-lib.js";
+import { withEntryCards } from "./registry-card-lib.js";
 import {
   buildEntryInstallPlanResponse,
   isPlanFor,
@@ -1174,7 +1175,7 @@ export async function callRegistryTool(name, args = {}, options = {}) {
     );
   }
 
-  return withPublicPolicy(result);
+  return withPublicPolicy(withEntryCards(name, result));
 }
 
 export async function dispatchReadOnlyTool(name, parsedArgs, options) {

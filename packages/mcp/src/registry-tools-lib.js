@@ -79,7 +79,7 @@ export const TOOL_DEFINITIONS = [
     name: "registry.recommend",
     title: "Recommend resources for a task",
     description:
-      "Rank HeyClaude entries for a plain-language task, optionally filtered by platform or category. Returns reasons, trust and safety notes, a top pick and installation guidance. For guided tasks, check workflow.tryFirst before installing, then use workflow.check to verify the result.",
+      "Rank HeyClaude entries for a plain-language task, optionally filtered by platform or category. Returns short cards with reasons and trust flags, a top pick and installation guidance in installPlan. For guided tasks, check workflow.tryFirst before installing, then use workflow.check to verify the result.",
     inputSchema: jsonSchemaForTool("registry.recommend"),
     outputSchema: jsonSchemaForToolOutput("registry.recommend"),
   },

@@ -34,6 +34,7 @@ Finding entries
 - registry.recommend: start here when the user describes a task ("review pull requests", "query Postgres").
 - registry.search: keyword search. registry.list: page through one category. registry.plan: a small toolbox for a multi-step goal.
 - Entries are identified by a category and a slug, for example mcp/github-mcp-server. Pass both to the entry and install tools.
+- List answers are short cards: title, description, platforms, stars and trust flags. Call entry.detail for the full entry before recommending it.
 - The platform filter takes a client id such as claude-code, codex, cursor, windsurf, gemini or vscode. An entry that declares no platforms is client-neutral and stays in filtered results.
 - The search, list, plan and recommend tools answer an unknown category or platform with an invalid_request error that lists the allowed values. Correct the value and retry once.
 

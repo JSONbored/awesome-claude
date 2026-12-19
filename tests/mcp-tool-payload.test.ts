@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  assertCardSafetyFlags,
   assertSafetyMetadataShape,
   parseJsonOutput,
   parseToolPayload,
@@ -72,5 +73,26 @@ describe("assertSafetyMetadataShape", () => {
         "detail",
       ),
     ).toThrow(/detail did not expose privacyNotes as an array/);
+  });
+});
+
+describe("assertCardSafetyFlags", () => {
+  it("accepts a card with both flags, whatever their value", () => {
+    expect(() =>
+      assertCardSafetyFlags(
+        { hasSafetyNotes: true, hasPrivacyNotes: false },
+        "card",
+      ),
+    ).not.toThrow();
+  });
+
+  it("names the missing flag", () => {
+    expect(() =>
+      assertCardSafetyFlags({ hasPrivacyNotes: true }, "search card"),
+    ).toThrow("search card did not expose hasSafetyNotes as a boolean.");
+    expect(() =>
+      assertCardSafetyFlags({ hasSafetyNotes: true, hasPrivacyNotes: [] }, "c"),
+    ).toThrow("c did not expose hasPrivacyNotes as a boolean.");
+    expect(() => assertCardSafetyFlags(null, "c")).toThrow("hasSafetyNotes");
   });
 });
