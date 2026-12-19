@@ -4239,6 +4239,14 @@ describe("source-repo-signals-lib refreshLimit", () => {
     expect(refreshLimit(undefined)).toBe(DEFAULT_REFRESH_LIMIT);
     expect(refreshLimit("not-a-number")).toBe(DEFAULT_REFRESH_LIMIT);
   });
+  it("treats an unset limit as the default, not as zero", () => {
+    // getEnvString returns "" for an unset variable; Number("") is 0.
+    expect(refreshLimit("")).toBe(DEFAULT_REFRESH_LIMIT);
+    expect(refreshLimit("   ")).toBe(DEFAULT_REFRESH_LIMIT);
+    expect(refreshLimit(null)).toBe(DEFAULT_REFRESH_LIMIT);
+    expect(refreshLimit("100")).toBe(100);
+    expect(refreshLimit(" 40 ")).toBe(40);
+  });
   it("clamps between 1 and 100", () => {
     expect(refreshLimit(0)).toBe(1);
     expect(refreshLimit(1000)).toBe(100);

@@ -60,4 +60,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
           # Source-repo signals read public repository metadata from the GitHub API.
           GITHUB_TOKEN: ${{ github.token }}
+          # Repos refreshed per run, the most the job allows. Four runs a day cover about 760 repos every two days;
+          # the default of 25 would take a week, longer than a signal stays fresh.
+          SOURCE_REPO_SIGNAL_REFRESH_LIMIT: 100
         run: pnpm exec tsx apps/web/scripts/scheduled-job.ts "$JOB"
