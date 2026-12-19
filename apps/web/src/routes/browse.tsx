@@ -1,3 +1,4 @@
+import { McpConnectLink } from "@/components/mcp-connect-link";
 import { generatedAt as REGISTRY_GENERATED_AT } from "@/generated/atlas-registry.meta.json";
 import { staticSearchScript } from "@/lib/static-search";
 import { correctedQuery, shorterQueries } from "@/lib/search-query-aliases";
@@ -1364,6 +1365,7 @@ function Browse() {
                   Submit this resource
                 </a>
               </div>
+              <McpConnectLink className="mt-1 text-xs" lead="Searching from an AI client?" />
               {activeCount > 0 && (
                 <button
                   type="button"
