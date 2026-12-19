@@ -2,23 +2,9 @@ import * as React from "react";
 import { trendingChipLabel, trendingReasonLabel } from "@/lib/trending-momentum-lib";
 import { Link } from "@tanstack/react-router";
 import { Star, ArrowUpRight, TrendingUp } from "lucide-react";
-import {
-  CategoryPill,
-  TrustBadge,
-  SourceBadge,
-  InstallRiskBadge,
-  NotesPresenceChips,
-} from "@/components/badges";
+import { ListingSummaryLine } from "@/components/listing-summary-line";
 import { formatCompact } from "@/lib/format";
 import { trackEvent } from "@/lib/analytics";
-import {
-  badgeChromeCategoryAnalyticsData,
-  badgeChromeCategoryAnalyticsEvent,
-  badgeChromeSourceAnalyticsData,
-  badgeChromeSourceAnalyticsEvent,
-  badgeChromeTrustAnalyticsData,
-  badgeChromeTrustAnalyticsEvent,
-} from "@/lib/badge-chrome-cta-events";
 import {
   hubTrendingPodiumEntryAnalyticsData,
   hubTrendingPodiumEntryAnalyticsEvent,
@@ -90,48 +76,6 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <CategoryPill
-                asLink
-                category={e.category}
-                onNavigate={() =>
-                  trackEvent(
-                    badgeChromeCategoryAnalyticsEvent(),
-                    badgeChromeCategoryAnalyticsData(e.category, "trending-podium"),
-                  )
-                }
-              >
-                {e.category}
-              </CategoryPill>
-              <TrustBadge
-                level={e.trust}
-                asLink
-                onNavigate={() =>
-                  trackEvent(
-                    badgeChromeTrustAnalyticsEvent(),
-                    badgeChromeTrustAnalyticsData(e.trust, "trending-podium"),
-                  )
-                }
-              />
-              <SourceBadge
-                status={e.source}
-                asLink
-                onNavigate={() =>
-                  trackEvent(
-                    badgeChromeSourceAnalyticsEvent(),
-                    badgeChromeSourceAnalyticsData(e.source, "trending-podium"),
-                  )
-                }
-              />
-              <InstallRiskBadge
-                hideWhenRedundant
-                entry={e}
-                size="xs"
-                asLink
-                surface="trending-podium"
-              />
-              <NotesPresenceChips entry={e} asLink surface="trending-podium" />
-            </div>
             {entryDestination ? (
               <Link
                 to={entryDestination.to}
@@ -153,6 +97,7 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
               </div>
             )}
 
+            <ListingSummaryLine entry={e} className="mt-2" />
             <div className="mt-3 flex items-end justify-between gap-3">
               <div className="min-w-0 text-[11px] text-ink-subtle">
                 {(e.trendingReasons ?? ["source_backed_fallback"])
