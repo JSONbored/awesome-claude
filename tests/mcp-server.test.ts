@@ -702,9 +702,14 @@ describe("HeyClaude read-only MCP helpers", () => {
       result.entries[0].platforms.map((value) => value.toLowerCase()),
     ).toContain("cursor");
     expect(result.entries[0]).toMatchObject({
-      searchScore: expect.any(Number),
-      searchReasons: expect.any(Array),
+      score: expect.any(Number),
+      reasons: expect.any(Array),
     });
+    // List answers are short cards: the notes and the trust object stay in
+    // entry.detail and entry.trust.
+    expect(result.cardNote).toContain("entry.detail");
+    expect(result.entries[0]).not.toHaveProperty("trust");
+    expect(result.entries[0]).not.toHaveProperty("safetyNotes");
   });
 
   it("filters search results by exact tag", async () => {
@@ -906,9 +911,10 @@ describe("HeyClaude read-only MCP helpers", () => {
       key: expect.any(String),
       category: expect.any(String),
       slug: expect.any(String),
-      why: expect.any(Array),
-      install: expect.objectContaining({ installable: expect.any(Boolean) }),
+      reasons: expect.any(Array),
+      installable: expect.any(Boolean),
     });
+    expect(pick).not.toHaveProperty("install");
     // installPlan lists one step per entry that publishes a setup asset, and
     // each step carries the asset its kind names.
     const stepField = {
@@ -972,17 +978,11 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(result.entries.length).toBeLessThanOrEqual(3);
     expect(result.entries[0]).toMatchObject({
       category: "skills",
-      searchScore: expect.any(Number),
-      searchReasons: expect.any(Array),
-      toolboxReasons: expect.any(Array),
+      score: expect.any(Number),
+      reasons: expect.any(Array),
       caveats: expect.any(Array),
-      nextActions: expect.arrayContaining([
-        expect.stringContaining("entry.detail"),
-        expect.stringContaining("entry.trust"),
-        expect.stringContaining("entry.compare"),
-        expect.stringContaining("entry.asset"),
-      ]),
     });
+    expect(result.recommendedNextTools.join(" ")).toContain("entry.");
   });
 
   it("returns trust-aware planner metadata with bounded category diversity", async () => {
@@ -1218,7 +1218,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     const matched = result.entries.find(
       (entry: any) => entry.slug === "kubernetes-cluster-helper",
     );
-    expect(matched.searchScore).toBeGreaterThan(0);
+    expect(matched.score).toBeGreaterThan(0);
   });
 
   it("rejects blank planner goals when called directly", async () => {
@@ -1310,11 +1310,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
     expect(result.entries.length).toBeGreaterThan(0);
     expect(result.entries[0]).toMatchObject({
-      downloadTrust: "first-party",
-      trust: {
-        package: { downloadTrust: "first-party" },
-        source: { status: "available" },
-      },
+      packageTrust: "first-party",
+      sourceBacked: true,
     });
   });
 
@@ -1396,8 +1393,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     );
     expect(result.entries[0]).toMatchObject({
       relation: expect.any(String),
-      relatedScore: expect.any(Number),
-      relatedReasons: expect.arrayContaining([expect.any(String)]),
+      score: expect.any(Number),
+      reasons: expect.arrayContaining([expect.any(String)]),
     });
   });
 
