@@ -1,0 +1,132 @@
+---
+title: node9 - Claude Code Hook
+slug: node9
+category: hooks
+description: "Open-source hook for Claude Code, Codex, Gemini CLI and Cursor: checks each tool call against a local policy, scans prompts for pasted credentials, holds destructive commands for approval, keeps a local audit log."
+cardDescription: >-
+  Check every Claude Code tool call before it runs, and keep a record of what
+  the agent did.
+seoTitle: node9 - Claude Code Hook
+seoDescription: >-
+  A Claude Code PreToolUse hook that checks every tool call against a local
+  policy, blocks reads of credential files, holds destructive commands for
+  approval and keeps a local audit log.
+author: node9-ai
+submittedBy: node9ai
+submittedByUrl: "https://github.com/node9ai"
+dateAdded: "2026-12-16"
+documentationUrl: "https://node9.ai/docs/overview"
+repoUrl: "https://github.com/node9-ai/node9-proxy"
+installable: true
+installCommand: "npm install -g node9-ai && node9"
+usageSnippet: "npm install -g node9-ai && node9"
+copySnippet: |-
+  {
+    "hooks": {
+      "PreToolUse": [
+        { "matcher": ".*", "hooks": [{ "type": "command", "command": "node9 check", "timeout": 600 }] }
+      ],
+      "PostToolUse": [
+        { "matcher": ".*", "hooks": [{ "type": "command", "command": "node9 log", "timeout": 600 }] }
+      ],
+      "UserPromptSubmit": [
+        { "matcher": ".*", "hooks": [{ "type": "command", "command": "node9 check", "timeout": 600 }] }
+      ]
+    }
+  }
+configSnippet: |-
+  {
+    "settings": {
+      "mode": "standard"
+    }
+  }
+scriptLanguage: bash
+scriptBody: |-
+  #!/usr/bin/env bash
+  # node9's hook entry point. Setup (the first `node9` run) writes this same call into settings.json.
+  # Claude Code passes the tool call as JSON on stdin; node9 answers allow, block or ask.
+  exec node9 check
+trigger: PreToolUse
+prerequisites:
+  - "Claude Code with hooks enabled."
+  - "Node.js 22.12 or newer."
+safetyNotes:
+  - "Setup adds a hooks block to ~/.claude/settings.json and runs node9 on every tool call and every prompt; review the change after setup."
+  - "A background service (the node9 daemon) handles approvals and policy sync. Locally it starts on agent activity."
+  - "`node9 daemon install` makes it a login service (launchd, systemd user unit or Windows scheduled task); connecting the team dashboard does this automatically. `node9 daemon uninstall` removes it."
+  - "If node9's hooks disappear from an agent's settings, the daemon by default only notifies you. It re-adds them itself only when `settings.agentAutoWire` is on (off by default; a dashboard admin can turn it on for a workspace), at most 3 times per agent in 7 days."
+  - "Can wrap configured MCP servers so their tool calls pass through node9 before they run."
+  - "Blocks or holds tool calls by policy; a strict policy can pause legitimate agent work until you approve or adjust the rule."
+  - "Enforcement depends on the agent calling its hooks; it is not a sandbox or process isolation."
+  - "Policy files change what the agent may run; review policy edits like code."
+privacyNotes:
+  - "Runs locally with no account; the audit log is stored on the machine under ~/.node9."
+  - "The optional team dashboard (node9 login) uploads audit records and machine details to node9.ai."
+  - "An anonymous usage count (random install ID, OS, version, detected agents) is sent; turn it off with node9 telemetry off or NODE9_NO_TELEMETRY=1."
+  - "Audit records can contain command lines and file paths from agent sessions; treat them as sensitive."
+tags:
+  - "security"
+  - "hooks"
+  - "pretooluse"
+  - "mcp"
+  - "audit"
+  - "permissions"
+  - "claude-code"
+keywords:
+  - "claude code security hook"
+  - "block credential reads claude code"
+  - "approve destructive commands claude code"
+  - "claude code audit log"
+---
+
+## Features
+
+- Checks every Claude Code tool call against a local policy before it runs.
+- Scans each prompt you send for credentials such as API keys, tokens and private keys; a match blocks the prompt before it reaches the model.
+- Blocks reads of credential files such as SSH keys and cloud credentials.
+- Holds destructive shell, git and SQL commands until you approve them.
+- Wraps configured MCP servers so each MCP tool call is checked the same way.
+- Keeps a local audit log of what the agent ran and what was blocked.
+
+## How it works
+
+Setup writes `PreToolUse`, `PostToolUse` and `UserPromptSubmit` hooks into Claude Code settings. `node9 check` runs before each tool call and returns allow, block or ask, with a reason the agent can read. On `UserPromptSubmit` it scans the prompt for credentials and for decoy credentials node9 planted; on a match the prompt is not submitted, you see which pattern matched, and the block is logged without the secret itself. `node9 log` runs after the call and records it in the local audit log. The same policy covers Codex, Gemini CLI and Cursor through their hook interfaces.
+
+## Use cases
+
+- Working in a repository with real credentials on the same machine.
+- Letting an agent run shell and git commands while keeping force pushes and deletions behind an approval.
+- Keeping a record of what an agent did in a session.
+
+## Installation
+
+```bash
+npm install -g node9-ai
+node9
+```
+
+The npm install only puts `node9` on your PATH; it does not register any hooks. The first `node9` run starts setup: it asks whether to run locally with no account or connect the optional team dashboard, then wires the hooks into Claude Code.
+
+## Hook configuration
+
+Settings live in `~/.node9/config.json`. `settings.mode` sets how strict the policy is, from `observe` and `audit` (log only) through `standard` to `strict`.
+
+## Example
+
+```text
+Claude Code tries to run: cat ~/.ssh/id_rsa
+Result: node9 blocks the call before it runs and records it in the audit log.
+
+Claude Code tries to run: git push --force origin main
+Result: node9 holds the call and asks for approval in the terminal.
+```
+
+## Limitations
+
+- Enforcement depends on the agent calling its hooks; it is not a sandbox or process isolation.
+- A strict policy can pause legitimate work until you approve the call or adjust the rule.
+
+## Source and references
+
+- [node9 on GitHub](https://github.com/node9-ai/node9-proxy)
+- [node9 documentation](https://node9.ai/docs/overview)
