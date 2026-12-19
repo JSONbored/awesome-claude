@@ -6597,7 +6597,11 @@
                         "type": "object",
                         "properties": {
                           "target": { "type": "string" },
-                          "entries": { "type": "array", "items": { "type": "string" } },
+                          "entries": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "maxItems": 12
+                          },
                           "campaign": { "type": "string", "pattern": "^[a-z0-9-]+$" },
                           "name": { "type": "string" },
                           "description": { "type": "string" },
@@ -6614,7 +6618,8 @@
                           "href",
                           "expiresAt"
                         ]
-                      }
+                      },
+                      "maxItems": 4
                     }
                   },
                   "required": ["serverTime", "sponsors"]

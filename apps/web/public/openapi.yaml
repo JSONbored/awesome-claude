@@ -7658,6 +7658,7 @@ paths:
                           type: array
                           items:
                             type: string
+                          maxItems: 12
                         campaign:
                           type: string
                           pattern: ^[a-z0-9-]+$
@@ -7680,6 +7681,7 @@ paths:
                         - description
                         - href
                         - expiresAt
+                    maxItems: 4
                 required:
                   - serverTime
                   - sponsors

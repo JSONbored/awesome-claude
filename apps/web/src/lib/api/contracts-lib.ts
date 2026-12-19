@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizeBrandDomain } from "@heyclaude/registry/brand-assets";
 import { validateJobPublicationQuality } from "@heyclaude/registry/commercial";
 
+import { SPONSOR_ENTRY_LIMIT, SPONSOR_SPOTS } from "@/lib/sponsor-lib";
 import { listingLeadBodySchema, safeEmailSchema } from "./listing-lead-schema";
 export { isAsciiEmail, listingLeadBodySchema } from "./listing-lead-schema";
 
@@ -1267,18 +1268,20 @@ export const apiRouteDefinitions = {
     tags: ["Commercial"],
     responseSchema: z.object({
       serverTime: z.number().int(),
-      sponsors: z.array(
-        z.object({
-          target: z.string(),
-          entries: z.array(z.string()),
-          campaign: safeSlugSchema,
-          name: z.string(),
-          description: z.string(),
-          href: z.string(),
-          logo: z.string().optional(),
-          expiresAt: z.iso.datetime(),
-        }),
-      ),
+      sponsors: z
+        .array(
+          z.object({
+            target: z.string(),
+            entries: z.array(z.string()).max(SPONSOR_ENTRY_LIMIT),
+            campaign: safeSlugSchema,
+            name: z.string(),
+            description: z.string(),
+            href: z.string(),
+            logo: z.string().optional(),
+            expiresAt: z.iso.datetime(),
+          }),
+        )
+        .max(SPONSOR_SPOTS),
     }),
     rateLimit: {
       scope: "mcp-sponsor",
