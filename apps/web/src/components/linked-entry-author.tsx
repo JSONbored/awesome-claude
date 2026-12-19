@@ -101,10 +101,13 @@ export function LinkedEntryAuthor({
   entry,
   links,
   className,
+  showSubmitter = true,
 }: {
   entry: Entry;
   links: EntryAttributionLinks;
   className?: string;
+  /** Listing rows name the maker only; the submitter is credited on the entry page. */
+  showSubmitter?: boolean;
 }) {
   const { verifiedAuthor, author, submitter } = links;
   const sameIdentity = authorMatchesSubmitter(entry.author, entry.submittedBy);
@@ -123,7 +126,7 @@ export function LinkedEntryAuthor({
     <UnverifiedAuthorLabel entry={entry} />
   );
 
-  if (!entry.submittedBy || sameIdentity) {
+  if (!showSubmitter || !entry.submittedBy || sameIdentity) {
     return <span className={className}>by {authorLabel}</span>;
   }
 

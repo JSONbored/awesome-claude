@@ -5,11 +5,18 @@ import type { Entry } from "@/types/registry";
 export function EntryAttributionLabel({
   entry,
   className = "text-xs text-ink-subtle",
+  showSubmitter = true,
 }: {
   entry: Entry;
   className?: string;
+  /** Listing rows name the maker only; the submitter is credited on the entry page. */
+  showSubmitter?: boolean;
 }) {
-  if (entry.submittedBy && !authorMatchesSubmitter(entry.author, entry.submittedBy)) {
+  if (
+    showSubmitter &&
+    entry.submittedBy &&
+    !authorMatchesSubmitter(entry.author, entry.submittedBy)
+  ) {
     return (
       <span className={className}>
         by <span className="text-ink">{entry.author}</span>
