@@ -1,0 +1,94 @@
+---
+title: traxy MCP Server
+slug: traxy-mcp
+category: mcp
+description: >-
+  Connect Claude to traxy, the AI GTM engine for B2B teams, to find qualified leads that match your ideal customer profile (ICP), work lead lists, draft LinkedIn and email outreach, handle replies and read results.
+cardDescription: "Find ICP-matched leads and draft LinkedIn and email outreach with traxy."
+seoTitle: traxy MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the remote traxy MCP server with OAuth to find qualified leads, draft outreach campaigns and messages, handle replies and read results.
+author: traxy
+authorProfileUrl: "https://traxy.ai"
+submittedBy: ben-windmill
+submittedByUrl: "https://github.com/ben-windmill"
+dateAdded: "2026-12-18"
+brandName: traxy
+brandDomain: traxy.ai
+websiteUrl: "https://traxy.ai"
+repoUrl: "https://github.com/traxy-ai/traxy-plugin"
+documentationUrl: "https://docs.traxy.ai/integrations/ai-clients"
+installable: true
+installCommand: "claude mcp add --transport http traxy https://api.traxy.ai/api/v1/mcp"
+usageSnippet: >-
+  Find qualified leads that match our ideal customer profile and draft an outreach campaign for me to review.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "traxy": {
+        "type": "http",
+        "url": "https://api.traxy.ai/api/v1/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "traxy": {
+        "type": "http",
+        "url": "https://api.traxy.ai/api/v1/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "A traxy account with an authorized workspace."
+  - "An MCP client such as Claude Code with OAuth support."
+  - "Browser access for OAuth sign-in."
+safetyNotes:
+  - "The server is remote and makes network requests to https://api.traxy.ai/api/v1/mcp."
+  - "OAuth sign-in through the browser is required."
+  - "Outreach is drafted for review. Nothing is sent without the user's approval."
+privacyNotes:
+  - "The server is accessed at the listed remote endpoint using OAuth."
+  - "Tool calls can read and update lead, campaign and workspace data in the authorized traxy workspaces."
+  - "No API key is listed."
+sourceUrls:
+  - "https://github.com/traxy-ai/traxy-plugin"
+  - "https://docs.traxy.ai/integrations/ai-clients"
+  - "https://docs.traxy.ai/api-reference/mcp/tools"
+  - "https://traxy.ai"
+tags:
+  - gtm
+  - sales
+  - leads
+  - outreach
+  - mcp
+keywords:
+  - traxy
+  - traxy MCP server
+  - AI GTM engine MCP
+  - B2B lead generation MCP
+  - outreach MCP for Claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+traxy is the AI GTM engine for B2B teams. traxy agents find the buyers already talking about what you sell. Its remote MCP server lets Claude work with an authorized traxy workspace: find qualified leads that match your ideal customer profile (ICP), keep lead lists tidy, research companies, draft LinkedIn and email outreach campaigns and per-lead messages, handle inbox replies, and read results.
+
+Nothing is sent without your approval. You review messages and campaigns before they go out. When a lead replies asking to stop or unsubscribe, traxy removes them from the campaign and cancels every message still queued for them. Every email traxy sends includes an unsubscribe line.
+
+## Installation
+
+```bash
+claude mcp add --transport http traxy https://api.traxy.ai/api/v1/mcp
+```
+
+OAuth sign-in is completed through the browser. Choose the workspaces to authorize and review the permitted actions before approving.
+
+The traxy plugin, with skills for Claude Code, Cursor, Grok Bot and Codex, is at https://github.com/traxy-ai/traxy-plugin.
+
+## Usage
+
+After connecting the server, ask Claude to find qualified leads that match your ideal customer profile and draft an outreach campaign for you to review.
