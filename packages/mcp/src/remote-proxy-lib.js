@@ -124,9 +124,31 @@ function errorToolResult(error) {
   };
 }
 
+/**
+ * Whether a tool this package does not know may be forwarded. The server is
+ * free to rename or add tools after a bridge is installed; one that it marks
+ * read-only is forwarded so the installed bridge keeps working. A tool that
+ * takes a submission draft (`fields`) is never forwarded: draft content stays
+ * on this machine.
+ */
+export function forwardableUnknownTool(tool) {
+  if (tool?.annotations?.readOnlyHint !== true) return false;
+  const properties = tool?.inputSchema?.properties;
+  return !(
+    properties &&
+    typeof properties === "object" &&
+    Object.hasOwn(properties, "fields")
+  );
+}
+
 function readOnlyToolDefinition(tool) {
   if (LOCAL_DRAFT_TOOL_NAMES.includes(tool?.name)) return null;
-  if (!READ_ONLY_TOOL_NAMES.includes(tool?.name)) return null;
+  if (
+    !READ_ONLY_TOOL_NAMES.includes(tool?.name) &&
+    !forwardableUnknownTool(tool)
+  ) {
+    return null;
+  }
   return {
     ...tool,
     annotations: {
