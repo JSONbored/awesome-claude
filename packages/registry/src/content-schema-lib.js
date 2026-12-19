@@ -47,6 +47,11 @@ const DEFAULT_TESTED_PLATFORMS = categorySpec.defaultTestedPlatforms;
 const NOTE_LIST_FIELDS = new Set(["safetyNotes", "privacyNotes"]);
 const MAX_NOTE_ITEMS = 8;
 const MAX_NOTE_LENGTH = 320;
+// A listing row shows the title on two lines at most and the author on one.
+// Longer values are a keyword list, not a name; the page title for search
+// engines is seoTitle.
+const MAX_TITLE_LENGTH = 80;
+const MAX_AUTHOR_LENGTH = 60;
 export const SAFE_CONTENT_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function headingId(text) {
@@ -1168,6 +1173,17 @@ export function validateEntry(category, data, inferred = {}) {
         );
       }
     }
+  }
+
+  if (String(merged.title || "").trim().length > MAX_TITLE_LENGTH) {
+    semanticErrors.push(
+      `title must be ${MAX_TITLE_LENGTH} characters or fewer`,
+    );
+  }
+  if (String(merged.author || "").trim().length > MAX_AUTHOR_LENGTH) {
+    semanticErrors.push(
+      `author must be ${MAX_AUTHOR_LENGTH} characters or fewer`,
+    );
   }
 
   if (category === "tools") {

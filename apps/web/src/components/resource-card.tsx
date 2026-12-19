@@ -260,6 +260,7 @@ function ResourceCardInner({
             entry={entry}
             className="truncate text-xs text-ink-subtle"
             links={attribution}
+            showSubmitter={false}
           />
         </span>
         <PeekButton
@@ -298,7 +299,7 @@ function ResourceCardInner({
                 </div>
               </div>
               <div>
-                <h3 className="font-display text-base font-semibold leading-tight text-ink">
+                <h3 className="line-clamp-2 font-display text-base font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
                   {entry.title}
                 </h3>
                 <p className="mt-1.5 line-clamp-2 text-sm text-ink-muted">
@@ -322,7 +323,7 @@ function ResourceCardInner({
               <div className="flex items-start justify-between gap-2">
                 <EntryBrandMark entry={entry} size="xs" />
               </div>
-              <h3 className="font-display text-base font-semibold leading-tight text-ink">
+              <h3 className="line-clamp-2 font-display text-base font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
                 {entry.title}
               </h3>
             </div>
@@ -369,8 +370,9 @@ function ResourceCardInner({
           ) : null}
           <LazyEntryAuthorAttribution
             entry={entry}
-            className="text-xs text-ink-subtle"
+            className="block truncate text-xs text-ink-subtle"
             links={attribution}
+            showSubmitter={false}
           />
         </div>
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md border border-border bg-surface/95 p-0.5 opacity-0 shadow-sm backdrop-blur transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100">
@@ -469,16 +471,21 @@ function ResourceCardInner({
                 to={entryDestination.to}
                 params={entryDestination.params}
                 onClick={onEntryClick}
-                className="font-display text-[15px] font-semibold tracking-tight text-ink group-hover:underline"
+                className="line-clamp-2 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere] group-hover:underline"
               >
                 {entry.title}
               </Link>
             ) : (
-              <span className="font-display text-[15px] font-semibold tracking-tight text-ink">
+              <span className="line-clamp-2 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere]">
                 {entry.title}
               </span>
             )}
-            <LazyEntryAuthorAttribution entry={entry} links={attribution} />
+            <LazyEntryAuthorAttribution
+              entry={entry}
+              className="max-w-full truncate text-[13px] text-ink-subtle"
+              links={attribution}
+              showSubmitter={false}
+            />
           </div>
           <p className="line-clamp-2 max-w-3xl text-sm text-ink-muted">{entry.description}</p>
           {trustDecision ? (

@@ -34,15 +34,29 @@ export function LazyEntryAuthorAttribution({
   entry,
   className,
   links,
+  showSubmitter,
 }: {
   entry: Entry;
   className?: string;
   links?: EntryAttributionLinks;
+  showSubmitter?: boolean;
 }) {
-  if (links) return <LinkedEntryAuthor entry={entry} className={className} links={links} />;
+  if (links)
+    return (
+      <LinkedEntryAuthor
+        entry={entry}
+        className={className}
+        links={links}
+        showSubmitter={showSubmitter}
+      />
+    );
   return (
-    <React.Suspense fallback={<EntryAttributionLabel entry={entry} className={className} />}>
-      <LinkedAttribution entry={entry} className={className} />
+    <React.Suspense
+      fallback={
+        <EntryAttributionLabel entry={entry} className={className} showSubmitter={showSubmitter} />
+      }
+    >
+      <LinkedAttribution entry={entry} className={className} showSubmitter={showSubmitter} />
     </React.Suspense>
   );
 }

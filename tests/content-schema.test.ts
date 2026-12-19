@@ -382,3 +382,31 @@ describe("inferStructuredFields", () => {
     });
   });
 });
+
+describe("validateEntry title and author length", () => {
+  const errorsFor = (data: Record<string, unknown>) =>
+    validateEntry("mcp", data).semanticErrors;
+
+  it("accepts a title of 80 characters and an author of 60", () => {
+    const errors = errorsFor({
+      title: "t".repeat(80),
+      author: "a".repeat(60),
+    });
+    expect(errors).not.toContain("title must be 80 characters or fewer");
+    expect(errors).not.toContain("author must be 60 characters or fewer");
+  });
+
+  it("rejects a longer title or author, ignoring surrounding spaces", () => {
+    expect(
+      errorsFor({ title: `  ${"t".repeat(81)}  `, author: "a".repeat(61) }),
+    ).toEqual(
+      expect.arrayContaining([
+        "title must be 80 characters or fewer",
+        "author must be 60 characters or fewer",
+      ]),
+    );
+    expect(
+      errorsFor({ title: `  ${"t".repeat(80)}  `, author: undefined }),
+    ).not.toContain("title must be 80 characters or fewer");
+  });
+});
