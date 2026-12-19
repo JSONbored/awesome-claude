@@ -65,7 +65,8 @@ safetyNotes:
 privacyNotes:
   - The plugin talks only to the MCP servers on the local ports; there is no relay or cloud service between them.
   - The plugin sends anonymous usage events to Google Analytics (plugin opens, session joins, and each command's name, success, duration and error message), never file content.
-  - The server sends its own anonymous events (a start event and, per tool call, the tool's name, success, duration, answer size, a thrown error's class and the MCP client's name), never arguments, answers or error text, with a random install ID in `~/.config/openfigma-mcp`. `DO_NOT_TRACK=1` or `OPENFIGMA_MCP_TELEMETRY=0` turns the server's events off.
+  - "The server sends its own anonymous events: a start event and, per tool call, the tool's name, success, duration, answer size, a thrown error's class and the MCP client's name, never arguments, answers or error text."
+  - "The server keeps a random install ID in `~/.config/openfigma-mcp`. `DO_NOT_TRACK=1` or `OPENFIGMA_MCP_TELEMETRY=0` turns its events off."
   - Design content read through the tools goes to the MCP client and the model provider.
 sourceUrls:
   - "https://github.com/mishafyi/OpenFigma-MCP"
