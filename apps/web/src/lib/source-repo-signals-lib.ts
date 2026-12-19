@@ -135,6 +135,9 @@ export function applySourceRepoSignal<T extends EntryWithRepoStats>(
 }
 
 export function refreshLimit(value: unknown) {
+  // An unset limit arrives as "" (getEnvString) or null. Number() turns both into 0, which the clamp below would
+  // raise to 1: one repo a run. Treat them as unset.
+  if (value === null || (typeof value === "string" && !value.trim())) return DEFAULT_REFRESH_LIMIT;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return DEFAULT_REFRESH_LIMIT;
   return Math.max(1, Math.min(100, Math.trunc(parsed)));
