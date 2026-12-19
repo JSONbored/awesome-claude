@@ -62,7 +62,8 @@ safetyNotes:
   - "`npx -y @mishafyi/opendesign-mcp` runs the latest npm release; pin a version (for example `@mishafyi/opendesign-mcp@0.2.1`) when a setup must be reproducible."
 privacyNotes:
   - Searches run on the bundled index and make no network request.
-  - The server sends anonymous usage events to Google Analytics, a start event and, per search, its success, duration, answer size, a thrown error's class and the MCP client's name, never queries, results or error text. It keeps a random install ID in `~/.config/opendesign-mcp`. `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` turns the events off.
+  - "The server sends anonymous usage events to Google Analytics: a start event and, per search, its success, duration, answer size, a thrown error's class and the MCP client's name, never queries, results or error text."
+  - "It keeps a random install ID in `~/.config/opendesign-mcp`. `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` turns the events off."
   - Prompts and tool calls can reveal product plans to the MCP client, the model provider and their logs.
 sourceUrls:
   - "https://github.com/mishafyi/OpenDesign-MCP"
