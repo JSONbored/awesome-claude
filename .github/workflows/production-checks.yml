@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
       - run: node --test scripts/ci/production/directory.test.mjs
       - run: node scripts/ci/production/directory.mjs
   site:
@@ -36,6 +36,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node site.mjs
