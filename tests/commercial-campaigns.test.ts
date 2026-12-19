@@ -622,6 +622,26 @@ describe("placement slots", () => {
     );
   });
 
+  it("reads no bookings from a database the booking migration has not reached", async () => {
+    db = new DatabaseSync(":memory:");
+    applyMigrations([
+      "0003_commercial_leads.sql",
+      "0011_sponsor_creative.sql",
+      "0013_listing_lead_delivery_receipts.sql",
+      "0015_mcp_sponsor_booking_windows.sql",
+      "0016_commercial_receipt_identity.sql",
+    ]);
+    // A deploy may land before migration 0017; the site then shows nothing.
+    expect(await loadSponsors(sqliteSiteDb(db), new Date(startsAt))).toEqual(
+      [],
+    );
+    // Any other failure still surfaces.
+    db.exec("DROP TABLE commercial_placements");
+    await expect(
+      loadSponsors(sqliteSiteDb(db), new Date(startsAt)),
+    ).rejects.toThrow(/no such table/);
+  });
+
   it("drops expired rows and never returns more sponsors than there are spots", () => {
     const row: SponsorRow = {
       target_key: "sponsor:example",
