@@ -75,6 +75,19 @@ describe("/$category FAQPage JSON-LD (#5594)", () => {
     ).toEqual(top.map((entry) => entry.title));
   });
 
+  it("sends hub entries as cards, once each, without detail-page fields", async () => {
+    const { top, highlights } = await buildCategoryHubData("mcp");
+    for (const entry of [...top, ...highlights.map((item) => item.entry)]) {
+      expect(entry).not.toHaveProperty("seoDescription");
+      expect(entry).not.toHaveProperty("seoTitle");
+      expect(entry).not.toHaveProperty("retrievalSources");
+    }
+    for (const { entry } of highlights) {
+      const inGrid = top.find((card) => card.slug === entry.slug);
+      if (inGrid) expect(inGrid).toBe(entry);
+    }
+  });
+
   it("matches the rendered FAQ block for every category hub", () => {
     expect(CATEGORIES.length).toBeGreaterThan(0);
     for (const category of CATEGORIES) {
