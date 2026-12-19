@@ -15,6 +15,7 @@ export const SHELL_PRIMARY_NAV: ShellNavLink[] = [
   { to: "/browse", label: "Browse" },
   { to: "/best", label: "Best" },
   { to: "/ecosystem", label: "Ecosystem" },
+  { to: "/integrations/mcp-server", label: "Connect" },
   { to: "/jobs", label: "Jobs" },
   { to: "/brief", label: "Brief" },
   { to: "/sponsor", label: "Sponsor" },

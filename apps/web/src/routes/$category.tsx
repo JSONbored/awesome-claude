@@ -1,4 +1,5 @@
 import { ComparisonLinks } from "@/components/comparison-links";
+import { McpConnectLink } from "@/components/mcp-connect-link";
 import { createServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { MAX_QUERY_LENGTH, normalizeSearchQuery } from "@/lib/search-query-tokenization";
@@ -293,6 +294,12 @@ function CategoryHub() {
       )}
 
       {id === "mcp" && <ComparisonLinks category="mcp" />}
+      {id === "mcp" && (
+        <McpConnectLink
+          className="mt-6"
+          lead="Search and compare these servers from inside Claude, Cursor or VS Code."
+        />
+      )}
 
       <SponsorLine className="mt-8 border-y border-border py-4 xl:hidden" />
 

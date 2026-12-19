@@ -1,3 +1,4 @@
+import { McpConnectLink } from "@/components/mcp-connect-link";
 import { AgentReference } from "@/components/agent-reference";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
@@ -1355,6 +1356,8 @@ function Dossier() {
             <EntrySignalsPanel category={entry.category} slug={entry.slug} />
             <EntryActivityPanel category={entry.category} slug={entry.slug} />
           </DossierSection>
+
+          <McpConnectLink lead="Find, compare and install entries like this one from your AI client." />
 
           <NewsletterInline
             variant="quiet"

@@ -1,6 +1,7 @@
 import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
 import mcpPackage from "../../../../packages/mcp/package.json";
+import { mcpConnectSnippets } from "@/lib/mcp-connect-lib";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
 export const PUBLIC_MCP_URL = "https://heyclau.de/api/mcp";
@@ -10,6 +11,7 @@ export const CLAUDE_CONNECTOR_URL = `https://claude.ai/customize/connectors?${ne
   connectorUrl: PUBLIC_MCP_URL,
 })}`;
 export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
+export const MCP_CONNECT_SNIPPETS = mcpConnectSnippets(PUBLIC_MCP_URL);
 export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
 
 export const INTEGRATIONS: Integration[] = [
@@ -66,7 +68,8 @@ export const INTEGRATIONS: Integration[] = [
   {
     slug: "mcp-server",
     name: "@heyclaude/mcp",
-    tagline: "Bring the registry into Claude, Cursor, Windsurf, and Codex via MCP",
+    tagline:
+      "Search, compare and install from the directory inside Claude, Cursor, VS Code and Codex",
     kind: "mcp-server",
     tier: "First-party server",
     status: "live",
@@ -76,38 +79,19 @@ export const INTEGRATIONS: Integration[] = [
     npmPackage: "@heyclaude/mcp",
     githubRepo: "jsonbored/awesome-claude",
     bullets: [
-      "Search for tools by task, compare sources and check safety and privacy notes",
-      "Prompts and resources for workflow planning",
-      "Stdio + remote HTTP transport",
+      "Nine tools: find entries by task, compare them, check trust notes and get exact install steps",
+      "No account or API key: connect to the remote URL and start asking",
+      "Prompts and resources for workflow planning, plus a local bridge for clients without remote support",
     ],
-    primaryAction: { label: "Run via npx", href: "https://www.npmjs.com/package/@heyclaude/mcp" },
+    primaryAction: { label: "npm package", href: "https://www.npmjs.com/package/@heyclaude/mcp" },
     secondaryAction: {
       label: "Source",
       href: "https://github.com/jsonbored/awesome-claude/tree/main/packages/mcp",
     },
     version: mcpPackage.version,
     updatedAt: REGISTRY_UPDATED_DATE,
-    install: [
-      {
-        client: "Claude Desktop",
-        snippet: `{
-  "mcpServers": {
-    "heyclaude": { "command": "npx", "args": ["-y", "@heyclaude/mcp"] }
-  }
-}`,
-      },
-      {
-        client: "Cursor",
-        snippet: `{
-  "mcpServers": {
-    "heyclaude": { "command": "npx", "args": ["-y", "@heyclaude/mcp"] }
-  }
-}`,
-      },
-      { client: "Codex", snippet: CODEX_MCP_COMMAND },
-      { client: "Remote HTTP", snippet: PUBLIC_MCP_URL },
-    ],
-    surface: { kind: "mcp", label: "MCP", snippet: "npx -y @heyclaude/mcp" },
+    install: MCP_CONNECT_SNIPPETS.map(({ client, snippet }) => ({ client, snippet })),
+    surface: { kind: "mcp", label: "MCP", snippet: PUBLIC_MCP_URL },
     trustPosture:
       "Read-only. Server does not create issues, push to GitHub, install packages, or write local files.",
   },

@@ -1,7 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { ArrowRight, Rss } from "lucide-react";
-import { CODEX_MCP_COMMAND, CURSOR_MCP_DOCS_URL, INTEGRATIONS } from "@/data/integrations";
+import {
+  CODEX_MCP_COMMAND,
+  CURSOR_MCP_DOCS_URL,
+  INTEGRATIONS,
+  MCP_CONNECT_SNIPPETS,
+} from "@/data/integrations";
 import { IntegrationCard } from "@/components/integration-card";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
@@ -175,6 +180,10 @@ const MCP_JSON_SNIPPET = `{
   }
 }`;
 
+function connectSnippet(id: string): string {
+  return MCP_CONNECT_SNIPPETS.find((item) => item.id === id)?.snippet ?? MCP_JSON_SNIPPET;
+}
+
 const CELL_DETAILS: Record<string, CellDetail> = {
   "Install MCP server::claude-desktop": {
     why: "Edit ~/Library/Application Support/Claude/claude_desktop_config.json.",
@@ -182,19 +191,19 @@ const CELL_DETAILS: Record<string, CellDetail> = {
   },
   "Install MCP server::cursor": {
     why: "Add to ~/.cursor/mcp.json or .cursor/mcp.json in your workspace.",
-    snippet: MCP_JSON_SNIPPET,
+    snippet: connectSnippet("cursor"),
     docUrl: CURSOR_MCP_DOCS_URL,
   },
   "Install MCP server::windsurf": {
     why: "Add to ~/.codeium/windsurf/mcp_config.json.",
-    snippet: MCP_JSON_SNIPPET,
+    snippet: connectSnippet("windsurf"),
   },
   "Install MCP server::codex": {
     snippet: CODEX_MCP_COMMAND,
     docUrl: "https://developers.openai.com/codex/mcp",
   },
   "Install MCP server::claude-code": {
-    snippet: `claude mcp add heyclaude -- npx -y @heyclaude/mcp`,
+    snippet: connectSnippet("claude-code"),
   },
   "Search registry::raycast": {
     why: "Use the Raycast extension's Search command.",

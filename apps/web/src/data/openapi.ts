@@ -528,7 +528,7 @@ const RESPONSE_EXAMPLES: Partial<Record<ApiRouteId, unknown>> = {
 const CLIENT_EXAMPLES: Partial<Record<ApiRouteId, Array<{ label: string; code: string }>>> = {
   "registry.search": [
     { label: "Raycast", code: "raycast://extensions/jsonbored/heyclaude/search" },
-    { label: "MCP", code: "Use the registry.search tool from the HeyClaude MCP server." },
+    { label: "MCP", code: "Use the search tool from the HeyClaude MCP server." },
   ],
   "jobs.list": [
     { label: "Raycast", code: "raycast://extensions/jsonbored/heyclaude/jobs" },
@@ -536,7 +536,7 @@ const CLIENT_EXAMPLES: Partial<Record<ApiRouteId, Array<{ label: string; code: s
   ],
   "mcp.streamable": [
     { label: "Streamable HTTP endpoint", code: "https://heyclau.de/api/mcp" },
-    { label: "First tool to call", code: "tools/list, then registry.search or entry.detail" },
+    { label: "First tool to call", code: "tools/list, then search or entry" },
   ],
 };
 
