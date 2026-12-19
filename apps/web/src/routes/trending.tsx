@@ -8,13 +8,7 @@ import { ArrowRight, Clock, Flame, Info, Rss, Star, TrendingUp } from "lucide-re
 import { BRIEF_ISSUES } from "@/data/entries";
 import { PageContainer } from "@/components/page-container";
 import { getEntry, search } from "@/data/search";
-import {
-  CategoryPill,
-  SourceBadge,
-  TrustBadge,
-  InstallRiskBadge,
-  NotesPresenceChips,
-} from "@/components/badges";
+import { ListingSummaryLine } from "@/components/listing-summary-line";
 import { TrendingPodium } from "@/components/trending-podium";
 import { ActivityBoard } from "@/components/activity-board";
 import { ShareMenu } from "@/components/share-menu";
@@ -26,14 +20,6 @@ import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { trackEvent } from "@/lib/analytics";
-import {
-  badgeChromeCategoryAnalyticsData,
-  badgeChromeCategoryAnalyticsEvent,
-  badgeChromeSourceAnalyticsData,
-  badgeChromeSourceAnalyticsEvent,
-  badgeChromeTrustAnalyticsData,
-  badgeChromeTrustAnalyticsEvent,
-} from "@/lib/badge-chrome-cta-events";
 import {
   trendingCategoryFilterAnalyticsData,
   trendingCategoryFilterAnalyticsEvent,
@@ -506,74 +492,32 @@ function TrendingPage() {
           {list.map((entry, index) => (
             <li
               key={`${entry.category}/${entry.slug}`}
-              className="grid grid-cols-[48px_1fr_auto] items-center gap-4 border-b border-border px-5 py-4 last:border-0 hover:bg-surface-2 sm:grid-cols-[56px_1fr_120px_auto]"
+              className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-border px-4 py-3.5 last:border-0 hover:bg-surface-2 sm:grid-cols-[56px_1fr_120px_auto] sm:gap-4 sm:px-5 sm:py-4"
             >
-              <div className="font-display text-3xl font-semibold tabular-nums text-ink-subtle">
+              <div className="font-display text-lg font-semibold tabular-nums text-ink-subtle sm:text-3xl">
                 {String(index + 4).padStart(2, "0")}
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <CategoryPill
-                    asLink
-                    category={entry.category}
-                    onNavigate={() =>
-                      trackEvent(
-                        badgeChromeCategoryAnalyticsEvent(),
-                        badgeChromeCategoryAnalyticsData(entry.category, "trending-list"),
-                      )
-                    }
-                  >
-                    {entry.category}
-                  </CategoryPill>
-                  <TrustBadge
-                    level={entry.trust}
-                    asLink
-                    onNavigate={() =>
-                      trackEvent(
-                        badgeChromeTrustAnalyticsEvent(),
-                        badgeChromeTrustAnalyticsData(entry.trust, "trending-list"),
-                      )
-                    }
-                  />
-                  <SourceBadge
-                    status={entry.source}
-                    asLink
-                    onNavigate={() =>
-                      trackEvent(
-                        badgeChromeSourceAnalyticsEvent(),
-                        badgeChromeSourceAnalyticsData(entry.source, "trending-list"),
-                      )
-                    }
-                  />
-                  <InstallRiskBadge
-                    hideWhenRedundant
-                    entry={entry}
-                    size="xs"
-                    asLink
-                    surface="trending-list"
-                  />
-                  <NotesPresenceChips entry={entry} asLink surface="trending-list" />
-                </div>
                 <Link
                   to="/entry/$category/$slug"
                   params={{ category: entry.category, slug: entry.slug }}
                   onClick={() => onTrendingListEntryClick(entry, index + 4)}
-                  className="mt-1 block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                 >
                   <div className="font-display text-base font-semibold text-ink hover:underline">
                     {entry.title}
                   </div>
-                  <p className="line-clamp-1 text-sm text-ink-muted">{entry.description}</p>
+                  <p className="line-clamp-2 text-sm text-ink-muted sm:line-clamp-1">
+                    {entry.description}
+                  </p>
                 </Link>
+                <ListingSummaryLine entry={entry} className="mt-1" />
               </div>
               <div className="hidden flex-col items-end gap-0.5 font-mono text-xs text-ink-muted tabular-nums sm:flex">
                 {entry.repoStats?.stars !== undefined && (
                   <div className="flex items-center gap-1" title="Source repository stars">
                     <Star className="h-3 w-3" /> {formatCompact(entry.repoStats.stars)}
                   </div>
-                )}
-                {entry.source === "unverified" && (
-                  <div className="text-ink-subtle">unverified source</div>
                 )}
               </div>
               <MovementCell
