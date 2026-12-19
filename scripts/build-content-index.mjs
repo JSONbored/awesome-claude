@@ -20,6 +20,7 @@ import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
 import { parseGitContentUpdatedAt } from "./lib/git-content-updated-at.mjs";
 import { entryRepoStatsEntry, pickRepoStats } from "./lib/entry-repo-stats.mjs";
+import { repoStatsFromSignalsFile } from "./lib/source-repo-signals-file.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
@@ -40,6 +41,10 @@ const skillsDownloadsDir = path.join(
 );
 const mcpDownloadsDir = path.join(repoRoot, "apps/web/public/downloads/mcp");
 const ENABLE_GITHUB_REPO_STATS = process.env.ENABLE_GITHUB_REPO_STATS === "1";
+// A deploy build names the file scripts/fetch-source-repo-signals.mjs wrote
+// from the site's D1 signals. Without it (every local and pull request build,
+// and the committed artifacts) entries carry no stars.
+const SOURCE_REPO_SIGNALS_FILE = process.env.SOURCE_REPO_SIGNALS_FILE || "";
 const buildLockDir = path.join(repoRoot, ".build-content-index.lock");
 const categories = categorySpec.categoryOrder.filter((category) =>
   fs.existsSync(path.join(contentRoot, category)),
@@ -244,6 +249,21 @@ function loadExistingEntryRepoStats() {
   return values;
 }
 
+function loadSourceRepoSignals() {
+  if (!SOURCE_REPO_SIGNALS_FILE) return new Map();
+  try {
+    const stats = repoStatsFromSignalsFile(
+      JSON.parse(fs.readFileSync(SOURCE_REPO_SIGNALS_FILE, "utf8")),
+    );
+    console.log(`Source repo signals: ${stats.size} repos`);
+    return stats;
+  } catch (error) {
+    // Stars are optional; a missing or unreadable file must not fail a build.
+    console.warn(`Source repo signals unavailable: ${error.message}`);
+    return new Map();
+  }
+}
+
 function loadExistingSiteStats() {
   if (!fs.existsSync(siteStatsFile)) return null;
 
@@ -308,6 +328,7 @@ async function main() {
   const existingSiteStats = ENABLE_GITHUB_REPO_STATS
     ? loadExistingSiteStats()
     : null;
+  const sourceRepoSignals = loadSourceRepoSignals();
 
   if (directoryRepo) {
     reposToFetch.set(directoryRepo.key, directoryRepo);
@@ -368,7 +389,9 @@ async function main() {
     const githubRepo = parseGitHubRepo(entry.repoUrl);
     if (!githubRepo) continue;
 
-    const stats = repoStats.get(githubRepo.key);
+    const stats =
+      repoStats.get(githubRepo.key) ??
+      sourceRepoSignals.get(githubRepo.key.toLowerCase());
     const existingStats = existingEntryRepoStats.get(
       `${entry.category}:${entry.slug}`,
     );
