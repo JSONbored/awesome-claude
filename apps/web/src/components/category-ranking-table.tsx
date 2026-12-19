@@ -12,6 +12,7 @@ import {
   badgeChromeTrustAnalyticsData,
   badgeChromeTrustAnalyticsEvent,
 } from "@/lib/badge-chrome-cta-events";
+import { isStarRankedCategory } from "@/lib/catalog-search";
 import {
   hubCategoryRankingEntryAnalyticsData,
   hubCategoryRankingEntryAnalyticsEvent,
@@ -24,7 +25,8 @@ import type { Entry } from "@/types/registry";
  * rendered from the entry's own reviewed metadata (source provenance, install
  * risk, install availability, platform support, safety/privacy disclosure) so
  * the page is a dense, citeable comparison rather than a card wall. Ordering is
- * the hub's existing metadata-review ranking — never repo popularity.
+ * the hub's own ranking (catalog-search `recommendedScore`): never votes, views
+ * or paid placements.
  */
 export function CategoryRankingTable({ entries, label }: { entries: Entry[]; label: string }) {
   if (entries.length < 3) return null;
@@ -35,7 +37,11 @@ export function CategoryRankingTable({ entries, label }: { entries: Entry[]; lab
       <p className="mt-2 max-w-3xl text-sm text-ink-muted">
         The leading {label.toLowerCase()} side by side on the signals that matter before you install
         — trust tier, source provenance, install risk, setup, and disclosed safety notes. Ordered by
-        HeyClaude&apos;s metadata review, not by repo popularity.
+        how complete each listing&apos;s evidence is
+        {isStarRankedCategory(entries[0].category)
+          ? " and by its source repository’s GitHub stars"
+          : ", newest first among equals"}
+        . Votes and paid placements never change the order.
       </p>
       <div className="mt-5 overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[48rem] border-collapse text-left">

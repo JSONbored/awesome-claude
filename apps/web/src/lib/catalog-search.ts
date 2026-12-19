@@ -305,32 +305,101 @@ export function catalogSearch(defaultEntries: Entry[]) {
     const rows = entries.filter((entry) => matchesSearchFilters(entry, prepared));
 
     const sort = filters.sort ?? "popular";
+    if (sort === "newest") return rows.sort((a, b) => (a.dateAdded < b.dateAdded ? 1 : -1));
+    if (sort === "title") return rows.sort((a, b) => a.title.localeCompare(b.title));
+
     const profile = prepared.queryProfile;
-    const relevance =
-      sort === "popular" && profile
-        ? new Map(rows.map((entry) => [entry, queryRelevanceScore(entry, profile)]))
-        : null;
+    const relevance = profile
+      ? new Map(rows.map((entry) => [entry, queryRelevanceScore(entry, profile)]))
+      : null;
+    // A repository's stars are split by every listing in the catalog that names
+    // it, whatever the current filters show.
+    const shares = entries === defaultEntries ? defaultShares() : sourceRepoShares(entries);
+    const recommended = new Map(rows.map((entry) => [entry, recommendedScore(entry, shares)]));
     rows.sort((a, b) => {
-      if (sort === "newest") return a.dateAdded < b.dateAdded ? 1 : -1;
-      if (sort === "title") return a.title.localeCompare(b.title);
       if (relevance) {
         const relevanceDelta = relevance.get(b)! - relevance.get(a)!;
         if (relevanceDelta !== 0) return relevanceDelta;
       }
-      return recommendedScore(b) - recommendedScore(a);
+      return recommended.get(b)! - recommended.get(a)!;
     });
     return rows;
+  }
+
+  let defaultShareCounts: Map<string, number> | null = null;
+  function defaultShares() {
+    defaultShareCounts ??= sourceRepoShares(defaultEntries);
+    return defaultShareCounts;
   }
   return { filterSearchEntries, countSearchResults, search };
 }
 
 /**
- * The default ("Recommended") order: how complete a listing's evidence is, then
- * newest first. HeyClaude's own packages score like any other source-backed
- * entry; they once took +32 (package verification is only recorded for them),
- * which filled the first 67 results with the directory's own listings.
+ * Categories whose listing is the software in its source repository, so that
+ * repository's stars say how widely the listing itself is used. A skill, agent,
+ * hook or command usually names the upstream project it works with (a NestJS
+ * skill names nestjs/nest), whose stars say nothing about the listing.
  */
-export function recommendedScore(entry: Entry) {
+const STAR_RANKED_CATEGORIES: ReadonlySet<string> = new Set(["mcp", "tools"]);
+
+export function isStarRankedCategory(category: string) {
+  return STAR_RANKED_CATEGORIES.has(category);
+}
+/** Star points at which the scale stops: 100,000 stars. */
+const MAX_STAR_POINTS = 30;
+/**
+ * Star points for a listing with no star count to read: no repository (a hosted
+ * server), a category stars do not describe, or a build without star data.
+ * Equal to a 100-star repository, so an unknown is neither first nor last.
+ */
+const NEUTRAL_STAR_POINTS = 12;
+
+function sourceRepoKey(entry: Entry) {
+  const stats = entry.repoStats;
+  if (!stats || stats.appliesTo !== "listing_source_repo") return "";
+  return (stats.repository || stats.url || "").toLowerCase();
+}
+
+/** How many listings name each source repository. */
+export function sourceRepoShares(entries: readonly Entry[]) {
+  const shares = new Map<string, number>();
+  for (const entry of entries) {
+    const key = sourceRepoKey(entry);
+    if (key) shares.set(key, (shares.get(key) ?? 0) + 1);
+  }
+  return shares;
+}
+
+/**
+ * Six points for each power of ten of source-repository stars, up to 30. A
+ * repository several listings share (a monorepo of servers) splits its stars
+ * between them. HeyClaude's own packages never take the directory's stars.
+ */
+export function sourceStarPoints(entry: Entry, shares?: ReadonlyMap<string, number>) {
+  const key = sourceRepoKey(entry);
+  const stars = entry.repoStats?.stars;
+  if (
+    !key ||
+    typeof stars !== "number" ||
+    stars < 0 ||
+    entry.source === "first-party" ||
+    !isStarRankedCategory(entry.category)
+  ) {
+    return NEUTRAL_STAR_POINTS;
+  }
+  const share = stars / Math.max(1, shares?.get(key) ?? 1);
+  return Math.min(MAX_STAR_POINTS, 6 * Math.log10(share + 1));
+}
+
+/**
+ * The default ("Recommended") order: how complete a listing's evidence is, how
+ * many developers star its source repository, then newest first. Votes, views
+ * and copy counts never enter it: any visitor can move those. HeyClaude's own
+ * packages score like any other source-backed entry; they once took +32
+ * (package verification is only recorded for them), which filled the first 67
+ * results with the directory's own listings.
+ */
+export function recommendedScore(entry: Entry, shares?: ReadonlyMap<string, number>) {
   const dateScore = Number.isNaN(Date.parse(entry.dateAdded || ""))
     ? 0
     : Date.parse(entry.dateAdded) / 86_400_000_000_000;
@@ -339,6 +408,7 @@ export function recommendedScore(entry: Entry) {
     (entry.safetyNotes ? 6 : 0) +
     (entry.privacyNotes ? 4 : 0) +
     (entry.reviewed ? 4 : 0) +
+    sourceStarPoints(entry, shares) +
     dateScore
   );
 }
