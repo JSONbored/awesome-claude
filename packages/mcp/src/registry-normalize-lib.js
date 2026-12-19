@@ -31,6 +31,71 @@ const platformAliases = new Map([
   ["antigravity", "antigravity"],
 ]);
 
+// Canonical platform IDs, in the order agents see them in error messages.
+export const REGISTRY_PLATFORM_IDS = [...new Set(platformAliases.values())];
+
+// Canonical registry categories (packages/registry category spec order).
+export const REGISTRY_CATEGORIES = [
+  "agents",
+  "rules",
+  "mcp",
+  "skills",
+  "hooks",
+  "commands",
+  "statuslines",
+  "collections",
+  "guides",
+  "tools",
+];
+
+// Singular and long-form names agents commonly guess for a category.
+const categoryAliases = new Map([
+  ...REGISTRY_CATEGORIES.map((category) => [category, category]),
+  ["agent", "agents"],
+  ["rule", "rules"],
+  ["mcp-server", "mcp"],
+  ["mcp-servers", "mcp"],
+  ["mcps", "mcp"],
+  ["skill", "skills"],
+  ["hook", "hooks"],
+  ["command", "commands"],
+  ["slash-commands", "commands"],
+  ["statusline", "statuslines"],
+  ["status-lines", "statuslines"],
+  ["collection", "collections"],
+  ["guide", "guides"],
+  ["tool", "tools"],
+]);
+
+/** Resolve a category filter to its canonical ID, or "" when unknown or blank. */
+export function normalizeCategory(value) {
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+  if (!normalized) return "";
+  return categoryAliases.get(normalized) || "";
+}
+
+/**
+ * Validate the category and platform filters shared by the search, list,
+ * update and recommendation tools. An unknown value is an error that names
+ * the accepted values, never a silent empty result.
+ *
+ * @returns {string} The error message, or "" when both filters are usable.
+ */
+export function scopeFilterError(args = {}) {
+  const rawCategory = String(args.category ?? "").trim();
+  if (rawCategory && !normalizeCategory(rawCategory)) {
+    return `Unknown category "${rawCategory}". Use one of: ${REGISTRY_CATEGORIES.join(", ")}.`;
+  }
+  const rawPlatform = String(args.platform ?? "").trim();
+  if (rawPlatform && !normalizePlatform(rawPlatform)) {
+    return `Unknown platform "${rawPlatform}". Use one of: ${REGISTRY_PLATFORM_IDS.join(", ")}.`;
+  }
+  return "";
+}
+
 export function normalizeText(value) {
   return String(value || "")
     .trim()

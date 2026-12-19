@@ -8,6 +8,11 @@ import { describe, expect, it } from "vitest";
 // event into a 502. Site code runs in the Worker, so it must not use that mode
 // while the flag is off.
 const WEB_SRC = join(__dirname, "../apps/web/src");
+// The hosted MCP endpoint runs the @heyclaude/mcp registry code inside the same
+// Worker, so it is held to the same rule. install.js and remote-proxy-lib.js are
+// the Node-only stdio CLI and proxy, which never load in the Worker.
+const MCP_SRC = join(__dirname, "../packages/mcp/src");
+const NODE_ONLY_MCP_FILES = new Set(["install.js", "remote-proxy-lib.js"]);
 const WRANGLER = join(__dirname, "../apps/web/wrangler.jsonc");
 
 function sourceFiles(dir: string): string[] {
@@ -20,9 +25,14 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("Worker fetch redirect mode", () => {
-  it("reads the site's source tree", () => {
+  it("reads the site's and the MCP package's source trees", () => {
     expect(
       sourceFiles(WEB_SRC).some((path) => path.endsWith("u.api.send.ts")),
+    ).toBe(true);
+    expect(
+      sourceFiles(MCP_SRC).some((path) =>
+        path.endsWith("registry-fetch-lib.js"),
+      ),
     ).toBe(true);
   });
 
@@ -30,7 +40,13 @@ describe("Worker fetch redirect mode", () => {
     const flagged = readFileSync(WRANGLER, "utf8").includes(
       '"fetch_redirect_error"',
     );
-    const offenders = sourceFiles(WEB_SRC).filter((path) =>
+    const workerFiles = [
+      ...sourceFiles(WEB_SRC),
+      ...sourceFiles(MCP_SRC).filter(
+        (path) => !NODE_ONLY_MCP_FILES.has(path.split(/[\\/]/).pop() ?? ""),
+      ),
+    ];
+    const offenders = workerFiles.filter((path) =>
       /redirect:\s*["']error["']/.test(readFileSync(path, "utf8")),
     );
     expect(flagged ? [] : offenders).toEqual([]);

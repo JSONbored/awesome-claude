@@ -24,15 +24,31 @@ export function buildSearchRegistryResponse({
   };
 }
 
+// One step per selected entry that publishes any setup asset: a command to
+// run, a config to merge, a package to download or a usage snippet. Listing
+// only command-based entries left the plan empty for most MCP servers, which
+// publish a config. Entries with no asset for the client are left out.
 export function buildInstallPlanFromEntries(entries) {
-  return entries
-    .filter((entry) => entry.install?.installCommand)
-    .map((entry) => ({
-      key: entry.key,
-      title: entry.title,
-      category: entry.category,
-      installCommand: entry.install.installCommand,
-    }));
+  return entries.flatMap((entry) => {
+    const install = entry.install || {};
+    const base = { key: entry.key, title: entry.title, category: entry.category };
+    if (install.installCommand) {
+      return [{ ...base, step: "command", installCommand: install.installCommand }];
+    }
+    if (install.configSnippet) {
+      return [{ ...base, step: "config", configSnippet: install.configSnippet }];
+    }
+    if (install.configHint) {
+      return [{ ...base, step: "config", configHint: install.configHint }];
+    }
+    if (install.downloadUrl) {
+      return [{ ...base, step: "download", downloadUrl: install.downloadUrl }];
+    }
+    if (install.usageSnippet) {
+      return [{ ...base, step: "usage", usageSnippet: install.usageSnippet }];
+    }
+    return [];
+  });
 }
 
 export function buildPlanWorkflowResponse({

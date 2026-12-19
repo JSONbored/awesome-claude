@@ -8451,3 +8451,39 @@ describe("registry-trust-lib entryTrustSignalCoverage", () => {
     });
   });
 });
+
+describe("registry-trust-lib with search-index entries", () => {
+  // search-index.json carries only the trustSignals flags, not the notes.
+  const indexEntry = {
+    category: "mcp",
+    slug: "postgres-mcp-pro",
+    repoUrl: "https://github.com/crystaldba/postgres-mcp",
+    trustSignals: { hasSafetyNotes: true, hasPrivacyNotes: true },
+  };
+
+  it("reports the notes the index flags as present", () => {
+    const trust = entryTrustSummary(indexEntry);
+    expect(trust.disclosures.hasSafetyNotes).toBe(true);
+    expect(trust.disclosures.hasPrivacyNotes).toBe(true);
+    expect(entryTrustSignalCoverage(indexEntry).present).toEqual(
+      expect.arrayContaining(["safety-notes", "privacy-notes"]),
+    );
+  });
+
+  it("does not tell agents the notes are missing", () => {
+    const recommendations = entryTrustRecommendations(indexEntry).join(" ");
+    expect(recommendations).not.toContain("No structured safety notes");
+    expect(recommendations).not.toContain("No structured privacy notes");
+  });
+
+  it("still flags entries the index marks as without notes", () => {
+    const bare = {
+      ...indexEntry,
+      trustSignals: { hasSafetyNotes: false, hasPrivacyNotes: false },
+    };
+    expect(entryTrustSummary(bare).disclosures.hasSafetyNotes).toBe(false);
+    expect(entryTrustRecommendations(bare).join(" ")).toContain(
+      "No structured safety notes",
+    );
+  });
+});

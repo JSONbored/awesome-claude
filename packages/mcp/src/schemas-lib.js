@@ -20,10 +20,12 @@ const downloadTrustFilter = z.enum(["all", "first-party", "external", "none"]);
 const claimStatusFilter = z.enum(["all", "unclaimed", "pending", "verified"]);
 const sourceStatusFilter = z.enum(["all", "available", "missing"]);
 const clientName = z.enum([
+  "claude-code",
   "codex",
   "claude-desktop",
   "cursor",
   "windsurf",
+  "vscode",
   "remote-http",
 ]);
 const submissionCategory = z.enum([
@@ -445,7 +447,7 @@ export const ClientSetupInputSchema = z
     client: clientName
       .optional()
       .describe(
-        "MCP client to generate a setup snippet for (e.g. 'claude-desktop', 'cursor').",
+        "MCP client to generate a setup snippet for (e.g. 'claude-code', 'cursor', 'vscode').",
       ),
     endpointUrl: z
       .string()

@@ -142,7 +142,7 @@ export const TOOL_DEFINITIONS = [
     name: "install.setup",
     title: "Get MCP client setup instructions",
     description:
-      "Fetch read-only MCP client setup snippets for Codex, Claude Desktop, Cursor, Windsurf, or remote HTTP clients.",
+      "Fetch read-only MCP client setup snippets for Claude Code, Codex, Claude Desktop, Cursor, Windsurf, VS Code, or remote HTTP clients.",
     inputSchema: jsonSchemaForTool("install.setup"),
   },
   {

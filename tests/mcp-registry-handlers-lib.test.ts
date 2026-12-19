@@ -485,6 +485,30 @@ describe("registry-handlers-lib response builders", () => {
     });
     expect(response.total).toBe(5);
   });
+  it("buildInstallPlanFromEntries plans config, download and usage steps", () => {
+    const plan = buildInstallPlanFromEntries([
+      { key: "mcp:cfg", title: "Cfg", category: "mcp", install: { configSnippet: "{}" } },
+      { key: "mcp:big", title: "Big", category: "mcp", install: { configHint: "call entry.asset" } },
+      { key: "skills:zip", title: "Zip", category: "skills", install: { downloadUrl: "https://heyclau.de/x.zip" } },
+      { key: "rules:use", title: "Use", category: "rules", install: { usageSnippet: "use it" } },
+      { key: "guides:none", title: "None", category: "guides", install: { installable: false } },
+      { key: "mcp:both", title: "Both", category: "mcp", install: { installCommand: "npx x", configSnippet: "{}" } },
+    ]);
+    expect(plan.map((step) => [step.key, step.step])).toEqual([
+      ["mcp:cfg", "config"],
+      ["mcp:big", "config"],
+      ["skills:zip", "download"],
+      ["rules:use", "usage"],
+      ["mcp:both", "command"],
+    ]);
+    expect(plan[4]).toEqual({
+      key: "mcp:both",
+      title: "Both",
+      category: "mcp",
+      step: "command",
+      installCommand: "npx x",
+    });
+  });
   it("buildInstallPlanFromEntries matrix 0", () => {
     const plan = buildInstallPlanFromEntries([
       {
