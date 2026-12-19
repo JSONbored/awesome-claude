@@ -121,7 +121,11 @@ function routeTrust(args) {
 function routeInstall(args) {
   const ref = pick(args, ["category", "slug"]);
   const platform = args.client === undefined ? {} : { platform: args.client };
-  switch (args.view) {
+  const view = args.view || "plan";
+  if ((view === "plan" || view === "guidance") && !args.category) {
+    return refuse(`category is required for view '${view}'.`);
+  }
+  switch (view) {
     case "guidance":
       return run("install.guidance", { ...ref, ...platform });
     case "compatibility":
@@ -134,7 +138,11 @@ function routeInstall(args) {
 }
 
 function routeAbout(args) {
-  switch (args.topic) {
+  // A client or endpoint is only ever about connecting, so it selects that
+  // topic when none is named.
+  const asksToConnect =
+    args.client !== undefined || args.endpointUrl !== undefined;
+  switch (args.topic || (asksToConnect ? "connect" : "server")) {
     case "stats":
       return run("registry.stats", {});
     case "feeds":
@@ -160,30 +168,26 @@ function routeSubmissionGuide(args) {
   }
 }
 
-const text = (value) => (typeof value === "string" ? value.trim() : "");
+/** The fields that say which entry a draft is: its names and its URLs. */
+export const DRAFT_IDENTITY_FIELDS = [
+  "category",
+  "slug",
+  "name",
+  "title",
+  "github_url",
+  "docs_url",
+  "source_url",
+  "download_url",
+  "brand_domain",
+];
 
-/** What to look for when a draft's fields are checked for an existing entry. */
-export function duplicateSearchFromFields(fields = {}, limit) {
-  const search = {};
-  const put = (key, value) => {
-    if (value) search[key] = value;
-  };
-  put("category", text(fields.category));
-  put("slug", text(fields.slug));
-  put("name", text(fields.name).slice(0, 240));
-  put("title", (text(fields.title) || text(fields.name)).slice(0, 240));
-  put("brandDomain", text(fields.brand_domain).slice(0, 255));
-  const urls = [
-    fields.github_url,
-    fields.docs_url,
-    fields.source_url,
-    fields.download_url,
-  ]
-    .map(text)
-    .filter((url) => url && url.length <= 500);
-  if (urls.length) search.sourceUrls = urls;
-  if (limit !== undefined) search.limit = limit;
-  return search;
+/**
+ * The part of a draft a duplicate search needs. The description, content,
+ * notes and contact address are left out, so they are not sent anywhere for a
+ * search that does not read them.
+ */
+export function draftIdentityFields(fields = {}) {
+  return pick(fields || {}, DRAFT_IDENTITY_FIELDS);
 }
 
 function routeSubmissionDraft(args) {
@@ -192,10 +196,12 @@ function routeSubmissionDraft(args) {
     case "validate":
       return run("submission.validate", fields);
     case "duplicates":
-      return run(
-        "submission.duplicates",
-        duplicateSearchFromFields(args.fields, args.duplicateLimit),
-      );
+      return run("submission.duplicates", {
+        fields: draftIdentityFields(args.fields),
+        ...(args.duplicateLimit === undefined
+          ? {}
+          : { limit: args.duplicateLimit }),
+      });
     case "prepare":
       return run("submission.prepare", fields);
     case "links":

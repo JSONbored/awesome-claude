@@ -705,18 +705,8 @@ describe("HeyClaude read-only MCP helpers", () => {
         arguments: { query: "mcp" },
       });
       expect(result.isError).not.toBe(true);
-      expect(result.structuredContent).toMatchObject({
-        ok: true,
-        count: 0,
-        policy: {
-          apiKeyRequired: false,
-          readOnly: true,
-          createsIssues: false,
-          createsPullRequests: false,
-          publishesContent: false,
-          writesLocalFiles: false,
-        },
-      });
+      expect(result.structuredContent).toMatchObject({ ok: true, count: 0 });
+      expect(result.structuredContent).not.toHaveProperty("policy");
 
       const resources = await client.listResources();
       expect(resources.resources[0]).toMatchObject({
@@ -872,7 +862,7 @@ describe("HeyClaude read-only MCP helpers", () => {
         ok: false,
         error: {
           code: "invalid_request",
-          details: [expect.objectContaining({ path: "category" })],
+          message: `category is required for view '${view || "plan"}'.`,
         },
       });
     }
@@ -2830,7 +2820,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       ).toContain(key);
     }
 
-    // The public tool reads the draft's snake_case fields and maps them.
+    // The public tool hands the operation the draft's identity fields.
     expect(
       resolveToolOperation("submission_draft", {
         action: "duplicates",
@@ -2847,15 +2837,14 @@ describe("HeyClaude read-only MCP helpers", () => {
     ).toEqual({
       operation: "submission.duplicates",
       args: {
-        category: "mcp",
-        slug: "example",
-        name: "Example",
-        title: "Example",
-        brandDomain: "example.com",
-        sourceUrls: [
-          "https://github.com/example/example",
-          "https://example.com/docs",
-        ],
+        fields: {
+          category: "mcp",
+          slug: "example",
+          name: "Example",
+          github_url: "https://github.com/example/example",
+          docs_url: "https://example.com/docs",
+          brand_domain: "example.com",
+        },
         limit: 2,
       },
     });

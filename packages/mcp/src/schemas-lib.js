@@ -542,6 +542,9 @@ export const ValidateSubmissionDraftInputSchema = z
 
 export const SearchDuplicateEntriesInputSchema = z
   .object({
+    fields: SubmissionFieldsSchema.optional().describe(
+      "A draft's fields. When given, the search is built from them and the other arguments except limit are ignored.",
+    ),
     category: pathPart
       .optional()
       .describe("Category to scope the duplicate search."),

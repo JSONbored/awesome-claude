@@ -295,7 +295,7 @@ try {
     submissionResult?.ok !== true ||
     !isCanonicalSubmitUrl(submissionResult.submitUrl)
   ) {
-    fail("/api/mcp submission.urls tool did not return submit URL");
+    fail("/api/mcp submission_draft links did not return submit URL");
   }
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error));

@@ -66,11 +66,11 @@ function assertSubmitUrl(value) {
   }
   assert(
     url.protocol === "https:",
-    "submission.urls submit URL must use HTTPS.",
+    "submission_draft links submit URL must use HTTPS.",
   );
   assert(
     url.origin === "https://heyclau.de",
-    "submission.urls submit URL used the wrong origin.",
+    "submission_draft links submit URL used the wrong origin.",
   );
   assert(
     url.pathname === "/submit",
@@ -90,7 +90,7 @@ function assertSafetyMetadataShape(payload, label) {
 }
 
 // List answers are short cards: each says whether the entry has safety and
-// privacy notes; the notes themselves are in entry.detail and entry.trust.
+// privacy notes; the notes themselves are in the entry and trust tools.
 function assertCardSafetyFlags(payload, label) {
   assert(
     typeof payload?.hasSafetyNotes === "boolean",
@@ -182,7 +182,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
       console.warn(
         "The endpoint still serves the retired tool names (not yet redeployed); skipping tool calls.",
       );
-      return;
+      return { skipped: true };
     }
     validateToolList(toolNames, options.strictTools);
     const hasVersionTwoSurface = toolNames.includes("about");
@@ -221,8 +221,8 @@ async function validateMcpTools(endpointUrl, options = {}) {
         arguments: { category: "mcp", slug: "example", platform: "Codex" },
       });
       assert(
-        installPrompt.messages?.[0]?.content?.text?.includes("guidance"),
-        "install.asset prompt did not mention install guidance.",
+        installPrompt.messages?.[0]?.content?.text?.includes("view 'asset'"),
+        "install.asset prompt did not name the entry tool's asset view.",
       );
     }
 
@@ -235,10 +235,10 @@ async function validateMcpTools(endpointUrl, options = {}) {
     assert(search.ok === true, "search did not return ok: true.");
     assert(
       Array.isArray(search.entries) && search.entries.length > 0,
-      "registry.search did not return entries.",
+      "search did not return entries.",
     );
     if (options.requireSafetyMetadata) {
-      assertCardSafetyFlags(search.entries[0], "registry.search first entry");
+      assertCardSafetyFlags(search.entries[0], "search first entry");
     }
 
     if (toolNames.includes("about")) {
@@ -269,7 +269,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
       assert(listed.ok === true, "search without a query did not return ok.");
       assert(
         Array.isArray(listed.entries) && listed.entries.length > 0,
-        "registry.list did not return entries.",
+        "search listing did not return entries.",
       );
     }
 
@@ -297,10 +297,10 @@ async function validateMcpTools(endpointUrl, options = {}) {
     assert(detail.ok === true, "entry did not return ok: true.");
     assert(
       detail.key === `${first.category}:${first.slug}`,
-      "entry.detail returned the wrong entry.",
+      "entry returned the wrong entry.",
     );
     if (options.requireSafetyMetadata) {
-      assertSafetyMetadataShape(detail.entry, "entry.detail entry");
+      assertSafetyMetadataShape(detail.entry, "entry entry");
     }
 
     {
@@ -317,7 +317,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
       assert(asset.ok === true, "entry asset view did not return ok.");
       assert(
         asset.primaryAsset || asset.assets?.length,
-        "entry.asset did not return any copyable asset.",
+        "entry asset view did not return any copyable asset.",
       );
     }
 
@@ -415,7 +415,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
     assert(invalid.ok === false, "Invalid search call did not fail.");
     assert(
       invalid.error?.code === "invalid_request",
-      "Invalid registry.search call did not return invalid_request.",
+      "Invalid search call did not return invalid_request.",
     );
   } finally {
     await client.close();
@@ -441,8 +441,15 @@ if (!endpointUrl) {
 
 try {
   await validateHttpGuards(endpointUrl);
-  await validateMcpTools(endpointUrl, { strictTools, requireSafetyMetadata });
-  console.log(`Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`);
+  const outcome = await validateMcpTools(endpointUrl, {
+    strictTools,
+    requireSafetyMetadata,
+  });
+  console.log(
+    outcome?.skipped
+      ? `Checked HTTP guards only at ${endpointUrl.toString()}; tool calls were skipped.`
+      : `Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`,
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

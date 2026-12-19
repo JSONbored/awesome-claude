@@ -138,7 +138,8 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
       const tools = await client.listTools();
       const toolNames = tools.tools.map((tool: { name: string }) => tool.name);
       expect(toolNames).toContain("search");
-      expect(toolNames).not.toContain("submission_draft");
+      // Listed for its duplicate search; every other action stays local.
+      expect(toolNames).toContain("submission_draft");
 
       const result = await client.callTool({
         name: "submission_draft",
@@ -166,7 +167,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
     expect(forwardedCalls).toEqual([]);
   });
 
-  it("forwards read-only calls with policy metadata while proxying resources and prompts", async () => {
+  it("forwards read-only calls as the server answered while proxying resources and prompts", async () => {
     const forwardedCalls: Array<{
       name: string;
       arguments?: Record<string, unknown>;
@@ -306,7 +307,6 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         structuredContent: {
           ok: true,
           results: [{ slug: "demo" }],
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
@@ -319,7 +319,6 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         structuredContent: {
           ok: true,
           results: [{ slug: "json" }],
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
@@ -331,7 +330,6 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
@@ -355,7 +353,6 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 

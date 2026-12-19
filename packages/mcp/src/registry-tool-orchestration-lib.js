@@ -19,6 +19,7 @@ import {
 } from "./schemas.js";
 import {
   buildSubmissionUrlsFromSpec,
+  duplicateSearchFromDraft,
   getSubmissionExamplesFromSpec,
   getCategorySubmissionGuidanceFromSpec,
   prepareSubmissionDraftFromSpec,
@@ -970,10 +971,18 @@ export async function validateSubmissionDraft(args = {}, options = {}) {
 }
 
 export async function searchDuplicateRegistryEntries(args = {}, options = {}) {
-  const searchIndex = unwrapEntries(
-    await readJsonArtifact("search-index.json", options),
-  );
-  return searchDuplicateEntries(searchIndex, args);
+  const { fields, ...search } = args;
+  const [searchIndex, fromDraft] = await Promise.all([
+    readJsonArtifact("search-index.json", options).then(unwrapEntries),
+    // A draft is searched the way a review searches it: on the category and
+    // slug the registry would give it and on every URL it carries.
+    fields
+      ? readSubmissionSpec(options).then((spec) =>
+          duplicateSearchFromDraft(spec, fields, search.limit),
+        )
+      : null,
+  ]);
+  return searchDuplicateEntries(searchIndex, fromDraft || search);
 }
 
 export async function buildSubmissionUrls(args = {}, options = {}) {

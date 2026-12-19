@@ -35,9 +35,10 @@ export function resolveToolOperation(
   name: string,
   args?: Record<string, unknown>,
 ): { operation: string; args: Record<string, unknown> } | { error: string };
-export function duplicateSearchFromFields(
+/** The draft fields a duplicate search reads. */
+export const DRAFT_IDENTITY_FIELDS: string[];
+export function draftIdentityFields(
   fields?: Record<string, unknown>,
-  limit?: number,
 ): Record<string, unknown>;
 
 export const MCP_PUBLIC_POLICY: Record<string, unknown>;

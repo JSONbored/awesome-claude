@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   callRegistryTool,
-  duplicateSearchFromFields,
+  DRAFT_IDENTITY_FIELDS,
+  draftIdentityFields,
   READ_ONLY_TOOL_NAMES,
   resolveToolOperation,
   TOOL_DEFINITIONS,
@@ -244,45 +245,66 @@ describe("resolveToolOperation", () => {
   });
 });
 
-describe("duplicateSearchFromFields", () => {
-  it("searches on the draft's identity and every URL it carries", () => {
-    expect(
-      duplicateSearchFromFields(
-        {
-          category: "mcp",
-          slug: "demo",
-          name: " Demo ",
-          github_url: "https://github.com/o/r",
-          docs_url: "https://docs.example.com",
-          source_url: "",
-          brand_domain: "example.com",
-          description: "not part of the search",
-        },
-        3,
-      ),
-    ).toEqual({
+describe("draft duplicate search", () => {
+  it("hands the operation the draft's names and URLs alone", () => {
+    const fields = {
       category: "mcp",
       slug: "demo",
       name: "Demo",
-      title: "Demo",
-      brandDomain: "example.com",
-      sourceUrls: ["https://github.com/o/r", "https://docs.example.com"],
-      limit: 3,
+      github_url: "https://github.com/o/r",
+      brand_domain: "example.com",
+      description: "not part of the search",
+      contact_email: "private@example.test",
+      full_copyable_content: "private body",
+    };
+    expect(draftIdentityFields(fields)).toEqual({
+      category: "mcp",
+      slug: "demo",
+      name: "Demo",
+      github_url: "https://github.com/o/r",
+      brand_domain: "example.com",
     });
+    expect(draftIdentityFields(undefined)).toEqual({});
+    expect(
+      resolveToolOperation("submission_draft", {
+        action: "duplicates",
+        fields,
+        duplicateLimit: 3,
+      }),
+    ).toEqual({
+      operation: "submission.duplicates",
+      args: { fields: draftIdentityFields(fields), limit: 3 },
+    });
+    for (const field of DRAFT_IDENTITY_FIELDS) {
+      expect(
+        TOOL_INPUT_SCHEMAS.submission_draft.shape.fields.shape,
+      ).toHaveProperty(field);
+    }
   });
 
-  it("leaves out what the draft does not have and overlong values", () => {
-    expect(duplicateSearchFromFields({})).toEqual({});
-    expect(duplicateSearchFromFields(undefined)).toEqual({});
-    const search = duplicateSearchFromFields({
-      title: "t".repeat(400),
-      github_url: `https://example.com/${"x".repeat(600)}`,
-    });
-    expect((search.title as string).length).toBe(240);
-    expect(search).not.toHaveProperty("sourceUrls");
-    expect(() =>
-      OPERATION_INPUT_SCHEMAS["submission.duplicates"].parse(search),
-    ).not.toThrow();
+  it("finds what a review finds for the same draft", async () => {
+    // The slug comes from the name, as the registry would derive it.
+    const target = one;
+    const fields = { category: target.category, name: target.slug };
+    const options = { dataDir };
+    const review = await callRegistryTool(
+      "submission_draft",
+      { action: "review", fields },
+      options,
+    );
+    const duplicates = await callRegistryTool(
+      "submission_draft",
+      { action: "duplicates", fields },
+      options,
+    );
+    const reviewKeys = (
+      review.duplicateReview as { matches: Array<{ key: string }> }
+    ).matches.map((match) => match.key);
+    const duplicateKeys = (duplicates.matches as Array<{ key: string }>).map(
+      (match) => match.key,
+    );
+    expect(duplicateKeys).toEqual(reviewKeys);
+    expect(duplicateKeys).toContain(`${target.category}:${target.slug}`);
   });
 });
 
@@ -325,6 +347,43 @@ describe("tool answers", () => {
       expect(result.ok, name).toBe(false);
       expect(validators[name](result), name).toBe(true);
     }
+  });
+
+  it("matches the schema when a draft has no category yet", async () => {
+    const result = await callRegistryTool(
+      "submission_draft",
+      { action: "prepare", fields: {} },
+      options,
+    );
+    expect(result.prDraft).toBeNull();
+    expect(validators.submission_draft(result)).toBe(true);
+  });
+
+  it("says which view needs a missing argument", async () => {
+    for (const view of [undefined, "guidance"]) {
+      const result = await callRegistryTool(
+        "install",
+        { slug: "x", ...(view ? { view } : {}) },
+        options,
+      );
+      expect(result).toMatchObject({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          message: expect.stringContaining("category is required"),
+        },
+      });
+    }
+  });
+
+  it("treats a client given to about as a request for its config", async () => {
+    expect(resolveToolOperation("about", { client: "cursor" })).toEqual({
+      operation: "install.setup",
+      args: { client: "cursor" },
+    });
+    expect(resolveToolOperation("about", {})).toMatchObject({
+      operation: "registry.info",
+    });
   });
 
   it("names the operation's argument when the operation rejects a value", async () => {

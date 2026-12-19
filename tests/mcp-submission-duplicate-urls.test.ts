@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { callRegistryTool } from "../packages/mcp/src/registry.js";
@@ -6,8 +8,17 @@ import {
   parseOperationArguments,
 } from "../packages/mcp/src/schemas.js";
 import { searchDuplicateEntries } from "../packages/mcp/src/submissions.js";
+import { repoRoot } from "./helpers/registry-fixtures";
 
 type RegistryEntry = Record<string, unknown>;
+
+// A draft is searched on its normalized fields, which needs the spec.
+const submissionSpec = JSON.parse(
+  fs.readFileSync(
+    path.join(repoRoot, "apps/web/public/data/submission-spec.json"),
+    "utf8",
+  ),
+);
 
 function entry(overrides: RegistryEntry = {}): RegistryEntry {
   return {
@@ -380,6 +391,7 @@ describe("searchDuplicateEntries source-URL matching", () => {
           if (relativePath === "search-index.json") {
             return { entries: [entry()] };
           }
+          if (relativePath === "submission-spec.json") return submissionSpec;
           throw new Error(`Unexpected artifact read: ${relativePath}`);
         },
       },
@@ -412,6 +424,7 @@ describe("searchDuplicateEntries source-URL matching", () => {
           if (relativePath === "search-index.json") {
             return { entries: [entry()] };
           }
+          if (relativePath === "submission-spec.json") return submissionSpec;
           throw new Error(`Unexpected artifact read: ${relativePath}`);
         },
       },

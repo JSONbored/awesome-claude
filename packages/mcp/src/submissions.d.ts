@@ -28,6 +28,11 @@ export function getSubmissionExamplesFromSpec(
   spec: Record<string, unknown>,
   args?: Record<string, unknown>,
 ): Record<string, unknown>;
+export function duplicateSearchFromDraft(
+  spec: unknown,
+  fields?: Record<string, unknown>,
+  limit?: number,
+): Record<string, unknown>;
 export function reviewSubmissionDraftFromSpec(
   spec: Record<string, unknown>,
   args?: Record<string, unknown>,

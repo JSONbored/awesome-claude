@@ -143,7 +143,10 @@ export const TOOL_OUTPUT_PROPERTIES = {
     duplicateReview: described(OBJECT, "Action 'review': likely duplicates."),
     matches: described(ARRAY, "Action 'duplicates': likely duplicates."),
     count: INTEGER,
-    prDraft: described(OBJECT, "Pull request title and body."),
+    prDraft: described(
+      { type: ["object", "null"] },
+      "Pull request title and body; null until the draft has a category.",
+    ),
     submitUrl: STRING,
     reviewUrl: STRING,
     reviewChecklist: ARRAY,

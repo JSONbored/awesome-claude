@@ -8,8 +8,9 @@ export {
 } from "./registry-tools-lib.js";
 
 export {
+  DRAFT_IDENTITY_FIELDS,
   TOOL_OPERATIONS,
-  duplicateSearchFromFields,
+  draftIdentityFields,
   resolveToolOperation,
 } from "./registry-tool-routes-lib.js";
 
