@@ -8,7 +8,7 @@ export const ENTRY_BODY_EXCERPT_CHARS = 1200;
 
 // Large copyable-content fields that largely duplicate the body or the install
 // asset. In non-full modes they are omitted (and surfaced via omittedFields)
-// because the caller should pull them from entry.asset when needed,
+// because the caller should pull them from the entry tool's asset view when needed,
 // rather than paying for tens of kilobytes on every detail lookup.
 export const ENTRY_ASSET_FIELDS = [
   "scriptBody",
@@ -36,13 +36,13 @@ export function excerptText(text, limit) {
 export function withAssetHint(bodyMeta) {
   if (bodyMeta.omittedFields.length > 0) {
     bodyMeta.assetHint =
-      "Large copyable fields were omitted to save context; call entry.asset for the full script or snippet.";
+      "Large copyable fields were omitted to save context; call entry with view 'asset' for the full script or snippet.";
   }
   return bodyMeta;
 }
 
 // Projects an entry's heavy content to the requested verbosity so the default
-// entry.detail response stays token-efficient. Returns the (possibly
+// entry detail response stays token-efficient. Returns the (possibly
 // trimmed) entry plus body metadata describing exactly what was returned.
 export function projectEntryBody(entry, requestedMode) {
   const mode =

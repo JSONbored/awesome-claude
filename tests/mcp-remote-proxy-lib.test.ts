@@ -113,7 +113,7 @@ describe("remote-proxy-lib proxy server wiring", () => {
     return (params = {}) => fn({ method, params }, {});
   }
 
-  it("keeps only read-only tools and annotates them", async () => {
+  it("keeps only read-only tools, with the draft tool marked, and annotates them", async () => {
     const { server } = await createRemoteMcpProxyServerFromClient(
       makeClient(),
       {
@@ -122,9 +122,12 @@ describe("remote-proxy-lib proxy server wiring", () => {
     );
     const tools = (await handler(server, "tools/list")()).tools;
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      [readOnlyA, readOnlyB].sort(),
+      [readOnlyA, readOnlyB, localDraft].sort(),
     );
     expect(tools.every((tool) => tool.annotations.readOnlyHint)).toBe(true);
+    expect(
+      tools.find((tool) => tool.name === localDraft).description,
+    ).toContain("only action 'duplicates'");
   });
 
   it("forwards a tool it does not know only when the server marks it read-only and it takes no draft", async () => {
@@ -157,7 +160,7 @@ describe("remote-proxy-lib proxy server wiring", () => {
       }),
     );
     const tools = (await handler(server, "tools/list")()).tools;
-    expect(tools.map((tool) => tool.name)).toEqual(["added_later"]);
+    expect(tools.map((tool) => tool.name)).toEqual(["added_later", localDraft]);
 
     const call = handler(server, "tools/call");
     expect(
@@ -187,14 +190,74 @@ describe("remote-proxy-lib proxy server wiring", () => {
     expect(unknown.structuredContent.error.code).toBe("invalid_request");
   });
 
-  it("forwards structuredContent and attaches the public policy", async () => {
+  it("forwards structuredContent as the server gave it", async () => {
     const { server } = await createRemoteMcpProxyServerFromClient(
       makeClient({
         callTool: async () => ({ structuredContent: { ok: true } }),
       }),
     );
     const result = await handler(server, "tools/call")({ name: readOnlyA });
-    expect(result.structuredContent.policy).toBeDefined();
+    expect(result.structuredContent).toEqual({ ok: true });
+  });
+
+  it("forwards a draft's duplicate search with its names and URLs alone", async () => {
+    const forwarded = [];
+    const { server } = await createRemoteMcpProxyServerFromClient(
+      makeClient({
+        callTool: async (request) => {
+          forwarded.push(request);
+          return { structuredContent: { ok: true, count: 0, matches: [] } };
+        },
+      }),
+    );
+    const call = handler(server, "tools/call");
+    const result = await call({
+      name: localDraft,
+      arguments: {
+        action: "duplicates",
+        duplicateLimit: 3,
+        fields: {
+          category: "mcp",
+          name: "Demo",
+          github_url: "https://github.com/o/r",
+          description: "private description",
+          contact_email: "private@example.test",
+          full_copyable_content: "private body",
+        },
+      },
+    });
+    expect(result.isError).not.toBe(true);
+    expect(forwarded).toEqual([
+      {
+        name: localDraft,
+        arguments: {
+          action: "duplicates",
+          duplicateLimit: 3,
+          fields: {
+            category: "mcp",
+            name: "Demo",
+            github_url: "https://github.com/o/r",
+          },
+        },
+      },
+    ]);
+
+    for (const action of [
+      "review",
+      "validate",
+      "prepare",
+      "links",
+      undefined,
+    ]) {
+      const refused = await call({
+        name: localDraft,
+        arguments: { action, fields: { name: "Demo" } },
+      });
+      expect(refused.structuredContent.error.code, String(action)).toBe(
+        "local_only_tool",
+      );
+    }
+    expect(forwarded).toHaveLength(1);
   });
 
   it("preserves an already-present policy on structuredContent", async () => {
@@ -218,8 +281,7 @@ describe("remote-proxy-lib proxy server wiring", () => {
       }),
     );
     const result = await handler(server, "tools/call")({ name: readOnlyA });
-    expect(result.structuredContent.a).toBe(1);
-    expect(result.structuredContent.policy).toBeDefined();
+    expect(result.structuredContent).toEqual({ a: 1 });
   });
 
   it("falls back to a synthetic envelope for non-object text payloads", async () => {
@@ -231,7 +293,7 @@ describe("remote-proxy-lib proxy server wiring", () => {
     expect(
       (await handler(notJson.server, "tools/call")({ name: readOnlyA }))
         .structuredContent,
-    ).toEqual({ ok: true, policy: expect.any(Object) });
+    ).toEqual({ ok: true });
 
     const arrayJson = await createRemoteMcpProxyServerFromClient(
       makeClient({
@@ -244,7 +306,7 @@ describe("remote-proxy-lib proxy server wiring", () => {
     expect(
       (await handler(arrayJson.server, "tools/call")({ name: readOnlyA }))
         .structuredContent,
-    ).toEqual({ ok: false, policy: expect.any(Object) });
+    ).toEqual({ ok: false });
   });
 
   it("wraps thrown errors from the upstream client", async () => {

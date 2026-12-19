@@ -76,7 +76,7 @@ function createRemoteMcpHttpFetch() {
         : {
             tools: [
               {
-                name: "registry.search",
+                name: "search",
                 description: "Remote search.",
                 inputSchema: { type: "object", additionalProperties: true },
               },
@@ -102,7 +102,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         return {
           tools: [
             {
-              name: "registry.search",
+              name: "search",
               description: "Remote search.",
               inputSchema: { type: "object", additionalProperties: true },
             },
@@ -137,15 +137,14 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
     await withMcpClientForServer(server, async (client) => {
       const tools = await client.listTools();
       const toolNames = tools.tools.map((tool: { name: string }) => tool.name);
-      expect(toolNames).toContain("registry.search");
-      expect(toolNames).not.toContain("submission.validate");
-      expect(toolNames).not.toContain("submission.urls");
-      expect(toolNames).not.toContain("submission.prepare");
-      expect(toolNames).not.toContain("submission.review");
+      expect(toolNames).toContain("search");
+      // Listed for its duplicate search; every other action stays local.
+      expect(toolNames).toContain("submission_draft");
 
       const result = await client.callTool({
-        name: "submission.validate",
+        name: "submission_draft",
         arguments: {
+          action: "validate",
           fields: {
             category: "mcp",
             name: "Private Draft",
@@ -168,7 +167,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
     expect(forwardedCalls).toEqual([]);
   });
 
-  it("forwards read-only calls with policy metadata while proxying resources and prompts", async () => {
+  it("forwards read-only calls as the server answered while proxying resources and prompts", async () => {
     const forwardedCalls: Array<{
       name: string;
       arguments?: Record<string, unknown>;
@@ -182,7 +181,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         return {
           tools: [
             {
-              name: "registry.search",
+              name: "search",
               description: "Remote search.",
               inputSchema: { type: "object", additionalProperties: true },
             },
@@ -301,45 +300,42 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "structured" },
         }),
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
           results: [{ slug: "demo" }],
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-json" },
         }),
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
           results: [{ slug: "json" }],
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-plain" },
         }),
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "structured-policy" },
         }),
       ).resolves.toMatchObject({
@@ -351,19 +347,18 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-array" },
         }),
       ).resolves.toMatchObject({
         structuredContent: {
           ok: true,
-          policy: expect.objectContaining({ readOnly: true }),
         },
       });
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "throws" },
         }),
       ).resolves.toMatchObject({

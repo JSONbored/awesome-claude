@@ -26,8 +26,8 @@ import { normalizeEndpointUrl, normalizeTimeoutMs } from "./endpoint-url.js";
 import { packageVersion } from "./package-metadata.js";
 import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
+  draftIdentityFields,
   LOCAL_DRAFT_TOOL_NAMES,
-  MCP_PUBLIC_POLICY,
   READ_ONLY_TOOL_NAMES,
 } from "./registry.js";
 
@@ -75,7 +75,6 @@ function toolErrorResult(code, message) {
       code,
       message,
     },
-    policy: MCP_PUBLIC_POLICY,
   };
   return {
     isError: true,
@@ -110,7 +109,6 @@ function errorToolResult(error) {
       code: "remote_mcp_error",
       message: safeErrorMessage(error),
     },
-    policy: MCP_PUBLIC_POLICY,
   };
   return {
     isError: true,
@@ -142,8 +140,14 @@ export function forwardableUnknownTool(tool) {
 }
 
 function readOnlyToolDefinition(tool) {
-  if (LOCAL_DRAFT_TOOL_NAMES.includes(tool?.name)) return null;
-  if (
+  if (LOCAL_DRAFT_TOOL_NAMES.includes(tool?.name)) {
+    // Listed, because its duplicate search can be forwarded.
+    if (tool.name !== "submission_draft") return null;
+    tool = {
+      ...tool,
+      description: `${tool.description || ""}${DRAFT_TOOL_BRIDGE_NOTE}`,
+    };
+  } else if (
     !READ_ONLY_TOOL_NAMES.includes(tool?.name) &&
     !forwardableUnknownTool(tool)
   ) {
@@ -174,39 +178,37 @@ function parseTextToolPayload(result) {
   }
 }
 
-function withPolicy(payload) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return payload;
-  }
-  if (payload.policy) return payload;
-  return { ...payload, policy: MCP_PUBLIC_POLICY };
-}
-
+// The answer goes through as the server gave it. A structured copy is added
+// only when the server sent text alone, so every answer has one.
 function normalizeForwardedToolResult(result) {
   if (!result || typeof result !== "object") return result;
-  if (result.structuredContent) {
-    return {
-      ...result,
-      structuredContent: withPolicy(result.structuredContent),
-    };
-  }
+  if (result.structuredContent) return result;
 
   const parsed = parseTextToolPayload(result);
-  if (parsed) {
-    return {
-      ...result,
-      structuredContent: withPolicy(parsed),
-    };
-  }
-
   return {
     ...result,
-    structuredContent: {
-      ok: result.isError !== true,
-      policy: MCP_PUBLIC_POLICY,
-    },
+    structuredContent: parsed || { ok: result.isError !== true },
   };
 }
+
+/**
+ * The draft tool reads private fields, so it runs only in local mode, with
+ * one exception: a duplicate search, which is forwarded with the draft's
+ * names and URLs alone. Returns the arguments to forward, or null.
+ */
+export function forwardableDraftCall(name, args) {
+  if (name !== "submission_draft" || args?.action !== "duplicates") return null;
+  return {
+    action: "duplicates",
+    fields: draftIdentityFields(args.fields),
+    ...(args.duplicateLimit === undefined
+      ? {}
+      : { duplicateLimit: args.duplicateLimit }),
+  };
+}
+
+const DRAFT_TOOL_BRIDGE_NOTE =
+  " Through this bridge only action 'duplicates' runs, and it sends the draft's names and URLs alone; the other actions need local mode.";
 
 export async function createRemoteMcpProxyServerFromClient(
   client,
@@ -237,8 +239,13 @@ export async function createRemoteMcpProxyServerFromClient(
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name = request.params.name;
+    let forwardedArguments = request.params.arguments || {};
     if (LOCAL_DRAFT_TOOL_NAMES.includes(name)) {
-      return localDraftToolResult(name);
+      const draftCall = supportedToolNames.has(name)
+        ? forwardableDraftCall(name, forwardedArguments)
+        : null;
+      if (!draftCall) return localDraftToolResult(name);
+      forwardedArguments = draftCall;
     }
     if (!supportedToolNames.has(name)) {
       return invalidToolResult(name);
@@ -248,7 +255,7 @@ export async function createRemoteMcpProxyServerFromClient(
       const result = await client.callTool(
         {
           name,
-          arguments: request.params.arguments || {},
+          arguments: forwardedArguments,
         },
         undefined,
         { timeout: timeoutMs },

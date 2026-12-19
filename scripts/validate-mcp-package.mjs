@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import {
   assertCardSafetyFlags,
   assertSafetyMetadataShape,
+  isRetiredToolSurface,
   parseJsonOutput,
   parseToolPayload,
 } from "./lib/mcp-tool-payload.mjs";
@@ -64,11 +65,21 @@ async function smokeMcpServer(command, args, label, options = {}) {
     await client.connect(transport, { timeout: 30000 });
     const tools = await client.listTools(undefined, { timeout: 30000 });
     const toolNames = tools.tools.map((tool) => tool.name);
+    if (
+      label === "remote" &&
+      !options.requireSafetyMetadata &&
+      isRetiredToolSurface(toolNames)
+    ) {
+      console.warn(
+        `${label} smoke: the endpoint still serves the retired tool names (not yet redeployed); skipping tool calls.`,
+      );
+      return;
+    }
     assert(
-      toolNames.includes("registry.search"),
-      `${label} smoke did not expose registry.search.`,
+      toolNames.includes("search"),
+      `${label} smoke did not expose search.`,
     );
-    if (toolNames.includes("registry.stats")) {
+    if (toolNames.includes("about")) {
       assert(
         tools.tools.every((tool) => tool.annotations?.readOnlyHint === true),
         `${label} smoke tools did not all advertise read-only annotations.`,
@@ -77,7 +88,7 @@ async function smokeMcpServer(command, args, label, options = {}) {
 
     const search = await client.callTool(
       {
-        name: "registry.search",
+        name: "search",
         arguments: { query: "mcp", limit: 1 },
       },
       undefined,
@@ -94,14 +105,20 @@ async function smokeMcpServer(command, args, label, options = {}) {
       );
       assertCardSafetyFlags(result.entries[0], `${label} smoke search entry`);
     }
-    if (toolNames.includes("registry.stats")) {
+    if (toolNames.includes("about")) {
+      const about = await client.callTool(
+        { name: "about", arguments: {} },
+        undefined,
+        { timeout: 30000 },
+      );
       assert(
-        search.structuredContent?.policy?.readOnly === true,
-        `${label} smoke search did not include structured read-only policy.`,
+        about.structuredContent?.policy?.readOnly === true &&
+          about.structuredContent?.policy?.apiKeyRequired === false,
+        `${label} smoke about did not include the read-only, no-key policy.`,
       );
 
       const stats = await client.callTool(
-        { name: "registry.stats", arguments: {} },
+        { name: "about", arguments: { topic: "stats" } },
         undefined,
         { timeout: 30000 },
       );
@@ -109,13 +126,8 @@ async function smokeMcpServer(command, args, label, options = {}) {
         stats.structuredContent?.ok === true,
         `${label} smoke registry stats did not return structured ok.`,
       );
-      assert(
-        stats.structuredContent?.policy?.apiKeyRequired === false,
-        `${label} smoke registry stats did not expose no-key policy.`,
-      );
-
       const setup = await client.callTool(
-        { name: "install.setup", arguments: { client: "codex" } },
+        { name: "about", arguments: { topic: "connect", client: "codex" } },
         undefined,
         { timeout: 30000 },
       );
@@ -175,7 +187,7 @@ async function smokeMcpServer(command, args, label, options = {}) {
       );
       assert(
         prompt.messages.some((message) =>
-          String(message.content?.text || "").includes("entry.asset"),
+          String(message.content?.text || "").includes("view 'asset'"),
         ),
         `${label} smoke did not return install.asset prompt content.`,
       );
@@ -184,7 +196,7 @@ async function smokeMcpServer(command, args, label, options = {}) {
         const firstEntry = result.entries[0];
         const detail = await client.callTool(
           {
-            name: "entry.detail",
+            name: "entry",
             arguments: {
               category: firstEntry.category,
               slug: firstEntry.slug,
@@ -200,8 +212,8 @@ async function smokeMcpServer(command, args, label, options = {}) {
 
         const submissionSchema = await client.callTool(
           {
-            name: "submission.schema",
-            arguments: { category: "skills" },
+            name: "submission_guide",
+            arguments: { topic: "schema", category: "skills" },
           },
           undefined,
           { timeout: 30000 },

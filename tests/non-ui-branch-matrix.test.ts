@@ -1562,12 +1562,12 @@ describe("non-UI branch matrix", () => {
       ),
       registryMcp.callRegistryTool("unknown", {}, mcpOptions),
       registryMcp.callRegistryTool(
-        "entry.detail",
+        "entry",
         { category: skill!.category, slug: skill!.slug },
         mcpOptions,
       ),
       registryMcp.callRegistryTool(
-        "entry.detail",
+        "entry",
         { category: "", slug: "" },
         mcpOptions,
       ),
@@ -1787,11 +1787,7 @@ describe("non-UI branch matrix", () => {
       ),
     ).resolves.toMatchObject({ ok: false, error: { code: "not_found" } });
     await expect(
-      registryMcp.callRegistryTool(
-        "registry.search",
-        { limit: 0 },
-        syntheticOptions,
-      ),
+      registryMcp.callRegistryTool("search", { limit: 0 }, syntheticOptions),
     ).resolves.toMatchObject({
       ok: false,
       error: { code: "invalid_request", details: expect.any(Array) },

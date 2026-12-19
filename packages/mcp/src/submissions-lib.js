@@ -747,9 +747,13 @@ export function prepareSubmissionDraftFromSpec(spec, args = {}) {
   };
 }
 
-export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
-  const validation = validateAgainstSpec(spec, args.fields || {});
-  const duplicateArgs = {
+/**
+ * What to look for when a draft is checked against existing entries: its
+ * category, the slug the registry would give it, its name and every URL it
+ * carries.
+ */
+function duplicateSearchFromValidation(validation, limit) {
+  return {
     category: validation.category,
     slug: validation.normalized.slug,
     title: validation.normalized.title || validation.normalized.name,
@@ -766,8 +770,24 @@ export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
       validation.normalized.website_url,
     ].filter(Boolean),
     brandDomain: validation.normalized.brand_domain,
-    limit: args.duplicateLimit || 5,
+    limit: limit || 5,
   };
+}
+
+/** The duplicate search for a draft's fields, as a review runs it. */
+export function duplicateSearchFromDraft(spec, fields = {}, limit) {
+  return duplicateSearchFromValidation(
+    validateAgainstSpec(spec, fields || {}),
+    limit,
+  );
+}
+
+export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
+  const validation = validateAgainstSpec(spec, args.fields || {});
+  const duplicateArgs = duplicateSearchFromValidation(
+    validation,
+    args.duplicateLimit,
+  );
   const duplicates = searchDuplicateEntries(entries, duplicateArgs);
   const recommendedAction = validation.valid
     ? duplicates.count > 0

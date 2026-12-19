@@ -417,7 +417,7 @@ const RESPONSE_EXAMPLES: Partial<Record<ApiRouteId, unknown>> = {
     rising: [],
     falling: [],
   },
-  "mcp.streamable": { jsonrpc: "2.0", id: 1, result: { tools: [{ name: "registry.search" }] } },
+  "mcp.streamable": { jsonrpc: "2.0", id: 1, result: { tools: [{ name: "search" }] } },
   "brandAsset.read": "Binary image response.",
   "votes.query": {
     ok: true,

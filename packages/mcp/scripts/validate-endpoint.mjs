@@ -7,18 +7,23 @@ import { normalizeEndpointUrl } from "../src/endpoint-url.js";
 import { READ_ONLY_TOOL_NAMES } from "../src/registry.js";
 
 const baselineToolNames = [
-  "registry.search",
-  "entry.detail",
-  "install.compatibility",
-  "install.guidance",
-  "install.adapter",
-  "registry.feeds",
-  "submission.schema",
-  "submission.validate",
-  "submission.duplicates",
-  "submission.urls",
-  "submission.guidance",
+  "search",
+  "recommend",
+  "entry",
+  "compare",
+  "trust",
+  "install",
+  "about",
+  "submission_guide",
+  "submission_draft",
 ];
+
+// Production serves the retired tool names between the merge of the nine-tool
+// surface and its deploy. A run in that window skips the tool calls. Remove
+// once the nine tools are live.
+function isRetiredToolSurface(toolNames) {
+  return !toolNames.includes("search") && toolNames.includes("registry.search");
+}
 
 function parseArgs(argv) {
   const args = new Map();
@@ -55,19 +60,21 @@ function assertSubmitUrl(value) {
   try {
     url = new URL(String(value || ""));
   } catch {
-    throw new Error("submission.urls did not return an absolute submit URL.");
+    throw new Error(
+      "submission_draft links did not return an absolute submit URL.",
+    );
   }
   assert(
     url.protocol === "https:",
-    "submission.urls submit URL must use HTTPS.",
+    "submission_draft links submit URL must use HTTPS.",
   );
   assert(
     url.origin === "https://heyclau.de",
-    "submission.urls submit URL used the wrong origin.",
+    "submission_draft links submit URL used the wrong origin.",
   );
   assert(
     url.pathname === "/submit",
-    "submission.urls did not return the submit URL.",
+    "submission_draft links did not return the submit URL.",
   );
 }
 
@@ -83,7 +90,7 @@ function assertSafetyMetadataShape(payload, label) {
 }
 
 // List answers are short cards: each says whether the entry has safety and
-// privacy notes; the notes themselves are in entry.detail and entry.trust.
+// privacy notes; the notes themselves are in the entry and trust tools.
 function assertCardSafetyFlags(payload, label) {
   assert(
     typeof payload?.hasSafetyNotes === "boolean",
@@ -171,8 +178,14 @@ async function validateMcpTools(endpointUrl, options = {}) {
 
     const tools = await client.listTools();
     const toolNames = tools.tools.map((tool) => tool.name);
+    if (!options.strictTools && isRetiredToolSurface(toolNames)) {
+      console.warn(
+        "The endpoint still serves the retired tool names (not yet redeployed); skipping tool calls.",
+      );
+      return { skipped: true };
+    }
     validateToolList(toolNames, options.strictTools);
-    const hasVersionTwoSurface = toolNames.includes("registry.stats");
+    const hasVersionTwoSurface = toolNames.includes("about");
     if (hasVersionTwoSurface) {
       assert(
         tools.tools.every((tool) => tool.annotations?.readOnlyHint === true),
@@ -208,143 +221,146 @@ async function validateMcpTools(endpointUrl, options = {}) {
         arguments: { category: "mcp", slug: "example", platform: "Codex" },
       });
       assert(
-        installPrompt.messages?.[0]?.content?.text?.includes(
-          "install.guidance",
-        ),
-        "install.asset prompt did not mention install guidance.",
+        installPrompt.messages?.[0]?.content?.text?.includes("view 'asset'"),
+        "install.asset prompt did not name the entry tool's asset view.",
       );
     }
 
     const search = parseToolResult(
       await client.callTool({
-        name: "registry.search",
+        name: "search",
         arguments: { query: "mcp", limit: 2 },
       }),
     );
-    assert(search.ok === true, "registry.search did not return ok: true.");
+    assert(search.ok === true, "search did not return ok: true.");
     assert(
       Array.isArray(search.entries) && search.entries.length > 0,
-      "registry.search did not return entries.",
+      "search did not return entries.",
     );
     if (options.requireSafetyMetadata) {
-      assertCardSafetyFlags(search.entries[0], "registry.search first entry");
+      assertCardSafetyFlags(search.entries[0], "search first entry");
     }
 
-    if (toolNames.includes("registry.info")) {
+    if (toolNames.includes("about")) {
       const info = parseToolResult(
         await client.callTool({
-          name: "registry.info",
+          name: "about",
           arguments: {},
         }),
       );
-      assert(info.ok === true, "server.info did not return ok.");
+      assert(info.ok === true, "about did not return ok.");
       assert(
         info.endpoint?.auth === "none",
-        "server.info did not expose the public no-key access model.",
+        "about did not expose the public no-key access model.",
       );
       assert(
         info.endpoint?.rateLimit?.binding === "API_MCP_RATE_LIMIT",
-        "server.info did not expose the MCP rate-limit binding.",
+        "about did not expose the MCP rate-limit binding.",
       );
     }
 
-    if (toolNames.includes("registry.list")) {
+    {
       const listed = parseToolResult(
         await client.callTool({
-          name: "registry.list",
+          name: "search",
           arguments: { category: "mcp", limit: 2 },
         }),
       );
-      assert(listed.ok === true, "registry.list did not return ok.");
+      assert(listed.ok === true, "search without a query did not return ok.");
       assert(
         Array.isArray(listed.entries) && listed.entries.length > 0,
-        "registry.list did not return entries.",
+        "search listing did not return entries.",
       );
     }
 
-    if (toolNames.includes("registry.stats")) {
+    if (toolNames.includes("about")) {
       const stats = parseToolResult(
         await client.callTool({
-          name: "registry.stats",
-          arguments: {},
+          name: "about",
+          arguments: { topic: "stats" },
         }),
       );
-      assert(stats.ok === true, "registry.stats did not return ok.");
+      assert(stats.ok === true, "about stats did not return ok.");
       assert(
-        stats.policy?.readOnly === true,
-        "registry.stats did not expose the no-write policy.",
+        stats.registry && typeof stats.registry === "object",
+        "about stats did not return registry counts.",
       );
     }
 
     const first = search.entries[0];
     const detail = parseToolResult(
       await client.callTool({
-        name: "entry.detail",
+        name: "entry",
         arguments: { category: first.category, slug: first.slug },
       }),
     );
-    assert(detail.ok === true, "entry.detail did not return ok: true.");
+    assert(detail.ok === true, "entry did not return ok: true.");
     assert(
       detail.key === `${first.category}:${first.slug}`,
-      "entry.detail returned the wrong entry.",
+      "entry returned the wrong entry.",
     );
     if (options.requireSafetyMetadata) {
-      assertSafetyMetadataShape(detail.entry, "entry.detail entry");
+      assertSafetyMetadataShape(detail.entry, "entry entry");
     }
 
-    if (toolNames.includes("entry.asset")) {
+    {
       const asset = parseToolResult(
         await client.callTool({
-          name: "entry.asset",
-          arguments: { category: first.category, slug: first.slug },
+          name: "entry",
+          arguments: {
+            category: first.category,
+            slug: first.slug,
+            view: "asset",
+          },
         }),
       );
-      assert(asset.ok === true, "entry.asset did not return ok.");
+      assert(asset.ok === true, "entry asset view did not return ok.");
       assert(
         asset.primaryAsset || asset.assets?.length,
-        "entry.asset did not return any copyable asset.",
+        "entry asset view did not return any copyable asset.",
       );
     }
 
     const feeds = parseToolResult(
       await client.callTool({
-        name: "registry.feeds",
-        arguments: {},
+        name: "about",
+        arguments: { topic: "feeds" },
       }),
     );
-    assert(feeds.ok === true, "feeds.list did not return ok.");
+    assert(feeds.ok === true, "about feeds did not return ok.");
     assert(
       feeds.artifacts?.directory === "/data/directory-index.json",
-      "feeds.list did not expose the directory artifact.",
+      "about feeds did not expose the directory artifact.",
     );
 
     const schema = parseToolResult(
       await client.callTool({
-        name: "submission.schema",
-        arguments: { category: "mcp" },
+        name: "submission_guide",
+        arguments: { topic: "schema", category: "mcp" },
       }),
     );
-    assert(schema.ok === true, "submission.schema did not return ok.");
+    assert(schema.ok === true, "submission_guide schema did not return ok.");
     assert(
       schema.prIntake?.mode === "github_app_user_fork_pr",
-      "submission.schema did not return PR-first intake metadata.",
+      "submission_guide schema did not return PR-first intake metadata.",
     );
     if (options.requireSafetyMetadata) {
       const fieldIds = schema.schema?.fields?.map((field) => field.id) || [];
       assert(
         fieldIds.includes("safety_notes"),
-        "submission.schema did not expose safety_notes.",
+        "submission_guide schema did not expose safety_notes.",
       );
       assert(
         fieldIds.includes("privacy_notes"),
-        "submission.schema did not expose privacy_notes.",
+        "submission_guide schema did not expose privacy_notes.",
       );
     }
 
     const urls = parseToolResult(
       await client.callTool({
-        name: "submission.urls",
+        name: "submission_draft",
         arguments: {
+          action: "links",
           fields: {
             category: "mcp",
             name: "Endpoint Validation MCP",
@@ -357,14 +373,15 @@ async function validateMcpTools(endpointUrl, options = {}) {
         },
       }),
     );
-    assert(urls.ok === true, "submission.urls did not return ok.");
+    assert(urls.ok === true, "submission_draft links did not return ok.");
     assertSubmitUrl(urls.submitUrl);
 
-    if (toolNames.includes("submission.prepare")) {
+    {
       const prepared = parseToolResult(
         await client.callTool({
-          name: "submission.prepare",
+          name: "submission_draft",
           arguments: {
+            action: "prepare",
             fields: {
               category: "mcp",
               name: "Endpoint Validation MCP",
@@ -379,26 +396,26 @@ async function validateMcpTools(endpointUrl, options = {}) {
       );
       assert(
         prepared.prDraft?.body,
-        "submission.prepare did not return a canonical PR draft body.",
+        "submission_draft prepare did not return a canonical PR draft body.",
       );
       assert(
         String(prepared.submissionPolicy || "").includes(
           "Maintainers review every entry",
         ),
-        "submission.prepare did not expose the maintainer-reviewed policy.",
+        "submission_draft prepare did not expose the maintainer-reviewed policy.",
       );
     }
 
     const invalid = parseToolResult(
       await client.callTool({
-        name: "registry.search",
+        name: "search",
         arguments: { limit: 100, unexpected: true },
       }),
     );
-    assert(invalid.ok === false, "Invalid registry.search call did not fail.");
+    assert(invalid.ok === false, "Invalid search call did not fail.");
     assert(
       invalid.error?.code === "invalid_request",
-      "Invalid registry.search call did not return invalid_request.",
+      "Invalid search call did not return invalid_request.",
     );
   } finally {
     await client.close();
@@ -424,8 +441,15 @@ if (!endpointUrl) {
 
 try {
   await validateHttpGuards(endpointUrl);
-  await validateMcpTools(endpointUrl, { strictTools, requireSafetyMetadata });
-  console.log(`Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`);
+  const outcome = await validateMcpTools(endpointUrl, {
+    strictTools,
+    requireSafetyMetadata,
+  });
+  console.log(
+    outcome?.skipped
+      ? `Checked HTTP guards only at ${endpointUrl.toString()}; tool calls were skipped.`
+      : `Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`,
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

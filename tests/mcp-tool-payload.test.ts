@@ -96,3 +96,15 @@ describe("assertCardSafetyFlags", () => {
     expect(() => assertCardSafetyFlags(null, "c")).toThrow("hasSafetyNotes");
   });
 });
+
+describe("isRetiredToolSurface", () => {
+  it("is true only for the tool names the nine-tool surface retired", async () => {
+    const { isRetiredToolSurface } =
+      await import("../scripts/lib/mcp-tool-payload.mjs");
+    expect(isRetiredToolSurface(["registry.search", "entry.detail"])).toBe(
+      true,
+    );
+    expect(isRetiredToolSurface(["search", "entry"])).toBe(false);
+    expect(isRetiredToolSurface([])).toBe(false);
+  });
+});
