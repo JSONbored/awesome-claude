@@ -358,7 +358,10 @@ try {
     0,
   );
   await p.getByText("What your campaign recap includes").click();
-  await p.getByRole("button", { name: "Copy email" }).first().click();
+  await p
+    .getByRole("button", { name: "Copy email", exact: true })
+    .first()
+    .click();
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
     "sponsors@heyclau.de",
