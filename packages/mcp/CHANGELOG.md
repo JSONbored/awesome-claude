@@ -1,5 +1,16 @@
 # @heyclaude/mcp Changelog
 
+## [1.0.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.20.0...mcp-v1.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **mcp:** the dotted tool names (registry.search, entry.detail, install.plan and the rest) are gone with no aliases. A bridge at 0.19.0 or older lists no tools against the new endpoint until it is updated.
+
+### Features
+
+* **mcp:** consolidate 29 tools into nine ([#6318](https://github.com/JSONbored/awesome-claude/issues/6318)) ([b489ae6](https://github.com/JSONbored/awesome-claude/commit/b489ae63f9564fd77786ed9619e4044f3bb77e75))
+
 ## [0.20.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.19.0...mcp-v0.20.0) (2026-12-19)
 
 
