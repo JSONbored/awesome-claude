@@ -5,6 +5,7 @@ name: site-db-migrations
 # this, never as a side effect of a merge. It applies only when `apply` equals the pending list exactly, so a
 # migration merged since the listing, or a journal that lost entries, stops the run instead of running SQL nobody
 # read. Uses the repository's CLOUDFLARE_API_TOKEN (Account > D1 > Edit), as the scheduled jobs do.
+# checkov:skip=CKV_GHA_7: The input only names migration files already on main, and the run refuses any name that is not pending. It builds nothing and cannot change code or dependencies.
 on:
   workflow_dispatch:
     inputs:
