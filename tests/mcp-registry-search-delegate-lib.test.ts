@@ -2465,3 +2465,15 @@ describe("registry-search-delegate-lib rankSearchEntries", () => {
     expect(ranked[0].entry.slug).toBe("high-59");
   });
 });
+
+describe("registry-search-delegate-lib platform-neutral entries", () => {
+  it("keeps entries that declare no platforms under any platform filter", () => {
+    expect(entryMatchesPlatform({ platforms: [] }, "claude-code")).toBe(true);
+    expect(entryMatchesPlatform({}, "cursor")).toBe(true);
+  });
+  it("still drops entries that declare only other platforms", () => {
+    expect(entryMatchesPlatform({ platforms: ["cursor"] }, "codex")).toBe(
+      false,
+    );
+  });
+});

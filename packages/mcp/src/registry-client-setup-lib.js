@@ -19,6 +19,29 @@ export const CLIENT_SETUP_NOTES = [
  */
 export function buildClientSetupSnippets(endpointUrl) {
   return {
+    "claude-code": {
+      label: "Claude Code remote MCP",
+      cli: [
+        "claude",
+        "mcp",
+        "add",
+        "--transport",
+        "http",
+        "heyclaude",
+        endpointUrl,
+      ],
+      configPath: ".mcp.json",
+      configNote:
+        "Run the cli command, or add the config to the project's .mcp.json to share it with the repository.",
+      config: {
+        mcpServers: {
+          heyclaude: {
+            type: "http",
+            url: endpointUrl,
+          },
+        },
+      },
+    },
     codex: {
       label: "Codex remote MCP",
       cli: ["codex", "mcp", "add", "heyclaude", "--url", endpointUrl],
@@ -61,6 +84,18 @@ export function buildClientSetupSnippets(endpointUrl) {
         mcpServers: {
           heyclaude: {
             serverUrl: endpointUrl,
+          },
+        },
+      },
+    },
+    vscode: {
+      label: "VS Code remote MCP",
+      configPath: ".vscode/mcp.json",
+      config: {
+        servers: {
+          heyclaude: {
+            type: "http",
+            url: endpointUrl,
           },
         },
       },

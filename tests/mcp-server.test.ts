@@ -889,10 +889,22 @@ describe("HeyClaude read-only MCP helpers", () => {
       why: expect.any(Array),
       install: expect.objectContaining({ installable: expect.any(Boolean) }),
     });
-    // installPlan only lists entries that actually publish a command.
+    // installPlan lists one step per entry that publishes a setup asset, and
+    // each step carries the asset its kind names.
+    const stepField = {
+      command: "installCommand",
+      config: "configSnippet",
+      download: "downloadUrl",
+      usage: "usageSnippet",
+    } as const;
     for (const planned of result.installPlan) {
-      expect(typeof planned.installCommand).toBe("string");
-      expect(planned.installCommand.length).toBeGreaterThan(0);
+      const kind = planned.step as keyof typeof stepField;
+      expect(Object.keys(stepField)).toContain(kind);
+      const value =
+        planned[stepField[kind]] ??
+        (kind === "config" ? planned.configHint : "");
+      expect(typeof value).toBe("string");
+      expect(value.length).toBeGreaterThan(0);
     }
   });
 

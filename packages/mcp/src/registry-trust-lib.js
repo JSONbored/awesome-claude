@@ -89,12 +89,12 @@ export function entryTrustRecommendations(entry) {
       "Treat the download as external unless maintainers have rebuilt and verified it.",
     );
   }
-  if (!safetyNotes.length) {
+  if (!safetyNotes.length && !entry.trustSignals?.hasSafetyNotes) {
     recommendations.push(
       "No structured safety notes are present; inspect commands and permissions manually.",
     );
   }
-  if (!privacyNotes.length) {
+  if (!privacyNotes.length && !entry.trustSignals?.hasPrivacyNotes) {
     recommendations.push(
       "No structured privacy notes are present; review file, credential, telemetry, and network behavior manually.",
     );
@@ -134,8 +134,12 @@ export function entryTrustSummary(entry) {
     disclosures: {
       safetyNotes,
       privacyNotes,
-      hasSafetyNotes: safetyNotes.length > 0,
-      hasPrivacyNotes: privacyNotes.length > 0,
+      // The search index carries only the trustSignals flags, not the notes
+      // themselves, so an entry summarised from it still reports its notes.
+      hasSafetyNotes:
+        safetyNotes.length > 0 || Boolean(entry.trustSignals?.hasSafetyNotes),
+      hasPrivacyNotes:
+        privacyNotes.length > 0 || Boolean(entry.trustSignals?.hasPrivacyNotes),
     },
     review: {
       claimStatus,

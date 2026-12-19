@@ -28,7 +28,12 @@ export function rankSearchEntries(entries, query) {
   return rankRegistrySearchEntries(entries, query);
 }
 
+// An entry that declares no platforms is client-neutral: MCP servers run in any
+// MCP client, and guides, tools and collections are not tied to one. Keep it
+// under a platform filter instead of dropping it; only an entry that declares
+// other platforms is a mismatch. (The website's browse filter stays strict.)
 export function entryMatchesPlatform(entry, platform) {
+  if (platform && !(entry?.platforms ?? []).length) return true;
   return matchesRegistryPlatform(entry, platform);
 }
 

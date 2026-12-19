@@ -64,19 +64,48 @@ describe("task guidance", () => {
   it("keeps explicit scope and declines unsupported matches", async () => {
     for (const [platform, task] of [
       ["codex", "find a tool for quuxzzyybork mcp on claude code"],
-      ["unknown", "inspect Redis cache keys"],
       ["codex", "run a local browser with browserbase"],
     ]) {
       const rec = await recommendForTask({ task, platform }, { dataDir });
       expect(rec.count).toBe(0);
       expect(rec.notes[0]).toContain("No matching");
     }
-    const result = await planWorkflowToolbox(
-      { goal: "find callers", platform: "unknown" },
+    // An unknown platform or category is an error naming the accepted values,
+    // not a silent empty result.
+    const unknownPlatform = await recommendForTask(
+      { task: "inspect Redis cache keys", platform: "unknown" },
       { dataDir },
     );
-    expect(result.entries).toEqual([]);
-    expect(result.plannerNotes[0]).toContain("No matching");
+    expect(unknownPlatform).toMatchObject({
+      ok: false,
+      error: {
+        code: "invalid_request",
+        message: expect.stringContaining("claude-code"),
+      },
+    });
+    const unknownCategory = await planWorkflowToolbox(
+      { goal: "find callers", category: "widgets" },
+      { dataDir },
+    );
+    expect(unknownCategory).toMatchObject({
+      ok: false,
+      error: { message: expect.stringContaining("Unknown category") },
+    });
+    // Category aliases resolve instead of failing.
+    const aliased = await recommendForTask(
+      { task: "postgres database access", category: "mcp-servers" },
+      { dataDir },
+    );
+    expect(aliased.category).toBe("mcp");
+    expect(aliased.count).toBeGreaterThan(0);
+    // An entry that declares no platforms stays in scope for any client.
+    const neutral = await recommendForTask(
+      { task: "postgres database access", platform: "claude-code" },
+      { dataDir },
+    );
+    expect(
+      neutral.recommendations.map((entry: { slug: string }) => entry.slug),
+    ).toContain("postgres-mcp-pro");
     const entries = [
       { category: "skills", slug: "demo", title: "Semantic code search" },
     ];

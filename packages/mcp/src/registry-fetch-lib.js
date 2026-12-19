@@ -21,8 +21,9 @@ export function buildPublicApiRequestUrl(apiPath, options = {}) {
 /**
  * Fetch JSON from a public HeyClaude API path. Tests inject a deterministic
  * fetcher via `options.fetchPublicApi`; production uses `fetch()` with a
- * bounded {@link DISCOVERY_FETCH_TIMEOUT_MS} timeout, `redirect: "error"`,
- * and a JSON `accept` header. Throws on non-2xx responses so callers can
+ * bounded {@link DISCOVERY_FETCH_TIMEOUT_MS} timeout, `redirect: "manual"`
+ * (any 3xx is rejected: Workers only accepts `"error"` behind the
+ * `fetch_redirect_error` compatibility flag) and a JSON `accept` header. Throws on non-2xx responses so callers can
  * convert failures into the "unavailable" graceful-degradation envelope.
  *
  * @param {string} apiPath API path beginning with `/api/...`.
@@ -46,9 +47,14 @@ export async function fetchPublicApiJson(apiPath, options = {}) {
     const response = await fetch(url, {
       method: "GET",
       headers: { accept: JSON_MIME_TYPE },
-      redirect: "error",
+      redirect: "manual",
       signal: controller.signal,
     });
+    if (response.status >= 300 && response.status < 400) {
+      throw new Error(
+        `Public API ${apiPath} redirected (${response.status}); redirects are not followed.`,
+      );
+    }
     if (!response.ok) {
       throw new Error(`Public API ${apiPath} returned ${response.status}.`);
     }

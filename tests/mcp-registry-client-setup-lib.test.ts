@@ -78,15 +78,39 @@ describe("registry-client-setup-lib CLIENT_SETUP_NOTES", () => {
 });
 
 describe("registry-client-setup-lib buildClientSetupSnippets", () => {
-  it("returns all five client keys", () => {
+  it("returns every client key", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(Object.keys(snippets).sort()).toEqual([
+      "claude-code",
       "claude-desktop",
       "codex",
       "cursor",
       "remote-http",
+      "vscode",
       "windsurf",
     ]);
+  });
+  it("gives Claude Code and VS Code remote HTTP configs", () => {
+    const url = "https://heyclau.de/api/mcp";
+    const snippets = buildClientSetupSnippets(url) as Record<string, any>;
+    expect(snippets["claude-code"].cli).toEqual([
+      "claude",
+      "mcp",
+      "add",
+      "--transport",
+      "http",
+      "heyclaude",
+      url,
+    ]);
+    expect(snippets["claude-code"].config.mcpServers.heyclaude).toEqual({
+      type: "http",
+      url,
+    });
+    expect(snippets.vscode.configPath).toBe(".vscode/mcp.json");
+    expect(snippets.vscode.config.servers.heyclaude).toEqual({
+      type: "http",
+      url,
+    });
   });
   it("CLIENT_SETUP_SNIPPETS alias matches buildClientSetupSnippets", () => {
     const url = "https://heyclau.de/api/mcp";
@@ -3277,7 +3301,7 @@ describe("registry-client-setup-lib buildClientSetupResponse", () => {
     expect(response.apiKeyRequired).toBe(false);
     expect(response.selectedClient).toBe("");
     expect(response.notes).toEqual(CLIENT_SETUP_NOTES);
-    expect(Object.keys(response.snippets)).toHaveLength(5);
+    expect(Object.keys(response.snippets)).toHaveLength(7);
   });
   it("buildClientSetupResponse selected codex 0", () => {
     const response = buildClientSetupResponse({

@@ -71,10 +71,12 @@ import {
   listRegistryPrompts,
 } from "./registry-prompts-lib.js";
 import {
+  normalizeCategory,
   normalizeLimit,
   normalizeOffset,
   normalizePlatform,
   normalizeText,
+  scopeFilterError,
 } from "./registry-normalize-lib.js";
 import {
   invalid,
@@ -160,8 +162,10 @@ import {
   selectPrimaryAsset,
 } from "./registry-copyable-asset-lib.js";
 export async function searchRegistry(args = {}, options = {}) {
+  const scopeError = scopeFilterError(args);
+  if (scopeError) return invalid(scopeError);
   const query = normalizeText(args.query);
-  const category = normalizeText(args.category);
+  const category = normalizeCategory(args.category);
   const platform = normalizePlatform(args.platform);
   const tag = normalizeText(args.tag);
   const limit = normalizeLimit(args.limit);
@@ -227,8 +231,10 @@ export async function planWorkflowToolbox(args = {}, options = {}) {
   if (goal.length < 2) {
     return invalid("Planner goal must be at least 2 characters.");
   }
+  const scopeError = scopeFilterError(args);
+  if (scopeError) return invalid(scopeError);
   const query = normalizeText(goal);
-  const category = normalizeText(args.category);
+  const category = normalizeCategory(args.category);
   const platform = normalizePlatform(args.platform);
   const limit = Math.min(10, normalizeLimit(args.limit, 6));
   const searchIndex = unwrapEntries(
@@ -237,11 +243,7 @@ export async function planWorkflowToolbox(args = {}, options = {}) {
   const scoped = searchIndex
     .filter((entry) => !category || entry.category === category)
     .filter((entry) => entryMatchesPlatform(entry, platform));
-  const ranked = rankWorkflow(
-    args.platform && !platform ? [] : scoped,
-    query,
-    category,
-  );
+  const ranked = rankWorkflow(scoped, query, category);
   // Read the full payload for each selected entry so the planner can inline
   // ready-to-run install commands; fall back to the search-index summary if a
   // detail read fails so one bad entry never breaks the whole plan.
@@ -276,8 +278,10 @@ export async function recommendForTask(args = {}, options = {}) {
   if (task.length < 2) {
     return invalid("Task description must be at least 2 characters.");
   }
+  const scopeError = scopeFilterError(args);
+  if (scopeError) return invalid(scopeError);
   const query = normalizeText(task);
-  const category = normalizeText(args.category);
+  const category = normalizeCategory(args.category);
   const platform = normalizePlatform(args.platform);
   const limit = Math.min(5, normalizeLimit(args.limit, 3));
   const searchIndex = unwrapEntries(
@@ -286,11 +290,7 @@ export async function recommendForTask(args = {}, options = {}) {
   const scoped = searchIndex
     .filter((entry) => !category || entry.category === category)
     .filter((entry) => entryMatchesPlatform(entry, platform));
-  const ranked = rankWorkflow(
-    args.platform && !platform ? [] : scoped,
-    query,
-    category,
-  ).slice(0, limit);
+  const ranked = rankWorkflow(scoped, query, category).slice(0, limit);
   const recommendations = await Promise.all(
     ranked.map(async (item) => {
       const { entry, summary } = await workflowSummary(item, options);
@@ -349,7 +349,9 @@ export async function getServerInfo(args = {}, options = {}) {
 }
 
 export async function listCategoryEntries(args = {}, options = {}) {
-  const category = normalizeText(args.category);
+  const scopeError = scopeFilterError(args);
+  if (scopeError) return invalid(scopeError);
+  const category = normalizeCategory(args.category);
   const platform = normalizePlatform(args.platform);
   const tag = normalizeText(args.tag);
   const query = normalizeText(args.query);
@@ -383,7 +385,9 @@ export async function listCategoryEntries(args = {}, options = {}) {
 }
 
 export async function getRecentUpdates(args = {}, options = {}) {
-  const category = normalizeText(args.category);
+  const scopeError = scopeFilterError(args);
+  if (scopeError) return invalid(scopeError);
+  const category = normalizeCategory(args.category);
   const since = args.since ? normalizeDateFloor(args.since) : "";
   if (args.since && !since) {
     return invalid("since must be a parseable date such as 2026-05-01.");

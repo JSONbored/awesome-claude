@@ -1807,7 +1807,7 @@ describe("non-UI branch matrix", () => {
         calls.push(String(url));
         expect(init).toMatchObject({
           method: "GET",
-          redirect: "error",
+          redirect: "manual",
         });
         expect(init?.headers).toEqual({ accept: "application/json" });
         expect(init?.signal).toBeInstanceOf(AbortSignal);
@@ -1873,6 +1873,23 @@ describe("non-UI branch matrix", () => {
       ).resolves.toMatchObject({
         ok: false,
         error: { code: "unavailable" },
+      });
+
+      globalThis.fetch = (async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://elsewhere.example.com/" },
+        })) as typeof fetch;
+      await expect(
+        registryMcp.listJobsActive({
+          publicApiBaseUrl: "https://api.example.com",
+        }),
+      ).resolves.toMatchObject({
+        ok: false,
+        error: {
+          code: "unavailable",
+          details: expect.stringContaining("redirected (302)"),
+        },
       });
 
       expect(calls).toEqual([
