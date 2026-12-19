@@ -9,7 +9,7 @@ import {
 const d1 = (results: unknown) => ({ success: true, result: [{ results }] });
 
 describe("signalsFileFromD1Response", () => {
-  it("reads only successful rows", () => {
+  it("queries only rows whose last fetch succeeded", () => {
     expect(SOURCE_REPO_SIGNALS_QUERY).toContain("status = 'ok'");
     expect(SOURCE_REPO_SIGNALS_QUERY.trimStart()).toMatch(/^SELECT /);
   });
