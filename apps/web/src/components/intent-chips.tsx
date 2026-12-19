@@ -7,7 +7,6 @@ import {
   homeIntentSelectAnalyticsData,
   homeIntentSelectAnalyticsEvent,
 } from "@/lib/home-page-cta-events";
-import { cn } from "@/lib/utils";
 
 export type Intent = {
   id: string;
@@ -23,7 +22,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: "review-safely",
-    label: "Review code safely",
+    label: "Review safely",
     Icon: ShieldCheck,
   },
   {
@@ -33,7 +32,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: "automate",
-    label: "Automate workflows",
+    label: "Automate",
     Icon: Zap,
   },
   {
@@ -43,16 +42,33 @@ export const INTENTS: Intent[] = [
   },
 ];
 
+/**
+ * One suggestion in the home hero. A phone gets a full-height tile, so the set
+ * reads as a tidy grid with thumb-sized targets; from the small breakpoint up it
+ * is a pill in a row.
+ */
+export const HERO_CHIP =
+  "group inline-flex h-11 min-w-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-ink transition-colors duration-200 ease-out hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-7 sm:gap-1.5 sm:whitespace-nowrap sm:rounded-full sm:px-2.5 sm:text-xs sm:text-ink-muted sm:hover:text-ink";
+
+/** The icon inside a hero chip. */
+export const HERO_CHIP_ICON =
+  "h-4 w-4 shrink-0 text-ink-subtle transition-colors group-hover:text-ink sm:h-3 sm:w-3";
+
+/** A set of those chips: two equal columns on a phone, one wrapping row above it. */
+export const HERO_CHIP_ROW = "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-1.5";
+
 export function IntentChips({
   className,
-  size = "md",
+  children,
+  "aria-labelledby": labelledBy,
 }: {
   className?: string;
-  size?: "sm" | "md";
+  /** Further chips to close the set, such as one that evens out the phone grid. */
+  children?: React.ReactNode;
+  "aria-labelledby"?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      <span className="eyebrow mr-1 hidden sm:inline">What are you building?</span>
+    <div role="group" aria-labelledby={labelledBy} className={className}>
       {INTENTS.map((i) => {
         const Icon = i.Icon;
         const search = homeIntentBrowseSearch(i.id);
@@ -73,19 +89,14 @@ export function IntentChips({
                 ),
               )
             }
-            className={cn(
-              "group inline-flex items-center gap-1.5 rounded-full border border-border bg-surface text-ink-muted transition-colors duration-200 ease-out hover:border-accent/40 hover:bg-accent/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
-              size === "sm" ? "h-6 px-2 text-[11px]" : "h-9 px-2.5 text-xs sm:h-7",
-            )}
+            className={HERO_CHIP}
           >
-            <Icon
-              className="h-3 w-3 text-ink-subtle transition-colors group-hover:text-ink"
-              aria-hidden
-            />
-            {i.label}
+            <Icon className={HERO_CHIP_ICON} aria-hidden />
+            <span className="truncate">{i.label}</span>
           </Link>
         );
       })}
+      {children}
     </div>
   );
 }

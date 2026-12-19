@@ -129,10 +129,11 @@ try {
   }
   await size(375);
   await checkInitialScripts();
-  const byTask = p.locator("summary").filter({ hasText: "Browse by task" });
-  await byTask.click();
-  await p.getByRole("link", { name: "Connect data", exact: true }).waitFor();
-  await byTask.click();
+  // At phone width the goals are tiles in the opening section, with nothing to open first.
+  await p
+    .getByRole("link", { name: "Connect data", exact: true })
+    .first()
+    .waitFor();
   const field = p
     .locator('input[placeholder="Search Claude workflows"]:visible')
     .first();
