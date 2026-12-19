@@ -901,7 +901,8 @@ describe("HeyClaude read-only MCP helpers", () => {
       const kind = planned.step as keyof typeof stepField;
       expect(Object.keys(stepField)).toContain(kind);
       const value =
-        planned[stepField[kind]] ?? (kind === "config" ? planned.configHint : "");
+        planned[stepField[kind]] ??
+        (kind === "config" ? planned.configHint : "");
       expect(typeof value).toBe("string");
       expect(value.length).toBeGreaterThan(0);
     }

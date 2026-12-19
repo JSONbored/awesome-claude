@@ -31,12 +31,20 @@ export function buildSearchRegistryResponse({
 export function buildInstallPlanFromEntries(entries) {
   return entries.flatMap((entry) => {
     const install = entry.install || {};
-    const base = { key: entry.key, title: entry.title, category: entry.category };
+    const base = {
+      key: entry.key,
+      title: entry.title,
+      category: entry.category,
+    };
     if (install.installCommand) {
-      return [{ ...base, step: "command", installCommand: install.installCommand }];
+      return [
+        { ...base, step: "command", installCommand: install.installCommand },
+      ];
     }
     if (install.configSnippet) {
-      return [{ ...base, step: "config", configSnippet: install.configSnippet }];
+      return [
+        { ...base, step: "config", configSnippet: install.configSnippet },
+      ];
     }
     if (install.configHint) {
       return [{ ...base, step: "config", configHint: install.configHint }];

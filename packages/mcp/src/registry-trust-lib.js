@@ -139,8 +139,7 @@ export function entryTrustSummary(entry) {
       hasSafetyNotes:
         safetyNotes.length > 0 || Boolean(entry.trustSignals?.hasSafetyNotes),
       hasPrivacyNotes:
-        privacyNotes.length > 0 ||
-        Boolean(entry.trustSignals?.hasPrivacyNotes),
+        privacyNotes.length > 0 || Boolean(entry.trustSignals?.hasPrivacyNotes),
     },
     review: {
       claimStatus,

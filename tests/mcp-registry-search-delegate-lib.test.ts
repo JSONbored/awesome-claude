@@ -2472,6 +2472,8 @@ describe("registry-search-delegate-lib platform-neutral entries", () => {
     expect(entryMatchesPlatform({}, "cursor")).toBe(true);
   });
   it("still drops entries that declare only other platforms", () => {
-    expect(entryMatchesPlatform({ platforms: ["cursor"] }, "codex")).toBe(false);
+    expect(entryMatchesPlatform({ platforms: ["cursor"] }, "codex")).toBe(
+      false,
+    );
   });
 });
