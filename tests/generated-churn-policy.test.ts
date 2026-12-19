@@ -96,15 +96,10 @@ describe("generated churn policy", () => {
 
   it("keeps normal registry generation from carrying forward stale source stats", () => {
     const source = read("scripts/build-content-index.mjs");
-    expect(source).toContain("ENABLE_GITHUB_REPO_STATS");
-    expect(source).toContain("? loadExistingEntryRepoStats()");
-    expect(source).toContain("? loadExistingSiteStats()");
-    expect(source).not.toContain(
-      "const existingEntryRepoStats = loadExistingEntryRepoStats();",
-    );
-    expect(source).not.toContain(
-      "const existingSiteStats = loadExistingSiteStats();",
-    );
+    expect(source).not.toContain("ENABLE_GITHUB_REPO_STATS");
+    expect(source).not.toContain("loadExistingEntryRepoStats");
+    expect(source).not.toContain("loadExistingSiteStats");
+    expect(source).not.toContain("api.github.com");
   });
 
   it("derives content freshness from source files instead of generated artifacts", () => {

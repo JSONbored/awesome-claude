@@ -198,7 +198,7 @@ p95 over its SLO under realistic load).
 
 ```sh
 # regenerate, then measure size + entry count
-ENABLE_GITHUB_REPO_STATS=0 node scripts/build-content-index.mjs
+node scripts/build-content-index.mjs
 wc -c < apps/web/src/generated/atlas-registry.json   # bytes
 node -e "console.log(require('./apps/web/src/generated/atlas-registry.json').entries.length)"
 ```
