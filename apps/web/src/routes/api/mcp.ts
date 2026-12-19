@@ -9,10 +9,12 @@ import {
   readRequestTextWithinLimit,
 } from "@/lib/api-security";
 import { logApiError, logApiWarn } from "@/lib/api-logs";
-import { getCloudflareBinding } from "@/lib/cloudflare-env.server";
+import { getCloudflareBinding, getCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import { getSiteDb } from "@/lib/db";
 import { applyMcpHeaders } from "@/lib/mcp-headers-lib";
 import { createMcpArtifactReaders } from "@/lib/mcp-artifact-readers-lib";
 import { loadMcpServerModules } from "@/lib/mcp-server-modules.server";
+import { mcpClientFamily, mcpUsageCalls, recordMcpUsage } from "@/lib/mcp-usage-lib";
 
 const route = getApiRouteDefinition("mcp.streamable");
 
@@ -50,6 +52,22 @@ function mcpMethodNotAllowed() {
   );
 }
 
+// Count the request after the response has gone, on the Worker's waitUntil.
+// Without one (local dev, tests) nothing is counted.
+function countMcpUsage(request: Request, body: string) {
+  try {
+    const ctx = getCloudflareRuntime()?.ctx as
+      { waitUntil?: (promise: Promise<unknown>) => void } | null | undefined;
+    if (typeof ctx?.waitUntil !== "function") return;
+    const calls = mcpUsageCalls(body);
+    if (!calls.length) return;
+    const client = mcpClientFamily(request.headers.get("user-agent"));
+    ctx.waitUntil(recordMcpUsage(getSiteDb(), calls, client));
+  } catch {
+    // Counting must never fail a request.
+  }
+}
+
 async function validateMcpRequest(request: Request) {
   const requestId = getApiRequestId(request);
   if (route.originCheck && !isAllowedOrigin(request)) {
@@ -60,6 +78,7 @@ async function validateMcpRequest(request: Request) {
   }
 
   let checkedRequest = request;
+  let usageBody = "";
   if (request.method === "POST" && route.bodyLimitBytes) {
     try {
       const body = await readRequestTextWithinLimit(request, route.bodyLimitBytes);
@@ -68,6 +87,7 @@ async function validateMcpRequest(request: Request) {
         headers: request.headers,
         body,
       });
+      usageBody = body;
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
         return mcpError(request, "payload_too_large", 413, requestId);
@@ -79,6 +99,8 @@ async function validateMcpRequest(request: Request) {
   if (await enforceApiRateLimit(route, request)) {
     return mcpError(request, "rate_limited", 429, requestId);
   }
+
+  if (usageBody) countMcpUsage(request, usageBody);
 
   return { request: checkedRequest };
 }

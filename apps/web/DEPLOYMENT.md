@@ -109,6 +109,7 @@ Current migrations include:
 - `0015_mcp_sponsor_booking_windows.sql` for valid, non-overlapping paid MCP sponsorship windows
 - `0016_commercial_receipt_identity.sql` for one placement per settlement receipt
 - `0017_sponsor_bookings.sql` for sponsor bookings in any category: linked entries, an optional logo, and up to four sponsors at once (replaces the `0015` window check)
+- `0018_mcp_usage_daily.sql` for daily counts of hosted MCP calls by method, tool and client family (counts only, no caller data)
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed

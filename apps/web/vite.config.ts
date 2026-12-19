@@ -29,6 +29,7 @@ const SERVER_ONLY_STUBS: Record<string, string> = {
     const fail = () => { throw new Error("Cloudflare runtime bindings cannot run in the browser."); };
     export const getCloudflareBinding = fail;
     export const getCloudflareEnv = fail;
+    export const getCloudflareRuntime = fail;
     export const getEnvString = fail;
     export const runWithCloudflareRuntime = fail;
   `,
