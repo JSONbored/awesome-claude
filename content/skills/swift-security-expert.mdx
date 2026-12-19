@@ -1,0 +1,101 @@
+---
+title: Swift Security Expert
+slug: swift-security-expert
+category: skills
+description: >-
+  Agent Skill for Keychain Services, biometric authentication, CryptoKit,
+  Secure Enclave and certificate trust on Apple platforms. It reviews, fixes
+  or writes security code and cites Apple docs, WWDC sessions or OWASP for
+  non-obvious claims.
+cardDescription: >-
+  Review, fix or write Keychain, biometric and CryptoKit code on Apple
+  platforms.
+seoTitle: Swift Security Expert Skill for Claude Code
+seoDescription: >-
+  Swift Security Expert skill for Claude Code: review and write Keychain,
+  Face ID and Touch ID, CryptoKit and Secure Enclave code on iOS and macOS.
+author: ivan-magda
+authorProfileUrl: "https://github.com/ivan-magda"
+submittedBy: ivan-magda
+submittedByUrl: "https://github.com/ivan-magda"
+dateAdded: "2026-12-19"
+submittedAt: "2026-12-19"
+repoUrl: "https://github.com/ivan-magda/swift-security-skill"
+documentationUrl: "https://github.com/ivan-magda/swift-security-skill#readme"
+downloadUrl: "https://github.com/ivan-magda/swift-security-skill/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add https://github.com/ivan-magda/swift-security-skill --skill swift-security-expert"
+usageSnippet: >-
+  Install the skill, then ask: "Use the swift security expert skill to review
+  the keychain and biometric code in this project."
+copySnippet: |-
+  npx skills add https://github.com/ivan-magda/swift-security-skill --skill swift-security-expert
+
+  # Or as a Claude Code plugin:
+  /plugin marketplace add ivan-magda/swift-security-skill
+  /plugin install swift-security-expert@swift-security-skill
+skillType: general
+skillLevel: expert
+retrievalSources:
+  - "https://github.com/ivan-magda/swift-security-skill"
+  - "https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/README.md"
+  - "https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/swift-security-expert/SKILL.md"
+  - "https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/LICENSE"
+prerequisites:
+  - "Claude Code, Codex, Cursor or another agent that reads SKILL.md files."
+  - "A Swift codebase for iOS, macOS, tvOS, watchOS or visionOS."
+safetyNotes:
+  - "Markdown only: SKILL.md and 14 reference files. No scripts, no package installs."
+  - "In Improve and Implement mode the agent edits your security code. Review the diff, especially keychain access control changes and migrations of stored secrets."
+privacyNotes:
+  - "No server, account or telemetry. Your model provider sees the code the agent reads."
+tags:
+  - agent-skills
+  - claude-code
+  - swift
+  - ios
+  - security
+  - keychain
+  - cryptokit
+keywords:
+  - Swift Keychain skill
+  - iOS biometric authentication
+  - CryptoKit agent skill
+  - Secure Enclave
+  - OWASP MASVS iOS
+readingTime: 1
+difficultyScore: 40
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Swift Security Expert
+
+Agent Skill for credential storage and cryptography on Apple platforms:
+Keychain Services, biometric authentication, CryptoKit, Secure Enclave,
+certificate trust and OWASP MASVS mapping, iOS 13 through 26.
+
+Coding agents often keep tokens in `UserDefaults`, trust a bare
+`LAContext.evaluatePolicy()` result or reuse AES-GCM nonces. `SKILL.md` routes
+each task to one of three workflows:
+
+- **Review:** checks code against a checklist and marks each item pass, fail
+  or warning, with the reference file behind it.
+- **Improve:** finds the gap and applies the safer pattern.
+- **Implement:** builds a Keychain, biometric or CryptoKit feature with error
+  handling and access control.
+
+The agent loads only the reference files a task needs, out of fourteen.
+
+## Retrieval Sources
+
+Verified from `ivan-magda/swift-security-skill` on **2026-12-19**:
+
+- https://github.com/ivan-magda/swift-security-skill
+- https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/README.md
+- https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/swift-security-expert/SKILL.md
+- https://raw.githubusercontent.com/ivan-magda/swift-security-skill/main/LICENSE
