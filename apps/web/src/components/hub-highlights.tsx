@@ -8,20 +8,13 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
-import { TrustBadge, SourceBadge, InstallRiskBadge, NotesPresenceChips } from "@/components/badges";
 import type { Highlight, HighlightKind, HubStat } from "@/lib/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
 import {
   hubHighlightEntryAnalyticsData,
   hubHighlightEntryAnalyticsEvent,
-  hubHighlightSourceBrowseAnalyticsData,
-  hubHighlightSourceBrowseAnalyticsEvent,
   hubEntryDestination,
 } from "@/lib/hub-entry-cta-events";
-import {
-  badgeChromeTrustAnalyticsData,
-  badgeChromeTrustAnalyticsEvent,
-} from "@/lib/badge-chrome-cta-events";
 import {
   hubSignalStatAnalyticsData,
   hubSignalStatAnalyticsEvent,
@@ -104,36 +97,6 @@ export function HubHighlights({
                     <p className="mt-1 flex-1 text-xs text-ink-muted">{h.reason}</p>
                   </div>
                 )}
-                <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <TrustBadge
-                    level={h.entry.trust}
-                    asLink
-                    onNavigate={() =>
-                      trackEvent(
-                        badgeChromeTrustAnalyticsEvent(),
-                        badgeChromeTrustAnalyticsData(h.entry.trust, "hub-highlights"),
-                      )
-                    }
-                  />
-                  <SourceBadge
-                    status={h.entry.source}
-                    asLink
-                    onNavigate={() =>
-                      trackEvent(
-                        hubHighlightSourceBrowseAnalyticsEvent(),
-                        hubHighlightSourceBrowseAnalyticsData(h.entry.source, h.kind),
-                      )
-                    }
-                  />
-                  <InstallRiskBadge
-                    hideWhenRedundant
-                    entry={h.entry}
-                    size="xs"
-                    asLink
-                    surface="hub-highlights"
-                  />
-                  <NotesPresenceChips entry={h.entry} asLink surface="hub-highlights" />
-                </div>
               </div>
             </li>
           );

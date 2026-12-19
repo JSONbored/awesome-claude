@@ -1,16 +1,9 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { Star, ArrowUpRight, Plus, Check, ArrowRight } from "lucide-react";
+import { Star, ArrowUpRight, Plus, Check, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import type { Entry } from "@/types/registry";
-import {
-  CategoryPill,
-  PlatformChip,
-  SourceBadge,
-  TrustBadge,
-  InstallRiskBadge,
-  NotesPresenceChips,
-} from "./badges";
+import { CategoryPill, SourceBadge, TrustBadge } from "./badges";
 import { CopyButton } from "./copy-button";
 import { EntryBrandMark } from "./entry-brand-mark";
 import { EntryFacets } from "./entry-facets";
@@ -45,6 +38,7 @@ import {
 import { resourceCardCompareFullMessage } from "@/lib/resource-card-compare-ui";
 import { resourceCardTrustDecisionState } from "@/lib/resource-card-trust-decision";
 import { ResourceCardTrustHint } from "@/components/resource-card-trust-hint";
+import { resourceCardFlag, resourceCardSummaryParts } from "@/lib/resource-card-summary-lib";
 import { cn } from "@/lib/utils";
 import { trackEvent, outboundHost } from "@/lib/analytics";
 
@@ -64,6 +58,60 @@ function SourceRepoStars({ entry, compact = false }: { entry: Entry; compact?: b
   );
 }
 
+/**
+ * One line of plain text in place of a badge for every signal: who made it, what
+ * it is and where its source stands. A flag appears only when something is
+ * missing, so it means something when it does.
+ */
+function ResourceCardSummary({
+  entry,
+  attribution,
+  showCategory,
+}: {
+  entry: Entry;
+  attribution?: EntryAttributionLinks;
+  showCategory: boolean;
+}) {
+  const parts = resourceCardSummaryParts(entry, { showCategory });
+  const flag = resourceCardFlag(entry);
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs text-ink-subtle">
+      <LazyEntryAuthorAttribution
+        entry={entry}
+        className="min-w-0 truncate text-xs text-ink-subtle"
+        links={attribution}
+        showSubmitter={false}
+      />
+      {parts.map((part) => (
+        <React.Fragment key={part}>
+          <span aria-hidden className="opacity-50">
+            ·
+          </span>
+          <span className="shrink-0">{part}</span>
+        </React.Fragment>
+      ))}
+      {flag ? (
+        <span
+          title={flag.detail}
+          className={cn(
+            "ml-0.5 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium leading-none text-ink",
+            flag.tone === "danger" ? "bg-trust-blocked/15" : "bg-trust-review/20",
+          )}
+        >
+          <TriangleAlert
+            className={cn(
+              "h-3 w-3",
+              flag.tone === "danger" ? "text-trust-blocked" : "text-trust-limited",
+            )}
+            aria-hidden
+          />
+          {flag.label}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function ResourceCardInner({
   entry,
   attribution,
@@ -72,7 +120,10 @@ function ResourceCardInner({
   compareItems = [],
   analyticsSurface = RESOURCE_CARD_SURFACE,
   sponsored = false,
+  showCategory = true,
 }: {
+  /** Name the category in the summary line; a category page already names it. */
+  showCategory?: boolean;
   /** A current sponsor lists this entry as its own: label it and set it apart. */
   sponsored?: boolean;
   entry: Entry;
@@ -289,99 +340,45 @@ function ResourceCardInner({
               : "border-border hover:border-border-strong",
         )}
       >
-        <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex flex-1 flex-col gap-2.5 p-4">
           {entryDestination ? (
             <Link
               to={entryDestination.to}
               params={entryDestination.params}
               onClick={onEntryClick}
-              className="flex flex-1 flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 rounded-lg"
+              className="flex flex-1 flex-col gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <EntryBrandMark entry={entry} size="xs" />
-                </div>
-                <div className="flex min-h-4 items-center gap-2 text-xs text-ink-muted tabular-nums">
-                  <SourceRepoStars entry={entry} compact />
-                  {sponsored ? <span className="sponsored-tag">Sponsored</span> : null}
-                </div>
-              </div>
-              <div>
-                <h3 className="line-clamp-2 font-display text-base font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
+              <div className="flex items-start gap-2.5">
+                <EntryBrandMark entry={entry} size="xs" className="mt-0.5" />
+                <h3 className="line-clamp-2 min-w-0 flex-1 font-display text-base font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
                   {entry.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-ink-muted">
-                  {entry.cardDescription ?? entry.description}
-                </p>
-              </div>
-              <EntryFacets entry={entry} density="card" />
-              {entry.dateAdded && (
-                <div className="mt-auto">
-                  <time
-                    dateTime={entry.dateAdded}
-                    className="font-mono text-[10px] text-ink-subtle"
-                  >
-                    Added {entry.dateAdded.slice(0, 10)}
-                  </time>
+                <div className="flex shrink-0 items-center gap-2 pt-0.5 tabular-nums">
+                  {sponsored ? <span className="sponsored-tag">Sponsored</span> : null}
+                  <SourceRepoStars entry={entry} compact />
                 </div>
-              )}
+              </div>
+              <p className="line-clamp-2 text-sm text-ink-muted">
+                {entry.cardDescription ?? entry.description}
+              </p>
+              <EntryFacets entry={entry} density="card" className="hidden sm:flex" />
             </Link>
           ) : (
-            <div className="flex flex-1 flex-col gap-3">
-              <div className="flex items-start justify-between gap-2">
-                <EntryBrandMark entry={entry} size="xs" />
-              </div>
-              <h3 className="line-clamp-2 font-display text-base font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
+            <div className="flex flex-1 items-start gap-2.5">
+              <EntryBrandMark entry={entry} size="xs" className="mt-0.5" />
+              <h3 className="line-clamp-2 min-w-0 flex-1 font-display text-base font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
                 {entry.title}
               </h3>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <CategoryPill
-              asLink
-              category={entry.category}
-              onNavigate={() =>
-                trackEvent(
-                  resourceCardCategoryBrowseAnalyticsEvent(),
-                  resourceCardCategoryBrowseAnalyticsData(entry.category, analyticsSurface),
-                )
-              }
-            >
-              {entry.category}
-            </CategoryPill>
-            <TrustBadge
-              level={entry.trust}
-              asLink
-              onNavigate={() =>
-                trackEvent(
-                  resourceCardTrustBrowseAnalyticsEvent(),
-                  resourceCardTrustBrowseAnalyticsData(entry.trust, analyticsSurface),
-                )
-              }
-            />
-            <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
-            <InstallRiskBadge
-              hideWhenRedundant
-              entry={entry}
-              size="xs"
-              asLink
-              surface={analyticsSurface}
-            />
-          </div>
-          <NotesPresenceChips entry={entry} asLink surface={analyticsSurface} />
-          {trustDecision ? (
-            <ResourceCardTrustHint
-              state={trustDecision}
-              className="mt-1"
-              onActivate={onTrustHintActivate}
-            />
-          ) : null}
-          <LazyEntryAuthorAttribution
+          <ResourceCardSummary
             entry={entry}
-            className="block truncate text-xs text-ink-subtle"
-            links={attribution}
-            showSubmitter={false}
+            attribution={attribution}
+            showCategory={showCategory}
           />
+          {trustDecision ? (
+            <ResourceCardTrustHint state={trustDecision} onActivate={onTrustHintActivate} />
+          ) : null}
         </div>
         <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md border border-border bg-surface/95 p-0.5 opacity-0 shadow-sm backdrop-blur transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100">
           <div className="pointer-events-auto">
@@ -429,7 +426,7 @@ function ResourceCardInner({
     <div
       {...peekListeners}
       className={cn(
-        "group relative flex flex-col gap-3 border-b border-border px-4 py-4 transition-colors duration-200 ease-out hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-5 sm:px-6",
+        "group relative flex flex-col gap-3 border-b border-border px-4 py-3.5 transition-colors duration-200 ease-out hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-4",
         inCompare &&
           "bg-accent/5 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent",
       )}
@@ -437,65 +434,32 @@ function ResourceCardInner({
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <EntryBrandMark entry={entry} size="sm" className="mt-0.5" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <CategoryPill
-              asLink
-              category={entry.category}
-              onNavigate={() =>
-                trackEvent(
-                  resourceCardCategoryBrowseAnalyticsEvent(),
-                  resourceCardCategoryBrowseAnalyticsData(entry.category, analyticsSurface),
-                )
-              }
-            >
-              {entry.category}
-            </CategoryPill>
-            <TrustBadge
-              level={entry.trust}
-              asLink
-              onNavigate={() =>
-                trackEvent(
-                  resourceCardTrustBrowseAnalyticsEvent(),
-                  resourceCardTrustBrowseAnalyticsData(entry.trust, analyticsSurface),
-                )
-              }
-            />
-            <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
-            <InstallRiskBadge
-              hideWhenRedundant
-              entry={entry}
-              size="xs"
-              asLink
-              surface={analyticsSurface}
-            />
-            {entry.platforms.slice(0, 2).map((p) => (
-              <PlatformChip key={p} id={p} asLink surface={analyticsSurface} />
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="flex items-start gap-2">
             {entryDestination ? (
               <Link
                 to={entryDestination.to}
                 params={entryDestination.params}
                 onClick={onEntryClick}
-                className="line-clamp-2 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere] group-hover:underline"
+                className="line-clamp-2 min-w-0 flex-1 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere] group-hover:underline"
               >
                 {entry.title}
               </Link>
             ) : (
-              <span className="line-clamp-2 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere]">
+              <span className="line-clamp-2 min-w-0 flex-1 font-display text-[15px] font-semibold tracking-tight text-ink [overflow-wrap:anywhere]">
                 {entry.title}
               </span>
             )}
-            <LazyEntryAuthorAttribution
-              entry={entry}
-              className="max-w-full truncate text-[13px] text-ink-subtle"
-              links={attribution}
-              showSubmitter={false}
-            />
+            {/* Phones have no action column, so the stars sit beside the title. */}
+            <span className="shrink-0 pt-0.5 sm:hidden">
+              <SourceRepoStars entry={entry} compact />
+            </span>
           </div>
           <p className="line-clamp-2 max-w-3xl text-sm text-ink-muted">{entry.description}</p>
+          <ResourceCardSummary
+            entry={entry}
+            attribution={attribution}
+            showCategory={showCategory}
+          />
           {trustDecision ? (
             <ResourceCardTrustHint
               state={trustDecision}
@@ -503,15 +467,13 @@ function ResourceCardInner({
               onActivate={onTrustHintActivate}
             />
           ) : null}
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <EntryFacets entry={entry} density="card" />
-            <NotesPresenceChips entry={entry} asLink surface={analyticsSurface} />
-          </div>
+          <EntryFacets entry={entry} density="card" className="hidden sm:flex" />
         </div>
       </div>
 
-      {/* Right cluster: fixed-width slots so missing buttons don't shift the stats column */}
-      <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs text-ink-muted sm:gap-x-4">
+      {/* Right cluster: fixed-width slots so missing buttons don't shift the stats column.
+          Phones leave it out: every action here is also on the listing's own page. */}
+      <div className="hidden flex-shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1.5 text-xs text-ink-muted sm:flex">
         <div className="flex w-[90px] flex-col items-end gap-0.5 tabular-nums">
           {entry.repoStats?.stars !== undefined ? (
             <>

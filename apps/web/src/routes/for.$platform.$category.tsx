@@ -227,6 +227,7 @@ function IntersectionPage() {
             entry={e}
             variant="grid"
             analyticsSurface="platform-category"
+            showCategory={false}
           />
         ))}
       </div>

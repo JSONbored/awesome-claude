@@ -12,8 +12,6 @@ export {
   hubHighlightBrowseSignal,
   hubHighlightEntryAnalyticsData,
   hubHighlightEntryAnalyticsEvent,
-  hubHighlightSourceBrowseAnalyticsData,
-  hubHighlightSourceBrowseAnalyticsEvent,
   hubTrendingPodiumEntryAnalyticsData,
   hubTrendingPodiumEntryAnalyticsEvent,
   type HubEntryDestination,
