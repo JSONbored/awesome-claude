@@ -19,7 +19,6 @@ import {
 import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
 import { parseGitContentUpdatedAt } from "./lib/git-content-updated-at.mjs";
-import { entryRepoStatsEntry, pickRepoStats } from "./lib/entry-repo-stats.mjs";
 import { repoStatsFromSignalsFile } from "./lib/source-repo-signals-file.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +39,6 @@ const skillsDownloadsDir = path.join(
   "apps/web/public/downloads/skills",
 );
 const mcpDownloadsDir = path.join(repoRoot, "apps/web/public/downloads/mcp");
-const ENABLE_GITHUB_REPO_STATS = process.env.ENABLE_GITHUB_REPO_STATS === "1";
 // A deploy build names the file scripts/fetch-source-repo-signals.mjs wrote
 // from the site's D1 signals. Without it (every local and pull request build,
 // and the committed artifacts) entries carry no stars.
@@ -95,64 +93,6 @@ async function withBuildLock(callback) {
 
       await sleep(250);
     }
-  }
-}
-
-async function fetchGitHubRepoStats(repo) {
-  const headers = {
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
-
-  const response = await fetch(
-    `https://api.github.com/repos/${repo.owner}/${repo.repo}`,
-    {
-      headers,
-    },
-  );
-
-  if (!response.ok) {
-    const fallback = await fetchShieldsStars(repo);
-    if (fallback !== null) {
-      return {
-        stars: fallback,
-        forks: undefined,
-        updatedAt: undefined,
-      };
-    }
-
-    throw new Error(`GitHub API ${response.status} for ${repo.key}`);
-  }
-
-  const data = await response.json();
-  return {
-    stars:
-      typeof data.stargazers_count === "number"
-        ? data.stargazers_count
-        : undefined,
-    forks: typeof data.forks_count === "number" ? data.forks_count : undefined,
-    updatedAt:
-      typeof data.updated_at === "string" ? data.updated_at : undefined,
-  };
-}
-
-async function fetchShieldsStars(repo) {
-  try {
-    const response = await fetch(
-      `https://img.shields.io/github/stars/${repo.owner}/${repo.repo}.json`,
-    );
-
-    if (!response.ok) return null;
-    const data = await response.json();
-    const value = parseAbbreviatedCount(data.value ?? data.message);
-
-    return value;
-  } catch {
-    return null;
   }
 }
 
@@ -223,32 +163,6 @@ function loadGitContentUpdatedAt() {
   }
 }
 
-function loadExistingEntryRepoStats() {
-  const values = new Map();
-  if (!fs.existsSync(entryDataDir)) return values;
-
-  for (const category of fs.readdirSync(entryDataDir)) {
-    const categoryDir = path.join(entryDataDir, category);
-    if (!fs.statSync(categoryDir).isDirectory()) continue;
-
-    for (const fileName of fs.readdirSync(categoryDir)) {
-      if (!fileName.endsWith(".json")) continue;
-
-      try {
-        const payload = JSON.parse(
-          fs.readFileSync(path.join(categoryDir, fileName), "utf8"),
-        );
-        const statsEntry = entryRepoStatsEntry(payload);
-        if (statsEntry) values.set(statsEntry[0], statsEntry[1]);
-      } catch {
-        // Regeneration should not fail just because a stale artifact is invalid.
-      }
-    }
-  }
-
-  return values;
-}
-
 function loadSourceRepoSignals() {
   if (!SOURCE_REPO_SIGNALS_FILE) return new Map();
   try {
@@ -261,16 +175,6 @@ function loadSourceRepoSignals() {
     // Stars are optional; a missing or unreadable file must not fail a build.
     console.warn(`Source repo signals unavailable: ${error.message}`);
     return new Map();
-  }
-}
-
-function loadExistingSiteStats() {
-  if (!fs.existsSync(siteStatsFile)) return null;
-
-  try {
-    return pickRepoStats(JSON.parse(fs.readFileSync(siteStatsFile, "utf8")));
-  } catch {
-    return null;
   }
 }
 
@@ -318,21 +222,8 @@ async function main() {
   syncDownloadPackages("mcp", ".mcpb", mcpDownloadsDir);
 
   const entries = [];
-  const repoStats = new Map();
-  const reposToFetch = new Map();
-  const directoryRepo = parseGitHubRepo(DEFAULT_DIRECTORY_REPO_URL);
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
-  const existingEntryRepoStats = ENABLE_GITHUB_REPO_STATS
-    ? loadExistingEntryRepoStats()
-    : new Map();
-  const existingSiteStats = ENABLE_GITHUB_REPO_STATS
-    ? loadExistingSiteStats()
-    : null;
   const sourceRepoSignals = loadSourceRepoSignals();
-
-  if (directoryRepo) {
-    reposToFetch.set(directoryRepo.key, directoryRepo);
-  }
 
   for (const category of categories) {
     const categoryDir = path.join(contentRoot, category);
@@ -361,45 +252,20 @@ async function main() {
         entry.contentUpdatedAt ||
         gitContentUpdatedAt.get(path.relative(repoRoot, filePath)) ||
         entry.dateAdded;
-      const githubRepo = parseGitHubRepo(entry.repoUrl);
-
-      if (githubRepo) {
-        reposToFetch.set(githubRepo.key, githubRepo);
-      }
-
       entries.push(entry);
     }
-  }
-
-  if (ENABLE_GITHUB_REPO_STATS) {
-    await Promise.all(
-      [...reposToFetch.values()].map(async (repo) => {
-        try {
-          repoStats.set(repo.key, await fetchGitHubRepoStats(repo));
-        } catch (error) {
-          console.warn(
-            `Could not fetch GitHub stats for ${repo.key}: ${error.message}`,
-          );
-        }
-      }),
-    );
   }
 
   for (const entry of entries) {
     const githubRepo = parseGitHubRepo(entry.repoUrl);
     if (!githubRepo) continue;
 
-    const stats =
-      repoStats.get(githubRepo.key) ??
-      sourceRepoSignals.get(githubRepo.key.toLowerCase());
-    const existingStats = existingEntryRepoStats.get(
-      `${entry.category}:${entry.slug}`,
-    );
-    if (!stats && !existingStats) continue;
+    const stats = sourceRepoSignals.get(githubRepo.key.toLowerCase());
+    if (!stats) continue;
 
-    entry.githubStars = stats?.stars ?? existingStats?.stars ?? null;
-    entry.githubForks = stats?.forks ?? existingStats?.forks ?? null;
-    entry.repoUpdatedAt = stats?.updatedAt ?? existingStats?.updatedAt ?? null;
+    entry.githubStars = stats.stars ?? null;
+    entry.githubForks = stats.forks ?? null;
+    entry.repoUpdatedAt = stats.updatedAt ?? null;
   }
 
   entries.sort((left, right) => left.title.localeCompare(right.title));
@@ -424,19 +290,13 @@ async function main() {
     return { ...file, wrote, outputPath };
   });
 
-  const directoryStats = directoryRepo
-    ? repoStats.get(directoryRepo.key)
-    : null;
   const siteStatsPayload = {
     directoryRepo: DEFAULT_DIRECTORY_REPO_URL,
-    githubStars:
-      directoryStats?.stars ??
-      (/^\d+$/.test(process.env.DIRECTORY_STARS ?? "")
-        ? Number(process.env.DIRECTORY_STARS)
-        : (existingSiteStats?.stars ?? null)),
-    githubForks: directoryStats?.forks ?? existingSiteStats?.forks ?? null,
-    repoUpdatedAt:
-      directoryStats?.updatedAt ?? existingSiteStats?.updatedAt ?? null,
+    githubStars: /^\d+$/.test(process.env.DIRECTORY_STARS ?? "")
+      ? Number(process.env.DIRECTORY_STARS)
+      : null,
+    githubForks: null,
+    repoUpdatedAt: null,
   };
   const wroteSiteStats = writeFileIfChanged(
     siteStatsFile,

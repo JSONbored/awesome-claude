@@ -49,7 +49,6 @@
     "test:commercial-intake": "vitest run tests/commercial-intake.test.ts",
     "test:registry-artifacts": "pnpm --filter web run prebuild && vitest run tests/registry-artifacts.test.ts",
     "test:submission-pr-first": "vitest run tests/submission-pr-first.test.ts",
-    "refresh:github-stats": "ENABLE_GITHUB_REPO_STATS=1 node scripts/build-content-index.mjs",
     "changelog:preview": "git cliff --unreleased --config .git-cliff.toml",
     "changelog:generate": "git cliff --config .git-cliff.toml",
     "generate:readme": "node scripts/generate-readme.mjs",
