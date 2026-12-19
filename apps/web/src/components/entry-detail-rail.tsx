@@ -9,6 +9,7 @@ import type {
 } from "@/lib/entry-detail-sidebar-lib";
 import { EntryDetailQuickLinks } from "@/components/entry-detail-quick-links";
 import { EntryDetailReadinessPanel } from "@/components/entry-detail-readiness";
+import { SponsorRail } from "@/components/sponsor-strip";
 
 export function EntryDetailRail({
   entry,
@@ -48,14 +49,17 @@ export function EntryDetailRail({
           <EntryDetailQuickLinks entry={entry} links={quickLinks} className="mt-0" />
         </div>
       ) : null}
-      <div className="hidden lg:block lg:sticky lg:top-20">
-        <DossierTOC entry={entry} items={tocItems} />
-      </div>
       <ProvenanceBlock entry={entry} authorSlug={authorSlug} submitterSlug={submitterSlug} />
       <div className="rounded-xl border border-border bg-surface p-4 text-xs text-ink-muted">
         HeyClaude reviews metadata, provenance, and surface-level safety. We don't scan for malware.
         Always read the source before installing tools that touch your filesystem, network, or
         credentials.
+      </div>
+      {/* Last in the column: whatever follows a sticky block scrolls underneath it.
+          The offset clears the site header and the entry's own sticky bar. */}
+      <div className="hidden space-y-6 lg:sticky lg:top-40 lg:block">
+        <DossierTOC entry={entry} items={tocItems} />
+        <SponsorRail compact />
       </div>
     </aside>
   );

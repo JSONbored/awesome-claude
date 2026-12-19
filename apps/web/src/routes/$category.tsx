@@ -13,10 +13,11 @@ import {
 } from "@/lib/site";
 import { faqFor } from "@/lib/category-faq-lib";
 import { ResourceCard } from "@/components/resource-card";
+import { SponsoredListing, SponsorLine, SponsorRail } from "@/components/sponsor-strip";
+import { useSponsoredEntries } from "@/lib/sponsor-placement";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
-import { McpSponsorCard } from "@/components/mcp-sponsor-card";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { CategoryRankingTable } from "@/components/category-ranking-table";
 import { trackEvent } from "@/lib/analytics";
@@ -154,6 +155,12 @@ function CategoryHub() {
   );
   const topCards = top.filter((e) => !highlighted.has(`${e.category}/${e.slug}`));
 
+  // A current sponsor's own listings in this category sit first in the grid,
+  // labeled. The ranked cards after them keep their order.
+  const pinned = useSponsoredEntries(id, top);
+  const pinnedKeys = new Set(pinned.map(({ entry }) => `${entry.category}/${entry.slug}`));
+  const rankedCards = topCards.filter((e) => !pinnedKeys.has(`${e.category}/${e.slug}`));
+
   return (
     <PageContainer>
       <PageHeader
@@ -163,75 +170,81 @@ function CategoryHub() {
         description={categorySeoDescriptions[id] ?? categoryDescriptions[id]}
       />
 
-      <div className="mt-6 max-w-3xl">
-        <form
-          key={id}
-          action="/browse"
-          method="get"
-          role="search"
-          aria-label={`Search ${label}`}
-          className="flex min-w-0 items-center gap-2 rounded-xl border border-border-strong bg-surface p-1.5 pl-3 focus-within:ring-2 focus-within:ring-accent/40"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const q = normalizeSearchQuery(
-              String(new FormData(event.currentTarget).get("q") ?? ""),
-            );
-            trackEvent(
-              categoryHubBrowseAnalyticsEvent(),
-              categoryHubBrowseAnalyticsData(id, total),
-            );
-            navigate({ to: "/browse", search: { category: id, q } });
-          }}
-        >
-          <input type="hidden" name="category" value={id} />
-          <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
-          <input
-            type="search"
-            name="q"
+      <div className="mt-6 xl:grid xl:grid-cols-[minmax(0,48rem)_minmax(0,1fr)] xl:items-start xl:gap-10">
+        <div className="max-w-3xl">
+          <form
+            key={id}
+            action="/browse"
+            method="get"
+            role="search"
             aria-label={`Search ${label}`}
-            maxLength={MAX_QUERY_LENGTH}
-            placeholder={`Search ${label}`}
-            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
-          />
-          <button
-            type="submit"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-ink px-3 text-sm font-medium text-background hover:opacity-90"
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-border-strong bg-surface p-1.5 pl-3 focus-within:ring-2 focus-within:ring-accent/40"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const q = normalizeSearchQuery(
+                String(new FormData(event.currentTarget).get("q") ?? ""),
+              );
+              trackEvent(
+                categoryHubBrowseAnalyticsEvent(),
+                categoryHubBrowseAnalyticsData(id, total),
+              );
+              navigate({ to: "/browse", search: { category: id, q } });
+            }}
           >
-            Search
-          </button>
-        </form>
-        {(() => {
-          const destination = categoryHubBrowseDestination(id);
-          if (!destination) return null;
-          return (
-            <Link
-              to={destination.to}
-              search={destination.search}
-              onClick={() =>
-                trackEvent(
-                  categoryHubBrowseAnalyticsEvent(),
-                  categoryHubBrowseAnalyticsData(id, total),
-                )
-              }
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink hover:underline"
+            <input type="hidden" name="category" value={id} />
+            <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+            <input
+              type="search"
+              name="q"
+              aria-label={`Search ${label}`}
+              maxLength={MAX_QUERY_LENGTH}
+              placeholder={`Search ${label}`}
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
+            />
+            <button
+              type="submit"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-ink px-3 text-sm font-medium text-background hover:opacity-90"
             >
-              Browse &amp; filter all {label} <ArrowRight className="h-4 w-4" />
-            </Link>
-          );
-        })()}
-        {quickstart.length > 0 && (
-          <div className="mt-6 hidden rounded-xl border border-border bg-surface p-4 sm:block">
-            <div className="eyebrow mb-2">Quick start</div>
-            <ul className="space-y-1.5 text-sm text-ink-muted">
-              {quickstart.map((step) => (
-                <li key={step} className="flex items-start gap-2">
-                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+              Search
+            </button>
+          </form>
+          {(() => {
+            const destination = categoryHubBrowseDestination(id);
+            if (!destination) return null;
+            return (
+              <Link
+                to={destination.to}
+                search={destination.search}
+                onClick={() =>
+                  trackEvent(
+                    categoryHubBrowseAnalyticsEvent(),
+                    categoryHubBrowseAnalyticsData(id, total),
+                  )
+                }
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink hover:underline"
+              >
+                Browse &amp; filter all {label} <ArrowRight className="h-4 w-4" />
+              </Link>
+            );
+          })()}
+          {quickstart.length > 0 && (
+            <div className="mt-6 hidden rounded-xl border border-border bg-surface p-4 sm:block">
+              <div className="eyebrow mb-2">Quick start</div>
+              <ul className="space-y-1.5 text-sm text-ink-muted">
+                {quickstart.map((step) => (
+                  <li key={step} className="flex items-start gap-2">
+                    <span
+                      className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                      aria-hidden
+                    />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <SponsorRail className="hidden xl:block" />
       </div>
 
       {sourcedPct !== undefined && (
@@ -281,7 +294,7 @@ function CategoryHub() {
 
       {id === "mcp" && <ComparisonLinks category="mcp" />}
 
-      {id === "mcp" ? <McpSponsorCard /> : null}
+      <SponsorLine className="mt-8 border-y border-border py-4 xl:hidden" />
 
       <HubHighlights
         highlights={highlights}
@@ -291,7 +304,18 @@ function CategoryHub() {
       <section className="mt-12">
         <h2 className="h-display-2 text-ink">Top {label}</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {topCards.map((e) => (
+          {pinned.map(({ entry: e, campaign }) => (
+            <SponsoredListing key={`${e.category}/${e.slug}`} campaign={campaign}>
+              <ResourceCard
+                entry={e}
+                variant="grid"
+                sponsored
+                attribution={attribution?.[`${e.category}/${e.slug}`]}
+                analyticsSurface="category-hub"
+              />
+            </SponsoredListing>
+          ))}
+          {rankedCards.map((e) => (
             <ResourceCard
               key={`${e.category}/${e.slug}`}
               entry={e}
@@ -328,7 +352,7 @@ function CategoryHub() {
 
       {id === "mcp" && (
         <aside
-          aria-label="MCP sponsorship"
+          aria-label="Sponsorship"
           className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-border py-5"
         >
           <div className="text-sm">

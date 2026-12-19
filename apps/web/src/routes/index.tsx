@@ -25,6 +25,7 @@ import { CountUp } from "@/components/count-up";
 import { HeroStatusRow } from "@/components/hero-status-row";
 import { HowItWorks } from "@/components/how-it-works";
 import { AgentNativeStrip } from "@/components/agent-native-strip";
+import { SponsorLine } from "@/components/sponsor-strip";
 import { EcosystemPulse, type EcosystemPulseData } from "@/components/ecosystem-pulse";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -419,6 +420,8 @@ function Home() {
           </aside>
         </div>
       </section>
+
+      <SponsorLine bleed className="mx-auto max-w-page px-4 py-4 sm:px-6" />
 
       {/* Trust strip — moved up under hero */}
       <section className="mx-auto max-w-page px-4 py-8 sm:px-6">

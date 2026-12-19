@@ -8,13 +8,19 @@ import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
 import { JOB_PUBLIC_PAYMENT_GATE_SQL } from "@/lib/commercial-placement-sql";
 import { queryActiveJobs } from "@/lib/jobs";
 import {
-  MCP_SPONSOR_QUERY,
-  loadMcpSponsor,
+  SPONSOR_QUERY,
+  SPONSOR_SPOTS,
+  loadSponsors,
   parseSponsorSnapshot,
-  selectMcpSponsor,
-  type McpSponsorRow,
-} from "@/lib/mcp-sponsor-lib";
+  parseSponsorSnapshots,
+  selectSponsors,
+  SPONSOR_PINNED_LIMIT,
+  sponsorEntryRefs,
+  sponsorOfEntry,
+  type SponsorRow,
+} from "@/lib/sponsor-lib";
 import { POST } from "@/routes/api/listing-leads";
+import { sponsorBookingSql } from "../scripts/lib/sponsor-booking.mjs";
 import { sqliteSiteDb } from "./helpers/sqlite-site-db";
 
 const sendEmail = vi.hoisted(() => vi.fn());
@@ -53,6 +59,7 @@ beforeEach(() => {
     "0013_listing_lead_delivery_receipts.sql",
     "0015_mcp_sponsor_booking_windows.sql",
     "0016_commercial_receipt_identity.sql",
+    "0017_sponsor_bookings.sql",
   ]);
   sendEmail.mockReset().mockResolvedValue({ accepted: false });
   sendDiscord
@@ -70,6 +77,8 @@ function insertSponsor(
     receipt?: string | null;
     starts?: string;
     expires?: string;
+    entries?: string;
+    logo?: string;
   } = {},
 ) {
   const {
@@ -78,20 +87,35 @@ function insertSponsor(
     receipt = `example-invoice:${target}`,
     starts = startsAt,
     expires = expiresAt,
+    entries = null,
+    logo = null,
   } = options;
   db.prepare(
     `INSERT INTO commercial_placements
      (target_kind, target_key, tier, status, disclosure, starts_at, expires_at,
-      campaign_slug, sponsor_name, sponsor_description, sponsor_url, checkout_provider, checkout_ref)
-     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, ?, ?)`,
-  ).run(target, starts, expires, "example-launch", url, provider, receipt);
+      campaign_slug, sponsor_name, sponsor_description, sponsor_url, checkout_provider, checkout_ref,
+      sponsor_entries, sponsor_logo)
+     VALUES ('entry', ?, 'sponsored', 'active', 'sponsored', ?, ?, ?, 'Example', 'Developer tool', ?, ?, ?, ?, ?)`,
+  ).run(
+    target,
+    starts,
+    expires,
+    "example-launch",
+    url,
+    provider,
+    receipt,
+    entries,
+    logo,
+  );
+}
+
+function activeSponsors(at: string) {
+  const rows = db.prepare(SPONSOR_QUERY).all({ "?1": at }) as SponsorRow[];
+  return selectSponsors(rows, Date.parse(at));
 }
 
 function activeSponsor(at: string) {
-  const rows = db
-    .prepare(MCP_SPONSOR_QUERY)
-    .all({ "?1": at }) as McpSponsorRow[];
-  return selectMcpSponsor(rows, Date.parse(at));
+  return activeSponsors(at)[0] ?? null;
 }
 
 describe("paid placement visibility", () => {
@@ -229,13 +253,13 @@ describe("commercial settlement identity", () => {
   });
 });
 
-describe("MCP sponsor window", () => {
-  it("only exposes one active placement during its paid window", () => {
+describe("sponsor window", () => {
+  it("only exposes a placement during its paid window", () => {
     insertSponsor("mcp:example");
-    insertSponsor("tools:other");
     expect(activeSponsor("2026-12-09T23:59:59.999Z")).toBeNull();
     expect(activeSponsor(startsAt)).toMatchObject({
       target: "mcp:example",
+      entries: ["mcp:example"],
       campaign: "example-launch",
       expiresAt,
       href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
@@ -245,6 +269,131 @@ describe("MCP sponsor window", () => {
       "UPDATE commercial_placements SET status = 'archived' WHERE target_key = ?",
     ).run("mcp:example");
     expect(activeSponsor(startsAt)).toBeNull();
+  });
+
+  it("accepts a sponsor with no listing, or with listings in several categories", () => {
+    insertSponsor("sponsor:plain");
+    insertSponsor("sponsor:example", {
+      entries: '["mcp:example","skills:example","guides:example-guide"]',
+      logo: "/sponsors/example.svg",
+    });
+    const [plain, linked] = activeSponsors(startsAt);
+    expect(plain).toMatchObject({ target: "sponsor:plain", entries: [] });
+    expect(plain).not.toHaveProperty("logo");
+    expect(linked).toMatchObject({
+      target: "sponsor:example",
+      entries: ["mcp:example", "skills:example", "guides:example-guide"],
+      logo: "/sponsors/example.svg",
+    });
+    const sponsors = activeSponsors(startsAt);
+    expect(sponsorOfEntry(sponsors, "skills", "example")?.target).toBe(
+      "sponsor:example",
+    );
+    expect(sponsorOfEntry(sponsors, "skills", "other")).toBeNull();
+  });
+
+  it("pins sponsors' own listings in turn, within one category and one row", () => {
+    const creative = (campaign: string, entries: string[]) => ({
+      target: `sponsor:${campaign}`,
+      entries,
+      campaign,
+      name: campaign,
+      description: "Developer tool",
+      href: "https://example.com",
+    });
+    const first = creative("first", [
+      "mcp:a",
+      "skills:kept-out",
+      "mcp:b",
+      "mcp:c",
+    ]);
+    const second = creative("second", ["mcp:a", "mcp:d"]);
+
+    // Booking order decides who goes first; each sponsor then takes one turn.
+    expect(sponsorEntryRefs([first, second], "mcp")).toEqual([
+      { ref: "mcp/a", campaign: "first" },
+      { ref: "mcp/b", campaign: "first" },
+      { ref: "mcp/d", campaign: "second" },
+    ]);
+    expect(SPONSOR_PINNED_LIMIT).toBe(3);
+    // A listing two sponsors both name is pinned once, for the earlier booking.
+    expect(sponsorEntryRefs([second, first], "mcp", 2)).toEqual([
+      { ref: "mcp/a", campaign: "second" },
+      { ref: "mcp/d", campaign: "second" },
+    ]);
+    expect(sponsorEntryRefs([first, second], "skills")).toEqual([
+      { ref: "skills/kept-out", campaign: "first" },
+    ]);
+    expect(sponsorEntryRefs([first, second], "hooks")).toEqual([]);
+    expect(sponsorEntryRefs([], "mcp")).toEqual([]);
+  });
+
+  it("records a checked booking that the site then shows", () => {
+    const booking = {
+      sponsor: "example",
+      campaign: "example-2026-12",
+      name: "Example's Tool",
+      description: "Developer tool",
+      url: "https://example.com/product",
+      entries: ["mcp:example", "skills:example"],
+      logo: "/sponsors/example.svg",
+      startsAt: "2026-12-10T00:00:00Z",
+      expiresAt: "2027-01-09T00:00:00Z",
+      provider: "manual",
+      receipt: "invoice-1",
+    };
+    const repo = { hasEntry: () => true, hasLogo: () => true };
+    db.exec(sponsorBookingSql(booking, repo));
+    expect(activeSponsors(startsAt)).toMatchObject([
+      {
+        target: "sponsor:example",
+        entries: ["mcp:example", "skills:example"],
+        campaign: "example-2026-12",
+        name: "Example's Tool",
+        logo: "/sponsors/example.svg",
+        expiresAt,
+      },
+    ]);
+
+    for (const [change, message] of [
+      [{ url: "https://example.com/?ref=partner" }, "referral"],
+      [{ url: "http://example.com/" }, "HTTPS"],
+      [{ entries: ["sponsor:example"] }, "published entry"],
+      [{ entries: ["mcp:example", "mcp:example"] }, "repeat"],
+      [{ startsAt: "2026-12-10" }, "time zone"],
+      [{ expiresAt: "2026-12-10T00:00:00Z" }, "after startsAt"],
+      [{ receipt: "" }, "receipt"],
+      [{ sponsor: "Example Co" }, "slugs"],
+    ] as const) {
+      expect(() => sponsorBookingSql({ ...booking, ...change }, repo)).toThrow(
+        message,
+      );
+    }
+    expect(() =>
+      sponsorBookingSql(booking, {
+        hasEntry: () => false,
+        hasLogo: () => true,
+      }),
+    ).toThrow("published entry");
+    expect(() =>
+      sponsorBookingSql(booking, {
+        hasEntry: () => true,
+        hasLogo: () => false,
+      }),
+    ).toThrow("logo");
+  });
+
+  it("hides a booking whose entry list or logo is not in the expected form", () => {
+    insertSponsor("sponsor:one", { entries: '["Not A Key"]' });
+    insertSponsor("sponsor:two", { entries: '["sponsor:nested"]' });
+    insertSponsor("sponsor:three", { logo: "https://example.com/logo.svg" });
+    expect(activeSponsors(startsAt)).toEqual([]);
+    expect(() =>
+      insertSponsor("sponsor:four", { entries: '{"mcp":"example"}' }),
+    ).toThrow("Invalid sponsor booking");
+    expect(() => insertSponsor("sponsor:five", { entries: "mcp:x" })).toThrow(
+      "Invalid sponsor booking",
+    );
   });
 
   it("hides invalid destinations", () => {
@@ -288,47 +437,72 @@ describe("MCP sponsor window", () => {
     expect(parseSponsorSnapshot(sponsor)?.href).toBe(href.href);
   });
 
-  it("rejects overlapping paid bookings and allows the next booking to start on expiry", () => {
-    insertSponsor("mcp:example");
-    expect(() => insertSponsor("mcp:other")).toThrow(
-      "Invalid or overlapping MCP sponsorship window",
+  it("holds no more sponsors than there are spots and frees a spot at expiry", () => {
+    for (let spot = 1; spot <= SPONSOR_SPOTS; spot += 1) {
+      insertSponsor(`sponsor:spot-${spot}`);
+    }
+    expect(activeSponsors(startsAt)).toHaveLength(SPONSOR_SPOTS);
+    expect(() => insertSponsor("sponsor:extra")).toThrow(
+      "no open spot in that window",
     );
-    insertSponsor("mcp:other", {
+    // A window that only touches a full period at one end is still refused.
+    expect(() =>
+      insertSponsor("sponsor:extra", {
+        starts: "2026-12-01T00:00:00Z",
+        expires: "2026-12-10T00:00:01Z",
+      }),
+    ).toThrow("no open spot in that window");
+    insertSponsor("sponsor:extra", {
       starts: "2027-01-08T19:00:00-05:00",
       expires: "2027-02-08T00:00:00Z",
       url: "https://example.com/next",
     });
-    expect(activeSponsor(startsAt)?.href).toContain("/product?");
     expect(activeSponsor(expiresAt)?.href).toContain("/next?");
   });
 
-  it("checks settlement and window updates while leaving the first booking active", () => {
-    insertSponsor("mcp:example");
-    insertSponsor("mcp:other", { receipt: null });
+  it("lets one sponsor hold a current booking and a queued renewal", () => {
+    insertSponsor("sponsor:example", { receipt: "invoice-1" });
+    insertSponsor("sponsor:example", {
+      receipt: "invoice-2",
+      starts: expiresAt,
+      expires: "2027-02-08T00:00:00Z",
+    });
+    expect(activeSponsors(startsAt)).toHaveLength(1);
+    expect(activeSponsors(expiresAt)).toHaveLength(1);
+
+    const job = db.prepare(`INSERT INTO commercial_placements
+      (target_kind, target_key, tier, status) VALUES ('job', 'role', 'featured', 'active')`);
+    job.run();
+    expect(() => job.run()).toThrow(/UNIQUE/);
+  });
+
+  it("checks settlement and window updates while leaving earlier bookings active", () => {
+    for (let spot = 1; spot <= SPONSOR_SPOTS; spot += 1) {
+      insertSponsor(`sponsor:spot-${spot}`);
+    }
+    insertSponsor("sponsor:other", { receipt: null });
     const settle = db.prepare(
-      "UPDATE commercial_placements SET checkout_ref = 'paid' WHERE target_key = 'mcp:other'",
+      "UPDATE commercial_placements SET checkout_ref = 'paid' WHERE target_key = 'sponsor:other'",
     );
-    expect(() => settle.run()).toThrow(
-      "Invalid or overlapping MCP sponsorship window",
-    );
-    expect(activeSponsor(startsAt)).not.toBeNull();
+    expect(() => settle.run()).toThrow("no open spot in that window");
+    expect(activeSponsors(startsAt)).toHaveLength(SPONSOR_SPOTS);
     db.prepare(
-      "UPDATE commercial_placements SET status = 'archived' WHERE target_key = 'mcp:example'",
+      "UPDATE commercial_placements SET status = 'archived' WHERE target_key = 'sponsor:spot-1'",
     ).run();
     expect(settle.run().changes).toBe(1);
     expect(() =>
       db
         .prepare(
-          "UPDATE commercial_placements SET expires_at = starts_at WHERE target_key = 'mcp:other'",
+          "UPDATE commercial_placements SET expires_at = starts_at WHERE target_key = 'sponsor:other'",
         )
         .run(),
-    ).toThrow("Invalid or overlapping MCP sponsorship window");
-    expect(activeSponsor(startsAt)).not.toBeNull();
+    ).toThrow("Invalid sponsor booking");
+    expect(activeSponsors(startsAt)).toHaveLength(SPONSOR_SPOTS);
   });
 
-  it("rejects an active paid MCP booking with an invalid date", () => {
+  it("rejects an active paid booking with an invalid date", () => {
     expect(() => insertSponsor("mcp:example", { starts: "unknown" })).toThrow(
-      "Invalid or overlapping MCP sponsorship window",
+      "Invalid sponsor booking",
     );
   });
 });
@@ -428,48 +602,48 @@ describe("placement slots", () => {
     url: "https://example.com/next",
   };
 
-  it("selects the booking whose window covers the requested time", async () => {
+  it("selects the bookings whose window covers the requested time", async () => {
     insertSponsor("mcp:example");
     insertSponsor("mcp:other", nextBooking);
     const site = sqliteSiteDb(db);
+    expect(await loadSponsors(site, new Date("2026-12-09T00:00:00Z"))).toEqual(
+      [],
+    );
     expect(
-      await loadMcpSponsor(site, new Date("2026-12-09T00:00:00Z")),
-    ).toBeNull();
-    expect(
-      await loadMcpSponsor(site, new Date("2026-12-20T16:00:00Z")),
-    ).toMatchObject({
-      target: "mcp:example",
-      href: expect.stringContaining("/product?"),
-    });
-    expect(await loadMcpSponsor(site, new Date(expiresAt))).toMatchObject({
-      target: "mcp:other",
-      href: expect.stringContaining("/next?"),
-    });
-    expect(
-      await loadMcpSponsor(site, new Date("2027-02-08T00:00:00Z")),
-    ).toBeNull();
+      await loadSponsors(site, new Date("2026-12-20T16:00:00Z")),
+    ).toMatchObject([
+      { target: "mcp:example", href: expect.stringContaining("/product?") },
+    ]);
+    expect(await loadSponsors(site, new Date(expiresAt))).toMatchObject([
+      { target: "mcp:other", href: expect.stringContaining("/next?") },
+    ]);
+    expect(await loadSponsors(site, new Date("2027-02-08T00:00:00Z"))).toEqual(
+      [],
+    );
   });
 
-  it("shows nothing for an expired booking or when two rows claim the slot", () => {
-    const row: McpSponsorRow = {
-      target_key: "mcp:example",
+  it("drops expired rows and never returns more sponsors than there are spots", () => {
+    const row: SponsorRow = {
+      target_key: "sponsor:example",
       campaign_slug: "example-launch",
       sponsor_name: "Example",
       sponsor_description: "Developer tool",
       sponsor_url: "https://example.com/product",
+      sponsor_entries: null,
+      sponsor_logo: null,
       starts_at: startsAt,
       expires_at: expiresAt,
     };
-    expect(selectMcpSponsor([row], Date.parse(expiresAt))).toBeNull();
+    expect(selectSponsors([row], Date.parse(expiresAt))).toEqual([]);
     expect(
-      selectMcpSponsor(
-        [row, { ...row, target_key: "mcp:other" }],
+      selectSponsors(
+        [row, { ...row, expires_at: startsAt }, { ...row, target_key: "x" }],
         Date.parse(startsAt),
-      ),
-    ).toBeNull();
-    expect(selectMcpSponsor([row], Date.parse(startsAt))?.target).toBe(
-      "mcp:example",
-    );
+      ).map((sponsor) => sponsor.target),
+    ).toEqual(["sponsor:example"]);
+    expect(
+      selectSponsors(Array(SPONSOR_SPOTS + 2).fill(row), Date.parse(startsAt)),
+    ).toHaveLength(SPONSOR_SPOTS);
   });
 
   it("stores the send slot's sponsor with an approved issue and keeps it after expiry", async () => {
@@ -490,16 +664,19 @@ describe("placement slots", () => {
     expect(activeSponsor(startsAt)).toBeNull();
 
     const archived = await withSiteDb(() => getBriefByNumber(40));
-    expect(buildBriefStory(archived?.payload).sponsor).toEqual({
-      target: "mcp:example",
-      campaign: "example-launch",
-      name: "Example",
-      description: "Developer tool",
-      href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
-    });
+    expect(buildBriefStory(archived?.payload).sponsors).toEqual([
+      {
+        target: "mcp:example",
+        entries: ["mcp:example"],
+        campaign: "example-launch",
+        name: "Example",
+        description: "Developer tool",
+        href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+      },
+    ]);
     const unbooked = await withSiteDb(() => getBriefByNumber(41));
-    expect(unbooked?.payload.sponsor).toBeNull();
-    expect(buildBriefStory(unbooked?.payload).sponsor).toBeNull();
+    expect(unbooked?.payload.sponsors).toEqual([]);
+    expect(buildBriefStory(unbooked?.payload).sponsors).toEqual([]);
   });
 
   it("rejects stored snapshots that are not a safe labelled link", () => {
@@ -510,7 +687,21 @@ describe("placement slots", () => {
       description: "Developer tool",
       href: "https://example.com/product",
     };
-    expect(parseSponsorSnapshot(snapshot)).toEqual(snapshot);
+    const stored = { ...snapshot, entries: ["mcp:example"] };
+    expect(parseSponsorSnapshot(snapshot)).toEqual(stored);
+    // An issue approved before several sponsors could run stored one snapshot.
+    expect(parseSponsorSnapshots(undefined, snapshot)).toEqual([stored]);
+    expect(parseSponsorSnapshots([snapshot, null, snapshot])).toEqual([
+      stored,
+      stored,
+    ]);
+    expect(
+      parseSponsorSnapshot({
+        ...snapshot,
+        target: "sponsor:example",
+        entries: ["tools:example"],
+      })?.entries,
+    ).toEqual(["tools:example"]);
     expect(
       parseSponsorSnapshot({ ...snapshot, href: "http://example.com/" }),
     ).toBeNull();
@@ -518,7 +709,10 @@ describe("placement slots", () => {
       parseSponsorSnapshot({ ...snapshot, href: "javascript:alert(1)" }),
     ).toBeNull();
     expect(
-      parseSponsorSnapshot({ ...snapshot, target: "tools:example" }),
+      parseSponsorSnapshot({ ...snapshot, target: "Not A Key" }),
+    ).toBeNull();
+    expect(
+      parseSponsorSnapshot({ ...snapshot, entries: ["Not A Key"] }),
     ).toBeNull();
     expect(parseSponsorSnapshot({ ...snapshot, name: " " })).toBeNull();
     expect(parseSponsorSnapshot(null)).toBeNull();

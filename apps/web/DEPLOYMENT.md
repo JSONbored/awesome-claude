@@ -98,12 +98,13 @@ Current migrations include:
 - `0008_jobs_compensation_metadata.sql` for dedicated salary, equity, bonus, and benefits/perks job metadata
 - `0009_source_repo_signals.sql` for cached source repository stars, forks, upstream update timestamps, and refresh errors
 - `0010_brief_issues.sql` for persisted Weekly Brief issues (draft/approved/sent status, JSON payload, scheduled send time)
-- `0011_sponsor_creative.sql` for the MCP sponsor card's campaign reference, approved copy, and destination
+- `0011_sponsor_creative.sql` for a sponsor's campaign reference, approved copy, and destination
 - `0012_brief_delivery_receipts.sql` for private Weekly Brief provider receipts
 - `0013_listing_lead_delivery_receipts.sql` for private commercial email and Discord receipts
 - `0014_brief_preview_receipts.sql` for private Weekly Brief preview receipts
 - `0015_mcp_sponsor_booking_windows.sql` for valid, non-overlapping paid MCP sponsorship windows
 - `0016_commercial_receipt_identity.sql` for one placement per settlement receipt
+- `0017_sponsor_bookings.sql` for sponsor bookings in any category: linked entries, an optional logo, and up to four sponsors at once (replaces the `0015` window check)
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed

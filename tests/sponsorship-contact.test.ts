@@ -43,6 +43,9 @@ describe("placement contact", () => {
       /trackEvent|useSponsorImpression|trackSponsorClick|localStorage|sessionStorage|fetch\(|submitListingLead|dangerouslySetInnerHTML|URLSearchParams/,
     );
     const contact = read("components/sponsorship-contact.tsx");
+    // The address reaches the page only on request: no link carries it.
+    expect(contact).not.toMatch(/<a\b/);
+    expect(contact).toContain("window.location.href = href");
     expect(contact).toContain('event="placement_email_copy"');
     expect(contact).toContain("placement_email_click");
     expect(page).toContain("placement_form_open");
@@ -55,7 +58,10 @@ describe("placement contact", () => {
         "utf8",
       );
     expect(siteConfig.contactEmail).toBe("hello@heyclau.de");
-    expect(route("about")).toContain("mailto:${siteConfig.contactEmail}");
+    expect(route("about")).toContain("address={siteConfig.contactEmail}");
+    expect(route("about")).not.toContain(
+      '<a className="text-ink underline" href={`mailto:',
+    );
     expect(route("advertise")).not.toContain(
       "VITE_HEYCLAUDE_SPONSORSHIP_EMAIL",
     );

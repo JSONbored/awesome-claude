@@ -7637,8 +7637,10 @@ paths:
     get:
       tags:
         - Commercial
-      summary: Get the current labeled MCP sponsor placement
-      description: Returns one active paid placement and a server timestamp, or null when the slot is empty.
+      summary: Get the current labeled sponsors
+      description:
+        Returns the active paid placements and a server timestamp. The list is empty when no
+        spot is taken.
       responses:
         "200":
           description: Request accepted.
@@ -7649,35 +7651,42 @@ paths:
                 properties:
                   serverTime:
                     type: integer
-                  sponsor:
-                    type:
-                      - object
-                      - "null"
-                    properties:
-                      target:
-                        type: string
-                      campaign:
-                        type: string
-                        pattern: ^[a-z0-9-]+$
-                      name:
-                        type: string
-                      description:
-                        type: string
-                      href:
-                        type: string
-                      expiresAt:
-                        type: string
-                        format: date-time
-                    required:
-                      - target
-                      - campaign
-                      - name
-                      - description
-                      - href
-                      - expiresAt
+                  sponsors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        target:
+                          type: string
+                        entries:
+                          type: array
+                          items:
+                            type: string
+                        campaign:
+                          type: string
+                          pattern: ^[a-z0-9-]+$
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        href:
+                          type: string
+                        logo:
+                          type: string
+                        expiresAt:
+                          type: string
+                          format: date-time
+                      required:
+                        - target
+                        - entries
+                        - campaign
+                        - name
+                        - description
+                        - href
+                        - expiresAt
                 required:
                   - serverTime
-                  - sponsor
+                  - sponsors
         "400":
           description: Invalid JSON, invalid query, invalid payload, or invalid status transition.
           content:

@@ -50,17 +50,20 @@ umami_get() {
       --data-urlencode "endAt=$END_MS" "$@"
 }
 
-# MCP directory views for the reporting window.
-umami_get stats --data-urlencode 'path=/mcp'
+# Site views for the reporting window. The sponsor band is on every page.
+umami_get stats
 
 # Website visits attributed to the sponsored README link.
 umami_get stats --data-urlencode 'utmSource=github' \
   --data-urlencode 'utmMedium=sponsorship' --data-urlencode "utmCampaign=$CAMPAIGN"
 
-# Site impressions and outbound clicks grouped by the campaign event property.
+# Impressions and outbound clicks across the site, grouped by campaign and
+# then by placement (footer, page, listing, entry, brief).
 for event_name in sponsorship_impression sponsorship_outbound_click; do
-  umami_get event-data/values --data-urlencode "eventName=$event_name" \
-    --data-urlencode 'path=/mcp' --data-urlencode 'propertyName=campaign'
+  for property in campaign placement; do
+    umami_get event-data/values --data-urlencode "eventName=$event_name" \
+      --data-urlencode "propertyName=$property"
+  done
 done
 
 # Employer apply clicks for one listing. Use the count for the "apply" value.
@@ -69,8 +72,9 @@ umami_get event-data/values --data-urlencode 'eventName=jobs_detail_egress_click
 ```
 
 For each sponsor event, use the row whose campaign value matches
-`CAMPAIGN`. The impression counts exposure to the card. The click counts the
-outbound sponsor action. Report attributed website visits from the README and
+`CAMPAIGN`. The impression counts exposure to a placement. The click counts the
+outbound sponsor action. With several sponsors running, the placement rows
+cover all of them; filter one campaign in the Umami event view to split them. Report attributed website visits from the README and
 GitHub's repository or popular-path views as distinct metrics.
 [GitHub Traffic](https://docs.github.com/en/rest/metrics/traffic) aggregates
 repository and path activity without measuring impressions of the README

@@ -17,7 +17,7 @@ import {
   type BriefStoryItem,
   type BriefStoryPayloadItem,
 } from "@/lib/brief-story-lib";
-import type { SponsorCreative } from "@/lib/mcp-sponsor-lib";
+import type { SponsorCreative } from "@/lib/sponsor-lib";
 import { trackSponsorClick, useSponsorImpression } from "@/lib/sponsor-placement";
 
 export type BriefSectionItem = BriefStoryPayloadItem & { reasons?: string[] };
@@ -137,8 +137,8 @@ function LeadPick({ item, issueNumber }: { item: BriefStoryItem; issueNumber: nu
   );
 }
 
-// The sponsor stored with the issue when it was approved, so the archive keeps
-// the sponsor that ran in it. Labelled, quiet, and linked with rel="sponsored".
+// A sponsor stored with the issue when it was approved, so the archive keeps
+// the sponsors that ran in it. Labelled, quiet, and linked with rel="sponsored".
 function SponsorBlock({ sponsor }: { sponsor: SponsorCreative }) {
   const block = useRef<HTMLElement>(null);
   useSponsorImpression(block, sponsor.campaign, "brief");
@@ -281,19 +281,25 @@ function NumberedList({
 export function BriefSections({
   sections,
   unavailable = [],
-  sponsor = null,
+  sponsors = [],
   issueNumber,
 }: {
   sections: BriefSectionsData;
   unavailable?: string[];
-  sponsor?: SponsorCreative | null;
+  sponsors?: SponsorCreative[];
   issueNumber: number;
 }) {
-  const story = buildBriefStory({ sections, sponsor });
+  const story = buildBriefStory({ sections, sponsors });
   for (const item of [story.lead, ...story.fresh, ...story.picks, ...story.jobs]) {
     if (item && unavailable.includes(item.url)) item.url = "";
   }
-  const sponsorBlock = story.sponsor ? <SponsorBlock sponsor={story.sponsor} /> : null;
+  const sponsorBlock = story.sponsors.length ? (
+    <div className="space-y-3">
+      {story.sponsors.map((sponsor) => (
+        <SponsorBlock key={sponsor.campaign} sponsor={sponsor} />
+      ))}
+    </div>
+  ) : null;
   if (!story.lead && story.picks.length === 0 && story.jobs.length === 0) {
     return (
       <div className="space-y-10">

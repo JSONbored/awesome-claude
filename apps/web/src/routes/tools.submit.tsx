@@ -111,7 +111,7 @@ function SubmitTool() {
                   )
                 }
               >
-                MCP sponsorship <ArrowRight className="h-4 w-4" />
+                Sponsorship <ArrowRight className="h-4 w-4" />
               </Link>
             ) : null}
             {claimDestination ? (

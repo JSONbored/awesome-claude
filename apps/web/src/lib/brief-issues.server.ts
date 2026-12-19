@@ -1,6 +1,6 @@
 import { getSiteDb } from "@/lib/db";
 import { lastGood, rememberGood } from "@/lib/last-good";
-import { loadMcpSponsor, sponsorSnapshot } from "@/lib/mcp-sponsor-lib";
+import { loadSponsors, sponsorSnapshots } from "@/lib/sponsor-lib";
 import {
   isMissingBriefIssuesInfra,
   parseBriefIssueRow,
@@ -181,18 +181,24 @@ export async function approveBrief(
     .slice(0, 600);
   const sendAt = new Date(scheduledSendAt);
   try {
-    const sponsor = Number.isFinite(sendAt.getTime())
-      ? sponsorSnapshot(await loadMcpSponsor(db, sendAt))
-      : null;
+    const sponsors = Number.isFinite(sendAt.getTime())
+      ? sponsorSnapshots(await loadSponsors(db, sendAt))
+      : [];
     const result = await db
       .prepare(
         `UPDATE brief_issues
          SET status = 'approved', scheduled_send_at = ?, approved_at = ?,
-             payload = json_set(payload, '$.note', ?, '$.sponsor', json(?)),
+             payload = json_set(payload, '$.note', ?, '$.sponsors', json(?)),
              updated_at = CURRENT_TIMESTAMP
          WHERE number = ? AND status = 'draft'`,
       )
-      .bind(scheduledSendAt, new Date().toISOString(), trimmedNote, JSON.stringify(sponsor), number)
+      .bind(
+        scheduledSendAt,
+        new Date().toISOString(),
+        trimmedNote,
+        JSON.stringify(sponsors),
+        number,
+      )
       .run();
     return Boolean(result?.meta?.changes);
   } catch (error) {

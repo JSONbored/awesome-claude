@@ -8,10 +8,8 @@ import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
 import { MARKETPLACE_SOURCE } from "./lib/plugin-marketplace.mjs";
 import { escapeReadmeText } from "./lib/readme-markdown.mjs";
-import {
-  hasReadmeSponsorExpired,
-  readReadmeSponsor,
-} from "./lib/readme-sponsor.mjs";
+import { currentReadmeSponsors } from "./lib/readme-sponsor-link.mjs";
+import { readReadmeSponsor } from "./lib/readme-sponsor.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -139,30 +137,19 @@ const total = categoryOrder.reduce(
 );
 
 function renderReadmeSponsor() {
-  const sponsor = readReadmeSponsor(contentRoot);
-  if (sponsor === null || hasReadmeSponsorExpired(sponsor)) return "";
+  const sponsors = currentReadmeSponsors(
+    readReadmeSponsor(contentRoot),
+    (category, slug) =>
+      Boolean(
+        entriesByCategory[category]?.some((entry) => entry.slug === slug),
+      ),
+  );
+  if (sponsors.length === 0) return "";
 
-  const { name, campaign, entrySlug } = sponsor;
-  if (
-    typeof name !== "string" ||
-    name.trim().length === 0 ||
-    name.trim().length > 100 ||
-    /[\r\n]/.test(name) ||
-    typeof campaign !== "string" ||
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(campaign) ||
-    campaign.length > 80 ||
-    !entriesByCategory.mcp.some((entry) => entry.slug === entrySlug)
-  ) {
-    throw new Error(
-      "README sponsor must have a name, campaign slug, and published MCP entry.",
-    );
-  }
-
-  const url = new URL(`https://heyclau.de/entry/mcp/${entrySlug}`);
-  url.searchParams.set("utm_source", "github");
-  url.searchParams.set("utm_medium", "sponsorship");
-  url.searchParams.set("utm_campaign", campaign);
-  return `**Sponsored by [${escapeReadmeText(name.trim())}](${url.href})**\n\n`;
+  const links = sponsors.map(
+    ({ name, href }) => `[${escapeReadmeText(name)}](${href})`,
+  );
+  return `**Sponsored by ${links.join(" · ")}**\n\n`;
 }
 
 const readme = `# Awesome Claude
@@ -204,8 +191,6 @@ ${editorialPolicy.standard}
 ${editorialPolicy.sponsorship}
 
 [Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
-
-For sponsorship questions or availability, email [sponsors@heyclau.de](mailto:sponsors@heyclau.de?subject=HeyClaude%20sponsorship%20inquiry).
 
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>

@@ -9,7 +9,7 @@
  * state: the same payload always yields the same model.
  */
 
-import { parseSponsorSnapshot, type SponsorCreative } from "@/lib/mcp-sponsor-lib";
+import { parseSponsorSnapshots, type SponsorCreative } from "@/lib/sponsor-lib";
 
 export type BriefStoryItem = {
   key: string;
@@ -43,7 +43,9 @@ export type BriefStoryPayloadItem = {
 export type BriefStoryPayload = {
   summary?: { totalEntries?: number };
   sections?: Record<string, BriefStoryPayloadItem[] | undefined>;
-  /** The sponsor booked for the issue's send time, stored when the issue is approved. */
+  /** The sponsors booked for the issue's send time, stored when the issue is approved. */
+  sponsors?: unknown;
+  /** The single sponsor stored by issues approved before several could run. */
   sponsor?: unknown;
 };
 
@@ -54,8 +56,8 @@ export type BriefStory = {
   /** Recent source-backed picks and clear installs not already shown above, newest first. */
   picks: BriefStoryItem[];
   jobs: BriefStoryItem[];
-  /** One labelled sponsor block, shown after the pick of the week; null when no booking covered the issue. */
-  sponsor: SponsorCreative | null;
+  /** Labelled sponsor blocks, shown after the pick of the week; empty when no booking covered the issue. */
+  sponsors: SponsorCreative[];
   newCount: number;
   totalEntries: number;
   /** A concrete headline naming what shipped, for the h1 and subject line. */
@@ -207,7 +209,7 @@ export function buildBriefStory(payload: BriefStoryPayload | null | undefined): 
     fresh,
     picks,
     jobs,
-    sponsor: parseSponsorSnapshot(payload?.sponsor),
+    sponsors: parseSponsorSnapshots(payload?.sponsors, payload?.sponsor),
     newCount: newEntries.length,
     totalEntries:
       typeof total === "number" && Number.isFinite(total) ? Math.max(0, Math.trunc(total)) : 0,

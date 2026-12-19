@@ -32,6 +32,7 @@ import {
   type AppShellFeedChip,
 } from "@/lib/app-shell-cta-events";
 import { NewsletterInline } from "./newsletter-inline";
+import { SponsorBand } from "./sponsor-strip";
 import {
   Sheet,
   SheetContent,
@@ -260,7 +261,6 @@ export function Footer() {
   const showNewsletterStrip = pathname !== "/brief" && pathname !== "/brief/";
   const legalDestination = appShellLegalRouteDestination("legal");
   const privacyDestination = appShellLegalRouteDestination("privacy");
-
   return (
     <footer className="mt-24 border-t border-border bg-surface">
       {showNewsletterStrip && (
@@ -270,6 +270,7 @@ export function Footer() {
           className="border-0 border-b border-border bg-background"
         />
       )}
+      <SponsorBand />
       <div className="mx-auto grid max-w-page gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-12">
         <div className={cn("sm:col-span-2", shellFooterBrandSpanClass())}>
           <div className="flex items-center gap-2">

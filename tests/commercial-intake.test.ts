@@ -505,7 +505,7 @@ describe("commercial intake contracts", () => {
 
     expect(advertise).toContain("submitListingLead");
     expect(advertise).toContain("Request a sponsorship");
-    expect(PACKAGE_NAME).toBe("30-day MCP sponsorship");
+    expect(PACKAGE_NAME).toBe("30-day sponsorship");
     expect(advertise).toContain("{PACKAGE_NAME}</h2>");
     expect(advertise).toContain("listingTitle: `${PACKAGE_NAME} interest`");
     expect(advertise).toContain('name="contactName"');

@@ -21,7 +21,7 @@ import {
   type BriefStoryItem,
   type BriefStoryPayload,
 } from "@/lib/brief-story-lib";
-import type { SponsorCreative } from "@/lib/mcp-sponsor-lib";
+import type { SponsorCreative } from "@/lib/sponsor-lib";
 
 export type BriefPayload = BriefStoryPayload & {
   title?: string;
@@ -196,7 +196,7 @@ export function briefPreheader(story: BriefStory, note = "", intro = ""): string
   return truncate(parts.join(" · "), 110);
 }
 
-/** One quiet, labelled block for the issue's sponsor; the link carries rel="sponsored". */
+/** One quiet, labelled block per sponsor of the issue; the link carries rel="sponsored". */
 export function sponsorHtml(sponsor: SponsorCreative): string {
   const href = escapeHtml(sponsor.href);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 0;border:1px solid ${RULE};border-radius:12px;background:${CARD};border-collapse:separate;">
@@ -300,7 +300,7 @@ export function buildBriefEmail(options: {
     : "";
 
   const leadBlock = story.lead ? leadHtml(story.lead, link) : "";
-  const sponsorBlock = story.sponsor ? sponsorHtml(story.sponsor) : "";
+  const sponsorBlock = story.sponsors.map(sponsorHtml).join("");
   const freshCards = story.fresh.slice(0, FRESH_CARDS);
   const freshRows = story.fresh.slice(FRESH_CARDS);
   const freshBlock = story.fresh.length
@@ -366,7 +366,7 @@ export function buildBriefEmail(options: {
           ${jobsBlock}
           ${emptyBlock}
           ${ctaBlock}
-          <p style="margin:26px 0 0;font-size:12px;line-height:1.6;color:${INK_SUBTLE};">Every entry links its source and discloses its safety and privacy notes on <a href="${escapeHtml(link("/"))}" style="color:${INK_MUTED};">heyclau.de</a>. Directory picks are editorial: no one pays to be included.${story.sponsor ? " The block marked Sponsored is a paid placement." : ""}${readOnline ? ` <a href="${escapeHtml(readOnline)}" style="color:${INK_MUTED};">Read this issue online</a>.` : ""}</p>
+          <p style="margin:26px 0 0;font-size:12px;line-height:1.6;color:${INK_SUBTLE};">Every entry links its source and discloses its safety and privacy notes on <a href="${escapeHtml(link("/"))}" style="color:${INK_MUTED};">heyclau.de</a>. Directory picks are editorial: no one pays to be included.${story.sponsors.length > 1 ? " Blocks marked Sponsored are paid placements." : story.sponsors.length ? " The block marked Sponsored is a paid placement." : ""}${readOnline ? ` <a href="${escapeHtml(readOnline)}" style="color:${INK_MUTED};">Read this issue online</a>.` : ""}</p>
           <p style="margin:8px 0 0;font-size:12px;color:${INK_SUBTLE};">Forwarded this? <a href="${escapeHtml(link("/brief"))}" style="color:${INK_MUTED};">Get the Weekly Brief free</a>, one email every Sunday.</p>
           ${unsubscribeUrl ? `<p style="margin:8px 0 0;font-size:12px;color:${INK_SUBTLE};">You get this because you subscribed at heyclau.de. One email a week. <a href="${unsubscribeUrl}" style="color:${INK_MUTED};">Unsubscribe</a></p>` : ""}
         </td></tr>
@@ -389,7 +389,7 @@ export function buildBriefEmail(options: {
   if (note) lines.push("", "From the editor:", note);
   if (approveUrl) lines.push("", `Approve & schedule: ${approveUrl}`);
   if (story.lead) lines.push("", "PICK OF THE WEEK", textItem(story.lead, ""));
-  if (story.sponsor) lines.push(...sponsorText(story.sponsor));
+  for (const sponsor of story.sponsors) lines.push(...sponsorText(sponsor));
   if (story.fresh.length) {
     lines.push("", "ALSO NEW THIS WEEK", ...story.fresh.map((item) => textItem(item, "• ")));
   }

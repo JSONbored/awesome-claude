@@ -1261,22 +1261,24 @@ export const apiRouteDefinitions = {
     id: "mcpSponsor.get",
     method: "GET",
     path: "/api/mcp-sponsor",
-    summary: "Get the current labeled MCP sponsor placement",
+    summary: "Get the current labeled sponsors",
     description:
-      "Returns one active paid placement and a server timestamp, or null when the slot is empty.",
+      "Returns the active paid placements and a server timestamp. The list is empty when no spot is taken.",
     tags: ["Commercial"],
     responseSchema: z.object({
       serverTime: z.number().int(),
-      sponsor: z
-        .object({
+      sponsors: z.array(
+        z.object({
           target: z.string(),
+          entries: z.array(z.string()),
           campaign: safeSlugSchema,
           name: z.string(),
           description: z.string(),
           href: z.string(),
+          logo: z.string().optional(),
           expiresAt: z.iso.datetime(),
-        })
-        .nullable(),
+        }),
+      ),
     }),
     rateLimit: {
       scope: "mcp-sponsor",

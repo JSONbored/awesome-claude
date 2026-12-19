@@ -1,15 +1,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Imported by a workflow step that runs before dependencies are installed:
+// keep this file free of package imports.
+
+/** The sponsor file holds null, one sponsor, or a list of sponsors. */
 export function readReadmeSponsor(contentRoot) {
   return JSON.parse(
     readFileSync(join(contentRoot, "data", "readme-sponsor.json"), "utf8"),
   );
 }
 
-export function hasReadmeSponsorExpired(sponsor, now = Date.now()) {
-  if (sponsor === null) return false;
+export function readmeSponsorList(sponsor) {
+  if (sponsor === null) return [];
+  return Array.isArray(sponsor) ? sponsor : [sponsor];
+}
 
+export function readmeSponsorExpired(sponsor, now = Date.now()) {
   const expiresAt = sponsor?.expiresAt;
   const expires = typeof expiresAt === "string" ? Date.parse(expiresAt) : NaN;
   const iso = Number.isFinite(expires) ? new Date(expires).toISOString() : "";
@@ -22,9 +29,19 @@ export function hasReadmeSponsorExpired(sponsor, now = Date.now()) {
   return now >= expires;
 }
 
+/** True when the published README still names a sponsor whose window has ended. */
 export function needsReadmeSponsorRemoval(sponsor, readme, now = Date.now()) {
-  return (
-    hasReadmeSponsorExpired(sponsor, now) &&
-    readme.split("\n").some((line) => line.startsWith("**Sponsored by ["))
+  const line = readme
+    .split("\n")
+    .find((text) => text.startsWith("**Sponsored by ["));
+  if (!line) return false;
+  const expired = readmeSponsorList(sponsor).filter((item) =>
+    readmeSponsorExpired(item, now),
+  );
+  // A single sponsor's line is removed whole, whatever name was published.
+  if (!Array.isArray(sponsor)) return expired.length > 0;
+  return expired.some(
+    (item) =>
+      typeof item.name === "string" && line.includes(`[${item.name.trim()}](`),
   );
 }

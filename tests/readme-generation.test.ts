@@ -9,11 +9,10 @@ import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
 import {
-  hasReadmeSponsorExpired,
   needsReadmeSponsorRemoval,
+  readmeSponsorExpired,
 } from "../scripts/lib/readme-sponsor.mjs";
 import { editorialPolicy } from "../packages/mcp/src/editorial-policy.js";
-import { placementContact } from "@/lib/placement-contact";
 import { repoRoot } from "./helpers/registry-fixtures";
 
 type ReadmeEntry = {
@@ -142,9 +141,11 @@ describe("generated README catalog", () => {
 
   it("publishes the shared editorial criteria above the catalog", () => {
     const intro = readme.split("## Content Catalog")[0];
-    const contact = placementContact("sponsorship");
-    expect(intro).toContain(`[${contact.address}](${contact.href})`);
-    expect(intro.match(/mailto:/gi)).toHaveLength(1);
+    // Contact goes through the site; the README prints no address to collect.
+    expect(intro).toContain(
+      "[Sponsor a placement](https://heyclau.de/advertise)",
+    );
+    expect(readme).not.toMatch(/mailto:|@heyclau\.de/i);
     for (const text of [
       editorialPolicy.standard,
       editorialPolicy.sponsorship,
@@ -252,6 +253,49 @@ describe("generated README catalog", () => {
       expect(expiredReadme).toContain(
         `https://heyclau.de/entry/mcp/${entry.slug})`,
       );
+
+      // Several sponsors: one links its own listing in any category, one has
+      // no listing and links its site, and an ended one is left out.
+      const skill = entries.find((item) => item.category === "skills")!;
+      fs.writeFileSync(
+        sponsorPath,
+        JSON.stringify([
+          { ...sponsor, entrySlug: undefined, entry: `skills:${skill.slug}` },
+          {
+            campaign: "other-launch",
+            name: "Other",
+            url: "https://example.com/product",
+            expiresAt: "2099-12-10T00:00:00Z",
+          },
+          {
+            campaign: "ended",
+            name: "Ended",
+            url: "https://example.com/ended",
+            expiresAt: "2001-12-10T00:00:00Z",
+          },
+        ]),
+      );
+      expect(generateReadme(fixture).slice(0, 1000)).toContain(
+        `**Sponsored by [Example](https://heyclau.de/entry/skills/${skill.slug}?utm_source=github&utm_medium=sponsorship&utm_campaign=example-launch) · [Other](https://example.com/product?utm_source=github&utm_medium=sponsorship&utm_campaign=other-launch)**`,
+      );
+
+      for (const refused of [
+        { url: "https://example.com/product?ref=partner" },
+        { url: "http://example.com/product" },
+        { entry: "skills:not-a-published-entry" },
+        {},
+      ]) {
+        fs.writeFileSync(
+          sponsorPath,
+          JSON.stringify({
+            campaign: "example-launch",
+            name: "Example",
+            expiresAt: "2099-12-10T00:00:00Z",
+            ...refused,
+          }),
+        );
+        expect(() => generateReadme(fixture)).toThrow(/README sponsor/);
+      }
     } finally {
       fs.rmSync(fixture, { recursive: true });
     }
@@ -270,8 +314,23 @@ describe("generated README catalog", () => {
     );
     expect(needsReadmeSponsorRemoval(null, published, end)).toBe(false);
     expect(() =>
-      hasReadmeSponsorExpired({ expiresAt: "2027-02-31T00:00:00Z" }, end),
+      readmeSponsorExpired({ expiresAt: "2027-02-31T00:00:00Z" }, end),
     ).toThrow("expiresAt");
+
+    // With several sponsors, only an ended one that is still published counts.
+    const running = { name: "Running", expiresAt: "2027-03-09T00:00:00Z" };
+    const ended = { name: "Example", ...sponsor };
+    expect(needsReadmeSponsorRemoval([running, ended], published, end)).toBe(
+      true,
+    );
+    expect(
+      needsReadmeSponsorRemoval(
+        [running, { ...ended, name: "Unpublished" }],
+        published,
+        end,
+      ),
+    ).toBe(false);
+    expect(needsReadmeSponsorRemoval([], published, end)).toBe(false);
   });
 
   it("keeps machine-readable distribution links visible near the top", () => {

@@ -351,6 +351,46 @@
     }
   }
 
+  /* A sponsor's wordmark: one supplied file, drawn in the page's ink in both
+     themes and held back a little until it is hovered. */
+  .sponsor-logo {
+    filter: brightness(0);
+    opacity: 0.78;
+    transition: opacity 150ms ease-out;
+  }
+  .dark .sponsor-logo {
+    filter: brightness(0) invert(1);
+  }
+  a:hover > .sponsor-logo,
+  .group:hover .sponsor-logo {
+    opacity: 1;
+  }
+
+  /* A sponsor's own listing in a card grid: a citron edge darkened enough to
+     read on paper, a faint wash from the top, and a plain label. */
+  .sponsored-card {
+    border-color: color-mix(in oklab, var(--accent) 72%, var(--ink) 28%);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent) 16%, transparent),
+      transparent 60%
+    );
+  }
+  .sponsored-tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 72%, var(--ink) 28%);
+    background: color-mix(in oklab, var(--accent) 30%, var(--surface));
+    padding: 0.125rem 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
   /* Entry mark without an icon: the category glyph on a soft tile in the
      category's hue. The hue comes from --mark-hue on the element. */
   .entry-mark-tint {
