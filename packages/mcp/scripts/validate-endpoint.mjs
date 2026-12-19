@@ -82,6 +82,19 @@ function assertSafetyMetadataShape(payload, label) {
   );
 }
 
+// List answers are short cards: each says whether the entry has safety and
+// privacy notes; the notes themselves are in entry.detail and entry.trust.
+function assertCardSafetyFlags(payload, label) {
+  assert(
+    typeof payload?.hasSafetyNotes === "boolean",
+    `${label} did not expose hasSafetyNotes as a boolean.`,
+  );
+  assert(
+    typeof payload?.hasPrivacyNotes === "boolean",
+    `${label} did not expose hasPrivacyNotes as a boolean.`,
+  );
+}
+
 async function validateHttpGuards(endpointUrl) {
   const options = await fetch(endpointUrl, { method: "OPTIONS" });
   assert(options.status === 204, `OPTIONS returned ${options.status}`);
@@ -214,10 +227,7 @@ async function validateMcpTools(endpointUrl, options = {}) {
       "registry.search did not return entries.",
     );
     if (options.requireSafetyMetadata) {
-      assertSafetyMetadataShape(
-        search.entries[0],
-        "registry.search first entry",
-      );
+      assertCardSafetyFlags(search.entries[0], "registry.search first entry");
     }
 
     if (toolNames.includes("registry.info")) {

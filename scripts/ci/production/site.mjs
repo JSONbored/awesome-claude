@@ -533,9 +533,7 @@ try {
   const pick = (result.structuredContent ?? JSON.parse(result.content[0].text))
     .recommendations[0];
   assert.equal(pick.slug, "playwright-mcp-server");
-  assert(
-    pick.safetyNotes.length && pick.privacyNotes.length && pick.workflow.check,
-  );
+  assert(pick.hasSafetyNotes && pick.hasPrivacyNotes && pick.workflow.check);
   assert.equal(
     pick.workflow.comparisonUrl,
     site + "/compare/browser-automation-mcp-servers",

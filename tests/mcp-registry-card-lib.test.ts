@@ -115,6 +115,28 @@ describe("toEntryCard", () => {
     );
   });
 
+  it("takes installable from the client-specific install block first", () => {
+    // toEntrySummary sets the entry's own flag; toolboxInstall says whether
+    // the requested client has a setup.
+    expect(
+      toEntryCard({ installable: true, install: { installable: false } })
+        .installable,
+    ).toBe(false);
+    expect(toEntryCard({ installable: true }).installable).toBe(true);
+    expect(toEntryCard({})).not.toHaveProperty("installable");
+  });
+
+  it("keeps a guided task's workflow", () => {
+    const workflow = {
+      comparisonUrl: "https://heyclau.de/compare/x",
+      tryFirst: "Use the built-in option.",
+      fit: "why",
+      check: "Run it once.",
+    };
+    expect(toEntryCard({ workflow }).workflow).toEqual(workflow);
+    expect(toEntryCard({ workflow: "no" })).not.toHaveProperty("workflow");
+  });
+
   it("carries a recommendation's fit, a relation and an update", () => {
     expect(
       toEntryCard({

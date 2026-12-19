@@ -17,6 +17,20 @@ export function assertSafetyMetadataShape(payload, label) {
   }
 }
 
+/**
+ * Assert that a list answer's card says whether the entry has safety and
+ * privacy notes. Cards carry the two flags; the notes themselves are in
+ * entry.detail and entry.trust.
+ */
+export function assertCardSafetyFlags(payload, label) {
+  if (typeof payload?.hasSafetyNotes !== "boolean") {
+    throw new Error(`${label} did not expose hasSafetyNotes as a boolean.`);
+  }
+  if (typeof payload?.hasPrivacyNotes !== "boolean") {
+    throw new Error(`${label} did not expose hasPrivacyNotes as a boolean.`);
+  }
+}
+
 /** Parse a JSON blob; when it is an array, return its first element. */
 export function parseJsonOutput(output) {
   const parsed = JSON.parse(output);

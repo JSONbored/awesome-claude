@@ -70,10 +70,12 @@ export function toEntryCard(entry) {
     card.packageTrust = downloadTrust;
   if (trust.package?.packageVerified) card.packageVerified = true;
   if (entry?.claimStatus === "verified") card.claimed = true;
-  if (typeof entry?.installable === "boolean")
-    card.installable = entry.installable;
-  else if (typeof entry?.install?.installable === "boolean")
+  // A recommendation's install block answers for the requested client; the
+  // entry's own flag does not know the client.
+  if (typeof entry?.install?.installable === "boolean")
     card.installable = entry.install.installable;
+  else if (typeof entry?.installable === "boolean")
+    card.installable = entry.installable;
   // Why this result: search ranking, task fit, or the relation to the target.
   const score = entry?.relatedScore ?? entry?.searchScore ?? entry?.score;
   if (typeof score === "number" && score > 0) card.score = score;
@@ -89,6 +91,9 @@ export function toEntryCard(entry) {
     ).slice(0, CARD_REASON_LIMIT),
   );
   put(card, "caveats", list(entry?.caveats));
+  // A guided task's built-in option, comparison link and result check.
+  if (entry?.workflow && typeof entry.workflow === "object")
+    card.workflow = entry.workflow;
   return card;
 }
 
