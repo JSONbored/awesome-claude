@@ -1,7 +1,12 @@
 import * as React from "react";
 import { CopyButton } from "@/components/copy-button";
 import { IntegrationMark, platformMark } from "@/components/integration-marks";
-import { CODEX_MCP_COMMAND, CURSOR_MCP_DOCS_URL, PUBLIC_MCP_URL } from "@/data/integrations";
+import {
+  CODEX_MCP_COMMAND,
+  CURSOR_MCP_DOCS_URL,
+  MCP_CONNECT_SNIPPETS,
+  PUBLIC_MCP_URL,
+} from "@/data/integrations";
 import { cn } from "@/lib/utils";
 import {
   dropInSetupCopyAnalyticsData,
@@ -21,6 +26,10 @@ interface ClientSetup {
   docUrl?: string;
   /** Short one-line description above the snippet. */
   description: string;
+}
+
+function connectSnippet(id: string): string {
+  return MCP_CONNECT_SNIPPETS.find((item) => item.id === id)?.snippet ?? PUBLIC_MCP_URL;
 }
 
 const SETUPS: ClientSetup[] = [
@@ -43,8 +52,8 @@ const SETUPS: ClientSetup[] = [
     id: "claude-code",
     label: "Claude Code",
     surface: "mcp-host",
-    description: "Register the MCP server via the Claude Code CLI.",
-    snippet: `claude mcp add heyclaude -- npx -y @heyclaude/mcp`,
+    description: "Register the remote HeyClaude server with the Claude Code CLI.",
+    snippet: connectSnippet("claude-code"),
     verify: "claude mcp list",
   },
   {
@@ -52,14 +61,7 @@ const SETUPS: ClientSetup[] = [
     label: "Cursor",
     surface: "mcp-host",
     description: "Drop into ~/.cursor/mcp.json or your workspace .cursor/ folder.",
-    snippet: `{
-  "mcpServers": {
-    "heyclaude": {
-      "command": "npx",
-      "args": ["-y", "@heyclaude/mcp"]
-    }
-  }
-}`,
+    snippet: connectSnippet("cursor"),
     docUrl: CURSOR_MCP_DOCS_URL,
   },
   {
@@ -67,14 +69,15 @@ const SETUPS: ClientSetup[] = [
     label: "Windsurf",
     surface: "mcp-host",
     description: "Add to ~/.codeium/windsurf/mcp_config.json.",
-    snippet: `{
-  "mcpServers": {
-    "heyclaude": {
-      "command": "npx",
-      "args": ["-y", "@heyclaude/mcp"]
-    }
-  }
-}`,
+    snippet: connectSnippet("windsurf"),
+  },
+  {
+    id: "vscode",
+    label: "VS Code",
+    surface: "mcp-host",
+    description: "Save as .vscode/mcp.json in your workspace.",
+    snippet: connectSnippet("vscode"),
+    docUrl: "https://code.visualstudio.com/docs/copilot/customization/mcp-servers",
   },
   {
     id: "codex",

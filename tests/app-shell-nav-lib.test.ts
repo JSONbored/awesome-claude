@@ -24,6 +24,7 @@ describe("app-shell-nav-lib", () => {
       "/browse",
       "/best",
       "/ecosystem",
+      "/integrations/mcp-server",
       "/jobs",
       "/brief",
       "/sponsor",

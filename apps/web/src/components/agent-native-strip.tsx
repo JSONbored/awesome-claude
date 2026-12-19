@@ -29,9 +29,9 @@ const CARDS: Card[] = [
     destination: "integrations-mcp",
     Icon: Terminal,
     eyebrow: "MCP endpoint",
-    title: "Use HeyClaude inside Claude Code",
+    title: "Use HeyClaude inside your AI client",
     body: "Read-only remote MCP server. Search, plan workflows, inspect trust without leaving the agent.",
-    snippet: "npx -y @heyclaude/mcp",
+    snippet: "claude mcp add --transport http heyclaude https://heyclau.de/api/mcp",
     ctaLabel: "MCP setup",
   },
   {

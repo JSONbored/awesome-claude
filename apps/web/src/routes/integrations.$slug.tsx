@@ -10,6 +10,11 @@ import { IntegrationMarkTile } from "@/components/integration-marks";
 import { IntegrationCard } from "@/components/integration-card";
 import { LiveVersionBadge } from "@/components/live-version-badge";
 import { CopyButton } from "@/components/copy-button";
+import {
+  cursorMcpInstallLink,
+  MCP_TOOL_FAMILIES,
+  vscodeMcpInstallLink,
+} from "@/lib/mcp-connect-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
@@ -171,7 +176,8 @@ function IntegrationDetail() {
 
       <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
-          {integration.slug === "mcp-server" && <ClaudeConnector />}
+          {integration.slug === "mcp-server" && <McpConnect />}
+          {integration.slug === "mcp-server" && <McpTools />}
           <Block title="What it gives you">
             <ul className="space-y-2 text-sm text-ink-muted">
               {integration.bullets.map((b: string) => (
@@ -184,7 +190,7 @@ function IntegrationDetail() {
           </Block>
 
           {integration.install && integration.install.length > 0 && (
-            <Block title="Install">
+            <Block title={integration.slug === "mcp-server" ? "Set up by hand" : "Install"}>
               <div className="space-y-3">
                 {integration.install.map(
                   (i: { client: string; snippet: string }, installIndex: number) => (
@@ -257,28 +263,42 @@ function IntegrationDetail() {
   );
 }
 
-function ClaudeConnector() {
+const CONNECT_BUTTON =
+  "inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 font-medium text-ink hover:bg-surface-2";
+
+function McpConnect() {
   return (
-    <Block title="Use HeyClaude in Claude">
+    <Block title="Connect in one click">
       <div className="space-y-3 text-sm leading-relaxed text-ink-muted">
         <p>
-          Review the server address in Claude, then add HeyClaude as a custom connector. You can use
-          the public directory without a HeyClaude account or API key.
+          HeyClaude runs as a remote server at{" "}
+          <code className="break-all text-ink">{PUBLIC_MCP_URL}</code>. It is read-only and needs no
+          HeyClaude account or API key.
         </p>
-        <a
-          href={CLAUDE_CONNECTOR_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-2 font-medium text-background hover:bg-ink/90"
-        >
-          Add to Claude <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={CLAUDE_CONNECTOR_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-2 font-medium text-background hover:bg-ink/90"
+          >
+            Add to Claude <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </a>
+          <a href={cursorMcpInstallLink(PUBLIC_MCP_URL)} className={CONNECT_BUTTON}>
+            Add to Cursor
+          </a>
+          <a href={vscodeMcpInstallLink(PUBLIC_MCP_URL)} className={CONNECT_BUTTON}>
+            Add to VS Code
+          </a>
+        </div>
         <p>
-          If the dialog doesn’t open, choose <strong>Add custom connector</strong> in Claude’s
-          connector settings and paste <code className="break-all">{PUBLIC_MCP_URL}</code>. If the
-          option is missing, your organization may need to enable it.
+          Each button opens that app and asks you to confirm the server. In Claude, if the dialog
+          doesn’t open, choose <strong>Add custom connector</strong> in the connector settings and
+          paste the address above. If the option is missing, your organization may need to enable
+          it. For Claude Code, Codex and other clients, use the commands under{" "}
+          <strong>Set up by hand</strong>.
         </p>
-        <p className="font-medium text-ink">Try asking in a chat with HeyClaude enabled</p>
+        <p className="font-medium text-ink">Then try asking</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>Find Car Listing Check MCP and show me its source.</li>
           <li>Compare the safety and privacy notes for Car Listing Check MCP and SI Resets MCP.</li>
@@ -291,6 +311,28 @@ function ClaudeConnector() {
             How HeyClaude handles tool inputs
           </Link>
         </p>
+      </div>
+    </Block>
+  );
+}
+
+function McpTools() {
+  return (
+    <Block title="Nine tools">
+      <div className="grid gap-5 sm:grid-cols-2">
+        {MCP_TOOL_FAMILIES.map((family) => (
+          <div key={family.id}>
+            <div className="eyebrow">{family.label}</div>
+            <ul className="mt-2 space-y-2 text-sm text-ink-muted">
+              {family.tools.map((tool) => (
+                <li key={tool.name}>
+                  <code className="font-mono text-xs text-ink">{tool.name}</code>
+                  <span className="block">{tool.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </Block>
   );
