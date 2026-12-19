@@ -11,6 +11,7 @@ import {
   type AgentNativeStripCardId,
   type AgentNativeStripDestination,
 } from "@/lib/agent-native-strip-cta-events";
+import { cn } from "@/lib/utils";
 
 type Card = {
   id: AgentNativeStripCardId;
@@ -56,11 +57,11 @@ const CARDS: Card[] = [
   },
 ];
 
-export function AgentNativeStrip() {
+export function AgentNativeStrip({ className }: { className?: string }) {
   const ecosystemDestination = agentNativeStripEgressDestination("ecosystem");
 
   return (
-    <section className="mx-auto max-w-page px-4 py-12 sm:px-6">
+    <section className={cn("mx-auto w-full max-w-page px-4 py-12 max-sm:py-6 sm:px-6", className)}>
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="eyebrow">Agent-native</div>

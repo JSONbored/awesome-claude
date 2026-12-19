@@ -253,7 +253,8 @@ function Home() {
   }, [recentsKey]);
 
   return (
-    <div>
+    // Phones order the sections so listings come before the stats and the explainer.
+    <div className="max-sm:flex max-sm:flex-col">
       {/* Hero */}
       <section className="relative border-b border-border">
         <div className="grid-bg absolute inset-0 opacity-40" aria-hidden />
@@ -450,11 +451,11 @@ function Home() {
         </div>
       </section>
 
-      <SponsorLine bleed className="mx-auto max-w-page px-4 py-4 sm:px-6" />
+      <SponsorLine bleed className="mx-auto w-full max-w-page px-4 py-4 sm:px-6" />
 
       {/* Trust strip — moved up under hero */}
-      <section className="mx-auto max-w-page px-4 py-8 sm:px-6">
-        <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
+      <section className="mx-auto w-full max-w-page px-4 py-8 max-sm:order-5 max-sm:py-4 sm:px-6">
+        <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
           {(
             [
               {
@@ -477,6 +478,7 @@ function Home() {
                 value: SAFETY_NOTES_COUNT,
                 hint: "what it can touch",
                 statId: "safety-notes" as const,
+                wideOnly: true,
               },
               {
                 icon: Sparkles,
@@ -484,6 +486,7 @@ function Home() {
                 value: PRIVACY_NOTES_COUNT,
                 hint: "what it sends where",
                 statId: "privacy-notes" as const,
+                wideOnly: true,
               },
               {
                 icon: Package,
@@ -505,6 +508,7 @@ function Home() {
                 to={destination?.to}
                 search={destination?.search}
                 statId={stat.statId}
+                wideOnly={"wideOnly" in stat}
               />
             );
           })}
@@ -512,17 +516,19 @@ function Home() {
       </section>
 
       {/* How it works */}
-      <HowItWorks />
+      <HowItWorks className="max-sm:order-6" />
 
       {/* Category shortcuts — Claude-native primary */}
-      <section className="mx-auto max-w-page px-4 py-6 sm:px-6">
-        <RailHeader
-          eyebrow="Categories"
-          title="Browse by surface"
-          ctaLabel="All categories"
-          railId="categories"
-        />
-        <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border stagger-children sm:grid-cols-3 lg:grid-cols-5">
+      <section className="mx-auto w-full max-w-page px-4 py-6 max-sm:order-1 max-sm:pb-1 max-sm:pt-5 sm:px-6">
+        <div className="max-sm:hidden">
+          <RailHeader
+            eyebrow="Categories"
+            title="Browse by surface"
+            ctaLabel="All categories"
+            railId="categories"
+          />
+        </div>
+        <div className="stagger-children max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden max-sm:-mx-4 max-sm:flex max-sm:gap-2 max-sm:overflow-x-auto max-sm:px-4 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-px sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-border lg:grid-cols-5">
           {CATEGORIES.map((c) => {
             const count = categoryCounts[c.id] ?? 0;
             const Icon = CATEGORY_ICONS[c.id] ?? Sparkles;
@@ -539,17 +545,19 @@ function Home() {
                     homeCategorySelectAnalyticsData(c.id, count),
                   )
                 }
-                className="group hover-lift relative flex flex-col gap-1 bg-surface p-4 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
+                className="group hover-lift relative flex bg-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 max-sm:shrink-0 max-sm:flex-row-reverse max-sm:items-center max-sm:gap-1.5 max-sm:rounded-full max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2 sm:flex-col sm:gap-1 sm:p-4"
               >
                 <div className="flex items-center justify-between">
-                  <Icon className="h-3.5 w-3.5 text-ink-muted transition-colors duration-200 ease-out group-hover:text-ink-hover" />
+                  <Icon className="h-3.5 w-3.5 text-ink-muted transition-colors duration-200 ease-out group-hover:text-ink-hover max-sm:hidden" />
                   <span className="font-mono text-xs text-ink-subtle tabular-nums">{count}</span>
                 </div>
-                <div className="mt-3 font-display text-sm font-semibold text-ink">{c.label}</div>
-                <div className="line-clamp-2 text-xs text-ink-muted">{c.blurb}</div>
+                <div className="whitespace-nowrap font-display text-sm font-semibold text-ink sm:mt-3">
+                  {c.label}
+                </div>
+                <div className="line-clamp-2 text-xs text-ink-muted max-sm:hidden">{c.blurb}</div>
                 <span
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-px origin-bottom scale-y-0 bg-accent transition-transform duration-200 group-hover:scale-y-100"
+                  className="absolute inset-y-0 left-0 w-px origin-bottom scale-y-0 bg-accent transition-transform duration-200 group-hover:scale-y-100 max-sm:hidden"
                 />
               </Link>
             );
@@ -559,7 +567,7 @@ function Home() {
 
       {recentsKey && <div ref={recentRail} aria-hidden />}
       {recentEntries.length > 0 && (
-        <section className="mx-auto max-w-page px-4 py-6 sm:px-6">
+        <section className="mx-auto w-full max-w-page px-4 py-6 max-sm:order-2 sm:px-6">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <div className="eyebrow">Recently viewed</div>
             {(() => {
@@ -596,14 +604,9 @@ function Home() {
       )}
 
       {/* Popular */}
-      <section className="mx-auto max-w-page px-4 py-6 sm:px-6">
-        <RailHeader
-          eyebrow="Source-backed"
-          title="Recommended workflows"
-          icon={Flame}
-          railId="popular"
-        />
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+      <section className="mx-auto w-full max-w-page px-4 py-6 max-sm:order-3 sm:px-6">
+        <RailHeader eyebrow="Source-backed" title="Top listings" icon={Flame} railId="popular" />
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs max-sm:hidden">
           <span className="eyebrow mr-1">Suggested searches</span>
           {POPULAR_SEARCHES.map((q, queryIndex) => {
             const destination = homeBrowseSearchDestination(q);
@@ -626,7 +629,7 @@ function Home() {
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4 stagger-children sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 stagger-children max-sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {popular.map((e) => (
             <ResourceCard
               key={`${e.category}/${e.slug}`}
@@ -640,7 +643,7 @@ function Home() {
       </section>
 
       {/* Compare-ready rail (was: source-backed dup) */}
-      <section className="mx-auto max-w-page px-4 py-12 sm:px-6">
+      <section className="mx-auto w-full max-w-page px-4 py-12 max-sm:order-7 max-sm:py-6 sm:px-6">
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
             <div className="flex items-start gap-2">
@@ -708,10 +711,10 @@ function Home() {
       </section>
 
       {/* Agent-native */}
-      <AgentNativeStrip />
+      <AgentNativeStrip className="max-sm:order-8" />
 
       {/* Two-up: new + pulse */}
-      <section className="mx-auto grid max-w-page gap-8 px-4 py-6 sm:px-6 lg:grid-cols-3">
+      <section className="mx-auto grid w-full max-w-page gap-8 px-4 py-6 max-sm:order-4 sm:px-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RailHeader
             eyebrow="From the community"
@@ -720,7 +723,7 @@ function Home() {
             ctaLabel="Browse all"
             railId="newest"
           />
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 max-sm:gap-2.5 sm:grid-cols-2">
             {newest.map((e) => (
               <ResourceCard
                 key={`${e.category}/${e.slug}`}
@@ -765,7 +768,7 @@ function Home() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-page px-4 py-16 sm:px-6">
+      <section className="mx-auto w-full max-w-page px-4 py-16 max-sm:order-9 max-sm:py-8 sm:px-6">
         <div className="relative overflow-hidden rounded-xl border border-border bg-ink p-8 text-background">
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-accent/60" />
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -867,7 +870,7 @@ function RailHeader({
               homeRailCtaAnalyticsData(railId, destination.to),
             );
           }}
-          className="text-sm text-ink-muted hover:text-ink"
+          className="shrink-0 whitespace-nowrap text-sm text-ink-muted hover:text-ink"
         >
           {ctaLabel} →
         </Link>
@@ -884,6 +887,7 @@ function TrustStat({
   to,
   search,
   statId,
+  wideOnly = false,
 }: {
   icon: React.ElementType;
   label: string;
@@ -892,27 +896,31 @@ function TrustStat({
   to?: string;
   search?: Record<string, string>;
   statId?: HomeTrustStatId;
+  /** Left out of the three-figure strip a phone shows. */
+  wideOnly?: boolean;
 }) {
   const inner = (
     <>
-      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-surface-2">
+      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-surface-2 max-sm:hidden">
         <Icon className="h-4 w-4 text-ink" />
       </div>
       <div className="min-w-0">
-        <div className="font-display text-2xl font-semibold tabular-nums leading-none text-ink">
+        <div className="font-display text-2xl font-semibold tabular-nums leading-none text-ink max-sm:text-lg">
           <CountUp value={value} />
         </div>
         <div className="mt-1 text-xs text-ink-muted">{label}</div>
         {hint && (
-          <div className="text-[10px] font-mono uppercase tracking-wider text-ink-subtle">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-ink-subtle max-sm:hidden">
             {hint}
           </div>
         )}
       </div>
     </>
   );
-  const cls =
-    "flex items-center gap-3 bg-surface p-5 transition-colors duration-200 ease-out hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60";
+  const cls = cn(
+    "flex items-center gap-3 bg-surface p-5 transition-colors duration-200 ease-out hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 max-sm:justify-center max-sm:px-2 max-sm:py-3 max-sm:text-center",
+    wideOnly && "max-sm:hidden",
+  );
   if (to) {
     return (
       <Link
