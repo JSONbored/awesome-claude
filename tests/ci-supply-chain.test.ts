@@ -166,6 +166,33 @@ describe("CI supply chain", () => {
   });
 });
 
+describe("site database migrations", () => {
+  const file = ".github/workflows/site-db-migrations.yml";
+  const doc = parseDocument(read(file)).toJS() as {
+    on: Record<string, unknown>;
+    jobs: Record<string, { if?: string; steps: (Step & { if?: string })[] }>;
+  };
+
+  it("runs only when a maintainer dispatches it from main", () => {
+    expect(Object.keys(doc.on)).toEqual(["workflow_dispatch"]);
+    for (const job of Object.values(doc.jobs))
+      expect(job.if).toBe("github.ref == 'refs/heads/main'");
+  });
+
+  it("applies only the pending migrations the run names", () => {
+    const steps = Object.values(doc.jobs).flatMap((job) => job.steps);
+    const applying = steps.filter((step) =>
+      /migrations apply/.test(step.run ?? ""),
+    );
+    expect(applying).toHaveLength(1);
+    expect(applying[0].if).toBe("${{ inputs.apply != '' }}");
+    const run = applying[0].run ?? "";
+    expect(run).toContain('"$pending" != "$wanted"');
+    expect(run.indexOf("exit 1")).toBeLessThan(run.indexOf("migrations apply"));
+    expect(run).not.toContain("--force");
+  });
+});
+
 describe("CI supply chain rules refuse what they guard", () => {
   it("catches the installer pipe it replaced, and its variants", () => {
     expect(

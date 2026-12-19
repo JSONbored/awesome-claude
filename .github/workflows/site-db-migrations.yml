@@ -1,0 +1,67 @@
+name: site-db-migrations
+
+# Lists the migrations under apps/web/migrations that the site's D1 database has not recorded, and applies them when
+# the run names them. Manual only and main only: a schema change reaches production when a maintainer dispatches
+# this, never as a side effect of a merge. It applies only when `apply` equals the pending list exactly, so a
+# migration merged since the listing, or a journal that lost entries, stops the run instead of running SQL nobody
+# read. Uses the repository's CLOUDFLARE_API_TOKEN (Account > D1 > Edit), as the scheduled jobs do.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Pending migration file names to apply, comma separated, as the listing prints them. Empty: list only."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-db-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrations:
+    name: site database migrations
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: List pending migrations
+        shell: bash
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
+        run: pnpm exec wrangler d1 migrations list SITE_DB --remote | tee "$RUNNER_TEMP/pending.txt"
+      - name: Apply the named migrations
+        if: ${{ inputs.apply != '' }}
+        shell: bash
+        working-directory: apps/web
+        env:
+          APPLY: ${{ inputs.apply }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 918f0f0e2eb26709d1cf4fb76085c8fb
+        run: |
+          names() { tr ', ' '\n\n' | grep -oE '^[0-9]{4}_[A-Za-z0-9_-]+\.sql$' | sort -u | paste -sd, -; }
+          pending="$(grep -oE '[0-9]{4}_[A-Za-z0-9_-]+\.sql' "$RUNNER_TEMP/pending.txt" | names || true)"
+          wanted="$(names <<<"$APPLY" || true)"
+          if [[ -z "$wanted" || "$pending" != "$wanted" ]]; then
+            echo "::error::Pending: '${pending}'. This run named: '${wanted}'. Nothing was applied."
+            exit 1
+          fi
+          pnpm exec wrangler d1 migrations apply SITE_DB --remote
+          pnpm exec wrangler d1 migrations list SITE_DB --remote

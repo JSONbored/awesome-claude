@@ -80,6 +80,10 @@ placements, intents, community signals, and source repository signals.
 pnpm --filter web db:migrate:remote
 ```
 
+Without a local Cloudflare login, dispatch the `site-db-migrations` workflow
+from `main`. It lists the pending migrations; run it again with `apply` set to
+those file names to apply them.
+
 Local migration:
 
 ```bash
