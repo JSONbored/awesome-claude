@@ -64,6 +64,9 @@ strict request validation, a 64 KiB body limit, and a dedicated Cloudflare
   guidance.
 - `install.adapter` - fetch generated adapter content, currently Cursor
   rule adapters for skill packages.
+- `install.plan` - return the exact files one entry needs for one client
+  (Claude Code, Codex, Cursor, Windsurf or Gemini CLI), the secrets to supply
+  and whether the client must be restarted. It writes nothing.
 - `registry.feeds` - discover public JSON, RSS, Atom, and platform
   feeds.
 - `submission.schema` - fetch category submission fields for PR-first

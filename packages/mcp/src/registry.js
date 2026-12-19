@@ -31,6 +31,7 @@ export {
   getEntryDetail,
   getInstallGuidance,
   getPlatformAdapter,
+  getEntryInstallPlan,
   getRecentUpdates,
   getRegistryStats,
   getRelatedEntries,

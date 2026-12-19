@@ -128,6 +128,14 @@ export function getPlatformAdapter(
   options?: RegistryArtifactLoaders,
 ): Promise<RegistryToolResult>;
 
+export function getEntryInstallPlan(
+  args?: Record<string, unknown>,
+  options?: RegistryArtifactLoaders & {
+    publicApiBaseUrl?: string;
+    fetchPublicApi?: (apiPath: string) => Promise<unknown>;
+  },
+): Promise<RegistryToolResult>;
+
 export function listDistributionFeeds(
   args?: Record<string, unknown>,
   options?: RegistryArtifactLoaders,
@@ -236,6 +244,7 @@ export {
   CompatibilityInputSchema,
   InstallGuidanceInputSchema,
   PlatformAdapterInputSchema,
+  EntryInstallPlanInputSchema,
   ListDistributionFeedsInputSchema,
   SubmissionFieldsSchema,
   GetSubmissionSchemaInputSchema,

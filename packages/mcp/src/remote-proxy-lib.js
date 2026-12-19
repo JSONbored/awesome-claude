@@ -24,6 +24,7 @@ import {
 
 import { normalizeEndpointUrl, normalizeTimeoutMs } from "./endpoint-url.js";
 import { packageVersion } from "./package-metadata.js";
+import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
   LOCAL_DRAFT_TOOL_NAMES,
   MCP_PUBLIC_POLICY,
@@ -203,13 +204,10 @@ export async function createRemoteMcpProxyServerFromClient(
     ...(remoteCapabilities.prompts ? { prompts: {} } : {}),
   };
 
-  const server = new Server(
-    {
-      name: "heyclaude-registry",
-      version: packageVersion,
-    },
-    { capabilities },
-  );
+  const server = new Server(SERVER_INFO, {
+    capabilities,
+    instructions: SERVER_INSTRUCTIONS,
+  });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: toolDefinitions,

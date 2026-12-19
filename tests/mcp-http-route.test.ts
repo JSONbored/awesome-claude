@@ -98,6 +98,7 @@ describe("HeyClaude remote MCP route", () => {
       "install.compatibility",
       "install.guidance",
       "install.adapter",
+      "install.plan",
       "registry.feeds",
       "submission.schema",
       "submission.validate",

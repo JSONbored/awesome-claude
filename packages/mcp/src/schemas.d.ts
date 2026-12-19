@@ -15,6 +15,7 @@ export const ClientSetupInputSchema: z.ZodType;
 export const CompatibilityInputSchema: z.ZodType;
 export const InstallGuidanceInputSchema: z.ZodType;
 export const PlatformAdapterInputSchema: z.ZodType;
+export const EntryInstallPlanInputSchema: z.ZodType;
 export const ListDistributionFeedsInputSchema: z.ZodType;
 export const SubmissionFieldsSchema: z.ZodType;
 export const GetSubmissionSchemaInputSchema: z.ZodType;

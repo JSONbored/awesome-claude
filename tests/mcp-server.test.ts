@@ -120,6 +120,7 @@ function validToolArguments(name: string) {
       platform: "claude",
     },
     "install.adapter": { slug: skill.slug, platform: "cursor-rules" },
+    "install.plan": { category: skill.category, slug: skill.slug },
     "registry.feeds": {},
     "submission.schema": { category: "mcp" },
     "submission.validate": { fields: validMcpSubmissionFields },
@@ -396,7 +397,26 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("serves every public tool with structured output through the MCP SDK", async () => {
-    await withMcpClient(async (client) => {
+    // install.plan reads the site's install endpoint; answer it in-process.
+    const fetchPublicApi = async (apiPath: string) => {
+      const match = apiPath.match(
+        /^\/api\/registry\/entries\/([^/]+)\/([^/]+)\/install\?client=(.+)$/,
+      );
+      if (!match) throw new Error(`Unexpected public API path ${apiPath}`);
+      return {
+        schemaVersion: 1,
+        entry: `${match[1]}/${match[2]}`,
+        title: "Fixture",
+        client: match[3],
+        url: `https://heyclau.de/entry/${match[1]}/${match[2]}`,
+        supported: false,
+        reason: "Entries in skills install several files.",
+        steps: [],
+        notes: [],
+      };
+    };
+    const server = createHeyClaudeMcpServer({ dataDir, fetchPublicApi });
+    await withMcpClientForServer(server, async (client) => {
       const tools = await client.listTools();
       expect(tools.tools.map((tool) => tool.name)).toEqual(
         READ_ONLY_TOOL_NAMES,
