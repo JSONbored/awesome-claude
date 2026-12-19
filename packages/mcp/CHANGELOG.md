@@ -1,5 +1,25 @@
 # @heyclaude/mcp Changelog
 
+## [0.20.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.19.0...mcp-v0.20.0) (2026-12-19)
+
+
+### Features
+
+* **mcp:** add server instructions and an install.plan tool ([#6302](https://github.com/JSONbored/awesome-claude/issues/6302)) ([a5a1b27](https://github.com/JSONbored/awesome-claude/commit/a5a1b27d14862e4486b139364e830791b8185d83))
+
+
+### Bug Fixes
+
+* **mcp:** keep an installed bridge working when the server renames a tool ([#6319](https://github.com/JSONbored/awesome-claude/issues/6319)) ([e76bd18](https://github.com/JSONbored/awesome-claude/commit/e76bd18c49fd51439638575cb561c03bab61a0b2))
+* **mcp:** keep client-neutral entries in filters and fix trust, redirects and install plans ([#6300](https://github.com/JSONbored/awesome-claude/issues/6300)) ([61da4c2](https://github.com/JSONbored/awesome-claude/commit/61da4c29fcbb95ce5eb4fe45c5756bc32c1c2771))
+* **mcp:** show stars, date added and installable on search and list cards ([#6314](https://github.com/JSONbored/awesome-claude/issues/6314)) ([4b8f0f8](https://github.com/JSONbored/awesome-claude/commit/4b8f0f8079862950160d87efe0df30fa5d0ef71b))
+
+
+### Performance
+
+* **mcp:** return short cards from the list tools ([#6312](https://github.com/JSONbored/awesome-claude/issues/6312)) ([157e1a4](https://github.com/JSONbored/awesome-claude/commit/157e1a48f2e5d39d71230120c9db7439a7aa3f14))
+* **mcp:** send tool and resource text as compact JSON ([#6309](https://github.com/JSONbored/awesome-claude/issues/6309)) ([a25ae22](https://github.com/JSONbored/awesome-claude/commit/a25ae225e46ba771e924413dda39b18dfe218bf3))
+
 ## [0.19.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.18.0...mcp-v0.19.0) (2026-12-17)
 
 
