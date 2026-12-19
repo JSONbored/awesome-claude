@@ -1,0 +1,86 @@
+---
+title: rytify MCP Server for Claude
+slug: rytify-mcp-server
+category: mcp
+description: >-
+  Free remote MCP server (no key) that returns checkable facts with source,
+  date and trust level: companies (legal name, LEI, headquarters, register
+  identifiers), universities, species, human genes, airports and official codes.
+cardDescription: Look up verified facts with source, date and trust level instead of answering from memory.
+seoTitle: rytify MCP Server for Claude
+seoDescription: >-
+  Use the rytify MCP server with Claude Code, Claude Desktop, Cursor and other
+  MCP clients to look up company identifiers (LEI, SEC CIK, national register
+  numbers), universities, species and official codes, each with source and date.
+author: rytify
+authorProfileUrl: "https://rytify.com/"
+submittedBy: TropicViceMusic
+submittedByUrl: "https://github.com/TropicViceMusic"
+dateAdded: "2026-12-19"
+websiteUrl: "https://rytify.com/"
+documentationUrl: "https://rytify.com/agents"
+repoUrl: "https://github.com/RYTIFY-ai/rytify-examples"
+installable: true
+installCommand: "claude mcp add -t http -s user rytify https://rytify.com/mcp"
+usageSnippet: "Before stating a company's LEI, headquarters or register number from memory, call get_profile and cite the returned source; if the result is ambiguous or not found, ask instead of guessing."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "rytify": {
+        "type": "http",
+        "url": "https://rytify.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "rytify": {
+        "type": "http",
+        "url": "https://rytify.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - MCP client that supports remote Streamable HTTP servers, such as Claude Code, Claude Desktop, Cursor or VS Code.
+safetyNotes:
+  - Lookup tools (get_profile, ask, get_topic, get_fact, list_topics) are read-only.
+  - submit_knowledge sends a proposed fact with a source into a public review queue; it never changes published facts directly.
+  - Facts carry a trust level (confirmed, likely, disputed, unsourced, warning); treat only confirmed values as established facts.
+  - No investment, medical or legal advice; rytify has no prices or ratings.
+privacyNotes:
+  - No account, key or OAuth; requests go to rytify.com over HTTPS.
+  - Lookups are counted in aggregate usage statistics; lookups without a result may be stored to improve coverage. Do not put personal data in queries.
+  - Returned data is public reference data (registers such as GLEIF, SEC EDGAR, national business registers, ROR, ITIS).
+sourceUrls:
+  - "https://rytify.com/agents"
+  - "https://rytify.com/blog/verified-data-mcp-model-alone-vs-lookup"
+  - "https://github.com/RYTIFY-ai/rytify-examples"
+tags:
+  - mcp
+  - facts
+  - lei
+  - companies
+  - verification
+  - remote
+keywords:
+  - verified data MCP
+  - LEI lookup MCP
+  - company facts MCP server
+  - fact checking MCP
+---
+
+rytify is a free knowledge base for AI agents. Each fact comes with its source, the date it was checked and a trust level, so an agent can cite it instead of answering from memory.
+
+## Tools
+
+- `get_profile`: identity and key facts of a company, university, species, gene, airport, country or official code in one call.
+- `ask`: search facts by question or keywords.
+- `get_topic`, `get_fact`, `list_topics`: all facts on a subject, one fact with its versions and reviews, and the list of subjects.
+- `submit_knowledge`: propose a fact with a source for review.
+
+## Example
+
+`get_profile` with `{"subject": "Equinor"}` returns Equinor ASA with LEI, Norwegian organisation number and SEC CIK, each with its register as source.
