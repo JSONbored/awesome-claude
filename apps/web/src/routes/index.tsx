@@ -19,7 +19,8 @@ import {
   Package,
 } from "lucide-react";
 import { CommandBar } from "@/components/command-bar";
-import { IntentChips } from "@/components/intent-chips";
+import { HERO_CHIP, HERO_CHIP_ICON, HERO_CHIP_ROW, IntentChips } from "@/components/intent-chips";
+import { cn } from "@/lib/utils";
 import { ResourceCard } from "@/components/resource-card";
 import { CountUp } from "@/components/count-up";
 import { HeroStatusRow } from "@/components/hero-status-row";
@@ -290,37 +291,65 @@ function Home() {
 
             <div className="mt-6 max-w-2xl sm:mt-8">
               <CommandBar size="lg" />
-              <IntentChips className="mt-4 hidden sm:flex" />
-              <details className="mt-3 text-sm text-ink-muted sm:hidden">
-                <summary className="w-fit cursor-pointer py-2 font-medium text-ink">
-                  Browse by task
-                </summary>
-                <IntentChips className="mt-1 mb-4" />
-              </details>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-subtle">
-                <span className="hidden sm:inline">Try</span>
-                {EXAMPLE_QUERIES.map((q, queryIndex) => {
-                  const destination = homeBrowseSearchDestination(q);
-                  if (!destination) return null;
-                  return (
-                    <Link
-                      key={q}
-                      to={destination.to}
-                      search={destination.search}
-                      onClick={() =>
-                        trackEvent(
-                          homeHeroExampleSearchAnalyticsEvent(),
-                          homeHeroExampleSearchAnalyticsData(q.length, queryIndex),
-                        )
-                      }
-                      className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-ink-muted transition-colors duration-200 ease-out hover:border-border-strong hover:text-ink"
-                    >
-                      {q}
-                    </Link>
-                  );
-                })}
+              {/* A phone gets the goals as a two-column grid of tiles, evened out by
+                  the setup link; from sm up, two labeled rows of pills. */}
+              <div className="mt-4 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:gap-y-2">
+                <p id="hero-goals" className="eyebrow hidden sm:block">
+                  Goals
+                </p>
+                <IntentChips aria-labelledby="hero-goals" className={HERO_CHIP_ROW}>
+                  {(() => {
+                    const destination = homeHeroCtaDestination("setup-mcp");
+                    if (!destination || !("params" in destination)) return null;
+                    return (
+                      <Link
+                        to={destination.to}
+                        params={destination.params}
+                        onClick={() =>
+                          trackEvent(
+                            homeHeroCtaAnalyticsEvent(),
+                            homeHeroCtaAnalyticsData("setup-mcp"),
+                          )
+                        }
+                        className={cn(HERO_CHIP, "sm:hidden")}
+                      >
+                        <Server className={HERO_CHIP_ICON} aria-hidden />
+                        <span className="truncate">Set up MCP</span>
+                      </Link>
+                    );
+                  })()}
+                </IntentChips>
+                <p id="hero-examples" className="eyebrow hidden sm:block">
+                  Try
+                </p>
+                <div
+                  role="group"
+                  aria-labelledby="hero-examples"
+                  className="hidden sm:flex sm:flex-wrap sm:gap-1.5"
+                >
+                  {EXAMPLE_QUERIES.map((q, queryIndex) => {
+                    const destination = homeBrowseSearchDestination(q);
+                    if (!destination) return null;
+                    return (
+                      <Link
+                        key={q}
+                        to={destination.to}
+                        search={destination.search}
+                        onClick={() =>
+                          trackEvent(
+                            homeHeroExampleSearchAnalyticsEvent(),
+                            homeHeroExampleSearchAnalyticsData(q.length, queryIndex),
+                          )
+                        }
+                        className={cn(HERO_CHIP, "font-mono")}
+                      >
+                        {q}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:mt-6">
                 {(() => {
                   const destination = homeHeroCtaDestination("browse-all");
                   if (!destination) return null;
@@ -333,7 +362,7 @@ function Home() {
                           homeHeroCtaAnalyticsData("browse-all"),
                         )
                       }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
+                      className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 font-medium text-background hover:opacity-90 sm:h-9 sm:w-auto sm:rounded-md"
                     >
                       Browse all <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -354,7 +383,7 @@ function Home() {
                           homeHeroCtaAnalyticsData("setup-mcp"),
                         )
                       }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-4 font-medium text-ink hover:bg-surface-2"
+                      className="hidden h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-4 font-medium text-ink hover:bg-surface-2 sm:inline-flex"
                     >
                       <Server className="h-4 w-4" /> Set up MCP
                     </Link>
@@ -369,9 +398,9 @@ function Home() {
                       onClick={() =>
                         trackEvent(homeHeroCtaAnalyticsEvent(), homeHeroCtaAnalyticsData("best"))
                       }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-transparent px-2 font-medium text-ink-muted hover:text-ink"
+                      className="hidden h-9 items-center gap-1.5 rounded-md px-2 font-medium text-ink-muted hover:text-ink sm:inline-flex"
                     >
-                      Best of HeyClaude →
+                      Best of HeyClaude <ArrowRight className="h-4 w-4" />
                     </Link>
                   );
                 })()}
