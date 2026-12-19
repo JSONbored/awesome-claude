@@ -1,0 +1,121 @@
+---
+title: Points & Stays Travel Fine-Print MCP Server
+slug: pointsandstays-mcp-server
+category: mcp
+description: >-
+  Free, zero-auth remote Streamable HTTP MCP server exposing six read-only travel
+  fine-print, points transfer bonus, tourist tax, airline baggage/refund, and
+  all-inclusive true-cost math tools backed by daily-verified CC BY 4.0 datasets.
+cardDescription: >-
+  Query live Dec 2026 transfer bonuses, Mexico & Caribbean tourist taxes, DOT
+  flight refund rules, hotel resort-fee waivers, and all-inclusive true costs
+  from Claude without an API key.
+seoTitle: Points & Stays Travel Fine-Print MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to the free zero-auth Points & Stays
+  Streamable HTTP MCP server (com.pointsandstays/travel-fine-print) for live
+  transfer bonuses, tourist taxes, baggage rules, and resort-fee math.
+author: Points & Stays Team
+authorProfileUrl: "https://github.com/DPWonder"
+submittedBy: DPWonder
+submittedByUrl: "https://github.com/DPWonder"
+dateAdded: "2026-12-19"
+submittedAt: "2026-12-19"
+brandName: Points & Stays
+brandDomain: pointsandstays.com
+repoUrl: "https://github.com/DPWonder/pointsandstays-mcp"
+documentationUrl: "https://github.com/DPWonder/pointsandstays-mcp/blob/main/README.md"
+websiteUrl: "https://pointsandstays.com/"
+retrievalSources:
+  - "https://pointsandstays-mcp.team-f86.workers.dev/mcp"
+  - "https://github.com/DPWonder/pointsandstays-mcp"
+  - "https://pointsandstays.com/data/"
+  - "https://pointsandstays.com/llms.txt"
+  - "https://pointsandstays.com/openapi.json"
+installable: true
+installCommand: "claude mcp add --transport http points-and-stays https://pointsandstays-mcp.team-f86.workers.dev/mcp"
+usageSnippet: >-
+  Ask Claude to list active December 2026 credit card transfer bonuses, check
+  Cancun VISITAX and sargassum conditions, verify US DOT automatic flight refund
+  rules, or calculate true out-of-pocket all-inclusive resort costs.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "points-and-stays": {
+        "type": "streamable-http",
+        "url": "https://pointsandstays-mcp.team-f86.workers.dev/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "points-and-stays": {
+        "type": "streamable-http",
+        "url": "https://pointsandstays-mcp.team-f86.workers.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP transport (such as Claude Code, Claude Desktop, or Cursor)."
+  - "No API key, account, or billing setup required (free keyless endpoint)."
+safetyNotes:
+  - "All 6 tools are read-only (readOnlyHint: true, openWorldHint: false); no write, booking, payment, or account-modification actions exist."
+  - "Travel taxes, transfer bonuses, and airline fee policies change frequently; verify time-sensitive bookings against the cited official government or issuer URLs."
+privacyNotes:
+  - "Tool calls and filter parameters (e.g., issuer, destination, resort nights) are sent to the hosted Cloudflare Worker endpoint at pointsandstays-mcp.team-f86.workers.dev/mcp."
+  - "No API key or user account is used; do not pass personal booking codes, loyalty numbers, or other PII in tool arguments."
+sourceVerificationNotes: >-
+  Verified on 2026-12-19: (1) POST https://pointsandstays-mcp.team-f86.workers.dev/mcp
+  returns HTTP 200 for initialize (protocolVersion 2025-03-26, serverInfo name
+  com.pointsandstays/travel-fine-print v1.0.0) and tools/list; (2) exposes 6
+  read-only tools backed by daily-updated CC BY 4.0 JSON datasets on pointsandstays.com;
+  (3) full Worker and Deno/Node source published at https://github.com/DPWonder/pointsandstays-mcp.
+tags:
+  - mcp
+  - travel
+  - open-data
+  - streamable-http
+  - calculator
+keywords:
+  - points and stays mcp
+  - travel fine print mcp server
+  - points transfer bonus mcp
+  - airline baggage fee mcp
+  - hotel resort fee waiver mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Points & Stays Travel Fine-Print MCP Server** (`com.pointsandstays/travel-fine-print`) is a free, zero-auth remote Streamable HTTP MCP server backed by daily-verified CC BY 4.0 travel datasets on [Points & Stays](https://pointsandstays.com/data/).
+
+## Tools (6 Read-Only)
+
+- `get_live_transfer_bonuses` — Active Dec 2026 credit card points transfer bonuses (Chase, Amex, Capital One), Dec 31 expiring credit deadlines, and Q1 Wave sweet spots.
+- `get_destination_fees_and_alerts` — Mexico & Caribbean mandatory tourist taxes (Cancun VISITAX + sanitation tax, Los Cabos 488 MXN Embrace It tax, Punta Cana $0 E-Ticket, Jamaica Club Mobay), winter sargassum outlook, and airport transfer rules.
+- `calculate_all_inclusive_true_cost` — Computes real out-of-pocket total stay cost (taxes, club upgrades, transfers, tips) with a pre-filled [True-Cost Calculator](https://pointsandstays.com/calculator/) link.
+- `get_airline_bag_and_delay_rules` — 2026 US airline checked-bag fees, Basic Economy carry-on rules, and US DOT automatic cash refund triggers (`3h` domestic / `6h` international) plus EU261 rules.
+- `get_hotel_resort_fee_waivers` — 2026 award resort-fee waivers (World of Hyatt, Hilton Honors, Marriott Bonvoy, IHG), 5th-night-free rules, and club-upgrade break-even thresholds.
+- `get_q1_2027_resort_rates` — Winter & Q1 2027 Cancun, Los Cabos, Punta Cana, and Jamaica resort rate ranges, Jan 5–28 value windows, and peak blackouts.
+
+## Connect
+
+```bash
+claude mcp add --transport http points-and-stays https://pointsandstays-mcp.team-f86.workers.dev/mcp
+```
+
+Or add the Streamable HTTP configuration snippet to your MCP client config; no authentication headers are required.
+
+## Example
+
+Ask Claude: `"Check active Chase and Amex transfer bonuses and calculate the true total stay cost for 5 nights in Cancun for 2 adults with private transfers."` Claude invokes `get_live_transfer_bonuses` and `calculate_all_inclusive_true_cost`, returning itemized taxes, fees, and a pre-filled calculator link.
+
+## Source Verification & Disclosure
+
+- Endpoint `https://pointsandstays-mcp.team-f86.workers.dev/mcp` tested live on 2026-12-19 (`initialize` and `tools/list` return HTTP 200 with all 6 `readOnlyHint: true` tools).
+- Public server implementation (`worker.ts`, `main.ts`) and OpenAPI 3.1 spec: https://github.com/DPWonder/pointsandstays-mcp and https://pointsandstays.com/openapi.json.
+- Submitted by **Points & Stays Team** (`DPWonder`), maintainers of Points & Stays. No affiliate links or paid promotion.
