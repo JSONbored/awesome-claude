@@ -57,8 +57,9 @@ async function initialScriptBytes(assets) {
 
 for (const page of pages) {
   const html = await readFile(join(clientDir, page.file), "utf8");
-  if (page.path === "/advertise" && !html.includes("mailto:sponsors@heyclau.de?subject=")) {
-    throw new Error("Missing the public sponsorship email link");
+  // Our addresses are shown only after a visitor asks, never in the served page.
+  if (/[\w.+-]+@heyclau\.de/i.test(html)) {
+    throw new Error(`${page.path} must not print a HeyClaude email address into the page source`);
   }
   const canonicalLinks = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/g) ?? [];
   const canonical = `href="https://heyclau.de${page.path}"`;

@@ -18,6 +18,10 @@ import {
   CommercialLeadSuccess,
 } from "@/components/commercial-disclosure";
 import { trackEvent } from "@/lib/analytics";
+import { Check, Heart, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { SPONSOR_OFFER, SPONSOR_SPOTS } from "@/lib/sponsor-lib";
+import { useSponsorSpotsTaken } from "@/lib/sponsor-placement";
 import {
   advertisePageEgressAnalyticsData,
   advertisePageEgressAnalyticsEvent,
@@ -33,7 +37,7 @@ export const Route = createFileRoute("/advertise")({
       {
         name: "description",
         content:
-          "Sponsor the HeyClaude MCP directory, the Weekly Brief and the awesome-claude README for 30 days.",
+          "Sponsor HeyClaude for 30 days: the site, the Weekly Brief and the awesome-claude README.",
       },
       { property: "og:url", content: absoluteUrl("/advertise") },
     ],
@@ -44,10 +48,19 @@ export const Route = createFileRoute("/advertise")({
 
 const SPONSORSHIP_TIER = "sponsored";
 
+const INCLUDED = [
+  "Logo and one line on every category page",
+  "Logo on the home page, entry pages and every page footer",
+  "Your own listings pinned first in their category, labeled",
+  "A labeled block in each Weekly Brief issue",
+  "A labeled mention at the top of the GitHub README",
+  "A recap of views and clicks by placement",
+];
+
 const AUDIENCE = [
   {
     title: "Developers choosing tools",
-    body: "The MCP directory is where people compare servers by source, install command, safety and privacy notes before adding one to Claude.",
+    body: "The directory is where people compare MCP servers, skills and agents by source, install command, safety and privacy notes before adding one to Claude.",
   },
   {
     title: "Builders on GitHub",
@@ -55,7 +68,7 @@ const AUDIENCE = [
   },
   {
     title: "Measured, not estimated",
-    body: "The recap reports what the placement itself recorded: card views, outbound clicks and tagged GitHub visits.",
+    body: "The recap reports what the placements themselves recorded: views, outbound clicks and tagged GitHub visits.",
   },
 ];
 
@@ -123,31 +136,31 @@ function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
       <div className="mt-4 grid grid-cols-1 gap-4 [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <figure className="overflow-hidden rounded-xl border border-border bg-background">
           <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
-            heyclau.de/mcp
+            heyclau.de · category pages
           </figcaption>
-          <div className="space-y-3 p-4">
-            <div className="font-display text-lg font-semibold text-ink">Claude MCP Servers</div>
-            <div className="flex flex-col items-start gap-3 rounded-xl border border-ink/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="eyebrow text-ink-muted">Sponsored</p>
-                <p className="mt-1 font-display text-base font-semibold text-ink">
+          <div className="p-4">
+            <div className="overflow-hidden rounded-xl border border-border bg-surface">
+              <div className="eyebrow flex items-center gap-1.5 border-b border-border px-4 py-2.5">
+                <Heart aria-hidden className="size-3 fill-current text-[oklch(0.68_0.2_20)]" />
+                Sponsors
+              </div>
+              <div className="flex flex-col gap-1 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5">
+                <span className="truncate font-display text-[17px] font-semibold tracking-tight text-ink sm:w-36 sm:shrink-0">
                   <bdi>{product}</bdi>
-                </p>
-                <p className="mt-0.5 text-xs text-ink-muted">
+                </span>
+                <span className="min-w-0 text-xs leading-[1.5] text-ink-muted">
                   <bdi>{line || "One line on what it does for people building with Claude."}</bdi>
-                </p>
+                </span>
               </div>
-              <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-ink px-3 text-xs font-medium text-background">
-                Visit sponsor ↗
-              </span>
+              {[0, 1].map((row) => (
+                <div key={row} className="border-t border-border px-4 py-4 opacity-60">
+                  <div className="h-3 w-28 max-w-full rounded bg-surface-2" />
+                </div>
+              ))}
             </div>
-            {[0, 1].map((row) => (
-              <div key={row} className="rounded-xl border border-border bg-surface p-4 opacity-60">
-                <div className="h-3 w-40 max-w-full rounded bg-surface-2" />
-                <div className="mt-2 h-2.5 w-64 max-w-full rounded bg-surface-2" />
-              </div>
-            ))}
-            <p className="text-[11px] text-ink-subtle">Organic results follow, ranked as usual.</p>
+            <p className="mt-3 text-[11px] text-ink-subtle">
+              Your wordmark takes the place of the name.
+            </p>
           </div>
         </figure>
         <figure className="overflow-hidden rounded-xl border border-border bg-background">
@@ -190,7 +203,7 @@ function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
         </figure>
         <figure className="overflow-hidden rounded-xl border border-border bg-background">
           <figcaption className="border-b border-border bg-surface-2 px-4 py-2 font-mono text-[11px] text-ink-subtle">
-            MCP entry · listed tools only
+            Your own listings · listed tools only
           </figcaption>
           <div className="p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -202,10 +215,10 @@ function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
               </span>
             </div>
             <p className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm text-ink-muted">
-              Paid placement. It does not change ranking or review.
+              Pinned first in its category with this label. The ranked list below is unchanged.
             </p>
             <p className="mt-3 text-xs text-ink-muted">
-              Only on the matching listing, after independent review.
+              Only on your own listings, after independent review.
             </p>
           </div>
         </figure>
@@ -227,6 +240,11 @@ function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
 }
 
 function AdvertisePage() {
+  // The founding rate is quoted until its spots are taken; before the count is
+  // read it follows the offer alone, so the price does not wait on a request.
+  const taken = useSponsorSpotsTaken();
+  const founding = (taken ?? 0) < SPONSOR_OFFER.foundingSpots;
+  const open = taken === null ? null : Math.max(0, SPONSOR_SPOTS - taken);
   const notes = useRef<HTMLTextAreaElement>(null);
 
   function insertDraft(draft: string) {
@@ -327,46 +345,69 @@ function AdvertisePage() {
         Reach the people building with Claude.
       </h1>
       <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
-        Feature your developer tool where people browse MCP servers and discover new Claude
-        workflows.
+        Put your company in front of developers while they choose tools and workflows for Claude.
       </p>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <a
-          href="#sponsorship-form"
-          onClick={() => trackEvent("placement_form_open", { topic: "sponsorship" })}
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
-        >
-          Ask about availability
-        </a>
-        <SponsorshipContact topic="sponsorship" />
-      </div>
 
       <section className="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-6">
-        <h2 className="font-display text-2xl font-semibold text-ink">{PACKAGE_NAME}</h2>
-        <p className="mt-2 text-sm text-ink-muted">
-          Ask about availability and pricing for your launch dates.
-        </p>
-        <ul className="ml-5 mt-4 list-disc space-y-2 text-sm text-ink">
-          <li>
-            One labeled sponsor card above the organic results on the{" "}
-            <Link to="/$category" params={{ category: "mcp" }} className="underline">
-              MCP directory
-            </Link>
-            .
-          </li>
-          <li>
-            A labeled block in the{" "}
-            <Link to="/brief" className="underline">
-              Weekly Brief
-            </Link>{" "}
-            email and its public archive for each issue sent in your window.
-          </li>
-          <li>
-            A Sponsored label on your own listing page when your tool is listed in the MCP
-            directory.
-          </li>
-          <li>A labeled mention near the top of the awesome-claude GitHub README.</li>
-          <li>A recap with measured views, tracked outbound clicks, and tagged GitHub visits.</li>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+          <div>
+            <h2 className="eyebrow">{PACKAGE_NAME}</h2>
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-display text-4xl font-semibold tracking-tight text-ink">
+                ${founding ? SPONSOR_OFFER.foundingMonthly : SPONSOR_OFFER.monthly}
+              </span>
+              <span className="text-base text-ink-muted">a month</span>
+              {founding ? (
+                <TooltipProvider delayDuration={150}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex cursor-help items-center gap-1.5 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-ink"
+                      >
+                        Founding rate
+                        <Info aria-hidden className="size-3 text-ink-muted" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[240px] bg-ink text-[11px] text-background">
+                      Kept for your first {SPONSOR_OFFER.foundingMonths} months.{" "}
+                      {SPONSOR_OFFER.minimumMonths}-month minimum.
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : null}
+            </p>
+            {founding ? (
+              <p className="mt-1 text-sm text-ink-muted">
+                For the first {SPONSOR_OFFER.foundingSpots} sponsors, kept for{" "}
+                {SPONSOR_OFFER.foundingMonths} months. Then ${SPONSOR_OFFER.monthly} a month.
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-2 sm:items-end">
+            <a
+              href="#sponsorship-form"
+              onClick={() => trackEvent("placement_form_open", { topic: "sponsorship" })}
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 text-sm font-medium text-background hover:bg-ink/90"
+            >
+              {open === 0 ? "Ask about the next opening" : "Become a sponsor"}
+            </a>
+            <p className="min-h-5 text-center text-sm text-ink-muted sm:text-right">
+              {open === null
+                ? null
+                : open === 0
+                  ? `All ${SPONSOR_SPOTS} spots are taken`
+                  : `${open} of ${SPONSOR_SPOTS} spots open`}
+            </p>
+          </div>
+        </div>
+        <ul className="mt-5 grid gap-x-8 gap-y-2.5 border-t border-border pt-5 text-sm text-ink sm:grid-cols-2">
+          {INCLUDED.map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-trust-trusted" />
+              <span>{item}</span>
+            </li>
+          ))}
         </ul>
         <h3 className="mt-6 font-display text-lg font-semibold text-ink">Placement examples</h3>
         <PlacementPreview onUse={insertDraft} />
@@ -406,10 +447,10 @@ function AdvertisePage() {
           cancellation and refund terms before invoicing.
         </p>
         <p className="mt-2 text-sm text-ink-muted">
-          Every placement ends on the agreed date. Sponsorship is labeled and has no effect on
-          acceptance, organic ranking or trust badges. We accept direct links only. Affiliate links,
-          referral codes and commissions for sign-ups or sales are ineligible, including in tool
-          results.
+          Every placement ends on the agreed date. Sponsorship is labeled. A pinned listing sits
+          above the ranked list; it never buys acceptance, a place in the ranked order or a trust
+          badge. We accept direct links only. Affiliate links, referral codes and commissions for
+          sign-ups or sales are ineligible, including in tool results.
         </p>
       </section>
 
@@ -544,13 +585,12 @@ function AdvertisePage() {
         </form>
 
         <div className="space-y-4">
-          <a
-            href={placementContact("sponsorship").href}
-            onClick={() => trackEvent("placement_email_click", { topic: "sponsorship" })}
-            className="inline-block text-sm text-ink underline underline-offset-4"
-          >
-            Prefer to ask by email?
-          </a>
+          <div>
+            <p className="text-sm text-ink-muted">Prefer to ask by email?</p>
+            <div className="mt-2 flex">
+              <SponsorshipContact topic="sponsorship" />
+            </div>
+          </div>
           <CommercialDisclosure />
         </div>
       </div>

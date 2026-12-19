@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { startMcpSponsorRefresh } from "@/lib/mcp-sponsor-client";
+import { NO_SPONSORS, startSponsorRefresh } from "@/lib/sponsor-client";
 
 const now = Date.parse("2026-12-09T20:00:00Z");
 const fetchMock = vi.fn<typeof fetch>();
@@ -8,16 +8,20 @@ const onPlacement = vi.fn();
 let visibility: EventTarget & { visibilityState: DocumentVisibilityState };
 let stopRefresh: (() => void) | undefined;
 
+function sponsor(campaign: string, expiresAt: number) {
+  return {
+    campaign,
+    name: "Example",
+    description: "Test placement",
+    href: "https://example.com/",
+    expiresAt: new Date(expiresAt).toISOString(),
+  };
+}
+
 function activeResponse(expiresAt = Date.now() + 180_000) {
   return Response.json({
     serverTime: Date.now(),
-    sponsor: {
-      campaign: "fixture",
-      name: "Example",
-      description: "Test placement",
-      href: "https://example.com/",
-      expiresAt: new Date(expiresAt).toISOString(),
-    },
+    sponsors: [sponsor("fixture", expiresAt)],
   });
 }
 
@@ -43,24 +47,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("MCP sponsor refresh", () => {
+describe("sponsor refresh", () => {
   it("recovers from a temporary HTTP failure and stops polling after a successful empty response", async () => {
     fetchMock
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockImplementationOnce(async () => activeResponse())
       .mockImplementationOnce(async () =>
-        Response.json({ serverTime: Date.now(), sponsor: null }),
+        Response.json({ serverTime: Date.now(), sponsors: [] }),
       );
-    stopRefresh = startMcpSponsorRefresh(onPlacement);
+    stopRefresh = startSponsorRefresh(onPlacement);
     await vi.advanceTimersByTimeAsync(0);
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
 
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(onPlacement).toHaveBeenLastCalledWith(
+    expect(onPlacement).toHaveBeenLastCalledWith([
       expect.objectContaining({ campaign: "fixture" }),
-    );
+    ]);
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
 
     await vi.advanceTimersByTimeAsync(120_000);
     expect(fetchMock).toHaveBeenCalledTimes(3);
@@ -77,15 +81,15 @@ describe("MCP sponsor refresh", () => {
           }),
       )
       .mockImplementationOnce(async () => activeResponse());
-    stopRefresh = startMcpSponsorRefresh(onPlacement);
+    stopRefresh = startSponsorRefresh(onPlacement);
 
     await vi.advanceTimersByTimeAsync(8_000);
     expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(onPlacement).toHaveBeenLastCalledWith(
+    expect(onPlacement).toHaveBeenLastCalledWith([
       expect.objectContaining({ campaign: "fixture" }),
-    );
+    ]);
   });
 
   it("keeps a confirmed card visible during refresh and removes it at its original expiry", async () => {
@@ -98,20 +102,20 @@ describe("MCP sponsor refresh", () => {
             finishRefresh = resolve;
           }),
       );
-    stopRefresh = startMcpSponsorRefresh(onPlacement);
+    stopRefresh = startSponsorRefresh(onPlacement);
 
     await vi.advanceTimersByTimeAsync(60_000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(onPlacement).toHaveBeenCalledOnce();
-    expect(onPlacement).toHaveBeenLastCalledWith(
+    expect(onPlacement).toHaveBeenLastCalledWith([
       expect.objectContaining({ campaign: "fixture" }),
-    );
+    ]);
 
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
     finishRefresh(activeResponse(now + 65_000));
     await vi.advanceTimersByTimeAsync(0);
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
   });
 
   it("ignores an obsolete response while hidden and fetches fresh data on return", async () => {
@@ -124,20 +128,51 @@ describe("MCP sponsor refresh", () => {
           }),
       )
       .mockImplementationOnce(async () => activeResponse());
-    stopRefresh = startMcpSponsorRefresh(onPlacement);
+    stopRefresh = startSponsorRefresh(onPlacement);
 
     visibility.visibilityState = "hidden";
     visibility.dispatchEvent(new Event("visibilitychange"));
     finishHiddenRequest(activeResponse());
     await vi.advanceTimersByTimeAsync(60_000);
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(onPlacement).toHaveBeenLastCalledWith(null);
+    expect(onPlacement).toHaveBeenLastCalledWith(NO_SPONSORS);
 
     visibility.visibilityState = "visible";
     visibility.dispatchEvent(new Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(0);
-    expect(onPlacement).toHaveBeenLastCalledWith(
+    expect(onPlacement).toHaveBeenLastCalledWith([
       expect.objectContaining({ campaign: "fixture" }),
-    );
+    ]);
+  });
+
+  it("takes an ended sponsor down and keeps the ones still running", async () => {
+    fetchMock
+      .mockImplementationOnce(async () =>
+        Response.json({
+          serverTime: Date.now(),
+          sponsors: [
+            sponsor("ending", now + 30_000),
+            sponsor("running", now + 600_000),
+          ],
+        }),
+      )
+      .mockImplementationOnce(async () =>
+        Response.json({
+          serverTime: Date.now(),
+          sponsors: [sponsor("running", now + 600_000)],
+        }),
+      );
+    stopRefresh = startSponsorRefresh(onPlacement);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onPlacement).toHaveBeenLastCalledWith([
+      expect.objectContaining({ campaign: "ending" }),
+      expect.objectContaining({ campaign: "running" }),
+    ]);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(onPlacement).toHaveBeenLastCalledWith([
+      expect.objectContaining({ campaign: "running" }),
+    ]);
   });
 });

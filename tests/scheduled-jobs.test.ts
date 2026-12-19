@@ -314,13 +314,16 @@ describe("Weekly Brief preview (Worker cron)", () => {
       sent: true,
     });
     expect(binds).toEqual([["2026-11-29T16:00:00.000Z"]]);
-    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsor).toEqual({
-      target: "mcp:example",
-      campaign: "example-launch",
-      name: "Example",
-      description: "Developer tool",
-      href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
-    });
+    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsors).toEqual([
+      {
+        target: "mcp:example",
+        entries: ["mcp:example"],
+        campaign: "example-launch",
+        name: "Example",
+        description: "Developer tool",
+        href: "https://example.com/product?utm_source=heyclaude&utm_medium=sponsorship&utm_campaign=example-launch",
+      },
+    ]);
   });
 
   it("still sends the preview without a sponsor block when the sponsor lookup fails", async () => {
@@ -338,7 +341,7 @@ describe("Weekly Brief preview (Worker cron)", () => {
     await expect(sendFreshBriefDraftPreview({ now: NOW })).resolves.toEqual({
       sent: true,
     });
-    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsor).toBeNull();
+    expect(mocks.buildBriefEmail.mock.calls[0]?.[0].brief.sponsors).toEqual([]);
     expect(mocks.submitResendEmail).toHaveBeenCalledOnce();
   });
 

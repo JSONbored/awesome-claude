@@ -27,6 +27,10 @@ export {
 
 const categories = categorySpecCategories;
 
+// Addresses are joined when the code runs, so no shipped file holds one as a
+// single string for an address collector to match.
+const mailbox = (name: string) => [name, "heyclau.de"].join("@");
+
 export const siteConfig = {
   name: "HeyClaude",
   shortName: "heyclaude",
@@ -34,9 +38,9 @@ export const siteConfig = {
     "An unofficial community-built awesome Claude directory for agents, MCP servers, tools, skills, rules, commands, hooks, guides, collections, and jobs.",
   url: "https://heyclau.de",
   githubUrl: "https://github.com/JSONbored/awesome-claude",
-  contactEmail: "hello@heyclau.de",
-  sponsorshipEmail: "sponsors@heyclau.de",
-  jobsEmail: "jobs@heyclau.de",
+  contactEmail: mailbox("hello"),
+  sponsorshipEmail: mailbox("sponsors"),
+  jobsEmail: mailbox("jobs"),
   twitterUrl: publicEnv("NEXT_PUBLIC_TWITTER_URL") || "https://x.com/jsonbored",
   discordUrl: publicEnv("NEXT_PUBLIC_DISCORD_URL") || "https://discord.com/invite/Ax3Py4YDrq",
   umamiWebsiteId: publicEnv("VITE_UMAMI_WEBSITE_ID") || "b734c138-2949-4527-9160-7fe5d0e81121",

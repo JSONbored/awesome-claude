@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { CommercialDisclosure } from "@/components/commercial-disclosure";
-import type { McpSponsor } from "@/lib/mcp-sponsor-lib";
+import type { ActiveSponsor } from "@/lib/sponsor-lib";
 import { trackSponsorClick, useSponsorImpression } from "@/lib/sponsor-placement";
 
 export function EntrySponsorLabel() {
@@ -12,7 +12,7 @@ export function EntrySponsorLabel() {
   );
 }
 
-export function EntrySponsorNotice({ sponsor }: { sponsor: McpSponsor }) {
+export function EntrySponsorNotice({ sponsor }: { sponsor: ActiveSponsor }) {
   const notice = useRef<HTMLElement>(null);
   useSponsorImpression(notice, sponsor.campaign, "entry");
 

@@ -2,20 +2,23 @@ import { createApiFileRoute } from "@/lib/api/file-route";
 import { apiJson, createApiHandler } from "@/lib/api/router";
 import { logApiWarn } from "@/lib/api-logs";
 import { getSiteDb } from "@/lib/db";
-import { loadMcpSponsor, type McpSponsor } from "@/lib/mcp-sponsor-lib";
+import { loadSponsors, type ActiveSponsor } from "@/lib/sponsor-lib";
 
 export const GET = createApiHandler("mcpSponsor.get", async ({ request }) => {
   const db = getSiteDb();
-  let sponsor: McpSponsor | null = null;
+  let sponsors: ActiveSponsor[] = [];
   if (db) {
     try {
-      sponsor = await loadMcpSponsor(db, new Date());
+      sponsors = await loadSponsors(db, new Date());
     } catch {
-      logApiWarn(request, "mcp_sponsor.lookup_failed");
+      logApiWarn(request, "sponsors.lookup_failed");
     }
   }
 
-  return apiJson({ serverTime: Date.now(), sponsor }, { headers: { "cache-control": "no-store" } });
+  return apiJson(
+    { serverTime: Date.now(), sponsors },
+    { headers: { "cache-control": "no-store" } },
+  );
 });
 
 export const Route = createApiFileRoute("/api/mcp-sponsor")({

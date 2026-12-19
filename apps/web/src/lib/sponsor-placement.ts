@@ -1,22 +1,112 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { startMcpSponsorRefresh } from "@/lib/mcp-sponsor-client";
-import type { McpSponsor, SponsorPlacement } from "@/lib/mcp-sponsor-lib";
+import { NO_SPONSORS, startSponsorRefresh } from "@/lib/sponsor-client";
+import { readEntryCards } from "@/lib/directory-navigation";
+import {
+  sponsorEntryRefs,
+  sponsorOfEntry,
+  type ActiveSponsor,
+  type SponsorPlacement,
+} from "@/lib/sponsor-lib";
+import type { Entry } from "@/types/registry";
+
+// One refresh loop for the page, however many placements read it.
+let current = NO_SPONSORS;
+let answered = false;
+let stopRefresh: (() => void) | undefined;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    stopRefresh = startSponsorRefresh((sponsors) => {
+      current = sponsors;
+      answered = true;
+      for (const notify of listeners) notify();
+    });
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size > 0) return;
+    stopRefresh?.();
+    stopRefresh = undefined;
+    current = NO_SPONSORS;
+    answered = false;
+  };
+}
 
 /**
- * The current settled booking when it is for this entry, else null. Read on the
- * client from the same endpoint as the /mcp card, so a cached page never keeps
- * the label past the booking's end. Ranking and ordering never read it.
+ * The settled bookings running now, read on the client so a cached page never
+ * keeps a placement past its end. Ranking and ordering never read it.
  */
-export function useEntrySponsor(category: string, slug: string): McpSponsor | null {
-  const [sponsor, setSponsor] = useState<McpSponsor | null>(null);
+export function useSponsors(): ActiveSponsor[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => current,
+    () => NO_SPONSORS,
+  );
+}
+
+/**
+ * How many spots are taken right now, or null until the first answer arrives,
+ * so a page never states a count it has not read.
+ */
+export function useSponsorSpotsTaken(): number | null {
+  const sponsors = useSponsors();
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => answered,
+    () => false,
+  );
+  return ready ? sponsors.length : null;
+}
+
+/** The current sponsor that links this entry as one of its own, else null. */
+export function useEntrySponsor(category: string, slug: string): ActiveSponsor | null {
+  return sponsorOfEntry(useSponsors(), category, slug);
+}
+
+export type SponsoredEntry = { entry: Entry; campaign: string };
+
+/**
+ * The current sponsors' own listings in one category, as cards to pin above
+ * its ranked list. A card the page already holds is reused; any other is read
+ * from its published entry document, and one that fails to load is left out.
+ */
+export function useSponsoredEntries(category: string, loaded: readonly Entry[]): SponsoredEntry[] {
+  const sponsors = useSponsors();
+  const refs = useMemo(() => sponsorEntryRefs(sponsors, category), [sponsors, category]);
+  const [fetched, setFetched] = useState<Record<string, Entry>>({});
+
+  const held = useMemo(
+    () => new Map(loaded.map((entry) => [`${entry.category}/${entry.slug}`, entry])),
+    [loaded],
+  );
+  const missing = refs.map(({ ref }) => ref).filter((ref) => !held.has(ref) && !fetched[ref]);
+  const missingKey = missing.join(" ");
 
   useEffect(() => {
-    if (category !== "mcp") return;
-    return startMcpSponsorRefresh(setSponsor);
-  }, [category]);
+    if (!missingKey) return;
+    let cancelled = false;
+    for (const ref of missingKey.split(" ")) {
+      void readEntryCards([ref]).then((cards) => {
+        const card = cards?.[0];
+        if (!cancelled && card) setFetched((known) => ({ ...known, [ref]: card }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [missingKey]);
 
-  return sponsor && sponsor.target === `${category}:${slug}` ? sponsor : null;
+  return useMemo(
+    () =>
+      refs.flatMap(({ ref, campaign }) => {
+        const entry = held.get(ref) ?? fetched[ref];
+        return entry ? [{ entry, campaign }] : [];
+      }),
+    [refs, held, fetched],
+  );
 }
 
 /** Count one impression per campaign once half of the placement is visible in a visible tab. */

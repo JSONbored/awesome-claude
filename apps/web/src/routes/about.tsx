@@ -12,6 +12,7 @@ import {
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { EmailReveal } from "@/components/sponsorship-contact";
 
 function trackAboutEgress(destination: AboutPageDestination) {
   trackEvent(aboutPageEgressAnalyticsEvent(), aboutPageEgressAnalyticsData(destination));
@@ -132,10 +133,13 @@ function AboutPage() {
           You can also{" "}
           <AboutEgressLink destination="advertise">sponsor a placement</AboutEgressLink> or{" "}
           <AboutEgressLink destination="jobs-post">post a job</AboutEgressLink>. For general
-          questions, email{" "}
-          <a className="text-ink underline" href={`mailto:${siteConfig.contactEmail}`}>
-            {siteConfig.contactEmail}
-          </a>
+          questions,{" "}
+          <EmailReveal
+            address={siteConfig.contactEmail}
+            href={`mailto:${siteConfig.contactEmail}`}
+            label="email us"
+            className="text-ink underline"
+          />
           .
         </p>
       </section>

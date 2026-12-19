@@ -65,6 +65,7 @@
     "sync:votes:d1": "node scripts/sync-votes-to-d1.mjs --mode=both",
     "verify:votes:d1": "node scripts/verify-d1-votes.mjs --mode=both",
     "jobs:admin": "node scripts/manage-d1-jobs.mjs",
+    "sponsors:booking": "node scripts/sponsor-booking.mjs",
     "jobs:check-sources": "node scripts/check-d1-job-sources.mjs",
     "jobs:import-boards": "node scripts/discover-ats-jobs.mjs",
     "commitlint": "commitlint --edit",

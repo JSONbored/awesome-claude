@@ -1,4 +1,4 @@
-export const PACKAGE_NAME = "30-day MCP sponsorship";
+export const PACKAGE_NAME = "30-day sponsorship";
 
 export const campaignChoices = [
   {

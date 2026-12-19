@@ -71,7 +71,10 @@ function ResourceCardInner({
   rank,
   compareItems = [],
   analyticsSurface = RESOURCE_CARD_SURFACE,
+  sponsored = false,
 }: {
+  /** A current sponsor lists this entry as its own: label it and set it apart. */
+  sponsored?: boolean;
   entry: Entry;
   attribution?: EntryAttributionLinks;
   variant?: "row" | "grid" | "compact";
@@ -278,8 +281,12 @@ function ResourceCardInner({
       <div
         {...peekListeners}
         className={cn(
-          "group relative flex flex-col rounded-lg border bg-surface transition-colors duration-200 ease-out hover:border-border-strong hover:bg-surface-2",
-          inCompare ? "border-accent ring-1 ring-accent/40" : "border-border",
+          "group relative flex flex-col rounded-lg border bg-surface transition-colors duration-200 ease-out hover:bg-surface-2",
+          inCompare
+            ? "border-accent ring-1 ring-accent/40 hover:border-border-strong"
+            : sponsored
+              ? "sponsored-card"
+              : "border-border hover:border-border-strong",
         )}
       >
         <div className="flex flex-1 flex-col gap-3 p-4">
@@ -294,8 +301,9 @@ function ResourceCardInner({
                 <div className="flex min-w-0 items-center gap-2">
                   <EntryBrandMark entry={entry} size="xs" />
                 </div>
-                <div className="flex min-h-4 items-center text-xs text-ink-muted tabular-nums">
+                <div className="flex min-h-4 items-center gap-2 text-xs text-ink-muted tabular-nums">
                   <SourceRepoStars entry={entry} compact />
+                  {sponsored ? <span className="sponsored-tag">Sponsored</span> : null}
                 </div>
               </div>
               <div>
