@@ -28,6 +28,13 @@ const clientName = z.enum([
   "vscode",
   "remote-http",
 ]);
+const installPlanClient = z.enum([
+  "claude-code",
+  "codex",
+  "cursor",
+  "windsurf",
+  "gemini",
+]);
 const submissionCategory = z.enum([
   "agents",
   "rules",
@@ -497,6 +504,20 @@ export const PlatformAdapterInputSchema = z
   })
   .strict();
 
+export const EntryInstallPlanInputSchema = z
+  .object({
+    category: pathPart.describe(
+      "Category of the entry (e.g. 'mcp', 'agents', 'commands', 'rules').",
+    ),
+    slug: pathPart.describe("Slug of the entry to install."),
+    client: installPlanClient
+      .optional()
+      .describe(
+        "Client to install the entry into (defaults to 'claude-code').",
+      ),
+  })
+  .strict();
+
 export const ListDistributionFeedsInputSchema = z.object({}).strict();
 
 export const GetSubmissionSchemaInputSchema = z
@@ -726,6 +747,7 @@ export const TOOL_INPUT_SCHEMAS = {
   "install.compatibility": CompatibilityInputSchema,
   "install.guidance": InstallGuidanceInputSchema,
   "install.adapter": PlatformAdapterInputSchema,
+  "install.plan": EntryInstallPlanInputSchema,
   "registry.feeds": ListDistributionFeedsInputSchema,
   "submission.schema": GetSubmissionSchemaInputSchema,
   "submission.validate": ValidateSubmissionDraftInputSchema,

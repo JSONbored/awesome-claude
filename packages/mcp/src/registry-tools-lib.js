@@ -35,6 +35,7 @@ export const READ_ONLY_TOOL_NAMES = [
   "install.compatibility",
   "install.guidance",
   "install.adapter",
+  "install.plan",
   "registry.feeds",
   "submission.schema",
   "submission.validate",
@@ -165,6 +166,13 @@ export const TOOL_DEFINITIONS = [
     description:
       "Fetch generated read-only platform adapter content, currently Cursor rule adapters for skill packages.",
     inputSchema: jsonSchemaForTool("install.adapter"),
+  },
+  {
+    name: "install.plan",
+    title: "Get the exact install for an entry",
+    description:
+      "Return the exact files one HeyClaude entry needs for one client (Claude Code, Codex, Cursor, Windsurf or Gemini CLI): each file path and its content or config, the secrets to supply, and whether the client must be restarted. Read-only: it returns the plan and writes nothing.",
+    inputSchema: jsonSchemaForTool("install.plan"),
   },
   {
     name: "registry.feeds",

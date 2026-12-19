@@ -52,6 +52,7 @@ These names come from `packages/mcp/src/registry-tools-lib.js`
 - `install.compatibility`
 - `install.guidance`
 - `install.adapter`
+- `install.plan`
 
 ### submission
 

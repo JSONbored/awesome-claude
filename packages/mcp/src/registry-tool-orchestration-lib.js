@@ -135,6 +135,10 @@ import {
 } from "./registry-artifact-loader-lib.js";
 import { fetchPublicApiJson, JSON_MIME_TYPE } from "./registry-fetch-lib.js";
 import {
+  buildEntryInstallPlanResponse,
+  isPlanFor,
+} from "./registry-install-plan-lib.js";
+import {
   toJobEntry,
   toTrendingEntry,
 } from "./registry-discovery-projection-lib.js";
@@ -999,6 +1003,54 @@ export async function getSubmissionPolicy() {
   return buildSubmissionPolicyEnvelope();
 }
 
+/**
+ * The `install.plan` tool: the files one entry needs for one client. The plan
+ * comes from the site's install endpoint (the MCP package does not carry the
+ * plan builder); an upstream failure returns an `unavailable` envelope.
+ *
+ * @param {Record<string, unknown>} [args]
+ * @param {import("./registry.d.ts").RegistryArtifactLoaders & {
+ *   publicApiBaseUrl?: string,
+ *   fetchPublicApi?: (apiPath: string) => Promise<unknown>,
+ * }} [options]
+ * @returns {Promise<import("./registry.d.ts").RegistryToolResult>}
+ */
+export async function getEntryInstallPlan(args = {}, options = {}) {
+  const category = normalizeText(args.category);
+  const slug = normalizeText(args.slug);
+  const client = normalizeText(args.client) || "claude-code";
+  if (!category || !slug) {
+    return invalid("category and slug are required.");
+  }
+
+  const entry = await readEntry(category, slug, options);
+  if (!entry) {
+    return notFound(`No HeyClaude entry found for ${category}/${slug}.`);
+  }
+
+  const key = `${category}:${slug}`;
+  let plan;
+  try {
+    plan = await fetchPublicApiJson(
+      `/api/registry/entries/${encodeURIComponent(category)}/${encodeURIComponent(slug)}/install?client=${encodeURIComponent(client)}`,
+      options,
+    );
+  } catch (error) {
+    return unavailable(
+      "The install plan is currently unavailable.",
+      String(error?.message || error || ""),
+    );
+  }
+  if (!isPlanFor(plan, key, client)) {
+    return unavailable(
+      "The install plan is currently unavailable.",
+      "Upstream payload is not an install plan for this entry and client.",
+    );
+  }
+
+  return buildEntryInstallPlanResponse({ plan, key });
+}
+
 export async function explainEntryTrust(args = {}, options = {}) {
   const category = normalizeText(args.category);
   const slug = normalizeText(args.slug);
@@ -1172,6 +1224,9 @@ export async function dispatchReadOnlyTool(name, parsedArgs, options) {
       break;
     case "install.adapter":
       result = await getPlatformAdapter(parsedArgs, options);
+      break;
+    case "install.plan":
+      result = await getEntryInstallPlan(parsedArgs, options);
       break;
     case "registry.feeds":
       result = await listDistributionFeeds(parsedArgs, options);

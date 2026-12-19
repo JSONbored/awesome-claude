@@ -17,7 +17,7 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
-import { packageVersion } from "./package-metadata.js";
+import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
   callRegistryTool,
   getRegistryPrompt,
@@ -39,19 +39,14 @@ export function createHeyClaudeMcpServer(options = {}) {
     typeof options.readTextArtifact === "function"
       ? options
       : { ...options, artifactCache: new Map() };
-  const server = new Server(
-    {
-      name: "heyclaude-registry",
-      version: packageVersion,
+  const server = new Server(SERVER_INFO, {
+    capabilities: {
+      prompts: {},
+      resources: {},
+      tools: {},
     },
-    {
-      capabilities: {
-        prompts: {},
-        resources: {},
-        tools: {},
-      },
-    },
-  );
+    instructions: SERVER_INSTRUCTIONS,
+  });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: TOOL_DEFINITIONS,

@@ -862,6 +862,11 @@ describe("parseToolArguments", () => {
     "install.compatibility": { slug: VALID_PATH },
     "install.guidance": { category: VALID_CATEGORY, slug: VALID_PATH },
     "install.adapter": { slug: VALID_PATH, platform: VALID_PLATFORM },
+    "install.plan": {
+      category: VALID_CATEGORY,
+      slug: VALID_PATH,
+      client: "cursor",
+    },
     "registry.feeds": {},
     "submission.schema": { category: "mcp" },
     "submission.validate": { fields: VALID_SUBMISSION_FIELDS },
@@ -1734,6 +1739,10 @@ describe("parseToolArguments extended invalid cases", () => {
     ["install.compatibility", {}],
     ["install.guidance", { category: VALID_CATEGORY }],
     ["install.adapter", {}],
+    [
+      "install.plan",
+      { category: VALID_CATEGORY, slug: VALID_PATH, client: "vscode" },
+    ],
     ["submission.validate", {}],
     ["submission.duplicates", { limit: 20 }],
     ["submission.urls", {}],

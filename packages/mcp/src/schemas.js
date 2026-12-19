@@ -22,6 +22,7 @@ export {
   ListDistributionFeedsInputSchema,
   PlanWorkflowToolboxInputSchema,
   PlatformAdapterInputSchema,
+  EntryInstallPlanInputSchema,
   PrepareSubmissionDraftInputSchema,
   RecentUpdatesInputSchema,
   RecommendForTaskInputSchema,
