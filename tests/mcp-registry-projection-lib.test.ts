@@ -5610,3 +5610,23 @@ describe("registry-projection missing-field defaults", () => {
     expect(scoreRelatedEntry(target, candidate)).not.toBeNull();
   });
 });
+
+describe("toSearchResult card signals", () => {
+  it("carries the date added, installable and repo stars from the search index", async () => {
+    const { toSearchResult } =
+      await import("../packages/mcp/src/registry-projection-lib.js");
+    const result = toSearchResult({
+      category: "mcp",
+      slug: "x",
+      title: "X",
+      description: "d",
+      dateAdded: "2026-06-02",
+      installable: true,
+      repoUrl: "https://github.com/o/r",
+      repoStats: { stars: 40 },
+    });
+    expect(result.dateAdded).toBe("2026-06-02");
+    expect(result.installable).toBe(true);
+    expect(result.trust.source.githubStars).toBe(40);
+  });
+});
