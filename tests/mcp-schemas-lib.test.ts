@@ -606,7 +606,7 @@ describe("ClientSetupInputSchema", () => {
   });
 
   it.each([
-    ["invalid client", { client: "vscode" }],
+    ["invalid client", { client: "not-a-client" }],
     ["invalid endpointUrl", { endpointUrl: "not-a-url" }],
     [
       "endpointUrl over 500 chars",
@@ -617,10 +617,12 @@ describe("ClientSetupInputSchema", () => {
   });
 
   it.each([
+    "claude-code",
     "codex",
     "claude-desktop",
     "cursor",
     "windsurf",
+    "vscode",
     "remote-http",
   ] as const)("accepts client=%s", (client) => {
     expectParseSuccess(ClientSetupInputSchema, { client });
@@ -1728,7 +1730,7 @@ describe("parseToolArguments extended invalid cases", () => {
     ["entry.detail", { slug: VALID_PATH }],
     ["entry.asset", { category: "MCP", slug: VALID_PATH }],
     ["entry.compare", { entries: [{ category: "mcp", slug: "a" }] }],
-    ["install.setup", { client: "vscode" }],
+    ["install.setup", { client: "not-a-client" }],
     ["install.compatibility", {}],
     ["install.guidance", { category: VALID_CATEGORY }],
     ["install.adapter", {}],
