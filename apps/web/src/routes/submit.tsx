@@ -56,12 +56,12 @@ import {
 export const Route = createFileRoute("/submit")({
   head: () => ({
     meta: [
-      { title: "Submit a resource - HeyClaude" },
+      { title: "Submit a resource — HeyClaude" },
       {
         name: "description",
         content: "Submit a Claude workflow resource as a single-entry GitHub pull request.",
       },
-      { property: "og:title", content: "Submit a resource - HeyClaude" },
+      { property: "og:title", content: "Submit a resource — HeyClaude" },
       {
         property: "og:description",
         content: editorialPolicy.standard,
