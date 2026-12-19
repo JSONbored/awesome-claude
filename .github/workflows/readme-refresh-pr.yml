@@ -59,7 +59,7 @@ jobs:
         if: github.event_name != 'schedule' || steps.expiry.outputs.refresh == 'true'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
 
       - name: Install dependencies
