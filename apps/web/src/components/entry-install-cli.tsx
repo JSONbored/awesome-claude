@@ -9,7 +9,7 @@ import type { Entry } from "@/types/registry";
  * One command that writes this entry's files for the chosen coding agent.
  * Renders nothing for entries the install command cannot write.
  */
-export function EntryInstallCli({ entry }: { entry: Entry }) {
+export function EntryInstallCli({ entry, className }: { entry: Entry; className?: string }) {
   const cli = React.useMemo(() => {
     const target = entry as unknown as Parameters<typeof entryInstallCli>[0];
     return entryInstallCli(target) ?? collectionInstallCli(target);
@@ -22,7 +22,7 @@ export function EntryInstallCli({ entry }: { entry: Entry }) {
   return (
     <section
       aria-labelledby="entry-install-cli"
-      className="mt-4 rounded-lg border border-border bg-surface p-4"
+      className={cn("mt-4 rounded-lg border border-border bg-surface p-4", className)}
     >
       <h2 id="entry-install-cli" className="text-sm font-medium text-ink">
         {cli.collection ? "Install this collection" : "Install from the terminal"}

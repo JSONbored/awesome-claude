@@ -1,7 +1,8 @@
-import type { KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   ArrowUpRight,
   BookOpen,
+  ChevronDown,
   ExternalLink,
   GitBranch,
   Code2,
@@ -123,6 +124,45 @@ function IntegrationLinkIcon({ icon }: { icon: DetailIntegrationLinkIcon }) {
   }
 }
 
+/**
+ * One secondary panel. On a wide screen it is always open under its eyebrow; below lg it is a
+ * closed row that opens on tap, so the panels read as one short list after the write-up.
+ */
+function CommandSection({
+  title,
+  last = false,
+  children,
+}: {
+  title: string;
+  last?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={cn(!last && "border-b border-border")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 lg:hidden"
+      >
+        {title}
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-ink-muted transition-transform",
+            open && "rotate-180",
+          )}
+          aria-hidden
+        />
+      </button>
+      <div className={cn("px-4 pb-3 lg:block lg:py-3", open ? "block" : "hidden")}>
+        <div className="eyebrow mb-2 hidden lg:block">{title}</div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function EntryDetailCommandCenter({
   entry,
   risk,
@@ -176,13 +216,21 @@ export function EntryDetailCommandCenter({
   };
 
   return (
-    <aside
-      id={ENTRY_COMMAND_CENTER_ID}
-      className="min-w-0 scroll-mt-24 lg:sticky lg:top-20 lg:self-start"
-    >
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
+    <aside className="contents lg:sticky lg:top-20 lg:block lg:min-w-0 lg:self-start">
+      {/*
+        Two cards that read as one on a wide screen. Below lg the aside dissolves into the page
+        grid, so the install card sits under the header and the secondary panels after the
+        write-up.
+      */}
+      <div
+        id={ENTRY_COMMAND_CENTER_ID}
+        className="flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-xl border border-border bg-surface max-lg:order-2 max-lg:mt-6 lg:rounded-b-none"
+      >
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-          <div className="eyebrow">Command center</div>
+          <div className="eyebrow">
+            <span className="lg:hidden">Install</span>
+            <span className="hidden lg:inline">Command center</span>
+          </div>
           {entry.sourceUrl && (
             <a
               href={entry.sourceUrl}
@@ -212,7 +260,7 @@ export function EntryDetailCommandCenter({
               "flex items-start gap-2 border-b border-border px-4 py-3 text-xs",
               risk === "high"
                 ? "bg-trust-blocked/5 text-trust-blocked"
-                : "bg-trust-review/5 text-trust-review",
+                : "bg-trust-review/5 text-trust-review max-lg:order-last max-lg:border-b-0 max-lg:border-t max-lg:bg-transparent",
             )}
           >
             {risk === "high" ? (
@@ -221,10 +269,10 @@ export function EntryDetailCommandCenter({
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             )}
             <div className="min-w-0">
-              <div className="font-semibold text-ink">
+              <div className={cn("font-semibold text-ink", risk !== "high" && "max-lg:hidden")}>
                 {risk !== "low" ? INSTALL_RISK_LABEL[risk] : "Review before installing"}
               </div>
-              <p className="mt-0.5 text-ink-muted">{safetyGate}</p>
+              <p className="text-ink-muted lg:mt-0.5">{safetyGate}</p>
               {(entry.safetyNotes || entry.privacyNotes) && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {entry.safetyNotes && (
@@ -269,8 +317,8 @@ export function EntryDetailCommandCenter({
           </div>
         )}
 
-        <div className="border-b border-border px-4 py-3">
-          <div className="eyebrow mb-2">Install & copy</div>
+        <div className="px-4 py-3">
+          <div className="eyebrow mb-2 hidden lg:block">Install & copy</div>
           {harnessAvailable.length >= 2 && (
             <div className="mb-3">
               <div className="mb-1.5 text-[10px] uppercase tracking-wider text-ink-subtle">
@@ -354,162 +402,162 @@ export function EntryDetailCommandCenter({
             )}
           </div>
         </div>
+      </div>
 
-        <div className="border-b border-border px-4 py-3">
-          <div className="eyebrow mb-2">Trust & readiness</div>
-          <ul className="space-y-1.5 text-xs">
-            {readiness.map((item) => (
-              <ReadinessRow key={item.id} label={item.label} value={item.value} ok={item.ok} />
-            ))}
-          </ul>
-        </div>
-
-        {communityAnchors.length > 0 && (
-          <div className="border-b border-border px-4 py-3">
-            <div className="eyebrow mb-2">Community context</div>
+      <div className="min-w-0 max-lg:order-4">
+        <div className="eyebrow mb-2 lg:hidden">More about this listing</div>
+        <div className="overflow-hidden rounded-xl border border-border bg-surface lg:rounded-t-none lg:border-t-0">
+          <CommandSection title="Trust & readiness">
             <ul className="space-y-1.5 text-xs">
-              {communityAnchors.map((anchor) => (
-                <li key={anchor.id}>
+              {readiness.map((item) => (
+                <ReadinessRow key={item.id} label={item.label} value={item.value} ok={item.ok} />
+              ))}
+            </ul>
+          </CommandSection>
+
+          {communityAnchors.length > 0 && (
+            <CommandSection title="Community context">
+              <ul className="space-y-1.5 text-xs">
+                {communityAnchors.map((anchor) => (
+                  <li key={anchor.id}>
+                    <a
+                      href={`#${anchor.targetId}`}
+                      onClick={() => {
+                        trackEvent(
+                          entryDetailCommunityAnchorAnalyticsEvent(),
+                          entryDetailCommunityAnchorAnalyticsData(
+                            entry.category,
+                            entry.slug,
+                            anchor.id,
+                            anchor.count,
+                          ),
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
+                    >
+                      {anchor.label}
+                      {typeof anchor.count === "number" && (
+                        <span className="font-mono text-[10px] text-ink-subtle">
+                          ({anchor.count})
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </CommandSection>
+          )}
+
+          <CommandSection title="Compare">
+            <div className="flex flex-col gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={compareCta.onToggle}
+                disabled={compareState.disabled}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-medium",
+                  compareState.disabled
+                    ? "cursor-not-allowed border-border bg-surface text-ink-subtle"
+                    : compareCta.inCompare
+                      ? "border-accent bg-accent/10 text-ink hover:bg-accent/15"
+                      : "border-border bg-background text-ink hover:bg-surface-2",
+                )}
+              >
+                <GitCompare className="h-3.5 w-3.5" />
+                {compareState.label}
+                <span className="font-mono text-[10px] text-ink-subtle">
+                  {compareCta.compareCount}/{ENTRY_DETAIL_COMPARE_MAX}
+                </span>
+              </button>
+              {compareState.hint ? (
+                <p className="text-[11px] text-ink-muted">{compareState.hint}</p>
+              ) : null}
+              {compareState.showOpenCompare ? (
+                <button
+                  type="button"
+                  onClick={compareCta.onOpenCompare}
+                  className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
+                >
+                  Open compare tray
+                </button>
+              ) : null}
+              {compareState.showOpenFullCompare && compareState.compareSearch ? (
+                <Link
+                  to="/compare"
+                  search={compareState.compareSearch}
+                  onClick={compareCta.onOpenFullCompare}
+                  className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
+                >
+                  Open full compare
+                </Link>
+              ) : null}
+            </div>
+          </CommandSection>
+
+          <CommandSection title="Integrations & API">
+            <ul className="space-y-1.5 text-xs">
+              {integrationLinks.map((link) => (
+                <li key={link.id}>
                   <a
-                    href={`#${anchor.targetId}`}
+                    href={link.href}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noreferrer" : undefined}
                     onClick={() => {
                       trackEvent(
-                        entryDetailCommunityAnchorAnalyticsEvent(),
-                        entryDetailCommunityAnchorAnalyticsData(
-                          entry.category,
-                          entry.slug,
-                          anchor.id,
-                          anchor.count,
-                        ),
+                        entryDetailIntegrationAnalyticsEvent(link.id),
+                        entryDetailIntegrationAnalyticsData(entry.category, entry.slug, link.id),
                       );
+                      void recordIntentEvent("open", entry);
                     }}
                     className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
                   >
-                    {anchor.label}
-                    {typeof anchor.count === "number" && (
-                      <span className="font-mono text-[10px] text-ink-subtle">
-                        ({anchor.count})
-                      </span>
-                    )}
+                    <IntegrationLinkIcon icon={detailIntegrationLinkIcon(link.id)} />
+                    {link.label}
+                    {link.external ? <ExternalLink className="h-3 w-3" /> : null}
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          </CommandSection>
 
-        <div className="border-b border-border px-4 py-3">
-          <div className="eyebrow mb-2">Compare</div>
-          <div className="flex flex-col gap-1.5 text-xs">
-            <button
-              type="button"
-              onClick={compareCta.onToggle}
-              disabled={compareState.disabled}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-medium",
-                compareState.disabled
-                  ? "cursor-not-allowed border-border bg-surface text-ink-subtle"
-                  : compareCta.inCompare
-                    ? "border-accent bg-accent/10 text-ink hover:bg-accent/15"
-                    : "border-border bg-background text-ink hover:bg-surface-2",
-              )}
-            >
-              <GitCompare className="h-3.5 w-3.5" />
-              {compareState.label}
-              <span className="font-mono text-[10px] text-ink-subtle">
-                {compareCta.compareCount}/{ENTRY_DETAIL_COMPARE_MAX}
-              </span>
-            </button>
-            {compareState.hint ? (
-              <p className="text-[11px] text-ink-muted">{compareState.hint}</p>
-            ) : null}
-            {compareState.showOpenCompare ? (
-              <button
-                type="button"
-                onClick={compareCta.onOpenCompare}
-                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
-              >
-                Open compare tray
-              </button>
-            ) : null}
-            {compareState.showOpenFullCompare && compareState.compareSearch ? (
-              <Link
-                to="/compare"
-                search={compareState.compareSearch}
-                onClick={compareCta.onOpenFullCompare}
-                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
-              >
-                Open full compare
-              </Link>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="border-b border-border px-4 py-3">
-          <div className="eyebrow mb-2">Integrations & API</div>
-          <ul className="space-y-1.5 text-xs">
-            {integrationLinks.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={link.href}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noreferrer" : undefined}
-                  onClick={() => {
-                    trackEvent(
-                      entryDetailIntegrationAnalyticsEvent(link.id),
-                      entryDetailIntegrationAnalyticsData(entry.category, entry.slug, link.id),
-                    );
-                    void recordIntentEvent("open", entry);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
-                >
-                  <IntegrationLinkIcon icon={detailIntegrationLinkIcon(link.id)} />
-                  {link.label}
-                  {link.external ? <ExternalLink className="h-3 w-3" /> : null}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="px-4 py-3">
-          <div className="eyebrow mb-2">Contribute</div>
-          <div className="flex flex-col gap-1.5 text-xs">
-            <a
-              href={suggestUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => {
-                trackEvent(
-                  entryDetailSuggestChangeAnalyticsEvent(),
-                  entryDetailSuggestChangeAnalyticsData(entry.category, entry.slug),
-                );
-                void recordIntentEvent("open", entry);
-              }}
-              className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
-            >
-              <FileText className="h-3.5 w-3.5" /> Suggest a metadata change{" "}
-              <ExternalLink className="h-3 w-3" />
-            </a>
-            {!entry.claimed && (
-              <Link
-                to="/claim"
-                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
-                onClick={() =>
+          <CommandSection title="Contribute" last>
+            <div className="flex flex-col gap-1.5 text-xs">
+              <a
+                href={suggestUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
                   trackEvent(
-                    claimCtaAnalyticsEvent(),
-                    claimCtaAnalyticsData("detail-command-center", entry.category, entry.slug),
-                  )
-                }
+                    entryDetailSuggestChangeAnalyticsEvent(),
+                    entryDetailSuggestChangeAnalyticsData(entry.category, entry.slug),
+                  );
+                  void recordIntentEvent("open", entry);
+                }}
+                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
               >
-                Update or remove this listing
-              </Link>
-            )}
-          </div>
+                <FileText className="h-3.5 w-3.5" /> Suggest a metadata change{" "}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+              {!entry.claimed && (
+                <Link
+                  to="/claim"
+                  className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
+                  onClick={() =>
+                    trackEvent(
+                      claimCtaAnalyticsEvent(),
+                      claimCtaAnalyticsData("detail-command-center", entry.category, entry.slug),
+                    )
+                  }
+                >
+                  Update or remove this listing
+                </Link>
+              )}
+            </div>
+          </CommandSection>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-1.5 text-xs">
+      <div className="mt-3 flex flex-col gap-1.5 text-xs max-lg:order-6">
         {quickLinks.map((link) => {
           if (link.id === "docs") {
             return (

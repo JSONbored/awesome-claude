@@ -232,6 +232,13 @@
     line-height: 1.02;
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
   }
+  /* A listing's own title: a long product name must not fill a phone screen. */
+  @media (max-width: 639px) {
+    .h-display-1.h-display-compact {
+      font-size: 1.75rem;
+      line-height: 1.08;
+    }
+  }
   .h-display-2 {
     font-family: var(--font-display);
     font-weight: 600;

@@ -37,6 +37,9 @@ import { TrustDrilldown } from "@/components/trust-drilldown";
 import { WatchButton } from "@/components/watch-button";
 import { CopyButton } from "@/components/copy-button";
 import { ResourceCard } from "@/components/resource-card";
+import { ListingFlag } from "@/components/listing-flag";
+import { resourceCardFlag, resourceCardSummaryParts } from "@/lib/resource-card-summary-lib";
+import { formatCompact } from "@/lib/format";
 import { ComparisonTable } from "@/components/comparison-table";
 import { buildEntryJsonLd } from "@heyclaude/registry";
 import { commandFilePath } from "@heyclaude/registry/presentation";
@@ -76,7 +79,7 @@ import { EntrySetupSnapshotPanel } from "@/components/entry-setup-snapshot-panel
 import { PLATFORM_SUPPORT_LABEL, type Entry } from "@/types/registry";
 import { buildEntryTocItems } from "@/lib/entry-detail-sidebar-lib";
 import { installRiskLevel, INSTALL_RISK_LABEL, INSTALL_RISK_DETAIL } from "@/lib/trust";
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { Fragment, useEffect, useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { useRecents } from "@/lib/recents";
 import { useCompare, useIsCompared } from "@/lib/compare";
@@ -654,6 +657,8 @@ function Dossier() {
     [entry, benchmarkPreset, compare.items],
   );
   const entryUrl = `/entry/${entry.category}/${entry.slug}`;
+  const headerSummary = resourceCardSummaryParts(entry, { showCategory: false });
+  const headerFlag = resourceCardFlag(entry);
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
@@ -678,52 +683,60 @@ function Dossier() {
         header's and body's first rows, and the rail starts below it.
       */}
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_auto_1fr]">
-        <header className="min-w-0 border-b border-border pb-8 lg:col-start-1 lg:row-start-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <CategoryPill
-              asLink
-              category={entry.category}
-              onNavigate={() =>
-                trackEvent(
-                  badgeChromeCategoryAnalyticsEvent(),
-                  badgeChromeCategoryAnalyticsData(entry.category, "detail-header"),
-                )
-              }
-            >
-              {entry.category}
-            </CategoryPill>
-            <TrustDrilldown entry={entry} surface="detail-header" />
-            <SourceBadge
-              status={entry.source}
-              asLink
-              onNavigate={() =>
-                trackEvent(
-                  badgeChromeSourceAnalyticsEvent(),
-                  badgeChromeSourceAnalyticsData(entry.source, "detail-header"),
-                )
-              }
-            />
-            <InstallRiskBadge
-              entry={entry}
-              asButton
-              onActivate={(risk) =>
-                trackEvent(
-                  badgeChromeInstallRiskAnalyticsEvent(),
-                  badgeChromeInstallRiskAnalyticsData(risk, "detail-header"),
-                )
-              }
-            />
-            <NotesPresenceChips
-              entry={entry}
-              className="ml-1"
-              interactive
-              onNoteClick={(noteKind, present) =>
-                trackEvent(
-                  badgeChromeNotesAnalyticsEvent(),
-                  badgeChromeNotesAnalyticsData(noteKind, present, "detail-header"),
-                )
-              }
-            />
+        {/*
+          Below lg the header and the command center dissolve into this grid (display: contents)
+          so their parts can be ordered: header, install block, write-up, then the secondary
+          panels. Phones also keep only the watch and share buttons from the badge row, under
+          the description.
+        */}
+        <header className="contents min-w-0 lg:col-start-1 lg:row-start-1 lg:block lg:border-b lg:border-border lg:pb-8">
+          <div className="flex flex-wrap items-center gap-2 max-sm:order-1 max-sm:mt-4">
+            <div className="hidden sm:contents">
+              <CategoryPill
+                asLink
+                category={entry.category}
+                onNavigate={() =>
+                  trackEvent(
+                    badgeChromeCategoryAnalyticsEvent(),
+                    badgeChromeCategoryAnalyticsData(entry.category, "detail-header"),
+                  )
+                }
+              >
+                {entry.category}
+              </CategoryPill>
+              <TrustDrilldown entry={entry} surface="detail-header" />
+              <SourceBadge
+                status={entry.source}
+                asLink
+                onNavigate={() =>
+                  trackEvent(
+                    badgeChromeSourceAnalyticsEvent(),
+                    badgeChromeSourceAnalyticsData(entry.source, "detail-header"),
+                  )
+                }
+              />
+              <InstallRiskBadge
+                entry={entry}
+                asButton
+                onActivate={(risk) =>
+                  trackEvent(
+                    badgeChromeInstallRiskAnalyticsEvent(),
+                    badgeChromeInstallRiskAnalyticsData(risk, "detail-header"),
+                  )
+                }
+              />
+              <NotesPresenceChips
+                entry={entry}
+                className="ml-1"
+                interactive
+                onNoteClick={(noteKind, present) =>
+                  trackEvent(
+                    badgeChromeNotesAnalyticsEvent(),
+                    badgeChromeNotesAnalyticsData(noteKind, present, "detail-header"),
+                  )
+                }
+              />
+            </div>
             <WatchButton
               id={`entry:${entry.category}/${entry.slug}`}
               kind="entry"
@@ -744,21 +757,44 @@ function Dossier() {
 
           <div
             className={cn(
-              "mt-4 flex min-w-0 items-start gap-4",
+              "flex min-w-0 items-start gap-4 sm:mt-4",
               sponsor && "-mx-3 rounded-xl bg-accent/5 px-3 py-2",
             )}
           >
             <EntryBrandMark entry={entry} size="lg" priority className="mt-1" />
             <div className="min-w-0 flex-1">
               {sponsor ? <EntrySponsorLabel /> : null}
-              <h1 className="h-display-1 text-ink text-balance">{entry.title}</h1>
+              <h1 className="h-display-1 h-display-compact text-ink text-balance">{entry.title}</h1>
             </div>
+          </div>
+          {/* Phones: one plain line in place of the badge row and the meta row. */}
+          <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted sm:hidden">
+            <LinkedEntryAuthor entry={entry} links={attribution} showSubmitter={false} />
+            {entry.repoStats?.stars !== undefined && (
+              <>
+                <span aria-hidden>·</span>
+                <span
+                  className="inline-flex items-center gap-1 font-mono text-[11px]"
+                  title="Source repository stars"
+                >
+                  <Star className="h-3 w-3" aria-hidden />
+                  {formatCompact(entry.repoStats.stars)}
+                </span>
+              </>
+            )}
+            {headerSummary.map((part) => (
+              <Fragment key={part}>
+                <span aria-hidden>·</span>
+                <span>{part}</span>
+              </Fragment>
+            ))}
+            {headerFlag ? <ListingFlag flag={headerFlag} /> : null}
           </div>
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             {entry.description}
           </p>
           {sponsor ? <EntrySponsorNotice sponsor={sponsor} /> : null}
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+          <div className="mt-4 hidden flex-wrap items-center gap-3 text-xs text-ink-muted sm:flex">
             <LinkedEntryAuthor entry={entry} links={attribution} />
             <span>·</span>
             <span>added {entry.dateAdded}</span>
@@ -780,7 +816,7 @@ function Dossier() {
           </div>
           {/* Harness and Platform share ids; show only harnesses the platform chips above omit. */}
           {extraHarnesses.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <div className="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex">
               <span className="eyebrow mr-1">Harness</span>
               {extraHarnesses.map((h) => (
                 <HarnessBadge key={h} id={h} asLink surface="detail-header" />
@@ -801,11 +837,13 @@ function Dossier() {
               {entry.disclosure && <span className="break-words">{entry.disclosure}</span>}
             </div>
           )}
-          <AgentReference key={entry.category + "/" + entry.slug} entry={entry} />
-          <div id="dossier-header-sentinel" aria-hidden className="h-px w-full" />
+          <div className="max-lg:order-5">
+            <AgentReference key={entry.category + "/" + entry.slug} entry={entry} />
+          </div>
+          <div id="dossier-header-sentinel" aria-hidden className="h-px w-full max-lg:order-1" />
         </header>
 
-        <div className="mt-6 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:min-w-0">
           <EntryDetailCommandCenter
             entry={entry}
             risk={risk}
@@ -827,11 +865,11 @@ function Dossier() {
               onOpenFullCompare,
             }}
           />
-          <EntryInstallCli entry={entry} />
+          <EntryInstallCli entry={entry} className="max-lg:order-7" />
         </div>
 
         {/* Body */}
-        <div className="min-w-0 space-y-8 py-8 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        <div className="min-w-0 space-y-8 py-8 max-lg:order-3 lg:col-start-1 lg:row-span-2 lg:row-start-2">
           {/* A "review" verdict is the command center's banner; the body repeats only "high". */}
           {risk === "high" && (
             <section
@@ -1327,7 +1365,7 @@ function Dossier() {
         </div>
 
         <EntryDetailRail
-          className="space-y-6 pb-8 lg:col-start-2 lg:row-start-3 lg:pt-6"
+          className="space-y-6 pb-8 max-lg:order-8 max-lg:mt-6 lg:col-start-2 lg:row-start-3 lg:pt-6"
           entry={entry}
           authorSlug={attribution.author}
           submitterSlug={provenanceSubmitter}

@@ -1,12 +1,13 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { Star, ArrowUpRight, Plus, Check, TriangleAlert } from "lucide-react";
+import { Star, ArrowUpRight, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import type { Entry } from "@/types/registry";
 import { CategoryPill, SourceBadge, TrustBadge } from "./badges";
 import { CopyButton } from "./copy-button";
 import { EntryBrandMark } from "./entry-brand-mark";
 import { EntryFacets } from "./entry-facets";
+import { ListingFlag } from "./listing-flag";
 import { PeekButton, setHotPeek, clearHotPeek, type PeekHandle } from "./peek-button";
 import { PeekHint } from "./peek-hint";
 import { LazyEntryAuthorAttribution } from "./lazy-linked-attribution";
@@ -90,24 +91,7 @@ function ResourceCardSummary({
           <span className="shrink-0">{part}</span>
         </React.Fragment>
       ))}
-      {flag ? (
-        <span
-          title={flag.detail}
-          className={cn(
-            "ml-0.5 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium leading-none text-ink",
-            flag.tone === "danger" ? "bg-trust-blocked/15" : "bg-trust-review/20",
-          )}
-        >
-          <TriangleAlert
-            className={cn(
-              "h-3 w-3",
-              flag.tone === "danger" ? "text-trust-blocked" : "text-trust-limited",
-            )}
-            aria-hidden
-          />
-          {flag.label}
-        </span>
-      ) : null}
+      {flag ? <ListingFlag flag={flag} className="ml-0.5" /> : null}
     </div>
   );
 }
