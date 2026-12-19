@@ -473,6 +473,30 @@
     font-size: 1.15rem;
     margin: 1.6em 0 0.4em;
   }
+  /* The reset strips list markers; lists in rendered markdown need them to read
+     as lists. A list a component styles itself carries a class and is left alone. */
+  .prose-editorial ul:not([class]),
+  .prose-editorial ol:not([class]) {
+    margin: 0.9em 0;
+    padding-left: 1.4em;
+  }
+  .prose-editorial ul:not([class]) {
+    list-style: disc;
+  }
+  .prose-editorial ol:not([class]) {
+    list-style: decimal;
+  }
+  .prose-editorial li:not([class]) {
+    margin: 0.35em 0;
+    padding-left: 0.15em;
+  }
+  .prose-editorial li:not([class])::marker {
+    color: var(--ink-subtle);
+  }
+  .prose-editorial li:not([class]) > ul:not([class]),
+  .prose-editorial li:not([class]) > ol:not([class]) {
+    margin: 0.35em 0;
+  }
 
   /* Active-section rail for TOCs */
   .toc-rail {
