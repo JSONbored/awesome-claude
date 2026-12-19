@@ -127,6 +127,57 @@ describe("remote-proxy-lib proxy server wiring", () => {
     expect(tools.every((tool) => tool.annotations.readOnlyHint)).toBe(true);
   });
 
+  it("forwards a tool it does not know only when the server marks it read-only and it takes no draft", async () => {
+    const forwarded = [];
+    const { server } = await createRemoteMcpProxyServerFromClient(
+      makeClient({
+        listTools: async () => ({
+          tools: [
+            { name: "added_later", annotations: { readOnlyHint: true } },
+            { name: "added_later_unmarked" },
+            {
+              name: "added_later_writes",
+              annotations: { readOnlyHint: false },
+            },
+            {
+              name: "added_later_draft",
+              annotations: { readOnlyHint: true },
+              inputSchema: {
+                type: "object",
+                properties: { action: {}, fields: { type: "object" } },
+              },
+            },
+            { name: localDraft, annotations: { readOnlyHint: true } },
+          ],
+        }),
+        callTool: async (request) => {
+          forwarded.push(request.name);
+          return { structuredContent: { ok: true } };
+        },
+      }),
+    );
+    const tools = (await handler(server, "tools/list")()).tools;
+    expect(tools.map((tool) => tool.name)).toEqual(["added_later"]);
+
+    const call = handler(server, "tools/call");
+    expect(
+      (await call({ name: "added_later", arguments: {} })).isError,
+    ).not.toBe(true);
+    for (const name of [
+      "added_later_unmarked",
+      "added_later_writes",
+      "added_later_draft",
+      localDraft,
+    ]) {
+      const result = await call({
+        name,
+        arguments: { fields: { name: "private draft" } },
+      });
+      expect(result.isError, name).toBe(true);
+    }
+    expect(forwarded).toEqual(["added_later"]);
+  });
+
   it("blocks local-draft and unsupported tool calls", async () => {
     const { server } = await createRemoteMcpProxyServerFromClient(makeClient());
     const call = handler(server, "tools/call");
