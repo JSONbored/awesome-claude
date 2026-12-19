@@ -52,17 +52,24 @@ export function entrySourceHosts(entry) {
   return entrySourceUrls(entry).map(sourceHost).filter(Boolean);
 }
 
+// The entry detail carries githubStars, githubForks and repoUpdatedAt; the
+// search index carries the same numbers as repoStats. Read either.
+function repoSignal(entry, field, statsField, type) {
+  if (typeof entry[field] === type) return entry[field];
+  const value = entry.repoStats?.[statsField];
+  return typeof value === type ? value : null;
+}
+
 export function sourceSummary(entry) {
   return {
     repoUrl: entry.repoUrl || externalGithubUrl(entry) || "",
     documentationUrl: entry.documentationUrl || "",
     downloadUrl: entry.downloadUrl || "",
     sourceHosts: unique(entrySourceHosts(entry)),
-    githubStars:
-      typeof entry.githubStars === "number" ? entry.githubStars : null,
-    githubForks:
-      typeof entry.githubForks === "number" ? entry.githubForks : null,
-    repoUpdatedAt: entry.repoUpdatedAt || null,
+    githubStars: repoSignal(entry, "githubStars", "stars", "number"),
+    githubForks: repoSignal(entry, "githubForks", "forks", "number"),
+    repoUpdatedAt:
+      repoSignal(entry, "repoUpdatedAt", "updatedAt", "string") || null,
     downloadTrust: entry.downloadTrust || null,
   };
 }

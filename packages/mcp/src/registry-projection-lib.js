@@ -28,6 +28,8 @@ export function toSearchResult(entry, ranking = null) {
     description: entry.description,
     tags: entry.tags || [],
     platforms: entry.platforms || [],
+    dateAdded: entry.dateAdded || "",
+    installable: Boolean(entry.installable),
     brandName: entry.brandName || "",
     brandDomain: entry.brandDomain || "",
     submittedBy: entry.submittedBy || "",
@@ -46,10 +48,8 @@ export function toSearchResult(entry, ranking = null) {
 export function toEntrySummary(entry) {
   return {
     ...toSearchResult(entry),
-    dateAdded: entry.dateAdded || "",
-    repoUpdatedAt: entry.repoUpdatedAt || null,
+    repoUpdatedAt: entry.repoUpdatedAt || entry.repoStats?.updatedAt || null,
     verificationStatus: entry.verificationStatus || "",
-    installable: Boolean(entry.installable),
     safetyNotes: notes(entry.safetyNotes),
     privacyNotes: notes(entry.privacyNotes),
     supportLevels: entry.supportLevels || [],

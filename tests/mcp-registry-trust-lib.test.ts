@@ -8487,3 +8487,30 @@ describe("registry-trust-lib with search-index entries", () => {
     );
   });
 });
+
+describe("sourceSummary repo signals", () => {
+  it("reads stars, forks and the repo date from the search index's repoStats", async () => {
+    const { sourceSummary } =
+      await import("../packages/mcp/src/registry-trust-lib.js");
+    const summary = sourceSummary({
+      category: "mcp",
+      slug: "x",
+      repoUrl: "https://github.com/o/r",
+      repoStats: { stars: 12, forks: 3, updatedAt: "2026-12-01T00:00:00Z" },
+    });
+    expect(summary.githubStars).toBe(12);
+    expect(summary.githubForks).toBe(3);
+    expect(summary.repoUpdatedAt).toBe("2026-12-01T00:00:00Z");
+  });
+
+  it("prefers the entry's own fields and returns null when neither is set", async () => {
+    const { sourceSummary } =
+      await import("../packages/mcp/src/registry-trust-lib.js");
+    expect(
+      sourceSummary({ githubStars: 5, repoStats: { stars: 9 } }).githubStars,
+    ).toBe(5);
+    const empty = sourceSummary({ repoStats: { stars: "9" } });
+    expect(empty.githubStars).toBeNull();
+    expect(empty.repoUpdatedAt).toBeNull();
+  });
+});
