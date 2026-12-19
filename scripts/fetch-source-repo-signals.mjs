@@ -15,6 +15,7 @@ import path from "node:path";
 import {
   signalsFileFromD1Response,
   SOURCE_REPO_SIGNALS_QUERY,
+  summarizeD1SignalRows,
 } from "./lib/source-repo-signals-file.mjs";
 
 const ACCOUNT_ID =
@@ -55,6 +56,7 @@ async function main() {
     const file = signalsFileFromD1Response(payload, new Date().toISOString());
     fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
     fs.writeFileSync(output, `${JSON.stringify(file)}\n`);
+    for (const line of summarizeD1SignalRows(payload)) console.log(line);
     console.log(
       `Wrote signals for ${Object.keys(file.signals).length} repos to ${output}`,
     );

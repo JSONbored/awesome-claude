@@ -5,8 +5,11 @@
 //
 // Pure shaping, so both ends of the file can be unit-tested.
 
+// Every row: a repo whose latest fetch failed keeps the values of its last
+// good fetch, and the Worker shows those too. `status` and `last_error` are
+// read only for the summary the fetch step prints.
 export const SOURCE_REPO_SIGNALS_QUERY =
-  "SELECT repo, stars, forks, repo_updated_at FROM source_repo_signals WHERE status = 'ok'";
+  "SELECT repo, stars, forks, repo_updated_at, status, last_error FROM source_repo_signals";
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const REPO_KEY = /^[a-z0-9_.-]+\/[a-z0-9_.-]+$/;
@@ -37,6 +40,35 @@ export function signalsFileFromD1Response(payload, generatedAt) {
     if (Object.keys(signal).length) signals[repo] = signal;
   }
   return { schemaVersion: 1, generatedAt, signals };
+}
+
+/**
+ * One line per fact about the table's coverage, for the deploy log: how many
+ * repos have values, how many failed their latest fetch, and the commonest
+ * failure reasons. Reasons are the refresh job's own error codes.
+ */
+export function summarizeD1SignalRows(payload) {
+  const rows = payload?.result?.[0]?.results;
+  if (!Array.isArray(rows)) return [];
+  const failed = rows.filter((row) => row?.status === "error");
+  const withoutValues = rows.filter(
+    (row) => !isCount(row?.stars) && !isCount(row?.forks),
+  );
+  const reasons = new Map();
+  for (const row of failed) {
+    const reason = String(row.last_error || "unknown")
+      .replace(/[^A-Za-z0-9_:./ -]/g, "")
+      .slice(0, 60);
+    reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+  }
+  const top = [...reasons]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5)
+    .map(([reason, count]) => `${reason} x${count}`);
+  return [
+    `${rows.length} repos tracked, ${withoutValues.length} without stars or forks`,
+    `${failed.length} failed their latest fetch${top.length ? `: ${top.join(", ")}` : ""}`,
+  ];
 }
 
 /**

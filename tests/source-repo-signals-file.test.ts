@@ -4,14 +4,38 @@ import {
   repoStatsFromSignalsFile,
   signalsFileFromD1Response,
   SOURCE_REPO_SIGNALS_QUERY,
+  summarizeD1SignalRows,
 } from "../scripts/lib/source-repo-signals-file.mjs";
 
 const d1 = (results: unknown) => ({ success: true, result: [{ results }] });
 
 describe("signalsFileFromD1Response", () => {
-  it("queries only rows whose last fetch succeeded", () => {
-    expect(SOURCE_REPO_SIGNALS_QUERY).toContain("status = 'ok'");
-    expect(SOURCE_REPO_SIGNALS_QUERY.trimStart()).toMatch(/^SELECT /);
+  it("is one read-only statement over every row", () => {
+    expect(SOURCE_REPO_SIGNALS_QUERY).toMatch(
+      /^SELECT [a-z_, ]+ FROM source_repo_signals$/,
+    );
+  });
+
+  it("keeps the last good values of a repo whose latest fetch failed", () => {
+    expect(
+      signalsFileFromD1Response(
+        d1([
+          {
+            repo: "a/b",
+            stars: 5,
+            status: "error",
+            last_error: "github_api_403",
+          },
+          {
+            repo: "c/d",
+            stars: null,
+            status: "error",
+            last_error: "github_api_404",
+          },
+        ]),
+        "now",
+      ).signals,
+    ).toEqual({ "a/b": { stars: 5 } });
   });
 
   it("keys signals by lowercase repo and keeps only valid values", () => {
@@ -60,6 +84,50 @@ describe("signalsFileFromD1Response", () => {
     expect(() =>
       signalsFileFromD1Response({ success: true, result: [] }, "now"),
     ).toThrow();
+  });
+});
+
+describe("summarizeD1SignalRows", () => {
+  it("counts tracked repos, missing values and failure reasons", () => {
+    expect(
+      summarizeD1SignalRows(
+        d1([
+          { repo: "a/b", stars: 5, status: "ok" },
+          {
+            repo: "c/d",
+            stars: 2,
+            status: "error",
+            last_error: "github_api_403",
+          },
+          {
+            repo: "e/f",
+            stars: null,
+            status: "error",
+            last_error: "github_api_403",
+          },
+          {
+            repo: "g/h",
+            stars: null,
+            status: "error",
+            last_error: "github_api_404\n<b>",
+          },
+          { repo: "i/j", stars: null, status: "error", last_error: null },
+        ]),
+      ),
+    ).toEqual([
+      "5 repos tracked, 3 without stars or forks",
+      "4 failed their latest fetch: github_api_403 x2, github_api_404b x1, unknown x1",
+    ]);
+  });
+
+  it("omits the reasons when nothing failed and returns nothing for an error response", () => {
+    expect(
+      summarizeD1SignalRows(d1([{ repo: "a/b", stars: 1, status: "ok" }])),
+    ).toEqual([
+      "1 repos tracked, 0 without stars or forks",
+      "0 failed their latest fetch",
+    ]);
+    expect(summarizeD1SignalRows({ success: false })).toEqual([]);
   });
 });
 
