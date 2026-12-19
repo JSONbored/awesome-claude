@@ -10,7 +10,12 @@
  * The tool itself writes nothing; the `heyclaude-mcp install` command is the
  * client that applies a plan.
  */
-import { INSTALL_CLIENTS, isInstallPlan } from "./install-lib.js";
+import {
+  INSTALL_CLIENTS,
+  isInstallPlan,
+  planRunsCode,
+  resolveStepTarget,
+} from "./install-lib.js";
 import { packageName } from "./package-metadata.js";
 
 export { INSTALL_CLIENTS };
@@ -41,7 +46,7 @@ const CLIENT_ACTIVATION = {
   },
   windsurf: {
     restartRequired: true,
-    activation: "Restart Windsurf, or refresh the list in its MCP settings.",
+    activation: "Restart Windsurf so it loads the new file.",
   },
   gemini: {
     restartRequired: true,
@@ -55,15 +60,32 @@ function plainObject(value) {
     : null;
 }
 
+// A value the user has to replace: empty, a variable expansion, or a
+// placeholder such as YOUR_API_KEY, <token> or username:password@host.
+const PLACEHOLDER =
+  /\$\{|^$|your[_ -]|<[^>]+>|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@/i;
+// A name that holds a credential whatever its sample value is.
+const CREDENTIAL_NAME =
+  /(?:key|token|secret|password|passwd|credential|authorization)$/i;
+
+const userSupplied = (name, value) =>
+  CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? ""));
+
 function secretsFromServers(servers) {
   const secrets = [];
   for (const [server, config] of Object.entries(plainObject(servers) || {})) {
-    for (const name of Object.keys(plainObject(config?.env) || {})) {
-      secrets.push({ server, name, kind: "env" });
+    for (const [name, value] of Object.entries(
+      plainObject(config?.env) || {},
+    )) {
+      if (userSupplied(name, value))
+        secrets.push({ server, name, kind: "env" });
     }
-    for (const name of Object.keys(plainObject(config?.headers) || {})) {
+    for (const [name, value] of Object.entries(
+      plainObject(config?.headers) || {},
+    )) {
       if (PLAIN_HEADERS.has(name.toLowerCase())) continue;
-      secrets.push({ server, name, kind: "header" });
+      if (userSupplied(name, value))
+        secrets.push({ server, name, kind: "header" });
     }
   }
   return secrets;
@@ -114,8 +136,12 @@ function secretsFromToml(content) {
     }
     if (!server || !line) continue;
     if (inEnvTable) {
-      const key = line.match(/^(?:"((?:[^"\\]|\\.)*)"|([A-Za-z0-9_-]+))\s*=/);
-      if (key) secrets.push({ server, name: key[1] ?? key[2], kind: "env" });
+      const key = line.match(
+        /^(?:"((?:[^"\\]|\\.)*)"|([A-Za-z0-9_-]+))\s*=\s*"((?:[^"\\]|\\.)*)"/,
+      );
+      const name = key?.[1] ?? key?.[2];
+      if (name && userSupplied(name, key[3]))
+        secrets.push({ server, name, kind: "env" });
       continue;
     }
     const assignment = line.match(/^([a-z_]+)\s*=\s*(.*)$/);
@@ -128,8 +154,9 @@ function secretsFromToml(content) {
       const variable = tomlStringArray(`[${value}]`)[0];
       if (variable) secrets.push({ server, name: variable, kind: "env" });
     } else if (name === "http_headers") {
-      for (const [headerName] of tomlInlinePairs(value))
-        secrets.push({ server, name: headerName, kind: "header" });
+      for (const [headerName, headerValue] of tomlInlinePairs(value))
+        if (userSupplied(headerName, headerValue))
+          secrets.push({ server, name: headerName, kind: "header" });
     } else if (name === "env_http_headers") {
       for (const [, variable] of tomlInlinePairs(value))
         secrets.push({ server, name: variable, kind: "env" });
@@ -141,13 +168,17 @@ function secretsFromToml(content) {
   );
 }
 
-/** The secrets the steps of a plan expect the user to fill in. */
+/**
+ * The secrets the steps of a plan expect the user to fill in: variables a
+ * config forwards by name, and values that are a placeholder or a credential.
+ * A fixed setting such as `NODE_ENV=production` is not listed.
+ */
 export function requiredSecretsFromSteps(steps) {
   const seen = new Set();
   const secrets = [];
   for (const step of Array.isArray(steps) ? steps : []) {
     const found =
-      step?.action === "merge-json"
+      step?.action === "merge-json" && step.key === "mcpServers"
         ? secretsFromServers(step.value)
         : step?.action === "append" && String(step.path || "").endsWith(".toml")
           ? secretsFromToml(step.content)
@@ -173,9 +204,27 @@ export function filesFromSteps(steps) {
 
 /**
  * Whether `value` is the plan the install endpoint returns for this entry and
- * client. A plan for another entry or client is refused rather than relayed.
+ * client. A plan for another entry or client, or one that names a file outside
+ * the folders clients load from, is refused rather than relayed.
  */
 export function isPlanFor(value, key, client) {
+  return isOwnPlan(value, key, client) && planPathsAllowed(value);
+}
+
+/**
+ * Whether every step names a file a client loads from, by the same check the
+ * `heyclaude-mcp install` command applies before it writes.
+ */
+export function planPathsAllowed(plan) {
+  return (Array.isArray(plan?.steps) ? plan.steps : []).every(
+    (step) =>
+      !resolveStepTarget(step, { global: false, dir: "/project" }).error &&
+      (!step?.globalPath ||
+        !resolveStepTarget(step, { global: true, home: "/home" }).error),
+  );
+}
+
+function isOwnPlan(value, key, client) {
   return (
     isInstallPlan(value) &&
     value.entry === key.replace(":", "/") &&
@@ -217,18 +266,19 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
   const activation = CLIENT_ACTIVATION[client];
   return {
     ...base,
-    ...(plan.runsCode === true ? { runsCode: true } : {}),
+    // Also derived from the steps, so a plan cannot understate what it does.
+    ...(plan.runsCode === true || planRunsCode(plan) ? { runsCode: true } : {}),
     pathsRelativeTo:
       "path is relative to the project directory; globalPath, when present, is relative to the home directory.",
     files: filesFromSteps(steps),
     steps,
     requiredSecrets: requiredSecretsFromSteps(steps),
     secretsNote:
-      "Each name is an environment variable or header the config sets. Replace a placeholder value with the user's own, and keep real values out of committed files.",
+      "Each name is an environment variable or header the user has to supply. Replace a placeholder with the user's own value and keep real values out of committed files.",
     restartRequired: activation.restartRequired,
     activation:
       activation.mcpActivation &&
-      steps.some((step) => step?.action === "merge-json")
+      steps.some((step) => step?.key === "mcpServers")
         ? `${activation.activation} ${activation.mcpActivation}`
         : activation.activation,
     notes: Array.isArray(plan.notes) ? plan.notes : [],

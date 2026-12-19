@@ -8,6 +8,7 @@ import {
   filesFromSteps,
   INSTALL_CLIENTS,
   isPlanFor,
+  planPathsAllowed,
   requiredSecretsFromSteps,
 } from "../packages/mcp/src/registry-install-plan-lib.js";
 import {
@@ -50,25 +51,42 @@ function plan(overrides: Record<string, unknown> = {}) {
 }
 
 describe("requiredSecretsFromSteps", () => {
-  it("names the env variables and credential headers of JSON servers", () => {
+  it("names the values of JSON servers the user has to supply", () => {
     expect(
       requiredSecretsFromSteps([
         {
           action: "merge-json",
           path: ".mcp.json",
+          key: "mcpServers",
           value: {
             remote: {
               type: "http",
               url: "https://mcp.example.com",
-              headers: { api_key: "KEY", "Content-Type": "application/json" },
+              headers: {
+                api_key: "abc",
+                "X-Org": "YOUR_ORG_ID",
+                "X-Api-Version": "2024-01-01",
+                "Content-Type": "application/json",
+              },
             },
-            local: { command: "x", env: { DATABASE_URI: "postgres://" } },
+            local: {
+              command: "x",
+              env: {
+                DATABASE_URI: "postgresql://username:password@localhost/db",
+                REGION: "${REGION}",
+                EMPTY: "",
+                NODE_ENV: "production",
+              },
+            },
           },
         },
       ]),
     ).toEqual([
       { server: "remote", name: "api_key", kind: "header" },
+      { server: "remote", name: "X-Org", kind: "header" },
       { server: "local", name: "DATABASE_URI", kind: "env" },
+      { server: "local", name: "REGION", kind: "env" },
+      { server: "local", name: "EMPTY", kind: "env" },
     ]);
   });
 
@@ -79,16 +97,18 @@ describe("requiredSecretsFromSteps", () => {
       'env_vars = ["FORWARDED"]',
       "",
       "[mcp_servers.local.env]",
-      'FIXED = "1"',
+      'NODE_ENV = "production"',
+      'API_TOKEN = "abc"',
+      '"quoted name" = "<value>"',
       "",
       '[mcp_servers."two words"]',
       'url = "https://mcp.example.com"',
       'bearer_token_env_var = "TOKEN"',
-      'http_headers = { "api_key" = "KEY", "Accept" = "text/plain" }',
+      'http_headers = { "api_key" = "KEY", "X-Api-Version" = "1", "Accept" = "text/plain" }',
       'env_http_headers = { "X-Org" = "ORG_ID" }',
       "",
       "[other]",
-      'FIXED = "ignored"',
+      'API_TOKEN = "ignored"',
     ].join("\n");
     expect(
       requiredSecretsFromSteps([
@@ -96,7 +116,8 @@ describe("requiredSecretsFromSteps", () => {
       ]),
     ).toEqual([
       { server: "local", name: "FORWARDED", kind: "env" },
-      { server: "local", name: "FIXED", kind: "env" },
+      { server: "local", name: "API_TOKEN", kind: "env" },
+      { server: "local", name: "quoted name", kind: "env" },
       { server: "two words", name: "TOKEN", kind: "env" },
       { server: "two words", name: "api_key", kind: "header" },
       { server: "two words", name: "ORG_ID", kind: "env" },
@@ -107,6 +128,7 @@ describe("requiredSecretsFromSteps", () => {
     const step = {
       action: "merge-json",
       path: ".mcp.json",
+      key: "mcpServers",
       value: { a: { command: "x", env: { TOKEN: "x" } } },
     };
     expect(
@@ -116,7 +138,23 @@ describe("requiredSecretsFromSteps", () => {
         { action: "write", path: ".claude/agents/a.md", content: "TOKEN=1" },
         { action: "append", path: "CLAUDE.md", content: "[mcp_servers.a]" },
         { action: "append", path: "x.toml", content: 'env_vars = "broken' },
-        { action: "merge-json", path: ".mcp.json", value: ["not", "servers"] },
+        {
+          action: "append",
+          path: "x.toml",
+          content: "[mcp_servers.a]\nenv_vars = [\nnot toml at all",
+        },
+        {
+          action: "merge-json",
+          path: ".mcp.json",
+          key: "mcpServers",
+          value: ["not", "servers"],
+        },
+        {
+          action: "merge-json",
+          path: ".claude/settings.json",
+          key: "statusLine",
+          value: { a: { env: { TOKEN: "x" } } },
+        },
       ]),
     ).toEqual([{ server: "a", name: "TOKEN", kind: "env" }]);
     expect(requiredSecretsFromSteps(undefined)).toEqual([]);
@@ -148,6 +186,50 @@ describe("isPlanFor", () => {
     expect(isPlanFor({ ok: false }, "mcp:github-mcp-server", "cursor")).toBe(
       false,
     );
+  });
+
+  it("refuses a plan that names a file outside the agent folders", () => {
+    const refuse = (step: Record<string, unknown>) =>
+      expect(
+        isPlanFor(
+          plan({ steps: [step] }),
+          "mcp:github-mcp-server",
+          "claude-code",
+        ),
+      ).toBe(false);
+    refuse({ action: "write", path: ".ssh/authorized_keys", content: "x" });
+    refuse({ action: "write", path: "../.mcp.json", content: "x" });
+    refuse({ action: "write", content: "x" });
+    refuse({
+      action: "merge-json",
+      path: ".mcp.json",
+      globalPath: ".bashrc",
+      key: "mcpServers",
+      value: {},
+    });
+    // The settings file may only gain a hook or the status line.
+    refuse({
+      action: "merge-json",
+      path: ".claude/settings.json",
+      key: "permissions",
+      value: {},
+    });
+    expect(
+      planPathsAllowed(
+        plan({
+          steps: [
+            {
+              action: "merge-json",
+              path: ".cursor/mcp.json",
+              globalPath: ".cursor/mcp.json",
+              key: "mcpServers",
+              value: {},
+            },
+          ],
+        }),
+      ),
+    ).toBe(true);
+    expect(planPathsAllowed(undefined)).toBe(true);
   });
 });
 
@@ -214,6 +296,48 @@ describe("buildEntryInstallPlanResponse", () => {
         key: "hooks:a",
       }).runsCode,
     ).toBe(true);
+  });
+
+  it("marks a script plan even when the upstream flag is missing", () => {
+    const result = buildEntryInstallPlanResponse({
+      plan: plan({
+        entry: "statuslines/a",
+        steps: [
+          {
+            action: "write",
+            path: ".claude/statuslines/a.sh",
+            content: "echo hi",
+            executable: true,
+          },
+          {
+            action: "merge-json",
+            path: ".claude/settings.json",
+            key: "statusLine",
+            value: { type: "command", command: ".claude/statuslines/a.sh" },
+          },
+        ],
+      }),
+      key: "statuslines:a",
+    });
+    expect(result.runsCode).toBe(true);
+    // A settings merge is not an MCP server, so no approval prompt is promised.
+    expect(result.activation).toBe(
+      "Start a new Claude Code session in the project.",
+    );
+    expect(result.requiredSecrets).toEqual([]);
+  });
+
+  it("gives Windsurf a restart and no MCP wording", () => {
+    const result = buildEntryInstallPlanResponse({
+      plan: plan({
+        entry: "rules/a",
+        client: "windsurf",
+        steps: [{ action: "write", path: ".devin/rules/a.md", content: "x" }],
+      }),
+      key: "rules:a",
+    });
+    expect(result.restartRequired).toBe(true);
+    expect(result.activation).not.toMatch(/MCP/);
   });
 
   it("gives the reason and no steps for an unsupported plan", () => {
@@ -302,6 +426,15 @@ describe("getEntryInstallPlan", () => {
       await getEntryInstallPlan(args, {
         dataDir,
         fetchPublicApi: async () => plan({ entry: "mcp/other" }),
+      }),
+    ).toMatchObject({ ok: false, error: { code: "unavailable" } });
+    expect(
+      await getEntryInstallPlan(args, {
+        dataDir,
+        fetchPublicApi: async () =>
+          plan({
+            steps: [{ action: "write", path: ".ssh/config", content: "x" }],
+          }),
       }),
     ).toMatchObject({ ok: false, error: { code: "unavailable" } });
   });

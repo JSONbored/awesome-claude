@@ -35,7 +35,7 @@ Finding entries
 - registry.search: keyword search. registry.list: page through one category. registry.plan: a small toolbox for a multi-step goal.
 - Entries are identified by a category and a slug, for example mcp/github-mcp-server. Pass both to the entry and install tools.
 - The platform filter takes a client id such as claude-code, codex, cursor, windsurf, gemini or vscode. An entry that declares no platforms is client-neutral and stays in filtered results.
-- An unknown category, platform or client returns an invalid_request error that lists the allowed values. Correct the value and retry once.
+- The search, list, plan and recommend tools answer an unknown category or platform with an invalid_request error that lists the allowed values. Correct the value and retry once.
 
 Before recommending an install
 - entry.detail gives the full entry. entry.trust explains its source, package, safety and privacy metadata. entry.compare and entry.safety cover several entries at once.
