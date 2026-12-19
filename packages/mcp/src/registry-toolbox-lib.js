@@ -105,17 +105,17 @@ export function toolboxCaveats(entry) {
 
 export function toolboxNextActions(entry) {
   return [
-    `Inspect entry.detail with category=${entry.category} and slug=${entry.slug}.`,
-    `Run entry.trust with category=${entry.category} and slug=${entry.slug}; this is still metadata review only.`,
-    "Use entry.compare with nearby candidates before recommending a final stack.",
-    `Use entry.asset with category=${entry.category} and slug=${entry.slug} only after trust review.`,
+    `Inspect entry with category=${entry.category} and slug=${entry.slug}.`,
+    `Run trust on ${entry.category}/${entry.slug}; this is still metadata review only.`,
+    "Use compare with nearby candidates before recommending a final stack.",
+    `Use install with category=${entry.category} and slug=${entry.slug} only after trust review.`,
   ];
 }
 
 // Distills the ready-to-run install surface for a toolbox entry from its full
 // payload so the planner returns copy-pasteable commands instead of pointing at
 // more tool calls. Large config snippets are summarized rather than inlined to
-// preserve the lean response contract (callers use entry.asset for them).
+// preserve the lean response contract (callers use the entry tool's asset view for them).
 export function toolboxInstall(source, platform = "") {
   if (!source) return null;
   const entry = forInstallPlatform(source, platform);
@@ -139,7 +139,7 @@ export function toolboxInstall(source, platform = "") {
     } else {
       install.configSnippetChars = configSnippet.length;
       install.configHint =
-        "Config snippet is large; call entry.asset for the full snippet.";
+        "Config snippet is large; call entry with view 'asset' for the full snippet.";
     }
   }
   if (platform && !installCommand && !configSnippet) {

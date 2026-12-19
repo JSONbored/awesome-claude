@@ -7,6 +7,8 @@
  */
 import { z } from "zod";
 
+import { toolOutputSchema } from "./tool-output-schemas-lib.js";
+
 const pathPart = z
   .string()
   .trim()
@@ -540,6 +542,9 @@ export const ValidateSubmissionDraftInputSchema = z
 
 export const SearchDuplicateEntriesInputSchema = z
   .object({
+    fields: SubmissionFieldsSchema.optional().describe(
+      "A draft's fields. When given, the search is built from them and the other arguments except limit are ignored.",
+    ),
     category: pathPart
       .optional()
       .describe("Category to scope the duplicate search."),
@@ -731,7 +736,12 @@ export const CompareEntryTrustInputSchema = z
   })
   .strict();
 
-export const TOOL_INPUT_SCHEMAS = {
+/**
+ * The operations behind the tools, by id. A tool call is routed to one of
+ * these (see registry-tool-routes-lib.js) and its arguments are checked
+ * against the operation's schema. The ids are internal: no client calls them.
+ */
+export const OPERATION_INPUT_SCHEMAS = {
   "registry.search": SearchRegistryInputSchema,
   "registry.plan": PlanWorkflowToolboxInputSchema,
   "registry.recommend": RecommendForTaskInputSchema,
@@ -763,6 +773,207 @@ export const TOOL_INPUT_SCHEMAS = {
   "entry.coverage": CompareEntryTrustInputSchema,
 };
 
+const entryRef = z
+  .object({
+    category: pathPart.describe("Entry category, e.g. 'mcp' or 'skills'."),
+    slug: pathPart.describe("Entry slug."),
+  })
+  .strict();
+const entryCategory = pathPart.describe(
+  "Entry category, e.g. 'mcp' or 'skills'.",
+);
+const clientFilter = platform.describe(
+  "Client id, e.g. 'claude-code', 'codex', 'cursor', 'windsurf', 'gemini', 'vscode'.",
+);
+
+export const SearchToolInputSchema = z
+  .object({
+    query: z
+      .string()
+      .trim()
+      .max(240)
+      .optional()
+      .describe("Keywords. Omit to list entries."),
+    category: entryCategory.optional(),
+    platform: clientFilter.optional(),
+    tag: z.string().trim().min(1).max(80).optional().describe("Exact tag."),
+    sort: z
+      .enum(["relevance", "recent"])
+      .optional()
+      .describe("'recent' lists newly added or updated entries, newest first."),
+    since: z
+      .string()
+      .trim()
+      .min(4)
+      .max(40)
+      .optional()
+      .describe("With sort 'recent': only entries changed since this date."),
+    hasSafetyNotes: trustBooleanFilter.optional(),
+    hasPrivacyNotes: trustBooleanFilter.optional(),
+    downloadTrust: downloadTrustFilter.optional(),
+    claimStatus: claimStatusFilter.optional(),
+    sourceStatus: sourceStatusFilter.optional(),
+    offset: z
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .optional()
+      .describe("Page start. Results are then listed, not ranked."),
+    limit: z.number().int().min(1).max(25).optional(),
+  })
+  .strict();
+
+export const RecommendToolInputSchema = z
+  .object({
+    task: z
+      .string()
+      .trim()
+      .min(2)
+      .max(240)
+      .describe("What the user wants to do, in plain language."),
+    category: entryCategory.optional(),
+    platform: clientFilter.optional(),
+    mode: z
+      .enum(["pick", "toolbox"])
+      .optional()
+      .describe(
+        "'pick' (default) ranks up to 5 entries for the task. 'toolbox' plans up to 10 entries across categories for a multi-step goal.",
+      ),
+    limit: z.number().int().min(1).max(10).optional(),
+  })
+  .strict();
+
+export const EntryToolInputSchema = z
+  .object({
+    category: entryCategory,
+    slug: pathPart.describe("Entry slug."),
+    view: z
+      .enum(["detail", "asset", "related"])
+      .optional()
+      .describe(
+        "'detail' (default) is the full entry. 'asset' is its copyable install command, config or content. 'related' lists similar entries.",
+      ),
+    bodyMode: z
+      .enum(["none", "excerpt", "full"])
+      .optional()
+      .describe(
+        "With 'detail': how much body text to return. Default 'excerpt'.",
+      ),
+    assetType: CopyableAssetInputSchema.shape.assetType.describe(
+      "With 'asset': return only this asset.",
+    ),
+    platform: clientFilter.optional(),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(25)
+      .optional()
+      .describe("With 'related': how many entries."),
+  })
+  .strict();
+
+export const CompareToolInputSchema = z
+  .object({
+    entries: z.array(entryRef).min(2).max(5).describe("2 to 5 entries."),
+    by: z
+      .enum(["fit", "trust"])
+      .optional()
+      .describe(
+        "'fit' (default) compares platforms, source and install effort. 'trust' ranks how much trust metadata each entry discloses.",
+      ),
+    platform: clientFilter.optional(),
+  })
+  .strict();
+
+export const TrustToolInputSchema = z
+  .object({
+    entries: z.array(entryRef).min(1).max(5).describe("1 to 5 entries."),
+    view: z
+      .enum(["explain", "review"])
+      .optional()
+      .describe(
+        "'explain' (default for one entry) explains every trust signal of one entry. 'review' (default for several) checks each entry's fit before install.",
+      ),
+    platform: clientFilter.optional(),
+  })
+  .strict();
+
+export const InstallToolInputSchema = z
+  .object({
+    category: entryCategory.optional(),
+    slug: pathPart.describe("Entry slug."),
+    client: clientFilter.optional(),
+    view: z
+      .enum(["plan", "guidance", "compatibility", "adapter"])
+      .optional()
+      .describe(
+        "'plan' (default) is the exact files for one client (claude-code, codex, cursor, windsurf or gemini). 'guidance' is install and usage notes. 'compatibility' is a skill's support per client. 'adapter' is a skill's generated Cursor rule.",
+      ),
+  })
+  .strict();
+
+export const AboutToolInputSchema = z
+  .object({
+    topic: z
+      .enum(["server", "stats", "feeds", "connect"])
+      .optional()
+      .describe(
+        "'server' (default) is this server's version, limits and policy. 'stats' is registry counts and freshness. 'feeds' lists the public data feeds. 'connect' is the config that connects a client to this server.",
+      ),
+    client: clientName.optional().describe("With 'connect': the client."),
+    endpointUrl: z
+      .string()
+      .trim()
+      .url()
+      .max(500)
+      .optional()
+      .describe("With 'connect': a self-hosted endpoint."),
+  })
+  .strict();
+
+export const SubmissionGuideToolInputSchema = z
+  .object({
+    topic: z
+      .enum(["guidance", "schema", "examples", "policy"])
+      .optional()
+      .describe(
+        "'guidance' (default) is what a category needs and how it is reviewed. 'schema' is the fields. 'examples' is templates. 'policy' is what is accepted.",
+      ),
+    category: submissionCategory.optional(),
+  })
+  .strict();
+
+export const SubmissionDraftToolInputSchema = z
+  .object({
+    action: z
+      .enum(["review", "validate", "duplicates", "prepare", "links"])
+      .describe(
+        "'review' checks the fields, likely duplicates and the maintainer checklist. 'validate' checks the fields only. 'duplicates' searches for existing entries. 'prepare' writes the pull request text. 'links' builds prefilled submission links.",
+      ),
+    fields: SubmissionFieldsSchema.describe("The draft's fields."),
+    includePrBody: z
+      .boolean()
+      .optional()
+      .describe("With 'links': include the pull request body."),
+    duplicateLimit: z.number().int().min(1).max(10).optional(),
+  })
+  .strict();
+
+/** The tools a client sees, by name. */
+export const TOOL_INPUT_SCHEMAS = {
+  search: SearchToolInputSchema,
+  recommend: RecommendToolInputSchema,
+  entry: EntryToolInputSchema,
+  compare: CompareToolInputSchema,
+  trust: TrustToolInputSchema,
+  install: InstallToolInputSchema,
+  about: AboutToolInputSchema,
+  submission_guide: SubmissionGuideToolInputSchema,
+  submission_draft: SubmissionDraftToolInputSchema,
+};
+
 function stripUnsupportedJsonSchemaFields(value) {
   if (Array.isArray(value)) {
     return value.map(stripUnsupportedJsonSchemaFields);
@@ -785,22 +996,15 @@ export function jsonSchemaForTool(name) {
 }
 
 export function jsonSchemaForToolOutput(name) {
-  if (!TOOL_INPUT_SCHEMAS[name]) {
-    throw new Error(`Unknown HeyClaude MCP tool output schema: ${name}`);
-  }
+  return toolOutputSchema(name);
+}
 
-  return {
-    type: "object",
-    properties: {
-      ok: { type: "boolean" },
-      policy: {
-        type: "object",
-        additionalProperties: true,
-      },
-    },
-    required: ["ok"],
-    additionalProperties: true,
-  };
+export function parseOperationArguments(operation, args = {}) {
+  const schema = OPERATION_INPUT_SCHEMAS[operation];
+  if (!schema) {
+    throw new Error(`Unknown HeyClaude MCP operation: ${operation}`);
+  }
+  return schema.parse(args || {});
 }
 
 export function parseToolArguments(name, args = {}) {

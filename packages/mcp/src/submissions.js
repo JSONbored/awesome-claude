@@ -14,6 +14,7 @@ export {
   getSubmissionSchemaFromSpec,
   normalizeSubmissionFields,
   prepareSubmissionDraftFromSpec,
+  duplicateSearchFromDraft,
   reviewSubmissionDraftFromSpec,
   searchDuplicateEntries,
   slugify,

@@ -16,14 +16,20 @@ import {
   listRegistryPrompts,
   listRegistryResources,
   listRegistryResourceTemplates,
+  LOCAL_DRAFT_TOOL_NAMES,
   planWorkflowToolbox,
   READ_ONLY_TOOL_NAMES,
   readRegistryResource,
+  resolveToolOperation,
   reviewEntrySafety,
+  searchDuplicateRegistryEntries,
   TOOL_DEFINITIONS,
+  TOOL_OPERATIONS,
 } from "../packages/mcp/src/registry.js";
 import {
   jsonSchemaForTool,
+  OPERATION_INPUT_SCHEMAS,
+  parseOperationArguments,
   parseToolArguments,
   TOOL_INPUT_SCHEMAS,
 } from "../packages/mcp/src/schemas.js";
@@ -85,76 +91,141 @@ const validMcpSubmissionFields = {
     "Not applicable: this fixture does not access user files or credentials.",
 };
 
-function validToolArguments(name: string) {
-  const argsByTool: Record<string, unknown> = {
-    "registry.search": { query: "mcp", limit: 1 },
-    "registry.plan": { goal: "code review automation", limit: 2 },
-    "registry.recommend": { task: "code review automation", limit: 2 },
-    "registry.info": {},
-    "registry.list": { category: "mcp", limit: 1 },
-    "registry.updates": { limit: 1 },
-    "entry.related": {
-      category: skill.category,
-      slug: skill.slug,
-      limit: 1,
-    },
-    "entry.detail": { category: skill.category, slug: skill.slug },
-    "entry.asset": {
-      category: skill.category,
-      slug: skill.slug,
-      platform: "claude",
-    },
-    "entry.compare": {
-      entries: [
-        { category: skill.category, slug: skill.slug },
-        { category: otherSkill.category, slug: otherSkill.slug },
-      ],
-      platform: "claude",
-    },
-    "registry.stats": {},
-    "install.setup": { client: "codex" },
-    "install.compatibility": { slug: skill.slug },
-    "install.guidance": {
-      category: skill.category,
-      slug: skill.slug,
-      platform: "claude",
-    },
-    "install.adapter": { slug: skill.slug, platform: "cursor-rules" },
-    "install.plan": { category: skill.category, slug: skill.slug },
-    "registry.feeds": {},
-    "submission.schema": { category: "mcp" },
-    "submission.validate": { fields: validMcpSubmissionFields },
-    "submission.duplicates": {
-      category: skill.category,
-      slug: skill.slug,
-      limit: 1,
-    },
-    "submission.urls": { fields: validMcpSubmissionFields },
-    "submission.guidance": { category: "mcp" },
-    "submission.prepare": { fields: validMcpSubmissionFields },
-    "submission.examples": { category: "mcp" },
-    "submission.review": { fields: validMcpSubmissionFields },
-    "submission.policy": {},
-    "entry.trust": { category: skill.category, slug: skill.slug },
-    "entry.safety": {
-      entries: [
-        { category: skill.category, slug: skill.slug },
-        { category: otherSkill.category, slug: otherSkill.slug },
-      ],
-      platform: "claude",
-    },
-    "entry.coverage": {
-      entries: [
-        { category: skill.category, slug: skill.slug },
-        { category: otherSkill.category, slug: otherSkill.slug },
-      ],
-      platform: "claude",
-    },
+const PUBLIC_TOOL_NAMES = [
+  "search",
+  "recommend",
+  "entry",
+  "compare",
+  "trust",
+  "install",
+  "about",
+  "submission_guide",
+  "submission_draft",
+];
+
+type ToolCall = { operation: string; args: Record<string, unknown> };
+
+// One valid call per operation a tool can run: every view, topic, mode and
+// action, and each way search picks between ranking, listing and updates.
+function validToolCalls(name: string): ToolCall[] {
+  const ref = { category: skill.category, slug: skill.slug };
+  const pair = [ref, { category: otherSkill.category, slug: otherSkill.slug }];
+  const callsByTool: Record<string, ToolCall[]> = {
+    search: [
+      { operation: "registry.search", args: { query: "mcp", limit: 1 } },
+      { operation: "registry.list", args: { category: "mcp", limit: 1 } },
+      {
+        operation: "registry.list",
+        args: { query: "mcp", offset: 1, limit: 1 },
+      },
+      { operation: "registry.updates", args: { sort: "recent", limit: 1 } },
+      {
+        operation: "registry.updates",
+        args: { since: "2025-01-01", limit: 1 },
+      },
+    ],
+    recommend: [
+      {
+        operation: "registry.recommend",
+        args: { task: "code review automation", limit: 2 },
+      },
+      {
+        operation: "registry.plan",
+        args: { task: "code review automation", mode: "toolbox", limit: 2 },
+      },
+    ],
+    entry: [
+      { operation: "entry.detail", args: ref },
+      {
+        operation: "entry.asset",
+        args: { ...ref, view: "asset", platform: "claude" },
+      },
+      {
+        operation: "entry.related",
+        args: { ...ref, view: "related", limit: 1 },
+      },
+    ],
+    compare: [
+      {
+        operation: "entry.compare",
+        args: { entries: pair, platform: "claude" },
+      },
+      {
+        operation: "entry.coverage",
+        args: { entries: pair, by: "trust", platform: "claude" },
+      },
+    ],
+    trust: [
+      { operation: "entry.trust", args: { entries: [ref] } },
+      {
+        operation: "entry.safety",
+        args: { entries: pair, platform: "claude" },
+      },
+      { operation: "entry.safety", args: { entries: [ref], view: "review" } },
+    ],
+    install: [
+      { operation: "install.plan", args: ref },
+      {
+        operation: "install.guidance",
+        args: { ...ref, client: "claude", view: "guidance" },
+      },
+      {
+        operation: "install.compatibility",
+        args: { slug: skill.slug, view: "compatibility" },
+      },
+      {
+        operation: "install.adapter",
+        args: { slug: skill.slug, client: "cursor-rules", view: "adapter" },
+      },
+    ],
+    about: [
+      { operation: "registry.info", args: {} },
+      { operation: "registry.stats", args: { topic: "stats" } },
+      { operation: "registry.feeds", args: { topic: "feeds" } },
+      {
+        operation: "install.setup",
+        args: { topic: "connect", client: "codex" },
+      },
+    ],
+    submission_guide: [
+      { operation: "submission.guidance", args: { category: "mcp" } },
+      {
+        operation: "submission.schema",
+        args: { topic: "schema", category: "mcp" },
+      },
+      {
+        operation: "submission.examples",
+        args: { topic: "examples", category: "mcp" },
+      },
+      { operation: "submission.policy", args: { topic: "policy" } },
+    ],
+    submission_draft: [
+      {
+        operation: "submission.review",
+        args: { action: "review", fields: validMcpSubmissionFields },
+      },
+      {
+        operation: "submission.validate",
+        args: { action: "validate", fields: validMcpSubmissionFields },
+      },
+      {
+        operation: "submission.duplicates",
+        args: { action: "duplicates", fields: ref, duplicateLimit: 1 },
+      },
+      {
+        operation: "submission.prepare",
+        args: { action: "prepare", fields: validMcpSubmissionFields },
+      },
+      {
+        operation: "submission.urls",
+        args: { action: "links", fields: validMcpSubmissionFields },
+      },
+    ],
   };
-  if (!(name in argsByTool)) {
+  if (!(name in callsByTool)) {
     throw new Error(`Missing protocol test arguments for ${name}.`);
   }
-  return argsByTool[name];
+  return callsByTool[name];
 }
 
 async function withMcpClient<T>(run: (client: any) => Promise<T>) {
@@ -198,7 +269,7 @@ function fakeRemoteClient() {
       return {
         tools: [
           {
-            name: "registry.search",
+            name: "search",
             description: "Remote search.",
             inputSchema: { type: "object", additionalProperties: true },
             outputSchema: {
@@ -371,7 +442,18 @@ describe("HeyClaude read-only MCP helpers", () => {
       READ_ONLY_TOOL_NAMES,
     );
     expect(Object.keys(TOOL_INPUT_SCHEMAS)).toEqual(READ_ONLY_TOOL_NAMES);
+    expect(READ_ONLY_TOOL_NAMES).toEqual(PUBLIC_TOOL_NAMES);
+    expect(Object.keys(TOOL_OPERATIONS)).toEqual(PUBLIC_TOOL_NAMES);
+    expect(LOCAL_DRAFT_TOOL_NAMES).toEqual(["submission_draft"]);
+    // Every operation belongs to exactly one tool.
+    expect(Object.values(TOOL_OPERATIONS).flat().sort()).toEqual(
+      Object.keys(OPERATION_INPUT_SCHEMAS).sort(),
+    );
+    const titles = new Set(TOOL_DEFINITIONS.map((tool) => tool.title));
+    expect(titles.size).toBe(TOOL_DEFINITIONS.length);
     for (const tool of TOOL_DEFINITIONS) {
+      expect(tool.title).toMatch(/\S/);
+      expect(tool.annotations.title).toBe(tool.title);
       expect(tool.name).not.toMatch(
         /create_issue|create_pull_request|publish_content|write_file|delete/i,
       );
@@ -385,8 +467,18 @@ describe("HeyClaude read-only MCP helpers", () => {
       });
       expect(tool.outputSchema).toMatchObject({
         type: "object",
+        properties: {
+          ok: { type: "boolean" },
+          error: { type: "object", required: ["code", "message"] },
+        },
         required: ["ok"],
+        additionalProperties: true,
       });
+      // A per-tool schema: it names fields beyond the shared ok and error.
+      expect(
+        Object.keys(tool.outputSchema.properties as Record<string, unknown>)
+          .length,
+      ).toBeGreaterThan(2);
       expect(tool.inputSchema).toEqual(jsonSchemaForTool(tool.name));
       expect(tool.inputSchema).toMatchObject({
         type: "object",
@@ -434,26 +526,88 @@ describe("HeyClaude read-only MCP helpers", () => {
       }
 
       for (const name of READ_ONLY_TOOL_NAMES) {
-        const result = await client.callTool({
-          name,
-          arguments: validToolArguments(name),
-        });
-        expect(result.isError).not.toBe(true);
-        expect(result.structuredContent).toMatchObject({
-          ok: true,
-          policy: {
-            apiKeyRequired: false,
-            readOnly: true,
-            createsIssues: false,
-            createsPullRequests: false,
-            publishesContent: false,
-            writesLocalFiles: false,
-          },
-        });
-        const text = result.content?.find((item) => item.type === "text")?.text;
-        expect(text).toBeTruthy();
-        expect(JSON.parse(String(text))).toEqual(result.structuredContent);
+        const calls = validToolCalls(name);
+        // Every operation the tool can run is called at least once.
+        expect(
+          [...new Set(calls.map((call) => call.operation))].sort(),
+        ).toEqual([...TOOL_OPERATIONS[name]].sort());
+        for (const call of calls) {
+          const label = `${name} ${JSON.stringify(call.args)}`;
+          expect(
+            resolveToolOperation(name, parseToolArguments(name, call.args)),
+            label,
+          ).toMatchObject({ operation: call.operation });
+
+          // The SDK client checks structuredContent against the tool's
+          // outputSchema and throws when it does not fit.
+          const result = await client.callTool({ name, arguments: call.args });
+          expect(result.isError, label).not.toBe(true);
+          expect(result.structuredContent, label).toMatchObject({ ok: true });
+          if (call.operation === "registry.info") {
+            // The policy is stated once, by about, not on every answer.
+            expect(result.structuredContent).toMatchObject({
+              tools: PUBLIC_TOOL_NAMES,
+              policy: {
+                apiKeyRequired: false,
+                readOnly: true,
+                createsIssues: false,
+                createsPullRequests: false,
+                publishesContent: false,
+                writesLocalFiles: false,
+              },
+            });
+          } else {
+            expect(result.structuredContent, label).not.toHaveProperty(
+              "policy",
+            );
+          }
+          const text = result.content?.find(
+            (item) => item.type === "text",
+          )?.text;
+          expect(text).toBeTruthy();
+          expect(JSON.parse(String(text))).toEqual(result.structuredContent);
+        }
       }
+    });
+  });
+
+  it("refuses the old dotted tool names and lists exactly the nine tools", async () => {
+    const oldNames = Object.keys(OPERATION_INPUT_SCHEMAS);
+    expect(oldNames).toHaveLength(29);
+    for (const name of oldNames) {
+      expect(READ_ONLY_TOOL_NAMES).not.toContain(name);
+      await expect(
+        callRegistryTool(name, {}, { dataDir }),
+        name,
+      ).resolves.toEqual({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          message: `Unknown read-only HeyClaude MCP tool: ${name}`,
+        },
+      });
+    }
+    // Valid arguments do not change the answer.
+    await expect(
+      callRegistryTool("registry.search", { query: "mcp" }, { dataDir }),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: {
+        code: "invalid_request",
+        message: "Unknown read-only HeyClaude MCP tool: registry.search",
+      },
+    });
+
+    await withMcpClient(async (client) => {
+      const tools = await client.listTools();
+      expect(tools.tools.map((tool) => tool.name)).toEqual(PUBLIC_TOOL_NAMES);
+
+      const refused = await client.callTool({
+        name: "registry.search",
+        arguments: { query: "mcp" },
+      });
+      expect(refused.isError).toBe(true);
+      expect(JSON.stringify(refused)).not.toContain('"entries"');
     });
   });
 
@@ -508,7 +662,15 @@ describe("HeyClaude read-only MCP helpers", () => {
           platform: "Codex",
         },
       });
-      expect(prompt.messages[0].content.text).toContain("entry.compare");
+      expect(prompt.messages[0].content.text).toContain(
+        "Start with search in category mcp for platform Codex",
+      );
+      expect(prompt.messages[0].content.text).toContain(
+        "Compare credible candidates with compare, inspect details with entry",
+      );
+      expect(prompt.messages[0].content.text).not.toMatch(
+        /registry\.search|entry\.compare|entry\.detail/,
+      );
       expect(prompt.messages[0].content.text).toContain(
         "Do not invent popularity metrics",
       );
@@ -528,7 +690,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       const tools = await client.listTools();
       expect(tools.tools).toEqual([
         expect.objectContaining({
-          name: "registry.search",
+          name: "search",
           annotations: expect.objectContaining({
             readOnlyHint: true,
             destructiveHint: false,
@@ -539,22 +701,12 @@ describe("HeyClaude read-only MCP helpers", () => {
       ]);
 
       const result = await client.callTool({
-        name: "registry.search",
+        name: "search",
         arguments: { query: "mcp" },
       });
       expect(result.isError).not.toBe(true);
-      expect(result.structuredContent).toMatchObject({
-        ok: true,
-        count: 0,
-        policy: {
-          apiKeyRequired: false,
-          readOnly: true,
-          createsIssues: false,
-          createsPullRequests: false,
-          publishesContent: false,
-          writesLocalFiles: false,
-        },
-      });
+      expect(result.structuredContent).toMatchObject({ ok: true, count: 0 });
+      expect(result.structuredContent).not.toHaveProperty("policy");
 
       const resources = await client.listResources();
       expect(resources.resources[0]).toMatchObject({
@@ -570,7 +722,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       fs.readFileSync(path.join(repoRoot, "packages/mcp/package.json"), "utf8"),
     ) as { name: string; version: string };
 
-    const info = await callRegistryTool("registry.info", {}, { dataDir });
+    const info = await callRegistryTool("about", {}, { dataDir });
     expect(info).toMatchObject({
       ok: true,
       package: {
@@ -595,11 +747,14 @@ describe("HeyClaude read-only MCP helpers", () => {
       },
     });
     expect(info.tools).toEqual(READ_ONLY_TOOL_NAMES);
+    await expect(
+      callRegistryTool("about", { topic: "server" }, { dataDir }),
+    ).resolves.toEqual(info);
   });
 
   it("validates MCP tool arguments from shared Zod schemas", async () => {
     expect(
-      parseToolArguments("registry.search", {
+      parseToolArguments("search", {
         query: "discord",
         category: "mcp",
         platform: "cursor-rules",
@@ -622,7 +777,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     await expect(
       callRegistryTool(
-        "entry.detail",
+        "entry",
         { category: "../mcp", slug: "bad" },
         { dataDir },
       ),
@@ -640,11 +795,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     await expect(
-      callRegistryTool(
-        "registry.search",
-        { limit: 100, unexpected: true },
-        { dataDir },
-      ),
+      callRegistryTool("search", { limit: 100, unexpected: true }, { dataDir }),
     ).resolves.toMatchObject({
       ok: false,
       error: {
@@ -657,7 +808,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     expect(() =>
-      parseToolArguments("submission.validate", {
+      parseToolArguments("submission_draft", {
+        action: "validate",
         fields: {
           category: "mcp",
           name: "Too Many Notes MCP",
@@ -670,7 +822,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     ).toThrow("Use at most 8 non-empty lines, 320 characters per line.");
 
     expect(() =>
-      parseToolArguments("submission.validate", {
+      parseToolArguments("submission_draft", {
+        action: "validate",
         fields: {
           category: "mcp",
           name: "Long Privacy Note MCP",
@@ -680,9 +833,62 @@ describe("HeyClaude read-only MCP helpers", () => {
     ).toThrow("Use at most 8 non-empty lines, 320 characters per line.");
   });
 
+  it("names the operation's argument when only the operation's schema rejects", async () => {
+    const ref = { category: skill.category, slug: skill.slug };
+    // The public install schema takes any client id; the plan view does not.
+    expect(parseToolArguments("install", { ...ref, client: "vscode" })).toEqual(
+      { ...ref, client: "vscode" },
+    );
+    await expect(
+      callRegistryTool("install", { ...ref, client: "vscode" }, { dataDir }),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: {
+        code: "invalid_request",
+        message: "Invalid HeyClaude MCP tool arguments.",
+        details: [expect.objectContaining({ path: "client" })],
+      },
+    });
+
+    // category is optional on the tool, required by the plan and guidance views.
+    for (const view of [undefined, "plan", "guidance"]) {
+      await expect(
+        callRegistryTool(
+          "install",
+          { slug: skill.slug, ...(view ? { view } : {}) },
+          { dataDir },
+        ),
+      ).resolves.toMatchObject({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          message: `category is required for view '${view || "plan"}'.`,
+        },
+      });
+    }
+
+    // An unknown key or a bad value is named by the public argument.
+    await expect(
+      callRegistryTool(
+        "install",
+        { ...ref, platform: "claude", view: "setup" },
+        { dataDir },
+      ),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: {
+        code: "invalid_request",
+        details: expect.arrayContaining([
+          expect.objectContaining({ path: "view" }),
+          expect.objectContaining({ path: "", code: "unrecognized_keys" }),
+        ]),
+      },
+    });
+  });
+
   it("searches registry artifacts with category and platform filters", async () => {
     const result = await callRegistryTool(
-      "registry.search",
+      "search",
       {
         query: "skill",
         category: "skills",
@@ -706,15 +912,17 @@ describe("HeyClaude read-only MCP helpers", () => {
       reasons: expect.any(Array),
     });
     // List answers are short cards: the notes and the trust object stay in
-    // entry.detail and entry.trust.
-    expect(result.cardNote).toContain("entry.detail");
+    // the entry and trust tools.
+    expect(result.cardNote).toContain("Call entry for the full entry");
+    expect(result.cardNote).toContain("trust for its safety and privacy notes");
+    expect(result).not.toHaveProperty("policy");
     expect(result.entries[0]).not.toHaveProperty("trust");
     expect(result.entries[0]).not.toHaveProperty("safetyNotes");
   });
 
   it("filters search results by exact tag", async () => {
     const tagged = await callRegistryTool(
-      "registry.search",
+      "search",
       { category: "mcp", tag: "database", limit: 10 },
       { dataDir },
     );
@@ -730,7 +938,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     }
 
     const noMatches = await callRegistryTool(
-      "registry.search",
+      "search",
       { tag: "definitely-not-a-real-tag-zzz", limit: 10 },
       { dataDir },
     );
@@ -740,13 +948,30 @@ describe("HeyClaude read-only MCP helpers", () => {
       tag: "definitely-not-a-real-tag-zzz",
     });
     expect(noMatches.entries).toEqual([]);
+
+    // The same filter applies to a ranked search (a query and no offset).
+    const ranked = await callRegistryTool(
+      "search",
+      { query: "database", category: "mcp", tag: "database", limit: 10 },
+      { dataDir },
+    );
+    expect(ranked).toMatchObject({
+      ok: true,
+      category: "mcp",
+      tag: "database",
+    });
+    expect(ranked.entries.length).toBeGreaterThan(0);
+    for (const entry of ranked.entries) {
+      expect(entry.tags).toContain("database");
+      expect(entry.score).toEqual(expect.any(Number));
+    }
   });
 
   it("memoizes parsed artifacts in the supplied cache without changing results", async () => {
     const artifactCache = new Map();
     const args = { query: "mcp", limit: 3 } as const;
 
-    const first = await callRegistryTool("registry.search", args, {
+    const first = await callRegistryTool("search", args, {
       dataDir,
       artifactCache,
     });
@@ -757,7 +982,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(artifactCache.has(searchIndexKey)).toBe(true);
     const cachedIndex = artifactCache.get(searchIndexKey);
 
-    const second = await callRegistryTool("registry.search", args, {
+    const second = await callRegistryTool("search", args, {
       dataDir,
       artifactCache,
     });
@@ -770,7 +995,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("returns a token-efficient body excerpt by default and honors bodyMode", async () => {
     const full = await callRegistryTool(
-      "entry.detail",
+      "entry",
       { category: skill.category, slug: skill.slug, bodyMode: "full" },
       { dataDir },
     );
@@ -784,7 +1009,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(full.entry.body.length).toBe(full.bodyChars);
 
     const excerpt = await callRegistryTool(
-      "entry.detail",
+      "entry",
       { category: skill.category, slug: skill.slug },
       { dataDir },
     );
@@ -801,7 +1026,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     }
 
     const omitted = await callRegistryTool(
-      "entry.detail",
+      "entry",
       { category: skill.category, slug: skill.slug, bodyMode: "none" },
       { dataDir },
     );
@@ -812,7 +1037,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(omitted.trust).toEqual(full.trust);
   });
 
-  it("omits large copyable asset fields in lean modes and points to entry.asset", async () => {
+  it("omits large copyable asset fields in lean modes and points to the asset view", async () => {
     const directory = JSON.parse(
       fs.readFileSync(path.join(dataDir, "directory-index.json"), "utf8"),
     ) as { entries: Array<{ category: string; slug: string }> };
@@ -845,13 +1070,13 @@ describe("HeyClaude read-only MCP helpers", () => {
     if (!heavy) return; // No heavy-asset entry in this dataset; nothing to assert.
 
     const full = await callRegistryTool(
-      "entry.detail",
+      "entry",
       { ...heavy, bodyMode: "full" },
       { dataDir },
     );
     expect(full.omittedFields).toEqual([]);
 
-    const lean = await callRegistryTool("entry.detail", heavy, { dataDir });
+    const lean = await callRegistryTool("entry", heavy, { dataDir });
     expect(lean.omittedFields.length).toBeGreaterThan(0);
     const omittedNames = lean.omittedFields.map(
       (item: { field: string }) => item.field,
@@ -859,18 +1084,22 @@ describe("HeyClaude read-only MCP helpers", () => {
     for (const field of omittedNames) {
       expect(lean.entry).not.toHaveProperty(field);
     }
-    expect(lean.assetHint).toContain("entry.asset");
+    expect(lean.assetHint).toContain("call entry with view 'asset'");
     // The full content is still retrievable via the dedicated asset tool.
-    const asset = await callRegistryTool("entry.asset", heavy, {
-      dataDir,
-    });
+    const asset = await callRegistryTool(
+      "entry",
+      { ...heavy, view: "asset" },
+      {
+        dataDir,
+      },
+    );
     expect(asset.ok).toBe(true);
   });
 
-  it("rejects an unknown bodyMode for entry.detail", async () => {
+  it("rejects an unknown bodyMode for entry", async () => {
     await expect(
       callRegistryTool(
-        "entry.detail",
+        "entry",
         { category: skill.category, slug: skill.slug, bodyMode: "summary" },
         { dataDir },
       ),
@@ -887,7 +1116,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("recommends best-match entries for a task with inline install", async () => {
     const result = await callRegistryTool(
-      "registry.recommend",
+      "recommend",
       { task: "review pull requests", limit: 3 },
       { dataDir },
     );
@@ -934,20 +1163,65 @@ describe("HeyClaude read-only MCP helpers", () => {
     }
   });
 
-  it("rejects an empty registry.recommend task", async () => {
+  it("rejects an empty recommend task", async () => {
+    for (const mode of [undefined, "pick", "toolbox"]) {
+      await expect(
+        callRegistryTool(
+          "recommend",
+          { task: " ", ...(mode ? { mode } : {}) },
+          { dataDir },
+        ),
+      ).resolves.toMatchObject({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          details: [expect.objectContaining({ path: "task" })],
+        },
+      });
+    }
+  });
+
+  it("clamps recommend to 5 picks and lets a toolbox plan up to 10", async () => {
+    const picks = await callRegistryTool(
+      "recommend",
+      { task: "review pull requests", limit: 10 },
+      { dataDir },
+    );
+    expect(picks.ok).toBe(true);
+    expect(picks.recommendations.length).toBeGreaterThan(0);
+    expect(picks.recommendations.length).toBeLessThanOrEqual(5);
+    expect(picks.count).toBe(picks.recommendations.length);
+
+    const toolbox = await callRegistryTool(
+      "recommend",
+      { task: "review pull requests", mode: "toolbox", limit: 10 },
+      { dataDir },
+    );
+    expect(toolbox.ok).toBe(true);
+    expect(toolbox.entries.length).toBeGreaterThan(0);
+    expect(toolbox.entries.length).toBeLessThanOrEqual(10);
+
     await expect(
-      callRegistryTool("registry.recommend", { task: " " }, { dataDir }),
+      callRegistryTool(
+        "recommend",
+        { task: "review pull requests", limit: 11 },
+        { dataDir },
+      ),
     ).resolves.toMatchObject({
       ok: false,
-      error: { code: "invalid_request" },
+      error: {
+        code: "invalid_request",
+        details: [expect.objectContaining({ path: "limit", code: "too_big" })],
+      },
     });
   });
 
   it("plans a ranked read-only workflow toolbox", async () => {
     const result = await callRegistryTool(
-      "registry.plan",
+      "recommend",
       {
-        goal: "skill workflow",
+        task: "skill workflow",
+        mode: "toolbox",
         category: "skills",
         limit: 3,
       },
@@ -959,12 +1233,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       goal: "skill workflow",
       category: "skills",
       count: expect.any(Number),
-      recommendedNextTools: expect.arrayContaining([
-        "entry.detail",
-        "entry.trust",
-        "entry.compare",
-        "entry.asset",
-      ]),
+      recommendedNextTools: ["entry", "trust", "compare", "install"],
       categoryMix: expect.any(Array),
       trustSummary: expect.any(Object),
       plannerNotes: expect.any(Array),
@@ -982,7 +1251,9 @@ describe("HeyClaude read-only MCP helpers", () => {
       reasons: expect.any(Array),
       caveats: expect.any(Array),
     });
-    expect(result.recommendedNextTools.join(" ")).toContain("entry.");
+    for (const next of result.recommendedNextTools) {
+      expect(READ_ONLY_TOOL_NAMES).toContain(next);
+    }
   });
 
   it("returns trust-aware planner metadata with bounded category diversity", async () => {
@@ -1062,12 +1333,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(result).toMatchObject({
       ok: true,
       count: 3,
-      recommendedNextTools: [
-        "entry.detail",
-        "entry.trust",
-        "entry.compare",
-        "entry.asset",
-      ],
+      recommendedNextTools: ["entry", "trust", "compare", "install"],
       categoryMix: expect.arrayContaining([
         { category: "agents", count: 1 },
         { category: "mcp", count: 2 },
@@ -1102,10 +1368,10 @@ describe("HeyClaude read-only MCP helpers", () => {
     );
     expect(result.entries[0].nextActions).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("entry.detail"),
-        expect.stringContaining("entry.trust"),
-        expect.stringContaining("entry.compare"),
-        expect.stringContaining("entry.asset"),
+        expect.stringContaining("Inspect entry with"),
+        expect.stringContaining("Run trust on"),
+        expect.stringContaining("Use compare with"),
+        expect.stringContaining("Use install with"),
       ]),
     );
 
@@ -1160,9 +1426,10 @@ describe("HeyClaude read-only MCP helpers", () => {
       };
     };
     const result = await callRegistryTool(
-      "registry.plan",
+      "recommend",
       {
-        goal: "credential hardened",
+        task: "credential hardened",
+        mode: "toolbox",
         limit: 3,
       },
       { readJsonArtifact },
@@ -1204,8 +1471,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     };
 
     const result = await callRegistryTool(
-      "registry.plan",
-      { goal: "kubernetes cluster rollouts", limit: 5 },
+      "recommend",
+      { task: "kubernetes cluster rollouts", mode: "toolbox", limit: 5 },
       { readJsonArtifact },
     );
 
@@ -1289,8 +1556,9 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("searches registry artifacts with trust filters", async () => {
     const result = await callRegistryTool(
-      "registry.search",
+      "search",
       {
+        query: "skill",
         category: "skills",
         downloadTrust: "first-party",
         sourceStatus: "available",
@@ -1313,11 +1581,32 @@ describe("HeyClaude read-only MCP helpers", () => {
       packageTrust: "first-party",
       sourceBacked: true,
     });
+
+    // Without a query the same filters apply to the listing.
+    const listed = await callRegistryTool(
+      "search",
+      {
+        category: "skills",
+        downloadTrust: "first-party",
+        sourceStatus: "available",
+        claimStatus: "unclaimed",
+        limit: 5,
+      },
+      { dataDir },
+    );
+    expect(listed).toMatchObject({ ok: true, category: "skills", offset: 0 });
+    expect(listed.entries.length).toBeGreaterThan(0);
+    for (const entry of listed.entries) {
+      expect(entry).toMatchObject({
+        packageTrust: "first-party",
+        sourceBacked: true,
+      });
+    }
   });
 
   it("lists category entries with bounded pagination and filters", async () => {
     const result = await callRegistryTool(
-      "registry.list",
+      "search",
       {
         category: "skills",
         platform: "cursor-rules",
@@ -1346,12 +1635,47 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(
       result.entries[0].platforms.map((value) => value.toLowerCase()),
     ).toContain("cursor");
+    expect(result.cardNote).toContain("Call entry");
+  });
+
+  it("lists instead of ranking when a query comes with an offset", async () => {
+    const ranked = await callRegistryTool(
+      "search",
+      { query: "mcp", category: "mcp", limit: 2 },
+      { dataDir },
+    );
+    expect(ranked).toMatchObject({ ok: true, count: 2 });
+    expect(ranked).not.toHaveProperty("offset");
+    expect(ranked.entries[0].score).toEqual(expect.any(Number));
+
+    const firstPage = await callRegistryTool(
+      "search",
+      { query: "mcp", category: "mcp", limit: 2, offset: 0 },
+      { dataDir },
+    );
+    expect(firstPage).toMatchObject({
+      ok: true,
+      category: "mcp",
+      count: 2,
+      limit: 2,
+      offset: 0,
+    });
+    const secondPage = await callRegistryTool(
+      "search",
+      { query: "mcp", category: "mcp", limit: 2, offset: 2 },
+      { dataDir },
+    );
+    expect(secondPage).toMatchObject({ ok: true, count: 2, offset: 2 });
+    const firstKeys = firstPage.entries.map((entry: any) => entry.key);
+    for (const entry of secondPage.entries) {
+      expect(firstKeys).not.toContain(entry.key);
+    }
   });
 
   it("lists recent updates from generated registry metadata", async () => {
     const result = await callRegistryTool(
-      "registry.updates",
-      { limit: 5 },
+      "search",
+      { sort: "recent", limit: 5 },
       { dataDir },
     );
 
@@ -1364,7 +1688,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const since = await callRegistryTool(
-      "registry.updates",
+      "search",
       { since: result.entries[0].updatedAt, limit: 5 },
       { dataDir },
     );
@@ -1372,12 +1696,35 @@ describe("HeyClaude read-only MCP helpers", () => {
       ok: true,
       since: result.entries[0].updatedAt,
     });
+    await expect(
+      callRegistryTool(
+        "search",
+        { sort: "recent", since: result.entries[0].updatedAt, limit: 5 },
+        { dataDir },
+      ),
+    ).resolves.toEqual(since);
+
+    // Updates have no pages: an offset is refused, not ignored.
+    for (const args of [
+      { sort: "recent", offset: 5 },
+      { since: result.entries[0].updatedAt, offset: 0 },
+    ]) {
+      await expect(
+        callRegistryTool("search", args, { dataDir }),
+      ).resolves.toEqual({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          message: "offset does not apply with sort 'recent'; use since.",
+        },
+      });
+    }
   });
 
   it("returns related entries without returning the requested entry", async () => {
     const result = await callRegistryTool(
-      "entry.related",
-      { category: skill.category, slug: skill.slug, limit: 5 },
+      "entry",
+      { view: "related", category: skill.category, slug: skill.slug, limit: 5 },
       { dataDir },
     );
 
@@ -1400,7 +1747,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("fetches entry detail and install guidance without write capabilities", async () => {
     const detail = await callRegistryTool(
-      "entry.detail",
+      "entry",
       { category: skill.category, slug: skill.slug },
       { dataDir },
     );
@@ -1422,8 +1769,13 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const guidance = await callRegistryTool(
-      "install.guidance",
-      { category: skill.category, slug: skill.slug, platform: "claude" },
+      "install",
+      {
+        category: skill.category,
+        slug: skill.slug,
+        client: "claude",
+        view: "guidance",
+      },
       { dataDir },
     );
     expect(guidance).toMatchObject({
@@ -1438,7 +1790,11 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("explains submission policy and entry trust through read-only helpers", async () => {
-    const policy = await callRegistryTool("submission.policy", {}, { dataDir });
+    const policy = await callRegistryTool(
+      "submission_guide",
+      { topic: "policy" },
+      { dataDir },
+    );
     expect(policy).toMatchObject({
       ok: true,
       publicPolicy: {
@@ -1459,8 +1815,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const trust = await callRegistryTool(
-      "entry.trust",
-      { category: skill.category, slug: skill.slug },
+      "trust",
+      { entries: [{ category: skill.category, slug: skill.slug }] },
       { dataDir },
     );
     expect(trust).toMatchObject({
@@ -1474,8 +1830,9 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const review = await callRegistryTool(
-      "entry.safety",
+      "trust",
       {
+        view: "review",
         entries: [
           { category: skill.category, slug: skill.slug },
           { category: otherSkill.category, slug: otherSkill.slug },
@@ -1496,6 +1853,39 @@ describe("HeyClaude read-only MCP helpers", () => {
         expect.stringContaining("metadata review"),
       ]),
     });
+
+    // One entry defaults to the explanation, several to the review.
+    const pair = [
+      { category: skill.category, slug: skill.slug },
+      { category: otherSkill.category, slug: otherSkill.slug },
+    ];
+    await expect(
+      callRegistryTool(
+        "trust",
+        { entries: [pair[0]], view: "explain" },
+        { dataDir },
+      ),
+    ).resolves.toEqual(trust);
+    await expect(
+      callRegistryTool(
+        "trust",
+        { entries: pair, platform: "claude" },
+        { dataDir },
+      ),
+    ).resolves.toEqual(review);
+    await expect(
+      callRegistryTool(
+        "trust",
+        { entries: pair, view: "explain" },
+        { dataDir },
+      ),
+    ).resolves.toEqual({
+      ok: false,
+      error: {
+        code: "invalid_request",
+        message: "view 'explain' takes exactly one entry.",
+      },
+    });
   });
 
   it("ranks compared entries by disclosed trust-metadata coverage only", async () => {
@@ -1505,8 +1895,9 @@ describe("HeyClaude read-only MCP helpers", () => {
     };
     const reviewedMcp = { category: "mcp", slug: "contrastapi-mcp-server" };
     const compared = await callRegistryTool(
-      "entry.coverage",
+      "compare",
       {
+        by: "trust",
         entries: [packagedSkill, reviewedMcp],
         platform: "claude",
       },
@@ -1572,8 +1963,9 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     // Stable regardless of input order.
     const reordered = await callRegistryTool(
-      "entry.coverage",
+      "compare",
       {
+        by: "trust",
         entries: [reviewedMcp, packagedSkill],
       },
       { dataDir },
@@ -1582,15 +1974,21 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(reordered.ranking).toEqual(compared.ranking);
   });
 
-  it("rejects entry.coverage calls with fewer than two entries", async () => {
+  it("rejects compare by trust with fewer than two entries", async () => {
     const result = await callRegistryTool(
-      "entry.coverage",
-      { entries: [{ category: skill.category, slug: skill.slug }] },
+      "compare",
+      {
+        by: "trust",
+        entries: [{ category: skill.category, slug: skill.slug }],
+      },
       { dataDir },
     );
     expect(result).toMatchObject({
       ok: false,
-      error: { code: "invalid_request" },
+      error: {
+        code: "invalid_request",
+        details: [expect.objectContaining({ path: "entries" })],
+      },
     });
   });
 
@@ -1714,10 +2112,11 @@ describe("HeyClaude read-only MCP helpers", () => {
     expect(reviewed).toMatchObject({ ok: true, count: 1 });
   });
 
-  it("returns not_found when an entry.coverage entry is missing", async () => {
+  it("returns not_found when a compare by trust entry is missing", async () => {
     const result = await callRegistryTool(
-      "entry.coverage",
+      "compare",
       {
+        by: "trust",
         entries: [
           { category: skill.category, slug: skill.slug },
           { category: "skills", slug: "does-not-exist-entry" },
@@ -1731,10 +2130,10 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
   });
 
-  it("filters entry.asset to a single requested assetType", async () => {
+  it("filters the entry asset view to a single requested assetType", async () => {
     const full = await callRegistryTool(
-      "entry.asset",
-      { category: skill.category, slug: skill.slug },
+      "entry",
+      { view: "asset", category: skill.category, slug: skill.slug },
       { dataDir },
     );
     expect(full.requestedAssetType).toBe("");
@@ -1742,8 +2141,13 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     const wantType = full.assets[0].type;
     const filtered = await callRegistryTool(
-      "entry.asset",
-      { category: skill.category, slug: skill.slug, assetType: wantType },
+      "entry",
+      {
+        view: "asset",
+        category: skill.category,
+        slug: skill.slug,
+        assetType: wantType,
+      },
       { dataDir },
     );
     expect(filtered.ok).toBe(true);
@@ -1754,8 +2158,13 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     // Requesting an assetType the entry lacks returns an empty list, not an error.
     const absent = await callRegistryTool(
-      "entry.asset",
-      { category: skill.category, slug: skill.slug, assetType: "items" },
+      "entry",
+      {
+        view: "asset",
+        category: skill.category,
+        slug: skill.slug,
+        assetType: "items",
+      },
       { dataDir },
     );
     expect(absent.ok).toBe(true);
@@ -1764,8 +2173,13 @@ describe("HeyClaude read-only MCP helpers", () => {
     // Unknown assetType is rejected by the schema.
     await expect(
       callRegistryTool(
-        "entry.asset",
-        { category: skill.category, slug: skill.slug, assetType: "nope" },
+        "entry",
+        {
+          view: "asset",
+          category: skill.category,
+          slug: skill.slug,
+          assetType: "nope",
+        },
         { dataDir },
       ),
     ).resolves.toMatchObject({
@@ -1781,8 +2195,13 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("returns category-aware copyable assets and comparison metadata", async () => {
     const asset = await callRegistryTool(
-      "entry.asset",
-      { category: skill.category, slug: skill.slug, platform: "claude" },
+      "entry",
+      {
+        view: "asset",
+        category: skill.category,
+        slug: skill.slug,
+        platform: "claude",
+      },
       { dataDir },
     );
     expect(asset).toMatchObject({
@@ -1795,11 +2214,9 @@ describe("HeyClaude read-only MCP helpers", () => {
       source: {
         sourceHosts: expect.any(Array),
       },
-      policy: {
-        readOnly: true,
-        writesLocalFiles: false,
-      },
     });
+    // The read-only policy is stated by about, not copied onto each answer.
+    expect(asset).not.toHaveProperty("policy");
     expect(JSON.stringify(asset)).not.toMatch(
       /createIssue|createPullRequest|publish_content|writePath/i,
     );
@@ -1814,7 +2231,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     );
     expect(second).toBeTruthy();
     const compared = await callRegistryTool(
-      "entry.compare",
+      "compare",
       {
         entries: [
           { category: skill.category, slug: skill.slug },
@@ -1835,11 +2252,25 @@ describe("HeyClaude read-only MCP helpers", () => {
         }),
         expect.any(Object),
       ],
-      policy: { readOnly: true },
     });
+    expect(compared).not.toHaveProperty("policy");
+    await expect(
+      callRegistryTool(
+        "compare",
+        {
+          entries: [
+            { category: skill.category, slug: skill.slug },
+            { category: second?.category, slug: second?.slug },
+          ],
+          by: "fit",
+          platform: "claude",
+        },
+        { dataDir },
+      ),
+    ).resolves.toEqual(compared);
   });
 
-  it("reports entry.compare sharedTags only when every entry has the tag", async () => {
+  it("reports compare sharedTags only when every entry has the tag", async () => {
     const fixtures = new Map([
       [
         "entries/skills/alpha.json",
@@ -1883,7 +2314,7 @@ describe("HeyClaude read-only MCP helpers", () => {
     ]);
 
     const compared = await callRegistryTool(
-      "entry.compare",
+      "compare",
       {
         entries: [
           { category: "skills", slug: "alpha" },
@@ -1908,7 +2339,11 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("returns registry stats and client setup snippets without auth requirements", async () => {
-    const stats = await callRegistryTool("registry.stats", {}, { dataDir });
+    const stats = await callRegistryTool(
+      "about",
+      { topic: "stats" },
+      { dataDir },
+    );
     expect(stats).toMatchObject({
       ok: true,
       package: { name: "@heyclaude/mcp" },
@@ -1920,12 +2355,12 @@ describe("HeyClaude read-only MCP helpers", () => {
         entriesWithGithubStats: expect.any(Number),
         installableEntries: expect.any(Number),
       },
-      policy: { apiKeyRequired: false, readOnly: true },
     });
+    expect(stats).not.toHaveProperty("policy");
 
     const setup = await callRegistryTool(
-      "install.setup",
-      { client: "codex" },
+      "about",
+      { topic: "connect", client: "codex" },
       { dataDir },
     );
     expect(setup).toMatchObject({
@@ -1953,14 +2388,14 @@ describe("HeyClaude read-only MCP helpers", () => {
           },
         },
       },
-      policy: { createsIssues: false },
     });
+    expect(setup).not.toHaveProperty("policy");
   });
 
   it("rejects non-HTTPS custom endpoint URLs for client setup", async () => {
     const setup = await callRegistryTool(
-      "install.setup",
-      { endpointUrl: "http://evil.example/mcp" },
+      "about",
+      { topic: "connect", endpointUrl: "http://evil.example/mcp" },
       { dataDir },
     );
     expect(setup).toMatchObject({
@@ -1974,8 +2409,8 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("rejects explicit empty endpoint URLs for client setup", async () => {
     const setup = await callRegistryTool(
-      "install.setup",
-      { endpointUrl: "" },
+      "about",
+      { topic: "connect", endpointUrl: "" },
       { dataDir },
     );
     expect(setup).toMatchObject({
@@ -1983,6 +2418,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       error: {
         code: "invalid_request",
         message: "Invalid HeyClaude MCP tool arguments.",
+        details: [expect.objectContaining({ path: "endpointUrl" })],
       },
     });
 
@@ -2050,7 +2486,9 @@ describe("HeyClaude read-only MCP helpers", () => {
         {
           role: "user",
           content: {
-            text: expect.stringContaining("install.guidance"),
+            text: expect.stringContaining(
+              "Use install (views 'plan' and 'guidance') and entry with view 'asset'",
+            ),
           },
         },
       ],
@@ -2059,8 +2497,8 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("returns compatibility and generated Cursor adapter content", async () => {
     const compatibility = await callRegistryTool(
-      "install.compatibility",
-      { slug: skill.slug },
+      "install",
+      { slug: skill.slug, view: "compatibility" },
       { dataDir },
     );
     expect(compatibility).toMatchObject({ ok: true, slug: skill.slug });
@@ -2077,8 +2515,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     );
 
     const adapter = await callRegistryTool(
-      "install.adapter",
-      { slug: skill.slug, platform: "cursor-rules" },
+      "install",
+      { slug: skill.slug, client: "cursor-rules", view: "adapter" },
       { dataDir },
     );
     expect(adapter).toMatchObject({
@@ -2105,8 +2543,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     );
 
     const result = await callRegistryTool(
-      "submission.schema",
-      { category: "skills" },
+      "submission_guide",
+      { topic: "schema", category: "skills" },
       { dataDir },
     );
     expect(result).toMatchObject({
@@ -2142,7 +2580,11 @@ describe("HeyClaude read-only MCP helpers", () => {
     };
 
     await expect(
-      callRegistryTool("submission.validate", { fields }, { dataDir }),
+      callRegistryTool(
+        "submission_draft",
+        { action: "validate", fields },
+        { dataDir },
+      ),
     ).resolves.toMatchObject({
       ok: true,
       valid: true,
@@ -2154,8 +2596,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const urls = await callRegistryTool(
-      "submission.urls",
-      { fields, includePrBody: true },
+      "submission_draft",
+      { action: "links", fields, includePrBody: true },
       { dataDir },
     );
     expect(urls).toMatchObject({
@@ -2173,8 +2615,9 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("rejects MCP skill drafts that fail registry skill rules", async () => {
     const invalid = await callRegistryTool(
-      "submission.validate",
+      "submission_draft",
       {
+        action: "validate",
         fields: {
           category: "skills",
           name: "Invalid Submission Skill",
@@ -2222,8 +2665,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     };
 
     const prepared = await callRegistryTool(
-      "submission.prepare",
-      { fields },
+      "submission_draft",
+      { action: "prepare", fields },
       { dataDir },
     );
     expect(prepared).toMatchObject({
@@ -2242,8 +2685,8 @@ describe("HeyClaude read-only MCP helpers", () => {
     });
 
     const reviewed = await callRegistryTool(
-      "submission.review",
-      { fields },
+      "submission_draft",
+      { action: "review", fields },
       { dataDir },
     );
     expect(reviewed).toMatchObject({
@@ -2264,8 +2707,8 @@ describe("HeyClaude read-only MCP helpers", () => {
 
   it("returns category submission examples for faster valid drafts", async () => {
     const examples = await callRegistryTool(
-      "submission.examples",
-      { category: "guides" },
+      "submission_guide",
+      { topic: "examples", category: "guides" },
       { dataDir },
     );
     expect(examples).toMatchObject({
@@ -2285,17 +2728,69 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("finds likely duplicate entries before submission", async () => {
+    const expected = {
+      ok: true,
+      count: expect.any(Number),
+      matches: expect.arrayContaining([
+        expect.objectContaining({
+          key: `${skill.category}:${skill.slug}`,
+          reasons: expect.arrayContaining(["slug", "title"]),
+        }),
+      ]),
+    };
     const duplicate = await callRegistryTool(
-      "submission.duplicates",
+      "submission_draft",
       {
-        category: skill.category,
-        slug: skill.slug,
-        title: skill.title,
-        limit: 3,
+        action: "duplicates",
+        fields: {
+          category: skill.category,
+          slug: skill.slug,
+          title: skill.title,
+        },
+        duplicateLimit: 3,
       },
       { dataDir },
     );
-    expect(duplicate).toMatchObject({
+    expect(duplicate).toMatchObject(expected);
+    expect(duplicate.matches.length).toBeLessThanOrEqual(3);
+
+    // A draft's name stands in for a missing title.
+    const byName = await callRegistryTool(
+      "submission_draft",
+      {
+        action: "duplicates",
+        fields: { category: skill.category, name: skill.title },
+      },
+      { dataDir },
+    );
+    expect(byName).toMatchObject({
+      ok: true,
+      matches: expect.arrayContaining([
+        expect.objectContaining({
+          key: `${skill.category}:${skill.slug}`,
+          reasons: expect.arrayContaining(["title"]),
+        }),
+      ]),
+    });
+  });
+
+  it("keeps the camelCase duplicate arguments on the operation only", async () => {
+    // The operation behind the tool still takes them.
+    const operationArgs = parseOperationArguments("submission.duplicates", {
+      category: skill.category,
+      slug: skill.slug,
+      title: skill.title,
+      limit: 3,
+    });
+    expect(operationArgs).toEqual({
+      category: skill.category,
+      slug: skill.slug,
+      title: skill.title,
+      limit: 3,
+    });
+    await expect(
+      searchDuplicateRegistryEntries(operationArgs, { dataDir }),
+    ).resolves.toMatchObject({
       ok: true,
       count: expect.any(Number),
       matches: expect.arrayContaining([
@@ -2305,13 +2800,83 @@ describe("HeyClaude read-only MCP helpers", () => {
         }),
       ]),
     });
+    for (const key of [
+      "sourceUrl",
+      "sourceUrls",
+      "githubUrl",
+      "docsUrl",
+      "downloadUrl",
+      "websiteUrl",
+      "brandDomain",
+    ]) {
+      expect(
+        Object.keys(
+          (
+            OPERATION_INPUT_SCHEMAS["submission.duplicates"] as unknown as {
+              shape: Record<string, unknown>;
+            }
+          ).shape,
+        ),
+      ).toContain(key);
+    }
+
+    // The public tool hands the operation the draft's identity fields.
+    expect(
+      resolveToolOperation("submission_draft", {
+        action: "duplicates",
+        fields: {
+          category: "mcp",
+          slug: "example",
+          name: "Example",
+          github_url: "https://github.com/example/example",
+          docs_url: "https://example.com/docs",
+          brand_domain: "example.com",
+        },
+        duplicateLimit: 2,
+      }),
+    ).toEqual({
+      operation: "submission.duplicates",
+      args: {
+        fields: {
+          category: "mcp",
+          slug: "example",
+          name: "Example",
+          github_url: "https://github.com/example/example",
+          docs_url: "https://example.com/docs",
+          brand_domain: "example.com",
+        },
+        limit: 2,
+      },
+    });
+    for (const extra of [
+      { githubUrl: "https://github.com/example/example" },
+      { sourceUrls: ["https://example.com/docs"] },
+      { limit: 3 },
+    ]) {
+      await expect(
+        callRegistryTool(
+          "submission_draft",
+          { action: "duplicates", fields: { name: "Example" }, ...extra },
+          { dataDir },
+        ),
+      ).resolves.toMatchObject({
+        ok: false,
+        error: {
+          code: "invalid_request",
+          details: [
+            expect.objectContaining({ path: "", code: "unrecognized_keys" }),
+          ],
+        },
+      });
+    }
   });
 
   it("rejects malformed submission helper arguments from Zod schemas", async () => {
     await expect(
       callRegistryTool(
-        "submission.urls",
+        "submission_draft",
         {
+          action: "links",
           fields: {
             category: "skills",
             name: "Unsafe",
@@ -2335,7 +2900,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     await expect(
       callRegistryTool(
-        "entry.compare",
+        "compare",
         {
           entries: [
             { category: "skills", slug: skill.slug },
@@ -2359,7 +2924,11 @@ describe("HeyClaude read-only MCP helpers", () => {
   });
 
   it("lists distribution feeds from the manifest and feed index", async () => {
-    const feeds = await callRegistryTool("registry.feeds", {}, { dataDir });
+    const feeds = await callRegistryTool(
+      "about",
+      { topic: "feeds" },
+      { dataDir },
+    );
     expect(feeds).toMatchObject({
       ok: true,
       artifacts: {
@@ -2380,7 +2949,7 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     await expect(
       callRegistryTool(
-        "entry.detail",
+        "entry",
         { category: "mcp", slug: "does-not-exist" },
         { dataDir },
       ),
@@ -2420,8 +2989,8 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     it("explains trust for entry with safety and privacy notes", async () => {
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: "hooks", slug: "documentation-generator" },
+        "trust",
+        { entries: [{ category: "hooks", slug: "documentation-generator" }] },
         { dataDir },
       );
       expect(trust).toMatchObject({
@@ -2446,10 +3015,14 @@ describe("HeyClaude read-only MCP helpers", () => {
       if (!entryWithoutNotes) return ctx.skip(); // whole registry enriched — no note-less path to exercise
 
       const trust = await callRegistryTool(
-        "entry.trust",
+        "trust",
         {
-          category: entryWithoutNotes!.category,
-          slug: entryWithoutNotes!.slug,
+          entries: [
+            {
+              category: entryWithoutNotes!.category,
+              slug: entryWithoutNotes!.slug,
+            },
+          ],
         },
         { dataDir },
       );
@@ -2468,8 +3041,12 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     it("explains trust for first-party package download", async () => {
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: "skills", slug: "agent-evals-regression-gate" },
+        "trust",
+        {
+          entries: [
+            { category: "skills", slug: "agent-evals-regression-gate" },
+          ],
+        },
         { dataDir },
       );
       expect(trust).toMatchObject({
@@ -2488,8 +3065,8 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     it("explains trust for entry without download (copyable content only)", async () => {
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: "hooks", slug: "documentation-generator" },
+        "trust",
+        { entries: [{ category: "hooks", slug: "documentation-generator" }] },
         { dataDir },
       );
       expect(trust).toMatchObject({
@@ -2505,8 +3082,12 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     it("explains trust for entry with weak source metadata", async () => {
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: "statuslines", slug: "python-rich-statusline" },
+        "trust",
+        {
+          entries: [
+            { category: "statuslines", slug: "python-rich-statusline" },
+          ],
+        },
         { dataDir },
       );
       expect(trust).toMatchObject({
@@ -2536,8 +3117,12 @@ describe("HeyClaude read-only MCP helpers", () => {
       }
 
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: reviewedEntry.category, slug: reviewedEntry.slug },
+        "trust",
+        {
+          entries: [
+            { category: reviewedEntry.category, slug: reviewedEntry.slug },
+          ],
+        },
         { dataDir },
       );
       expect(trust).toMatchObject({
@@ -2554,8 +3139,9 @@ describe("HeyClaude read-only MCP helpers", () => {
 
     it("reviews safety for entries with mixed trust signals", async () => {
       const review = await callRegistryTool(
-        "entry.safety",
+        "trust",
         {
+          view: "review",
           entries: [
             { category: "hooks", slug: "documentation-generator" },
             { category: "skills", slug: "agent-evals-regression-gate" },
@@ -2589,8 +3175,9 @@ describe("HeyClaude read-only MCP helpers", () => {
       if (!entryWithoutNotes) return ctx.skip(); // whole registry enriched — no note-less path to exercise
 
       const review = await callRegistryTool(
-        "entry.safety",
+        "trust",
         {
+          view: "review",
           entries: [
             {
               category: entryWithoutNotes!.category,
@@ -2616,10 +3203,11 @@ describe("HeyClaude read-only MCP helpers", () => {
       });
     });
 
-    it("entry.safety output clearly states metadata review scope", async () => {
+    it("trust review output clearly states metadata review scope", async () => {
       const review = await callRegistryTool(
-        "entry.safety",
+        "trust",
         {
+          view: "review",
           entries: [{ category: "hooks", slug: "documentation-generator" }],
           platform: "claude",
         },
@@ -2633,10 +3221,10 @@ describe("HeyClaude read-only MCP helpers", () => {
       expect(review.reviewNotes).not.toContain("verified malware-free");
     });
 
-    it("entry.trust output remains advisory only", async () => {
+    it("trust explain output remains advisory only", async () => {
       const trust = await callRegistryTool(
-        "entry.trust",
-        { category: "hooks", slug: "documentation-generator" },
+        "trust",
+        { entries: [{ category: "hooks", slug: "documentation-generator" }] },
         { dataDir },
       );
       expect(JSON.stringify(trust)).not.toContain("safe to install");

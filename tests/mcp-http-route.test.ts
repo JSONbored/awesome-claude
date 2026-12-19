@@ -83,35 +83,15 @@ describe("HeyClaude remote MCP route", () => {
       (tool: { name: string }) => tool.name,
     );
     expect(toolNames).toEqual([
-      "registry.search",
-      "registry.plan",
-      "registry.recommend",
-      "registry.info",
-      "registry.list",
-      "registry.updates",
-      "entry.related",
-      "entry.detail",
-      "entry.asset",
-      "entry.compare",
-      "registry.stats",
-      "install.setup",
-      "install.compatibility",
-      "install.guidance",
-      "install.adapter",
-      "install.plan",
-      "registry.feeds",
-      "submission.schema",
-      "submission.validate",
-      "submission.duplicates",
-      "submission.urls",
-      "submission.guidance",
-      "submission.prepare",
-      "submission.examples",
-      "submission.review",
-      "submission.policy",
-      "entry.trust",
-      "entry.safety",
-      "entry.coverage",
+      "search",
+      "recommend",
+      "entry",
+      "compare",
+      "trust",
+      "install",
+      "about",
+      "submission_guide",
+      "submission_draft",
     ]);
     const titles = new Set<string>();
     for (const tool of payload.result.tools) {
@@ -119,7 +99,11 @@ describe("HeyClaude remote MCP route", () => {
       expect(tool.title).not.toBe(tool.name);
       titles.add(tool.title);
       expect(tool).toMatchObject({
-        outputSchema: { type: "object" },
+        outputSchema: {
+          type: "object",
+          properties: { ok: { type: "boolean" } },
+          required: ["ok"],
+        },
         annotations: {
           title: tool.title,
           readOnlyHint: true,
@@ -201,9 +185,10 @@ describe("HeyClaude remote MCP route", () => {
     );
     expect(promptResponse.status).toBe(200);
     const promptPayload = await json(promptResponse);
-    expect(promptPayload.result.messages[0].content.text).toContain(
-      "entry.asset",
-    );
+    const promptText = promptPayload.result.messages[0].content.text;
+    expect(promptText).toContain("entry with view 'asset'");
+    expect(promptText).toContain("install (views 'plan' and 'guidance')");
+    expect(promptText).not.toContain("entry.asset");
   });
 
   it("searches public registry artifacts without write capabilities", async () => {
@@ -213,7 +198,7 @@ describe("HeyClaude remote MCP route", () => {
         id: 3,
         method: "tools/call",
         params: {
-          name: "registry.search",
+          name: "search",
           arguments: { query: "discord", limit: 2 },
         },
       }),
@@ -221,10 +206,10 @@ describe("HeyClaude remote MCP route", () => {
     expect(response.status).toBe(200);
 
     const payload = await json(response);
-    expect(payload.result.structuredContent).toMatchObject({
-      ok: true,
-      policy: { readOnly: true },
-    });
+    expect(payload.result.isError).toBe(false);
+    expect(payload.result.structuredContent).toMatchObject({ ok: true });
+    // The read-only policy is stated once, by about, not on every answer.
+    expect(payload.result.structuredContent).not.toHaveProperty("policy");
     const result = JSON.parse(payload.result.content[0].text);
     expect(result).toMatchObject({ ok: true, count: 2 });
     expect(result.entries[0]).toHaveProperty("canonicalUrl");
@@ -237,7 +222,7 @@ describe("HeyClaude remote MCP route", () => {
         jsonrpc: "2.0",
         id: 33,
         method: "tools/call",
-        params: { name: "registry.info", arguments: {} },
+        params: { name: "about", arguments: {} },
       }),
     );
     expect(infoResponse.status).toBe(200);
@@ -254,6 +239,7 @@ describe("HeyClaude remote MCP route", () => {
       },
       policy: {
         apiKeyRequired: false,
+        readOnly: true,
         createsIssues: false,
         publishesContent: false,
       },
@@ -265,7 +251,7 @@ describe("HeyClaude remote MCP route", () => {
         id: 34,
         method: "tools/call",
         params: {
-          name: "registry.list",
+          name: "search",
           arguments: { category: "mcp", limit: 2 },
         },
       }),
@@ -293,7 +279,7 @@ describe("HeyClaude remote MCP route", () => {
         id: 4,
         method: "tools/call",
         params: {
-          name: "registry.search",
+          name: "search",
           arguments: { limit: 100, writePath: "/tmp/unsafe" },
         },
       }),
@@ -322,7 +308,7 @@ describe("HeyClaude remote MCP route", () => {
         id: 99,
         method: "tools/call",
         params: {
-          name: "registry.search",
+          name: "search",
           arguments: { query: "x".repeat(70 * 1024) },
         },
       }),
@@ -342,8 +328,9 @@ describe("HeyClaude remote MCP route", () => {
         id: 5,
         method: "tools/call",
         params: {
-          name: "submission.urls",
+          name: "submission_draft",
           arguments: {
+            action: "links",
             fields: {
               category: "mcp",
               name: "Example MCP Server",
@@ -382,8 +369,9 @@ describe("HeyClaude remote MCP route", () => {
         id: 6,
         method: "tools/call",
         params: {
-          name: "submission.prepare",
+          name: "submission_draft",
           arguments: {
+            action: "prepare",
             fields: {
               category: "guides",
               name: "Example Guide",

@@ -522,7 +522,7 @@ try {
       id: 1,
       method: "tools/call",
       params: {
-        name: "registry.recommend",
+        name: "recommend",
         arguments: {
           task: "reproduce a browser bug against localhost",
           category: "mcp",

@@ -308,7 +308,7 @@ describe("registry-tool-orchestration-lib patch coverage", () => {
     const formatSpy = vi.spyOn(schemas, "formatZodError").mockReturnValue(null);
 
     await expect(
-      callRegistryTool("registry.search", { query: "mcp" }, {}),
+      callRegistryTool("search", { query: "mcp" }, {}),
     ).rejects.toThrow("non-zod parse failure");
 
     parseSpy.mockRestore();

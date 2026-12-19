@@ -30,10 +30,15 @@ export const SubmissionPolicyInputSchema: z.ZodType;
 export const ExplainEntryTrustInputSchema: z.ZodType;
 export const ReviewEntrySafetyInputSchema: z.ZodType;
 export const CompareEntryTrustInputSchema: z.ZodType;
+export const OPERATION_INPUT_SCHEMAS: Record<string, z.ZodType>;
 export const TOOL_INPUT_SCHEMAS: Record<string, z.ZodType>;
 
 export function jsonSchemaForTool(name: string): Record<string, unknown>;
 export function jsonSchemaForToolOutput(name: string): Record<string, unknown>;
+export function parseOperationArguments(
+  operation: string,
+  args?: Record<string, unknown>,
+): Record<string, unknown>;
 export function parseToolArguments(
   name: string,
   args?: Record<string, unknown>,

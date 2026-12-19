@@ -1,13 +1,24 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { callRegistryTool } from "../packages/mcp/src/registry.js";
 import {
   jsonSchemaForTool,
-  parseToolArguments,
+  parseOperationArguments,
 } from "../packages/mcp/src/schemas.js";
 import { searchDuplicateEntries } from "../packages/mcp/src/submissions.js";
+import { repoRoot } from "./helpers/registry-fixtures";
 
 type RegistryEntry = Record<string, unknown>;
+
+// A draft is searched on its normalized fields, which needs the spec.
+const submissionSpec = JSON.parse(
+  fs.readFileSync(
+    path.join(repoRoot, "apps/web/public/data/submission-spec.json"),
+    "utf8",
+  ),
+);
 
 function entry(overrides: RegistryEntry = {}): RegistryEntry {
   return {
@@ -342,9 +353,9 @@ describe("searchDuplicateEntries source-URL matching", () => {
     ).toContain("source_url");
   });
 
-  it("exposes sourceUrls and fielded URL args through the public MCP schema", () => {
+  it("accepts sourceUrls and fielded URL args on the duplicates operation", () => {
     expect(() =>
-      parseToolArguments("submission.duplicates", {
+      parseOperationArguments("submission.duplicates", {
         sourceUrls: ["https://github.com/domdomegg/airtable-mcp-server"],
         githubUrl: "https://github.com/domdomegg/airtable-mcp-server",
         docsUrl: "https://docs.example.com/airtable",
@@ -353,30 +364,34 @@ describe("searchDuplicateEntries source-URL matching", () => {
       }),
     ).not.toThrow();
 
-    const inputSchema = jsonSchemaForTool("submission.duplicates") as {
-      properties?: Record<string, unknown>;
+    // The tool takes the draft's fields and searches on every URL in them.
+    const inputSchema = jsonSchemaForTool("submission_draft") as {
+      properties?: { fields?: { properties?: Record<string, unknown> } };
     };
-    expect(inputSchema.properties).toMatchObject({
-      sourceUrls: expect.any(Object),
-      githubUrl: expect.any(Object),
-      docsUrl: expect.any(Object),
-      downloadUrl: expect.any(Object),
-      websiteUrl: expect.any(Object),
+    expect(inputSchema.properties?.fields?.properties).toMatchObject({
+      github_url: expect.any(Object),
+      docs_url: expect.any(Object),
+      source_url: expect.any(Object),
+      download_url: expect.any(Object),
     });
   });
 
-  it("accepts fielded URL args through the public MCP tool path", async () => {
+  it("finds a duplicate by a draft URL through the public MCP tool path", async () => {
     const result = await callRegistryTool(
-      "submission.duplicates",
+      "submission_draft",
       {
-        githubUrl: "https://github.com/domdomegg/airtable-mcp-server/",
-        limit: 3,
+        action: "duplicates",
+        fields: {
+          github_url: "https://github.com/domdomegg/airtable-mcp-server/",
+        },
+        duplicateLimit: 3,
       },
       {
         readJsonArtifact: async (relativePath: string) => {
           if (relativePath === "search-index.json") {
             return { entries: [entry()] };
           }
+          if (relativePath === "submission-spec.json") return submissionSpec;
           throw new Error(`Unexpected artifact read: ${relativePath}`);
         },
       },
@@ -393,21 +408,23 @@ describe("searchDuplicateEntries source-URL matching", () => {
     });
   });
 
-  it("accepts sourceUrls through the public MCP tool path", async () => {
+  it("searches every draft URL through the public MCP tool path", async () => {
     const result = await callRegistryTool(
-      "submission.duplicates",
+      "submission_draft",
       {
-        sourceUrls: [
-          "https://github.com/unrelated/repo",
-          "https://github.com/domdomegg/airtable-mcp-server/",
-        ],
-        limit: 3,
+        action: "duplicates",
+        fields: {
+          github_url: "https://github.com/unrelated/repo",
+          docs_url: "https://github.com/domdomegg/airtable-mcp-server/",
+        },
+        duplicateLimit: 3,
       },
       {
         readJsonArtifact: async (relativePath: string) => {
           if (relativePath === "search-index.json") {
             return { entries: [entry()] };
           }
+          if (relativePath === "submission-spec.json") return submissionSpec;
           throw new Error(`Unexpected artifact read: ${relativePath}`);
         },
       },

@@ -8,6 +8,13 @@ export {
 } from "./registry-tools-lib.js";
 
 export {
+  DRAFT_IDENTITY_FIELDS,
+  TOOL_OPERATIONS,
+  draftIdentityFields,
+  resolveToolOperation,
+} from "./registry-tool-routes-lib.js";
+
+export {
   PROMPT_DEFINITIONS,
   getRegistryPrompt,
   listRegistryPrompts,

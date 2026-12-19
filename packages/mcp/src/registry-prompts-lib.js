@@ -111,18 +111,18 @@ export function getRegistryPrompt(args = {}) {
   const promptTextByName = {
     "asset.find": `Find the best HeyClaude asset for this use case: ${useCase || "(not provided)"}.
 
-Use the read-only HeyClaude MCP tools. Start with registry.search or registry.list${category ? ` in category ${category}` : ""}${platform ? ` for platform ${platform}` : ""}. Compare credible candidates with entry.compare, inspect details with entry.detail, and cite exact category/slug pairs. Do not invent popularity metrics when source stats are absent.`,
+Use the read-only HeyClaude MCP tools. Start with search${category ? ` in category ${category}` : ""}${platform ? ` for platform ${platform}` : ""}. Compare credible candidates with compare, inspect details with entry, and cite exact category/slug pairs. Do not invent popularity metrics when source stats are absent.`,
     "submission.prepare": `Prepare a HeyClaude submission draft${category ? ` for category ${category}` : ""}${promptArgument(values, "name") ? ` named ${promptArgument(values, "name")}` : ""}${sourceUrl ? ` from ${sourceUrl}` : ""}.
 
-Use submission.schema, submission.examples, submission.prepare, submission.review, and submission.duplicates. Return missing fields and the canonical PR-first submit URL/body. Do not create GitHub issues or publish content.`,
+Use submission_guide for the schema and examples, then submission_draft to check for duplicates, review and prepare the draft. Return missing fields and the canonical PR-first submit URL/body. Do not create GitHub issues or publish content.`,
     "submission.review": `Review this HeyClaude submission draft before a PR is opened:
 
 ${draft || "(draft not provided)"}
 
-Use submission.review and submission.duplicates where structured fields are available. Treat schema-valid as not publish-valid, call out source-review needs, and keep the result maintainer-reviewed.`,
+Use submission_draft (actions 'review' and 'duplicates') where structured fields are available. Treat schema-valid as not publish-valid, call out source-review needs, and keep the result maintainer-reviewed.`,
     "install.asset": `Help install or use the HeyClaude entry ${category || "(category)"}/${slug || "(slug)"}${platform ? ` for ${platform}` : ""}.
 
-Use install.guidance and entry.asset. Include source links, config/install text exactly as returned, and secret-handling cautions where relevant. Do not write local files or claim the install was completed.`,
+Use install (views 'plan' and 'guidance') and entry with view 'asset'. Include source links, config/install text exactly as returned, and secret-handling cautions where relevant. Do not write local files or claim the install was completed.`,
   };
 
   return {

@@ -34,10 +34,12 @@ export {
   SearchRegistryInputSchema,
   SubmissionFieldsSchema,
   SubmissionPolicyInputSchema,
+  OPERATION_INPUT_SCHEMAS,
   TOOL_INPUT_SCHEMAS,
   ValidateSubmissionDraftInputSchema,
   formatZodError,
   jsonSchemaForTool,
   jsonSchemaForToolOutput,
+  parseOperationArguments,
   parseToolArguments,
 } from "./schemas-lib.js";

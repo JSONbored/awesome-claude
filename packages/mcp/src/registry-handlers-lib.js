@@ -78,12 +78,7 @@ export function buildPlanWorkflowResponse({
     installPlan,
     categoryMix,
     trustSummary,
-    recommendedNextTools: [
-      "entry.detail",
-      "entry.trust",
-      "entry.compare",
-      "entry.asset",
-    ],
+    recommendedNextTools: ["entry", "trust", "compare", "install"],
     plannerNotes: [
       ...(!selected.length
         ? [
@@ -94,7 +89,7 @@ export function buildPlanWorkflowResponse({
       "The recommended stack's setup steps are in installPlan; still review trust before running anything.",
       "Recommendations are bounded and category-diverse where matching entries allow it.",
       "Prefer source-backed entries with safety/privacy notes for risk-bearing MCP, hooks, skills, commands, and statuslines.",
-      "Use entry.detail, entry.trust, entry.compare, and entry.asset before relying on any entry.",
+      "Use entry, trust and compare before relying on any entry.",
     ],
   };
 }
@@ -125,7 +120,7 @@ export function buildRecommendForTaskResponse({
         : []),
       "Recommendations are ranked by fit for the task and can come from the same category.",
       "This is metadata review only — it does not execute, install, or scan entries. Review trust before running anything.",
-      "Use entry.compare to weigh the top picks and entry.trust before relying on any entry.",
+      "Use compare to weigh the top picks and trust before relying on any entry.",
     ],
   };
 }

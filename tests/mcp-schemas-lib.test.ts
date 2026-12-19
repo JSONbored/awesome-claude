@@ -17,6 +17,7 @@ import {
   InstallGuidanceInputSchema,
   ListCategoryEntriesInputSchema,
   ListDistributionFeedsInputSchema,
+  OPERATION_INPUT_SCHEMAS,
   PlanWorkflowToolboxInputSchema,
   PlatformAdapterInputSchema,
   PrepareSubmissionDraftInputSchema,
@@ -35,6 +36,7 @@ import {
   formatZodError,
   jsonSchemaForTool,
   jsonSchemaForToolOutput,
+  parseOperationArguments,
   parseToolArguments,
 } from "../packages/mcp/src/schemas-lib.js";
 
@@ -832,8 +834,8 @@ describe("CompareEntryTrustInputSchema", () => {
   });
 });
 
-describe("parseToolArguments", () => {
-  const validArgsByTool: Record<string, unknown> = {
+describe("parseOperationArguments", () => {
+  const validArgsByOperation: Record<string, unknown> = {
     "registry.search": { query: "browser", limit: 5 },
     "registry.plan": { goal: "Review pull requests" },
     "registry.recommend": { task: "Connect to Postgres" },
@@ -887,6 +889,142 @@ describe("parseToolArguments", () => {
     },
   };
 
+  it("covers every operation in OPERATION_INPUT_SCHEMAS", () => {
+    expect(Object.keys(validArgsByOperation).sort()).toEqual(
+      Object.keys(OPERATION_INPUT_SCHEMAS).sort(),
+    );
+  });
+
+  it.each(Object.keys(OPERATION_INPUT_SCHEMAS))(
+    "parses valid arguments for %s",
+    (operation) => {
+      const parsed = parseOperationArguments(
+        operation,
+        validArgsByOperation[operation],
+      );
+      expect(parsed).toBeDefined();
+    },
+  );
+
+  it.each(Object.keys(OPERATION_INPUT_SCHEMAS))(
+    "throws on invalid arguments for %s",
+    (operation) => {
+      expect(() =>
+        parseOperationArguments(operation, { __invalid__: true }),
+      ).toThrow();
+    },
+  );
+
+  it("defaults missing args to an empty object for empty-input operations", () => {
+    expect(parseOperationArguments("registry.info")).toEqual({});
+    expect(parseOperationArguments("registry.stats", undefined)).toEqual({});
+  });
+
+  it("throws for an unknown operation, including a public tool name", () => {
+    expect(() => parseOperationArguments("registry.unknown", {})).toThrow(
+      "Unknown HeyClaude MCP operation",
+    );
+    expect(() => parseOperationArguments("search", {})).toThrow(
+      "Unknown HeyClaude MCP operation: search",
+    );
+  });
+
+  it("throws with schema validation details for invalid payloads", () => {
+    try {
+      parseOperationArguments("entry.detail", {
+        category: "MCP",
+        slug: VALID_PATH,
+      });
+      throw new Error("expected parseOperationArguments to throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(z.ZodError);
+      const issues = formatZodError(error);
+      expect(issues?.some((issue) => issue.path === "category")).toBe(true);
+    }
+  });
+});
+
+describe("parseToolArguments", () => {
+  const ref = { category: VALID_CATEGORY, slug: VALID_PATH };
+  const pair = [
+    { category: "mcp", slug: "alpha" },
+    { category: "skills", slug: "beta" },
+  ];
+  // One valid payload per view, topic, mode or action of each public tool.
+  const validArgsByTool: Record<string, unknown[]> = {
+    search: [
+      { query: "browser", limit: 5 },
+      {},
+      { category: VALID_CATEGORY, limit: 10, offset: 20 },
+      { sort: "recent", since: "2026-01-01" },
+      { sort: "relevance", query: "browser", tag: "testing" },
+    ],
+    recommend: [
+      { task: "Connect to Postgres" },
+      { task: "Connect to Postgres", mode: "pick", limit: 10 },
+      { task: "Review pull requests", mode: "toolbox" },
+    ],
+    entry: [
+      ref,
+      { ...ref, view: "detail", bodyMode: "excerpt" },
+      { ...ref, view: "asset", assetType: "install_command" },
+      { ...ref, view: "related", limit: 5 },
+    ],
+    compare: [
+      { entries: pair },
+      { entries: pair, by: "fit", platform: VALID_PLATFORM },
+      { entries: pair, by: "trust" },
+    ],
+    trust: [
+      { entries: [ref] },
+      { entries: [ref], view: "explain" },
+      { entries: pair, view: "review", platform: VALID_PLATFORM },
+    ],
+    install: [
+      { ...ref, client: "cursor" },
+      { ...ref, client: "cursor", view: "plan" },
+      { ...ref, client: VALID_PLATFORM, view: "guidance" },
+      { slug: VALID_PATH, view: "compatibility" },
+      { slug: VALID_PATH, client: VALID_PLATFORM, view: "adapter" },
+    ],
+    about: [
+      {},
+      { topic: "server" },
+      { topic: "stats" },
+      { topic: "feeds" },
+      { topic: "connect", client: VALID_CLIENT },
+    ],
+    submission_guide: [
+      {},
+      { category: "skills" },
+      { topic: "guidance", category: "skills" },
+      { topic: "schema", category: "mcp" },
+      { topic: "examples", category: "hooks" },
+      { topic: "policy" },
+    ],
+    submission_draft: [
+      { action: "review", fields: VALID_SUBMISSION_FIELDS, duplicateLimit: 2 },
+      { action: "validate", fields: VALID_SUBMISSION_FIELDS },
+      { action: "duplicates", fields: { name: "Example MCP" } },
+      { action: "prepare", fields: VALID_SUBMISSION_FIELDS },
+      { action: "links", fields: VALID_SUBMISSION_FIELDS, includePrBody: true },
+    ],
+  };
+
+  it("exposes exactly the nine public tools", () => {
+    expect(Object.keys(TOOL_INPUT_SCHEMAS)).toEqual([
+      "search",
+      "recommend",
+      "entry",
+      "compare",
+      "trust",
+      "install",
+      "about",
+      "submission_guide",
+      "submission_draft",
+    ]);
+  });
+
   it("covers every tool in TOOL_INPUT_SCHEMAS", () => {
     expect(Object.keys(validArgsByTool).sort()).toEqual(
       Object.keys(TOOL_INPUT_SCHEMAS).sort(),
@@ -896,8 +1034,13 @@ describe("parseToolArguments", () => {
   it.each(Object.keys(TOOL_INPUT_SCHEMAS))(
     "parses valid arguments for %s",
     (toolName) => {
-      const parsed = parseToolArguments(toolName, validArgsByTool[toolName]);
-      expect(parsed).toBeDefined();
+      expect(validArgsByTool[toolName].length).toBeGreaterThan(0);
+      for (const args of validArgsByTool[toolName]) {
+        expect(
+          parseToolArguments(toolName, args),
+          JSON.stringify(args),
+        ).toEqual(args);
+      }
     },
   );
 
@@ -911,8 +1054,9 @@ describe("parseToolArguments", () => {
   );
 
   it("defaults missing args to an empty object for empty-input tools", () => {
-    expect(parseToolArguments("registry.info")).toEqual({});
-    expect(parseToolArguments("registry.stats", undefined)).toEqual({});
+    expect(parseToolArguments("about")).toEqual({});
+    expect(parseToolArguments("search", undefined)).toEqual({});
+    expect(parseToolArguments("submission_guide", undefined)).toEqual({});
   });
 
   it("throws for an unknown tool name", () => {
@@ -921,9 +1065,18 @@ describe("parseToolArguments", () => {
     );
   });
 
+  it.each(Object.keys(OPERATION_INPUT_SCHEMAS))(
+    "refuses the operation id %s as a tool name",
+    (operation) => {
+      expect(() => parseToolArguments(operation, {})).toThrow(
+        `Unknown HeyClaude MCP tool schema: ${operation}`,
+      );
+    },
+  );
+
   it("throws with schema validation details for invalid payloads", () => {
     try {
-      parseToolArguments("entry.detail", { category: "MCP", slug: VALID_PATH });
+      parseToolArguments("entry", { category: "MCP", slug: VALID_PATH });
       throw new Error("expected parseToolArguments to throw");
     } catch (error) {
       expect(error).toBeInstanceOf(z.ZodError);
@@ -951,18 +1104,25 @@ describe("jsonSchemaForTool", () => {
   });
 
   it("strips nested $schema keys recursively", () => {
-    const schema = jsonSchemaForTool("registry.search") as {
+    const schema = jsonSchemaForTool("search") as {
       properties?: Record<string, unknown>;
     };
     expect(JSON.stringify(schema)).not.toContain("$schema");
   });
 
-  it("includes described search fields for registry.search", () => {
-    const schema = jsonSchemaForTool("registry.search") as {
+  it("includes described search fields for search", () => {
+    const schema = jsonSchemaForTool("search") as {
       properties?: Record<string, { description?: string }>;
     };
     expect(schema.properties?.query?.description).toContain("Keywords");
-    expect(schema.properties?.limit?.description).toContain("Maximum");
+    expect(schema.properties?.offset?.description).toContain("Page start");
+    expect(schema.properties?.sort?.description).toContain("recent");
+  });
+
+  it("refuses an operation id", () => {
+    expect(() => jsonSchemaForTool("registry.search")).toThrow(
+      "Unknown HeyClaude MCP tool schema: registry.search",
+    );
   });
 });
 
@@ -1021,8 +1181,20 @@ describe("formatZodError", () => {
   });
 
   it("works with parseToolArguments failures", () => {
+    expect.assertions(2);
     try {
-      parseToolArguments("registry.plan", { goal: "x" });
+      parseToolArguments("recommend", { task: "x" });
+    } catch (error) {
+      const issues = formatZodError(error);
+      expect(issues?.length).toBeGreaterThan(0);
+      expect(issues?.[0].path).toBe("task");
+    }
+  });
+
+  it("works with parseOperationArguments failures", () => {
+    expect.assertions(2);
+    try {
+      parseOperationArguments("registry.plan", { goal: "x" });
     } catch (error) {
       const issues = formatZodError(error);
       expect(issues?.length).toBeGreaterThan(0);
@@ -1722,7 +1894,7 @@ describe("GetSubmissionExamplesInputSchema extended", () => {
   );
 });
 
-describe("parseToolArguments extended invalid cases", () => {
+describe("parseOperationArguments extended invalid cases", () => {
   it.each([
     ["registry.search", { limit: 100 }],
     ["registry.search", { query: "x".repeat(241) }],
@@ -1750,18 +1922,18 @@ describe("parseToolArguments extended invalid cases", () => {
     ["entry.trust", { slug: VALID_PATH }],
     ["entry.safety", { entries: [] }],
     ["entry.coverage", { entries: [{ category: "mcp", slug: "solo" }] }],
-  ] as const)("throws for invalid %s payload", (toolName, args) => {
-    expect(() => parseToolArguments(toolName, args)).toThrow();
+  ] as const)("throws for invalid %s payload", (operation, args) => {
+    expect(() => parseOperationArguments(operation, args)).toThrow();
   });
 
-  it("throws when args is null for required-input tools", () => {
+  it("throws when args is null for required-input operations", () => {
     expect(() =>
-      parseToolArguments("entry.detail", null as unknown as object),
+      parseOperationArguments("entry.detail", null as unknown as object),
     ).toThrow();
   });
 
   it("coerces undefined args to empty object", () => {
-    expect(parseToolArguments("registry.feeds", undefined)).toEqual({});
+    expect(parseOperationArguments("registry.feeds", undefined)).toEqual({});
   });
 
   it.each([
@@ -1769,9 +1941,73 @@ describe("parseToolArguments extended invalid cases", () => {
     "registry.stats",
     "registry.feeds",
     "submission.policy",
-  ])("accepts missing args for %s", (toolName) => {
-    expect(parseToolArguments(toolName)).toEqual({});
+  ])("accepts missing args for %s", (operation) => {
+    expect(parseOperationArguments(operation)).toEqual({});
   });
+});
+
+describe("parseToolArguments extended invalid cases", () => {
+  const ref = { category: VALID_CATEGORY, slug: VALID_PATH };
+  it.each([
+    ["search", { limit: 100 }],
+    ["search", { query: "x".repeat(241) }],
+    ["search", { sort: "newest" }],
+    ["search", { since: "x" }],
+    ["search", { offset: -1 }],
+    ["recommend", {}],
+    ["recommend", { task: "x" }],
+    ["recommend", { goal: "Review pull requests" }],
+    ["recommend", { task: "Review pull requests", mode: "plan" }],
+    ["recommend", { task: "Review pull requests", limit: 11 }],
+    ["entry", { category: VALID_CATEGORY }],
+    ["entry", { slug: VALID_PATH }],
+    ["entry", { category: "MCP", slug: VALID_PATH, view: "asset" }],
+    ["entry", { ...ref, view: "trust" }],
+    ["entry", { ...ref, bodyMode: "all" }],
+    ["compare", { entries: [{ category: "mcp", slug: "a" }] }],
+    ["compare", { entries: [ref, ref], by: "safety" }],
+    ["trust", { entries: [] }],
+    ["trust", { category: VALID_CATEGORY, slug: VALID_PATH }],
+    ["trust", { entries: [ref], view: "coverage" }],
+    ["install", {}],
+    ["install", { category: VALID_CATEGORY }],
+    ["install", { ...ref, platform: VALID_PLATFORM }],
+    ["install", { ...ref, view: "setup" }],
+    ["about", { topic: "info" }],
+    ["about", { topic: "connect", client: "not-a-client" }],
+    ["about", { topic: "connect", endpointUrl: "not a url" }],
+    ["submission_guide", { topic: "rules" }],
+    ["submission_guide", { category: "not-a-category" }],
+    ["submission_draft", {}],
+    ["submission_draft", { action: "review" }],
+    ["submission_draft", { fields: VALID_SUBMISSION_FIELDS }],
+    ["submission_draft", { action: "urls", fields: VALID_SUBMISSION_FIELDS }],
+    [
+      "submission_draft",
+      { action: "duplicates", fields: {}, duplicateLimit: 20 },
+    ],
+    // The camelCase duplicate arguments belong to the operation only.
+    ["submission_draft", { action: "duplicates", fields: {}, githubUrl: "x" }],
+  ] as const)("throws for invalid %s payload %#", (toolName, args) => {
+    expect(() => parseToolArguments(toolName, args)).toThrow(z.ZodError);
+  });
+
+  it("throws when args is null for required-input tools", () => {
+    expect(() =>
+      parseToolArguments("entry", null as unknown as object),
+    ).toThrow();
+  });
+
+  it("coerces undefined args to empty object", () => {
+    expect(parseToolArguments("about", undefined)).toEqual({});
+  });
+
+  it.each(["search", "about", "submission_guide"])(
+    "accepts missing args for %s",
+    (toolName) => {
+      expect(parseToolArguments(toolName)).toEqual({});
+    },
+  );
 });
 
 describe("jsonSchemaForTool extended", () => {
@@ -1783,8 +2019,8 @@ describe("jsonSchemaForTool extended", () => {
     },
   );
 
-  it("registry.search schema exposes enum values for trust filters", () => {
-    const schema = jsonSchemaForTool("registry.search") as {
+  it("search schema exposes enum values for trust filters", () => {
+    const schema = jsonSchemaForTool("search") as {
       properties?: Record<string, { enum?: string[] }>;
     };
     expect(schema.properties?.hasSafetyNotes?.enum).toEqual([
@@ -1795,8 +2031,8 @@ describe("jsonSchemaForTool extended", () => {
     expect(schema.properties?.downloadTrust?.enum).toContain("first-party");
   });
 
-  it("entry.detail schema documents bodyMode enum", () => {
-    const schema = jsonSchemaForTool("entry.detail") as {
+  it("entry schema documents bodyMode enum", () => {
+    const schema = jsonSchemaForTool("entry") as {
       properties?: Record<string, { enum?: string[] }>;
     };
     expect(schema.properties?.bodyMode?.enum).toEqual([
@@ -1804,6 +2040,27 @@ describe("jsonSchemaForTool extended", () => {
       "excerpt",
       "full",
     ]);
+  });
+
+  it.each([
+    ["search", "sort", ["relevance", "recent"]],
+    ["recommend", "mode", ["pick", "toolbox"]],
+    ["entry", "view", ["detail", "asset", "related"]],
+    ["compare", "by", ["fit", "trust"]],
+    ["trust", "view", ["explain", "review"]],
+    ["install", "view", ["plan", "guidance", "compatibility", "adapter"]],
+    ["about", "topic", ["server", "stats", "feeds", "connect"]],
+    ["submission_guide", "topic", ["guidance", "schema", "examples", "policy"]],
+    [
+      "submission_draft",
+      "action",
+      ["review", "validate", "duplicates", "prepare", "links"],
+    ],
+  ] as const)("%s schema lists the values of %s", (toolName, key, values) => {
+    const schema = jsonSchemaForTool(toolName) as {
+      properties?: Record<string, { enum?: string[] }>;
+    };
+    expect(schema.properties?.[key]?.enum).toEqual(values);
   });
 });
 

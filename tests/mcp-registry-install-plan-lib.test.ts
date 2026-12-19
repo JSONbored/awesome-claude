@@ -448,13 +448,14 @@ describe("server identity and instructions", () => {
   });
 
   it("names only tools the server has", () => {
-    const named = SERVER_INSTRUCTIONS.match(
-      /\b(?:registry|entry|install|submission)\.[a-z]+\b/g,
-    );
-    expect(named?.length).toBeGreaterThan(5);
-    for (const name of named ?? []) {
-      expect(READ_ONLY_TOOL_NAMES).toContain(name);
+    // Every tool is named at the start of a line or sentence, and none of
+    // the retired dotted names is left.
+    for (const name of READ_ONLY_TOOL_NAMES) {
+      expect(SERVER_INSTRUCTIONS).toMatch(new RegExp(`\\b${name}\\b`));
     }
+    expect(SERVER_INSTRUCTIONS).not.toMatch(
+      /\b(?:registry|entry|install|submission)\.[a-z]+\b/,
+    );
   });
 
   it("sends title, icons, website and instructions in initialize", async () => {

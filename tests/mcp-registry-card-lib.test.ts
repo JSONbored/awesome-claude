@@ -6,7 +6,7 @@ import {
   toEntryCard,
   withEntryCards,
 } from "../packages/mcp/src/registry-card-lib.js";
-import { READ_ONLY_TOOL_NAMES } from "../packages/mcp/src/registry.js";
+import { TOOL_OPERATIONS } from "../packages/mcp/src/registry.js";
 
 const full = {
   key: "mcp:example",
@@ -177,9 +177,10 @@ describe("toEntryCard", () => {
 });
 
 describe("withEntryCards", () => {
-  it("covers only tools the server has", () => {
+  it("covers only operations a tool can run", () => {
+    const operations = Object.values(TOOL_OPERATIONS).flat();
     for (const name of Object.keys(CARD_LIST_FIELDS)) {
-      expect(READ_ONLY_TOOL_NAMES).toContain(name);
+      expect(operations).toContain(name);
     }
   });
 
