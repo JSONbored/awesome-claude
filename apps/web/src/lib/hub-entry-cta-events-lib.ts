@@ -69,18 +69,6 @@ export function hubCategoryRankingEntryAnalyticsData(
   };
 }
 
-export function hubHighlightSourceBrowseAnalyticsEvent(): string {
-  return "hub_highlight_source_browse_click";
-}
-
-export function hubHighlightSourceBrowseAnalyticsData(source: string, kind: string) {
-  return {
-    surface: HUB_HIGHLIGHTS_SURFACE,
-    source,
-    kind,
-  };
-}
-
 /** Map highlight kind to a privacy-light browse signal hint for analytics context. */
 export function hubHighlightBrowseSignal(kind: string): string | null {
   switch (kind) {

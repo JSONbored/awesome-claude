@@ -8,8 +8,6 @@ import {
   hubHighlightBrowseSignal,
   hubHighlightEntryAnalyticsData,
   hubHighlightEntryAnalyticsEvent,
-  hubHighlightSourceBrowseAnalyticsData,
-  hubHighlightSourceBrowseAnalyticsEvent,
   hubEntryDestination,
   hubTrendingPodiumEntryAnalyticsData,
   hubTrendingPodiumEntryAnalyticsEvent,
@@ -50,17 +48,7 @@ describe("hub entry cta events lib", () => {
     });
   });
 
-  it("builds hub highlight source browse analytics and signal maps", () => {
-    expect(hubHighlightSourceBrowseAnalyticsEvent()).toBe(
-      "hub_highlight_source_browse_click",
-    );
-    expect(
-      hubHighlightSourceBrowseAnalyticsData("source-backed", "sourced"),
-    ).toEqual({
-      surface: HUB_HIGHLIGHTS_SURFACE,
-      source: "source-backed",
-      kind: "sourced",
-    });
+  it("maps a highlight kind to its browse signal", () => {
     expect(hubHighlightBrowseSignal("trusted")).toBe("trusted");
     expect(hubHighlightBrowseSignal("sourced")).toBe("source-backed");
     expect(hubHighlightBrowseSignal("documented")).toBe("safety-notes");

@@ -312,6 +312,7 @@ function CategoryHub() {
                 sponsored
                 attribution={attribution?.[`${e.category}/${e.slug}`]}
                 analyticsSurface="category-hub"
+                showCategory={false}
               />
             </SponsoredListing>
           ))}
@@ -322,6 +323,7 @@ function CategoryHub() {
               variant="grid"
               attribution={attribution?.[`${e.category}/${e.slug}`]}
               analyticsSurface="category-hub"
+              showCategory={false}
             />
           ))}
         </div>
