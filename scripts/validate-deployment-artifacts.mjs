@@ -247,10 +247,10 @@ try {
     params: {},
   });
   const toolNames = tools?.result?.tools?.map((tool) => tool?.name) || [];
-  if (!toolNames.includes("registry.search")) {
+  if (!toolNames.includes("search")) {
     fail("/api/mcp must expose read-only registry tools");
   }
-  if (!toolNames.includes("submission.urls")) {
+  if (!toolNames.includes("submission_draft")) {
     fail("/api/mcp must expose read-only submission helper tools");
   }
 
@@ -259,13 +259,13 @@ try {
     id: 2,
     method: "tools/call",
     params: {
-      name: "registry.search",
+      name: "search",
       arguments: { query: "mcp", limit: 1 },
     },
   });
   const result = JSON.parse(search?.result?.content?.[0]?.text || "{}");
   if (result?.ok !== true || !Array.isArray(result.entries)) {
-    fail("/api/mcp registry.search tool did not return entries");
+    fail("/api/mcp search tool did not return entries");
   }
 
   const submission = await fetchMcpJson(baseUrl, {
@@ -273,8 +273,9 @@ try {
     id: 3,
     method: "tools/call",
     params: {
-      name: "submission.urls",
+      name: "submission_draft",
       arguments: {
+        action: "links",
         fields: {
           category: "mcp",
           name: "Deployment Validation MCP",

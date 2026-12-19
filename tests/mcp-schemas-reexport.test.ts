@@ -12,6 +12,6 @@ describe("mcp schemas re-export", () => {
   });
 
   it("re-exports parseToolArguments through the public schemas surface", () => {
-    expect(parseToolArguments("registry.stats", {})).toEqual({});
+    expect(parseToolArguments("about", {})).toEqual({});
   });
 });

@@ -28,76 +28,44 @@ strict request validation, a 64 KiB body limit, and a dedicated Cloudflare
 
 ## Tools
 
-- `registry.search` - search public registry entries by query, category, and
-  platform.
-- `registry.recommend` - answer "what should I use to do X" in one call: returns
-  the best-match entries for a plain-language task, each with why it fits, a
-  trust summary, safety/privacy notes, and an inline install block, plus a
-  `topPick` and consolidated `installPlan`.
-- `registry.info` - fetch package version, registry generation, tool list,
-  public access policy, and rate-limit metadata.
-- `registry.plan` - assemble a workflow toolbox for a stated goal, returning
-  the entries that fit it with a consolidated install plan.
-- `registry.list` - browse entries with bounded pagination and optional
-  category, platform, tag, and query filters.
-- `registry.updates` - list recently added or upstream-updated entries from
-  generated registry metadata, optionally filtered with `since`.
-- `entry.related` - find related entries based on category, tags,
-  platforms, keywords, and source metadata.
-- `entry.detail` - fetch an entry detail payload by category and slug.
-  Defaults to a token-efficient body excerpt (reporting `bodyChars`,
-  `bodyTruncated`, and any `omittedFields`); pass `bodyMode: "full"` for the
-  complete content or `"none"` to drop the body. Omitted copyable fields are
-  available via `entry.asset`.
-- `entry.asset` - fetch the category-aware copy/install asset for an
-  entry, such as full prompt text, config snippets, commands, scripts, or
-  collection items. Pass `assetType` (e.g. `install_command`) to return only
-  that asset and skip the large `full_content`/`script` payloads.
-- `entry.compare` - compare 2-5 entries by fit, category, platform support,
-  install complexity, and source metadata.
-- `registry.stats` - fetch aggregate counts, freshness metadata, and real
-  source-signal coverage without implying popularity when stats are absent.
-- `install.setup` - fetch tested setup snippets for Codex, Claude Desktop,
-  Cursor, Windsurf, and raw Streamable HTTP clients.
-- `install.compatibility` - fetch skill platform compatibility metadata.
-- `install.guidance` - fetch install commands, config, package, and platform
-  guidance.
-- `install.adapter` - fetch generated adapter content, currently Cursor
-  rule adapters for skill packages.
-- `install.plan` - return the exact files one entry needs for one client
-  (Claude Code, Codex, Cursor, Windsurf or Gemini CLI), the secrets to supply
-  and whether the client must be restarted. It writes nothing.
-- `registry.feeds` - discover public JSON, RSS, Atom, and platform
-  feeds.
-- `submission.schema` - fetch category submission fields for PR-first
-  intake.
-- `submission.validate` - validate a content submission draft locally.
-- `submission.duplicates` - check generated registry artifacts for likely
-  duplicates before opening a submission.
-- `submission.urls` - build prefilled HeyClaude submit and review URLs for human
-  review.
-- `submission.guidance` - fetch category-specific contribution
-  guidance and required fields.
-- `submission.prepare` - normalize and validate fields, then return a
-  canonical PR draft plus prefilled submit URL.
-- `submission.examples` - fetch category-specific example fields and
-  templates for more complete submissions.
-- `submission.review` - review schema errors, duplicate risk, and
-  maintainer checklist items before a submission PR is opened.
-- `submission.policy` - fetch the read-only submission, artifact, import,
-  and maintainer-review policy.
-- `entry.trust` - explain source, package, safety, privacy, and review
-  metadata signals for one entry. This is a metadata review only and does not
-  provide malware scanning, automatic safety guarantees, or installation approval.
-- `entry.safety` - compare 1-5 entries for source, package, safety, and
-  privacy metadata fit before install or recommendation. This is a metadata review
-  only and does not provide malware scanning, automatic safety guarantees, or
-  installation approval.
-- `entry.coverage` - compare 2-5 entries side by side and rank them by how
-  much trust metadata they disclose (source, package, safety, privacy, and review
-  provenance). This measures disclosed-metadata completeness only; it is not a
-  malware scan, a safety verdict, or installation approval, and a higher score
-  does not mean an entry is safe.
+Nine read-only tools. Each covers a few related jobs and picks one from its
+arguments.
+
+- `search` - search entries by keywords, or list them by category, client
+  platform or tag when no query is given. `sort: "recent"` lists newly added
+  and upstream-updated entries. Results are short cards.
+- `recommend` - answer "what should I use to do X" in one call: ranked cards
+  with reasons and trust flags, a top pick and installation guidance.
+  `mode: "toolbox"` plans a small set across categories for a multi-step goal.
+- `entry` - fetch one entry by category and slug. `view: "detail"` (default)
+  returns the entry with a body excerpt (`bodyMode: "full"` for the whole
+  body), `view: "asset"` its copyable install command, config or content, and
+  `view: "related"` similar entries.
+- `compare` - compare 2-5 entries side by side. `by: "fit"` (default) covers
+  platforms, source metadata and install effort; `by: "trust"` ranks how much
+  trust metadata each entry discloses.
+- `trust` - explain the source, package, safety, privacy and review metadata
+  of one entry, or review up to five entries before install. This is a
+  metadata review only: not a malware scan, a safety verdict or installation
+  approval.
+- `install` - return the exact files one entry needs for one client (Claude
+  Code, Codex, Cursor, Windsurf or Gemini CLI): each path, its content or
+  config, the secrets to supply and whether the client must be restarted.
+  Other views: `guidance`, `compatibility` (skills) and `adapter` (a skill's
+  Cursor rule). It writes nothing.
+- `about` - this server's version, limits and read-only policy (`topic:
+"server"`), registry counts and freshness (`"stats"`), the public JSON, RSS
+  and Atom feeds (`"feeds"`), or the config that connects a client to this
+  server (`"connect"`).
+- `submission_guide` - contribution guidance for a category, its schema,
+  examples and templates, and the policy on what is accepted.
+- `submission_draft` - check a draft before a pull request: `validate` its
+  fields, search for `duplicates`, `review` both with the maintainer
+  checklist, `prepare` the pull request text, or build prefilled `links`.
+  Nothing is published and no pull request is opened.
+
+Results carry no repeated policy block; the read-only policy is in the server
+instructions and in `about`.
 
 ## Resources and Prompts
 
@@ -120,8 +88,7 @@ Workflow prompts are available for common client flows:
 
 The published package defaults to the live HeyClaude MCP endpoint. In this
 remote-bridge mode, draft-content helpers that accept private submission fields
-(`submission.validate`, `submission.urls`, `submission.prepare`,
-and `submission.review`) are intentionally not exposed or forwarded; use
+(the `submission_draft` tool) are intentionally not exposed or forwarded; use
 local artifact mode for those helpers before entering private draft content.
 
 ```json

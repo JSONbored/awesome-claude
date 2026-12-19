@@ -1294,10 +1294,11 @@ describe("registry-toolbox-lib toolboxNextActions", () => {
       makeEntry({ category: "skills", slug: "demo" }),
     );
     expect(actions).toHaveLength(4);
-    expect(actions[0]).toContain("entry.detail");
-    expect(actions[1]).toContain("entry.trust");
-    expect(actions[2]).toContain("entry.compare");
-    expect(actions[3]).toContain("entry.asset");
+    expect(actions[0]).toContain("Inspect entry with");
+    expect(actions[1]).toContain("Run trust on");
+    expect(actions[2]).toContain("Use compare with");
+    expect(actions[3]).toContain("Use install with");
+    expect(actions.join(" ")).not.toMatch(/entry\.[a-z]/);
     expect(actions.join(" ")).toContain("category=skills");
     expect(actions.join(" ")).toContain("slug=demo");
   });
@@ -1380,7 +1381,7 @@ describe("registry-toolbox-lib toolboxInstall", () => {
     const largeSnippet = "x".repeat(TOOLBOX_CONFIG_SNIPPET_INLINE_LIMIT + 50);
     const large = toolboxInstall(makeEntry({ configSnippet: largeSnippet }));
     expect(large?.configSnippetChars).toBe(largeSnippet.length);
-    expect(large?.configHint).toContain("entry.asset");
+    expect(large?.configHint).toContain("entry with view 'asset'");
     expect(large?.configSnippet).toBeUndefined();
   });
 

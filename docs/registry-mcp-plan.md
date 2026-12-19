@@ -25,46 +25,19 @@ artifact directory.
 These names come from `packages/mcp/src/registry-tools-lib.js`
 (`READ_ONLY_TOOL_NAMES` / `TOOL_DEFINITIONS`), which is the source of truth.
 
-### registry
+- `search`
+- `recommend`
+- `entry`
+- `compare`
+- `trust`
+- `install`
+- `about`
+- `submission_guide`
+- `submission_draft`
 
-- `registry.search`
-- `registry.plan`
-- `registry.recommend`
-- `registry.info`
-- `registry.list`
-- `registry.updates`
-- `registry.stats`
-- `registry.feeds`
-
-### entry
-
-- `entry.related`
-- `entry.detail`
-- `entry.asset`
-- `entry.compare`
-- `entry.trust`
-- `entry.safety`
-- `entry.coverage`
-
-### install
-
-- `install.setup`
-- `install.compatibility`
-- `install.guidance`
-- `install.adapter`
-- `install.plan`
-
-### submission
-
-- `submission.schema`
-- `submission.validate`
-- `submission.duplicates`
-- `submission.urls`
-- `submission.guidance`
-- `submission.prepare`
-- `submission.examples`
-- `submission.review`
-- `submission.policy`
+Each tool runs one of several operations, chosen from its arguments (a view,
+topic, mode or action). The mapping is `TOOL_OPERATIONS` in
+`packages/mcp/src/registry-tool-routes-lib.js`.
 
 ## Resources
 

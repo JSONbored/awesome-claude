@@ -2926,15 +2926,15 @@ describe("read-only tool artifact failures", () => {
   const missingDataDir = { dataDir: "/nonexistent-heyclaude-data-dir" };
 
   const artifactBackedCalls: Array<[string, Record<string, unknown>]> = [
-    ["registry.search", { query: "database" }],
-    ["registry.list", { category: "mcp" }],
-    ["registry.updates", {}],
-    ["registry.stats", {}],
-    ["entry.related", { category: "mcp", slug: "duckdb-mcp-server" }],
+    ["search", { query: "database" }],
+    ["search", { category: "mcp" }],
+    ["search", { sort: "recent" }],
+    ["about", { topic: "stats" }],
+    ["entry", { category: "mcp", slug: "duckdb-mcp-server", view: "related" }],
   ];
 
   it.each(artifactBackedCalls)(
-    "returns a clean unavailable envelope for %s",
+    "returns a clean unavailable envelope for %s %j",
     async (tool, args) => {
       const result = await callRegistryTool(tool, args, missingDataDir);
 

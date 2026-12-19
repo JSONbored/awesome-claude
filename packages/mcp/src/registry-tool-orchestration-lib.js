@@ -14,6 +14,7 @@ import {
   formatZodError,
   jsonSchemaForTool,
   jsonSchemaForToolOutput,
+  parseOperationArguments,
   parseToolArguments,
 } from "./schemas.js";
 import {
@@ -65,6 +66,7 @@ import {
   READ_ONLY_TOOL_NAMES,
   TOOL_DEFINITIONS,
 } from "./registry-tools-lib.js";
+import { resolveToolOperation } from "./registry-tool-routes-lib.js";
 import {
   PROMPT_DEFINITIONS,
   getRegistryPrompt,
@@ -377,16 +379,20 @@ export async function listCategoryEntries(args = {}, options = {}) {
   );
   const page = paginateEntries(entries, offset, limit).map(toEntrySummary);
 
-  return buildCategoryEntriesPageResponse({
-    entries,
-    category,
-    platform,
-    tag,
-    query: args.query,
-    offset,
-    limit,
-    page,
-  });
+  return {
+    ...buildCategoryEntriesPageResponse({
+      entries,
+      category,
+      platform,
+      tag,
+      query: args.query,
+      offset,
+      limit,
+      page,
+    }),
+    // The same echo a ranked search gives, so one tool answers alike.
+    filters: trustFilters,
+  };
 }
 
 export async function getRecentUpdates(args = {}, options = {}) {
@@ -1144,9 +1150,13 @@ export async function callRegistryTool(name, args = {}, options = {}) {
     return invalid(`Unknown read-only HeyClaude MCP tool: ${name}`);
   }
 
+  let operation;
   let parsedArgs;
   try {
-    parsedArgs = parseToolArguments(name, args);
+    const route = resolveToolOperation(name, parseToolArguments(name, args));
+    if (route.error) return invalid(route.error);
+    operation = route.operation;
+    parsedArgs = parseOperationArguments(operation, route.args);
   } catch (error) {
     const details = formatZodError(error);
     if (details) {
@@ -1160,22 +1170,22 @@ export async function callRegistryTool(name, args = {}, options = {}) {
 
   let result;
   try {
-    result = await dispatchReadOnlyTool(name, parsedArgs, options);
+    result = await dispatchReadOnlyTool(operation, parsedArgs, options);
   } catch (error) {
     // Artifact reads (missing file, wrong --data-dir, corrupt JSON) throw from
     // deep inside the handlers. Without this boundary they escape through the
     // SDK request handler as a raw transport error, bypassing the tool's own
     // outputSchema. Report them as the domain-level "unavailable" envelope the
     // HTTP-backed and remote-proxy paths already return.
-    return withPublicPolicy(
-      unavailable(
-        "HeyClaude registry data is unavailable.",
-        error instanceof Error ? error.message : String(error),
-      ),
+    return unavailable(
+      "HeyClaude registry data is unavailable.",
+      error instanceof Error ? error.message : String(error),
     );
   }
 
-  return withPublicPolicy(withEntryCards(name, result));
+  // The policy is stated once, in the server instructions and in about; a
+  // copy on every answer only spends the caller's context.
+  return withEntryCards(operation, result);
 }
 
 export async function dispatchReadOnlyTool(name, parsedArgs, options) {
@@ -1269,10 +1279,10 @@ export async function dispatchReadOnlyTool(name, parsedArgs, options) {
       result = await compareEntryTrust(parsedArgs, options);
       break;
     default:
-      // Allowlisted in READ_ONLY_TOOL_NAMES but missing a switch case — fail
-      // closed with the same domain error as truly unknown tools instead of
-      // returning undefined and crashing the CallTool handler on result.ok.
-      result = invalid(`Unknown read-only HeyClaude MCP tool: ${name}`);
+      // An operation a tool routes to but that has no case here: fail closed
+      // with a domain error instead of returning undefined and crashing the
+      // CallTool handler on result.ok.
+      result = invalid(`Unknown HeyClaude MCP operation: ${name}`);
       break;
   }
 

@@ -50,7 +50,7 @@ const WARMUP_SEARCH = {
   jsonrpc: "2.0",
   id: 5,
   method: "tools/call",
-  params: { name: "registry.search", arguments: { query: "mcp server" } },
+  params: { name: "search", arguments: { query: "mcp server" } },
 };
 
 const noArtifacts = {

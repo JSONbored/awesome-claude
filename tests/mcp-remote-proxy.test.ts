@@ -76,7 +76,7 @@ function createRemoteMcpHttpFetch() {
         : {
             tools: [
               {
-                name: "registry.search",
+                name: "search",
                 description: "Remote search.",
                 inputSchema: { type: "object", additionalProperties: true },
               },
@@ -102,7 +102,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         return {
           tools: [
             {
-              name: "registry.search",
+              name: "search",
               description: "Remote search.",
               inputSchema: { type: "object", additionalProperties: true },
             },
@@ -137,15 +137,13 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
     await withMcpClientForServer(server, async (client) => {
       const tools = await client.listTools();
       const toolNames = tools.tools.map((tool: { name: string }) => tool.name);
-      expect(toolNames).toContain("registry.search");
-      expect(toolNames).not.toContain("submission.validate");
-      expect(toolNames).not.toContain("submission.urls");
-      expect(toolNames).not.toContain("submission.prepare");
-      expect(toolNames).not.toContain("submission.review");
+      expect(toolNames).toContain("search");
+      expect(toolNames).not.toContain("submission_draft");
 
       const result = await client.callTool({
-        name: "submission.validate",
+        name: "submission_draft",
         arguments: {
+          action: "validate",
           fields: {
             category: "mcp",
             name: "Private Draft",
@@ -182,7 +180,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
         return {
           tools: [
             {
-              name: "registry.search",
+              name: "search",
               description: "Remote search.",
               inputSchema: { type: "object", additionalProperties: true },
             },
@@ -301,7 +299,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "structured" },
         }),
       ).resolves.toMatchObject({
@@ -314,7 +312,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-json" },
         }),
       ).resolves.toMatchObject({
@@ -327,7 +325,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-plain" },
         }),
       ).resolves.toMatchObject({
@@ -339,7 +337,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "structured-policy" },
         }),
       ).resolves.toMatchObject({
@@ -351,7 +349,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "text-array" },
         }),
       ).resolves.toMatchObject({
@@ -363,7 +361,7 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
 
       await expect(
         client.callTool({
-          name: "registry.search",
+          name: "search",
           arguments: { mode: "throws" },
         }),
       ).resolves.toMatchObject({

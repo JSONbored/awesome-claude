@@ -8,6 +8,12 @@ export {
 } from "./registry-tools-lib.js";
 
 export {
+  TOOL_OPERATIONS,
+  duplicateSearchFromFields,
+  resolveToolOperation,
+} from "./registry-tool-routes-lib.js";
+
+export {
   PROMPT_DEFINITIONS,
   getRegistryPrompt,
   listRegistryPrompts,

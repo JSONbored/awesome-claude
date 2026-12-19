@@ -28,6 +28,18 @@ export const TOOL_DEFINITIONS: Array<{
   annotations: Record<string, unknown>;
 }>;
 
+/** Every operation a tool can run, first the one it runs by default. */
+export const TOOL_OPERATIONS: Record<string, string[]>;
+/** The operation a tool call runs and its arguments, or an error. */
+export function resolveToolOperation(
+  name: string,
+  args?: Record<string, unknown>,
+): { operation: string; args: Record<string, unknown> } | { error: string };
+export function duplicateSearchFromFields(
+  fields?: Record<string, unknown>,
+  limit?: number,
+): Record<string, unknown>;
+
 export const MCP_PUBLIC_POLICY: Record<string, unknown>;
 export const RESOURCE_TEMPLATES: Array<Record<string, unknown>>;
 export const PROMPT_DEFINITIONS: Array<Record<string, unknown>>;
@@ -259,9 +271,11 @@ export {
   ExplainEntryTrustInputSchema,
   ReviewEntrySafetyInputSchema,
   CompareEntryTrustInputSchema,
+  OPERATION_INPUT_SCHEMAS,
   TOOL_INPUT_SCHEMAS,
   jsonSchemaForTool,
   jsonSchemaForToolOutput,
+  parseOperationArguments,
   parseToolArguments,
   formatZodError,
 } from "./schemas.js";

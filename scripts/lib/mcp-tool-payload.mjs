@@ -19,8 +19,8 @@ export function assertSafetyMetadataShape(payload, label) {
 
 /**
  * Assert that a list answer's card says whether the entry has safety and
- * privacy notes. Cards carry the two flags; the notes themselves are in
- * entry.detail and entry.trust.
+ * privacy notes. Cards carry the two flags; the notes themselves are in the
+ * entry and trust tools.
  */
 export function assertCardSafetyFlags(payload, label) {
   if (typeof payload?.hasSafetyNotes !== "boolean") {
@@ -29,6 +29,16 @@ export function assertCardSafetyFlags(payload, label) {
   if (typeof payload?.hasPrivacyNotes !== "boolean") {
     throw new Error(`${label} did not expose hasPrivacyNotes as a boolean.`);
   }
+}
+
+/**
+ * Whether a deployed endpoint still serves the tool names retired by the
+ * nine-tool surface. Production does between the merge of that change and its
+ * deploy; a check that runs in that window skips its tool calls. Remove once
+ * the nine tools are live.
+ */
+export function isRetiredToolSurface(toolNames) {
+  return !toolNames.includes("search") && toolNames.includes("registry.search");
 }
 
 /** Parse a JSON blob; when it is an array, return its first element. */

@@ -40,7 +40,7 @@ describe("server-lib request handlers", () => {
     const result = await handler(
       makeServer(),
       "tools/call",
-    )({ name: "registry.search" });
+    )({ name: "search" });
     expect(result.structuredContent).toBeDefined();
     expect(result.isError).toBe(false);
   });

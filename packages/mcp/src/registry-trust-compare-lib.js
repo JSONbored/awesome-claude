@@ -10,7 +10,7 @@ export const TRUST_COMPARE_NOTES = [
   "A higher coverage score means more trust metadata is present, not that an entry is safer or recommended to install.",
   "bestDocumented is the entry with the most disclosed trust metadata, not the safest entry.",
   "Inspect commands, requested permissions, external writes, and missing signals before relying on any entry.",
-  "Use entry.trust for one entry's full trust breakdown and entry.asset only after trust review.",
+  "Use trust for one entry's full trust breakdown and install only after trust review.",
 ];
 
 /**

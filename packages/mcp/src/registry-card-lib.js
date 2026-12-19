@@ -4,8 +4,8 @@
  * A list answer is read by a model that has to pick one or two entries, so
  * each result carries what that choice needs: what the entry is, where it
  * runs, and the trust signals as flags. The notes themselves, the full trust
- * object, setup assets and provenance stay one call away in entry.detail and
- * entry.trust. A full result is 1.5 to 3.7 KB; a card is about a quarter of
+ * object, setup assets and provenance stay one call away in the entry and
+ * trust tools. A full result is 1.5 to 3.7 KB; a card is about a quarter of
  * that.
  *
  * Cards are applied where a tool call returns, so the handlers and everything
@@ -26,7 +26,7 @@ export const CARD_LIST_FIELDS = {
 };
 
 export const CARD_NOTE =
-  "Results are short cards. Call entry.detail for the full entry and entry.trust for its safety and privacy notes.";
+  "Results are short cards. Call entry for the full entry and trust for its safety and privacy notes.";
 
 const text = (value) => (typeof value === "string" ? value : "");
 const list = (value) => (Array.isArray(value) ? value : []);

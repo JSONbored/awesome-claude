@@ -54,7 +54,7 @@ describe("registry-excerpt-lib body projection", () => {
     expect(bodyMeta.omittedFields).toEqual([
       { field: "scriptBody", chars: entry.scriptBody.length },
     ]);
-    expect(bodyMeta.assetHint).toMatch(/entry\.asset/i);
+    expect(bodyMeta.assetHint).toMatch(/entry with view 'asset'/i);
   });
 
   it("excerpts long bodies and marks truncation in excerpt mode", () => {
