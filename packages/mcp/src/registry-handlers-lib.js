@@ -366,7 +366,7 @@ export function buildRegistryResourcePayload(
       {
         uri: uri || "heyclaude://error",
         mimeType: jsonMimeType,
-        text: JSON.stringify(withPublicPolicy(payload), null, 2),
+        text: JSON.stringify(withPublicPolicy(payload)),
       },
     ],
   };

@@ -83,7 +83,7 @@ function toolErrorResult(code, message) {
     content: [
       {
         type: "text",
-        text: JSON.stringify(structuredContent, null, 2),
+        text: JSON.stringify(structuredContent),
       },
     ],
   };
@@ -118,7 +118,7 @@ function errorToolResult(error) {
     content: [
       {
         type: "text",
-        text: JSON.stringify(structuredContent, null, 2),
+        text: JSON.stringify(structuredContent),
       },
     ],
   };
