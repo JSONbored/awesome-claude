@@ -31,16 +31,6 @@ export function assertCardSafetyFlags(payload, label) {
   }
 }
 
-/**
- * Whether a deployed endpoint still serves the tool names retired by the
- * nine-tool surface. Production does between the merge of that change and its
- * deploy; a check that runs in that window skips its tool calls. Remove once
- * the nine tools are live.
- */
-export function isRetiredToolSurface(toolNames) {
-  return !toolNames.includes("search") && toolNames.includes("registry.search");
-}
-
 /** Parse a JSON blob; when it is an array, return its first element. */
 export function parseJsonOutput(output) {
   const parsed = JSON.parse(output);

@@ -11,7 +11,6 @@ import { promisify } from "node:util";
 import {
   assertCardSafetyFlags,
   assertSafetyMetadataShape,
-  isRetiredToolSurface,
   parseJsonOutput,
   parseToolPayload,
 } from "./lib/mcp-tool-payload.mjs";
@@ -65,16 +64,6 @@ async function smokeMcpServer(command, args, label, options = {}) {
     await client.connect(transport, { timeout: 30000 });
     const tools = await client.listTools(undefined, { timeout: 30000 });
     const toolNames = tools.tools.map((tool) => tool.name);
-    if (
-      label === "remote" &&
-      !options.requireSafetyMetadata &&
-      isRetiredToolSurface(toolNames)
-    ) {
-      console.warn(
-        `${label} smoke: the endpoint still serves the retired tool names (not yet redeployed); skipping tool calls.`,
-      );
-      return;
-    }
     assert(
       toolNames.includes("search"),
       `${label} smoke did not expose search.`,

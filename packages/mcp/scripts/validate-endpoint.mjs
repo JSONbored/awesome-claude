@@ -18,13 +18,6 @@ const baselineToolNames = [
   "submission_draft",
 ];
 
-// Production serves the retired tool names between the merge of the nine-tool
-// surface and its deploy. A run in that window skips the tool calls. Remove
-// once the nine tools are live.
-function isRetiredToolSurface(toolNames) {
-  return !toolNames.includes("search") && toolNames.includes("registry.search");
-}
-
 function parseArgs(argv) {
   const args = new Map();
   for (let index = 0; index < argv.length; index += 1) {
@@ -178,12 +171,6 @@ async function validateMcpTools(endpointUrl, options = {}) {
 
     const tools = await client.listTools();
     const toolNames = tools.tools.map((tool) => tool.name);
-    if (!options.strictTools && isRetiredToolSurface(toolNames)) {
-      console.warn(
-        "The endpoint still serves the retired tool names (not yet redeployed); skipping tool calls.",
-      );
-      return { skipped: true };
-    }
     validateToolList(toolNames, options.strictTools);
     const hasVersionTwoSurface = toolNames.includes("about");
     if (hasVersionTwoSurface) {
@@ -441,15 +428,11 @@ if (!endpointUrl) {
 
 try {
   await validateHttpGuards(endpointUrl);
-  const outcome = await validateMcpTools(endpointUrl, {
+  await validateMcpTools(endpointUrl, {
     strictTools,
     requireSafetyMetadata,
   });
-  console.log(
-    outcome?.skipped
-      ? `Checked HTTP guards only at ${endpointUrl.toString()}; tool calls were skipped.`
-      : `Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`,
-  );
+  console.log(`Validated HeyClaude MCP endpoint at ${endpointUrl.toString()}`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
