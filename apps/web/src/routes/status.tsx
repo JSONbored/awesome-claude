@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { absoluteUrl } from "@/lib/seo";
@@ -57,6 +58,8 @@ const DAY_TONE: Record<StatusDay["state"], string> = {
   none: "bg-border",
 };
 
+const REFRESH_MS = 60_000;
+
 const DATE_TIME = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -77,7 +80,30 @@ function dayTitle(day: StatusDay) {
 }
 
 function StatusPage() {
-  const report: StatusReport = Route.useLoaderData();
+  const loaded: StatusReport = Route.useLoaderData();
+  // The page is prerendered without D1, so the browser reads the report on mount, and again each minute while open.
+  const [report, setReport] = useState(loaded);
+  const [read, setRead] = useState(loaded.checkedAt !== null);
+  useEffect(() => {
+    let current = true;
+    const refresh = () =>
+      loadStatus()
+        .then((next) => {
+          if (current) setReport(next);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (current) setRead(true);
+        });
+    void refresh();
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, REFRESH_MS);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, []);
   const overall = OVERALL[report.overall];
 
   return (
@@ -99,7 +125,11 @@ function StatusPage() {
           <span className="text-ink">{overall.label}</span>
         </div>
         <div className="text-xs text-ink-muted">
-          {report.checkedAt ? `Last check ${utc(report.checkedAt)}` : "No checks recorded yet"}
+          {report.checkedAt
+            ? `Last check ${utc(report.checkedAt)}`
+            : read
+              ? "No checks recorded yet"
+              : "Reading the latest checks"}
         </div>
       </div>
 
