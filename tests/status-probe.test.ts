@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/cloudflare-env.server", () => ({
+  getEnvString: () => "",
   getCloudflareBinding: () => mocks.db ?? undefined,
   runWithCloudflareRuntime: mocks.runWithCloudflareRuntime,
 }));

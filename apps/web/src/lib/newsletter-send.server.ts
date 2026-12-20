@@ -1,6 +1,7 @@
 // Server-only Resend + umami helpers for newsletter sending. Used by the confirm
 // route (welcome email) and the weekly-digest scheduled job (broadcast).
 
+import { collectWithRelay, mirrorEvent, relayMode } from "@/lib/analytics-relay.server";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 
 const RESEND_BASE = "https://api.resend.com";
@@ -127,22 +128,32 @@ export async function recordUmamiEvent(
   const upstream = getEnvString("UMAMI_UPSTREAM_URL") || DEFAULT_UMAMI_UPSTREAM;
   const websiteId = getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_UMAMI_WEBSITE_ID;
   try {
+    const headers = {
+      "content-type": "application/json",
+      "user-agent": "Mozilla/5.0 (compatible; HeyClaude-newsletter)",
+    };
+    const body = JSON.stringify({
+      type: "event",
+      payload: {
+        website: websiteId,
+        hostname: "heyclau.de",
+        url: "/__cron/newsletter",
+        name,
+        data,
+      },
+    });
+    const mode = relayMode();
+    if (mode === "primary") {
+      const response = await collectWithRelay(body, new Headers(headers), true);
+      await response.body?.cancel();
+      return;
+    }
+    if (mode === "mirror") await mirrorEvent(body, new Headers(headers));
     await fetch(`${upstream}/api/send`, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "user-agent": "Mozilla/5.0 (compatible; HeyClaude-newsletter)",
-      },
-      body: JSON.stringify({
-        type: "event",
-        payload: {
-          website: websiteId,
-          hostname: "heyclau.de",
-          url: "/__cron/newsletter",
-          name,
-          data,
-        },
-      }),
+      headers,
+      body,
+      redirect: "manual",
       signal: AbortSignal.timeout(5000),
     });
   } catch {
