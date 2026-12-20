@@ -126,7 +126,7 @@ describe("analytics delivery", () => {
     ]) {
       expect(JSON.stringify(rows())).not.toContain(value);
     }
-    const now = Date.now() + 1000;
+    const now = Date.now() + 8 * 60 * 60 * 1000;
     await Promise.all(
       [0, 1].map(() => runtime("primary", () => replayAnalytics(now))),
     );

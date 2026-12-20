@@ -173,8 +173,7 @@ export function mirrorEvent(body: string, headers: Headers, report = false) {
     })
     .catch(() => console.warn("[analytics] mirror unavailable"));
   const ctx = getCloudflareRuntime()?.ctx as
-    | { waitUntil?: (task: Promise<void>) => void }
-    | undefined;
+    { waitUntil?: (task: Promise<void>) => void } | undefined;
   if (ctx?.waitUntil) {
     ctx.waitUntil(work);
     return;
