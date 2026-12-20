@@ -161,7 +161,15 @@ function clientSession(params: Row, userAgent = ""): McpAnalyticsEvent["clientSe
 
 function feedbackProperties(args: Row, schema: Row) {
   const properties: Properties = {};
-  for (const key of ["feedback_type", "summary", "tool_name", "sentiment"]) {
+  for (const key of [
+    "feedback_type",
+    "summary",
+    "tool_name",
+    "sentiment",
+    "details",
+    "friction_points",
+    "suggested_improvement",
+  ]) {
     const choices = row(schema[key]).enum;
     const value = args[key];
     if (typeof value !== "string" || !Array.isArray(choices) || !choices.includes(value)) continue;
@@ -287,6 +295,9 @@ function failureType(status: number, reply: Row, result: Row, cause?: unknown) {
     switch (row(reply.error).code) {
       case -32001:
         return "timeout";
+      case -32042:
+        return "input_required";
+      case -32000:
       case -32800:
         return "cancelled";
       case -32002:

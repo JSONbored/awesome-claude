@@ -359,6 +359,8 @@ describe("mcpAnalyticsEvents", () => {
     for (const [code, type] of [
       [-32001, "timeout"],
       [-32002, "missing_context"],
+      [-32042, "input_required"],
+      [-32000, "cancelled"],
       [-32800, "cancelled"],
       [-32602, "validation"],
     ] as const) {

@@ -204,7 +204,7 @@ describe("PostHog MCP analytics on the hosted route", () => {
   });
 
   it("records categorical feedback without private report fields", async () => {
-    const feedback = async (summary: string) => {
+    const feedback = async (summary: string, details = "retried") => {
       const { posted } = await capture(
         mcpRequest({
           jsonrpc: "2.0",
@@ -218,7 +218,9 @@ describe("PostHog MCP analytics on the hosted route", () => {
               tool_name: "entry",
               sentiment: "mixed",
               task_completed: false,
-              details: "private",
+              details,
+              friction_points: "arguments",
+              suggested_improvement: "more examples",
             },
           },
         }),
@@ -233,10 +235,19 @@ describe("PostHog MCP analytics on the hosted route", () => {
         properties: {
           $mcp_feedback_type: "issue",
           $mcp_feedback_summary: "unclear instructions",
+          $mcp_feedback_details: "retried",
+          $mcp_feedback_friction_points: "arguments",
+          $mcp_feedback_suggested_improvement: "more examples",
           $mcp_feedback_sentiment: "mixed",
           $mcp_feedback_tool: "entry",
           $mcp_feedback_task_completed: false,
         },
+      },
+    ]);
+    expect(await feedback("unclear instructions", "private")).toMatchObject([
+      {
+        event: "$mcp_tool_call",
+        properties: { $mcp_error_type: "validation" },
       },
     ]);
     expect(await feedback("private")).toMatchObject([
