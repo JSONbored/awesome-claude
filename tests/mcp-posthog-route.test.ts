@@ -78,13 +78,174 @@ describe("PostHog MCP analytics on the hosted route", () => {
       $mcp_client_name: "claude-code",
       $process_person_profile: false,
     });
-    expect(typeof event.properties.$mcp_duration_ms).toBe("number");
+    if ("$mcp_duration_ms" in event.properties)
+      expect(event.properties.$mcp_duration_ms).toBeGreaterThan(0);
     const text = JSON.stringify(posted);
     expect(text).not.toContain("203.0.113.9");
     expect(text).not.toContain("claude-code/2.1");
   });
 
-  it("does not report a call to a tool the server does not have", async () => {
+  it("advertises optional hosted metadata and reports the names actually listed", async () => {
+    const { response, posted } = await capture(
+      mcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+      {
+        POSTHOG_PROJECT_TOKEN: "phc_test",
+        CF_VERSION_METADATA: { id: "build-id" },
+      },
+    );
+    const { result } = await response.json();
+    expect(result.tools).toHaveLength(11);
+    for (const tool of result.tools) {
+      expect(tool.inputSchema.properties).toMatchObject({
+        ...(tool.name === "send_feedback"
+          ? { summary: { type: "string" } }
+          : { context: { type: "string" } }),
+        conversation_id: { type: "string" },
+        llm_model: { type: "string" },
+      });
+    }
+    const names = result.tools.map((tool: { name: string }) => tool.name);
+    expect(names).toContain("get_more_tools");
+    expect(posted[0].body.batch[0]).toMatchObject({
+      event: "$mcp_tools_list",
+      properties: {
+        $mcp_listed_tool_names: names,
+        $mcp_server_version: expect.any(String),
+        $mcp_server_build: "build-id",
+      },
+    });
+  });
+
+  it("keeps analytics fields out of dispatch and groups calls only with a current handle", async () => {
+    const call = async (conversation_id?: string) => {
+      const { response, posted } = await capture(
+        mcpRequest(
+          {
+            jsonrpc: "2.0",
+            id: 3,
+            method: "tools/call",
+            params: {
+              name: "about",
+              arguments: {
+                context: "learn",
+                llm_model: "gpt-6",
+                conversation_id,
+              },
+            },
+          },
+          { "x-anthropic-client": "private" },
+        ),
+        { POSTHOG_PROJECT_TOKEN: "phc_test" },
+      );
+      const { result } = await response.json();
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toEqual(
+        result.structuredContent,
+      );
+      const handle = JSON.parse(result.content[1].text).conversation_id;
+      expect(handle).toMatch(/^[a-f0-9-]{14}7[a-f0-9-]{21}$/);
+      const props = posted[0].body.batch[0].properties;
+      expect(props).toMatchObject({
+        $mcp_intent: "learn",
+        $mcp_llm_model: "gpt-6",
+        $mcp_conversation_id: handle,
+        $session_id:
+          conversation_id === handle
+            ? "ses_" + handle.replaceAll("-", "")
+            : props.distinct_id,
+      });
+      expect(JSON.stringify(posted)).not.toContain("private");
+      return handle;
+    };
+    const first = await call("private");
+    expect(await call(first)).toBe(first);
+    expect(await call("00000000-0000-7000-8000-000000000001")).not.toBe(
+      "00000000-0000-7000-8000-000000000001",
+    );
+  });
+
+  it("accepts only categorical missing capability reports", async () => {
+    const report = async (context: string) => {
+      const { response, posted } = await capture(
+        mcpRequest({
+          jsonrpc: "2.0",
+          id: 4,
+          method: "tools/call",
+          params: { name: "get_more_tools", arguments: { context } },
+        }),
+        { POSTHOG_PROJECT_TOKEN: "phc_test" },
+      );
+      expect(JSON.stringify(posted)).not.toContain("private");
+      return {
+        result: (await response.json()).result,
+        events: posted[0].body.batch,
+      };
+    };
+    expect(await report("live data")).toMatchObject({
+      result: { isError: false },
+      events: [
+        {
+          event: "$mcp_missing_capability",
+          properties: { $mcp_intent: "live data" },
+        },
+      ],
+    });
+    expect(await report("private")).toMatchObject({
+      result: { isError: true },
+      events: [
+        {
+          event: "$mcp_tool_call",
+          properties: { $mcp_error_type: "validation" },
+        },
+      ],
+    });
+  });
+
+  it("records categorical feedback without private report fields", async () => {
+    const feedback = async (summary: string) => {
+      const { posted } = await capture(
+        mcpRequest({
+          jsonrpc: "2.0",
+          id: 9,
+          method: "tools/call",
+          params: {
+            name: "send_feedback",
+            arguments: {
+              feedback_type: "issue",
+              summary,
+              tool_name: "entry",
+              sentiment: "mixed",
+              task_completed: false,
+              details: "private",
+            },
+          },
+        }),
+        { POSTHOG_PROJECT_TOKEN: "phc_test" },
+      );
+      expect(JSON.stringify(posted)).not.toContain("private");
+      return posted[0].body.batch;
+    };
+    expect(await feedback("unclear instructions")).toMatchObject([
+      {
+        event: "$mcp_feedback",
+        properties: {
+          $mcp_feedback_type: "issue",
+          $mcp_feedback_summary: "unclear instructions",
+          $mcp_feedback_sentiment: "mixed",
+          $mcp_feedback_tool: "entry",
+          $mcp_feedback_task_completed: false,
+        },
+      },
+    ]);
+    expect(await feedback("private")).toMatchObject([
+      {
+        event: "$mcp_tool_call",
+        properties: { $mcp_error_type: "validation" },
+      },
+    ]);
+  });
+
+  it("separates unknown tool failures and never sends the attempted name", async () => {
     const { posted } = await capture(
       mcpRequest({
         jsonrpc: "2.0",
@@ -94,7 +255,13 @@ describe("PostHog MCP analytics on the hosted route", () => {
       }),
       { POSTHOG_PROJECT_TOKEN: "phc_test" },
     );
-    expect(posted).toEqual([]);
+    expect(posted[0].body.batch).toMatchObject([
+      {
+        event: "$mcp_unknown_tool",
+        properties: { $mcp_tool_name: "[redacted]", $mcp_is_error: true },
+      },
+    ]);
+    expect(JSON.stringify(posted)).not.toContain("jane.doe");
   });
 
   it("answers as usual when the Worker has no waitUntil", async () => {

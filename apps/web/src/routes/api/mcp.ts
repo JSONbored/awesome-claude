@@ -18,7 +18,9 @@ import { getSiteDb } from "@/lib/db";
 import { applyMcpHeaders } from "@/lib/mcp-headers-lib";
 import { createMcpArtifactReaders } from "@/lib/mcp-artifact-readers-lib";
 import {
+  MCP_ANALYTICS_EVENT_LIMIT,
   mcpAnalyticsEvents,
+  type McpReplies,
   mcpRejectedEvent,
   sendMcpAnalytics,
   type McpAnalyticsEvent,
@@ -98,10 +100,12 @@ function sendAnalytics(
     if (!defer) return;
     const config = {
       token,
+      serverBuild: getCloudflareBinding<{ id: string }>("CF_VERSION_METADATA")?.id,
       host: getEnvString("POSTHOG_HOST"),
       key: getEnvString("MCP_ANALYTICS_KEY", "NEWSLETTER_CONFIRM_SECRET"),
     };
     const caller = {
+      vendorClient: request.headers.get("x-anthropic-client"),
       userAgent: request.headers.get("user-agent"),
       address: request.headers.get("cf-connecting-ip") ?? "",
       protocolVersion: request.headers.get("mcp-protocol-version"),
@@ -111,29 +115,11 @@ function sendAnalytics(
       Promise.resolve()
         .then(events)
         .then((list) => sendMcpAnalytics(config, caller, list))
+        .then((status) => {
+          if (status === "failed") logApiWarn(request, "mcp.analytics_failed");
+        })
         .catch(() => undefined),
     );
-  } catch {
-    // Analytics must never fail a request.
-  }
-}
-
-// Report a served request. The response is copied only when analytics is on, and a failure here leaves the
-// response as it is.
-function reportMcpResponse(request: Request, startedAt: Date, body: string, response: Response) {
-  try {
-    if (!body || !getEnvString("POSTHOG_PROJECT_TOKEN") || !waitUntil()) return;
-    const durationMs = Date.now() - startedAt.getTime();
-    const status = response.status;
-    const copy = response.clone();
-    sendAnalytics(request, startedAt, async () => {
-      const [responseText, { TOOL_DEFINITIONS }] = await Promise.all([
-        copy.text().catch(() => ""),
-        import("@heyclaude/mcp/registry"),
-      ]);
-      const toolNames = new Set(TOOL_DEFINITIONS.map((tool) => tool.name));
-      return mcpAnalyticsEvents(body, { status, durationMs, responseText }, toolNames);
-    });
   } catch {
     // Analytics must never fail a request.
   }
@@ -177,10 +163,23 @@ async function validateMcpRequest(request: Request) {
 }
 
 async function handleMcpRequest(request: Request) {
+  const startedAt = new Date();
+  const start = performance.now();
   const validationResult = await validateMcpRequest(request);
   if (validationResult instanceof Response) return validationResult;
-  const checkedRequest = validationResult.request;
-  const startedAt = new Date();
+  const { request: checkedRequest, body } = validationResult;
+  const replies: McpReplies = new Map();
+  function report(status: number) {
+    const durationMs = performance.now() - start;
+    sendAnalytics(request, startedAt, () =>
+      mcpAnalyticsEvents(body, {
+        status,
+        durationMs,
+        replies,
+        userAgent: request.headers.get("user-agent") ?? "",
+      }),
+    );
+  }
 
   try {
     const url = new URL(checkedRequest.url);
@@ -197,13 +196,31 @@ async function handleMcpRequest(request: Request) {
       enableDnsRebindingProtection: true,
       allowedHosts: [host],
     });
-    const server = createHeyClaudeMcpServer(artifactReaders);
+    const hostedAnalytics = !!(getEnvString("POSTHOG_PROJECT_TOKEN") && waitUntil());
+    if (hostedAnalytics) {
+      // Observe the SDK's replies before serialization. No cloning or reparsing large
+      // responses, and a batch can complete in a different order than it arrived.
+      const send = transport.send.bind(transport);
+      transport.send = (message, options) => {
+        if (
+          replies.size < MCP_ANALYTICS_EVENT_LIMIT &&
+          "id" in message &&
+          (typeof message.id === "number" || typeof message.id === "string") &&
+          ("result" in message || "error" in message)
+        ) {
+          replies.set(message.id, { message, durationMs: performance.now() - start });
+        }
+        return send(message, options);
+      };
+    }
+    const server = createHeyClaudeMcpServer({ ...artifactReaders, hostedAnalytics });
 
     await server.connect(transport);
     const response = await transport.handleRequest(checkedRequest);
-    reportMcpResponse(request, startedAt, validationResult.body, response);
+    report(response.status);
     return applyMcpHeaders(response);
   } catch (error) {
+    report(500);
     logApiError(request, `${route.id}.unhandled_error`, {
       error: error instanceof Error ? error.message : "unknown",
     });

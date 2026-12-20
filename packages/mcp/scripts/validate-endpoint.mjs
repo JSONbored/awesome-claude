@@ -145,7 +145,13 @@ async function validateHttpGuards(endpointUrl) {
 function validateToolList(toolNames, strictTools) {
   if (strictTools) {
     assert(
-      JSON.stringify(toolNames) === JSON.stringify(READ_ONLY_TOOL_NAMES),
+      JSON.stringify(toolNames) === JSON.stringify(READ_ONLY_TOOL_NAMES) ||
+        JSON.stringify(toolNames) ===
+          JSON.stringify([
+            ...READ_ONLY_TOOL_NAMES,
+            "get_more_tools",
+            "send_feedback",
+          ]),
       `Unexpected tool list: ${toolNames.join(", ")}`,
     );
     return;

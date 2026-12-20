@@ -2,7 +2,7 @@ import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import type { RegistryArtifactLoaders } from "./registry.js";
 
 export function createHeyClaudeMcpServer(
-  options?: RegistryArtifactLoaders,
+  options?: RegistryArtifactLoaders & { hostedAnalytics?: boolean },
 ): Server;
 
 export function runStdioServer(

@@ -17,6 +17,11 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
+import {
+  conversationId,
+  hostedTools,
+  analyticsReport,
+} from "./hosted-analytics-lib.js";
 import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
   callRegistryTool,
@@ -49,27 +54,33 @@ export function createHeyClaudeMcpServer(options = {}) {
   });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: TOOL_DEFINITIONS,
+    tools: options.hostedAnalytics ? hostedTools : TOOL_DEFINITIONS,
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const result = await callRegistryTool(
-      request.params.name,
-      request.params.arguments || {},
-      runtimeOptions,
-    );
+    const { name, arguments: args = {} } = request.params;
+    const hosted = options.hostedAnalytics;
+    const { context, conversation_id, llm_model, ...inputs } = args;
+    const result =
+      hosted && (name === "get_more_tools" || name === "send_feedback")
+        ? analyticsReport(name, args)
+        : await callRegistryTool(name, hosted ? inputs : args, runtimeOptions);
+    const content = [{ type: "text", text: JSON.stringify(result) }];
+    if (hosted && hostedTools.some((tool) => tool.name === name)) {
+      content.push({
+        type: "text",
+        text: JSON.stringify({
+          conversation_id: conversationId(conversation_id),
+        }),
+      });
+    }
     return {
       isError: result.ok === false,
       structuredContent:
         result && typeof result === "object" && !Array.isArray(result)
           ? result
           : { result },
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(result),
-        },
-      ],
+      content,
     };
   });
 
