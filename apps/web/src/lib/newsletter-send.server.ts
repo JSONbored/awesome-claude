@@ -128,10 +128,10 @@ export async function recordUmamiEvent(
   const upstream = getEnvString("UMAMI_UPSTREAM_URL") || DEFAULT_UMAMI_UPSTREAM;
   const websiteId = getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_UMAMI_WEBSITE_ID;
   try {
-    const headers = new Headers({
+    const headers = {
       "content-type": "application/json",
       "user-agent": "Mozilla/5.0 (compatible; HeyClaude-newsletter)",
-    });
+    };
     const body = JSON.stringify({
       type: "event",
       payload: {
@@ -144,11 +144,11 @@ export async function recordUmamiEvent(
     });
     const mode = relayMode();
     if (mode === "primary") {
-      const response = await collectWithRelay(body, headers, true);
+      const response = await collectWithRelay(body, new Headers(headers), true);
       await response.body?.cancel();
       return;
     }
-    if (mode === "mirror") await mirrorEvent(body, headers);
+    if (mode === "mirror") await mirrorEvent(body, new Headers(headers));
     await fetch(`${upstream}/api/send`, {
       method: "POST",
       headers,
