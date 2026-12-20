@@ -1,0 +1,132 @@
+---
+title: ReMynd MCP Server
+slug: remynd-mcp-server
+category: mcp
+description: >-
+  MIT-licensed MCP server connecting Claude Code, Codex, and MCP agents to local
+  screen history captured by ReMynd.
+cardDescription: Let Claude search your local screen history captured by the ReMynd desktop app.
+seoTitle: ReMynd MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to ReMynd MCP, an MIT-licensed stdio MCP
+  server that lets agents search local screen history captured by the ReMynd
+  desktop app for macOS and Windows.
+author: move37-com
+authorProfileUrl: "https://github.com/move37-com"
+submittedBy: uda-eth
+submittedByUrl: "https://github.com/uda-eth"
+dateAdded: "2026-12-19"
+brandName: ReMynd
+brandDomain: remyndai.com
+websiteUrl: "https://remyndai.com"
+repoUrl: "https://github.com/move37-com/remynd-mcp"
+documentationUrl: "https://github.com/move37-com/remynd-mcp/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add --transport stdio remynd -- /Applications/ReMynd.app/Contents/Helpers/remynd-mcp"
+usageSnippet: >-
+  Restart Claude Code after adding the server, run /mcp to confirm remynd is
+  listed, then ask Claude about something you saw on screen earlier, such as
+  "What was the error in my terminal about an hour ago?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "remynd": {
+        "command": "/Applications/ReMynd.app/Contents/Helpers/remynd-mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "remynd": {
+        "command": "/Applications/ReMynd.app/Contents/Helpers/remynd-mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - The ReMynd desktop app for macOS (macOS 15+, Apple Silicon) or Windows 11, free at https://remyndai.com.
+  - Screen recording turned on in ReMynd, with some history already recorded.
+  - An MCP client such as Claude Code, Claude Desktop, or Codex.
+safetyNotes:
+  - The server ships inside the ReMynd desktop app and speaks MCP over stdio, with no network port and no API key.
+  - History access is read-only; no tool deletes or changes what ReMynd recorded.
+  - Two tools can publish a link, and only when you ask; create_snippet waits for you to press Share in ReMynd.
+  - The custom app tools write only inside that app's own folder.
+privacyNotes:
+  - History is stored on your computer by default; ReMynd is local first, not local only.
+  - Screen text, frames, and transcripts returned by the tools enter the MCP client's context and therefore reach the configured model provider.
+  - Password managers are excluded by default; you can pause recording, delete frames, and block apps or sites in ReMynd.
+  - Turn off "Let agents see screen frames" in ReMynd if you want agents to get text only.
+sourceUrls:
+  - "https://github.com/move37-com/remynd-mcp"
+  - "https://github.com/move37-com/remynd-mcp/blob/main/README.md"
+  - "https://github.com/move37-com/remynd-mcp/blob/main/server.json"
+  - "https://remyndai.com"
+tags:
+  - memory
+  - mcp
+  - claude-code
+  - screen-history
+  - local
+keywords:
+  - remynd mcp server
+  - screen history mcp for claude
+  - local screen memory mcp
+  - remynd claude code
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+ReMynd MCP is an MIT-licensed stdio MCP server that connects Claude Code, Codex,
+and other MCP agents to local screen history captured by ReMynd. ReMynd is a
+desktop app for macOS and Windows that gives your computer local photographic
+memory, stored on your computer by default, for you and your AI agents. The
+server ships inside the ReMynd desktop app, so an agent can search what you saw,
+rebuild a day, or show the frames from a moment instead of asking you.
+
+The files in the remynd-mcp repository are MIT licensed. The ReMynd desktop app
+itself is free to download and is not open source.
+
+## Features
+
+- Full-text search of screen history with `search_screen_history`.
+- Day reconstruction and recent activity summaries.
+- Exact screen text for a time range, and one moment in context.
+- Real frames from a moment, returned as images, unless frames are turned off.
+- Time spent per app over the last N days.
+- Read-only access to recorded history.
+
+## Installation
+
+### Claude Code
+
+1. Install ReMynd from https://remyndai.com and turn on screen recording.
+2. Run: claude mcp add --transport stdio remynd -- /Applications/ReMynd.app/Contents/Helpers/remynd-mcp
+3. Run /mcp in Claude Code and check that remynd is listed.
+
+Alternatively, open ReMynd, go to Settings, then Integrations, and turn on
+Claude or Codex & ChatGPT.
+
+### Claude Desktop
+
+1. Download remynd.mcpb from the latest GitHub release and open it.
+2. Claude Desktop installs it as an extension. The bundle is a small launcher
+   that finds the helper inside the ReMynd app and runs it.
+
+### Windows 11
+
+The helper is at `%LOCALAPPDATA%\ReMynd\current\bin\remynd-mcp.exe`.
+
+## Use Cases
+
+- Ask Claude about an error you saw in your terminal earlier.
+- Rebuild what you worked on yesterday.
+- Find a page you were looking at last week and show the frame.
+
+## Duplicate Check
+
+No remynd-mcp entry or matching source URL was found in `content/mcp`.
