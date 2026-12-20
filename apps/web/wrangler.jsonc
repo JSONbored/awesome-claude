@@ -82,6 +82,7 @@
     "VITE_UMAMI_ALLOWED_HOSTS": "heyclau.de,www.heyclau.de",
     "UMAMI_UPSTREAM_URL": "https://tasty.aethereal.dev",
     "UMAMI_ALLOWED_UPSTREAM_ORIGINS": "https://tasty.aethereal.dev",
+    "UMAMI_CAMPAIGN_REPORT_SITES": "{}",
     "UMAMI_WEBSITE_ID": "b734c138-2949-4527-9160-7fe5d0e81121"
   },
   "d1_databases": [
