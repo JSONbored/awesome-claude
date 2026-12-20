@@ -86,7 +86,7 @@ function modelId(value: unknown) {
     : undefined;
 }
 
-function toolProperties(params: Row, result: Row): Properties | null {
+function toolProperties(params: Row, result: Row, failed: boolean): Properties | null {
   const tool = hostedTools.find(({ name }) => name === params.name);
   if (!tool || result.resultType === "task" || result.resultType === "input_required") return null;
   const args = row(params.arguments);
@@ -104,8 +104,7 @@ function toolProperties(params: Row, result: Row): Properties | null {
     $mcp_input_keys: [...keys].sort(),
   };
   if (tool.name !== "get_more_tools") {
-    const route =
-      result.isError === true ? { operation: tool.name } : resolveToolOperation(tool.name, args);
+    const route = failed ? { operation: tool.name } : resolveToolOperation(tool.name, args);
     const operation = "operation" in route ? route.operation : tool.name;
     props.$mcp_tool_category = operation.split(".")[0];
     props.$mcp_intent = operation;
@@ -130,7 +129,8 @@ function toolProperties(params: Row, result: Row): Properties | null {
       /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(handle)
     ) {
       props.$mcp_conversation_id = handle;
-      props.$session_id = `ses_${handle.replaceAll("-", "")}`;
+      // Keep discovery and first calls together until the client echoes a handle.
+      if (args.conversation_id === handle) props.$session_id = `ses_${handle.replaceAll("-", "")}`;
     }
   }
   return props;
@@ -205,7 +205,7 @@ export function mcpAnalyticsEvents(
       $mcp_is_error: !!failure,
     };
     if (method === "tools/call") {
-      const tool = toolProperties(params, result);
+      const tool = toolProperties(params, result, !!failure);
       if (!tool) continue;
       Object.assign(properties, tool);
     } else if (method === "tools/list" && Array.isArray(result.tools)) {

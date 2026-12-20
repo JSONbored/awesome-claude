@@ -146,7 +146,10 @@ describe("PostHog MCP analytics on the hosted route", () => {
         $mcp_intent: "learn",
         $mcp_llm_model: "gpt-6",
         $mcp_conversation_id: handle,
-        $session_id: "ses_" + handle.replaceAll("-", ""),
+        $session_id:
+          conversation_id === handle
+            ? "ses_" + handle.replaceAll("-", "")
+            : props.distinct_id,
       });
       expect(JSON.stringify(posted)).not.toContain("private");
       return handle;
