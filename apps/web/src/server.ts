@@ -279,8 +279,9 @@ export default {
     const probe = await probeNotFound(request, env);
     if (probe) return probe;
     // Best-effort AI-citation signal tap (crawler hits + AI-referral landings). Synchronous,
-    // never throws, no-ops without the AI_SIGNALS Analytics Engine binding.
-    logAiSignals(request, env);
+    // never throws. Counts go to the site database after the response (lib/ai-visits-lib.ts),
+    // and to the AI_SIGNALS Analytics Engine binding when there is one.
+    logAiSignals(request, env, ctx);
     const shortcut = await pageShortcutResponse(request, env);
     if (shortcut) return shortcut;
     // What the edge cache policy marks shareable is served from the colo's cache

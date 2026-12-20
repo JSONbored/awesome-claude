@@ -88,6 +88,8 @@ export const AI_BOTS: readonly AiBot[] = [
   { token: "ClaudeBot", operator: "anthropic", purpose: "train" },
   { token: "PerplexityBot", operator: "perplexity", purpose: "search" },
   { token: "Perplexity-User", operator: "perplexity", purpose: "user" },
+  { token: "GoogleAgent-URLContext", operator: "google", purpose: "user" },
+  { token: "Google-GeminiNotebook", operator: "google", purpose: "user" },
   { token: "Google-CloudVertexBot", operator: "google", purpose: "train" },
   { token: "GoogleOther", operator: "google", purpose: "other" },
   { token: "DuckAssistBot", operator: "duckduckgo", purpose: "search" },
@@ -96,6 +98,10 @@ export const AI_BOTS: readonly AiBot[] = [
   { token: "meta-externalagent", operator: "meta", purpose: "train" },
   { token: "Amazonbot", operator: "amazon", purpose: "other" },
   { token: "Applebot-Extended", operator: "apple", purpose: "train" },
+  { token: "Applebot", operator: "apple", purpose: "search" },
+  { token: "YouBot", operator: "you", purpose: "search" },
+  { token: "GitHubCopilotRuntime-WebFetch", operator: "github", purpose: "user" },
+  { token: "Cursor-GrokBot", operator: "xai", purpose: "user" },
   { token: "CCBot", operator: "commoncrawl", purpose: "train" },
 ] as const;
 
