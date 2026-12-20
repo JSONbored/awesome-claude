@@ -313,10 +313,11 @@ export function InstallRiskBadge({
   surface?: string;
   onActivate?: (risk: InstallRisk) => void;
   /**
-   * List surfaces already show the trust badge. "Review first" for an entry
-   * that is simply not maintainer-reviewed repeats it on nearly every card, so
-   * those surfaces hide it and keep the badge for real signal: a trusted entry
-   * with warnings, a high-risk entry, or a low-risk one.
+   * Surfaces that already show the trust badge. "Review first" for an entry
+   * that is simply not maintainer-reviewed repeats it on nearly every listing,
+   * so those surfaces hide it and keep the badge for real signal: a trusted
+   * entry with warnings, a high-risk entry, or a low-risk one. The comparison
+   * tables keep every value, since a column with gaps cannot be compared.
    */
   hideWhenRedundant?: boolean;
 }) {

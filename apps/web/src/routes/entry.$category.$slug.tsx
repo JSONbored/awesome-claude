@@ -664,8 +664,10 @@ function Dossier() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
       <StickyMetaBar entry={entry} watchSentinelId="dossier-header-sentinel" />
-      {/* Breadcrumb */}
+      {/* The trail ends at the category: the title is the heading right below it. */}
       <Breadcrumbs
+        home
+        markLastAsCurrent={false}
         items={[
           { label: "Directory", to: "/browse" },
           {
@@ -673,7 +675,6 @@ function Dossier() {
             to: "/$category",
             params: { category: entry.category },
           },
-          { label: entry.title },
         ]}
       />
 
@@ -717,6 +718,7 @@ function Dossier() {
                 }
               />
               <InstallRiskBadge
+                hideWhenRedundant
                 entry={entry}
                 asButton
                 onActivate={(risk) =>
