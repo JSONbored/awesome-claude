@@ -134,13 +134,13 @@ function LegalPage() {
               disabled. Your MCP client and Cloudflare have their own data retention policies.
             </span>
             <span className="mt-3 block">
-              <strong>MCP usage statistics.</strong> We count hosted MCP requests, including ones we
-              refuse, to see which tools are used and how fast they answer. A count holds the name
-              of our tool, the response time, whether the call failed or why a request was refused,
-              the kind of client, the MCP protocol version, and an anonymous ID that changes every
-              day. It holds no tool input, search text, listing name, response or IP address. We
-              keep daily totals in our own database and may send the same counts to PostHog, our
-              analytics provider, without creating a profile of you.
+              <strong>MCP usage statistics.</strong> We keep daily totals for hosted MCP requests.
+              We send PostHog tool and prompt names, resource types, input field names, timing,
+              error categories, client and protocol details, and an anonymous visitor ID that
+              changes daily. Optional analytics fields describe the goal or missing capability by
+              category, the model and a conversation ID that expires at midnight UTC. We may infer
+              the goal from the operation. We exclude search text, draft contents, listing
+              identifiers, response bodies and IP addresses. We do not create person profiles.
             </span>
           </Section>
 

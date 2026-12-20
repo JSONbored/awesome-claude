@@ -1,14 +1,9 @@
-/**
- * PostHog MCP analytics for the hosted MCP endpoint, sent by hand in PostHog's `$mcp_*` event format
- * (https://posthog.com/docs/mcp-analytics/installation/other-languages). Off until POSTHOG_PROJECT_TOKEN is set.
- *
- * What an event carries: the method or the name of one of our tools, how long the request took, whether it failed,
- * the client family (from a fixed list), the protocol version and a visitor ID. It never carries tool arguments, search text, the entry
- * asked for, a response, an IP address or a raw User-Agent. No person profile is created.
- *
- * The visitor ID is a keyed hash of the day, the caller's address and the client family, so it changes every day and
- * cannot be turned back into an address. Without a key it is a random ID per request.
+/** Hosted MCP analytics. Only project fixed labels and counts from requests and replies.
+ * Never send queries, drafts, entry identifiers, error text, raw headers or response bodies.
+ * https://posthog.com/docs/mcp-analytics/events
  */
+import { hostedTools, packageVersion } from "@heyclaude/mcp/server";
+import { PROMPT_DEFINITIONS, resolveToolOperation } from "@heyclaude/mcp/registry";
 import { mcpClientFamily } from "@/lib/mcp-usage-lib";
 
 export const POSTHOG_DEFAULT_HOST = "https://us.i.posthog.com";
@@ -16,91 +11,239 @@ export const MCP_ANALYTICS_SERVER_NAME = "heyclaude";
 /** Most events sent for one request: a JSON-RPC batch beyond it is cut. */
 export const MCP_ANALYTICS_EVENT_LIMIT = 10;
 
-/** A JSON-RPC error answer is small; a larger body is a result and is not parsed. */
-const PROTOCOL_ERROR_MAX_CHARS = 4_000;
 const PROTOCOL_VERSION = /^\d{4}-\d{2}-\d{2}$/;
 const REJECT_CODE = /^[a-z_]{1,40}$/;
+const METHODS = new Map([
+  ["initialize", "$mcp_initialize"],
+  ["tools/list", "$mcp_tools_list"],
+  ["tools/call", "$mcp_tool_call"],
+  ["resources/list", "$mcp_resources_list"],
+  ["resources/templates/list", "$mcp_resources_list"],
+  ["resources/read", "$mcp_resource_read"],
+  ["prompts/list", "$mcp_prompts_list"],
+  ["prompts/get", "$mcp_prompt_get"],
+]);
 
-const METHOD_EVENTS: Record<string, string> = {
-  initialize: "$mcp_initialize",
-  "tools/list": "$mcp_tools_list",
-  "tools/call": "$mcp_tool_call",
-};
+type Row = Record<string, unknown>;
+type Properties = Record<string, string | number | boolean | string[] | Row | Row[]>;
+export type McpAnalyticsEvent = { event: string; properties: Properties };
+export type McpReplies = Map<string | number, { message: unknown; durationMs: number }>;
 
-export type McpAnalyticsEvent = {
-  event: string;
-  properties: Record<string, string | number | boolean>;
-};
+function row(value: unknown): Row {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Row) : {};
+}
 
-export type McpAnalyticsOutcome = {
-  /** HTTP status of the MCP response. */
-  status: number;
-  durationMs: number;
-  /** The response body, to tell a tool error from a result. Empty when it was not read. */
-  responseText?: string;
-};
-
-function parseMessages(body: string): unknown[] {
+function parse(text: string): unknown {
   try {
-    const parsed: unknown = JSON.parse(body);
-    return Array.isArray(parsed) ? parsed : [parsed];
+    return JSON.parse(text);
   } catch {
-    return [];
+    return null;
   }
 }
 
-function errorType(outcome: McpAnalyticsOutcome, single: boolean): string {
-  if (outcome.status !== 200) return `http_${outcome.status}`;
-  // In a batch the response does not say which call failed, so no call in it is marked.
-  if (!single || !outcome.responseText) return "";
-  // Quotes inside a tool's text are escaped in the JSON, so this only matches the result's own field.
-  if (/"isError":\s*true/.test(outcome.responseText)) return "tool_error";
-  if (outcome.responseText.length > PROTOCOL_ERROR_MAX_CHARS) return "";
-  try {
-    const answer: unknown = JSON.parse(outcome.responseText);
-    const failed =
-      answer !== null &&
-      typeof answer === "object" &&
-      typeof (answer as { error?: unknown }).error === "object" &&
-      (answer as { error?: unknown }).error !== null;
-    return failed ? "protocol_error" : "";
-  } catch {
-    return "";
+function clientProperties(params: Row, handshake: boolean): Properties {
+  const meta = row(params._meta);
+  const info = row(
+    meta["io.modelcontextprotocol/clientInfo"] ?? (handshake ? params.clientInfo : null),
+  );
+  const protocol =
+    meta["io.modelcontextprotocol/protocolVersion"] ?? (handshake ? params.protocolVersion : null);
+  const props: Properties = {};
+  if (typeof protocol === "string" && PROTOCOL_VERSION.test(protocol))
+    props.$mcp_protocol_version = protocol;
+  if (typeof info.name === "string") {
+    const client = mcpClientFamily(info.name);
+    if (client !== "other" && client !== "none") props.$mcp_client_name = client;
+    if (typeof info.version === "string" && /^\d{1,4}(?:\.\d{1,4}){1,3}$/.test(info.version))
+      props.$mcp_client_version = info.version;
+  }
+  const caps =
+    meta["io.modelcontextprotocol/clientCapabilities"] ?? (handshake ? params.capabilities : null);
+  if (caps && typeof caps === "object" && !Array.isArray(caps)) {
+    const names: string[] = [];
+    for (const name of ["elicitation", "experimental", "roots", "sampling", "tasks"]) {
+      const value = row(caps)[name];
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      names.push(name);
+      for (const key of ["form", "url", "tools", "context", "list", "cancel", "requests"]) {
+        const child = row(value)[key];
+        if (child && typeof child === "object" && !Array.isArray(child))
+          names.push(`${name}.${key}`);
+      }
+      if (name === "elicitation" && Object.keys(value).length === 0) names.push("elicitation.form");
+    }
+    props.$mcp_client_capabilities = names.sort();
+  }
+  return props;
+}
+
+function modelId(value: unknown) {
+  return typeof value === "string" &&
+    /^(?:gpt-\d(?:\.\d)?(?:-(?:mini|nano|codex|pro))?|o[134](?:-mini)?|claude-(?:sonnet|haiku|opus)-\d(?:-\d)?|gemini-\d(?:\.\d)?-(?:pro|flash))(?:-\d{8})?$/.test(
+      value,
+    )
+    ? value
+    : undefined;
+}
+
+function toolProperties(params: Row, result: Row): Properties | null {
+  const tool = hostedTools.find(({ name }) => name === params.name);
+  if (!tool || result.resultType === "task" || result.resultType === "input_required") return null;
+  const args = row(params.arguments);
+  const schema = row(tool.inputSchema.properties);
+  const context = row(schema.context).enum;
+  const explicit =
+    typeof args.context === "string" && Array.isArray(context) && context.includes(args.context);
+  const keys = new Set(
+    Object.keys(args).map((key) => (Object.hasOwn(schema, key) ? key : "[redacted]")),
+  );
+  const props: Properties = {
+    $mcp_tool_name: tool.name,
+    $mcp_resource_name: tool.name,
+    $mcp_tool_description: tool.description,
+    $mcp_input_keys: [...keys].sort(),
+  };
+  if (tool.name !== "get_more_tools") {
+    const route =
+      result.isError === true ? { operation: tool.name } : resolveToolOperation(tool.name, args);
+    const operation = "operation" in route ? route.operation : tool.name;
+    props.$mcp_tool_category = operation.split(".")[0];
+    props.$mcp_intent = operation;
+    props.$mcp_intent_source = "inferred";
+  }
+  if (explicit) {
+    props.$mcp_intent = String(args.context);
+    props.$mcp_intent_source = "context_parameter";
+  }
+  const metadataModel = modelId(row(row(params._meta)["x-codex-turn-metadata"]).model);
+  const model = metadataModel ?? modelId(args.llm_model);
+  if (model) {
+    props.$mcp_llm_model = model;
+    props.$mcp_llm_model_source = metadataModel ? "client_metadata" : "self_reported";
+  }
+  // The second block is generated by our server. Never read a handle from arbitrary tool input.
+  const block = Array.isArray(result.content) && row(result.content[1]).text;
+  if (typeof block === "string" && block.length < 100) {
+    const handle = row(parse(block)).conversation_id;
+    if (
+      typeof handle === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(handle)
+    ) {
+      props.$mcp_conversation_id = handle;
+      props.$session_id = `ses_${handle.replaceAll("-", "")}`;
+    }
+  }
+  return props;
+}
+
+function resourceName(uri: unknown) {
+  if (typeof uri !== "string") return "unknown";
+  const path = uri.split(/[?#]/, 1)[0];
+  if (/^heyclaude:\/\/entry\/[^/]+\/[^/]+$/.test(path))
+    return "heyclaude://entry/{category}/{slug}";
+  if (/^heyclaude:\/\/category\/[^/]+$/.test(path)) return "heyclaude://category/{category}";
+  return [
+    "heyclaude://feeds/directory",
+    "heyclaude://registry/trending",
+    "heyclaude://registry/recent",
+    "heyclaude://jobs/active",
+  ].includes(path)
+    ? path
+    : "unknown";
+}
+
+function failureType(status: number, reply: Row, result: Row) {
+  if (status === 429) return "rate_limited";
+  if (status === 401 || status === 403) return "permission";
+  if (status >= 500) return "api_5xx";
+  if (status >= 400) return "validation";
+  if (reply.error) return row(reply.error).code === -32603 ? "internal" : "validation";
+  // Resource handlers encode their error envelope in a JSON text item.
+  const text = Array.isArray(result.contents) && row(result.contents[0]).text;
+  const payload =
+    typeof text === "string" && text.length <= 4096
+      ? row(parse(text))
+      : row(result.structuredContent);
+  if (result.isError !== true && payload.ok !== false) return "";
+  switch (row(payload.error).code) {
+    case "invalid_request":
+      return "validation";
+    case "not_found":
+      return "missing_context";
+    case "unavailable":
+      return "api_5xx";
+    default:
+      return "internal";
   }
 }
 
-/**
- * The events for one MCP request body and its outcome. Pure: no arguments or response content is copied.
- * `toolNames` are the tools the server has; a call to any other name is not reported, so a caller cannot write
- * text of their own into an event.
- */
+/** Match replies by typed JSON-RPC ID. Notifications, unknown tools and unmatched replies are omitted. */
 export function mcpAnalyticsEvents(
   body: string,
-  outcome: McpAnalyticsOutcome,
-  toolNames: ReadonlySet<string>,
+  outcome: { status: number; durationMs: number; replies?: McpReplies },
 ): McpAnalyticsEvent[] {
-  const messages = parseMessages(body);
-  const single = messages.length === 1;
+  const parsed = parse(body);
+  const messages = Array.isArray(parsed) ? parsed : [parsed];
   const events: McpAnalyticsEvent[] = [];
+  const exceptions: McpAnalyticsEvent[] = [];
   for (const message of messages) {
     if (events.length >= MCP_ANALYTICS_EVENT_LIMIT) break;
-    if (!message || typeof message !== "object") continue;
-    const { method, params } = message as { method?: unknown; params?: unknown };
-    const event = typeof method === "string" ? METHOD_EVENTS[method] : undefined;
+    const { method, id } = row(message);
+    if (typeof method !== "string" || (typeof id !== "number" && typeof id !== "string")) continue;
+    const event = METHODS.get(method);
     if (!event) continue;
-    const properties: McpAnalyticsEvent["properties"] = {};
-    if (event === "$mcp_tool_call") {
-      const name = (params as { name?: unknown } | null | undefined)?.name;
-      if (typeof name !== "string" || !toolNames.has(name)) continue;
-      const failure = errorType(outcome, single);
-      properties.$mcp_tool_name = name;
-      properties.$mcp_duration_ms = Math.max(0, Math.round(outcome.durationMs));
-      properties.$mcp_is_error = failure !== "";
-      if (failure) properties.$mcp_error_type = failure;
+    const answer = outcome.replies?.get(id);
+    if (!answer && outcome.status < 400) continue;
+    const params = row(row(message).params);
+    const reply = row(answer?.message);
+    const result = row(reply.result);
+    const failure = failureType(outcome.status, reply, result);
+    const properties: Properties = {
+      ...clientProperties(params, method === "initialize"),
+      $mcp_request_method: method,
+      $mcp_duration_ms: Math.max(0, Math.round(answer?.durationMs ?? outcome.durationMs)),
+      $mcp_is_error: !!failure,
+    };
+    if (method === "tools/call") {
+      const tool = toolProperties(params, result);
+      if (!tool) continue;
+      Object.assign(properties, tool);
+    } else if (method === "tools/list" && Array.isArray(result.tools)) {
+      const listed = result.tools.map((tool) => row(tool).name);
+      const names = hostedTools.map((tool) => tool.name).filter((name) => listed.includes(name));
+      properties.$mcp_listed_tool_names = names;
+      properties.$mcp_tools_count = names.length;
+    } else if (method === "resources/read") {
+      properties.$mcp_resource_name = resourceName(params.uri);
+    } else if (method === "prompts/get") {
+      const prompt = PROMPT_DEFINITIONS.find((prompt) => prompt.name === params.name);
+      properties.$mcp_resource_name = prompt ? String(prompt.name) : "unknown";
     }
-    events.push({ event, properties });
+    if (failure) {
+      const label = `${properties.$mcp_resource_name ?? method}: ${failure}`;
+      properties.$mcp_error_type = failure;
+      properties.$mcp_error_message = label;
+      if (outcome.status >= 400) properties.$mcp_error_status = outcome.status;
+      // Bad inputs remain visible on MCP events without flooding Error Tracking.
+      if (failure === "internal" || failure === "api_5xx") {
+        exceptions.push({
+          event: "$exception",
+          properties: {
+            ...properties,
+            $exception_level: "error",
+            $exception_source: event.slice(1).replace("_", "."),
+            $exception_fingerprint: `heyclaude:${label}`,
+            $exception_list: [
+              { type: failure, value: label, mechanism: { type: "generic", handled: true } },
+            ],
+          },
+        });
+      }
+    }
+    const missing = !failure && params.name === "get_more_tools" && method === "tools/call";
+    events.push({ event: missing ? "$mcp_missing_capability" : event, properties });
   }
-  return events;
+  return events.concat(exceptions).slice(0, MCP_ANALYTICS_EVENT_LIMIT);
 }
 
 /** The event for a request refused before it reached the server (origin, content type, size, rate limit). */
@@ -145,10 +288,12 @@ export type McpAnalyticsConfig = {
   /** Key for the daily visitor ID. */
   key?: string;
   serverVersion?: string;
+  serverBuild?: string;
 };
 
 export type McpAnalyticsRequest = {
   userAgent: string | null;
+  vendorClient?: string | null;
   address: string;
   protocolVersion: string | null;
   startedAt: Date;
@@ -173,11 +318,19 @@ export async function mcpAnalyticsBatch(
     $session_id: visitor,
     $process_person_profile: false,
     $geoip_disable: true,
+    $mcp_interface: "mcp",
     $mcp_source: "posthog_mcp_analytics",
     $mcp_server_name: MCP_ANALYTICS_SERVER_NAME,
     $mcp_client_name: client,
   };
-  if (config.serverVersion) shared.$mcp_server_version = config.serverVersion;
+  shared.$mcp_server_version = config.serverVersion ?? packageVersion;
+  if (config.serverBuild) shared.$mcp_server_build = config.serverBuild;
+  if (client !== "other" && client !== "none") shared.$mcp_client_user_agent = client;
+  if (
+    request.vendorClient &&
+    ["claude-code", "claude-ai", "cowork", "claude-desktop"].includes(request.vendorClient)
+  )
+    shared.$mcp_vendor_client = request.vendorClient;
   if (request.protocolVersion && PROTOCOL_VERSION.test(request.protocolVersion))
     shared.$mcp_protocol_version = request.protocolVersion;
   return {
