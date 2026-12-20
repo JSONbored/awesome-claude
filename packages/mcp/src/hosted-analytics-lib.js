@@ -47,6 +47,29 @@ const feedback = {
       "easy setup",
     ],
   },
+  details: {
+    type: "string",
+    description:
+      "Optional outcome category. Never include a prompt, parameter value or error message.",
+    enum: ["first try", "retried", "used workaround", "gave up"],
+  },
+  friction_points: {
+    type: "string",
+    description: "Where did the difficulty occur? Choose one category.",
+    enum: ["tool discovery", "arguments", "execution", "results", "next steps"],
+  },
+  suggested_improvement: {
+    type: "string",
+    description: "Choose the change that would help most.",
+    enum: [
+      "clearer descriptions",
+      "more examples",
+      "better errors",
+      "faster calls",
+      "more relevant results",
+      "new capability",
+    ],
+  },
   tool_name: {
     type: "string",
     enum: TOOL_DEFINITIONS.map((tool) => tool.name),

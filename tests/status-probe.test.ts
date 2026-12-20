@@ -42,9 +42,12 @@ const HEALTHY: Record<string, () => Response> = {
   "https://heyclau.de/api/registry/manifest": () =>
     new Response("{}", { headers: { "content-type": "application/json" } }),
   "https://heyclau.de/api/mcp": () =>
-    new Response('{"result":{},"jsonrpc":"2.0","id":1}', {
-      headers: { "content-type": "application/json" },
-    }),
+    new Response(
+      '{"result":{"isError":false,"structuredContent":{"ok":true}},"jsonrpc":"2.0","id":1}',
+      {
+        headers: { "content-type": "application/json" },
+      },
+    ),
   "https://heyclau.de/feed.xml": () =>
     new Response("<rss>", {
       headers: { "content-type": "application/rss+xml" },
@@ -86,7 +89,7 @@ describe("status probe checks", () => {
     }
   });
 
-  it("sends the MCP ping with a user agent and no redirect mode", async () => {
+  it("times an opted-out MCP tool call with a user agent and no redirect mode", async () => {
     const fetcher = vi.fn(async () => HEALTHY["https://heyclau.de/api/mcp"]());
     await checkService("mcp", { fetcher: fetcher as unknown as typeof fetch });
     const [url, init] = fetcher.mock.calls[0] as unknown as [
@@ -95,7 +98,11 @@ describe("status probe checks", () => {
     ];
     expect(url).toBe("https://heyclau.de/api/mcp");
     expect(init.method).toBe("POST");
-    expect(JSON.parse(String(init.body)).method).toBe("ping");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      method: "tools/call",
+      params: { name: "about" },
+    });
+    expect(init.headers).toMatchObject({ dnt: "1" });
     expect((init.headers as Record<string, string>)["user-agent"]).toContain(
       "status-probe",
     );
@@ -121,6 +128,12 @@ describe("status probe checks", () => {
       ).detail;
     expect(await down(() => new Response("x", { status: 503 }))).toBe(
       "HTTP 503",
+    );
+    expect(await down(() => new Response('{"result":{"isError":true}}'))).toBe(
+      "unexpected answer",
+    );
+    expect(await down(() => new Response("not json"))).toBe(
+      "unexpected answer",
     );
     expect(await down(() => new Response('{"error":{}}'))).toBe(
       "unexpected answer",

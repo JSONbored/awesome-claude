@@ -4,9 +4,10 @@ import {
   MCP_ANALYTICS_EVENT_LIMIT,
   mcpAnalyticsBatch,
   mcpAnalyticsEvents,
-  mcpAnalyticsVisitorId,
+  mcpSessionDigest,
   mcpRejectedEvent,
   sendMcpAnalytics,
+  sendMcpProbe,
 } from "../apps/web/src/lib/mcp-posthog-lib";
 
 const rpc = (method: string, params?: unknown) => ({
@@ -27,7 +28,6 @@ function outcome(message: unknown = { result: {} }) {
 const ok = outcome();
 const caller = {
   userAgent: "claude-code/2.1",
-  address: "203.0.113.9",
   protocolVersion: "2025-06-18",
   startedAt: new Date("2026-12-20T08:00:00.000Z"),
 };
@@ -52,7 +52,7 @@ describe("mcpAnalyticsEvents", () => {
         properties: {
           $mcp_tool_name: "search",
           $mcp_resource_name: "search",
-          $mcp_duration_ms: 42,
+          $mcp_duration_ms: 41.6,
           $mcp_is_error: false,
           $mcp_input_keys: ["query", "[redacted]"],
           $mcp_tool_category: "registry",
@@ -245,7 +245,7 @@ describe("mcpAnalyticsEvents", () => {
     ).toBe(false);
   });
 
-  it("keeps the call without reporting zero latency when the Worker clock stands still", () => {
+  it("records a zero clock delta without treating it as precise latency", () => {
     const reply = outcome();
     reply.replies.get(1)!.durationMs = 0;
     const [event] = mcpAnalyticsEvents(
@@ -253,7 +253,25 @@ describe("mcpAnalyticsEvents", () => {
       reply,
     );
     expect(event.event).toBe("$mcp_tool_call");
-    expect(event.properties).not.toHaveProperty("$mcp_duration_ms");
+    expect(event.properties).toMatchObject({
+      $mcp_duration_ms: 0,
+      mcp_timing_quality: "zero_clock_delta",
+      mcp_timing_source: "handler",
+    });
+    for (const ms of [0.125, -1, Infinity, NaN]) {
+      reply.replies.get(1)!.durationMs = ms;
+      expect(
+        mcpAnalyticsEvents(one("tools/list"), reply)[0].properties,
+      ).toMatchObject({
+        $mcp_duration_ms: ms === 0.125 ? ms : 65,
+        mcp_timing_source: ms === 0.125 ? "handler" : "http",
+        mcp_timing_quality: ms === 0.125 ? "sub_millisecond" : "measured",
+      });
+    }
+    expect(
+      mcpAnalyticsEvents(one("tools/list"), { ...reply, durationMs: NaN })[0]
+        .properties,
+    ).toEqual(expect.objectContaining({ mcp_timing_quality: "unavailable" }));
   });
 
   it("matches out-of-order replies by typed ID and bounds the event count", () => {
@@ -297,7 +315,117 @@ describe("mcpAnalyticsEvents", () => {
     );
     expect(
       mcpAnalyticsEvents(batch, { status: 503, durationMs: 1 }),
-    ).toHaveLength(MCP_ANALYTICS_EVENT_LIMIT);
+    ).toHaveLength(2 * MCP_ANALYTICS_EVENT_LIMIT);
+  });
+
+  it("distinguishes upstream and RPC failures without sending raw exception data", async () => {
+    const cause = Object.assign(
+      new TypeError("private", { cause: new SyntaxError("private") }),
+      { status: 503 },
+    );
+    cause.stack =
+      "TypeError: private\n    at private (/private/worker.js:42:15)\n    at private (/private/other.js:1:2)";
+    const events = mcpAnalyticsEvents(one("resources/list"), {
+      ...outcome({
+        result: {
+          ok: false,
+          error: { code: "unavailable", details: "private" },
+        },
+      }),
+      failures: new Map([[1, cause]]),
+    });
+    const { batch } = await mcpAnalyticsBatch({ token: "t" }, caller, events);
+    expect(batch[0].properties).toMatchObject({
+      $mcp_is_error: true,
+      $mcp_error_status: 503,
+      $mcp_error_type: "api_5xx",
+    });
+    expect(batch[1].properties).toMatchObject({
+      $session_id: batch[0].properties.$session_id,
+      $exception_list: [
+        {
+          type: "TypeError",
+          stacktrace: {
+            type: "raw",
+            frames: [{ filename: "worker.js", lineno: 42, colno: 15 }],
+          },
+        },
+        { type: "SyntaxError" },
+      ],
+    });
+    expect(batch[1].properties).not.toHaveProperty("$mcp_duration_ms");
+    expect(JSON.stringify(batch)).not.toContain("private");
+    const call = one("tools/call", { name: "entry" });
+    for (const [code, type] of [
+      [-32001, "timeout"],
+      [-32002, "missing_context"],
+      [-32042, "input_required"],
+      [-32000, "cancelled"],
+      [-32800, "cancelled"],
+      [-32602, "validation"],
+    ] as const) {
+      const result = mcpAnalyticsEvents(call, outcome({ error: { code } }));
+      expect(result[0].properties.$mcp_error_type).toBe(type);
+      if (type === "timeout") expect(result[1].event).toBe("$exception");
+      else expect(result[0].properties.mcp_warning).toBe(type);
+    }
+    for (const [name, type] of [
+      ["TimeoutError", "timeout"],
+      ["AbortError", "cancelled"],
+    ]) {
+      const [event] = mcpAnalyticsEvents(call, {
+        ...ok,
+        failures: new Map([[1, new DOMException("private", name)]]),
+      });
+      expect(event.properties.$mcp_error_type).toBe(type);
+    }
+  });
+
+  it("keeps an unparsed HTTP error visible and redacts listings", () => {
+    const failed = mcpAnalyticsEvents("private", {
+      status: 500,
+      durationMs: 0,
+      cause: new Error("private"),
+    });
+    expect(failed.map((x) => x.event)).toEqual([
+      "mcp_request_rejected",
+      "$exception",
+    ]);
+    expect(JSON.stringify(failed)).not.toContain("private");
+    for (const [method, result] of [
+      [
+        "resources/list",
+        {
+          resources: [
+            { uri: "heyclaude://category/private", description: "private" },
+          ],
+        },
+      ],
+      [
+        "resources/templates/list",
+        {
+          resourceTemplates: [
+            {
+              uriTemplate: "heyclaude://entry/{category}/{slug}",
+              name: "private",
+            },
+          ],
+        },
+      ],
+      [
+        "prompts/list",
+        {
+          prompts: [
+            { name: "asset.find", description: "private" },
+            { name: "private" },
+          ],
+        },
+      ],
+    ] as const) {
+      const events = mcpAnalyticsEvents(one(method), outcome({ result }));
+      expect(events[0].properties.$mcp_response).toBeDefined();
+      expect(JSON.stringify(events)).not.toContain("private");
+    }
   });
 
   it("ignores notifications, unknown tools, unrecognized methods and non-final calls", () => {
@@ -397,7 +525,7 @@ describe("mcpAnalyticsEvents", () => {
     ]) {
       const first = await session(agent, key, id);
       expect(first.$mcp_session_source).toBe("client_metadata");
-      expect(first.$session_id).not.toBe(first.distinct_id);
+      expect(first.$session_id).toBe(first.distinct_id);
       expect((await session(agent, key, id)).$session_id).toBe(
         first.$session_id,
       );
@@ -416,76 +544,67 @@ describe("mcpAnalyticsEvents", () => {
 });
 
 describe("mcpRejectedEvent", () => {
-  it("carries the refusal code and status, and only a code of the expected shape", () => {
+  it("carries the refusal code and status, and only a registered code", () => {
     expect(mcpRejectedEvent("rate_limited", 429)).toEqual({
       event: "mcp_request_rejected",
-      properties: { reason: "rate_limited", status: 429 },
+      properties: {
+        reason: "rate_limited",
+        status: 429,
+        $mcp_is_error: true,
+        mcp_warning: "rate_limited",
+      },
     });
+    expect(mcpRejectedEvent("private", 400).properties.reason).toBe("other");
     expect(mcpRejectedEvent("<script>", 400).properties.reason).toBe("other");
   });
 });
 
-describe("mcpAnalyticsVisitorId", () => {
-  it("is stable within a day and changes with the day, the address, the client and the key", async () => {
-    const id = await mcpAnalyticsVisitorId(
+describe("mcpSessionDigest", () => {
+  it("is stable within a day and changes with the day, the identifier, the source and the key", async () => {
+    const id = await mcpSessionDigest(
       "key",
       "2026-12-20",
-      "203.0.113.9",
+      "private-one",
       "claude-code",
     );
     expect(id).toMatch(/^ses_[0-9a-f]{32}$/);
     expect(
-      await mcpAnalyticsVisitorId(
-        "key",
-        "2026-12-20",
-        "203.0.113.9",
-        "claude-code",
-      ),
+      await mcpSessionDigest("key", "2026-12-20", "private-one", "claude-code"),
     ).toBe(id);
     for (const other of [
-      await mcpAnalyticsVisitorId(
-        "key",
-        "2026-12-21",
-        "203.0.113.9",
-        "claude-code",
-      ),
-      await mcpAnalyticsVisitorId(
-        "key",
-        "2026-12-20",
-        "203.0.113.10",
-        "claude-code",
-      ),
-      await mcpAnalyticsVisitorId("key", "2026-12-20", "203.0.113.9", "cursor"),
-      await mcpAnalyticsVisitorId(
+      await mcpSessionDigest("key", "2026-12-21", "private-one", "claude-code"),
+      await mcpSessionDigest("key", "2026-12-20", "private-two", "claude-code"),
+      await mcpSessionDigest("key", "2026-12-20", "private-one", "cursor"),
+      await mcpSessionDigest(
         "other",
         "2026-12-20",
-        "203.0.113.9",
+        "private-one",
         "claude-code",
       ),
     ]) {
       expect(other).not.toBe(id);
     }
-    expect(id).not.toContain("203");
+    expect(id).not.toContain("private");
   });
 
-  it("is random per request without a key or an address", async () => {
-    const first = await mcpAnalyticsVisitorId(
+  it("is random per request without a key or an identifier", async () => {
+    const first = await mcpSessionDigest(
       "",
       "2026-12-20",
-      "203.0.113.9",
+      "private-one",
       "curl",
     );
-    const second = await mcpAnalyticsVisitorId(
+    const second = await mcpSessionDigest(
       "",
       "2026-12-20",
-      "203.0.113.9",
+      "private-one",
       "curl",
     );
     expect(first).toMatch(/^ses_[0-9a-f]{32}$/);
     expect(first).not.toBe(second);
-    expect(
-      await mcpAnalyticsVisitorId("key", "2026-12-20", "", "curl"),
-    ).not.toBe(await mcpAnalyticsVisitorId("key", "2026-12-20", "", "curl"));
+    expect(await mcpSessionDigest("key", "2026-12-20", "", "curl")).not.toBe(
+      await mcpSessionDigest("key", "2026-12-20", "", "curl"),
+    );
   });
 });
 
@@ -545,6 +664,30 @@ describe("mcpAnalyticsBatch", () => {
     expect(batch[0].properties.$mcp_vendor_client).toBe("claudeai");
   });
 
+  it("keeps independent requests separate even with the same client and key", async () => {
+    const call = () =>
+      mcpAnalyticsBatch(
+        { token: "t", key: "key" },
+        caller,
+        mcpAnalyticsEvents(
+          one("initialize", {
+            clientInfo: { name: "Cursor", version: "203.0.113.9" },
+          }),
+          ok,
+        ),
+      );
+    const first = (await call()).batch[0].properties;
+    expect(first).toMatchObject({
+      $ip: null,
+      $geoip_disable: true,
+      $process_person_profile: false,
+    });
+    expect(first).not.toHaveProperty("$mcp_client_version");
+    expect(first.distinct_id).not.toBe(
+      (await call()).batch[0].properties.distinct_id,
+    );
+  });
+
   it("drops a protocol version that is not a date", async () => {
     const body = await mcpAnalyticsBatch(
       { token: "t" },
@@ -593,6 +736,31 @@ describe("sendMcpAnalytics", () => {
     expect(calls[0][1].method).toBe("POST");
     // Workers reject a fetch that sets a redirect mode.
     expect(calls[0][1]).not.toHaveProperty("redirect");
+  });
+
+  it("separates synthetic latency from user analytics", async () => {
+    const fetcher = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const [event] = JSON.parse(String(init?.body)).batch;
+      expect(event).toMatchObject({
+        event: "heyclaude_mcp_probe",
+        properties: {
+          synthetic: true,
+          round_trip_ms: 23,
+          tool: "about",
+          success: true,
+        },
+      });
+      expect(event.properties).not.toHaveProperty("$mcp_source");
+      expect(init?.headers).toMatchObject({
+        "cf-connecting-ip": "0.0.0.0",
+        "x-forwarded-for": "0.0.0.0",
+      });
+      return new Response("{}");
+    });
+    expect(
+      await sendMcpProbe({ token: "t" }, { ok: true, latencyMs: 23 }, fetcher),
+    ).toBe("sent");
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it("reports a refusal or a network failure without throwing", async () => {

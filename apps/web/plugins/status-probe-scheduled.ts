@@ -2,6 +2,7 @@ import { definePlugin } from "nitro";
 
 import { replayAnalytics } from "@/lib/analytics-relay.server";
 import { getEnvString, runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import { sendMcpProbe } from "@/lib/mcp-posthog-lib";
 import { runStatusProbe, STATUS_PROBE_CRON } from "@/lib/status-probe.server";
 
 type CloudflareScheduledPayload = {
@@ -22,7 +23,18 @@ export default definePlugin((nitroApp) => {
       const request = new Request("https://heyclau.de/__scheduled/status-probe");
       await runWithCloudflareRuntime(request, env, context, async () => {
         try {
-          await runStatusProbe();
+          const results = await runStatusProbe();
+          const probe = results?.find(({ id }) => id === "mcp");
+          if (probe) {
+            const status = await sendMcpProbe(
+              {
+                token: getEnvString("POSTHOG_PROJECT_TOKEN"),
+                host: getEnvString("POSTHOG_HOST"),
+              },
+              probe,
+            );
+            if (status === "failed") console.warn("mcp.probe_analytics_failed");
+          }
         } catch (error) {
           console.error("[status-probe] run failed", error);
         }

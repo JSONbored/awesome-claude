@@ -20,8 +20,8 @@ type ProbeTarget = {
   method?: "POST";
   headers?: Record<string, string>;
   body?: string;
-  /** Text the body must contain. Only set for small answers: reading a large body costs the cron its 10 ms of CPU. */
-  contains?: string;
+  /** Check the response payload. Only set for small answers: reading a large body costs the cron its 10 ms of CPU. */
+  checkBody?: (body: string) => boolean;
 };
 
 export const STATUS_PROBE_TARGETS: Record<ServiceId, ProbeTarget> = {
@@ -34,10 +34,23 @@ export const STATUS_PROBE_TARGETS: Record<ServiceId, ProbeTarget> = {
     headers: {
       "content-type": "application/json",
       accept: "application/json, text/event-stream",
+      // Keep synthetic calls out of usage counts and MCP Analytics.
+      dnt: "1",
     },
-    // A ping reaches the MCP handler without being counted as use (lib/mcp-usage-lib.ts).
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
-    contains: '"result"',
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "about", arguments: {} },
+    }),
+    checkBody(body) {
+      try {
+        const { result } = JSON.parse(body);
+        return result?.isError === false && result.structuredContent?.ok === true;
+      } catch {
+        return false;
+      }
+    },
   },
   feeds: { url: `${SITE}/feed.xml`, type: "xml" },
   npm: { url: "https://registry.npmjs.org/@heyclaude/mcp/latest", type: "json" },
@@ -70,7 +83,7 @@ export async function checkService(
     if (response.status !== 200) detail = `HTTP ${response.status}`;
     else if (!(response.headers.get("content-type") ?? "").includes(target.type))
       detail = "unexpected content type";
-    else if (target.contains && !(await response.text()).includes(target.contains))
+    else if (target.checkBody && !target.checkBody(await response.text()))
       detail = "unexpected answer";
     if (!response.bodyUsed) await response.body?.cancel().catch(() => undefined);
   } catch (error) {

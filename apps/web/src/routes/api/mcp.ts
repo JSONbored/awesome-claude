@@ -8,7 +8,7 @@ import {
   isAllowedOrigin,
   readRequestTextWithinLimit,
 } from "@/lib/api-security";
-import { logApiError, logApiWarn } from "@/lib/api-logs";
+import { buildLogPayload } from "@/lib/api-logs-lib";
 import {
   getCloudflareBinding,
   getCloudflareRuntime,
@@ -34,6 +34,10 @@ type StaticAssetsBinding = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 };
 
+function optedOut(request: Request) {
+  return request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1";
+}
+
 function mcpError(
   request: Request,
   code: string,
@@ -41,7 +45,7 @@ function mcpError(
   requestId: string,
   message?: string,
 ) {
-  logApiWarn(request, `${route.id}.${code}`);
+  console.warn(JSON.stringify(buildLogPayload("warn", route.id + "." + code, { status })));
   sendAnalytics(request, new Date(), () => [mcpRejectedEvent(code, status)]);
   return applyMcpHeaders(apiError(code, status, { requestId, message }));
 }
@@ -95,6 +99,7 @@ function sendAnalytics(
   events: () => McpAnalyticsEvent[] | Promise<McpAnalyticsEvent[]>,
 ) {
   try {
+    if (optedOut(request)) return;
     const token = getEnvString("POSTHOG_PROJECT_TOKEN");
     const defer = token ? waitUntil() : null;
     if (!defer) return;
@@ -107,7 +112,6 @@ function sendAnalytics(
     const caller = {
       vendorClient: request.headers.get("x-anthropic-client"),
       userAgent: request.headers.get("user-agent"),
-      address: request.headers.get("cf-connecting-ip") ?? "",
       protocolVersion: request.headers.get("mcp-protocol-version"),
       startedAt,
     };
@@ -116,7 +120,7 @@ function sendAnalytics(
         .then(events)
         .then((list) => sendMcpAnalytics(config, caller, list))
         .then((status) => {
-          if (status === "failed") logApiWarn(request, "mcp.analytics_failed");
+          if (status === "failed") console.warn("mcp.analytics_failed");
         })
         .catch(() => undefined),
     );
@@ -157,7 +161,7 @@ async function validateMcpRequest(request: Request) {
     return mcpError(request, "rate_limited", 429, requestId);
   }
 
-  if (usageBody) countMcpUsage(request, usageBody);
+  if (usageBody && !optedOut(request)) countMcpUsage(request, usageBody);
 
   return { request: checkedRequest, body: usageBody };
 }
@@ -165,23 +169,28 @@ async function validateMcpRequest(request: Request) {
 async function handleMcpRequest(request: Request) {
   const startedAt = new Date();
   const start = performance.now();
-  const validationResult = await validateMcpRequest(request);
-  if (validationResult instanceof Response) return validationResult;
-  const { request: checkedRequest, body } = validationResult;
+  let body = "";
+  const failures = new Map<string | number, unknown>();
   const replies: McpReplies = new Map();
-  function report(status: number) {
+  function report(status: number, cause?: unknown) {
     const durationMs = performance.now() - start;
     sendAnalytics(request, startedAt, () =>
       mcpAnalyticsEvents(body, {
         status,
         durationMs,
         replies,
+        failures,
+        cause,
         userAgent: request.headers.get("user-agent") ?? "",
       }),
     );
   }
 
   try {
+    const validationResult = await validateMcpRequest(request);
+    if (validationResult instanceof Response) return validationResult;
+    const { request: checkedRequest } = validationResult;
+    body = validationResult.body;
     const url = new URL(checkedRequest.url);
     const host = url.host;
     const artifactReaders = createMcpArtifactReaders(
@@ -196,7 +205,8 @@ async function handleMcpRequest(request: Request) {
       enableDnsRebindingProtection: true,
       allowedHosts: [host],
     });
-    const hostedAnalytics = !!(getEnvString("POSTHOG_PROJECT_TOKEN") && waitUntil());
+    const hostedAnalytics =
+      !optedOut(request) && !!(getEnvString("POSTHOG_PROJECT_TOKEN") && waitUntil());
     if (hostedAnalytics) {
       // Observe the SDK's replies before serialization. No cloning or reparsing large
       // responses, and a batch can complete in a different order than it arrived.
@@ -213,17 +223,26 @@ async function handleMcpRequest(request: Request) {
         return send(message, options);
       };
     }
-    const server = createHeyClaudeMcpServer({ ...artifactReaders, hostedAnalytics });
+    const server = createHeyClaudeMcpServer({
+      ...artifactReaders,
+      hostedAnalytics,
+      ignoreAnalyticsFields: optedOut(request),
+      onMcpFailure: hostedAnalytics
+        ? (id: string | number, error: unknown) => {
+            if (failures.size < MCP_ANALYTICS_EVENT_LIMIT) failures.set(id, error);
+          }
+        : undefined,
+    });
 
     await server.connect(transport);
     const response = await transport.handleRequest(checkedRequest);
     report(response.status);
     return applyMcpHeaders(response);
   } catch (error) {
-    report(500);
-    logApiError(request, `${route.id}.unhandled_error`, {
-      error: error instanceof Error ? error.message : "unknown",
-    });
+    report(500, error);
+    console.error(
+      JSON.stringify(buildLogPayload("error", route.id + ".unhandled_error", { status: 500 })),
+    );
     return applyMcpHeaders(
       apiError("internal_error", 500, { requestId: getApiRequestId(request) }),
     );

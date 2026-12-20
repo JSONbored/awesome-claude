@@ -6,6 +6,7 @@
  * session, query text or entry asked for. A request body is read only for its
  * method names and, for tools/call and prompts/get, the tool or prompt name.
  */
+import { hostedTools, PROMPT_DEFINITIONS } from "@heyclaude/mcp/registry";
 import type { D1DatabaseLike } from "@/lib/db";
 
 /** The methods counted. Pings and notifications say nothing about use. */
@@ -25,7 +26,8 @@ export const MCP_USAGE_BATCH_LIMIT = 20;
 
 const METHODS = new Set<string>(MCP_USAGE_METHODS);
 const NAMED_METHODS = new Set(["tools/call", "prompts/get"]);
-const NAME_PATTERN = /^[a-z][a-z0-9_.-]{0,47}$/;
+const TOOLS = new Set<string>(hostedTools.map(({ name }) => name));
+const PROMPTS = new Set<string>(PROMPT_DEFINITIONS.map(({ name }) => String(name)));
 
 const CLIENT_FAMILIES: [string, RegExp][] = [
   ["heyclaude-mcp", /heyclaude/i],
@@ -61,9 +63,8 @@ function usageCall(message: unknown): McpUsageCall | null {
   if (typeof method !== "string" || !METHODS.has(method)) return null;
   if (!NAMED_METHODS.has(method)) return { method, tool: "" };
   const name = (params as { name?: unknown } | null | undefined)?.name;
-  // A name that is not shaped like one of ours is counted as "unknown", so a
-  // caller cannot write arbitrary text into the table.
-  const tool = typeof name === "string" && NAME_PATTERN.test(name) ? name : "unknown";
+  const names = method === "tools/call" ? TOOLS : PROMPTS;
+  const tool = typeof name === "string" && names.has(name) ? name : "unknown";
   return { method, tool };
 }
 

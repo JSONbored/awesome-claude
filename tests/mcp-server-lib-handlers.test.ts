@@ -54,6 +54,28 @@ describe("server-lib request handlers", () => {
     expect(result.structuredContent.ok).toBe(false);
   });
 
+  it("associates a caught failure with its own request and isolates callback errors", async () => {
+    const seen: unknown[] = [];
+    const error = new TypeError("private");
+    const server = createHeyClaudeMcpServer({
+      readJsonArtifact: async () => {
+        throw error;
+      },
+      onMcpFailure(id, cause) {
+        seen.push([id, cause]);
+        throw new Error("telemetry");
+      },
+    });
+    const fn = (server as any)._requestHandlers.get("tools/call");
+    const reply = await fn(
+      { method: "tools/call", params: { name: "about" } },
+      { requestId: 42 },
+    );
+    expect(reply.isError).toBe(true);
+    expect(reply.structuredContent.error.code).toBe("unavailable");
+    expect(seen).toEqual([[42, error]]);
+  });
+
   it("lists resources and resource templates without params", async () => {
     const server = makeServer();
     const resources = await handler(server, "resources/list")();

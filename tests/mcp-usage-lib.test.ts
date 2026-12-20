@@ -39,11 +39,11 @@ describe("mcpUsageCalls", () => {
     expect(
       mcpUsageCalls(
         rpc("tools/call", {
-          name: "registry.search",
+          name: "search",
           arguments: { query: "private words" },
         }),
       ),
-    ).toEqual([{ method: "tools/call", tool: "registry.search" }]);
+    ).toEqual([{ method: "tools/call", tool: "search" }]);
   });
 
   it("counts list and read methods without a name", () => {
@@ -61,12 +61,26 @@ describe("mcpUsageCalls", () => {
     expect(mcpUsageCalls(rpc("anything/else"))).toEqual([]);
   });
 
-  it("stores 'unknown' for a name that is not shaped like a tool name", () => {
-    for (const name of ["DROP TABLE x", "a".repeat(60), "", 7, undefined]) {
+  it("stores 'unknown' for a name that is not registered for this method", () => {
+    for (const name of [
+      "jane.doe.gmail.com",
+      "asset.find",
+      "DROP TABLE x",
+      "a".repeat(60),
+      "",
+      7,
+      undefined,
+    ]) {
       expect(mcpUsageCalls(rpc("tools/call", { name }))).toEqual([
         { method: "tools/call", tool: "unknown" },
       ]);
     }
+    expect(mcpUsageCalls(rpc("prompts/get", { name: "asset.find" }))).toEqual([
+      { method: "prompts/get", tool: "asset.find" },
+    ]);
+    expect(mcpUsageCalls(rpc("prompts/get", { name: "search" }))).toEqual([
+      { method: "prompts/get", tool: "unknown" },
+    ]);
     expect(mcpUsageCalls(rpc("prompts/get"))).toEqual([
       { method: "prompts/get", tool: "unknown" },
     ]);
@@ -112,7 +126,7 @@ describe("recordMcpUsage", () => {
     const written = await recordMcpUsage(
       db,
       [
-        { method: "tools/call", tool: "entry.detail" },
+        { method: "tools/call", tool: "entry" },
         { method: "tools/list", tool: "" },
       ],
       "cursor",
@@ -120,7 +134,7 @@ describe("recordMcpUsage", () => {
     );
     expect(written).toBe(2);
     expect(writes).toEqual([
-      ["2026-12-19", "tools/call", "entry.detail", "cursor"],
+      ["2026-12-19", "tools/call", "entry", "cursor"],
       ["2026-12-19", "tools/list", "", "cursor"],
     ]);
   });

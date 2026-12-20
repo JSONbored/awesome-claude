@@ -78,8 +78,7 @@ describe("PostHog MCP analytics on the hosted route", () => {
       $mcp_client_name: "claude-code",
       $process_person_profile: false,
     });
-    if ("$mcp_duration_ms" in event.properties)
-      expect(event.properties.$mcp_duration_ms).toBeGreaterThan(0);
+    expect(event.properties.$mcp_duration_ms).toBeGreaterThanOrEqual(0);
     const text = JSON.stringify(posted);
     expect(text).not.toContain("203.0.113.9");
     expect(text).not.toContain("claude-code/2.1");
@@ -117,6 +116,7 @@ describe("PostHog MCP analytics on the hosted route", () => {
   });
 
   it("keeps analytics fields out of dispatch and groups calls only with a current handle", async () => {
+    let firstDigest: string | undefined;
     const call = async (conversation_id?: string) => {
       const { response, posted } = await capture(
         mcpRequest(
@@ -135,7 +135,7 @@ describe("PostHog MCP analytics on the hosted route", () => {
           },
           { "x-anthropic-client": "private" },
         ),
-        { POSTHOG_PROJECT_TOKEN: "phc_test" },
+        { POSTHOG_PROJECT_TOKEN: "phc_test", MCP_ANALYTICS_KEY: "key" },
       );
       const { result } = await response.json();
       expect(result.isError).toBe(false);
@@ -148,12 +148,14 @@ describe("PostHog MCP analytics on the hosted route", () => {
       expect(props).toMatchObject({
         $mcp_intent: "learn",
         $mcp_llm_model: "gpt-6",
-        $mcp_conversation_id: handle,
-        $session_id:
-          conversation_id === handle
-            ? "ses_" + handle.replaceAll("-", "")
-            : props.distinct_id,
+        $mcp_session_source: "conversation",
+        $mcp_conversation_id: expect.stringMatching(/^[a-f0-9]{32}$/),
+        $session_id: "ses_" + props.$mcp_conversation_id,
       });
+      if (conversation_id === handle)
+        expect(props.$mcp_conversation_id).toBe(firstDigest);
+      firstDigest ??= props.$mcp_conversation_id;
+      expect(JSON.stringify(posted)).not.toContain(handle);
       expect(JSON.stringify(posted)).not.toContain("private");
       return handle;
     };
@@ -202,7 +204,7 @@ describe("PostHog MCP analytics on the hosted route", () => {
   });
 
   it("records categorical feedback without private report fields", async () => {
-    const feedback = async (summary: string) => {
+    const feedback = async (summary: string, details = "retried") => {
       const { posted } = await capture(
         mcpRequest({
           jsonrpc: "2.0",
@@ -216,7 +218,9 @@ describe("PostHog MCP analytics on the hosted route", () => {
               tool_name: "entry",
               sentiment: "mixed",
               task_completed: false,
-              details: "private",
+              details,
+              friction_points: "arguments",
+              suggested_improvement: "more examples",
             },
           },
         }),
@@ -231,10 +235,19 @@ describe("PostHog MCP analytics on the hosted route", () => {
         properties: {
           $mcp_feedback_type: "issue",
           $mcp_feedback_summary: "unclear instructions",
+          $mcp_feedback_details: "retried",
+          $mcp_feedback_friction_points: "arguments",
+          $mcp_feedback_suggested_improvement: "more examples",
           $mcp_feedback_sentiment: "mixed",
           $mcp_feedback_tool: "entry",
           $mcp_feedback_task_completed: false,
         },
+      },
+    ]);
+    expect(await feedback("unclear instructions", "private")).toMatchObject([
+      {
+        event: "$mcp_tool_call",
+        properties: { $mcp_error_type: "validation" },
       },
     ]);
     expect(await feedback("private")).toMatchObject([
@@ -281,6 +294,63 @@ describe("PostHog MCP analytics on the hosted route", () => {
     expect(
       JSON.parse(await response.text()).result.tools.length,
     ).toBeGreaterThan(0);
+  });
+
+  it("respects opt-outs on usage counts, tools and rejections while still enforcing limits", async () => {
+    for (const header of ["dnt", "sec-gpc"]) {
+      const prepare = vi.fn();
+      const limit = vi.fn(async () => ({ success: true }));
+      const env = {
+        POSTHOG_PROJECT_TOKEN: "phc_test",
+        SITE_DB: { prepare },
+        API_MCP_RATE_LIMIT: { limit },
+      };
+      const body = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "about", arguments: { context: "learn" } },
+      };
+      const { response, posted } = await capture(
+        mcpRequest(body, { [header]: "1" }),
+        env,
+      );
+      expect(posted).toEqual([]);
+      expect(prepare).not.toHaveBeenCalled();
+      expect(limit).toHaveBeenCalledOnce();
+      const { result } = await response.json();
+      expect(result.structuredContent.ok).toBe(true);
+      expect(result.content).toHaveLength(1);
+      expect(
+        (
+          await capture(
+            mcpRequest(body, { [header]: "1", "content-type": "text/plain" }),
+            env,
+          )
+        ).posted,
+      ).toEqual([]);
+    }
+  });
+
+  it("keeps raw request metadata out of warning logs", async () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      await capture(
+        mcpRequest(
+          {},
+          {
+            "content-type": "text/plain",
+            "user-agent": "private",
+            "cf-ray": "private",
+          },
+        ),
+        {},
+      );
+      expect(log).toHaveBeenCalled();
+      expect(JSON.stringify(log.mock.calls)).not.toContain("private");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("reports a refused request", async () => {

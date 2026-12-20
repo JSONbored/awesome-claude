@@ -141,14 +141,16 @@ function LegalPage() {
             </span>
             <span className="mt-3 block">
               <strong>MCP usage statistics.</strong> We keep daily totals for hosted MCP requests.
-              We send PostHog tool and prompt names, resource types, input field names, result
-              counts, timing, error categories, client and protocol details, and an anonymous
-              visitor ID that changes daily. Optional analytics fields describe goal and feedback
-              categories, task completion and the model. We may infer the goal from the operation.
-              We group calls with a daily hash of a supported client's conversation ID or a
-              server-issued ID that expires at midnight UTC. We exclude search text, draft contents,
-              listing identifiers, response bodies and IP addresses. We do not create person
-              profiles.
+              We send PostHog registered tool and prompt names, resource types, input field names,
+              result counts, timing, error categories, code locations and limited client and
+              protocol details. Optional fields describe goals, feedback, task completion and the
+              model. We may infer the goal from the operation. Calls in one conversation can be
+              linked using a pseudonymous ID derived from a conversation identifier with a keyed
+              hash that changes daily at midnight UTC. Otherwise we use a random ID per request.
+              These analytics exclude search text, draft contents, listing identifiers, response
+              text, raw identifiers and IP addresses. We disable person profiles and geolocation. To
+              skip both usage counts and PostHog, send <code>DNT: 1</code> or{" "}
+              <code>Sec-GPC: 1</code> on each hosted MCP request. Rate limits still apply.
             </span>
           </Section>
 
