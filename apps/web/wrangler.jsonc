@@ -87,6 +87,7 @@
     "UMAMI_WEBSITE_ID": "b734c138-2949-4527-9160-7fe5d0e81121",
     // PostHog project 831704 (US Cloud), for hosted MCP analytics (lib/mcp-posthog-lib.ts). A project token is a
     // write-only key that PostHog publishes in client code, so it is a plain setting, not a secret.
+    // checkov:skip=CKV_SECRET_6: A PostHog project token is public by design. It can only write events to one project.
     "POSTHOG_PROJECT_TOKEN": "phc_vLSLFXoXCk7mRE48SWcGZVQv59hw8YmH4xns98k4fpEE"
   },
   "d1_databases": [
