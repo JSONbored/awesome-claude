@@ -2,10 +2,10 @@
 title: HeyClaude MCP Server
 slug: heyclaude-mcp
 category: mcp
-description: Search the public HeyClaude registry, fetch entry details, inspect compatibility, and build PR-first submission URLs through MCP.
-cardDescription: Read-only MCP access to the HeyClaude registry.
-seoTitle: HeyClaude MCP Server for registry search and submissions
-seoDescription: Use the official HeyClaude MCP server to search registry entries, fetch install guidance, inspect compatibility, and prepare PR-first content submissions.
+description: Search, compare and install Claude agents, MCP servers, skills, hooks and more from the HeyClaude directory. A remote, read-only server with nine tools and no account or API key.
+cardDescription: Search, compare and install from the HeyClaude directory inside your client.
+seoTitle: HeyClaude MCP Server for finding and installing Claude tools
+seoDescription: Connect the official HeyClaude MCP server to search the directory, compare entries, check trust notes, get exact install steps and prepare a submission for review.
 author: HeyClaude Team
 authorProfileUrl: "https://heyclau.de"
 dateAdded: "2025-11-25"
@@ -14,16 +14,16 @@ brandDomain: heyclau.de
 brandAssetSource: manual
 brandIconUrl: /favicon.svg
 repoUrl: "https://github.com/JSONbored/awesome-claude/tree/main/packages/mcp"
-documentationUrl: "https://github.com/JSONbored/awesome-claude/tree/main/packages/mcp"
+documentationUrl: "https://heyclau.de/integrations/mcp-server"
 installable: true
-installCommand: npx -y mcp-remote https://heyclau.de/api/mcp
-usageSnippet: npx -y mcp-remote https://heyclau.de/api/mcp
+installCommand: claude mcp add --transport http heyclaude https://heyclau.de/api/mcp
+usageSnippet: claude mcp add --transport http heyclaude https://heyclau.de/api/mcp
 copySnippet: |-
   {
     "mcpServers": {
       "heyclaude": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://heyclau.de/api/mcp"]
+        "type": "http",
+        "url": "https://heyclau.de/api/mcp"
       }
     }
   }
@@ -31,22 +31,21 @@ configSnippet: |-
   {
     "mcpServers": {
       "heyclaude": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://heyclau.de/api/mcp"]
+        "type": "http",
+        "url": "https://heyclau.de/api/mcp"
       }
     }
   }
 estimatedSetupTime: 2 minutes
 difficulty: beginner
 prerequisites:
-  - MCP client with Streamable HTTP support, or stdio support via mcp-remote
+  - An MCP client that supports remote (Streamable HTTP) servers, or one that runs stdio servers with Node.js for the local bridge
   - Network access to https://heyclau.de/api/mcp
-  - Optional local checkout if running the stdio package directly from the repo
 safetyNotes:
-  - Runs the public HeyClaude MCP endpoint through mcp-remote when installed through stdio clients.
-  - Exposes read-only registry and draft-validation tools; it does not publish content, open PRs, or mutate GitHub.
+  - Read-only. The tools search and read the directory and check submission drafts; they do not publish content, open pull requests, install packages or write local files.
+  - The local bridge (npx -y @heyclaude/mcp) downloads and runs the npm package on your machine and forwards requests to the hosted endpoint.
 privacyNotes:
-  - MCP queries and draft metadata are sent to the HeyClaude MCP endpoint when used through a remote client.
+  - Tool inputs (search text, task descriptions and draft fields) are sent to the HeyClaude endpoint.
   - Do not include credentials, private repository details, customer data, or unpublished material in draft fields.
 tags:
   - heyclaude
@@ -55,8 +54,8 @@ tags:
   - search
   - directory
   - submissions
-  - compatibility
-  - feeds
+  - remote-mcp
+  - install
 keywords:
   - heyclaude mcp
   - claude registry mcp
@@ -75,117 +74,131 @@ robotsFollow: true
 
 ## Overview
 
-The official HeyClaude MCP server exposes the public HeyClaude registry to MCP
-clients. It is designed for read-only discovery: search registry entries, fetch
-details, inspect platform compatibility, copy install guidance, discover feeds,
-and prepare reviewable content submissions.
+The official HeyClaude MCP server puts the HeyClaude directory inside your MCP
+client. Ask for a tool by task, compare the candidates, read their safety and
+privacy notes, and get the exact install steps for your client.
 
-The server does not publish content, create GitHub issues, open pull requests,
-manage accounts, write local project files, or mutate editor configuration.
-Submission helpers validate drafts and generate prefilled HeyClaude submit URLs
-for a human-reviewed PR-first workflow.
+It is a remote server at `https://heyclau.de/api/mcp`. It is read-only and needs
+no HeyClaude account or API key. It does not publish content, open pull
+requests, install packages or write local files.
 
 ## Tools
 
-- `search_registry`: search public registry entries by query, category, and platform.
-- `get_entry_detail`: fetch an entry detail payload by category and slug.
-- `get_compatibility`: inspect skill platform compatibility metadata.
-- `get_install_guidance`: fetch install commands, config snippets, package links, and usage notes.
-- `get_platform_adapter`: fetch generated platform adapter content such as Cursor rule adapters for skills.
-- `list_distribution_feeds`: discover registry JSON, RSS, Atom, category, platform, and artifact feeds.
-- `get_submission_schema`: inspect category-specific submission fields.
-- `validate_submission_draft`: validate a content submission draft without making write calls.
-- `search_duplicate_entries`: check for likely duplicate registry entries before submitting.
-- `build_submission_urls`: build prefilled HeyClaude submit and review URLs.
-- `get_category_submission_guidance`: fetch category-specific contribution guidance and review expectations.
+Find:
+
+- `search`: search or list entries by keyword, category, platform or tag.
+- `recommend`: describe a task and get the best-fitting entries.
+
+Inspect:
+
+- `entry`: read one entry in full, its copyable asset or related entries.
+- `compare`: put two or more entries side by side.
+- `trust`: check source, safety and privacy notes before installing.
+
+Install:
+
+- `install`: get exact install steps and config for your client.
+- `about`: server details, directory stats, feeds and connect configs.
+
+Contribute:
+
+- `submission_guide`: read the listing criteria and the entry format.
+- `submission_draft`: check a draft entry and prepare it as a pull request for review.
+
+The server also carries prompts and resources for planning a workflow.
 
 ## Install
 
-### Remote endpoint through mcp-remote
+One-click buttons for Claude, Cursor and VS Code are on the
+[connect page](https://heyclau.de/integrations/mcp-server).
 
-Use this when your MCP client expects a stdio command but you want to connect to
-the hosted HeyClaude endpoint.
+### Claude Code
+
+```bash
+claude mcp add --transport http heyclaude https://heyclau.de/api/mcp
+```
+
+### Codex
+
+```bash
+codex mcp add heyclaude --url https://heyclau.de/api/mcp
+```
+
+### Clients that take a remote URL
+
+```json
+{
+  "mcpServers": {
+    "heyclaude": {
+      "type": "http",
+      "url": "https://heyclau.de/api/mcp"
+    }
+  }
+}
+```
+
+### Clients that only run stdio servers
+
+The npm package is a local bridge to the same endpoint.
 
 ```json
 {
   "mcpServers": {
     "heyclaude": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://heyclau.de/api/mcp"]
+      "args": ["-y", "@heyclaude/mcp"]
     }
   }
 }
 ```
 
-### Streamable HTTP endpoint
-
-Use the hosted endpoint directly if your MCP client supports remote Streamable
-HTTP servers.
-
-```text
-https://heyclau.de/api/mcp
-```
-
-### Local stdio from the repository
-
-Use this when developing HeyClaude locally or testing generated registry
-artifacts before deploy.
-
-```bash
-pnpm --filter @heyclaude/mcp start
-```
-
-Set `HEYCLAUDE_DATA_DIR=/absolute/path/to/apps/web/public/data` if you need to
-point the server at a specific generated artifact directory.
-
 ## Example prompts
 
 ```text
-Search HeyClaude for MCP servers related to GitHub.
+Find an MCP server for GitHub and show me its source.
 ```
 
 ```text
-Show install guidance for mcp/github-mcp-server.
+Compare the safety and privacy notes for these two entries.
 ```
 
 ```text
-Validate this HeyClaude content submission draft and build a PR-first submit URL.
+Recommend a tool for drafting release notes and show me how to install it in Cursor.
 ```
 
 ```text
-Find possible duplicate entries before I submit this new Claude skill.
+Check this draft entry and prepare it as a pull request.
 ```
 
 ## Security model
 
-- Read-only registry artifacts are the source of truth.
-- Hosted MCP requests are schema validated and rate limited.
-- Submission tools return validation reports and URLs only.
-- No GitHub tokens, OAuth grants, API keys, PR creation, or issue creation are exposed through MCP.
-- No local project files, `.cursor`, `.claude`, or MCP client config files are written by the server.
-- Accepted submissions remain maintainer reviewed before content is imported.
+- The directory's published registry is the source of truth; the server only reads it.
+- Requests are schema validated and rate limited.
+- Submission tools return a validation report and a pull request draft. A maintainer reviews every submission.
+- The server holds no GitHub tokens, OAuth grants or API keys, and creates no issues or pull requests.
+- It writes no local project files or client config.
 
 ## Troubleshooting
 
 ### The client cannot connect to the hosted endpoint
 
-Confirm the client supports Streamable HTTP MCP servers. If it only supports
-stdio, use `mcp-remote` with `https://heyclau.de/api/mcp`.
+Confirm the client supports remote (Streamable HTTP) MCP servers. If it only
+runs stdio servers, use the local bridge: `npx -y @heyclaude/mcp`.
 
 ### Search returns no results
 
-Try a broader query or pass only one filter at a time. Categories use HeyClaude
-slugs such as `agents`, `mcp`, `tools`, `skills`, `rules`, `commands`, `hooks`,
-`guides`, `collections`, and `statuslines`.
+Try a broader query or one filter at a time. Categories use HeyClaude slugs
+such as `agents`, `mcp`, `tools`, `skills`, `rules`, `commands`, `hooks`,
+`guides`, `collections` and `statuslines`. For a task rather than a keyword,
+use `recommend`.
 
 ### A submission draft is invalid
 
-Call `get_submission_schema` for the target category, then pass the required
-fields into `validate_submission_draft`. The MCP server will report missing
-fields, unsafe URLs, likely duplicates, and the next review step.
+Call `submission_guide` for the category, fill in the fields it lists, then
+call `submission_draft` again. It reports missing fields, unsafe URLs and likely
+duplicates.
 
 ### I need to publish content automatically
 
-That is intentionally outside the MCP v1 boundary. Use the generated submit URL
-or PR draft, then let the maintainer-reviewed import workflow handle accepted
-submissions.
+That is intentionally not offered. `submission_draft` prepares a pull request
+draft; a maintainer reviews it before anything is listed.
