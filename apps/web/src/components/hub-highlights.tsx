@@ -41,13 +41,15 @@ const HIGHLIGHT_ICON: Record<HighlightKind, LucideIcon> = {
 export function HubHighlights({
   highlights,
   caption,
+  className,
 }: {
   highlights: Highlight[];
   caption?: string;
+  className?: string;
 }) {
   if (highlights.length < 2) return null;
   return (
-    <section className="mt-10">
+    <section className={cn("mt-10", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="h-display-2 text-ink">Highlights from this set</h2>
       </div>

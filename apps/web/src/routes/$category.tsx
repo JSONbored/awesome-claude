@@ -149,18 +149,11 @@ function CategoryHub() {
   const sourcedPct = stats.find((s) => s.key === "sourced")?.pct;
   const safetyPct = stats.find((s) => s.key === "safety")?.pct;
 
-  // The highlight cards sit right above the grid; repeating them there spends the
-  // first screen of a phone on the same entries. The ranking table keeps them.
-  const highlighted = new Set(
-    highlights.map((item) => `${item.entry.category}/${item.entry.slug}`),
-  );
-  const topCards = top.filter((e) => !highlighted.has(`${e.category}/${e.slug}`));
-
   // A current sponsor's own listings in this category sit first in the grid,
   // labeled. The ranked cards after them keep their order.
   const pinned = useSponsoredEntries(id, top);
   const pinnedKeys = new Set(pinned.map(({ entry }) => `${entry.category}/${entry.slug}`));
-  const rankedCards = topCards.filter((e) => !pinnedKeys.has(`${e.category}/${e.slug}`));
+  const rankedCards = top.filter((e) => !pinnedKeys.has(`${e.category}/${e.slug}`));
 
   return (
     <PageContainer>
@@ -248,116 +241,124 @@ function CategoryHub() {
         <SponsorRail className="hidden xl:block" />
       </div>
 
-      {sourcedPct !== undefined && (
-        <p className="mt-6 max-w-3xl text-pretty text-sm text-ink-muted">
-          Of {total} Claude{" "}
-          {label
-            .split(" ")
-            .map((word) => (word === word.toUpperCase() ? word : word.toLowerCase()))
-            .join(" ")}{" "}
-          in the directory,{" "}
-          <strong className="font-medium text-ink">{sourcedPct}% are source-backed</strong>
-          {safetyPct !== undefined ? <>, {safetyPct}% disclose safety notes</> : null}, and{" "}
-          <strong className="font-medium text-ink">{installableCount}</strong> ship a one-line
-          install command.
-        </p>
-      )}
+      {/*
+        On a phone the ranked list comes first: the compare links, then the listings, then the
+        highlights and the summary sentence. From sm up this wrapper is a plain block and the
+        parts keep their source order.
+      */}
+      <div className="max-sm:flex max-sm:flex-col">
+        {sourcedPct !== undefined && (
+          <p className="mt-6 max-w-3xl text-pretty text-sm text-ink-muted max-sm:order-5 max-sm:mt-8">
+            Of {total} Claude{" "}
+            {label
+              .split(" ")
+              .map((word) => (word === word.toUpperCase() ? word : word.toLowerCase()))
+              .join(" ")}{" "}
+            in the directory,{" "}
+            <strong className="font-medium text-ink">{sourcedPct}% are source-backed</strong>
+            {safetyPct !== undefined ? <>, {safetyPct}% disclose safety notes</> : null}, and{" "}
+            <strong className="font-medium text-ink">{installableCount}</strong> ship a one-line
+            install command.
+          </p>
+        )}
 
-      {id === "guides" && (
-        <nav aria-label="Start with a task" className="mt-6">
-          <h2 className="eyebrow mb-3">Start with a task</h2>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["choose-claude-extension-surface", "Choose a Claude extension type"],
-              ["claude-mcp-server-setup-guide", "Connect an MCP server"],
-              ["mcp-server-auth-least-privilege", "Limit a server’s permissions"],
-            ].map(([slug, title]) => (
+        {id === "guides" && (
+          <nav aria-label="Start with a task" className="mt-6 max-sm:order-1">
+            <h2 className="eyebrow mb-3">Start with a task</h2>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["choose-claude-extension-surface", "Choose a Claude extension type"],
+                ["claude-mcp-server-setup-guide", "Connect an MCP server"],
+                ["mcp-server-auth-least-privilege", "Limit a server’s permissions"],
+              ].map(([slug, title]) => (
+                <Link
+                  key={slug}
+                  to="/entry/$category/$slug"
+                  params={{ category: "guides", slug }}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-medium hover:border-border-strong"
+                >
+                  {title}
+                  <ArrowRight className="size-4 shrink-0" aria-hidden />
+                </Link>
+              ))}
               <Link
-                key={slug}
-                to="/entry/$category/$slug"
-                params={{ category: "guides", slug }}
+                to="/compare"
                 className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-medium hover:border-border-strong"
               >
-                {title}
+                Compare tools by task
                 <ArrowRight className="size-4 shrink-0" aria-hidden />
               </Link>
-            ))}
-            <Link
-              to="/compare"
-              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-medium hover:border-border-strong"
-            >
-              Compare tools by task
-              <ArrowRight className="size-4 shrink-0" aria-hidden />
-            </Link>
-          </div>
-        </nav>
-      )}
+            </div>
+          </nav>
+        )}
 
-      {id === "mcp" && <ComparisonLinks category="mcp" />}
-      {id === "mcp" && (
-        <McpConnectLink
-          className="mt-6"
-          lead="Search and compare these servers from inside Claude, Cursor or VS Code."
+        {id === "mcp" && <ComparisonLinks category="mcp" className="max-sm:order-1" />}
+        {id === "mcp" && (
+          <McpConnectLink
+            className="mt-6 max-sm:order-6"
+            lead="Search and compare these servers from inside Claude, Cursor or VS Code."
+          />
+        )}
+
+        <SponsorLine className="mt-8 border-y border-border py-4 max-sm:order-2 max-sm:mt-5 xl:hidden" />
+
+        <HubHighlights
+          className="max-sm:order-4"
+          highlights={highlights}
+          caption={`Standout Claude ${label}, picked from their own metadata — trust tier, provenance, documentation, and recency.`}
         />
-      )}
 
-      <SponsorLine className="mt-8 border-y border-border py-4 xl:hidden" />
-
-      <HubHighlights
-        highlights={highlights}
-        caption={`Standout Claude ${label}, picked from their own metadata — trust tier, provenance, documentation, and recency.`}
-      />
-
-      <section className="mt-12">
-        <h2 className="h-display-2 text-ink">Top {label}</h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {pinned.map(({ entry: e, campaign }) => (
-            <SponsoredListing key={`${e.category}/${e.slug}`} campaign={campaign}>
+        <section className="mt-12 max-sm:order-3 max-sm:mt-8">
+          <h2 className="h-display-2 text-ink">Top {label}</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {pinned.map(({ entry: e, campaign }) => (
+              <SponsoredListing key={`${e.category}/${e.slug}`} campaign={campaign}>
+                <ResourceCard
+                  entry={e}
+                  variant="grid"
+                  sponsored
+                  attribution={attribution?.[`${e.category}/${e.slug}`]}
+                  analyticsSurface="category-hub"
+                  showCategory={false}
+                />
+              </SponsoredListing>
+            ))}
+            {rankedCards.map((e) => (
               <ResourceCard
+                key={`${e.category}/${e.slug}`}
                 entry={e}
                 variant="grid"
-                sponsored
                 attribution={attribution?.[`${e.category}/${e.slug}`]}
                 analyticsSurface="category-hub"
                 showCategory={false}
               />
-            </SponsoredListing>
-          ))}
-          {rankedCards.map((e) => (
-            <ResourceCard
-              key={`${e.category}/${e.slug}`}
-              entry={e}
-              variant="grid"
-              attribution={attribution?.[`${e.category}/${e.slug}`]}
-              analyticsSurface="category-hub"
-              showCategory={false}
-            />
-          ))}
-        </div>
-        {total > top.length && (
-          <div className="mt-5 text-right">
-            {(() => {
-              const destination = categoryHubSeeAllDestination(id);
-              if (!destination) return null;
-              return (
-                <Link
-                  to={destination.to}
-                  search={destination.search}
-                  onClick={() =>
-                    trackEvent(
-                      categoryHubSeeAllAnalyticsEvent(),
-                      categoryHubSeeAllAnalyticsData(id, total),
-                    )
-                  }
-                  className="story-link text-sm font-medium text-ink"
-                >
-                  See all {total} {label} →
-                </Link>
-              );
-            })()}
+            ))}
           </div>
-        )}
-      </section>
+          {total > top.length && (
+            <div className="mt-5 text-right">
+              {(() => {
+                const destination = categoryHubSeeAllDestination(id);
+                if (!destination) return null;
+                return (
+                  <Link
+                    to={destination.to}
+                    search={destination.search}
+                    onClick={() =>
+                      trackEvent(
+                        categoryHubSeeAllAnalyticsEvent(),
+                        categoryHubSeeAllAnalyticsData(id, total),
+                      )
+                    }
+                    className="story-link text-sm font-medium text-ink"
+                  >
+                    See all {total} {label} →
+                  </Link>
+                );
+              })()}
+            </div>
+          )}
+        </section>
+      </div>
 
       {id === "mcp" && (
         <aside
