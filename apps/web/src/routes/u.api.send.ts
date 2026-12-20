@@ -43,6 +43,18 @@ export function upstreamFailureReason(error: unknown): {
   return { kind, name, message };
 }
 
+const ADDRESS_PATTERN = /^[0-9a-fA-F:.]{3,45}$/;
+
+/** The visitor's address as Cloudflare reported it, or null when it is not a plain IP. */
+export function visitorAddress(request: Request): string | null {
+  const candidate = (
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0] ||
+    ""
+  ).trim();
+  return ADDRESS_PATTERN.test(candidate) ? candidate : null;
+}
+
 function getRequestId(request: Request) {
   return (
     request.headers.get("cf-ray") || request.headers.get("x-request-id") || crypto.randomUUID()
@@ -104,9 +116,16 @@ export async function POST(request: Request): Promise<Response> {
     // umami drops requests without a User-Agent.
     "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (compatible; HeyClaude)",
   });
-  const clientIp =
-    request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for");
-  if (clientIp) headers.set("x-forwarded-for", clientIp);
+  const clientIp = visitorAddress(request);
+  if (clientIp) {
+    headers.set("x-forwarded-for", clientIp);
+    // The analytics host sits behind its platform's own proxy, which reports
+    // this Worker's egress address as the caller. Umami reads
+    // `cf-connecting-ip` before that, so name the visitor there; without it
+    // every visit is located at the Cloudflare data centre that relayed it and
+    // visitors sharing a browser version are merged into one.
+    headers.set("cf-connecting-ip", clientIp);
+  }
 
   // Umami uses this signed cache token to associate subsequent events with the
   // visit returned by the first request. Forward only a bounded token shape.

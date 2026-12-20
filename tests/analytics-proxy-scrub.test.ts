@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
-import { POST } from "@/routes/u.api.send";
+import { POST, visitorAddress } from "@/routes/u.api.send";
 
 import {
   joinAnalyticsUpstreamUrl,
@@ -117,5 +117,49 @@ describe("Umami collector proxy", () => {
     expect(new Headers(options.headers).get("x-umami-cache")).toBe(
       "existing.session.token",
     );
+  });
+
+  it("names the visitor's address for the analytics host", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({}));
+    vi.stubGlobal("fetch", fetchMock);
+    const request = new Request("https://heyclau.de/u/api/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://heyclau.de",
+        "cf-connecting-ip": "203.0.113.7",
+      },
+      body: JSON.stringify({ type: "event", payload: { url: "/mcp" } }),
+    });
+    await runWithCloudflareRuntime(
+      request,
+      {
+        UMAMI_UPSTREAM_URL: "https://collector.example",
+        UMAMI_ALLOWED_UPSTREAM_ORIGINS: "https://collector.example",
+      },
+      null,
+      () => POST(request),
+    );
+    const sent = new Headers(
+      (fetchMock.mock.calls[0]?.[1] as RequestInit).headers,
+    );
+    expect(sent.get("cf-connecting-ip")).toBe("203.0.113.7");
+    expect(sent.get("x-forwarded-for")).toBe("203.0.113.7");
+  });
+
+  it("takes the first forwarded address and refuses values that are not an IP", () => {
+    const withHeaders = (headers: Record<string, string>) =>
+      new Request("https://heyclau.de/u/api/send", { method: "POST", headers });
+    expect(
+      visitorAddress(
+        withHeaders({ "x-forwarded-for": "2001:db8::1, 10.0.0.1" }),
+      ),
+    ).toBe("2001:db8::1");
+    expect(
+      visitorAddress(
+        withHeaders({ "cf-connecting-ip": "unknown, 203.0.113.7" }),
+      ),
+    ).toBe(null);
+    expect(visitorAddress(withHeaders({}))).toBe(null);
   });
 });
