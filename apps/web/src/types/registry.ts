@@ -409,7 +409,8 @@ export interface CommercialTool {
 
 /* -------- Integrations -------- */
 
-export type IntegrationKind = "extension" | "mcp-server" | "feed" | "adapter" | "api" | "package";
+export type IntegrationKind =
+  "web" | "extension" | "mcp-server" | "feed" | "adapter" | "api" | "automation" | "package";
 export type IntegrationStatus = "live" | "beta" | "read-only";
 
 export interface Integration {
@@ -418,6 +419,8 @@ export interface Integration {
   tagline: string;
   kind: IntegrationKind;
   tier:
+    | "Website"
+    | "Automation"
     | "Official extension"
     | "First-party server"
     | "Public feed"
@@ -426,6 +429,7 @@ export interface Integration {
     | "npm package";
   status: IntegrationStatus;
   mark:
+    | "heyclaude"
     | "raycast"
     | "mcp"
     | "npm"

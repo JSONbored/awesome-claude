@@ -169,11 +169,24 @@ export function IntegrationMarkTile({
   className,
   brand = false,
 }: {
-  name: MarkId;
+  /** A brand mark, or "heyclaude" for the site's own icon. */
+  name: MarkId | "heyclaude";
   size?: number;
   className?: string;
   brand?: boolean;
 }) {
+  if (name === "heyclaude") {
+    return (
+      <img
+        src="/icon.svg"
+        alt="HeyClaude"
+        width={size}
+        height={size}
+        className={cn("shrink-0 rounded-xl", className)}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   return (
     <div
       className={cn(

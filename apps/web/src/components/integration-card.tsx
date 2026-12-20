@@ -5,6 +5,7 @@ import { IntegrationMarkTile } from "./integration-marks";
 import { LiveVersionBadge } from "./live-version-badge";
 import { CopyButton } from "./copy-button";
 import { cn } from "@/lib/utils";
+import { integrationStatusLabel } from "@/lib/integration-labels-lib";
 import {
   integrationCardCopyAnalyticsData,
   integrationCardCopyAnalyticsEvent,
@@ -15,6 +16,34 @@ const STATUS_STYLES: Record<Integration["status"], string> = {
   beta: "text-trust-review",
   "read-only": "text-ink-muted",
 };
+
+/**
+ * A status as a colored dot. "Live" is the normal state, so it shows the dot
+ * alone and names it for screen readers and on hover; any other status keeps
+ * its word beside the dot.
+ */
+export function IntegrationStatusDot({
+  status,
+  className,
+}: {
+  status: Integration["status"];
+  className?: string;
+}) {
+  const label = integrationStatusLabel(status);
+  return (
+    <span
+      title={label}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium",
+        STATUS_STYLES[status],
+        className,
+      )}
+    >
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
+      <span className={status === "live" ? "sr-only" : undefined}>{label}</span>
+    </span>
+  );
+}
 
 const SURFACE_ICON = {
   web: Globe2,
@@ -64,18 +93,10 @@ export function IntegrationCard({
             </div>
           </div>
         </div>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 text-[11px] font-medium uppercase tracking-wider",
-            STATUS_STYLES[integration.status],
-          )}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-current" />
-          {integration.status}
-        </span>
+        <IntegrationStatusDot status={integration.status} className="mt-1.5" />
       </div>
       <p className="text-sm text-ink-muted">{integration.tagline}</p>
-      {surface && (
+      {surface && !compact && (
         <div
           className="flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5"
           onClick={(e) => e.preventDefault()}
