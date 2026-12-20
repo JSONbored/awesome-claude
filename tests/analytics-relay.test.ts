@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -89,7 +90,7 @@ describe("analytics delivery", () => {
         expect(headers.get("x-umami-cache")).toBe("signed.session");
       } else {
         expect(url).toBe(origin + "/api/collect");
-        expect(headers.get("authorization")).toBe("Bearer " + token);
+        expect(headers.get("authorization")).toMatch(/^HMAC-SHA256 /);
         expect(headers.has("x-umami-cache")).toBe(false);
         expect(headers.get("x-analytics-ip")).toBe("192.0.2.111");
       }
@@ -187,6 +188,37 @@ describe("analytics delivery", () => {
     expect(await response.json()).toEqual({ cache: "ok" });
     expect(rows()).toHaveLength(1);
     expect(fetcher.mock.calls[1][0]).toBe(legacy + "/api/send");
+  });
+
+  it("binds the body and forwarded metadata to a fresh signature for each attempt", async () => {
+    const fetcher = send();
+    vi.stubGlobal("fetch", fetcher);
+    await runtime("primary", POST);
+    await runtime("primary", POST);
+    const signatures = new Set<string>();
+    for (const [, init] of fetcher.mock.calls) {
+      const headers = new Headers(init.headers);
+      const auth = headers.get("authorization")!;
+      expect(auth).not.toContain(token);
+      const [stamp, nonce, mac] = auth.replace(/^HMAC-SHA256 /, "").split(".");
+      expect(Math.abs(Date.now() / 1000 - Number(stamp))).toBeLessThan(10);
+      const signed = [
+        "v1",
+        "POST",
+        "/api/collect",
+        stamp,
+        nonce,
+        "a test browser",
+        "192.0.2.111",
+        "signed.session",
+        init.body,
+      ].join("\n");
+      expect(mac).toBe(
+        createHmac("sha256", token).update(signed).digest("hex"),
+      );
+      signatures.add(nonce);
+    }
+    expect(signatures.size).toBe(2);
   });
 
   it("accepts a primary session and leaves the queue empty", async () => {
