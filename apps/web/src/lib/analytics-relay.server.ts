@@ -64,15 +64,42 @@ async function buffer(target: Destination, event: Delivery) {
   return result.meta?.changes === 1;
 }
 
+async function signDelivery(token: string, headers: Headers, body: string) {
+  const stamp = Math.floor(Date.now() / 1000).toString();
+  const nonce = crypto.randomUUID();
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(token),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const input = [
+    "v1",
+    "POST",
+    "/api/collect",
+    stamp,
+    nonce,
+    headers.get("user-agent") ?? "",
+    headers.get("x-analytics-ip") ?? "",
+    headers.get("x-umami-cache") ?? "",
+    body,
+  ].join("\n");
+  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(input));
+  const hex = Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, "0")).join("");
+  headers.set("authorization", `HMAC-SHA256 ${stamp}.${nonce}.${hex}`);
+}
+
 async function deliver(target: Destination, event: Delivery, cache?: string | null) {
   const headers = new Headers({
     "content-type": "application/json",
-    authorization: `Bearer ${target.token}`,
     "user-agent": event.agent,
   });
   if (event.ip) headers.set("x-analytics-ip", event.ip);
   if (cache) headers.set("x-umami-cache", cache);
   try {
+    await signDelivery(target.token, headers, event.body);
     const response = await fetch(`${target.origin}/api/collect`, {
       method: "POST",
       headers,
