@@ -18,11 +18,11 @@ export const INTEGRATIONS: Integration[] = [
   {
     slug: "web",
     name: "Web directory",
-    tagline: "Browse, compare, and claim entries on heyclau.de",
-    kind: "extension",
-    tier: "Official extension",
+    tagline: "Browse, search and compare every entry on heyclau.de",
+    kind: "web",
+    tier: "Website",
     status: "live",
-    mark: "anthropic",
+    mark: "heyclaude",
     bullets: [
       "Faceted search across every category",
       "Side-by-side comparison and watch lists",
@@ -73,7 +73,7 @@ export const INTEGRATIONS: Integration[] = [
     kind: "mcp-server",
     tier: "First-party server",
     status: "live",
-    mark: "mcp",
+    mark: "heyclaude",
     // Our own published package — the live badge must reflect @heyclaude/mcp's
     // real version + weekly downloads, NOT the upstream MCP SDK's (which has ~39M/wk).
     npmPackage: "@heyclaude/mcp",
@@ -192,14 +192,14 @@ export const INTEGRATIONS: Integration[] = [
     slug: "github-actions",
     name: "Submission pipeline",
     tagline: "GitHub Actions for submission validation and integrity scans",
-    kind: "package",
-    tier: "Public feed",
+    kind: "automation",
+    tier: "Automation",
     status: "live",
     mark: "github",
     bullets: [
       "Submission preflight and maintainer review",
       "Package artifact security scan",
-      "Auto-refreshed GitHub stats and README",
+      "Generated README and registry artifacts",
     ],
     primaryAction: {
       label: "View workflows",

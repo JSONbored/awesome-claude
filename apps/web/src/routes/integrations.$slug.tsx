@@ -7,7 +7,7 @@ import {
   PUBLIC_MCP_URL,
 } from "@/data/integrations";
 import { IntegrationMarkTile } from "@/components/integration-marks";
-import { IntegrationCard } from "@/components/integration-card";
+import { IntegrationCard, IntegrationStatusDot } from "@/components/integration-card";
 import { LiveVersionBadge } from "@/components/live-version-badge";
 import { CopyButton } from "@/components/copy-button";
 import {
@@ -15,6 +15,7 @@ import {
   MCP_TOOL_FAMILIES,
   vscodeMcpInstallLink,
 } from "@/lib/mcp-connect-lib";
+import { integrationDateLabel, integrationKindLabel } from "@/lib/integration-labels-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
@@ -101,22 +102,27 @@ function IntegrationDetail() {
           );
         })()}
         <span className="mx-1.5">/</span>
-        <span className="text-ink">{integration.slug}</span>
+        <span className="text-ink">{integration.name}</span>
       </nav>
 
-      <header className="mt-6 flex flex-wrap items-start gap-6 border-b border-border pb-8">
-        <IntegrationMarkTile name={integration.mark} size={80} />
-        <div className="flex-1">
-          <div className="eyebrow">{integration.tier}</div>
-          <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight text-ink">
+      <header className="mt-6 flex items-start gap-5 border-b border-border pb-8">
+        <IntegrationMarkTile name={integration.mark} size={72} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <IntegrationStatusDot status={integration.status} />
+            <span className="eyebrow">{integration.tier}</span>
+            <span className="rounded-md border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              {integrationKindLabel(integration.kind)}
+            </span>
+          </div>
+          <h1 className="mt-1 break-words font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             {integration.name}
           </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">{integration.tagline}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <a
               href={integration.primaryAction.href}
-              target="_blank"
-              rel="noreferrer"
+              {...newTabProps(integration.primaryAction.href)}
               onClick={() =>
                 trackEvent(
                   integrationsDetailActionAnalyticsEvent(),
@@ -135,8 +141,7 @@ function IntegrationDetail() {
             {integration.secondaryAction && (
               <a
                 href={integration.secondaryAction.href}
-                target="_blank"
-                rel="noreferrer"
+                {...newTabProps(integration.secondaryAction.href)}
                 onClick={() =>
                   trackEvent(
                     integrationsDetailActionAnalyticsEvent(),
@@ -153,24 +158,26 @@ function IntegrationDetail() {
                 {integration.secondaryAction.label}
               </a>
             )}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          {integration.npmPackage ? (
-            <div className="col-span-2">
+            {integration.npmPackage ? (
               <LiveVersionBadge
                 pkg={integration.npmPackage}
                 fallbackVersion={integration.version}
                 fallbackUpdatedAt={integration.updatedAt}
                 asLink
                 analyticsSurface="integrations-detail"
+                className="ml-1"
               />
-            </div>
-          ) : null}
-          <Meta label="Status" value={integration.status} />
-          <Meta label="Version" value={integration.version ?? "—"} />
-          <Meta label="Updated" value={integration.updatedAt ?? "—"} />
-          <Meta label="Kind" value={integration.kind} />
+            ) : (
+              <span className="ml-1 text-xs text-ink-muted">
+                {[
+                  integration.version,
+                  integration.updatedAt && `Updated ${integrationDateLabel(integration.updatedAt)}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -178,16 +185,18 @@ function IntegrationDetail() {
         <div className="min-w-0 space-y-6">
           {integration.slug === "mcp-server" && <McpConnect />}
           {integration.slug === "mcp-server" && <McpTools />}
-          <Block title="What it gives you">
-            <ul className="space-y-2 text-sm text-ink-muted">
-              {integration.bullets.map((b: string) => (
-                <li key={b} className="flex gap-2">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </Block>
+          {integration.slug !== "mcp-server" && (
+            <Block title="What it gives you">
+              <ul className="space-y-2 text-sm text-ink-muted">
+                {integration.bullets.map((b: string) => (
+                  <li key={b} className="flex gap-2">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink" />
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          )}
 
           {integration.install && integration.install.length > 0 && (
             <Block title={integration.slug === "mcp-server" ? "Set up by hand" : "Install"}>
@@ -219,19 +228,13 @@ function IntegrationDetail() {
               </div>
             </Block>
           )}
-
-          {integration.trustPosture && (
-            <Block title="Trust posture">
-              <p className="text-sm text-ink-muted">{integration.trustPosture}</p>
-            </Block>
-          )}
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-border bg-surface p-4 text-xs text-ink-muted">
-            <div className="eyebrow mb-2">All integrations are read-only by default</div>
-            HeyClaude integrations consume the registry. Writes (submissions, claims, paid
-            placements) route through reviewed flows on the site, never through extensions.
+          <div className="rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-ink-muted">
+            <div className="eyebrow mb-2">Trust</div>
+            {integration.trustPosture ??
+              "This integration only reads the registry. Submissions and listing changes go through reviewed flows on the site."}
           </div>
           <div>
             <div className="eyebrow mb-2">Related</div>
@@ -263,6 +266,11 @@ function IntegrationDetail() {
   );
 }
 
+/** Only links that leave the site open in a new tab. */
+function newTabProps(href: string) {
+  return href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" };
+}
+
 const CONNECT_BUTTON =
   "inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 font-medium text-ink hover:bg-surface-2";
 
@@ -272,8 +280,8 @@ function McpConnect() {
       <div className="space-y-3 text-sm leading-relaxed text-ink-muted">
         <p>
           HeyClaude runs as a remote server at{" "}
-          <code className="break-all text-ink">{PUBLIC_MCP_URL}</code>. It is read-only and needs no
-          HeyClaude account or API key.
+          <code className="break-all text-ink">{PUBLIC_MCP_URL}</code>. It needs no HeyClaude
+          account or API key.
         </p>
         <div className="flex flex-wrap gap-2">
           <a
@@ -334,16 +342,11 @@ function McpTools() {
           </div>
         ))}
       </div>
+      <p className="mt-5 border-t border-border pt-4 text-sm text-ink-muted">
+        The server also carries prompts and resources for planning a workflow. The npm package is a
+        local bridge for clients that cannot reach a remote server.
+      </p>
     </Block>
-  );
-}
-
-function Meta({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface px-2.5 py-1.5">
-      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">{label}</div>
-      <div className="font-mono text-xs text-ink">{value}</div>
-    </div>
   );
 }
 
