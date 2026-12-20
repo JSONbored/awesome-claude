@@ -1,4 +1,4 @@
--- Uptime of the public services, written by the status probe (.github/workflows/status-probe.yml).
+-- Uptime of the public services, written by the status probe (src/lib/status-probe.server.ts).
 -- One row per day and service with check and failure counts, and one row per outage.
 CREATE TABLE IF NOT EXISTS status_checks_daily (
   day TEXT NOT NULL,

@@ -111,7 +111,7 @@ function StatusPage() {
       <PageHeader
         eyebrow="Status"
         title="HeyClaude status"
-        description={`Each service is checked about every ${STATUS_PROBE_INTERVAL_MINUTES} minutes from outside our hosting provider. Times are UTC.`}
+        description={`Each service is checked about every ${STATUS_PROBE_INTERVAL_MINUTES} minutes. Times are UTC.`}
       />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-5">

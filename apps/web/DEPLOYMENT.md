@@ -38,7 +38,8 @@ Static asset requests are free and never invoke the Worker. So:
   (`.github/workflows/scheduled-*.yml`): source-repo signals, the IndexNow push
   and the Weekly Brief draft. They reach D1 over its REST API, which needs the
   repository's `CLOUDFLARE_API_TOKEN` to carry Account › D1 › Edit. The Worker's
-  two crons only send the brief preview and approved issues.
+  crons only send the brief preview and approved issues, and every ten minutes
+  check the public services for `/status` (`plugins/status-probe-scheduled.ts`).
 
 To measure a route's CPU, run the built Worker locally
 (`pnpm exec wrangler dev --config dist/server/wrangler.json --local`) and take a

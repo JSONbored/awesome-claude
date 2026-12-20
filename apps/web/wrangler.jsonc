@@ -35,7 +35,8 @@
     // Sundays 16:00 UTC: send the approved Weekly Brief at its scheduled slot.
     // Source-repo signals, the IndexNow push and the Friday draft read the whole registry, more than a Workers Free
     // invocation's 10 ms of CPU: they run in GitHub Actions (.github/workflows/scheduled-jobs.yml).
-    "crons": ["17 */6 * * *", "0 16 * * SUN"]
+    // Every 10 minutes: check the public services for /status (plugins/status-probe-scheduled.ts).
+    "crons": ["17 */6 * * *", "0 16 * * SUN", "*/10 * * * *"]
   },
   "assets": {
     "directory": "dist/client",

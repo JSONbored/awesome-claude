@@ -125,7 +125,11 @@ const nitroOptions = {
   preset: "cloudflare-module",
   output: { dir: "dist", serverDir: "dist/server", publicDir: "dist/client" },
   cloudflare: { nodeCompat: true, deployConfig: true },
-  plugins: ["./plugins/warm-ssr.ts", "./plugins/newsletter-digest-scheduled.ts"],
+  plugins: [
+    "./plugins/warm-ssr.ts",
+    "./plugins/newsletter-digest-scheduled.ts",
+    "./plugins/status-probe-scheduled.ts",
+  ],
 } as unknown as true;
 
 const tanstackStartOptions = {
