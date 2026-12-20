@@ -163,11 +163,11 @@ async function validateMcpRequest(request: Request) {
 }
 
 async function handleMcpRequest(request: Request) {
+  const startedAt = new Date();
+  const start = performance.now();
   const validationResult = await validateMcpRequest(request);
   if (validationResult instanceof Response) return validationResult;
   const { request: checkedRequest, body } = validationResult;
-  const startedAt = new Date();
-  const start = performance.now();
   const replies: McpReplies = new Map();
   function report(status: number) {
     const durationMs = performance.now() - start;

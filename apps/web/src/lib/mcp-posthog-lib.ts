@@ -201,9 +201,11 @@ export function mcpAnalyticsEvents(
     const properties: Properties = {
       ...clientProperties(params, method === "initialize"),
       $mcp_request_method: method,
-      $mcp_duration_ms: Math.max(0, Math.round(answer?.durationMs ?? outcome.durationMs)),
       $mcp_is_error: !!failure,
     };
+    // The Workers clock advances only on I/O. A zero is unmeasured and would skew percentiles.
+    const elapsed = Math.round(answer?.durationMs ?? outcome.durationMs);
+    if (elapsed > 0 && Number.isFinite(elapsed)) properties.$mcp_duration_ms = elapsed;
     if (method === "tools/call") {
       const tool = toolProperties(params, result, !!failure);
       if (!tool) continue;

@@ -245,6 +245,17 @@ describe("mcpAnalyticsEvents", () => {
     ).toBe(false);
   });
 
+  it("keeps the call without reporting zero latency when the Worker clock stands still", () => {
+    const reply = outcome();
+    reply.replies.get(1)!.durationMs = 0;
+    const [event] = mcpAnalyticsEvents(
+      one("tools/call", { name: "about" }),
+      reply,
+    );
+    expect(event.event).toBe("$mcp_tool_call");
+    expect(event.properties).not.toHaveProperty("$mcp_duration_ms");
+  });
+
   it("matches out-of-order replies by typed ID and bounds the event count", () => {
     const call = rpc("tools/call", { name: "entry" });
     const events = mcpAnalyticsEvents(
