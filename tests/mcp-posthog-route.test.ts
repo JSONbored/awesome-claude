@@ -84,6 +84,38 @@ describe("PostHog MCP analytics on the hosted route", () => {
     expect(text).not.toContain("claude-code/2.1");
   });
 
+  it("does not report a call to a tool the server does not have", async () => {
+    const { posted } = await capture(
+      mcpRequest({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "jane.doe.gmail.com", arguments: {} },
+      }),
+      { POSTHOG_PROJECT_TOKEN: "phc_test" },
+    );
+    expect(posted).toEqual([]);
+  });
+
+  it("answers as usual when the Worker has no waitUntil", async () => {
+    const request = mcpRequest({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/list",
+      params: {},
+    });
+    const response = await runWithCloudflareRuntime(
+      request,
+      { POSTHOG_PROJECT_TOKEN: "phc_test" },
+      {},
+      () => POST(request),
+    );
+    expect(response.status).toBe(200);
+    expect(
+      JSON.parse(await response.text()).result.tools.length,
+    ).toBeGreaterThan(0);
+  });
+
   it("reports a refused request", async () => {
     const { response, posted } = await capture(
       mcpRequest(

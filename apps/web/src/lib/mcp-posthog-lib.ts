@@ -2,8 +2,8 @@
  * PostHog MCP analytics for the hosted MCP endpoint, sent by hand in PostHog's `$mcp_*` event format
  * (https://posthog.com/docs/mcp-analytics/installation/other-languages). Off until POSTHOG_PROJECT_TOKEN is set.
  *
- * What an event carries: the method or tool name, how long the request took, whether it failed, the client family
- * (from a fixed list), the protocol version and a visitor ID. It never carries tool arguments, search text, the entry
+ * What an event carries: the method or the name of one of our tools, how long the request took, whether it failed,
+ * the client family (from a fixed list), the protocol version and a visitor ID. It never carries tool arguments, search text, the entry
  * asked for, a response, an IP address or a raw User-Agent. No person profile is created.
  *
  * The visitor ID is a keyed hash of the day, the caller's address and the client family, so it changes every day and
@@ -16,7 +16,8 @@ export const MCP_ANALYTICS_SERVER_NAME = "heyclaude";
 /** Most events sent for one request: a JSON-RPC batch beyond it is cut. */
 export const MCP_ANALYTICS_EVENT_LIMIT = 10;
 
-const TOOL_NAME = /^[a-z][a-z0-9_.-]{0,47}$/;
+/** A JSON-RPC error answer is small; a larger body is a result and is not parsed. */
+const PROTOCOL_ERROR_MAX_CHARS = 4_000;
 const PROTOCOL_VERSION = /^\d{4}-\d{2}-\d{2}$/;
 const REJECT_CODE = /^[a-z_]{1,40}$/;
 
@@ -52,16 +53,31 @@ function errorType(outcome: McpAnalyticsOutcome, single: boolean): string {
   if (outcome.status !== 200) return `http_${outcome.status}`;
   // In a batch the response does not say which call failed, so no call in it is marked.
   if (!single || !outcome.responseText) return "";
-  // Quotes inside a tool's text are escaped in the JSON, so these only match the response's own fields.
+  // Quotes inside a tool's text are escaped in the JSON, so this only matches the result's own field.
   if (/"isError":\s*true/.test(outcome.responseText)) return "tool_error";
-  if (/^\s*\{[^]{0,80}"error":\s*\{/.test(outcome.responseText)) return "protocol_error";
-  return "";
+  if (outcome.responseText.length > PROTOCOL_ERROR_MAX_CHARS) return "";
+  try {
+    const answer: unknown = JSON.parse(outcome.responseText);
+    const failed =
+      answer !== null &&
+      typeof answer === "object" &&
+      typeof (answer as { error?: unknown }).error === "object" &&
+      (answer as { error?: unknown }).error !== null;
+    return failed ? "protocol_error" : "";
+  } catch {
+    return "";
+  }
 }
 
-/** The events for one MCP request body and its outcome. Pure: no arguments or response content is copied. */
+/**
+ * The events for one MCP request body and its outcome. Pure: no arguments or response content is copied.
+ * `toolNames` are the tools the server has; a call to any other name is not reported, so a caller cannot write
+ * text of their own into an event.
+ */
 export function mcpAnalyticsEvents(
   body: string,
   outcome: McpAnalyticsOutcome,
+  toolNames: ReadonlySet<string>,
 ): McpAnalyticsEvent[] {
   const messages = parseMessages(body);
   const single = messages.length === 1;
@@ -75,8 +91,7 @@ export function mcpAnalyticsEvents(
     const properties: McpAnalyticsEvent["properties"] = {};
     if (event === "$mcp_tool_call") {
       const name = (params as { name?: unknown } | null | undefined)?.name;
-      // PostHog asks for calls to real tools only, and a name of any other shape could carry arbitrary text.
-      if (typeof name !== "string" || !TOOL_NAME.test(name)) continue;
+      if (typeof name !== "string" || !toolNames.has(name)) continue;
       const failure = errorType(outcome, single);
       properties.$mcp_tool_name = name;
       properties.$mcp_duration_ms = Math.max(0, Math.round(outcome.durationMs));

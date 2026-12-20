@@ -17,6 +17,7 @@ const rpc = (method: string, params?: unknown) => ({
 });
 const one = (method: string, params?: unknown) =>
   JSON.stringify(rpc(method, params));
+const TOOLS = new Set(["search", "entry"]);
 const ok = {
   status: 200,
   durationMs: 41.6,
@@ -33,16 +34,17 @@ describe("mcpAnalyticsEvents", () => {
   it("names the tool, its latency and its outcome, and nothing the caller sent", () => {
     const events = mcpAnalyticsEvents(
       one("tools/call", {
-        name: "registry.search",
+        name: "search",
         arguments: { query: "private words" },
       }),
       ok,
+      TOOLS,
     );
     expect(events).toEqual([
       {
         event: "$mcp_tool_call",
         properties: {
-          $mcp_tool_name: "registry.search",
+          $mcp_tool_name: "search",
           $mcp_duration_ms: 42,
           $mcp_is_error: false,
         },
@@ -52,9 +54,9 @@ describe("mcpAnalyticsEvents", () => {
   });
 
   it("marks a tool error, a protocol error and a failed response", () => {
-    const call = one("tools/call", { name: "entry.get" });
+    const call = one("tools/call", { name: "entry" });
     const type = (outcome: Parameters<typeof mcpAnalyticsEvents>[1]) =>
-      mcpAnalyticsEvents(call, outcome)[0].properties;
+      mcpAnalyticsEvents(call, outcome, TOOLS)[0].properties;
     expect(
       type({ ...ok, responseText: '{"result":{"content":[],"isError":true}}' }),
     ).toMatchObject({ $mcp_is_error: true, $mcp_error_type: "tool_error" });
@@ -68,6 +70,27 @@ describe("mcpAnalyticsEvents", () => {
       $mcp_is_error: true,
       $mcp_error_type: "http_500",
     });
+    // An early "error" key inside a result is not a protocol error, and a large body is not parsed.
+    expect(
+      type({
+        ...ok,
+        responseText: '{"result":{"structuredContent":{"error":{"x":1}}}}',
+      }).$mcp_is_error,
+    ).toBe(false);
+    expect(
+      type({
+        ...ok,
+        responseText: `{"error":{"code":1},"pad":"${"x".repeat(5000)}"}`,
+      }).$mcp_is_error,
+    ).toBe(false);
+    // A name shaped like a tool's that is not one of ours could carry a caller's own text.
+    expect(
+      mcpAnalyticsEvents(
+        one("tools/call", { name: "jane.doe.gmail.com" }),
+        ok,
+        TOOLS,
+      ),
+    ).toEqual([]);
     // Text a tool returns is escaped inside the JSON, so it cannot look like the response's own error flag.
     const quoted = JSON.stringify({
       result: { content: [{ text: '"isError":true' }] },
@@ -76,34 +99,42 @@ describe("mcpAnalyticsEvents", () => {
   });
 
   it("counts the handshake and tool listings, and skips other methods and odd tool names", () => {
-    expect(mcpAnalyticsEvents(one("initialize"), ok)).toEqual([
+    expect(mcpAnalyticsEvents(one("initialize"), ok, TOOLS)).toEqual([
       { event: "$mcp_initialize", properties: {} },
     ]);
-    expect(mcpAnalyticsEvents(one("tools/list"), ok)[0].event).toBe(
+    expect(mcpAnalyticsEvents(one("tools/list"), ok, TOOLS)[0].event).toBe(
       "$mcp_tools_list",
     );
-    expect(mcpAnalyticsEvents(one("ping"), ok)).toEqual([]);
-    expect(mcpAnalyticsEvents(one("resources/read", { uri: "x" }), ok)).toEqual(
-      [],
-    );
+    expect(mcpAnalyticsEvents(one("ping"), ok, TOOLS)).toEqual([]);
     expect(
-      mcpAnalyticsEvents(one("tools/call", { name: "Not A Tool <b>" }), ok),
+      mcpAnalyticsEvents(one("resources/read", { uri: "x" }), ok, TOOLS),
     ).toEqual([]);
-    expect(mcpAnalyticsEvents(one("tools/call"), ok)).toEqual([]);
-    expect(mcpAnalyticsEvents("not json", ok)).toEqual([]);
-    expect(mcpAnalyticsEvents("[null, 3]", ok)).toEqual([]);
+    expect(
+      mcpAnalyticsEvents(
+        one("tools/call", { name: "Not A Tool <b>" }),
+        ok,
+        TOOLS,
+      ),
+    ).toEqual([]);
+    expect(mcpAnalyticsEvents(one("tools/call"), ok, TOOLS)).toEqual([]);
+    expect(mcpAnalyticsEvents("not json", ok, TOOLS)).toEqual([]);
+    expect(mcpAnalyticsEvents("[null, 3]", ok, TOOLS)).toEqual([]);
   });
 
   it("cuts a batch and does not guess which call in it failed", () => {
     const batch = JSON.stringify(
       Array.from({ length: MCP_ANALYTICS_EVENT_LIMIT + 5 }, () =>
-        rpc("tools/call", { name: "entry.get" }),
+        rpc("tools/call", { name: "entry" }),
       ),
     );
-    const events = mcpAnalyticsEvents(batch, {
-      ...ok,
-      responseText: '[{"result":{"isError":true}}]',
-    });
+    const events = mcpAnalyticsEvents(
+      batch,
+      {
+        ...ok,
+        responseText: '[{"result":{"isError":true}}]',
+      },
+      TOOLS,
+    );
     expect(events).toHaveLength(MCP_ANALYTICS_EVENT_LIMIT);
     expect(
       events.every((event) => event.properties.$mcp_is_error === false),
@@ -190,7 +221,7 @@ describe("mcpAnalyticsBatch", () => {
     const body = await mcpAnalyticsBatch(
       { token: "phc_test", key: "key", serverVersion: "1.0.0" },
       caller,
-      mcpAnalyticsEvents(one("tools/call", { name: "entry.get" }), ok),
+      mcpAnalyticsEvents(one("tools/call", { name: "entry" }), ok, TOOLS),
     );
     expect(body.api_key).toBe("phc_test");
     expect(body.batch).toHaveLength(1);
@@ -205,7 +236,7 @@ describe("mcpAnalyticsBatch", () => {
       $mcp_server_version: "1.0.0",
       $mcp_client_name: "claude-code",
       $mcp_protocol_version: "2025-06-18",
-      $mcp_tool_name: "entry.get",
+      $mcp_tool_name: "entry",
     });
     expect(event.properties.distinct_id).toBe(event.properties.$session_id);
     const text = JSON.stringify(body);

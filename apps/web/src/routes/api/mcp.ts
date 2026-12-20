@@ -118,6 +118,27 @@ function sendAnalytics(
   }
 }
 
+// Report a served request. The response is copied only when analytics is on, and a failure here leaves the
+// response as it is.
+function reportMcpResponse(request: Request, startedAt: Date, body: string, response: Response) {
+  try {
+    if (!body || !getEnvString("POSTHOG_PROJECT_TOKEN") || !waitUntil()) return;
+    const durationMs = Date.now() - startedAt.getTime();
+    const status = response.status;
+    const copy = response.clone();
+    sendAnalytics(request, startedAt, async () => {
+      const [responseText, { TOOL_DEFINITIONS }] = await Promise.all([
+        copy.text().catch(() => ""),
+        import("@heyclaude/mcp/registry"),
+      ]);
+      const toolNames = new Set(TOOL_DEFINITIONS.map((tool) => tool.name));
+      return mcpAnalyticsEvents(body, { status, durationMs, responseText }, toolNames);
+    });
+  } catch {
+    // Analytics must never fail a request.
+  }
+}
+
 async function validateMcpRequest(request: Request) {
   const requestId = getApiRequestId(request);
   if (route.originCheck && !isAllowedOrigin(request)) {
@@ -180,17 +201,7 @@ async function handleMcpRequest(request: Request) {
 
     await server.connect(transport);
     const response = await transport.handleRequest(checkedRequest);
-    if (validationResult.body) {
-      const durationMs = Date.now() - startedAt.getTime();
-      const copy = response.clone();
-      sendAnalytics(request, startedAt, async () =>
-        mcpAnalyticsEvents(validationResult.body, {
-          status: response.status,
-          durationMs,
-          responseText: await copy.text().catch(() => ""),
-        }),
-      );
-    }
+    reportMcpResponse(request, startedAt, validationResult.body, response);
     return applyMcpHeaders(response);
   } catch (error) {
     logApiError(request, `${route.id}.unhandled_error`, {
