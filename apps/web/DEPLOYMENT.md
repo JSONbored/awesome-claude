@@ -223,6 +223,13 @@ pnpm --filter web exec wrangler secret put RESEND_WEBHOOK_SECRET
 pnpm --filter web exec wrangler secret put DISCORD_WEBHOOK_URL
 ```
 
+Hosted MCP analytics go to PostHog once `POSTHOG_PROJECT_TOKEN` is set (`lib/mcp-posthog-lib.ts`); set
+`POSTHOG_HOST` to `https://eu.i.posthog.com` for an EU project.
+
+```bash
+pnpm --filter web exec wrangler secret put POSTHOG_PROJECT_TOKEN
+```
+
 Public vars (non-secret), set in Cloudflare dashboard for each worker environment:
 
 These names are preserved for deployment compatibility even though the app is no
