@@ -1,0 +1,95 @@
+---
+title: Bitpont
+slug: bitpont
+category: mcp
+description: >-
+  Inspect Bitpont's tool schemas in Claude Code to see which network inputs
+  an Earn search or a bridge token lookup needs before making the request.
+cardDescription: Check when a USDC search needs a network with Bitpont's hosted MCP server.
+author: Bitpont
+authorProfileUrl: "https://github.com/bitpont"
+submittedBy: bitpont
+submittedByUrl: "https://github.com/bitpont"
+dateAdded: "2026-12-20"
+websiteUrl: "https://www.bitpont.com/"
+documentationUrl: "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/"
+repoUrl: "https://github.com/bitpont/mcp-server"
+retrievalSources:
+  - "https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/"
+  - "https://www.bitpont.com/developers/api-reference/"
+  - "https://github.com/bitpont/mcp-server"
+installable: true
+installCommand: "claude mcp add --transport http bitpont https://www.bitpont.com/api/v1/mcp"
+usageSnippet: >-
+  Use bitpont_searchTools separately for earn.opportunities and bridge.tokens.
+  For each exact ID, inspect the returned name with bitpont_getTool. Show
+  inputSchema.required and the network field. Stop without calling bitpont_callTool.
+copySnippet: |-
+  claude mcp add --transport http bitpont https://www.bitpont.com/api/v1/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "bitpont": {
+        "type": "http",
+        "url": "https://www.bitpont.com/api/v1/mcp"
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - Claude Code with remote Streamable HTTP support.
+safetyNotes:
+  - Discovery reads tool definitions. Leave bitpont_callTool disabled for this example.
+  - Other tools can prepare transactions or change state. Review each action and its permissions before approval.
+privacyNotes:
+  - Bitpont receives the search terms and tool names over HTTPS. Your client and model provider may process the results.
+  - Keep credentials, private keys, wallet details and personal data out of the request.
+tags:
+  - mcp
+  - defi
+  - remote
+---
+
+## When does a USDC search need a network?
+
+A form that accepts just a token symbol can start an Earn search. A bridge token
+lookup also needs a chain. Check the two input schemas before deciding which
+fields to require in your own form.
+
+## Connect Claude Code
+
+Check `/mcp` for an existing Bitpont connection. If needed, run this once in
+your project directory and reopen Claude Code.
+
+```bash
+claude mcp add --transport http bitpont https://www.bitpont.com/api/v1/mcp
+```
+
+Use the [hosted endpoint](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/)
+without a product filter or authentication headers. Only allow the two discovery
+tools below. The command saves a local connection setting.
+
+## Inspect the schemas
+
+> Use `bitpont_searchTools` twice, first with query `earn.opportunities` and
+> then with query `bridge.tokens`. For each exact ID, pass its returned name to
+> `bitpont_getTool`. Show the network field and `inputSchema.required`. If an
+> exact match is missing, flag it and stop. Do not call `bitpont_callTool`.
+
+Compare the output with the [API reference](https://www.bitpont.com/developers/api-reference/).
+
+- `earn.opportunities` has `required: []`. The `network` filter is optional.
+- `bridge.tokens` has `required: ["chainId"]`. Ask the user for a chain such
+  as Ethereum (`evm:1`) before looking up USDC. The symbol alone is ambiguous.
+
+These results describe inputs. They establish neither a current yield nor an
+available bridge route.
+
+## Access and permissions
+
+Bitpont maintains this server. Public discovery is rate limited and requires
+no Bitpont account, API key, wallet or paid credits. Claude usage charges may
+apply. The example sends only search terms and tool names as arguments. It
+does not request a quote, prepare a transaction, grant spending authority or
+move funds. Keep approval prompts enabled for other operations. Review any
+transaction and fees in the owner's wallet before signing or broadcasting.
