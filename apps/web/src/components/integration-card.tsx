@@ -5,7 +5,7 @@ import { IntegrationMarkTile } from "./integration-marks";
 import { LiveVersionBadge } from "./live-version-badge";
 import { CopyButton } from "./copy-button";
 import { cn } from "@/lib/utils";
-import { integrationStatusLabel } from "@/lib/integration-labels-lib";
+import { integrationDateLabel, integrationStatusLabel } from "@/lib/integration-labels-lib";
 import {
   integrationCardCopyAnalyticsData,
   integrationCardCopyAnalyticsEvent,
@@ -140,7 +140,10 @@ export function IntegrationCard({
             <>
               {integration.version && <span>{integration.version}</span>}
               {integration.updatedAt && (
-                <span className="text-ink-subtle">· {integration.updatedAt}</span>
+                <span className="text-ink-subtle">
+                  {integration.version ? "· " : ""}
+                  {integrationDateLabel(integration.updatedAt)}
+                </span>
               )}
             </>
           )}
