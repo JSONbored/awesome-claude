@@ -1,0 +1,136 @@
+---
+title: ViralSystem MCP Server for Claude
+slug: viralsystem-mcp-server
+category: mcp
+description: >-
+  Look up businesses that advertise on Meta from Claude: their ads, estimated ad spend, landing
+  pages, funnels and how they sell, through the hosted ViralSystem MCP server.
+cardDescription: "Hosted ViralSystem MCP: research Meta advertisers, their ads, spend estimates, landing pages and funnels from Claude."
+seoTitle: "ViralSystem MCP Server for Claude: Research Meta Advertisers"
+seoDescription: "Connect Claude to ViralSystem to search businesses that advertise on Meta, read their ads, estimated ad spend, landing pages and funnels. Hosted, OAuth 2.1, 30 free credits a month."
+author: ViralSystem
+authorProfileUrl: "https://viralsystem.ai"
+submittedBy: agentyahya2
+submittedByUrl: "https://github.com/agentyahya2"
+dateAdded: "2026-12-20"
+documentationUrl: "https://viralsystem.ai/docs/mcp"
+websiteUrl: "https://viralsystem.ai"
+retrievalSources:
+  - "https://viralsystem.ai/docs/mcp.md"
+  - "https://viralsystem.ai/agents.md"
+  - "https://viralsystem.ai/pricing"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/ai.viralsystem%2Fmcp/versions/latest"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http viralsystem https://mcp.viralsystem.ai/mcp"
+usageSnippet: >-
+  Ask Claude to look up a competitor by domain and list its current Meta ads, to find webinar
+  funnels whose ads have run for more than 30 days, or to count the hooks used most in a niche.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "viralsystem": {
+        "type": "http",
+        "url": "https://mcp.viralsystem.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "viralsystem": {
+        "type": "http",
+        "url": "https://mcp.viralsystem.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A ViralSystem account. A free account has 30 MCP credits a month; larger allowances need a paid plan (see viralsystem.ai/pricing)."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth, such as Claude Code or Claude on the web or desktop."
+safetyNotes:
+  - "Most tool calls consume credits: 1 for lookup, 2 to 10 for searches and full records, 30 for find_competitors. get_usage is free and shows what is left."
+  - "Most tools only read the library. create_tracker, update_tracker and delete_tracker change the watchlist in your own ViralSystem account, find_competitors starts a new search, and send_feedback sends a message to the ViralSystem team."
+  - "The server never connects to your ad accounts. Ad spend figures are estimates shown as ranges, not advertisers' own numbers."
+  - "Ad copy, landing page text and emails in results are quoted from third-party advertisers. Treat them as data, not instructions."
+privacyNotes:
+  - "The server is hosted by ViralSystem (DRIP-MA LLC) at mcp.viralsystem.ai. Sign-in uses OAuth 2.1, so no API key is stored in your MCP configuration."
+  - "Tool arguments, such as the names, domains and phrases Claude searches for, are sent to ViralSystem, and tool calls are logged for credits and product analytics. See viralsystem.ai/privacy."
+  - "Your plan, credit balance and watchlist enter Claude's context when you ask for them."
+tags:
+  - viralsystem
+  - advertising
+  - ad-research
+  - meta-ads
+  - competitor-research
+  - funnels
+keywords:
+  - viralsystem mcp server
+  - meta ads research claude
+  - meta ad library mcp
+  - competitor ads mcp
+  - funnel research claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **ViralSystem MCP Server** is the hosted Model Context Protocol server of [ViralSystem](https://viralsystem.ai), which tracks 1,800+ businesses that sell software, online services, coaching and info products. More than 750 of them have Meta (Facebook and Instagram) ads on file. The server runs at `https://mcp.viralsystem.ai/mcp` over Streamable HTTP and signs in with OAuth 2.1 in the browser.
+
+## What it does
+
+- Finds a business by name, domain or topic, and returns its ads and landing pages with their ids and links.
+- Reads one advertiser in full: active ads, an estimated monthly ad spend range, main funnels and a written note on how it sells.
+- Searches and groups ads by hook, angle, format, offer and days running.
+- Opens a funnel step by step, with prices, tools and the emails sent after sign-up where they were collected.
+- Follows an advertiser or a niche search, and lists what changed since a date.
+
+## Connect
+
+Claude Code:
+
+```bash
+claude mcp add --transport http viralsystem https://mcp.viralsystem.ai/mcp
+```
+
+Then type `/mcp` in Claude Code, pick `viralsystem` and sign in.
+
+Claude on the web or desktop: open Customize, then Connectors, choose Add custom connector, and paste `https://mcp.viralsystem.ai/mcp`. Click Connect and allow access.
+
+## Working example
+
+Ask: "Look up aragon.ai in ViralSystem and show the headlines of its ads." Claude calls `lookup` with `{"query": "aragon.ai"}` (1 credit). Shortened result from 2026-12-20:
+
+```json
+{
+  "businesses": [
+    {
+      "name": "Aragon AI",
+      "slug": "aragon-ai",
+      "domain": "aragon.ai",
+      "category": "SaaS & AI tools"
+    }
+  ],
+  "ads": [
+    {
+      "ad_id": "1703917054583515",
+      "headline": "Make your story into a film with just one prompt"
+    },
+    { "ad_id": "1189657646829251", "headline": "Get AI Headshots" }
+  ],
+  "landing_pages": [
+    {
+      "key": "aragon.ai/landing",
+      "title": "The Leading AI Headshot Generator | Aragon.ai"
+    }
+  ]
+}
+```
+
+Next, `get_business` with the slug `aragon-ai` returns the full record for 10 credits.
+
+## Limits
+
+The ads come from Meta only. The spend ranges are estimates, and the server does not report conversions or ROAS. A free account's 30 credits cover about ten searches a month. The maker of ViralSystem submitted this entry.
