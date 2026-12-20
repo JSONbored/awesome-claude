@@ -223,7 +223,7 @@ function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
               )
             }
           />
-          <InstallRiskBadge entry={entry} size="xs" asLink surface="peek-panel" />
+          <InstallRiskBadge hideWhenRedundant entry={entry} size="xs" asLink surface="peek-panel" />
         </div>
         <div className="flex min-w-0 items-start gap-3">
           <EntryBrandMark entry={entry} size="md" priority className="mt-0.5" />

@@ -250,6 +250,7 @@ export function StickyMetaBar({
               }
             />
             <InstallRiskBadge
+              hideWhenRedundant
               entry={entry}
               size="xs"
               asButton

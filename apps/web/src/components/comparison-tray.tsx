@@ -78,6 +78,7 @@ function TrayChip({
         }
       />
       <InstallRiskBadge
+        hideWhenRedundant
         entry={entry}
         size="xs"
         asLink
