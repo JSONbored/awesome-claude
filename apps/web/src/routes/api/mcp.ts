@@ -9,10 +9,20 @@ import {
   readRequestTextWithinLimit,
 } from "@/lib/api-security";
 import { logApiError, logApiWarn } from "@/lib/api-logs";
-import { getCloudflareBinding, getCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import {
+  getCloudflareBinding,
+  getCloudflareRuntime,
+  getEnvString,
+} from "@/lib/cloudflare-env.server";
 import { getSiteDb } from "@/lib/db";
 import { applyMcpHeaders } from "@/lib/mcp-headers-lib";
 import { createMcpArtifactReaders } from "@/lib/mcp-artifact-readers-lib";
+import {
+  mcpAnalyticsEvents,
+  mcpRejectedEvent,
+  sendMcpAnalytics,
+  type McpAnalyticsEvent,
+} from "@/lib/mcp-posthog-lib";
 import { loadMcpServerModules } from "@/lib/mcp-server-modules.server";
 import { mcpClientFamily, mcpUsageCalls, recordMcpUsage } from "@/lib/mcp-usage-lib";
 
@@ -30,6 +40,7 @@ function mcpError(
   message?: string,
 ) {
   logApiWarn(request, `${route.id}.${code}`);
+  sendAnalytics(request, new Date(), () => [mcpRejectedEvent(code, status)]);
   return applyMcpHeaders(apiError(code, status, { requestId, message }));
 }
 
@@ -68,6 +79,66 @@ function countMcpUsage(request: Request, body: string) {
   }
 }
 
+function waitUntil(): ((promise: Promise<unknown>) => void) | null {
+  const ctx = getCloudflareRuntime()?.ctx as
+    { waitUntil?: (promise: Promise<unknown>) => void } | null | undefined;
+  return typeof ctx?.waitUntil === "function" ? (promise) => ctx.waitUntil!(promise) : null;
+}
+
+// PostHog MCP analytics (lib/mcp-posthog-lib.ts), sent after the response has gone. Off without
+// POSTHOG_PROJECT_TOKEN, and without a waitUntil (local dev, tests).
+function sendAnalytics(
+  request: Request,
+  startedAt: Date,
+  events: () => McpAnalyticsEvent[] | Promise<McpAnalyticsEvent[]>,
+) {
+  try {
+    const token = getEnvString("POSTHOG_PROJECT_TOKEN");
+    const defer = token ? waitUntil() : null;
+    if (!defer) return;
+    const config = {
+      token,
+      host: getEnvString("POSTHOG_HOST"),
+      key: getEnvString("MCP_ANALYTICS_KEY", "NEWSLETTER_CONFIRM_SECRET"),
+    };
+    const caller = {
+      userAgent: request.headers.get("user-agent"),
+      address: request.headers.get("cf-connecting-ip") ?? "",
+      protocolVersion: request.headers.get("mcp-protocol-version"),
+      startedAt,
+    };
+    defer(
+      Promise.resolve()
+        .then(events)
+        .then((list) => sendMcpAnalytics(config, caller, list))
+        .catch(() => undefined),
+    );
+  } catch {
+    // Analytics must never fail a request.
+  }
+}
+
+// Report a served request. The response is copied only when analytics is on, and a failure here leaves the
+// response as it is.
+function reportMcpResponse(request: Request, startedAt: Date, body: string, response: Response) {
+  try {
+    if (!body || !getEnvString("POSTHOG_PROJECT_TOKEN") || !waitUntil()) return;
+    const durationMs = Date.now() - startedAt.getTime();
+    const status = response.status;
+    const copy = response.clone();
+    sendAnalytics(request, startedAt, async () => {
+      const [responseText, { TOOL_DEFINITIONS }] = await Promise.all([
+        copy.text().catch(() => ""),
+        import("@heyclaude/mcp/registry"),
+      ]);
+      const toolNames = new Set(TOOL_DEFINITIONS.map((tool) => tool.name));
+      return mcpAnalyticsEvents(body, { status, durationMs, responseText }, toolNames);
+    });
+  } catch {
+    // Analytics must never fail a request.
+  }
+}
+
 async function validateMcpRequest(request: Request) {
   const requestId = getApiRequestId(request);
   if (route.originCheck && !isAllowedOrigin(request)) {
@@ -102,13 +173,14 @@ async function validateMcpRequest(request: Request) {
 
   if (usageBody) countMcpUsage(request, usageBody);
 
-  return { request: checkedRequest };
+  return { request: checkedRequest, body: usageBody };
 }
 
 async function handleMcpRequest(request: Request) {
   const validationResult = await validateMcpRequest(request);
   if (validationResult instanceof Response) return validationResult;
   const checkedRequest = validationResult.request;
+  const startedAt = new Date();
 
   try {
     const url = new URL(checkedRequest.url);
@@ -128,7 +200,9 @@ async function handleMcpRequest(request: Request) {
     const server = createHeyClaudeMcpServer(artifactReaders);
 
     await server.connect(transport);
-    return applyMcpHeaders(await transport.handleRequest(checkedRequest));
+    const response = await transport.handleRequest(checkedRequest);
+    reportMcpResponse(request, startedAt, validationResult.body, response);
+    return applyMcpHeaders(response);
   } catch (error) {
     logApiError(request, `${route.id}.unhandled_error`, {
       error: error instanceof Error ? error.message : "unknown",

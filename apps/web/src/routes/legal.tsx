@@ -133,6 +133,15 @@ function LegalPage() {
               report request metadata and errors for troubleshooting. Persistent Worker logging is
               disabled. Your MCP client and Cloudflare have their own data retention policies.
             </span>
+            <span className="mt-3 block">
+              <strong>MCP usage statistics.</strong> We count hosted MCP requests, including ones we
+              refuse, to see which tools are used and how fast they answer. A count holds the name
+              of our tool, the response time, whether the call failed or why a request was refused,
+              the kind of client, the MCP protocol version, and an anonymous ID that changes every
+              day. It holds no tool input, search text, listing name, response or IP address. We
+              keep daily totals in our own database and may send the same counts to PostHog, our
+              analytics provider, without creating a profile of you.
+            </span>
           </Section>
 
           <Section id="content" title="Content policy">
