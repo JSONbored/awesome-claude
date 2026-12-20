@@ -345,6 +345,7 @@ describe("generated README catalog", () => {
     expect(top).toContain("https://heyclau.de/jobs");
     expect(top).toContain("https://heyclau.de/claim");
     expect(top).toContain("https://awesome.re/mentioned-badge.svg");
+    expect(top).toContain("https://mcp.so/api/badge/server/awesome-claude.svg");
     // Gittensor no longer tracks this repository (its API answers 404), so the README
     // embeds no Gittensor badge or impact card that would render as a broken image.
     expect(readme).not.toContain("gittensor.io");
