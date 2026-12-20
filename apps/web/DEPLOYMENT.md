@@ -223,12 +223,9 @@ pnpm --filter web exec wrangler secret put RESEND_WEBHOOK_SECRET
 pnpm --filter web exec wrangler secret put DISCORD_WEBHOOK_URL
 ```
 
-Hosted MCP analytics go to PostHog once `POSTHOG_PROJECT_TOKEN` is set (`lib/mcp-posthog-lib.ts`); set
-`POSTHOG_HOST` to `https://eu.i.posthog.com` for an EU project.
-
-```bash
-pnpm --filter web exec wrangler secret put POSTHOG_PROJECT_TOKEN
-```
+Hosted MCP analytics go to the PostHog project named by `POSTHOG_PROJECT_TOKEN` in `wrangler.jsonc`
+(`lib/mcp-posthog-lib.ts`). The token is a write-only public key, so it is a plain setting. Add
+`POSTHOG_HOST` there (`https://eu.i.posthog.com`) for an EU project.
 
 Public vars (non-secret), set in Cloudflare dashboard for each worker environment:
 
