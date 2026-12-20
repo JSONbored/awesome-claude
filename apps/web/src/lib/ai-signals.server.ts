@@ -12,6 +12,7 @@
 // silently no-ops when the binding is absent (e.g. local dev without the dataset).
 
 import { matchAiBot, matchAiReferrer } from "@/lib/ai-sources";
+import { aiVisitRecorder, aiVisitSection } from "@/lib/ai-visits-lib";
 import {
   __aiSignalsTestHooks,
   consumeReferralQuota,
@@ -25,20 +26,41 @@ export { __aiSignalsTestHooks };
 
 /**
  * Record AI crawler + AI-referral signals for a request. Safe to call on every request;
- * only matched requests write a data point. Never throws.
+ * only matched requests write anything. Never throws.
+ *
+ * Two sinks, each optional: the Analytics Engine dataset (verified crawlers only), and
+ * the daily counts in the site database (src/lib/ai-visits-lib.ts), which also keep a
+ * crawler Cloudflare did not vouch for, marked as unverified.
  */
-export function logAiSignals(request: Request, env: unknown): void {
+export function logAiSignals(request: Request, env: unknown, ctx?: unknown): void {
   try {
     const dataset = getDataset(env);
-    if (!dataset) return;
+    const record = aiVisitRecorder(request, env, ctx);
+    if (!dataset && !record) return;
 
-    const ua = request.headers.get("user-agent");
-    const bot = isVerifiedCloudflareBot(request) ? matchAiBot(ua) : null;
-    if (bot) {
-      dataset.writeDataPoint({
-        blobs: ["crawler", bot.operator, bot.token, bot.purpose, normalizePath(request.url)],
+    const matched = matchAiBot(request.headers.get("user-agent"));
+    const verified = matched ? isVerifiedCloudflareBot(request) : false;
+    if (matched) {
+      record?.({
+        kind: "crawler",
+        operator: matched.operator,
+        token: matched.token,
+        purpose: matched.purpose,
+        verified,
+        section: aiVisitSection(request.url),
+      });
+    }
+    if (matched && verified) {
+      dataset?.writeDataPoint({
+        blobs: [
+          "crawler",
+          matched.operator,
+          matched.token,
+          matched.purpose,
+          normalizePath(request.url),
+        ],
         doubles: [1],
-        indexes: [bot.operator],
+        indexes: [matched.operator],
       });
       return;
     }
@@ -47,11 +69,21 @@ export function logAiSignals(request: Request, env: unknown): void {
 
     const source = matchAiReferrer(request.headers.get("referer"));
     if (source && consumeReferralQuota(request, source)) {
-      dataset.writeDataPoint({
+      dataset?.writeDataPoint({
         blobs: ["referral", source, normalizePath(request.url)],
         doubles: [1],
         indexes: ["referral"],
       });
+      if (!matched) {
+        record?.({
+          kind: "referral",
+          operator: source,
+          token: source,
+          purpose: "referral",
+          verified: false,
+          section: aiVisitSection(request.url),
+        });
+      }
     }
   } catch {
     // Measurement must never break a response.
