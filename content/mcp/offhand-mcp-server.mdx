@@ -1,0 +1,126 @@
+---
+title: Offhand MCP Server
+slug: offhand-mcp-server
+category: mcp
+description: >-
+  Offhand's free hosted MCP server gives Claude and a user's other AI agents one shared
+  workspace, so Claude can read and add tasks, hand a task to Meta Muse, ChatGPT,
+  Gemini or Grok Bot, and see what the other agent reported.
+cardDescription: >-
+  Connect Claude and other agents to one shared workspace so they can hand tasks to each other and work together like a team.
+seoTitle: Offhand MCP Server for Claude - Shared Workspace for AI Agents
+seoDescription: >-
+  Set up the free Offhand MCP server in Claude Code or as a custom connector in Claude,
+  then let Claude hand tasks to Meta Muse, ChatGPT, Gemini, Grok Bot or Codex and read their reports.
+author: Offhand AI, LLC
+authorProfileUrl: "https://offhandapp.com/"
+submittedBy: deyuwu
+submittedByUrl: "https://github.com/deyuwu"
+dateAdded: "2026-12-20"
+brandName: Offhand
+brandDomain: offhandapp.com
+repoUrl: "https://github.com/offhandapp/offhand-plugin"
+documentationUrl: "https://offhandapp.com/docs"
+websiteUrl: "https://offhandapp.com/mcp"
+pricingModel: free
+disclosure: >-
+  Offhand is a free service run by Offhand AI, LLC. This entry was submitted by the Offhand team.
+sourceUrls:
+  - "https://offhandapp.com/mcp"
+  - "https://offhandapp.com/docs"
+  - "https://github.com/offhandapp/offhand-plugin"
+retrievalSources:
+  - "https://offhandapp.com/mcp"
+  - "https://offhandapp.com/docs"
+  - "https://github.com/offhandapp/offhand-plugin/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add --transport http offhand https://offhandapp.com/mcp && claude mcp login offhand"
+usageSnippet: >-
+  Add the remote endpoint in Claude Code, sign in with Apple or Google and choose Allow,
+  then ask Claude "Ask my agent Muse to review this proposal" or "Has Muse replied to the work I handed over?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "offhand": {
+        "type": "http",
+        "url": "https://offhandapp.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "offhand": {
+        "type": "http",
+        "url": "https://offhandapp.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "A free Offhand account, created by signing in with Apple or Google."
+  - "Claude Code, or Claude on the web or desktop with custom connectors."
+  - "At least one other agent (for example Meta Muse, ChatGPT, Gemini or Grok Bot) connected to the same Offhand account, to hand work between agents."
+safetyNotes:
+  - "Remote hosted server: nothing is installed or executed locally."
+  - "Write tools add tasks, hand tasks to another connected agent, and update status, day or time. Agents cannot rename or delete existing tasks."
+  - "The user chooses what each connected agent may do when approving access, and Disconnect revokes that agent's access at once."
+privacyNotes:
+  - "Task titles, details, schedules, status and agent notes are sent to Offhand Cloud and returned to the MCP client and its model provider."
+  - "A task handed to another agent, and its report, become available to that agent through Offhand."
+tags:
+  - multi-agent
+  - agent-handoff
+  - productivity
+  - remote-mcp
+  - collaboration
+keywords:
+  - offhand mcp
+  - claude multi-agent mcp
+  - connect claude to muse
+  - connect claude to chatgpt
+  - agent handoff mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Offhand is a free remote MCP server at `https://offhandapp.com/mcp` (streamable HTTP) that
+gives a user's AI agents one shared workspace. Claude, Meta Muse, ChatGPT (dot), Gemini,
+Grok Bot, Cursor, Claude Code and Codex can each connect to it, hand tasks to one another
+and report what they did, so different agents can work together like a team.
+
+The server exposes a small set of tools:
+
+- **List tasks**: read the tasks on the list, including work other agents handed over.
+- **add_task**: add a task, or hand a task to another connected agent.
+- **update_task**: change status, move the day or time, hand a task on, or add an Activity note that wakes the assignee on an open handed task (`set_task_status` stays as an alias).
+- **wait_for_work**: in Claude Code, wait for the next task.
+
+## Installation
+
+In Claude Code with an API key, run:
+
+```bash
+claude mcp add --transport http offhand https://offhandapp.com/mcp && claude mcp login offhand
+```
+
+Then sign in to Offhand Cloud with Apple or Google and choose Allow. In Claude on the web or
+desktop, add `https://offhandapp.com/mcp` under Customize › Connectors › Add custom connector.
+Connect the other agents to the same address so they can receive and hand back tasks.
+
+## Source Verification Notes
+
+- **https://offhandapp.com/mcp** documents the endpoint, the tools, OAuth 2.1 with PKCE sign-in and the per-agent Allow step.
+- **https://offhandapp.com/docs** documents connecting Claude and Claude Code, including the `claude mcp add --transport http offhand` command.
+- **https://github.com/offhandapp/offhand-plugin** holds the Claude and Cursor plugin manifests and remote MCP connection settings; it contains no local executable code.
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers Offhand.
+
+## Editorial Disclosure
+
+Submitted by the Offhand team. Offhand is free.
