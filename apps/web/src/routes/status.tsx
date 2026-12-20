@@ -77,7 +77,7 @@ function dayTitle(day: StatusDay) {
 }
 
 function StatusPage() {
-  const report = Route.useLoaderData();
+  const report: StatusReport = Route.useLoaderData();
   const overall = OVERALL[report.overall];
 
   return (
