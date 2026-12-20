@@ -111,6 +111,7 @@ Current migrations include:
 - `0017_sponsor_bookings.sql` for sponsor bookings in any category: linked entries, an optional logo, and up to four sponsors at once (replaces the `0015` window check)
 - `0018_mcp_usage_daily.sql` for daily counts of hosted MCP calls by method, tool and client family (counts only, no caller data)
 - `0019_status_checks.sql` for the status page: daily check and failure counts per service and one row per outage, written by the status probe
+- `0020_ai_visits_daily.sql` for daily counts of visits from AI tools by tool, purpose and site section (counts only, no caller data)
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
