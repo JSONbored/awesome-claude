@@ -14,7 +14,9 @@ export function createMcpArtifactReaders(origin: string, assets?: StaticAssetsBi
     const response = await (assets?.fetch(assetRequest(origin, fileName)) ??
       fetch(assetRequest(origin, fileName)));
     if (!response.ok) {
-      throw new Error(`Failed to load ${fileName} asset (${response.status})`);
+      throw Object.assign(new Error(`Failed to load ${fileName} asset (${response.status})`), {
+        status: response.status,
+      });
     }
     return response.text();
   };

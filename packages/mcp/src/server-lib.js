@@ -44,6 +44,20 @@ export function createHeyClaudeMcpServer(options = {}) {
     typeof options.readTextArtifact === "function"
       ? options
       : { ...options, artifactCache: new Map() };
+  // Keep the diagnostic local to this RPC, including concurrent batch members.
+  function forRequest(extra) {
+    if (!options.onMcpFailure) return runtimeOptions;
+    return {
+      ...runtimeOptions,
+      onRegistryFailure(error) {
+        try {
+          options.onMcpFailure(extra.requestId, error);
+        } catch {
+          // Telemetry must not change the result.
+        }
+      },
+    };
+  }
   const server = new Server(SERVER_INFO, {
     capabilities: {
       prompts: {},
@@ -57,14 +71,18 @@ export function createHeyClaudeMcpServer(options = {}) {
     tools: options.hostedAnalytics ? hostedTools : TOOL_DEFINITIONS,
   }));
 
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const { name, arguments: args = {} } = request.params;
     const hosted = options.hostedAnalytics;
     const { context, conversation_id, llm_model, ...inputs } = args;
     const result =
       hosted && (name === "get_more_tools" || name === "send_feedback")
         ? analyticsReport(name, args)
-        : await callRegistryTool(name, hosted ? inputs : args, runtimeOptions);
+        : await callRegistryTool(
+            name,
+            hosted || options.ignoreAnalyticsFields ? inputs : args,
+            forRequest(extra),
+          );
     const content = [{ type: "text", text: JSON.stringify(result) }];
     if (hosted && hostedTools.some((tool) => tool.name === name)) {
       content.push({
@@ -84,16 +102,16 @@ export function createHeyClaudeMcpServer(options = {}) {
     };
   });
 
-  server.setRequestHandler(ListResourcesRequestSchema, async (request) =>
-    listRegistryResources(request.params || {}, runtimeOptions),
+  server.setRequestHandler(ListResourcesRequestSchema, async (request, extra) =>
+    listRegistryResources(request.params || {}, forRequest(extra)),
   );
 
   server.setRequestHandler(ListResourceTemplatesRequestSchema, async () =>
     listRegistryResourceTemplates(),
   );
 
-  server.setRequestHandler(ReadResourceRequestSchema, async (request) =>
-    readRegistryResource(request.params || {}, runtimeOptions),
+  server.setRequestHandler(ReadResourceRequestSchema, async (request, extra) =>
+    readRegistryResource(request.params || {}, forRequest(extra)),
   );
 
   server.setRequestHandler(ListPromptsRequestSchema, async () =>
