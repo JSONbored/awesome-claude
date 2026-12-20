@@ -8,10 +8,3 @@ export function createHeyClaudeMcpServer(
 export function runStdioServer(
   options?: RegistryArtifactLoaders,
 ): Promise<void>;
-
-export const hostedTools: Array<{
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-}>;
-export const packageVersion: string;

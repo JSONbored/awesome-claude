@@ -2,8 +2,12 @@
  * Never send queries, drafts, entry identifiers, error text, raw headers or response bodies.
  * https://posthog.com/docs/mcp-analytics/events
  */
-import { hostedTools, packageVersion } from "@heyclaude/mcp/server";
-import { PROMPT_DEFINITIONS, resolveToolOperation } from "@heyclaude/mcp/registry";
+import {
+  hostedTools,
+  packageVersion,
+  PROMPT_DEFINITIONS,
+  resolveToolOperation,
+} from "@heyclaude/mcp/registry";
 import { mcpClientFamily } from "@/lib/mcp-usage-lib";
 
 export const POSTHOG_DEFAULT_HOST = "https://us.i.posthog.com";

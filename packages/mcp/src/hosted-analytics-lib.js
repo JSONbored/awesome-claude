@@ -1,4 +1,4 @@
-import { TOOL_DEFINITIONS } from "./registry.js";
+import { TOOL_DEFINITIONS } from "./registry-tools-lib.js";
 
 // Only the hosted server offers these optional fields. Keep goals categorical
 // so a model never needs to share the user's prompt, draft or search terms.
