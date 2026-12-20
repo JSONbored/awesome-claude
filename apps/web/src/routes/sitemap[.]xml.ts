@@ -48,6 +48,7 @@ function renderSitemap() {
     "/trending",
     "/compare",
     "/changelog",
+    "/status",
     "/integrations",
     "/brief",
     "/feeds",
