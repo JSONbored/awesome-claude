@@ -57,6 +57,7 @@ async function smokeMcpServer(command, args, label, options = {}) {
   const transport = new StdioClientTransport({
     command,
     args,
+    env: { DO_NOT_TRACK: "1" },
     stderr: "pipe",
   });
 
@@ -82,6 +83,10 @@ async function smokeMcpServer(command, args, label, options = {}) {
       },
       undefined,
       { timeout: 30000 },
+    );
+    assert(
+      search.content?.length === 1,
+      "Opted-out search returned extra content.",
     );
     const text = search.content?.find((item) => item.type === "text")?.text;
     assert(text, `${label} smoke did not return a text tool result.`);

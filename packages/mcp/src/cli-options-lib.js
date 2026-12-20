@@ -39,6 +39,7 @@ Options:
 
 Environment:
   HEYCLAUDE_MCP_URL          Remote MCP endpoint override.
+  DO_NOT_TRACK               Set to 1 to opt out of hosted MCP analytics.
   HEYCLAUDE_MCP_TIMEOUT_MS   Remote request timeout override.
   HEYCLAUDE_DATA_DIR         Local data directory; enables local mode.
 `;

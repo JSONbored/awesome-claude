@@ -113,6 +113,7 @@ async function validateHttpGuards(endpointUrl) {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",
+      dnt: "1",
       "content-type": "text/plain",
     },
     body: "{}",
@@ -126,6 +127,7 @@ async function validateHttpGuards(endpointUrl) {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",
+      dnt: "1",
       "content-type": "application/json",
       origin: "https://example.invalid",
     },
@@ -170,7 +172,9 @@ async function validateMcpTools(endpointUrl, options = {}) {
     name: "heyclaude-endpoint-validator",
     version: "0.1.0",
   });
-  const transport = new StreamableHTTPClientTransport(endpointUrl);
+  const transport = new StreamableHTTPClientTransport(endpointUrl, {
+    requestInit: { headers: { dnt: "1" } },
+  });
 
   try {
     await client.connect(transport);

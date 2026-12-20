@@ -516,6 +516,7 @@ try {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
+      "Sec-GPC": "1",
     },
     body: JSON.stringify({
       jsonrpc: "2.0",
@@ -534,6 +535,11 @@ try {
   });
   assert.equal(rpc.status, 200);
   const { result } = await rpc.json();
+  assert.equal(
+    result.content.length,
+    1,
+    "Opted-out checks must receive no conversation handle",
+  );
   const pick = (result.structuredContent ?? JSON.parse(result.content[0].text))
     .recommendations[0];
   assert.equal(pick.slug, "playwright-mcp-server");

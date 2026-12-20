@@ -26,6 +26,7 @@ const originalFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 async function withMcpClientForServer<T>(
@@ -427,6 +428,26 @@ describe("HeyClaude MCP remote proxy privacy boundary", () => {
     ).rejects.toThrow();
     expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(1);
   });
+
+  it.each(["1", "0", undefined])(
+    "sets DNT on every remote request when DO_NOT_TRACK is 1 (got %s)",
+    async (value) => {
+      vi.stubEnv("DO_NOT_TRACK", value);
+      const fetchMock = createRemoteMcpHttpFetch();
+      globalThis.fetch = fetchMock;
+      const proxy = await createRemoteMcpProxyServer({
+        url: "https://example.com/api/mcp",
+        timeoutMs: 1000,
+      });
+      await proxy.client.close();
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
+      for (const [, init] of fetchMock.mock.calls) {
+        expect(new Headers(init?.headers).get("dnt")).toBe(
+          value === "1" ? "1" : null,
+        );
+      }
+    },
+  );
 
   it("starts the remote proxy through streamable HTTP and stdio transport", async () => {
     const fetchMock = createRemoteMcpHttpFetch();
