@@ -1,14 +1,18 @@
 import { Buffer } from "node:buffer";
 
-import { getCloudflareRuntime, getEnvString } from "@/lib/cloudflare-env.server";
+import {
+  getCloudflareBinding,
+  getCloudflareRuntime,
+  getEnvString,
+} from "@/lib/cloudflare-env.server";
 import { getSiteDb } from "@/lib/db";
 import { analyticsEventSite } from "@/lib/visitor-network-lib";
 
 const DAY = 86_400_000;
 const CHECK_SITE = "00000000-0000-4000-8000-000000000000";
 const DEFAULT_SITE = "b734c138-2949-4527-9160-7fe5d0e81121";
-type Destination = { origin: string; token: string };
-type Delivery = { body: string; agent: string; ip: string };
+type Destination = { service?: boolean; origin: string; token: string };
+type Delivery = { id?: string; created?: number; body: string; agent: string; ip: string };
 
 export function relayMode() {
   const mode = getEnvString("UMAMI_RELAY_MODE");
@@ -17,7 +21,7 @@ export function relayMode() {
 
 function destination(): Destination | null {
   try {
-    const { origin, token } = JSON.parse(getEnvString("UMAMI_RELAY"));
+    const { origin, token, service } = JSON.parse(getEnvString("UMAMI_RELAY"));
     if (
       typeof origin !== "string" ||
       new URL(origin).origin !== origin ||
@@ -25,7 +29,7 @@ function destination(): Destination | null {
     )
       return null;
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return null;
-    return { origin, token };
+    return { origin, token, service: service === true };
   } catch {
     return null;
   }
@@ -91,6 +95,28 @@ async function signDelivery(token: string, headers: Headers, body: string) {
   headers.set("authorization", `HMAC-SHA256 ${stamp}.${nonce}.${hex}`);
 }
 
+type Writer = { fetch: (url: string, init: RequestInit) => Promise<Response> };
+async function submit(writer: Writer | undefined, token: string, event: Delivery) {
+  if (!writer) return null;
+  const body = JSON.stringify({
+    ...event,
+    id: event.id ?? crypto.randomUUID(),
+    created: event.created ?? Date.now(),
+  });
+  const headers = new Headers({
+    "content-type": "application/json",
+    "user-agent": "AnalyticsDelivery/1.0",
+  });
+  await signDelivery(token, headers, body);
+  return writer.fetch("https://delivery.invalid/api/collect", {
+    method: "POST",
+    headers,
+    body,
+    redirect: "manual",
+    signal: AbortSignal.timeout(8000),
+  });
+}
+
 async function deliver(target: Destination, event: Delivery, cache?: string | null) {
   const headers = new Headers({
     "content-type": "application/json",
@@ -99,14 +125,24 @@ async function deliver(target: Destination, event: Delivery, cache?: string | nu
   if (event.ip) headers.set("x-analytics-ip", event.ip);
   if (cache) headers.set("x-umami-cache", cache);
   try {
-    await signDelivery(target.token, headers, event.body);
-    const response = await fetch(`${target.origin}/api/collect`, {
-      method: "POST",
-      headers,
-      body: event.body,
-      redirect: "manual",
-      signal: AbortSignal.timeout(8000),
-    });
+    let response: Response | null;
+    if (target.service) {
+      response = await submit(
+        getCloudflareBinding<Writer>("ANALYTICS_WRITER"),
+        target.token,
+        event,
+      );
+      if (!response) return null;
+    } else {
+      await signDelivery(target.token, headers, event.body);
+      response = await fetch(`${target.origin}/api/collect`, {
+        method: "POST",
+        headers,
+        body: event.body,
+        redirect: "manual",
+        signal: AbortSignal.timeout(8000),
+      });
+    }
     if (
       response.ok ||
       response.status === 400 ||
@@ -141,6 +177,8 @@ export async function collectWithRelay(
   if (!report && !check && site !== (getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_SITE))
     return answer(403);
   const event = {
+    id: crypto.randomUUID(),
+    created: Date.now(),
     body,
     agent: (headers.get("user-agent") || "Mozilla/5.0").slice(0, 512),
     ip: headers.get("cf-connecting-ip") || "",

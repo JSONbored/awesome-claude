@@ -37,6 +37,7 @@ function runtime<T>(
   callback: (req: Request) => T,
   website = site,
   config = JSON.stringify({ origin, token }),
+  writer?: unknown,
 ) {
   const request = new Request("https://heyclau.de/u/api/send", {
     method: "POST",
@@ -60,6 +61,7 @@ function runtime<T>(
       UMAMI_UPSTREAM_URL: legacy,
       UMAMI_ALLOWED_UPSTREAM_ORIGINS: legacy,
       SITE_DB: sqliteSiteDb(db),
+      ANALYTICS_WRITER: writer,
     },
     null,
     () => callback(request),
@@ -244,4 +246,32 @@ describe("analytics delivery", () => {
     expect((await runtime("primary", POST)).status).toBe(502);
     expect(rows()).toHaveLength(2);
   });
+});
+
+it("keeps the original id and time on service retries and never falls back to a public fetch", async () => {
+  const network = send();
+  vi.stubGlobal("fetch", network);
+  const config = JSON.stringify({ origin, token, service: true });
+  const writer = { fetch: send().mockRejectedValueOnce(new Error("offline")) };
+  expect((await runtime("primary", POST, site, config, writer)).status).toBe(
+    202,
+  );
+  await runtime(
+    "primary",
+    () => replayAnalytics(Date.now() + 3600000),
+    site,
+    config,
+    writer,
+  );
+  expect(rows()).toHaveLength(0);
+  const attempts = writer.fetch.mock.calls.map(([, init]) =>
+    JSON.parse(String(init.body)),
+  );
+  expect(attempts).toHaveLength(2);
+  expect(attempts[0].id).toBeTruthy();
+  expect(attempts[0].created).toBeGreaterThan(0);
+  expect(attempts[0]).toEqual(attempts[1]);
+  expect(JSON.stringify(attempts)).not.toContain("signed.session");
+  expect((await runtime("primary", POST, site, config)).status).toBe(202);
+  expect(network).not.toHaveBeenCalled();
 });
