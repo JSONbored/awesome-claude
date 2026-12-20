@@ -61,6 +61,7 @@ async function fetchMcpJson(baseUrl, body) {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",
+      dnt: "1",
       "content-type": "application/json",
     },
     body: JSON.stringify(body),

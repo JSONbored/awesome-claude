@@ -307,6 +307,8 @@ export async function createRemoteMcpProxyServer(options = {}) {
   });
   const remoteTransport = new StreamableHTTPClientTransport(endpointUrl, {
     fetch: createTimeoutFetch(timeoutMs),
+    requestInit:
+      process.env.DO_NOT_TRACK === "1" ? { headers: { dnt: "1" } } : undefined,
   });
 
   await client.connect(remoteTransport, { timeout: timeoutMs });
