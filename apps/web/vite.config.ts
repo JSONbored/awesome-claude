@@ -38,6 +38,13 @@ const SERVER_ONLY_STUBS: Record<string, string> = {
       throw new Error("Download asset readers cannot run in the browser.");
     };
   `,
+  "\0heyclaude-mcp-analytics-client-stub": `
+    const fail = () => { throw new Error("Hosted MCP analytics cannot run in the browser."); };
+    export const MCP_ANALYTICS_EVENT_LIMIT = 0;
+    export const mcpAnalyticsEvents = fail;
+    export const mcpRejectedEvent = fail;
+    export const sendMcpAnalytics = fail;
+  `,
   "\0heyclaude-mcp-server-client-stub": `
     export const createHeyClaudeMcpServer = () => {
       throw new Error("MCP server creation cannot run in the browser.");
@@ -89,6 +96,7 @@ function serverOnlyClientStubs(): Plugin {
       if (source.endsWith("og-render.server")) {
         return "\0heyclaude-og-render-client-stub";
       }
+      if (source.endsWith("/lib/mcp-posthog-lib")) return "\0heyclaude-mcp-analytics-client-stub";
       if (source === "@heyclaude/mcp/server") return "\0heyclaude-mcp-server-client-stub";
       if (source === "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js") {
         return "\0heyclaude-mcp-transport-client-stub";

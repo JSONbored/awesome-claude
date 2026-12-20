@@ -135,12 +135,14 @@ function LegalPage() {
             </span>
             <span className="mt-3 block">
               <strong>MCP usage statistics.</strong> We keep daily totals for hosted MCP requests.
-              We send PostHog tool and prompt names, resource types, input field names, timing,
-              error categories, client and protocol details, and an anonymous visitor ID that
-              changes daily. Optional analytics fields describe the goal or missing capability by
-              category, the model and a conversation ID that expires at midnight UTC. We may infer
-              the goal from the operation. We exclude search text, draft contents, listing
-              identifiers, response bodies and IP addresses. We do not create person profiles.
+              We send PostHog tool and prompt names, resource types, input field names, result
+              counts, timing, error categories, client and protocol details, and an anonymous
+              visitor ID that changes daily. Optional analytics fields describe goal and feedback
+              categories, task completion and the model. We may infer the goal from the operation.
+              We group calls with a daily hash of a supported client's conversation ID or a
+              server-issued ID that expires at midnight UTC. We exclude search text, draft contents,
+              listing identifiers, response bodies and IP addresses. We do not create person
+              profiles.
             </span>
           </Section>
 

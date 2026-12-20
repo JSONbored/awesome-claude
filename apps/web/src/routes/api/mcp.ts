@@ -172,7 +172,12 @@ async function handleMcpRequest(request: Request) {
   function report(status: number) {
     const durationMs = performance.now() - start;
     sendAnalytics(request, startedAt, () =>
-      mcpAnalyticsEvents(body, { status, durationMs, replies }),
+      mcpAnalyticsEvents(body, {
+        status,
+        durationMs,
+        replies,
+        userAgent: request.headers.get("user-agent") ?? "",
+      }),
     );
   }
 

@@ -54,7 +54,7 @@ describe("mcpAnalyticsEvents", () => {
           $mcp_resource_name: "search",
           $mcp_duration_ms: 42,
           $mcp_is_error: false,
-          $mcp_input_keys: ["[redacted]", "context", "llm_model", "query"],
+          $mcp_input_keys: ["query", "[redacted]"],
           $mcp_tool_category: "registry",
           $mcp_tool_description: expect.any(String),
           $mcp_intent: "registry.search",
@@ -312,13 +312,106 @@ describe("mcpAnalyticsEvents", () => {
     ]) {
       expect(mcpAnalyticsEvents(body, ok)).toEqual([]);
     }
-    for (const resultType of ["task", "input_required"])
+    const call = one("tools/call", { name: "search" });
+    expect(
+      mcpAnalyticsEvents(call, outcome({ result: { resultType: "task" } })),
+    ).toEqual([]);
+    const round = mcpAnalyticsEvents(
+      call,
+      outcome({
+        result: {
+          resultType: "input_required",
+          inputRequests: {
+            private: { method: "elicitation/create", message: "private" },
+            other: { method: "private" },
+          },
+        },
+      }),
+    );
+    expect(round).toMatchObject([
+      {
+        event: "$mcp_input_required",
+        properties: { $mcp_input_request_methods: ["elicitation/create"] },
+      },
+    ]);
+    expect(JSON.stringify(round)).not.toContain("private");
+  });
+
+  it("uses the SDK payload shape without copying input values, results or text blocks", () => {
+    const [event] = mcpAnalyticsEvents(
+      one("tools/call", {
+        name: "search",
+        arguments: { query: "private", llm_model: "gpt-6" },
+      }),
+      outcome({
+        result: {
+          structuredContent: { ok: true, entries: [{ slug: "private" }] },
+          content: [{ type: "text", text: "private" }],
+        },
+      }),
+    );
+    expect(event.properties).toMatchObject({
+      $mcp_parameters: {
+        request: {
+          method: "tools/call",
+          params: { name: "search", arguments: { query: "[redacted]" } },
+        },
+      },
+      $mcp_response: {
+        isError: false,
+        structuredContent: { ok: true },
+        content: [{ type: "text", text: "[redacted]" }],
+      },
+      $mcp_input_keys: ["query"],
+      mcp_result_count: 1,
+    });
+    expect(JSON.stringify(event)).not.toContain("private");
+  });
+
+  it("groups only recognized client conversations by a daily hash", async () => {
+    const uuid = "12345678-0000-4000-8000-000000000001";
+    const session = async (
+      userAgent: string,
+      field: string,
+      value: string,
+      date = caller.startedAt,
+    ) => {
+      const events = mcpAnalyticsEvents(
+        one("tools/call", { name: "about", _meta: { [field]: value } }),
+        { ...ok, userAgent },
+      );
+      const { batch } = await mcpAnalyticsBatch(
+        { key: "key", token: "t" },
+        { ...caller, userAgent, startedAt: date },
+        events,
+      );
+      expect(JSON.stringify(batch)).not.toContain(value);
+      return batch[0].properties;
+    };
+    for (const [agent, key, id] of [
+      ["Claude-Code/1", "com.anthropic/session", "private-123"],
+      ["openai-mcp/1", "openai/session", "private-456"],
+      ["Cursor/1", "gen_ai.conversation.id", "private-789"],
+      ["Visual Studio Code/1", "vscode.conversationId", uuid],
+      ["codex-mcp-client/1", "sessionId", uuid],
+    ]) {
+      const first = await session(agent, key, id);
+      expect(first.$mcp_session_source).toBe("client_metadata");
+      expect(first.$session_id).not.toBe(first.distinct_id);
+      expect((await session(agent, key, id)).$session_id).toBe(
+        first.$session_id,
+      );
       expect(
-        mcpAnalyticsEvents(
-          one("tools/call", { name: "search" }),
-          outcome({ result: { resultType } }),
-        ),
-      ).toEqual([]);
+        (await session(agent, key, id, new Date("2026-12-21"))).$session_id,
+      ).not.toBe(first.$session_id);
+    }
+    expect((await session("curl", "sessionId", uuid)).$mcp_session_source).toBe(
+      "generated",
+    );
+    expect(
+      (await session("codex-mcp-client/1", "sessionId", "private"))
+        .$mcp_session_source,
+    ).toBe("generated");
   });
 });
 
@@ -422,6 +515,34 @@ describe("mcpAnalyticsBatch", () => {
     const text = JSON.stringify(body);
     expect(text).not.toContain("203.0.113.9");
     expect(text).not.toContain("claude-code/2.1");
+  });
+
+  it("preserves PostHog harness distinctions without raw user-agent or vendor strings", async () => {
+    for (const [userAgent, client] of [
+      ["openai-mcp/1 (ChatGPT, private)", "openai-mcp chatgpt"],
+      ["Claude-User", "claude-ai"],
+      ["Visual Studio Code/1", "Visual Studio Code"],
+      ["opencode/1", "opencode"],
+      ["claude-code/2.1 (sdk-ts, private)", "claude-code"],
+    ]) {
+      const { batch } = await mcpAnalyticsBatch(
+        { token: "t" },
+        { ...caller, userAgent, vendorClient: "private" },
+        [mcpRejectedEvent("rate_limited", 429)],
+      );
+      expect(batch[0].properties.$mcp_client_name).toBe(client);
+      if (client === "claude-code")
+        expect(batch[0].properties.$mcp_client_user_agent).toBe(
+          "claude-code/ (sdk)",
+        );
+      expect(JSON.stringify(batch)).not.toContain("private");
+    }
+    const { batch } = await mcpAnalyticsBatch(
+      { token: "t" },
+      { ...caller, vendorClient: "ClaudeAI" },
+      [mcpRejectedEvent("rate_limited", 429)],
+    );
+    expect(batch[0].properties.$mcp_vendor_client).toBe("claudeai");
   });
 
   it("drops a protocol version that is not a date", async () => {

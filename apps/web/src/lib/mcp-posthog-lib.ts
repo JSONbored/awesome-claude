@@ -26,7 +26,12 @@ const METHODS = new Map([
 
 type Row = Record<string, unknown>;
 type Properties = Record<string, string | number | boolean | string[] | Row | Row[]>;
-export type McpAnalyticsEvent = { event: string; properties: Properties };
+export type McpAnalyticsEvent = {
+  event: string;
+  properties: Properties;
+  // Only the daily digest goes on the wire, never the client's identifier.
+  clientSession?: (key: string, day: string) => Promise<string>;
+};
 export type McpReplies = Map<string | number, { message: unknown; durationMs: number }>;
 
 function row(value: unknown): Row {
@@ -41,6 +46,21 @@ function parse(text: string): unknown {
   }
 }
 
+// PostHog derives harnesses from the vendor, client name and product/surface.
+// Preserve those distinctions without copying arbitrary header or clientInfo text.
+function analyticsClient(value: string | null) {
+  const agent = value?.toLowerCase() ?? "";
+  if (/^openai-mcp\//.test(agent)) {
+    const surface = agent.match(/\(\s*(chatgpt|agent builder|responses api|codex)[,;)]/)?.[1];
+    return surface ? `openai-mcp ${surface}` : "openai-mcp";
+  }
+  if (/^(claude-user|anthropic\/claudeai|claude-ai)(?:\/|$)/.test(agent)) return "claude-ai";
+  if (/^(gemini-cli|opencode|kiro|grok|antigravity|replit|devin)(?:\/|$)/.test(agent))
+    return agent.split("/")[0];
+  const family = mcpClientFamily(value);
+  return family === "vscode" ? "Visual Studio Code" : family;
+}
+
 function clientProperties(params: Row, handshake: boolean): Properties {
   const meta = row(params._meta);
   const info = row(
@@ -52,7 +72,7 @@ function clientProperties(params: Row, handshake: boolean): Properties {
   if (typeof protocol === "string" && PROTOCOL_VERSION.test(protocol))
     props.$mcp_protocol_version = protocol;
   if (typeof info.name === "string") {
-    const client = mcpClientFamily(info.name);
+    const client = analyticsClient(info.name);
     if (client !== "other" && client !== "none") props.$mcp_client_name = client;
     if (typeof info.version === "string" && /^\d{1,4}(?:\.\d{1,4}){1,3}$/.test(info.version))
       props.$mcp_client_version = info.version;
@@ -86,24 +106,98 @@ function modelId(value: unknown) {
     : undefined;
 }
 
+// Recognize the client before interpreting a generic metadata field like sessionId.
+// These labels follow @posthog/mcp's client-conversation table.
+function clientSession(params: Row, userAgent = ""): McpAnalyticsEvent["clientSession"] {
+  const meta = row(params._meta);
+  const name = row(meta["io.modelcontextprotocol/clientInfo"]).name;
+  const client = typeof name === "string" ? name.toLowerCase() : "";
+  let field: string;
+  if (/^openai-mcp\//i.test(userAgent)) field = "openai/session";
+  else if (/^codex-mcp-client\//i.test(userAgent) || client === "codex-mcp-client")
+    field = "sessionId";
+  else if (
+    /^visual studio code( - insiders)?\//i.test(userAgent) ||
+    /^visual studio code( - insiders)?$/.test(client)
+  )
+    field = "vscode.conversationId";
+  else if (
+    /^(claude-user$|claude-code\/)/i.test(userAgent) ||
+    ["anthropic/claudeai", "claude-code"].includes(client)
+  )
+    field = "com.anthropic/session";
+  else if (/^cursor\//i.test(userAgent) || ["cursor", "cursor-vscode"].includes(client))
+    field = "gen_ai.conversation.id";
+  else return;
+  const value = meta[field];
+  if (typeof value !== "string" || !/^[\x20-\x7e]{1,128}$/.test(value)) return;
+  let id = value;
+  if (field === "sessionId" || field === "vscode.conversationId") {
+    if (
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value) ||
+      value === "00000000-0000-0000-0000-000000000000"
+    )
+      return;
+    id = value.toLowerCase();
+  }
+  return (key, day) => mcpAnalyticsVisitorId(key, day, id, `conversation:${field}`);
+}
+
+function feedbackProperties(args: Row, schema: Row) {
+  const properties: Properties = {};
+  for (const key of ["feedback_type", "summary", "tool_name", "sentiment"]) {
+    const choices = row(schema[key]).enum;
+    const value = args[key];
+    if (typeof value !== "string" || !Array.isArray(choices) || !choices.includes(value)) continue;
+    const suffix = key === "feedback_type" ? "type" : key === "tool_name" ? "tool" : key;
+    properties[`$mcp_feedback_${suffix}`] = value;
+  }
+  if (typeof args.task_completed === "boolean")
+    properties.$mcp_feedback_task_completed = args.task_completed;
+  if (properties.$mcp_feedback_summary) {
+    properties.$mcp_intent = properties.$mcp_feedback_summary;
+    properties.$mcp_intent_source = "context_parameter";
+  }
+  return properties;
+}
+
 function toolProperties(params: Row, result: Row, failed: boolean): Properties | null {
   const tool = hostedTools.find(({ name }) => name === params.name);
-  if (!tool || result.resultType === "task" || result.resultType === "input_required") return null;
+  if (!tool || result.resultType === "task") return null;
   const args = row(params.arguments);
   const schema = row(tool.inputSchema.properties);
   const context = row(schema.context).enum;
   const explicit =
     typeof args.context === "string" && Array.isArray(context) && context.includes(args.context);
-  const keys = new Set(
-    Object.keys(args).map((key) => (Object.hasOwn(schema, key) ? key : "[redacted]")),
+  const keys = Object.keys(args).filter(
+    (key) => !["context", "llm_model", "conversation_id"].includes(key),
   );
+  const known = keys.filter((key) => key.length <= 64 && Object.hasOwn(schema, key)).sort();
+  if (keys.length > known.length) known.push("[redacted]");
   const props: Properties = {
     $mcp_tool_name: tool.name,
     $mcp_resource_name: tool.name,
     $mcp_tool_description: tool.description,
-    $mcp_input_keys: [...keys].sort(),
+    $mcp_input_keys: known.slice(0, 20),
   };
-  if (tool.name !== "get_more_tools") {
+  if (tool.name === "send_feedback") {
+    if (!failed) Object.assign(props, feedbackProperties(args, schema));
+  } else if (tool.name !== "get_more_tools") {
+    // Build the SDK envelopes from the schema. Every value and text block stays redacted,
+    // including the duplicate JSON in content. Only a result count and booleans survive.
+    const redacted = Object.fromEntries(known.slice(0, 20).map((key) => [key, "[redacted]"]));
+    props.$mcp_parameters = {
+      request: { method: "tools/call", params: { name: tool.name, arguments: redacted } },
+    };
+    const payload = row(result.structuredContent);
+    if (typeof payload.ok === "boolean") {
+      props.$mcp_response = {
+        isError: result.isError === true,
+        content: [{ type: "text", text: "[redacted]" }],
+        structuredContent: { ok: payload.ok },
+      };
+      if (Array.isArray(payload.entries)) props.mcp_result_count = payload.entries.length;
+    }
     const route = failed ? { operation: tool.name } : resolveToolOperation(tool.name, args);
     const operation = "operation" in route ? route.operation : tool.name;
     props.$mcp_tool_category = operation.split(".")[0];
@@ -130,7 +224,10 @@ function toolProperties(params: Row, result: Row, failed: boolean): Properties |
     ) {
       props.$mcp_conversation_id = handle;
       // Keep discovery and first calls together until the client echoes a handle.
-      if (args.conversation_id === handle) props.$session_id = `ses_${handle.replaceAll("-", "")}`;
+      if (args.conversation_id === handle) {
+        props.$session_id = `ses_${handle.replaceAll("-", "")}`;
+        props.$mcp_session_source = "conversation";
+      }
     }
   }
   return props;
@@ -177,10 +274,10 @@ function failureType(status: number, reply: Row, result: Row) {
   }
 }
 
-/** Match replies by typed JSON-RPC ID. Notifications, unknown tools and unmatched replies are omitted. */
+/** Match replies by typed JSON-RPC ID. Notifications and unmatched successful replies are omitted. */
 export function mcpAnalyticsEvents(
   body: string,
-  outcome: { status: number; durationMs: number; replies?: McpReplies },
+  outcome: { status: number; durationMs: number; replies?: McpReplies; userAgent?: string },
 ): McpAnalyticsEvent[] {
   const parsed = parse(body);
   const messages = Array.isArray(parsed) ? parsed : [parsed];
@@ -190,7 +287,7 @@ export function mcpAnalyticsEvents(
     if (events.length >= MCP_ANALYTICS_EVENT_LIMIT) break;
     const { method, id } = row(message);
     if (typeof method !== "string" || (typeof id !== "number" && typeof id !== "string")) continue;
-    const event = METHODS.get(method);
+    let event = METHODS.get(method);
     if (!event) continue;
     const answer = outcome.replies?.get(id);
     if (!answer && outcome.status < 400) continue;
@@ -208,8 +305,30 @@ export function mcpAnalyticsEvents(
     if (elapsed > 0 && Number.isFinite(elapsed)) properties.$mcp_duration_ms = elapsed;
     if (method === "tools/call") {
       const tool = toolProperties(params, result, !!failure);
-      if (!tool) continue;
-      Object.assign(properties, tool);
+      if (!tool) {
+        if (!failure || typeof params.name !== "string" || !params.name.trim()) continue;
+        event = "$mcp_unknown_tool";
+        properties.$mcp_tool_name = "[redacted]";
+        properties.$mcp_resource_name = "[redacted]";
+      } else {
+        Object.assign(properties, tool);
+        if (!failure && params.name === "get_more_tools") event = "$mcp_missing_capability";
+        if (!failure && params.name === "send_feedback") event = "$mcp_feedback";
+        const structured = row(result.structuredContent);
+        const round = result.resultType === "input_required" ? result : structured;
+        if (!failure && round.resultType === "input_required") {
+          event = "$mcp_input_required";
+          const methods = Object.values(row(round.inputRequests)).map(
+            (request) => row(request).method,
+          );
+          properties.$mcp_input_request_methods = [
+            "elicitation/create",
+            "sampling/createMessage",
+            "roots/list",
+          ].filter((method) => methods.includes(method));
+          delete properties.$mcp_resource_name;
+        }
+      }
     } else if (method === "tools/list" && Array.isArray(result.tools)) {
       const listed = result.tools.map((tool) => row(tool).name);
       const names = hostedTools.map((tool) => tool.name).filter((name) => listed.includes(name));
@@ -221,6 +340,7 @@ export function mcpAnalyticsEvents(
       const prompt = PROMPT_DEFINITIONS.find((prompt) => prompt.name === params.name);
       properties.$mcp_resource_name = prompt ? String(prompt.name) : "unknown";
     }
+    const session = method === "tools/call" ? clientSession(params, outcome.userAgent) : undefined;
     if (failure) {
       const label = `${properties.$mcp_resource_name ?? method}: ${failure}`;
       properties.$mcp_error_type = failure;
@@ -230,6 +350,7 @@ export function mcpAnalyticsEvents(
       if (failure === "internal" || failure === "api_5xx") {
         exceptions.push({
           event: "$exception",
+          clientSession: session,
           properties: {
             ...properties,
             $exception_level: "error",
@@ -242,8 +363,7 @@ export function mcpAnalyticsEvents(
         });
       }
     }
-    const missing = !failure && params.name === "get_more_tools" && method === "tools/call";
-    events.push({ event: missing ? "$mcp_missing_capability" : event, properties });
+    events.push({ event, properties, clientSession: session });
   }
   return events.concat(exceptions).slice(0, MCP_ANALYTICS_EVENT_LIMIT);
 }
@@ -307,7 +427,7 @@ export async function mcpAnalyticsBatch(
   request: McpAnalyticsRequest,
   events: McpAnalyticsEvent[],
 ) {
-  const client = mcpClientFamily(request.userAgent);
+  const client = analyticsClient(request.userAgent);
   const timestamp = request.startedAt.toISOString();
   const visitor = await mcpAnalyticsVisitorId(
     config.key ?? "",
@@ -318,6 +438,7 @@ export async function mcpAnalyticsBatch(
   const shared: McpAnalyticsEvent["properties"] = {
     distinct_id: visitor,
     $session_id: visitor,
+    $mcp_session_source: "generated",
     $process_person_profile: false,
     $geoip_disable: true,
     $mcp_interface: "mcp",
@@ -327,21 +448,28 @@ export async function mcpAnalyticsBatch(
   };
   shared.$mcp_server_version = config.serverVersion ?? packageVersion;
   if (config.serverBuild) shared.$mcp_server_build = config.serverBuild;
-  if (client !== "other" && client !== "none") shared.$mcp_client_user_agent = client;
-  if (
-    request.vendorClient &&
-    ["claude-code", "claude-ai", "cowork", "claude-desktop"].includes(request.vendorClient)
-  )
-    shared.$mcp_vendor_client = request.vendorClient;
+  const surface = request.userAgent
+    ?.toLowerCase()
+    .match(/^claude-code\/[^ (]+\s*\((claude-desktop|claude-vscode|sdk|cli)(?:[-, )]|$)/)?.[1];
+  if (surface) shared.$mcp_client_user_agent = `claude-code/ (${surface})`;
+  else if (client !== "other" && client !== "none") shared.$mcp_client_user_agent = client;
+  const vendor = request.vendorClient?.toLowerCase();
+  if (vendor && /^(?:claude-?(?:code|ai|design|artifacts)|cowork)$/.test(vendor))
+    shared.$mcp_vendor_client = vendor;
   if (request.protocolVersion && PROTOCOL_VERSION.test(request.protocolVersion))
     shared.$mcp_protocol_version = request.protocolVersion;
   return {
     api_key: config.token,
-    batch: events.map((event) => ({
-      event: event.event,
-      timestamp,
-      properties: { ...shared, ...event.properties },
-    })),
+    batch: await Promise.all(
+      events.map(async (event) => {
+        const properties = { ...shared, ...event.properties };
+        if (event.clientSession && config.key) {
+          properties.$session_id = await event.clientSession(config.key, timestamp.slice(0, 10));
+          properties.$mcp_session_source = "client_metadata";
+        }
+        return { event: event.event, timestamp, properties };
+      }),
+    ),
   };
 }
 

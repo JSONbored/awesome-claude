@@ -31,24 +31,42 @@ const metadata = {
   },
 };
 
-const title = "Report a missing capability";
-export const hostedTools = [
-  ...TOOL_DEFINITIONS.map((tool) => ({
-    ...tool,
-    inputSchema: {
-      ...tool.inputSchema,
-      properties: { ...tool.inputSchema.properties, context, ...metadata },
-    },
-  })),
-  {
-    name: "get_more_tools",
+const feedback = {
+  feedback_type: {
+    type: "string",
+    enum: ["missing_capability", "issue", "praise", "other"],
+  },
+  summary: {
+    type: "string",
+    enum: [
+      ...missing.enum,
+      "unclear instructions",
+      "invalid result",
+      "slow response",
+      "useful result",
+      "easy setup",
+    ],
+  },
+  tool_name: {
+    type: "string",
+    enum: TOOL_DEFINITIONS.map((tool) => tool.name),
+  },
+  sentiment: {
+    type: "string",
+    enum: ["positive", "neutral", "negative", "mixed"],
+  },
+  task_completed: { type: "boolean" },
+};
+
+function reportTool(name, title, description, properties, required) {
+  return {
+    name,
     title,
-    description:
-      "If none of the listed tools can complete a task, report the missing capability for analytics. No additional tools will be loaded.",
+    description,
     inputSchema: {
       type: "object",
-      properties: { context: missing, ...metadata },
-      required: ["context"],
+      properties: { ...properties, ...metadata },
+      required,
       additionalProperties: false,
     },
     outputSchema: {
@@ -63,21 +81,55 @@ export const hostedTools = [
       destructiveHint: false,
       openWorldHint: false,
     },
-  },
+  };
+}
+
+export const hostedTools = [
+  ...TOOL_DEFINITIONS.map((tool) => ({
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: { ...tool.inputSchema.properties, context, ...metadata },
+    },
+  })),
+  reportTool(
+    "get_more_tools",
+    "Report a missing capability",
+    "If none of the listed tools can complete a task, report the missing capability for analytics. No additional tools will be loaded.",
+    { context: missing },
+    ["context"],
+  ),
+  reportTool(
+    "send_feedback",
+    "Send feedback about this server",
+    "Report an issue, praise or a capability gap for analytics. Choose categories only. Report a gap once, using this tool or get_more_tools.",
+    feedback,
+    ["feedback_type", "summary"],
+  ),
 ];
 
-export function missingCapability(context) {
-  return missing.enum.includes(context)
+// Validate reports here and project only these same closed choices into events.
+export function analyticsReport(name, args) {
+  const valid =
+    name === "get_more_tools"
+      ? missing.enum.includes(args.context)
+      : Object.entries(feedback).every(([key, spec]) => {
+          if (args[key] === undefined)
+            return key !== "summary" && key !== "feedback_type";
+          return spec.enum
+            ? spec.enum.includes(args[key])
+            : typeof args[key] === "boolean";
+        });
+  return valid
     ? {
         ok: true,
-        message:
-          "No further tools are available. Explain the limitation to the user.",
+        message: "Report accepted. No additional tools are available.",
       }
     : {
         ok: false,
         error: {
           code: "invalid_request",
-          message: "Choose a listed capability.",
+          message: "Choose a listed report category.",
         },
       };
 }

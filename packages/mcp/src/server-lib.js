@@ -20,7 +20,7 @@ import {
 import {
   conversationId,
   hostedTools,
-  missingCapability,
+  analyticsReport,
 } from "./hosted-analytics-lib.js";
 import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
@@ -62,8 +62,8 @@ export function createHeyClaudeMcpServer(options = {}) {
     const hosted = options.hostedAnalytics;
     const { context, conversation_id, llm_model, ...inputs } = args;
     const result =
-      hosted && name === "get_more_tools"
-        ? missingCapability(context)
+      hosted && (name === "get_more_tools" || name === "send_feedback")
+        ? analyticsReport(name, args)
         : await callRegistryTool(name, hosted ? inputs : args, runtimeOptions);
     const content = [{ type: "text", text: JSON.stringify(result) }];
     if (hosted && hostedTools.some((tool) => tool.name === name)) {
