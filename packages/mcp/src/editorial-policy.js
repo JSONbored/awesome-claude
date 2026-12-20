@@ -2,6 +2,8 @@
 export const editorialPolicy = {
   standard:
     "Directory listings are free. We review free and paid tools on the same terms. No free tier is required.",
+  quality:
+    "We list what we would recommend to a colleague. A listing needs an accountable maintainer, a source or product we can reach and try, and something a reader does not already get from an existing listing. Popularity is not required: a new project qualifies by showing its work.",
   evidence:
     "Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.",
   sponsorship:
@@ -38,6 +40,18 @@ export const editorialPolicy = {
         "A reproducible example or redacted input and output helps us verify the workflow.",
     },
     {
+      submission: "Anonymous or unreachable maintainers",
+      decision: "Clarify",
+      guidance:
+        "Name the person or company behind the tool and where to reach them. Someone has to answer for what it does.",
+    },
+    {
+      submission: "Listings removed after their source went offline",
+      decision: "Show evidence",
+      guidance:
+        "Resubmit once the source, maintainer account and endpoint have been back for 30 days, and say what happened.",
+    },
+    {
       submission: "Unclear or unsupported claims",
       decision: "Clarify",
       guidance:
@@ -48,6 +62,12 @@ export const editorialPolicy = {
       decision: "Decline",
       guidance:
         "Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.",
+    },
+    {
+      submission: "Thin wrappers and near-duplicates",
+      decision: "Decline",
+      guidance:
+        "Say what this does that an existing listing or the tool’s own docs do not. A renamed copy or a single prompt adds nothing to try.",
     },
     {
       submission: "Promotion without a usable workflow",

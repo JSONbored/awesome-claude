@@ -94,18 +94,23 @@ Sponsorship buys clearly labeled visibility. It never buys acceptance, organic r
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
+We list what we would recommend to a colleague. A listing needs an accountable maintainer, a source or product we can reach and try, and something a reader does not already get from an existing listing. Popularity is not required: a new project qualifies by showing its work.
+
 Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.
 
-| Submission                              | Decision      | What we look for                                                                                                        |
-| --------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Open-source tools                       | Eligible      | Show a practical task and how to reproduce it.                                                                          |
-| Paid SaaS integrations                  | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                   |
-| Subscription or metered MCP servers     | Eligible      | Say which calls consume credits or incur charges.                                                                       |
-| Crypto, trading and finance             | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.               |
-| New or little-known projects            | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                       |
-| Unclear or unsupported claims           | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                           |
-| Affiliate, cashback or referral funnels | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed. |
-| Promotion without a usable workflow     | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                       |
+| Submission                                       | Decision      | What we look for                                                                                                                  |
+| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Open-source tools                                | Eligible      | Show a practical task and how to reproduce it.                                                                                    |
+| Paid SaaS integrations                           | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                             |
+| Subscription or metered MCP servers              | Eligible      | Say which calls consume credits or incur charges.                                                                                 |
+| Crypto, trading and finance                      | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.                         |
+| New or little-known projects                     | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                                 |
+| Anonymous or unreachable maintainers             | Clarify       | Name the person or company behind the tool and where to reach them. Someone has to answer for what it does.                       |
+| Listings removed after their source went offline | Show evidence | Resubmit once the source, maintainer account and endpoint have been back for 30 days, and say what happened.                      |
+| Unclear or unsupported claims                    | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                                     |
+| Affiliate, cashback or referral funnels          | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.           |
+| Thin wrappers and near-duplicates                | Decline       | Say what this does that an existing listing or the tool’s own docs do not. A renamed copy or a single prompt adds nothing to try. |
+| Promotion without a usable workflow              | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                                 |
 
 </details>
 
@@ -515,7 +520,7 @@ packages use checksums and package trust metadata after review.
 - **[Hemmingway MCP Server for Claude](https://heyclau.de/entry/mcp/hemmingway-mcp-server)** - Zero-dependency stdio MCP server providing a free, keyless offline AI-cliché and burstiness scanner (`scan_ai_cliches`), plus optional authenticated tools for Hemmingway Cloud inference and prose drafting.
 - **[Heroku MCP Server for Claude](https://heyclau.de/entry/mcp/heroku-mcp-server)** - Official Heroku Platform MCP server that connects Claude and other MCP clients to Heroku apps, dynos, add-ons, pipelines, Private Spaces, maintenance mode, logs, deployments, one-off dynos, Heroku Postgres, and optional Heroku AI tools through the Heroku CLI.
 - **[HexStrike AI MCP Server](https://heyclau.de/entry/mcp/hexstrike-ai-mcp-server)** - Offensive security MCP framework that connects AI agents to a large toolkit for authorized penetration testing, vulnerability discovery, CTF, OSINT, and security research workflows.
-- **[HeyClaude MCP Server](https://heyclau.de/entry/mcp/heyclaude-mcp)** - Search the public HeyClaude registry, fetch entry details, inspect compatibility, and build PR-first submission URLs through MCP.
+- **[HeyClaude MCP Server](https://heyclau.de/entry/mcp/heyclaude-mcp)** - Search, compare and install Claude agents, MCP servers, skills, hooks and more from the HeyClaude directory. A remote, read-only server with nine tools and no account or API key.
 - **[Home Assistant MCP Server](https://heyclau.de/entry/mcp/home-assistant-mcp-server)** - MCP server that lets Claude inspect, control, and manage Home Assistant entities, automations, dashboards, add-ons, backups, and system state.
 - **[Honeycomb MCP Server for Claude](https://heyclau.de/entry/mcp/honeycomb-mcp-server)** - Connect Claude to Honeycomb observability data — query traces and events, investigate alerts, manage boards and triggers, create SLOs, and cross-reference production behavior with your codebase — with the official Honeycomb hosted MCP server.
 - **[HoneyVid MCP Server for Claude](https://heyclau.de/entry/mcp/honeyvid-mcp-server)** - Official remote MCP server for HoneyVid: ask Claude to put a person, pet or character into a trending AI video template, or generate videos and images with Playground models, with a credit quote before every run.

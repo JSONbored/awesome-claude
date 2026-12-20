@@ -195,6 +195,8 @@ ${editorialPolicy.sponsorship}
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
+${editorialPolicy.quality}
+
 ${editorialPolicy.evidence}
 
 | Submission | Decision | What we look for |
