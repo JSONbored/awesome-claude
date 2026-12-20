@@ -15,7 +15,8 @@ import {
   parseCampaignReportSites,
   scrubSensitiveAnalyticsBody,
 } from "@/lib/analytics-proxy";
-import { getEnvString } from "@/lib/cloudflare-env.server";
+import { getCloudflareRuntime, getEnvString } from "@/lib/cloudflare-env.server";
+import { analyticsEventSite, isDataCentreNetwork, requestNetwork } from "@/lib/visitor-network-lib";
 import { parseAllowedUpstreamOrigins, validateUpstreamOrigin } from "@/lib/upstream-origin-lib";
 
 const BODY_LIMIT_BYTES = 16 * 1024;
@@ -25,6 +26,21 @@ const RATE_LIMIT = {
   windowMs: 60_000,
 } as const;
 const DEFAULT_ALLOWED_UPSTREAM_ORIGINS = ["https://tasty.aethereal.dev"] as const;
+const DEFAULT_SITE_ID = "b734c138-2949-4527-9160-7fe5d0e81121";
+
+/**
+ * True for an event that a crawler sent to the directory's own analytics site
+ * from a hosting network. Events for any other site (the daily collection
+ * check, which runs from a hosted runner) are left alone.
+ */
+function isCrawlerVisit(request: Request, body: string): boolean {
+  let network = requestNetwork(request);
+  if (network.asn === null && !network.organization) {
+    network = requestNetwork(getCloudflareRuntime()?.request);
+  }
+  if (!isDataCentreNetwork(network)) return false;
+  return analyticsEventSite(body) === (getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_SITE_ID);
+}
 
 /** A bounded, secret-free description of a failed upstream fetch. */
 export function upstreamFailureReason(error: unknown): {
@@ -111,6 +127,15 @@ export async function POST(request: Request): Promise<Response> {
       return apiError("payload_too_large", 413, { requestId });
     }
     throw error;
+  }
+
+  // A browser on a hosting network is a crawler rendering the page, not a
+  // visitor. Answer as the collector does for a bot and record nothing.
+  if (isCrawlerVisit(request, body)) {
+    return new Response('{"beep":"boop"}', {
+      status: 200,
+      headers: { "content-type": "application/json", "cache-control": "no-store" },
+    });
   }
 
   const upstream = validatedUpstreamOrigin(getEnvString("UMAMI_UPSTREAM_URL"));
