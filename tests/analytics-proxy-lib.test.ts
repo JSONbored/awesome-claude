@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  campaignReportBody,
   joinAnalyticsUpstreamUrl,
+  parseCampaignReportSites,
   scrubSensitiveUrlSearch,
   sensitiveSearchParamsForPath,
 } from "../apps/web/src/lib/analytics-proxy-lib";
@@ -543,5 +545,131 @@ describe("analytics-proxy-lib sensitiveSearchParamsForPath", () => {
   it("sensitiveSearchParamsForPath matrix 29", () => {
     const params = sensitiveSearchParamsForPath("/brief/approve");
     expect(params.has("token")).toBe(true);
+  });
+});
+
+describe("analytics-proxy-lib campaign report sites", () => {
+  const SITE = "11111111-2222-3333-4444-555555555555";
+  const sites = new Map([["spring-launch", SITE]]);
+  const event = (
+    name: string,
+    data: unknown,
+    extra: Record<string, unknown> = {},
+  ) =>
+    JSON.stringify({
+      type: "event",
+      payload: {
+        website: "main-site",
+        hostname: "heyclau.de",
+        url: "/mcp",
+        name,
+        data,
+        ...extra,
+      },
+    });
+
+  it("keeps only well-formed campaign and site pairs", () => {
+    const parsed = parseCampaignReportSites(
+      JSON.stringify({
+        "spring-launch": SITE,
+        "bad site": SITE,
+        other: "not-a-uuid",
+        n: 4,
+      }),
+    );
+    expect([...parsed.entries()]).toEqual([["spring-launch", SITE]]);
+    expect(parseCampaignReportSites(undefined).size).toBe(0);
+    expect(parseCampaignReportSites("{not json").size).toBe(0);
+    expect(parseCampaignReportSites("[1]").size).toBe(0);
+  });
+
+  it("caps the number of report sites", () => {
+    const many = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [`c${i}`, SITE]),
+    );
+    expect(parseCampaignReportSites(JSON.stringify(many)).size).toBe(50);
+  });
+
+  it("records a placement view as a pageview on the campaign's site", () => {
+    const body = event(
+      "sponsorship_impression",
+      { campaign: "spring-launch", placement: "page" },
+      {
+        referrer: "https://example.com/",
+        title: "MCP servers",
+        id: "visitor-1",
+      },
+    );
+    expect(JSON.parse(campaignReportBody(body, sites) as string)).toEqual({
+      type: "event",
+      payload: {
+        website: SITE,
+        hostname: "heyclau.de",
+        url: "/mcp",
+        referrer: "https://example.com/",
+        title: "MCP servers",
+        tag: "page",
+      },
+    });
+  });
+
+  it("records a placement click as a click event with its placement", () => {
+    const body = event("sponsorship_outbound_click", {
+      campaign: "spring-launch",
+      placement: "footer",
+    });
+    const { payload } = JSON.parse(campaignReportBody(body, sites) as string);
+    expect(payload).toMatchObject({
+      website: SITE,
+      name: "click",
+      tag: "footer",
+      data: { placement: "footer" },
+    });
+  });
+
+  it("drops an unknown placement but still records the event", () => {
+    const body = event("sponsorship_outbound_click", {
+      campaign: "spring-launch",
+      placement: "<script>",
+    });
+    const { payload } = JSON.parse(campaignReportBody(body, sites) as string);
+    expect(payload.name).toBe("click");
+    expect(payload.tag).toBeUndefined();
+    expect(payload.data).toBeUndefined();
+  });
+
+  it("returns null for anything that is not a mapped placement event", () => {
+    expect(
+      campaignReportBody(
+        event("sponsorship_impression", { campaign: "x" }),
+        sites,
+      ),
+    ).toBe(null);
+    expect(
+      campaignReportBody(
+        event("web-vital", { campaign: "spring-launch" }),
+        sites,
+      ),
+    ).toBe(null);
+    expect(
+      campaignReportBody(
+        event("sponsorship_impression", "spring-launch"),
+        sites,
+      ),
+    ).toBe(null);
+    expect(campaignReportBody("not json", sites)).toBe(null);
+    expect(campaignReportBody("[]", sites)).toBe(null);
+    expect(
+      campaignReportBody(
+        JSON.stringify({ type: "identify", payload: {} }),
+        sites,
+      ),
+    ).toBe(null);
+    expect(
+      campaignReportBody(
+        event("sponsorship_impression", { campaign: "spring-launch" }),
+        new Map(),
+      ),
+    ).toBe(null);
   });
 });

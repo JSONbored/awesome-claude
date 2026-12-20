@@ -9,7 +9,12 @@ import {
   readRequestTextWithinLimit,
 } from "@/lib/api-security";
 import { logApiWarn } from "@/lib/api-logs";
-import { joinAnalyticsUpstreamUrl, scrubSensitiveAnalyticsBody } from "@/lib/analytics-proxy";
+import {
+  campaignReportBody,
+  joinAnalyticsUpstreamUrl,
+  parseCampaignReportSites,
+  scrubSensitiveAnalyticsBody,
+} from "@/lib/analytics-proxy";
 import { getEnvString } from "@/lib/cloudflare-env.server";
 import { parseAllowedUpstreamOrigins, validateUpstreamOrigin } from "@/lib/upstream-origin-lib";
 
@@ -134,16 +139,43 @@ export async function POST(request: Request): Promise<Response> {
     headers.set("x-umami-cache", sessionCache);
   }
 
+  const collectorUrl = joinAnalyticsUpstreamUrl(upstream, "/api/send");
+  const scrubbedBody = scrubSensitiveAnalyticsBody(body);
+
+  // A placement event is also recorded on its campaign's own report site, so
+  // one campaign's numbers can be shown without opening the whole site's
+  // analytics. Best effort: a failed copy never fails the visitor's request.
+  const reportBody = campaignReportBody(
+    scrubbedBody,
+    parseCampaignReportSites(getEnvString("UMAMI_CAMPAIGN_REPORT_SITES")),
+  );
+  let report: Promise<unknown> | null = null;
+  if (reportBody) {
+    const reportHeaders = new Headers(headers);
+    // The session token belongs to the main site's session, not the report site's.
+    reportHeaders.delete("x-umami-cache");
+    report = fetch(collectorUrl, {
+      method: "POST",
+      redirect: "manual",
+      headers: reportHeaders,
+      body: reportBody,
+      signal: AbortSignal.timeout(8000),
+    }).then(
+      (copy) => copy.body?.cancel(),
+      () => logApiWarn(request, "umami.collector.campaign_report_failed"),
+    );
+  }
+
   let response: Response;
   try {
-    response = await fetch(joinAnalyticsUpstreamUrl(upstream, "/api/send"), {
+    response = await fetch(collectorUrl, {
       method: "POST",
       // Workers reject the "error" redirect mode unless the
       // fetch_redirect_error compatibility flag is set, so refuse redirects
       // explicitly below instead.
       redirect: "manual",
       headers,
-      body: scrubSensitiveAnalyticsBody(body),
+      body: scrubbedBody,
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
@@ -165,6 +197,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const text = await response.text();
+  if (report) await report;
   return new Response(text, {
     status: response.status,
     headers: {

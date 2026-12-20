@@ -162,4 +162,97 @@ describe("Umami collector proxy", () => {
     ).toBe(null);
     expect(visitorAddress(withHeaders({}))).toBe(null);
   });
+
+  it("copies a placement event to its campaign's report site without the session token", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () => Response.json({ cache: "t" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const site = "11111111-2222-3333-4444-555555555555";
+    const request = new Request("https://heyclau.de/u/api/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://heyclau.de",
+        "x-umami-cache": "existing.session.token",
+      },
+      body: JSON.stringify({
+        type: "event",
+        payload: {
+          website: "main-site",
+          url: "/mcp",
+          name: "sponsorship_impression",
+          data: { campaign: "spring-launch", placement: "page" },
+        },
+      }),
+    });
+    const response = await runWithCloudflareRuntime(
+      request,
+      {
+        UMAMI_UPSTREAM_URL: "https://collector.example",
+        UMAMI_ALLOWED_UPSTREAM_ORIGINS: "https://collector.example",
+        UMAMI_CAMPAIGN_REPORT_SITES: JSON.stringify({ "spring-launch": site }),
+      },
+      null,
+      () => POST(request),
+    );
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const bodies = fetchMock.mock.calls.map(
+      (call) => JSON.parse((call[1] as RequestInit).body as string).payload,
+    );
+    const copy = bodies.find((payload) => payload.website === site);
+    expect(copy).toEqual({ website: site, url: "/mcp", tag: "page" });
+    const copyCall = fetchMock.mock.calls.find(
+      (call) =>
+        JSON.parse((call[1] as RequestInit).body as string).payload.website ===
+        site,
+    );
+    expect(
+      new Headers((copyCall?.[1] as RequestInit).headers).get("x-umami-cache"),
+    ).toBe(null);
+    expect(bodies.some((payload) => payload.website === "main-site")).toBe(
+      true,
+    );
+  });
+
+  it("still answers the visitor when the report copy fails", async () => {
+    const site = "11111111-2222-3333-4444-555555555555";
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async (_url: string, init: RequestInit) => {
+        if (JSON.parse(init.body as string).payload.website === site)
+          throw new Error("down");
+        return Response.json({ cache: "t" });
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    const request = new Request("https://heyclau.de/u/api/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://heyclau.de",
+      },
+      body: JSON.stringify({
+        type: "event",
+        payload: {
+          website: "main-site",
+          url: "/mcp",
+          name: "sponsorship_outbound_click",
+          data: { campaign: "spring-launch", placement: "page" },
+        },
+      }),
+    });
+    const response = await runWithCloudflareRuntime(
+      request,
+      {
+        UMAMI_UPSTREAM_URL: "https://collector.example",
+        UMAMI_ALLOWED_UPSTREAM_ORIGINS: "https://collector.example",
+        UMAMI_CAMPAIGN_REPORT_SITES: JSON.stringify({ "spring-launch": site }),
+      },
+      null,
+      () => POST(request),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ cache: "t" });
+  });
 });
