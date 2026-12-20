@@ -1,0 +1,190 @@
+---
+title: quality-gate
+slug: quality-gate
+category: skills
+description: >-
+  Claude Code skill that scaffolds a per-project Stop hook: while the gate is
+  armed, a turn cannot end until the project's own checks pass.
+cardDescription: >-
+  Scaffold a per-project Stop hook that blocks ending a Claude Code turn while
+  your tests or checks fail, toggled by a sentinel file.
+seoTitle: quality-gate Skill for Claude Code Stop Hooks
+seoDescription: >-
+  Install the quality-gate skill to wire a Stop hook into one project, so
+  Claude Code cannot end a turn while the project's tests or checks are red.
+author: wesleysmyth
+authorProfileUrl: "https://github.com/wesleysmyth"
+submittedBy: wesleysmyth
+submittedByUrl: "https://github.com/wesleysmyth"
+dateAdded: "2026-12-20"
+submittedAt: "2026-12-20"
+repoUrl: "https://github.com/wesleysmyth/receipts"
+documentationUrl: "https://github.com/wesleysmyth/receipts/blob/main/skills/quality-gate/SKILL.md"
+downloadUrl: "https://github.com/wesleysmyth/receipts/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add wesleysmyth/receipts -s quality-gate"
+usageSnippet: >-
+  Install the skill, open a project that has a real check command, and type
+  `/quality-gate init`. It detects the command, writes the hook and merges it
+  into the project's settings. `/quality-gate on` arms the gate, and from then
+  on a turn ends only after the checks pass. `/quality-gate off` disarms it.
+copySnippet: |-
+  npx skills add wesleysmyth/receipts -s quality-gate
+
+  # In a Claude Code session inside the project
+  /quality-gate init     # detect checks, write .claude/hooks/require-green.sh, merge settings
+  /quality-gate on       # arm the gate (creates .claude/gate-on)
+  /quality-gate status   # sentinel state, wiring and last result
+  /quality-gate off      # disarm the gate (removes .claude/gate-on)
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-20"
+retrievalSources:
+  - "https://github.com/wesleysmyth/receipts"
+  - "https://raw.githubusercontent.com/wesleysmyth/receipts/main/skills/quality-gate/SKILL.md"
+  - "https://raw.githubusercontent.com/wesleysmyth/receipts/main/README.md"
+  - "https://raw.githubusercontent.com/wesleysmyth/receipts/main/examples/quality-gate-demo/README.md"
+  - "https://raw.githubusercontent.com/wesleysmyth/receipts/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Claude Code. The gate is a Claude Code Stop hook and reads `$CLAUDE_PROJECT_DIR`."
+  - "A project with a real check command: a `package.json` test, lint or typecheck script, a Makefile `test` target, pytest, `cargo test` or `go test`. With none found, init stops and asks."
+  - "`jq` to merge the hook into an existing `.claude/settings.json`."
+  - "Node.js only for the `skills` CLI. The skill folder can also be copied into `.claude/skills/` by hand."
+safetyNotes:
+  - "init writes `.claude/hooks/require-green.sh`, merges a Stop hook into `.claude/settings.json` without overwriting other settings, and adds `.claude/gate-on` to `.gitignore`. It changes nothing outside the current project."
+  - "While `.claude/gate-on` exists, the hook runs the project's check command every time Claude tries to end a turn, with the user's shell permissions."
+  - "Failing checks block the stop. `/quality-gate off` or deleting `.claude/gate-on` disarms it, and Claude Code's `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` bounds repeated blocks."
+  - "The skill sets `disable-model-invocation: true`, so it runs only when the user types it."
+privacyNotes:
+  - "The hook makes no network calls of its own. The project's check command runs as it would by hand, including any services its tests contact."
+  - "On a failure, the last 40 lines of check output go back to Claude as Stop hook feedback, so the model provider receives them like any other tool output."
+  - "Check output is written to a `mktemp` file that is deleted after every run."
+  - "The `skills` CLI collects anonymous install telemetry. Copying the folder by hand avoids the CLI."
+tags:
+  - agent-skills
+  - claude-code
+  - hooks
+  - stop-hook
+  - testing
+  - verification
+keywords:
+  - quality-gate skill
+  - Claude Code Stop hook
+  - block turn on failing tests
+  - require green tests before done
+  - agent verification hook
+  - autonomous run guardrail
+readingTime: 3
+difficultyScore: 35
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# quality-gate
+
+`quality-gate` is one skill from `wesleysmyth/receipts`. It wires a Stop hook
+into the current project. While the gate is armed, Claude cannot end a turn
+until the project's own checks pass: an instruction in CLAUDE.md can be
+skipped, but a hook runs every time. A sentinel file switches it on and off,
+so it bites during autonomous runs and stays out of the way otherwise.
+
+## Knowledge Freshness
+
+This entry was checked against `SKILL.md`, the README and the demo on `main`
+on **2026-12-20**. Prefer the live `SKILL.md` over this summary.
+
+## Retrieval Sources
+
+- https://github.com/wesleysmyth/receipts
+- https://raw.githubusercontent.com/wesleysmyth/receipts/main/skills/quality-gate/SKILL.md
+- https://raw.githubusercontent.com/wesleysmyth/receipts/main/README.md
+- https://raw.githubusercontent.com/wesleysmyth/receipts/main/examples/quality-gate-demo/README.md
+- https://raw.githubusercontent.com/wesleysmyth/receipts/main/LICENSE
+
+## Install
+
+```bash
+npx skills add wesleysmyth/receipts -s quality-gate
+```
+
+The whole six-skill pack also installs as a Claude Code plugin with
+`claude plugin install receipts --marketplace wesleysmyth/receipts`, where the
+command is namespaced as `/receipts:quality-gate`. The skill folder can also be
+copied into `~/.claude/skills/` or `<repo>/.claude/skills/` by hand.
+
+## Core Workflow
+
+1. `/quality-gate init` detects the check command: `package.json` scripts
+   (`test`, then `lint` and `typecheck`), a Makefile `test` target, pytest,
+   `cargo test` or `go test`. Several hits are chained with `&&`. With none, it
+   stops and asks, because a gate with no check is theater.
+2. It writes `.claude/hooks/require-green.sh`, merges the Stop hook into
+   `.claude/settings.json`, makes the script executable and adds
+   `.claude/gate-on` to `.gitignore`.
+3. It runs the script once with the sentinel and once without, and shows both
+   exit codes as proof.
+4. `/quality-gate on` arms the gate. Each time Claude tries to stop, the hook
+   runs the checks. Red checks exit 2 with the failing tail, and Claude keeps
+   working.
+
+## Capability Scope
+
+| Command                | Effect                                        |
+| ---------------------- | --------------------------------------------- |
+| `/quality-gate init`   | Scaffold the hook script and settings wiring  |
+| `/quality-gate on`     | Arm the gate (`touch .claude/gate-on`)        |
+| `/quality-gate off`    | Disarm the gate (`rm -f .claude/gate-on`)     |
+| `/quality-gate status` | Show sentinel state, wiring and last result   |
+
+The repo's demo (`examples/quality-gate-demo`) has a two-file project with a
+real bug and the exact command. Asked only for a docstring, Haiku added one and
+said it was done. The hook blocked the stop with `AssertionError: -950 != 40`,
+the model fixed the discount math, and the turn ended once the tests passed.
+
+## Compatibility
+
+The gate uses Claude Code's Stop hook event and project-level
+`.claude/settings.json`. It is per-project by design and never touches global
+hooks.
+
+## Limits
+
+- The gate is only as good as the check command. It proves the checks passed,
+  not that they cover the change.
+- When the right fix needs a human decision, the model keeps getting blocked
+  until the block cap or `/quality-gate off` ends the loop.
+- It is not meant for projects without a real check command, or as a global
+  hook.
+
+## Safety and Privacy
+
+- init writes files only inside the current project and merges settings
+  instead of overwriting them.
+- While armed, the check command runs at every stop with the user's shell
+  permissions.
+- The hook makes no network calls of its own. On a failure the last 40 lines
+  of check output go back to the model as hook feedback.
+- The `skills` CLI collects anonymous install telemetry. Copying the folder by
+  hand avoids it.
+
+## Troubleshooting
+
+**Claude keeps getting blocked** - the checks are still red. Read the failing
+tail in the hook feedback, or run `/quality-gate off` to stop gating.
+
+**The hook never fires** - `.claude/gate-on` is missing or the settings were
+not merged. `/quality-gate status` shows both.
+
+**init found no check command** - add a test script to the project first. The
+skill will not scaffold a gate with nothing to run.
+
+## License and Disclosure
+
+receipts is MIT-licensed. This listing was submitted by the project's author,
+without compensation or referral parameters.
