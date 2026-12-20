@@ -2,15 +2,17 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const relay = "https://heyclau.de/u/api/send";
-// An analytics site that receives nothing but this check, so the event never
-// counts as a visit to the directory.
-const checkSite = "3446f1ff-7878-419e-99b3-53061d2883db";
-// The collector records nothing for a client it takes for a bot, so the check
-// has to look like a browser to exercise the same path a visitor does.
+// A site id that exists nowhere. The collector looks every event's site up in
+// its database before recording, so its "not found" answer shows that the
+// relay reached the collector and that the collector's database answered,
+// without recording anything and without a site kept only for this check.
+const noSite = "00000000-0000-4000-8000-000000000000";
+// The collector answers a client it takes for a bot before it looks anything
+// up, so the check has to look like a browser to exercise a visitor's path.
 const browser =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
-export function checkEvent(site = checkSite) {
+export function checkEvent(site = noSite) {
   return {
     type: "event",
     payload: {
@@ -24,24 +26,23 @@ export function checkEvent(site = checkSite) {
   };
 }
 
-/** Null when the collector recorded the event, otherwise what went wrong. */
+/** Null when the collector looked the site up and found none, otherwise what went wrong. */
 export function verdict(status, body) {
-  if (status !== 200) return `the relay answered ${status}`;
-  let parsed;
+  let parsed = null;
   try {
     parsed = JSON.parse(body);
   } catch {
-    return "the relay answered 200 without JSON";
+    // judged by the status below
   }
-  if (!parsed || typeof parsed !== "object")
-    return "the relay answered 200 without an object";
-  if (parsed.beep)
-    return "the collector took the check for a bot and recorded nothing";
-  if (
-    typeof parsed.sessionId !== "string" ||
-    typeof parsed.cache !== "string"
-  ) {
-    return "the collector did not return a session";
+  if (status === 200 && parsed && typeof parsed === "object" && parsed.beep) {
+    return "the collector took the check for a bot and looked nothing up";
+  }
+  if (status === 200)
+    return "the collector accepted an event for a site that does not exist";
+  if (status !== 400) return `the relay answered ${status}`;
+  const message = parsed?.error?.message;
+  if (typeof message !== "string" || !/website not found/i.test(message)) {
+    return "the relay answered 400 without the collector's site lookup";
   }
   return null;
 }
@@ -67,7 +68,7 @@ async function main() {
       );
       if (!problem) {
         console.log(
-          "Analytics collection: an event went through the relay and was recorded.",
+          "Analytics collection: the relay reached the collector and its database answered.",
         );
         return;
       }
