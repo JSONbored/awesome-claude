@@ -39,7 +39,11 @@ import {
 import { resourceCardCompareFullMessage } from "@/lib/resource-card-compare-ui";
 import { resourceCardTrustDecisionState } from "@/lib/resource-card-trust-decision";
 import { ResourceCardTrustHint } from "@/components/resource-card-trust-hint";
-import { resourceCardFlag, resourceCardSummaryParts } from "@/lib/resource-card-summary-lib";
+import {
+  resourceCardCategoryLabel,
+  resourceCardFlag,
+  resourceCardSummaryParts,
+} from "@/lib/resource-card-summary-lib";
 import { cn } from "@/lib/utils";
 import { trackEvent, outboundHost } from "@/lib/analytics";
 
@@ -270,29 +274,35 @@ function ResourceCardInner({
             <span className="min-w-0 flex-1 truncate font-medium text-ink">{entry.title}</span>
           </div>
         )}
-        <CategoryPill
-          asLink
-          category={entry.category}
-          onNavigate={() =>
-            trackEvent(
-              resourceCardCategoryBrowseAnalyticsEvent(),
-              resourceCardCategoryBrowseAnalyticsData(entry.category, analyticsSurface),
-            )
-          }
-        >
-          {entry.category}
-        </CategoryPill>
-        <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
-        <TrustBadge
-          level={entry.trust}
-          asLink
-          onNavigate={() =>
-            trackEvent(
-              resourceCardTrustBrowseAnalyticsEvent(),
-              resourceCardTrustBrowseAnalyticsData(entry.trust, analyticsSurface),
-            )
-          }
-        />
+        {/* A phone has room for the title and one word; the badges took the whole row. */}
+        <span className="shrink-0 text-xs text-ink-subtle sm:hidden">
+          {resourceCardCategoryLabel(entry.category)}
+        </span>
+        <div className="hidden sm:contents">
+          <CategoryPill
+            asLink
+            category={entry.category}
+            onNavigate={() =>
+              trackEvent(
+                resourceCardCategoryBrowseAnalyticsEvent(),
+                resourceCardCategoryBrowseAnalyticsData(entry.category, analyticsSurface),
+              )
+            }
+          >
+            {entry.category}
+          </CategoryPill>
+          <SourceBadge status={entry.source} asLink surface={analyticsSurface} />
+          <TrustBadge
+            level={entry.trust}
+            asLink
+            onNavigate={() =>
+              trackEvent(
+                resourceCardTrustBrowseAnalyticsEvent(),
+                resourceCardTrustBrowseAnalyticsData(entry.trust, analyticsSurface),
+              )
+            }
+          />
+        </div>
         <span className="hidden min-w-0 shrink md:inline-flex">
           <LazyEntryAuthorAttribution
             entry={entry}
@@ -305,7 +315,7 @@ function ResourceCardInner({
           attribution={attribution}
           ref={peekRef}
           entry={entry}
-          className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+          className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 max-sm:hidden"
         />
       </div>
     );

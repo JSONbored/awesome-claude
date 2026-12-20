@@ -62,6 +62,9 @@ import {
   Search as SearchIcon,
   SlidersHorizontal,
   ArrowDownNarrowWide,
+  LayoutGrid,
+  LayoutList,
+  Rows3,
   Clock,
   Star,
   X,
@@ -1014,15 +1017,16 @@ function Browse() {
                   </div>
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Trust
+              {/* One row on a phone: the two selects name themselves, and the views are icons. */}
+              <div className="flex items-center gap-2 max-sm:w-full sm:flex-wrap">
+                <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted max-sm:min-w-0 max-sm:flex-1">
+                  <SlidersHorizontal className="h-3.5 w-3.5 max-sm:hidden" />
+                  <span className="max-sm:sr-only">Trust</span>
                   <select
                     value={sp.signal}
                     onChange={(e) => onTrustUtilityFilter(e.target.value)}
                     aria-label="Trust signal utility filter"
-                    className="h-7 max-w-44 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                    className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 max-sm:h-9 max-sm:w-full max-sm:min-w-0 sm:max-w-44"
                   >
                     {trustUtilityOptions.map((option) => (
                       <option key={option.id || "all"} value={option.id}>
@@ -1031,13 +1035,13 @@ function Browse() {
                     ))}
                   </select>
                 </label>
-                <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                  <ArrowDownNarrowWide className="h-3.5 w-3.5" />
-                  Sort
+                <label className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted">
+                  <ArrowDownNarrowWide className="h-3.5 w-3.5 max-sm:hidden" />
+                  <span className="max-sm:sr-only">Sort</span>
                   <select
                     value={sp.sort}
                     onChange={(e) => onSortSelect(e.target.value as typeof sp.sort)}
-                    className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                    className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 max-sm:h-9"
                   >
                     <option value="popular">Recommended</option>
                     <option value="newest">Newest</option>
@@ -1045,7 +1049,7 @@ function Browse() {
                   </select>
                 </label>
                 <div
-                  className="inline-flex overflow-hidden rounded-md border border-border"
+                  className="inline-flex shrink-0 overflow-hidden rounded-md border border-border"
                   role="radiogroup"
                   aria-label="Result density"
                 >
@@ -1054,22 +1058,28 @@ function Browse() {
                       them implement arrow-key roving tabindex — each radio stays
                       individually tab-focusable; that is a separate concern from the
                       mislabeled attributes fixed here (#5454). */}
-                  {(["compact", "row", "grid"] as const).map((v) => (
-                    <button
-                      key={v}
-                      role="radio"
-                      onClick={() => onViewSelect(v)}
-                      aria-checked={sp.view === v}
-                      className={cn(
-                        "px-2 py-1 text-xs capitalize transition-colors duration-200 ease-out motion-safe:active:scale-[0.97]",
-                        sp.view === v
-                          ? "bg-ink text-background"
-                          : "bg-surface text-ink-muted hover:text-ink",
-                      )}
-                    >
-                      {v === "row" ? "List" : v === "grid" ? "Card" : "Compact"}
-                    </button>
-                  ))}
+                  {(["compact", "row", "grid"] as const).map((v) => {
+                    const ViewIcon = v === "row" ? LayoutList : v === "grid" ? LayoutGrid : Rows3;
+                    return (
+                      <button
+                        key={v}
+                        role="radio"
+                        onClick={() => onViewSelect(v)}
+                        aria-checked={sp.view === v}
+                        className={cn(
+                          "inline-flex items-center justify-center px-2 py-1 text-xs capitalize transition-colors duration-200 ease-out motion-safe:active:scale-[0.97] max-sm:h-9 max-sm:w-9 max-sm:p-0",
+                          sp.view === v
+                            ? "bg-ink text-background"
+                            : "bg-surface text-ink-muted hover:text-ink",
+                        )}
+                      >
+                        <ViewIcon className="h-4 w-4 sm:hidden" aria-hidden />
+                        <span className="max-sm:sr-only">
+                          {v === "row" ? "List" : v === "grid" ? "Card" : "Compact"}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
