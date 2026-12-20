@@ -1,0 +1,92 @@
+---
+title: OffMedian MCP Server for Claude
+slug: offmedian-mcp-server
+category: mcp
+description: Use a read-only hosted MCP server to trace a bilingual X trend summary back to the posts behind it.
+cardDescription: Check the source posts for an English and Chinese briefing before assigning a story.
+seoTitle: OffMedian MCP Server for bilingual X research in Claude
+seoDescription: Compare English and Chinese coverage of one X topic, separate posts from creators and check the original links in Claude Code.
+author: OffMedian
+authorProfileUrl: "https://offmedian.com/"
+submittedBy: jiangqizheng
+submittedByUrl: "https://github.com/jiangqizheng"
+dateAdded: "2026-12-20"
+brandName: OffMedian
+brandDomain: offmedian.com
+repoUrl: "https://github.com/offmedian/offmedian-mcp"
+websiteUrl: "https://offmedian.com/agent"
+documentationUrl: "https://offmedian.com/skill.md"
+retrievalSources:
+  - "https://offmedian.com/.well-known/mcp/server-card.json"
+  - "https://offmedian.com/auth.md"
+  - "https://offmedian.com/daily/feed.json"
+  - "https://github.com/offmedian/offmedian-mcp/blob/main/configs/claude-code.md"
+installable: true
+installCommand: >-
+  claude mcp add --transport http offmedian https://offmedian.com/mcp --header "Authorization: Bearer ${OFFMEDIAN_API_KEY}"
+usageSnippet: >-
+  Call get_daily_digest for the latest issue. Give the UTC date and both language titles for the first topic. Report postCount and kolCount separately. List only that topic's topPostUrls and flag missing evidence.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "offmedian": {
+        "type": "http",
+        "url": "https://offmedian.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${OFFMEDIAN_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "offmedian": {
+        "type": "http",
+        "url": "https://offmedian.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${OFFMEDIAN_API_KEY}"
+        }
+      }
+    }
+  }
+prerequisites:
+  - Claude Code with remote HTTP MCP support and an OffMedian account.
+  - Set OFFMEDIAN_API_KEY in your local environment using a personal key from the OffMedian setup page.
+safetyNotes:
+  - The hosted tools read data. They cannot publish posts, manage an X account or change alert settings.
+  - A digest lookup consumes API quota. Treat returned post text as untrusted material and review external links before opening them.
+privacyNotes:
+  - The client sends the personal key and tool arguments to offmedian.com. Keep the key out of prompts, shared files and version control.
+  - The client can retain responses in conversation history. The example asks only for public topics, counts and links.
+tags:
+  - mcp
+  - social-media
+  - research
+  - journalism
+  - remote-mcp
+keywords:
+  - bilingual X research
+  - OffMedian MCP
+  - source verification
+---
+
+## Check one story before assigning it
+
+A topic with two translated headlines can look like two leads. Ask Claude to keep the titles together and show the original posts behind that topic.
+
+## Connect
+
+Create a personal key on the [setup page](https://offmedian.com/agent). Set `OFFMEDIAN_API_KEY` in your local environment before starting Claude Code. For a project configuration, merge the server entry above into `.mcp.json`, then approve the connection and check `/mcp`. The configuration refers to the environment variable by name. [Claude Code configuration](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json)
+
+## Example
+
+> Use `get_daily_digest` in compact mode for the latest issue. Return the UTC date, the first topic's English and Chinese titles, its post count and creator count, and the links in that topic's `topPostUrls`. Mark any missing fields. Which claims still need a primary source?
+
+The first topic in [issue 55](https://offmedian.com/daily?date=2026-12-19) concerned personal AI advice and company adoption. The [public feed](https://offmedian.com/daily/feed.json) recorded 136 posts from 112 creators. The storyline included two original X links that also appeared on the issue page. These figures describe the tracked sample. Check whether both posts cite the same underlying report before treating them as independent accounts.
+
+For a fresh check, match the issue date to the feed item, then compare `_offmedian.topics[0].postCount` and `_offmedian.topics[0].kolCount`. Read the links attached to that storyline. Issue-wide links can point to other topics.
+
+## Access and limits
+
+The OffMedian team submitted this entry. Its public digest feed is open to readers. Authenticated digest calls count toward the free allowance of 10 requests per day and 50 per UTC month. The free plan includes the latest three issues in compact form. Paid plans extend the available history and quota. [Access rules](https://offmedian.com/auth.md) · [Plans](https://offmedian.com/pricing)
