@@ -316,7 +316,9 @@ function ResourceCardInner({
       <div
         {...peekListeners}
         className={cn(
-          "group relative flex flex-col rounded-lg border bg-surface transition-colors duration-200 ease-out hover:bg-surface-2",
+          // min-w-0: a grid sizes its column to the card's widest unbreakable line (the one-line summary) unless
+          // the card may shrink, which pushed the page 6px wide at 320px.
+          "group relative flex min-w-0 flex-col rounded-lg border bg-surface transition-colors duration-200 ease-out hover:bg-surface-2",
           inCompare
             ? "border-accent ring-1 ring-accent/40 hover:border-border-strong"
             : sponsored
