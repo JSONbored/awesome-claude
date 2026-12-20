@@ -178,4 +178,38 @@ describe("analytics delivery", () => {
     expect((await runtime("primary", POST)).status).toBe(502);
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
+
+  it("keeps the previous response during an outage and does not expose a failed relay URL", async () => {
+    const fetcher = send().mockRejectedValueOnce(new Error(origin));
+    vi.stubGlobal("fetch", fetcher);
+    const response = await runtime("mirror", POST);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ cache: "ok" });
+    expect(rows()).toHaveLength(1);
+    expect(fetcher.mock.calls[1][0]).toBe(legacy + "/api/send");
+  });
+
+  it("accepts a primary session and leaves the queue empty", async () => {
+    const fetcher = send();
+    vi.stubGlobal("fetch", fetcher);
+    const response = await runtime("primary", POST);
+    expect(await response.json()).toEqual({ cache: "ok" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(
+      new Headers(fetcher.mock.calls[0][1].headers).get("x-umami-cache"),
+    ).toBe("signed.session");
+    expect(rows()).toHaveLength(0);
+  });
+
+  it("does not deliver modified ciphertext or accept new events beyond the queue bound", async () => {
+    db.exec(
+      "INSERT INTO analytics_buffer VALUES (1, 1000, 1000, 'invalid'),(8192, 1000, 1000, 'invalid')",
+    );
+    const fetcher = vi.fn(async () => new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    await runtime("primary", () => replayAnalytics(2000));
+    expect(fetcher).not.toHaveBeenCalled();
+    expect((await runtime("primary", POST)).status).toBe(502);
+    expect(rows()).toHaveLength(2);
+  });
 });

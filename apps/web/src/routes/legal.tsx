@@ -122,6 +122,12 @@ function LegalPage() {
             trust votes. No accounts are required to browse or submit. Submission forms collect only
             the metadata you provide. We never sell user data.
             <span className="mt-3 block">
+              <strong>Website analytics.</strong> Our analytics service uses your IP address and
+              browser information to distinguish visits and estimate location. If delivery fails, we
+              may temporarily store the event and those details in encrypted form. We retry delivery
+              for up to 24 hours and remove delivered or expired entries from the queue.
+            </span>
+            <span className="mt-3 block">
               <strong>Remote MCP tools.</strong> When you use the hosted connector, your client
               sends tool inputs such as searches and draft fields to HeyClaude on Cloudflare. We
               process them to answer the request. The server does not save those inputs to a

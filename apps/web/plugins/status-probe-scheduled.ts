@@ -27,7 +27,7 @@ export default definePlugin((nitroApp) => {
           console.error("[status-probe] run failed", error);
         }
         // Continue expiring queued events even if delivery is paused.
-        if (getEnvString("UMAMI_RELAY_MODE")) {
+        if (getEnvString("UMAMI_RELAY", "UMAMI_RELAY_MODE")) {
           try {
             await replayAnalytics();
           } catch {
