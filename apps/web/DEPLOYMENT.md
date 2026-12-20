@@ -39,9 +39,7 @@ Static asset requests are free and never invoke the Worker. So:
   and the Weekly Brief draft. They reach D1 over its REST API, which needs the
   repository's `CLOUDFLARE_API_TOKEN` to carry Account › D1 › Edit. The Worker's
   crons only send the brief preview and approved issues, and every ten minutes
-  ask GitHub to run the status probe (`plugins/status-probe-scheduled.ts`, which
-  needs the `STATUS_PROBE_GITHUB_TOKEN` secret: a fine-grained token with Actions
-  read and write on this repository only).
+  check the public services for `/status` (`plugins/status-probe-scheduled.ts`).
 
 To measure a route's CPU, run the built Worker locally
 (`pnpm exec wrangler dev --config dist/server/wrangler.json --local`) and take a
@@ -222,7 +220,6 @@ pnpm --filter web exec wrangler secret put RESEND_API_KEY
 pnpm --filter web exec wrangler secret put RESEND_SEGMENT_ID
 pnpm --filter web exec wrangler secret put RESEND_WEBHOOK_SECRET
 pnpm --filter web exec wrangler secret put DISCORD_WEBHOOK_URL
-pnpm --filter web exec wrangler secret put STATUS_PROBE_GITHUB_TOKEN
 ```
 
 Public vars (non-secret), set in Cloudflare dashboard for each worker environment:

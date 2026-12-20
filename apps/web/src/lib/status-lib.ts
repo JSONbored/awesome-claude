@@ -1,9 +1,9 @@
 /**
  * The public status page: turn the probe's daily counts and incident rows into
- * what the page shows. The rows are written by scripts/ci/status-probe.mjs.
+ * what the page shows. The rows are written by lib/status-probe.server.ts.
  */
 
-/** The services shown, in order. The ids match scripts/lib/status-probe-lib.mjs. */
+/** The services shown, in order. lib/status-probe.server.ts checks each one. */
 export const STATUS_SERVICES = [
   { id: "site", label: "Website", detail: "heyclau.de pages" },
   { id: "api", label: "Registry API", detail: "/api/registry" },
