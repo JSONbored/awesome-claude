@@ -45,14 +45,16 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Revyl account (free tier up to 1,200 device minutes a month; pay-as-you-go above that, see https://revyl.com/pricing)."
+  - "A Revyl account. The free plan covers up to 1,200 device minutes a month on iOS, Android and web (https://revyl.com/pricing)."
+  - "macOS computers come with Pro: the organization adds a card first, and the same free minutes then cover macOS sessions too."
   - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in, or a Revyl API key sent as a Bearer header for headless clients."
 safetyNotes:
   - "Device sessions, test runs and cloud builds run on Revyl's cloud devices and Macs, not on your machine, and use the signed-in organization's device minutes."
   - "Tools can create or update saved tests and start builds from a linked GitHub repository when asked."
 privacyNotes:
   - "Sign-in uses OAuth 2.1 with dynamic client registration and PKCE against https://auth.revyl.ai; headless clients can send a personal Revyl API key instead."
-  - "Screenshots, step results and session recordings are stored in the user's Revyl organization and returned into the MCP client's model context."
+  - "Screenshots and step results come back into the MCP client's model context. Session recordings stay in the user's Revyl organization; the agent gets a link to watch the session in Revyl, never the recording's download link."
+  - "Only when asked, the agent can create a public read-only share link to an app's Atlas map (72 hours by default, up to 30 days). Anyone with the link can view the map."
 tags:
   - mobile-testing
   - ios-simulator
