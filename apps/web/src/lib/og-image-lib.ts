@@ -256,7 +256,7 @@ export function ogCardKey(query: string): string {
 /**
  * Absolute og:image URL on the crawlable /og namespace (NOT /api/og, which is disallowed). The path is keyed by the
  * query, so the card a page names is prerendered to that path and served as a static asset; the query stays in the
- * URL, and the Worker renders from it only for a card no build shipped.
+ * URL, so the build can render the image without a network request.
  */
 export function ogImageUrl(opts: {
   title: string;

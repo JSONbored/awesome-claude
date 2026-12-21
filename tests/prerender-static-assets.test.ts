@@ -1,6 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
+import { ogCardKey } from "@/lib/og-image";
+import { renderOgPng } from "@/lib/og-render.server";
+import {
+  cardOptions,
+  renderStaticCard,
+} from "../apps/web/scripts/prerender-card";
 
 import {
   dynamic,
@@ -10,6 +17,55 @@ import {
 import { repoRoot } from "./helpers/registry-fixtures";
 
 describe("social card responses", () => {
+  it("renders real entry and keyed cards offline with the branded accent", async () => {
+    const root = path.join(repoRoot, "apps/web/public");
+    const entry = new URL("https://heyclau.de/og/mcp/heyclaude-mcp");
+    const query = new URLSearchParams({
+      title: 'Search & compare "tools" <example>',
+      eyebrow: "Guides",
+      description: "Test a workflow.",
+    }).toString();
+    const generic = new URL(
+      `https://heyclau.de/og/p/${ogCardKey(query)}.png?${query}`,
+    );
+    const network = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("offline"));
+    try {
+      const [a, b] = await Promise.all([
+        renderStaticCard(entry, root),
+        renderStaticCard(generic, root),
+      ]);
+      expect(isSocialCard(a)).toBe(true);
+      expect(isSocialCard(b)).toBe(true);
+      expect(a.equals(b)).toBe(false);
+      const pixel = await sharp(a)
+        .extract({ left: 3, top: 20, width: 1, height: 1 })
+        .removeAlpha()
+        .raw()
+        .toBuffer();
+      expect(pixel.toString("hex")).toBe("7cd17c");
+      const preview = await renderOgPng(await cardOptions(generic, root));
+      expect(preview.headers.get("content-type")).toBe("image/png");
+      expect(Buffer.from(await preview.arrayBuffer())).toEqual(b);
+      expect(network).not.toHaveBeenCalled();
+    } finally {
+      network.mockRestore();
+    }
+  });
+
+  it("rejects mismatched card keys and invalid paths before reading entries", async () => {
+    for (const ref of [
+      "/og/p/abc.png?title=no",
+      "/og/mcp/a%2Fb",
+      "/og/mcp/x.json",
+    ]) {
+      await expect(
+        cardOptions(new URL(ref, "https://heyclau.de"), "unused"),
+      ).rejects.toThrow("Invalid social card");
+    }
+  });
+
   it("accepts the branded card and rejects empty, partial or incorrectly sized PNGs", () => {
     const png = fs.readFileSync(
       path.join(repoRoot, "apps/web/public/og-image.png"),

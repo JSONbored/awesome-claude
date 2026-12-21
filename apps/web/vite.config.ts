@@ -64,7 +64,7 @@ const SERVER_ONLY_STUBS: Record<string, string> = {
   `,
   "\0heyclaude-og-render-client-stub": `
     export const renderOgPng = () => {
-      throw new Error("OG PNG rendering (workers-og + WASM) cannot run in the browser.");
+      throw new Error("Social card rendering requires Node.");
     };
   `,
   "\0heyclaude-submission-client-stub": `

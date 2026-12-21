@@ -43,12 +43,8 @@ export const GITHUB_ICON_DATA_URI = (() => {
 /**
  * Sanitize a text value for the Satori HTML template.
  *
- * workers-og parses markup with Cloudflare's HTMLRewriter, which treats `<…>` as tags
- * and does NOT decode HTML entities. So we cannot reuse the SVG escaper (it would emit
- * "&amp;"/"&lt;" that render verbatim). Instead we strip angle brackets — the only
- * characters that could open a tag — which keeps the output injection-safe while letting
- * `&`, quotes, and everything else display as literal text. (Accent, the only
- * user-controlled style value, is separately clamped by safeAccent.)
+ * Keep angle brackets out of text nodes so user content cannot add elements.
+ * The accent is the only dynamic style value and is validated by safeAccent.
  */
 export function escForSatori(value: string) {
   return value.replace(/[<>]/g, "");
@@ -77,7 +73,7 @@ export type OgCardOptions = {
 
 /**
  * Build the Satori HTML string for the 1200×630 OG card. Pure (no WASM / font / async
- * deps) so it can be unit-tested directly; renderOgPng wraps it in an ImageResponse.
+ * deps) so it can be unit-tested directly.
  *
  * Layout: category eyebrow with a color-coded marker-swash highlight, a 2-line title, a
  * 3-line clean-truncated description, an optional author, and a GitHub footer. All
