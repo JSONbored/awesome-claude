@@ -1,5 +1,26 @@
 # @heyclaude/mcp Changelog
 
+## [1.1.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v1.0.0...mcp-v1.1.0) (2026-12-21)
+
+
+### Features
+
+* **directory:** improve discovery, submission validation and catalog review ([#6386](https://github.com/JSONbored/awesome-claude/issues/6386)) ([7c1e099](https://github.com/JSONbored/awesome-claude/commit/7c1e09979e300553726171961c165bc12d53d128))
+* **mcp:** track hosted MCP conversations, discovery and outcomes in PostHog ([#6363](https://github.com/JSONbored/awesome-claude/issues/6363)) ([ca07680](https://github.com/JSONbored/awesome-claude/commit/ca076807177a20265ce609704dec425445ad0fca))
+* **submissions:** clarify project ownership and distinct workflows ([#6360](https://github.com/JSONbored/awesome-claude/issues/6360)) ([1573034](https://github.com/JSONbored/awesome-claude/commit/15730346b23d395feb8807138fec7618fd9eb855))
+
+
+### Bug Fixes
+
+* **deps:** update dependencies ([6ad6370](https://github.com/JSONbored/awesome-claude/commit/6ad6370470b37b25f2c6e9193642f6e1c1ad63df))
+* **mcp:** exclude automated checks from hosted usage counts ([#6370](https://github.com/JSONbored/awesome-claude/issues/6370)) ([67ccf7b](https://github.com/JSONbored/awesome-claude/commit/67ccf7b51245d5dad2e69eb0c65df32b612a32df))
+* **mcp:** measure hosted calls and isolate privacy-safe diagnostics ([#6367](https://github.com/JSONbored/awesome-claude/issues/6367)) ([2a033a8](https://github.com/JSONbored/awesome-claude/commit/2a033a8bbfdef1ea2c22b1d58b39df7ae45b7e16))
+
+
+### Performance
+
+* **web:** update dependencies and remove unused UI packages ([#6388](https://github.com/JSONbored/awesome-claude/issues/6388)) ([a143896](https://github.com/JSONbored/awesome-claude/commit/a143896270d00afcdc2642efec10a39ee0175e53))
+
 ## [1.0.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v0.20.0...mcp-v1.0.0) (2026-12-19)
 
 
