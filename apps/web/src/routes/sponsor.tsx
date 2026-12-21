@@ -51,17 +51,22 @@ const loadCatalog = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 const title = "Sponsor HeyClaude";
-const description =
-  "Support HeyClaude through GitHub Sponsors or explore company sponsorship rates and labeled placements in the directory, Weekly Brief and GitHub README.";
 
 export const Route = createFileRoute("/sponsor")({
   loader: () => loadCatalog(),
   head: () => ({
     meta: [
       { title },
-      { name: "description", content: description },
+      {
+        name: "description",
+        content:
+          "Support HeyClaude through GitHub Sponsors or explore company sponsorship rates and labeled placements in the directory, Weekly Brief and GitHub README.",
+      },
       { property: "og:title", content: title },
-      { property: "og:description", content: description },
+      {
+        property: "og:description",
+        content: "Support HeyClaude on GitHub or reach developers through a company sponsorship.",
+      },
       { property: "og:url", content: absoluteUrl("/sponsor") },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/sponsor") }],
