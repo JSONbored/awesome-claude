@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EntryFaqSource } from "../apps/web/src/lib/entry-faq-lib";
 import {
+  bodySection,
   buildEntryFaq,
   clipAnswer,
   faqListItems,
@@ -13,7 +14,16 @@ import {
   troubleshootingPairs,
 } from "../apps/web/src/lib/entry-faq-lib";
 import { faqPageJsonLd } from "../apps/web/src/lib/faq-page-jsonld-lib";
-import { repoRoot } from "./helpers/registry-fixtures";
+import { normalizeEntryDetailPayload } from "../apps/web/src/lib/content-artifact-lib";
+import {
+  buildEntry,
+  type RegistryEntry,
+} from "../apps/web/src/data/entry-normalize";
+import {
+  loadDirectoryEntries,
+  readDataJson,
+  repoRoot,
+} from "./helpers/registry-fixtures";
 
 const entry = (over: Partial<EntryFaqSource> = {}): EntryFaqSource => ({
   category: "mcp",
@@ -23,11 +33,10 @@ const entry = (over: Partial<EntryFaqSource> = {}): EntryFaqSource => ({
   ...over,
 });
 
-const section = (title: string, markdown: string) => ({
-  title,
-  id: title.toLowerCase().replace(/\s+/g, "-"),
-  markdown,
-});
+const body = (...sections: Array<[string, string]>) =>
+  sections
+    .map(([title, markdown]) => `## ${title}\n\n${markdown}`)
+    .join("\n\n");
 
 describe("faqPlainText", () => {
   it("keeps code spans verbatim, underscores included", () => {
@@ -53,6 +62,18 @@ describe("faqPlainText", () => {
       "Setup Fast and simple via the docs. Heads up Done.",
     );
   });
+
+  it("keeps list steps apart once their lines are joined", () => {
+    expect(faqPlainText("Steps:\n- one\n- two\n\n1. three")).toBe(
+      "Steps: one; two; three",
+    );
+  });
+
+  it("shows escaped characters the way the page renders them", () => {
+    expect(
+      faqPlainText("Count with count(\\*) and \\_id, not \\*emphasis\\*."),
+    ).toBe("Count with count(*) and _id, not *emphasis*.");
+  });
 });
 
 describe("clipAnswer", () => {
@@ -72,6 +93,36 @@ describe("clipAnswer", () => {
     expect(clipped.endsWith("…")).toBe(true);
     expect(clipped.length).toBeLessThanOrEqual(50);
     expect(clipped).not.toMatch(/\s…$/);
+  });
+
+  it("prefers to cut a long list at a step", () => {
+    expect(
+      clipAnswer("alpha beta gamma; delta epsilon zeta; eta theta iota", 45),
+    ).toBe("alpha beta gamma; delta epsilon zeta…");
+  });
+});
+
+describe("bodySection", () => {
+  it("returns one ## section, ignoring headings inside code", () => {
+    const markdown = [
+      "## Overview",
+      "Intro.",
+      "## Features",
+      "- One",
+      "```bash",
+      "## not a heading",
+      "```",
+      "### Sub",
+      "- Two",
+      "## Troubleshooting",
+      "Fix it.",
+    ].join("\n");
+    expect(bodySection(markdown, "features")).toBe(
+      ["- One", "```bash", "## not a heading", "```", "### Sub", "- Two"].join(
+        "\n",
+      ),
+    );
+    expect(bodySection(markdown, "Use Cases")).toBe("");
   });
 });
 
@@ -160,6 +211,31 @@ describe("troubleshootingPairs", () => {
       },
     ]);
   });
+
+  it("splits a group heading into its **Problem:** labels", () => {
+    const markdown = [
+      "### Common Web Interface Issues",
+      "",
+      "**Agent Not Starting:**",
+      "",
+      "1. Verify GitHub repository access granted",
+      "2. Check browser console for errors (F12)",
+      "",
+      '**Task Stuck in "Queued":**',
+      "",
+      "1. Check task dependencies - waiting for another task?",
+    ].join("\n");
+    expect(troubleshootingPairs(markdown)).toEqual([
+      {
+        problem: "Agent Not Starting",
+        fix: "Verify GitHub repository access granted; Check browser console for errors (F12)",
+      },
+      {
+        problem: 'Task Stuck in "Queued"',
+        fix: "Check task dependencies - waiting for another task?",
+      },
+    ]);
+  });
 });
 
 describe("buildEntryFaq", () => {
@@ -168,20 +244,21 @@ describe("buildEntryFaq", () => {
   const mcp = entry({
     installCommand: command,
     estimatedSetupTime: "5 minutes",
-    sections: [
-      section(
+    body: body(
+      ["Overview", "Intro paragraph."],
+      [
         "Use Cases",
         "- Let Claude edit project files\n- Search a directory tree",
-      ),
-      section(
+      ],
+      [
         "Features",
         "- Read and write files\n- Move files and create directories",
-      ),
-      section(
+      ],
+      [
         "Troubleshooting",
         "### Access denied outside allowed directories\n\nAdd the directory to the server arguments, then restart the client.",
-      ),
-    ],
+      ],
+    ),
   });
 
   it("asks only what the page answers, in display order", () => {
@@ -229,19 +306,101 @@ describe("buildEntryFaq", () => {
     }
   });
 
-  it("answers how to run a command with its listed usage", () => {
+  it("answers how to run a command from its command syntax", () => {
+    // Normalization drops a command's slash installCommand once the command
+    // file is the copy payload; the page shows the syntax instead.
     const pairs = buildEntryFaq(
       entry({
         category: "commands",
-        title: "Deploy Readiness",
-        installCommand: "/deploy-readiness [env]",
-        estimatedSetupTime: "2 minutes",
+        title: "/deploy-readiness - Deploy Readiness Command",
+        commandSyntax: "/deploy-readiness [env]",
       }),
     );
+    expect(pairs.map((pair) => pair.q)).toEqual([
+      "What is /deploy-readiness?",
+      "How do I run /deploy-readiness?",
+      "Who is the author of /deploy-readiness?",
+    ]);
     expect(pairs[1]).toEqual({
-      q: "How do I run Deploy Readiness?",
+      q: "How do I run /deploy-readiness?",
       a: "Invoke it with: /deploy-readiness [env]",
       command: "/deploy-readiness [env]",
+    });
+  });
+
+  it("answers a plugin-installed command's install and run separately", () => {
+    const install =
+      "claude plugin marketplace add huytieu/decision-model-leaderboard && claude plugin install yolo-merge@decision-model-leaderboard";
+    const pairs = buildEntryFaq(
+      entry({
+        category: "commands",
+        title: "/yolo - Pull Request Merge Risk Command for Claude Code",
+        installCommand: install,
+        commandSyntax: "/yolo [base-branch]",
+      }),
+    );
+    expect(
+      pairs
+        .filter((pair) => pair.command)
+        .map((pair) => [pair.q, pair.command]),
+    ).toEqual([
+      ["How do I install /yolo?", install],
+      ["How do I run /yolo?", "/yolo [base-branch]"],
+    ]);
+  });
+
+  it("answers prose install instructions as text, not as a command", () => {
+    const backticked = buildEntryFaq(
+      entry({
+        installCommand:
+          "Run `npx @agentset/mcp --ns <namespace-id>` with `AGENTSET_API_KEY` set.",
+      }),
+    ).find((pair) => pair.q.startsWith("How do I install"));
+    expect(backticked).toEqual({
+      q: "How do I install Filesystem MCP Server?",
+      a: "Run npx @agentset/mcp --ns <namespace-id> with AGENTSET_API_KEY set.",
+    });
+
+    const sentence = buildEntryFaq(
+      entry({
+        installCommand:
+          "Connect a client to https://example.com/mcp with <your-token> as the bearer token.",
+      }),
+    ).find((pair) => pair.q.startsWith("How do I install"));
+    // Quoted as the page prints it: placeholders are text, not markup.
+    expect(sentence).toEqual({
+      q: "How do I install Filesystem MCP Server?",
+      a: "Connect a client to https://example.com/mcp with <your-token> as the bearer token.",
+    });
+  });
+
+  it("answers prose command syntax as text", () => {
+    const pairs = buildEntryFaq(
+      entry({
+        category: "commands",
+        title: "/docs - Documentation Command",
+        commandSyntax:
+          "Create .claude/commands/docs.md, then run: /docs <file-or-topic>",
+      }),
+    );
+    expect(pairs.find((pair) => pair.q.startsWith("How do I run"))).toEqual({
+      q: "How do I run /docs?",
+      a: "Create .claude/commands/docs.md, then run: /docs <file-or-topic>",
+    });
+  });
+
+  it("asks how to run the slash command a title names", () => {
+    const pairs = buildEntryFaq(
+      entry({
+        category: "commands",
+        title: "Restore Code and Chat in Claude Code with /rewind",
+        commandSyntax: "/rewind",
+      }),
+    );
+    expect(pairs.find((pair) => pair.command)).toEqual({
+      q: "How do I run /rewind?",
+      a: "Invoke it with: /rewind",
+      command: "/rewind",
     });
   });
 
@@ -283,11 +442,11 @@ describe("buildEntryFaq", () => {
   });
 
   it("caps troubleshooting at three distinct questions", () => {
-    const body = ["A", "A", "B", "C", "D"]
+    const problems = ["A", "A", "B", "C", "D"]
       .map((name) => `### Error ${name}\n\nFix for ${name}.`)
       .join("\n\n");
     const pairs = buildEntryFaq(
-      entry({ author: "", sections: [section("Troubleshooting", body)] }),
+      entry({ author: "", body: body(["Troubleshooting", problems]) }),
     );
     expect(pairs.map((pair) => pair.q)).toEqual([
       "What is Filesystem MCP Server?",
@@ -301,12 +460,10 @@ describe("buildEntryFaq", () => {
     const pairs = buildEntryFaq(
       entry({
         author: "",
-        sections: [
-          section(
-            "Troubleshooting",
-            '### "Form action not being called"\n\nAdd a name to the form action.\n\n### Why does the build fail?\n\nPin the Node version.',
-          ),
-        ],
+        body: body([
+          "Troubleshooting",
+          '### "Form action not being called"\n\nAdd a name to the form action.\n\n### Why does the build fail?\n\nPin the Node version.',
+        ]),
       }),
     );
     expect(pairs.slice(1).map((pair) => pair.q)).toEqual([
@@ -317,6 +474,65 @@ describe("buildEntryFaq", () => {
 
   it("returns nothing for an entry with nothing to answer", () => {
     expect(buildEntryFaq(entry({ description: "", author: "" }))).toEqual([]);
+  });
+});
+
+describe("buildEntryFaq on the entries the page loaders build", () => {
+  // The detail artifact the server and client loaders both read, normalized
+  // the way they normalize it: detail artifacts carry the body but no parsed
+  // sections, so answers must come from the body.
+  const pageEntries = loadDirectoryEntries().flatMap((summary) => {
+    const raw = normalizeEntryDetailPayload(
+      readDataJson<Parameters<typeof normalizeEntryDetailPayload>[0]>(
+        `entries/${summary.category}/${summary.slug}.json`,
+      ),
+    );
+    return raw ? [buildEntry(raw as unknown as RegistryEntry)] : [];
+  });
+  const faqs = pageEntries.map((pageEntry) => ({
+    pageEntry,
+    pairs: buildEntryFaq(pageEntry),
+  }));
+
+  it("answers from the body sections the page renders", () => {
+    const count = (prefix: string) =>
+      faqs.filter(({ pairs }) =>
+        pairs.some((pair) => pair.q.startsWith(prefix)),
+      ).length;
+    expect(count("What can I use")).toBeGreaterThan(100);
+    expect(count("What are the main features")).toBeGreaterThan(100);
+    expect(count("How do I fix")).toBeGreaterThan(100);
+  });
+
+  it("answers how to run each command from the syntax the page shows", () => {
+    const commands = faqs.filter(
+      ({ pageEntry }) =>
+        pageEntry.category === "commands" &&
+        pageEntry.commandSyntax &&
+        !pageEntry.commandSyntax.includes("\n"),
+    );
+    expect(commands.length).toBeGreaterThan(0);
+    for (const { pageEntry, pairs } of commands) {
+      const run = pairs.find((pair) => pair.q.startsWith("How do I run"));
+      // Set as code, or quoted as text when the syntax is written as steps
+      // ("Create …, then run: /docs").
+      expect(run?.command ?? run?.a, pageEntry.slug).toBe(
+        pageEntry.commandSyntax?.trim().replace(/`/g, ""),
+      );
+    }
+  });
+
+  it("never sets prose as a command and keeps each command a suffix", () => {
+    for (const { pageEntry, pairs } of faqs) {
+      for (const pair of pairs) {
+        expect(pair.q.endsWith("?"), pageEntry.slug).toBe(true);
+        expect(pair.a.trim(), pageEntry.slug).not.toBe("");
+        if (!pair.command) continue;
+        expect(pair.a.endsWith(pair.command), pageEntry.slug).toBe(true);
+        expect(pair.command, pageEntry.slug).not.toContain("`");
+        expect(pair.command, pageEntry.slug).not.toMatch(/^[A-Z][a-z]+\s/);
+      }
+    }
   });
 });
 

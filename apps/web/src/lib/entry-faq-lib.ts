@@ -1,9 +1,9 @@
 // Pure builder for the "Frequently asked" block on an entry page. Each answer
 // restates something the page already shows: the description, the listed
-// install or usage command, the author, and the Use Cases, Features and
-// Troubleshooting sections of the write-up. head() hands the same pairs to
-// faqPageJsonLd, so the FAQPage markup can never claim more than the visible
-// <dl> says (the contract the category hubs follow, #5594).
+// install command or command syntax, the author, and the Use Cases, Features
+// and Troubleshooting sections of the rendered body. head() hands the same
+// pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
+// visible <dl> says (the contract the category hubs follow, #5594).
 
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
 import type { Entry } from "@/types/registry";
@@ -15,8 +15,9 @@ export type EntryFaqSource = Pick<
   | "description"
   | "author"
   | "installCommand"
+  | "commandSyntax"
   | "estimatedSetupTime"
-  | "sections"
+  | "body"
 >;
 
 /**
@@ -33,37 +34,45 @@ const MAX_PROBLEM_CHARS = 120;
 
 // Categories whose installCommand is the whole install. Hooks and statuslines
 // list a scaffold (mkdir/touch) or a script, which a one-line "install it
-// with" answer would understate; commands list their slash usage instead.
+// with" answer would understate.
 const INSTALL_CATEGORIES = new Set<string>(["mcp", "skills"]);
 
 /** Markdown to the plain text a reader sees, keeping code spans verbatim. */
 export function faqPlainText(markdown: string): string {
-  const spans: string[] = [];
+  const parked: string[] = [];
+  const park = (text: string) => `\uE000${parked.push(text) - 1}\uE000`;
   return (
     String(markdown || "")
       .replace(/```[\s\S]*?```/g, " ")
-      // Park code spans first so the emphasis rules below cannot eat the
-      // underscores in identifiers such as read_file.
-      .replace(/`([^`\n]+)`/g, (_match, code: string) => `\uE000${spans.push(code) - 1}\uE000`)
+      // Park code spans and escaped characters first, so the emphasis rules
+      // below cannot eat the underscores in read_file or an escaped \*.
+      .replace(/`([^`\n]+)`/g, (_match, code: string) => park(code))
+      .replace(/\\([\\`*_{}[\]()#+.!|<>~-])/g, (_match, char: string) => park(char))
       .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/<\/?[A-Za-z][^>]*>/g, " ")
+      // List markers and headings become a separator mark, so list steps
+      // still read apart once the lines are joined.
+      .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "\uE002")
+      .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "\uE002")
+      .replace(/^[ \t]*>[ \t]?/gm, "")
       .replace(/\*\*([^*]+)\*\*/g, "$1")
       .replace(/(^|\W)__([^_]+)__(?=\W|$)/g, "$1$2")
       .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?![*\w])/g, "$1$2")
       .replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g, "$1$2")
-      .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "")
-      .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "")
-      .replace(/^[ \t]*>[ \t]?/gm, "")
-      .replace(/\uE000(\d+)\uE000/g, (_match, index: string) => spans[Number(index)] ?? "")
       .replace(/\s+/g, " ")
+      .replace(/ ?\uE002 ?/g, (_match: string, offset: number, text: string) =>
+        offset === 0 ? "" : /[.!?:;,]/.test(text[offset - 1] ?? "") ? " " : "; ",
+      )
+      .replace(/\uE000(\d+)\uE000/g, (_match, index: string) => parked[Number(index)] ?? "")
       .trim()
   );
 }
 
 /**
  * Whole sentences up to the cap, so an answer stays a prefix of the visible
- * text. A single sentence over the cap is cut at a word and marked.
+ * text. A single sentence over the cap is cut at a list step or a word and
+ * marked.
  */
 export function clipAnswer(text: string, max = MAX_ANSWER_CHARS): string {
   if (text.length <= max) return text;
@@ -75,8 +84,35 @@ export function clipAnswer(text: string, max = MAX_ANSWER_CHARS): string {
   }
   if (out) return out;
   const cut = text.slice(0, max - 1);
+  const step = cut.lastIndexOf("; ");
+  if (step > max / 2) return `${cut.slice(0, step)}…`;
   const space = cut.lastIndexOf(" ");
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:]+$/, "")}…`;
+}
+
+/**
+ * The markdown under one "## Title" heading of an entry body, ignoring
+ * headings inside code fences. Detail artifacts drop the parsed sections, so
+ * the body (which the page renders) is the source.
+ */
+export function bodySection(body: string, title: string): string {
+  const wanted = title.toLowerCase();
+  const lines: string[] = [];
+  let inside = false;
+  let fenced = false;
+  for (const line of String(body || "").split("\n")) {
+    if (line.trim().startsWith("```")) fenced = !fenced;
+    if (!fenced) {
+      const heading = /^ {0,3}##\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+      if (heading) {
+        if (inside) break;
+        inside = heading[1].toLowerCase() === wanted;
+        continue;
+      }
+    }
+    if (inside) lines.push(line);
+  }
+  return lines.join("\n");
 }
 
 const LIST_ITEM = /^ ?(?:[-*+]|\d+[.)])\s+(\S.*)$/;
@@ -121,82 +157,78 @@ function listAnswer(lead: string, items: readonly string[]): string | undefined 
   return picked.length ? clipAnswer(`${lead} ${picked.join("; ")}.`) : undefined;
 }
 
+const SUBHEADING = /^ {0,3}###\s+(.+?)(?:\s+#+)?\s*$/;
 const ISSUE_LINE = /^\s*\*\*(?:Issue|Problem|Symptoms?):?\*\*:?\s*(\S.*)$/i;
 const FIX_LINE = /^\s*\*\*(?:Fix|Solution|Resolution):?\*\*:?\s*(\S.*)$/i;
-const SUBHEADING = /^ {0,3}###\s+(.+?)(?:\s+#+)?\s*$/;
+// A bold label alone on its line ("**Agent not starting:**") titles the steps
+// under it, as in a "### Common issues" group.
+const LABEL_LINE = /^\s*\*\*([^*]+?)(?::\*\*|\*\*:)\s*$/;
+const ISSUE_OR_FIX_LABEL = /^(?:issue|problem|symptoms?|fix|solution|resolution|cause)$/i;
 
 /**
- * Problem/fix pairs from a Troubleshooting section, in the two shapes the
- * content uses: "### Problem" subsections with prose under them, and an
- * "**Issue:**" line followed by a "**Fix:**" or "**Solution:**" paragraph.
+ * Problem/fix pairs from a Troubleshooting section, in the shapes the content
+ * uses: "### Problem" subsections with prose under them, "**Problem:**" labels
+ * over a list of steps, and an "**Issue:**" line followed by a "**Fix:**" or
+ * "**Solution:**" paragraph.
  */
 export function troubleshootingPairs(markdown: string): Array<{ problem: string; fix: string }> {
   const pairs: Array<{ problem: string; fix: string }> = [];
-  let heading: { title: string; body: string[] } | undefined;
+  // A fix paragraph ends at the next blank line; a heading or label block runs
+  // to the next heading, label or issue.
+  let open: { problem: string; lines: string[]; paragraph: boolean } | undefined;
   let issue: string | undefined;
-  // A fix paragraph can wrap onto the lines after its **Fix:** line.
-  let fix: { problem: string; lines: string[] } | undefined;
   let fenced = false;
-  const closeFix = () => {
-    if (fix) {
-      pairs.push({ problem: faqPlainText(fix.problem), fix: faqPlainText(fix.lines.join("\n")) });
-    }
-    fix = undefined;
-  };
-  const closeHeading = () => {
-    if (heading) {
+  const close = () => {
+    if (open) {
       pairs.push({
-        problem: faqPlainText(heading.title),
-        fix: faqPlainText(heading.body.join("\n")),
+        problem: faqPlainText(open.problem),
+        fix: faqPlainText(open.lines.join("\n")),
       });
     }
-    heading = undefined;
+    open = undefined;
   };
   for (const line of String(markdown || "").split("\n")) {
     if (line.trim().startsWith("```")) {
-      closeFix();
+      if (open?.paragraph) close();
       fenced = !fenced;
     }
     if (!fenced) {
       const subheading = SUBHEADING.exec(line);
       if (subheading) {
-        closeFix();
-        closeHeading();
-        heading = { title: subheading[1], body: [] };
+        close();
         issue = undefined;
+        open = { problem: subheading[1], lines: [], paragraph: false };
         continue;
       }
       const issueLine = ISSUE_LINE.exec(line);
       if (issueLine) {
-        closeFix();
+        close();
         issue = issueLine[1];
         continue;
       }
       const fixLine = FIX_LINE.exec(line);
       if (fixLine && issue) {
-        closeFix();
-        fix = { problem: issue, lines: [fixLine[1]] };
+        close();
+        open = { problem: issue, lines: [fixLine[1]], paragraph: true };
         issue = undefined;
         continue;
       }
-      if (fix) {
-        if (line.trim()) fix.lines.push(line);
-        else closeFix();
+      const label = LABEL_LINE.exec(line);
+      if (label && !ISSUE_OR_FIX_LABEL.test(label[1].trim())) {
+        close();
+        issue = undefined;
+        open = { problem: label[1], lines: [], paragraph: false };
+        continue;
+      }
+      if (open?.paragraph && !line.trim()) {
+        close();
         continue;
       }
     }
-    heading?.body.push(line);
+    open?.lines.push(line);
   }
-  closeFix();
-  closeHeading();
+  close();
   return pairs.filter((pair) => pair.problem && pair.fix);
-}
-
-function sectionMarkdown(entry: EntryFaqSource, title: string): string {
-  const wanted = title.toLowerCase();
-  return (
-    entry.sections?.find((section) => section.title.trim().toLowerCase() === wanted)?.markdown ?? ""
-  );
 }
 
 /** The title without a trailing " - Agents" style suffix, for natural questions. */
@@ -204,21 +236,49 @@ export function faqSubject(title: string): string {
   return title.replace(/\s+[-–—]\s+[^-–—]+$/, "").trim() || title.trim();
 }
 
-function commandPair(entry: EntryFaqSource, subject: string): EntryFaqPair | undefined {
+// Some entries list instructions ("Run `npx …` with …") where a command would
+// go. The page prints the field as is, so the answer quotes it as text, minus
+// the backticks, instead of setting a sentence in monospace.
+const isProse = (text: string) => text.includes("`") || /^[A-Z][a-z]+\s/.test(text);
+const proseText = (text: string) => text.replace(/`([^`\n]+)`/g, "$1");
+
+/**
+ * Install and run answers. A command's slash syntax runs it (the page shows it
+ * as the command syntax); only a non-slash installCommand installs anything.
+ */
+function commandPairs(entry: EntryFaqSource, subject: string): EntryFaqPair[] {
+  const pairs: EntryFaqPair[] = [];
   // Fold shell line continuations; a command that still spans lines is a
   // script, which a one-sentence answer would misquote.
-  const command = (entry.installCommand ?? "").replace(/\s*\\\r?\n\s*/g, " ").trim();
-  if (!command || command.includes("\n")) return undefined;
-  if (entry.category === "commands") {
-    return { q: `How do I run ${subject}?`, a: `Invoke it with: ${command}`, command };
+  const install = (entry.installCommand ?? "").replace(/\s*\\\r?\n\s*/g, " ").trim();
+  const slash = install.startsWith("/");
+  const installs =
+    INSTALL_CATEGORIES.has(entry.category) || (entry.category === "commands" && !slash);
+  if (install && installs && !install.includes("\n")) {
+    const setup = entry.estimatedSetupTime?.trim();
+    const lead = setup ? `Estimated setup time is ${setup}. ` : "";
+    const q = `How do I install ${subject}?`;
+    if (isProse(install)) {
+      pairs.push({ q, a: clipAnswer(`${lead}${proseText(install)}`) });
+    } else {
+      pairs.push({ q, a: `${lead}Install it with: ${install}`, command: install });
+    }
   }
-  if (!INSTALL_CATEGORIES.has(entry.category)) return undefined;
-  const setup = entry.estimatedSetupTime?.trim();
-  return {
-    q: `How do I install ${subject}?`,
-    a: `${setup ? `Estimated setup time is ${setup}. ` : ""}Install it with: ${command}`,
-    command,
-  };
+  if (entry.category === "commands") {
+    const syntax = entry.commandSyntax?.trim() || (slash ? install : "");
+    if (syntax && !syntax.includes("\n")) {
+      // "Restore Code and Chat with /rewind" is run as /rewind.
+      const name = syntax.split(/\s/)[0];
+      const runs = name.startsWith("/") && subject.split(/\s+/).includes(name) ? name : subject;
+      const q = `How do I run ${runs}?`;
+      pairs.push(
+        isProse(syntax)
+          ? { q, a: clipAnswer(proseText(syntax)) }
+          : { q, a: `Invoke it with: ${syntax}`, command: syntax },
+      );
+    }
+  }
+  return pairs;
 }
 
 /**
@@ -227,41 +287,35 @@ function commandPair(entry: EntryFaqSource, subject: string): EntryFaqPair | und
  */
 export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
   const subject = faqSubject(entry.title);
-  const pairs: Array<EntryFaqPair | undefined> = [];
+  const body = entry.body ?? "";
+  const pairs: EntryFaqPair[] = [];
+  const add = (pair: EntryFaqPair) => {
+    if (!pair.q || !pair.a || pairs.some((existing) => existing.q === pair.q)) return false;
+    pairs.push(pair);
+    return true;
+  };
 
   const description = clipAnswer(faqPlainText(entry.description ?? ""));
   if (description) {
     const guideLike = entry.category === "guides" || entry.category === "collections";
-    pairs.push({
-      q: guideLike ? `What does ${subject} cover?` : `What is ${subject}?`,
-      a: description,
-    });
+    add({ q: guideLike ? `What does ${subject} cover?` : `What is ${subject}?`, a: description });
   }
 
-  pairs.push(commandPair(entry, subject));
+  for (const pair of commandPairs(entry, subject)) add(pair);
 
-  const useCases = listAnswer(
-    "Use cases include:",
-    faqListItems(sectionMarkdown(entry, "Use Cases")),
-  );
-  if (useCases) pairs.push({ q: `What can I use ${subject} for?`, a: useCases });
+  const useCases = listAnswer("Use cases include:", faqListItems(bodySection(body, "Use Cases")));
+  if (useCases) add({ q: `What can I use ${subject} for?`, a: useCases });
 
-  const features = listAnswer(
-    "Features include:",
-    faqListItems(sectionMarkdown(entry, "Features")),
-  );
-  if (features) pairs.push({ q: `What are the main features of ${subject}?`, a: features });
+  const features = listAnswer("Features include:", faqListItems(bodySection(body, "Features")));
+  if (features) add({ q: `What are the main features of ${subject}?`, a: features });
 
   const author = entry.author?.trim().replace(/\.+$/, "");
   if (author) {
-    pairs.push({
-      q: `Who is the author of ${subject}?`,
-      a: `The author of ${subject} is ${author}.`,
-    });
+    add({ q: `Who is the author of ${subject}?`, a: `The author of ${subject} is ${author}.` });
   }
 
   let troubleshooting = 0;
-  for (const { problem, fix } of troubleshootingPairs(sectionMarkdown(entry, "Troubleshooting"))) {
+  for (const { problem, fix } of troubleshootingPairs(bodySection(body, "Troubleshooting"))) {
     if (troubleshooting >= MAX_TROUBLESHOOTING) break;
     if (problem.length > MAX_PROBLEM_CHARS) continue;
     // A heading that quotes its error message is quoted once, not twice.
@@ -270,15 +324,8 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
       .replace(/^["“'‘](.+)["”'’]$/, "$1")
       .replace(/[\s.:;!]+$/, "");
     const q = bare.endsWith("?") ? bare : `How do I fix “${bare}”?`;
-    if (pairs.some((pair) => pair?.q === q)) continue;
-    pairs.push({ q, a: clipAnswer(fix) });
-    troubleshooting += 1;
+    if (add({ q, a: clipAnswer(fix) })) troubleshooting += 1;
   }
 
-  const seen = new Set<string>();
-  return pairs.filter((pair): pair is EntryFaqPair => {
-    if (!pair?.q || !pair.a || seen.has(pair.q)) return false;
-    seen.add(pair.q);
-    return true;
-  });
+  return pairs;
 }
