@@ -1,62 +1,47 @@
 import { describe, expect, it } from "vitest";
+import { toDiscordContent } from "@/lib/newsletter-webhook-lib";
 
-import {
-  getEventEmail,
-  shouldNotify,
-  toDiscordContent,
-} from "@/lib/newsletter-webhook-lib";
+describe("Resend notifications", () => {
+  const data = {
+    email: "subscriber@example.com",
+    to: ["recipient@example.com"],
+    subject: "Example message",
+    email_id: "example-id",
+  };
 
-describe("getEventEmail", () => {
-  it("returns the string email or 'unknown'", () => {
-    expect(getEventEmail({ email: "a@b.com" })).toBe("a@b.com");
-    expect(getEventEmail({ email: 123 })).toBe("unknown");
-    expect(getEventEmail(undefined)).toBe("unknown");
-  });
-});
-
-describe("shouldNotify", () => {
-  it("notifies for contact.* and delivered/bounced", () => {
-    expect(shouldNotify({ type: "contact.created" })).toBe(true);
-    expect(shouldNotify({ type: "email.delivered" })).toBe(true);
-    expect(shouldNotify({ type: "email.bounced" })).toBe(true);
-  });
-
-  it("ignores other event types", () => {
-    expect(shouldNotify({ type: "email.opened" })).toBe(false);
-    expect(shouldNotify({})).toBe(false);
-  });
-});
-
-describe("toDiscordContent", () => {
-  it("renders contact.created", () => {
-    expect(
-      toDiscordContent({ type: "contact.created", data: { email: "a@b.com" } }),
-    ).toContain("subscriber added: `a@b.com`");
+  it("keeps successful individual deliveries silent, including broadcasts", () => {
+    for (const payload of [
+      data,
+      { ...data, broadcast_id: "example" },
+      undefined,
+    ]) {
+      expect(
+        toDiscordContent({ type: "email.delivered", data: payload }),
+      ).toBeNull();
+    }
+    expect(toDiscordContent({ type: "email.opened" })).toBeNull();
+    expect(toDiscordContent({})).toBeNull();
   });
 
-  it("distinguishes updated vs unsubscribed for contact.updated", () => {
-    expect(
-      toDiscordContent({ type: "contact.updated", data: { email: "a@b.com" } }),
-    ).toContain("subscriber updated");
+  it.each([
+    ["contact.created", "Newsletter subscriber added."],
+    ["contact.updated", "Newsletter subscriber updated."],
+    ["contact.deleted", "Newsletter subscriber removed."],
+    ["email.bounced", "Email bounced. Check the delivery log in Resend."],
+    ["email.failed", "Email failed to send. Check the delivery log in Resend."],
+  ])(
+    "reports %s without disclosing recipient or message data",
+    (type, expected) => {
+      expect(toDiscordContent({ type, data })).toBe(expected);
+    },
+  );
+
+  it("distinguishes an unsubscribe from a contact update", () => {
     expect(
       toDiscordContent({
         type: "contact.updated",
-        data: { email: "a@b.com", unsubscribed: true },
+        data: { ...data, unsubscribed: true },
       }),
-    ).toContain("unsubscribe");
-  });
-
-  it("renders bounced and delivered", () => {
-    expect(toDiscordContent({ type: "email.bounced" })).toContain("bounced");
-    expect(toDiscordContent({ type: "email.delivered" })).toContain(
-      "delivered",
-    );
-  });
-
-  it("falls back for unknown types", () => {
-    expect(toDiscordContent({ type: "email.opened" })).toContain(
-      "Resend event: `email.opened`",
-    );
-    expect(toDiscordContent({})).toContain("`unknown`");
+    ).toBe("Newsletter subscriber unsubscribed.");
   });
 });

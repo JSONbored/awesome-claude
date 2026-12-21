@@ -4,14 +4,9 @@ import { recordListingDelivery } from "@/lib/listing-inbox.server";
 import { Webhook } from "svix";
 
 import { apiError, apiJson, createApiHandler } from "@/lib/api/router";
-import { logApiError, logApiInfo, logApiWarn, redactEmail } from "@/lib/api-logs";
+import { logApiError, logApiInfo, logApiWarn } from "@/lib/api-logs";
 import { getEnvString } from "@/lib/cloudflare-env.server";
-import {
-  getEventEmail,
-  shouldNotify,
-  toDiscordContent,
-  type ResendEvent,
-} from "@/lib/newsletter-webhook-lib";
+import { toDiscordContent, type ResendEvent } from "@/lib/newsletter-webhook-lib";
 
 function verifyWebhookSignature(params: { rawBody: string; request: Request; secret: string }) {
   const { rawBody, request, secret } = params;
@@ -71,7 +66,8 @@ export const POST = createApiHandler(
       logApiError(request, "listing_inbox.receipt_failed", { requestId });
     }
 
-    if (!discordWebhookUrl || !shouldNotify(payload)) {
+    const content = toDiscordContent(payload);
+    if (!discordWebhookUrl || !content) {
       logApiInfo(request, "newsletter.webhook.skipped", {
         eventType: String(payload.type ?? "unknown"),
       });
@@ -84,14 +80,14 @@ export const POST = createApiHandler(
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          content: toDiscordContent(payload),
+          content,
+          allowed_mentions: { parse: [] },
         }),
         signal: AbortSignal.timeout(8000),
       });
     } catch {
       logApiError(request, "newsletter.webhook.notification_failed", {
         eventType: String(payload.type ?? "unknown"),
-        email: redactEmail(getEventEmail(payload.data)),
       });
       return apiError("notification_failed", 502, { requestId });
     }
@@ -99,14 +95,12 @@ export const POST = createApiHandler(
       logApiError(request, "newsletter.webhook.notification_failed", {
         eventType: String(payload.type ?? "unknown"),
         status: notificationResponse.status,
-        email: redactEmail(getEventEmail(payload.data)),
       });
       return apiError("notification_failed", 502, { requestId });
     }
 
     logApiInfo(request, "newsletter.webhook.forwarded", {
       eventType: String(payload.type ?? "unknown"),
-      email: redactEmail(getEventEmail(payload.data)),
     });
     return apiJson({ ok: true, forwarded: true });
   },
