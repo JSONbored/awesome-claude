@@ -1,0 +1,132 @@
+---
+title: StaticBox
+slug: staticbox
+category: mcp
+description: >-
+  Remote MCP server for StaticBox, providing a dedicated persistent cloud Chrome
+  browser per user on a fixed US residential IP. Claude can open pages, run
+  staging checks, keep authenticated sessions alive across runs, and hand off
+  the live browser to a human over a hosted Streamable HTTP endpoint.
+cardDescription: >-
+  Give Claude a persistent cloud Chrome browser on a fixed US residential IP
+  that stays signed in across runs.
+seoTitle: StaticBox MCP Server for Claude - Persistent Cloud Chrome Browser
+seoDescription: >-
+  Connect Claude to the hosted StaticBox Streamable HTTP MCP server for a
+  persistent cloud Chrome browser on a fixed US residential IP, with live
+  browser handoff and staging verification.
+author: StaticBox
+authorProfileUrl: "https://github.com/staticbox-co"
+submittedBy: NimoRotem
+submittedByUrl: "https://github.com/NimoRotem"
+dateAdded: "2026-12-21"
+submittedAt: "2026-12-21"
+brandName: StaticBox
+brandDomain: staticbox.co
+documentationUrl: "https://staticbox.co/docs"
+websiteUrl: "https://staticbox.co"
+repoUrl: "https://github.com/staticbox-co/staticbox"
+githubUrl: "https://github.com/staticbox-co/staticbox"
+sourceUrls:
+  - "https://github.com/staticbox-co/staticbox"
+  - "https://staticbox.co/docs"
+  - "https://github.com/staticbox-co/staticbox/blob/main/server.json"
+retrievalSources:
+  - "https://github.com/staticbox-co/staticbox"
+  - "https://staticbox.co/docs"
+  - "https://staticbox.co/pricing"
+installable: true
+installCommand: "claude mcp add --transport http staticbox https://staticbox.co/mcp"
+usageSnippet: >-
+  Add the remote MCP server, run /mcp in Claude Code to complete OAuth sign-in
+  (or start a 5-minute guest box), then ask Claude to open a staging URL, check
+  console errors, or continue a signed-in browser workflow.
+copySnippet: |-
+  claude mcp add --transport http staticbox https://staticbox.co/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "staticbox": {
+        "type": "http",
+        "url": "https://staticbox.co/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP servers (Claude Code, Claude Desktop, Cursor, or Codex)."
+  - "A StaticBox box: instant 5-minute no-signup guest browser, 7-day free trial without a card, then $5/month flat (or 1 USDC / 6-day pass via x402 on Base)."
+safetyNotes:
+  - "Each user gets a dedicated, isolated cloud Chrome instance on a fixed US residential IP rather than using your local desktop browser."
+  - "Browser actions run against live websites under whatever accounts are signed into your StaticBox Chrome profile; review write actions before confirming."
+  - "For read-only staging verification without full browser control, use the dedicated read-only endpoint at https://staticbox.co/staging/mcp."
+privacyNotes:
+  - "Authentication uses OAuth 2.0 (protected resource metadata at https://staticbox.co/.well-known/oauth-protected-resource) or a bearer API key."
+  - "URLs navigated, page content, and screenshots requested through MCP tools are processed by your StaticBox browser instance and returned to your MCP client context."
+  - "Privacy policy: https://staticbox.co/privacy."
+tags:
+  - browser-automation
+  - chrome
+  - staging-qa
+  - remote-mcp
+  - oauth
+keywords:
+  - StaticBox MCP
+  - StaticBox MCP server
+  - persistent cloud Chrome MCP
+  - co.staticbox/browser
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**StaticBox** (`https://staticbox.co`) provides an always-on, persistent desktop Chrome browser per user on a fixed US
+residential IP, exposed as a hosted Streamable HTTP MCP server at `https://staticbox.co/mcp` (and CDP at
+`wss://staticbox.co/cdp`). Unlike ephemeral headless browsers that drop cookies and trip bot checks on every run,
+StaticBox preserves open tabs and signed-in sessions across runs and lets you open the same live browser to complete
+SSO, 2FA, or visual checks.
+
+## Installation
+
+Add the remote Streamable HTTP server in Claude Code:
+
+```bash
+claude mcp add --transport http staticbox https://staticbox.co/mcp
+```
+
+Then run `/mcp` in Claude Code to authorize your box. The companion repository (`staticbox-co/staticbox`) also ships a
+Claude Code plugin and Agent Skills:
+
+```bash
+/plugin marketplace add staticbox-co/staticbox
+```
+
+## Working Example
+
+Verify the remote endpoint advertises OAuth discovery before connecting:
+
+```bash
+curl -i -X POST https://staticbox.co/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"check","version":"1.0"}}}'
+```
+
+Expected response: `HTTP/2 401` with `WWW-Authenticate: Bearer resource_metadata="https://staticbox.co/.well-known/oauth-protected-resource"`.
+
+Once connected in Claude Code, ask Claude:
+
+> Open our staging checkout page in StaticBox, verify there are no console errors, and share the live handoff link so I can inspect the layout.
+
+## Source Verification Notes
+
+- Repository: https://github.com/staticbox-co/staticbox (MIT-licensed plugin manifests, skills, and CI integrations).
+- Official MCP Registry name: `co.staticbox/browser` (declared in `server.json`).
+- Documentation and tool reference: https://staticbox.co/docs.
+- Pricing: https://staticbox.co/pricing (5-minute no-signup guest browser, 7-day free trial without a card, then $5/month flat).
+
+## Editorial Disclosure
+
+Submitted by Nimrod Rotem (`NimoRotem`), creator and maintainer of StaticBox. No paid placement.
