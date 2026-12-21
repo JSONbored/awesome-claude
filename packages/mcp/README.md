@@ -11,7 +11,7 @@
   <a href="https://github.com/JSONbored/awesome-claude">GitHub</a> •
   <a href="https://www.npmjs.com/package/@heyclaude/mcp">npm</a> •
   <a href="https://heyclau.de/api/mcp">MCP endpoint</a> •
-  <a href="https://github.com/JSONbored/awesome-claude/releases/tag/mcp-v1.0.0">Package release</a><!-- x-release-please-version -->
+  <a href="https://github.com/JSONbored/awesome-claude/releases/tag/mcp-v1.1.0">Package release</a><!-- x-release-please-version -->
 </p>
 
 Read-only Model Context Protocol server for the HeyClaude registry.
