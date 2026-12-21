@@ -1,6 +1,7 @@
 name: web-deploy
 
-# Builds heyclau.de (apps/web) on every pull request that touches it, and
+# Render previews for code changes. Content-only PRs use registry validation.
+# Build every published change on main. This workflow
 # deploys main's build to the heyclaude-prod Worker. GitHub Actions is free for
 # this public repository, so this replaces Workers Builds as the deploy path:
 # its runs failed without a readable log, and nothing has deployed since
@@ -10,7 +11,6 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
-      - "content/**"
       - "packages/**"
       - "scripts/**"
       - "pnpm-lock.yaml"

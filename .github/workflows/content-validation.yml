@@ -392,26 +392,27 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
-
       - name: Setup Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: 24.23.0
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Validate submitted source content
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CONTENT_CATEGORIES_JSON: ${{ needs.classify-pr.outputs.content_categories_json }}
         run: |
           set -euo pipefail
+          trusted="$RUNNER_TEMP/submission"
+          mkdir -p "$trusted"
+          git archive "$BASE_SHA" scripts packages/registry | tar -xf - -C "$trusted"
+          cp "$trusted"/scripts/ci/content-policy-runtime/package*.json "$trusted/"
+          (cd "$trusted" && npm ci --ignore-scripts --no-audit --no-fund)
+          mkdir -p "$trusted/node_modules/@heyclaude"
+          ln -s "$trusted/packages/registry" "$trusted/node_modules/@heyclaude/registry"
           category="$(node -e 'const categories = JSON.parse(process.env.CONTENT_CATEGORIES_JSON || "[]"); if (categories.length !== 1) process.exit(1); process.stdout.write(categories[0]);')"
-          pnpm validate:content:strict -- --category "$category"
-          pnpm audit:content -- --category "$category"
+          node "$trusted/scripts/validate-content.mjs" --strict-recommended --category "$category"
+          node "$trusted/scripts/audit-content.mjs" --category "$category"
 
       - name: Validate submitted source policy
         env:
@@ -426,35 +427,9 @@ jobs:
           CHANGED_FILES_JSON: ${{ needs.classify-pr.outputs.changed_files_json }}
         run: |
           set -euo pipefail
-          policy_path="scripts/ci/validate-content-policy.mjs"
-          runtime_manifest_path="scripts/ci/content-policy-runtime/package.json"
-          runtime_lock_path="scripts/ci/content-policy-runtime/package-lock.json"
-          trusted_policy_dir="${RUNNER_TEMP:-.}/trusted-content-policy"
-          trusted_policy="$trusted_policy_dir/validate-content-policy.mjs"
-          changed_files_json_path="$trusted_policy_dir/changed-files.json"
-          rm -rf "$trusted_policy_dir"
-          mkdir -p "$trusted_policy_dir"
+          trusted_policy="$RUNNER_TEMP/submission/scripts/ci/validate-content-policy.mjs"
+          changed_files_json_path="$RUNNER_TEMP/submission/changed-files.json"
           printf '%s\n' "${CHANGED_FILES_JSON:-[]}" > "$changed_files_json_path"
-
-          if git cat-file -e "$BASE_SHA:$runtime_manifest_path" 2>/dev/null && git cat-file -e "$BASE_SHA:$runtime_lock_path" 2>/dev/null; then
-            git show "$BASE_SHA:$runtime_manifest_path" > "$trusted_policy_dir/package.json"
-            git show "$BASE_SHA:$runtime_lock_path" > "$trusted_policy_dir/package-lock.json"
-          else
-            echo "::error::Trusted content policy runtime lockfile is missing from the base branch."
-            exit 1
-          fi
-
-          (cd "$trusted_policy_dir" && npm ci --ignore-scripts --no-audit --no-fund)
-
-          if [ "$HEAD_REPO" = "$BASE_REPO" ]; then
-            cp "$policy_path" "$trusted_policy"
-          elif git cat-file -e "$BASE_SHA:$policy_path" 2>/dev/null; then
-            git show "$BASE_SHA:$policy_path" > "$trusted_policy"
-          else
-            echo "::error::Trusted content policy script is missing from the base branch."
-            exit 1
-          fi
-
           node "$trusted_policy" --repo-root "$GITHUB_WORKSPACE" --files-json "$changed_files_json_path"
 
       - name: Check submitted source whitespace
@@ -599,7 +574,7 @@ jobs:
 
       - name: Test registry artifact contracts
         if: ${{ needs.classify-pr.outputs.registry == 'true' }}
-        run: pnpm test:registry-artifacts
+        run: pnpm exec vitest run tests/registry-artifacts.test.ts
 
       - name: Generate README for source-only import validation
         if: ${{ needs.classify-pr.outputs.registry == 'true' && needs.classify-pr.outputs.source_content_only == 'true' }}
@@ -806,11 +781,11 @@ jobs:
 
       - name: Type-check web app
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
-        run: pnpm type-check
+        run: pnpm --filter web exec tsc --noEmit
 
       - name: Build web app
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
-        run: pnpm build
+        run: pnpm --filter web exec vite build
 
       - name: Run web API security tests
         if: ${{ needs.classify-pr.outputs.web == 'true' }}
@@ -948,8 +923,8 @@ jobs:
         run: pnpm validate:raycast-feed
 
       - name: Test registry artifact contracts
-        if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
-        run: pnpm test:registry-artifacts
+        if: ${{ needs.classify-pr.outputs.raycast == 'true' && needs.classify-pr.outputs.registry != 'true' }}
+        run: pnpm exec vitest run tests/registry-artifacts.test.ts
 
       - name: Install Raycast dependencies
         if: ${{ needs.classify-pr.outputs.raycast == 'true' }}
@@ -1135,15 +1110,26 @@ jobs:
           const needs = JSON.parse(process.env.NEEDS_JSON || "{}");
           const rows = Object.entries(needs);
 
+          const direct = needs["classify-pr"]?.outputs?.direct_submission === "true";
+          const expected = new Set(["classify-pr", "validate-worktree"]);
+          if (direct) {
+            for (const job of ["validate-submission-source", "validate-content", "prebuild", "validate-registry"]) expected.add(job);
+          }
+          const summary = ["## Required checks", "", "| Check | Result |", "| --- | --- |"];
+          for (const name of expected) if (!needs[name]) rows.push([name, {result:"missing"}]);
+          for (const [name, info] of rows) {
+            if (info.result !== "skipped" || expected.has(name)) summary.push(`| ${name} | ${info.result || "missing"} |`);
+          }
+          if (direct) summary.push("", "Open validate-submission-source for the entry fields and policy, validate-worktree for formatting, and validate-registry for generated output. Missing or cancelled checks need maintainer attention.", "", "A maintainer separately checks the operator, working result, cost, permissions, data sharing and destination links. Passing checks do not approve a listing.");
+          require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
           console.log("Required PR validation results:");
           for (const [name, info] of rows) {
             console.log(`- ${name}: ${info.result || "unknown"}`);
           }
 
-          const failed = rows.filter(([, info]) => {
-            const result = info.result || "unknown";
-            return !["success", "skipped"].includes(result);
-          });
+          const failed = rows.filter(([name, info]) =>
+            info.result !== "success" && (expected.has(name) || info.result !== "skipped")
+          );
 
           if (failed.length > 0) {
             console.error("Required PR validation failed:");

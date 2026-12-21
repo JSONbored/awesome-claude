@@ -164,8 +164,13 @@ describe("PR preview artifact validation flow", () => {
     expect(sourceBlock).toContain(
       "needs.classify-pr.outputs.direct_submission == 'true'",
     );
-    expect(sourceBlock).toContain("pnpm validate:content:strict");
-    expect(sourceBlock).toContain("pnpm audit:content");
+    expect(sourceBlock).toContain(
+      'git archive "$BASE_SHA" scripts packages/registry',
+    );
+    expect(sourceBlock).toContain('validate-content.mjs" --strict-recommended');
+    expect(sourceBlock).toContain('audit-content.mjs" --category');
+    expect(sourceBlock).toContain("npm ci --ignore-scripts");
+    expect(sourceBlock).not.toContain("pnpm install");
     expect(sourceBlock).toContain('node "$trusted_policy"');
     expect(sourceBlock).toContain('git diff --check "$BASE_SHA"...HEAD');
   });
@@ -221,6 +226,32 @@ describe("PR preview artifact validation flow", () => {
     expect(registryBlock).toContain(
       "Generated artifact changes are build-time outputs for this README refresh",
     );
+  });
+
+  it("keeps content validation separate from rendering unpublished pages", () => {
+    const readWorkflow = (name: string) =>
+      fs.readFileSync(
+        path.join(repoRoot, ".github/workflows/" + name + ".yml"),
+        "utf8",
+      );
+    const [preview, production] = readWorkflow("web-deploy").split("  push:");
+    expect(preview).not.toContain('"content/**"');
+    expect(production).toContain('"content/**"');
+    const coverage = readWorkflow("coverage");
+    const uploader = coverage.split("  publish-coverage:")[1];
+    expect(uploader).toContain(
+      "github.event.pull_request.head.repo.full_name == github.repository",
+    );
+    expect(uploader).toContain("github.event.pull_request.base.sha");
+    expect(uploader).toContain(
+      "override_commit: ${{ github.event.pull_request.head.sha }}",
+    );
+    expect(uploader).toContain("fail_ci_if_error: true");
+    expect(uploader).not.toContain("run:");
+    const freshness = readWorkflow("scheduled-entry-freshness");
+    expect(freshness).toContain("--branch main --status success");
+    expect(freshness).toContain("PREVIOUS_FRESHNESS_REPORT=");
+    expect(readContentValidationWorkflow()).toContain("expected.has(name)");
   });
 
   it("deploys and uploads only the production Worker, with no dev environment", () => {

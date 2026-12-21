@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "gray-matter": "4.0.3"
+    "gray-matter": "4.0.3",
+    "prettier": "3.10.2"
   }
 }
