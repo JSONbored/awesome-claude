@@ -1,0 +1,131 @@
+---
+title: beBee Jobs & Salaries MCP Server
+slug: bebee-jobs-salaries-mcp
+category: mcp
+description: >-
+  Public read-only remote MCP server operated by BEBEE PLATFORM SL covering 99 countries and 41
+  languages. Exposes 13 tools for salary benchmarks, city purchasing power, skill salary premiums,
+  illustrative take-home pay, job search deep-links, and local service pro links with no API key
+  or account required.
+cardDescription: >-
+  Query salary benchmarks, city purchasing power, skill premiums, job links, and local pros across
+  99 countries over Streamable HTTP with no auth required.
+seoTitle: beBee Jobs & Salaries MCP Server for Claude - Global Salary & Labor Data
+seoDescription: >-
+  Connect Claude to beBee's public read-only remote MCP server for 99-country salary benchmarks,
+  cost-of-living comparisons, skill premiums, job search links, and local pros. No API key needed.
+author: BEBEE PLATFORM SL
+authorProfileUrl: "https://bebee.com"
+repoUrl: "https://github.com/jcamara-oink/bebee-mcp-docs"
+submittedBy: jcamara-oink
+submittedByUrl: "https://github.com/jcamara-oink"
+dateAdded: "2026-12-21"
+submittedAt: "2026-12-21"
+documentationUrl: "https://bebee.com/ai-apps"
+websiteUrl: "https://bebee.com/ai-apps"
+retrievalSources:
+  - "https://bebee.com/ai-apps"
+  - "https://github.com/jcamara-oink/bebee-mcp-docs"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.jcamara-oink/bebee-jobs-salaries"
+  - "https://glama.ai/mcp/connectors/io.github.jcamara-oink/bebee-jobs-salaries"
+installable: true
+installCommand: "claude mcp add --transport http bebee-jobs-salaries https://bebee.com/mcp"
+usageSnippet: >-
+  Add the remote MCP server, then ask: "Compare the annual salary benchmark for a Software Engineer
+  in Madrid vs. London and show the equivalent purchasing power salary."
+copySnippet: |-
+  claude mcp add --transport http bebee-jobs-salaries https://bebee.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "bebee-jobs-salaries": {
+        "type": "http",
+        "url": "https://bebee.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP servers (e.g., Claude Code, Claude.ai custom connectors, Cursor, VS Code, Windsurf, or Cline)."
+  - "Outbound HTTPS connectivity to https://bebee.com/mcp. No account, OAuth sign-in, or API key is required."
+safetyNotes:
+  - "Read-only remote service: executes no local code, installs no packages, requires no credentials, and performs no write, delete, or account-mutation actions."
+  - "Treat calculate_take_home_salary output as an illustrative estimate, not tax, legal, or payroll advice."
+  - "Outbound HTTPS calls go solely to https://bebee.com/mcp."
+privacyNotes:
+  - "No authentication, cookies, or personal identifiers are required. Do not pass resumes, names, emails, or confidential compensation records in queries."
+  - "Tool arguments you send and structured benchmark results returned by https://bebee.com/mcp enter the model's context."
+  - "Privacy policy: https://bebee.com/us/privacy. Methodology: https://bebee.com/us/methodology."
+tags:
+  - jobs
+  - salaries
+  - labor-market
+  - cost-of-living
+  - career
+  - remote-mcp
+keywords:
+  - bebee mcp server
+  - salary benchmark mcp
+  - cost of living mcp
+  - job search mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+beBee Jobs & Salaries is a public, read-only remote MCP server at `https://bebee.com/mcp`
+(Streamable HTTP, no authentication required) maintained by BEBEE PLATFORM SL. It exposes 13 tools
+covering 99 countries and 41 languages, plus open CC BY 4.0 datasets and an OpenAPI 3.1 spec.
+
+## What Claude can do
+
+- Look up annual salary percentiles (`p10`, `p25`, `p50`, `p75`, `p90`) in local currency and USD
+  with optional city cost-of-living multipliers (`get_salary_benchmark`).
+- Compare cost of living, purchasing power, tech hub score, and equivalent salary between two
+  cities (`compare_city_purchasing_power`) or across countries (`compare_countries_salary_power`,
+  `compare_cost_of_living_and_pay`).
+- Check skill salary premiums, demand scores, and YoY growth trends (`get_skill_salary_premium`,
+  `get_in_demand_skills_by_country`, `get_industry_hiring_snapshot`).
+- Generate illustrative annual take-home pay estimates (`calculate_take_home_salary`), career
+  transition roadmaps (`get_career_transition_roadmap`), and ATS readiness checklists
+  (`get_ats_resume_readiness_guide`).
+- Build canonical beBee job search links (`build_job_search_action`), local service pro links
+  (`find_local_service_action`), and country labor-market hubs (`get_country_labor_hub`).
+
+## Installation
+
+```bash
+claude mcp add --transport http bebee-jobs-salaries https://bebee.com/mcp
+```
+
+Or add it directly in JSON config:
+
+```json
+{
+  "mcpServers": {
+    "bebee-jobs-salaries": {
+      "type": "http",
+      "url": "https://bebee.com/mcp"
+    }
+  }
+}
+```
+
+## Example
+
+Prompt: "Compare the Software Engineer salary benchmark in Madrid and check equivalent purchasing
+power in London."
+
+## Source Verification Notes
+
+Verified on **2026-12-21**:
+
+- `POST https://bebee.com/mcp` (`initialize`, `protocolVersion: 2025-03-26`) returns HTTP 200
+  JSON-RPC with `capabilities.tools` and `serverInfo.title: "beBee Jobs & Salaries"`.
+- Official MCP Registry: `io.github.jcamara-oink/bebee-jobs-salaries` (`v1.0.1`, active).
+- Glama Connector: https://glama.ai/mcp/connectors/io.github.jcamara-oink/bebee-jobs-salaries
+  (HTTP 200).
+- Documentation and client configs: https://github.com/jcamara-oink/bebee-mcp-docs (MIT license;
+  benchmark datasets under `datasets/` are CC BY 4.0).
+- Support: https://bebee.com/us/help · Privacy: https://bebee.com/us/privacy · Terms:
+  https://bebee.com/us/terms.
