@@ -1,5 +1,6 @@
 export const editorialPolicy: {
   standard: string;
+  quality: string;
   evidence: string;
   sponsorship: string;
   review: string;

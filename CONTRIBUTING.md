@@ -11,11 +11,12 @@ HeyClaude is a curated directory for Claude agents, MCP servers, skills, command
 Directory listings are free. We welcome useful open-source projects and paid integrations, including services that require a subscription or usage credits. No free tier is required. Review the [listing criteria](README.md#how-we-choose-listings).
 
 - Show one task a Claude user can complete. Link the canonical source or official docs, give setup steps and include a working example. Redact personal data, credentials and private URLs.
+- Link a public maintainer profile, issue tracker or support channel. Search existing listings and open PRs, then explain what your workflow adds. New projects can qualify with a reproducible example.
 - State your relationship to the project, any account or paid access requirements and which actions consume credits. Describe permissions, data sharing, writes and costs.
 - For crypto, trading and financial tools, distinguish read-only queries from preparing, signing or broadcasting transactions. Identify custody, spending authority and confirmation steps where applicable.
 - Use direct links. We decline affiliate links, referral codes and cashback offers in submissions and tool results, even when disclosed or sponsored. We also decline deceptive claims and sales pitches without a usable workflow.
 
-For standalone apps, use the [tool listing form](https://heyclau.de/tools/submit). [Sponsorship](https://heyclau.de/advertise) buys labeled placement only. It cannot change acceptance, organic ranking or trust badges. [Post a job](https://heyclau.de/jobs/post) or [claim a listing](https://heyclau.de/claim) separately.
+For standalone apps, use the [tool listing form](https://heyclau.de/tools/submit). [Sponsorship](https://heyclau.de/sponsor) buys labeled placement only. It cannot change acceptance, organic ranking or trust badges. [Post a job](https://heyclau.de/jobs/post) or [update or remove a listing](https://heyclau.de/claim) separately.
 
 No CLA signature is required. Repo checks focus on submission quality, source verification, contributor trust, and security review.
 
@@ -76,7 +77,7 @@ Normal PR validation does not require Playwright. For user-facing page changes,
 include desktop and mobile screenshots or a clear `No visual impact` note in the
 PR, then run the focused checks listed below.
 
-CI remains the source of truth for merge readiness.
+For one-entry PRs, open **Checks** on GitHub. Start with `validate-submission-source` for field and policy errors, `validate-worktree` for formatting and `validate-registry` for generated output. Push fixes to the same branch. A maintainer reviews the workflow and evidence even when all checks pass.
 
 ## Package and artifact policy
 
@@ -104,11 +105,10 @@ CI/build/deploy from the accepted source content.
 
 Every pull request, content submissions included, also runs `trunk check` on the
 lines it changes (markdownlint, prettier, yamllint, osv-scanner and the other
-linters in `.trunk/trunk.yaml`). If it fails, install Trunk once and fix the
+linters in `.trunk/trunk.yaml`). If it fails, [install Trunk](https://docs.trunk.io/code-quality/setup-and-installation) and fix the
 findings on your branch:
 
 ```sh
-curl https://get.trunk.io -fsSL | bash
 trunk fmt    # applies the formatting fixes
 trunk check  # lists what is left to fix by hand
 ```

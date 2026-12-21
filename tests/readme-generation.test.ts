@@ -133,10 +133,16 @@ describe("generated README catalog", () => {
       "Subscription or metered MCP servers": "Eligible",
       "Crypto, trading and finance": "Eligible",
       "New or little-known projects": "Show evidence",
+      "Unclear ownership or support": "Clarify",
+      "Listings removed after their source went offline": "Show evidence",
       "Unclear or unsupported claims": "Clarify",
       "Affiliate, cashback or referral funnels": "Decline",
+      "Thin wrappers and near-duplicates": "Decline",
       "Promotion without a usable workflow": "Decline",
     });
+    // The quality bar asks for an accountable maintainer and real substance, never for popularity.
+    expect(editorialPolicy.quality).toContain("accountable maintainer");
+    expect(editorialPolicy.quality).toContain("Popularity is not required");
   });
 
   it("publishes the shared editorial criteria above the catalog", () => {
@@ -150,6 +156,7 @@ describe("generated README catalog", () => {
       editorialPolicy.standard,
       editorialPolicy.sponsorship,
       editorialPolicy.review,
+      editorialPolicy.quality,
       editorialPolicy.evidence,
     ]) {
       expect(intro).toContain(text);

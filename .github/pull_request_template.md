@@ -2,9 +2,11 @@
 
 Describe the change and who it helps. Keep the section that applies and delete the rest.
 
-Linked issue or no-issue rationale
+Linked issue (optional)
 
 ## Directory entry
+
+**Maintainer and purpose** — Link the public project account, issue tracker or support channel. What task does this make possible? If a similar entry exists, link it and explain the difference.
 
 **One working example** — Share setup, input and actual result, or link a reproducible example. Redact secrets and personal data.
 

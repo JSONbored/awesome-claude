@@ -2,6 +2,8 @@
 export const editorialPolicy = {
   standard:
     "Directory listings are free. We review free and paid tools on the same terms. No free tier is required.",
+  quality:
+    "Show who maintains the project, where to report a problem and what your workflow adds to the directory. A public project account or issue tracker is enough to identify an accountable maintainer. Popularity is not required.",
   evidence:
     "Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.",
   sponsorship:
@@ -38,6 +40,18 @@ export const editorialPolicy = {
         "A reproducible example or redacted input and output helps us verify the workflow.",
     },
     {
+      submission: "Unclear ownership or support",
+      decision: "Clarify",
+      guidance:
+        "Link a public maintainer profile, project issue tracker or official support channel. Keep personal contact details private.",
+    },
+    {
+      submission: "Listings removed after their source went offline",
+      decision: "Show evidence",
+      guidance:
+        "Explain what changed and provide a working source link and a recent result that a reviewer can reproduce.",
+    },
+    {
       submission: "Unclear or unsupported claims",
       decision: "Clarify",
       guidance:
@@ -48,6 +62,12 @@ export const editorialPolicy = {
       decision: "Decline",
       guidance:
         "Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.",
+    },
+    {
+      submission: "Thin wrappers and near-duplicates",
+      decision: "Decline",
+      guidance:
+        "A renamed copy adds no value. If your integration enables a distinct task, show it alongside the closest existing listing.",
     },
     {
       submission: "Promotion without a usable workflow",

@@ -94,18 +94,23 @@ Sponsorship buys clearly labeled visibility. It never buys acceptance, organic r
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
+Show who maintains the project, where to report a problem and what your workflow adds to the directory. A public project account or issue tracker is enough to identify an accountable maintainer. Popularity is not required.
+
 Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.
 
-| Submission                              | Decision      | What we look for                                                                                                        |
-| --------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Open-source tools                       | Eligible      | Show a practical task and how to reproduce it.                                                                          |
-| Paid SaaS integrations                  | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                   |
-| Subscription or metered MCP servers     | Eligible      | Say which calls consume credits or incur charges.                                                                       |
-| Crypto, trading and finance             | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.               |
-| New or little-known projects            | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                       |
-| Unclear or unsupported claims           | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                           |
-| Affiliate, cashback or referral funnels | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed. |
-| Promotion without a usable workflow     | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                       |
+| Submission                                       | Decision      | What we look for                                                                                                            |
+| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Open-source tools                                | Eligible      | Show a practical task and how to reproduce it.                                                                              |
+| Paid SaaS integrations                           | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                       |
+| Subscription or metered MCP servers              | Eligible      | Say which calls consume credits or incur charges.                                                                           |
+| Crypto, trading and finance                      | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.                   |
+| New or little-known projects                     | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                           |
+| Unclear ownership or support                     | Clarify       | Link a public maintainer profile, project issue tracker or official support channel. Keep personal contact details private. |
+| Listings removed after their source went offline | Show evidence | Explain what changed and provide a working source link and a recent result that a reviewer can reproduce.                   |
+| Unclear or unsupported claims                    | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                               |
+| Affiliate, cashback or referral funnels          | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.     |
+| Thin wrappers and near-duplicates                | Decline       | A renamed copy adds no value. If your integration enables a distinct task, show it alongside the closest existing listing.  |
+| Promotion without a usable workflow              | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                           |
 
 </details>
 

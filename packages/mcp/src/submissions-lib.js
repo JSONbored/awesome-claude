@@ -762,6 +762,7 @@ export function prepareSubmissionDraftFromSpec(spec, args = {}) {
       "Add safety_notes/privacy_notes when a submission runs code, handles credentials, reads local data, writes externally, or uses background workers.",
       "Use source-backed or copyable-content submissions; do not request public /downloads hosting for community ZIPs.",
       editorialPolicy.standard,
+      editorialPolicy.quality,
       editorialPolicy.evidence,
       editorialPolicy.sponsorship,
     ],
