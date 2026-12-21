@@ -3,7 +3,7 @@
 // without invoking the Worker: no CPU, no request count, free on every plan. The Worker keeps the API, MCP and the
 // pages below that read live data at render time.
 //
-// Usage: node scripts/prerender-static.mjs <origin>[,<origin>...] <dist/client>
+// Usage: pnpm exec tsx scripts/prerender-static.mjs <origin>[,<origin>...] <dist/client>
 // Several origins (one `wrangler dev` per core) share the queue: workerd renders one request at a time.
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -37,13 +37,9 @@ const DYNAMIC = [
   "/sitemap-live.xml",
 ];
 const DYNAMIC_PATTERNS = [/^\/jobs\/(?!post$)[^/]+/, /^\/brief\/.+/];
-// The images a built page names are build content too: each page's og:image / twitter:image card under /og/ and an
-// entry page's README badge are rendered once here and shipped as static files, so the Worker never renders one
-// (a Satori + resvg card costs about 80-200 ms of CPU; Workers Free allows 10 ms a request). The workflow runs
-// `wrangler dev` with the production origin (--local-upstream), so a page names its images on that origin.
+// The build renders cards from registry data or a page's keyed query. The Worker serves the resulting PNGs.
 const SITE_ORIGIN = process.env.PRERENDER_SITE_ORIGIN ?? "https://heyclau.de";
-// A failed render can return HTTP 200 with an empty or truncated PNG stream.
-// Reject it before writing so the queue retries and the Worker fallback stays available.
+// Reject incomplete PNGs before writing the release.
 export function isSocialCard(body) {
   return (
     body.length > 45 &&
@@ -261,7 +257,7 @@ async function main() {
   const failures = [];
   const assetRefs = new Set();
 
-  // The API and og.render rate limits key on cf-connecting-ip, and their local simulation would answer most of a
+  // The API rate limits key on cf-connecting-ip, and their local simulation would answer most of a
   // shard's requests 429 from one address. Each such request gets its own (production sets this header itself; a
   // client cannot).
   let clientIndex = 0;
@@ -320,15 +316,30 @@ async function main() {
     return true;
   }
 
+  const { renderStaticCard } = await import("./prerender-card.ts");
   async function renderAsset(ref, base) {
     const url = new URL(ref, base);
     const relative = assetFileFor(url.pathname);
     if (!relative) {
+      if (url.pathname.startsWith("/og/")) throw new Error("Invalid card filename");
       assetCounts.skipped += 1;
       return;
     }
-    if (await exists(join(clientDir, relative))) {
+    const existing = join(clientDir, relative);
+    if (await exists(existing)) {
+      if (url.pathname.startsWith("/og/") && !isSocialCard(await readFile(existing))) {
+        throw new Error("Invalid existing social card");
+      }
       assetCounts.kept += 1;
+      return;
+    }
+    if (url.pathname.startsWith("/og/")) {
+      const body = await renderStaticCard(url, clientDir);
+      if (!isSocialCard(body)) throw new Error("Missing or incomplete social card");
+      const file = join(outDir, relative);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, body);
+      assetCounts.written += 1;
       return;
     }
     const response = await fetch(url, {
@@ -344,9 +355,6 @@ async function main() {
       return;
     }
     const body = Buffer.from(await response.arrayBuffer());
-    if (url.pathname.startsWith("/og/") && !isSocialCard(body)) {
-      throw new Error("Missing or incomplete social card");
-    }
     const file = join(outDir, relative);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, body);
@@ -440,8 +448,17 @@ async function main() {
   console.log(
     `prerender: ${combos.length} platform-category pages tried, ${counts.written - comboCounts.written} written, ${counts.skipped - comboCounts.skipped} with no entries: ${comboWritten.sort().join(" ")}`,
   );
-  // The pages are written, so every image they name is known; a card several pages share is rendered once.
-  await drain([...assetRefs].sort(), renderAsset, assetCounts);
+  // Keep the Worker busy serving badges and JSON while Node renders PNGs.
+  const cards = [...assetRefs].filter((ref) => ref.startsWith("/og/")).sort();
+  const other = [...assetRefs].filter((ref) => !ref.startsWith("/og/")).sort();
+  const cardCounts = { failed: 0 };
+  await Promise.all([
+    drain(cards, renderAsset, cardCounts),
+    drain(other, renderAsset, assetCounts),
+  ]);
+  if (cardCounts.failed) {
+    throw new Error(`${cardCounts.failed} social cards failed: ${failures.slice(0, 5).join("\n")}`);
+  }
 
   // The not-found page, for the scanner probes src/server.ts answers from the static assets (/404).
   if (shardIndex === 0 && !(await exists(join(clientDir, "404.html")))) {
@@ -516,8 +533,6 @@ async function main() {
     console.error("prerender: the home page was not written");
     process.exit(1);
   }
-  // An image that failed stays on the Worker's fallback route, but a shard whose pages named images and shipped
-  // none of them means the image phase itself broke.
   if (assetRefs.size && assetCounts.written + assetCounts.kept === 0) {
     console.error(`prerender: ${assetRefs.size} assets named and none written`);
     process.exit(1);

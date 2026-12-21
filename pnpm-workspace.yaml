@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
 overrides:
+  "@shuding/opentype.js>fflate": 0.7.5
   # One router-core and react-router under TanStack Start, so its `server` route options and runtime share
   # them (react-start 1.168.61 is the GHSA-qx66-fv34-fjm8 fix).
   "@tanstack/react-router": 1.171.0

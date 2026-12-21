@@ -44,7 +44,7 @@ describe("OG cards on request", () => {
     ).toBe(false);
   });
 
-  it("renders for the build's own prerender, which asks for it", () => {
+  it("keeps the old build flag from enabling rendering on a Worker", () => {
     const { binding } = assets({});
     expect(
       runWithCloudflareRuntime(
@@ -53,8 +53,7 @@ describe("OG cards on request", () => {
         undefined,
         () => ogRendersOnRequest(),
       ),
-    ).toBe(true);
-    // Any other value is not the prerender.
+    ).toBe(false);
     expect(
       runWithCloudflareRuntime(
         request,

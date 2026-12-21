@@ -9,7 +9,7 @@ import { renderOgPng } from "@/lib/og-render.server";
 
 /**
  * Per-entry OG image — deterministic PNG card keyed by category + slug, rendered
- * with Satori (workers-og) so social scrapers that don't rasterize SVG og:images
+ * at build time so social scrapers that don't rasterize SVG og:images
  * still get a real raster image.
  */
 export const Route = createFileRoute("/og/$category/$slug")({

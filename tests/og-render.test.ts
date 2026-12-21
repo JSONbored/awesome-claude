@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { buildOgCardHtml, withAlpha } from "@/lib/og-render-lib";
 import { categoryAccent } from "@/lib/og-image";
 
-// Note: renderOgPng is a thin wrapper that constructs a workers-og ImageResponse, whose
-// resvg/yoga WASM cannot load under the node test runtime. All of its logic lives in the
-// pure buildOgCardHtml below, which is exercised directly here.
-
 describe("withAlpha", () => {
   it("expands 3-digit, 6-digit, and 8-digit hex to rgba()", () => {
     expect(withAlpha("#fff", 1)).toBe("rgba(255, 255, 255, 1)");
