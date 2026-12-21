@@ -61,6 +61,8 @@ describe("product actions", () => {
     ["sponsors_section_inquiry_open_click", {}, "inquiry_open"],
     ["placement_form_open", { topic: "sponsorship" }, "inquiry_open"],
     ["inquiry_submitted", { surface: "advertise" }, "inquiry_submitted"],
+    ["inquiry_submitted", { surface: "tools" }, "inquiry_submitted"],
+    ["sponsor_kit_copy", {}, "sponsor_kit_copy"],
     ["sponsor_cta_click", { destination: "sponsor" }, "sponsor_cta_click"],
     ["sponsor_github_click", {}, "sponsor_github_click"],
     ["placement_email_copy", { topic: "tool" }, "placement_email_copy"],
@@ -83,6 +85,32 @@ describe("product actions", () => {
       expect(JSON.parse(collect(action)!).payload).toMatchObject(action);
     },
   );
+
+  it("only attributes sponsorship links to known surfaces", () => {
+    for (const source of [
+      "entry",
+      "category",
+      "browse",
+      "footer",
+      "navigation",
+      "page",
+      "private",
+    ]) {
+      const action = actionFor("sponsor_cta_click", {
+        ...context,
+        destination: "advertise",
+        surface: source,
+      });
+      expect(action?.data).toEqual({
+        destination: "advertise",
+        surface: source === "private" ? "page" : source,
+      });
+    }
+    expect(
+      actionFor("sponsor_cta_click", { destination: "private" }),
+    ).toBeNull();
+    expect(actionFor("sponsor_kit_copy", context)?.data).toEqual({});
+  });
 
   it.each(["sponsorship_impression", "sponsorship_outbound_click"])(
     "keeps campaign attribution for %s",

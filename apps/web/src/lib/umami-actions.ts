@@ -79,11 +79,17 @@ export function actionFor(name: string, data: Properties = {}): Action | null {
         : null;
     }
     case "sponsor_github_click":
+    case "sponsor_kit_copy":
       return { name, data: {} };
-    case "sponsor_cta_click":
+    case "sponsor_cta_click": {
+      const source =
+        surface && ["navigation", "footer", "page", "category", "browse", "entry"].includes(surface)
+          ? surface
+          : "page";
       return data.destination === "advertise" || data.destination === "sponsor"
-        ? { name, data: { destination: data.destination, surface } }
+        ? { name, data: { destination: data.destination, surface: source } }
         : null;
+    }
     case "sponsors_section_credit_click":
     case "sponsors_section_partner_click":
     case "partner_click": {
@@ -98,7 +104,9 @@ export function actionFor(name: string, data: Properties = {}): Action | null {
         : null;
     case "inquiry_open":
     case "inquiry_submitted":
-      return surface === "partners" || surface === "advertise" ? { name, data: { surface } } : null;
+      return surface === "partners" || surface === "advertise" || surface === "tools"
+        ? { name, data: { surface } }
+        : null;
     case "placement_email_click":
     case "placement_email_copy":
       return data.topic === "sponsorship" || data.topic === "tool" || data.topic === "job"

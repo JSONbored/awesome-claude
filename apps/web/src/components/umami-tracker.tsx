@@ -122,11 +122,10 @@ export function UmamiTracker({
       const link = event.target instanceof Element ? event.target.closest("a") : null;
       if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
       if (link.pathname !== "/sponsor" && link.pathname !== "/advertise") return;
-      const surface = link.closest("footer")
-        ? "footer"
-        : link.closest("nav,header")
-          ? "navigation"
-          : "page";
+      if (link.pathname === window.location.pathname) return;
+      const surface =
+        link.dataset.sponsorSurface ??
+        (link.closest("footer") ? "footer" : link.closest("nav,header") ? "navigation" : "page");
       track("sponsor_cta_click", { destination: link.pathname.slice(1), surface });
     }
     document.addEventListener("click", onLink, true);

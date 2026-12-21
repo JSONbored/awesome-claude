@@ -164,6 +164,7 @@ function CommercialToolListingForm() {
         websiteUrl: String(form.get("website") ?? "").trim(),
         message: String(form.get("notes") ?? "").trim(),
       });
+      if (tierInterest !== "free") trackEvent("inquiry_submitted", { surface: "tools" });
       setDone(true);
     } catch (cause) {
       setError(listingLeadError(cause));
@@ -223,6 +224,13 @@ function CommercialToolListingForm() {
               <option value="sponsored">Sponsored placement (paid, waitlist)</option>
             </select>
           </label>
+          {paidInterest && (
+            <label className="flex items-start gap-2 text-sm text-ink">
+              <input type="checkbox" required className="mt-1" />I want details about optional paid
+              placement. I can choose a standard listing for free editorial review, even if my
+              product costs money.
+            </label>
+          )}
           {paidInterest && <SponsorshipContact topic="tool" />}
           <TextArea name="notes" label="What should maintainers know?" rows={4} />
           <button

@@ -1448,6 +1448,22 @@ function Browse() {
                   </button>
                 </div>
               )}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
+                <Link
+                  to="/entry/$category/$slug"
+                  params={{ category: "guides", slug: "choose-claude-extension-surface" }}
+                  className="story-link"
+                >
+                  Which Claude extension fits your task?
+                </Link>
+                <Link
+                  to="/advertise"
+                  data-sponsor-surface="browse"
+                  className="underline underline-offset-4"
+                >
+                  Sponsor the directory
+                </Link>
+              </div>
               {/* The analysis panels audit the current results; they sit below the
                   list, collapsed, so visitors reach entries first. */}
               <details className="group mt-8 min-w-0 rounded-xl border border-border bg-surface">

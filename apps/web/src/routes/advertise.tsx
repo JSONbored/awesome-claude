@@ -6,6 +6,9 @@ import {
 } from "@/lib/sponsorship-inquiry";
 import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { CopyButton } from "@/components/copy-button";
+import { siteConfig } from "@/lib/site";
 import { useRef, useState, type FormEvent } from "react";
 import { absoluteUrl } from "@/lib/seo";
 import { SponsorshipContact } from "@/components/sponsorship-contact";
@@ -30,14 +33,23 @@ import {
   advertisePageSubmitAnalyticsEvent,
 } from "@/lib/advertise-page-cta-events";
 
+const loadCatalog = createServerFn({ method: "GET" }).handler(async () => {
+  const { REGISTRY_ENTRIES } = await import("@/data/entries");
+  return (["mcp", "skills", "agents"] as const).map((category) => ({
+    category,
+    count: REGISTRY_ENTRIES.filter((entry) => entry.category === category).length,
+  }));
+});
+
 export const Route = createFileRoute("/advertise")({
+  loader: () => loadCatalog(),
   head: () => ({
     meta: [
       { title: "Advertise on HeyClaude" },
       {
         name: "description",
         content:
-          "Sponsor HeyClaude for 30 days: the site, the Weekly Brief and the awesome-claude README.",
+          "Explore HeyClaude sponsorship rates, terms and placement examples across the directory, Weekly Brief and awesome-claude README.",
       },
       { property: "og:url", content: absoluteUrl("/advertise") },
     ],
@@ -67,8 +79,8 @@ const AUDIENCE = [
     body: "The awesome-claude README is the repository's front page for contributors and readers who star and fork it.",
   },
   {
-    title: "Measured, not estimated",
-    body: "The recap reports what the placements themselves recorded: views, outbound clicks and tagged GitHub visits.",
+    title: "Campaign reporting",
+    body: "See recorded placement views and outbound clicks on the site, plus tagged visits from the README. Email opens and individual README views are unavailable.",
   },
 ];
 
@@ -240,6 +252,7 @@ function PlacementPreview({ onUse }: { onUse: (draft: string) => void }) {
 }
 
 function AdvertisePage() {
+  const catalog: Awaited<ReturnType<typeof loadCatalog>> = Route.useLoaderData();
   // The founding rate is quoted until its spots are taken; before the count is
   // read it follows the offer alone, so the price does not wait on a request.
   const taken = useSponsorSpotsTaken();
@@ -349,7 +362,21 @@ function AdvertisePage() {
         Put your company in front of developers while they choose tools and workflows for Claude.
       </p>
 
-      <section className="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <section
+        id="media-kit"
+        aria-labelledby="kit-title"
+        className="mt-8 scroll-mt-24 rounded-xl border border-border bg-surface p-4 sm:p-6"
+      >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="kit-title" className="font-display text-xl font-semibold text-ink">
+            Sponsorship media kit
+          </h2>
+          <CopyButton
+            value={absoluteUrl("/advertise") + "#media-kit"}
+            label="Copy media kit link"
+            event="sponsor_kit_copy"
+          />
+        </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
           <div>
             <h2 className="eyebrow">{PACKAGE_NAME}</h2>
@@ -378,6 +405,9 @@ function AdvertisePage() {
                 </TooltipProvider>
               ) : null}
             </p>
+            <p className="mt-2 text-sm font-medium text-ink">
+              {SPONSOR_OFFER.minimumMonths}-month minimum · 30-day placement windows
+            </p>
             {founding ? (
               <p className="mt-1 text-sm text-ink-muted">
                 For the first {SPONSOR_OFFER.foundingSpots} sponsors, kept for{" "}
@@ -391,7 +421,7 @@ function AdvertisePage() {
               onClick={() => trackEvent("placement_form_open", { topic: "sponsorship" })}
               className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 text-sm font-medium text-background hover:bg-ink/90"
             >
-              {open === 0 ? "Ask about the next opening" : "Become a sponsor"}
+              {open === 0 ? "Ask about the next opening" : "Check availability"}
             </a>
             <p className="min-h-5 text-center text-sm text-ink-muted sm:text-right">
               {open === null
@@ -410,6 +440,22 @@ function AdvertisePage() {
             </li>
           ))}
         </ul>
+        <div className="mt-5 border-t border-border pt-5 text-sm text-ink-muted">
+          <h3 className="font-medium text-ink">Explore the directory and publications</h3>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 underline-offset-4">
+            {catalog.map(({ category, count }) => (
+              <Link key={category} to="/$category" params={{ category }} className="underline">
+                {count.toLocaleString("en-US")} {category === "mcp" ? "MCP servers" : category}
+              </Link>
+            ))}
+            <Link to="/brief" className="underline">
+              Weekly Brief
+            </Link>
+            <a href={siteConfig.githubUrl} className="underline">
+              GitHub README
+            </a>
+          </div>
+        </div>
         <h3 className="mt-6 font-display text-lg font-semibold text-ink">Placement examples</h3>
         <PlacementPreview onUse={insertDraft} />
         <details className="mt-4 rounded-lg border border-border bg-background p-4 text-sm">
@@ -444,8 +490,8 @@ function AdvertisePage() {
         </details>
         <p className="mt-4 text-sm text-ink-muted">
           Send your product name, HTTPS landing page, short description, and preferred dates. Your
-          order confirms the placements, the 30-day window, approved copy, reporting, and
-          cancellation and refund terms before invoicing.
+          order confirms the placements, dates, approved copy, reporting, and cancellation and
+          refund terms before invoicing.
         </p>
         <p className="mt-2 text-sm text-ink-muted">
           Every placement ends on the agreed date. Sponsorship is labeled. A pinned listing sits
@@ -487,7 +533,7 @@ function AdvertisePage() {
         >
           <div className="eyebrow">Get in touch</div>
           <p className="mt-2 text-sm text-ink-muted">
-            Submit a free or paid integration for editorial review at{" "}
+            Editorial review is free, even for paid products. Submit an integration at{" "}
             {(() => {
               const destination = advertisePageEgressDestination("submit");
               if (!destination) return "/submit";
@@ -506,7 +552,7 @@ function AdvertisePage() {
                 </Link>
               );
             })()}
-            . This form is for paid placement interest only.
+            . Use this form to ask about paid placements. An inquiry creates no commitment.
           </p>
           <div className="mt-4 space-y-4">
             <Field name="contactName" label="Your name" required />
