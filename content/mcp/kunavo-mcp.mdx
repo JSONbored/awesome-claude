@@ -1,0 +1,124 @@
+---
+title: Kunavo MCP Server for Claude Code
+slug: kunavo-mcp
+category: mcp
+description: >-
+  Run a local stdio server to check Kunavo wallet holds and monthly limits before
+  Claude starts a paid model job. It also reports usage and follows media tasks.
+cardDescription: >-
+  Check the amount available after pending jobs and see how much of the key's
+  monthly budget remains before generating media.
+seoTitle: Kunavo MCP for Claude Code | Check model budgets and task holds
+seoDescription: >-
+  Configure the Kunavo stdio MCP server in Claude Code. Read available funds,
+  key limits and account caps, then check the status of a submitted media job.
+author: Kunavo
+authorProfileUrl: "https://github.com/cooldk"
+submittedBy: cooldk
+submittedByUrl: "https://github.com/cooldk"
+dateAdded: "2026-12-21"
+brandName: Kunavo
+brandDomain: kunavo.com
+repoUrl: "https://github.com/cooldk/kunavo-mcp"
+documentationUrl: "https://github.com/cooldk/kunavo-mcp/blob/main/README.md"
+websiteUrl: "https://kunavo.com"
+sourceUrls:
+  - "https://github.com/cooldk/kunavo-mcp"
+  - "https://registry.npmjs.org/kunavo-mcp/0.1.0"
+retrievalSources:
+  - "https://github.com/cooldk/kunavo-mcp/blob/main/src/balance.ts"
+  - "https://github.com/cooldk/kunavo-mcp/blob/main/src/server.ts"
+  - "https://kunavo.com/docs/usage"
+  - "https://kunavo.com/pricing"
+installable: true
+installCommand: >-
+  claude mcp add --scope project --transport stdio kunavo -e 'KUNAVO_API_KEY=${KUNAVO_API_KEY}' -- npx -y kunavo-mcp@0.1.0
+usageSnippet: >-
+  Use only Kunavo's get_balance tool. Compare the wallet total with available funds
+  and the remaining monthly limits. Flag any missing limits and stop before submitting a job.
+copySnippet: |-
+  claude mcp add --scope project --transport stdio kunavo -e 'KUNAVO_API_KEY=${KUNAVO_API_KEY}' -- npx -y kunavo-mcp@0.1.0
+configSnippet: |-
+  {
+    "mcpServers": {
+      "kunavo": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "kunavo-mcp@0.1.0"],
+        "env": { "KUNAVO_API_KEY": "${KUNAVO_API_KEY}" }
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - "Claude Code, Node.js 20.3 or later and npx."
+  - "A Kunavo account and an API key exported as KUNAVO_API_KEY for live tool calls."
+safetyNotes:
+  - "The install command changes .mcp.json for the project. Review that file before sharing it."
+  - "npx downloads and executes the package locally. Review the source and dependencies before approving it."
+  - "The server exposes paid actions alongside the four free reads. Require separate approval for chat, image creation or editing, video and music jobs."
+privacyNotes:
+  - "The local process sends the key to the configured API host, api.kunavo.com by default. Balance results can expose the key name and prefix, wallet amounts and spending limits to Claude."
+  - "Paid jobs send prompts and inputs through Kunavo to model providers. Local images supplied for edits or video may be uploaded to URLs accessible to anyone with the link."
+disclosure: >-
+  Submitted by the Kunavo operator with Codex assistance. The MCP server is MIT licensed.
+  The hosted API uses prepaid credits for chat and media generation.
+tags:
+  - kunavo
+  - mcp
+  - stdio
+  - usage
+  - media-generation
+keywords:
+  - Kunavo MCP server
+  - Claude Code API budget
+  - pending media job holds
+  - remaining key allowance
+---
+
+## Check a budget before requesting a video
+
+If a video job is still running, part of the wallet may already be reserved.
+The `get_balance` tool reports the wallet, holds, available amount, the key's
+monthly limit and any account cap in one read. The operator of Kunavo submitted
+this entry with help from Codex.
+
+## Set up the local server
+
+Export `KUNAVO_API_KEY` in the environment that launches Claude Code. From the
+project directory, run the install command above in a POSIX shell. Keep its
+single quotes so the file stores the variable reference. Alternatively, merge
+the configuration snippet into the project's `.mcp.json`. Use only one method.
+
+Restart Claude Code, review the project server and check `/mcp`. The server
+can list its tools without a key, so seeing the tools alone does not verify
+account access.
+
+## Read-only example
+
+Ask Claude to call `get_balance` with `{}` and report the limits without
+submitting any work. In a local test with synthetic account data, the published
+0.1.0 server returned these amounts.
+
+| Field | USD |
+| --- | ---: |
+| Wallet | 14 |
+| Reserved for running tasks | 4 |
+| Available | 10 |
+| Remaining under this key's monthly limit | 3 |
+
+This account had no monthly cap. A proposed USD 5 job fits the available
+balance but exceeds the key's reported remaining budget. Pause and check the
+limit. Treat any field listed in `unread` as unknown. Concurrent requests and
+settlement delays can change the result.
+
+## Other tools and charges
+
+Kunavo does not charge for `get_balance`, `list_models`, `get_task` or
+`get_usage`. Use the task ID with `get_task` to check a job already in
+progress. Chat and media tools can spend credits. Check the
+[model rates](https://kunavo.com/pricing) before approving a request and the
+[usage records](https://kunavo.com/docs/usage) afterward.
+
+Report issues in the [server repository](https://github.com/cooldk/kunavo-mcp/issues).
+Remove key identifiers, account data and private URLs from any example you share.
