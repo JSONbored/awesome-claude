@@ -7,20 +7,20 @@ overrides:
   "@tanstack/react-router": 1.171.0
   "@tanstack/router-core": 1.172.0
   # gray-matter 4.0.3 (its latest) asks for js-yaml ^3.13.1; @eslint/eslintrc, cosmiconfig 9 and xmlbuilder2 ask
-  # for ^4.1. 3.15.2 and 4.3.2 fix GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj and
+  # for ^4.1. 3.15.3 and 4.3.3 fix GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj and
   # GHSA-h67p-54hq-rp68 on each line.
-  js-yaml@3: 3.15.2
-  js-yaml@4: 4.3.2
+  js-yaml@3: 3.15.3
+  js-yaml@4: 4.3.3
   # eslint 9 and @modelcontextprotocol/sdk ask for cross-spawn ^7.0.x; 7.1.2 fixes GHSA-ghv9-86vm-4v8m on that line.
   cross-spawn@7: 7.1.2
   # ESLint and typescript-estree accept the patched 11.x release for GHSA-3924-r96c-gp9w.
-  minimatch@11: 11.0.19
+  minimatch@11: 11.0.20
   # Safety Agent still imports @daytonaio/sdk. This SDK release adapts tar 8's web stream
   # for archive uploads and retains the original package name.
   "safety-agent@0.1.7>@daytonaio/sdk": 0.242.0
-  "@daytonaio/sdk>tar": 8.1.10
+  "@daytonaio/sdk>tar": 8.1.12
   typescript: 5.9.3
-  vite: 8.4.4
+  vite: 8.4.5
   # 8.23.0 fixes GHSA-37g9-w4hg-h9qr; this pin is the one ws every consumer gets.
   ws: 8.23.4
 allowBuilds:
@@ -30,15 +30,9 @@ allowBuilds:
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
-  - "@tanstack/react-router@1.170.9"
-  - "@tanstack/react-start-client@1.168.6"
-  - "@tanstack/react-start-rsc@0.1.15"
-  - "@tanstack/react-start-server@1.167.11"
-  - "@tanstack/react-start@1.168.16"
-  - "@tanstack/router-core@1.171.7"
-  - "@tanstack/router-generator@1.167.11"
-  - "@tanstack/router-plugin@1.168.12"
-  - "@tanstack/start-client-core@1.170.5"
-  - "@tanstack/start-plugin-core@1.171.8"
-  - "@tanstack/start-server-core@1.169.6"
-  - "@tanstack/start-storage-context@1.167.9"
+  - "@cloudflare/workers-utils@0.67.1"
+  - miniflare@5.20261217.0
+  - vite@8.4.5
+  - wrangler@4.176.1
+  - minimatch@11.0.20
+  - tar@8.1.12

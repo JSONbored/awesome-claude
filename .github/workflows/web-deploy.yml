@@ -134,6 +134,11 @@ jobs:
             sleep 2
           done
           if [[ "$PRERENDER_SHARD" == "0/4" ]]; then
+            (
+              cd ../..
+              pnpm validate:deployment-artifacts -- --base-url http://127.0.0.1:8787
+              MCP_ENDPOINT_URL=http://127.0.0.1:8787/api/mcp pnpm validate:mcp-endpoint
+            )
             approval_page="$RUNNER_TEMP/brief-approval.html"
             approval_headers="$RUNNER_TEMP/brief-approval.headers"
             curl -fsS --max-time 20 -D "$approval_headers" -o "$approval_page" \
