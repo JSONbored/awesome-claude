@@ -1688,7 +1688,7 @@ function FieldRow({
           <a
             href={href}
             target="_blank"
-            rel="noreferrer"
+            rel="noreferrer ugc nofollow"
             className="hover:underline"
             onClick={onLinkClick}
           >

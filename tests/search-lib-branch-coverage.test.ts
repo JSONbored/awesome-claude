@@ -61,6 +61,12 @@ describe("search lib branch coverage", () => {
         entry({ ...viaSignals, claimStatus: "verified" }),
         "reviewed",
       ),
+    ).toBe(false);
+    expect(
+      entryMatchesTrustSignal(
+        entry({ ...viaSignals, reviewedBy: "maintainer" }),
+        "reviewed",
+      ),
     ).toBe(true);
     expect(entryMatchesTrustSignal(viaSignals, "not-a-signal" as never)).toBe(
       false,

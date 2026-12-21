@@ -19,6 +19,11 @@ function validFields(overrides: Record<string, string> = {}) {
       "MCP server that exercises the direct website submission path.",
     card_description: "Exercises direct website submission.",
     install_command: "npx -y direct-submit-api-asset",
+    config_snippet: JSON.stringify({
+      mcpServers: {
+        example: { command: "npx", args: ["-y", "direct-submit-api-asset"] },
+      },
+    }),
     usage_snippet:
       "claude mcp add direct-submit-api-asset -- npx -y direct-submit-api-asset",
     safety_notes:
@@ -34,6 +39,21 @@ describe("buildSubmissionPreflight", () => {
     directoryEntriesMock.mockReset();
     directoryEntriesMock.mockResolvedValue([]);
   });
+
+  it.each(["", "{}", '{"mcpServers":{"bad":{"url":"https://example.org"}}}'])(
+    "blocks a missing or invalid config %s",
+    async (config_snippet) => {
+      const { buildSubmissionPreflight } =
+        await import("@/lib/submission-preflight");
+      const result = await buildSubmissionPreflight(
+        validFields({ config_snippet }),
+      );
+      expect(result.routeSuggestion).toBe("fix_required");
+      expect(result.blockers).toContainEqual(
+        expect.objectContaining({ code: "mcp_config" }),
+      );
+    },
+  );
 
   it("carries a public example and affiliation into the ready PR description", async () => {
     const { buildSubmissionPreflight } =

@@ -452,6 +452,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     sourceSubmissionUrl: entry.sourceSubmissionUrl,
     importPrUrl: entry.importPrUrl,
     reviewedBy: entry.reviewedBy,
+    ...(entry.reviewedBy && entry.reviewedAt ? { maintainerReviewDate: entry.reviewedAt } : {}),
     reviewedAt,
     brandName: entry.brandName,
     brandDomain: entry.brandDomain,

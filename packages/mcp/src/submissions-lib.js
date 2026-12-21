@@ -8,6 +8,7 @@
  * The public surface (`submissions.js`) re-exports everything below so
  * existing MCP imports stay unchanged.
  */
+import { configProblem } from "./draft-config.js";
 import { editorialPolicy } from "./editorial-policy.js";
 import {
   RESERVED_OWNERS,
@@ -356,6 +357,18 @@ function validateAgainstSpec(spec, fields = {}) {
   }
 
   validateSelectOptions(model, normalized, errors);
+  if (category === "mcp") {
+    const problem = configProblem(normalized.config_snippet);
+    if (problem) (normalized.config_snippet ? errors : warnings).push(problem);
+  }
+  for (const field of ["safety_notes", "privacy_notes"]) {
+    const notes = (normalized[field] || "")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (notes.length > 8 || notes.some((note) => note.length > 320))
+      errors.push(field + " allows up to eight lines of 320 characters each.");
+  }
 
   if (
     category === "skills" &&
@@ -616,7 +629,17 @@ function exampleValueForField(fieldId, category, label) {
     case "verified_at":
       return "2026-05-17";
     case "config_snippet":
-      return JSON.stringify({ example: true }, null, 2);
+      return JSON.stringify(
+        category === "mcp"
+          ? {
+              mcpServers: {
+                example: { command: "npx", args: ["-y", "@example/mcp"] },
+              },
+            }
+          : { example: true },
+        null,
+        2,
+      );
     case "retrieval_sources":
       return "- https://example.com/docs";
     case "tested_platforms":
@@ -663,6 +686,7 @@ function exampleForCategory(spec, category) {
     "docs_url",
     "install_command",
     "usage_snippet",
+    "config_snippet",
     "download_url",
     "full_copyable_content",
     "guide_content",

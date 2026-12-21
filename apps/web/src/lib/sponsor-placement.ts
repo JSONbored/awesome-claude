@@ -133,8 +133,19 @@ export function useSponsorImpression(
       },
       { threshold: 0.5 },
     );
-    observer.observe(element.current);
-    return () => observer.disconnect();
+    const target = element.current;
+    // A background tab may already have crossed the threshold when it becomes visible.
+    const recheck = () => {
+      observer.disconnect();
+      if (document.visibilityState === "visible" && !viewedCampaigns.current.has(campaign))
+        observer.observe(target);
+    };
+    recheck();
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      document.removeEventListener("visibilitychange", recheck);
+      observer.disconnect();
+    };
   }, [element, campaign, placement]);
 }
 

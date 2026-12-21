@@ -35,7 +35,7 @@ export function CitationFacts({ entry }: { entry: Entry }) {
               <a
                 href={value}
                 target="_blank"
-                rel="noreferrer"
+                rel="noreferrer ugc nofollow"
                 onClick={() =>
                   trackEvent(
                     citationFactsEgressAnalyticsEvent(),

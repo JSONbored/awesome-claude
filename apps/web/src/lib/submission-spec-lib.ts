@@ -1,3 +1,4 @@
+import { configProblem } from "@heyclaude/mcp/draft-config";
 import { HOOK_TRIGGERS, type Category } from "@/types/registry";
 
 export type FieldKind = "date" | "text" | "textarea" | "url" | "code" | "tags" | "select";
@@ -93,7 +94,7 @@ export const REVIEW_FIELDS: SpecField[] = [
     maxLen: 2000,
     placeholder:
       "I asked Claude to list open tasks in a test project. It returned the three tasks I had created.",
-    help: "Share one input and its actual result, or link a public demo. Skip this if your example is already in the description or usage snippet.",
+    help: "Name the client and version you tested. Share a redacted input and result or link a working demo. Explain what this adds over similar listings.",
   },
   {
     key: "affiliation",
@@ -101,7 +102,7 @@ export const REVIEW_FIELDS: SpecField[] = [
     kind: "text",
     maxLen: 200,
     placeholder: "I maintain this project.",
-    help: "Mention any role or financial interest you have in the project.",
+    help: "Identify the operator, a public support channel and any role or financial interest you have.",
   },
 ];
 
@@ -150,6 +151,9 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
       {
         key: "config_snippet",
         label: "Client config snippet",
+        required: true,
+        placeholder: '{"mcpServers":{"example":{"type":"http","url":"https://example.com/mcp"}}}',
+        help: "Include one server. Use placeholders for credentials and remove private URLs.",
         kind: "code",
         maxLen: 4000,
       },
@@ -393,6 +397,8 @@ export function preflight(category: Category | "", data: Record<string, string>)
     });
   }
   for (const f of spec.fields) {
+    if (f.maxLen && data[f.key]?.length > f.maxLen)
+      issues.push({ kind: "blocker", message: f.label + " exceeds " + f.maxLen + " characters." });
     if (f.required && !data[f.key]?.trim()) {
       issues.push({ kind: "blocker", message: `Missing required field: ${f.label}` });
     }
@@ -429,6 +435,10 @@ export function preflight(category: Category | "", data: Record<string, string>)
         kind: "blocker",
         message: "Add the retrieval sources used to verify this capability pack.",
       });
+  }
+  if (category === "mcp" && data.config_snippet?.trim()) {
+    const problem = configProblem(data.config_snippet);
+    if (problem) issues.push({ kind: "blocker", message: problem });
   }
   if (category === "mcp" && data.install_command && data.config_snippet) {
     const packages = (s: string): string[] => s.match(/@[a-z0-9._-]+\/[a-z0-9._-]+/gi) ?? [];

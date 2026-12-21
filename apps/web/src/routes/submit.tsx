@@ -1,3 +1,4 @@
+import { configProblem } from "@heyclaude/mcp/draft-config";
 import { editorialPolicy } from "@heyclaude/mcp/editorial-policy";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -503,6 +504,14 @@ function SubmitPage() {
             {spec.fields.map((f) => (
               <div key={f.key}>
                 <FieldRender field={f} value={data[f.key] ?? ""} onChange={(v) => set(f.key, v)} />
+                {f.key === "config_snippet" &&
+                  category === "mcp" &&
+                  data.config_snippet &&
+                  configProblem(data.config_snippet) && (
+                    <p role="status" className="mt-1 text-xs text-trust-review">
+                      {configProblem(data.config_snippet)}
+                    </p>
+                  )}
                 {f.key === "slug" && category && drafts[category]?.slug !== undefined && (
                   <button
                     type="button"
@@ -533,7 +542,8 @@ function SubmitPage() {
               <h2 className="font-medium text-ink">What will a reader need?</h2>
               <p>
                 Include required accounts, paid plans or usage credits in your description. Explain
-                which actions can change data and what leaves the device.
+                which actions can change data, who approves them, which calls incur charges and what
+                the service receives or keeps. Use direct links in the listing and example results.
               </p>
               <p className="mt-2">
                 For financial tools, distinguish viewing balances, preparing unsigned transactions,
@@ -556,7 +566,9 @@ function SubmitPage() {
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink">For your public PR</h2>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Help reviewers verify your example. Remove credentials, private links and personal
+                  Show a real result or working demo, the client you used and who maintains the
+                  project. Include a public way to reach the maintainer. Explain what makes this
+                  useful alongside existing listings. Remove credentials, private links and personal
                   data before continuing.
                 </p>
               </div>

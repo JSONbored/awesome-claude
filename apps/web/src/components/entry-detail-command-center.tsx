@@ -235,7 +235,7 @@ export function EntryDetailCommandCenter({
             <a
               href={entry.sourceUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noreferrer ugc nofollow"
               onClick={() => {
                 trackEvent(
                   entryDetailSourceAnalyticsEvent(),
@@ -501,7 +501,7 @@ export function EntryDetailCommandCenter({
                   <a
                     href={link.href}
                     target={link.external ? "_blank" : undefined}
-                    rel={link.external ? "noreferrer" : undefined}
+                    rel={link.external ? "noreferrer ugc nofollow" : undefined}
                     onClick={() => {
                       trackEvent(
                         entryDetailIntegrationAnalyticsEvent(link.id),
@@ -565,7 +565,7 @@ export function EntryDetailCommandCenter({
                 key={link.id}
                 href={link.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noreferrer ugc nofollow"
                 onClick={() => {
                   trackEvent(
                     entryDetailDocsAnalyticsEvent(),
@@ -590,7 +590,7 @@ export function EntryDetailCommandCenter({
                 key={link.id}
                 href={link.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noreferrer ugc nofollow"
                 onClick={() => {
                   trackEvent(
                     entryDetailSourceAnalyticsEvent(),
