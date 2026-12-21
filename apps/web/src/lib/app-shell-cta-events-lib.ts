@@ -181,7 +181,6 @@ export type AppShellNavRouteDestination =
   | { to: "/changelog" }
   | { to: "/brief" }
   | { to: "/sponsor" }
-  | { to: "/advertise" }
   | { to: "/subscriptions" };
 
 /** Map a shell nav path to an in-app route. */
@@ -234,7 +233,7 @@ export function appShellNavRouteDestination(path: string): AppShellNavRouteDesti
     case "/sponsor":
       return { to: "/sponsor" };
     case "/advertise":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     case "/subscriptions":
       return { to: "/subscriptions" };
     default:

@@ -375,7 +375,7 @@ function CategoryHub() {
             </p>
           </div>
           <Link
-            to="/advertise"
+            to="/sponsor"
             data-sponsor-surface="category"
             className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink underline underline-offset-4"
           >

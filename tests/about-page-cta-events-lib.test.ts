@@ -31,7 +31,7 @@ describe("about page cta events lib", () => {
       to: "/contributors",
     });
     expect(aboutPageEgressDestination("advertise")).toEqual({
-      to: "/advertise",
+      to: "/sponsor",
     });
     expect(aboutPageEgressDestination("jobs-post")).toEqual({
       to: "/jobs/post",

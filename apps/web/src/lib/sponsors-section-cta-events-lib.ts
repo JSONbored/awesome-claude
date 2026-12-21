@@ -23,7 +23,7 @@ export function sponsorsSectionEgressAnalyticsData(destination: SponsorsSectionD
   };
 }
 
-export type SponsorsSectionRouteDestination = { to: "/legal" | "/advertise" };
+export type SponsorsSectionRouteDestination = { to: "/legal" | "/sponsor" };
 
 /** Map a sponsors section egress destination id to an in-app route. */
 export function sponsorsSectionEgressDestination(
@@ -33,7 +33,7 @@ export function sponsorsSectionEgressDestination(
     case "legal":
       return { to: "/legal" };
     case "advertise":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     default:
       return null;
   }

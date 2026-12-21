@@ -69,7 +69,7 @@ describe("design tokens and helpers", () => {
     const html = standingCtasHtml(SITE);
     expect(html).toContain(`${trimUrl(SITE)}/submit`);
     expect(html).toContain(`${trimUrl(SITE)}/jobs/post`);
-    expect(html).toContain(`${trimUrl(SITE)}/advertise`);
+    expect(html).toContain(`${trimUrl(SITE)}/sponsor`);
     expect(html).toContain("Forward it to a teammate");
 
     const text = standingCtasText(SITE);
@@ -147,12 +147,12 @@ describe("buildListingLeadAckEmail", () => {
       kind: "claim",
     });
 
-    expect(email.html).toContain(`${trimUrl(SITE)}/advertise`);
+    expect(email.html).toContain(`${trimUrl(SITE)}/sponsor`);
     expect(email.text).toContain("listing claim inquiry");
     expect(email.text).toContain("See listing options:");
   });
 
-  it("routes tool inquiries to advertise", () => {
+  it("routes tool inquiries to sponsor", () => {
     const email = buildListingLeadAckEmail({
       siteUrl: SITE,
       contactName: "Builder",

@@ -36,7 +36,7 @@ export type AboutPageRouteDestination = {
     | "/submit"
     | "/claim"
     | "/contributors"
-    | "/advertise"
+    | "/sponsor"
     | "/jobs/post";
 };
 
@@ -56,7 +56,7 @@ export function aboutPageEgressDestination(destination: string): AboutPageRouteD
     case "contributors":
       return { to: "/contributors" };
     case "advertise":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     case "jobs-post":
       return { to: "/jobs/post" };
     default:

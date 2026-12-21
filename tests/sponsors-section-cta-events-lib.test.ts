@@ -78,7 +78,7 @@ describe("sponsors section cta events lib", () => {
   it("maps sponsors section egress destinations", () => {
     expect(sponsorsSectionEgressDestination("legal")).toEqual({ to: "/legal" });
     expect(sponsorsSectionEgressDestination("advertise")).toEqual({
-      to: "/advertise",
+      to: "/sponsor",
     });
     expect(sponsorsSectionEgressDestination("")).toBeNull();
     expect(sponsorsSectionEgressDestination("unknown")).toBeNull();

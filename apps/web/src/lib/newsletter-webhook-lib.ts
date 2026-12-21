@@ -7,38 +7,23 @@ export type ResendEvent = {
   data?: Record<string, unknown>;
 };
 
-/** Best-effort subscriber email from a Resend event payload. */
-export function getEventEmail(data?: Record<string, unknown>): string {
-  const value = data?.email;
-  return typeof value === "string" ? value : "unknown";
-}
-
-/** True for contact.* events and delivered/bounced email events. */
-export function shouldNotify(event: ResendEvent): boolean {
-  const type = String(event.type ?? "");
-  return type.startsWith("contact.") || type === "email.delivered" || type === "email.bounced";
-}
-
-/** Human-readable Discord message for a Resend event. */
-export function toDiscordContent(event: ResendEvent): string {
-  const type = String(event.type ?? "unknown");
-  const email = getEventEmail(event.data);
-
-  if (type === "contact.created") {
-    return `Newsletter subscriber added: \`${email}\``;
+// Individual delivery receipts include transactional messages. Only the
+// scheduled sender knows when an approved Weekly Brief has been sent.
+export function toDiscordContent(event: ResendEvent): string | null {
+  switch (event.type) {
+    case "contact.created":
+      return "Newsletter subscriber added.";
+    case "contact.updated":
+      return event.data?.unsubscribed === true
+        ? "Newsletter subscriber unsubscribed."
+        : "Newsletter subscriber updated.";
+    case "contact.deleted":
+      return "Newsletter subscriber removed.";
+    case "email.bounced":
+      return "Email bounced. Check the delivery log in Resend.";
+    case "email.failed":
+      return "Email failed to send. Check the delivery log in Resend.";
+    default:
+      return null;
   }
-  if (type === "contact.updated") {
-    const unsubscribed = Boolean(event.data?.unsubscribed);
-    return unsubscribed
-      ? `Newsletter unsubscribe: \`${email}\``
-      : `Newsletter subscriber updated: \`${email}\``;
-  }
-  if (type === "email.bounced") {
-    return `Newsletter delivery bounced: \`${email}\``;
-  }
-  if (type === "email.delivered") {
-    return `Newsletter delivered: \`${email}\``;
-  }
-
-  return `Resend event: \`${type}\` (\`${email}\`)`;
 }

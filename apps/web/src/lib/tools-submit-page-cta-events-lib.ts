@@ -81,7 +81,7 @@ export function toolsSubmitReviewSubmitAnalyticsData(hasEntryRef: boolean) {
 }
 
 export type ToolsSubmitChromeDestination = {
-  to: "/tools" | "/submit" | "/advertise" | "/claim";
+  to: "/tools" | "/submit" | "/sponsor" | "/claim";
 };
 
 /** Map a tools-submit chrome CTA id to an in-app route. */
@@ -92,7 +92,7 @@ export function toolsSubmitChromeDestination(ctaId: string): ToolsSubmitChromeDe
     case "community":
       return { to: "/submit" };
     case "advertise":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     case "claim":
       return { to: "/claim" };
     default:

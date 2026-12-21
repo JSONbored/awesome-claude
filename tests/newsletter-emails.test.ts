@@ -63,7 +63,7 @@ describe("newsletter email templates", () => {
       expect(email.html).toContain(`${SITE}/best`);
       expect(email.html).toContain(`${SITE}/submit`);
       expect(email.html).toContain(`${SITE}/jobs/post`);
-      expect(email.html).toContain(`${SITE}/advertise`);
+      expect(email.html).toContain(`${SITE}/sponsor`);
       expect(email.html).toContain(`${SITE}/subscriptions`);
     });
   });
@@ -108,7 +108,7 @@ describe("newsletter email templates", () => {
       });
 
       expect(tool.html).toContain("Thanks, there");
-      expect(tool.html).toContain(`${SITE}/advertise`);
+      expect(tool.html).toContain(`${SITE}/sponsor`);
       expect(tool.text).toContain("tool listing inquiry");
       expect(claim.text).toContain("listing claim inquiry");
       expect(fallback.text).toContain("listing inquiry");

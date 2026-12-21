@@ -2,7 +2,7 @@
 
 HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1494+ file-backed entries** with source links, setup instructions, and safety notes.
 
-[Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
+[Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
 [API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
 
@@ -89,7 +89,7 @@ In Claude Code, the agents and commands are also a plugin marketplace:
 Directory listings are free. We review free and paid tools on the same terms. No free tier is required.
 Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges. We do not accept commissions for sign-ups or sales.
 
-[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
+[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/sponsor) · [Post a job](https://heyclau.de/jobs/post)
 
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
@@ -134,7 +134,7 @@ packages use checksums and package trust metadata after review.
 | Content model | [Registry schema](content/SCHEMA.md), [content examples](examples/content/README.md), [submit flow](https://heyclau.de/submit)                                                                          |
 | Packages      | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [Raycast extension](integrations/raycast)                                                                                  |
 | Operations    | [Submission review](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
-| Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [advertise](https://heyclau.de/advertise)                                                         |
+| Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [sponsor](https://heyclau.de/sponsor)                                                             |
 
 ### Local Validation
 
@@ -515,7 +515,7 @@ packages use checksums and package trust metadata after review.
 - **[Hemmingway MCP Server for Claude](https://heyclau.de/entry/mcp/hemmingway-mcp-server)** - Zero-dependency stdio MCP server providing a free, keyless offline AI-cliché and burstiness scanner (`scan_ai_cliches`), plus optional authenticated tools for Hemmingway Cloud inference and prose drafting.
 - **[Heroku MCP Server for Claude](https://heyclau.de/entry/mcp/heroku-mcp-server)** - Official Heroku Platform MCP server that connects Claude and other MCP clients to Heroku apps, dynos, add-ons, pipelines, Private Spaces, maintenance mode, logs, deployments, one-off dynos, Heroku Postgres, and optional Heroku AI tools through the Heroku CLI.
 - **[HexStrike AI MCP Server](https://heyclau.de/entry/mcp/hexstrike-ai-mcp-server)** - Offensive security MCP framework that connects AI agents to a large toolkit for authorized penetration testing, vulnerability discovery, CTF, OSINT, and security research workflows.
-- **[HeyClaude MCP Server](https://heyclau.de/entry/mcp/heyclaude-mcp)** - Search the public HeyClaude registry, fetch entry details, inspect compatibility, and build PR-first submission URLs through MCP.
+- **[HeyClaude MCP Server](https://heyclau.de/entry/mcp/heyclaude-mcp)** - Search, compare and install Claude agents, MCP servers, skills, hooks and more from the HeyClaude directory. A remote, read-only server with nine tools and no account or API key.
 - **[Home Assistant MCP Server](https://heyclau.de/entry/mcp/home-assistant-mcp-server)** - MCP server that lets Claude inspect, control, and manage Home Assistant entities, automations, dashboards, add-ons, backups, and system state.
 - **[Honeycomb MCP Server for Claude](https://heyclau.de/entry/mcp/honeycomb-mcp-server)** - Connect Claude to Honeycomb observability data — query traces and events, investigate alerts, manage boards and triggers, create SLOs, and cross-reference production behavior with your codebase — with the official Honeycomb hosted MCP server.
 - **[HoneyVid MCP Server for Claude](https://heyclau.de/entry/mcp/honeyvid-mcp-server)** - Official remote MCP server for HoneyVid: ask Claude to put a person, pet or character into a trending AI video template, or generate videos and images with Playground models, with a credit quote before every run.

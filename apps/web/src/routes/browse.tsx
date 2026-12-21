@@ -23,6 +23,7 @@ import {
   countSearchResults,
   filterSearchEntries,
   search,
+  type SearchFilters,
   type TrustSignalFilter,
 } from "@/data/browse-search";
 import {
@@ -319,7 +320,7 @@ function Browse() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filters = useMemo(
+  const filters = useMemo<SearchFilters>(
     () => ({
       q: sp.q,
       categories: sp.category ? [sp.category as Category] : undefined,
@@ -1457,7 +1458,7 @@ function Browse() {
                   Which Claude extension fits your task?
                 </Link>
                 <Link
-                  to="/advertise"
+                  to="/sponsor"
                   data-sponsor-surface="browse"
                   className="underline underline-offset-4"
                 >

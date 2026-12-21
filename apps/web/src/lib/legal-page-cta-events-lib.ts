@@ -42,13 +42,13 @@ export function legalPageEgressAnalyticsData(destination: LegalPageDestination) 
 }
 
 export type LegalPageRouteDestination =
-  { kind: "route"; to: "/advertise" | "/jobs/post" | "/claim" } | { kind: "href"; href: string };
+  { kind: "route"; to: "/sponsor" | "/jobs/post" | "/claim" } | { kind: "href"; href: string };
 
 /** Map a legal page egress destination id to a route or external href. */
 export function legalPageEgressDestination(destination: string): LegalPageRouteDestination | null {
   switch (destination) {
     case "advertise":
-      return { kind: "route", to: "/advertise" };
+      return { kind: "route", to: "/sponsor" };
     case "jobs-post":
       return { kind: "route", to: "/jobs/post" };
     case "claim":

@@ -45,7 +45,7 @@ export function advertisePageEgressAnalyticsData(destination: AdvertisePageDesti
 }
 
 export type AdvertisePageRouteDestination = {
-  to: "/submit" | "/advertise";
+  to: "/submit" | "/sponsor";
 };
 
 /** Map an advertise page egress destination id to an in-app route. */
@@ -56,7 +56,7 @@ export function advertisePageEgressDestination(
     case "submit":
       return { to: "/submit" };
     case "retry":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     default:
       return null;
   }

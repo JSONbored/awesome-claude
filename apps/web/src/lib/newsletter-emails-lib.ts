@@ -91,7 +91,7 @@ export function standingCtasHtml(siteUrl: string): string {
   const link = (href: string, label: string) =>
     `<a href="${base}${href}" style="color:${THEME.muted};text-decoration:underline;">${label}</a>`;
   return `<tr><td style="padding:18px 30px 6px;border-top:1px solid ${THEME.hairline};">
-            <div style="font-family:${BODY};font-size:13px;line-height:1.7;color:${THEME.subtle};">${link("/submit", "Built something? Submit it")} &middot; ${link("/jobs/post", "Hiring? Post a role")} &middot; ${link("/advertise", "Sponsor")}</div>
+            <div style="font-family:${BODY};font-size:13px;line-height:1.7;color:${THEME.subtle};">${link("/submit", "Built something? Submit it")} &middot; ${link("/jobs/post", "Hiring? Post a role")} &middot; ${link("/sponsor", "Sponsor")}</div>
             <div style="font-family:${BODY};font-size:12px;line-height:1.6;color:${THEME.subtle};margin-top:8px;">Enjoying this? Forward it to a teammate.</div>
           </td></tr>`;
 }
@@ -102,7 +102,7 @@ export function standingCtasText(siteUrl: string): string {
     "—",
     `Built something? Submit it: ${base}/submit`,
     `Hiring? Post a role: ${base}/jobs/post`,
-    `Sponsor: ${base}/advertise`,
+    `Sponsor: ${base}/sponsor`,
     "Enjoying this? Forward it to a teammate.",
   ].join("\n");
 }
@@ -217,7 +217,7 @@ export function buildListingLeadAckEmail(opts: {
         : opts.kind === "tool"
           ? "tool listing"
           : "listing";
-  const ctaHref = opts.kind === "job" ? `${base}/jobs/post` : `${base}/advertise`;
+  const ctaHref = opts.kind === "job" ? `${base}/jobs/post` : `${base}/sponsor`;
   const ctaLabel = opts.kind === "job" ? "See job listing options" : "See listing options";
   const subject = "We got your HeyClaude inquiry";
 

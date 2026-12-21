@@ -493,7 +493,7 @@ describe("commercial intake contracts", () => {
     const readRoute = (file: string) =>
       fs.readFileSync(path.join(repoRoot, "apps/web/src/routes", file), "utf8");
 
-    const advertise = readRoute("advertise.tsx");
+    const advertise = readRoute("sponsor.tsx");
     const toolsSubmit = readRoute("tools.submit.tsx");
     const jobsPost = readRoute("jobs.post.tsx");
     const claim = readRoute("claim.tsx");
@@ -506,15 +506,15 @@ describe("commercial intake contracts", () => {
     expect(advertise).toContain("submitListingLead");
     expect(advertise).toContain("Request a sponsorship");
     expect(PACKAGE_NAME).toBe("30-day sponsorship");
-    expect(advertise).toContain("{PACKAGE_NAME}</h2>");
+    expect(advertise).toContain("{PACKAGE_NAME}</h3>");
     expect(advertise).toContain("listingTitle: `${PACKAGE_NAME} interest`");
     expect(advertise).toContain('name="contactName"');
     expect(advertise).toContain('name="website"');
     expect(advertise).not.toContain('websiteUrl: ""');
 
     expect(toolsSubmit).toContain("submitListingLead");
-    expect(toolsSubmit).toContain('defaultValue="free"');
-    expect(toolsSubmit).toContain('<option value="free">');
+    expect(toolsSubmit).toContain('const tierInterest = "free"');
+    expect(toolsSubmit).not.toContain('name="tierInterest"');
     expect(readRoute("submit.tsx")).toContain("editorialPolicy.examples.map");
     expect(readRoute("legal.tsx")).toContain("editorialPolicy.standard");
     expect(toolsSubmit).toContain("interest:paid-trust-source-review");
@@ -532,7 +532,7 @@ describe("commercial intake contracts", () => {
       "utf8",
     );
     expect(toolsSubmitLib).toContain('return { to: "/submit" }');
-    expect(toolsSubmitLib).toContain('return { to: "/advertise" }');
+    expect(toolsSubmitLib).toContain('return { to: "/sponsor" }');
     expect(toolsSubmitLib).toContain('return { to: "/claim" }');
 
     expect(jobsPost).toContain("30-day employer listing");

@@ -21,6 +21,7 @@ import {
   sendResendBroadcast,
   submitResendEmail,
 } from "@/lib/newsletter-send.server";
+import { sendDiscordMessage } from "@/lib/notify.server";
 import { siteConfig } from "@/lib/site";
 
 // The Weekly Brief steps the Worker's crons run (plugins/newsletter-digest-scheduled.ts): each reads a few D1 rows and
@@ -139,6 +140,8 @@ export async function sendDueBriefs(options: { now?: Date } = {}) {
     if (providerStatus === "sent") {
       if (await markBriefSent(issue.number)) {
         sent += 1;
+        const webhook = getEnvString("DISCORD_WEBHOOK_URL");
+        if (webhook) await sendDiscordMessage(webhook, `Weekly Brief #${issue.number} sent.`);
         console.log("[brief-send] sent", { number: issue.number });
       }
       continue;

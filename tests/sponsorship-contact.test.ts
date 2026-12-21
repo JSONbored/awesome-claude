@@ -29,13 +29,33 @@ describe("placement contact", () => {
     },
   );
 
+  it("publishes a single sponsorship page and retains bookmarked sections", () => {
+    const read = (file: string) =>
+      fs.readFileSync(path.join(repoRoot, "apps/web/src/routes", file), "utf8");
+    const page = read("sponsor.tsx");
+    expect(page.match(/<form\b/g)).toHaveLength(1);
+    for (const id of ["media-kit", "contact", "sponsorship-form"]) {
+      expect(page).toContain(`id="${id}"`);
+    }
+    expect(page).toContain('href="https://github.com/sponsors/JSONbored"');
+    const sitemap = read("sitemap[.]xml.ts");
+    expect(sitemap).toContain('"/sponsor"');
+    for (const alias of ["advertise", "sponsors"]) {
+      expect(sitemap).not.toContain(`"/${alias}"`);
+      const route = read(alias + ".tsx");
+      expect(route).toContain('to: "/sponsor"');
+      expect(route).toContain("hash: location.hash");
+      expect(route).toContain("search: true");
+    }
+  });
+
   it("keeps all previews separate from paid campaign events", () => {
     const read = (file: string) =>
       fs.readFileSync(path.join(repoRoot, "apps/web/src", file), "utf8");
-    const page = read("routes/advertise.tsx");
+    const page = read("routes/sponsor.tsx");
     const preview = page.slice(
       page.indexOf("function PlacementPreview"),
-      page.indexOf("function AdvertisePage"),
+      page.indexOf("function SponsorPage"),
     );
     expect(preview.match(/<figure /g)).toHaveLength(4);
     expect(preview).toContain("listed tools only");
@@ -62,18 +82,16 @@ describe("placement contact", () => {
     expect(route("about")).not.toContain(
       '<a className="text-ink underline" href={`mailto:',
     );
-    expect(route("advertise")).not.toContain(
-      "VITE_HEYCLAUDE_SPONSORSHIP_EMAIL",
-    );
-    expect(route("advertise")).toContain(
+    expect(route("sponsor")).not.toContain("VITE_HEYCLAUDE_SPONSORSHIP_EMAIL");
+    expect(route("sponsor")).toContain(
       '<SponsorshipContact topic="sponsorship"',
     );
     expect(route("jobs.post")).toMatch(
       /tier === "featured" && [^]*?<SponsorshipContact topic="job"/,
     );
-    expect(route("tools.submit")).toContain(
-      'paidInterest && <SponsorshipContact topic="tool"',
-    );
+    expect(route("tools.submit")).toContain('to="/sponsor"');
+    expect(route("tools.submit")).not.toContain('value="featured"');
+    expect(route("tools.submit")).not.toContain('value="sponsored"');
     expect(route("submit")).not.toContain("SponsorshipContact");
   });
 });
