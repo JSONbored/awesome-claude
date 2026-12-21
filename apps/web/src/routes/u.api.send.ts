@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { siteCollectionBody } from "@/lib/umami-collection";
 import { apiError } from "@/lib/api/router";
 import {
   BodyTooLargeError,
@@ -15,6 +16,7 @@ import {
   parseCampaignReportSites,
   scrubSensitiveAnalyticsBody,
 } from "@/lib/analytics-proxy";
+import { collectWithRelay, mirrorEvent, relayMode } from "@/lib/analytics-relay.server";
 import { getCloudflareRuntime, getEnvString } from "@/lib/cloudflare-env.server";
 import { analyticsEventSite, isDataCentreNetwork, requestNetwork } from "@/lib/visitor-network-lib";
 import { parseAllowedUpstreamOrigins, validateUpstreamOrigin } from "@/lib/upstream-origin-lib";
@@ -138,8 +140,10 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
 
+  const mode = relayMode();
   const upstream = validatedUpstreamOrigin(getEnvString("UMAMI_UPSTREAM_URL"));
-  if (!upstream) return apiError("analytics_not_configured", 404, { requestId });
+  if (mode !== "primary" && !upstream)
+    return apiError("analytics_not_configured", 404, { requestId });
 
   const headers = new Headers({
     "content-type": "application/json",
@@ -165,7 +169,11 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const collectorUrl = joinAnalyticsUpstreamUrl(upstream, "/api/send");
-  const scrubbedBody = scrubSensitiveAnalyticsBody(body);
+  const scrubbedBody = siteCollectionBody(
+    scrubSensitiveAnalyticsBody(body),
+    getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_SITE_ID,
+  );
+  if (!scrubbedBody) return new Response(null, { status: 204 });
 
   // A placement event is also recorded on its campaign's own report site, so
   // one campaign's numbers can be shown without opening the whole site's
@@ -174,6 +182,21 @@ export async function POST(request: Request): Promise<Response> {
     scrubbedBody,
     parseCampaignReportSites(getEnvString("UMAMI_CAMPAIGN_REPORT_SITES")),
   );
+  if (mode === "primary") {
+    const main = collectWithRelay(scrubbedBody, headers, true);
+    if (reportBody) {
+      const copyHeaders = new Headers(headers);
+      copyHeaders.delete("x-umami-cache");
+      await collectWithRelay(reportBody, copyHeaders, true, true)
+        .then((copy) => copy.body?.cancel())
+        .catch(() => logApiWarn(request, "umami.collector.campaign_report_failed"));
+    }
+    return main;
+  }
+  if (mode === "mirror") {
+    await mirrorEvent(scrubbedBody, headers);
+    if (reportBody) await mirrorEvent(reportBody, headers, true);
+  }
   let report: Promise<unknown> | null = null;
   if (reportBody) {
     const reportHeaders = new Headers(headers);

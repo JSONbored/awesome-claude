@@ -1,12 +1,10 @@
 import { listingLeadError, submitListingLead } from "@/lib/listing-lead-client";
-import { toolListingTierInterest } from "@/lib/tool-listing-tier-lib";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LeadEmailFallback, CommercialDisclosure } from "@/components/commercial-disclosure";
-import { SponsorshipContact } from "@/components/sponsorship-contact";
 import { trackEvent } from "@/lib/analytics";
 import { absoluteUrl } from "@/lib/seo";
 import {
@@ -86,7 +84,11 @@ function SubmitTool() {
             "/submit"
           )}
           , even if the service requires a paid account. Use the forms below for a standalone app or
-          a separate source review.
+          a separate source review. For paid visibility,{" "}
+          <Link to="/sponsor" hash="media-kit" className="text-ink underline">
+            sponsor HeyClaude
+          </Link>
+          .
         </p>
       </section>
 
@@ -103,6 +105,7 @@ function SubmitTool() {
             {advertiseDestination ? (
               <Link
                 to={advertiseDestination.to}
+                hash="media-kit"
                 className="inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"
                 onClick={() =>
                   trackEvent(
@@ -136,7 +139,6 @@ function SubmitTool() {
 }
 
 function CommercialToolListingForm() {
-  const [paidInterest, setPaidInterest] = useState(false);
   const [done, setDone] = useState(false);
   const hydrated = useHydrated();
   const [submitting, setSubmitting] = useState(false);
@@ -146,7 +148,7 @@ function CommercialToolListingForm() {
     e.preventDefault();
     if (submitting) return;
     const form = new FormData(e.currentTarget);
-    const tierInterest = toolListingTierInterest(form.get("tierInterest"));
+    const tierInterest = "free";
     trackEvent(
       toolsSubmitListingSubmitAnalyticsEvent(),
       toolsSubmitListingSubmitAnalyticsData(tierInterest),
@@ -178,8 +180,8 @@ function CommercialToolListingForm() {
       <h2 className="mt-2 font-display text-xl font-semibold text-ink">Suggest a tool</h2>
       <p className="mt-2 text-sm text-ink-muted">
         Standard listings are free and reviewed on merit. Include a working example and any access
-        requirements. Featured placements are optional and clearly labeled. Use direct links. We
-        decline affiliate links and referral codes in listings and tool results.
+        requirements. Use direct links. We decline affiliate links and referral codes in listings
+        and tool results.
       </p>
       {done ? (
         <p className="mt-4 text-sm text-trust-trusted">
@@ -207,35 +209,18 @@ function CommercialToolListingForm() {
             required
             placeholder="https://example.com"
           />
-          <label className="block">
-            <div className="eyebrow mb-1.5">Placement interest</div>
-            <select
-              name="tierInterest"
-              disabled={!hydrated || submitting}
-              defaultValue="free"
-              onChange={(event) =>
-                setPaidInterest(toolListingTierInterest(event.target.value) !== "free")
-              }
-              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-ink"
-            >
-              <option value="free">Standard listing (free editorial review)</option>
-              <option value="featured">Featured listing (paid, waitlist)</option>
-              <option value="sponsored">Sponsored placement (paid, waitlist)</option>
-            </select>
-          </label>
-          {paidInterest && <SponsorshipContact topic="tool" />}
           <TextArea name="notes" label="What should maintainers know?" rows={4} />
           <button
             type="submit"
             disabled={!hydrated || submitting}
             className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90 disabled:opacity-50"
           >
-            {submitting ? "Sending…" : "Submit listing interest"}
+            {submitting ? "Sending…" : "Suggest a tool for free"}
           </button>
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
-              <LeadEmailFallback topic={paidInterest ? "sponsorship" : "general"} />
+              <LeadEmailFallback topic="general" />
             </Alert>
           )}
         </form>

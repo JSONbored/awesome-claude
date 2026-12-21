@@ -340,7 +340,7 @@ function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
           <a
             href={entry.sourceUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noreferrer ugc nofollow"
             onClick={() => onPeekAction("source")}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-2"
           >
@@ -351,7 +351,7 @@ function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
           <a
             href={entry.docsUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noreferrer ugc nofollow"
             onClick={() => onPeekAction("docs")}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-2"
           >

@@ -71,9 +71,23 @@ export function isCheckableUrl(value) {
 }
 
 function linkTargets(entry) {
-  return LINK_FIELDS.filter((field) => isCheckableUrl(entry[field])).map(
-    (field) => ({ kind: "link", field, url: String(entry[field]).trim() }),
-  );
+  const targets = LINK_FIELDS.filter((field) =>
+    isCheckableUrl(entry[field]),
+  ).map((field) => ({ kind: "link", field, url: String(entry[field]).trim() }));
+  for (const value of Array.isArray(entry.retrievalSources)
+    ? entry.retrievalSources
+    : []) {
+    if (
+      isCheckableUrl(value) &&
+      /\/(?:mcp|server-card|server)\.json$/i.test(value)
+    )
+      targets.push({
+        kind: "link",
+        field: "retrievalSources",
+        url: value.trim(),
+      });
+  }
+  return targets;
 }
 
 // Runner flags that take a value, so the next argument is not the package.

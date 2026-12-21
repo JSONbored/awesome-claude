@@ -252,25 +252,39 @@ export function relationTypeFor(target, candidate, evidence) {
   return "related";
 }
 
-export function scoreCandidate(target, candidate) {
-  if (entryKey(target) === entryKey(candidate)) return null;
+function relationProfile(entry) {
+  const values = (items) => new Set(items.map(normalizeToken).filter(Boolean));
+  return {
+    entry,
+    key: entryKey(entry),
+    refs: new Set(collectionRefs(entry)),
+    repo: githubRepoKey(entry),
+    urls: values(sourceUrls(entry)),
+    domains: values(sourceDomains(entry)),
+    tokens: values(textTokens(entry)),
+  };
+}
 
-  const targetRefs = new Set(collectionRefs(target));
-  const candidateRefs = new Set(collectionRefs(candidate));
-  const targetKey = entryKey(target);
-  const candidateKey = entryKey(candidate);
-  const collectionMember =
-    targetRefs.has(candidateKey) || candidateRefs.has(targetKey);
-  const targetRepo = githubRepoKey(target);
-  const candidateRepo = githubRepoKey(candidate);
-  const sameProject =
-    Boolean(targetRepo && candidateRepo) && targetRepo === candidateRepo;
-  const sharedUrls = intersection(sourceUrls(target), sourceUrls(candidate));
-  const sharedDomains = intersection(
-    sourceDomains(target),
-    sourceDomains(candidate),
-  );
-  const sharedTokens = intersection(textTokens(target), textTokens(candidate));
+function shared(left, right) {
+  const result = [];
+  for (const item of left) if (right.has(item)) result.push(item);
+  return result;
+}
+
+export function scoreCandidate(target, candidate) {
+  return scoreProfiles(relationProfile(target), relationProfile(candidate));
+}
+
+function scoreProfiles(left, right) {
+  if (left.key === right.key) return null;
+  const target = left.entry;
+  const candidate = right.entry;
+  const collectionMember = left.refs.has(right.key) || right.refs.has(left.key);
+  const targetRepo = left.repo;
+  const sameProject = Boolean(targetRepo) && targetRepo === right.repo;
+  const sharedUrls = shared(left.urls, right.urls);
+  const sharedDomains = shared(left.domains, right.domains);
+  const sharedTokens = shared(left.tokens, right.tokens);
   const categoryPair = categoryPairKind(target, candidate);
   const score =
     (collectionMember ? 100 : 0) +
@@ -317,11 +331,18 @@ export function intersection(left = [], right = []) {
 }
 
 export function buildEntryRelations(target, entries, params = {}) {
-  const limit = params.limit ?? DEFAULT_RELATION_LIMIT;
+  return rankedRelations(
+    relationProfile(target),
+    entries.map(relationProfile),
+    params.limit ?? DEFAULT_RELATION_LIMIT,
+  );
+}
 
-  return entries
-    .map((candidate) => {
-      const scored = scoreCandidate(target, candidate);
+function rankedRelations(target, candidates, limit) {
+  return candidates
+    .map((profile) => {
+      const candidate = profile.entry;
+      const scored = scoreProfiles(target, profile);
       if (!scored) return null;
       return {
         key: entryKey(candidate),
@@ -351,71 +372,51 @@ export function buildEntryRelations(target, entries, params = {}) {
 export function buildRegistryRelationGraph(entries, params = {}) {
   const limit = params.limit ?? DEFAULT_RELATION_LIMIT;
 
-  // Candidate inverted index (#relation-index). scoreCandidate can only cross the score>=18 threshold
-  // when two entries share a collection ref, GitHub repo, source URL, source domain, or text token —
-  // category overlap alone tops out at 16 (<18). So gathering candidates from those buckets is COMPLETE
-  // (no entry that would relate is missed), turning the O(n^2) all-pairs scan into O(n * candidates).
-  // Candidates are fed to the unchanged buildEntryRelations in ORIGINAL order, and non-candidates would
-  // have scored null anyway, so the output is byte-identical to the all-pairs version.
-  const indexOf = new Map();
-  const byKey = new Map();
-  const repoBucket = new Map();
-  const urlBucket = new Map();
-  const domainBucket = new Map();
-  const tokenBucket = new Map();
-  const refsToKey = new Map();
-  const pushTo = (map, key, entry) => {
-    if (!key) return;
-    const list = map.get(key);
-    if (list) list.push(entry);
-    else map.set(key, [entry]);
-  };
-  entries.forEach((entry, i) => {
-    indexOf.set(entry, i);
-    byKey.set(entryKey(entry), entry);
-    pushTo(repoBucket, githubRepoKey(entry), entry);
-    for (const url of sourceUrls(entry).map(normalizeToken).filter(Boolean))
-      pushTo(urlBucket, url, entry);
-    for (const domain of sourceDomains(entry)
-      .map(normalizeToken)
-      .filter(Boolean))
-      pushTo(domainBucket, domain, entry);
-    for (const token of textTokens(entry).map(normalizeToken).filter(Boolean))
-      pushTo(tokenBucket, token, entry);
-    for (const ref of collectionRefs(entry)) pushTo(refsToKey, ref, entry);
+  // Category overlap alone scores at most 16. All qualifying pairs share at
+  // least one indexed value. Keep the input order for equal-score results.
+  // Profiles live only for this build so edits are visible on the next call.
+  const profiles = entries.map(relationProfile);
+  const buckets = new Map();
+  function add(key, index) {
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(index);
+  }
+  function keys(profile) {
+    return [
+      ...(profile.repo ? ["repo:" + profile.repo] : []),
+      ...Array.from(profile.urls, (s) => "url:" + s),
+      ...Array.from(profile.domains, (s) => "domain:" + s),
+      ...Array.from(profile.tokens, (s) => "token:" + s),
+    ];
+  }
+  const indexed = profiles.map(keys);
+  profiles.forEach((profile, i) => {
+    for (const key of indexed[i]) add(key, i);
+    add("entry:" + profile.key, i);
+    for (const ref of profile.refs) add("member:" + ref, i);
   });
-
-  const candidatesFor = (entry) => {
-    const set = new Set();
-    const collect = (list) => {
-      if (list) for (const e of list) set.add(e);
-    };
-    collect(repoBucket.get(githubRepoKey(entry)));
-    for (const url of sourceUrls(entry).map(normalizeToken).filter(Boolean))
-      collect(urlBucket.get(url));
-    for (const domain of sourceDomains(entry)
-      .map(normalizeToken)
-      .filter(Boolean))
-      collect(domainBucket.get(domain));
-    for (const token of textTokens(entry).map(normalizeToken).filter(Boolean))
-      collect(tokenBucket.get(token));
-    for (const ref of collectionRefs(entry)) {
-      const referenced = byKey.get(ref);
-      if (referenced) set.add(referenced);
+  const rows = profiles.map((profile, i) => {
+    const { entry } = profile;
+    const candidates = new Set();
+    function collect(key) {
+      for (const index of buckets.get(key) || []) candidates.add(index);
     }
-    collect(refsToKey.get(entryKey(entry)));
-    set.delete(entry);
-    return [...set].sort((a, b) => indexOf.get(a) - indexOf.get(b));
-  };
-
-  const rows = entries.map((entry) => ({
-    key: entryKey(entry),
-    category: entry.category,
-    slug: entry.slug,
-    title: entry.title,
-    url: entryUrl(entry),
-    related: buildEntryRelations(entry, candidatesFor(entry), { limit }),
-  }));
+    for (const key of indexed[i]) collect(key);
+    collect("member:" + profile.key);
+    for (const ref of profile.refs) collect("entry:" + ref);
+    candidates.delete(i);
+    const ordered = [...candidates]
+      .sort((a, b) => a - b)
+      .map((j) => profiles[j]);
+    return {
+      key: profile.key,
+      category: entry.category,
+      slug: entry.slug,
+      title: entry.title,
+      url: entryUrl(entry),
+      related: rankedRelations(profile, ordered, limit),
+    };
+  });
   const latestEntryDate = entries
     .map((entry) =>
       String(entry.contentUpdatedAt || entry.dateAdded || "").slice(0, 10),

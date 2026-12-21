@@ -19,10 +19,10 @@ import {
 } from "@/lib/jobs-post-page-cta-events";
 
 export const Route = createFileRoute("/jobs/post")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { tier?: "featured" } => ({
     tier:
       search.tier === "standard" || search.tier === "featured" || search.tier === "sponsored"
-        ? ("featured" as const)
+        ? "featured"
         : undefined,
   }),
   head: () => ({

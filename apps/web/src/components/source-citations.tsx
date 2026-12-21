@@ -188,7 +188,7 @@ export function SourceCitations({
                 <a
                   href={c.href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noreferrer ugc nofollow"
                   onClick={() => onCitationOpen(c)}
                   className="block rounded-md px-2 transition-colors duration-200 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                 >

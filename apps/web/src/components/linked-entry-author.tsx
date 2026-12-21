@@ -54,7 +54,7 @@ function ExternalSubmitterLink({
     <a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel="noreferrer ugc nofollow"
       className={className}
       onClick={() =>
         trackEvent(
@@ -80,7 +80,7 @@ export function UnverifiedAuthorLabel({
       <a
         href={entry.authorProfileUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="noreferrer ugc nofollow"
         className={className}
         onClick={() =>
           trackEvent(
@@ -164,7 +164,7 @@ export function ContributorIdentityLink({
       <a
         href={profileUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="noreferrer ugc nofollow"
         className={className}
         onClick={() =>
           trackEvent(

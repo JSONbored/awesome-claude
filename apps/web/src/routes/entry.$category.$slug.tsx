@@ -1380,6 +1380,7 @@ function Dossier() {
       <EntryDetailMobileActionBar
         entry={entry}
         copyPayload={tabPayload}
+        copyVariant={tab}
         compareCta={{
           inCompare,
           compareCount: compare.items.length,
@@ -1687,7 +1688,7 @@ function FieldRow({
           <a
             href={href}
             target="_blank"
-            rel="noreferrer"
+            rel="noreferrer ugc nofollow"
             className="hover:underline"
             onClick={onLinkClick}
           >

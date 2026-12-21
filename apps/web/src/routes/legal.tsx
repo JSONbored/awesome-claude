@@ -122,6 +122,13 @@ function LegalPage() {
             trust votes. No accounts are required to browse or submit. Submission forms collect only
             the metadata you provide. We never sell user data.
             <span className="mt-3 block">
+              <strong>Website analytics.</strong> Our analytics service uses your IP address and
+              browser information to distinguish visits and estimate location. Encrypted delivery
+              copies expire after seven days at the next daily cleanup. If delivery fails, we may
+              temporarily store the event and those details in encrypted form. We retry delivery for
+              up to 24 hours and remove delivered or expired entries from the queue.
+            </span>
+            <span className="mt-3 block">
               <strong>Remote MCP tools.</strong> When you use the hosted connector, your client
               sends tool inputs such as searches and draft fields to HeyClaude on Cloudflare. We
               process them to answer the request. The server does not save those inputs to a
@@ -132,6 +139,19 @@ function LegalPage() {
               We use the connecting IP address for rate limits in one-minute windows. The server can
               report request metadata and errors for troubleshooting. Persistent Worker logging is
               disabled. Your MCP client and Cloudflare have their own data retention policies.
+            </span>
+            <span className="mt-3 block">
+              <strong>MCP usage statistics.</strong> We keep daily totals for hosted MCP requests.
+              We send PostHog registered tool and prompt names, resource types, input field names,
+              result counts, timing, error categories, code locations and limited client and
+              protocol details. Optional fields describe goals, feedback, task completion and the
+              model. We may infer the goal from the operation. Calls in one conversation can be
+              linked using a pseudonymous ID derived from a conversation identifier with a keyed
+              hash that changes daily at midnight UTC. Otherwise we use a random ID per request.
+              These analytics exclude search text, draft contents, listing identifiers, response
+              text, raw identifiers and IP addresses. We disable person profiles and geolocation. To
+              skip both usage counts and PostHog, send <code>DNT: 1</code> or{" "}
+              <code>Sec-GPC: 1</code> on each hosted MCP request. Rate limits still apply.
             </span>
           </Section>
 

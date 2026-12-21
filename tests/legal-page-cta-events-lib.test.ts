@@ -32,7 +32,7 @@ describe("legal page cta events lib", () => {
   it("maps legal page egress and section destinations", () => {
     expect(legalPageEgressDestination("advertise")).toEqual({
       kind: "route",
-      to: "/advertise",
+      to: "/sponsor",
     });
     expect(legalPageEgressDestination("jobs-post")).toEqual({
       kind: "route",

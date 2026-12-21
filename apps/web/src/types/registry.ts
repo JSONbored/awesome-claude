@@ -103,6 +103,7 @@ export interface Provenance {
   importPrUrl?: string;
   reviewedBy?: string;
   reviewedAt?: string;
+  maintainerReviewDate?: string;
 }
 
 export interface BrandInfo {

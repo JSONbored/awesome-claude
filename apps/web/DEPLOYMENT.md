@@ -113,6 +113,8 @@ Current migrations include:
 - `0018_mcp_usage_daily.sql` for daily counts of hosted MCP calls by method, tool and client family (counts only, no caller data)
 - `0019_status_checks.sql` for the status page: daily check and failure counts per service and one row per outage, written by the status probe
 - `0020_ai_visits_daily.sql` for daily counts of visits from AI tools by tool, purpose and site section (counts only, no caller data)
+- `0021_analytics_buffer.sql` for encrypted analytics deliveries pending retry
+- `0022_listing_inbox.sql`
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
@@ -222,6 +224,10 @@ pnpm --filter web exec wrangler secret put RESEND_SEGMENT_ID
 pnpm --filter web exec wrangler secret put RESEND_WEBHOOK_SECRET
 pnpm --filter web exec wrangler secret put DISCORD_WEBHOOK_URL
 ```
+
+Hosted MCP analytics go to the PostHog project named by `POSTHOG_PROJECT_TOKEN` in `wrangler.jsonc`
+(`lib/mcp-posthog-lib.ts`). The token is a write-only public key, so it is a plain setting. Add
+`POSTHOG_HOST` there (`https://eu.i.posthog.com`) for an EU project.
 
 Public vars (non-secret), set in Cloudflare dashboard for each worker environment:
 

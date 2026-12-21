@@ -22,7 +22,7 @@ const bingReportedPaths = [
 const staticMetadataPages = [
   "browse",
   "submit",
-  "advertise",
+  "sponsor",
   "api-docs",
   "claim",
   "contributors",

@@ -168,11 +168,37 @@ describe("submission automation workflows", () => {
     expect(source).toContain("Important edge cases or invariants");
     expect(source).toContain("Backward compatibility notes");
     expect(source).toContain("Accessibility notes for UI changes");
-    expect(source).toMatch(/[Ll]inked issue/);
-    expect(source).toContain("no-issue rationale");
+    expect(source).toContain("Linked issue (optional)");
+    expect(source).toContain("Maintainer and purpose");
+    expect(source).toContain("If a similar entry exists");
     expect(source).toContain("For registry API endpoint PRs");
     expect(source).toContain("Origin-check and rate-limit posture");
     expect(source).toContain("Generator reproducibility");
+  });
+
+  it("points contributors to the current submission and sponsorship paths", () => {
+    const read = (file: string) =>
+      fs.readFileSync(path.join(repoRoot, file), "utf8");
+    for (const file of [
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/product-feature.yml",
+      "CONTRIBUTING.md",
+    ]) {
+      expect(read(file)).toContain("https://heyclau.de/submit");
+    }
+    const guide = read("CONTRIBUTING.md");
+    expect(guide).toContain("https://heyclau.de/sponsor");
+    expect(guide).not.toContain("https://heyclau.de/advertise");
+    for (const job of [
+      "validate-submission-source",
+      "validate-worktree",
+      "validate-registry",
+    ]) {
+      expect(guide).toContain(job);
+      expect(read(".github/workflows/content-validation.yml")).toContain(
+        `  ${job}:`,
+      );
+    }
   });
 
   it("keeps product feature issues scoped with screenshot expectations", () => {
@@ -229,8 +255,9 @@ describe("submission automation workflows", () => {
     expect(coverageWorkflow).not.toMatch(/pull_request:\s*\n\s+paths-ignore:/);
     expect(source).not.toContain("Require coverage workflow for code PRs");
     expect(source).not.toContain("node scripts/ci/require-coverage-check.mjs");
-    expect(source).toContain("pnpm type-check");
-    expect(source).toContain("pnpm build");
+    expect(source).toContain("pnpm --filter web exec tsc --noEmit");
+    expect(source).toContain("pnpm --filter web exec vite build");
+    expect(source).not.toContain("run: pnpm test:registry-artifacts");
     expect(source).not.toContain("pnpm test:e2e");
     expect(source).not.toContain("playwright install");
     expect(source).toContain("Resolve PR preview URL");

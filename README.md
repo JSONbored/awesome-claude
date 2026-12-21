@@ -2,7 +2,7 @@
 
 HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1494+ file-backed entries** with source links, setup instructions, and safety notes.
 
-[Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Advertise](https://heyclau.de/advertise)
+[Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
 [API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
 
@@ -89,28 +89,28 @@ In Claude Code, the agents and commands are also a plugin marketplace:
 Directory listings are free. We review free and paid tools on the same terms. No free tier is required.
 Sponsorship buys clearly labeled visibility. It never buys acceptance, organic ranking or trust badges. We do not accept commissions for sign-ups or sales.
 
-[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/advertise) · [Post a job](https://heyclau.de/jobs/post)
+[Submit a resource](https://heyclau.de/submit) · [Sponsor a placement](https://heyclau.de/sponsor) · [Post a job](https://heyclau.de/jobs/post)
 
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
-We list what we would recommend to a colleague. A listing needs an accountable maintainer, a source or product we can reach and try, and something a reader does not already get from an existing listing. Popularity is not required: a new project qualifies by showing its work.
+Show who maintains the project, where to report a problem and what your workflow adds to the directory. A public project account or issue tracker is enough to identify an accountable maintainer. Popularity is not required.
 
 Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.
 
-| Submission                                       | Decision      | What we look for                                                                                                                  |
-| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Open-source tools                                | Eligible      | Show a practical task and how to reproduce it.                                                                                    |
-| Paid SaaS integrations                           | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                             |
-| Subscription or metered MCP servers              | Eligible      | Say which calls consume credits or incur charges.                                                                                 |
-| Crypto, trading and finance                      | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.                         |
-| New or little-known projects                     | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                                 |
-| Anonymous or unreachable maintainers             | Clarify       | Name the person or company behind the tool and where to reach them. Someone has to answer for what it does.                       |
-| Listings removed after their source went offline | Show evidence | Resubmit once the source, maintainer account and endpoint have been back for 30 days, and say what happened.                      |
-| Unclear or unsupported claims                    | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                                     |
-| Affiliate, cashback or referral funnels          | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.           |
-| Thin wrappers and near-duplicates                | Decline       | Say what this does that an existing listing or the tool’s own docs do not. A renamed copy or a single prompt adds nothing to try. |
-| Promotion without a usable workflow              | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                                 |
+| Submission                                       | Decision      | What we look for                                                                                                            |
+| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Open-source tools                                | Eligible      | Show a practical task and how to reproduce it.                                                                              |
+| Paid SaaS integrations                           | Eligible      | Link the provider’s docs and explain which account or plan is needed.                                                       |
+| Subscription or metered MCP servers              | Eligible      | Say which calls consume credits or incur charges.                                                                           |
+| Crypto, trading and finance                      | Eligible      | Distinguish reading data, building transactions, signing and moving funds. Explain permissions and risks.                   |
+| New or little-known projects                     | Show evidence | A reproducible example or redacted input and output helps us verify the workflow.                                           |
+| Unclear ownership or support                     | Clarify       | Link a public maintainer profile, project issue tracker or official support channel. Keep personal contact details private. |
+| Listings removed after their source went offline | Show evidence | Explain what changed and provide a working source link and a recent result that a reviewer can reproduce.                   |
+| Unclear or unsupported claims                    | Clarify       | We ask for evidence or corrections and decline claims that remain misleading or unverifiable.                               |
+| Affiliate, cashback or referral funnels          | Decline       | Use direct links. We decline affiliate links and referral codes in listings, ads and tool results, even when disclosed.     |
+| Thin wrappers and near-duplicates                | Decline       | A renamed copy adds no value. If your integration enables a distinct task, show it alongside the closest existing listing.  |
+| Promotion without a usable workflow              | Decline       | A sales pitch or landing page alone gives readers nothing to try.                                                           |
 
 </details>
 
@@ -139,7 +139,7 @@ packages use checksums and package trust metadata after review.
 | Content model | [Registry schema](content/SCHEMA.md), [content examples](examples/content/README.md), [submit flow](https://heyclau.de/submit)                                                                          |
 | Packages      | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [Raycast extension](integrations/raycast)                                                                                  |
 | Operations    | [Submission review](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
-| Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [advertise](https://heyclau.de/advertise)                                                         |
+| Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [sponsor](https://heyclau.de/sponsor)                                                             |
 
 ### Local Validation
 

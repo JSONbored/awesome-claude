@@ -17,6 +17,11 @@ function validFields(overrides: Record<string, string> = {}) {
       "MCP server that exercises the direct website submission path.",
     card_description: "Exercises direct website submission.",
     install_command: "npx -y direct-submit-api-asset",
+    config_snippet: JSON.stringify({
+      mcpServers: {
+        example: { command: "npx", args: ["-y", "direct-submit-api-asset"] },
+      },
+    }),
     usage_snippet:
       "claude mcp add direct-submit-api-asset -- npx -y direct-submit-api-asset",
     safety_notes:

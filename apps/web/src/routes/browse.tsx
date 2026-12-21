@@ -1,5 +1,6 @@
 import { McpConnectLink } from "@/components/mcp-connect-link";
 import { generatedAt as REGISTRY_GENERATED_AT } from "@/generated/atlas-registry.meta.json";
+import { accessGroups, changeAccessQuery, splitAccessQuery } from "@/lib/access-facets";
 import { staticSearchScript } from "@/lib/static-search";
 import { correctedQuery, shorterQueries } from "@/lib/search-query-aliases";
 import { normalizeSearchQuery } from "@/lib/search-query-tokenization";
@@ -23,6 +24,7 @@ import {
   countSearchResults,
   filterSearchEntries,
   search,
+  type SearchFilters,
   type TrustSignalFilter,
 } from "@/data/browse-search";
 import {
@@ -319,7 +321,7 @@ function Browse() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filters = useMemo(
+  const filters = useMemo<SearchFilters>(
     () => ({
       q: sp.q,
       categories: sp.category ? [sp.category as Category] : undefined,
@@ -960,6 +962,39 @@ function Browse() {
                 </button>
               )}
             </div>
+            <details className="group text-xs text-ink-muted">
+              <summary className="w-fit cursor-pointer font-medium text-ink">
+                Access, cost and evidence
+              </summary>
+              <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-5">
+                {accessGroups.map(([label, group]) => (
+                  <label key={label} className="min-w-0">
+                    {label}
+                    <select
+                      className="mt-1 block w-full rounded-md border border-border bg-surface px-2 py-2 text-ink"
+                      value={
+                        splitAccessQuery(qInput).selected.find((key) =>
+                          Object.hasOwn(group, key),
+                        ) ?? ""
+                      }
+                      onChange={(event) =>
+                        setQInput(changeAccessQuery(qInput, group, event.target.value))
+                      }
+                    >
+                      <option value="">All</option>
+                      {Object.entries(group).map(([key, title]) => (
+                        <option key={key} value={key}>
+                          {title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2">
+                Based on listing disclosures. Check current terms and permissions before connecting.
+              </p>
+            </details>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                 <span>
@@ -1043,7 +1078,11 @@ function Browse() {
                     onChange={(e) => onSortSelect(e.target.value as typeof sp.sort)}
                     className="h-7 rounded-md border border-border bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 max-sm:h-9"
                   >
-                    <option value="popular">Recommended</option>
+                    <option value="popular">
+                      {splitAccessQuery(sp.q).selected.includes("has:review")
+                        ? "Recently reviewed"
+                        : "Recommended"}
+                    </option>
                     <option value="newest">Newest</option>
                     <option value="title">A–Z</option>
                   </select>
@@ -1448,6 +1487,22 @@ function Browse() {
                   </button>
                 </div>
               )}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
+                <Link
+                  to="/entry/$category/$slug"
+                  params={{ category: "guides", slug: "choose-claude-extension-surface" }}
+                  className="story-link"
+                >
+                  Which Claude extension fits your task?
+                </Link>
+                <Link
+                  to="/sponsor"
+                  data-sponsor-surface="browse"
+                  className="underline underline-offset-4"
+                >
+                  Sponsor the directory
+                </Link>
+              </div>
               {/* The analysis panels audit the current results; they sit below the
                   list, collapsed, so visitors reach entries first. */}
               <details className="group mt-8 min-w-0 rounded-xl border border-border bg-surface">

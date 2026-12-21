@@ -3,7 +3,7 @@ export const editorialPolicy = {
   standard:
     "Directory listings are free. We review free and paid tools on the same terms. No free tier is required.",
   quality:
-    "We list what we would recommend to a colleague. A listing needs an accountable maintainer, a source or product we can reach and try, and something a reader does not already get from an existing listing. Popularity is not required: a new project qualifies by showing its work.",
+    "Show who maintains the project, where to report a problem and what your workflow adds to the directory. A public project account or issue tracker is enough to identify an accountable maintainer. Popularity is not required.",
   evidence:
     "Show one useful Claude workflow. Link the source or official docs, include setup steps and a working example, and disclose any affiliation, account requirements, costs and data sharing. Redact private details.",
   sponsorship:
@@ -40,16 +40,16 @@ export const editorialPolicy = {
         "A reproducible example or redacted input and output helps us verify the workflow.",
     },
     {
-      submission: "Anonymous or unreachable maintainers",
+      submission: "Unclear ownership or support",
       decision: "Clarify",
       guidance:
-        "Name the person or company behind the tool and where to reach them. Someone has to answer for what it does.",
+        "Link a public maintainer profile, project issue tracker or official support channel. Keep personal contact details private.",
     },
     {
       submission: "Listings removed after their source went offline",
       decision: "Show evidence",
       guidance:
-        "Resubmit once the source, maintainer account and endpoint have been back for 30 days, and say what happened.",
+        "Explain what changed and provide a working source link and a recent result that a reviewer can reproduce.",
     },
     {
       submission: "Unclear or unsupported claims",
@@ -67,7 +67,7 @@ export const editorialPolicy = {
       submission: "Thin wrappers and near-duplicates",
       decision: "Decline",
       guidance:
-        "Say what this does that an existing listing or the tool’s own docs do not. A renamed copy or a single prompt adds nothing to try.",
+        "A renamed copy adds no value. If your integration enables a distinct task, show it alongside the closest existing listing.",
     },
     {
       submission: "Promotion without a usable workflow",

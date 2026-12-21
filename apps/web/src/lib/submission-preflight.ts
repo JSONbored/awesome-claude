@@ -1,3 +1,4 @@
+import { configProblem } from "@heyclaude/mcp/draft-config";
 import { buildSubmissionPrDraft, validateSubmission } from "@heyclaude/registry/submission";
 import { analyzeSubmissionDraftRisk } from "@heyclaude/registry/submission-risk";
 
@@ -63,6 +64,10 @@ export async function buildSubmissionPreflight(fields: Record<string, unknown>) 
     missingPrivacySummary: noteWarnings.privacy?.summary,
   });
 
+  if (category === "mcp") {
+    const problem = configProblem(normalizePreflightText(fields.config_snippet));
+    if (problem) blockers.push({ code: "mcp_config", message: problem });
+  }
   for (const flag of risk.reviewFlags ?? []) {
     if (flag.id === "referral_incentive_review") {
       warnings.push({

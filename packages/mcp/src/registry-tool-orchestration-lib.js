@@ -679,6 +679,7 @@ export async function listRegistryTrending(options = {}) {
       options,
     );
   } catch (error) {
+    options.onRegistryFailure?.(error);
     return unavailable(
       "Trending registry state is currently unavailable.",
       String(error?.message || error || ""),
@@ -719,6 +720,7 @@ export async function listJobsActive(options = {}) {
       options,
     );
   } catch (error) {
+    options.onRegistryFailure?.(error);
     return unavailable(
       "Active jobs state is currently unavailable.",
       String(error?.message || error || ""),
@@ -749,6 +751,7 @@ export async function listRegistryResources(args = {}, options = {}) {
       jsonMimeType: JSON_MIME_TYPE,
     });
   } catch (error) {
+    options.onRegistryFailure?.(error);
     // A missing/corrupt manifest (missing file, wrong --data-dir, corrupt JSON)
     // otherwise escapes through the SDK request handler as a raw transport
     // error. Return the same "unavailable" envelope the tools/call boundary
@@ -855,6 +858,7 @@ export async function readRegistryResource(args = {}, options = {}) {
 
     return resourcePayload(payload);
   } catch (error) {
+    options.onRegistryFailure?.(error);
     // Same artifact-read failure boundary as callRegistryTool: a missing/corrupt
     // artifact returns the "unavailable" envelope (wrapped as resource contents,
     // consistent with this function's other error responses) instead of throwing
@@ -1052,6 +1056,7 @@ export async function getEntryInstallPlan(args = {}, options = {}) {
       options,
     );
   } catch (error) {
+    options.onRegistryFailure?.(error);
     return unavailable(
       "The install plan is currently unavailable.",
       String(error?.message || error || ""),
@@ -1181,6 +1186,7 @@ export async function callRegistryTool(name, args = {}, options = {}) {
   try {
     result = await dispatchReadOnlyTool(operation, parsedArgs, options);
   } catch (error) {
+    options.onRegistryFailure?.(error);
     // Artifact reads (missing file, wrong --data-dir, corrupt JSON) throw from
     // deep inside the handlers. Without this boundary they escape through the
     // SDK request handler as a raw transport error, bypassing the tool's own

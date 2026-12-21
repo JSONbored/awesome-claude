@@ -28,6 +28,9 @@ concurrency:
 jobs:
   coverage:
     name: coverage
+    outputs:
+      upload: ${{ steps.coverage-scope.outputs.run_coverage }}
+      attempt: ${{ github.run_attempt }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -118,7 +121,7 @@ jobs:
         if: ${{ github.event_name != 'pull_request' || steps.coverage-scope.outputs.run_coverage == 'true' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
 
       - name: Install dependencies
@@ -163,8 +166,19 @@ jobs:
         if: ${{ github.event_name != 'pull_request' || steps.coverage-scope.outputs.run_coverage == 'true' }}
         run: pnpm test:coverage
 
-      - name: Upload coverage to Codecov (pull request)
-        if: ${{ github.event_name == 'pull_request' && steps.coverage-scope.outputs.run_coverage == 'true' }}
+      - name: Stage reports for an isolated upload
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.coverage-scope.outputs.run_coverage == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports-${{ github.run_attempt }}
+          path: |
+            coverage/lcov.info
+            reports/junit/vitest.xml
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload coverage to Codecov (fork)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && steps.coverage-scope.outputs.run_coverage == 'true' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage/lcov.info
@@ -178,8 +192,8 @@ jobs:
           files: ./coverage/lcov.info
           fail_ci_if_error: false
 
-      - name: Upload Vitest results to Codecov (pull request)
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.coverage-scope.outputs.run_coverage == 'true' }}
+      - name: Upload Vitest results to Codecov (fork)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && steps.coverage-scope.outputs.run_coverage == 'true' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./reports/junit/vitest.xml
@@ -194,3 +208,39 @@ jobs:
           files: ./reports/junit/vitest.xml
           report_type: test_results
           fail_ci_if_error: false
+
+  publish-coverage:
+    needs: coverage
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.coverage.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trusted base only
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Download reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-reports-${{ needs.coverage.outputs.attempt }}
+          path: ${{ runner.temp }}/reports
+      - name: Publish coverage for the tested revision
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          override_commit: ${{ github.event.pull_request.head.sha }}
+          files: ${{ runner.temp }}/reports/coverage/lcov.info
+          disable_search: true
+          fail_ci_if_error: true
+      - name: Publish test results
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          override_commit: ${{ github.event.pull_request.head.sha }}
+          files: ${{ runner.temp }}/reports/reports/junit/vitest.xml
+          report_type: test_results
+          disable_search: true
+          fail_ci_if_error: true

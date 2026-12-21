@@ -56,9 +56,16 @@ export async function fetchPublicApiJson(apiPath, options = {}) {
       );
     }
     if (!response.ok) {
-      throw new Error(`Public API ${apiPath} returned ${response.status}.`);
+      throw Object.assign(
+        new Error(`Public API ${apiPath} returned ${response.status}.`),
+        { status: response.status },
+      );
     }
     return await response.json();
+  } catch (error) {
+    if (controller.signal.aborted && error instanceof Error)
+      throw new DOMException(error.message, "TimeoutError");
+    throw error;
   } finally {
     clearTimeout(timeout);
   }

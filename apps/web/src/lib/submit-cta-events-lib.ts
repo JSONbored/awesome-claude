@@ -98,14 +98,14 @@ export function submitEgressAnalyticsData(destination: SubmitEgressDestination) 
 }
 
 export type SubmitEgressRouteDestination = {
-  to: "/advertise" | "/jobs/post";
+  to: "/sponsor" | "/jobs/post";
 };
 
 /** Map a submit commercial egress destination id to an in-app route. */
 export function submitEgressDestination(destination: string): SubmitEgressRouteDestination | null {
   switch (destination) {
     case "advertise":
-      return { to: "/advertise" };
+      return { to: "/sponsor" };
     case "jobs-post":
       return { to: "/jobs/post" };
     default:

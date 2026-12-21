@@ -2,10 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const relay = "https://heyclau.de/u/api/send";
-// A site id that exists nowhere. The collector looks every event's site up in
-// its database before recording, so its "not found" answer shows that the
-// relay reached the collector and that the collector's database answered,
-// without recording anything and without a site kept only for this check.
+// A reserved identifier exercises delivery without creating a visit.
 const noSite = "00000000-0000-4000-8000-000000000000";
 // The collector answers a client it takes for a bot before it looks anything
 // up, so the check has to look like a browser to exercise a visitor's path.
@@ -26,7 +23,7 @@ export function checkEvent(site = noSite) {
   };
 }
 
-/** Null when the collector looked the site up and found none, otherwise what went wrong. */
+/** Accept a verified storage round trip or the direct collector lookup. */
 export function verdict(status, body) {
   let parsed = null;
   try {
@@ -34,6 +31,7 @@ export function verdict(status, body) {
   } catch {
     // judged by the status below
   }
+  if (status === 200 && parsed?.delivery === "verified") return null;
   if (status === 200 && parsed && typeof parsed === "object" && parsed.beep) {
     return "the collector took the check for a bot and looked nothing up";
   }
@@ -67,9 +65,7 @@ async function main() {
         (await response.text()).slice(0, 4000),
       );
       if (!problem) {
-        console.log(
-          "Analytics collection: the relay reached the collector and its database answered.",
-        );
+        console.log("Analytics collection: the delivery check passed.");
         return;
       }
     } catch (error) {

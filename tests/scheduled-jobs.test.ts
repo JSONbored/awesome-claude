@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Brief preview and send (lib/brief-send.server.ts, plugins/newsletter-digest-scheduled.ts), which fit Workers Free.
 const mocks = vi.hoisted(() => ({
   env: {} as Record<string, string>,
+  sendDiscordMessage: vi.fn(),
   siteDb: undefined as unknown,
   buildBriefEmail: vi.fn(),
   getDirectoryEntries: vi.fn(),
@@ -30,6 +31,9 @@ const mocks = vi.hoisted(() => ({
   ),
 }));
 
+vi.mock("@/lib/notify.server", () => ({
+  sendDiscordMessage: mocks.sendDiscordMessage,
+}));
 vi.mock("nitro", () => ({ definePlugin: (setup: unknown) => setup }));
 vi.mock("@/lib/cloudflare-env.server", () => ({
   getEnvString: (name: string) => mocks.env[name] ?? "",
@@ -419,7 +423,10 @@ describe("Weekly Brief preview (Worker cron)", () => {
 
 describe("Weekly Brief send (Worker cron)", () => {
   it("reconciles completed sends and requests delivery only after recording the draft", async () => {
-    mocks.env = { ...SECRETS };
+    mocks.env = {
+      ...SECRETS,
+      DISCORD_WEBHOOK_URL: "https://discord.example/webhook",
+    };
     mocks.getDueApprovedBriefs.mockResolvedValue([
       { number: 27, period_through: "2026-11-20", payload: {} },
       { number: 28, period_through: "2026-11-27", payload: {} },
@@ -447,6 +454,10 @@ describe("Weekly Brief send (Worker cron)", () => {
     await expect(sendDueBriefs({ now: new Date(NOW) })).resolves.toEqual({
       sent: 1,
     });
+    expect(mocks.sendDiscordMessage).toHaveBeenCalledExactlyOnceWith(
+      mocks.env.DISCORD_WEBHOOK_URL,
+      "Weekly Brief #27 sent.",
+    );
     expect(mocks.markBriefSent).toHaveBeenCalledWith(27);
     expect(mocks.markBriefSent).not.toHaveBeenCalledWith(28);
     expect(mocks.saveBriefDelivery).toHaveBeenCalledWith(28, "new-id");
@@ -455,6 +466,19 @@ describe("Weekly Brief send (Worker cron)", () => {
       "re_test",
       "new-id",
     );
+  });
+
+  it("does not announce an already reconciled issue twice", async () => {
+    mocks.env = {
+      ...SECRETS,
+      DISCORD_WEBHOOK_URL: "https://discord.example/webhook",
+    };
+    mocks.getDueApprovedBriefs.mockResolvedValue([{ number: 27, payload: {} }]);
+    mocks.getBriefDelivery.mockResolvedValueOnce({ broadcast_id: "sent-id" });
+    mocks.getResendBroadcastStatus.mockResolvedValueOnce("sent");
+    mocks.markBriefSent.mockResolvedValueOnce(false);
+    await sendDueBriefs({ now: new Date(NOW) });
+    expect(mocks.sendDiscordMessage).not.toHaveBeenCalled();
   });
 
   it("leaves a previously claimed send for reconciliation while the provider reports draft", async () => {

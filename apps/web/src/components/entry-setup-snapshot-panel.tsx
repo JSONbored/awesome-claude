@@ -10,6 +10,7 @@ import {
   Terminal,
 } from "lucide-react";
 import type { Entry, InstallType } from "@/types/registry";
+import { accessGroups, accessFacets } from "@/lib/access-facets";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { ENTRY_COMMAND_CENTER_ID } from "@/lib/entry-detail-command-center";
@@ -74,6 +75,12 @@ export function EntrySetupSnapshotPanel({
   entry: Entry;
   className?: string;
 }) {
+  const facets = accessFacets(entry);
+  const disclosures = accessGroups.slice(0, 4).flatMap(([, group]) =>
+    Object.entries(group)
+      .filter(([id]) => facets.has(id))
+      .map(([, label]) => label),
+  );
   const hasCommand = Boolean(entry.installCommand);
   const hasConfig = Boolean(entry.configSnippet);
   const hasCopy = Boolean(entry.copySnippet || entry.fullCopy);
@@ -130,6 +137,54 @@ export function EntrySetupSnapshotPanel({
         ) : null}
       </div>
 
+      {disclosures.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+          <span className="mr-1">Listing disclosures</span>
+          {disclosures.map((label) => (
+            <span key={label} className="rounded border border-border px-2 py-1">
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+        {entry.maintainerReviewDate && (
+          <div>
+            <dt className="text-ink-muted">Reviewed</dt>
+            <dd>{entry.maintainerReviewDate.slice(0, 10)}</dd>
+          </div>
+        )}
+        {entry.testedPlatforms?.length ? (
+          <div>
+            <dt className="text-ink-muted">Reported testing</dt>
+            <dd>{entry.testedPlatforms.join(", ")}</dd>
+          </div>
+        ) : null}
+        {entry.sourceUrl && (
+          <div>
+            <dt className="text-ink-muted">Source</dt>
+            <dd>
+              <a className="underline" rel="noreferrer ugc nofollow" href={entry.sourceUrl}>
+                Inspect source
+              </a>
+            </dd>
+          </div>
+        )}
+        {entry.downloadUrl && (
+          <div>
+            <dt className="text-ink-muted">Package</dt>
+            <dd>{facets.has("has:package") ? "Verified" : "Verification unavailable"}</dd>
+          </div>
+        )}
+      </dl>
+      {entry.usageSnippet && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-medium">Usage example</summary>
+          <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-background p-3 text-xs">
+            {entry.usageSnippet}
+          </pre>
+        </details>
+      )}
       <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <StatTile
           icon={Terminal}

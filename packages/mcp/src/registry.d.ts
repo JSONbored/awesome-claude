@@ -17,6 +17,13 @@ export type RegistryArtifactLoaders = {
   artifactCache?: Map<string, unknown>;
 };
 
+export const hostedTools: Array<{
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+}>;
+export const packageVersion: string;
+
 export const READ_ONLY_TOOL_NAMES: string[];
 export const LOCAL_DRAFT_TOOL_NAMES: string[];
 export const TOOL_DEFINITIONS: Array<{

@@ -227,11 +227,10 @@ function ResourceCardInner({
     void recordIntentEvent(resourceCardInstallIntentType(entry), entry);
   };
 
-  const installAnalyticsData = resourceCardInstallAnalyticsData(
-    entry.category,
-    entry.slug,
-    analyticsSurface,
-  );
+  const installAnalyticsData = {
+    ...resourceCardInstallAnalyticsData(entry.category, entry.slug, analyticsSurface),
+    variant: entry.installCommand ? "install" : entry.configSnippet ? "config" : "full",
+  };
   const entryDestination = resourceCardEntryDestination(entry.category, entry.slug);
 
   if (variant === "compact") {
@@ -517,7 +516,7 @@ function ResourceCardInner({
               <a
                 href={entry.sourceUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel={sponsored ? "noreferrer sponsored nofollow" : "noreferrer ugc nofollow"}
                 onClick={() =>
                   trackEvent(
                     resourceCardSourceAnalyticsEvent(),

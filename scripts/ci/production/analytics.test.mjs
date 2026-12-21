@@ -30,3 +30,8 @@ test("every other answer names what went wrong", () => {
   assert.match(verdict(200, JSON.stringify({ beep: "boop" })), /bot/);
   assert.match(verdict(200, JSON.stringify({ cache: "t" })), /does not exist/);
 });
+
+test("a verified delivery probe also passes", () => {
+  assert.equal(verdict(200, JSON.stringify({ delivery: "verified" })), null);
+  assert.match(verdict(200, "{}"), /does not exist/);
+});

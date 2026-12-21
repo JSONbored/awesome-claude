@@ -701,6 +701,43 @@ describe("buildEntryRelations", () => {
 });
 
 describe("buildRegistryRelationGraph", () => {
+  it("keeps all-pairs order and refreshes relation evidence between builds", () => {
+    const records = [
+      {
+        category: "tools",
+        slug: "a",
+        title: "Same",
+        repoUrl: "https://github.com/x/a",
+        tags: ["TagOne", "tagtwo"],
+      },
+      {
+        category: "tools",
+        slug: "b",
+        title: "Same",
+        repoUrl: "https://github.com/x/a.git",
+        tags: ["tagtwo", "tagone"],
+      },
+      {
+        category: "tools",
+        slug: "c",
+        title: "Same",
+        repoUrl: "https://github.com/x/a",
+      },
+      { category: "collections", slug: "d", title: "Pack", items: ["tools/c"] },
+    ];
+    for (const changed of [false, true]) {
+      if (changed) records[2].repoUrl = "https://github.com/x/other";
+      const graph = buildRegistryRelationGraph(records);
+      expect(graph.entries.map((row) => row.related)).toEqual(
+        records.map((target) => buildEntryRelations(target, records)),
+      );
+      expect(
+        graph.entries[0].related.some(
+          (r) => r.slug === "c" && r.relation === "same-project",
+        ),
+      ).toBe(!changed);
+    }
+  });
   it("uses an explicit generatedAt when provided", () => {
     const graph = buildRegistryRelationGraph([entry()], {
       generatedAt: "2026-01-02T00:00:00.000Z",

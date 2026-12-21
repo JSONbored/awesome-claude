@@ -133,7 +133,7 @@ describe("generated README catalog", () => {
       "Subscription or metered MCP servers": "Eligible",
       "Crypto, trading and finance": "Eligible",
       "New or little-known projects": "Show evidence",
-      "Anonymous or unreachable maintainers": "Clarify",
+      "Unclear ownership or support": "Clarify",
       "Listings removed after their source went offline": "Show evidence",
       "Unclear or unsupported claims": "Clarify",
       "Affiliate, cashback or referral funnels": "Decline",
@@ -149,7 +149,7 @@ describe("generated README catalog", () => {
     const intro = readme.split("## Content Catalog")[0];
     // Contact goes through the site; the README prints no address to collect.
     expect(intro).toContain(
-      "[Sponsor a placement](https://heyclau.de/advertise)",
+      "[Sponsor a placement](https://heyclau.de/sponsor)",
     );
     expect(readme).not.toMatch(/mailto:|@heyclau\.de/i);
     for (const text of [
@@ -343,7 +343,7 @@ describe("generated README catalog", () => {
   it("keeps machine-readable distribution links visible near the top", () => {
     const top = readme.slice(0, 5200);
     expect(top).toContain("https://heyclau.de/mcp");
-    expect(top).toContain("https://heyclau.de/advertise");
+    expect(top).toContain("https://heyclau.de/sponsor");
     expect(top).toContain("https://heyclau.de/api/registry/feed");
     expect(top).toContain("https://heyclau.de/llms-full.txt");
     expect(top).toContain("integrations/raycast");

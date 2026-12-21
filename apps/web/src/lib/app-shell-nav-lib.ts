@@ -67,7 +67,6 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
       { to: "/contributors", label: "Contributors" },
       { to: "/about", label: "About HeyClaude" },
       { to: "/sponsor", label: "Sponsor" },
-      { to: "/advertise", label: "Advertise" },
     ],
   },
 ];

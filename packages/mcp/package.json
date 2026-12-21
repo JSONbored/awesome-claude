@@ -66,6 +66,10 @@
       "types": "./src/schemas.d.ts",
       "default": "./src/schemas.js"
     },
+    "./draft-config": {
+      "types": "./src/draft-config.d.ts",
+      "default": "./src/draft-config.js"
+    },
     "./editorial-policy": {
       "types": "./src/editorial-policy.d.ts",
       "default": "./src/editorial-policy.js"
@@ -89,7 +93,7 @@
     "test": "pnpm --dir ../.. exec vitest run tests/mcp-server.test.ts tests/mcp-cli.test.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "zod": "4.6.7"
   }
 }

@@ -44,7 +44,7 @@ export function EntryDetailQuickLinks({
               key={link.id}
               href={href}
               target="_blank"
-              rel="noreferrer"
+              rel="noreferrer ugc nofollow"
               onClick={() => {
                 if (link.id === "docs") {
                   trackEvent(

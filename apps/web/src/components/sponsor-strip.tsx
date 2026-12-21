@@ -43,7 +43,7 @@ function SponsorsLabel() {
 function BecomeSponsorLink({ className }: { className?: string }) {
   return (
     <Link
-      to="/advertise"
+      to="/sponsor"
       className={cn(
         "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-ink-subtle transition-colors hover:text-ink",
         className,

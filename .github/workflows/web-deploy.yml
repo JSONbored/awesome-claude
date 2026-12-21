@@ -1,6 +1,7 @@
 name: web-deploy
 
-# Builds heyclau.de (apps/web) on every pull request that touches it, and
+# Render previews for code changes. Content-only PRs use registry validation.
+# Build every published change on main. This workflow
 # deploys main's build to the heyclaude-prod Worker. GitHub Actions is free for
 # this public repository, so this replaces Workers Builds as the deploy path:
 # its runs failed without a readable log, and nothing has deployed since
@@ -10,7 +11,6 @@ on:
   pull_request:
     paths:
       - "apps/web/**"
-      - "content/**"
       - "packages/**"
       - "scripts/**"
       - "pnpm-lock.yaml"
@@ -51,7 +51,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       # Stars, forks and last update per source repo, read from the site's D1 with one SELECT. Only main's build gets
       # them, so committed artifacts and pull request builds stay free of values that change daily. The script
@@ -104,7 +104,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -174,7 +174,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
