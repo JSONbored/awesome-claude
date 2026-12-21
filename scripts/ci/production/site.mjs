@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import {
   EXAMPLE_QUERIES,
@@ -44,11 +45,24 @@ try {
   const p = await ctx.newPage();
   p.setDefaultTimeout(15000);
   const errors = [];
-  // Requests still open, so an idle timeout can name what kept the page busy.
+  // Only scripts affect the initial JavaScript budget. Images and background
+  // requests can continue while the page is already interactive.
   const inFlight = new Map();
-  p.on("request", (r) => inFlight.set(r, Date.now()));
-  p.on("requestfinished", (r) => inFlight.delete(r));
-  p.on("requestfailed", (r) => inFlight.delete(r));
+  let lastScriptChange = 0;
+  p.on("request", (r) => {
+    if (
+      r.resourceType() !== "script" &&
+      !new URL(r.url()).pathname.endsWith(".js")
+    )
+      return;
+    lastScriptChange = Date.now();
+    inFlight.set(r, lastScriptChange);
+  });
+  function settled(r) {
+    if (inFlight.delete(r)) lastScriptChange = Date.now();
+  }
+  p.on("requestfinished", settled);
+  p.on("requestfailed", settled);
   p.on("pageerror", (err) =>
     errors.push(`${new URL(p.url()).pathname}: ${err.message.slice(0, 200)}`),
   );
@@ -70,16 +84,20 @@ try {
   // Check before interacting with search, which intentionally loads the
   // local catalog. Use resource sizes rather than connection speed.
   async function checkInitialScripts() {
-    try {
-      await p.waitForLoadState("networkidle");
-    } catch (err) {
-      const open = [...inFlight]
-        .map(([r, t]) => `${r.method()} ${r.url()} (${Date.now() - t}ms)`)
-        .join("\n  ");
-      throw new Error(
-        `Network never idled on ${new URL(p.url()).pathname}. Open requests:\n  ${open || "none"}`,
-        { cause: err },
-      );
+    const start = Date.now();
+    while (
+      inFlight.size ||
+      Date.now() - Math.max(start, lastScriptChange) < 500
+    ) {
+      if (Date.now() - start > 15000) {
+        const open = [...inFlight]
+          .map(([r, t]) => `${new URL(r.url()).pathname} (${Date.now() - t}ms)`)
+          .join(", ");
+        throw new Error(
+          `Scripts still loading on ${new URL(p.url()).pathname}: ${open || "continuous requests"}`,
+        );
+      }
+      await delay(50);
     }
     const largeScripts = await p.evaluate(() =>
       performance
