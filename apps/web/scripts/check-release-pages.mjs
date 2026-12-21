@@ -10,7 +10,7 @@ const pages = [
   { path: "/mcp", file: "mcp.html", keepRegistryDeferred: true },
   { path: "/jobs", file: "jobs.html", keepRegistryDeferred: true },
   { path: "/jobs/post", file: "jobs/post.html", field: "applyUrl" },
-  { path: "/advertise", file: "advertise.html", field: "website", keepRegistryDeferred: true },
+  { path: "/sponsor", file: "sponsor.html", field: "website", keepRegistryDeferred: true },
   {
     path: "/tools/submit",
     file: "tools/submit.html",

@@ -301,7 +301,7 @@ try {
     name: "Explore sponsorship",
     exact: true,
   });
-  assert.equal(await sponsorship.getAttribute("href"), "/advertise");
+  assert.equal(await sponsorship.getAttribute("href"), "/sponsor");
   await topics.getByRole("link", { name: "Web search" }).click();
   await p.waitForURL((u) => u.pathname === "/compare/search-mcp-servers");
   await p.locator("#comparison-table").waitFor();
@@ -334,8 +334,11 @@ try {
   );
   await size(1024);
   await size(1440);
-  await p.getByRole("link", { name: "Explore placements" }).click();
-  await p.waitForURL((u) => u.pathname === "/advertise");
+  await p.getByRole("link", { name: "Sponsor as a company" }).click();
+  await p.waitForURL(
+    (u) => u.pathname === "/sponsor" && u.hash === "#media-kit",
+  );
+  await p.getByText("Preview a placement", { exact: true }).click();
   await p.locator('textarea[name="launch"]').waitFor();
   assert.equal(await p.locator("figure").count(), 4);
   const notes = p.locator('textarea[name="launch"]');

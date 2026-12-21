@@ -57,7 +57,7 @@ export function EntryDetailRail({
         credentials.
       </div>
       <Link
-        to="/advertise"
+        to="/sponsor"
         data-sponsor-surface="entry"
         className="block text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
       >

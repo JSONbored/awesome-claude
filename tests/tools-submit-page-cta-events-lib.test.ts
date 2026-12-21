@@ -46,7 +46,7 @@ describe("tools submit page cta events lib", () => {
       to: "/submit",
     });
     expect(toolsSubmitChromeDestination("advertise")).toEqual({
-      to: "/advertise",
+      to: "/sponsor",
     });
     expect(toolsSubmitChromeDestination("claim")).toEqual({ to: "/claim" });
     expect(toolsSubmitChromeDestination("unknown")).toBeNull();

@@ -54,7 +54,7 @@ const items: LinkItem[] = [
     section: "Support the Project",
     title: "Sponsor HeyClaude",
     subtitle: "Explore labeled placements and contact the team.",
-    url: `${HEYCLAUDE_URL}/advertise`,
+    url: `${HEYCLAUDE_URL}/sponsor`,
     icon: Icon.Megaphone,
   },
   {

@@ -37,6 +37,26 @@ describe("old directory links", () => {
     historicalEntryResponse(
       new Request("https://heyclau.de" + path, { method }),
     );
+  it("preserves sponsorship campaigns in one hop and leaves assets alone", () => {
+    const query = "?utm_source=weekly%20brief&ref=a&ref=b";
+    for (const path of [
+      "/advertise",
+      "/advertise/",
+      "/sponsors",
+      "/sponsors/",
+    ]) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = answer(path + query, method);
+        expect(response?.status).toBe(301);
+        expect(response?.headers.get("location")).toBe("/sponsor" + query);
+        expect(response?.body).toBeNull();
+      }
+      expect(answer(path, "POST")).toBeNull();
+    }
+    expect(answer("/sponsor")).toBeNull();
+    expect(answer("/sponsors/example.svg")).toBeNull();
+  });
+
   it("serves moved listings in one hop for either URL", () => {
     for (const [key, to] of Object.entries(ENTRY_REDIRECTS)) {
       const target = to.category + "/" + to.slug;

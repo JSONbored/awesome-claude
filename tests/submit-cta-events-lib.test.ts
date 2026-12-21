@@ -85,7 +85,7 @@ describe("submit cta events lib", () => {
       surface: SUBMIT_SURFACE,
       destination: "jobs-post",
     });
-    expect(submitEgressDestination("advertise")).toEqual({ to: "/advertise" });
+    expect(submitEgressDestination("advertise")).toEqual({ to: "/sponsor" });
     expect(submitEgressDestination("jobs-post")).toEqual({ to: "/jobs/post" });
     expect(submitEgressDestination("unknown")).toBeNull();
     expect(submitCompletionEgressAnalyticsEvent()).toBe(

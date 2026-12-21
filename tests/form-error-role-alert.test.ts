@@ -13,10 +13,10 @@ function routeSource(file: string) {
 
 describe("form submission errors use Alert live regions (#5713)", () => {
   // jobs.post / submit already wrap errors in <Alert variant="destructive">
-  // (role="alert" via alert.tsx). advertise + tools.submit used bare <p>
+  // (role="alert" via alert.tsx). sponsor + tools.submit used bare <p>
   // with no live-region semantics — pin the shared Alert wrapper at source.
-  it("advertise waitlist form renders errors via Alert/AlertDescription", () => {
-    const source = routeSource("advertise.tsx");
+  it("sponsor waitlist form renders errors via Alert/AlertDescription", () => {
+    const source = routeSource("sponsor.tsx");
     expect(source).toContain(
       'import { Alert, AlertDescription } from "@/components/ui/alert"',
     );

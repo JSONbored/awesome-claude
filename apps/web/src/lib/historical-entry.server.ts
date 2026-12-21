@@ -16,7 +16,12 @@ const labels: Record<string, string> = {
 // Answer known old URLs before routing or rendering. Only fixed catalog keys reach the template.
 export function historicalEntryResponse(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
-  const match = /^\/(?:entry\/)?([a-z]+)\/([a-z0-9-]+)\/?$/.exec(new URL(request.url).pathname);
+  const { pathname, search } = new URL(request.url);
+  // A Location without a fragment lets browsers carry over bookmarked sections.
+  if (/^\/(?:advertise|sponsors)\/?$/.test(pathname)) {
+    return new Response(null, { status: 301, headers: { location: "/sponsor" + search } });
+  }
+  const match = /^\/(?:entry\/)?([a-z]+)\/([a-z0-9-]+)\/?$/.exec(pathname);
   if (!match) return null;
   const [, category, slug] = match;
   const to = getEntryRedirectTarget(category, slug);

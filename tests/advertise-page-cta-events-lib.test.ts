@@ -43,7 +43,7 @@ describe("advertise page cta events lib", () => {
     });
     expect(advertisePageEgressDestination("submit")).toEqual({ to: "/submit" });
     expect(advertisePageEgressDestination("retry")).toEqual({
-      to: "/advertise",
+      to: "/sponsor",
     });
     expect(advertisePageEgressDestination("unknown")).toBeNull();
   });
