@@ -32,10 +32,9 @@ const MAX_LIST_ITEMS = 4;
 const MAX_TROUBLESHOOTING = 3;
 const MAX_PROBLEM_CHARS = 120;
 
-// Categories whose installCommand is the whole install. Hooks and statuslines
-// list a scaffold (mkdir/touch) or a script, which a one-line "install it
-// with" answer would understate.
-const INSTALL_CATEGORIES = new Set<string>(["mcp", "skills"]);
+// A skill's installCommand is often a dependency the skill teaches (pip install
+// pandas). Only these install the skill itself.
+const SKILL_INSTALL = /\bskills?\b|\bplugin\s+(?:marketplace\s+add|install)\b|\bapm\s+install\b/i;
 
 /** Markdown to the plain text a reader sees, keeping code spans verbatim. */
 export function faqPlainText(markdown: string): string {
@@ -44,13 +43,17 @@ export function faqPlainText(markdown: string): string {
   return (
     String(markdown || "")
       .replace(/```[\s\S]*?```/g, " ")
-      // Park code spans and escaped characters first, so the emphasis rules
-      // below cannot eat the underscores in read_file or an escaped \*.
+      // Park code spans and escaped characters (any ASCII punctuation, as in
+      // CommonMark) first, so the rules below cannot eat the underscores in
+      // read_file, an escaped \* or an escaped \".
       .replace(/`([^`\n]+)`/g, (_match, code: string) => park(code))
-      .replace(/\\([\\`*_{}[\]()#+.!|<>~-])/g, (_match, char: string) => park(char))
+      .replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/g, (_match, char: string) => park(char))
       .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-      .replace(/<\/?[A-Za-z][^>]*>/g, " ")
+      .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, "$1")
+      // Only what the renderer treats as a tag: a name, then whitespace and
+      // attributes or the end of the tag. `grep "<script"` stays text.
+      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/g, " ")
       // List markers and headings become a separator mark, so list steps
       // still read apart once the lines are joined.
       .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "\uE002")
@@ -242,43 +245,39 @@ export function faqSubject(title: string): string {
 const isProse = (text: string) => text.includes("`") || /^[A-Z][a-z]+\s/.test(text);
 const proseText = (text: string) => text.replace(/`([^`\n]+)`/g, "$1");
 
+// Fold shell line continuations; a command that still spans lines is a
+// script, which a one-sentence answer would misquote.
+const installCommand = (entry: EntryFaqSource) =>
+  (entry.installCommand ?? "").replace(/\s*\\\r?\n\s*/g, " ").trim();
+
 /**
- * Install and run answers. A command's slash syntax runs it (the page shows it
- * as the command syntax); only a non-slash installCommand installs anything.
+ * A command entry's usage as the page shows it: normalization moves a slash
+ * installCommand into the command syntax, and only a non-slash installCommand
+ * installs anything.
  */
-function commandPairs(entry: EntryFaqSource, subject: string): EntryFaqPair[] {
-  const pairs: EntryFaqPair[] = [];
-  // Fold shell line continuations; a command that still spans lines is a
-  // script, which a one-sentence answer would misquote.
-  const install = (entry.installCommand ?? "").replace(/\s*\\\r?\n\s*/g, " ").trim();
-  const slash = install.startsWith("/");
+function commandUsage(entry: EntryFaqSource): { syntax: string; name?: string } {
+  if (entry.category !== "commands") return { syntax: "" };
+  const install = installCommand(entry);
+  const syntax = entry.commandSyntax?.trim() || (install.startsWith("/") ? install : "");
+  if (!syntax || syntax.includes("\n")) return { syntax: "" };
+  // The slash command it documents, so "Restore Code and Chat with /rewind"
+  // is asked about as /rewind.
+  return { syntax, name: /(?:^|\s)(\/[A-Za-z][\w:.-]*)/.exec(syntax)?.[1] };
+}
+
+function installPair(entry: EntryFaqSource, subject: string): EntryFaqPair | undefined {
+  const install = installCommand(entry);
   const installs =
-    INSTALL_CATEGORIES.has(entry.category) || (entry.category === "commands" && !slash);
-  if (install && installs && !install.includes("\n")) {
-    const setup = entry.estimatedSetupTime?.trim();
-    const lead = setup ? `Estimated setup time is ${setup}. ` : "";
-    const q = `How do I install ${subject}?`;
-    if (isProse(install)) {
-      pairs.push({ q, a: clipAnswer(`${lead}${proseText(install)}`) });
-    } else {
-      pairs.push({ q, a: `${lead}Install it with: ${install}`, command: install });
-    }
-  }
-  if (entry.category === "commands") {
-    const syntax = entry.commandSyntax?.trim() || (slash ? install : "");
-    if (syntax && !syntax.includes("\n")) {
-      // "Restore Code and Chat with /rewind" is run as /rewind.
-      const name = syntax.split(/\s/)[0];
-      const runs = name.startsWith("/") && subject.split(/\s+/).includes(name) ? name : subject;
-      const q = `How do I run ${runs}?`;
-      pairs.push(
-        isProse(syntax)
-          ? { q, a: clipAnswer(proseText(syntax)) }
-          : { q, a: `Invoke it with: ${syntax}`, command: syntax },
-      );
-    }
-  }
-  return pairs;
+    entry.category === "mcp" ||
+    (entry.category === "skills" && SKILL_INSTALL.test(install)) ||
+    (entry.category === "commands" && !install.startsWith("/"));
+  if (!install || !installs || install.includes("\n")) return undefined;
+  const setup = entry.estimatedSetupTime?.trim();
+  const lead = setup ? `Estimated setup time is ${setup}. ` : "";
+  const q = `How do I install ${subject}?`;
+  return isProse(install)
+    ? { q, a: clipAnswer(`${lead}${proseText(install)}`) }
+    : { q, a: `${lead}Install it with: ${install}`, command: install };
 }
 
 /**
@@ -295,13 +294,35 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
     return true;
   };
 
+  // A command is asked about by its slash name. The author question keeps the
+  // entry title: an entry about the built-in /rewind is not by /rewind's author.
+  const usage = commandUsage(entry);
   const description = clipAnswer(faqPlainText(entry.description ?? ""));
   if (description) {
-    const guideLike = entry.category === "guides" || entry.category === "collections";
-    add({ q: guideLike ? `What does ${subject} cover?` : `What is ${subject}?`, a: description });
+    // A command entry without a slash command walks through a workflow, as a
+    // guide does ("Configure MCP Servers in Claude Code").
+    const guideLike =
+      entry.category === "guides" ||
+      entry.category === "collections" ||
+      (entry.category === "commands" && !usage.name);
+    const q = usage.name
+      ? `What does ${usage.name} do?`
+      : guideLike
+        ? `What does ${subject} cover?`
+        : `What is ${subject}?`;
+    add({ q, a: description });
   }
 
-  for (const pair of commandPairs(entry, subject)) add(pair);
+  const install = installPair(entry, usage.name ?? subject);
+  if (install) add(install);
+  if (usage.name) {
+    const q = `How do I run ${usage.name}?`;
+    add(
+      isProse(usage.syntax)
+        ? { q, a: clipAnswer(proseText(usage.syntax)) }
+        : { q, a: `Invoke it with: ${usage.syntax}`, command: usage.syntax },
+    );
+  }
 
   const useCases = listAnswer("Use cases include:", faqListItems(bodySection(body, "Use Cases")));
   if (useCases) add({ q: `What can I use ${subject} for?`, a: useCases });

@@ -73,6 +73,20 @@ describe("faqPlainText", () => {
     expect(
       faqPlainText("Count with count(\\*) and \\_id, not \\*emphasis\\*."),
     ).toBe("Count with count(*) and _id, not *emphasis*.");
+    expect(faqPlainText('Format with printf \\"%.2f\\" first.')).toBe(
+      'Format with printf "%.2f" first.',
+    );
+  });
+
+  it("strips only real tags and keeps an autolink's URL", () => {
+    expect(
+      faqPlainText(
+        'Refine with grep "<script" -A 200, or drop <template> blocks.',
+      ),
+    ).toBe('Refine with grep "<script" -A 200, or drop blocks.');
+    expect(faqPlainText("See <https://example.com/docs> first.")).toBe(
+      "See https://example.com/docs first.",
+    );
   });
 });
 
@@ -317,7 +331,7 @@ describe("buildEntryFaq", () => {
       }),
     );
     expect(pairs.map((pair) => pair.q)).toEqual([
-      "What is /deploy-readiness?",
+      "What does /deploy-readiness do?",
       "How do I run /deploy-readiness?",
       "Who is the author of /deploy-readiness?",
     ]);
@@ -389,7 +403,7 @@ describe("buildEntryFaq", () => {
     });
   });
 
-  it("asks how to run the slash command a title names", () => {
+  it("asks about a command by its slash name and its author by the title", () => {
     const pairs = buildEntryFaq(
       entry({
         category: "commands",
@@ -397,11 +411,57 @@ describe("buildEntryFaq", () => {
         commandSyntax: "/rewind",
       }),
     );
-    expect(pairs.find((pair) => pair.command)).toEqual({
+    expect(pairs.map((pair) => pair.q)).toEqual([
+      "What does /rewind do?",
+      "How do I run /rewind?",
+      "Who is the author of Restore Code and Chat in Claude Code with /rewind?",
+    ]);
+    expect(pairs[1]).toEqual({
       q: "How do I run /rewind?",
       a: "Invoke it with: /rewind",
       command: "/rewind",
     });
+
+    expect(
+      buildEntryFaq(
+        entry({
+          category: "commands",
+          title: "Git Smart Commit for Claude Code",
+          commandSyntax: "/git-smart-commit [type] [message]",
+        }),
+      )[0]?.q,
+    ).toBe("What does /git-smart-commit do?");
+  });
+
+  it("asks about a command without a slash command as a guide", () => {
+    const pairs = buildEntryFaq(
+      entry({
+        category: "commands",
+        title: "Configure MCP Servers in Claude Code",
+        commandSyntax: "claude mcp add --transport http <name> <url>",
+      }),
+    );
+    expect(pairs[0]?.q).toBe(
+      "What does Configure MCP Servers in Claude Code cover?",
+    );
+    expect(pairs.some((pair) => pair.q.startsWith("How do I run"))).toBe(false);
+  });
+
+  it("answers a skill's install only when the command installs the skill", () => {
+    const install = (installCommand: string) =>
+      buildEntryFaq(
+        entry({ category: "skills", title: "CSV Wrangler", installCommand }),
+      ).find((pair) => pair.q.startsWith("How do I install"))?.command;
+    // A skill that teaches pandas lists pandas; that installs the dependency.
+    expect(install("pip install pandas")).toBeUndefined();
+    expect(install("gh --version")).toBeUndefined();
+    for (const command of [
+      "npx skills add owner/repo --skill csv-wrangler",
+      "/plugin install csv-wrangler@owner-tools",
+      "curl -L https://heyclau.de/downloads/skills/csv-wrangler.zip -o csv-wrangler.zip",
+    ]) {
+      expect(install(command)).toBe(command);
+    }
   });
 
   it("leaves out install answers a single line would misquote", () => {
@@ -494,30 +554,47 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     pairs: buildEntryFaq(pageEntry),
   }));
 
-  it("answers from the body sections the page renders", () => {
-    const count = (prefix: string) =>
-      faqs.filter(({ pairs }) =>
-        pairs.some((pair) => pair.q.startsWith(prefix)),
-      ).length;
-    expect(count("What can I use")).toBeGreaterThan(100);
-    expect(count("What are the main features")).toBeGreaterThan(100);
-    expect(count("How do I fix")).toBeGreaterThan(100);
+  it("answers nearly every body section the page renders", () => {
+    // The share of entries with a section that get its answer, so a parser
+    // regression on any common section shape fails here.
+    const FIXED =
+      /^(?:What (?:is|does|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
+    const coverage = (heading: string, answers: (q: string) => boolean) => {
+      const headed = faqs.filter(({ pageEntry }) =>
+        new RegExp(`^##\\s+${heading}\\s*$`, "im").test(pageEntry.body ?? ""),
+      );
+      const answered = headed.filter(({ pairs }) =>
+        pairs.some((pair) => answers(pair.q)),
+      );
+      expect(headed.length, heading).toBeGreaterThan(100);
+      return answered.length / headed.length;
+    };
+    expect(
+      coverage("Use Cases", (q) => q.startsWith("What can I use")),
+    ).toBeGreaterThan(0.95);
+    expect(
+      coverage("Features", (q) => q.startsWith("What are the main features")),
+    ).toBeGreaterThan(0.95);
+    // Troubleshooting is often prose the parser leaves out on purpose.
+    expect(coverage("Troubleshooting", (q) => !FIXED.test(q))).toBeGreaterThan(
+      0.7,
+    );
   });
 
-  it("answers how to run each command from the syntax the page shows", () => {
-    const commands = faqs.filter(
-      ({ pageEntry }) =>
+  it("answers how to run each slash command from the syntax the page shows", () => {
+    const commands = faqs.filter(({ pageEntry }) => {
+      const syntax = pageEntry.commandSyntax?.trim() ?? "";
+      return (
         pageEntry.category === "commands" &&
-        pageEntry.commandSyntax &&
-        !pageEntry.commandSyntax.includes("\n"),
-    );
-    expect(commands.length).toBeGreaterThan(0);
+        syntax.startsWith("/") &&
+        !syntax.includes("\n")
+      );
+    });
+    expect(commands.length).toBeGreaterThan(30);
     for (const { pageEntry, pairs } of commands) {
       const run = pairs.find((pair) => pair.q.startsWith("How do I run"));
-      // Set as code, or quoted as text when the syntax is written as steps
-      // ("Create …, then run: /docs").
-      expect(run?.command ?? run?.a, pageEntry.slug).toBe(
-        pageEntry.commandSyntax?.trim().replace(/`/g, ""),
+      expect(run?.command, pageEntry.slug).toBe(
+        pageEntry.commandSyntax?.trim(),
       );
     }
   });

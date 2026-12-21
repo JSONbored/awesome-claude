@@ -323,8 +323,12 @@ export const Route = createFileRoute("/entry/$category/$slug")({
         { type: "application/ld+json", children: stringifyJsonLd(breadcrumbs) },
         // freshEntry, not e: the normalized entry drops the raw freshness
         // dates, so the entry node's dateModified fell back to dateAdded while
-        // the WebPage node beside it carried the fresh date.
-        { type: "application/ld+json", children: stringifyJsonLd(entryJsonLd(freshEntry)) },
+        // the WebPage node beside it carried the fresh date. Both nodes take
+        // modifiedTime, so they agree even when a freshness date fails to parse.
+        {
+          type: "application/ld+json",
+          children: stringifyJsonLd({ ...entryJsonLd(freshEntry), dateModified: modifiedTime }),
+        },
         ...(faqs.length > 0
           ? [{ type: "application/ld+json", children: stringifyJsonLd(faqPageJsonLd(faqs)) }]
           : []),

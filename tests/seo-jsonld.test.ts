@@ -479,6 +479,12 @@ describe("entry page JSON-LD unification (#3926)", () => {
     // dateModified fall back to a stale dateAdded beside a fresh WebPage node.
     expect(entryRouteSource).toContain("entryJsonLd(freshEntry)");
     expect(entryRouteSource).not.toContain("entryJsonLd(e)");
+    // One value for both nodes, so a freshness date the WebPage builder
+    // rejects as unparseable cannot leave the entry node with another date.
+    expect(entryRouteSource).toContain(
+      "const modifiedTime = entryWebPageDateModified(freshEntry);",
+    );
+    expect(entryRouteSource).toContain("dateModified: modifiedTime");
   });
 
   it.each([
