@@ -43,7 +43,9 @@ beforeEach(() => {
     );
   send
     .mockReset()
-    .mockImplementation(async () => Response.json({ id: "notice-id" }));
+    .mockImplementation(async () =>
+      Response.json({ data: [{ id: "notice-id" }] }),
+    );
   vi.stubGlobal("fetch", send);
 });
 afterEach(() => {
@@ -66,24 +68,45 @@ describe("listing inbox", () => {
     expect(send).toHaveBeenCalledTimes(1);
     const { body, headers } = send.mock.calls[0][1];
     expect(headers["Idempotency-Key"]).toBe("heyclaude/listing-inbox/lead-4");
-    const mail = JSON.parse(body);
+    expect(send.mock.calls[0][0]).toBe("https://api.resend.com/emails/batch");
+    const [mail] = JSON.parse(body);
     expect(mail.to).toBe("inbox@example.org");
-    expect(mail.subject).toBe("HeyClaude listing inquiry #4");
+    expect(mail.subject).toBe("HeyClaude listing inquiry #4 — Demo");
+    expect(mail.reply_to).toBe("submitter@example.org");
+    expect(mail.from).not.toContain("submitter");
+    expect(mail.cc).toBeUndefined();
+    expect(mail.bcc).toBeUndefined();
     expect(mail.html).not.toContain("<b>Example");
     expect(mail.html).toContain("&lt;b&gt;Example");
     expect(mail.text).toContain("submitter@example.org");
     expect(rows()).toEqual([{ lead_id: 4, state: "accepted", attempts: 1 }]);
   });
-  it("delivers grouped requests with one receipt and ignores unrelated hooks", async () => {
+  it("isolates each reply, message and receipt even in a shared delivery job", async () => {
     configure();
     insert();
     insert();
     db.exec("UPDATE listing_inbox_notices SET batch='group'");
+    db.exec(
+      "UPDATE listing_leads SET company_name='Other\r\nBcc: extra',contact_email='other@example.org',message='Separate question' WHERE id=2",
+    );
+    send.mockImplementation(async () =>
+      Response.json({ data: [{ id: "second-id" }, { id: "notice-id" }] }),
+    );
     await runtime(sendListingNotice);
-    const mail = JSON.parse(send.mock.calls[0][1].body);
-    expect(mail.subject).toContain("(2)");
-    expect(mail.text).toContain("#1");
-    expect(mail.text).toContain("#2");
+    const messages = JSON.parse(send.mock.calls[0][1].body);
+    expect(messages).toHaveLength(2);
+    const [second, first] = messages;
+    expect(first.to).toBe("inbox@example.org");
+    expect(second.to).toBe(first.to);
+    expect(first.subject).toContain("#1");
+    expect(second.subject).toContain("#2");
+    expect(second.subject).not.toMatch(/[\r\n:]/);
+    expect(second.reply_to).toBe("other@example.org");
+    expect(first.reply_to).toBe("submitter@example.org");
+    expect(JSON.stringify(first)).not.toMatch(
+      /other@example|Separate question/,
+    );
+    expect(JSON.stringify(second)).not.toMatch(/submitter@example|A question/);
     for (const event of [
       {},
       { type: "email.opened", data: { email_id: "notice-id" } },
@@ -95,7 +118,36 @@ describe("listing inbox", () => {
       await runtime(() =>
         recordListingDelivery({ type, data: { email_id: "notice-id" } }),
       );
-    expect(rows().map((r) => r.state)).toEqual(["delivered", "delivered"]);
+    expect(rows().map((r) => r.state)).toEqual(["delivered", "accepted"]);
+    await runtime(() =>
+      recordListingDelivery({
+        type: "email.bounced",
+        data: { email_id: "second-id" },
+      }),
+    );
+    expect(rows().map((r) => r.state)).toEqual(["delivered", "bounced"]);
+  });
+  it("refuses a second reply recipient", async () => {
+    configure();
+    insert();
+    db.exec(
+      "UPDATE listing_leads SET contact_email='one@example.org,two@example.org'",
+    );
+    await expect(runtime(sendListingNotice)).rejects.toThrow();
+    expect(send).not.toHaveBeenCalled();
+  });
+  it("keeps all receipts pending if their mapping is ambiguous", async () => {
+    configure();
+    insert();
+    insert();
+    db.exec("UPDATE listing_inbox_notices SET batch='group'");
+    send.mockImplementation(async () =>
+      Response.json({ data: [{ id: "same" }, { id: "same" }] }),
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await runtime(sendListingNotice);
+    expect(rows().map((r) => r.state)).toEqual(["pending", "pending"]);
+    warn.mockRestore();
   });
   it.each([
     ["email.bounced", "bounced"],
