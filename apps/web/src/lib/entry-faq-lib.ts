@@ -52,8 +52,11 @@ export function faqPlainText(markdown: string): string {
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, "$1")
       // Only what the renderer treats as a tag: a name, then whitespace and
-      // attributes or the end of the tag. `grep "<script"` stays text.
-      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/g, " ")
+      // attributes or the end of the tag. `grep "<script"` stays text. The
+      // page drops a tag and keeps its text; a line break still reads as a
+      // space.
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/g, "")
       // List markers and headings become a separator mark, so list steps
       // still read apart once the lines are joined.
       .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "\uE002")
@@ -251,9 +254,10 @@ const installCommand = (entry: EntryFaqSource) =>
   (entry.installCommand ?? "").replace(/\s*\\\r?\n\s*/g, " ").trim();
 
 /**
- * A command entry's usage as the page shows it: normalization moves a slash
- * installCommand into the command syntax, and only a non-slash installCommand
- * installs anything.
+ * A command entry's usage as the page shows it: its command syntax, or a slash
+ * installCommand when there is none. Normalization drops a slash
+ * installCommand once the command file is the copy payload, and only a
+ * non-slash installCommand installs anything.
  */
 function commandUsage(entry: EntryFaqSource): { syntax: string; name?: string } {
   if (entry.category !== "commands") return { syntax: "" };

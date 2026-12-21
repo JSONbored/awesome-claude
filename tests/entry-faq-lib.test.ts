@@ -84,6 +84,10 @@ describe("faqPlainText", () => {
         'Refine with grep "<script" -A 200, or drop <template> blocks.',
       ),
     ).toBe('Refine with grep "<script" -A 200, or drop blocks.');
+    // The page drops a tag but keeps its text; a line break reads as a space.
+    expect(
+      faqPlainText('Exclude with grep -v "<template>".<br />Then retry.'),
+    ).toBe('Exclude with grep -v "". Then retry.');
     expect(faqPlainText("See <https://example.com/docs> first.")).toBe(
       "See https://example.com/docs first.",
     );
