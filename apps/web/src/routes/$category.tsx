@@ -360,19 +360,23 @@ function CategoryHub() {
         </section>
       </div>
 
-      {id === "mcp" && (
+      {(id === "mcp" || id === "agents" || id === "skills") && (
         <aside
           aria-label="Sponsorship"
           className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-border py-5"
         >
           <div className="text-sm">
-            <h2 className="font-medium text-ink">Reach developers choosing an MCP server</h2>
+            <h2 className="font-medium text-ink">
+              Reach developers choosing{" "}
+              {id === "mcp" ? "an MCP server" : id === "agents" ? "an agent" : "a skill"}
+            </h2>
             <p className="mt-1 text-ink-muted">
               Sponsored placements are labeled. Payment never affects editorial review or rankings.
             </p>
           </div>
           <Link
             to="/advertise"
+            data-sponsor-surface="category"
             className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink underline underline-offset-4"
           >
             Explore sponsorship <ArrowRight className="h-4 w-4" aria-hidden />

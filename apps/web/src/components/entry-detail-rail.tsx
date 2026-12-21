@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { DossierTOC } from "@/components/dossier-toc";
 import { ProvenanceBlock } from "@/components/provenance-block";
 import type { Entry } from "@/types/registry";
@@ -55,6 +56,13 @@ export function EntryDetailRail({
         Always read the source before installing tools that touch your filesystem, network, or
         credentials.
       </div>
+      <Link
+        to="/advertise"
+        data-sponsor-surface="entry"
+        className="block text-xs text-ink-muted underline underline-offset-4 hover:text-ink"
+      >
+        Explore HeyClaude sponsorship
+      </Link>
       {/* Last in the column: whatever follows a sticky block scrolls underneath it.
           The offset clears the site header and the entry's own sticky bar. */}
       <div className="hidden space-y-6 lg:sticky lg:top-40 lg:block">

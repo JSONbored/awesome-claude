@@ -11,6 +11,7 @@ describe("sponsorship inquiry", () => {
     const form = new FormData();
     expect(sponsorshipMessage(form)).toBe(`Plan: ${PACKAGE_NAME}`);
     form.set("goal", "unknown");
+    form.set("request", "unknown");
     form.set("timing", "");
     form.set("launch", "  ");
     expect(sponsorshipMessage(form)).toBe(`Plan: ${PACKAGE_NAME}`);
@@ -27,6 +28,7 @@ describe("sponsorship inquiry", () => {
     form.set("website", "https://example.org");
     form.set("preview", "Unapproved preview");
     const message = sponsorshipMessage(form);
+    expect(message).toContain("Inquiry type: Pricing details");
     expect(message).toContain("Campaign goal: Introduce a product");
     expect(message).toContain("Preferred start: Next available opening");
     expect(message).toContain(

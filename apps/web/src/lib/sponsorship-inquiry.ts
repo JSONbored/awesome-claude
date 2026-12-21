@@ -2,6 +2,11 @@ export const PACKAGE_NAME = "30-day sponsorship";
 
 export const campaignChoices = [
   {
+    name: "request",
+    label: "Inquiry type",
+    options: ["Pricing details", "Available dates", "Placement advice", "Booking next steps"],
+  },
+  {
     name: "goal",
     label: "Campaign goal",
     options: ["Introduce a product", "Promote a release", "Reach new users"],
