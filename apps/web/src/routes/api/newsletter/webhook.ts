@@ -1,5 +1,6 @@
 import { createApiFileRoute } from "@/lib/api/file-route";
 
+import { recordListingDelivery } from "@/lib/listing-inbox.server";
 import { Webhook } from "svix";
 
 import { apiError, apiJson, createApiHandler } from "@/lib/api/router";
@@ -62,6 +63,12 @@ export const POST = createApiHandler(
     } catch {
       logApiWarn(request, "newsletter.webhook.invalid_json");
       return apiError("invalid_json", 400, { requestId });
+    }
+
+    try {
+      await recordListingDelivery(payload);
+    } catch {
+      logApiError(request, "listing_inbox.receipt_failed", { requestId });
     }
 
     if (!discordWebhookUrl || !shouldNotify(payload)) {

@@ -114,6 +114,7 @@ Current migrations include:
 - `0019_status_checks.sql` for the status page: daily check and failure counts per service and one row per outage, written by the status probe
 - `0020_ai_visits_daily.sql` for daily counts of visits from AI tools by tool, purpose and site section (counts only, no caller data)
 - `0021_analytics_buffer.sql` for encrypted analytics deliveries pending retry
+- `0022_listing_inbox.sql`
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
