@@ -858,7 +858,7 @@ describe("web non-UI utility coverage", () => {
       language: "en-US",
       title: "Example MCP",
       hostname: "heyclau.de",
-      url: "/entry/mcp/example?view=full",
+      url: "/entry/mcp/example",
       referrer: "https://referrer.example/docs",
       name: "open",
       data: { category: "mcp" },

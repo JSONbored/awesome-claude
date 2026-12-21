@@ -1380,6 +1380,7 @@ function Dossier() {
       <EntryDetailMobileActionBar
         entry={entry}
         copyPayload={tabPayload}
+        copyVariant={tab}
         compareCta={{
           inCompare,
           compareCount: compare.items.length,

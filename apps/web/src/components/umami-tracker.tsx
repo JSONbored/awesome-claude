@@ -1,7 +1,9 @@
 import * as React from "react";
 import { useRouterState } from "@tanstack/react-router";
 
-import { currentUrlPath, externalReferrer } from "@/lib/umami-nav-lib";
+import { observeVitals } from "./web-vitals";
+import { actionFor } from "@/lib/umami-actions";
+import { currentUrlPath, externalReferrer, shouldTrackUmamiPage } from "@/lib/umami-nav-lib";
 
 type UmamiPayload = {
   website: string;
@@ -13,7 +15,6 @@ type UmamiPayload = {
   referrer: string;
   name?: string;
   data?: Record<string, unknown>;
-  id?: string;
 };
 
 type UmamiResponse = {
@@ -21,21 +22,17 @@ type UmamiResponse = {
   disabled?: boolean;
 };
 
-type UmamiTrackInput =
-  | string
-  | Partial<UmamiPayload>
-  | ((payload: UmamiPayload) => Partial<UmamiPayload> | null | undefined)
-  | null
-  | undefined;
-
-type FirstPartyUmami = {
-  track: (event?: UmamiTrackInput, data?: Record<string, unknown>) => void;
-  identify: (idOrData: string | Record<string, unknown>, data?: Record<string, unknown>) => void;
-  getSession: () => { cache: string; website: string };
-};
+declare global {
+  interface Window {
+    umami?: {
+      track: (event?: string, data?: Record<string, unknown>) => void;
+      getSession?: () => { cache: string; website: string };
+    };
+  }
+}
 
 const COLLECTOR_URL = "/u/api/send";
-const SENSITIVE_PAGEVIEW_PATHS = new Set(["/brief/approve"]);
+export { shouldTrackUmamiPage };
 
 export function isAllowedUmamiHost(hostname: string, allowedHosts: readonly string[]) {
   if (allowedHosts.length === 0) return true;
@@ -60,10 +57,6 @@ export function buildUmamiPayload(
     ...(event ? { name: event } : {}),
     ...(data ? { data } : {}),
   };
-}
-
-export function shouldTrackUmamiPage(pathname: string) {
-  return !SENSITIVE_PAGEVIEW_PATHS.has(pathname);
 }
 
 export function UmamiTracker({
@@ -111,33 +104,43 @@ export function UmamiTracker({
         });
     };
 
-    const track: FirstPartyUmami["track"] = (event, data) => {
-      const basePayload = buildUmamiPayload(websiteId, referrerRef.current);
-      if (typeof event === "function") {
-        const nextPayload = event(basePayload);
-        if (nextPayload) sendPayload({ ...basePayload, ...nextPayload });
-        return;
-      }
-      if (event && typeof event === "object") {
-        sendPayload({ ...basePayload, ...event });
-        return;
-      }
-      sendPayload(buildUmamiPayload(websiteId, referrerRef.current, event || undefined, data));
-    };
-
-    const identify: FirstPartyUmami["identify"] = (idOrData, data) => {
-      const payload =
-        typeof idOrData === "string"
-          ? buildUmamiPayload(websiteId, referrerRef.current, undefined, data)
-          : buildUmamiPayload(websiteId, referrerRef.current, undefined, idOrData);
-      if (typeof idOrData === "string") payload.id = idOrData;
-      sendPayload(payload, "identify");
+    const track = (event?: string, data?: Record<string, unknown>) => {
+      if (!shouldTrackUmamiPage(window.location.pathname)) return;
+      const action = event === undefined ? undefined : actionFor(event, data);
+      if (action === null) return;
+      sendPayload(buildUmamiPayload(websiteId, referrerRef.current, action?.name, action?.data));
     };
 
     window.umami = {
       track,
-      identify,
       getSession: () => ({ cache: cacheRef.current, website: websiteId }),
+    };
+
+    // Capture only navigation to the two sponsor destinations. This also
+    // covers links in the footer, mobile menu and individual sponsor slots.
+    function onLink(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+      if (link.pathname !== "/sponsor" && link.pathname !== "/advertise") return;
+      const surface = link.closest("footer")
+        ? "footer"
+        : link.closest("nav,header")
+          ? "navigation"
+          : "page";
+      track("sponsor_cta_click", { destination: link.pathname.slice(1), surface });
+    }
+    document.addEventListener("click", onLink, true);
+    const landing = buildUmamiPayload(
+      websiteId,
+      externalReferrer(document.referrer, window.location.origin),
+    );
+    const stop = shouldTrackUmamiPage(window.location.pathname)
+      ? observeVitals((metrics) => sendPayload({ ...landing, ...metrics }, "performance"))
+      : undefined;
+    return () => {
+      document.removeEventListener("click", onLink, true);
+      stop?.();
+      if (window.umami?.track === track) delete window.umami;
     };
   }, [allowedHosts, websiteId]);
 

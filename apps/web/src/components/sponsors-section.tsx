@@ -310,6 +310,7 @@ function PartnerDrawer({
         }),
       });
       if (!response.ok) throw new Error(`Lead intake returned ${response.status}`);
+      trackEvent("inquiry_submitted", { surface: "partners" });
       toast.success("Thanks — we'll reply within a week.", {
         description: `Logged ${company} · ${offer || "partnership"}`,
       });

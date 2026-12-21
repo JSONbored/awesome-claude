@@ -1,58 +1,51 @@
-import * as React from "react";
+import { performanceFields } from "@/lib/umami-actions";
 
-declare global {
-  interface Window {
-    umami?: {
-      track: (event?: string, data?: Record<string, unknown>) => void;
-      identify?: (
-        idOrData: string | Record<string, unknown>,
-        data?: Record<string, unknown>,
-      ) => void;
-      getSession?: () => { cache: string; website: string };
-    };
+// Web Vitals reports document metrics. Keep the landing page even if the
+// router navigates before LCP or INP settles. Never send a missing metric as 0.
+export function observeVitals(
+  send: (metrics: Record<string, number>) => void,
+  load = () => import("web-vitals"),
+) {
+  let cancelled = false;
+  let pending: Record<string, number> = {};
+  const seen = new Set<string>();
+  let timer: ReturnType<typeof setTimeout>;
+  function flush() {
+    clearTimeout(timer);
+    if (cancelled || !Object.keys(pending).length) return;
+    send(pending);
+    pending = {};
   }
-}
-
-interface ReportedMetric {
-  name: string;
-  value: number;
-  rating?: string;
-  id: string;
-}
-
-/**
- * Field Core Web Vitals (RUM). Reports INP/LCP/CLS/TTFB/FCP for real sessions
- * via the bundled first-party umami tracker (events post same-origin to
- * /u/api/send), so no CSP change is needed. Renders nothing; web-vitals is
- * dynamically imported
- * inside the effect so it never enters the SSR path or the universal client chunk.
- */
-export function WebVitals() {
-  React.useEffect(() => {
-    let cancelled = false;
-    void import("web-vitals").then(({ onCLS, onINP, onLCP, onTTFB, onFCP }) => {
+  function onVisibility() {
+    if (document.visibilityState === "hidden") flush();
+  }
+  function report({ name, value, id }: { name: string; value: number; id: string }) {
+    if (cancelled || seen.has(id)) return;
+    const metric = performanceFields({ [name.toLowerCase()]: value });
+    if (!Object.keys(metric).length) return;
+    seen.add(id);
+    Object.assign(pending, metric);
+    if (document.visibilityState === "hidden") queueMicrotask(flush);
+    else if (Object.keys(pending).length === 1) timer = setTimeout(flush, 10000);
+  }
+  void load()
+    .then(({ onCLS, onINP, onLCP, onTTFB, onFCP }) => {
       if (cancelled) return;
-      const report = (metric: ReportedMetric) => {
-        // umami loads async; if it isn't ready yet, drop the sample rather than queue.
-        if (typeof window === "undefined" || !window.umami) return;
-        window.umami.track("web-vital", {
-          metric: metric.name,
-          // CLS is unitless (scale ×1000 to keep it an integer); the rest are ms.
-          value: metric.name === "CLS" ? Math.round(metric.value * 1000) : Math.round(metric.value),
-          rating: metric.rating,
-          id: metric.id,
-          path: window.location.pathname,
-        });
-      };
       onCLS(report);
       onINP(report);
       onLCP(report);
       onTTFB(report);
       onFCP(report);
+      document.addEventListener("visibilitychange", onVisibility);
+      window.addEventListener("pagehide", flush);
+    })
+    .catch(() => {
+      // A blocked metrics module must not affect navigation.
     });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return null;
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", flush);
+  };
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { siteCollectionBody } from "@/lib/umami-collection";
 import { apiError } from "@/lib/api/router";
 import {
   BodyTooLargeError,
@@ -168,7 +169,11 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const collectorUrl = joinAnalyticsUpstreamUrl(upstream, "/api/send");
-  const scrubbedBody = scrubSensitiveAnalyticsBody(body);
+  const scrubbedBody = siteCollectionBody(
+    scrubSensitiveAnalyticsBody(body),
+    getEnvString("UMAMI_WEBSITE_ID") || DEFAULT_SITE_ID,
+  );
+  if (!scrubbedBody) return new Response(null, { status: 204 });
 
   // A placement event is also recorded on its campaign's own report site, so
   // one campaign's numbers can be shown without opening the whole site's

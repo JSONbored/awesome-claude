@@ -135,7 +135,7 @@ describe("analytics delivery", () => {
     expect(rows()).toHaveLength(0);
     expect(fetcher).toHaveBeenCalledTimes(2);
     const [, init] = fetcher.mock.calls[1];
-    expect(String(init.body)).toContain("redacted");
+    expect(JSON.parse(String(init.body)).payload.url).toBe("/example");
     expect(String(init.body)).not.toContain("redact-me");
     expect(new Headers(init.headers).get("x-analytics-ip")).toBe("192.0.2.111");
     expect(new Headers(init.headers).has("x-umami-cache")).toBe(false);
