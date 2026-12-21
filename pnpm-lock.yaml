@@ -12,7 +12,7 @@ overrides:
   cross-spawn@7: 7.1.2
   minimatch@11: 11.0.11
   safety-agent@0.1.7>@daytonaio/sdk: 0.238.0
-  '@daytonaio/sdk@0.234.3>tar': 8.1.5
+  '@daytonaio/sdk>tar': 8.1.10
   typescript: 5.9.3
   vite: 8.4.1
   ws: 8.23.1
@@ -4458,8 +4458,8 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
-  tar@8.1.5:
-    resolution: {integrity: sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==}
+  tar@8.1.10:
+    resolution: {integrity: sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==}
     engines: {node: '>=22'}
 
   tiny-inflate@1.0.3:
@@ -5408,7 +5408,7 @@ snapshots:
       pathe: 2.0.3
       shell-quote: 1.12.0
       socket.io-client: 4.8.4(supports-color@10.2.2)
-      tar: 8.1.5
+      tar: 8.1.10
       tinyglobby: 0.2.17
       tslib: 2.8.1
       ws: 8.23.1
@@ -9081,7 +9081,7 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  tar@8.1.5: {}
+  tar@8.1.10: {}
 
   tiny-inflate@1.0.3: {}
 
