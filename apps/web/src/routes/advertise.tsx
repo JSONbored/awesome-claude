@@ -300,6 +300,7 @@ function AdvertisePage() {
         websiteUrl: website,
         message: sponsorshipMessage(form),
       });
+      trackEvent("inquiry_submitted", { surface: "advertise" });
       setDone(true);
     } catch (cause) {
       setError(listingLeadError(cause));

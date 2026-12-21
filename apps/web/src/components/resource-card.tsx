@@ -227,11 +227,10 @@ function ResourceCardInner({
     void recordIntentEvent(resourceCardInstallIntentType(entry), entry);
   };
 
-  const installAnalyticsData = resourceCardInstallAnalyticsData(
-    entry.category,
-    entry.slug,
-    analyticsSurface,
-  );
+  const installAnalyticsData = {
+    ...resourceCardInstallAnalyticsData(entry.category, entry.slug, analyticsSurface),
+    variant: entry.installCommand ? "install" : entry.configSnippet ? "config" : "full",
+  };
   const entryDestination = resourceCardEntryDestination(entry.category, entry.slug);
 
   if (variant === "compact") {

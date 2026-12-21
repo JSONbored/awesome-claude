@@ -18,7 +18,6 @@ import { loadSponsors, sponsorSnapshots, type SponsorCreative } from "@/lib/spon
 import {
   createResendBroadcast,
   getResendBroadcastStatus,
-  recordUmamiEvent,
   sendResendBroadcast,
   submitResendEmail,
 } from "@/lib/newsletter-send.server";
@@ -141,7 +140,6 @@ export async function sendDueBriefs(options: { now?: Date } = {}) {
       if (await markBriefSent(issue.number)) {
         sent += 1;
         console.log("[brief-send] sent", { number: issue.number });
-        await recordUmamiEvent("brief-sent", { number: issue.number });
       }
       continue;
     }

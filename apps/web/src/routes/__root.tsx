@@ -23,8 +23,6 @@ import { ShortcutsProvider } from "@/components/shortcuts-dialog";
 import { SkipLink } from "@/components/skip-link";
 import { RouteProgress } from "@/components/route-progress";
 import { WebMcpProvider } from "@/components/webmcp-provider";
-import { AiReferral } from "@/components/ai-referral";
-import { WebVitals } from "@/components/web-vitals";
 import { UmamiTracker } from "@/components/umami-tracker";
 import { siteConfig } from "@/lib/site";
 import { absoluteUrl } from "@/lib/seo";
@@ -279,8 +277,6 @@ function RootComponent() {
                     allowedHosts={siteConfig.umamiAllowedHosts}
                   />
                 )}
-                <WebVitals />
-                <AiReferral />
                 <Toaster
                   position="bottom-right"
                   mobileOffset={{ bottom: "16px" }}

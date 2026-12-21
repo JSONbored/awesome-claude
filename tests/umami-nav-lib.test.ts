@@ -6,9 +6,9 @@ import {
 } from "../apps/web/src/lib/umami-nav-lib";
 
 describe("currentUrlPath", () => {
-  it("joins pathname and search", () => {
+  it("excludes free-text search", () => {
     expect(currentUrlPath({ pathname: "/browse", search: "?q=mcp" })).toBe(
-      "/browse?q=mcp",
+      "/browse",
     );
   });
 

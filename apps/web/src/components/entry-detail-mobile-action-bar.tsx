@@ -9,6 +9,7 @@ import {
   GitCompare,
   Ellipsis,
 } from "lucide-react";
+import type { CopyVariant } from "@/lib/dossier-prefs";
 import type { Entry } from "@/types/registry";
 import {
   ENTRY_COMMAND_CENTER_ID,
@@ -37,6 +38,7 @@ import {
 type EntryDetailMobileActionBarProps = {
   entry: Entry;
   copyPayload?: string;
+  copyVariant: CopyVariant;
   compareCta: {
     inCompare: boolean;
     compareCount: number;
@@ -47,6 +49,7 @@ type EntryDetailMobileActionBarProps = {
 export function EntryDetailMobileActionBar({
   entry,
   copyPayload,
+  copyVariant,
   compareCta,
 }: EntryDetailMobileActionBarProps) {
   const entryPageUrl = absoluteUrl(`/entry/${entry.category}/${entry.slug}`);
@@ -90,7 +93,10 @@ export function EntryDetailMobileActionBar({
       if (action.kind === "copy" && action.copyValue) {
         try {
           await navigator.clipboard.writeText(action.copyValue);
-          trackEvent(entryDetailMobileActionAnalyticsEvent(actionId), analyticsData);
+          trackEvent(entryDetailMobileActionAnalyticsEvent(actionId), {
+            ...analyticsData,
+            variant: copyVariant,
+          });
           void recordIntentEvent(entryDetailMobileCopyIntentType(entry), entry);
           toast.success(
             entry.installCommand === action.copyValue
@@ -121,7 +127,7 @@ export function EntryDetailMobileActionBar({
         }
       }
     },
-    [actions, entry],
+    [actions, entry, copyVariant],
   );
 
   const direct = (id: string) => id === "install" || id === "copy";

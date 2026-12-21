@@ -4,7 +4,7 @@
 // We only emit events that map to a real product action worth measuring —
 // conversions and high-signal engagement. Pageviews are recorded automatically
 // by the tracker, so we never re-emit those, and event data never carries PII
-// (no emails, no raw form fields, queries truncated). This keeps the umami
+// (no emails, raw form fields or search queries). This keeps the umami
 // dashboard accurate and quiet rather than noisy.
 //
 // The pure grouping-key helpers (`entryEventKey`, `outboundHost`) live in
