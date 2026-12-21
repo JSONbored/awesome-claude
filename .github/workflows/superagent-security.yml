@@ -63,7 +63,7 @@ jobs:
         if: ${{ steps.scanner-secrets.outputs.available == 'true' }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
           # Scanner deps install from the trusted base checkout in
           # scanner-tools/, so the cache key hashes that lockfile.

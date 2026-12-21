@@ -51,7 +51,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       # Stars, forks and last update per source repo, read from the site's D1 with one SELECT. Only main's build gets
       # them, so committed artifacts and pull request builds stay free of values that change daily. The script
@@ -104,7 +104,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -174,7 +174,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
