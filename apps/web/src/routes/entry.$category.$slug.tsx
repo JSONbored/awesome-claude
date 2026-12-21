@@ -48,6 +48,8 @@ import { EntryInstallCli } from "@/components/entry-install-cli";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
+import { buildEntryFaq } from "@/lib/entry-faq-lib";
+import { faqPageJsonLd } from "@/lib/faq-page-jsonld-lib";
 import { hasSchemaDetails } from "@/lib/entry-schema-details-lib";
 import { booleanLabel } from "@/lib/boolean-label-lib";
 import { absoluteUrl, entrySearchMetadata } from "@/lib/seo";
@@ -273,6 +275,9 @@ export const Route = createFileRoute("/entry/$category/$slug")({
     const ld = entryWebPageJsonLd(freshEntry, url);
     const modifiedTime = entryWebPageDateModified(freshEntry);
     const breadcrumbs = entryBreadcrumbJsonLd(e, url, absoluteUrl);
+    // Same buildEntryFaq(e) pairs the Dossier renders, so the schema and the
+    // visible <dl> can never disagree.
+    const faqs = buildEntryFaq(e);
     const ogUrl = absoluteUrl(`/og/${params.category}/${params.slug}`);
     const ogTitle = `${e.title} — HeyClaude`;
     const { title, description: metaDescription } = entrySearchMetadata(e);
@@ -316,7 +321,13 @@ export const Route = createFileRoute("/entry/$category/$slug")({
       scripts: [
         { type: "application/ld+json", children: stringifyJsonLd(ld) },
         { type: "application/ld+json", children: stringifyJsonLd(breadcrumbs) },
-        { type: "application/ld+json", children: stringifyJsonLd(entryJsonLd(e)) },
+        // freshEntry, not e: the normalized entry drops the raw freshness
+        // dates, so the entry node's dateModified fell back to dateAdded while
+        // the WebPage node beside it carried the fresh date.
+        { type: "application/ld+json", children: stringifyJsonLd(entryJsonLd(freshEntry)) },
+        ...(faqs.length > 0
+          ? [{ type: "application/ld+json", children: stringifyJsonLd(faqPageJsonLd(faqs)) }]
+          : []),
       ],
     };
   },
@@ -611,6 +622,8 @@ function Dossier() {
 
   const risk = installRiskLevel(entry);
   const hasSchema = hasSchemaDetails(entry);
+  // The same pairs head() turns into FAQPage JSON-LD.
+  const faqs = useMemo(() => buildEntryFaq(entry), [entry]);
 
   const tocItems = useMemo<TocItem[]>(
     () =>
@@ -620,6 +633,7 @@ function Dossier() {
         hasPrivacyNotes: Boolean(entry.privacyNotes),
         hasPrerequisites: Boolean(entry.prerequisites?.length),
         hasSchema,
+        hasFaq: faqs.length > 0,
         hasAlternatives: alternatives.length > 0,
         hasRelated: relatedRefs.length > 0,
         hasGuides: guideRefs.length > 0,
@@ -630,6 +644,7 @@ function Dossier() {
       entry.privacyNotes,
       entry.prerequisites,
       hasSchema,
+      faqs.length,
       alternatives.length,
       relatedRefs.length,
       guideRefs.length,
@@ -1030,6 +1045,29 @@ function Dossier() {
             </DossierSection>
           )}
           {hasSchema && <SchemaDetails entry={entry} />}
+          {faqs.length > 0 && (
+            <DossierSection id="faq" title="Frequently asked">
+              <dl className="space-y-4">
+                {faqs.map((item) => (
+                  <div key={item.q}>
+                    <dt className="font-semibold text-ink">{item.q}</dt>
+                    <dd className="mt-1">
+                      {item.command ? (
+                        <>
+                          {item.a.slice(0, item.a.length - item.command.length)}
+                          <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-xs text-ink">
+                            {item.command}
+                          </code>
+                        </>
+                      ) : (
+                        item.a
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </DossierSection>
+          )}
           <DossierSection id="citation-facts" icon={FileText} title="Citation facts">
             <p className="mb-4 max-w-2xl text-sm text-ink-muted">
               Source-backed facts for citing this resource, derived directly from the registry —

@@ -101,6 +101,7 @@ export function buildEntryTocItems(input: {
   hasPrivacyNotes: boolean;
   hasPrerequisites: boolean;
   hasSchema: boolean;
+  hasFaq?: boolean;
   hasAlternatives: boolean;
   hasRelated: boolean;
   hasGuides: boolean;
@@ -111,6 +112,7 @@ export function buildEntryTocItems(input: {
   if (input.hasSafetyNotes) items.push({ id: "safety", label: "Safety notes" });
   if (input.hasPrivacyNotes) items.push({ id: "privacy", label: "Privacy notes" });
   if (input.hasPrerequisites) items.push({ id: "prerequisites", label: "Prerequisites" });
+  if (input.hasFaq) items.push({ id: "faq", label: "Frequently asked" });
   items.push({ id: "citation-facts", label: "Citation facts" });
   items.push({ id: "citations", label: "Source citations" });
   if (input.hasAlternatives) items.push({ id: "compare", label: "How it compares" });

@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { buildEntryJsonLd } from "@heyclaude/registry/seo";
 import { describe, expect, it } from "vitest";
 
 import type { Entry } from "../apps/web/src/types/registry";
@@ -5,6 +9,7 @@ import {
   entryWebPageDateModified,
   entryWebPageJsonLd,
 } from "../apps/web/src/lib/entry-webpage-jsonld-lib";
+import { repoRoot } from "./helpers/registry-fixtures";
 
 const entry = (over: Record<string, unknown> = {}): Entry =>
   ({
@@ -109,5 +114,41 @@ describe("entryWebPageDateModified (#5675)", () => {
         }),
       ),
     ).toBe("2026-02-02");
+  });
+});
+
+describe("entry node dateModified matches the WebPage node", () => {
+  const cases: Array<Record<string, unknown>> = [
+    {},
+    { reviewedAt: "2026-02-02" },
+    { reviewedAt: "2026-02-02", verifiedAt: "2026-02-10T08:00:00.000Z" },
+    {
+      verifiedAt: "2026-02-10T08:00:00.000Z",
+      repoUpdatedAt: "2026-03-15T12:00:00.000Z",
+    },
+    {
+      repoUpdatedAt: "2026-03-15T12:00:00.000Z",
+      contentUpdatedAt: "2026-04-01T00:00:00.000Z",
+    },
+  ];
+
+  it.each(cases)("for %o", (over) => {
+    const fresh = entry(over);
+    const ld = buildEntryJsonLd(
+      fresh as unknown as Parameters<typeof buildEntryJsonLd>[0],
+      { siteUrl: "https://heyclau.de" },
+    );
+    expect(ld.dateModified).toBe(entryWebPageDateModified(fresh));
+  });
+
+  it("is built from the fresh entry in the route head()", () => {
+    const routeSource = fs.readFileSync(
+      path.join(repoRoot, "apps/web/src/routes/entry.$category.$slug.tsx"),
+      "utf8",
+    );
+    // The normalized entry drops the raw freshness dates; only freshEntry
+    // carries them (the WebPage node already uses it).
+    expect(routeSource).toContain("entryJsonLd(freshEntry)");
+    expect(routeSource).not.toContain("entryJsonLd(e)");
   });
 });
