@@ -35,7 +35,7 @@ installCommand: >-
   claude mcp add --scope project --transport stdio kunavo -e 'KUNAVO_API_KEY=${KUNAVO_API_KEY}' -- npx -y kunavo-mcp@0.1.0
 usageSnippet: >-
   Use only Kunavo's get_balance tool. Compare the wallet total with available funds
-  and the remaining monthly limits. Flag any missing limits and stop before submitting a job.
+  and the key and account limits. Flag unknown limits and stop before submitting a job.
 copySnippet: |-
   claude mcp add --scope project --transport stdio kunavo -e 'KUNAVO_API_KEY=${KUNAVO_API_KEY}' -- npx -y kunavo-mcp@0.1.0
 configSnippet: |-
@@ -111,6 +111,11 @@ This account had no monthly cap. A proposed USD 5 job fits the available
 balance but exceeds the key's reported remaining budget. Pause and check the
 limit. Treat any field listed in `unread` as unknown. Concurrent requests and
 settlement delays can change the result.
+
+For a key in a shared group, also check `api_key.group_monthly_limit` in the
+[balance response](https://kunavo.com/docs/usage#balance). Version 0.1.0
+of this MCP server omits the group field even when the API returns it.
+An empty `unread` array in this version cannot rule out a group limit.
 
 ## Other tools and charges
 
