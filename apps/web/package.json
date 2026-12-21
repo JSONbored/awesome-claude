@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@lovable.dev/vite-tanstack-config": "2.32.0",
+    "@lovable.dev/vite-tanstack-config": "2.32.1",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-cli": "1.168.2",
     "@types/node": "26.6.12",
@@ -72,12 +72,12 @@
     "eslint-plugin-react-refresh": "0.5.8",
     "globals": "17.15.0",
     "jiti": "2.7.0",
-    "nitro": "3.0.261103-rc",
+    "nitro": "3.0.261211-rc",
     "prettier": "3.10.3",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-tsconfig-paths": "6.1.1",
-    "wrangler": "4.176.0"
+    "wrangler": "4.176.1"
   }
 }

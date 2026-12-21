@@ -1003,11 +1003,7 @@ jobs:
 
   validate-pr-preview:
     name: validate-pr-preview
-    # Skip on content-ONLY PRs: this job does a full preview DEPLOY and waits up to 600s for the URL —
-    # a ~10-min runner hog. It has no content-specific path (unlike validate-registry/web), it does NOT
-    # gate required-pr-gate, and content go-live is validated at deploy. On content-only PRs it just
-    # starves the (throttled) runner pool, delaying the cheap required-pr-gate the gate actually waits on,
-    # so a 1-line content add sat queued for minutes. (#content-only-skip-preview)
+    # web-deploy tests the built Worker. Also check a hosted preview if one already exists.
     if: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && github.ref_name == 'automation/readme-refresh')) && (needs.classify-pr.outputs.web == 'true' || needs.classify-pr.outputs.registry == 'true' || needs.classify-pr.outputs.mcp == 'true') && needs.classify-pr.outputs.source_content_only != 'true' }}
     needs: classify-pr
     runs-on: ubuntu-latest
@@ -1026,27 +1022,26 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Resolve PR preview URL
+        id: preview-url
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/resolve-pr-preview-url.mjs --wait-seconds 0 --allow-missing
+
       - name: Setup pnpm
+        if: ${{ steps.preview-url.outputs.base-url != '' }}
         uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
 
       - name: Setup Node.js
+        if: ${{ steps.preview-url.outputs.base-url != '' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: 24.24.0
           cache: pnpm
 
       - name: Install dependencies
+        if: ${{ steps.preview-url.outputs.base-url != '' }}
         run: pnpm install --frozen-lockfile
-
-      - name: Resolve PR preview URL
-        id: preview-url
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          # The resolver reads the Cloudflare Workers Builds PR comment (where the Branch/Commit Preview URL is
-          # published), so it resolves within a poll once the preview deploy lands — 240s covers the build; it
-          # no longer dead-waits the old 600s when (e.g.) the head commit was skipped by build-watch-paths.
-          node scripts/resolve-pr-preview-url.mjs --wait-seconds 240 --poll-seconds 15 --allow-missing
 
       - name: Validate deployed artifact contract
         if: ${{ steps.preview-url.outputs.base-url != '' }}

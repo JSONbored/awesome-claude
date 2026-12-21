@@ -120,7 +120,20 @@ describe("PR preview artifact validation flow", () => {
     expect(workflow).not.toContain(
       "https://heyclaude-dev.zeronode.workers.dev",
     );
-    expect(workflow).toContain("--wait-seconds 240");
+    expect(previewBlock).toContain("--wait-seconds 0 --allow-missing");
+    expect(previewBlock.indexOf("Resolve PR preview URL")).toBeLessThan(
+      previewBlock.indexOf("Install dependencies"),
+    );
+    const deploy = fs.readFileSync(
+      path.join(repoRoot, ".github/workflows/web-deploy.yml"),
+      "utf8",
+    );
+    expect(deploy).toContain(
+      "pnpm validate:deployment-artifacts -- --base-url http://127.0.0.1:8787",
+    );
+    expect(deploy).toContain(
+      "MCP_ENDPOINT_URL=http://127.0.0.1:8787/api/mcp pnpm validate:mcp-endpoint",
+    );
     expect(workflow).not.toContain("REQUIRE_PR_PREVIEW");
     expect(workflow).toContain("--allow-missing");
     expect(workflow).toContain("pnpm validate:deployment-artifacts");
