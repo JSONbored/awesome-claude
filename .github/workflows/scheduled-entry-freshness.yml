@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read
       issues: write
     steps:
       - name: Checkout
@@ -39,6 +40,24 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Load the last successful main report
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          run="$(gh run list --workflow scheduled-entry-freshness.yml --branch main --status success --limit 5 --json databaseId --jq ".[] | select(.databaseId < $GITHUB_RUN_ID) | .databaseId" | sed -n '1p')"
+          folder="$RUNNER_TEMP/previous-freshness"
+          if [[ -z "$run" ]]; then
+            echo "First successful run will establish a baseline." >> "$GITHUB_STEP_SUMMARY"
+          elif gh run download "$run" --name entry-freshness --dir "$folder" && [[ -s "$folder/entry-freshness.json" ]]; then
+            echo "PREVIOUS_FRESHNESS_REPORT=$folder/entry-freshness.json" >> "$GITHUB_ENV"
+            echo "Comparing with run $run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Previous report unavailable. Checking current listing claims only."
+          fi
 
       - name: Check entries
         run: node scripts/check-entry-freshness.mjs --output entry-freshness.json --markdown entry-freshness.md

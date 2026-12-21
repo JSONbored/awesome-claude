@@ -51,7 +51,7 @@ const pr = {
 describe("Private review queue", () => {
   it("routes new evidence back to maintainers and escapes untrusted HTML", () => {
     const revised = queueRow({ ...pr, headRefOid: "new" }, today);
-    expect(revised.lane).toBe("Awaiting us");
+    expect(revised.lane).toBe("Review response or revision");
     expect(revised.ci).toBe("Stale revision");
     expect(
       queueRow(
@@ -64,7 +64,7 @@ describe("Private review queue", () => {
         },
         today,
       ).lane,
-    ).toBe("Awaiting us");
+    ).toBe("Review response or revision");
     const html = queueHtml([revised]);
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("<script>alert");
@@ -98,6 +98,49 @@ describe("Private review queue", () => {
         body: "https://site.test/?partner_id=123",
       }).flags,
     ).toContain("Inspect linked destinations");
+  });
+  it("includes inline replies and never infers inactivity from partial checks", () => {
+    const thread = {
+      comments: {
+        totalCount: 1,
+        nodes: [{ author: pr.author, createdAt: "2026-01-03T00:00:00Z" }],
+      },
+    };
+    expect(
+      queueRow({ ...pr, reviewThreads: { nodes: [thread] } }, today).lane,
+    ).toBe("Review response or revision");
+    expect(
+      queueRow(
+        {
+          ...pr,
+          reviewThreads: { nodes: [], pageInfo: { hasNextPage: true } },
+        },
+        today,
+      ).lane,
+    ).toBe("Read full discussion");
+    const checks = pr.commits.nodes[0].commit.statusCheckRollup.contexts;
+    const commit = {
+      oid: "head",
+      statusCheckRollup: {
+        contexts: {
+          ...checks,
+          totalCount: 120,
+          nodes: [
+            ...checks.nodes,
+            { context: "codecov/patch", state: "FAILURE" },
+          ],
+        },
+      },
+    };
+    const partial = queueRow(
+      { ...pr, commits: { nodes: [{ commit }] } },
+      today,
+    );
+    expect(partial.ci).toBe("Incomplete");
+    expect(partial.flags).toContain("Inspect codecov/patch");
+    expect(queueRow(pr, today).flags).toContain(
+      "Recheck applicability 2026-01-08 00:00 UTC",
+    );
   });
   it("reads every page and refuses partial results", () => {
     const rows = loadQueue((after?: string) => ({

@@ -229,8 +229,9 @@ describe("submission automation workflows", () => {
     expect(coverageWorkflow).not.toMatch(/pull_request:\s*\n\s+paths-ignore:/);
     expect(source).not.toContain("Require coverage workflow for code PRs");
     expect(source).not.toContain("node scripts/ci/require-coverage-check.mjs");
-    expect(source).toContain("pnpm type-check");
-    expect(source).toContain("pnpm build");
+    expect(source).toContain("pnpm --filter web exec tsc --noEmit");
+    expect(source).toContain("pnpm --filter web exec vite build");
+    expect(source).not.toContain("run: pnpm test:registry-artifacts");
     expect(source).not.toContain("pnpm test:e2e");
     expect(source).not.toContain("playwright install");
     expect(source).toContain("Resolve PR preview URL");
