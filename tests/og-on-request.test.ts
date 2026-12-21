@@ -44,6 +44,14 @@ describe("OG cards on request", () => {
     ).toBe(false);
   });
 
+  it("renders when the assets are bound but cannot answer a card", () => {
+    expect(
+      runWithCloudflareRuntime(request, { ASSETS: {} }, undefined, () =>
+        ogRendersOnRequest(),
+      ),
+    ).toBe(true);
+  });
+
   it("keeps the old build flag from enabling rendering on a Worker", () => {
     const { binding } = assets({});
     expect(
