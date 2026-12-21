@@ -1,0 +1,67 @@
+---
+title: QuantDinger MCP
+slug: quantdinger-mcp
+category: mcp
+description: Compare two saved Python strategy backtests in Claude and check which assumptions about fees, slippage and market data changed.
+cardDescription: Inspect the parameters and trading costs behind two saved QuantDinger backtests.
+author: OpenByteInc
+authorProfileUrl: https://github.com/OpenByteInc
+submittedBy: brokermr810
+submittedByUrl: https://github.com/brokermr810
+dateAdded: "2026-12-21"
+submittedAt: "2026-12-21"
+repoUrl: https://github.com/OpenByteInc/QuantDinger
+documentationUrl: https://github.com/OpenByteInc/QuantDinger/tree/main/mcp_server
+websiteUrl: https://quantdinger.com/
+installable: true
+installCommand: uvx quantdinger-mcp
+usageSnippet: >-
+  List my two latest saved backtests. Read the evidence for each without source code. Compare their fee and slippage settings, cite the run IDs and flag any missing fields. Do not start a run or place an order.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "quantdinger": {
+        "command": "uvx",
+        "args": ["quantdinger-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "quantdinger": {
+        "command": "uvx",
+        "args": ["quantdinger-mcp"]
+      }
+    }
+  }
+difficulty: intermediate
+prerequisites:
+  - Python 3.10 or later, uv and a Claude client that can launch local stdio servers.
+  - A QuantDinger backend, an account with two saved backtests and a read-only agent token.
+safetyNotes:
+  - Use a token with read permission only. Separate permissions allow writes, credit-consuming jobs or orders. Do not grant them for this workflow.
+  - Review the PyPI package before running it locally. Keep broker credentials out of the client.
+privacyNotes:
+  - The server sends authenticated requests to your configured QuantDinger backend. Run IDs, strategy parameters and results can enter Claude context and logs.
+  - Leave source retrieval off. Keep the agent token in the local process environment and out of prompts and shared files.
+tags: [mcp, backtesting, python, finance]
+---
+
+## Compare cost assumptions
+
+A change in simulated returns may reflect a different fee model. Start with two existing backtests of the same strategy, symbol and time interval. This check reads stored results without launching a new simulation.
+
+## Setup
+
+1. Follow the [QuantDinger MCP instructions](https://github.com/OpenByteInc/QuantDinger/tree/main/mcp_server) to create a read-only agent token on your own deployment or a hosted account.
+2. Set `QUANTDINGER_BASE_URL` to the backend origin and `QUANTDINGER_AGENT_TOKEN` to the scoped token in the environment inherited by the local MCP process. The client adds the API path.
+3. Add the stdio configuration above to your Claude client, restart it and check that `list_backtest_runs` and `get_backtest_evidence` appear in its tool list.
+
+## Example
+
+Ask Claude to list two saved runs with `list_backtest_runs(limit=2)`, then call `get_backtest_evidence` with each returned run ID and `include_source=false`. Request a two-column comparison of fees and slippage, with a row for the covered dates. If an old run lacks evidence, report the missing values instead of assuming zero.
+
+## Permissions and costs
+
+The evidence lookup does not consume QuantDinger credits. Your Claude plan, hosting and third-party data services may have separate fees. New backtests or AI jobs may consume credits. The local server forwards requests to the configured backend, where any broker connection is managed. The example neither prepares nor signs or sends an order. Other tools can submit orders with trading permissions and explicit confirmations. Keep those permissions disabled for research.
