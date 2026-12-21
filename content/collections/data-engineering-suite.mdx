@@ -2,7 +2,7 @@
 title: Data Engineering Suite
 slug: data-engineering-suite
 category: collections
-description: "A starter kit for database and data-engineering work with Claude: bundles a database-specialist agent and database-expert rules with AWS and Airtable MCP servers and optimize/debug commands."
+description: "Design schemas and tune queries with two Claude agents, connect to AWS and Airtable through MCP, and use the optimize and debug commands to investigate slow pipelines."
 cardDescription: "Wires Claude into your data stack — schema and query expertise plus live access to AWS services and Airtable bases."
 seoTitle: "Data Engineering Collection: Database Agent, AWS & Airtable MCP"
 seoDescription: "Claude bundle for data engineering: design schemas, tune slow queries, and reach AWS and Airtable over MCP, backed by conventions and debugging helpers."
@@ -15,7 +15,7 @@ retrievalSources:
   - "https://code.claude.com/docs/en/mcp"
   - "https://code.claude.com/docs/en/sub-agents"
 installable: false
-usageSnippet: "Install database-specialist-agent and database-expert rules first, then add aws-services-mcp-server and airtable-mcp-server, finishing with the optimize and debug commands."
+usageSnippet: "Give database-specialist-agent a sample schema and ask database-expert to review the proposed indexes. Add the AWS or Airtable MCP server only if you need live data."
 items:
   - slug: database-specialist-agent
     category: agents
@@ -24,7 +24,7 @@ items:
   - slug: airtable-mcp-server
     category: mcp
   - slug: database-expert
-    category: rules
+    category: agents
   - slug: optimize
     category: commands
   - slug: debug
@@ -87,9 +87,9 @@ Comprehensive toolkit for data engineers working with databases, ETL pipelines, 
 
 ## TL;DR
 
-A collection of six Claude resources for working with databases and cloud data sources. It pairs a database-focused agent and rules with MCP servers for AWS and Airtable, plus commands for optimizing and debugging.
+A collection of six Claude resources for working with databases and cloud data sources. It pairs two database agents with MCP servers for AWS and Airtable, plus commands for optimizing and debugging.
 
-- `database-specialist-agent` and `database-expert` rules for schema design and query tuning
+- `database-specialist-agent` and `database-expert` agents for schema design and query tuning
 - `aws-services-mcp-server` for connecting Claude to AWS services
 - `airtable-mcp-server` for reading and writing Airtable data
 - `optimize` and `debug` commands for iterating on queries and pipelines
@@ -107,14 +107,14 @@ A collection of six Claude resources for working with databases and cloud data s
 Six resources for database and cloud data work
 
 - **database-specialist-agent** (agent): An agent focused on database design and query work.
-- **database-expert** (rules): Rules that guide Claude toward database best practices.
+- **database-expert** reviews data models and recommends indexes for common queries.
 - **aws-services-mcp-server** (MCP): Connects Claude to AWS services.
 - **airtable-mcp-server** (MCP): Connects Claude to Airtable data.
 - **optimize** and **debug** (commands): Commands for optimizing and debugging queries and pipelines.
 
 ## Quick Start
 
-Install the database agent and rules first, then add the AWS and Airtable MCP servers, and finish with the optimize and debug commands. Each component is independent and can be used on its own.
+Start with a sample schema and a slow query. Ask one agent to suggest an index and the other to review its effect on writes. Compare query plans on a test database before applying changes. Each component works independently.
 
 ## Prerequisites
 
@@ -137,17 +137,17 @@ Install the database agent and rules first, then add the AWS and Airtable MCP se
 
 Configure separate credential stores for each MCP server. Use AWS_PROFILE env var for aws-services-mcp-server, AIRTABLE_API_KEY for airtable-mcp-server. Keep credentials in different config files.
 
-### Database agent and rules provide contradicting optimization advice
+### The agents disagree about an index
 
-Install database-expert rules before database-specialist-agent. Agent will defer to rules for best practices. Update rules file to match your database engine (PostgreSQL, MySQL, etc.).
+Give both agents the same database version, schema, query plan and expected read and write volumes. Test each suggestion on representative sample data.
 
 ### MCP servers fail to initialize due to missing AWS SDK dependencies
 
-Install AWS SDK before MCP servers: npm install @aws-sdk/client-rds @aws-sdk/client-dynamodb @aws-sdk/client-s3. Then reinstall aws-services-mcp-server to detect installed SDKs.
+Check the setup instructions for the specific AWS MCP server you selected. Verify its runtime and dependencies in the environment where the server runs.
 
 ### Optimize command incompatible with database agent's schema format
 
-Ensure database-specialist-agent and optimize command use same schema definition format. Install agent first to establish format, then install optimize command to inherit conventions.
+Include the database engine and a redacted schema with the query when using the optimize command.
 
 ### Collection setup fails without proper AWS region configuration
 
