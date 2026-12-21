@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { inspectPage, healthReport } from "./lib/catalog-health.mjs";
 import matter from "gray-matter";
 
 import {
@@ -96,8 +97,11 @@ async function request(url, wantsJson, probe) {
     });
     const record =
       wantsJson && response.ok ? await response.json().catch(() => null) : null;
-    if (!record) await response.body?.cancel().catch(() => {});
-    return { status: response.status, record };
+    const signals =
+      !wantsJson && !probe ? await inspectPage(response) : undefined;
+    if (!record && !response.bodyUsed)
+      await response.body?.cancel().catch(() => {});
+    return { status: response.status, record, signals };
   } catch (error) {
     return { errorCode: error?.cause?.code || error?.name || "error" };
   }
@@ -139,7 +143,7 @@ function check(target) {
     const verdict = classifyResponse(target, answer);
     return isPackage && verdict.state === "ok"
       ? classifyPackage(target, answer.record)
-      : verdict;
+      : { ...verdict, signals: answer.signals };
   });
 }
 
@@ -185,6 +189,7 @@ async function main() {
       target,
       state: verdict.state,
       detail: verdict.detail,
+      signals: verdict.signals,
     };
   });
 
@@ -193,6 +198,21 @@ async function main() {
     throw new Error(
       `${summary.counts.broken} of ${summary.checked} resources look broken, which points at the runner and not the entries; no report written.`,
     );
+  if (process.env.CATALOG_HEALTH_DIR) {
+    const dir = process.env.CATALOG_HEALTH_DIR;
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, "snapshot.json");
+    const previous = fs.existsSync(file)
+      ? JSON.parse(fs.readFileSync(file, "utf8"))
+      : {};
+    const { snapshot, findings } = healthReport(entries, results, previous);
+    fs.writeFileSync(file, JSON.stringify(snapshot));
+    fs.writeFileSync(
+      path.join(dir, "findings.json"),
+      JSON.stringify(findings, null, 2),
+    );
+    process.stderr.write("Catalog review signals: " + findings.length + "\\n");
+  }
   const date = new Date().toISOString().slice(0, 10);
   const markdown = renderFreshnessReport(summary, { date });
   if (args.output)

@@ -516,7 +516,7 @@ function ResourceCardInner({
               <a
                 href={entry.sourceUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel={sponsored ? "noreferrer sponsored nofollow" : "noreferrer ugc nofollow"}
                 onClick={() =>
                   trackEvent(
                     resourceCardSourceAnalyticsEvent(),

@@ -66,6 +66,10 @@
       "types": "./src/schemas.d.ts",
       "default": "./src/schemas.js"
     },
+    "./draft-config": {
+      "types": "./src/draft-config.d.ts",
+      "default": "./src/draft-config.js"
+    },
     "./editorial-policy": {
       "types": "./src/editorial-policy.d.ts",
       "default": "./src/editorial-policy.js"

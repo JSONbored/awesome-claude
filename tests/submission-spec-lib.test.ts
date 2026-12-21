@@ -44,6 +44,8 @@ function validMcpFields(overrides: Record<string, string> = {}) {
   return {
     ...baseCommonFields({ slug: "example-mcp" }),
     install_command: "npx -y @example/mcp",
+    config_snippet:
+      '{"mcpServers":{"example":{"command":"npx","args":["-y","@example/mcp"]}}}',
     usage_snippet: "Add the server to your MCP client config.",
     safety_notes: "Review install scripts before running.",
     privacy_notes: "May send prompts to configured APIs.",
@@ -533,7 +535,9 @@ describe("submission guidance", () => {
       preflight(
         "mcp",
         validMcpFields({
-          config_snippet: JSON.stringify({ command: "npx", args: [pkg] }),
+          config_snippet: JSON.stringify({
+            mcpServers: { example: { command: "npx", args: [pkg] } },
+          }),
         }),
       );
     expect(check("@example/mcp@1.2.3")).toEqual([]);

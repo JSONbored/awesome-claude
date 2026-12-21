@@ -136,7 +136,7 @@ function TableActionButton({ entry, action }: { entry: Entry; action: CompareAct
         <a
           href={action.href}
           target={action.external ? "_blank" : undefined}
-          rel={action.external ? "noreferrer" : undefined}
+          rel={action.external ? "noreferrer ugc nofollow" : undefined}
           onClick={() => {
             if (action.analyticsEvent) {
               trackEvent(action.analyticsEvent, {

@@ -1,3 +1,4 @@
+import { accessFacets, splitAccessQuery } from "@/lib/access-facets";
 import type { TrustSignalFilter } from "@/lib/trust-signal-filters";
 import { expandedTokenCandidates } from "@/lib/search-query-aliases";
 import {
@@ -36,6 +37,7 @@ interface EntrySearchProfile {
 interface QuerySearchProfile {
   normalizedQuery: string;
   tokens: string[];
+  selected: string[];
 }
 
 interface PreparedSearchFilters extends SearchFilters {
@@ -47,13 +49,29 @@ const ENTRY_SEARCH_PROFILES = new WeakMap<Entry, EntrySearchProfile>();
 export { normalizeSearchQuery } from "@/lib/search-query-tokenization";
 
 function querySearchProfile(query: string): QuerySearchProfile | null {
-  const normalizedQuery = normalizeSearchQuery(query);
-  if (!normalizedQuery) return null;
-
-  const tokens = tokenizeSearchQuery(normalizedQuery);
-  if (!tokens.length) return null;
-
-  return { normalizedQuery, tokens };
+  const { selected, text: normalizedQuery } = splitAccessQuery(normalizeSearchQuery(query));
+  const terms = tokenizeSearchQuery(normalizedQuery);
+  const meaningful = terms.filter(
+    (word) =>
+      ![
+        "how",
+        "can",
+        "my",
+        "the",
+        "to",
+        "for",
+        "with",
+        "in",
+        "an",
+        "on",
+        "using",
+        "find",
+        "connect",
+      ].includes(word),
+  );
+  const tokens = terms.length >= 3 && meaningful.length ? meaningful : terms;
+  if (!tokens.length && !selected.length) return null;
+  return { normalizedQuery, tokens, selected };
 }
 
 function normalizedSearchText(entry: Entry) {
@@ -128,7 +146,9 @@ function candidateMatchesText(candidate: string, profile: EntrySearchProfile) {
 }
 
 function matchesEntryQueryProfile(entry: Entry, queryProfile: QuerySearchProfile) {
-  const { normalizedQuery, tokens } = queryProfile;
+  const { normalizedQuery, tokens, selected } = queryProfile;
+  if (selected.length && !selected.every((item) => accessFacets(entry).has(item))) return false;
+  if (!tokens.length) return true;
   const profile = entrySearchProfile(entry);
   if (
     normalizedQuery.length > 2
@@ -266,9 +286,7 @@ function hasTrustedPackageSignal(entry: Entry) {
 }
 
 function hasReviewedSignal(entry: Entry) {
-  return Boolean(
-    entry.reviewed || entry.reviewedBy || entry.claimed || entry.claimStatus === "verified",
-  );
+  return Boolean(entry.reviewed || entry.reviewedBy);
 }
 
 function hasChecksumSignal(entry: Entry) {
@@ -305,11 +323,15 @@ export function catalogSearch(defaultEntries: Entry[]) {
     const rows = entries.filter((entry) => matchesSearchFilters(entry, prepared));
 
     const sort = filters.sort ?? "popular";
+    if (prepared.queryProfile?.selected.includes("has:review") && sort === "popular")
+      return rows.sort((a, b) =>
+        (b.maintainerReviewDate || "").localeCompare(a.maintainerReviewDate || ""),
+      );
     if (sort === "newest") return rows.sort((a, b) => (a.dateAdded < b.dateAdded ? 1 : -1));
     if (sort === "title") return rows.sort((a, b) => a.title.localeCompare(b.title));
 
     const profile = prepared.queryProfile;
-    const relevance = profile
+    const relevance = profile?.tokens.length
       ? new Map(rows.map((entry) => [entry, queryRelevanceScore(entry, profile)]))
       : null;
     // A repository's stars are split by every listing in the catalog that names
