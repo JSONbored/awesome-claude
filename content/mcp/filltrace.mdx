@@ -1,0 +1,91 @@
+---
+title: Filltrace
+slug: filltrace
+category: mcp
+description: "Read-only Polymarket MCP server for resolution rules, order-book depth, liquidity, execution cost and fee estimates; no wallet, no signing, no trade execution. Built by Eden (edtool79-collab), who owns it."
+cardDescription: "Read-only Polymarket MCP for resolution rules, order-book depth, liquidity, execution cost and fee estimates; no wallet or trade execution."
+seoTitle: "Filltrace MCP Server for Claude - Read-only Polymarket Depth and Fees"
+seoDescription: "Connect Claude to the hosted Filltrace remote MCP to check Polymarket resolution rules, order-book depth, liquidity, execution cost and fee estimates, read-only with no wallet or trade execution."
+author: "Eden (edtool79-collab)"
+authorProfileUrl: "https://github.com/edtool79-collab"
+submittedBy: edtool79-collab
+submittedByUrl: "https://github.com/edtool79-collab"
+dateAdded: "2026-12-21"
+submittedAt: "2026-12-21"
+documentationUrl: "https://edtool79-collab.github.io/freight-train/agents.html?src=github"
+websiteUrl: "https://filltrace.citedcart.com"
+repoUrl: "https://github.com/edtool79-collab/filltrace-mcp"
+githubUrl: "https://github.com/edtool79-collab/filltrace-mcp"
+retrievalSources:
+  - "https://github.com/edtool79-collab/filltrace-mcp"
+  - "https://filltrace.citedcart.com"
+  - "https://edtool79-collab.github.io/freight-train/agents.html?src=github"
+installable: true
+installCommand: "claude mcp add --transport http filltrace https://filltrace.citedcart.com/mcp"
+usageSnippet: "Connect the remote MCP, then ask: Using Filltrace, check the resolution rules for this Polymarket market and quote order-book depth, fees, slippage and break-even for a 100-share hypothetical size before proposing any trade. Do not place any order."
+copySnippet: "claude mcp add --transport http filltrace https://filltrace.citedcart.com/mcp"
+configSnippet: '{ "mcpServers": { "filltrace": { "type": "http", "url": "https://filltrace.citedcart.com/mcp" } } }'
+estimatedSetupTime: "2 minutes"
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers. No account, API key, wallet, or usage credits required for the hosted remote MCP."
+safetyNotes:
+  - "Read-only research/analysis only: reads public Polymarket market data; does not sign transactions, move funds, connect a wallet, or place orders."
+  - "Real-money trading is off; paper/simulation only. No profit claims."
+privacyNotes:
+  - "Market queries (e.g. market search terms/IDs and hypothetical sizes) are sent to the hosted Filltrace MCP endpoint at filltrace.citedcart.com."
+  - "No wallet keys, credentials, or account data are requested or needed; do not send secrets to the tool."
+tags:
+  - finance
+  - prediction-markets
+  - polymarket
+  - mcp
+  - read-only
+  - trading-tools
+  - order-book
+  - liquidity
+keywords:
+  - Filltrace MCP
+  - Polymarket MCP
+  - prediction market MCP
+  - read-only trading tools
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Filltrace is a read-only Polymarket MCP server for resolution rules, order-book depth, liquidity, execution cost and fee estimates. It has no wallet, no signing, and no trade execution. Built by Eden (edtool79-collab), who owns it.
+
+Companion: Freight Train, a paper-only Polymarket BTC 5-minute terminal at https://github.com/edtool79-collab/freight-train.
+
+## Installation
+
+```bash
+claude mcp add --transport http filltrace https://filltrace.citedcart.com/mcp
+```
+
+Or configure your MCP client with:
+
+```json
+{
+  "mcpServers": {
+    "filltrace": {
+      "type": "http",
+      "url": "https://filltrace.citedcart.com/mcp"
+    }
+  }
+}
+```
+
+## Working example
+
+Connect the remote MCP, then ask the agent to quote depth, fees and break-even for a Polymarket market size before proposing any trade. Example: "Using Filltrace, check the resolution rules for this Polymarket market and quote order-book depth, fees, slippage and break-even for a 100-share hypothetical size before proposing any trade. Do not place any order."
+
+## Safety and privacy
+
+Read-only research/analysis: reads market data, does not sign transactions, move funds, or place orders. Real-money trading is off; paper/simulation only. No profit claims. Market queries are sent to the hosted endpoint at filltrace.citedcart.com; no wallet keys or credentials are requested.
+
+## Editorial disclosure
+
+Submitted by Eden (edtool79-collab), who built and owns Filltrace. No paid placement, no affiliate links.
