@@ -2,6 +2,7 @@ import { definePlugin } from "nitro";
 
 import { replayAnalytics } from "@/lib/analytics-relay.server";
 import { getEnvString, runWithCloudflareRuntime } from "@/lib/cloudflare-env.server";
+import { sendListingNotice } from "@/lib/listing-inbox.server";
 import { sendMcpProbe } from "@/lib/mcp-posthog-lib";
 import { runStatusProbe, STATUS_PROBE_CRON } from "@/lib/status-probe.server";
 
@@ -37,6 +38,11 @@ export default definePlugin((nitroApp) => {
           }
         } catch (error) {
           console.error("[status-probe] run failed", error);
+        }
+        try {
+          await sendListingNotice();
+        } catch {
+          console.error("[listing-inbox] notification job failed");
         }
         // Continue expiring queued events even if delivery is paused.
         if (getEnvString("UMAMI_RELAY", "UMAMI_RELAY_MODE")) {
