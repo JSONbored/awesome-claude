@@ -150,6 +150,24 @@ describe("Catalog health", () => {
       snapshot,
     );
   });
+  it("compares live manifest and pricing against listing claims without a baseline", () => {
+    const signals = pageSignals(
+      '{"tools":[{"name":"new"}],"cost":"6 credits"}',
+      "vendor.dev",
+    );
+    const report = healthReport(
+      [{ ...entry, description: "Two plans, 3 tools, 10 credits" }],
+      [{ ...entry, target, signals }],
+    );
+    expect(report.findings).toContainEqual({
+      entry: "mcp/example",
+      reason: "Check published tool count",
+    });
+    expect(report.findings).toContainEqual({
+      entry: "mcp/example",
+      reason: "Compare listed costs with source",
+    });
+  });
   it("checks archives and handles non-text bodies", async () => {
     expect(
       pageSignals("This repository was archived by the owner", "github.com"),

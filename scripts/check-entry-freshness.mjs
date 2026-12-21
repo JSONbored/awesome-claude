@@ -198,27 +198,17 @@ async function main() {
     throw new Error(
       `${summary.counts.broken} of ${summary.checked} resources look broken, which points at the runner and not the entries; no report written.`,
     );
-  if (process.env.CATALOG_HEALTH_DIR) {
-    const dir = process.env.CATALOG_HEALTH_DIR;
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, "snapshot.json");
-    const previous = fs.existsSync(file)
-      ? JSON.parse(fs.readFileSync(file, "utf8"))
-      : {};
-    const { snapshot, findings } = healthReport(entries, results, previous);
-    fs.writeFileSync(file, JSON.stringify(snapshot));
-    fs.writeFileSync(
-      path.join(dir, "findings.json"),
-      JSON.stringify(findings, null, 2),
-    );
-    process.stderr.write("Catalog review signals: " + findings.length + "\\n");
-  }
+  const previous = process.env.PREVIOUS_FRESHNESS_REPORT
+    ? JSON.parse(fs.readFileSync(process.env.PREVIOUS_FRESHNESS_REPORT, "utf8"))
+        .health?.snapshot
+    : undefined;
+  const health = healthReport(entries, results, previous);
   const date = new Date().toISOString().slice(0, 10);
   const markdown = renderFreshnessReport(summary, { date });
   if (args.output)
     fs.writeFileSync(
       args.output,
-      `${JSON.stringify({ date, ...summary }, null, 2)}\n`,
+      `${JSON.stringify({ date, ...summary, health }, null, 2)}\n`,
     );
   if (args.markdown) fs.writeFileSync(args.markdown, markdown);
   process.stdout.write(markdown);
