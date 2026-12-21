@@ -3,13 +3,12 @@ title: Health Vietnam MCP Server
 slug: health-vietnam-mcp
 category: mcp
 description: >-
-  Zero-auth Remote Streamable HTTP MCP server exposing 12 read-only tools:
-  8-language health guide search, 2-level medical knowledge graph, ICD-10/ATC
-  hub lookup, 60 validated clinical calculators across standard guidelines, 52
-  interactive health quiz methodologies, and Vietnam healthcare directory and
-  jobs lookup.
-cardDescription: "Zero-auth Remote Health MCP exposing 12 read-only tools for 60 clinical calculators, 52 quiz methodologies, and 8-language medical search."
-seoTitle: "Health Vietnam MCP Server for Claude: 12 Read-Only Medical & Calculator Tools"
+  Zero-auth Remote Streamable HTTP MCP server exposing 12 read-only tools for
+  multilingual clinical reference search across 8 live languages, 60 validated
+  clinical calculators and screeners, 52 health quiz methodologies, medical
+  knowledge graphs, and Vietnam medical facility and healthcare career datasets.
+cardDescription: "Zero-auth Remote Health MCP with 12 read-only tools, 60 clinical calculators, 52 health quiz methodologies, and 8-language medical search."
+seoTitle: "Health Vietnam MCP Server for Claude: Medical Knowledge & 60 Clinical Calculators"
 seoDescription: "Connect Claude to Health Vietnam's zero-auth Streamable HTTP MCP server for 60 clinical calculators, 52 health quiz methodologies, and 8-language medical guides."
 author: Health Vietnam
 authorProfileUrl: "https://github.com/healthvietnam"
@@ -25,7 +24,7 @@ retrievalSources:
   - "https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md"
 installable: true
 installCommand: "claude mcp add --transport http healthvietnam https://healthvietnam.com/mcp"
-usageSnippet: "Using synthetic inputs (age 45, height 170 cm, weight 72 kg), calculate WHO Asia-Pacific BMI and look up HbA1c ADAG methodology via Health Vietnam."
+usageSnippet: "Using synthetic inputs (adult age 45, height 170 cm, weight 68 kg), calculate WHO Asia-Pacific BMI/TDEE and convert an example HbA1c of 6.5% using Health Vietnam citations."
 copySnippet: |-
   {
     "mcpServers": {
@@ -47,9 +46,9 @@ configSnippet: |-
 prerequisites:
   - "An MCP client that supports remote Streamable HTTP. No account or API key is required."
 safetyNotes:
-  - "All 12 tools are read-only and stateless for general educational reference only — not medical diagnosis or treatment. Emergency red-flag screening is guidance in the companion skills rather than server-side enforcement."
+  - "All 12 tools are read-only and stateless, providing educational and informational reference material only (not medical diagnosis or treatment). Emergency red-flag screening is not enforced by the MCP server itself; use companion clinical guidance skills and consult licensed clinicians or local emergency services for urgent symptoms."
 privacyNotes:
-  - "MCP queries and calculator inputs are sent to healthvietnam.com/mcp without authentication headers; use synthetic, non-identifying inputs and avoid sending personally identifiable patient information."
+  - "MCP tool arguments are transmitted to healthvietnam.com/mcp without authentication headers; use synthetic or anonymized inputs only and never send personally identifiable patient information (PHI)."
 tags:
   - healthcare
   - medical
@@ -63,25 +62,25 @@ keywords:
 
 ## Connect
 
-Run the command above in Claude Code, or add the remote server URL (`https://healthvietnam.com/mcp`) as a custom connector in any Streamable HTTP MCP client.
+Run the command above in Claude Code, or add the remote server URL (`https://healthvietnam.com/mcp`) as a custom connector in any Streamable HTTP MCP client. Discovery metadata is published at `https://healthvietnam.com/.well-known/mcp.json`.
 
-## Exposed Tools (12 Read-Only)
+## Exposed MCP Tools (12 Read-Only Tools)
 
-Matches [`/.well-known/mcp.json`](https://healthvietnam.com/.well-known/mcp.json) and [`mcp/README.md`](https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md):
+Matching `https://healthvietnam.com/.well-known/mcp.json`:
 
-1. `search_medical_guides` — 8-language (`vi`, `en`, `zh`, `th`, `id`, `lo`, `km`, `my`) medical article search with canonical HTML citations.
-2. `get_medical_knowledge_graph` — 2-level read-only medical graph around an article, topic, ICD-10/ATC hub, or calculator.
-3. `search_medical_hubs` — Standardized ICD-10 disease, WHO ATC drug, vaccine, herb, nutrient, and procedure lookup.
-4. `list_health_topics` — 28 clinical specialties, subcategories, and localized canonical URLs.
-5. `recommend_clinical_tools` — Recommends relevant calculators from the 60 clinical tools based on query or lab keys.
-6. `calculate_health_metric` — Runs 60 stateless calculators and screeners using their respective standards (e.g., WHO Asia-Pacific cutoffs for BMI/TDEE, CKD-EPI 2021 for eGFR, AHA PREVENT 2024 for cardiovascular risk, ADAG for HbA1c, Sampson-NIH 2020 for lipids, FIB-4 for liver fibrosis, VNHA/ESC for blood pressure).
-7. `get_clinical_methodology` — Formula details, cutoffs, clinical limitations, and citations for all 60 calculators.
-8. `get_health_quiz_methodology` — Deterministic scoring methodology and citations for 52 interactive health quizzes.
-9. `calculate_vn_salary_benefits` — Stateless 2026 Vietnam salary, PIT, healthcare allowance, and BHXH calculations.
-10. `search_medical_directory` — Vietnam medical facility and BHYT registry lookup.
-11. `search_healthcare_jobs` — Vietnam healthcare jobs, standard JDs, and salary benchmarks.
-12. `get_career_knowledge_graph` — Vietnam healthcare career knowledge graph traversal.
+- `search_medical_guides` — Search multilingual medical guides across 8 live languages (`vi`, `en`, `zh`, `lo`, `km`, `my`, `th`, `id`)
+- `get_medical_knowledge_graph` — Explore 2-level relationships across 28 clinical specialties and 961 A–Z topics
+- `search_medical_hubs` — Look up ICD-10 / WHO ATC / structured medical topic hubs
+- `list_health_topics` — List available health categories and topic indexes
+- `recommend_clinical_tools` — Recommend relevant tools from the 60 validated clinical calculators and screeners
+- `calculate_health_metric` — Run stateless clinical calculations across 60 tools (applying each tool's respective guideline standard, such as WHO Asia-Pacific cutoffs for BMI/waist, CKD-EPI 2021 for eGFR, AHA PREVENT 2024 for CVD risk, ADAG for HbA1c, Sampson-NIH 2020 for lipids, FIB-4 / Bedogni FLI for liver, and VNHA 2022 / ESC 2024 for blood pressure)
+- `get_clinical_methodology` — Inspect formula versions, equations, and guideline citations for any calculator
+- `get_health_quiz_methodology` — Search and inspect methodologies across 52 evidence-based interactive health quizzes
+- `calculate_vn_salary_benefits` — Run Vietnam healthcare statutory 2026 salary, PIT, and BHXH calculators
+- `search_medical_directory` — Search the Vietnam Medical Facility & BHYT Registry (134,700+ facilities)
+- `search_healthcare_jobs` — Search Vietnam healthcare job postings and specialty salary benchmarks
+- `get_career_knowledge_graph` — Explore Vietnam healthcare specialty and career pathways
 
 ## Try it
 
-Ask Claude with synthetic, non-identifying inputs to look up educational health topics across 8 languages, inspect clinical calculator methodologies, or compute metrics such as WHO Asia-Pacific BMI, CKD-EPI 2021 eGFR, FIB-4, or ADAG HbA1c.
+Use synthetic, non-identifying inputs to look up evidence-based health topics across 8 live languages, inspect clinical methodologies (`https://healthvietnam.com/en/tools/methodology`), or test guideline-specific calculators.
