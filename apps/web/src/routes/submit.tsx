@@ -16,6 +16,7 @@ import {
   REVIEW_FIELDS,
   SUBMISSION_SPEC,
   buildSubmissionPacket,
+  linkedDraft,
   noteLimits,
   preflight,
   slugify,
@@ -154,6 +155,24 @@ function SubmitPage() {
       return { ...current, [category]: next };
     });
   };
+
+  // Show the draft that a link brings along, and take it out of the address.
+  useEffect(() => {
+    const showLinked = () => {
+      const linked = linkedDraft(window.location);
+      if (!linked) return;
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      setCategory(linked.category);
+      if (!Object.keys(linked.fields).length) return;
+      setDrafts({ [linked.category]: linked.fields });
+      setDone(null);
+      setStep(1);
+    };
+    showLinked();
+    // A second link in the same tab changes only what stands behind the #.
+    window.addEventListener("hashchange", showLinked);
+    return () => window.removeEventListener("hashchange", showLinked);
+  }, []);
 
   useEffect(() => {
     setPreflightResult(null);

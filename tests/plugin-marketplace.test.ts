@@ -4,6 +4,7 @@ import {
   MARKETPLACE_NAME,
   MARKETPLACE_SOURCE,
   addPluginNames,
+  buildFolderPlugin,
   buildMarketplace,
   buildPlugin,
   checkMarketplaceFiles,
@@ -225,6 +226,23 @@ describe("buildMarketplace", () => {
     });
     expect(withoutSources(list)).toEqual(withoutSources(marketplace));
   });
+
+  it("puts a plugin that is a folder first, and keeps its name", () => {
+    const folder = buildFolderPlugin([
+      {
+        path: ".claude-plugin/plugin.json",
+        data: Buffer.from('{"name":"ship-it","version":"2.1.0"}'),
+      },
+    ]);
+    const result = buildMarketplace([agent(), command()], {
+      firstPartyAuthors: ["JSONbored"],
+      folderPlugins: [folder],
+    });
+    expect(result.plugins).toEqual(["ship-it", "review-agent"]);
+    expect(result.skipped).toEqual([
+      { entry: "commands/ship-it", reason: "name ship-it is taken" },
+    ]);
+  });
 });
 
 describe("addPluginNames", () => {
@@ -332,22 +350,29 @@ describe("the published marketplace", () => {
         ).files,
       );
     const file = "plugins/trace-audio/skills/trace-audio/SKILL.md";
-    for (const text of [
+    const header = "name: trace-audio\ndescription: Traces audio.\n";
+    for (const body of [
       "Status: !`git status`",
       "!`git status`",
       "1. Look:\n   ```!\n   git status\n   ```",
     ])
-      expect(check(text)).toEqual([`${file}: runs a command by itself`]);
+      expect(check(`---\n${header}---\n\n${body}`)).toEqual([
+        `${file}: runs a command by itself`,
+      ]);
     for (const text of [
-      "---\nhooks:\n  Stop: []\n---\n",
-      '---\r\n"hooks": {}\r\n---\r\n',
+      `---\n${header}hooks:\n  Stop: []\n---\n`,
+      `---\n${header}"hooks": {}\n---\n`.replaceAll("\n", "\r\n"),
     ])
       expect(check(text)).toEqual([`${file}: declares hooks`]);
-    for (const text of [
+    for (const body of [
       "Mark a breaking change with `!`, as in `feat!:`.",
-      "---\nname: x\n---\n\nAn example:\n\n---\nhooks:\n---\n",
+      "An example:\n\n---\nhooks:\n---\n",
     ])
-      expect(check(text)).toEqual([]);
+      expect(check(`---\n${header}---\n\n${body}`)).toEqual([]);
+    expect(check("---\nname: other\n---\n")).toEqual([
+      `${file}: SKILL.md is named "other", not trace-audio`,
+      `${file}: SKILL.md frontmatter missing description`,
+    ]);
     // A command and an agent follow the same rule.
     for (const entry of [command, agent])
       expect(

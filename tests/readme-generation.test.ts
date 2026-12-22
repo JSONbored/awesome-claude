@@ -91,6 +91,10 @@ describe("generated README catalog", () => {
       path.join(process.cwd(), "README.md"),
       "utf8",
     );
+    expect(readme).toContain(
+      "claude plugin install heyclaude --marketplace JSONbored/awesome-claude",
+    );
+    expect(readme).toContain("https://heyclau.de/integrations/plugin");
     expect(readme).toContain("## Install From The Terminal");
     expect(readme).toContain(
       "npx -y @heyclaude/mcp install mcp/context7-mcp-server --write",

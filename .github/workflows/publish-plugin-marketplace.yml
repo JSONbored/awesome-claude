@@ -1,8 +1,8 @@
 name: publish-plugin-marketplace
 
-# Builds the plugins from first-party skill, agent and command entries and publishes them to the
-# `marketplace` branch of this repository. The list on main, .claude-plugin/marketplace.json, points
-# there, so the plugins' files stay out of main:
+# Builds our own plugin from integrations/plugin, and one plugin for each first-party skill, agent and
+# command entry, and publishes them to the `marketplace` branch of this repository. The list on main,
+# .claude-plugin/marketplace.json, points there, so the generated files stay out of main:
 #
 #   /plugin marketplace add JSONbored/awesome-claude
 #
@@ -15,6 +15,7 @@ on:
       - content/agents/**
       - content/commands/**
       - content/skills/**
+      - integrations/plugin/**
       - packages/registry/src/frontmatter-lib.js
       - packages/registry/src/presentation-lib.js
       - scripts/build-plugin-marketplace.mjs
