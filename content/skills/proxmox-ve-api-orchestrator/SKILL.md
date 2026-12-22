@@ -128,7 +128,7 @@ Before you delete a guest, make a backup, because its snapshots go with it. Read
 
 ## 4. Change
 
-Replace the node, the numbers and the names in these examples. Each call waits for its task. Keep the `&&`: without it, a step runs even when the one before it failed.
+Replace the node, the numbers and the names in these examples. Each call waits for its task. Keep the `&&`: without it, a step runs even when the one before it failed. Send a value that has a `=`, `+`, `&`, `;` or space in it with `--data-urlencode`. Otherwise Proxmox changes it or cuts it off, without an error.
 
 **Clone a cloud-init template.** Proxmox wants the SSH key encoded once by you and once by the request:
 
@@ -195,13 +195,13 @@ id=$(pve GET /cluster/nextid | jq -r .) &&
 
 For a container, post to `/nodes/pve1/lxc` with the archive as `ostemplate`, `restore=1` and `unique=1`.
 
-`unique=1` changes the network card's address, not the IP address. If the old guest has a fixed one, the two must not run on one network. Before you start the copy:
+`unique=1` changes the network cards' own addresses, not the IP addresses. If the old guest has a fixed one, the two must not run on one network. Before you start the copy, do this for each of its network cards (`net0`, `net1` and so on):
 
-- If cloud-init manages the address, set a new one with `ipconfig0`.
-- If a container has the address in its `net0`, change `ip=` there. Proxmox sets it again at every start.
+- If cloud-init manages the address, set a new one in `ipconfig0`, `ipconfig1` and so on.
+- If a container has the address in `net0`, change `ip=` there. Proxmox sets it again at every start.
 - Otherwise add `link_down=1` to `net0`, start the copy, and ask the user to change the address on its console.
 
-`net0` is one value: read it, change that part, and send all of it back.
+Each `net` and `ipconfig` setting is one value. Read it from the copy, change that part, and send all of it back with `--data-urlencode`.
 
 **Migrate.** Ask for the obstacles first:
 
