@@ -271,8 +271,8 @@ export function Footer() {
         />
       )}
       <SponsorBand />
-      <div className="mx-auto grid max-w-page gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-12">
-        <div className={cn("sm:col-span-2", shellFooterBrandSpanClass())}>
+      <div className="mx-auto grid max-w-page grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:gap-10 sm:px-6 md:grid-cols-12">
+        <div className={cn("col-span-2", shellFooterBrandSpanClass())}>
           <div className="flex items-center gap-2">
             <img src="/icon.svg" width="28" height="28" alt="" />
             <span className="font-display text-[15px] font-semibold text-ink">HeyClaude</span>
