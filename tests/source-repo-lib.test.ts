@@ -117,6 +117,21 @@ describe("parseGitHubRepoUrl owner and repo case preservation", () => {
   });
 });
 
+describe("parseGitHubRepoUrl with and without the URL parser", () => {
+  it.each([
+    ["https://github.com/acme/tool.git", "acme/tool"],
+    ["https://github.com/acme/tool/blob/main/README.md#use", "acme/tool"],
+    ["https://github.com/acme/tool/tree/main/.github", "acme/tool"],
+    ["https://github.com/acme/tool?tab=readme", "acme/tool"],
+    ["https://github.com/acme/../other/tool", "other/tool"],
+    ["https://github.com/acme/tool/%2e%2e/more", "acme/more"],
+    ["https://github.com/acme/.github", "acme/.github"],
+  ])("reads the same repository from %s", (value, name) => {
+    const parsed = parseGitHubRepoUrl(value);
+    expect(`${parsed?.owner}/${parsed?.repo}`).toBe(name);
+  });
+});
+
 describe("parseGitHubRepoUrl reserved GitHub product roots", () => {
   it.each(RESERVED_OWNERS)("rejects reserved owner %s", (owner) => {
     expect(

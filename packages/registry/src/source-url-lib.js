@@ -309,6 +309,11 @@ export function stripTrackingParams(value) {
   }
 }
 
+// The usual address: https, a lower-case host, and a path with nothing to encode
+// and no "." or ".." as a segment. Its canonical form needs no URL parser.
+const USUAL =
+  /^https:\/\/(?:www\.)?((?!www\.|[^/]*xn--)[a-z0-9][a-z0-9.-]*\.[a-z]{2,})((?:\/(?!\.{1,2}(?:[/#]|$))[\w.~!$&'()*+,;=:@-]+)*)\/*(?:#.*)?$/;
+
 /**
  * Canonical form for comparing submitted source URLs against registry entries.
  *
@@ -316,7 +321,11 @@ export function stripTrackingParams(value) {
  * @returns {string}
  */
 export function canonicalizeSourceUrl(value) {
-  const stripped = stripTrackingParams(value);
+  const text = String(value ?? "").trim();
+  // The Worker reads thousands of addresses while it starts.
+  const [, host, path] = USUAL.exec(text) ?? [];
+  if (host) return `https://${host}${path || "/"}`;
+  const stripped = stripTrackingParams(text);
   if (!stripped) return "";
   try {
     const url = new URL(stripped);
@@ -325,9 +334,12 @@ export function canonicalizeSourceUrl(value) {
     url.hash = "";
     url.protocol = url.protocol.toLowerCase();
     url.hostname = url.hostname.replace(/^www\./i, "").toLowerCase();
-    while (url.pathname !== "/" && url.pathname.endsWith("/")) {
-      url.pathname = url.pathname.slice(0, -1);
-    }
+    // Set the path once: that of "mailto:a/" cannot change, so a loop that waits
+    // for the slash to go would never end.
+    const { pathname } = url;
+    let end = pathname.length;
+    while (end > 1 && pathname[end - 1] === "/") end -= 1;
+    url.pathname = pathname.slice(0, end);
     const sortedParams = [...url.searchParams.entries()].sort(
       ([left], [right]) => left.localeCompare(right),
     );

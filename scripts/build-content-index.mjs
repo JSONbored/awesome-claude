@@ -157,6 +157,17 @@ function writeJsonFile(filePath, value) {
   return writeFileIfChanged(filePath, `${JSON.stringify(value)}\n`);
 }
 
+// The Worker holds the registry-wide files as text, 10 MB in all. A text takes one
+// byte for each character, but two if a single one of them is no Latin letter.
+function writeAsciiJsonFile(filePath, value) {
+  ensureDir(path.dirname(filePath));
+  const text = JSON.stringify(value).replace(
+    /[\u0080-\uffff]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+  return writeFileIfChanged(filePath, `${text}\n`);
+}
+
 async function writePrettierJsonFile(filePath, value) {
   ensureDir(path.dirname(filePath));
   const options = (await prettier.resolveConfig(filePath)) ?? {};
@@ -386,9 +397,11 @@ async function main() {
   const artifactResults = artifactFiles.map((file) => {
     const outputPath = artifactOutputPath(file.path, publicDataDir);
     const wrote =
-      file.type === "json"
-        ? writeJsonFile(outputPath, file.value)
-        : writeTextFile(outputPath, file.value);
+      file.type !== "json"
+        ? writeTextFile(outputPath, file.value)
+        : file.path.includes("/")
+          ? writeJsonFile(outputPath, file.value)
+          : writeAsciiJsonFile(outputPath, file.value);
     return { ...file, wrote, outputPath };
   });
 

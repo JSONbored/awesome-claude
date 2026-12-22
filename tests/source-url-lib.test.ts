@@ -378,6 +378,31 @@ describe("canonicalizeSourceUrl", () => {
     );
   });
 
+  // The usual address takes a short way without the URL parser.
+  it.each([
+    ["https://acme.dev", "https://acme.dev/"],
+    ["https://www.acme.dev/#top", "https://acme.dev/"],
+    ["https://acme.dev/Docs/a_b//", "https://acme.dev/Docs/a_b"],
+    ["https://acme.dev/a/.github/b.c", "https://acme.dev/a/.github/b.c"],
+    // These need the parser.
+    ["https://acme.dev/a/../b/./c", "https://acme.dev/b/c"],
+    ["https://acme.dev/a/..", "https://acme.dev/"],
+    ["https://acme.dev/a/%2e%2e/b", "https://acme.dev/b"],
+    ["https://acme.dev/a b", "https://acme.dev/a%20b"],
+    ["https://acme.dev:443/a", "https://acme.dev/a"],
+    ["https://1.2.3/a", "https://1.2.0.3/a"],
+    ["https://www.com/a", "https://com/a"],
+  ])("makes the same of %s with and without the parser", (value, expected) => {
+    expect(canonicalizeSourceUrl(value)).toBe(expected);
+  });
+
+  it("comes back from an address whose path cannot change", () => {
+    expect(canonicalizeSourceUrl("mailto:ann/")).toBe("mailto:ann/");
+    expect(canonicalizeSourceUrl("acme.dev:8080/docs/")).toBe(
+      "acme.dev:8080/docs/",
+    );
+  });
+
   it("returns an empty string for blank input", () => {
     expect(canonicalizeSourceUrl("")).toBe("");
     expect(canonicalizeSourceUrl("   ")).toBe("");

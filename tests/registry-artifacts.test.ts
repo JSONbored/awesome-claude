@@ -250,6 +250,21 @@ describe("registry artifacts", () => {
     );
   });
 
+  it("writes ASCII only into the files that the Worker holds as text", () => {
+    for (const name of [
+      "directory-index.json",
+      "registry-manifest.json",
+      "relation-graph.json",
+      "search-index.json",
+    ])
+      expect(
+        fs.readFileSync(
+          path.join(repoRoot, "apps/web/public/data", name),
+          "latin1",
+        ),
+      ).not.toMatch(/[\u0080-\u00ff]/);
+  });
+
   it("keeps public registry payloads within reviewable byte budgets", () => {
     const entryCount = contentEntries.length;
     // These budgets are growth guards, not fixed caps. The public registry

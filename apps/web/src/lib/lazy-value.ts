@@ -29,6 +29,23 @@ function lazyProxy<T extends object>(shape: T, build: () => T): T {
   });
 }
 
+/** Give an object a property that is built on its first read, and kept from then on. */
+export function lazyProperty<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+  build: () => T[K],
+): T {
+  const define = (attributes: PropertyDescriptor) =>
+    Object.defineProperty(target, key, { configurable: true, enumerable: true, ...attributes });
+  return define({
+    get() {
+      const value = build();
+      define({ value, writable: true });
+      return value;
+    },
+  });
+}
+
 /** An array built on its first read instead of when its module loads. */
 export function lazyArray<T>(build: () => T[]): T[] {
   return lazyProxy<T[]>([], build);
