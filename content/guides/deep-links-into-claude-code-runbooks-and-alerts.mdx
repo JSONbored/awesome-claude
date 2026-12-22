@@ -59,11 +59,11 @@ task. The prompt is pre-filled but never sent until you press Enter.
 
 Every link starts with `claude-cli://open` and takes optional query parameters:
 
-| Parameter | Description                                                                      |
-| --------- | -------------------------------------------------------------------------------- |
-| `q`       | Prompt text to pre-fill. URL-encode it; use `%0A` for newlines. Max 5,000 chars. |
-| `cwd`     | Absolute working directory. Network and UNC paths are rejected.                  |
-| `repo`    | A GitHub `owner/name` slug resolved to a local clone you have used before.       |
+| Parameter | Description |
+| --- | --- |
+| `q` | Prompt text to pre-fill. URL-encode it; use `%0A` for newlines. Max 5,000 chars. |
+| `cwd` | Absolute working directory. Network and UNC paths are rejected. |
+| `repo` | A GitHub `owner/name` slug resolved to a local clone you have used before. |
 
 If both `cwd` and `repo` are present, `cwd` wins. Example:
 

@@ -120,12 +120,12 @@ The rules above lean on Kotlin's null-safety operators. The table below summariz
 operator and its behavior when the receiver is `null`, per the official
 [Null safety](https://kotlinlang.org/docs/null-safety.html) guide.
 
-| Operator | Name (per docs)             | Behavior when receiver is `null`                         |
-| -------- | --------------------------- | -------------------------------------------------------- |
-| `?.`     | Safe call operator          | Returns `null` instead of throwing an NPE                |
-| `?:`     | Elvis operator              | Returns the expression to the right of `?:`              |
-| `!!`     | Not-null assertion operator | Forces non-null and throws a `NullPointerException`      |
-| `as?`    | Safe cast                   | Returns `null` if the value is not of the specified type |
+| Operator | Name (per docs) | Behavior when receiver is `null` |
+| --- | --- | --- |
+| `?.` | Safe call operator | Returns `null` instead of throwing an NPE |
+| `?:` | Elvis operator | Returns the expression to the right of `?:` |
+| `!!` | Not-null assertion operator | Forces non-null and throws a `NullPointerException` |
+| `as?` | Safe cast | Returns `null` if the value is not of the specified type |
 
 ## Sources
 

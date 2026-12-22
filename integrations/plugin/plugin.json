@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "HeyClaude",
         "shortDescription": "Find and set up agent tools",
-        "longDescription": "HeyClaude is a free directory of MCP servers, skills, agents, hooks, commands and rules for AI coding agents.\n\nAsk which tool fits a task or your project and get at most three suggestions, with what each one needs, what it can access and a link to its page. Set one up after you have seen what changes and said yes. Check the setup on your computer for keys in plain text, servers that cannot start and duplicates. Prepare a listing for a tool of your own.\n\nIt needs no account. Setting up tools and checking a setup need an agent that can work on your computer, such as Codex. The directory reviews what a listing says, not its code.",
+        "longDescription": "HeyClaude is a directory of MCP servers, skills, plugins, agents, hooks, commands and rules for AI coding agents.\n\nAsk which tool fits a task or your project and get at most three suggestions, with what each one needs, what it can access and a link to its page. Set one up after you have seen what changes and said yes. Check the setup on your computer for keys in plain text, servers that cannot start and duplicates. Prepare a listing for a tool of your own.\n\nIt needs no account. Setting up tools and checking a setup need an agent that can work on your computer, such as Codex. The directory reviews what a listing says, not its code.",
         "developerName": "HeyClaude",
         "category": "Developer Tools",
         "capabilities": [

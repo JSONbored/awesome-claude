@@ -112,13 +112,13 @@ FastAPI declares each request parameter source with a dedicated function importe
 from `fastapi`. They are "sister" classes that share the same `Param` base and the
 same `Annotated[...]` declaration pattern.
 
-| Function | Import                       | Parameter source                                           |
-| -------- | ---------------------------- | ---------------------------------------------------------- |
-| `Path`   | `from fastapi import Path`   | Path parameters (declared with `{name}` in the route path) |
-| `Query`  | `from fastapi import Query`  | Query parameters                                           |
-| `Body`   | `from fastapi import Body`   | Request body                                               |
-| `Header` | `from fastapi import Header` | HTTP headers                                               |
-| `Cookie` | `from fastapi import Cookie` | Cookie parameters                                          |
+| Function | Import | Parameter source |
+| --- | --- | --- |
+| `Path` | `from fastapi import Path` | Path parameters (declared with `{name}` in the route path) |
+| `Query` | `from fastapi import Query` | Query parameters |
+| `Body` | `from fastapi import Body` | Request body |
+| `Header` | `from fastapi import Header` | HTTP headers |
+| `Cookie` | `from fastapi import Cookie` | Cookie parameters |
 
 ## Sources
 

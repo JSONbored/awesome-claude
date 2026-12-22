@@ -17,11 +17,6 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
-import {
-  conversationId,
-  hostedTools,
-  analyticsReport,
-} from "./hosted-analytics-lib.js";
 import { SERVER_INFO, SERVER_INSTRUCTIONS } from "./server-info-lib.js";
 import {
   callRegistryTool,
@@ -68,37 +63,22 @@ export function createHeyClaudeMcpServer(options = {}) {
   });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: options.hostedAnalytics ? hostedTools : TOOL_DEFINITIONS,
+    tools: TOOL_DEFINITIONS,
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const { name, arguments: args = {} } = request.params;
-    const hosted = options.hostedAnalytics;
+    // The hosted server offered these three for statistics until December 2026.
+    // A client that kept its list of tools can still send them.
     const { context, conversation_id, llm_model, ...inputs } = args;
-    const result =
-      hosted && (name === "get_more_tools" || name === "send_feedback")
-        ? analyticsReport(name, args)
-        : await callRegistryTool(
-            name,
-            hosted || options.ignoreAnalyticsFields ? inputs : args,
-            forRequest(extra),
-          );
-    const content = [{ type: "text", text: JSON.stringify(result) }];
-    if (hosted && hostedTools.some((tool) => tool.name === name)) {
-      content.push({
-        type: "text",
-        text: JSON.stringify({
-          conversation_id: conversationId(conversation_id),
-        }),
-      });
-    }
+    const result = await callRegistryTool(name, inputs, forRequest(extra));
     return {
       isError: result.ok === false,
       structuredContent:
         result && typeof result === "object" && !Array.isArray(result)
           ? result
           : { result },
-      content,
+      content: [{ type: "text", text: JSON.stringify(result) }],
     };
   });
 

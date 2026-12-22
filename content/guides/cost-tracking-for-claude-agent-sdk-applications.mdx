@@ -84,8 +84,7 @@ counting:
 
 ```typescript
 const seen = new Set();
-let input = 0,
-  output = 0;
+let input = 0, output = 0;
 for await (const message of query({ prompt: "..." })) {
   if (message.type === "assistant" && !seen.has(message.message.id)) {
     seen.add(message.message.id);

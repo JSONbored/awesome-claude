@@ -205,9 +205,9 @@ async function handleMcpRequest(request: Request) {
       enableDnsRebindingProtection: true,
       allowedHosts: [host],
     });
-    const hostedAnalytics =
+    const analytics =
       !optedOut(request) && !!(getEnvString("POSTHOG_PROJECT_TOKEN") && waitUntil());
-    if (hostedAnalytics) {
+    if (analytics) {
       // Observe the SDK's replies before serialization. No cloning or reparsing large
       // responses, and a batch can complete in a different order than it arrived.
       const send = transport.send.bind(transport);
@@ -225,9 +225,7 @@ async function handleMcpRequest(request: Request) {
     }
     const server = createHeyClaudeMcpServer({
       ...artifactReaders,
-      hostedAnalytics,
-      ignoreAnalyticsFields: optedOut(request),
-      onMcpFailure: hostedAnalytics
+      onMcpFailure: analytics
         ? (id: string | number, error: unknown) => {
             if (failures.size < MCP_ANALYTICS_EVENT_LIMIT) failures.set(id, error);
           }

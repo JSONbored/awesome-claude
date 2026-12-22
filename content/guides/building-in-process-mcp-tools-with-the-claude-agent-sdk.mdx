@@ -94,9 +94,7 @@ for await (const message of query({
     mcpServers: { weather: weatherServer },
     allowedTools: ["mcp__weather__get_temperature"],
   },
-})) {
-  /* ... */
-}
+})) { /* ... */ }
 ```
 
 Use the wildcard `mcp__weather__*` to allow every tool a server exposes.

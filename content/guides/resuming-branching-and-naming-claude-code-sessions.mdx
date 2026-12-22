@@ -55,13 +55,13 @@ different approach, or switch between tasks. This guide covers the CLI workflow.
 
 ## Resume
 
-| Command                     | What it does                                     |
-| --------------------------- | ------------------------------------------------ |
-| `claude --continue`         | Resume the most recent session in this directory |
-| `claude --resume`           | Open the session picker                          |
-| `claude --resume <name>`    | Resume a named session directly                  |
-| `claude --from-pr <number>` | Resume the session linked to a pull request      |
-| `/resume`                   | Switch conversations from inside a session       |
+| Command | What it does |
+| --- | --- |
+| `claude --continue` | Resume the most recent session in this directory |
+| `claude --resume` | Open the session picker |
+| `claude --resume <name>` | Resume a named session directly |
+| `claude --from-pr <number>` | Resume the session linked to a pull request |
+| `/resume` | Switch conversations from inside a session |
 
 Sessions started with `claude -p` or the Agent SDK do not appear in the picker
 but can be resumed by passing their session ID to `claude --resume <id>`.

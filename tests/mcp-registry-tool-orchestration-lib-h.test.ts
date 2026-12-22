@@ -65,6 +65,18 @@ describe("registry-tool-orchestration discovery upstream failures", () => {
     expect(result.error.code).toBe("unavailable");
     expect(result.error.details).toContain("upstream down");
   });
+
+  // The app directories take no server that serves ads.
+  it("asks for free job posts only", async () => {
+    const asked: string[] = [];
+    await listJobsActive({
+      fetchPublicApi: async (path: string) => {
+        asked.push(path);
+        return { entries: [] };
+      },
+    });
+    expect(asked).toEqual([expect.stringMatching(/[?&]tier=free(?:&|$)/)]);
+  });
 });
 
 describe("registry-tool-orchestration unsupported resource host", () => {

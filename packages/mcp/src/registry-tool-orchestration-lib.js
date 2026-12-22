@@ -716,7 +716,8 @@ export async function listJobsActive(options = {}) {
   let payload;
   try {
     payload = await fetchPublicApiJson(
-      `/api/jobs?limit=${DISCOVERY_RESOURCE_LIMIT}`,
+      // No paid posts here: the app directories take no server with ads.
+      `/api/jobs?limit=${DISCOVERY_RESOURCE_LIMIT}&tier=free`,
       options,
     );
   } catch (error) {

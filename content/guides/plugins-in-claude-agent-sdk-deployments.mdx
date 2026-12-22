@@ -68,9 +68,7 @@ for await (const message of query({
       { type: "local", path: "/absolute/path/to/another-plugin" },
     ],
   },
-})) {
-  /* ... */
-}
+})) { /* ... */ }
 ```
 
 The path should point at the plugin root (the parent of `skills/`, `agents/`,
@@ -84,8 +82,8 @@ When plugins load, they appear in the `system` `init` message. Check it (and its
 
 ```typescript
 if (message.type === "system" && message.subtype === "init") {
-  console.log("Plugins:", message.plugins); // [{ name, path }]
-  console.log("Skills:", message.skills); // ["my-plugin:greet"]
+  console.log("Plugins:", message.plugins);          // [{ name, path }]
+  console.log("Skills:", message.skills);            // ["my-plugin:greet"]
   console.log("Commands:", message.slash_commands);
 }
 ```
@@ -99,9 +97,7 @@ directly by sending `/plugin-name:skill-name` as the prompt:
 for await (const message of query({
   prompt: "/my-plugin:greet",
   options: { plugins: [{ type: "local", path: "./my-plugin" }] },
-})) {
-  /* ... */
-}
+})) { /* ... */ }
 ```
 
 CLI-installed plugins live under `~/.claude/plugins/`; point the SDK at that path

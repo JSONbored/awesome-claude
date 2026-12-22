@@ -78,16 +78,10 @@ The SDK ships `InMemorySessionStore` for development. Pass a store via
 import { query, InMemorySessionStore } from "@anthropic-ai/claude-agent-sdk";
 const store = new InMemorySessionStore();
 let sessionId;
-for await (const m of query({
-  prompt: "...",
-  options: { sessionStore: store },
-})) {
+for await (const m of query({ prompt: "...", options: { sessionStore: store } })) {
   if (m.type === "result") sessionId = m.session_id;
 }
-for await (const m of query({
-  prompt: "...",
-  options: { sessionStore: store, resume: sessionId },
-})) {
+for await (const m of query({ prompt: "...", options: { sessionStore: store, resume: sessionId } })) {
   /* full context from the first call */
 }
 ```

@@ -74,11 +74,7 @@ for await (const message of query({
   prompt: "Research Anthropic and provide key company information",
   options: { outputFormat: { type: "json_schema", schema } },
 })) {
-  if (
-    message.type === "result" &&
-    message.subtype === "success" &&
-    message.structured_output
-  ) {
+  if (message.type === "result" && message.subtype === "success" && message.structured_output) {
     console.log(message.structured_output);
   }
 }
@@ -107,11 +103,8 @@ Check the result `subtype`:
 
 ```typescript
 if (msg.type === "result") {
-  if (msg.subtype === "success" && msg.structured_output) {
-    /* use it */
-  } else if (msg.subtype === "error_max_structured_output_retries") {
-    /* handle failure */
-  }
+  if (msg.subtype === "success" && msg.structured_output) { /* use it */ }
+  else if (msg.subtype === "error_max_structured_output_retries") { /* handle failure */ }
 }
 ```
 

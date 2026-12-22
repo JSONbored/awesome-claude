@@ -1890,7 +1890,7 @@ describe("non-UI branch matrix", () => {
 
       expect(calls).toEqual([
         "https://api.example.com/api/registry/trending?limit=25",
-        "https://env.example.com/api/jobs?limit=25",
+        "https://env.example.com/api/jobs?limit=25&tier=free",
       ]);
     } finally {
       globalThis.fetch = originalFetch;

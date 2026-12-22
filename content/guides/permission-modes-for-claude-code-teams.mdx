@@ -58,14 +58,14 @@ guarantee, and how administrators enforce policy.
 
 ## The modes
 
-| Mode                | Runs without asking                           | Best for                               |
-| ------------------- | --------------------------------------------- | -------------------------------------- |
-| `default`           | Reads only                                    | Getting started, sensitive work        |
-| `acceptEdits`       | Reads, file edits, common filesystem commands | Iterating on code you review afterward |
-| `plan`              | Reads only (proposes changes)                 | Exploring before changing              |
-| `auto`              | Everything, with background safety checks     | Long tasks, fewer prompts              |
-| `dontAsk`           | Only pre-approved tools                       | Locked-down CI and scripts             |
-| `bypassPermissions` | Everything                                    | Isolated containers and VMs only       |
+| Mode | Runs without asking | Best for |
+| --- | --- | --- |
+| `default` | Reads only | Getting started, sensitive work |
+| `acceptEdits` | Reads, file edits, common filesystem commands | Iterating on code you review afterward |
+| `plan` | Reads only (proposes changes) | Exploring before changing |
+| `auto` | Everything, with background safety checks | Long tasks, fewer prompts |
+| `dontAsk` | Only pre-approved tools | Locked-down CI and scripts |
+| `bypassPermissions` | Everything | Isolated containers and VMs only |
 
 In every mode except `bypassPermissions`, writes to protected paths are never
 auto-approved.

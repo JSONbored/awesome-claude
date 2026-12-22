@@ -55,10 +55,7 @@ SDK; the `system` `init` message lists the ones available in your session.
 ## Discover available commands
 
 ```typescript
-for await (const message of query({
-  prompt: "Hello",
-  options: { maxTurns: 1 },
-})) {
+for await (const message of query({ prompt: "Hello", options: { maxTurns: 1 } })) {
   if (message.type === "system" && message.subtype === "init") {
     console.log("Available slash commands:", message.slash_commands);
     // e.g. ["clear", "compact", "context", "usage"]
@@ -71,10 +68,7 @@ for await (const message of query({
 Send a slash command by putting it in the prompt string:
 
 ```typescript
-for await (const message of query({
-  prompt: "/compact",
-  options: { maxTurns: 1 },
-})) {
+for await (const message of query({ prompt: "/compact", options: { maxTurns: 1 } })) {
   if (message.type === "result" && message.subtype === "success") {
     console.log("Command executed:", message.result);
   }
@@ -107,10 +101,7 @@ Custom commands support arguments (`$0`, `$1`, `$ARGUMENTS`), embedded bash outp
 `slash_commands` list and are invoked like built-ins:
 
 ```typescript
-for await (const message of query({
-  prompt: "/security-check",
-  options: { maxTurns: 3 },
-})) {
+for await (const message of query({ prompt: "/security-check", options: { maxTurns: 3 } })) {
   /* ... */
 }
 ```

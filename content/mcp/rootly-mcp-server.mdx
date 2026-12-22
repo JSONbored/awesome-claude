@@ -100,12 +100,12 @@ Authentication uses OAuth (recommended) or a Rootly API token for programmatic a
 
 ## How it compares
 
-| Server          | Incident lifecycle | On-call analytics | AI matching | Post-mortems | Auth            |
-| --------------- | ------------------ | ----------------- | ----------- | ------------ | --------------- |
-| **Rootly MCP**  | Yes                | Yes               | Yes         | Yes          | OAuth / API key |
-| PagerDuty MCP   | Yes                | Yes               | No          | Limited      | API key         |
-| Opsgenie MCP    | Yes                | Limited           | No          | No           | API key         |
-| FireHydrant MCP | Yes                | Limited           | No          | Yes          | API key         |
+| Server | Incident lifecycle | On-call analytics | AI matching | Post-mortems | Auth |
+| --- | --- | --- | --- | --- | --- |
+| **Rootly MCP** | Yes | Yes | Yes | Yes | OAuth / API key |
+| PagerDuty MCP | Yes | Yes | No | Limited | API key |
+| Opsgenie MCP | Yes | Limited | No | No | API key |
+| FireHydrant MCP | Yes | Limited | No | Yes | API key |
 
 Rootly's MCP is notable for the AI-powered `find_related_incidents` and `suggest_solutions` tools,
 which use semantic matching against incident history — not just keyword search.
@@ -137,11 +137,11 @@ On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Alternative endpoints
 
-| Endpoint                      | URL                                   |
-| ----------------------------- | ------------------------------------- |
-| Streamable HTTP (recommended) | `https://mcp.rootly.com/mcp`          |
-| SSE (stable fallback)         | `https://mcp.rootly.com/sse`          |
-| Code mode                     | `https://mcp.rootly.com/mcp-codemode` |
+| Endpoint | URL |
+| --- | --- |
+| Streamable HTTP (recommended) | `https://mcp.rootly.com/mcp` |
+| SSE (stable fallback) | `https://mcp.rootly.com/sse` |
+| Code mode | `https://mcp.rootly.com/mcp-codemode` |
 
 ## Requirements
 

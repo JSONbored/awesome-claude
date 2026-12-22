@@ -66,8 +66,7 @@ for await (const message of query({
     allowedTools: ["Read", "Grep", "Glob", "Agent"],
     agents: {
       "code-reviewer": {
-        description:
-          "Expert code review specialist. Use for quality and security reviews.",
+        description: "Expert code review specialist. Use for quality and security reviews.",
         prompt: "You are a code review specialist...",
         tools: ["Read", "Grep", "Glob"],
         model: "sonnet",

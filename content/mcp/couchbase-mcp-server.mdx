@@ -193,12 +193,7 @@ To run from source instead:
   "mcpServers": {
     "couchbase": {
       "command": "uv",
-      "args": [
-        "--directory",
-        "path/to/mcp-server-couchbase/",
-        "run",
-        "src/mcp_server.py"
-      ],
+      "args": ["--directory", "path/to/mcp-server-couchbase/", "run", "src/mcp_server.py"],
       "env": {
         "CB_CONNECTION_STRING": "couchbases://connection-string",
         "CB_USERNAME": "username",
@@ -222,17 +217,17 @@ docker run --rm -i \
 
 ### Key environment variables
 
-| Variable                                     | Required | Default              | Purpose                                    |
-| -------------------------------------------- | -------- | -------------------- | ------------------------------------------ |
-| `CB_CONNECTION_STRING`                       | Yes      | —                    | Cluster endpoint (e.g. `couchbases://...`) |
-| `CB_USERNAME` / `CB_PASSWORD`                | Yes\*    | —                    | Basic auth credentials                     |
-| `CB_CLIENT_CERT_PATH` / `CB_CLIENT_KEY_PATH` | Yes\*    | —                    | mTLS certificate and key                   |
-| `CB_CA_CERT_PATH`                            | No       | None                 | Server root certificate                    |
-| `CB_MCP_READ_ONLY_MODE`                      | No       | `true`               | Disable all data modifications             |
-| `CB_MCP_TRANSPORT`                           | No       | `stdio`              | `stdio` / `http` / `sse`                   |
-| `CB_MCP_HOST` / `CB_MCP_PORT`                | No       | `127.0.0.1` / `8000` | HTTP/SSE bind address                      |
-| `CB_MCP_DISABLED_TOOLS`                      | No       | None                 | Comma-separated tool names to disable      |
-| `CB_MCP_CONFIRMATION_REQUIRED_TOOLS`         | No       | None                 | Tools that require confirmation            |
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `CB_CONNECTION_STRING` | Yes | — | Cluster endpoint (e.g. `couchbases://...`) |
+| `CB_USERNAME` / `CB_PASSWORD` | Yes* | — | Basic auth credentials |
+| `CB_CLIENT_CERT_PATH` / `CB_CLIENT_KEY_PATH` | Yes* | — | mTLS certificate and key |
+| `CB_CA_CERT_PATH` | No | None | Server root certificate |
+| `CB_MCP_READ_ONLY_MODE` | No | `true` | Disable all data modifications |
+| `CB_MCP_TRANSPORT` | No | `stdio` | `stdio` / `http` / `sse` |
+| `CB_MCP_HOST` / `CB_MCP_PORT` | No | `127.0.0.1` / `8000` | HTTP/SSE bind address |
+| `CB_MCP_DISABLED_TOOLS` | No | None | Comma-separated tool names to disable |
+| `CB_MCP_CONFIRMATION_REQUIRED_TOOLS` | No | None | Tools that require confirmation |
 
 \* Provide **either** username/password **or** a client certificate/key pair.
 

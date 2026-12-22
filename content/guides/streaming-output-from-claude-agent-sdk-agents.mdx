@@ -65,10 +65,7 @@ for await (const message of query({
 })) {
   if (message.type === "stream_event") {
     const event = message.event;
-    if (
-      event.type === "content_block_delta" &&
-      event.delta.type === "text_delta"
-    ) {
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
       process.stdout.write(event.delta.text);
     }
   }
