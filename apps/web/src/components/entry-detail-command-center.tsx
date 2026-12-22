@@ -380,7 +380,13 @@ export function EntryDetailCommandCenter({
           <div className="rounded-b-md bg-background p-3">
             {tabPayload ? (
               <>
-                <pre className="max-h-64 overflow-auto rounded-md bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink">
+                <pre
+                  className={cn(
+                    "max-h-64 overflow-auto rounded-md bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink",
+                    // A command is one long line; wrapped, its end shows what it installs.
+                    tab === "install" && "whitespace-pre-wrap [overflow-wrap:anywhere]",
+                  )}
+                >
                   <code>{tabPayload}</code>
                 </pre>
                 <div className="mt-3 flex items-center gap-2">
