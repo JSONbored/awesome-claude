@@ -50,7 +50,7 @@ prerequisites:
   - "Python 3.12 or newer, git and uv."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
-  - "`zendesk-mcp-server` on PyPI is a copy that somebody else uploaded, not a release of this project. Do not give it your Zendesk login. Run the server from its repository."
+  - "Run the server from its repository. The package `zendesk-mcp-server` on PyPI is not from this project: the repository names no package, and the account that uploaded it is not among its contributors."
   - "`create_ticket` and `update_ticket` write to your live Zendesk instance — changes affect real customer tickets and are visible to your support team."
   - "`create_ticket_comment` posts public or internal notes on tickets — set the `public` parameter to `false` for internal notes only."
 privacyNotes:
@@ -102,6 +102,7 @@ Apache-2.0.
 | `create_ticket_comment` | Add a public or internal note to a ticket |
 | `create_ticket` | Create a new support ticket |
 | `update_ticket` | Update ticket status, priority, or assignee |
+| `get_ticket_attachment` | Fetch an attachment of a ticket |
 
 ## How it compares
 
