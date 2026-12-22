@@ -234,6 +234,34 @@ describe("isPlanFor", () => {
 });
 
 describe("buildEntryInstallPlanResponse", () => {
+  it("passes on the command of a skill", () => {
+    const installCommand = "npx skills add owner/repo --skill lint";
+    const plan = {
+      schemaVersion: 1,
+      entry: "skills/lint",
+      client: "codex",
+      supported: false,
+      reason: `This skill installs with its own command: ${installCommand}`,
+      steps: [],
+      notes: [{ kind: "safety", text: "Runs a linter." }],
+    };
+    expect(
+      buildEntryInstallPlanResponse({
+        plan: { ...plan, installCommand },
+        key: "skills:lint",
+      }),
+    ).toMatchObject({
+      supported: false,
+      reason: plan.reason,
+      installCommand,
+      files: [],
+      notes: plan.notes,
+    });
+    expect(
+      buildEntryInstallPlanResponse({ plan, key: "skills:lint" }),
+    ).not.toHaveProperty("installCommand");
+  });
+
   it("returns files, secrets, restart and the cli for a supported plan", () => {
     const result = buildEntryInstallPlanResponse({
       plan: plan(),

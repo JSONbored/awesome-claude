@@ -9,8 +9,8 @@
  * Categories whose install is a file the harness loads have a plan. Hooks
  * and statuslines have one for Claude Code when the entry is one script plus
  * its settings: the plan is then marked `runsCode`, and the client asks before
- * writing it, because Claude Code runs that script on its own. Skills ship
- * several files and keep their own install instructions.
+ * writing it, because Claude Code runs that script on its own. A skill has its
+ * own install command, which its plan names in place of steps.
  *
  * File locations come from each harness's documentation; the per-harness
  * payloads come from harness-variants-lib.js, so the site's copy buttons and a
@@ -254,6 +254,23 @@ const STEP_BUILDERS = {
   statuslines: statuslineSteps,
 };
 
+// Commands that one client runs, or that install into that client only.
+const CLIENT_COMMANDS = {
+  "claude-code": /^(?:claude\s|\/plugin\s)/,
+  codex: /^codex\s/,
+  gemini: /^gemini\s/,
+};
+
+/** The command that installs a skill for `client`; empty when it has none. */
+function skillCommand(entry, client) {
+  const command = text(entry.installCommand);
+  const [owner = client] =
+    Object.entries(CLIENT_COMMANDS).find(([, pattern]) =>
+      pattern.test(command),
+    ) ?? [];
+  return owner === client ? command : "";
+}
+
 /** Whether a plan's steps install something the harness runs on its own. */
 const runsCode = (steps) =>
   steps.some(
@@ -267,7 +284,8 @@ export const INSTALL_PLAN_CATEGORIES = Object.keys(STEP_BUILDERS);
  * The install plan of `entry` for `client`.
  *
  * `steps` is empty and `supported` false when the entry has no file this
- * harness loads; `reason` then says why. Paths are relative: `path` to the
+ * harness loads; `reason` then says why, and a skill's plan has its
+ * `installCommand`. Paths are relative: `path` to the
  * project directory and `globalPath`, when the harness has a per-user
  * location, to the home directory.
  */
@@ -294,10 +312,34 @@ export function buildInstallPlan(entry, client = "claude-code") {
     return unsupported(
       `Unknown client. Use one of: ${INSTALL_PLAN_CLIENTS.join(", ")}.`,
     );
+  const notes = [
+    ...list(entry.prerequisites).map((note) => ({
+      kind: "prerequisite",
+      text: note,
+    })),
+    ...list(entry.safetyNotes).map((note) => ({
+      kind: "safety",
+      text: note,
+    })),
+    ...list(entry.privacyNotes).map((note) => ({
+      kind: "privacy",
+      text: note,
+    })),
+  ];
+  const installCommand =
+    category === "skills" ? skillCommand(entry, client) : "";
+  if (installCommand)
+    return {
+      ...unsupported(
+        `This skill installs with its own command: ${installCommand}`,
+      ),
+      installCommand,
+      notes,
+    };
   const build = STEP_BUILDERS[category];
   if (!build)
     return unsupported(
-      `Entries in ${category} install several files. Follow the steps on the entry page.`,
+      `This entry has no install for ${client} here. Follow the steps on the entry page.`,
     );
   const steps = build(entry, client);
   if (!steps.length)
@@ -309,20 +351,7 @@ export function buildInstallPlan(entry, client = "claude-code") {
     supported: true,
     ...(runsCode(steps) ? { runsCode: true } : {}),
     steps,
-    notes: [
-      ...list(entry.prerequisites).map((note) => ({
-        kind: "prerequisite",
-        text: note,
-      })),
-      ...list(entry.safetyNotes).map((note) => ({
-        kind: "safety",
-        text: note,
-      })),
-      ...list(entry.privacyNotes).map((note) => ({
-        kind: "privacy",
-        text: note,
-      })),
-    ],
+    notes,
   };
 }
 

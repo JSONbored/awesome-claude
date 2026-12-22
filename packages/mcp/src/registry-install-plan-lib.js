@@ -257,10 +257,13 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
         plan.reason ||
           `This entry has no file ${client} loads. Follow the steps on the entry page.`,
       ),
+      ...(plan.installCommand
+        ? { installCommand: String(plan.installCommand) }
+        : {}),
       steps: [],
       files: [],
       requiredSecrets: [],
-      notes: [],
+      notes: Array.isArray(plan.notes) ? plan.notes : [],
     };
   }
   const activation = CLIENT_ACTIVATION[client];
