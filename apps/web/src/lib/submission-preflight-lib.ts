@@ -81,11 +81,11 @@ export function duplicateReasonLabels(reasons: string[]) {
   });
 }
 
-function sourceHost(value: unknown) {
-  const canonical = canonicalizeSourceUrl(value);
-  if (!canonical) return "";
+function hostOf(canonical: string) {
+  // Quicker than URL, for the thousands of addresses that are read at the start.
+  const plain = /^https:\/\/([a-z0-9.-]+)\//.exec(canonical)?.[1];
   try {
-    return new URL(canonical).hostname.replace(/^www\./, "").toLowerCase();
+    return (plain ?? new URL(canonical).hostname).replace(/^www\./, "").toLowerCase();
   } catch {
     return "";
   }
@@ -132,10 +132,10 @@ function sourceProfile(values: unknown[]) {
     );
     if (canonical) canonicalUrls.add(canonical);
 
-    const host = sourceHost(canonical || value);
+    const host = hostOf(canonical);
     if (host && !COMMON_SOURCE_HOSTS.has(host)) hosts.add(host);
 
-    const repo = parseGitHubRepoUrl(canonical || value);
+    const repo = !host || host === "github.com" ? parseGitHubRepoUrl(canonical || value) : null;
     if (repo) githubRepos.add(repo.url.toLowerCase());
   }
 

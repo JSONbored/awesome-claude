@@ -250,6 +250,22 @@ describe("registry artifacts", () => {
     );
   });
 
+  it("gives the Worker ASCII copies of the files that it holds as text", () => {
+    for (const name of [
+      "directory-index.json",
+      "registry-manifest.json",
+      "relation-graph.json",
+      "search-index.json",
+    ]) {
+      const copy = fs.readFileSync(
+        path.join(repoRoot, "apps/web/src/generated/bundled", name),
+        "latin1",
+      );
+      expect(copy, name).not.toMatch(/[\u0080-\u00ff]/);
+      expect(JSON.parse(copy), name).toEqual(readDataJson(name));
+    }
+  });
+
   it("keeps public registry payloads within reviewable byte budgets", () => {
     const entryCount = contentEntries.length;
     // These budgets are growth guards, not fixed caps. The public registry

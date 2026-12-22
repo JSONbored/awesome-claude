@@ -5,12 +5,13 @@
 // search, plan and related tools were stopped about one call in ten. Startup allows 1 s, and the four together cost
 // about 14 MB of each isolate's 128 MB.
 //
-// They are the same build's files the static assets serve (the prebuild writes both), imported as text so the
-// type-checker never reads megabytes of JSON, and parsed once here.
-import directoryIndex from "../../public/data/directory-index.json?raw";
-import registryManifest from "../../public/data/registry-manifest.json?raw";
-import relationGraph from "../../public/data/relation-graph.json?raw";
-import searchIndex from "../../public/data/search-index.json?raw";
+// They hold the same values as the files the static assets serve (the prebuild writes both), in ASCII, because one
+// other character would double what the text takes in memory. They are imported as text so the type-checker never
+// reads megabytes of JSON, and parsed once here.
+import directoryIndex from "@/generated/bundled/directory-index.json?raw";
+import registryManifest from "@/generated/bundled/registry-manifest.json?raw";
+import relationGraph from "@/generated/bundled/relation-graph.json?raw";
+import searchIndex from "@/generated/bundled/search-index.json?raw";
 
 import { primeSharedJsonArtifacts, type DirectoryEntry } from "@/lib/content.server";
 import { prepareDuplicateEntries } from "@/lib/submission-preflight-lib";

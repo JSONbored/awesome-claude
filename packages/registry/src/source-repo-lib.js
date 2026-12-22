@@ -119,7 +119,19 @@ export function parseGitHubRepoUrl(value) {
   const raw = String(value ?? "").trim();
   if (!raw) return null;
 
-  let parsed = fromScpLike(raw);
+  // Nearly every link has this form, which needs no URL parser. The Worker reads
+  // thousands of them while it starts.
+  const usual =
+    /^https:\/\/github\.com\/(?![^]*(?:\/\.|[%\\\t\n\r]))([\w-]+)\/([\w.-]+)(?:\/|$)/.exec(
+      raw,
+    );
+  let parsed = usual
+    ? {
+        host: GITHUB_HOST,
+        owner: usual[1],
+        repo: usual[2].replace(/\.git$/i, ""),
+      }
+    : fromScpLike(raw);
 
   if (!parsed) {
     let url;

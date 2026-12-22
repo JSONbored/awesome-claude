@@ -451,6 +451,8 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
   const reviewedAt =
     entry.reviewedAt ?? entry.trustSignals?.lastVerifiedAt ?? entry.contentUpdatedAt;
 
+  // No spread in here: V8 then adds the properties behind it one by one, which
+  // took a third of the time for the whole registry while the Worker starts.
   return {
     category,
     slug: entry.slug,
@@ -467,7 +469,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     sourceSubmissionUrl: entry.sourceSubmissionUrl,
     importPrUrl: entry.importPrUrl,
     reviewedBy: entry.reviewedBy,
-    ...(entry.reviewedBy && entry.reviewedAt ? { maintainerReviewDate: entry.reviewedAt } : {}),
+    maintainerReviewDate: (entry.reviewedBy && entry.reviewedAt) || undefined,
     reviewedAt,
     brandName: entry.brandName,
     brandDomain: entry.brandDomain,

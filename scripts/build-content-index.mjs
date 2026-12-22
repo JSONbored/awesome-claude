@@ -157,6 +157,25 @@ function writeJsonFile(filePath, value) {
   return writeFileIfChanged(filePath, `${JSON.stringify(value)}\n`);
 }
 
+// The files that the Worker holds as text while it runs, 10 MB in all
+// (apps/web/src/lib/registry-bundled-artifacts.server.ts). It gets ASCII copies: V8
+// takes one byte for each character of a text, but two if a single one does not fit.
+const BUNDLED_ARTIFACTS = new Set([
+  "directory-index.json",
+  "registry-manifest.json",
+  "relation-graph.json",
+  "search-index.json",
+]);
+
+function writeAsciiJsonFile(filePath, value) {
+  ensureDir(path.dirname(filePath));
+  const text = JSON.stringify(value).replace(
+    /[\u0080-\uffff]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+  return writeFileIfChanged(filePath, `${text}\n`);
+}
+
 async function writePrettierJsonFile(filePath, value) {
   ensureDir(path.dirname(filePath));
   const options = (await prettier.resolveConfig(filePath)) ?? {};
@@ -389,6 +408,11 @@ async function main() {
       file.type === "json"
         ? writeJsonFile(outputPath, file.value)
         : writeTextFile(outputPath, file.value);
+    if (BUNDLED_ARTIFACTS.has(file.path))
+      writeAsciiJsonFile(
+        path.join(generatedDir, "bundled", file.path),
+        file.value,
+      );
     return { ...file, wrote, outputPath };
   });
 
