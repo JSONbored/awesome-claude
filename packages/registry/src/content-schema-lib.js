@@ -891,9 +891,16 @@ export function validateEntry(category, data, inferred = {}) {
   const semanticErrors = [];
   const slug = String(merged.slug || "").trim();
 
-  if (packagedSkillSlug(category, data) && data.installCommand) {
+  // The build derives this command for the pages whose files it publishes.
+  // Written by hand, it could name a page that has none.
+  if (
+    category === "skills" &&
+    data.installCommand &&
+    (packagedSkillSlug(category, data) ||
+      String(data.installCommand).includes("heyclau.de/entry/skills/"))
+  ) {
     semanticErrors.push(
-      "installCommand must be left out for a skill packaged here; the page derives it, and libraries the skill uses belong in prerequisites",
+      "installCommand must be left out for a skill that installs from its page here; the page derives it, and libraries the skill uses belong in prerequisites",
     );
   }
 

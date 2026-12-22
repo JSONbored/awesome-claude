@@ -194,31 +194,42 @@ describe("client-specific setup", () => {
     expect(plan.installPlan[0].installCommand).toBe(command);
   });
   it("keeps a skills CLI command to the agents it names", () => {
-    const offeredTo = (installCommand: string) =>
-      ["claude", "codex", "cursor", "gemini"].filter(
+    const offeredTo = (options: string) =>
+      ["claude", "codex", "cursor", "gemini", "continue"].filter(
         (platform) =>
           forInstallPlatform(
-            { ...demo, category: "skills", configSnippet: "", installCommand },
+            {
+              ...demo,
+              category: "skills",
+              configSnippet: "",
+              installCommand: `npx skills add owner/repo --skill demo ${options}`,
+            },
             platform,
           ).installCommand,
       );
-    const add = "npx skills add owner/repo --skill demo";
-    expect(offeredTo(`${add} --agent codex claude-code cursor -g -y`)).toEqual([
+    // Codex, Cursor and Gemini read one shared folder; Claude Code does not.
+    const shared = ["codex", "cursor", "gemini"];
+    expect(offeredTo("--agent universal --yes")).toEqual(shared);
+    expect(offeredTo("-a codex")).toEqual(shared);
+    expect(offeredTo("--agent codex claude-code cursor -g -y")).toEqual([
       "claude",
-      "codex",
-      "cursor",
+      ...shared,
     ]);
-    // The shared folder, which Claude Code does not read.
-    expect(offeredTo(`${add} --agent universal --yes`)).toEqual([
-      "codex",
-      "cursor",
-      "gemini",
-    ]);
-    expect(offeredTo(`${add} -a claude-code -a gemini-cli`)).toEqual([
+    for (const options of [
+      "-a claude-code",
+      "--agent=claude-code",
+      "--agent claude-code && codex login",
+      "--agent claude-code # or codex",
+    ]) {
+      expect(offeredTo(options)).toEqual(["claude"]);
+    }
+    expect(offeredTo("-a claude-code -a continue")).toEqual([
       "claude",
-      "gemini",
+      "continue",
     ]);
-    expect(offeredTo(`${add} --agent '*'`)).toHaveLength(4);
+    for (const options of ["", "--agent '*'"]) {
+      expect(offeredTo(options)).toEqual(["claude", ...shared, "continue"]);
+    }
   });
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);

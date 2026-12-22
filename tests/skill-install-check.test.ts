@@ -72,11 +72,20 @@ describe("checkSkillInstalls", () => {
     );
   });
 
-  it("refuses a build in which no page installs this way", async () => {
-    const { dir } = clientDir();
-    fs.rmSync(path.join(dir, "data/entries/skills/packaged.json"));
-    await expect(checkSkillInstalls(dir)).rejects.toThrow(
-      "No skill page installs from its own address",
+  it("refuses a build whose pages lost their command", async () => {
+    const { dir, write } = clientDir();
+    write(
+      "data/entries/skills/packaged.json",
+      JSON.stringify({ entry: { slug: "packaged", installCommand: "" } }),
     );
+    await expect(checkSkillInstalls(dir)).rejects.toThrow(
+      "0 skill pages install from their address, but 1 are listed",
+    );
+  });
+
+  it("refuses a build without the site-wide index", async () => {
+    const { dir } = clientDir();
+    fs.rmSync(path.join(dir, ".well-known"), { recursive: true });
+    await expect(checkSkillInstalls(dir)).rejects.toThrow("ENOENT");
   });
 });

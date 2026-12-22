@@ -1492,9 +1492,13 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
         ...fields,
       }).semanticErrors.join("\n");
     const packaged = { downloadUrl: "/downloads/skills/s.zip" };
-    expect(errors({ ...packaged, installCommand: "pip install s" })).toContain(
-      "installCommand must be left out for a skill packaged here",
-    );
+    for (const fields of [
+      { ...packaged, installCommand: "pip install s" },
+      { installCommand: "npx skills add https://heyclau.de/entry/skills/s" },
+      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
+    ]) {
+      expect(errors(fields)).toContain("installCommand must be left out");
+    }
     expect(errors(packaged)).not.toContain("installCommand");
     expect(
       errors({ installCommand: "npx skills add owner/repo --skill s" }),

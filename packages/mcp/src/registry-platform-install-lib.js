@@ -60,21 +60,34 @@ function jsonSetup(entry, platform) {
 
 const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
 
-// What the skills CLI calls each client it installs into
-// (https://github.com/vercel-labs/skills/blob/main/docs/agents.md). "universal"
-// is the shared .agents/skills folder, which Claude Code does not read. A chat
-// app such as Claude Desktop is not listed: it takes a skill as an upload.
+// The agents the skills CLI installs into one shared folder, .agents/skills, by
+// its own names (https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+// A command that names one of them installs for all. Claude Code reads its own
+// folder only.
+const SHARED_FOLDER_AGENTS = [
+  "antigravity",
+  "codex",
+  "cursor",
+  "gemini-cli",
+  "github-copilot",
+  "universal",
+  "windsurf",
+  "zed",
+];
+
+// The agents whose install serves each client. A chat app such as Claude
+// Desktop is not listed: it takes a skill as an upload.
 const SKILLS_CLI_AGENTS = {
   "claude-code": ["claude-code"],
-  codex: ["codex", "universal"],
-  cursor: ["cursor", "universal"],
-  gemini: ["gemini-cli", "universal"],
-  windsurf: ["windsurf", "universal"],
-  vscode: ["github-copilot", "universal"],
-  zed: ["zed", "universal"],
-  antigravity: ["antigravity", "universal"],
   continue: ["continue"],
-  cli: ["universal"],
+  antigravity: SHARED_FOLDER_AGENTS,
+  cli: SHARED_FOLDER_AGENTS,
+  codex: SHARED_FOLDER_AGENTS,
+  cursor: SHARED_FOLDER_AGENTS,
+  gemini: SHARED_FOLDER_AGENTS,
+  vscode: SHARED_FOLDER_AGENTS,
+  windsurf: SHARED_FOLDER_AGENTS,
+  zed: SHARED_FOLDER_AGENTS,
 };
 
 /** True when an `npx skills add` command installs into `platform`. */
@@ -83,9 +96,10 @@ function skillsCliInstalls(command, platform) {
   if (!agents || !SKILLS_CLI.test(command)) return false;
   // A command that names its agents installs into those alone. Otherwise the
   // CLI asks, or uses the agent that runs it.
+  const [options] = command.split(/[&|;#\n]/, 1);
   const named = [
-    ...command.matchAll(/\s(?:-a|--agent)((?:\s+[^\s-]\S*)+)/g),
-  ].flatMap((match) => match[1].replace(/['"]/g, "").trim().split(/\s+/));
+    ...options.matchAll(/\s(?:-a|--agent)((?:[\s=]+[^\s=-]\S*)+)/g),
+  ].flatMap((match) => match[1].match(/[\w*-]+/g));
   return (
     !named.length || named.some((name) => name === "*" || agents.includes(name))
   );

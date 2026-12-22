@@ -46,7 +46,7 @@ describe("generated churn policy", () => {
         "apps/web/public/data",
         "apps/web/public/downloads",
         "apps/web/public/entry",
-        "apps/web/public/.well-known",
+        "apps/web/public/.well-known/agent-skills",
         "apps/web/src/generated",
         "apps/web/src/routeTree.gen.ts",
       ]),
