@@ -1,0 +1,136 @@
+---
+title: prod-code
+slug: prod-code-mcp-server
+category: mcp
+description: >-
+  Open-source stdio MCP server that lets Claude search, navigate, refactor and
+  test a repository on a worker you own: this computer or a machine reached over
+  SSH. The worker keeps a copy of the checkout and runs the language servers,
+  builds and tests.
+cardDescription: >-
+  Give Claude code navigation, refactoring, builds and tests that run on your
+  own machine or SSH hosts, with a copy of your checkout.
+seoTitle: prod-code MCP Server for Claude - Remote Code Navigation and Tests
+seoDescription: >-
+  Connect Claude Code to prod-code, an open-source MCP server for file search,
+  definitions, references, previewed edits, builds and tests on your own workers
+  over SSH or on the same machine.
+author: Alexander Panasenko
+authorProfileUrl: "https://github.com/alex09x"
+submittedBy: alex09x
+submittedByUrl: "https://github.com/alex09x"
+dateAdded: "2026-12-22"
+brandName: prod-code
+brandDomain: prod.codes
+repoUrl: "https://github.com/alex09x/prod-code"
+documentationUrl: "https://github.com/alex09x/prod-code/blob/main/docs/agent-setup.md"
+websiteUrl: "https://prod.codes/projects/prod-code/"
+sourceUrls:
+  - "https://github.com/alex09x/prod-code"
+  - "https://github.com/alex09x/prod-code/blob/v0.7.1/README.md"
+  - "https://github.com/alex09x/prod-code/blob/v0.7.1/docs/workers.md"
+  - "https://github.com/alex09x/prod-code/releases/tag/v0.7.1"
+retrievalSources:
+  - "https://github.com/alex09x/prod-code/blob/v0.7.1/docs/workers.md"
+  - "https://github.com/alex09x/prod-code/blob/v0.7.1/docs/file-search.md"
+  - "https://github.com/alex09x/prod-code/blob/v0.7.1/scripts/packaging/install.sh"
+installable: true
+installCommand: brew install alex09x/apps/prod-code
+usageSnippet: >-
+  Register a worker with prod-code node add --local or prod-code node add --ssh
+  build-box, add the server with claude mcp add prod-code -- prod-code mcp, then
+  ask Claude to find code by what it does or to run one test.
+copySnippet: |-
+  brew install alex09x/apps/prod-code
+  prod-code node add --local
+  cd /path/to/your/repository
+  claude mcp add prod-code -- prod-code mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "prod-code": {
+        "command": "prod-code",
+        "args": ["mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: intermediate
+prerequisites:
+  - "macOS on Apple silicon, or Linux on x86_64 or ARM64. There is no Windows build."
+  - "Homebrew, or the install script of the release. Linux binaries and a checksum file are attached to every GitHub release."
+  - "A worker: this computer, or a host you already reach over SSH that runs prod-code-server."
+  - "Language servers, compilers and test runners on the worker for the languages you use. File search and text search need none of them."
+safetyNotes:
+  - "Claude can run any command on the worker through code_exec, with the rights of the account that runs prod-code-server. Builds and tests run project code there."
+  - "Refactoring tools and code_workflow change files in your checkout. A preview shows the diff first, and code_workflow can take a change set back."
+  - "25 of the 73 tools in version 0.7.1 carry the read-only annotation. The others have no annotations, so keep confirmation on for them."
+  - "node add starts a background coordinator, and a worker process when the worker is local. prod-code node stop ends both."
+privacyNotes:
+  - "The files of your checkout are copied to the worker you choose. A local worker keeps the copy under ~/.prod-code; a remote one keeps it on that host."
+  - "Search results, code and command output go to the MCP client and its model provider like any other tool output."
+  - "File search uses no embeddings, model or cloud service."
+  - "The worker writes a local log of its operations. It sends metrics to a Prometheus server only if you configure one."
+  - "code_report_issue opens a public GitHub issue when it is called. It removes host names, LAN addresses and home paths from the text first."
+tags:
+  - code-navigation
+  - code-search
+  - refactoring
+  - language-server
+  - remote-development
+keywords:
+  - prod-code mcp
+  - remote code intelligence
+  - run tests over ssh
+  - language server mcp
+  - code search mcp
+---
+
+## What it is for
+
+Use it when the machine that runs Claude Code should not also run the builds, language servers and tests, for example with several worktrees open on a laptop. Claude calls one stdio server; the work happens on a Linux or macOS host you own. It also works with a worker on the same computer.
+
+[Serena](/entry/mcp/serena-mcp-server) covers symbol navigation and editing on the machine where Claude runs. prod-code adds the remote worker with builds and tests, and one search over code, tests and documentation.
+
+## Setup
+
+1. Install both programs with `brew install alex09x/apps/prod-code`. Without Homebrew, use the [install script](https://github.com/alex09x/prod-code/blob/v0.7.1/scripts/packaging/install.sh) once for `client` and once for `server`.
+2. Register a worker: `prod-code node add --local` for this computer, or `prod-code node add --ssh build-box` for a host that already runs `prod-code-server`. See [workers](https://github.com/alex09x/prod-code/blob/v0.7.1/docs/workers.md).
+3. In the repository, run `claude mcp add prod-code -- prod-code mcp`.
+
+## Example
+
+A repository with a `README.md` and `intervals.py`:
+
+```python
+def merge(intervals):
+    """Merge overlapping line intervals."""
+    return sorted(intervals)
+
+
+def paired_bootstrap(a, b):
+    return merge([a, b])
+```
+
+Ask Claude: "Where do we merge overlapping line intervals?" It calls `code_search` with
+
+```json
+{ "query": "merge overlapping line intervals", "files": true, "limit": 3 }
+```
+
+and version 0.7.1 answers
+
+```text
+1 matching file(s) in 8 ms (2 text files, 2 declarations)
+Text and path only for 1 file(s) without a syntax tree.
+ 1. intervals.py:2  declaration #1, name or path #1, full text or path #1, query context #1, identifier terms #1, path #1, file name #1
+    """Merge overlapping line intervals."""
+```
+
+This result comes from a local worker in a container without a network connection.
+
+## Verification
+
+`prod-code node list` shows the worker as `ready` with its version and language servers. In Claude Code, `/mcp` lists the `prod-code` server and its tools. If a search says that it cannot connect, no worker is registered or running.
+
+Support is on [GitHub Issues](https://github.com/alex09x/prod-code/issues). The code is under MIT or Apache-2.0.
