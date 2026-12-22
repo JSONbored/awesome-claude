@@ -1,0 +1,117 @@
+---
+title: Noveum MCP Server
+slug: noveum-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for Noveum, an AI agent reliability platform. Claude reads traces and trace
+  statistics, builds evaluation datasets, starts and tracks eval jobs, and reviews NovaSynth voice
+  and chat agent test results in your Noveum workspace.
+cardDescription: >-
+  Have Claude check your agent's traces, run evaluations and summarize failed voice agent tests in Noveum.
+seoTitle: Noveum MCP Server for Claude - Agent Traces, Evals and Voice Agent Tests
+seoDescription: >-
+  Connect Claude Code to Noveum's hosted MCP server to read agent traces, build datasets, run
+  evaluations and review voice agent test results. OAuth 2.1 sign-in or a Bearer API key.
+author: Noveum
+authorProfileUrl: "https://github.com/Noveum"
+submittedBy: yodu-ai
+submittedByUrl: "https://github.com/yodu-ai"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+documentationUrl: "https://noveum.ai/en/docs/platform/mcp-server-reference"
+websiteUrl: "https://noveum.ai/en/mcp"
+retrievalSources:
+  - "https://noveum.ai/en/docs/platform/mcp-server-reference"
+  - "https://noveum.ai/en/mcp"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=ai.noveum"
+installable: true
+installCommand: "claude mcp add --transport http noveum https://noveum.ai/api/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code to sign in to Noveum and approve a workspace, then ask
+  something like "For the Support Assistant project, show the last 24 hours of trace volume,
+  average duration and error rate, and flag missing data."
+copySnippet: |-
+  claude mcp add --transport http noveum https://noveum.ai/api/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "noveum": {
+        "type": "http",
+        "url": "https://noveum.ai/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "A Noveum account. The Free plan includes 1,000 one-time trial credits for 30 days; paid plans are listed at https://noveum.ai/en/pricing."
+  - "Traces in a Noveum project, sent with the open-source noveum-trace Python SDK or the REST ingest API, for the trace tools to return data."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in. Headless clients can send an organization API key as a Bearer token instead."
+safetyNotes:
+  - "Starting evaluations, NovaSynth runs and other jobs uses workspace credits. Ask Claude to show the job and its scorers before it starts anything."
+  - "Voice tests and outbound calls place real phone or LiveKit calls, and calls are recorded. Review the preview before confirming a call or routing a phone number."
+  - "OAuth scopes are noveum.read, noveum.write and noveum.execute. Approving write or execute lets Claude create, update or delete datasets and jobs, within your own workspace role."
+  - "API keys created on the Integration page are read-only unless you choose Full access. API key management and authentication routes are not exposed as tools."
+privacyNotes:
+  - "Trace contents (prompts, model outputs, tool calls), dataset items and evaluation results that Claude reads enter the model's context."
+  - "Each connection is bound to one active organization. Revoke it at any time under Settings, Connected apps; its tokens stop working on the next request."
+  - "Keep provider credentials in Noveum and refer to saved endpoints by ID, so keys never pass through the chat."
+tags:
+  - observability
+  - evaluation
+  - llm-tracing
+  - voice-agents
+  - remote-mcp
+keywords:
+  - noveum mcp server
+  - llm tracing mcp
+  - ai agent evaluation mcp
+  - voice agent testing mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+Noveum is a platform for tracing, evaluating and testing AI agents in production, including voice
+agents. Its hosted MCP server at `https://noveum.ai/api/mcp` lets Claude work with the data in your
+Noveum workspace directly: you ask about an agent's behaviour and Claude reads the traces and scores
+instead of you clicking through dashboards.
+
+## What Claude can do
+
+- List projects and read trace statistics such as volume, average duration and error rate
+- Read traces and reports when something failed
+- Check whether an evaluation dataset exists and create one after you confirm
+- Find a saved evaluation, start it once you approve, poll the run and summarize the scores
+- Review completed NovaSynth voice and chat agent tests and summarize the failed scenarios
+- Search Noveum's own documentation with `search_noveum_docs` before planning a workflow
+
+The server also exposes read-only `noveum://` resources and registered workflow prompts that spell
+out which tools to chain and when a long-running job has finished.
+
+## Installation
+
+```bash
+claude mcp add --transport http noveum https://noveum.ai/api/mcp
+```
+
+Then run `/mcp` in Claude Code and choose Noveum to sign in. The server implements OAuth 2.1 with
+dynamic client registration, so there is no OAuth app to create and no key to copy. For CI jobs and
+other headless clients, create an API key under Organization, API keys and send it in the
+`Authorization` header as a Bearer token. Claude.ai users can install the Noveum.ai connector from the
+Claude connector directory instead (OAuth only).
+
+## Source Verification Notes
+
+Verified on **2026-12-22**:
+
+- https://noveum.ai/en/docs/platform/mcp-server-reference documents the endpoint, OAuth and API key
+  modes, scopes, tools, resources and prompts.
+- An unauthenticated request to `https://noveum.ai/api/mcp` returns 401 with
+  `WWW-Authenticate: Bearer ... resource_metadata="https://noveum.ai/.well-known/oauth-protected-resource/api/mcp"`.
+- `https://noveum.ai/.well-known/oauth-protected-resource` lists the scopes `noveum.read`,
+  `noveum.write` and `noveum.execute`.
+- The Official MCP Registry lists the server as `ai.noveum/noveum` with this Streamable HTTP remote.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers Noveum (registry search for "noveum" returns 0 results).
