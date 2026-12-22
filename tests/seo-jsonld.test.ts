@@ -485,6 +485,11 @@ describe("entry page JSON-LD unification (#3926)", () => {
       "const modifiedTime = entryWebPageDateModified(freshEntry);",
     );
     expect(entryRouteSource).toContain("dateModified: modifiedTime");
+    // The header shows the same date the JSON-LD carries.
+    expect(entryRouteSource).toContain(
+      "const updated = entryWebPageDateModified({ ...entry, ...context.dates })",
+    );
+    expect(entryRouteSource).toContain("<span>updated {updated}</span>");
   });
 
   it.each([

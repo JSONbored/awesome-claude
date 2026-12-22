@@ -36,3 +36,15 @@ export function parseGitContentUpdatedAt(output) {
 
   return values;
 }
+
+/**
+ * The date an entry last changed: its own frontmatter date, else its file's
+ * last commit, else dateAdded. Never before dateAdded, which has no time of day
+ * and can be the UTC day after the commit that added the entry.
+ */
+export function entryContentUpdatedAt(entry, committedAt) {
+  const updatedAt = entry.contentUpdatedAt || committedAt || entry.dateAdded;
+  return Date.parse(updatedAt) < Date.parse(entry.dateAdded)
+    ? entry.dateAdded
+    : updatedAt;
+}

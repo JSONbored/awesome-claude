@@ -456,6 +456,15 @@ describe("registry artifacts", () => {
     expect(detail.verifiedAt).toBe("2026-06-02");
   });
 
+  it("never dates an entry's last change before it was added", () => {
+    const early = directoryEntries.filter(
+      (entry) =>
+        Date.parse(String(entry.contentUpdatedAt)) <
+        Date.parse(String(entry.dateAdded)),
+    );
+    expect(early.map((entry) => `${entry.category}/${entry.slug}`)).toEqual([]);
+  });
+
   it("preserves verified brand metadata across registry surfaces", () => {
     const key = "mcp:asana-mcp-server";
     const directoryEntry = directoryEntries.find(

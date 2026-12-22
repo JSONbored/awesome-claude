@@ -18,7 +18,10 @@ import {
 
 import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
-import { parseGitContentUpdatedAt } from "./lib/git-content-updated-at.mjs";
+import {
+  entryContentUpdatedAt,
+  parseGitContentUpdatedAt,
+} from "./lib/git-content-updated-at.mjs";
 import { repoStatsFromSignalsFile } from "./lib/source-repo-signals-file.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -255,10 +258,10 @@ async function main() {
             : null;
         },
       });
-      entry.contentUpdatedAt =
-        entry.contentUpdatedAt ||
-        gitContentUpdatedAt.get(path.relative(repoRoot, filePath)) ||
-        entry.dateAdded;
+      entry.contentUpdatedAt = entryContentUpdatedAt(
+        entry,
+        gitContentUpdatedAt.get(path.relative(repoRoot, filePath)),
+      );
       entries.push(entry);
     }
   }

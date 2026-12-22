@@ -13,9 +13,10 @@ export type EntryWebPageFreshness = {
 };
 
 /**
- * dateModified for entry WebPage JSON-LD: prefer the same content/repo/verified
- * priority the sitemap uses for lastmod (#5472 / #5675), then fall back to the
- * historical reviewedAt ?? dateAdded mapping when those signals are absent.
+ * dateModified for entry WebPage JSON-LD, and the "updated" date in the page
+ * header: prefer the same content/repo/verified priority the sitemap uses for
+ * lastmod (#5472 / #5675), then fall back to the historical reviewedAt ??
+ * dateAdded mapping when those signals are absent.
  */
 export function entryWebPageDateModified(
   entry: Pick<Entry, "dateAdded"> & { reviewedAt?: string } & EntryWebPageFreshness,
