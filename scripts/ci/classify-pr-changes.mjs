@@ -209,7 +209,11 @@ const contentValidationInfra =
   );
 const generatedArtifactInfra = touches(
   /^packages\/registry\//,
-  /^scripts\/(audit-content|build-content-index|generate-readme|validate-category-spec|validate-content|validate-codebase-clean)\.mjs$/,
+  /^scripts\/(audit-content|build-content-index|build-plugin-marketplace|generate-readme|validate-category-spec|validate-content|validate-codebase-clean)\.mjs$/,
+  // The plugins, and the list of them on the main branch.
+  /^scripts\/lib\/(agent-skills-index|plugin-marketplace|skill-packages)\.mjs$/,
+  /^content\/skills\/[^/]+\//,
+  /^\.claude-plugin\//,
   /^scripts\/lib\/readme-markdown\.mjs$/,
   /^tests\/(registry-artifacts|readme-generation|readme-markdown|seo-jsonld)\.test\.ts$/,
   /^apps\/web\/public\/data\//,

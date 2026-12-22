@@ -1,10 +1,10 @@
 name: publish-plugin-marketplace
 
-# Builds the Claude Code plugin marketplace from first-party agent and command entries and
-# publishes it to the `marketplace` branch of this repository. Claude Code clones the ref that
-# holds marketplace.json, so the generated files live on their own branch and stay out of main:
+# Builds the plugins from first-party skill, agent and command entries and publishes them to the
+# `marketplace` branch of this repository. The list on main, .claude-plugin/marketplace.json, points
+# there, so the plugins' files stay out of main:
 #
-#   /plugin marketplace add JSONbored/awesome-claude#marketplace
+#   /plugin marketplace add JSONbored/awesome-claude
 #
 # The branch holds generated output only. Nothing is merged into main and no pull request is
 # opened or changed.
@@ -14,8 +14,13 @@ on:
     paths:
       - content/agents/**
       - content/commands/**
+      - content/skills/**
+      - packages/registry/src/frontmatter-lib.js
+      - packages/registry/src/presentation-lib.js
       - scripts/build-plugin-marketplace.mjs
+      - scripts/lib/agent-skills-index.mjs
       - scripts/lib/plugin-marketplace.mjs
+      - scripts/lib/skill-packages.mjs
       - .github/workflows/publish-plugin-marketplace.yml
   workflow_dispatch:
 
@@ -39,6 +44,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          # A re-run of an older run must not put older plugins back.
+          ref: main
           persist-credentials: false
 
       - name: Setup pnpm
@@ -61,9 +68,9 @@ jobs:
       - name: Publish branch
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          SOURCE_SHA="$(git rev-parse HEAD)"
           work="$RUNNER_TEMP/marketplace-branch"
           git init --quiet --initial-branch "$BRANCH_NAME" "$work"
           cd "$work"

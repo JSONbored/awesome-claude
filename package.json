@@ -52,6 +52,7 @@
     "changelog:preview": "git cliff --unreleased --config .git-cliff.toml",
     "changelog:generate": "git cliff --config .git-cliff.toml",
     "generate:readme": "node scripts/generate-readme.mjs",
+    "generate:marketplace": "node scripts/build-plugin-marketplace.mjs --list",
     "validate:readme": "node scripts/generate-readme.mjs --check",
     "audit:content": "node scripts/audit-content.mjs",
     "audit:coverage-gaps": "node scripts/audit-coverage-gaps.mjs",

@@ -76,10 +76,12 @@ robotsFollow: true
 
 ## Context
 
-- Current directory: !`pwd`
-- Project structure: !`ls -la`
-- TypeScript/JavaScript files: !`find . -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -not -path "*/node_modules/*" -not -path "*/dist/*" | head -20`
-- Package dependencies: !`[ -f package.json ] && cat package.json | grep -A 20 '"dependencies"'`
+Run these first to see what the project holds:
+
+- `pwd`
+- `ls -la`
+- `find . -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -not -path "*/node_modules/*" -not -path "*/dist/*" | head -20`
+- `[ -f package.json ] && grep -A 20 '"dependencies"' package.json`
 
 ## Audit Scope
 

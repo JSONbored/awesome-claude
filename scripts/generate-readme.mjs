@@ -6,7 +6,10 @@ import { editorialPolicy } from "../packages/mcp/src/editorial-policy.js";
 import categorySpec from "@heyclaude/registry/category-spec";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
-import { MARKETPLACE_SOURCE } from "./lib/plugin-marketplace.mjs";
+import {
+  MARKETPLACE_NAME,
+  MARKETPLACE_SOURCE,
+} from "./lib/plugin-marketplace.mjs";
 import { escapeReadmeText } from "./lib/readme-markdown.mjs";
 import { currentReadmeSponsors } from "./lib/readme-sponsor-link.mjs";
 import { readReadmeSponsor } from "./lib/readme-sponsor.mjs";
@@ -179,10 +182,23 @@ npx -y @heyclaude/mcp install rules/ai-assistant-secret-handling-rules --client 
 
 Supported coding agents: Claude Code, Codex, Cursor, Windsurf and Gemini CLI. Share a set of entries as one link with a [stack](https://heyclau.de/stack).
 
-In Claude Code, the agents and commands are also a plugin marketplace:
+The page of each skill shows the command that installs it, such as:
+
+\`\`\`sh
+npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization
+\`\`\`
+
+HeyClaude's own skills, agents and commands are also [plugins](https://github.com/${MARKETPLACE_SOURCE}/tree/marketplace). In Claude Code 2.1.275 or later:
 
 \`\`\`text
-/plugin marketplace add ${MARKETPLACE_SOURCE}
+/plugin install <name> --marketplace ${MARKETPLACE_SOURCE}
+\`\`\`
+
+In Codex:
+
+\`\`\`sh
+codex plugin marketplace add ${MARKETPLACE_SOURCE}
+codex plugin add <name>@${MARKETPLACE_NAME}
 \`\`\`
 
 ## How we choose listings

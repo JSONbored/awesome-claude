@@ -600,6 +600,10 @@ jobs:
 
           echo "Skipping tracked README freshness check; README refresh is handled by the single automation/readme-refresh accumulator PR."
 
+      - name: Validate the plugin list
+        if: ${{ needs.classify-pr.outputs.registry == 'true' }}
+        run: node scripts/build-plugin-marketplace.mjs --check-list
+
       - name: Verify generated registry artifacts remain build outputs
         if: ${{ needs.classify-pr.outputs.registry == 'true' && needs.classify-pr.outputs.source_content_only != 'true' && needs.classify-pr.outputs.readme_only != 'true' }}
         run: |
