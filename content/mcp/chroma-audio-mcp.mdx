@@ -1,0 +1,130 @@
+---
+title: Chroma Audio MCP Server for Claude
+slug: chroma-audio-mcp
+category: mcp
+description: >-
+  Read-only remote MCP server for the 24-plugin Chroma Audio Windows VST3/VST2
+  suite over Streamable HTTP with zero authentication: search plugins, build
+  mixing signal chains, calculate bundle quotes, and fetch R2 download links
+  with Chroma Audio SHA-256 checksums.
+cardDescription: Search 24 Chroma Audio VST3 plugins, build mixing chains, and fetch R2 downloads with published SHA-256 checksums.
+seoTitle: Chroma Audio MCP Server for Claude - VST3 Plugin Catalog
+seoDescription: >-
+  Connect Claude to Chroma Audio's remote MCP server over Streamable HTTP to
+  search 24 C++ VST3/VST2 plugins, recommend mixing chains, and fetch free
+  downloads with published SHA-256 hashes.
+author: Chroma Audio
+authorProfileUrl: "https://github.com/haidood"
+submittedBy: haidood
+submittedByUrl: "https://github.com/haidood"
+dateAdded: "2026-12-18"
+brandName: Chroma Audio
+brandDomain: haidood.github.io
+websiteUrl: "https://haidood.github.io/chroma-release/"
+documentationUrl: "https://chroma-cdn.chromaaudio.workers.dev/llms.txt"
+repoUrl: "https://github.com/haidood/chroma-release"
+installable: true
+installCommand: >-
+  claude mcp add --transport http chroma-audio https://chroma-cdn.chromaaudio.workers.dev/mcp && claude
+  mcp list
+usageSnippet: >-
+  claude mcp add --transport http chroma-audio https://chroma-cdn.chromaaudio.workers.dev/mcp && claude
+  mcp list
+copySnippet: |-
+  {
+    "mcpServers": {
+      "chroma-audio": {
+        "url": "https://chroma-cdn.chromaaudio.workers.dev/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "chroma-audio": {
+        "url": "https://chroma-cdn.chromaaudio.workers.dev/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - Network access to chroma-cdn.chromaaudio.workers.dev (HTTPS required)
+  - Claude Desktop or Claude Code with Streamable HTTP MCP transport support
+  - No account, API key, or OAuth login required
+privacyNotes:
+  - All tools are strictly read-only and unauthenticated; no user audio files, DAW projects, or personal credentials are sent to the server.
+  - Aggregate anonymous request counts are recorded for public edge telemetry; avoid sending sensitive personal data in search queries.
+safetyNotes:
+  - Every tool is annotated readOnlyHint=true and destructiveHint=false; the server cannot modify local files, execute commands, or initiate purchases.
+  - The get_free_downloads tool returns links to unsigned Windows x64 binaries (.vst3 and .dll) built and published directly by Chroma Audio LLC (not Authenticode code-signed).
+  - Before loading any downloaded binary in a DAW, compare its SHA-256 hash against the checksums published by Chroma Audio LLC at checksums.json and scan the file with antivirus software or VirusTotal.
+tags:
+  - audio
+  - music-production
+  - vst3
+  - remote-mcp
+  - read-only
+keywords:
+  - chroma audio mcp server
+  - vst3 plugin catalog mcp
+  - audio mixing signal chain mcp
+  - remote streamable http mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Connect Claude Code or Claude Desktop to the Chroma Audio remote MCP server to search 24 native Windows 64-bit VST3/VST2 audio plugins, generate signal-chain recommendations for vocals, drums, synths, and mastering, retrieve the SHA-256 checksums published by Chroma Audio LLC for each download, and locate free-forever plugins without creating an account or configuring API keys.
+
+## Features
+
+- Search all 24 plugins by DSP role, price ceiling, or free-forever status (`search_chroma_plugins`)
+- Build production-ready mixing and mastering signal chains (`recommend_plugin_chain`)
+- Compare individual plugin pricing against suite bundles (`calculate_bundle_quote`)
+- Fetch direct Cloudflare R2 links for permanently free VST3 plugins (`get_free_downloads`)
+- Retrieve SHA-256 checksums published by Chroma Audio LLC, binary sizes, and Steinberg VST 3.8.1 validator test logs (`get_verification_proofs`)
+- Inspect public download telemetry and release statistics (`get_live_traction_stats`)
+
+## Use Cases
+
+- Ask Claude to design a zero-cost starter mixing chain using the free-forever `ChromaWidener` and `ChromaTransientShaper` VST3 plugins
+- Recommend a multi-stage vocal, drum bus, or mastering chain tailored to a specific genre
+- Compare downloaded Windows binaries against the SHA-256 checksums published by Chroma Audio LLC and scan them before loading in a DAW
+
+## Installation
+
+### Claude Code
+
+1. Run: `claude mcp add --transport http chroma-audio https://chroma-cdn.chromaaudio.workers.dev/mcp`
+2. Check connection: `claude mcp list`
+3. Example prompt: "Use Chroma Audio to build a drum bus mixing chain and give me the free VST3 download links with their published SHA-256 checksums."
+
+### Claude Desktop
+
+1. Open your Claude Desktop configuration file
+2. Add the Chroma Audio Streamable HTTP server URL (`https://chroma-cdn.chromaaudio.workers.dev/mcp`)
+3. Restart Claude Desktop and query the catalog with no authentication required
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "chroma-audio": {
+      "url": "https://chroma-cdn.chromaaudio.workers.dev/mcp",
+      "type": "http"
+    }
+  }
+}
+```
+
+## Security
+
+- Strictly read-only public endpoint (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`)
+- Zero authentication required; no credentials or secrets are stored in client configs
+- Public rate limit of 120 requests per minute over HTTPS
+- Windows binaries linked by `get_free_downloads` are built and published directly by Chroma Audio LLC and are currently unsigned (not Authenticode code-signed); check the published SHA-256 hash and scan downloaded files with antivirus software before loading them in a DAW

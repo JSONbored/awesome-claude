@@ -1,0 +1,121 @@
+---
+title: SearchApi MCP Server
+slug: searchapi-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for SearchApi, a real-time search results API. Claude runs live searches on
+  Google (web, Maps, Shopping, Flights, Hotels, News, Scholar, Images, Jobs, Trends), Bing, YouTube,
+  Amazon and other sites, and can swap Google redirect links for the publisher URLs.
+cardDescription: >-
+  Have Claude search Google, Maps, Flights, Shopping, YouTube, Amazon and more in real time through SearchApi.
+seoTitle: SearchApi MCP Server for Claude - Real-Time Google, Bing, YouTube and Amazon Search
+seoDescription: >-
+  Connect Claude Code to SearchApi's hosted MCP server for real-time Google web, Maps, Flights,
+  Hotels, Shopping, News and Scholar results, plus Bing, YouTube and Amazon. OAuth sign-in or an
+  X-MCP-Token header.
+author: SearchApi
+authorProfileUrl: "https://github.com/SearchApi"
+submittedBy: gabsferreira
+submittedByUrl: "https://github.com/gabsferreira"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+brandName: SearchApi
+brandDomain: searchapi.io
+repoUrl: "https://github.com/SearchApi/searchapi-mcp"
+documentationUrl: "https://www.searchapi.io/integrations/mcp"
+websiteUrl: "https://www.searchapi.io"
+retrievalSources:
+  - "https://www.searchapi.io/integrations/mcp"
+  - "https://github.com/SearchApi/searchapi-mcp"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=io.searchapi"
+  - "https://www.searchapi.io/docs/google"
+installable: true
+installCommand: "claude mcp add --transport http searchapi https://www.searchapi.io/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and pick searchapi to sign in, then ask something like
+  "Search Google for the latest Claude Code release notes and give me the publisher links of the
+  top five results."
+copySnippet: |-
+  claude mcp add --transport http searchapi https://www.searchapi.io/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "searchapi": {
+        "type": "http",
+        "url": "https://www.searchapi.io/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "A SearchApi account. Each tool call that runs a search counts against the account's plan."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in. Clients without OAuth can send the token from an integration page in the X-MCP-Token header instead."
+safetyNotes:
+  - "The tools only read: they run searches and return results. Nothing is posted, booked or bought."
+  - "Search results and scraped pages are untrusted web content and may contain prompt injection. Verify important claims against the source pages."
+  - "An integration can expose all tools or only the sites you pick, which keeps Claude to the searches you need."
+privacyNotes:
+  - "Search queries and tool arguments are sent to SearchApi, and the results Claude reads enter the model's context."
+  - "Keep the X-MCP-Token in the header, never in the URL, and out of shared config files, screenshots and logs. Revoke a token from its integration page at any time."
+tags:
+  - search
+  - web
+  - research
+  - serp
+  - remote-mcp
+keywords:
+  - searchapi mcp server
+  - google search mcp
+  - serp api mcp
+  - google maps mcp
+  - real-time search mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+SearchApi is a real-time search results API. Its hosted MCP server at `https://www.searchapi.io/mcp`
+gives Claude live results from Google and other sites, so it can answer from today's web instead of
+its training data: current news, places on a map, flight and hotel prices, products, papers and jobs.
+
+## What Claude can do
+
+- Search Google with `google_search_light`, and turn Google's `goto` redirect links into publisher
+  URLs with `google_resolve`
+- Read Google News, Scholar, Images, Jobs and Trends results
+- Look up places and reviews on Google Maps, and compare Google Flights and Google Hotels options
+- Search products on Google Shopping and Amazon
+- Search Bing and YouTube
+
+The setup page lists 352 tools in all. When you create an integration you choose which tools it
+exposes: all of them, or only the sites you need.
+
+## Installation
+
+```bash
+claude mcp add --transport http searchapi https://www.searchapi.io/mcp
+```
+
+Then start `claude`, run `/mcp` and pick searchapi. Your browser opens to sign in with your SearchApi
+account, so there is no key to copy. For scripts, servers and clients without OAuth, create an
+integration at https://www.searchapi.io/mcp_integrations and send its token in the `X-MCP-Token`
+header. The `Authorization` header is for OAuth only. Claude Desktop users can add
+`https://www.searchapi.io/mcp` as a custom connector under Customize, Connectors.
+
+## Source Verification Notes
+
+Verified on **2026-12-22**:
+
+- https://www.searchapi.io/integrations/mcp documents the endpoint, OAuth and `X-MCP-Token` modes, the
+  Claude Code command and the tool list.
+- An unauthenticated `initialize` request to `https://www.searchapi.io/mcp` returns 401 with
+  `WWW-Authenticate: Bearer resource_metadata="https://www.searchapi.io/.well-known/oauth-protected-resource/mcp", scope="mcp"`.
+- `https://www.searchapi.io/.well-known/oauth-protected-resource/mcp` lists the scope `mcp` and the
+  authorization server `https://www.searchapi.io`.
+- The Official MCP Registry lists the server as `io.searchapi/mcp` with a Streamable HTTP remote on
+  this host. Its source repository is https://github.com/SearchApi/searchapi-mcp.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers SearchApi (`grep -ri searchapi content/` only matches the
+unrelated `GenericOpenSearchApiTool` in the OpenSearch entry).
