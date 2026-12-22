@@ -26,7 +26,11 @@ describe("the ZIP for OpenAI's directory", () => {
     expect(paths.filter((name) => /claude-plugin|^\.mcp/.test(name))).toEqual(
       [],
     );
-    // The directory takes no plugin with hooks.
+    // It takes no plugin that looks at credentials, and none with hooks.
+    expect(paths.filter((name) => name.includes("check-setup"))).toEqual([]);
+    expect(JSON.stringify(json("plugin.json"))).not.toMatch(
+      /check[- ]setup|check (?:my|an existing) /i,
+    );
     expect(paths.filter((name) => /hooks\.json$/.test(name))).toEqual([]);
     const zip = openAiSubmissionZip(plugin).toString("latin1");
     for (const name of paths) expect(zip).toContain(name);
@@ -52,7 +56,8 @@ describe("the ZIP for OpenAI's directory", () => {
     expect(listing.capabilities.length).toBeLessThanOrEqual(20);
     for (const capability of listing.capabilities)
       expect(capability.length).toBeLessThanOrEqual(120);
-    expect(new Set(listing.defaultPrompt).size).toBeLessThanOrEqual(3);
+    expect(listing.defaultPrompt).toHaveLength(3);
+    expect(new Set(listing.defaultPrompt).size).toBe(3);
     for (const prompt of listing.defaultPrompt)
       expect(prompt.length).toBeLessThanOrEqual(128);
     for (const url of [
@@ -124,11 +129,23 @@ describe("Anthropic's checklist", () => {
     }
   });
 
+  // Both directories want to read when a tool is for, and no calls beyond that.
+  it("finds in each description when the tool is used", () => {
+    for (const { name, description } of TOOL_DEFINITIONS) {
+      expect(description, name).toContain("Use when the user ");
+      expect(description, name).not.toMatch(
+        /start here|always|before anything/i,
+      );
+    }
+  });
+
   // Both directories want inputs that serve the task, not statistics.
   it("finds no input for statistics", () => {
-    for (const { name, inputSchema } of TOOL_DEFINITIONS)
-      expect(JSON.stringify(inputSchema), name).not.toMatch(
-        /analytics|conversation_id|llm_model/i,
-      );
+    for (const { name, inputSchema } of TOOL_DEFINITIONS) {
+      expect(JSON.stringify(inputSchema), name).not.toMatch(/analytics/i);
+      const inputs = Object.keys(inputSchema.properties as object);
+      for (const old of ["context", "conversation_id", "llm_model"])
+        expect(inputs, name).not.toContain(old);
+    }
   });
 });

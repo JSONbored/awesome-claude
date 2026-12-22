@@ -147,11 +147,13 @@ function LegalPage() {
               protocol details, such as the model if the client names it. We infer the goal from the
               operation. No tool asks for anything that only serves these statistics. If a client
               sends an ID for a conversation, we link its calls by a keyed hash of that ID, which
-              changes daily at midnight UTC. Otherwise we use a random ID per request. These
-              analytics exclude search text, draft contents, listing identifiers, response text, raw
-              identifiers and IP addresses. We disable person profiles and geolocation. To skip both
-              usage counts and PostHog, send <code>DNT: 1</code> or <code>Sec-GPC: 1</code> on each
-              hosted MCP request. Rate limits still apply.
+              changes daily at midnight UTC. Otherwise we use a random ID per request. We use all of
+              this to see which tools help and which fail. PostHog deletes the events after two
+              years at the latest. We keep the daily totals, which say how often a tool was used and
+              not by whom. These analytics exclude search text, draft contents, listing identifiers,
+              response text, raw identifiers and IP addresses. We disable person profiles and
+              geolocation. To skip both usage counts and PostHog, send <code>DNT: 1</code> or{" "}
+              <code>Sec-GPC: 1</code> on each hosted MCP request. Rate limits still apply.
             </span>
           </Section>
 

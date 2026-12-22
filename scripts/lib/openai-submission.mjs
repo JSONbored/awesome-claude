@@ -4,6 +4,11 @@
 // It differs from the public ZIP. The directory wants to be told that the server
 // needs no sign-in, but Codex drops a server with that field without a word.
 // And it reads plugin.json at the root, so the files for Claude stay out.
+// `check-setup` stays out too. ChatGPT cannot run it, and the directory takes no
+// plugin that looks at credentials, not even to warn about them.
+//
+// For the next upload, raise the version in integrations/plugin/plugin.json and
+// change RELEASE_NOTES.
 import { buildFolderPlugin } from "./plugin-marketplace.mjs";
 import { zipFiles } from "./skill-packages.mjs";
 
@@ -21,7 +26,7 @@ export const REVIEW_CASES = {
       description: "Compare two servers",
       prompt:
         "Compare the GitHub MCP server with the GitLab MCP server. What does each need?",
-      tools_triggered: "search, compare",
+      tools_triggered: "search, entry, compare",
       expected_behavior:
         "Says for both what they need, how they are set up and what their safety notes say, with a link to each page. Does not call one of them safe.",
     },
@@ -72,19 +77,47 @@ export const REVIEW_CASES = {
 };
 
 const RELEASE_NOTES =
-  "First version: a read-only connector to the HeyClaude directory, and four skills that find, set up, check and list tools.";
+  "First version: a read-only connector to the HeyClaude directory, and three skills that find, set up and list tools.";
+
+const LISTING = {
+  longDescription: `HeyClaude is a directory of MCP servers, skills, plugins, agents, hooks, commands and rules for AI coding agents. Maintainers read every entry before it goes online.
+
+Ask which tool fits a task or your project and get at most three suggestions, with what each one needs, what it can access and a link to its page. Set one up after you have seen what changes and said yes. Prepare a listing for a tool of your own.
+
+It needs no account. Setting up a tool needs an agent that can work on your computer, such as Codex. In a chat you get the steps instead. The directory reviews what a listing says, not its code.`,
+  capabilities: [
+    "Find tools for a task",
+    "Compare tools",
+    "Set up a tool after your approval",
+    "Prepare a listing",
+  ],
+  defaultPrompt: [
+    "Which MCP servers would help with this project?",
+    "Is there a skill for writing release notes?",
+    "Compare the GitHub and GitLab MCP servers.",
+  ],
+};
 
 /** The files of the ZIP, from the `{ path, data }` files of our plugin. */
 export function openAiSubmission(folder) {
   const read = ({ content }) => JSON.parse(String(content));
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   return buildFolderPlugin(folder).files.flatMap((file) => {
-    if (/^\.(?:claude-plugin\/|mcp\.json$)/.test(file.path)) return [];
+    if (
+      /^(?:\.claude-plugin\/|\.mcp\.json$|README\.md$|skills\/check-setup\/)/.test(
+        file.path,
+      )
+    )
+      return [];
     if (file.path === "plugin.json") {
       const manifest = read(file);
       // Without the hash that tells the marketplaces about each change.
       manifest.version = manifest.version.replace(/-.*/, "");
-      Object.assign(manifest.extensions["com.openai"], {
+      manifest.description =
+        "Find MCP servers, skills and other tools that fit your task, compare them, and set one up with your approval.";
+      const settings = manifest.extensions["com.openai"];
+      Object.assign(settings.interface, LISTING);
+      Object.assign(settings, {
         review: {
           test_cases: REVIEW_CASES,
           commerce: false,
