@@ -279,9 +279,10 @@ async function networkTest() {
   for (const [host, port] of closed)
     await new Promise((resolve, reject) => {
       const socket = connect({ host, port, timeout: 3000 });
-      socket.on("connect", () => reject(new Error(`${host} answers`)));
-      for (const event of ["error", "timeout"])
-        socket.on(event, () => resolve(socket.destroy()));
+      // The rules drop a packet without a word. A refusal is an answer.
+      socket.on("timeout", () => resolve(socket.destroy()));
+      for (const event of ["connect", "error"])
+        socket.on(event, () => reject(new Error(`${host} answers`)));
     });
 }
 

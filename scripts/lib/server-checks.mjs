@@ -39,7 +39,7 @@ export function rowsFromResults(results, slugs, now = new Date()) {
   for (const result of Array.isArray(results) ? results : []) {
     const { slug, setup, at, status, reason, version } = result ?? {};
     if (!slugs.has(slug) || !/^[0-9a-f]{12}$/.test(setup)) continue;
-    if (!TIME.test(at) || Date.parse(at) > now.getTime()) continue;
+    if (!TIME.test(at) || !(Date.parse(at) <= now.getTime())) continue;
     const answer = Object.hasOwn(ANSWERS, status) ? ANSWERS[status] : undefined;
     if (!answer && !REASON.test(reason)) continue;
     const tools =
@@ -64,7 +64,7 @@ export function rowsFromResults(results, slugs, now = new Date()) {
 
 /**
  * Writes the rows, given as one JSON array. A server that gave no answer keeps
- * the last one, if its setup is the same. An older check changes nothing.
+ * the last one, if its setup is the same. Only a later check changes a row.
  */
 export const SAVE_SERVER_CHECKS = `INSERT INTO server_checks
   (slug, setup, answer, tools, size, version, answered_at, checked_at, reason, failures)
@@ -83,7 +83,7 @@ ON CONFLICT (slug) DO UPDATE SET
   setup = excluded.setup,
   checked_at = excluded.checked_at,
   reason = excluded.reason
-WHERE excluded.checked_at >= server_checks.checked_at`;
+WHERE excluded.checked_at > server_checks.checked_at`;
 
 export const SERVER_CHECKS_QUERY =
   "SELECT slug, setup, answer, tools, size, version, answered_at FROM server_checks WHERE answer IS NOT NULL";
