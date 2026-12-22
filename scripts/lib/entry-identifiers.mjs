@@ -6,21 +6,23 @@ import { registryIdentifier } from "../../packages/mcp/src/search-identifiers.js
 import { entryPackages } from "./entry-packages.mjs";
 
 const ADDRESS = /https?:\/\/[^\s"'`<>\\),;]+/g;
-// Pages about a server, places to download one, and stand-ins for the reader's own.
-const NOT_A_SERVER =
-  /^(?:(?:[\w-]+\.)*(?:github\.com|githubusercontent\.com|npmjs\.(?:com|org)|pypi\.org|astral\.sh|example\.(?:com|org|net))|docs\..*|localhost|127\..*|0\.0\.0\.0|10\..*|192\.168\..*)$/;
+// The reader's own machine or network, and stand-ins for it.
+const OWN_HOST =
+  /^(?:(?:[\w-]+\.)*example\.(?:com|org|net)|localhost|127\..*|0\.0\.0\.0|10\..*|192\.168\..*)$/;
+// Pages about a server, and places to download one.
+const PAGE =
+  /^(?:(?:[\w-]+\.)*(?:github\.com|githubusercontent\.com|npmjs\.(?:com|org)|pypi\.org|astral\.sh)|docs\..*)$/;
+// An example of these shows a server of somebody else.
+const FOR_OTHERS = /\b(?:gateway|proxy|proxies|aggregator|hub|manager)\b/;
 
-// One host for the servers of many projects: it names none of them.
-const MANY_PROJECTS =
-  /(?:^|\.)(?:smithery\.ai|composio\.dev|zapier\.com|pipedream\.net|glama\.ai|gitmcp\.io|mcp\.run)$/;
-
-function addresses(entry) {
-  const found = `${entry.configSnippet ?? ""}\n${entry.installCommand ?? ""}`;
-  return (found.match(ADDRESS) ?? [])
+const hostOf = (address) => address.split(/[/:]/)[0];
+const addressesIn = (text) =>
+  (String(text ?? "").match(ADDRESS) ?? [])
     .map(registryIdentifier)
-    .filter((address) => !/[{}$]/.test(address))
-    .filter((address) => !NOT_A_SERVER.test(address.split(/[/:]/)[0]));
-}
+    .filter(
+      (address) =>
+        !/[{}$]|\byour[-_]/.test(address) && !OWN_HOST.test(hostOf(address)),
+    );
 
 const words = (text) =>
   String(text ?? "")
@@ -28,24 +30,42 @@ const words = (text) =>
     .split(/[^a-z0-9]+/)
     .filter((word) => word && !/^(?:mcp|servers?)$/.test(word));
 
+/** The packages and addresses in an entry's setup. */
+function setupOf(entry) {
+  const install = { ...entry, configSnippet: "" };
+  const config = { ...entry, installCommand: "" };
+  const own = FOR_OTHERS.test([entry.slug, ...(entry.tags ?? [])].join(" "));
+  const named = words(entry.slug);
+  return [
+    ...[install, ...(own ? [] : [config])]
+      .flatMap(entryPackages)
+      .map((key) => key.replace(/^\w+:/, "").toLowerCase()),
+    ...addressesIn(entry.installCommand).filter(
+      (address) => !PAGE.test(hostOf(address)),
+    ),
+    ...(own ? [] : addressesIn(entry.configSnippet)).filter(
+      (address) =>
+        !PAGE.test(hostOf(address)) || /\/(?:mcp|sse)$/.test(address),
+    ),
+    // The page can name the address of a server that the config starts locally.
+    ...addressesIn(entry.body).filter(
+      (address) =>
+        /\/(?:mcp|sse)$/.test(address) &&
+        words(hostOf(address)).some((word) => named.includes(word)),
+    ),
+  ];
+}
+
 /**
  * Gives each MCP entry its `identifiers`. A config can show the server of
  * somebody else as an example, so when several entries name one identifier, it
- * goes to those that share a word with it. An address also brings its host, so
- * that a second address there, such as an older /sse, finds the entry too.
+ * goes to those that share a word with it.
  */
 export function addIdentifiers(entries) {
   const claims = new Map();
   for (const entry of entries) {
     if (entry.category !== "mcp") continue;
-    const packages = entryPackages(entry).map((key) =>
-      key.replace(/^\w+:/, "").toLowerCase(),
-    );
-    const found = addresses(entry);
-    const hosts = found
-      .map((address) => address.split("/")[0])
-      .filter((host) => !MANY_PROJECTS.test(host));
-    for (const identifier of new Set([...packages, ...found, ...hosts]))
+    for (const identifier of new Set(setupOf(entry)))
       if (!/^your[-_]/.test(identifier))
         claims.set(identifier, [...(claims.get(identifier) ?? []), entry]);
   }

@@ -9,4 +9,4 @@ export function namesEntry(
     documentationUrl?: string | null;
     docsUrl?: string | null;
   },
-): boolean;
+): 0 | 1 | 2;

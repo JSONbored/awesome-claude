@@ -4,7 +4,7 @@
  * Keeps registry.js free of direct search-ranking imports while preserving
  * the same function names for in-module use.
  */
-import { isIdentifierQuery } from "./search-identifiers.js";
+import { isIdentifierQuery, queryIdentifiers } from "./search-identifiers.js";
 import {
   matchesRegistryPlatform,
   matchesRegistryQuery,
@@ -49,13 +49,21 @@ const genericTerms = new Set(
 export function filterEntriesByQuery(entries, query) {
   const matched = entries.filter((entry) => entryMatchesQuery(entry, query));
   // An address or a package that is not listed has no close match: say so.
-  if (matched.length || isIdentifierQuery(query)) return matched;
-  const tokens = searchTokens(query).filter(
+  if (isIdentifierQuery(query)) return matched;
+  // With other words around a name, the query asks for more than its entry.
+  if (matched.length && !queryIdentifiers(query).length) return matched;
+  // What the names stand for is found already.
+  const words = String(query)
+    .split(/\s+/)
+    .filter((one) => !isIdentifierQuery(one));
+  const tokens = searchTokens(words.join(" ")).filter(
     (token) => !genericTerms.has(token),
   );
-  if (!tokens.length) return [];
+  const found = new Set(matched);
   // Reuse the normal alias and short-token boundaries for partial matches.
-  return entries.filter((entry) =>
-    tokens.some((token) => entryMatchesQuery(entry, token)),
+  return entries.filter(
+    (entry) =>
+      found.has(entry) ||
+      tokens.some((token) => entryMatchesQuery(entry, token)),
   );
 }

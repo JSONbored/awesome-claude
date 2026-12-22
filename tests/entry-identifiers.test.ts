@@ -41,7 +41,7 @@ describe("addIdentifiers", () => {
       ),
     ).toEqual([
       ["@playwright/mcp"],
-      ["mcp.linear.app/mcp", "mcp.linear.app"],
+      ["mcp.linear.app/mcp"],
       undefined,
       undefined,
     ]);
@@ -59,14 +59,40 @@ describe("addIdentifiers", () => {
             "open https://${HOST}/mcp",
           ].join("\n"),
         }),
-        // The host serves many projects, so only the whole address names one.
         mcp("b", {
-          configSnippet: config({
-            url: "https://server.smithery.ai/@b/tool/mcp",
-          }),
+          configSnippet: config({ command: "uvx", args: ["fastmcp", "run"] }),
+        }),
+        // This config shows a server of somebody else.
+        mcp("c-gateway", {
+          configSnippet: config({ url: "https://mcp.context7.com/mcp" }),
+          installCommand: "npx c-gateway",
         }),
       ),
-    ).toEqual([undefined, ["server.smithery.ai/@b/tool/mcp"]]);
+    ).toEqual([undefined, undefined, ["c-gateway"]]);
+  });
+
+  it("takes every place that names the server", () => {
+    expect(
+      identify(
+        mcp("azure", {
+          installCommand: "claude mcp add azure -- npx -y @azure/mcp@latest",
+          configSnippet: config({ command: "uvx", args: ["azure-mcp"] }),
+        }),
+        // Some servers answer at the address of the documentation.
+        mcp("livekit", {
+          configSnippet: config({ url: "https://docs.livekit.io/mcp" }),
+        }),
+        // The config starts it here, and the page names its address.
+        mcp("context7", {
+          configSnippet: config({ command: "npx", args: ["context7-mcp"] }),
+          body: "Or use https://mcp.context7.com/mcp, not https://mcp.a.dev/mcp.",
+        }),
+      ),
+    ).toEqual([
+      ["@azure/mcp", "azure-mcp"],
+      ["docs.livekit.io/mcp"],
+      ["context7-mcp", "mcp.context7.com/mcp"],
+    ]);
   });
 
   it("gives an example that several entries show to the one it belongs to", () => {
@@ -83,7 +109,8 @@ describe("addIdentifiers", () => {
 describe("filterEntriesByQuery", () => {
   const entries = [
     mcp("other", { description: "Runs at https://other.example/mcp." }),
-    mcp("linear", { identifiers: ["mcp.linear.app"] }),
+    mcp("linear", { identifiers: ["mcp.linear.app/mcp"] }),
+    mcp("browserbase"),
   ];
   const slugs = (query: string) =>
     filterEntriesByQuery(entries, query).map((entry) => entry.slug);
@@ -92,7 +119,10 @@ describe("filterEntriesByQuery", () => {
     expect(slugs("https://mcp.linear.app/mcp")).toEqual(["linear"]);
     expect(slugs("https://mcp.unknown.dev/mcp")).toEqual([]);
     expect(slugs("@unknown/mcp")).toEqual([]);
-    // Words still fall back to a partial match.
+    // Words still fall back to a partial match, also next to a name.
     expect(slugs("linear unicorns")).toEqual(["linear"]);
+    expect(
+      slugs("compare https://mcp.linear.app/mcp with browserbase"),
+    ).toEqual(["linear", "browserbase"]);
   });
 });

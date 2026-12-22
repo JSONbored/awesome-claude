@@ -18,6 +18,10 @@ describe("registryIdentifier", () => {
       ["mcp-server-git==1.0", "mcp-server-git"],
       ["ghcr.io/a/b:v1", "ghcr.io/a/b"],
       ["https://github.com/a/b.git", "github.com/a/b"],
+      ["https://github.com/a/b/tree/main/src/c", "github.com/a/b/src/c"],
+      ["https://github.com/a/b/blob/v2/c/README.md", "github.com/a/b/c"],
+      ["https://www.npmjs.com/package/@a/b", "@a/b"],
+      ["https://pypi.org/project/a-b/", "a-b"],
       [undefined, ""],
     ])
       expect(registryIdentifier(value), value).toBe(identifier);
@@ -37,30 +41,78 @@ describe("queryIdentifiers", () => {
       ["code-review agent", []],
     ] as [string, string[]][])
       expect(queryIdentifiers(query), query).toEqual(identifiers);
+    expect(queryIdentifiers("https://a.dev/mcp ".repeat(50))).toHaveLength(5);
   });
 
-  it("tells an address or a scoped package from words", () => {
+  it("tells one address, package or command from words", () => {
     for (const query of [
       "https://mcp.linear.app/mcp",
       "mcp.linear.app",
       "@playwright/mcp@latest",
+      "npx -y firecrawl-mcp",
     ])
       expect(isIdentifierQuery(query), query).toBe(true);
-    for (const query of ["ci/cd", "playwright", "postgres database", ""])
+    for (const query of [
+      "ci/cd",
+      "playwright",
+      "docker mcp",
+      "postgres database",
+      "",
+    ])
       expect(isIdentifierQuery(query), query).toBe(false);
   });
 });
 
 describe("namesEntry", () => {
-  it("knows an entry by its repository too", () => {
-    const entry = { repoUrl: "https://github.com/microsoft/playwright-mcp" };
-    const named = (query: string) => namesEntry(queryIdentifiers(query), entry);
-    expect(named("https://github.com/microsoft/playwright-mcp/issues")).toBe(
-      true,
+  const fit = (query: string, entry: Parameters<typeof namesEntry>[1]) =>
+    namesEntry(queryIdentifiers(query), entry);
+
+  it("knows a server by its address, and other addresses of it", () => {
+    const linear = {
+      identifiers: ["mcp.linear.app/mcp"],
+      documentationUrl: "https://linear.app/docs/mcp",
+    };
+    expect(fit("https://mcp.linear.app/mcp", linear)).toBe(2);
+    expect(fit("https://linear.app/docs/mcp", linear)).toBe(2);
+    for (const query of ["mcp.linear.app", "https://mcp.linear.app/sse"])
+      expect(fit(query, linear), query).toBe(1);
+    for (const query of [
+      "https://mcp.linear.app/pricing",
+      "https://linear.app/docs/other",
+      "https://linear.app",
+      "https://mcp.other.app/mcp",
+    ])
+      expect(fit(query, linear), query).toBe(0);
+    // The host serves many projects, so only the whole address names one.
+    const shared = { identifiers: ["server.smithery.ai/@a/b/mcp"] };
+    expect(fit("https://server.smithery.ai/@a/b/mcp", shared)).toBe(2);
+    expect(fit("https://server.smithery.ai/mcp", shared)).toBe(0);
+  });
+
+  it("knows a server by its repository, and by its folder in one", () => {
+    const own = { repoUrl: "https://github.com/microsoft/playwright-mcp" };
+    expect(fit("https://github.com/microsoft/playwright-mcp", own)).toBe(2);
+    expect(fit("ghcr.io/microsoft/playwright-mcp:v1", own)).toBe(2);
+    expect(fit("https://github.com/microsoft/playwright-mcp/issues", own)).toBe(
+      1,
     );
-    expect(named("ghcr.io/microsoft/playwright-mcp:v1")).toBe(true);
-    expect(named("https://github.com/microsoft/other")).toBe(false);
-    expect(named("github.com")).toBe(false);
+    expect(fit("https://github.com/microsoft/other", own)).toBe(0);
+    expect(fit("https://github.com/microsoft", own)).toBe(0);
+    expect(fit("github.com", own)).toBe(0);
+
+    const servers = "https://github.com/modelcontextprotocol/servers";
+    const fetch = { repoUrl: `${servers}/tree/main/src/fetch` };
+    expect(fit(`${servers}/blob/main/src/fetch/README.md`, fetch)).toBe(2);
+    expect(fit(servers, fetch)).toBe(1);
+    expect(fit(`${servers}/tree/main/src/memory`, fetch)).toBe(0);
+  });
+
+  it("knows a package by its page", () => {
+    const memory = {
+      documentationUrl:
+        "https://www.npmjs.com/package/@modelcontextprotocol/server-memory",
+    };
+    expect(fit("npx @modelcontextprotocol/server-memory", memory)).toBe(2);
   });
 });
 
@@ -77,14 +129,18 @@ describe("the search of the website", () => {
       ...fields,
     }) as unknown as Entry;
   const { search } = catalogSearch([
-    entry("notes", { description: "Works with mcp linear app and git." }),
-    entry("linear", { identifiers: ["mcp.linear.app/mcp", "mcp.linear.app"] }),
+    // All the words of the address, in the title.
+    entry("mcp-linear-app-mcp", { title: "https mcp.linear.app/mcp" }),
+    entry("linear", { identifiers: ["mcp.linear.app/mcp"] }),
     entry("git", { identifiers: ["mcp-server-git"] }),
   ]);
   const found = (q: string) => search({ q }).map(({ slug }) => slug);
 
   it("puts the server that a package or an address names first", () => {
-    expect(found("https://mcp.linear.app/mcp")[0]).toBe("linear");
+    expect(found("https://mcp.linear.app/mcp")).toEqual([
+      "linear",
+      "mcp-linear-app-mcp",
+    ]);
     expect(found("uvx mcp-server-git")).toEqual(["git"]);
     expect(found("https://mcp.unknown.dev/mcp")).toEqual([]);
   });

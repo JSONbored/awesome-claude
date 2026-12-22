@@ -129,6 +129,7 @@ const QUERY_INTENT_PROFILES = [
 
 const SEARCH_REASON_PRIORITY = [
   "exact package or address",
+  "same repository or server",
   "query intent",
   "title phrase",
   "slug phrase",
@@ -596,9 +597,12 @@ function scoreRegistrySearchEntrySignals(entry, query) {
   let score = 0;
   const reasons = new Set();
 
-  if (namesEntry(identifiers, entry)) {
-    score += 400;
-    reasons.add("exact package or address");
+  const named = namesEntry(identifiers, entry);
+  if (named) {
+    score += 200 * named;
+    reasons.add(
+      named === 2 ? "exact package or address" : "same repository or server",
+    );
   }
   if (signals.title.includes(normalizedQuery)) {
     score += 90;

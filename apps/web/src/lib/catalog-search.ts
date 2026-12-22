@@ -152,7 +152,7 @@ function candidateMatchesText(candidate: string, profile: EntrySearchProfile) {
 function matchesEntryQueryProfile(entry: Entry, queryProfile: QuerySearchProfile) {
   const { normalizedQuery, tokens, selected, identifiers } = queryProfile;
   if (selected.length && !selected.every((item) => accessFacets(entry).has(item))) return false;
-  if (!tokens.length || namesEntry(identifiers, entry)) return true;
+  if (!tokens.length || namesEntry(identifiers, entry) > 0) return true;
   const profile = entrySearchProfile(entry);
   if (
     normalizedQuery.length > 2
@@ -205,7 +205,7 @@ function bestCandidateTokenScore(candidate: string, profile: EntrySearchProfile)
 function queryRelevanceScore(entry: Entry, queryProfile: QuerySearchProfile) {
   const profile = entrySearchProfile(entry);
   const { normalizedQuery, tokens, identifiers } = queryProfile;
-  let score = namesEntry(identifiers, entry) ? 400 : 0;
+  let score = 200 * namesEntry(identifiers, entry);
 
   // A requested resource type should outrank an incidental mention in another category.
   // Keep the other categories available, particularly for sparse queries.

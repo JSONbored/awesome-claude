@@ -17,6 +17,7 @@ const NOT_THE_SERVER = new Set([
   "npm:skills",
   "npm:storybook",
   "npm:supergateway",
+  "pypi:fastmcp",
   "pypi:mcp-proxy",
   "pypi:pip",
   "pypi:uv",
