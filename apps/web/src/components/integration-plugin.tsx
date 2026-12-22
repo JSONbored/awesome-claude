@@ -43,15 +43,18 @@ const PROMPTS = [
 ];
 
 const PARTS = [
-  { count: 1, name: "connector", note: "only reads" },
-  { count: 4, name: "skills", note: "plain text" },
+  { count: 1, name: "connector", note: "only reads, no account" },
+  { count: 4, name: "skills", note: "text, one script" },
   { count: 0, name: "hooks", note: "nothing automatic" },
 ];
 
 const SKILLS = [
   { name: "find-tools", does: "finds and compares entries" },
   { name: "install-tool", does: "shows a plan, waits for your yes, sets it up" },
-  { name: "check-setup", does: "reads settings files and never prints a key" },
+  {
+    name: "check-setup",
+    does: "runs a script that reads the settings of Claude Code, the Claude app, Codex, Cursor, VS Code, Gemini CLI and others, and never prints a key",
+  },
   { name: "submit-entry", does: "prepares a listing of your own" },
 ];
 
