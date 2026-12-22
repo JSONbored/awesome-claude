@@ -3,7 +3,7 @@
 // the answer with its id. The server is somebody else's program, so nothing
 // it says is taken over except for names and numbers of a fixed form.
 
-const TOOL_NAME = /^[\w.\-/:]{1,64}$/;
+const TOOL_NAME = /^(?!.*\/\/)[\w.\-/:]{1,64}$/;
 const VERSION = /^v?\d[\w.+-]{0,30}$/;
 const MAX_TOOLS = 1000;
 const MAX_PAGES = 20;

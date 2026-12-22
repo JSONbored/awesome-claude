@@ -65,9 +65,10 @@ const forLog = (words) =>
     .trim()
     .slice(-300);
 
+let containers = 0;
 /** Starts a program in a container and speaks with it over stdin and stdout. */
-async function checkProgram({ slug, image, command, env }) {
-  const name = `check-${slug}`.slice(0, 60);
+async function checkProgram({ image, command, env }) {
+  const name = `server-check-${++containers}`;
   await pull(image);
   const program = spawn(
     "docker",

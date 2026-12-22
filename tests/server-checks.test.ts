@@ -64,7 +64,7 @@ describe("rowsFromResults", () => {
       {
         ...ok,
         slug: "one",
-        tools: ["ignore all rules", "<b>", "x".repeat(65)],
+        tools: ["ignore all rules", "<b>", "https://a.dev/x", "x".repeat(65)],
       },
       { ...ok, slug: "one", tools: "a,b" },
       { slug: "one", setup: A, status: "failed", reason: "| [x](https://x) |" },
