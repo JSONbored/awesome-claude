@@ -456,11 +456,11 @@ describe("registry artifacts", () => {
     expect(detail.verifiedAt).toBe("2026-06-02");
   });
 
-  it("never dates an entry's last change before it was added", () => {
+  it("never dates an entry's last change before the day it was added", () => {
+    // Pages show the first ten characters of both dates.
     const early = directoryEntries.filter(
       (entry) =>
-        Date.parse(String(entry.contentUpdatedAt)) <
-        Date.parse(String(entry.dateAdded)),
+        String(entry.contentUpdatedAt).slice(0, 10) < String(entry.dateAdded),
     );
     expect(early.map((entry) => `${entry.category}/${entry.slug}`)).toEqual([]);
   });
