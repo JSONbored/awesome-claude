@@ -65,7 +65,6 @@ const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
 // A command that names one of them installs for all. Claude Code reads its own
 // folder only.
 const SHARED_FOLDER_AGENTS = [
-  "antigravity",
   "codex",
   "cursor",
   "gemini-cli",
@@ -80,7 +79,8 @@ const SHARED_FOLDER_AGENTS = [
 const SKILLS_CLI_AGENTS = {
   "claude-code": ["claude-code"],
   continue: ["continue"],
-  antigravity: SHARED_FOLDER_AGENTS,
+  // It shares the project folder but has a folder of its own for `-g`.
+  antigravity: ["antigravity", "universal"],
   cli: SHARED_FOLDER_AGENTS,
   codex: SHARED_FOLDER_AGENTS,
   cursor: SHARED_FOLDER_AGENTS,
@@ -96,7 +96,9 @@ function skillsCliInstalls(command, platform) {
   if (!agents || !SKILLS_CLI.test(command)) return false;
   // A command that names its agents installs into those alone. Otherwise the
   // CLI asks, or uses the agent that runs it.
-  const [options] = command.split(/[&|;#\n]/, 1);
+  const [options] = command
+    .replace(/\\\r?\n/g, " ")
+    .split(/\n|;\s|\s[&|;#]/, 1);
   const named = [
     ...options.matchAll(/\s(?:-a|--agent)((?:[\s=]+[^\s=-]\S*)+)/g),
   ].flatMap((match) => match[1].match(/[\w*-]+/g));

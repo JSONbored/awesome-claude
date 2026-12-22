@@ -220,6 +220,7 @@ describe("client-specific setup", () => {
       "--agent=claude-code",
       "--agent claude-code && codex login",
       "--agent claude-code # or codex",
+      "\\\n  --agent claude-code",
     ]) {
       expect(offeredTo(options)).toEqual(["claude"]);
     }
