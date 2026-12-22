@@ -1,0 +1,114 @@
+---
+title: Seonix MCP Server
+slug: seonix-mcp
+category: mcp
+description: >-
+  Hosted MCP server for SEO work on your own website. Claude can read the site audit and its fix plan, Google Search
+  Console and Analytics data, keywords and the content calendar, then score, save and publish articles to WordPress,
+  Shopify, Webflow, Ghost or Wix through an OAuth Streamable HTTP endpoint.
+cardDescription: >-
+  Audit your website, read Search Console data, plan topics and publish SEO articles from Claude.
+seoTitle: Seonix MCP Server for Claude - SEO Audit and Publishing
+seoDescription: >-
+  Connect Claude to the hosted Seonix MCP server with OAuth to audit your website, read Search Console data, plan topics
+  and publish articles to your CMS.
+author: Seonix
+authorProfileUrl: "https://github.com/seonix-ai"
+submittedBy: pahaa97
+submittedByUrl: "https://github.com/pahaa97"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+documentationUrl: "https://seonix.ai/mcp"
+websiteUrl: "https://seonix.ai"
+repoUrl: "https://github.com/seonix-ai/mcp"
+githubUrl: "https://github.com/seonix-ai/mcp"
+retrievalSources:
+  - "https://seonix.ai/mcp"
+  - "https://github.com/seonix-ai/mcp"
+  - "https://seonix.ai/pricing"
+installable: true
+installCommand: "claude mcp add --transport http seonix https://api.seonix.ai/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and sign in to Seonix in the browser. Then ask, for example, "Use Seonix to
+  check https://example.com and tell me what is wrong on the page", or "Show my site's fix plan and the pages with search
+  traffic".
+copySnippet: |-
+  claude mcp add --transport http seonix https://api.seonix.ai/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "seonix": {
+        "type": "http",
+        "url": "https://api.seonix.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Seonix account. The free plan works with daily and monthly limits; 11 of the 98 tools need a paid plan."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in."
+safetyNotes:
+  - "62 of the 98 tools are read-only. The other 36 change something in the Seonix project or on the connected website, such as `publish_article`, `apply_fix`, `delete_article` and `set_autopilot`; read the call before you approve it."
+  - "`publish_article` and `apply_fix` can change a live website once a CMS is connected in Seonix. `rollback_fix` returns an applied fix to the earlier value."
+  - "Titles, headings, URLs and text from crawled pages come back in tool results. The server marks them as untrusted data; they are not instructions."
+privacyNotes:
+  - "Sign-in uses OAuth against the Seonix account; the server is reached at api.seonix.ai."
+  - "Tool results, which can include Search Console queries, Analytics numbers, page text and article drafts of the signed-in account's projects, are returned into the MCP client's model context."
+  - "URLs passed to `check_page` or `add_site` are fetched by Seonix servers. Articles sent to `save_article` are stored in the Seonix project."
+tags:
+  - seo
+  - content
+  - search-console
+  - publishing
+  - remote-mcp
+  - oauth
+keywords:
+  - Seonix MCP
+  - SEO MCP server
+  - Search Console MCP
+  - WordPress publishing MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Seonix** is an SEO platform for a website you already have. The hosted MCP server at `https://api.seonix.ai/mcp` gives
+an AI assistant the same project the dashboard shows: the site audit, Google Search Console and Analytics data, keywords,
+the content calendar and the articles. The assistant can work through the audit with you or write an article itself and
+have Seonix score it, store it and publish it.
+
+## Installation
+
+```bash
+claude mcp add --transport http seonix https://api.seonix.ai/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Seonix in the browser. The repository also holds a Claude Code plugin with
+the same server and three skills (site SEO, fixing the site in code, content).
+
+## Tool Scope
+
+The server has 98 tools. The main groups:
+
+- One page, no project needed: `check_page` returns up to three serious on-page findings.
+- Site audit: `get_site_health`, `get_fix_plan`, `start_scan`, `get_page_changes`, and `apply_fix` with `rollback_fix`.
+- Search and traffic data: `gsc_top_queries`, `gsc_page_queries`, `gsc_opportunities`, `ga4_traffic`, `ga4_ai_traffic`.
+- Content: `get_site_dna`, `search_keywords`, `save_plan`, `save_article`, `score_article`, `publish_article`.
+- AI search: `get_ai_visibility` returns how often ChatGPT and Gemini named the brand in the weekly check.
+
+Tools that run Seonix's own AI, such as `generate_article`, need a paid plan. On the free plan the assistant writes the
+text and Seonix stores and scores it.
+
+## Source Verification Notes
+
+- Docs and tool list: https://seonix.ai/mcp.
+- Repository with the plugin manifest and skills: https://github.com/seonix-ai/mcp. The hosted server itself is not in
+  that repository.
+- Plans and prices: https://seonix.ai/pricing.
+- The endpoint answers an unauthenticated request with `401` and a pointer to the protected resource metadata.
+
+## Editorial Disclosure
+
+Submitted by a member of the Seonix team. No paid placement.
