@@ -11,6 +11,7 @@ import {
   faqListItems,
   faqPlainText,
   faqSubject,
+  faqToolNames,
   troubleshootingPairs,
 } from "../apps/web/src/lib/entry-faq-lib";
 import { faqPageJsonLd } from "../apps/web/src/lib/faq-page-jsonld-lib";
@@ -256,6 +257,53 @@ describe("troubleshootingPairs", () => {
   });
 });
 
+describe("faqToolNames", () => {
+  it("reads the first column of a Tool table", () => {
+    const table =
+      "| Tool | Inputs |\n| --- | --- |\n| `list_calls` / `get_call` | `call_id` |\n| **`make_call`** | - |\n| Not code | `other` |";
+    expect(faqToolNames(body(["Tools (40+)", table]))).toEqual([
+      "list_calls",
+      "get_call",
+      "make_call",
+    ]);
+    expect(faqToolNames(body(["Tool Scope", table]))).toHaveLength(3);
+    expect(
+      faqToolNames(
+        body(["Tools", "| Category | Tools |\n| --- | --- |\n| `docs` | 3 |"]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("reads subsections named after a tool, not the parameters they list", () => {
+    expect(
+      faqToolNames(
+        body([
+          "Tools",
+          "### `qdrant-find`\n\n- `query`: search text\n\n| Tool argument | Type |\n| --- | --- |\n| `limit` | number |\n\n### `qdrant-store`\n\n- `metadata`: optional",
+        ]),
+      ),
+    ).toEqual(["qdrant-find", "qdrant-store"]);
+  });
+
+  it("reads lists that open with the name, also in grouped subsections", () => {
+    expect(
+      faqToolNames(
+        body([
+          "Available Tools",
+          "- `get_status`: read `project` state\n- Ask first\n\n```\n- `in_code`\n```\n\n### Admin\n\n1. `add_user`, `drop_user` and `list_users`\n2. `claude mcp list`",
+        ]),
+      ),
+    ).toEqual(["get_status", "add_user", "drop_user", "list_users"]);
+  });
+
+  it("ignores filter tags, modes and bodies without a tool section", () => {
+    for (const title of ["Tool Scope", "Tool Modes", "Tools fail to load"]) {
+      expect(faqToolNames(body([title, "- `alerting`\n- `full`"]))).toEqual([]);
+    }
+    expect(faqToolNames("")).toEqual([]);
+  });
+});
+
 describe("buildEntryFaq", () => {
   const command =
     "claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem";
@@ -307,6 +355,28 @@ describe("buildEntryFaq", () => {
         a: "Add the directory to the server arguments, then restart the client.",
       },
     ]);
+  });
+
+  it("names the tools an MCP entry lists, as many as fit the answer", () => {
+    const question = "What tools does Filesystem MCP Server provide?";
+    const toolsAnswer = (count: number, over: Partial<EntryFaqSource> = {}) => {
+      const list = Array.from({ length: count }, (_, i) => `- \`tool_${i}\``);
+      const pairs = buildEntryFaq({
+        ...mcp,
+        body: `${mcp.body}\n\n${body(["Tools", list.join("\n")])}`,
+        ...over,
+      });
+      return pairs.map((pair) => pair.q).indexOf(question) === 2
+        ? pairs[2].a
+        : undefined;
+    };
+    expect(toolsAnswer(2)).toBe("Tools include: tool_0, tool_1.");
+    const long = toolsAnswer(99) ?? "";
+    expect(long.length).toBeGreaterThan(300);
+    expect(long.length).toBeLessThanOrEqual(320);
+    expect(long).toMatch(/, tool_\d+\.$/);
+    expect(toolsAnswer(0)).toBeUndefined();
+    expect(toolsAnswer(2, { category: "skills" })).toBeUndefined();
   });
 
   it("feeds faqPageJsonLd exactly the text the page renders", () => {
@@ -562,7 +632,7 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     // The share of entries with a section that get its answer, so a parser
     // regression on any common section shape fails here.
     const FIXED =
-      /^(?:What (?:is|does|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
+      /^(?:What (?:is|does|tools|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
     const coverage = (heading: string, answers: (q: string) => boolean) => {
       const headed = faqs.filter(({ pageEntry }) =>
         new RegExp(`^##\\s+${heading}\\s*$`, "im").test(pageEntry.body ?? ""),
@@ -600,6 +670,27 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
       expect(run?.command, pageEntry.slug).toBe(
         pageEntry.commandSyntax?.trim(),
       );
+    }
+  });
+
+  it("names tools for each MCP entry with a Tool table, all shown in code on the page", () => {
+    const answers = faqs.flatMap(({ pageEntry, pairs }) => {
+      const answer = pairs.find((pair) => pair.q.startsWith("What tools"))?.a;
+      return answer ? [{ pageEntry, answer }] : [];
+    });
+    const tabled = pageEntries.filter(
+      (pageEntry) =>
+        pageEntry.category === "mcp" &&
+        /^\| Tool\s*\|/m.test(bodySection(pageEntry.body ?? "", "Tools")),
+    );
+    expect(tabled.length).toBeGreaterThan(10);
+    const answered = new Set(answers.map(({ pageEntry }) => pageEntry));
+    expect(tabled.filter((pageEntry) => !answered.has(pageEntry))).toEqual([]);
+    for (const { pageEntry, answer } of answers) {
+      const names = answer.replace(/^Tools include: |\.$/g, "").split(", ");
+      for (const name of names) {
+        expect(pageEntry.body, pageEntry.slug).toContain(`\`${name}\``);
+      }
     }
   });
 
