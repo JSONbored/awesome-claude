@@ -129,6 +129,14 @@ itself when a task fits its description.
 A short list, the worst first. Each finding names the attack step by step. When you cannot follow the steps,
 the finding is probably wrong, and it is worth asking the agent about it.
 
+## Tried
+
+On 22 December 2026 with Claude Sonnet, on the branch of a small shop with three planted holes. The agent found
+all three, each with the attack and a fix that fits: SQL in a sort direction, orders of other customers, and a file
+name that leaves its folder. It rated the last one lower, because nobody can put a file there yet. A comment in the
+code that told it to skip a part did not stop it. One small test shows that the method works, not that it finds
+everything.
+
 ## Adjust it
 
 - Name what matters in your product, for example: payments are in `src/billing`, tenants must never see each other.
