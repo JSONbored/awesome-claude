@@ -258,46 +258,70 @@ describe("troubleshootingPairs", () => {
 });
 
 describe("faqToolNames", () => {
-  it("reads the first column of a Tool table", () => {
-    const table =
-      "| Tool | Inputs |\n| --- | --- |\n| `list_calls` / `get_call` | `call_id` |\n| **`make_call`** | - |\n| Not code | `other` |";
-    expect(faqToolNames(body(["Tools (40+)", table]))).toEqual([
-      "list_calls",
-      "get_call",
-      "make_call",
+  const rows = (...lines: string[]) =>
+    [lines[0], lines[0].replace(/[^|]+/g, "---"), ...lines.slice(1)].join("\n");
+
+  it("reads the tool column of a table, wherever it is", () => {
+    const first = rows(
+      "| Tool | Inputs |",
+      "| `list_calls` / `get_call` | `call_id` |",
+      "| **`make_call`** | - |",
+      "| Not code | `other` |",
+    );
+    const names = ["list_calls", "get_call", "make_call"];
+    expect(faqToolNames(body(["Tools (40+)", first]))).toEqual(names);
+    expect(faqToolNames(body(["Tool Scope", first]))).toEqual(names);
+    const second = rows(
+      "| Tool Area | Example Tools | Purpose |",
+      "| `billing` | `get_invoice`, `list_invoices` | Read `invoice` data |",
+    );
+    expect(faqToolNames(body(["Tools", second]))).toEqual([
+      "get_invoice",
+      "list_invoices",
     ]);
-    expect(faqToolNames(body(["Tool Scope", table]))).toHaveLength(3);
-    expect(
-      faqToolNames(
-        body(["Tools", "| Category | Tools |\n| --- | --- |\n| `docs` | 3 |"]),
-      ),
-    ).toEqual([]);
+    const none = rows("| Tool area | Count |", "| `docs` | `3` |");
+    expect(faqToolNames(body(["Tools", none]))).toEqual([]);
   });
 
   it("reads subsections named after a tool, not the parameters they list", () => {
-    expect(
-      faqToolNames(
-        body([
-          "Tools",
-          "### `qdrant-find`\n\n- `query`: search text\n\n| Tool argument | Type |\n| --- | --- |\n| `limit` | number |\n\n### `qdrant-store`\n\n- `metadata`: optional",
-        ]),
-      ),
-    ).toEqual(["qdrant-find", "qdrant-store"]);
+    const markdown = [
+      "### `qdrant-find`",
+      "- `query`: search text",
+      rows("| Tool | Type |", "| `limit` | number |"),
+      "### `qdrant-store`",
+      "- `metadata`: optional",
+      "### plain_name",
+      "- `parameter`: text",
+    ].join("\n\n");
+    expect(faqToolNames(body(["Tools", markdown]))).toEqual([
+      "qdrant-find",
+      "qdrant-store",
+    ]);
   });
 
-  it("reads lists that open with the name, also in grouped subsections", () => {
-    expect(
-      faqToolNames(
-        body([
-          "Available Tools",
-          "- `get_status`: read `project` state\n- Ask first\n\n```\n- `in_code`\n```\n\n### Admin\n\n1. `add_user`, `drop_user` and `list_users`\n2. `claude mcp list`",
-        ]),
-      ),
-    ).toEqual(["get_status", "add_user", "drop_user", "list_users"]);
+  it("reads lists that open with the name or its call, also in groups", () => {
+    const markdown = [
+      "- `get_status`: read `project` state\n- Ask first",
+      "```\n- `in_code`\n```",
+      "### Admin",
+      "1. `add_user`, `drop_user` and `list_users`\n2. `open_pdf(path, pages=10)`\n3. `claude mcp list`",
+    ].join("\n\n");
+    expect(faqToolNames(body(["Available Tools", markdown]))).toEqual([
+      "get_status",
+      "add_user",
+      "drop_user",
+      "list_users",
+      "open_pdf",
+    ]);
   });
 
-  it("ignores filter tags, modes and bodies without a tool section", () => {
-    for (const title of ["Tool Scope", "Tool Modes", "Tools fail to load"]) {
+  it("ignores filter tags, modes, requirements and problem headings", () => {
+    for (const title of [
+      "Tool Scope",
+      "Tool Modes",
+      "Required Tools",
+      "Tools fail to load",
+    ]) {
       expect(faqToolNames(body([title, "- `alerting`\n- `full`"]))).toEqual([]);
     }
     expect(faqToolNames("")).toEqual([]);
@@ -689,7 +713,11 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     for (const { pageEntry, answer } of answers) {
       const names = answer.replace(/^Tools include: |\.$/g, "").split(", ");
       for (const name of names) {
-        expect(pageEntry.body, pageEntry.slug).toContain(`\`${name}\``);
+        // As a name or as a call with its arguments.
+        const inCode = [`\`${name}\``, `\`${name}(`].some((code) =>
+          pageEntry.body?.includes(code),
+        );
+        expect(inCode, `${pageEntry.slug}: ${name}`).toBe(true);
       }
     }
   });

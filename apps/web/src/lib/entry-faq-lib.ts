@@ -164,44 +164,53 @@ function listAnswer(lead: string, items: readonly string[]): string | undefined 
   return picked.length ? clipAnswer(`${lead} ${picked.join("; ")}.`) : undefined;
 }
 
-// "Tools", "MCP Tools", "Tools (40+)". Not "Tool Modes" or "Tool Profiles",
-// which name settings.
-const TOOLS_TITLE = /^(?:[\w-]+ ){0,2}tools?(?: \([^)]*\))?$/i;
+// "Tools", "Available Tools", "Tools (40+)". An unknown qualifier can name
+// something else ("Required Tools", "Tool Modes"), so it gives no answer.
+const TOOLS_TITLE =
+  /^(?:(?:mcp|available|key|core|docs|bridge|public|read-only) )*tools?(?: \([^)]*\))?$/i;
 const TOOL_SCOPE_TITLE = /^tool (?:scope|surface)$/i;
-const TOOL_NAME = /^[A-Za-z][\w.-]*$/;
+const TOOL_COLUMN = /\btools?(?: family)?$/i;
+// A tool's name, or its call: `open_pdf(path)`.
+const TOOL_NAME = /^([A-Za-z][\w.-]*)(?:\(.*\))?$/;
 // The code spans an item or a cell opens with: `a`, or `a` / `b`.
 const LEADING_CODE = /^(?:\*\*)?((?:`[^`]+`(?:\s*(?:[,/&]|and)\s*)?)+)/;
 
 /**
- * Tool names an MCP entry lists, in the shapes the content uses: a table whose
- * first column is "Tool", a "### `name`" subsection per tool, or a list whose
- * items open with the name. A list under "Tool Scope" can name filter tags
- * instead, and one under a tool's own subsection names its parameters, so
+ * Tool names an MCP entry lists, in the shapes the content uses: a table column
+ * headed "Tool" or "... Tools", a "### `name`" subsection per tool, or a list
+ * whose items open with the name. A list under "Tool Scope" can name filter
+ * tags instead, and one under a tool's own subsection names its parameters, so
  * neither counts.
  */
 export function faqToolNames(body: string): string[] {
   const listed = bodySection(body, TOOLS_TITLE);
   const names = new Set<string>();
-  const add = (text: string) => {
-    for (const [, name] of text.matchAll(/`([^`]+)`/g)) if (TOOL_NAME.test(name)) names.add(name);
+  const add = (text: string | undefined) => {
+    for (const [, code] of (text ?? "").matchAll(/`([^`]+)`/g)) {
+      const name = TOOL_NAME.exec(code)?.[1];
+      if (name) names.add(name);
+    }
   };
   let fenced = false;
   let ownSection = false;
-  let table: "tools" | "other" | undefined;
+  let column: number | undefined;
   for (const line of (listed || bodySection(body, TOOL_SCOPE_TITLE)).split("\n")) {
     if (line.trim().startsWith("```")) fenced = !fenced;
     if (fenced) continue;
     const subheading = /^ {0,3}#{3,6}\s+(.+?)(?:\s+#+)?\s*$/.exec(line)?.[1];
     if (subheading) {
-      ownSection = /^`[^`]+`$/.test(subheading);
-      if (ownSection) add(subheading);
+      // "### `get_user`" documents one tool, "### Accounts" groups several.
+      ownSection = /^[`a-z]/.test(subheading);
+      if (/^`[^`]+`$/.test(subheading)) add(subheading);
     }
-    const cell = /^\s*\|([^|]*)\|/.exec(line)?.[1].trim();
-    if (cell === undefined) table = undefined;
-    else if (!table) table = /^tools?\b/i.test(cell) ? "tools" : "other";
-    else if (table === "tools" && !ownSection) add(LEADING_CODE.exec(cell)?.[1] ?? "");
-    const item = listed && !ownSection ? LIST_ITEM.exec(line)?.[1] : undefined;
-    if (item) add(LEADING_CODE.exec(item)?.[1] ?? "");
+    if (/^\s*\|/.test(line)) {
+      const cells = line.split("|").slice(1);
+      if (column === undefined) column = cells.findIndex((cell) => TOOL_COLUMN.test(cell.trim()));
+      else if (!ownSection) add(LEADING_CODE.exec((cells[column] ?? "").trim())?.[1]);
+      continue;
+    }
+    column = undefined;
+    if (listed && !ownSection) add(LEADING_CODE.exec(LIST_ITEM.exec(line)?.[1] ?? "")?.[1]);
   }
   return [...names];
 }
