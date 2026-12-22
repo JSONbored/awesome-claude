@@ -117,6 +117,7 @@ Current migrations include:
 - `0022_listing_inbox.sql`
 - `0023_source_repo_license.sql` for the license GitHub reports for each cached source repository
 - `0024_source_repo_activity.sql` for each cached source repository's last push, and whether its owner has archived it
+- `0025_server_checks.sql` for what each listed MCP server answered in the weekly check: its tools, or a request to sign in
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
