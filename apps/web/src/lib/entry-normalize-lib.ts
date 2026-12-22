@@ -75,6 +75,7 @@ export type RegistryEntry = Record<string, unknown> & {
   downloadUrl?: string;
   downloadSha256?: string | null;
   packageVerified?: boolean;
+  pluginName?: string;
   downloadTrust?: string | null;
   githubStars?: number | null;
   githubForks?: number | null;
@@ -523,6 +524,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     downloadUrl: entry.downloadUrl || undefined,
     downloadTrust: entry.downloadTrust ?? undefined,
     packageVerified: entry.packageVerified,
+    pluginName: entry.pluginName,
     commandSyntax: typeof entry.commandSyntax === "string" ? entry.commandSyntax : undefined,
     argumentHint: entry.argumentHint,
     allowedTools: stringList(entry.allowedTools),

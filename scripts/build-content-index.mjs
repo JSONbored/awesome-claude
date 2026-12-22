@@ -30,6 +30,7 @@ import {
   entryPackageLicenses,
   packagesFromLicensesFile,
 } from "./lib/package-licenses.mjs";
+import { addPluginNames } from "./lib/plugin-marketplace.mjs";
 import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
 import {
   applyRepoStats,
@@ -304,6 +305,15 @@ async function main() {
   }
 
   publishSkillInstalls(skillPackages, entries);
+  addPluginNames(
+    entries,
+    JSON.parse(
+      fs.readFileSync(
+        path.join(repoRoot, ".claude-plugin/marketplace.json"),
+        "utf8",
+      ),
+    ),
+  );
 
   for (const entry of entries) {
     const licenses = entryPackageLicenses(entry, packageLicenses);
