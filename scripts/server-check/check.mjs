@@ -17,7 +17,7 @@ import { askForTools, reasonFor } from "./session.mjs";
 const run = promisify(execFile);
 
 const AT_ONCE = 3;
-const START_MS = 150_000;
+const START_MS = 240_000;
 const ANSWER_MS = 20_000;
 const PULL_MS = 300_000;
 const MAX_ANSWER = 5_000_000;
@@ -35,7 +35,6 @@ const LIMITS = [
   ["--cap-drop", "ALL"],
   ["--security-opt", "no-new-privileges"],
   ["--user", "1000:1000"],
-  ["--workdir", "/tmp"],
 ].flat();
 const SETTINGS = {
   HOME: "/tmp",
@@ -74,6 +73,10 @@ async function checkProgram({ slug, image, command, env }) {
     "docker",
     [
       ...["run", "--rm", "--interactive", "--name", name, ...LIMITS],
+      // An image of a server has a folder of its own to start from.
+      ...(/^(?:npx|uvx?|npm|pnpm|yarn)$/.test(command[0])
+        ? ["--workdir", "/tmp"]
+        : []),
       ...Object.entries({ ...SETTINGS, ...env }).flatMap(([key, value]) => [
         "--env",
         `${key}=${value}`,
@@ -133,7 +136,7 @@ async function checkProgram({ slug, image, command, env }) {
   try {
     return await askForTools(send);
   } catch (error) {
-    return { status: "failed", reason: error.message, words: forLog(last) };
+    return { status: "failed", reason: error.message, words: last };
   } finally {
     // It may have ended on its own.
     await run("docker", ["kill", name], { timeout: 20_000 }).catch(() => {});
@@ -262,13 +265,13 @@ async function work() {
       await pause(10_000);
       found = await check();
     }
-    const { words, ...result } = found;
+    const { words = "", ...result } = found;
     results.push({ slug: plan.slug, setup: plan.setup, ...result });
     console.log(
       `${plan.slug}: ${result.status}`,
       result.tools ? `${result.tools.length} tools` : (result.reason ?? ""),
       `${seconds(since)}s`,
-      words ?? "",
+      forLog(words),
     );
   }
 }

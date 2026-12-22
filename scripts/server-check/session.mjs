@@ -9,15 +9,23 @@ const MAX_TOOLS = 1000;
 const MAX_PAGES = 20;
 
 /** Why a server did not start, as far as its last words tell. */
-export function reasonFor(words) {
+export function reasonFor(output) {
   if (
-    /E404|No matching distribution|not found in the package registry|manifest unknown|pull access denied|does not exist or may require/i.test(
-      words,
+    /\bE404\b|No matching distribution|not found in the package registry|manifest unknown|pull access denied|does not exist or may require|versions of \S+ were yanked/.test(
+      output,
     )
   )
     return "no such package";
-  if (/ENOTFOUND|EAI_AGAIN|dns error|Temporary failure in name/i.test(words))
+  // Before that it prints what it installs, and what calls what.
+  const words = output.trim().slice(-600);
+  if (
+    /\b(?:ENOTFOUND|EAI_AGAIN|ECONNRESET)\b|Temporary failure in name/.test(
+      words,
+    )
+  )
     return "no network";
+  if (/(?:ModuleNotFound|Import|Attribute)Error|MODULE_NOT_FOUND/.test(words))
+    return "broken package";
   if (
     /api[_ -]?key|token|credential|unauthori[sz]ed|authenticat|password|secret|log ?in|environment variable/i.test(
       words,
@@ -40,7 +48,12 @@ export async function askForTools(send) {
     capabilities: {},
     clientInfo: { name: "heyclaude-server-check", version: "1.0.0" },
   });
-  if (!hello?.result) return { status: "failed", reason: "refused" };
+  if (!hello?.result)
+    return {
+      status: "failed",
+      reason: "refused",
+      words: String(hello?.error?.message ?? ""),
+    };
   await send("notifications/initialized");
   const tools = [];
   let size = 0;

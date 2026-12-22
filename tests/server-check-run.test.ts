@@ -36,7 +36,8 @@ describe("startPlan", () => {
           MODE: "read-only",
           LOG_LEVEL: "ERROR",
           EXTRA: "",
-          AWS_PROFILE: "YOUR_PROFILE",
+          AWS_PROFILE: "default",
+          HEADERS: "<json>",
           PROXY: "YOUR_PROXY (optional)",
         },
       }),
@@ -49,6 +50,7 @@ describe("startPlan", () => {
         AWS_REGION: "us-east-1",
         MODE: "read-only",
         LOG_LEVEL: "ERROR",
+        HEADERS: "{}",
       },
     });
     expect(
@@ -108,8 +110,8 @@ describe("startPlan", () => {
       "serve",
     ]);
     expect(
-      plan(acme, { installCommand: "uv tool install acme" })?.command,
-    ).toEqual(["uvx", "--from", "acme", "acme-mcp", "serve"]);
+      plan(acme, { installCommand: 'pip install "acme[mcp]==1.0"' })?.command,
+    ).toEqual(["uvx", "--from", "acme[mcp]==1.0", "acme-mcp", "serve"]);
     expect(plan(acme)).toBeUndefined();
   });
 
@@ -199,9 +201,9 @@ describe("askForTools", () => {
         }),
       ),
     ).toEqual({ status: "starts" });
-    expect(await askForTools(session({ initialize: [{ error: {} }] }))).toEqual(
-      { status: "failed", reason: "refused" },
-    );
+    expect(
+      await askForTools(session({ initialize: [{ error: { message: "x" } }] })),
+    ).toEqual({ status: "failed", reason: "refused", words: "x" });
   });
 
   it("takes a reason from the last words of a program", () => {
@@ -213,6 +215,8 @@ describe("askForTools", () => {
         "wants a real key",
       ],
       ["usage: acme [-h] --path PATH", "wants an argument"],
+      ["ModuleNotFoundError: No module named 'mcp.token'", "broken package"],
+      [`Downloaded tokenizers${"\n".repeat(700)}Killed`, "stopped"],
       ["Segmentation fault", "stopped"],
     ])
       expect(reasonFor(words), words).toBe(reason);

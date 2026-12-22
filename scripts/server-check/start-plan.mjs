@@ -16,7 +16,7 @@ const EXAMPLE_PATH = /^(?:\/|~|\.{1,2}\/|[A-Z]:\\)|\bpath[/_]|_(?:PATH|DIR)$/i;
 /** A value of the kind that a setting wants, which opens nothing anywhere. */
 function standIn(name) {
   const [kind] =
-    /(?:^|[_-])(?:ur[il]|host|endpoint|path|dir|directory|file|folder|home|root|port|region|level)$/i.exec(
+    /(?:^|[_-])(?:ur[il]|host|endpoint|path|dir|directory|file|folder|home|root|port|region|level|headers)$/i.exec(
       name,
     ) ?? [];
   switch (kind?.replace(/^[_-]/, "").toLowerCase()) {
@@ -33,6 +33,8 @@ function standIn(name) {
       return "us-east-1";
     case "level":
       return "ERROR";
+    case "headers":
+      return "{}";
     default:
       return "/tmp";
   }
@@ -55,7 +57,8 @@ const settings = (env) =>
         ([name, value]) =>
           value &&
           !/optional/i.test(value) &&
-          !(/_PROFILE$/.test(name) && isExample(value)),
+          // The name of a login on the reader's computer.
+          !/^AWS_.*PROFILES?$/.test(name),
       )
       .map(([name, value]) => [name, isExample(value) ? standIn(name) : value]),
   );
@@ -118,11 +121,17 @@ function programPlan(entry, { command, args, env }) {
   const [installed, another] = entryPackages(entry);
   if (!installed || another || !/^[\w.-]+$/.test(program)) return undefined;
   const name = installed.replace(/^\w+:/, "");
+  // As the command has it, name[extra]==1.0: a server can need the extra.
+  const spec =
+    String(entry.installCommand ?? "")
+      .split(/[\s"'`]+/)
+      .find((word) => word.replace(/[[=<>~!].*$/, "").toLowerCase() === name) ??
+    name;
   return installed.startsWith("npm:")
     ? program === "node"
       ? undefined
       : node(["-p", name, program, ...words])
-    : python(["--from", name, program, ...words]);
+    : python(["--from", spec, program, ...words]);
 }
 
 /** The web address behind `mcp-remote`, which only passes everything on. */

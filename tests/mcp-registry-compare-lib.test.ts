@@ -35,8 +35,8 @@ function makeEntry(overrides: Record<string, unknown> = {}) {
 }
 
 describe("registry-compare-lib COMPARE_ENTRIES_NOTES", () => {
-  it("exports four comparison notes", () => {
-    expect(COMPARE_ENTRIES_NOTES).toHaveLength(4);
+  it("exports five comparison notes", () => {
+    expect(COMPARE_ENTRIES_NOTES).toHaveLength(5);
     expect(COMPARE_ENTRIES_NOTES[0]).toContain("category fit");
   });
   it("COMPARE_ENTRIES_NOTES note 0 is non-empty", () => {
@@ -115,6 +115,24 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
     expect(row.key).toBe("mcp:browser-bridge");
     expect(row.trust).toBeDefined();
     expect(row.source).toBeDefined();
+    expect(row).not.toHaveProperty("serverCheck");
+  });
+  it("carries the tools that a server listed", () => {
+    const serverCheck = {
+      answer: "tools",
+      checkedAt: "2026-12-22",
+      tools: ["open_page"],
+    };
+    const row = buildCompareEntryRow(makeEntry({ serverCheck }), "", {
+      normalizePlatform,
+      buildSkillPlatformCompatibility,
+      entryInstallComplexity,
+      categoryPrimaryAsset,
+      sourceSummary,
+      entryTrustSummary,
+      entryCanonicalUrl,
+    });
+    expect(row.serverCheck).toEqual(serverCheck);
   });
   it("buildCompareEntryRow agents 0", () => {
     const row = buildCompareEntryRow(

@@ -11,6 +11,7 @@ export const COMPARE_ENTRIES_NOTES = [
   "Treat GitHub stars/forks as source signals only when present; absence is not a negative ranking.",
   "Install complexity is derived from available install/config/download/prerequisite metadata.",
   "Safety/privacy notes are disclosure metadata, not a malware verdict.",
+  "serverCheck names the tools that an MCP server listed on that day. A server without one was not reachable for a check, which says nothing against it.",
 ];
 
 /**
@@ -54,6 +55,8 @@ export function buildCompareEntryRow(entry, platform, deps) {
       entry.installCommand ? "install_command" : "",
       entry.scriptBody ? "script" : "",
     ].filter(Boolean),
+    // The tools that an MCP server listed when it was last asked.
+    ...(entry.serverCheck ? { serverCheck: entry.serverCheck } : {}),
     source: sourceSummary(entry),
     trust: entryTrustSummary(entry),
   };

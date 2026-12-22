@@ -7,7 +7,7 @@ import { rowsOf } from "./site-d1.mjs";
 
 const ANSWERS = { ok: "tools", starts: "starts", "sign-in": "sign-in" };
 const REASON =
-  /^(?:HTTP \d{3}|bad certificate|docker|no (?:answer|MCP server|network|such host|such package)|refused|stopped|too much output|wants (?:a real key|an argument))$/;
+  /^(?:HTTP \d{3}|bad certificate|broken package|docker|no (?:answer|MCP server|network|such host|such package)|refused|stopped|too much output|wants (?:a real key|an argument))$/;
 // Nobody can use these, whatever they set.
 const GONE =
   /^(?:HTTP (?:404|410|5\d\d)|bad certificate|no such (?:host|package))$/;
