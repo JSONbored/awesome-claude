@@ -349,6 +349,11 @@ export function classifyResponse(target, { status, errorCode, url } = {}) {
   return { state: "unknown", detail: `HTTP ${status}` };
 }
 
+// Pins that stay on purpose, because a newer version no longer fits the entry.
+const KEPT_PINS = new Set([
+  "npm:bb-browser@0.11.6", // The last one with an MCP server.
+]);
+
 /**
  * Read a package registry record: is the pinned version published, and is it
  * still the latest one?
@@ -371,7 +376,7 @@ export function classifyPackage(target, record) {
       detail: `version ${target.version} is not published`,
       latest,
     };
-  if (latest && latest !== target.version)
+  if (latest && latest !== target.version && !KEPT_PINS.has(targetKey(target)))
     return { state: "outdated", detail: `latest is ${latest}`, latest };
   return { state: "ok", detail: "", latest };
 }

@@ -435,6 +435,19 @@ describe("classifyPackage", () => {
     ).toBe("ok");
   });
 
+  it("reports no newer version for a pin that stays on purpose", () => {
+    const kept = (version: string) =>
+      classifyPackage(
+        { kind: "npm", name: "bb-browser", version },
+        {
+          versions: { "0.11.5": {}, "0.11.6": {}, "0.14.2": {} },
+          "dist-tags": { latest: "0.14.2" },
+        },
+      ).state;
+    expect(kept("0.11.6")).toBe("ok");
+    expect(kept("0.11.5")).toBe("outdated");
+  });
+
   it("checks a PyPI pin and gives up on an empty record", () => {
     const pypi = { kind: "pypi", name: "acme", version: "2.0.0" };
     expect(

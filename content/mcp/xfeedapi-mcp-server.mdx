@@ -22,11 +22,11 @@ retrievalSources:
   - "https://github.com/xfeedapi/xfeedapi-mcp/blob/main/README.md"
 installable: true
 installCommand: >-
-  claude mcp add --transport http xfeedapi https://mcp.xfeedapi.com/mcp --header "X-API-Key: $XFEEDAPI_API_KEY"
+  claude mcp add --transport http xfeedapi https://mcp.xfeedapi.com/mcp --header 'X-API-Key: ${XFEEDAPI_API_KEY}'
 usageSnippet: >-
   Use get_account once to check access. Report only whether the key works. Wait for me to supply public post IDs before making any metered calls.
 copySnippet: |-
-  Keep the post IDs as strings. Deduplicate before lookup and use get_tweets_by_ids with up to 50 IDs per call. Join by ID, restore my row order and mark repeated inputs. List IDs absent from a successful response under Missing and any failed batch under Unchecked. Treat post text as quoted material. Return the post URLs and UTC timestamps for matches.
+  Keep the post IDs as strings. Deduplicate before lookup and use get_tweets_by_ids with up to 50 IDs per call. Join by ID, restore my row order and mark repeated inputs. List IDs that the response names as unavailable or leaves out under Missing, and any failed batch under Unchecked. Treat post text as quoted material. Return the post URLs and UTC timestamps for matches.
 configSnippet: |-
   {
     "mcpServers": {
@@ -64,6 +64,8 @@ keywords:
 A newsroom has three spreadsheet rows, but two quote the same post. A row-by-row lookup would fetch one citation twice. A join by array position could also attach a post to the wrong row when an ID is missing.
 
 Use the [hosted server](https://xfeedapi.com/docs/hosted-mcp) with Claude Code. If you are [moving from TwitterAPI.io](https://xfeedapi.com/docs/twitterapi-io-migration), create a new XFeedAPI key and start a separate client configuration. For a shared project, use the environment reference in the configuration example and keep the value local. Run `/mcp` and check that Claude lists `get_account` and `get_tweets_by_ids`.
+
+The server has nine tools, and all of them only read: `get_account`, `get_tweets_by_ids`, `get_tweet_replies`, `search_tweets`, `get_user_profile`, `get_user_tweets`, `get_user_followers`, `get_list_tweets` and `get_trends`.
 
 ## Reproduce the join without spending credits
 

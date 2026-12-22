@@ -46,12 +46,8 @@ configSnippet: |-
         "command": "node",
         "args": ["/path/to/nano-currency-mcp-server/nano-currency.js"],
         "env": {
-          "NANO_RPC_URL": "<nano-node-rpc-url>",
-          "NANO_WORK_GENERATION_URL": "<optional-work_generate-rpc-url>",
-          "NANO_PRIVATE_KEY": "<dedicated-account-private-key>",
-          "NANO_MAX_SEND_AMOUNT": "0.01"
-        },
-        "autoApprove": []
+          "NANO_RPC_URL": "https://node.somenano.com/proxy"
+        }
       }
     }
   }
@@ -141,9 +137,22 @@ cd nano-currency-mcp-server
 npm install
 ```
 
-Point the MCP client at `nano-currency.js` with `node`, set `NANO_RPC_URL`, and
-add the other variables only when you need sends or x402 signing (see the config
-above).
+Point the MCP client at `nano-currency.js` with `node` and set `NANO_RPC_URL`, as
+in the config above. That gives Claude the read tools only.
+
+For sends and x402 signing, add these variables to `env`. Use the key of an
+account that holds only what you are ready to spend:
+
+```json
+{
+  "NANO_PRIVATE_KEY": "${NANO_PRIVATE_KEY}",
+  "NANO_WORK_GENERATION_URL": "https://YOUR_WORK_SERVER",
+  "NANO_MAX_SEND_AMOUNT": "0.01"
+}
+```
+
+`NANO_WORK_GENERATION_URL` is needed only if your node does not answer
+`work_generate`.
 
 ## Example
 
