@@ -1,3 +1,4 @@
+import { forInstallPlatform } from "@heyclaude/mcp/platforms";
 import { buildInstallPlan } from "@heyclaude/registry/presentation";
 
 import { createApiFileRoute } from "@/lib/api/file-route";
@@ -26,7 +27,9 @@ export const GET = createApiHandler(
       return apiError("not_found", 404, { requestId });
     }
 
-    return cachedJsonResponse(request, buildInstallPlan(entry, client));
+    // A skill's plan is its command, unless that serves another client.
+    const target = category === "skills" ? forInstallPlatform(entry, client) : entry;
+    return cachedJsonResponse(request, buildInstallPlan(target, client));
   },
 );
 

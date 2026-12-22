@@ -210,6 +210,9 @@ describe("client-specific setup", () => {
       "claude",
     ]);
     expect(offeredTo("npx @owner/demo install cursor")).toEqual(["cursor"]);
+    expect(
+      offeredTo("git clone https://github.com/o/demo ~/.claude/skills/demo"),
+    ).toEqual(["claude"]);
     // Only a skill's command is known to install the entry into an agent.
     expect(offeredTo("npx @owner/demo install cursor", "mcp")).toEqual([]);
   });

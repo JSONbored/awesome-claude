@@ -107,12 +107,11 @@ function skillsCliInstalls(command, platform) {
   );
 }
 
-// Whether another installer's command puts a skill where `platform` loads it:
-// unless it belongs to one client or names one. The site's install plan has the
-// same rule in packages/registry/src/install-plan-lib.js.
+// Whether another installer's command puts a skill where `platform` loads it. It
+// does, unless it belongs to another client, names one, or writes to its folder.
 function skillInstallerServes(command, platform) {
   if (!command || SKILLS_CLI.test(command)) return false;
-  const owner = /^(?:claude|\/plugin)\s/.test(command)
+  const owner = /^(?:claude|\/plugin)\s|\.claude\//.test(command)
     ? "claude-code"
     : /(?:^|\s)(claude-code|codex|cursor|windsurf|gemini)(?=\s|$)/.exec(
         command,

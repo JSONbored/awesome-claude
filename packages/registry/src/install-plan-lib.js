@@ -254,24 +254,6 @@ const STEP_BUILDERS = {
   statuslines: statuslineSteps,
 };
 
-/**
- * The command that installs a skill for `client`; empty when it has none.
- * `npx skills add` serves every client. Another command can belong to one, or
- * name one: `npx @owner/skill install claude-code`. The connector has the same
- * rule in packages/mcp/src/registry-platform-install-lib.js.
- */
-function skillCommand(entry, client) {
-  const command = text(entry.installCommand);
-  if (/^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/.test(command))
-    return command;
-  const owner = /^(?:claude|\/plugin)\s/.test(command)
-    ? "claude-code"
-    : /(?:^|\s)(claude-code|codex|cursor|windsurf|gemini)(?=\s|$)/.exec(
-        command,
-      )?.[1];
-  return !owner || owner === client ? command : "";
-}
-
 /** Whether a plan's steps install something the harness runs on its own. */
 const runsCode = (steps) =>
   steps.some(
@@ -327,8 +309,10 @@ export function buildInstallPlan(entry, client = "claude-code") {
       text: note,
     })),
   ];
+  // The caller drops a command that does not serve the client:
+  // forInstallPlatform in @heyclaude/mcp/platforms.
   const installCommand =
-    category === "skills" ? skillCommand(entry, client) : "";
+    category === "skills" ? text(entry.installCommand) : "";
   if (installCommand)
     return {
       ...unsupported(
