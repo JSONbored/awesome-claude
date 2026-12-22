@@ -1,0 +1,124 @@
+---
+title: Uptimely MCP Server
+slug: uptimely-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for Uptimely, an uptime monitoring, incident and status page service. Claude can
+  check whether a monitored service is up, read why a check failed and when it last changed state,
+  review open incidents and alerts, see who is on call, and re-run a monitor check.
+cardDescription: >-
+  Ask Claude whether your sites and APIs are up, why a check failed, and which incidents are open, through Uptimely.
+seoTitle: Uptimely MCP Server for Claude - Uptime Monitors, Incidents and Status Pages
+seoDescription: >-
+  Connect Claude Code to Uptimely's hosted MCP server to check monitor status, read check history,
+  review incidents and alerts, and see on-call schedules. OAuth sign-in, nothing to install.
+author: Devino Solutions
+authorProfileUrl: "https://github.com/DevinoSolutions"
+submittedBy: AminDhouib
+submittedByUrl: "https://github.com/AminDhouib"
+dateAdded: "2026-12-23"
+submittedAt: "2026-12-23"
+brandName: Uptimely
+brandDomain: getuptimely.com
+documentationUrl: "https://getuptimely.com/docs/mcp-and-ai"
+websiteUrl: "https://getuptimely.com"
+retrievalSources:
+  - "https://getuptimely.com/docs/mcp-and-ai"
+  - "https://getuptimely.com/docs/mcp-tools"
+  - "https://app.getuptimely.com/.well-known/mcp.json"
+  - "https://getuptimely.com/pricing.md"
+installable: true
+installCommand: "claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and pick uptimely to sign in, then ask something like
+  "List my Uptimely monitors and tell me which ones are down and when they last changed state."
+copySnippet: |-
+  claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "uptimely": {
+        "type": "http",
+        "url": "https://app.getuptimely.com/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "An Uptimely account. The Free plan has up to 10 monitors, 1 status page and 1-minute checks and needs no card."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in. A project API key can be sent as a bearer token instead."
+safetyNotes:
+  - "The consent screen lists permission groups (read, write, destructive, billing, account, team, connections, support, keys). Grant only the read group if Claude should only look at monitors and incidents."
+  - "The billing group can cancel, refund or upgrade the project's subscription, and the account group can delete your Uptimely account. The consent screen has every group checked by default, so untick the ones Claude does not need."
+  - "With write access granted, Claude can declare, acknowledge or resolve incidents, change monitors and run checks. Deleting anything first returns a one-time confirmation that Claude must relay to you before it runs."
+  - "Monitor names, check responses and incident text come from outside sources and are untrusted. Verify important claims in the dashboard."
+privacyNotes:
+  - "Tool arguments and the monitor, incident and alert data Claude reads are sent through the Uptimely MCP endpoint and enter the model's context."
+  - "Authorizations are listed and revocable under User Settings, Connected AI apps. Keep API keys out of shared config files and logs."
+tags:
+  - monitoring
+  - uptime
+  - incidents
+  - status-page
+  - remote-mcp
+keywords:
+  - uptimely mcp server
+  - uptime monitoring mcp
+  - incident management mcp
+  - status page mcp
+  - on-call mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+Uptimely is an uptime monitoring service with incidents, alerts, on-call schedules and hosted status
+pages. Its hosted MCP server at `https://app.getuptimely.com/api/mcp` lets Claude answer from live
+monitoring data instead of guessing: is the API up right now, why did the last check fail, which
+incidents are open, and who is on call.
+
+## What Claude can do
+
+- List monitors and read their status and check history (`uptimely_monitor_list`,
+  `uptimely_monitor_get`, `uptimely_monitor_status_history`)
+- Review open incidents and alerts, and see who is on call
+- With write access granted: declare, acknowledge or resolve an incident, mute a monitor and run a
+  check on demand
+- Manage status pages, maintenance windows, team and billing, each in its own permission group
+
+The server exposes two tools, `search_tools` and `execute_typescript`. Claude asks `search_tools`
+for the operations it can reach and calls them from a short program run by `execute_typescript`.
+
+## Installation
+
+```bash
+claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp
+```
+
+Then start `claude`, run `/mcp`, pick uptimely and choose Authenticate. A browser tab opens: sign in
+to Uptimely, choose the permission groups and click Allow access. There is no key to copy.
+In the Uptimely dashboard, Connect AI shows the same steps for Claude Code, Cursor, VS Code, Codex
+and other clients.
+
+## Example
+
+Prompt: "List my Uptimely monitors and tell me which ones are down."
+Claude calls `search_tools`, then runs `uptimely_monitor_list` in `execute_typescript`, and replies with
+the project's monitors and their current operational status.
+
+## Source Verification Notes
+
+Verified on **2026-12-23**:
+
+- https://getuptimely.com/docs/mcp-and-ai documents the endpoint, OAuth 2.1 sign-in, the Claude Code
+  command and per-client setup.
+- https://app.getuptimely.com/.well-known/mcp.json lists the Streamable HTTP remote, the OAuth and
+  bearer schemes and the permission scopes.
+- An unauthenticated request to `https://app.getuptimely.com/api/mcp` returns 401. An `initialize` request
+  with a project API key as bearer token succeeds, and `tools/list` returns `search_tools` and
+  `execute_typescript`.
+- https://getuptimely.com/pricing.md lists the Free plan: up to 10 monitors, 1 status page, 1-minute checks.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers Uptimely (`grep -ri uptimely content/` finds nothing).
