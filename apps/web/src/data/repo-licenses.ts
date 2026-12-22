@@ -21,6 +21,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "charmbracelet/crush": "FSL-1.1-MIT",
   "circleci-public/mcp-server-circleci": "Apache-2.0",
   "codacy/codacy-mcp-server": "Apache-2.0",
+  "convex/convex-backend": "FSL-1.1-ALv2, with the convex npm package under Apache-2.0",
   "daytonaio/daytona": "AGPL-3.0 for its last public version, v0.190.0",
   "demand-discovery-ai/mcp": "proprietary, no license granted",
   "elastic/kibana":
@@ -32,7 +33,6 @@ export const REPO_LICENSES: Record<string, string> = {
     "MIT or Apache-2.0 for some parts, BUSL-1.1 for the engine, commercial production use needs a paid license",
   "full-vibe/calendarmcp-public":
     "MIT for its documentation and examples, the hosted service is not open source",
-  "get-convex/convex-backend": "FSL-1.1-ALv2, with the convex npm package under Apache-2.0",
   "git/git": "GPL-2.0",
   "inference-sh/grid": "BUSL-1.1",
   "influxdata/influxdb3_mcp_server": "Apache-2.0 or MIT",
@@ -71,7 +71,7 @@ export const REPO_LICENSES: Record<string, string> = {
     "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
   "modelcontextprotocol/typescript-sdk":
     "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
-  "mozilla/firefox-devtools-mcp": "MIT or Apache-2.0",
+  "mozilla/firefox-mcp": "MIT or Apache-2.0",
   "n8n-io/n8n":
     "Sustainable Use License 1.0 for internal business, personal or non-commercial use, with .ee files under the n8n Enterprise License",
   "neo4j/mcp": "GPL-3.0",

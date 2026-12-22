@@ -95,7 +95,9 @@ export function IntegrationCard({
         </div>
         <IntegrationStatusDot status={integration.status} className="mt-1.5" />
       </div>
-      <p className="text-sm text-ink-muted">{integration.tagline}</p>
+      <p className={cn("text-sm text-ink-muted", compact && "hidden lg:block")}>
+        {integration.tagline}
+      </p>
       {surface && !compact && (
         <div
           className="flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5"
@@ -127,7 +129,12 @@ export function IntegrationCard({
           ))}
         </ul>
       )}
-      <div className="mt-auto flex items-center justify-between border-t border-border pt-3 text-xs text-ink-muted">
+      <div
+        className={cn(
+          "mt-auto flex items-center justify-between border-t border-border pt-3 text-xs text-ink-muted",
+          compact && "hidden lg:flex",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2 font-mono">
           {integration.npmPackage ? (
             <LiveVersionBadge

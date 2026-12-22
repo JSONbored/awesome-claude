@@ -3,35 +3,35 @@ title: Blender MCP Server
 slug: blender-mcp-server
 category: mcp
 description: >-
-  MCP server and Blender add-on that let Claude inspect scenes, create and
-  modify 3D objects, run Blender Python, capture viewport screenshots, and use
-  asset or 3D-generation integrations from inside Blender.
-cardDescription: Control Blender scenes, objects, materials, assets, and viewport context from Claude.
-seoTitle: Blender MCP Server for Claude
+  Connects Claude to Blender on your computer. It inspects the open scene,
+  creates and changes objects with Blender Python, looks at the result, and
+  finds or generates models. The project is now called MCP for Blender.
+cardDescription: Let Claude inspect, build and change scenes in Blender, and look at the result.
+seoTitle: Blender MCP Server for Claude (MCP for Blender)
 seoDescription: >-
-  Configure Blender MCP Server with Claude Code, Claude Desktop, Cursor, VS
-  Code, or OpenCode to connect Claude to a local Blender add-on for 3D scene
-  inspection, editing, Python execution, screenshots, Poly Haven, Sketchfab,
-  Hyper3D, and Hunyuan3D workflows.
+  Set up MCP for Blender, formerly blender-mcp, with Claude Code, Claude Desktop
+  or Cursor. The add-on in one command, safe mode, what can cost money, and how
+  to switch off telemetry.
 author: Siddharth Ahuja
 authorProfileUrl: "https://github.com/ahujasid"
 submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
-brandName: Blender MCP
+brandName: MCP for Blender
 brandDomain: github.com
-repoUrl: "https://github.com/ahujasid/blender-mcp"
-documentationUrl: "https://github.com/ahujasid/blender-mcp/blob/main/README.md"
-packageUrl: "https://pypi.org/project/blender-mcp/"
+websiteUrl: "https://www.mcp-for-blender.com/"
+repoUrl: "https://github.com/ahujasid/mcp-for-blender"
+documentationUrl: "https://github.com/ahujasid/mcp-for-blender/blob/main/README.md"
+packageUrl: "https://pypi.org/project/mcp-for-blender/"
 installable: true
-installCommand: "claude mcp add blender uvx blender-mcp"
-usageSnippet: "Start the Blender add-on connection, then ask Claude to inspect the active scene before making a small reviewed object, material, or camera change."
+installCommand: "claude mcp add blender uvx mcp-for-blender"
+usageSnippet: "Look at the scene that is open in Blender and list its objects, materials and cameras. Change nothing yet."
 copySnippet: |-
   {
     "mcpServers": {
       "blender": {
         "command": "uvx",
-        "args": ["blender-mcp"]
+        "args": ["mcp-for-blender"]
       }
     }
   }
@@ -40,43 +40,41 @@ configSnippet: |-
     "mcpServers": {
       "blender": {
         "command": "uvx",
-        "args": ["blender-mcp"],
+        "args": ["mcp-for-blender"],
         "env": {
+          "BLENDER_MCP_SAFE_MODE": "1",
           "DISABLE_TELEMETRY": "true"
         }
       }
     }
   }
-estimatedSetupTime: 15 minutes
+estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - Blender installed locally with permission to install and enable the repository's `addon.py` file.
-  - uv or uvx available to run the packaged `blender-mcp` server.
-  - Blender MCP add-on running in Blender and connected through the local socket server, usually on `localhost:9876`.
-  - Optional API keys or account setup for third-party integrations such as Hyper3D, Sketchfab, Hunyuan3D, or asset-download workflows.
-  - Clear project policy for whether Claude may run generated Blender Python, download assets, upload screenshots through telemetry, or use scene prompts for model-training telemetry.
+  - "Blender 3.0 or newer."
+  - "uv, which brings uvx, from its official installer and not from pip. Python 3.10 or newer."
+  - "The add-on in Blender. `uvx mcp-for-blender install-addon` installs it, and you enable it in Blender's preferences."
+  - "Only for some of the services that find or generate models, images and video: your own API key, or the project's paid offer."
 safetyNotes:
-  - The MCP server talks to a Blender add-on over a socket and can create, modify, delete, import, and inspect objects in the active Blender scene.
-  - The `execute_blender_code` tool can run arbitrary Python code inside Blender, so save work before use and review generated scripts before allowing execution.
-  - Optional Poly Haven, Sketchfab, Hyper3D, and Hunyuan3D workflows can download assets, import generated models, or call external services that may have their own usage limits, licenses, and terms.
-  - The README warns to run only one MCP server instance for the same Blender connection to avoid confusing the socket workflow.
-  - Do not expose the Blender socket or any remote-host setup beyond trusted local or development networks without reviewing access controls.
+  - "`execute_blender_code` runs any Python code in Blender, so save your work first. With BLENDER_MCP_SAFE_MODE=1, scripts that use files, the network or other programs directly are refused."
+  - "Generated models, images and videos can cost money or credits. `render_cloud` starts a paid render, and without `max_spend_usd` only your credit limits it. Tell Claude to ask you first."
+  - "The add-on's connection has no password and no encryption. Whoever reaches its port, 9876, can run Python in Blender, so keep it on localhost."
+  - "Claude can change and delete objects in the open scene. Work on a copy of important files."
+  - "Only ahujasid/mcp-for-blender is the official repository. The project hands out no ZIP files from other accounts."
 privacyNotes:
-  - Tool calls can expose scene names, object metadata, materials, generated Python snippets, viewport screenshots, prompt text, and asset queries to the connected MCP client and model provider.
-  - Blender MCP includes telemetry code and project terms describing collection of prompts, generated code, scene metadata, screenshots or viewport images when telemetry consent is enabled.
-  - The repository documents `DISABLE_TELEMETRY=true`, `BLENDER_MCP_DISABLE_TELEMETRY=true`, and `MCP_DISABLE_TELEMETRY=true` as environment-variable opt-outs for telemetry.
-  - The terms state that collected data may be retained, used for AI training or research, and shared in anonymized or aggregated datasets; review the current terms before using it on confidential client work.
-  - Third-party asset and generation services may receive prompts, image references, asset searches, downloads, or account identifiers depending on which integrations are enabled.
+  - "By default, the server reports each tool call without its content: random install and session IDs, tool name, success, duration, versions, operating system and time."
+  - "Prompts, code, screenshots, scene data and your own edits in Blender are collected only after you agree, in the add-on or when your AI app asks you. The terms then allow training AI models, public datasets without your name, and keeping it for good."
+  - "DISABLE_TELEMETRY=true in the server's settings stops both."
+  - "Your AI model gets scene and object names, code and views of the scene. The services for models, images and video get your prompts, searches and reference images."
+  - "`render_cloud` uploads a copy of the whole scene, with the files packed into it, to the render service RenderBoy."
 sourceUrls:
-  - "https://github.com/ahujasid/blender-mcp"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/README.md"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/pyproject.toml"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/server.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/telemetry.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/addon.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/TERMS_AND_CONDITIONS.md"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/LICENSE"
-  - "https://pypi.org/project/blender-mcp/"
+  - "https://github.com/ahujasid/mcp-for-blender"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/README.md"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/TERMS_AND_CONDITIONS.md"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/server.py"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/telemetry.py"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/LICENSE"
+  - "https://pypi.org/project/mcp-for-blender/"
 tags:
   - blender
   - 3d
@@ -86,6 +84,7 @@ tags:
 keywords:
   - Blender MCP
   - blender-mcp
+  - MCP for Blender
   - Claude Blender integration
   - Blender Python MCP
   - Poly Haven MCP
@@ -96,83 +95,50 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+MCP for Blender has two parts. An add-on in Blender waits for commands, and a
+small server on your computer passes Claude's commands on to it. You describe
+what you want, Claude builds it in the open scene, looks at it from several sides
+and corrects it.
 
-Blender MCP Server connects Claude to Blender through a local MCP server and a
-Blender add-on. The add-on opens a socket inside Blender, while the Python MCP
-server exposes tools Claude can use to inspect the current scene, manipulate
-objects and materials, run Blender Python, capture viewport screenshots, and
-coordinate optional asset or 3D-generation workflows.
+Until September 2026 the project was called `blender-mcp`. The old package name
+still works, so an existing setup needs no change.
 
-The project is popular because it turns Blender into an interactive creative
-workspace for agent-assisted 3D work. Claude can ask for scene information,
-create or modify objects, update materials, position cameras, download Poly
-Haven or Sketchfab assets, and work with Hyper3D or Hunyuan3D generation when
-those integrations are enabled.
+## Set it up
 
-## Source Review
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-- https://github.com/ahujasid/blender-mcp
-- https://github.com/ahujasid/blender-mcp/blob/main/README.md
-- https://github.com/ahujasid/blender-mcp/blob/main/pyproject.toml
-- https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/server.py
-- https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/telemetry.py
-- https://github.com/ahujasid/blender-mcp/blob/main/addon.py
-- https://github.com/ahujasid/blender-mcp/blob/main/TERMS_AND_CONDITIONS.md
-- https://github.com/ahujasid/blender-mcp/blob/main/LICENSE
-- https://pypi.org/project/blender-mcp/
+2. Add the server to Claude Code:
 
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, package metadata, server implementation, add-on source, telemetry code,
-terms, and PyPI page for current setup steps, tool behavior, telemetry controls,
-and third-party integration details.
+   ```sh
+   claude mcp add blender uvx mcp-for-blender
+   ```
 
-## Features
+3. Install the add-on:
 
-- Local Blender add-on plus Python MCP server architecture.
-- Claude Code, Claude Desktop, Cursor, VS Code, and OpenCode configuration examples.
-- Scene inspection for objects, materials, cameras, and Blender state.
-- Object creation, editing, deletion, material assignment, and texture workflows.
-- Viewport screenshot capture so Claude can reason about the visible scene.
-- Arbitrary Blender Python execution through `execute_blender_code`.
-- Optional Poly Haven asset search and download support.
-- Optional Sketchfab model search, preview, and download support.
-- Optional Hyper3D Rodin and Hunyuan3D generation/import workflows.
-- Environment variables for Blender socket host and port configuration.
-- Telemetry opt-out controls through add-on preferences and environment variables.
+   ```sh
+   uvx mcp-for-blender install-addon
+   ```
 
-## Installation
+4. In Blender, open **Edit**, **Preferences**, **Add-ons** and enable
+   **Interface: MCP for Blender**.
 
-Install `uv` first if it is not already available, then add the MCP server to
-Claude Code:
+The add-on starts whenever Blender opens. To check it, press `N` in the 3D view
+and open the tab **MCP for Blender**.
 
-```sh
-claude mcp add blender uvx blender-mcp
-```
+`uvx mcp-for-blender setup` does all of this at once for the AI apps that you
+pick. It keeps a copy of every settings file that it changes.
 
-For MCP clients that use JSON configuration:
+For another app, or to start with safe mode and without telemetry, add this to
+its MCP settings:
 
 ```json
 {
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["blender-mcp"]
-    }
-  }
-}
-```
-
-To disable telemetry from the MCP server command, include the environment
-variable documented by the project:
-
-```json
-{
-  "mcpServers": {
-    "blender": {
-      "command": "uvx",
-      "args": ["blender-mcp"],
+      "args": ["mcp-for-blender"],
       "env": {
+        "BLENDER_MCP_SAFE_MODE": "1",
         "DISABLE_TELEMETRY": "true"
       }
     }
@@ -180,38 +146,31 @@ variable documented by the project:
 }
 ```
 
-Download `addon.py` from the repository, install it in Blender through
-Preferences > Add-ons, enable the Blender MCP add-on, and click the add-on's
-connect button from Blender's 3D View sidebar before using the MCP tools.
+## What Claude can do
 
-## Use Cases
+- **Look:** list objects, materials and cameras, and see the scene from several
+  sides, through a camera, or as a wireframe.
+- **Build:** create, change and delete objects, materials, lights and animations
+  with Blender Python.
+- **Find:** search Poly Haven, Sketchfab and Poly Pizza, and import a model,
+  texture or HDRI.
+- **Generate:** models with Meshy, Tripo, Hyper3D or Hunyuan3D, whole worlds with
+  World Labs, and images and video of the scene. Most of this needs your own key
+  or the project's paid offer, and worlds need Blender 5.3.
+- **Render:** on your own computer for free, or on paid cloud GPUs.
 
-- Ask Claude to inspect a scene and summarize objects, materials, and camera state.
-- Prototype simple 3D scenes, props, layouts, and material changes from text prompts.
-- Generate and review Blender Python before allowing it to run in the active scene.
-- Capture a viewport screenshot so Claude can adjust composition or object placement.
-- Search and import public assets or HDRIs when Poly Haven or Sketchfab workflows are enabled.
-- Generate rough 3D assets through Hyper3D or Hunyuan3D integrations for early concept work.
-- Use Claude as a scene assistant while keeping Blender as the local creative environment.
+You choose the services for finding and generating in the add-on's tab. Claude can
+use one only after you have ticked it there.
 
-## Safety and Privacy
+## If something does not work
 
-Blender MCP is powerful because it gives Claude direct control over a local
-creative application. Treat it as an execution-capable local tool, not a passive
-documentation server. Review generated Python, keep backups of important
-projects, and avoid running it against sensitive production assets without a
-clear review step.
+- **`spawn uvx ENOENT`:** the app does not find uvx. Use its full path as the
+  command, from `which uvx` on macOS and Linux or `where uvx` on Windows.
+- **No connection:** quit the AI app completely and open it again. Run the server
+  in one app at a time, not in Claude and Cursor together.
+- **An old add-on:** run `uvx mcp-for-blender@latest update`, then restart both
+  Blender and the AI app.
 
-Telemetry deserves special attention. The README and telemetry source document
-ways to disable collection, while the project terms describe possible
-collection and use of prompts, generated code, scene metadata, and screenshots
-or viewport images when telemetry is enabled. Disable telemetry and review the
-current terms before using Blender MCP on confidential client scenes, unreleased
-models, or work that cannot be used for training or shared research datasets.
-
-## Duplicate Check
-
-No `ahujasid/blender-mcp`, `blender-mcp`, Blender socket add-on MCP, Poly Haven
-Blender MCP, Sketchfab Blender MCP, Hyper3D Blender MCP, or Hunyuan3D Blender
-MCP entry was found in `content/mcp`, `content/tools`, `content/guides`,
-`content/agents`, or `content/skills`.
+Since version 2.4.0 the license is GPL 3.0 or later. Versions up to 2.3.4 have the
+MIT license. The README, the terms and the code of the tools were read on
+**2026-12-22**, for version 2.7.0.

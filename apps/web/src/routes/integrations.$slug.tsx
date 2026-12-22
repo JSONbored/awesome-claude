@@ -22,6 +22,7 @@ import { integrationAppJsonLd } from "@/lib/integration-app-jsonld-lib";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 import { trackEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import {
   integrationsDetailActionAnalyticsData,
   integrationsDetailActionAnalyticsEvent,
@@ -200,7 +201,7 @@ function IntegrationDetail() {
           )}
 
           {integration.install && integration.install.length > 0 && (
-            <Block title={INSTALL_TITLES[integration.slug] ?? "Install"}>
+            <Block title={integration.slug === "mcp-server" ? "Set up by hand" : "Install"}>
               <div className="space-y-3">
                 {integration.install.map(
                   (i: { client: string; snippet: string; note?: string }, installIndex: number) => (
@@ -234,7 +235,13 @@ function IntegrationDetail() {
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-ink-muted">
+          <div
+            className={cn(
+              "rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-ink-muted",
+              // On a phone, the plugin's own blocks have just said the same.
+              integration.slug === "plugin" && "hidden lg:block",
+            )}
+          >
             <div className="eyebrow mb-2">Trust</div>
             {integration.trustPosture ??
               "This integration only reads the registry. Submissions and listing changes go through reviewed flows on the site."}
@@ -268,11 +275,6 @@ function IntegrationDetail() {
     </div>
   );
 }
-
-const INSTALL_TITLES: Record<string, string> = {
-  "mcp-server": "Set up by hand",
-  plugin: "Install from a terminal",
-};
 
 /** Only links that leave the site open in a new tab. */
 function newTabProps(href: string) {

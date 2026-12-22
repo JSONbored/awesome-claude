@@ -8,7 +8,23 @@ const LINK_FIELDS = [
   "websiteUrl",
   "packageUrl",
   "downloadUrl",
+  "authorProfileUrl",
+  "submittedByUrl",
 ];
+
+const GITHUB_REPO =
+  /^https:\/\/(?:www\.)?github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/?#]|$)/i;
+// A repository in a command: a clone, a script, a plugin marketplace or a skill.
+const REPO_IN_COMMAND =
+  /(?:(?<![\w.-])(?:www\.)?github\.com[/:]|raw\.githubusercontent\.com\/|(?:\b(?:skills|marketplace) add|--marketplace)\s+|\bgithub:)([\w-]+\/[\w.-]+?)(?=\.git\b|[^\w.-]|$)/g;
+// A Homebrew tap, which is the repository `homebrew-<name>` of its owner, unless
+// the command gives an address for it.
+const TAP_IN_COMMAND =
+  /\bbrew (?:install|tap)\s+(?:--cask\s+)?([\w-]+)\/(?:homebrew-)?([\w.-]+)(?![\w.-])(?!\s+https:)/g;
+
+// npmjs.com refuses programs. Its registry answers them.
+const NPM_PAGE =
+  /^https:\/\/(?:www\.)?npmjs\.com\/package\/((?:@[\w.-]+\/)?[\w.-]+)\/?$/i;
 
 const NPM_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
@@ -70,10 +86,42 @@ export function isCheckableUrl(value) {
   );
 }
 
+const COMMAND_FIELDS = [
+  "installCommand",
+  "copySnippet",
+  "configSnippet",
+  "prerequisites",
+];
+
+function reposIn(text) {
+  return [
+    ...Array.from(text.matchAll(REPO_IN_COMMAND), ([, repo]) => repo),
+    ...Array.from(
+      text.matchAll(TAP_IN_COMMAND),
+      ([, owner, name]) => `${owner}/homebrew-${name}`,
+    ),
+    // A dot at the end belongs to the sentence.
+  ].map((repo) => repo.replace(/\.$/, ""));
+}
+
 function linkTargets(entry) {
   const targets = LINK_FIELDS.filter((field) =>
     isCheckableUrl(entry[field]),
-  ).map((field) => ({ kind: "link", field, url: String(entry[field]).trim() }));
+  ).map((field) => {
+    const url = String(entry[field]).trim();
+    const name = NPM_PAGE.exec(url)?.[1];
+    return name
+      ? { kind: "npm", field, name, version: "" }
+      : { kind: "link", field, url };
+  });
+  for (const field of COMMAND_FIELDS)
+    for (const repo of reposIn([entry[field] ?? ""].flat().join("\n")))
+      if (isCheckableUrl(`https://github.com/${repo}`))
+        targets.push({
+          kind: "link",
+          field,
+          url: `https://github.com/${repo}`,
+        });
   for (const value of Array.isArray(entry.retrievalSources)
     ? entry.retrievalSources
     : []) {
@@ -266,13 +314,31 @@ export const ENDPOINT_PROBE = Object.freeze({
 });
 
 /**
+ * The repository that a GitHub link ends at, if it has another owner by now.
+ * GitHub forwards the old address only until somebody takes the name. What that
+ * person puts there is what a command of ours would then install.
+ */
+function newOwner(from, to) {
+  const before = GITHUB_REPO.exec(from ?? "")?.[1];
+  const after = GITHUB_REPO.exec(to ?? "")?.[1];
+  const owner = (repo) => repo.split("/", 1)[0].toLowerCase();
+  return before && after && owner(before) !== owner(after) ? after : "";
+}
+
+/**
  * Read one HTTP answer. `broken` is reserved for answers that mean the thing
  * is gone (404, 410, a host that no longer resolves). Blocks, rate limits,
  * timeouts and server errors are `unknown`: they say nothing about the entry.
  * An endpoint that answers anything else below 500 is there: it replied,
  * asked for sign-in or refused the method.
  */
-export function classifyResponse(target, { status, errorCode } = {}) {
+export function classifyResponse(target, { status, errorCode, url } = {}) {
+  const moved = status === 200 && newOwner(target.url, url);
+  if (moved)
+    return {
+      state: "broken",
+      detail: `moved to ${moved}, and the old owner's name can go to somebody else`,
+    };
   if (errorCode === "ENOTFOUND")
     return { state: "broken", detail: "host does not resolve" };
   if (!status) return { state: "unknown", detail: errorCode || "no response" };
@@ -335,9 +401,16 @@ export function summarizeFreshness(results) {
       detail: result.detail,
     });
   }
+  // One account that is gone can stand behind hundreds of entries, so it must
+  // not push the others out of a report that shows a limited number of rows.
+  const isProfile = ({ field }) =>
+    Number(field === "authorProfileUrl" || field === "submittedByUrl");
   for (const list of Object.values(rows))
     list.sort(
-      (a, b) => a.entry.localeCompare(b.entry) || a.what.localeCompare(b.what),
+      (a, b) =>
+        isProfile(a) - isProfile(b) ||
+        a.entry.localeCompare(b.entry) ||
+        a.what.localeCompare(b.what),
     );
   return { entries: entries.size, checked: results.length, counts, ...rows };
 }
@@ -386,7 +459,7 @@ export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
       "",
       "## Broken",
       "",
-      "The link returns 404 or 410, the host no longer resolves, or the pinned package version is not published.",
+      "The link returns 404 or 410, the host no longer resolves, the repository has moved to another owner, or the pinned package version is not published.",
       "",
       ...table(summary.broken, limit),
     );

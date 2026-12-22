@@ -2,7 +2,6 @@ import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
 import { setupLink } from "@heyclaude/registry/presentation";
 import mcpPackage from "../../../../packages/mcp/package.json";
-import { PLUGIN_COMMANDS } from "@/lib/entry-plugin-lib";
 import { mcpConnectSnippets } from "@/lib/mcp-connect-lib";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
@@ -52,16 +51,11 @@ export const INTEGRATIONS: Integration[] = [
       "Sets one up after you have seen what changes and said yes",
       "Checks your setup for keys in plain text, servers that cannot start and duplicates",
     ],
-    primaryAction: { label: "Add it to your app", href: "#add" },
+    primaryAction: { label: "Add it", href: "#add" },
     secondaryAction: {
       label: "Source",
       href: "https://github.com/JSONbored/awesome-claude/tree/main/integrations/plugin",
     },
-    install: PLUGIN_COMMANDS.map(({ id, label, command, note }) => ({
-      client: id === "codex" ? "Codex and the ChatGPT desktop app" : label,
-      snippet: command,
-      note,
-    })),
     trustPosture:
       "Nothing is written or installed before you say yes. The plugin has no hooks, so nothing runs by itself. Its connector only reads the directory and needs no account.",
   },
