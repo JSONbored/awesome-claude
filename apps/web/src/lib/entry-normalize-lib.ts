@@ -83,6 +83,7 @@ export type RegistryEntry = Record<string, unknown> & {
   repoLicense?: string | null;
   repoArchived?: boolean | null;
   packageLicenses?: Entry["packageLicenses"];
+  serverCheck?: Entry["serverCheck"];
   identifiers?: string[];
   sharesRepo?: boolean;
   repoStats?: {
@@ -506,6 +507,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     trustSignals: entry.trustSignals,
     repoStats: normalizeRepoStats(entry),
     packageLicenses: entry.packageLicenses,
+    serverCheck: entry.serverCheck,
     identifiers: entry.identifiers,
     sharesRepo: entry.sharesRepo,
     relatedEntries: normalizeRelatedEntries(entry.relatedEntries),

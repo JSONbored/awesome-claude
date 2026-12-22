@@ -20,6 +20,7 @@ export type EntryFaqSource = Pick<
   | "commandSyntax"
   | "estimatedSetupTime"
   | "body"
+  | "serverCheck"
 > &
   EntryLicenseSource;
 
@@ -400,7 +401,11 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
     );
   }
 
-  const tools = entry.category === "mcp" ? toolsAnswer(faqToolNames(body)) : undefined;
+  // What the server itself listed goes before what its page says.
+  const tools =
+    entry.category === "mcp"
+      ? toolsAnswer(entry.serverCheck?.tools ?? faqToolNames(body))
+      : undefined;
   if (tools) add({ q: `What tools does ${subject} provide?`, a: tools });
 
   const useCases = listAnswer("Use cases include:", faqListItems(bodySection(body, "Use Cases")));

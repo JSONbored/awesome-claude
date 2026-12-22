@@ -330,6 +330,14 @@ export type ContentEntry = {
     name: string;
     license: string;
   }[];
+  /** What an MCP server answered when the weekly check last asked it. */
+  serverCheck?: {
+    answer: "tools" | "starts" | "sign-in";
+    checkedAt: string;
+    tools?: string[];
+    toolTokens?: number;
+    version?: string;
+  };
   repoStats?: RepoStats;
   canonicalUrl?: string;
   llmsUrl?: string;

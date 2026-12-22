@@ -267,6 +267,23 @@ describe("buildEntryCitationFacts", () => {
 });
 
 describe("renderEntryLlms", () => {
+  it("names the tools that the server listed, and when", () => {
+    const serverCheck = {
+      answer: "tools",
+      checkedAt: "2026-12-22",
+      tools: ["get_x", "list_y"],
+    };
+    expect(renderEntryLlms(entry({ category: "mcp", serverCheck }))).toContain(
+      "\n## Tools\nListed by the server on 2026-12-22: get_x, list_y\n",
+    );
+    // A server that only asks to sign in has none to name.
+    expect(
+      renderEntryLlms(
+        entry({ serverCheck: { answer: "sign-in", checkedAt: "2026-12-22" } }),
+      ),
+    ).not.toContain("## Tools");
+  });
+
   it("renders a full per-entry LLMS document", () => {
     const output = renderEntryLlms(
       entry({
@@ -319,6 +336,7 @@ describe("renderEntryLlms", () => {
 
   it("omits optional metadata and uses tag fallback", () => {
     const output = renderEntryLlms(entry({ tags: [] }));
+    expect(output).not.toContain("## Tools");
     expect(output).not.toContain("Author:");
     expect(output).toContain("## Tags\n- none");
     expect(output).not.toContain("## Safety Notes");
