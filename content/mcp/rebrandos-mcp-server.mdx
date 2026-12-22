@@ -1,0 +1,179 @@
+---
+title: ReBrandOS MCP Server for Claude
+slug: rebrandos-mcp-server
+category: mcp
+description: >-
+  ReBrandOS is a hosted MCP server for agencies that write social posts in Claude. Claude reads a
+  client's brand book, saves drafts, renders carousels, sends drafts to the client on a review link,
+  and schedules a post after you approve the exact plan.
+cardDescription: "Write social posts in Claude from each client's brand book, get client approval by link, and schedule them."
+seoTitle: "ReBrandOS MCP Server for Claude: Brand Books, Client Approval and Scheduling"
+seoDescription: "Connect Claude to ReBrandOS over OAuth 2.1 to read a client's brand book, save drafts, render carousels, collect client approval and schedule social posts."
+author: ReBrandOS
+authorProfileUrl: "https://www.rebrandos.com"
+submittedBy: fesszar
+submittedByUrl: "https://github.com/fesszar"
+dateAdded: "2026-12-17"
+submittedAt: "2026-12-17"
+documentationUrl: "https://www.rebrandos.com/docs/mcp"
+websiteUrl: "https://www.rebrandos.com"
+retrievalSources:
+  - "https://www.rebrandos.com/docs/mcp"
+  - "https://www.rebrandos.com/pricing"
+  - "https://www.rebrandos.com/privacy"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=rebrandos"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http rebrandos https://ops.rebrandos.com/mcp"
+usageSnippet: >-
+  Ask Claude to read a client's brand book, turn your notes into a LinkedIn post, and show you the
+  schedule plan to approve.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "rebrandos": {
+        "type": "http",
+        "url": "https://ops.rebrandos.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "rebrandos": {
+        "type": "http",
+        "url": "https://ops.rebrandos.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A ReBrandOS account. The free plan has one brand and 10 AI posts a month, with no card. Paid plans start at $24 a month, billed yearly."
+  - "At least one social account connected in the ReBrandOS web app, if you want to schedule posts."
+  - "The owner or admin role in the workspace, to schedule directly after approval."
+  - "Agency 15 or Enterprise for the Meta campaign and chatbot tools."
+  - "An MCP client that supports Streamable HTTP and OAuth, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "commit_schedule and commit_schedule_batch schedule posts that are published on the connected social accounts. They need your approval of the exact plan, and they refuse if the draft, the account, or the plan has changed."
+  - "cancel_schedule, reschedule_schedule, and requeue_publish_job change posts that are already in the queue."
+  - "create_review_link makes a link that works without a login, and emails it to the client if you give a client email."
+  - "activate_meta_campaign and activate_meta_flow turn on automated Facebook and Instagram replies and messages."
+  - "delete_draft moves a draft to Recently deleted, where you can restore it for 30 days. Other delete tools remove brand assets and personas."
+privacyNotes:
+  - "Brand books, drafts, client comments, calendars, and post results are returned into Claude's context."
+  - "Content, media, and publishing records are stored by ReBrandOS, which is operated by Fessburn, LLC. Posts are sent to the social networks you chose."
+  - "The privacy policy names the subprocessors, including Groq and OpenAI to transcribe uploaded media, and OpenAI to compare new drafts with published posts."
+  - "On the OAuth consent page, you can limit the connection to specific brands."
+tags:
+  - rebrandos
+  - social-media
+  - agencies
+  - scheduling
+  - client-approval
+keywords:
+  - rebrandos mcp server
+  - social media mcp server for agencies
+  - brand book claude connector
+  - client approval mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+ReBrandOS is a social media tool for agencies and freelancers who write posts in Claude or ChatGPT.
+You set up each client's brand once, with the voice, the colours, and the words the client never
+uses. Claude then reads that brand book through the connector before it writes a draft.
+
+The server is hosted at `https://ops.rebrandos.com/mcp` (Streamable HTTP, OAuth 2.1), so you don't
+build or run anything locally. It is in the official MCP Registry as `com.rebrandos/rebrandos`.
+
+## Features
+
+- **Brand context**: `list_brands`, `get_brand_context`, and `get_authoring_guidance` return the
+  brand's voice, rules, and limits for each network.
+- **Drafts**: `validate_draft` checks the text and media against the network's limits and the
+  brand's rules. `create_draft` saves it.
+- **Carousels and video**: `render_carousel_slides` draws slides on the brand's template, and
+  `assemble_video` joins the brand's own images and clips.
+- **Client approval**: `create_review_link` makes a link where the client can approve a draft or
+  leave a comment without an account. `list_review_comments` reads the decisions back.
+- **Scheduling**: `plan_schedule` creates a plan, and `commit_schedule` schedules that plan after
+  you approve it.
+- **Results**: `get_performance_summary` and `list_analytics` read how published posts did.
+
+The connection has no tools that write copy or generate images. Claude writes the copy.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http rebrandos https://ops.rebrandos.com/mcp
+```
+
+Run `/mcp`, choose `rebrandos`, and sign in through the browser.
+
+### Claude Desktop and claude.ai
+
+Find ReBrandOS in Claude's connector directory, or add a custom connector with the URL
+`https://ops.rebrandos.com/mcp`. On the consent page, choose all brands or specific brands.
+
+## Working Example
+
+This example is read-only. It checks the limits for each network before Claude writes anything.
+
+Prompt:
+
+```text
+Use ReBrandOS to check the caption and carousel limits for LinkedIn, Instagram, and X.
+```
+
+Claude calls `get_content_capabilities`, which takes no input. This is part of the result from a
+call on 2026-12-17, shortened, with the account details left out:
+
+```json
+{
+  "approvalBeforeScheduling": true,
+  "channels": {
+    "instagram": { "captionMax": 2200, "carouselMaxItems": 10 },
+    "linkedin": { "captionMax": 3000, "carouselMaxItems": 20 },
+    "x": { "captionMax": 280, "carouselMaxItems": 4 }
+  }
+}
+```
+
+To go from notes to a scheduled post, continue in the same chat:
+
+1. "Turn these notes into a LinkedIn post for my client, and check it against their brand book."
+   Claude uses `get_brand_context` and `validate_draft`.
+2. "Save it and plan it for Tuesday at 9:00." Claude uses `create_draft` and `plan_schedule`, which
+   returns the brand, account, time, and caption. At this step, the post isn't scheduled.
+3. Approve the plan. Claude calls `commit_schedule` with that plan's digest.
+
+## Access and Costs
+
+- The connector is on every plan, including the free plan.
+- Posts count towards the 10 AI posts a month on the free plan. Paid plans have no monthly post cap,
+  and fair use applies, including up to 10 posts a day for each connected AI client.
+- Rendering and assembly tools don't call an AI model.
+
+## Source Verification Notes
+
+Checked on **2026-12-17**:
+
+- The [connector docs](https://www.rebrandos.com/docs/mcp) list the endpoint, the OAuth sign-in, every
+  tool with its permission, and the approval steps.
+- The MCP Registry returns `com.rebrandos/rebrandos` with the Streamable HTTP remote
+  `https://ops.rebrandos.com/mcp`.
+- The server is hosted and the source code is not public.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers ReBrandOS.
+
+## Editorial Disclosure
+
+Submitted by **fesszar** (Gideon Awolesi), who makes ReBrandOS. It is a commercial product of
+Fessburn, LLC.
