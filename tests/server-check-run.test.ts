@@ -115,15 +115,15 @@ describe("startPlan", () => {
     ).toEqual(["uvx", "--from", "acme[mcp]==1.0", "acme-mcp", "serve"]);
     expect(
       plan(
-        { command: "python", args: ["-m", "acme"] },
+        { command: "python", args: ["-u", "-m", "acme"] },
         { installCommand: "pip install acme" },
       )?.command,
-    ).toEqual(["uvx", "--from", "acme", "python", "-m", "acme"]);
+    ).toEqual(["uvx", "--from", "acme", "python", "-u", "-m", "acme"]);
     expect(plan(acme)).toBeUndefined();
   });
 
   it("calls an address that anybody can reach, also behind mcp-remote", () => {
-    const url = "https://mcp.acme.dev/mcp";
+    const url = "https://mcp.acme.dev/users/me/mcp";
     expect(plan({ type: "http", url })).toEqual({ url });
     expect(
       plan({ command: "npx", args: ["-y", "mcp-remote@latest", url] }),

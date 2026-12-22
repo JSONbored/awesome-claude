@@ -66,6 +66,7 @@ describe("rowsFromResults", () => {
       { ...ok, slug: "one", at: "2026-12-01" },
       { ...ok, slug: "one", at: "2999-01-01T00:00:00.000Z" },
       { ...ok, slug: "one", at: "9999-99-99T99:99:99.999Z" },
+      { ...ok, slug: "one", at: [ok.at] },
       { ...ok, slug: "one", status: "__proto__" },
       { ...ok, slug: "one", tools: [] },
       {

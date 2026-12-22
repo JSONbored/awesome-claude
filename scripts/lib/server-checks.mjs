@@ -39,7 +39,9 @@ export function rowsFromResults(results, slugs, now = new Date()) {
   for (const result of Array.isArray(results) ? results : []) {
     const { slug, setup, at, status, reason, version } = result ?? {};
     if (!slugs.has(slug) || !/^[0-9a-f]{12}$/.test(setup)) continue;
-    if (!TIME.test(at) || !(Date.parse(at) <= now.getTime())) continue;
+    // A list with a time in it would be read as that time, and saved as a list.
+    if (typeof at !== "string" || !TIME.test(at)) continue;
+    if (!(Date.parse(at) <= now.getTime())) continue;
     const answer = Object.hasOwn(ANSWERS, status) ? ANSWERS[status] : undefined;
     if (!answer && !REASON.test(reason)) continue;
     const tools =

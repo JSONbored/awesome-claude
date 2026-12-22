@@ -9,7 +9,8 @@ const PYTHON_IMAGE = "ghcr.io/astral-sh/uv:python3.13-bookworm";
 // Values that the reader replaces: ${KEY}, <key>, {org}, YOUR_KEY, /path/to/x,
 // /Users/you/x and names in capitals that stand for a value.
 const EXAMPLE =
-  /\$\{|<[^>]+>|\{[a-z][\w-]*\}|\byour\b|your[_-]|xxx|\.\.\.|…|\bpath[/_]to[/_]|\/(?:Users|home)\/(?:you|me|user(?:name)?)\b/i;
+  /\$\{|<[^>]+>|\{[a-z][\w-]*\}|\byour\b|your[_-]|xxx|\.\.\.|…|\bpath[/_]to[/_]/i;
+const EXAMPLE_HOME = /\/(?:Users|home)\/(?:you|me|user(?:name)?)\b/;
 const NAME_AS_VALUE = /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)+$/;
 const EXAMPLE_PATH = /^(?:\/|~|\.{1,2}\/|[A-Z]:\\)|\bpath[/_]|_(?:PATH|DIR)$/i;
 
@@ -40,7 +41,8 @@ function standIn(name) {
   }
 }
 
-const isExample = (value) => EXAMPLE.test(value) || NAME_AS_VALUE.test(value);
+const isExample = (value) =>
+  [EXAMPLE, EXAMPLE_HOME, NAME_AS_VALUE].some((form) => form.test(value));
 
 const argument = (value) => {
   if (!isExample(value)) return value;
@@ -124,7 +126,7 @@ function programPlan(entry, { command, args, env }) {
     !installed ||
     another ||
     !/^[\w.-]+$/.test(command) ||
-    (/^python[\d.]*$/.test(program) && args[0] !== "-m")
+    (/^python[\d.]*$/.test(program) && !args.includes("-m"))
   )
     return undefined;
   const name = installed.replace(/^\w+:/, "");
