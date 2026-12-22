@@ -1766,7 +1766,8 @@ function buildReport({ args, files, headRepo, baseRepo, headRef, sourceType }) {
       head: { ref: headRef, repo: { full_name: headRepo } },
       base: { repo: { full_name: baseRepo } },
     },
-    changedFileCount: files.length,
+    // A file moved into an entry's path is one changed file, not two.
+    changedFileCount: files.filter((file) => file.status !== "removed").length,
   };
   const contentFiles = files.filter(
     (file) =>

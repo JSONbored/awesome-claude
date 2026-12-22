@@ -1465,15 +1465,28 @@ sourceUrl: https://github.com/example/bad
 
 Downloads xxx porn content in bulk.
 `;
-    const result = runContentPolicy(tmpDir, content, "same_repo_direct", [
-      { filename: "content/tools/bad-entry.mdx", status: "added", content },
-    ]);
-    const output = JSON.parse(fs.readFileSync(result.outputJson, "utf8"));
-    expect(output.reviewFlags).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ id: "prohibited_content" }),
-      ]),
-    );
+    const entry = {
+      filename: "content/tools/bad-entry.mdx",
+      status: "added",
+      content,
+    };
+    const moved = { filename: "docs/bad-entry.md", status: "removed" };
+    // A file moved into an entry's path is held to the policy as a new one is.
+    for (const files of [[entry], [moved, entry]]) {
+      const result = runContentPolicy(
+        tmpDir,
+        content,
+        "same_repo_direct",
+        files,
+      );
+      const output = JSON.parse(fs.readFileSync(result.outputJson, "utf8"));
+      expect(output.reviewFlags).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: "prohibited_content" }),
+        ]),
+      );
+      expect(result.status).toBe(1);
+    }
   });
 
   it("allows loopback http executable sources (non_https_executable_source false positive)", () => {
