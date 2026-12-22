@@ -128,7 +128,7 @@ export function skillSourceOfCommand(argv) {
     start < 0
       ? undefined
       : argv.slice(start + 1).find((word) => !word.startsWith("-"));
-  return /^[\w.-]+\/[\w.-]+$/.test(source ?? "")
-    ? `https://github.com/${source}`
-    : source;
+  // owner/repo, or owner/repo@skill for one of its skills.
+  const [, repo] = /^([\w.-]+\/[\w.-]+)(?:@[\w.-]+)?$/.exec(source ?? "") ?? [];
+  return repo ? `https://github.com/${repo}` : source;
 }

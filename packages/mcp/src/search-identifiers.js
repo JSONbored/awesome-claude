@@ -80,7 +80,7 @@ export function queryIdentifiers(query) {
 const CODE_HOST = /^(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/;
 // One host for the servers of many projects: it names none of them.
 const SHARED_HOST =
-  /(?:^|\.)(?:smithery\.ai|composio\.dev|zapier\.com|pipedream\.net|glama\.ai|gitmcp\.io|mcp\.run)$/;
+  /(?:^|\.)(?:smithery\.ai|composio\.dev|zapier\.com|pipedream\.net|glama\.ai|gitmcp\.io|mcp\.run|docker\.io|quay\.io|gcr\.io|mcr\.microsoft\.com)$/;
 // How the address of a server ends.
 const ENDPOINT = /(?:^|\/)(?:mcp|sse)$/;
 
@@ -137,25 +137,23 @@ const cached = (cache, key, make) => {
 
 /** What an entry is called elsewhere: its packages, addresses and pages. */
 function identifiersOf(entry) {
-  const page = (address, exact) => ({
-    ...parts(registryIdentifier(address)),
-    exact,
-  });
-  return [
-    ...(entry.identifiers ?? []).map(parts),
-    // Another folder of a repository that several entries link is not theirs.
-    page(entry.repoUrl, entry.sharesRepo === true),
-    // Another page of the documentation is about something else, except in the
-    // entry's repository.
-    ...[entry.documentationUrl, entry.docsUrl].map((address) =>
-      page(
-        address,
-        entry.sharesRepo === true ||
-          !/^https:\/\/(?:github|gitlab)\.com\//.test(address ?? ""),
-      ),
-    ),
-    page(`heyclau.de/entry/${entry.category}/${entry.slug}`, true),
-  ].filter(({ name }) => name);
+  const pages = [
+    entry.repoUrl,
+    entry.documentationUrl,
+    entry.docsUrl,
+    `heyclau.de/entry/${entry.category}/${entry.slug}`,
+  ]
+    .map((address) => parts(registryIdentifier(address)))
+    .filter(({ name }) => name)
+    .map((page) => ({
+      ...page,
+      // Another page of a website is about something else, and so is another
+      // folder of a repository that several entries link.
+      exact:
+        !CODE_HOST.test(page.host) ||
+        (entry.sharesRepo === true && !/\/.*\//.test(page.path)),
+    }));
+  return [...(entry.identifiers ?? []).map(parts), ...pages];
 }
 
 /**

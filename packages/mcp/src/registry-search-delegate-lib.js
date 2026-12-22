@@ -60,8 +60,8 @@ export function filterEntriesByQuery(entries, query) {
   const named = entries.filter(isNamedBy(query));
   // An address or a package that is not listed has no close match: say so. A
   // command that starts a listed one asks for nothing else.
-  if (isIdentifierQuery(query) || (named.length && isCommandQuery(query)))
-    return named.length ? named : matched;
+  if (named.length && isCommandQuery(query)) return named;
+  if (isIdentifierQuery(query)) return matched;
   // With other words around a name, the query asks for more than its entry.
   if (matched.length && !named.length) return matched;
   // An address or a scoped package is a name, listed or not, and no words.

@@ -66,6 +66,7 @@ it("reads where a skill comes from", () => {
   read(skillSourceOfCommand, [
     ["npx -y skills@latest add a/b --skill c", "https://github.com/a/b"],
     ["npx skills add -g https://a.dev/b", "https://a.dev/b"],
+    ["npx skills add a/b@react -g -y", "https://github.com/a/b"],
     ["npx skills list", undefined],
     ["git add a/b", undefined],
   ]);

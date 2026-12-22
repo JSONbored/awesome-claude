@@ -21,12 +21,13 @@ const OWN_HOST =
 // Pages about a server, and places to download one.
 const PAGE =
   /^(?:(?:[\w-]+\.)*(?:github\.com|githubusercontent\.com|npmjs\.(?:com|org)|pypi\.org|astral\.sh)|docs\..*)$/;
-const ENDPOINT = /\/(?:mcp|sse)$/;
+const ENDPOINT = /\/(?:mcp|sse)$|^mcp[.-][\w.-]+$/;
 // An example of these shows a server of somebody else.
 const FOR_OTHERS = /\b(?:gateway|proxy|proxies|aggregator|hub|manager)\b/;
 
 const hostOf = (address) => address.split(/[/:]/)[0];
 const pathOf = (address) => address.slice(hostOf(address).length);
+const domainOf = (address) => hostOf(address).split(".").slice(-2).join(".");
 
 /**
  * The addresses in a text. One with a part that the reader fills in, such as
@@ -92,18 +93,22 @@ function setupOf(entry) {
   // region, and the one of a server that the setup starts locally. An address
   // that only looks like it belongs to somebody else.
   const hosts = servers.map(hostOf);
-  const paths = servers.map(pathOf).filter((path) => path.length > 1);
-  const settings = addressesIn(own ? entry.configSnippet : "").map(hostOf);
+  const paths = servers.map(pathOf);
+  const settings = addressesIn(own ? entry.configSnippet : "");
+  const domains = [...servers, ...settings].map(domainOf);
   const named = words(entry.slug);
-  const page = addressesIn(entry.body).filter(
-    (address) =>
-      hosts.includes(hostOf(address)) ||
-      (ENDPOINT.test(address) && settings.includes(hostOf(address))) ||
-      ((hosts.length
-        ? paths.includes(pathOf(address))
-        : ENDPOINT.test(address)) &&
-        words(hostOf(address)).some((word) => named.includes(word))),
-  );
+  const page = addressesIn(entry.body).filter((address) => {
+    const [host, path] = [hostOf(address), pathOf(address)];
+    if (hosts.includes(host)) return true;
+    const isServer = ENDPOINT.test(address);
+    if (isServer && settings.map(hostOf).includes(host)) return true;
+    const isLikeSetup = paths.includes(path) && (path || isServer);
+    return (
+      (hosts.length ? isLikeSetup : isServer) &&
+      (domains.includes(domainOf(address)) ||
+        words(host).some((word) => named.includes(word)))
+    );
+  });
   return [...programs, ...servers, ...page];
 }
 

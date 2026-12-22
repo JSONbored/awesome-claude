@@ -128,6 +128,24 @@ describe("addIdentifiers", () => {
     ]);
   });
 
+  it("knows an address that has nothing but its host", () => {
+    const at = (url: string, body: string) =>
+      identify(mcp("acme", { configSnippet: config({ url }), body }));
+    const root = "https://mcp.acme.dev";
+    expect(at(root, "https://mcp.us.acme.dev or https://acme.dev")).toEqual([
+      ["mcp.acme.dev", "mcp.us.acme.dev"],
+    ]);
+    // The name of the company can be written in another way than the slug.
+    expect(
+      identify(
+        mcp("customerio", {
+          configSnippet: config({ url: "https://mcp.customer.io/mcp" }),
+          body: "In Europe https://mcp-eu.customer.io/mcp.",
+        }),
+      ),
+    ).toEqual([["mcp.customer.io/mcp", "mcp-eu.customer.io/mcp"]]);
+  });
+
   it("takes an address in a setting for no server", () => {
     const configSnippet = config({
       command: "npx",
@@ -218,6 +236,8 @@ describe("filterEntriesByQuery", () => {
     expect(slugs("npx linear-thing")).toEqual([]);
     expect(slugs("docker multi-stage browserbase")).toEqual(["browserbase"]);
     expect(slugs("other.js browserbase")).toEqual(["browserbase"]);
+    // What only has the name in its text comes along, after the one it names.
+    expect(slugs("other.example")).toEqual(["other"]);
     // Words still fall back to a partial match, also next to a name.
     expect(slugs("linear unicorns")).toEqual(["linear"]);
     expect(

@@ -110,6 +110,7 @@ describe("namesEntry", () => {
     const shared = { identifiers: ["server.smithery.ai/@a/b/mcp"] };
     expect(fit("https://server.smithery.ai/@a/b/mcp", shared)).toBe(2);
     expect(fit("https://server.smithery.ai/mcp", shared)).toBe(0);
+    expect(fit("docker.io", { identifiers: ["docker.io/a/b"] })).toBe(0);
     // The listing shows an address that ends with the reader's own part.
     const own = { identifiers: ["gitmcp.io/"] };
     expect(fit("https://gitmcp.io/a/b", own)).toBe(1);
@@ -136,6 +137,10 @@ describe("namesEntry", () => {
     const whole = { repoUrl: servers, sharesRepo: true };
     expect(fit(servers, whole)).toBe(2);
     expect(fit(`${servers}/tree/main/src/memory`, whole)).toBe(0);
+    // Its own folder is, where the listing links that one too.
+    const folder = { ...whole, documentationUrl: `${servers}/tree/main/src/x` };
+    expect(fit(`${servers}/blob/main/src/x/pyproject.toml`, folder)).toBe(1);
+    expect(fit(`${servers}/tree/main/src/memory`, folder)).toBe(0);
     // The page of an owner stands for none of its repositories.
     const owner = { repoUrl: "https://github.com/cockroachdb" };
     expect(fit("https://github.com/cockroachdb", owner)).toBe(2);
