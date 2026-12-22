@@ -92,6 +92,7 @@ export type EntryTocItem = {
 
 export function buildEntryTocItems(input: {
   risk: InstallRisk;
+  hasTools?: boolean;
   hasSafetyNotes: boolean;
   hasPrivacyNotes: boolean;
   hasPrerequisites: boolean;
@@ -104,6 +105,7 @@ export function buildEntryTocItems(input: {
   const items: EntryTocItem[] = [];
   if (input.risk === "high") items.push({ id: "risk-callout", label: "Install risk" });
   items.push({ id: "about", label: "About this resource" });
+  if (input.hasTools) items.push({ id: "tools", label: "Tools" });
   if (input.hasSafetyNotes) items.push({ id: "safety", label: "Safety notes" });
   if (input.hasPrivacyNotes) items.push({ id: "privacy", label: "Privacy notes" });
   if (input.hasPrerequisites) items.push({ id: "prerequisites", label: "Prerequisites" });

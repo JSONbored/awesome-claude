@@ -130,6 +130,21 @@ describe("entry-detail-sidebar-lib", () => {
     expect(ids.indexOf("about")).toBeLessThan(ids.indexOf("citation-facts"));
   });
 
+  it("lists the tools of a server right after what it is", () => {
+    const ids = buildEntryTocItems({
+      risk: "low",
+      hasTools: true,
+      hasSafetyNotes: true,
+      hasPrivacyNotes: false,
+      hasPrerequisites: false,
+      hasSchema: false,
+      hasAlternatives: false,
+      hasRelated: false,
+      hasGuides: false,
+    }).map((item) => item.id);
+    expect(ids.slice(0, 3)).toEqual(["about", "tools", "safety"]);
+  });
+
   it("lists the FAQ after the notes and before the citation facts", () => {
     const ids = buildEntryTocItems({
       risk: "low",

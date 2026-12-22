@@ -1582,14 +1582,15 @@ diff --git a/README.md b/README.md
       workflow
         .split("name: Wait for npm package visibility")[1]
         ?.split("- name:")[0] ?? "";
-    // The 0.15.0 release was still returning 404 after a minute.
+    // Version 0.15.0 was not readable after one minute, and 1.2.0 after three.
     const retries = Number(step.match(/--retry (\d+)/)?.[1]);
     const delay = Number(step.match(/--retry-delay (\d+)/)?.[1]);
     const timeout = Number(step.match(/--retry-max-time (\d+)/)?.[1]);
     expect(step).toContain("curl -f");
     expect(step).toContain("--retry-all-errors");
-    expect(Math.min(retries * delay, timeout)).toBeGreaterThanOrEqual(120);
-    expect(timeout).toBeLessThan(15 * 60);
+    const job = Number(workflow.match(/timeout-minutes: (\d+)/)?.[1]);
+    expect(Math.min(retries * delay, timeout)).toBeGreaterThanOrEqual(600);
+    expect(timeout).toBeLessThan(job * 60);
   });
 
   it("uses package-scoped MCP releases and keeps shell-consumed outputs in env", () => {

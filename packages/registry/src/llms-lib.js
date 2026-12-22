@@ -197,6 +197,13 @@ export function renderEntryLlms(entry, params = {}) {
     ...(clean(entry.disclosure)
       ? ["## Disclosure", clean(entry.disclosure), ""]
       : []),
+    ...(entry.serverCheck?.tools
+      ? [
+          "## Tools",
+          `Listed by the server on ${entry.serverCheck.checkedAt}: ${entry.serverCheck.tools.join(", ")}`,
+          "",
+        ]
+      : []),
     ...(requirements.length ? ["## Prerequisites", ...requirements, ""] : []),
     ...(usage && !clean(entry.body).includes(usage)
       ? ["## Usage", usage, ""]

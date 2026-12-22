@@ -139,6 +139,16 @@ export interface PackageLicense {
   license: string;
 }
 
+/** What an MCP server answered when the weekly check last started or called it. */
+export interface ServerCheck {
+  answer: "tools" | "starts" | "sign-in";
+  checkedAt: string;
+  tools?: string[];
+  /** About how much context the definitions of its tools take. */
+  toolTokens?: number;
+  version?: string;
+}
+
 export interface RepoStats {
   repository?: string;
   url?: string;
@@ -226,6 +236,7 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   trustSignals?: EntryTrustSignals;
   repoStats?: RepoStats;
   packageLicenses?: PackageLicense[];
+  serverCheck?: ServerCheck;
   /** The packages and addresses of an MCP server, as somebody's settings name it. */
   identifiers?: string[];
   /** Whether other entries link the same repository, or folders of it. */
