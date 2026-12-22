@@ -26,7 +26,7 @@ retrievalSources:
   - "https://docs.carsxe.com/docs/integrations/mcp"
   - "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.carsxe%2Fcarsxe-mcp/versions/latest"
 installable: true
-installCommand: "claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp?source=heyclaude"
+installCommand: "claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp"
 usageSnippet: >-
   Check recalls for a 2020 Toyota Camry, then get the estimated market value for VIN
   <your VIN>.
@@ -35,12 +35,12 @@ configSnippet: |-
     "mcpServers": {
       "carsxe": {
         "type": "http",
-        "url": "https://mcp.carsxe.com/mcp?source=heyclaude"
+        "url": "https://mcp.carsxe.com/mcp"
       }
     }
   }
 copySnippet: |-
-  claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp?source=heyclaude
+  claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp
 prerequisites:
   - "A CarsXE account with an active subscription. The API key comes from the CarsXE developer dashboard (https://api.carsxe.com/dashboard/developer)."
   - "An MCP client that supports remote Streamable HTTP servers. Clients with OAuth sign in on the CarsXE consent page; other clients send a CarsXE API key."
@@ -85,7 +85,7 @@ Protocol tools. Its hosted Streamable HTTP endpoint is `https://mcp.carsxe.com/m
 ## Installation
 
 ```bash
-claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp?source=heyclaude
+claude mcp add --transport http carsxe https://mcp.carsxe.com/mcp
 ```
 
 Clients that support OAuth 2.1 open the CarsXE consent page so you can sign in and approve access.

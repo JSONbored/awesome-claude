@@ -40,13 +40,9 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "imba-agent": {
+      "imba-agent-docs": {
         "command": "npx",
-        "args": ["-y", "@imba_wallet/agent-mcp"],
-        "env": {
-          "IMBA_AGENT_CLIENT_ID": "YOUR_CLIENT_ID",
-          "IMBA_AGENT_PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
-        }
+        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.5"]
       }
     }
   }
@@ -57,6 +53,7 @@ prerequisites:
   - "For `@imba_wallet/agent-mcp` spend operations only: an IMBA Wallet Agent client ID (`IMBA_AGENT_CLIENT_ID`) and Ed25519 private key (`IMBA_AGENT_PRIVATE_KEY`, PKCS8 PEM or base64url) backed by prepaid USDT TRC-20 balance."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
+  - "The main config on this page is for the docs server, which cannot buy anything. The spend server has its own section."
   - "The default docs server (`@imba_wallet/agent-mcp-docs` / `https://imbawallet.com/mcp/docs`) is strictly read-only and requires no secrets or funds."
   - "The separate spend server (`@imba_wallet/agent-mcp` / `https://imbawallet.com/mcp/spend`) executes live prepaid purchases (virtual Visa/Mastercard, eSIM, gift cards) signed with your operator Ed25519 key; keep strict spend budgets and explicit confirmations."
   - "Agent accounts are prepaid commerce instruments with no on-chain withdrawal capability (raising `agent_tier` does not unlock withdraw)."
@@ -113,6 +110,27 @@ packages and hosted remote Streamable HTTP endpoints:
 
 ```bash
 claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.5
+```
+
+### Spend server (optional, moves money)
+
+This is a separate package. With it Claude can buy cards, eSIMs and gift cards from your prepaid USDT
+balance. It needs your client ID and your Ed25519 key. Keep the balance small and the approval of
+your client on.
+
+```json
+{
+  "mcpServers": {
+    "imba-agent": {
+      "command": "npx",
+      "args": ["-y", "@imba_wallet/agent-mcp"],
+      "env": {
+        "IMBA_AGENT_CLIENT_ID": "YOUR_CLIENT_ID",
+        "IMBA_AGENT_PRIVATE_KEY": "YOUR_PRIVATE_KEY"
+      }
+    }
+  }
+}
 ```
 
 ### Hosted Streamable HTTP endpoints

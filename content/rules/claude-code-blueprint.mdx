@@ -27,8 +27,9 @@ sourceUrls:
   - "https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md"
 installable: false
 usageSnippet: >-
-  mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md
+  mkdir -p ~/.claude && curl -f -o ~/.claude/CLAUDE.md.new
   https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+  && mv -n ~/.claude/CLAUDE.md.new ~/.claude/CLAUDE.md
 copySnippet: |-
   # Global Claude Behavior Rules
 
@@ -215,6 +216,7 @@ prerequisites:
   - Claude Code installed.
   - A ~/.claude directory (created by the install command).
 safetyNotes:
+  - "The rules apply to every project on the computer. The install command does not replace a `~/.claude/CLAUDE.md` that you already have: the download then stays next to it as `CLAUDE.md.new`."
   - "CLAUDE.md is plain-text instructions and runs no code itself. It tells Claude Code to run the project's own tests, builds and git status checks before reporting work as done, so those commands run with your normal permission settings."
   - "The optional hooks in the same repository are shell scripts that run on Claude Code events. Read each one before adding it to settings.json."
 privacyNotes:
@@ -247,7 +249,7 @@ robotsFollow: true
 
 Claude Code Blueprint is a public repository of files you copy out of it and into your own setup. Its `CLAUDE.md` is a global instruction file. It asks Claude Code to plan before non-trivial changes, to run a verification step before reporting work as done, and to investigate before proposing a fix. It also carries guidance for keeping the context window manageable.
 
-The repository also contains optional hooks, agents, skills and path-scoped rules. According to its README it ships 12 agents, 21 skills, 19 hooks and 6 rules, and offers minimal, standard, core and full presets. You can use the single `CLAUDE.md` on its own and ignore the rest.
+The repository also contains optional hooks, agents, skills and path-scoped rules. According to its README it ships 12 agents, 21 skills, 19 hooks and 6 rules, and offers minimal, standard, core and full presets. You can use the single `CLAUDE.md` without the rest if you remove the lines that ask for a skill or an agent.
 
 ## What the CLAUDE.md Covers
 
@@ -258,13 +260,17 @@ The repository also contains optional hooks, agents, skills and path-scoped rule
 
 ## Install
 
-Run the one-line install from the repository README. It creates `~/.claude` if needed and downloads the file to `~/.claude/CLAUDE.md`, which applies to every project.
+These commands create `~/.claude` if needed and download the file. In `~/.claude/CLAUDE.md` it applies to every project.
 
 ```bash
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+mkdir -p ~/.claude &&
+curl -f -o ~/.claude/CLAUDE.md.new https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md &&
+mv -n ~/.claude/CLAUDE.md.new ~/.claude/CLAUDE.md
 ```
 
-If you already have a `~/.claude/CLAUDE.md`, this command overwrites it. Back it up first or merge the sections by hand. Start Claude Code in any project folder and it reads the file automatically.
+If you already have a `~/.claude/CLAUDE.md`, `mv -n` leaves it as it is and the download stays next to it as `CLAUDE.md.new`. Copy the sections that you want by hand. Start Claude Code in any project folder and it reads the file automatically.
+
+The file names a skill, `diagnose-before-finding`, and two agents, `code-reviewer` and `verify-plan`. They come with the repository and not with this one file. Copy them to `~/.claude/skills/` and `~/.claude/agents/`, or remove the lines that ask for them.
 
 ## What to Add Next
 
@@ -274,6 +280,6 @@ If you already have a `~/.claude/CLAUDE.md`, this command overwrites it. Back it
 
 ## Review Checklist
 
-- [ ] {"task": "Existing file backed up", "description": "Any existing ~/.claude/CLAUDE.md is saved or merged before running the install command"}
+- [ ] {"task": "Existing file merged", "description": "The sections you want from CLAUDE.md.new are in the ~/.claude/CLAUDE.md you already had"}
 - [ ] {"task": "Rules read", "description": "You have read the downloaded CLAUDE.md and removed rules that do not fit your workflow"}
 - [ ] {"task": "Hooks reviewed", "description": "Each optional hook script was read before it was added to settings.json"}

@@ -62,8 +62,9 @@ safetyNotes:
   - "The first render runs `npm install` in the skill folder, which installs three, gl and pngjs from npm; gl builds a native module."
   - "Web pages and the playground load three.js 0.162.0 from the jsDelivr CDN through an import map."
 privacyNotes:
-  - "No server, account or telemetry. Scenes and renders are files in your own project and only leave your machine if you share them."
-  - "Rendering is local, on the CPU when there is no GPU; nothing is sent to a model or image API."
+  - "No server, account or telemetry. Scenes and renders are files in your own project which the renderer sends nowhere. The agent looks at the rendered frames and contact sheets, so a hosted model gets those pictures from your client."
+  - "Rendering is local, on the CPU when there is no GPU; the renderer calls no model and no image API."
+  - "The first render gets three, gl and pngjs from npm. Web pages load three.js from the jsDelivr CDN."
 tags:
   - agent-skills
   - claude-code

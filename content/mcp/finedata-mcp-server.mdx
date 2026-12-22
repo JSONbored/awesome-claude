@@ -26,6 +26,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "finedata": {
+        "type": "http",
         "url": "https://mcp.finedata.ai/mcp",
         "headers": {
           "Authorization": "Bearer fd_your_api_key_here"
@@ -80,7 +81,8 @@ It can run locally over stdio (`uvx finedata-mcp`) or remotely at
 `https://mcp.finedata.ai/mcp` over Streamable HTTP, with a Bearer API key or OAuth 2.1.
 
 Tools include `scrape_url`, `send_http_request`, `scrape_async`, `get_job_status`,
-`cancel_job`, `list_jobs`, `batch_scrape`, `get_batch_status` and `get_usage`.
+`cancel_job`, `list_jobs`, `batch_scrape`, `get_batch_status`, `get_usage`, and
+`google_search` and `get_serp_links` for search results.
 
 ## Installation
 
@@ -96,6 +98,7 @@ Remote Streamable HTTP:
 {
   "mcpServers": {
     "finedata": {
+      "type": "http",
       "url": "https://mcp.finedata.ai/mcp",
       "headers": {
         "Authorization": "Bearer fd_your_api_key_here"
