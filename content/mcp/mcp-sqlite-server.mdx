@@ -8,7 +8,7 @@ description: >-
   MCP SQLite server that connects to any `.db` file you specify.
 cardDescription: "MCP SQLite: read and write any local SQLite database from Claude with full CRUD and raw SQL."
 seoTitle: "MCP SQLite Server for Claude — Read, Write & Query Local SQLite Databases"
-seoDescription: "Connect Claude to any local SQLite database with MCP SQLite: get database info, list tables, inspect schemas, create/read/update/delete records, and run raw SQL queries — ISC licensed, no credentials required."
+seoDescription: "Connect Claude to any local SQLite database with MCP SQLite: get database info, list tables, inspect schemas, create/read/update/delete records, and run raw SQL queries, with no credentials required."
 author: jparkerweb
 authorProfileUrl: "https://github.com/jparkerweb"
 dateAdded: "2026-06-18"
@@ -77,7 +77,7 @@ robotsFollow: true
 The **MCP SQLite Server** is a lightweight MCP server that connects Claude to any local SQLite
 database file. Specify the path to your `.db` file as a command-line argument — no API keys,
 no credentials, no configuration needed. It provides full CRUD operations plus raw SQL
-execution. ISC licensed with 110+ stars.
+execution. The repository is MIT licensed, while the npm metadata says ISC.
 
 ## Key capabilities
 
@@ -152,7 +152,7 @@ Replace `/path/to/database.db` with the actual path to your SQLite file.
 
 Verified on **2026-06-18**:
 
-- Repository `jparkerweb/mcp-sqlite` (ISC) on npm as `mcp-sqlite` documents the
+- Repository `jparkerweb/mcp-sqlite` (MIT) on npm as `mcp-sqlite` documents the
   `npx -y mcp-sqlite /path/to/database.db` install command, all eight tools (db_info,
   list_tables, get_table_schema, create_record, read_records, update_records, delete_records,
   query), and the zero-credential local-only architecture.

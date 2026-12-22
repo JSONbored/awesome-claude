@@ -80,7 +80,7 @@ The **Fly.io MCP Server** is the official Model Context Protocol integration bui
 the `flyctl` CLI. It lets Claude manage your Fly.io infrastructure — applications, machines,
 volumes, secrets, certificates, logs, and organizations — through natural language. It runs
 locally as a stdio process using your `fly auth login` session (or `FLY_ACCESS_TOKEN`) and is
-part of the MIT-licensed `flyctl` codebase.
+part of the Apache-2.0-licensed `flyctl` codebase.
 
 Run `fly mcp server --claude` to auto-configure Claude Code, or configure it manually in Claude
 Desktop. The server also supports SSE and streaming HTTP transports for remote deployments.
@@ -171,7 +171,7 @@ fly mcp server --zed        # Zed
 
 Verified on **2026-06-18**:
 
-- The official `flyctl` repository `github.com/superfly/flyctl` (MIT) is the authoritative source
+- The official `flyctl` repository `github.com/superfly/flyctl` (Apache-2.0) is the authoritative source
   for the `fly mcp server` command.
 - Fly.io's MCP server documentation at `fly.io/docs/mcp/flyctl-server/` documents the `--claude`,
   `--cursor`, `--zed`, and other client flags; the auth priority order (header > `--access-token` >
