@@ -160,9 +160,7 @@ function buildSkillSubmissionFields(params: {
     card_description: params.frontmatter.card_description || clampText(description, 140),
     author: params.frontmatter.author || "",
     tags: params.frontmatter.tags || "skills, agent-skill, claude, codex, cursor",
-    install_command:
-      params.frontmatter.install_command ||
-      "Install the zip package into your AI client skill directory.",
+    install_command: params.frontmatter.install_command || "",
     usage_snippet: usageSnippet,
     safety_notes:
       params.frontmatter.safety_notes ||

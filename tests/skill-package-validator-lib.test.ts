@@ -85,19 +85,18 @@ describe("skill-package-validator-lib validateSkillPackageFiles", () => {
     expect(result.pullRequestUrl).toBe(result.submissionUrl);
     expect(result.submissionFields).toMatchObject({
       category: "skills",
-      install_command:
-        "Install the zip package into your AI client skill directory.",
       usage_snippet: expect.stringContaining("sample-skill/SKILL.md"),
     });
     expect(result.prTitle).toBe("Add Skill: Sample Skill");
     expect(result.prBody).toContain("### Usage snippet");
     expect(result.prBody).toContain("Package SHA256");
+    // The package does not say how the skill installs, so the draft asks.
     expect(
       validateSubmission({
         title: result.prTitle,
         body: result.prBody,
-      }).ok,
-    ).toBe(true);
+      }).errors,
+    ).toEqual(["Missing required field: install_command"]);
   });
 
   it("accepts a root SKILL.md entrypoint", () => {

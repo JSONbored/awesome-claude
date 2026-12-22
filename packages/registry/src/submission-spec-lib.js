@@ -277,7 +277,7 @@ export function fieldFor(id, required = false) {
 const SKILL_INSTALL_COMMAND = {
   placeholder: "npx skills add owner/repo --skill name",
   helpText:
-    "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it.",
+    "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it. For a skill that cannot be installed, open a pull request with installable: false instead.",
 };
 
 export function buildSubmissionFieldModel(category) {
