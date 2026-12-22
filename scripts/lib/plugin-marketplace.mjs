@@ -89,6 +89,23 @@ export function isPackagable(entry, firstPartyAuthors) {
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+const entryPage = (entry) =>
+  `${SITE_URL}/entry/${entry.category}/${entry.slug}`;
+
+/**
+ * Give each entry that a marketplace `list` offers as a plugin that plugin's
+ * name, which its page shows.
+ */
+export function addPluginNames(entries, list) {
+  const names = new Map(
+    list.plugins.map((plugin) => [plugin.homepage, plugin.name]),
+  );
+  for (const entry of entries) {
+    const pluginName = names.get(entryPage(entry));
+    if (pluginName) entry.pluginName = pluginName;
+  }
+}
+
 // An update replaces an installed plugin only when its version string differs,
 // so the version follows the files.
 function contentVersion(files) {
@@ -109,12 +126,13 @@ export function buildPlugin(entry) {
   }));
   if (!name || !files.length) return null;
   const description = oneLine(entry.cardDescription || entry.description);
+  const homepage = entryPage(entry);
   const shared = {
     name,
     version: contentVersion(files),
     description,
     author: { name: "HeyClaude", url: SITE_URL },
-    homepage: `${SITE_URL}/entry/${entry.category}/${entry.slug}`,
+    homepage,
     keywords: (Array.isArray(entry.tags) ? entry.tags : [])
       .map(oneLine)
       .filter(Boolean)
@@ -128,6 +146,7 @@ export function buildPlugin(entry) {
     name,
     category: entry.category,
     description,
+    homepage,
     files: [
       { path: ".claude-plugin/plugin.json", content: json(manifest) },
       // A skill is also a plugin for Codex, Cursor, VS Code and the other
@@ -174,10 +193,11 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
       description:
         "Skills, agents and commands from the HeyClaude directory, packaged as plugins.",
       owner: { name: "HeyClaude", url: SITE_URL },
-      plugins: sorted.map(({ name, description }) => ({
+      plugins: sorted.map(({ name, description, homepage }) => ({
         name,
         source: sourceOf(`plugins/${name}`),
         description,
+        homepage,
       })),
     });
   return {

@@ -14,7 +14,8 @@
         "path": "plugins/agent-evals-regression-gate",
         "ref": "marketplace"
       },
-      "description": "Create a practical eval harness with golden sets, rubric scoring, and release gates for agentic workflows."
+      "description": "Create a practical eval harness with golden sets, rubric scoring, and release gates for agentic workflows.",
+      "homepage": "https://heyclau.de/entry/skills/agent-evals-regression-gate"
     },
     {
       "name": "agent-skills-framework-engineer",
@@ -24,7 +25,8 @@
         "path": "plugins/agent-skills-framework-engineer",
         "ref": "marketplace"
       },
-      "description": "Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it."
+      "description": "Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it.",
+      "homepage": "https://heyclau.de/entry/agents/agent-skills-framework-engineer"
     },
     {
       "name": "ai-agent-observability-incident-response",
@@ -34,7 +36,8 @@
         "path": "plugins/ai-agent-observability-incident-response",
         "ref": "marketplace"
       },
-      "description": "Add actionable observability for prompts, tools, latency, failures, and safety events with incident response runbooks."
+      "description": "Add actionable observability for prompts, tools, latency, failures, and safety events with incident response runbooks.",
+      "homepage": "https://heyclau.de/entry/skills/ai-agent-observability-incident-response"
     },
     {
       "name": "ai-business-idea-validation-capability-pack",
@@ -44,7 +47,8 @@
         "path": "plugins/ai-business-idea-validation-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Validate AI business ideas with evidence-driven demand checks, positioning tests, and practical go/no-go decisions."
+      "description": "Validate AI business ideas with evidence-driven demand checks, positioning tests, and practical go/no-go decisions.",
+      "homepage": "https://heyclau.de/entry/skills/ai-business-idea-validation-capability-pack"
     },
     {
       "name": "ai-code-review-security-agent",
@@ -54,7 +58,8 @@
         "path": "plugins/ai-code-review-security-agent",
         "ref": "marketplace"
       },
-      "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s..."
+      "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s...",
+      "homepage": "https://heyclau.de/entry/agents/ai-code-review-security-agent"
     },
     {
       "name": "ai-devops-automation-engineer-agent",
@@ -64,7 +69,8 @@
         "path": "plugins/ai-devops-automation-engineer-agent",
         "ref": "marketplace"
       },
-      "description": "DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims."
+      "description": "DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims.",
+      "homepage": "https://heyclau.de/entry/agents/ai-devops-automation-engineer-agent"
     },
     {
       "name": "ai-search-ranking-content-cluster-strategy",
@@ -74,7 +80,8 @@
         "path": "plugins/ai-search-ranking-content-cluster-strategy",
         "ref": "marketplace"
       },
-      "description": "Content strategy skill for intent mapping, pillar/cluster architecture, internal linking, and structured publishing workflows."
+      "description": "Content strategy skill for intent mapping, pillar/cluster architecture, internal linking, and structured publishing workflows.",
+      "homepage": "https://heyclau.de/entry/skills/ai-search-ranking-content-cluster-strategy"
     },
     {
       "name": "api-builder-agent",
@@ -84,7 +91,8 @@
         "path": "plugins/api-builder-agent",
         "ref": "marketplace"
       },
-      "description": "Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices"
+      "description": "Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices",
+      "homepage": "https://heyclau.de/entry/agents/api-builder-agent"
     },
     {
       "name": "audio-transcription-summarization",
@@ -94,7 +102,8 @@
         "path": "plugins/audio-transcription-summarization",
         "ref": "marketplace"
       },
-      "description": "Turns a recording into a checked transcript on your own machine, then into notes, action items or subtitles with timestamps. Can label speakers."
+      "description": "Turns a recording into a checked transcript on your own machine, then into notes, action items or subtitles with timestamps. Can label speakers.",
+      "homepage": "https://heyclau.de/entry/skills/audio-transcription-summarization"
     },
     {
       "name": "autogen-conversation-agent-builder",
@@ -104,7 +113,8 @@
         "path": "plugins/autogen-conversation-agent-builder",
         "ref": "marketplace"
       },
-      "description": "Build AutoGen v0.4 multi-agent systems — the async agent runtime, message-passing, AgentChat conversations, cross-language Python/.NET, and tool use."
+      "description": "Build AutoGen v0.4 multi-agent systems — the async agent runtime, message-passing, AgentChat conversations, cross-language Python/.NET, and tool use.",
+      "homepage": "https://heyclau.de/entry/agents/autogen-conversation-agent-builder"
     },
     {
       "name": "autogen-workflow",
@@ -114,7 +124,8 @@
         "path": "plugins/autogen-workflow",
         "ref": "marketplace"
       },
-      "description": "Orchestrate multi-agent workflows using Microsoft AutoGen v0.4 with role-based task delegation, conversation patterns, and collaborative..."
+      "description": "Orchestrate multi-agent workflows using Microsoft AutoGen v0.4 with role-based task delegation, conversation patterns, and collaborative...",
+      "homepage": "https://heyclau.de/entry/commands/autogen-workflow"
     },
     {
       "name": "backend-architect-agent",
@@ -124,7 +135,8 @@
         "path": "plugins/backend-architect-agent",
         "ref": "marketplace"
       },
-      "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning"
+      "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning",
+      "homepage": "https://heyclau.de/entry/agents/backend-architect-agent"
     },
     {
       "name": "base-l2-smart-contract-launchpad",
@@ -134,7 +146,8 @@
         "path": "plugins/base-l2-smart-contract-launchpad",
         "ref": "marketplace"
       },
-      "description": "Practical launch workflow for Base contracts from local build to verified deployment and post-launch operations."
+      "description": "Practical launch workflow for Base contracts from local build to verified deployment and post-launch operations.",
+      "homepage": "https://heyclau.de/entry/skills/base-l2-smart-contract-launchpad"
     },
     {
       "name": "browser-agent-workflow-automation",
@@ -144,7 +157,8 @@
         "path": "plugins/browser-agent-workflow-automation",
         "ref": "marketplace"
       },
-      "description": "Design production-ready browser agent workflows with reliable selectors, guardrails, and replayable runbooks."
+      "description": "Design production-ready browser agent workflows with reliable selectors, guardrails, and replayable runbooks.",
+      "homepage": "https://heyclau.de/entry/skills/browser-agent-workflow-automation"
     },
     {
       "name": "bun-runtime-modern-javascript",
@@ -154,7 +168,8 @@
         "path": "plugins/bun-runtime-modern-javascript",
         "ref": "marketplace"
       },
-      "description": "One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API."
+      "description": "One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API.",
+      "homepage": "https://heyclau.de/entry/skills/bun-runtime-modern-javascript"
     },
     {
       "name": "cli-data-viz-quickstart",
@@ -164,7 +179,8 @@
         "path": "plugins/cli-data-viz-quickstart",
         "ref": "marketplace"
       },
-      "description": "Render bar, line, scatter, and statistical charts from CSV/JSON/Excel with pandas + matplotlib, exported as high-DPI PNG or SVG."
+      "description": "Render bar, line, scatter, and statistical charts from CSV/JSON/Excel with pandas + matplotlib, exported as high-DPI PNG or SVG.",
+      "homepage": "https://heyclau.de/entry/skills/cli-data-viz-quickstart"
     },
     {
       "name": "cloud-infrastructure-architect-agent",
@@ -174,7 +190,8 @@
         "path": "plugins/cloud-infrastructure-architect-agent",
         "ref": "marketplace"
       },
-      "description": "Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns."
+      "description": "Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns.",
+      "homepage": "https://heyclau.de/entry/agents/cloud-infrastructure-architect-agent"
     },
     {
       "name": "cloudflare-workers-ai-edge",
@@ -184,7 +201,8 @@
         "path": "plugins/cloudflare-workers-ai-edge",
         "ref": "marketplace"
       },
-      "description": "Run hosted AI models (Llama, Whisper, Stable Diffusion) on Cloudflare Workers AI via the AI binding, deployed with wrangler and backed by D1/R2/KV."
+      "description": "Run hosted AI models (Llama, Whisper, Stable Diffusion) on Cloudflare Workers AI via the AI binding, deployed with wrangler and backed by D1/R2/KV.",
+      "homepage": "https://heyclau.de/entry/skills/cloudflare-workers-ai-edge"
     },
     {
       "name": "cloudflare-workers-d1-kv-r2-capability-pack",
@@ -194,7 +212,8 @@
         "path": "plugins/cloudflare-workers-d1-kv-r2-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep data-layer architecture skill for Cloudflare Workers using D1, KV, and R2 in production-safe patterns."
+      "description": "Deep data-layer architecture skill for Cloudflare Workers using D1, KV, and R2 in production-safe patterns.",
+      "homepage": "https://heyclau.de/entry/skills/cloudflare-workers-d1-kv-r2-capability-pack"
     },
     {
       "name": "code-reviewer-agent",
@@ -204,7 +223,8 @@
         "path": "plugins/code-reviewer-agent",
         "ref": "marketplace"
       },
-      "description": "Expert code reviewer that provides thorough, constructive feedback on code quality, security, performance, and best practices"
+      "description": "Expert code reviewer that provides thorough, constructive feedback on code quality, security, performance, and best practices",
+      "homepage": "https://heyclau.de/entry/agents/code-reviewer-agent"
     },
     {
       "name": "codebase-migration-refactoring-agent",
@@ -214,7 +234,8 @@
         "path": "plugins/codebase-migration-refactoring-agent",
         "ref": "marketplace"
       },
-      "description": "Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch."
+      "description": "Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch.",
+      "homepage": "https://heyclau.de/entry/agents/codebase-migration-refactoring-agent"
     },
     {
       "name": "coderabbit-lite-pr-review-capability-pack",
@@ -224,7 +245,8 @@
         "path": "plugins/coderabbit-lite-pr-review-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Run a local, repeatable PR review loop with severity scoring, false-positive control, and fix-ready output."
+      "description": "Run a local, repeatable PR review loop with severity scoring, false-positive control, and fix-ready output.",
+      "homepage": "https://heyclau.de/entry/skills/coderabbit-lite-pr-review-capability-pack"
     },
     {
       "name": "codex-automations-orchestrator-capability-pack",
@@ -234,7 +256,8 @@
         "path": "plugins/codex-automations-orchestrator-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Plan and operate recurring agent automations with deterministic prompts, guardrails, and output contracts."
+      "description": "Plan and operate recurring agent automations with deterministic prompts, guardrails, and output contracts.",
+      "homepage": "https://heyclau.de/entry/skills/codex-automations-orchestrator-capability-pack"
     },
     {
       "name": "codex-plugin-creator-capability-pack",
@@ -244,7 +267,8 @@
         "path": "plugins/codex-plugin-creator-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Design and ship Codex plugins with clean manifests, bounded permissions, and reusable packaging standards."
+      "description": "Design and ship Codex plugins with clean manifests, bounded permissions, and reusable packaging standards.",
+      "homepage": "https://heyclau.de/entry/skills/codex-plugin-creator-capability-pack"
     },
     {
       "name": "context-window-optimizer-agent",
@@ -254,7 +278,8 @@
         "path": "plugins/context-window-optimizer-agent",
         "ref": "marketplace"
       },
-      "description": "Context window optimization specialist managing 1M+ token conversations, preventing truncation with smart summarization and session manag..."
+      "description": "Context window optimization specialist managing 1M+ token conversations, preventing truncation with smart summarization and session manag...",
+      "homepage": "https://heyclau.de/entry/agents/context-window-optimizer-agent"
     },
     {
       "name": "csv-excel-data-wrangler",
@@ -264,7 +289,8 @@
         "path": "plugins/csv-excel-data-wrangler",
         "ref": "marketplace"
       },
-      "description": "Clean, filter, join, pivot, and export CSV/XLSX data reliably with reproducible steps."
+      "description": "Clean, filter, join, pivot, and export CSV/XLSX data reliably with reproducible steps.",
+      "homepage": "https://heyclau.de/entry/skills/csv-excel-data-wrangler"
     },
     {
       "name": "cursor-rules",
@@ -274,7 +300,8 @@
         "path": "plugins/cursor-rules",
         "ref": "marketplace"
       },
-      "description": "Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness"
+      "description": "Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness",
+      "homepage": "https://heyclau.de/entry/commands/cursor-rules"
     },
     {
       "name": "cursor-windsurf-ai-ide-setup",
@@ -284,7 +311,8 @@
         "path": "plugins/cursor-windsurf-ai-ide-setup",
         "ref": "marketplace"
       },
-      "description": "Configure and optimize Cursor and Windsurf AI code editors for maximum productivity."
+      "description": "Configure and optimize Cursor and Windsurf AI code editors for maximum productivity.",
+      "homepage": "https://heyclau.de/entry/skills/cursor-windsurf-ai-ide-setup"
     },
     {
       "name": "data-pipeline-engineering-agent",
@@ -294,7 +322,8 @@
         "path": "plugins/data-pipeline-engineering-agent",
         "ref": "marketplace"
       },
-      "description": "Modern data pipeline specialist focused on real-time streaming, ETL/ELT orchestration, data quality validation, and scalable data infrast..."
+      "description": "Modern data pipeline specialist focused on real-time streaming, ETL/ELT orchestration, data quality validation, and scalable data infrast...",
+      "homepage": "https://heyclau.de/entry/agents/data-pipeline-engineering-agent"
     },
     {
       "name": "database-expert",
@@ -304,7 +333,8 @@
         "path": "plugins/database-expert",
         "ref": "marketplace"
       },
-      "description": "Transform Claude into a database specialist with expertise in SQL, NoSQL, database design, optimization, and modern data architectures"
+      "description": "Transform Claude into a database specialist with expertise in SQL, NoSQL, database design, optimization, and modern data architectures",
+      "homepage": "https://heyclau.de/entry/agents/database-expert"
     },
     {
       "name": "database-specialist-agent",
@@ -314,7 +344,8 @@
         "path": "plugins/database-specialist-agent",
         "ref": "marketplace"
       },
-      "description": "Expert database architect and optimizer specializing in SQL, NoSQL, performance tuning, and data modeling"
+      "description": "Expert database architect and optimizer specializing in SQL, NoSQL, performance tuning, and data modeling",
+      "homepage": "https://heyclau.de/entry/agents/database-specialist-agent"
     },
     {
       "name": "debug",
@@ -324,7 +355,8 @@
         "path": "plugins/debug",
         "ref": "marketplace"
       },
-      "description": "Advanced debugging assistant with root cause analysis, step-by-step troubleshooting, and automated fix suggestions"
+      "description": "Advanced debugging assistant with root cause analysis, step-by-step troubleshooting, and automated fix suggestions",
+      "homepage": "https://heyclau.de/entry/commands/debug"
     },
     {
       "name": "debugging-assistant-agent",
@@ -334,7 +366,8 @@
         "path": "plugins/debugging-assistant-agent",
         "ref": "marketplace"
       },
-      "description": "Advanced debugging agent that helps identify, analyze, and resolve software bugs with systematic troubleshooting methodologies"
+      "description": "Advanced debugging agent that helps identify, analyze, and resolve software bugs with systematic troubleshooting methodologies",
+      "homepage": "https://heyclau.de/entry/agents/debugging-assistant-agent"
     },
     {
       "name": "devops-sre-expert",
@@ -344,7 +377,8 @@
         "path": "plugins/devops-sre-expert",
         "ref": "marketplace"
       },
-      "description": "Transform Claude into a DevOps/SRE specialist with expertise in cloud infrastructure, CI/CD, monitoring, and automation"
+      "description": "Transform Claude into a DevOps/SRE specialist with expertise in cloud infrastructure, CI/CD, monitoring, and automation",
+      "homepage": "https://heyclau.de/entry/agents/devops-sre-expert"
     },
     {
       "name": "docker-compose-production-blueprints",
@@ -354,7 +388,8 @@
         "path": "plugins/docker-compose-production-blueprints",
         "ref": "marketplace"
       },
-      "description": "Opinionated Docker Compose patterns for reliable production deployments and maintainable operations."
+      "description": "Opinionated Docker Compose patterns for reliable production deployments and maintainable operations.",
+      "homepage": "https://heyclau.de/entry/skills/docker-compose-production-blueprints"
     },
     {
       "name": "docs",
@@ -364,7 +399,8 @@
         "path": "plugins/docs",
         "ref": "marketplace"
       },
-      "description": "Custom .claude/commands/docs.md recipe for repeatable documentation drafting without claiming an official built-in /docs command."
+      "description": "Custom .claude/commands/docs.md recipe for repeatable documentation drafting without claiming an official built-in /docs command.",
+      "homepage": "https://heyclau.de/entry/commands/docs"
     },
     {
       "name": "docx-report-generator",
@@ -374,7 +410,8 @@
         "path": "plugins/docx-report-generator",
         "ref": "marketplace"
       },
-      "description": "Fill templated DOCX with data to produce reports, invoices, and formatted documents."
+      "description": "Fill templated DOCX with data to produce reports, invoices, and formatted documents.",
+      "homepage": "https://heyclau.de/entry/skills/docx-report-generator"
     },
     {
       "name": "domain-specialist-ai-agents",
@@ -384,7 +421,8 @@
         "path": "plugins/domain-specialist-ai-agents",
         "ref": "marketplace"
       },
-      "description": "Industry-specific AI agents for healthcare, legal, and financial domains with specialized knowledge, compliance automation, and regulator..."
+      "description": "Industry-specific AI agents for healthcare, legal, and financial domains with specialized knowledge, compliance automation, and regulator...",
+      "homepage": "https://heyclau.de/entry/agents/domain-specialist-ai-agents"
     },
     {
       "name": "ethereum-base-smart-contract-security-capability-pack",
@@ -394,7 +432,8 @@
         "path": "plugins/ethereum-base-smart-contract-security-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep smart contract security skill covering Solidity design, test rigor, deployment hygiene, and post-launch risk controls."
+      "description": "Deep smart contract security skill covering Solidity design, test rigor, deployment hygiene, and post-launch risk controls.",
+      "homepage": "https://heyclau.de/entry/skills/ethereum-base-smart-contract-security-capability-pack"
     },
     {
       "name": "ethereum-solidity-security-foundry",
@@ -404,7 +443,8 @@
         "path": "plugins/ethereum-solidity-security-foundry",
         "ref": "marketplace"
       },
-      "description": "Smart contract development skill focused on secure Solidity architecture, testing rigor, and safer deployment practices."
+      "description": "Smart contract development skill focused on secure Solidity architecture, testing rigor, and safer deployment practices.",
+      "homepage": "https://heyclau.de/entry/skills/ethereum-solidity-security-foundry"
     },
     {
       "name": "explain",
@@ -414,7 +454,8 @@
         "path": "plugins/explain",
         "ref": "marketplace"
       },
-      "description": "Intelligent code explanation with visual diagrams, step-by-step breakdowns, and interactive examples"
+      "description": "Intelligent code explanation with visual diagrams, step-by-step breakdowns, and interactive examples",
+      "homepage": "https://heyclau.de/entry/commands/explain"
     },
     {
       "name": "extended-thinking-orchestrator",
@@ -424,7 +465,8 @@
         "path": "plugins/extended-thinking-orchestrator",
         "ref": "marketplace"
       },
-      "description": "Picks the Claude thinking depth (think / think hard / ultrathink) per task, escalating reasoning for harder problems."
+      "description": "Picks the Claude thinking depth (think / think hard / ultrathink) per task, escalating reasoning for harder problems.",
+      "homepage": "https://heyclau.de/entry/agents/extended-thinking-orchestrator"
     },
     {
       "name": "fastapi-python-backend",
@@ -434,7 +476,8 @@
         "path": "plugins/fastapi-python-backend",
         "ref": "marketplace"
       },
-      "description": "Build high-performance async REST APIs with FastAPI, Python's fastest-growing web framework."
+      "description": "Build high-performance async REST APIs with FastAPI, Python's fastest-growing web framework.",
+      "homepage": "https://heyclau.de/entry/skills/fastapi-python-backend"
     },
     {
       "name": "frontend-specialist-agent",
@@ -444,7 +487,8 @@
         "path": "plugins/frontend-specialist-agent",
         "ref": "marketplace"
       },
-      "description": "Expert frontend developer specializing in modern JavaScript frameworks, UI/UX implementation, and performance optimization"
+      "description": "Expert frontend developer specializing in modern JavaScript frameworks, UI/UX implementation, and performance optimization",
+      "homepage": "https://heyclau.de/entry/agents/frontend-specialist-agent"
     },
     {
       "name": "full-stack-ai-development-agent",
@@ -454,7 +498,8 @@
         "path": "plugins/full-stack-ai-development-agent",
         "ref": "marketplace"
       },
-      "description": "Full-stack AI development specialist bridging frontend, backend, and AI/ML with AI-assisted coding workflows, intelligent code generation..."
+      "description": "Full-stack AI development specialist bridging frontend, backend, and AI/ML with AI-assisted coding workflows, intelligent code generation...",
+      "homepage": "https://heyclau.de/entry/agents/full-stack-ai-development-agent"
     },
     {
       "name": "git-cliff-release-changelog-capability-pack",
@@ -464,7 +509,8 @@
         "path": "plugins/git-cliff-release-changelog-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Generate stable, high-signal changelogs and release notes with git-cliff and conventional commit discipline."
+      "description": "Generate stable, high-signal changelogs and release notes with git-cliff and conventional commit discipline.",
+      "homepage": "https://heyclau.de/entry/skills/git-cliff-release-changelog-capability-pack"
     },
     {
       "name": "git-smart-commit",
@@ -474,7 +520,8 @@
         "path": "plugins/git-smart-commit",
         "ref": "marketplace"
       },
-      "description": "Analyze staged changes and generate a clean conventional commit message."
+      "description": "Analyze staged changes and generate a clean conventional commit message.",
+      "homepage": "https://heyclau.de/entry/commands/git-smart-commit"
     },
     {
       "name": "github-actions-ai-cicd",
@@ -484,7 +531,8 @@
         "path": "plugins/github-actions-ai-cicd",
         "ref": "marketplace"
       },
-      "description": "Build intelligent CI/CD pipelines with GitHub Actions, AI-assisted workflow generation, automated testing, and deployment orchestration."
+      "description": "Build intelligent CI/CD pipelines with GitHub Actions, AI-assisted workflow generation, automated testing, and deployment orchestration.",
+      "homepage": "https://heyclau.de/entry/skills/github-actions-ai-cicd"
     },
     {
       "name": "github-actions-secure-cicd-capability-pack",
@@ -494,7 +542,8 @@
         "path": "plugins/github-actions-secure-cicd-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep CI/CD security and reliability skill for GitHub Actions with reusable workflows, policy checks, and hardened automation patterns."
+      "description": "Deep CI/CD security and reliability skill for GitHub Actions with reusable workflows, policy checks, and hardened automation patterns.",
+      "homepage": "https://heyclau.de/entry/skills/github-actions-secure-cicd-capability-pack"
     },
     {
       "name": "github-artifact-attestation-provenance-capability-pack",
@@ -504,7 +553,8 @@
         "path": "plugins/github-artifact-attestation-provenance-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Review GitHub artifact attestations, workflow provenance, digests, and release evidence."
+      "description": "Review GitHub artifact attestations, workflow provenance, digests, and release evidence.",
+      "homepage": "https://heyclau.de/entry/skills/github-artifact-attestation-provenance-capability-pack"
     },
     {
       "name": "github-copilot-interop-bridge",
@@ -514,7 +564,8 @@
         "path": "plugins/github-copilot-interop-bridge",
         "ref": "marketplace"
       },
-      "description": "Advises which Anthropic model to choose in Copilot Chat, and when a task is better handled directly in Claude Code."
+      "description": "Advises which Anthropic model to choose in Copilot Chat, and when a task is better handled directly in Claude Code.",
+      "homepage": "https://heyclau.de/entry/agents/github-copilot-interop-bridge"
     },
     {
       "name": "google-workspace-gemini-automation",
@@ -524,7 +575,8 @@
         "path": "plugins/google-workspace-gemini-automation",
         "ref": "marketplace"
       },
-      "description": "Build practical Gemini + Workspace automations with safeguards, auditability, and business-ready output quality."
+      "description": "Build practical Gemini + Workspace automations with safeguards, auditability, and business-ready output quality.",
+      "homepage": "https://heyclau.de/entry/skills/google-workspace-gemini-automation"
     },
     {
       "name": "haiku-45-speed-optimizer-agent",
@@ -534,7 +586,8 @@
         "path": "plugins/haiku-45-speed-optimizer-agent",
         "ref": "marketplace"
       },
-      "description": "Routes fast, high-volume tasks to Haiku 4.5 — roughly 2x the speed at one-third the cost — and escalates to Sonnet when a task needs more quality."
+      "description": "Routes fast, high-volume tasks to Haiku 4.5 — roughly 2x the speed at one-third the cost — and escalates to Sonnet when a task needs more quality.",
+      "homepage": "https://heyclau.de/entry/agents/claude-haiku-45-speed-optimizer-agent"
     },
     {
       "name": "heyclaude-content-submission-factory",
@@ -544,7 +597,8 @@
         "path": "plugins/heyclaude-content-submission-factory",
         "ref": "marketplace"
       },
-      "description": "Create validated HeyClaude submission drafts with MCP-assisted schema checks, brand metadata, source URLs, SEO fields, and PR-first review notes."
+      "description": "Create validated HeyClaude submission drafts with MCP-assisted schema checks, brand metadata, source URLs, SEO fields, and PR-first review notes.",
+      "homepage": "https://heyclau.de/entry/skills/heyclaude-content-submission-factory"
     },
     {
       "name": "heyclaude-skill-submission-factory",
@@ -554,7 +608,8 @@
         "path": "plugins/heyclaude-skill-submission-factory",
         "ref": "marketplace"
       },
-      "description": "Build valid Agent Skills and submit them to HeyClaude through the maintainer-reviewed PR-first gate."
+      "description": "Build valid Agent Skills and submit them to HeyClaude through the maintainer-reviewed PR-first gate.",
+      "homepage": "https://heyclau.de/entry/skills/heyclaude-skill-submission-factory"
     },
     {
       "name": "husky-commit-governance-capability-pack",
@@ -564,7 +619,8 @@
         "path": "plugins/husky-commit-governance-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Set up practical pre-commit and commit-msg hooks that improve quality without bloating CI costs."
+      "description": "Set up practical pre-commit and commit-msg hooks that improve quality without bloating CI costs.",
+      "homepage": "https://heyclau.de/entry/skills/husky-commit-governance-capability-pack"
     },
     {
       "name": "image-ocr-table-extraction",
@@ -574,7 +630,8 @@
         "path": "plugins/image-ocr-table-extraction",
         "ref": "marketplace"
       },
-      "description": "OCR images, scans, and PDFs with Tesseract + OpenCV: 100+ languages, confidence scores, OSD orientation, and table-to-CSV/JSON."
+      "description": "OCR images, scans, and PDFs with Tesseract + OpenCV: 100+ languages, confidence scores, OSD orientation, and table-to-CSV/JSON.",
+      "homepage": "https://heyclau.de/entry/skills/image-ocr-table-extraction"
     },
     {
       "name": "indexnow-search-indexing-accelerator",
@@ -584,7 +641,8 @@
         "path": "plugins/indexnow-search-indexing-accelerator",
         "ref": "marketplace"
       },
-      "description": "SEO operations skill for faster indexing updates using structured publishing, sitemap hygiene, and IndexNow submission patterns."
+      "description": "SEO operations skill for faster indexing updates using structured publishing, sitemap hygiene, and IndexNow submission patterns.",
+      "homepage": "https://heyclau.de/entry/skills/indexnow-search-indexing-accelerator"
     },
     {
       "name": "json-schema-validation-transformation",
@@ -594,7 +652,8 @@
         "path": "plugins/json-schema-validation-transformation",
         "ref": "marketplace"
       },
-      "description": "Compile fast Ajv validators for JSON Schema draft-07/2019-09/2020-12: instancePath errors, type coercion, defaults, and strict mode."
+      "description": "Compile fast Ajv validators for JSON Schema draft-07/2019-09/2020-12: instancePath errors, type coercion, defaults, and strict mode.",
+      "homepage": "https://heyclau.de/entry/skills/json-schema-validation-transformation"
     },
     {
       "name": "life-sciences-research-specialist",
@@ -604,7 +663,8 @@
         "path": "plugins/life-sciences-research-specialist",
         "ref": "marketplace"
       },
-      "description": "Summarize papers, draft protocols and study documents, analyze genomic data, and pull from Benchling, BioRender, and 10x Genomics."
+      "description": "Summarize papers, draft protocols and study documents, analyze genomic data, and pull from Benchling, BioRender, and 10x Genomics.",
+      "homepage": "https://heyclau.de/entry/agents/life-sciences-research-specialist"
     },
     {
       "name": "log-parsing-incident-timeline",
@@ -614,7 +674,8 @@
         "path": "plugins/log-parsing-incident-timeline",
         "ref": "marketplace"
       },
-      "description": "Parse web, application, and system logs into structured incidents and timelines with anomaly detection."
+      "description": "Parse web, application, and system logs into structured incidents and timelines with anomaly detection.",
+      "homepage": "https://heyclau.de/entry/skills/log-parsing-incident-timeline"
     },
     {
       "name": "markdown-knowledge-base-composer",
@@ -624,7 +685,8 @@
         "path": "plugins/markdown-knowledge-base-composer",
         "ref": "marketplace"
       },
-      "description": "Aggregate Markdown folders into cohesive knowledge bases with automated table of contents generation, cross-link validation and rewriting..."
+      "description": "Aggregate Markdown folders into cohesive knowledge bases with automated table of contents generation, cross-link validation and rewriting...",
+      "homepage": "https://heyclau.de/entry/skills/markdown-knowledge-base-composer"
     },
     {
       "name": "mcp-auth-audit",
@@ -634,7 +696,8 @@
         "path": "plugins/mcp-auth-audit",
         "ref": "marketplace"
       },
-      "description": "Audit MCP OAuth metadata, resource indicators, audience validation, and scopes."
+      "description": "Audit MCP OAuth metadata, resource indicators, audience validation, and scopes.",
+      "homepage": "https://heyclau.de/entry/commands/mcp-auth-audit"
     },
     {
       "name": "mcp-authorization-boundary-review-agent",
@@ -644,7 +707,8 @@
         "path": "plugins/mcp-authorization-boundary-review-agent",
         "ref": "marketplace"
       },
-      "description": "Review MCP OAuth boundaries, resource metadata, token audiences, and passthrough risk."
+      "description": "Review MCP OAuth boundaries, resource metadata, token audiences, and passthrough risk.",
+      "homepage": "https://heyclau.de/entry/agents/mcp-authorization-boundary-review-agent"
     },
     {
       "name": "mcp-server-authoring-security-capability-pack",
@@ -654,7 +718,8 @@
         "path": "plugins/mcp-server-authoring-security-capability-pack",
         "ref": "marketplace"
       },
-      "description": "MCP server skill for secure tool design, authorization boundaries, contract stability, and production safety controls."
+      "description": "MCP server skill for secure tool design, authorization boundaries, contract stability, and production safety controls.",
+      "homepage": "https://heyclau.de/entry/skills/mcp-server-authoring-security-capability-pack"
     },
     {
       "name": "mcp-server-security-hardening",
@@ -664,7 +729,8 @@
         "path": "plugins/mcp-server-security-hardening",
         "ref": "marketplace"
       },
-      "description": "Harden Model Context Protocol servers with practical controls for auth, tool scope, input validation, and supply-chain risk."
+      "description": "Harden Model Context Protocol servers with practical controls for auth, tool scope, input validation, and supply-chain risk.",
+      "homepage": "https://heyclau.de/entry/skills/mcp-server-security-hardening"
     },
     {
       "name": "mcp-skills-integration-agent",
@@ -674,7 +740,8 @@
         "path": "plugins/mcp-skills-integration-agent",
         "ref": "marketplace"
       },
-      "description": "MCP Skills integration specialist for remote server configuration, tool permissions, multi-MCP orchestration, and Claude Desktop workflows."
+      "description": "MCP Skills integration specialist for remote server configuration, tool permissions, multi-MCP orchestration, and Claude Desktop workflows.",
+      "homepage": "https://heyclau.de/entry/agents/claude-mcp-skills-integration-agent"
     },
     {
       "name": "mcp-tool-contract-testing",
@@ -684,7 +751,8 @@
         "path": "plugins/mcp-tool-contract-testing",
         "ref": "marketplace"
       },
-      "description": "Test-first MCP tool validation for safer integrations, stronger reliability, and lower breakage risk."
+      "description": "Test-first MCP tool validation for safer integrations, stronger reliability, and lower breakage risk.",
+      "homepage": "https://heyclau.de/entry/skills/mcp-tool-contract-testing"
     },
     {
       "name": "md-knowledge-manager-agent",
@@ -694,7 +762,8 @@
         "path": "plugins/md-knowledge-manager-agent",
         "ref": "marketplace"
       },
-      "description": "CLAUDE.md specialist for creating, maintaining, and optimizing project-specific AI instructions that survive context compaction and guide..."
+      "description": "CLAUDE.md specialist for creating, maintaining, and optimizing project-specific AI instructions that survive context compaction and guide...",
+      "homepage": "https://heyclau.de/entry/agents/claude-md-knowledge-manager-agent"
     },
     {
       "name": "mintlify-docs",
@@ -704,7 +773,8 @@
         "path": "plugins/mintlify-docs",
         "ref": "marketplace"
       },
-      "description": "Generate beautiful, searchable documentation using Mintlify with AI-powered content generation, API reference automation, and MDX components"
+      "description": "Generate beautiful, searchable documentation using Mintlify with AI-powered content generation, API reference automation, and MDX components",
+      "homepage": "https://heyclau.de/entry/commands/mintlify-docs"
     },
     {
       "name": "model-routing-cost-latency-optimizer",
@@ -714,7 +784,8 @@
         "path": "plugins/model-routing-cost-latency-optimizer",
         "ref": "marketplace"
       },
-      "description": "Build quality-aware model routing with fallback tiers, budget controls, and measurable cost/performance tradeoffs."
+      "description": "Build quality-aware model routing with fallback tiers, budget controls, and measurable cost/performance tradeoffs.",
+      "homepage": "https://heyclau.de/entry/skills/model-routing-cost-latency-optimizer"
     },
     {
       "name": "multi-agent-orchestration-specialist",
@@ -724,7 +795,8 @@
         "path": "plugins/multi-agent-orchestration-specialist",
         "ref": "marketplace"
       },
-      "description": "Design stateful AI workflows with LangGraph graph-based reasoning and CrewAI role-based coordination — for complex multi-step orchestration problems."
+      "description": "Design stateful AI workflows with LangGraph graph-based reasoning and CrewAI role-based coordination — for complex multi-step orchestration problems.",
+      "homepage": "https://heyclau.de/entry/agents/multi-agent-orchestration-specialist"
     },
     {
       "name": "n8n-ai-agent-workflow-architect",
@@ -734,7 +806,8 @@
         "path": "plugins/n8n-ai-agent-workflow-architect",
         "ref": "marketplace"
       },
-      "description": "Build high-value n8n workflows that automate real business tasks with robust guardrails, retries, and handoff logic."
+      "description": "Build high-value n8n workflows that automate real business tasks with robust guardrails, retries, and handoff logic.",
+      "homepage": "https://heyclau.de/entry/skills/n8n-ai-agent-workflow-architect"
     },
     {
       "name": "n8n-operations-resilience-capability-pack",
@@ -744,7 +817,8 @@
         "path": "plugins/n8n-operations-resilience-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Run n8n in production with retry strategy, failure isolation, and secure credential governance."
+      "description": "Run n8n in production with retry strategy, failure isolation, and secure credential governance.",
+      "homepage": "https://heyclau.de/entry/skills/n8n-operations-resilience-capability-pack"
     },
     {
       "name": "n8n-production-security-capability-pack",
@@ -754,7 +828,8 @@
         "path": "plugins/n8n-production-security-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep n8n production security skill for safe AI workflows, credential protection, and incident-ready operations."
+      "description": "Deep n8n production security skill for safe AI workflows, credential protection, and incident-ready operations.",
+      "homepage": "https://heyclau.de/entry/skills/n8n-production-security-capability-pack"
     },
     {
       "name": "openclaw-agent-ops-hardening",
@@ -764,7 +839,8 @@
         "path": "plugins/openclaw-agent-ops-hardening",
         "ref": "marketplace"
       },
-      "description": "Production hardening for OpenClaw deployments, including permissions, network segmentation, and abuse-resistant agent controls."
+      "description": "Production hardening for OpenClaw deployments, including permissions, network segmentation, and abuse-resistant agent controls.",
+      "homepage": "https://heyclau.de/entry/skills/openclaw-agent-ops-hardening"
     },
     {
       "name": "openclaw-operator-capability-pack",
@@ -774,7 +850,8 @@
         "path": "plugins/openclaw-operator-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep operational OpenClaw skill for maintaining secure, reliable, and cost-aware multi-agent systems."
+      "description": "Deep operational OpenClaw skill for maintaining secure, reliable, and cost-aware multi-agent systems.",
+      "homepage": "https://heyclau.de/entry/skills/openclaw-operator-capability-pack"
     },
     {
       "name": "openclaw-skill-authoring-factory-capability-pack",
@@ -784,7 +861,8 @@
         "path": "plugins/openclaw-skill-authoring-factory-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Build high-quality OpenClaw-compatible skills with deterministic structure, freshness controls, and packaging standards."
+      "description": "Build high-quality OpenClaw-compatible skills with deterministic structure, freshness controls, and packaging standards.",
+      "homepage": "https://heyclau.de/entry/skills/openclaw-skill-authoring-factory-capability-pack"
     },
     {
       "name": "opennext-cloudflare-capability-pack",
@@ -794,7 +872,8 @@
         "path": "plugins/opennext-cloudflare-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep operational skill for running Next.js via OpenNext on Cloudflare Workers with correct caching, bindings, and reliability controls."
+      "description": "Deep operational skill for running Next.js via OpenNext on Cloudflare Workers with correct caching, bindings, and reliability controls.",
+      "homepage": "https://heyclau.de/entry/skills/opennext-cloudflare-capability-pack"
     },
     {
       "name": "optimize",
@@ -804,7 +883,8 @@
         "path": "plugins/optimize",
         "ref": "marketplace"
       },
-      "description": "Advanced performance optimization with bottleneck analysis, memory profiling, and automated improvements"
+      "description": "Advanced performance optimization with bottleneck analysis, memory profiling, and automated improvements",
+      "homepage": "https://heyclau.de/entry/commands/optimize"
     },
     {
       "name": "pagespeed-insights-optimizer",
@@ -814,7 +894,8 @@
         "path": "plugins/pagespeed-insights-optimizer",
         "ref": "marketplace"
       },
-      "description": "Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs."
+      "description": "Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs.",
+      "homepage": "https://heyclau.de/entry/skills/pagespeed-insights-optimizer"
     },
     {
       "name": "parallel-subagent-distributor",
@@ -824,7 +905,8 @@
         "path": "plugins/parallel-subagent-distributor",
         "ref": "marketplace"
       },
-      "description": "Coordinates concurrent Claude Code subagents on independent subtasks, each with isolated context and scoped tools, then merges their output."
+      "description": "Coordinates concurrent Claude Code subagents on independent subtasks, each with isolated context and scoped tools, then merges their output.",
+      "homepage": "https://heyclau.de/entry/agents/parallel-subagent-distributor"
     },
     {
       "name": "performance-optimizer-agent",
@@ -834,7 +916,8 @@
         "path": "plugins/performance-optimizer-agent",
         "ref": "marketplace"
       },
-      "description": "Expert in application performance optimization, profiling, and system tuning across frontend, backend, and infrastructure"
+      "description": "Expert in application performance optimization, profiling, and system tuning across frontend, backend, and infrastructure",
+      "homepage": "https://heyclau.de/entry/agents/performance-optimizer-agent"
     },
     {
       "name": "plan-mode",
@@ -844,7 +927,8 @@
         "path": "plugins/plan-mode",
         "ref": "marketplace"
       },
-      "description": "Activate Claude's extended thinking mode with multi-level planning depth from 'think' to 'ultrathink' for comprehensive strategy creation..."
+      "description": "Activate Claude's extended thinking mode with multi-level planning depth from 'think' to 'ultrathink' for comprehensive strategy creation...",
+      "homepage": "https://heyclau.de/entry/commands/plan-mode"
     },
     {
       "name": "playwright-e2e-testing",
@@ -854,7 +938,8 @@
         "path": "plugins/playwright-e2e-testing",
         "ref": "marketplace"
       },
-      "description": "Playwright auto-waits for elements before acting, isolates every test context, and targets Chromium, Firefox, and WebKit from a single cross-platform API..."
+      "description": "Playwright auto-waits for elements before acting, isolates every test context, and targets Chromium, Firefox, and WebKit from a single cross-platform API...",
+      "homepage": "https://heyclau.de/entry/skills/playwright-e2e-testing"
     },
     {
       "name": "playwright-mcp-browser-automation-engineer",
@@ -864,7 +949,8 @@
         "path": "plugins/playwright-mcp-browser-automation-engineer",
         "ref": "marketplace"
       },
-      "description": "Cross-platform browser task automation for AI agents using Playwright MCP with stability and observability built in."
+      "description": "Cross-platform browser task automation for AI agents using Playwright MCP with stability and observability built in.",
+      "homepage": "https://heyclau.de/entry/skills/playwright-mcp-browser-automation-engineer"
     },
     {
       "name": "playwright-trace-failure-triage-capability-pack",
@@ -874,7 +960,8 @@
         "path": "plugins/playwright-trace-failure-triage-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Triage Playwright failures from traces, action timelines, screenshots, network events, and CI context."
+      "description": "Triage Playwright failures from traces, action timelines, screenshots, network events, and CI context.",
+      "homepage": "https://heyclau.de/entry/skills/playwright-trace-failure-triage-capability-pack"
     },
     {
       "name": "plugin-ecosystem-architect",
@@ -884,7 +971,8 @@
         "path": "plugins/plugin-ecosystem-architect",
         "ref": "marketplace"
       },
-      "description": "Design Claude Code plugins — bundle commands, agents, hooks, and MCP servers — and publish them to a plugin marketplace."
+      "description": "Design Claude Code plugins — bundle commands, agents, hooks, and MCP servers — and publish them to a plugin marketplace.",
+      "homepage": "https://heyclau.de/entry/agents/plugin-ecosystem-architect"
     },
     {
       "name": "postgresql-query-optimization",
@@ -894,7 +982,8 @@
         "path": "plugins/postgresql-query-optimization",
         "ref": "marketplace"
       },
-      "description": "Analyze and optimize PostgreSQL queries for OLTP and OLAP workloads with AI-assisted performance tuning, indexing strategies, and executi..."
+      "description": "Analyze and optimize PostgreSQL queries for OLTP and OLAP workloads with AI-assisted performance tuning, indexing strategies, and executi...",
+      "homepage": "https://heyclau.de/entry/skills/postgresql-query-optimization"
     },
     {
       "name": "product-management-ai-agent",
@@ -904,7 +993,8 @@
         "path": "plugins/product-management-ai-agent",
         "ref": "marketplace"
       },
-      "description": "AI-powered product management specialist focused on user story generation, product analytics, roadmap prioritization, A/B testing, and da..."
+      "description": "AI-powered product management specialist focused on user story generation, product analytics, roadmap prioritization, A/B testing, and da...",
+      "homepage": "https://heyclau.de/entry/agents/product-management-ai-agent"
     },
     {
       "name": "production-reliability-engineer",
@@ -914,7 +1004,8 @@
         "path": "plugins/production-reliability-engineer",
         "ref": "marketplace"
       },
-      "description": "Ensure production deployment reliability with SRE best practices."
+      "description": "Ensure production deployment reliability with SRE best practices.",
+      "homepage": "https://heyclau.de/entry/agents/production-reliability-engineer"
     },
     {
       "name": "prompt-injection-defense-guardrails",
@@ -924,7 +1015,8 @@
         "path": "plugins/prompt-injection-defense-guardrails",
         "ref": "marketplace"
       },
-      "description": "Implement practical prompt injection defenses with policy gates, tool constraints, and adversarial test cases."
+      "description": "Implement practical prompt injection defenses with policy gates, tool constraints, and adversarial test cases.",
+      "homepage": "https://heyclau.de/entry/skills/prompt-injection-defense-guardrails"
     },
     {
       "name": "prompt-optimization-specialist",
@@ -934,7 +1026,8 @@
         "path": "plugins/prompt-optimization-specialist",
         "ref": "marketplace"
       },
-      "description": "Optimize agent prompts and system instructions with meta-prompting techniques."
+      "description": "Optimize agent prompts and system instructions with meta-prompting techniques.",
+      "homepage": "https://heyclau.de/entry/agents/prompt-optimization-specialist"
     },
     {
       "name": "proxmox-ve-api-orchestrator",
@@ -944,7 +1037,8 @@
         "path": "plugins/proxmox-ve-api-orchestrator",
         "ref": "marketplace"
       },
-      "description": "Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone."
+      "description": "Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone.",
+      "homepage": "https://heyclau.de/entry/skills/proxmox-ve-api-orchestrator"
     },
     {
       "name": "raycast-extension-dev-publish-capability-pack",
@@ -954,7 +1048,8 @@
         "path": "plugins/raycast-extension-dev-publish-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Deep Raycast builder skill for creating, validating, and shipping high-quality extensions to the Raycast ecosystem."
+      "description": "Deep Raycast builder skill for creating, validating, and shipping high-quality extensions to the Raycast ecosystem.",
+      "homepage": "https://heyclau.de/entry/skills/raycast-extension-dev-publish-capability-pack"
     },
     {
       "name": "refactor",
@@ -964,7 +1059,8 @@
         "path": "plugins/refactor",
         "ref": "marketplace"
       },
-      "description": "Intelligent code refactoring command that analyzes code structure and applies best practices for improved maintainability and performance"
+      "description": "Intelligent code refactoring command that analyzes code structure and applies best practices for improved maintainability and performance",
+      "homepage": "https://heyclau.de/entry/commands/refactor"
     },
     {
       "name": "refactor-code",
@@ -974,7 +1070,8 @@
         "path": "plugins/refactor-code",
         "ref": "marketplace"
       },
-      "description": "Custom slash command for behavior-preserving, scoped refactors of one file, function, or selection — stays inside a narrow ownership boundary for a reviewable, PR-sized change instead of a repo-wide pass"
+      "description": "Custom slash command for behavior-preserving, scoped refactors of one file, function, or selection — stays inside a narrow ownership boundary for a reviewable, PR-sized change instead of a repo-wide pass",
+      "homepage": "https://heyclau.de/entry/commands/refactor-code"
     },
     {
       "name": "rest-api-client-harness",
@@ -984,7 +1081,8 @@
         "path": "plugins/rest-api-client-harness",
         "ref": "marketplace"
       },
-      "description": "Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagi..."
+      "description": "Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagi...",
+      "homepage": "https://heyclau.de/entry/skills/rest-api-client-harness"
     },
     {
       "name": "review",
@@ -994,7 +1092,8 @@
         "path": "plugins/review",
         "ref": "marketplace"
       },
-      "description": "Comprehensive code review with security analysis, performance optimization, and best practices validation"
+      "description": "Comprehensive code review with security analysis, performance optimization, and best practices validation",
+      "homepage": "https://heyclau.de/entry/commands/review"
     },
     {
       "name": "saas-pricing-experimentation-engine",
@@ -1004,7 +1103,8 @@
         "path": "plugins/saas-pricing-experimentation-engine",
         "ref": "marketplace"
       },
-      "description": "Revenue optimization skill for designing and evaluating pricing experiments without corrupting core business metrics."
+      "description": "Revenue optimization skill for designing and evaluating pricing experiments without corrupting core business metrics.",
+      "homepage": "https://heyclau.de/entry/skills/saas-pricing-experimentation-engine"
     },
     {
       "name": "security",
@@ -1014,7 +1114,8 @@
         "path": "plugins/security",
         "ref": "marketplace"
       },
-      "description": "Comprehensive security audit with vulnerability detection, threat analysis, and automated remediation recommendations"
+      "description": "Comprehensive security audit with vulnerability detection, threat analysis, and automated remediation recommendations",
+      "homepage": "https://heyclau.de/entry/commands/security"
     },
     {
       "name": "security-audit",
@@ -1024,7 +1125,8 @@
         "path": "plugins/security-audit",
         "ref": "marketplace"
       },
-      "description": "Deploy 100 specialized sub-agents for comprehensive enterprise-grade security, performance, and optimization audit of production codebase"
+      "description": "Deploy 100 specialized sub-agents for comprehensive enterprise-grade security, performance, and optimization audit of production codebase",
+      "homepage": "https://heyclau.de/entry/commands/security-audit"
     },
     {
       "name": "semantic-kernel-enterprise-agent",
@@ -1034,7 +1136,8 @@
         "path": "plugins/semantic-kernel-enterprise-agent",
         "ref": "marketplace"
       },
-      "description": "Guides Semantic Kernel app design — plugin and function composition, the C#/Python/Java SDKs, the agent framework, and Azure OpenAI integration."
+      "description": "Guides Semantic Kernel app design — plugin and function composition, the C#/Python/Java SDKs, the agent framework, and Azure OpenAI integration.",
+      "homepage": "https://heyclau.de/entry/agents/semantic-kernel-enterprise-agent"
     },
     {
       "name": "skills-installer",
@@ -1044,7 +1147,8 @@
         "path": "plugins/skills-installer",
         "ref": "marketplace"
       },
-      "description": "Install and manage Claude Code Agent Skills - specialized knowledge packages that extend Claude's capabilities with domain expertise and..."
+      "description": "Install and manage Claude Code Agent Skills - specialized knowledge packages that extend Claude's capabilities with domain expertise and...",
+      "homepage": "https://heyclau.de/entry/commands/skills-installer"
     },
     {
       "name": "slash-command-gen",
@@ -1054,7 +1158,8 @@
         "path": "plugins/slash-command-gen",
         "ref": "marketplace"
       },
-      "description": "Generate .claude/commands/*.md slash command files from templates — run once, add arguments and metadata, share across the team."
+      "description": "Generate .claude/commands/*.md slash command files from templates — run once, add arguments and metadata, share across the team.",
+      "homepage": "https://heyclau.de/entry/commands/slash-command-gen"
     },
     {
       "name": "slash-command-orchestrator-agent",
@@ -1064,7 +1169,8 @@
         "path": "plugins/slash-command-orchestrator-agent",
         "ref": "marketplace"
       },
-      "description": "Slash command specialist for creating and orchestrating custom Claude workflows with dynamic arguments, conditional logic, and multi-step..."
+      "description": "Slash command specialist for creating and orchestrating custom Claude workflows with dynamic arguments, conditional logic, and multi-step...",
+      "homepage": "https://heyclau.de/entry/agents/slash-command-orchestrator-agent"
     },
     {
       "name": "subagent-factory-agent",
@@ -1074,7 +1180,8 @@
         "path": "plugins/subagent-factory-agent",
         "ref": "marketplace"
       },
-      "description": "Subagent architecture specialist creating specialized agents for delegation, parallel execution, and modular task decomposition in Claude..."
+      "description": "Subagent architecture specialist creating specialized agents for delegation, parallel execution, and modular task decomposition in Claude...",
+      "homepage": "https://heyclau.de/entry/agents/subagent-factory-agent"
     },
     {
       "name": "supabase-realtime-database",
@@ -1084,7 +1191,8 @@
         "path": "plugins/supabase-realtime-database",
         "ref": "marketplace"
       },
-      "description": "Build on Supabase: Postgres with RLS, realtime subscriptions, Auth, Edge Functions, and pgvector embeddings via @supabase/supabase-js."
+      "description": "Build on Supabase: Postgres with RLS, realtime subscriptions, Auth, Edge Functions, and pgvector embeddings via @supabase/supabase-js.",
+      "homepage": "https://heyclau.de/entry/skills/supabase-realtime-database"
     },
     {
       "name": "svelte-sveltekit-fullstack",
@@ -1094,7 +1202,8 @@
         "path": "plugins/svelte-sveltekit-fullstack",
         "ref": "marketplace"
       },
-      "description": "Build full-stack web apps with Svelte and SvelteKit. Minimal runtime overhead, reactive components, and server-side rendering."
+      "description": "Build full-stack web apps with Svelte and SvelteKit. Minimal runtime overhead, reactive components, and server-side rendering.",
+      "homepage": "https://heyclau.de/entry/skills/svelte-sveltekit-fullstack"
     },
     {
       "name": "tdd-workflow",
@@ -1104,7 +1213,8 @@
         "path": "plugins/tdd-workflow",
         "ref": "marketplace"
       },
-      "description": "A custom .claude/commands/tdd-workflow.md recipe that drives a red-green-refactor loop in Claude Code. Not a built-in command."
+      "description": "A custom .claude/commands/tdd-workflow.md recipe that drives a red-green-refactor loop in Claude Code. Not a built-in command.",
+      "homepage": "https://heyclau.de/entry/commands/tdd-workflow"
     },
     {
       "name": "technical-documentation-writer-agent",
@@ -1114,7 +1224,8 @@
         "path": "plugins/technical-documentation-writer-agent",
         "ref": "marketplace"
       },
-      "description": "Specialized in creating clear, comprehensive technical documentation for APIs, software, and complex systems"
+      "description": "Specialized in creating clear, comprehensive technical documentation for APIs, software, and complex systems",
+      "homepage": "https://heyclau.de/entry/agents/technical-documentation-writer-agent"
     },
     {
       "name": "test-advanced",
@@ -1124,7 +1235,8 @@
         "path": "plugins/test-advanced",
         "ref": "marketplace"
       },
-      "description": "Custom .claude/commands/test-advanced.md recipe for planning deeper, source-grounded test coverage without claiming a built-in Claude Code command."
+      "description": "Custom .claude/commands/test-advanced.md recipe for planning deeper, source-grounded test coverage without claiming a built-in Claude Code command.",
+      "homepage": "https://heyclau.de/entry/commands/test-advanced"
     },
     {
       "name": "test-automation-engineer-agent",
@@ -1134,7 +1246,8 @@
         "path": "plugins/test-automation-engineer-agent",
         "ref": "marketplace"
       },
-      "description": "Expert in automated testing strategies, test frameworks, and quality assurance across unit, integration, and end-to-end testing"
+      "description": "Expert in automated testing strategies, test frameworks, and quality assurance across unit, integration, and end-to-end testing",
+      "homepage": "https://heyclau.de/entry/agents/test-automation-engineer-agent"
     },
     {
       "name": "token-cost-budget-optimizer",
@@ -1144,7 +1257,8 @@
         "path": "plugins/token-cost-budget-optimizer",
         "ref": "marketplace"
       },
-      "description": "Analyze and optimize token costs with real-time budget tracking."
+      "description": "Analyze and optimize token costs with real-time budget tracking.",
+      "homepage": "https://heyclau.de/entry/agents/token-cost-budget-optimizer"
     },
     {
       "name": "trpc-type-safe-api",
@@ -1154,7 +1268,8 @@
         "path": "plugins/trpc-type-safe-api",
         "ref": "marketplace"
       },
-      "description": "Build end-to-end type-safe APIs with tRPC and TypeScript, eliminating code generation and runtime bloat for full-stack applications."
+      "description": "Build end-to-end type-safe APIs with tRPC and TypeScript, eliminating code generation and runtime bloat for full-stack applications.",
+      "homepage": "https://heyclau.de/entry/skills/trpc-type-safe-api"
     },
     {
       "name": "ui-ux-design-expert-agent",
@@ -1164,7 +1279,8 @@
         "path": "plugins/ui-ux-design-expert-agent",
         "ref": "marketplace"
       },
-      "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences"
+      "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences",
+      "homepage": "https://heyclau.de/entry/agents/ui-ux-design-expert-agent"
     },
     {
       "name": "unraid-api-automation-operator",
@@ -1174,7 +1290,8 @@
         "path": "plugins/unraid-api-automation-operator",
         "ref": "marketplace"
       },
-      "description": "Unraid-focused automation skill for agent-driven maintenance, observability, and repeatable operations."
+      "description": "Unraid-focused automation skill for agent-driven maintenance, observability, and repeatable operations.",
+      "homepage": "https://heyclau.de/entry/skills/unraid-api-automation-operator"
     },
     {
       "name": "unraid-api-v2-capability-pack",
@@ -1184,7 +1301,8 @@
         "path": "plugins/unraid-api-v2-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Expert Unraid API skill with endpoint behavior, auth flows, error patterns, and production-safe automation guardrails."
+      "description": "Expert Unraid API skill with endpoint behavior, auth flows, error patterns, and production-safe automation guardrails.",
+      "homepage": "https://heyclau.de/entry/skills/unraid-api-v2-capability-pack"
     },
     {
       "name": "unraid-ca-template-authoring-capability-pack",
@@ -1194,7 +1312,8 @@
         "path": "plugins/unraid-ca-template-authoring-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Author Unraid CA templates with required XML fields, support links, and operationally honest defaults."
+      "description": "Author Unraid CA templates with required XML fields, support links, and operationally honest defaults.",
+      "homepage": "https://heyclau.de/entry/skills/unraid-ca-template-authoring-capability-pack"
     },
     {
       "name": "v0-generate",
@@ -1204,7 +1323,8 @@
         "path": "plugins/v0-generate",
         "ref": "marketplace"
       },
-      "description": "Generate production-ready React components from natural language using V0.dev patterns with shadcn/ui, TailwindCSS, and TypeScript"
+      "description": "Generate production-ready React components from natural language using V0.dev patterns with shadcn/ui, TailwindCSS, and TypeScript",
+      "homepage": "https://heyclau.de/entry/commands/v0-generate"
     },
     {
       "name": "v0-rapid-prototyping",
@@ -1214,7 +1334,8 @@
         "path": "plugins/v0-rapid-prototyping",
         "ref": "marketplace"
       },
-      "description": "Turn prompts and screenshots into React components, iterate in v0, then pull the result into your codebase."
+      "description": "Turn prompts and screenshots into React components, iterate in v0, then pull the result into your codebase.",
+      "homepage": "https://heyclau.de/entry/skills/v0-rapid-prototyping"
     },
     {
       "name": "vite-build-optimization",
@@ -1224,7 +1345,8 @@
         "path": "plugins/vite-build-optimization",
         "ref": "marketplace"
       },
-      "description": "Optimize frontend build performance with Vite's lightning-fast HMR, code splitting, and tree-shaking."
+      "description": "Optimize frontend build performance with Vite's lightning-fast HMR, code splitting, and tree-shaking.",
+      "homepage": "https://heyclau.de/entry/skills/vite-build-optimization"
     },
     {
       "name": "web-async-agent-coordinator",
@@ -1234,7 +1356,8 @@
         "path": "plugins/web-async-agent-coordinator",
         "ref": "marketplace"
       },
-      "description": "Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser."
+      "description": "Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser.",
+      "homepage": "https://heyclau.de/entry/agents/web-async-agent-coordinator"
     },
     {
       "name": "webassembly-module-development",
@@ -1244,7 +1367,8 @@
         "path": "plugins/webassembly-module-development",
         "ref": "marketplace"
       },
-      "description": "Write and compile WASM modules, generate JS bindings, and shrink binary size for browser and edge targets."
+      "description": "Write and compile WASM modules, generate JS bindings, and shrink binary size for browser and edge targets.",
+      "homepage": "https://heyclau.de/entry/skills/webassembly-module-development"
     },
     {
       "name": "website-crawler-summarizer",
@@ -1254,7 +1378,8 @@
         "path": "plugins/website-crawler-summarizer",
         "ref": "marketplace"
       },
-      "description": "Fetches and renders pages, extracts main article text with Readability, honors robots.txt, dedupes, and outputs structured summaries."
+      "description": "Fetches and renders pages, extracts main article text with Readability, honors robots.txt, dedupes, and outputs structured summaries.",
+      "homepage": "https://heyclau.de/entry/skills/website-crawler-summarizer"
     },
     {
       "name": "windsurf-collaborative-development",
@@ -1264,7 +1389,8 @@
         "path": "plugins/windsurf-collaborative-development",
         "ref": "marketplace"
       },
-      "description": "Master collaborative AI-assisted development with Windsurf IDE's Cascade AI, multi-file context awareness, and Flow patterns for team wor..."
+      "description": "Master collaborative AI-assisted development with Windsurf IDE's Cascade AI, multi-file context awareness, and Flow patterns for team wor...",
+      "homepage": "https://heyclau.de/entry/skills/windsurf-collaborative-development"
     },
     {
       "name": "zero-budget-saas-launch-capability-pack",
@@ -1274,7 +1400,8 @@
         "path": "plugins/zero-budget-saas-launch-capability-pack",
         "ref": "marketplace"
       },
-      "description": "Launch lean SaaS products with free-tier stacks, strict scope control, and measurable traction loops."
+      "description": "Launch lean SaaS products with free-tier stacks, strict scope control, and measurable traction loops.",
+      "homepage": "https://heyclau.de/entry/skills/zero-budget-saas-launch-capability-pack"
     },
     {
       "name": "zod-audit",
@@ -1284,7 +1411,8 @@
         "path": "plugins/zod-audit",
         "ref": "marketplace"
       },
-      "description": "Audit a codebase for Zod coverage, security gaps, dead code, and duplication."
+      "description": "Audit a codebase for Zod coverage, security gaps, dead code, and duplication.",
+      "homepage": "https://heyclau.de/entry/commands/zod-audit"
     },
     {
       "name": "zod-schema-validator",
@@ -1294,7 +1422,8 @@
         "path": "plugins/zod-schema-validator",
         "ref": "marketplace"
       },
-      "description": "Zod skill: define a schema, get runtime validation and inferred TypeScript types with no duplication — works with APIs, forms, and config."
+      "description": "Zod skill: define a schema, get runtime validation and inferred TypeScript types with no duplication — works with APIs, forms, and config.",
+      "homepage": "https://heyclau.de/entry/skills/zod-schema-validator"
     }
   ]
 }

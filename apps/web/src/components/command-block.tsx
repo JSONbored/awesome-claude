@@ -15,12 +15,14 @@ export function CommandBlock({
   className,
   event,
   eventData,
+  onCopied,
 }: {
   command: string;
   className?: string;
   /** Optional analytics event name sent after a successful copy. */
   event?: string;
   eventData?: Record<string, unknown>;
+  onCopied?: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
 
@@ -33,6 +35,7 @@ export function CommandBlock({
           await navigator.clipboard.writeText(command);
           setCopied(true);
           if (event) trackEvent(event, eventData);
+          onCopied?.();
           setTimeout(() => setCopied(false), 1500);
         } catch {
           toast.error("Couldn't copy to clipboard");

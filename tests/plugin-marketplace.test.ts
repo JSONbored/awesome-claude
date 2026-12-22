@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MARKETPLACE_NAME,
   MARKETPLACE_SOURCE,
+  addPluginNames,
   buildMarketplace,
   buildPlugin,
   checkMarketplaceFiles,
@@ -201,11 +202,13 @@ describe("buildMarketplace", () => {
         name: "review-agent",
         source: "./plugins/review-agent",
         description: "Reviews diffs for regressions.",
+        homepage: "https://heyclau.de/entry/agents/review-agent",
       },
       {
         name: "ship-it",
         source: "./plugins/ship-it",
         description: "Ships the branch.",
+        homepage: "https://heyclau.de/entry/commands/ship-it",
       },
     ]);
     // The list on the main branch differs only in where the files are.
@@ -221,6 +224,27 @@ describe("buildMarketplace", () => {
       plugins: value.plugins.map((plugin) => ({ ...plugin, source: null })),
     });
     expect(withoutSources(list)).toEqual(withoutSources(marketplace));
+  });
+});
+
+describe("addPluginNames", () => {
+  it("names the plugin of each entry the list offers, and no other", () => {
+    const { list } = buildMarketplace(
+      [agent({ slug: "claude-review-agent" }), skill()],
+      { firstPartyAuthors: ["JSONbored"] },
+    );
+    const entries: Record<string, unknown>[] = [
+      { category: "agents", slug: "claude-review-agent" },
+      { category: "skills", slug: "trace-audio" },
+      // The same slug in another category is another entry.
+      { category: "hooks", slug: "trace-audio" },
+    ];
+    addPluginNames(entries, JSON.parse(list));
+    expect(entries.map((entry) => entry.pluginName)).toEqual([
+      "review-agent",
+      "trace-audio",
+      undefined,
+    ]);
   });
 });
 

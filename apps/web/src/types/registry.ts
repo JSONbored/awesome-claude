@@ -245,6 +245,8 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   downloadUrl?: string;
   downloadTrust?: string | null;
   packageVerified?: boolean;
+  /** The plugin this entry is offered as in our marketplace, if any. */
+  pluginName?: string;
   usageSnippet?: string;
   copySnippet?: string;
   /** Hooks */

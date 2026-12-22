@@ -45,6 +45,7 @@ import { ComparisonTable } from "@/components/comparison-table";
 import { buildEntryJsonLd } from "@heyclaude/registry";
 import { commandFilePath } from "@heyclaude/registry/presentation";
 import { EntryInstallCli } from "@/components/entry-install-cli";
+import { EntryPluginInstall } from "@/components/entry-plugin-install";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
@@ -901,6 +902,7 @@ function Dossier() {
             }}
           />
           <EntryInstallCli entry={entry} className="max-lg:order-7" />
+          <EntryPluginInstall entry={entry} className="max-lg:order-7" />
         </div>
 
         {/* Body */}

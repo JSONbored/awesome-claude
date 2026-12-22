@@ -1,7 +1,9 @@
 import * as React from "react";
 
+import { ClientToggle } from "@/components/client-toggle";
 import { CommandBlock } from "@/components/command-block";
 import { collectionInstallCli, entryInstallCli } from "@/lib/entry-install-cli-lib";
+import { recordIntentEvent } from "@/lib/intent-event-client";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 
@@ -27,27 +29,12 @@ export function EntryInstallCli({ entry, className }: { entry: Entry; className?
       <h2 id="entry-install-cli" className="text-sm font-medium text-ink">
         {cli.collection ? "Install this collection" : "Install from the terminal"}
       </h2>
-      {cli.clients.length > 1 ? (
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Coding agent">
-          {cli.clients.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={item.id === active.id}
-              onClick={() => setClient(item.id)}
-              className={cn(
-                "h-7 rounded-md border px-2.5 text-xs transition-colors",
-                item.id === active.id
-                  ? "border-ink bg-ink text-background"
-                  : "border-border bg-background text-ink-muted hover:border-ink/20 hover:text-ink",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <CommandBlock command={command} className="mt-3" />
+      <ClientToggle clients={cli.clients} activeId={active.id} onSelect={setClient} />
+      <CommandBlock
+        command={command}
+        className="mt-3"
+        onCopied={() => void recordIntentEvent("install", entry)}
+      />
       <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
         <a
           href={cli.stackHref}
