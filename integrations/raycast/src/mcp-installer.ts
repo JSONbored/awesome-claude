@@ -19,7 +19,7 @@ import type { RaycastDetail, RaycastEntry } from "./feed";
 const execFileAsync = promisify(execFile);
 const SAFE_SERVER_NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const SAFE_ENV_KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const ENV_EXPANSION_PATTERN = /\$\{([A-Z_][A-Z0-9_]*)(?::-([^}]*))?\}/g;
+const ENV_EXPANSION_PATTERN = /\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g;
 const LITERAL_PLACEHOLDER_PATTERN =
   /<[^>\n]{2,}>|\b(?:YOUR|REPLACE|TODO|INSERT)_[A-Z0-9_]+\b|(?:YOUR|REPLACE|INSERT)[ _-]?(?:KEY|TOKEN|SECRET|ID)/i;
 const ONE_CLICK_STDIO_COMMANDS = new Set(["npx", "uvx"]);
@@ -309,6 +309,25 @@ function sourceUrlFor(entry: RaycastEntry, detail: RaycastDetail) {
   );
 }
 
+/**
+ * The arguments of a server, and whether it replaces the variables in each one
+ * itself. mcp-remote does that behind `--header`, with what its `env` holds.
+ */
+function serverArgs(config: McpServerConfig) {
+  const args = Array.isArray(config.args) ? config.args.map(String) : [];
+  const env = config.env && typeof config.env === "object" ? config.env : {};
+  return args.map((arg, index) => {
+    const names = [...arg.matchAll(ENV_EXPANSION_PATTERN)].map(
+      (match) => match[1],
+    );
+    const isFilled =
+      args[index - 1] === "--header" &&
+      names.length > 0 &&
+      names.every((name) => name in env);
+    return { arg, isFilled };
+  });
+}
+
 function normalizeConfigForTarget(
   target: McpInstallTargetId,
   config: McpServerConfig,
@@ -321,7 +340,17 @@ function normalizeConfigForTarget(
     delete next.serverUrl;
     next[target === "antigravity" ? "serverUrl" : "url"] = url;
   }
-  return next;
+  if (target !== "cursor") return next;
+  // Cursor replaces a variable only in this form.
+  const forCursor = (text: string) =>
+    text.replace(/\$\{([A-Za-z_]\w*)\}/g, "${env:$1}");
+  const cursor = JSON.parse(forCursor(JSON.stringify(next))) as McpServerConfig;
+  if (Array.isArray(next.args)) {
+    cursor.args = serverArgs(next).map(({ arg, isFilled }) =>
+      isFilled ? arg : forCursor(arg),
+    );
+  }
+  return cursor;
 }
 
 function normalizedConfigType(config: McpServerConfig) {
@@ -444,6 +473,16 @@ export function mcpConfigSupportsTarget(
   ) {
     return false;
   }
+  // These two take a config as it stands and replace no ${NAME} in it.
+  if (
+    (target === "codex" || target === "antigravity") &&
+    JSON.stringify({
+      ...config,
+      args: serverArgs(config).filter(({ isFilled }) => !isFilled),
+    }).includes("${")
+  ) {
+    return false;
+  }
   if (target === "codex") {
     if (type === "sse") return false;
     if (type === "http") {
@@ -553,7 +592,7 @@ export function buildMcpInstallPlan(
   }
   const config = normalizeConfigForTarget(targetId, extracted.config);
   const configJson = stableJson(config);
-  const envPlaceholders = collectEnvPlaceholders(config);
+  const envPlaceholders = collectEnvPlaceholders(extracted.config);
   const serverPreview = formatServerPreview(config);
   const warnings = [
     ...(envPlaceholders.length

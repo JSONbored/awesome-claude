@@ -424,9 +424,14 @@ const VERBS = {
 
 /**
  * The text printed for one entry. `results` holds one
- * `{ relative, status, message, content }` per step, in order.
+ * `{ relative, status, message, content }` per step, in order. `needed` is what
+ * the user has to supply, as `requiredSecretsFromSteps` returns it.
  */
-export function renderInstallReport(plan, results, { write, showContent }) {
+export function renderInstallReport(
+  plan,
+  results,
+  { write, showContent, needed = [] },
+) {
   const lines = [
     `${plan.title || plan.entry} (${plan.entry}) for ${plan.client}`,
   ];
@@ -446,6 +451,14 @@ export function renderInstallReport(plan, results, { write, showContent }) {
           .map((line) => `    | ${line}`),
       );
   }
+  const namesOf = (test) =>
+    [...new Set(needed.filter(test).map(({ name }) => name))].join(", ");
+  const variables = namesOf(({ kind }) => kind === "env");
+  const options = namesOf(({ kind }) => kind === "option");
+  const examples = namesOf(({ kind }) => !["env", "option"].includes(kind));
+  if (variables) lines.push(`  set these variables: ${variables}`);
+  if (examples) lines.push(`  replace the examples in the file: ${examples}`);
+  if (options) lines.push(`  fill in the ones that you need: ${options}`);
   for (const note of plan.notes ?? [])
     lines.push(`  ${note.kind}: ${note.text}`);
   lines.push(`  ${plan.url}`);

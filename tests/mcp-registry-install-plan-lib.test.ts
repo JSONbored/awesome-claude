@@ -41,7 +41,10 @@ function plan(overrides: Record<string, unknown> = {}) {
         path: ".mcp.json",
         key: "mcpServers",
         value: {
-          github: { command: "github-mcp-server", env: { GITHUB_TOKEN: "x" } },
+          github: {
+            command: "github-mcp-server",
+            env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" },
+          },
         },
       },
     ],
@@ -84,9 +87,88 @@ describe("requiredSecretsFromSteps", () => {
     ).toEqual([
       { server: "remote", name: "api_key", kind: "header" },
       { server: "remote", name: "X-Org", kind: "header" },
-      { server: "local", name: "DATABASE_URI", kind: "env" },
+      { server: "remote", name: "https://mcp.example.com", kind: "setting" },
+      { server: "local", name: "DATABASE_URI", kind: "setting" },
       { server: "local", name: "REGION", kind: "env" },
-      { server: "local", name: "EMPTY", kind: "env" },
+    ]);
+  });
+
+  it("names the variable that a setting takes, wherever it stands", () => {
+    expect(
+      requiredSecretsFromSteps([
+        {
+          action: "merge-json",
+          key: "mcpServers",
+          value: {
+            web: {
+              type: "http",
+              url: "https://mcp.example.com/?key=${URL_KEY}",
+              headers: { Authorization: "Bearer ${WEB_TOKEN}" },
+            },
+            local: {
+              command: "x",
+              args: ["--key", "${env:LOCAL_KEY}"],
+              env: { KEY: "${env:LOCAL_KEY}", REGION: "${REGION:-eu}" },
+            },
+          },
+        },
+      ]),
+    ).toEqual([
+      { server: "web", name: "WEB_TOKEN", kind: "env" },
+      { server: "web", name: "URL_KEY", kind: "env" },
+      { server: "local", name: "LOCAL_KEY", kind: "env" },
+      { server: "local", name: "REGION", kind: "env" },
+    ]);
+  });
+
+  it("finds the examples that a server would use as they are", () => {
+    const settings = {
+      command: "npx",
+      args: ["-y", "x", "--dsn", "YOUR_DATABASE_DSN", "/path/to/data"],
+      env: {
+        SPACE: "yourspace.backlog.com",
+        SITE: "https://portainer.example.com",
+        NAME: "{team-name}",
+        FILE: "PATH_TO_FILE",
+        MODE: "read-only",
+        HOST: "https://api.real.dev",
+      },
+    };
+    expect(
+      requiredSecretsFromSteps([
+        { action: "merge-json", key: "mcpServers", value: { a: settings } },
+      ]).map(({ name, kind }) => `${kind} ${name}`),
+    ).toEqual([
+      "setting SPACE",
+      "setting SITE",
+      "setting NAME",
+      "setting FILE",
+      "setting YOUR_DATABASE_DSN",
+      "setting /path/to/data",
+    ]);
+  });
+
+  it("asks for a value once, where the user puts it", () => {
+    const needed = (server: object) =>
+      requiredSecretsFromSteps([
+        { action: "merge-json", key: "mcpServers", value: { a: server } },
+      ]).map(({ name, kind }) => `${kind} ${name}`);
+    // mcp-remote fills in the header from the server's own settings.
+    const args = ["mcp-remote", "https://a.dev/mcp", "--header", "Key:${KEY}"];
+    expect(needed({ command: "npx", args, env: { KEY: "YOUR_KEY" } })).toEqual([
+      "setting KEY",
+    ]);
+    expect(needed({ command: "npx", args })).toEqual(["env KEY"]);
+    // An empty key may be needed or not, and a program can be an example too.
+    expect(
+      needed({
+        command: "<path-to-the-server>",
+        env: { SHODAN_API_KEY: "", MODE: "", DB_USER: "username" },
+      }),
+    ).toEqual([
+      "option SHODAN_API_KEY",
+      "setting DB_USER",
+      "setting <path-to-the-server>",
     ]);
   });
 
@@ -94,11 +176,13 @@ describe("requiredSecretsFromSteps", () => {
     const content = [
       "[mcp_servers.local]",
       'command = "x"',
+      'args = ["--owner", "YOUR_OWNER_ID"]',
       'env_vars = ["FORWARDED"]',
       "",
       "[mcp_servers.local.env]",
       'NODE_ENV = "production"',
       'API_TOKEN = "abc"',
+      'OTHER_TOKEN = ""',
       '"quoted name" = "<value>"',
       "",
       '[mcp_servers."two words"]',
@@ -115,9 +199,12 @@ describe("requiredSecretsFromSteps", () => {
         { action: "append", path: ".codex/config.toml", content },
       ]),
     ).toEqual([
+      { server: "local", name: "YOUR_OWNER_ID", kind: "setting" },
       { server: "local", name: "FORWARDED", kind: "env" },
-      { server: "local", name: "API_TOKEN", kind: "env" },
-      { server: "local", name: "quoted name", kind: "env" },
+      { server: "local", name: "API_TOKEN", kind: "setting" },
+      { server: "local", name: "OTHER_TOKEN", kind: "option" },
+      { server: "local", name: "quoted name", kind: "setting" },
+      { server: "two words", name: "https://mcp.example.com", kind: "setting" },
       { server: "two words", name: "TOKEN", kind: "env" },
       { server: "two words", name: "api_key", kind: "header" },
       { server: "two words", name: "ORG_ID", kind: "env" },
@@ -156,7 +243,7 @@ describe("requiredSecretsFromSteps", () => {
           value: { a: { env: { TOKEN: "x" } } },
         },
       ]),
-    ).toEqual([{ server: "a", name: "TOKEN", kind: "env" }]);
+    ).toEqual([{ server: "a", name: "TOKEN", kind: "setting" }]);
     expect(requiredSecretsFromSteps(undefined)).toEqual([]);
   });
 });

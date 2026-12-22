@@ -738,6 +738,52 @@ describe("Raycast feed helpers", () => {
     assert.equal(isOneClickSafeStdioCommand("C:\\tools\\uvx"), false);
   });
 
+  it("installs a config with variables only where the app replaces them", () => {
+    const detail = {
+      detailMarkdown: "# Context7",
+      configSnippet: JSON.stringify({
+        mcpServers: {
+          context7: {
+            command: "npx",
+            args: ["-y", "@upstash/context7-mcp"],
+            env: { API_KEY: "${context7_key}" },
+          },
+        },
+      }),
+    };
+    const claude = buildMcpInstallPlan("claude-code", sampleEntry, detail);
+    assert.match(claude.configJson, /"\$\{context7_key\}"/);
+    const cursor = buildMcpInstallPlan("cursor", sampleEntry, detail);
+    assert.match(cursor.configJson, /"\$\{env:context7_key\}"/);
+    assert.deepEqual(cursor.envPlaceholders, ["${context7_key}"]);
+    for (const target of ["codex", "antigravity"] as const)
+      assert.throws(
+        () => buildMcpInstallPlan(target, sampleEntry, detail),
+        /not available for this MCP config/,
+      );
+  });
+
+  it("leaves a header alone that mcp-remote fills in itself", () => {
+    const args = ["mcp-remote", "https://mcp.a.dev/mcp", "--header"];
+    const header = "Authorization:${A_HEADER}";
+    const detail = {
+      detailMarkdown: "# A",
+      configSnippet: JSON.stringify({
+        mcpServers: {
+          a: {
+            command: "npx",
+            args: [...args, header],
+            env: { A_HEADER: "Bearer your-key" },
+          },
+        },
+      }),
+    };
+    for (const { id } of MCP_INSTALL_TARGETS) {
+      const plan = buildMcpInstallPlan(id, sampleEntry, detail);
+      assert.deepEqual(plan.config.args, [...args, header], id);
+    }
+  });
+
   it("builds MCP install plans for Claude Code, Codex, Cursor, and Antigravity", () => {
     const detail = {
       detailMarkdown: "# Context7",
@@ -746,7 +792,7 @@ describe("Raycast feed helpers", () => {
           context7: {
             command: "npx",
             args: ["-y", "@upstash/context7-mcp"],
-            env: { API_KEY: "${CONTEXT7_API_KEY}" },
+            env: { MODE: "fast" },
           },
         },
       }),

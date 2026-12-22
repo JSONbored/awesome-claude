@@ -504,6 +504,59 @@ describe("MCP config validator", () => {
     expect(result.warnings.join("\n")).not.toContain("dockerPinned");
   });
 
+  it("takes the name of a variable for a finished setting", () => {
+    const env = { A_KEY: "${A_KEY}", B_TOKEN: "Bearer ${env:B_TOKEN}" };
+    const result = validateMcpConfigText(
+      JSON.stringify({
+        mcpServers: {
+          a: { command: "npx", args: ["a@1.0.0", "--token", "${env:C}"], env },
+        },
+      }),
+    );
+    expect(result.warnings).toEqual([]);
+    expect(result.redactedSecretCount).toBe(0);
+    expect(JSON.parse(result.fixedConfigText).mcpServers.a).toMatchObject({
+      args: ["a@1.0.0", "--token", "${env:C}"],
+      env,
+    });
+  });
+
+  it("finds a key in the default of a variable, and leaves one in an address", () => {
+    // Built from parts, so that no scanner takes it for a real key.
+    const key = ["sk", "proj", "a1B2c3D4".repeat(4)].join("-");
+    const args = ["a@1.0.0", "https://a.dev/mcp?aKey=x&apiKey=${A_KEY}"];
+    const result = validateMcpConfigText(
+      JSON.stringify({
+        mcpServers: {
+          a: {
+            command: "npx",
+            args: [...args, "--token=${A_TOKEN}"],
+            env: { OPENAI_API_KEY: `\${OPENAI_API_KEY:-${key}}` },
+          },
+        },
+      }),
+    );
+    for (const [value, fixed] of [
+      ["${ACME_API_KEY:-9f8e7d6c5b4a3928}", "${ACME_API_KEY}"],
+      ["Bearer YOUR_LOGFIRE_API_KEY", "Bearer YOUR_LOGFIRE_API_KEY"],
+    ]) {
+      const { fixedConfigText } = validateMcpConfigText(
+        JSON.stringify({
+          mcpServers: { a: { command: "npx", env: { ACME_API_KEY: value } } },
+        }),
+      );
+      expect(JSON.parse(fixedConfigText).mcpServers.a.env.ACME_API_KEY).toBe(
+        fixed,
+      );
+    }
+    expect(result.fixedConfigText).not.toContain(key);
+    expect(result.warnings.join("\n")).toContain("OPENAI_API_KEY looks");
+    expect(JSON.parse(result.fixedConfigText).mcpServers.a.args).toEqual([
+      ...args,
+      "--token=${A_TOKEN}",
+    ]);
+  });
+
   it("wraps bare server objects and warns on placeholders", () => {
     const result = validateMcpConfigText(
       JSON.stringify({
@@ -511,7 +564,7 @@ describe("MCP config validator", () => {
           command: "npx",
           args: ["-y", "@modelcontextprotocol/server-linear"],
           env: {
-            LINEAR_API_KEY: "${LINEAR_API_KEY}",
+            LINEAR_API_KEY: "YOUR_LINEAR_API_KEY",
           },
         },
       }),

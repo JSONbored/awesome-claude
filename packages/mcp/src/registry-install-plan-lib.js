@@ -16,6 +16,7 @@ import {
   planRunsCode,
   resolveStepTarget,
 } from "./install-lib.js";
+import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
 import { packageName } from "./package-metadata.js";
 
 export { INSTALL_CLIENTS };
@@ -60,10 +61,10 @@ function plainObject(value) {
     : null;
 }
 
-// A value the user has to replace: empty, a variable expansion, or a
-// placeholder such as YOUR_API_KEY, <token> or username:password@host.
+// A value the user has to replace: a variable expansion, or a placeholder such
+// as YOUR_API_KEY, <token> or username:password@host.
 const PLACEHOLDER =
-  /\$\{|^$|your[_ -]|<[^>]+>|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@/i;
+  /\$\{|\byour|your[_ -]|<[^>]+>|\{[a-z-]+\}|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@|\bexample\.(?:com|org|net)\b|\bpath\/to\/|^path_to_|^(?:username|password)$|connection-string/i;
 // A name that holds a credential whatever its sample value is.
 const CREDENTIAL_NAME =
   /(?:key|token|secret|password|passwd|credential|authorization)$/i;
@@ -71,22 +72,41 @@ const CREDENTIAL_NAME =
 const userSupplied = (name, value) =>
   CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? ""));
 
+// ${NAME} in Claude Code and Gemini CLI, ${env:NAME} in Cursor.
+const VARIABLE = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
+
 function secretsFromServers(servers) {
   const secrets = [];
   for (const [server, config] of Object.entries(plainObject(servers) || {})) {
+    // A setting that names a variable needs that variable, whatever it is
+    // called itself. Any other example stands in the file.
+    const add = (kind, name, value) => {
+      const variables = [...String(value ?? "").matchAll(VARIABLE)];
+      for (const [, variable] of variables)
+        secrets.push({ server, name: variable, kind: "env" });
+      if (!variables.length && userSupplied(name, value))
+        secrets.push({
+          server,
+          name: name || String(value),
+          kind: value === "" ? "option" : kind,
+        });
+    };
+    const settings = plainObject(config) || {};
+    const env = plainObject(settings.env) || {};
+    for (const [name, value] of Object.entries(env))
+      add("setting", name, value);
     for (const [name, value] of Object.entries(
-      plainObject(config?.env) || {},
-    )) {
-      if (userSupplied(name, value))
-        secrets.push({ server, name, kind: "env" });
-    }
-    for (const [name, value] of Object.entries(
-      plainObject(config?.headers) || {},
-    )) {
-      if (PLAIN_HEADERS.has(name.toLowerCase())) continue;
-      if (userSupplied(name, value))
-        secrets.push({ server, name, kind: "header" });
-    }
+      plainObject(settings.headers) || {},
+    ))
+      if (!PLAIN_HEADERS.has(name.toLowerCase())) add("header", name, value);
+    const args = Array.isArray(settings.args) ? settings.args.map(String) : [];
+    for (const value of [
+      settings.url,
+      settings.httpUrl,
+      settings.command,
+      ...args.filter((_, index) => !isFilledByProgram(args, index, env)),
+    ])
+      if (value) add("setting", "", value);
   }
   return secrets;
 }
@@ -141,7 +161,7 @@ function secretsFromToml(content) {
       );
       const name = key?.[1] ?? key?.[2];
       if (name && userSupplied(name, key[3]))
-        secrets.push({ server, name, kind: "env" });
+        secrets.push({ server, name, kind: key[3] ? "setting" : "option" });
       continue;
     }
     const assignment = line.match(/^([a-z_]+)\s*=\s*(.*)$/);
@@ -157,6 +177,12 @@ function secretsFromToml(content) {
       for (const [headerName, headerValue] of tomlInlinePairs(value))
         if (userSupplied(headerName, headerValue))
           secrets.push({ server, name: headerName, kind: "header" });
+    } else if (["command", "url", "args"].includes(name)) {
+      for (const item of tomlStringArray(
+        name === "args" ? value : `[${value}]`,
+      ))
+        if (userSupplied("", item))
+          secrets.push({ server, name: item, kind: "setting" });
     } else if (name === "env_http_headers") {
       for (const [, variable] of tomlInlinePairs(value))
         secrets.push({ server, name: variable, kind: "env" });
@@ -164,13 +190,15 @@ function secretsFromToml(content) {
   }
   return secrets.filter(
     (secret) =>
-      secret.kind === "env" || !PLAIN_HEADERS.has(secret.name.toLowerCase()),
+      secret.kind !== "header" || !PLAIN_HEADERS.has(secret.name.toLowerCase()),
   );
 }
 
 /**
- * The secrets the steps of a plan expect the user to fill in: variables a
- * config forwards by name, and values that are a placeholder or a credential.
+ * What the steps of a plan expect from the user: variables that a config names
+ * (kind `env`), and settings and headers with an example or a credential (kind
+ * `setting` and `header`), which stand in the file and have to be edited there.
+ * A key that is empty there (kind `option`) is one that the server may need.
  * A fixed setting such as `NODE_ENV=production` is not listed.
  */
 export function requiredSecretsFromSteps(steps) {
@@ -277,7 +305,7 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
     steps,
     requiredSecrets: requiredSecretsFromSteps(steps),
     secretsNote:
-      "Each name is an environment variable or header the user has to supply. Replace a placeholder with the user's own value and keep real values out of committed files.",
+      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A setting or header holds an example, which the user replaces in the file before the first start. An option is empty: the entry says whether the server needs it. Keep a key out of committed files.",
     restartRequired: activation.restartRequired,
     activation:
       activation.mcpActivation &&

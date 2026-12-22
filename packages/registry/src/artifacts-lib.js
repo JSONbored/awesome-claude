@@ -21,6 +21,7 @@ import { renderCorpusLlms, renderEntryLlms } from "./llms.js";
 import { buildEntryJsonLdSnapshot } from "./seo.js";
 import { buildSubmissionSpecs } from "./submission-spec.js";
 import { SAFE_CONTENT_SLUG_PATTERN } from "./content-schema.js";
+import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config.js";
 import { normalizePlatforms } from "./platforms.js";
 import {
@@ -205,12 +206,25 @@ function isRaycastOneClickMcpInstallConfig(config) {
   );
 }
 
+// Raycast writes a config into these apps as it stands, and they replace no
+// ${NAME} in it.
+const RAYCAST_TARGETS_WITHOUT_VARIABLES = new Set(["codex", "antigravity"]);
+
 function resolveRaycastMcpInstallConfig(entry) {
-  const mcpInstallConfig = resolveMcpInstallConfig(entry);
-  if (!mcpInstallConfig) return null;
-  return isRaycastOneClickMcpInstallConfig(mcpInstallConfig.config)
-    ? mcpInstallConfig
-    : null;
+  const install = resolveMcpInstallConfig(entry);
+  if (!install || !isRaycastOneClickMcpInstallConfig(install.config))
+    return null;
+  const { args = [], env = {} } = install.config;
+  const read = JSON.stringify({
+    ...install.config,
+    args: args.filter((_, index) => !isFilledByProgram(args, index, env)),
+  });
+  const targets = read.includes("${")
+    ? install.targets.filter(
+        (target) => !RAYCAST_TARGETS_WITHOUT_VARIABLES.has(target),
+      )
+    : install.targets;
+  return targets.length ? { ...install, targets } : null;
 }
 
 export function buildRaycastDetailMarkdown(entry) {
