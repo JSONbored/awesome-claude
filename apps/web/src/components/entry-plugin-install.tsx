@@ -34,7 +34,10 @@ export function EntryPluginInstall({ entry, className }: { entry: Entry; classNa
         eventData={entryDetailCopyAnalyticsData(entry.category, entry.slug, `plugin_${active.id}`)}
         onCopied={() => void recordIntentEvent("install", entry)}
       />
-      <p className="mt-2 text-xs text-ink-muted">{active.note}</p>
+      <p className="mt-2 text-xs leading-5 text-ink-muted">
+        {active.note} If the plugin is not found, run{" "}
+        <code className="font-mono text-ink [overflow-wrap:anywhere]">{active.refresh}</code> first.
+      </p>
     </section>
   );
 }

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { pluginInstalls } from "../apps/web/src/lib/entry-plugin-lib";
-import { MARKETPLACE_SOURCE } from "../scripts/lib/plugin-marketplace.mjs";
+import {
+  MARKETPLACE_NAME,
+  MARKETPLACE_SOURCE,
+} from "../scripts/lib/plugin-marketplace.mjs";
 
 describe("pluginInstalls", () => {
   it("offers a skill for Claude Code and Codex, from our marketplace", () => {
@@ -16,6 +19,8 @@ describe("pluginInstalls", () => {
       `codex plugin marketplace add ${MARKETPLACE_SOURCE} && codex plugin add trace-audio@heyclaude`,
     );
     expect(rest).toEqual([]);
+    for (const { refresh } of [claude, codex])
+      expect(refresh).toContain(MARKETPLACE_NAME);
   });
 
   it("offers an agent or a command for Claude Code only", () => {
