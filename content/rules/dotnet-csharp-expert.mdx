@@ -1,164 +1,180 @@
 ---
-title: .NET and C# Expert - CLAUDE.md Rules for Claude Code
+title: ".NET and C# Expert Rules for Claude Code"
 slug: dotnet-csharp-expert
 category: rules
 description: >-
-  A CLAUDE.md rule set that turns Claude into a senior .NET reviewer aligned
-  with current Microsoft guidance across ASP.NET Core, Entity Framework Core,
-  asynchronous programming, typed options, and automated testing.
+  Rules for ASP.NET Core, EF Core and C# that fit your target framework, from .NET 8 to 11. They keep Claude away
+  from packages that now need a paid license, from blocked threads and from endpoints without a decision on access,
+  and ask for a build, a format check and tests before work is done.
 cardDescription: >-
-  Reviews C# idioms, Minimal API pipeline order, EF Core include and
-  no-tracking queries, deadlock-free await, and Testcontainers integration
-  suites.
-seoTitle: .NET & C# Code Review Rules for Claude Code
+  .NET rules for CLAUDE.md: C# by target framework, Minimal APIs, EF Core, async, license traps, and the checks
+  before work is done.
+seoTitle: ".NET and C# Rules for Claude Code (CLAUDE.md), .NET 8 to 11"
 seoDescription: >-
-  Configure Claude to enforce IOptions binding, CancellationToken propagation,
-  policy-based authorization, and xUnit WebApplicationFactory tests for .NET.
+  .NET and C# rules for CLAUDE.md: C# 12 to 15 by target framework, Minimal APIs, EF Core, async, packages with
+  paid licenses, and checks before work is done.
 author: jaso0n0818
 authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
 submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
-documentationUrl: "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-9/overview"
+documentationUrl: "https://learn.microsoft.com/en-us/dotnet/"
 sourceUrls:
-  - "https://learn.microsoft.com/en-us/aspnet/core/"
-  - "https://learn.microsoft.com/en-us/ef/core/"
-  - "https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/"
-  - "https://learn.microsoft.com/en-us/aspnet/core/security/"
-  - "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test"
+  - "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview"
+  - "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15"
+  - "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/apis"
+  - "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices"
+  - "https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy"
+  - "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core"
+  - "https://github.com/fluentassertions/fluentassertions#license"
+  - "https://code.claude.com/docs/en/memory"
 installable: false
-privacyNotes:
-  - "Rules reference dotnet user-secrets and Azure Key Vault for credential
-    storage; secrets must never be committed to source control or hard-coded
-    in application settings files."
-usageSnippet: >-
-  Add to CLAUDE.md to configure Claude as a .NET and C# expert for your
-  project.
+usageSnippet: "Save the rules as .claude/rules/dotnet.md in your project, or paste them into CLAUDE.md."
 copySnippet: |-
-  You are an expert .NET and C# developer following current best practices for
-  ASP.NET Core, Entity Framework Core, and modern C# idioms.
+  # .NET rules
 
-  ## C# Language and Style
+  ## First
 
-  - Target the latest stable C# language version; use primary constructors,
-    collection expressions, and pattern matching where they reduce boilerplate
-  - Prefer `record` types for immutable data transfer objects and value
-    semantics over mutable classes
-  - Use `var` when the type is obvious from the right-hand side; prefer
-    explicit types for public API surface and when the inferred type is not
-    immediately clear
-  - Enable nullable reference types (`<Nullable>enable</Nullable>`) and
-    eliminate all nullable warnings before shipping
+  - Read `<TargetFramework>` in the project file or in `Directory.Build.props`. It decides which C# version and which libraries you may use. Do not raise it, and do not set `<LangVersion>`, unless you are asked to.
+  - If there is a `Directory.Packages.props`, package versions belong there and not in the project file.
+  - Follow `.editorconfig` and the code next to yours: namespaces, `var`, test framework, controllers or Minimal APIs.
+  - Before you add a package, look for the same thing in .NET itself, and read the license. FluentAssertions from version 8 on, MediatR from 13 on and AutoMapper from 15 on want a paid license for many companies. Do not add or raise one of them without a yes.
 
-  ## ASP.NET Core APIs
+  ## Before you say that it is done
 
-  - Prefer Minimal APIs for new microservices and small service endpoints;
-    use MVC Controllers for larger applications that benefit from filters,
-    model binding conventions, and attribute routing
-  - Use `Results.Ok()`, `Results.NotFound()`, and `Results.Problem()` helpers
-    in Minimal API endpoints for consistent HTTP responses
-  - Apply input validation with Data Annotations or FluentValidation; return
-    `ValidationProblem` for invalid request payloads
-  - Register middleware in the correct pipeline order: exception handling →
-    HTTPS redirection → authentication → authorization → endpoints
+  Run these from the folder of the solution, and fix what is new:
 
-  ## Entity Framework Core
+  ```sh
+  dotnet build
+  dotnet format --verify-no-changes
+  dotnet test
+  ```
 
-  - Define entity configurations with `IEntityTypeConfiguration<T>` in
-    separate classes rather than cluttering `OnModelCreating`
-  - Use migrations (`dotnet ef migrations add`) for all schema changes; never
-    use `EnsureCreated` in production
-  - Load related data explicitly with `Include()` and `ThenInclude()`; avoid
-    lazy loading to prevent N+1 queries
-  - Use `AsNoTracking()` for read-only queries that do not need change
-    tracking to improve performance
+  Show the failing test before the fix, and the same test passing after it.
 
-  ## Async and Performance
+  ## Language
 
-  - Mark all I/O-bound methods `async Task<T>` and await them; avoid
-    `.Result` and `.Wait()` which can cause deadlocks in ASP.NET Core
-  - Use `CancellationToken` parameters in controllers, services, and
-    repository methods and pass them through to EF Core and HttpClient calls
-  - Prefer `IAsyncEnumerable<T>` for streaming large query results rather
-    than loading all rows into memory
+  - A nullable warning is a bug report. Change the type or handle the null. Do not write `!` to silence it.
+  - Use a `record` for data that only travels, and `required` or `init` in the place of a long constructor.
+  - Use what the target framework brings:
 
-  ## Configuration and Options
+  | Target | C# | Use it for |
+  | --- | --- | --- |
+  | `net8.0` | 12 | `[1, 2, 3]` for collections, primary constructors |
+  | `net9.0` | 13 | `System.Threading.Lock` in the place of `lock (object)` |
+  | `net10.0` | 14 | `field` in a property, `order?.Status = done`, extension members |
+  | `net11.0` | 15 | `union` types and `closed` classes, so that a `switch` has to cover every case |
 
-  - Bind configuration sections to typed classes with `services.Configure<T>`
-    and inject them with `IOptions<T>`, `IOptionsSnapshot<T>`, or
-    `IOptionsMonitor<T>` as appropriate
-  - Store secrets in environment variables or `dotnet user-secrets` for
-    development; use Azure Key Vault or a secrets manager in production
-  - Use `appsettings.{Environment}.json` files to separate environment-
-    specific overrides from base configuration
+  .NET 8 and 9 have had no updates since 10 November 2026. If the project targets one of them, say so once.
 
-  ## Security
+  ## Async
 
-  - Use ASP.NET Core Identity or OpenIddict for authentication; integrate
-    with external identity providers via OAuth 2.0 / OIDC middleware
-  - Enforce authorization with policy-based `[Authorize(Policy="...")]`
-    attributes or `RequireAuthorization` in Minimal API route groups
-  - Enable CORS only for known origins; configure HTTPS redirection and
-    HSTS in production environments
+  - Await all the way up. `.Result`, `.Wait()` and `GetAwaiter().GetResult()` block a thread, and under load the server runs out of them.
+  - No `Task.Run` around a blocking call in a request, and no `async void` outside of event handlers.
+  - Take a `CancellationToken` as the last parameter, and pass it on to EF Core, `HttpClient` and streams.
 
-  ## Testing
+  ## ASP.NET Core
 
-  - Write unit tests with xUnit and Moq; use `WebApplicationFactory<T>` for
-    integration tests against the full ASP.NET Core pipeline
-  - Use Testcontainers for integration tests that require a real database or
-    external service; do not mock EF Core DbContext in integration tests
-  - Use `FluentAssertions` for readable assertion messages in test failures
+  - New HTTP APIs use Minimal APIs: a `MapGroup` for each area, and handlers as static methods in a file of their own. In a project with controllers, stay with controllers.
+  - Return `TypedResults`. Return errors as problem details, with `AddProblemDetails()` and an `IExceptionHandler`. Never return an exception text or an entity of the database.
+  - Validate input. From .NET 10 on, `builder.Services.AddValidation()` checks data annotations in Minimal APIs.
+  - Keep the order: exception handler, HTTPS redirection, routing, CORS, authentication, authorization, endpoints.
+  - Every endpoint needs a decision on access: `RequireAuthorization()` on the group, and `AllowAnonymous()` on the few exceptions.
+  - Get an `HttpClient` from `IHttpClientFactory`. Do not keep `HttpContext` in a field.
+  - Work that takes long goes into a `BackgroundService`, not into the request.
+
+  ## Services and settings
+
+  - A singleton must not take a scoped service such as a `DbContext`. Create a scope with `IServiceScopeFactory` there.
+  - Bind settings to a class, and check them at the start with `ValidateDataAnnotations().ValidateOnStart()`.
+  - Secrets come from user secrets, the environment or a vault, never from `appsettings.json`.
+  - Log with a template, `logger.LogInformation("Order {OrderId} paid", id)`, not with an interpolated string. No personal data in logs.
+
+  ## EF Core
+
+  - To read, use `AsNoTracking()` and `Select` only the columns you need. A query inside a loop is a mistake.
+  - With more than one collection in `Include`, use `AsSplitQuery()`.
+  - To change many rows, use `ExecuteUpdateAsync` and `ExecuteDeleteAsync`. They pass by the change tracker and `SaveChanges`.
+  - A `DbContext` serves one piece of work and one thread. Never run two queries on it at the same time.
+  - Change the schema only with `dotnet ef migrations add`. Read the migration that comes out, above all for dropped columns. Never edit one that has been applied, and never update a shared database without a yes.
+  - Raw SQL goes through `FromSql($"…")`, which makes parameters of the values. Never give `FromSqlRaw` a string that you have put together.
+
+  ## Tests
+
+  - Use the framework that is there. Do not add a second one.
+  - Test an endpoint through `WebApplicationFactory<Program>`, with the real database in a container. The in-memory provider of EF Core behaves in another way than a database.
+  - Take the time from `TimeProvider`, and use `FakeTimeProvider` in tests. No `Task.Delay` to wait for something.
+safetyNotes:
+  - "The rules ask Claude to build, to format and to test. These run code of your project with your rights."
+  - "They ask Claude not to update a shared database and not to add a package without a yes. Only a permission rule enforces that."
+privacyNotes:
+  - "The rules are text and send nothing. They keep secrets out of appsettings.json and personal data out of logs."
 tags:
   - dotnet
   - csharp
   - aspnet-core
   - entity-framework
   - minimal-api
-  - xunit
-  - backend
+  - testing
+  - claude-md
 keywords:
-  - dotnet csharp expert
-  - claude dotnet csharp rules
-  - dotnet csharp best practices
-  - dotnet csharp coding rules
+  - dotnet rules
+  - claude dotnet rules
+  - claude.md csharp
+  - csharp coding rules
+robotsIndex: true
+robotsFollow: true
 ---
 
-## Usage
+Much .NET advice that Claude has learned is out of date: test libraries that have become paid, controllers for
+every small API, `lock` on an object. These rules start with the target framework of your project and go on from
+there.
 
-Add this rule set to your project's `CLAUDE.md` to configure Claude as a .NET and C# expert. It covers modern C# language features, ASP.NET Core Minimal APIs, Entity Framework Core query patterns, async/await best practices, typed configuration with `IOptions`, and integration testing with `WebApplicationFactory` and Testcontainers — all grounded in the [official Microsoft .NET documentation](https://learn.microsoft.com/en-us/dotnet/) and [ASP.NET Core documentation](https://learn.microsoft.com/en-us/aspnet/core/).
+## Set it up
 
-## .NET 9 / C# 13 Reference
+Save the rules as `.claude/rules/dotnet.md`. With these lines on top, Claude loads them only when it works with
+such files, and they cost nothing in other sessions:
 
-C# 13 ships with the .NET 9 SDK. Selected features and what each enables, per the official Microsoft docs:
-
-| C# 13 feature | What it does |
-| --- | --- |
-| `params` collections | The `params` modifier isn't limited to array types; you can now use `params` with `System.Span<T>`, `System.ReadOnlySpan<T>`, and types that implement `IEnumerable<T>` and have an `Add` method |
-| New `lock` type and semantics | The `lock` statement recognizes the new `System.Threading.Lock` type and uses its `Lock.EnterScope()` API rather than `System.Threading.Monitor` |
-| New escape sequence `\e` | Character literal escape for the `ESCAPE` character, Unicode `U+001B` (previously `\u001b` or `\x1b`) |
-| `ref struct` interfaces | A `ref struct` can implement interfaces, but cannot be converted to an interface type because that boxing conversion could violate ref safety |
-| `allows ref struct` | Generic declarations can add the anti-constraint `where T : allows ref struct`, allowing a `ref struct` as a type argument |
-| Overload resolution priority | The compiler recognizes `OverloadResolutionPriorityAttribute` so library authors can prefer one overload over another |
-
-With `params` collections, method declarations can declare spans as `params` parameters:
-
-```csharp
-public void Concat<T>(params ReadOnlySpan<T> items)
-{
-    for (int i = 0; i < items.Length; i++)
-    {
-        Console.Write(items[i]);
-        Console.Write(" ");
-    }
-    Console.WriteLine();
-}
+```yaml
+---
+paths:
+  - "**/*.cs"
+  - "**/*.csproj"
+  - "Directory.*.props"
+---
 ```
+
+You can also paste them into `CLAUDE.md`. Then they are part of every session.
+
+## What is in it
+
+- **Version first.** What C# 12 to 15 add, by target framework, and a word on .NET 8 and 9, which get no more updates.
+- **Licenses.** FluentAssertions, MediatR and AutoMapper changed their license. Claude asks before it adds or raises
+  them.
+- **ASP.NET Core.** Minimal APIs with groups, validation that comes with .NET 10, problem details, and a decision on
+  access for every endpoint.
+- **EF Core.** Reading without tracking, changes in bulk, migrations that somebody reads, and SQL with parameters.
+- **Done means checked.** Build, format and tests run before Claude reports.
+
+## Adjust it
+
+- Take out the frameworks that you do not use.
+- If you have a license for one of the paid packages, say so in the rules, or Claude will ask each time.
+- Name your test framework and your database, so that Claude does not have to look for them.
+
+## Checked
+
+The forms compile and run with .NET 10 and 11, checked on 22 December 2026. In the same test a wrong body was
+answered with 400 and the names of the fields, an exception with a problem that does not show its text, and a
+route in a group with `RequireAuthorization()` with 401.
 
 ## Sources
 
-- [ASP.NET Core documentation](https://learn.microsoft.com/en-us/aspnet/core/)
-- [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/)
-- [C# asynchronous programming](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/)
-- [ASP.NET Core security](https://learn.microsoft.com/en-us/aspnet/core/security/)
-- [.NET testing with xUnit](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test)
+- [What's new in .NET 11](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview) and in
+  [C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15)
+- [APIs in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/apis) and
+  [best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices)
+- [How to test code that uses EF Core](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy)
+- [Support policy for .NET](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
+- [License of FluentAssertions](https://github.com/fluentassertions/fluentassertions#license)

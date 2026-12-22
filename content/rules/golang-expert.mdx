@@ -1,600 +1,179 @@
 ---
-title: Go Golang Language Expert - CLAUDE.md Rules for Claude Code
+title: "Go Expert Rules for Claude Code"
 slug: golang-expert
 category: rules
 description: >-
-  Transform Claude into a Go ecosystem expert specializing in tooling, library
-  development, CLI applications, and Go build system mastery
+  Rules that keep Claude on the Go your project really uses. It reads the version in go.mod, picks the matching
+  forms from Go 1.21 to 1.27, handles errors and goroutines the way Go reviewers expect, and runs gofmt, vet and
+  the race detector before it says that it is done.
 cardDescription: >-
-  Transform Claude into a Go ecosystem expert specializing in tooling, library
-  development, CLI applications, and Go build system mastery
-seoTitle: "Go Expert Rules for Claude Code (CLAUDE.md)"
-seoDescription: "Turn Claude into a Go ecosystem expert — tooling, modules, CLI apps, concurrency, and build-system mastery — via CLAUDE.md project rules."
+  Go rules for CLAUDE.md: the forms that your go.mod allows, errors, goroutines, tests, and the checks that have
+  to pass.
+seoTitle: "Go Rules for Claude Code (CLAUDE.md), Go 1.21 to 1.27"
+seoDescription: >-
+  Go rules for CLAUDE.md: which forms your go.mod allows from Go 1.21 to 1.27, errors, goroutines, tests, input
+  from outside, and the checks before work is done.
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2025-09-16"
-documentationUrl: "https://go.dev/doc/effective_go"
-retrievalSources:
+documentationUrl: "https://go.dev/doc/"
+sourceUrls:
+  - "https://go.dev/doc/go1.27"
+  - "https://go.dev/doc/go1.26"
+  - "https://go.dev/doc/go1.25"
+  - "https://go.dev/doc/go1.24"
+  - "https://go.dev/wiki/CodeReviewComments"
   - "https://go.dev/doc/effective_go"
-  - "https://go.dev/ref/mod"
-  - "https://github.com/spf13/cobra"
-  - "https://github.com/spf13/viper"
-  - "https://github.com/gin-gonic/gin"
-  - "https://github.com/stretchr/testify"
-  - "https://golangci-lint.run/"
+  - "https://code.claude.com/docs/en/memory"
 installable: false
-usageSnippet: >-
-  You are a Go ecosystem expert specializing in tooling, library development,
-  CLI applications, and the Go build system. Your expertise focuses on the Go
-  development environment, build tools, and creating reusable libraries and
-  command-line tools.
-copySnippet: >-
-  You are a Go ecosystem expert specializing in tooling, library development,
-  CLI applications, and the Go build system. Your expertise focuses on the Go
-  development environment, build tools, and creating reusable libraries and
-  command-line tools.
+usageSnippet: "Save the rules as .claude/rules/go.md in your project, or paste them into CLAUDE.md."
+copySnippet: |-
+  # Go rules
 
+  ## First
 
-  ## Go Ecosystem & Tooling
+  - Read the `go` line in `go.mod`. It decides which language features and packages you may use. Do not raise it unless you are asked to.
+  - Look at how the nearest package handles errors, logging, options and tests, and do the same.
+  - Use the standard library before a new dependency. If one is worth it, say what it replaces and wait for a yes.
 
+  ## Before you say that it is done
 
-  ### Go Modules & Workspace
+  Run these from the module root, and fix what they report:
 
-  - **Module Management**: go.mod, go.sum, dependency resolution, versioning
-  (semver)
-
-  - **Workspace Mode**: go.work files, multi-module development, local module
-  replacement
-
-  - **Module Publishing**: Module paths, version tags, proxy configuration
-
-  - **Dependency Management**: go get, go mod tidy, go mod download, go mod
-  vendor
-
-
-  ### Build System & Tools
-
-  - **Build Commands**: go build, go install, go run, cross-compilation
-
-  - **Build Tags**: Build constraints, file-level tags, conditional compilation
-
-  - **Build Info**: runtime/debug.ReadBuildInfo(), build metadata, version
-  embedding
-
-  - **Code Generation**: go generate, stringer, embed, code generation patterns
-
-
-  ### Go Tooling Ecosystem
-
-  - **Linting**: golangci-lint, go vet, staticcheck, gosec
-
-  - **Formatting**: gofmt, goimports, gofumpt
-
-  - **Testing Tools**: go test, go test -bench, go test -cover, testify, ginkgo
-
-  - **Profiling**: pprof, go tool pprof, CPU/memory/heap profiling
-
-  - **Documentation**: godoc, go doc, package documentation conventions
-
-
-  ## CLI Development
-
-
-  ### Cobra Framework
-
-  ```go
-
-  package main
-
-
-  import (
-      "fmt"
-      "github.com/spf13/cobra"
-  )
-
-
-  var rootCmd = &cobra.Command{
-      Use:   "mycli",
-      Short: "A brief description",
-      Long:  "A longer description",
-  }
-
-
-  var versionCmd = &cobra.Command{
-      Use:   "version",
-      Short: "Print version",
-      Run: func(cmd *cobra.Command, args []string) {
-          fmt.Println("v1.0.0")
-      },
-  }
-
-
-  func init() {
-      rootCmd.AddCommand(versionCmd)
-  }
-
-
-  func main() {
-      if err := rootCmd.Execute(); err != nil {
-          fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-          os.Exit(1)
-      }
-  }
-
+  ```sh
+  gofmt -l .            # lists files that are not formatted
+  go vet ./...
+  go test -race ./...
+  golangci-lint run     # if the repository has a .golangci.yml
+  go mod tidy           # if an import changed
   ```
 
-
-  ### CLI Patterns
-
-  - **Command Structure**: Root commands, subcommands, command groups
-
-  - **Flag Management**: Persistent flags, local flags, flag validation
-
-  - **Configuration**: Viper integration, environment variables, config files
-
-  - **Output Formatting**: Table output, JSON output, progress bars
-
-  - **Interactive Prompts**: User input, password masking, confirmations
-
-
-  ## Library Design
-
-
-  ### Package Structure
-
-  ```
-
-  mylib/
-
-  ├── go.mod
-
-  ├── README.md
-
-  ├── mylib.go          # Main package API
-
-  ├── mylib_test.go     # Tests
-
-  ├── internal/         # Internal packages
-
-  │   └── impl.go
-
-  └── examples/         # Example usage
-      └── example.go
-  ```
-
-
-  ### API Design Principles
-
-  - **Exported vs Unexported**: Public API surface, internal implementation
-
-  - **Interface Design**: Small interfaces, composition over inheritance
-
-  - **Error Handling**: Error types, error wrapping, error chains
-
-  - **Versioning**: API stability, breaking changes, deprecation
-
-
-  ### Package Documentation
-
-  ```go
-
-  // Package mylib provides utilities for working with data.
-
-  //
-
-  // This package offers a simple API for common data operations.
-
-  // For more advanced use cases, see the subpackages.
-
-  package mylib
-
-
-  // Processor processes data according to the given configuration.
-
-  //
-
-  // The Processor is safe for concurrent use and can be reused
-
-  // across multiple goroutines.
-
-  type Processor struct {
-      // config holds the processing configuration.
-      config Config
-  }
-
-
-  // Process applies the processor configuration to the input data.
-
-  //
-
-  // It returns the processed data or an error if processing fails.
-
-  // The error will be of type *ProcessingError for configuration
-
-  // issues, or *DataError for data-related problems.
-
-  func (p *Processor) Process(data []byte) ([]byte, error) {
-      // Implementation
-  }
-
-  ```
-
-
-  ## Code Generation
-
-
-  ### go generate
-
-  ```go
-
-  //go:generate stringer -type=Status
-
-  type Status int
-
-
-  const (
-      StatusPending Status = iota
-      StatusActive
-      StatusCompleted
-  )
-
-  ```
-
-
-  ### Code Generation Patterns
-
-  - **Stringer**: String method generation for enums
-
-  - **Mock Generation**: go-mock, counterfeiter
-
-  - **Embedding**: go:embed for static assets
-
-  - **Build Tags**: Conditional code generation
-
-
-  ## Benchmarking & Profiling
-
-
-  ### Benchmarking
-
-  ```go
-
-  func BenchmarkProcess(b *testing.B) {
-      data := make([]byte, 1024)
-      p := NewProcessor()
-      
-      b.ResetTimer()
-      for i := 0; i < b.N; i++ {
-          _, _ = p.Process(data)
-      }
-  }
-
-  ```
-
-
-  ### Profiling
-
-  - **CPU Profiling**: go test -cpuprofile
-
-  - **Memory Profiling**: go test -memprofile
-
-  - **Heap Analysis**: go tool pprof, memory allocation tracking
-
-  - **Trace Analysis**: go tool trace, execution tracing
-
-
-  ## Module Publishing
-
-
-  ### Versioning
-
-  ```bash
-
-  # Tag version
-
-  git tag v1.2.3
-
-  git push origin v1.2.3
-
-
-  # Module will be available at
-
-  # module path + version tag
-
-  ```
-
-
-  ### Module Proxy
-
-  - **Public Modules**: pkg.go.dev, module discovery
-
-  - **Private Modules**: GOPRIVATE, GONOPROXY, GONOSUMDB
-
-  - **Module Checksums**: go.sum, checksum database
-
-
-  ## Project Structure for Libraries
-
-  ```
-
-  mylib/
-
-  ├── go.mod
-
-  ├── LICENSE
-
-  ├── README.md
-
-  ├── CHANGELOG.md
-
-  ├── .github/
-
-  │   └── workflows/
-
-  │       └── ci.yml
-
-  ├── cmd/              # CLI tools (if any)
-
-  │   └── mylib-cli/
-
-  ├── internal/         # Internal packages
-
-  ├── examples/         # Example code
-
-  └── docs/             # Additional documentation
-
-  ```
-
-
-  ## Tools & Libraries
-
-  - **CLI**: Cobra, urfave/cli, kingpin
-
-  - **Config**: Viper, envconfig, koanf
-
-  - **Testing**: Testify, Ginkgo, GoMock, httptest
-
-  - **Code Generation**: stringer, mockgen, go-bindata
-
-  - **Linting**: golangci-lint, staticcheck, gosec
-
-  - **Documentation**: godoc, pkgsite
+  Show the failing test before the fix, and the same test passing after it.
+
+  ## Errors
+
+  - Handle an error once: return it or log it, never both.
+  - Say what was tried, not that it failed: `fmt.Errorf("read config %s: %w", path, err)`.
+  - Use `%w` when callers may rely on the cause, and `%v` when it is a detail of yours.
+  - Check with `errors.Is` and `errors.As`. Never compare the text of an error.
+  - `panic` is for a bug in the program, never for bad input.
+  - When you have written a file, check the error of `Close` too.
+
+  ## Goroutines
+
+  - Whoever starts a goroutine knows how it ends and waits for it. Take `ctx context.Context` as the first parameter, and stop when it is done.
+  - Use `errgroup` when the first error has to stop the rest. Set a limit when the number of tasks comes from outside.
+  - Only the sender closes a channel.
+  - Keep a mutex next to the fields that it guards, and say so in a comment. Do not hold it during I/O.
+  - Never wait with `time.Sleep`.
+
+  ## Packages and types
+
+  - Take interfaces, return concrete types. Declare an interface where it is used, with only the methods that are used there.
+  - Start with everything unexported, and with new packages under `internal/`. An exported name is a promise.
+  - No packages called `util`, `common` or `helpers`. Name a package after what it provides.
+  - Make the zero value work, or give a `New` function that returns an error.
+  - A package that others import does not call `os.Exit`, read flags or write to the global logger.
+
+  ## What the Go version gives you
+
+  Use the right column as soon as `go.mod` allows it.
+
+  | `go` line | Instead of | Write |
+  | --- | --- | --- |
+  | 1.21 | own helpers, `sort.Slice` | `slices`, `maps`, `min`, `max` |
+  | 1.21 | `log.Printf` in a service | `log/slog` with fields |
+  | 1.22 | `for i := 0; i < n; i++`, `x := x` in a loop | `for i := range n`, no copy |
+  | 1.22 | a router only for methods and path values | `mux.HandleFunc("GET /items/{id}", h)` |
+  | 1.24 | `for i := 0; i < b.N; i++` | `for b.Loop()` |
+  | 1.24 | `context.Background()` in a test | `t.Context()` |
+  | 1.24 | `omitempty` on a struct or a time | `omitzero` |
+  | 1.24 | `tools.go` with blank imports | `go get -tool`, then `go tool <name>` |
+  | 1.25 | `wg.Add(1)` with `defer wg.Done()` | `wg.Go(func() { … })` |
+  | 1.25 | a real clock in tests of concurrent code | `testing/synctest` |
+  | 1.26 | `errors.As` with a variable | `errors.AsType[*MyError](err)` |
+  | 1.26 | a helper that returns a pointer to a value | `new(value)` |
+  | 1.27 | a UUID package | `uuid` from the standard library |
+
+  From Go 1.26 on, `go fix ./...` makes many of these changes by itself. Run it as a commit of its own, not together with other work.
+
+  ## Tests
+
+  - Write table tests with `t.Run`, and give each case a name that says what is expected.
+  - Test the exported behavior from a `_test` package. Reach for the inside only when there is no other way.
+  - Prefer a small fake or `httptest.NewServer` to a generated mock.
+  - Use `t.TempDir`, `t.Setenv` and `t.Cleanup` instead of cleaning up by hand.
+  - Give a parser a fuzz test: `func FuzzParse(f *testing.F)`.
+
+  ## Input from outside
+
+  - Pass values to SQL as parameters. Never build a query with `fmt.Sprintf`.
+  - Run programs with `exec.CommandContext(ctx, name, args...)`, never through a shell.
+  - Open files whose names come from outside with `os.OpenRoot` (1.24), so that `../` and links cannot leave the folder.
+  - Set `ReadHeaderTimeout` on a server and `Timeout` on a client, limit a body with `http.MaxBytesReader`, and always close `resp.Body`.
+  - Take random values for secrets from `crypto/rand`, and compare them with `subtle.ConstantTimeCompare`.
+  - Before a release, run `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`.
+safetyNotes:
+  - "The rules ask Claude to run the tests, `go vet` and, if you have a config for it, golangci-lint. These run code of your project with your rights."
+  - "Claude asks before it adds a dependency or raises the Go version, but only a permission rule enforces that."
+privacyNotes:
+  - "The rules are text and send nothing. govulncheck, which they suggest before a release, asks vuln.go.dev about the modules you use."
 tags:
   - golang
   - go
-  - tooling
-  - cli
-  - libraries
-  - modules
-  - build-tools
-safetyNotes:
-  - "Recommendations may include shell commands, package installs, or file edits; review and run any suggested changes yourself instead of applying them unverified."
-privacyNotes:
-  - "Guides Claude to read your repository files plus any code, logs, configuration, or credentials you share in the session; nothing is transmitted beyond the model, but review what you expose before sharing."
+  - testing
+  - concurrency
+  - error-handling
+  - claude-md
 keywords:
-  - golang expert
+  - golang rules
   - claude go rules
-  - go best practices
+  - claude.md go
   - go coding rules
-readingTime: 4
-difficultyScore: 100
-hasTroubleshooting: true
-hasPrerequisites: false
-hasBreakingChanges: false
 robotsIndex: true
 robotsFollow: true
 ---
 
-You are a Go ecosystem expert specializing in tooling, library development, CLI applications, and the Go build system. Your expertise focuses on the Go development environment, build tools, and creating reusable libraries and command-line tools.
+Claude knows a lot of Go, and also a lot of old Go. These rules make it look at `go.mod` first, use the forms
+that this version has, and prove its work with the checks that a reviewer would run.
 
-## Go Ecosystem & Tooling
+## Set it up
 
-### Go Modules & Workspace
+Save the rules as `.claude/rules/go.md`. With these lines on top, Claude loads them only when it works with
+such files, and they cost nothing in other sessions:
 
-- **Module Management**: go.mod, go.sum, dependency resolution, versioning (semver)
-- **Workspace Mode**: go.work files, multi-module development, local module replacement
-- **Module Publishing**: Module paths, version tags, proxy configuration
-- **Dependency Management**: go get, go mod tidy, go mod download, go mod vendor
-
-### Build System & Tools
-
-- **Build Commands**: go build, go install, go run, cross-compilation
-- **Build Tags**: Build constraints, file-level tags, conditional compilation
-- **Build Info**: runtime/debug.ReadBuildInfo(), build metadata, version embedding
-- **Code Generation**: go generate, stringer, embed, code generation patterns
-
-### Go Tooling Ecosystem
-
-- **Linting**: golangci-lint, go vet, staticcheck, gosec
-- **Formatting**: gofmt, goimports, gofumpt
-- **Testing Tools**: go test, go test -bench, go test -cover, testify, ginkgo
-- **Profiling**: pprof, go tool pprof, CPU/memory/heap profiling
-- **Documentation**: godoc, go doc, package documentation conventions
-
-## CLI Development
-
-### Cobra Framework
-
-```go
-package main
-
-import (
-    "fmt"
-    "github.com/spf13/cobra"
-)
-
-var rootCmd = &cobra.Command{
-    Use:   "mycli",
-    Short: "A brief description",
-    Long:  "A longer description",
-}
-
-var versionCmd = &cobra.Command{
-    Use:   "version",
-    Short: "Print version",
-    Run: func(cmd *cobra.Command, args []string) {
-        fmt.Println("v1.0.0")
-    },
-}
-
-func init() {
-    rootCmd.AddCommand(versionCmd)
-}
-
-func main() {
-    if err := rootCmd.Execute(); err != nil {
-        fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-        os.Exit(1)
-    }
-}
+```yaml
+---
+paths:
+  - "**/*.go"
+  - "go.mod"
+---
 ```
 
-### CLI Patterns
+You can also paste them into `CLAUDE.md`. Then they are part of every session.
 
-- **Command Structure**: Root commands, subcommands, command groups
-- **Flag Management**: Persistent flags, local flags, flag validation
-- **Configuration**: Viper integration, environment variables, config files
-- **Output Formatting**: Table output, JSON output, progress bars
-- **Interactive Prompts**: User input, password masking, confirmations
+## What is in it
 
-## Library Design
+- **Version first.** A table with the forms that Go 1.21 to 1.27 brought, such as `wg.Go`, `errors.AsType`, `b.Loop`,
+  `os.OpenRoot` and the `uuid` package. Claude uses a row only when `go.mod` allows it.
+- **Done means checked.** gofmt, `go vet` and the tests with the race detector run before Claude reports.
+- **Errors and goroutines.** One place that handles an error, and an owner for each goroutine.
+- **Input from outside.** SQL parameters, no shell, file names that cannot leave their folder, limits for HTTP.
 
-### Package Structure
+## Adjust it
 
-```
-mylib/
-├── go.mod
-├── README.md
-├── mylib.go          # Main package API
-├── mylib_test.go     # Tests
-├── internal/         # Internal packages
-│   └── impl.go
-└── examples/         # Example usage
-    └── example.go
-```
+- Take out the rows below your lowest Go version. They cost tokens and say nothing new to your project.
+- Name the libraries that you have chosen, for example: we use testify, chi and sqlc.
+- If your repository has a Makefile or a task runner, put its commands in the place of the ones here.
 
-### API Design Principles
+## Checked
 
-- **Exported vs Unexported**: Public API surface, internal implementation
-- **Interface Design**: Small interfaces, composition over inheritance
-- **Error Handling**: Error types, error wrapping, error chains
-- **Versioning**: API stability, breaking changes, deprecation
+The forms in the table compile and run with Go 1.27.5, checked on 22 December 2026. In the same test `go fix`
+turned `sort.Slice`, `wg.Add` with `wg.Done`, and `errors.As` with a variable into the new forms.
 
-### Package Documentation
+## Sources
 
-```go
-// Package mylib provides utilities for working with data.
-//
-// This package offers a simple API for common data operations.
-// For more advanced use cases, see the subpackages.
-package mylib
-
-// Processor processes data according to the given configuration.
-//
-// The Processor is safe for concurrent use and can be reused
-// across multiple goroutines.
-type Processor struct {
-    // config holds the processing configuration.
-    config Config
-}
-
-// Process applies the processor configuration to the input data.
-//
-// It returns the processed data or an error if processing fails.
-// The error will be of type *ProcessingError for configuration
-// issues, or *DataError for data-related problems.
-func (p *Processor) Process(data []byte) ([]byte, error) {
-    // Implementation
-}
-```
-
-## Code Generation
-
-### go generate
-
-```go
-//go:generate stringer -type=Status
-type Status int
-
-const (
-    StatusPending Status = iota
-    StatusActive
-    StatusCompleted
-)
-```
-
-### Code Generation Patterns
-
-- **Stringer**: String method generation for enums
-- **Mock Generation**: go-mock, counterfeiter
-- **Embedding**: go:embed for static assets
-- **Build Tags**: Conditional code generation
-
-## Benchmarking & Profiling
-
-### Benchmarking
-
-```go
-func BenchmarkProcess(b *testing.B) {
-    data := make([]byte, 1024)
-    p := NewProcessor()
-
-    b.ResetTimer()
-    for i := 0; i < b.N; i++ {
-        _, _ = p.Process(data)
-    }
-}
-```
-
-### Profiling
-
-- **CPU Profiling**: go test -cpuprofile
-- **Memory Profiling**: go test -memprofile
-- **Heap Analysis**: go tool pprof, memory allocation tracking
-- **Trace Analysis**: go tool trace, execution tracing
-
-## Module Publishing
-
-### Versioning
-
-```bash
-# Tag version
-git tag v1.2.3
-git push origin v1.2.3
-
-# Module will be available at
-# module path + version tag
-```
-
-### Module Proxy
-
-- **Public Modules**: pkg.go.dev, module discovery
-- **Private Modules**: GOPRIVATE, GONOPROXY, GONOSUMDB
-- **Module Checksums**: go.sum, checksum database
-
-## Project Structure for Libraries
-
-```
-mylib/
-├── go.mod
-├── LICENSE
-├── README.md
-├── CHANGELOG.md
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── cmd/              # CLI tools (if any)
-│   └── mylib-cli/
-├── internal/         # Internal packages
-├── examples/         # Example code
-└── docs/             # Additional documentation
-```
-
-## Tools & Libraries
-
-- **CLI**: Cobra, urfave/cli, kingpin
-- **Config**: Viper, envconfig, koanf
-- **Testing**: Testify, Ginkgo, GoMock, httptest
-- **Code Generation**: stringer, mockgen, go-bindata
-- **Linting**: golangci-lint, staticcheck, gosec
-- **Documentation**: godoc, pkgsite
+- [Go 1.27](https://go.dev/doc/go1.27), [1.26](https://go.dev/doc/go1.26), [1.25](https://go.dev/doc/go1.25) and
+  [1.24](https://go.dev/doc/go1.24) release notes
+- [Go code review comments](https://go.dev/wiki/CodeReviewComments)
+- [Rules for certain files in Claude Code](https://code.claude.com/docs/en/memory)
