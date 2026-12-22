@@ -1,0 +1,124 @@
+---
+title: TranscriptFetch MCP Server
+slug: transcriptfetch-mcp-server
+category: mcp
+description: >-
+  TranscriptFetch's hosted MCP server gives Claude timestamped transcripts of YouTube, TikTok
+  and Instagram videos, video and channel search, channel and playlist listings, and monitors
+  that watch a channel for new videos.
+cardDescription: >-
+  Let Claude read YouTube, TikTok and Instagram video transcripts and search channels through one hosted HTTP MCP endpoint.
+seoTitle: TranscriptFetch MCP Server for Claude
+seoDescription: >-
+  Configure the TranscriptFetch MCP server: a streamable HTTP endpoint with browser OAuth sign-in
+  or an API key, 12 tools for video transcripts, search, channel and playlist listings and monitors.
+author: TranscriptFetch
+authorProfileUrl: "https://transcriptfetch.com"
+submittedBy: Transcript-Fetch-Admin
+submittedByUrl: "https://github.com/Transcript-Fetch-Admin"
+dateAdded: "2026-12-19"
+brandName: TranscriptFetch
+brandDomain: transcriptfetch.com
+repoUrl: "https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp"
+documentationUrl: "https://transcriptfetch.com/docs/mcp"
+websiteUrl: "https://transcriptfetch.com"
+pricingModel: freemium
+disclosure: >-
+  TranscriptFetch is a commercial API run by The Casey Company LLC, with 50 free credits at
+  sign-up and paid plans from $5 a month. The hosted MCP server is run by TranscriptFetch, and this
+  entry was submitted from TranscriptFetch's own GitHub account.
+retrievalSources:
+  - "https://transcriptfetch.com/docs/mcp"
+  - "https://transcriptfetch.com/docs"
+  - "https://transcriptfetch.com/api/v2/openapi.json"
+  - "https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http transcriptfetch https://transcriptfetch.com/mcp"
+usageSnippet: >-
+  Add the endpoint as an HTTP MCP server, run /mcp in Claude Code and sign in through the
+  browser, then ask Claude "Get the transcript of this YouTube video with timestamps" or
+  "List the latest videos on this channel and summarize the newest one".
+copySnippet: |-
+  {
+    "mcpServers": {
+      "transcriptfetch": {
+        "type": "http",
+        "url": "https://transcriptfetch.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "transcriptfetch": {
+        "type": "http",
+        "url": "https://transcriptfetch.com/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_API_KEY"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A TranscriptFetch account. OAuth sign-in in the browser needs no key; clients without OAuth send an API key from the account as an Authorization Bearer header."
+safetyNotes:
+  - "Remote hosted server: nothing is installed or executed locally."
+  - "Nine of the 12 tools only read (transcripts, search, listings, credit balance, monitor list and new videos). Three tools change monitors on your TranscriptFetch account: create_monitor, check_monitor_now and delete_monitor. None of them touch your YouTube, TikTok or Instagram accounts."
+  - "Successful responses use credits from the account balance, 1 credit each, and failed requests are free. When a video has no captions, transcribing the audio costs 1 credit per started 5 minutes."
+privacyNotes:
+  - "Tool arguments (video and channel URLs, search terms, monitor settings) are sent to the TranscriptFetch API (third-party service)."
+  - "Transcripts can contain personal data spoken in public videos; handle them under the privacy rules that apply to you."
+  - "Store an API key in the client config or a secret manager, not in repository files."
+tags:
+  - youtube
+  - transcripts
+  - tiktok
+  - instagram
+  - mcp
+keywords:
+  - TranscriptFetch MCP server
+  - YouTube transcript MCP
+  - TikTok transcript MCP
+  - Instagram transcript MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+TranscriptFetch is a transcript API for YouTube, TikTok and Instagram. Its hosted MCP endpoint at
+`https://transcriptfetch.com/mcp` (streamable HTTP) exposes 12 tools:
+
+- **get_transcript**: the transcript of a video with timestamps. Captions are used first; when a video has none, the audio can be transcribed.
+- **search_videos** and **search_channels**: search for videos and for YouTube channels.
+- **list_channel_videos**, **list_channel_playlists** and **list_playlist_videos**: browse a YouTube channel and its playlists.
+- **get_credits**: the account's credit balance.
+- **list_monitors** and **get_new_videos**: read the monitors on your account and the new videos they found.
+- **create_monitor**, **check_monitor_now** and **delete_monitor**: set up, run and remove a monitor that watches a channel or profile for new videos.
+
+## Installation
+
+```bash
+claude mcp add --transport http transcriptfetch https://transcriptfetch.com/mcp
+```
+
+Then run `/mcp`, pick transcriptfetch and sign in through the browser. New accounts get 50 free
+credits with no card. In Claude (web or desktop), add a custom connector with the same URL and
+click Connect. The server is also in Claude's connector directory.
+
+## Source Verification Notes
+
+- The docs at **https://transcriptfetch.com/docs/mcp** document the MCP endpoint, OAuth sign-in and the API key header.
+- **https://transcriptfetch.com/api/v2/openapi.json** is the OpenAPI description of the REST API behind the tools.
+- A local stdio server with fewer tools (MIT, npm `transcriptfetch-mcp`) is at https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp.
+
+## Duplicate Check
+
+The existing `youtube-mcp-server` entry covers a different YouTube server. No HeyClaude MCP entry covers TranscriptFetch.
+
+## Editorial Disclosure
+
+Submitted from TranscriptFetch's own GitHub account. TranscriptFetch is a commercial service with free credits.
