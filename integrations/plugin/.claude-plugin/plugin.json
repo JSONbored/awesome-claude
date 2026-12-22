@@ -1,0 +1,16 @@
+{
+  "name": "heyclaude",
+  "displayName": "HeyClaude",
+  "version": "1.0.0",
+  "description": "Find MCP servers, skills and other tools that fit your task, set them up with your approval, and check the setup you already have.",
+  "author": { "name": "HeyClaude", "url": "https://heyclau.de" },
+  "homepage": "https://heyclau.de/integrations/plugin",
+  "repository": "https://github.com/JSONbored/awesome-claude",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-servers", "skills", "plugins", "directory", "setup"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://heyclau.de/integrations/plugin",
+  "supportUrl": "https://github.com/JSONbored/awesome-claude/issues",
+  "privacyPolicyUrl": "https://heyclau.de/legal#privacy",
+  "termsOfServiceUrl": "https://heyclau.de/legal#terms"
+}

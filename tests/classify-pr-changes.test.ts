@@ -332,6 +332,7 @@ describe("PR change classifier", () => {
     for (const file of [
       ".claude-plugin/marketplace.json",
       "content/skills/example/assets/template.csv",
+      "integrations/plugin/skills/find-tools/SKILL.md",
       "scripts/lib/plugin-marketplace.mjs",
     ]) {
       const { cwd, baseSha } = createFixtureRepo();

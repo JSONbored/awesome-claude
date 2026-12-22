@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Builds a plugin marketplace from first-party skill, agent and command entries.
-// Pure logic is in lib/plugin-marketplace.mjs.
+// Builds a plugin marketplace: our own plugin from integrations/plugin, and one
+// for each first-party skill, agent and command entry. Pure logic is in
+// lib/plugin-marketplace.mjs.
 //
 //   node scripts/build-plugin-marketplace.mjs --out dist/plugin-marketplace
 //   node scripts/build-plugin-marketplace.mjs --check dist/plugin-marketplace
@@ -20,10 +21,11 @@ import { skillPageInstallCommand } from "@heyclaude/registry/presentation";
 
 import { pageSkillPackage } from "./lib/agent-skills-index.mjs";
 import {
+  buildFolderPlugin,
   buildMarketplace,
   checkMarketplaceFiles,
 } from "./lib/plugin-marketplace.mjs";
-import { readSkillPackages } from "./lib/skill-packages.mjs";
+import { readFiles, readSkillPackages } from "./lib/skill-packages.mjs";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -67,21 +69,6 @@ function readEntries() {
   return entries;
 }
 
-function readTree(root, folder = "") {
-  return fs
-    .readdirSync(path.join(root, folder), { withFileTypes: true })
-    .flatMap((item) => {
-      const relative = folder ? `${folder}/${item.name}` : item.name;
-      if (item.isDirectory()) return readTree(root, relative);
-      return [
-        {
-          path: relative,
-          content: fs.readFileSync(path.join(root, relative), "utf8"),
-        },
-      ];
-    });
-}
-
 function finish(problems) {
   for (const problem of problems) process.stderr.write(`${problem}\n`);
   if (problems.length === 0)
@@ -94,13 +81,21 @@ if (checkFlag > -1) {
   const checkDir = path.resolve(process.argv[checkFlag + 1] ?? "");
   finish(
     fs.existsSync(checkDir)
-      ? checkMarketplaceFiles(readTree(checkDir))
+      ? checkMarketplaceFiles(
+          readFiles(checkDir).map(({ path, data }) => ({
+            path,
+            content: String(data),
+          })),
+        )
       : [`${checkDir} does not exist`],
   );
 }
 
 const result = buildMarketplace(readEntries(), {
   firstPartyAuthors: FIRST_PARTY_AUTHORS,
+  folderPlugins: [
+    buildFolderPlugin(readFiles(path.join(repoRoot, "integrations/plugin"))),
+  ],
 });
 
 // The list on the main branch. A pull request that adds, renames or removes one

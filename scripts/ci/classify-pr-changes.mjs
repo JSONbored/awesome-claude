@@ -213,6 +213,7 @@ const generatedArtifactInfra = touches(
   // The plugins, and the list of them on the main branch.
   /^scripts\/lib\/(agent-skills-index|plugin-marketplace|skill-packages)\.mjs$/,
   /^content\/skills\/[^/]+\//,
+  /^integrations\/plugin\//,
   /^\.claude-plugin\//,
   /^scripts\/lib\/readme-markdown\.mjs$/,
   /^tests\/(registry-artifacts|readme-generation|readme-markdown|seo-jsonld)\.test\.ts$/,
