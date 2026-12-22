@@ -1,0 +1,109 @@
+---
+title: iso-topology
+slug: iso-topology
+category: mcp
+description: >-
+  Create an isometric architecture diagram from YAML with Claude Code, then
+  pass the saved layout back to the local MCP server to change one connection
+  while keeping the existing services in place.
+cardDescription: >-
+  Move a reporting query to a replica and check that order writes still go
+  to the primary. Keep both the source and the editable diagram in Git.
+seoTitle: Editable isometric architecture diagrams with iso-topology and Claude Code
+seoDescription: >-
+  Connect Claude Code to a local MCP server, draw a database replication
+  diagram, change one read path and reopen the project in Studio.
+author: NexusFox88
+authorProfileUrl: "https://github.com/NexusFox88"
+submittedBy: NexusFox88
+submittedByUrl: "https://github.com/NexusFox88"
+dateAdded: "2026-12-21"
+repoUrl: "https://github.com/NexusFox88/iso-topology"
+documentationUrl: "https://iso-topology.beauty/agent/MCP"
+packageUrl: "https://www.npmjs.com/package/@nexusfox88/iso-topology"
+installable: true
+installCommand: "npx --yes @nexusfox88/iso-topology@0.26.0"
+usageSnippet: "Ask Claude to run iso_design on a YAML diagram, then pass the returned layout_state as previous when revising a connection."
+configSnippet: |-
+  {
+    "mcpServers": {
+      "isotopo": {
+        "command": "npx",
+        "args": ["--yes", "@nexusfox88/iso-topology@0.26.0"]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: intermediate
+prerequisites:
+  - Node.js 20 or newer, npm, system tar and a supported release platform.
+  - Claude Code or another MCP client with local stdio support.
+safetyNotes:
+  - npx runs code locally. The first launch downloads the platform binary and checks its release digest.
+  - Project registration updates .mcp.json. Rendering writes source, state, project and exported files. Use a new output directory for each revision to avoid overwriting work.
+privacyNotes:
+  - The renderer works locally. Diagram text and tool results are visible to the MCP client and may be sent to its model provider.
+  - Source files and exports can contain internal service names and network details. Review them before sharing or committing.
+disclosure: >-
+  Submitted by the project maintainer. Apache-2.0. The server requires no
+  account, API key or usage credits. Claude Code access and model fees are separate.
+sourceUrls:
+  - "https://github.com/NexusFox88/iso-topology/blob/main/cmd/isotopo-mcp/design.go"
+  - "https://github.com/NexusFox88/iso-topology/blob/main/distribution/npm/package.json"
+  - "https://github.com/NexusFox88/iso-topology/blob/main/tools/check_editable_comparison_projects.py"
+  - "https://iso-topology.beauty/guides/open-source-architecture-diagram-tools"
+tags:
+  - architecture
+  - diagrams
+  - isometric
+  - yaml
+  - claude-code
+keywords:
+  - isometric architecture diagrams
+  - diagram as code
+  - MCP layout state
+  - Claude Code diagram editing
+---
+
+## Content
+
+An order service writes to a primary database. A reporting job reads from it.
+Once the reporting job can tolerate replication lag, you can redirect its reads
+to a replica. The diagram still has four nodes and three arrows. Checking the
+arrow endpoints reveals whether the right connection moved.
+
+## Installation
+
+Run this in a disposable project directory with Claude Code installed.
+
+```bash
+claude mcp add --scope project isotopo -- npx --yes @nexusfox88/iso-topology@0.26.0
+```
+
+Review the project configuration, start a new Claude Code session and check
+`/mcp` for the server. The package starts a local stdio process.
+
+## Use Cases
+
+Download [primary.yaml](https://iso-topology.beauty/assets/read-routing/primary.yaml)
+to the same directory. Give Claude this task.
+
+```text
+Call iso_design with the contents of primary.yaml as dsl and format yaml.
+Use a fresh output directory. Save the returned layout_state.
+In a copy, route Reports from reports.port-right to replica.port-front
+via the waypoint {wx: 392, wy: 372}. Keep the other connections intact.
+Run iso_design in another directory with the saved layout_state as previous.
+Compare node positions and arrow endpoints. Show me both SVGs.
+```
+
+Compare with the [reference edit](https://iso-topology.beauty/guides/open-source-architecture-diagram-tools#move-just-the-reporting-query).
+Orders still writes to Primary. Primary still replicates to Replica.
+Only the green arrow changes destination. Each output directory contains a
+`project.isotopo.json` that can be reopened in the local Studio editor.
+
+## Safety and Privacy
+
+The [MCP setup guide](https://iso-topology.beauty/agent/MCP) covers installation and
+output files. Review the source diff and generated files before publishing.
+Use fictitious service names if your model provider cannot receive real ones.
