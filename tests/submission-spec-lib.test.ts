@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 import { describe, expect, it } from "vitest";
 import { parseSubmissionPrBody } from "@heyclaude/registry/submission";
 
@@ -6,12 +8,14 @@ import type { Category } from "@/types/registry";
 import {
   SUBMISSION_SPEC,
   buildSubmissionPacket,
+  linkedDraft,
   noteLimits,
   preflight,
   slugify,
   submissionFields,
   type SubmissionDrafts,
 } from "@/lib/submission-spec-lib";
+import { buildSubmissionUrlsFromSpec } from "../packages/mcp/src/submissions.js";
 
 const RISK_BEARING_CATEGORIES: Category[] = [
   "mcp",
@@ -150,6 +154,60 @@ describe("submission-spec-lib slugify", () => {
     expect(slugify("Claude's Helpful MCP!")).toBe("claudes-helpful-mcp");
     expect(slugify('  Foo   "Bar"  ')).toBe("foo-bar");
     expect(slugify("")).toBe("");
+  });
+});
+
+describe("submission-spec-lib linkedDraft", () => {
+  it("reads the draft from the link that the connector gives out", () => {
+    const fields = {
+      ...validMcpFields({ name: "Example & Söhne #1", slug: "example" }),
+      description: "One line.\n\nAnother one, 100% + more.",
+      tags: "mcp, demo",
+      verification_steps: "It listed three tasks.",
+    };
+    const spec = JSON.parse(
+      fs.readFileSync("apps/web/public/data/submission-spec.json", "utf8"),
+    );
+    const { submitUrl } = buildSubmissionUrlsFromSpec(spec, {
+      fields: { ...fields, category: "mcp" },
+    });
+    const url = new URL(submitUrl);
+    // What stands behind the # stays in the browser.
+    expect(url.search).toBe("");
+    expect(linkedDraft(url)).toEqual({ category: "mcp", fields });
+    // As the connector wrote it before.
+    expect(linkedDraft({ hash: "", search: `?${url.hash.slice(1)}` })).toEqual({
+      category: "mcp",
+      fields,
+    });
+  });
+
+  it("takes only a category and fields that the form has", () => {
+    const linked = (hash: string) =>
+      linkedDraft({ hash, search: "?utm_source=x" });
+    for (const hash of [
+      "",
+      "#guide",
+      "#category=nope&name=A",
+      "#category=toString",
+      "#category=tools&name=A",
+    ])
+      expect(linked(hash), hash).toBeNull();
+    expect(
+      linked("#category=rules&name=My+Rule&slug=my-rule&x=1&author=+"),
+    ).toEqual({
+      category: "rules",
+      fields: { name: "My Rule" },
+    });
+    // Nobody sees a second line in a field of one line.
+    expect(
+      linked(
+        "#category=rules&author=Jane%0A%0A%23%23%23+Category&description=A%0AB",
+      ),
+    ).toEqual({
+      category: "rules",
+      fields: { author: "Jane ### Category", description: "A\nB" },
+    });
   });
 });
 

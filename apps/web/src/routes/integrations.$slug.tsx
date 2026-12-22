@@ -7,7 +7,9 @@ import {
   PUBLIC_MCP_URL,
 } from "@/data/integrations";
 import { IntegrationMarkTile } from "@/components/integration-marks";
+import { IntegrationBlock as Block } from "@/components/integration-block";
 import { IntegrationCard, IntegrationStatusDot } from "@/components/integration-card";
+import { PluginApps, PluginContents, PluginPrompts } from "@/components/integration-plugin";
 import { LiveVersionBadge } from "@/components/live-version-badge";
 import { CopyButton } from "@/components/copy-button";
 import {
@@ -185,7 +187,9 @@ function IntegrationDetail() {
         <div className="min-w-0 space-y-6">
           {integration.slug === "mcp-server" && <McpConnect />}
           {integration.slug === "mcp-server" && <McpTools />}
-          {integration.slug !== "mcp-server" && (
+          {integration.slug === "plugin" && <PluginPrompts />}
+          {integration.slug === "plugin" && <PluginApps />}
+          {integration.slug !== "mcp-server" && integration.slug !== "plugin" && (
             <Block title="What it gives you">
               <ul className="space-y-2 text-sm text-ink-muted">
                 {integration.bullets.map((b: string) => (
@@ -199,10 +203,10 @@ function IntegrationDetail() {
           )}
 
           {integration.install && integration.install.length > 0 && (
-            <Block title={integration.slug === "mcp-server" ? "Set up by hand" : "Install"}>
+            <Block title={INSTALL_TITLES[integration.slug] ?? "Install"}>
               <div className="space-y-3">
                 {integration.install.map(
-                  (i: { client: string; snippet: string }, installIndex: number) => (
+                  (i: { client: string; snippet: string; note?: string }, installIndex: number) => (
                     <div key={i.client} className="rounded-md border border-border bg-surface">
                       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
                         <span className="text-xs font-medium text-ink">{i.client}</span>
@@ -222,12 +226,14 @@ function IntegrationDetail() {
                       <pre className="overflow-auto p-3 font-mono text-[11px] text-ink">
                         <code>{i.snippet}</code>
                       </pre>
+                      {i.note && <p className="px-3 pb-3 text-xs text-ink-muted">{i.note}</p>}
                     </div>
                   ),
                 )}
               </div>
             </Block>
           )}
+          {integration.slug === "plugin" && <PluginContents />}
         </div>
 
         <aside className="space-y-4">
@@ -266,9 +272,14 @@ function IntegrationDetail() {
   );
 }
 
+const INSTALL_TITLES: Record<string, string> = {
+  "mcp-server": "Set up by hand",
+  plugin: "Install from a terminal",
+};
+
 /** Only links that leave the site open in a new tab. */
 function newTabProps(href: string) {
-  return href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" };
+  return /^[/#]/.test(href) ? {} : { target: "_blank", rel: "noreferrer" };
 }
 
 const CONNECT_BUTTON =
@@ -281,7 +292,11 @@ function McpConnect() {
         <p>
           HeyClaude runs as a remote server at{" "}
           <code className="break-all text-ink">{PUBLIC_MCP_URL}</code>. It needs no HeyClaude
-          account or API key.
+          account or API key. In Claude, ChatGPT and Codex, the{" "}
+          <Link to="/integrations/$slug" params={{ slug: "plugin" }} className="text-ink underline">
+            HeyClaude plugin
+          </Link>{" "}
+          brings it along, together with skills that find, set up and check tools.
         </p>
         <div className="flex flex-wrap gap-2">
           <a
@@ -347,14 +362,5 @@ function McpTools() {
         local bridge for clients that cannot reach a remote server.
       </p>
     </Block>
-  );
-}
-
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="font-display text-base font-semibold tracking-tight text-ink">{title}</h2>
-      <div className="mt-3">{children}</div>
-    </section>
   );
 }

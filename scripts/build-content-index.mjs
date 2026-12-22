@@ -32,8 +32,16 @@ import {
   packagesFromLicensesFile,
 } from "./lib/package-licenses.mjs";
 import { addIdentifiers } from "./lib/entry-identifiers.mjs";
-import { addPluginNames } from "./lib/plugin-marketplace.mjs";
-import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
+import {
+  addPluginNames,
+  buildFolderPlugin,
+  pluginZip,
+} from "./lib/plugin-marketplace.mjs";
+import {
+  readFiles,
+  readSkillPackages,
+  skillPackageZip,
+} from "./lib/skill-packages.mjs";
 import {
   applyRepoStats,
   repoStatsFromSignalsFile,
@@ -228,12 +236,20 @@ function publishFiles(dirs, files) {
   }
 }
 
-/** Write the packages the site hosts: the ZIP of each skill, and the MCP ones. */
+/**
+ * Write the packages the site hosts: our plugin, the ZIP of each skill, and the
+ * MCP ones.
+ */
 function publishDownloads(skillPackages) {
   const mcpDir = path.join(contentRoot, "mcp");
+  const plugin = readFiles(path.join(repoRoot, "integrations/plugin"));
   publishFiles(
     ["downloads"],
     [
+      {
+        path: "downloads/heyclaude-plugin.zip",
+        data: pluginZip(buildFolderPlugin(plugin)),
+      },
       ...skillPackages.map((skill) => ({
         path: `downloads/skills/${skill.slug}.zip`,
         data: skillPackageZip(skill),

@@ -1887,6 +1887,19 @@ packageVerified: true
     );
   });
 
+  it("scanner scans the archive that the plugin is published as", () => {
+    const result = runScanner({
+      "integrations/plugin/.claude-plugin/plugin.json":
+        '{ "name": "example", "version": "1.0.0" }',
+      "integrations/plugin/bin/helper.exe": "MZ",
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "integrations/plugin: executable package file is not allowed (example/bin/helper.exe)",
+    );
+  });
+
   it("validator rejects a skill package without SKILL.md", () => {
     const result = runValidator({
       "content/skills/example-skill.mdx": verifiedSkillMdx,

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Terminal, Command, FileCode } from "lucide-react";
+import { Terminal, Command, FileCode, Puzzle } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -11,6 +11,7 @@ import {
   type AgentNativeStripCardId,
   type AgentNativeStripDestination,
 } from "@/lib/agent-native-strip-cta-events";
+import { PLUGIN_COMMANDS } from "@/lib/entry-plugin-lib";
 import { cn } from "@/lib/utils";
 
 type Card = {
@@ -26,11 +27,21 @@ type Card = {
 
 const CARDS: Card[] = [
   {
+    id: "plugin",
+    destination: "integrations-plugin",
+    Icon: Puzzle,
+    eyebrow: "Plugin",
+    title: "Use HeyClaude inside Claude, ChatGPT and Codex",
+    body: "Find tools for your project, set them up with your approval, and check the setup you already have.",
+    snippet: PLUGIN_COMMANDS[0].command,
+    ctaLabel: "Install it in your app",
+  },
+  {
     id: "mcp",
     destination: "integrations-mcp",
     Icon: Terminal,
     eyebrow: "MCP endpoint",
-    title: "Use HeyClaude inside your AI client",
+    title: "Connect Cursor, VS Code and other clients",
     body: "Read-only remote MCP server. Search, plan workflows, inspect trust without leaving the agent.",
     snippet: "claude mcp add --transport http heyclaude https://heyclau.de/api/mcp",
     ctaLabel: "MCP setup",
@@ -84,7 +95,7 @@ export function AgentNativeStrip({ className }: { className?: string }) {
           </Link>
         ) : null}
       </div>
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         {CARDS.map((c) => {
           const routeDestination = agentNativeStripEgressDestination(c.destination);
           return (

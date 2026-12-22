@@ -161,7 +161,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
-${renderReadmeSponsor()}[API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
+${renderReadmeSponsor()}[API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Plugin](integrations/plugin) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
 
 [![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code/blob/main/README_ALTERNATIVES/README_EXTRA.md#workflows--knowledge-guides-) [![HeyClaude on MCP.so](https://mcp.so/api/badge/server/awesome-claude.svg)](https://mcp.so/servers/awesome-claude)
 
@@ -170,6 +170,14 @@ ${renderReadmeSponsor()}[API docs](https://heyclau.de/api-docs) · [Remote MCP](
 <table>
 ${categoryGrid}
 </table>
+
+## Use It In Your Agent
+
+The [HeyClaude plugin](integrations/plugin) finds tools for your project, sets them up with your approval, and checks the setup you already have. It works in the Claude app, Claude Code, ChatGPT and Codex. [See how to add it to each app](https://heyclau.de/integrations/plugin). For Claude Code 2.1.292 or later, run this in a terminal:
+
+\`\`\`sh
+claude plugin install heyclaude --marketplace ${MARKETPLACE_SOURCE}
+\`\`\`
 
 ## Install From The Terminal
 
@@ -188,7 +196,7 @@ The page of each skill shows the command that installs it, such as:
 npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization
 \`\`\`
 
-HeyClaude's own skills, agents and commands are also [plugins](https://github.com/${MARKETPLACE_SOURCE}/tree/marketplace). In Claude Code 2.1.275 or later:
+HeyClaude's own skills, agents and commands are also [plugins of their own](https://github.com/${MARKETPLACE_SOURCE}/tree/marketplace). In Claude Code 2.1.275 or later:
 
 \`\`\`text
 /plugin install <name> --marketplace ${MARKETPLACE_SOURCE}
@@ -244,7 +252,7 @@ packages use checksums and package trust metadata after review.
 | --- | --- |
 | Community | [Contributing](CONTRIBUTING.md), [Code of conduct](CODE_OF_CONDUCT.md), [Security policy](SECURITY.md), [License](LICENSE) |
 | Content model | [Registry schema](content/SCHEMA.md), [content examples](examples/content/README.md), [submit flow](https://heyclau.de/submit) |
-| Packages | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [Raycast extension](integrations/raycast) |
+| Packages | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [HeyClaude plugin](integrations/plugin), [Raycast extension](integrations/raycast) |
 | Operations | [Submission review](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
 | Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [sponsor](https://heyclau.de/sponsor) |
 

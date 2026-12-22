@@ -1,4 +1,9 @@
+import fs from "node:fs";
+
 import { describe, expect, it } from "vitest";
+
+import { browseCard } from "@/data/browse-card";
+import { ENTRIES } from "@/data/entries";
 
 import { filterEntriesByQuery } from "../packages/mcp/src/registry-search-delegate-lib.js";
 import { addIdentifiers } from "../scripts/lib/entry-identifiers.mjs";
@@ -103,6 +108,21 @@ describe("addIdentifiers", () => {
         mcp("time-mcp-server", { configSnippet }),
       ),
     ).toEqual([undefined, ["mcp-server-time"]]);
+  });
+});
+
+describe("the identifiers of a listing", () => {
+  const isLinear = (entry: { slug: string }) =>
+    entry.slug === "linear-mcp-server";
+
+  it("reach the search index and the cards that the website searches", () => {
+    const index = JSON.parse(
+      fs.readFileSync("apps/web/public/data/search-index.json", "utf8"),
+    );
+    for (const entries of [index.entries, ENTRIES.map(browseCard)])
+      expect(entries.find(isLinear).identifiers).toContain(
+        "mcp.linear.app/mcp",
+      );
   });
 });
 

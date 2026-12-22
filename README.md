@@ -1,10 +1,10 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1494+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1493+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
-[API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
+[API docs](https://heyclau.de/api-docs) · [Remote MCP](https://heyclau.de/api/mcp) · [MCP package](packages/mcp) · [Plugin](integrations/plugin) · [Raycast](integrations/raycast) · [Registry feed](https://heyclau.de/api/registry/feed) · [LLM text](https://heyclau.de/llms-full.txt) · [Update or remove a listing](https://heyclau.de/claim)
 
 [![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code/blob/main/README_ALTERNATIVES/README_EXTRA.md#workflows--knowledge-guides-) [![HeyClaude on MCP.so](https://mcp.so/api/badge/server/awesome-claude.svg)](https://mcp.so/servers/awesome-claude)
 
@@ -29,7 +29,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#skills"><strong>🧠 Skills</strong></a><br>
-          <code>203</code><br>
+          <code>202</code><br>
           <sub>Source-backed skill packs and reusable capabilities.</sub>
         </td>
 <td align="center" width="20%">
@@ -67,6 +67,14 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
 </tr>
 </table>
 
+## Use It In Your Agent
+
+The [HeyClaude plugin](integrations/plugin) finds tools for your project, sets them up with your approval, and checks the setup you already have. It works in the Claude app, Claude Code, ChatGPT and Codex. [See how to add it to each app](https://heyclau.de/integrations/plugin). For Claude Code 2.1.292 or later, run this in a terminal:
+
+```sh
+claude plugin install heyclaude --marketplace JSONbored/awesome-claude
+```
+
 ## Install From The Terminal
 
 Install any agent, command, rule or MCP server entry with one command. It leaves any file that already differs alone. Drop `--write` to print the plan first.
@@ -84,7 +92,7 @@ The page of each skill shows the command that installs it, such as:
 npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization
 ```
 
-HeyClaude's own skills, agents and commands are also [plugins](https://github.com/JSONbored/awesome-claude/tree/marketplace). In Claude Code 2.1.275 or later:
+HeyClaude's own skills, agents and commands are also [plugins of their own](https://github.com/JSONbored/awesome-claude/tree/marketplace). In Claude Code 2.1.275 or later:
 
 ```text
 /plugin install <name> --marketplace JSONbored/awesome-claude
@@ -150,7 +158,7 @@ packages use checksums and package trust metadata after review.
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Community     | [Contributing](CONTRIBUTING.md), [Code of conduct](CODE_OF_CONDUCT.md), [Security policy](SECURITY.md), [License](LICENSE)                                                                              |
 | Content model | [Registry schema](content/SCHEMA.md), [content examples](examples/content/README.md), [submit flow](https://heyclau.de/submit)                                                                          |
-| Packages      | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [Raycast extension](integrations/raycast)                                                                                  |
+| Packages      | [Registry package](packages/registry), [read-only MCP server](packages/mcp), [HeyClaude plugin](integrations/plugin), [Raycast extension](integrations/raycast)                                         |
 | Operations    | [Submission review](docs/submission-queue-ops.md), [package trust model](docs/package-security-policy.md), [API security contract](docs/api-security-contract.md), [deployment](apps/web/DEPLOYMENT.md) |
 | Public policy | [Legal/disclaimer](https://heyclau.de/legal), [update or remove a listing](https://heyclau.de/claim), [sponsor](https://heyclau.de/sponsor)                                                             |
 
@@ -1047,7 +1055,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zapier AI](https://heyclau.de/entry/tools/zapier-ai)** - Automation platform with AI-assisted workflows, app integrations, agents, actions, and business process automation.
 - **[Zed](https://heyclau.de/entry/tools/zed)** - Collaborative code editor with AI assistance, fast native performance, and developer-focused collaboration workflows.
 
-## 🧠 Skills (203)
+## 🧠 Skills (202)
 
 - **[100x Engineer Skill](https://heyclau.de/entry/skills/100x-engineer-skill)** - A free, MIT-licensed suite of 13 Agent Skills for Claude Code, Cursor, Codex and Pi: setup and planning before code, a build loop, an overnight mode, a second-model judge review, and a report with screenshots, test results and anything still open.
 - **[Addy Osmani Agent Skills](https://heyclau.de/entry/skills/addy-osmani-agent-skills)** - Addy Osmani's production-grade Agent Skills pack for AI coding agents, with lifecycle slash commands, engineering workflow skills, review personas, quality gates, and cross-agent setup guidance for Claude Code, Cursor, Gemini CLI, Antigravity CLI, OpenCode, GitHub Copilot, and other agents.
@@ -1064,7 +1072,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Anthropic Agent Skills](https://heyclau.de/entry/skills/anthropic-agent-skills)** - Anthropic's public Agent Skills repository for Claude, with example skills, document skills, the Agent Skills specification pointer, a template skill, Claude Code plugin installation, Claude.ai usage guidance, and Claude API skill creation references.
 - **[Arabic Landing Page Kit Lite](https://heyclau.de/entry/skills/arabic-landing-page-kit-lite)** - Generate an editable Arabic RTL service page from a JSON brief with a local Python tool and contact-preview form.
 - **[ARIS Auto-Research-In-Sleep](https://heyclau.de/entry/skills/aris-auto-research-in-sleep)** - ARIS is a Markdown-only skill workflow pack for autonomous ML research agents, with idea discovery, experiment planning, auto-review loops, paper writing, rebuttal, resubmission, slides, posters, Research Wiki, and cross-model reviewer workflows for Claude Code, Codex, OpenClaw, Cursor, and other agent hosts.
-- **[Audio Transcription + Summarization Skill](https://heyclau.de/entry/skills/audio-transcription-summarization)** - Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with automatic summarization and action item extraction. Supports multilingual transcription, speaker diarization, and meeting minutes generation.
+- **[Audio Transcription + Summarization Skill](https://heyclau.de/entry/skills/audio-transcription-summarization)** - Transcribe audio or video on your own machine with Whisper, then get notes, minutes, action items, quotes, chapters or subtitles that point to timestamps. Checks the transcript for skipped and invented text, and can label who speaks.
 - **[Auth.js Next.js Authentication Skill](https://heyclau.de/entry/skills/authjs-nextjs-authentication)** - Add or maintain Auth.js authentication in a Next.js app with next-auth, auth.ts, route handlers, providers, sessions, adapters, protected resources, proxy or middleware behavior, deployment configuration, and migration review.
 - **[Azure Skills Plugin](https://heyclau.de/entry/skills/azure-skills-plugin)** - Official Microsoft Azure Skills Plugin for coding agents, combining Azure Agent Skills, Azure MCP Server configuration, and Foundry MCP workflows for build, deploy, diagnostics, cost, compliance, AI, Kubernetes, storage, RBAC, and migration scenarios.
 - **[Base L2 Smart Contract Launchpad Skill](https://heyclau.de/entry/skills/base-l2-smart-contract-launchpad)** - Ship smart contracts on Base with secure deployment, verification, environment management, and production-readiness checklists.
@@ -1192,7 +1200,7 @@ Get a free API key on https://app.zyntra.app/
 - **[OpenClaw Operator Capability Pack Skill](https://heyclau.de/entry/skills/openclaw-operator-capability-pack)** - Expert OpenClaw operator capability skill for secure deployment, policy governance, tool boundaries, and production observability.
 - **[OpenClaw Skill Authoring Factory Capability Pack Skill](https://heyclau.de/entry/skills/openclaw-skill-authoring-factory-capability-pack)** - Expert OpenClaw skill-authoring capability pack for repeatable research, validation, packaging, and distribution workflows.
 - **[OpenNext Cloudflare Capability Pack Skill](https://heyclau.de/entry/skills/opennext-cloudflare-capability-pack)** - Expert OpenNext + Cloudflare capability skill for Next.js on Workers, runtime constraints, cache strategy, and production-safe deploy architecture.
-- **[PageSpeed Insights Optimization Skill for AI Agents](https://heyclau.de/entry/skills/pagespeed-insights-optimizer)** - Structured optimization workflow for PageSpeed Insights and Lighthouse that improves Core Web Vitals without changing UI/UX.
+- **[PageSpeed Insights Optimization Skill for AI Agents](https://heyclau.de/entry/skills/pagespeed-insights-optimizer)** - Measure a page with Lighthouse, find what holds back its Core Web Vitals, fix the largest causes in your code without changing how the page looks or works, and prove each gain with repeated runs.
 - **[Payload Next.js CMS Backend Skill](https://heyclau.de/entry/skills/payload-nextjs-cms-backend)** - Add Payload to a Next.js app with code-first collections, admin UI, database adapters, access control, Local API usage, uploads, migrations, and production CMS safety review.
 - **[Planning with Files](https://heyclau.de/entry/skills/planning-with-files)** - MIT-licensed Agent Skill for persistent file-based planning across Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Hermes Agent, OpenClaw, Kiro, and other SKILL.md-compatible coding agents, with task_plan.md, findings.md, progress.md, hooks, session recovery, attestation, and opt-in long-running run modes.
 - **[Plasma Wiki](https://heyclau.de/entry/skills/plasma-wiki)** - Keep project knowledge in plain Markdown while a deterministic CLI maintains folder indexes, cross-links, structure checks, and scoped map, search, and read commands for agents.
@@ -1205,8 +1213,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Privacy and Safety Notes Authoring Capability Pack Skill](https://heyclau.de/entry/skills/privacy-safety-notes-authoring-capability-pack)** - Expert capability pack for drafting accurate safetyNotes and privacyNotes on HeyClaude hooks, MCP servers, skills, commands, and statuslines using CONTRIBUTING.md disclosure requirements and submission examples.
 - **[Prompt Caching Cost Audit Capability Pack Skill](https://heyclau.de/entry/skills/prompt-caching-cost-audit-capability-pack)** - Expert prompt caching cost audit capability pack for measuring Claude Code cache hit rates, identifying cache invalidation triggers, and reducing token spend from CLAUDE.md edits, model switches, and startup load changes.
 - **[Prompt Injection Defense Guardrails Skill](https://heyclau.de/entry/skills/prompt-injection-defense-guardrails)** - Build layered defenses against prompt injection, data exfiltration, and unsafe tool execution in AI agent systems.
-- **[Proxmox VE API Capability Pack Skill](https://heyclau.de/entry/skills/proxmox-ve-api-capability-pack)** - Expert Proxmox VE API capability skill for VM/LXC lifecycle orchestration, task polling, auth safety, and cluster-aware operations.
-- **[Proxmox VE API Orchestrator Skill](https://heyclau.de/entry/skills/proxmox-ve-api-orchestrator)** - Orchestrate Proxmox VM and LXC lifecycle operations via API with safe sequencing, capacity checks, and rollback-aware automation.
+- **[Proxmox VE API Orchestrator Skill](https://heyclau.de/entry/skills/proxmox-ve-api-orchestrator)** - Have an AI agent operate Proxmox VE virtual machines and containers through the API: inspect, clone, start, stop, resize, snapshot, back up, restore and migrate. It follows every task to its real result and asks before anything that cannot be undone.
 - **[Pull Request Triage Capability Pack Skill](https://heyclau.de/entry/skills/pull-request-triage-capability-pack)** - Expert maintainer pull request triage capability pack for classifying open PRs, applying labels, routing reviewers, checking merge readiness, and producing privacy-safe queue summaries using GitHub pull request documentation workflows.
 - **[punchtape](https://heyclau.de/entry/skills/punchtape)** - Agent Skill that puts a coding agent under the punchtape arbiter: the human's words become the task's demands and done is the machine's verdict, not the agent's own announcement.
 - **[Rarefriend Skills](https://heyclau.de/entry/skills/rarefriend-skills)** - Cross-agent personal network manager skills for Rarefriend — six Agent Skills for contacts, notes, LinkedIn, Google Calendar/Contacts, and Microsoft Outlook email and calendar. Requires Rarefriend MCP.

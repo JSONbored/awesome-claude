@@ -56,7 +56,8 @@ jobs:
               normalized === "README.md" ||
               normalized.startsWith("content/") ||
               normalized.startsWith("docs/") ||
-              normalized.endsWith(".md")
+              // The plugin is made of Markdown files, and tests read them.
+              (normalized.endsWith(".md") && !normalized.startsWith("integrations/plugin/"))
             );
           }
 
@@ -152,7 +153,7 @@ jobs:
             apps/web/public/data
             apps/web/src/generated
             apps/web/src/routeTree.gen.ts
-          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('.claude-plugin/marketplace.json', 'content/**', 'scripts/build-content-index.mjs', 'scripts/lib/**', 'packages/registry/src/**', 'packages/registry/package.json', 'scripts/generate-web-page-data.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
+          key: prebuild-v1-${{ runner.os }}-${{ hashFiles('.claude-plugin/marketplace.json', 'integrations/plugin/**', 'content/**', 'scripts/build-content-index.mjs', 'scripts/lib/**', 'packages/registry/src/**', 'packages/mcp/src/search-identifiers.js', 'packages/registry/package.json', 'scripts/generate-web-page-data.mts', 'apps/web/src/data/**', 'apps/web/src/lib/**', 'apps/web/src/routes/**', 'pnpm-lock.yaml') }}
 
       - name: Build registry artifacts
         if: ${{ (github.event_name != 'pull_request' || steps.coverage-scope.outputs.run_coverage == 'true') && steps.prebuild-cache.outputs.cache-hit != 'true' }}

@@ -235,6 +235,62 @@ describe("applyStep", () => {
     );
   });
 
+  it("keeps the line ends of the file", () => {
+    const step = { action: "append", content: "One.\nTwo.\n" };
+    expect(applyStep(step, "One.\r\nTwo.\r\n").status).toBe("unchanged");
+    expect(applyStep(step, "Mine.\r\n").content).toBe(
+      "Mine.\r\n\r\nOne.\r\nTwo.\r\n",
+    );
+    expect(applyStep(step, "Mine.\r\nAlso\nmine.\n").content).toBe(
+      "Mine.\r\nAlso\nmine.\n\nOne.\nTwo.\n",
+    );
+  });
+
+  // Codex does not start with either of these files.
+  it("never defines a Codex server twice", () => {
+    const step = {
+      action: "append",
+      path: ".codex/config.toml",
+      content:
+        '[mcp_servers."my.docs"]\ncommand = "npx"\n\n[mcp_servers."my.docs".env]\nA = "b"\n',
+    };
+    for (const [existing, name] of [
+      ['[mcp_servers."my.docs"]\nurl = "https://old.example.com"\n'],
+      ["  [ mcp_servers . 'my.docs' ] # mine\n"],
+      ['[mcp_servers."my.docs".env]\nA = "b"\n'],
+      ['[mcp_servers]\n"my.docs" = { command = "npx" }\n'],
+      ['[mcp_servers]\n"my.docs".command = "npx"\n'],
+      ['mcp_servers."my.docs".command = "npx"\n'],
+      ["mcp_servers = {}\n", "mcp_servers"],
+      ['a = """\n[Style]\n"""\nmcp_servers."my.docs".command = "npx"\n'],
+      [
+        'a = """\n\\""" b\n[Style]\n"""\nmcp_servers."my.docs".command = "npx"\n',
+      ],
+      // What an earlier version of this command left behind.
+      [`[mcp_servers."my.docs"]\nurl = "a"\n\n${step.content}`],
+    ])
+      for (const force of [false, true])
+        expect(applyStep(step, existing, { force }), existing).toEqual({
+          status: "conflict",
+          message: `The file already defines ${name ?? "my.docs"}. Codex does not start when something is defined twice, so change it by hand.`,
+        });
+    for (const existing of [
+      "[mcp_servers.my-docs]\n",
+      '# [mcp_servers."my.docs"]\n',
+      '[mcp_servers."my.docs2"]\n',
+      '[features]\n"my.docs" = true\n',
+      'a = """\n[mcp_servers."my.docs"]\n"""\n',
+      '[[list]]\n"my.docs" = true\n',
+      '[mcp_servers.fetch]\nargs = [\n  "my.docs"\n]\n',
+      // Codex writes this when somebody allows a tool for good.
+      '[mcp_servers."my.docs".tools.search]\napproval_mode = "approve"\n',
+      "\n".repeat(20_000),
+      `# ${'\\"'.repeat(200_000)}\na = 'b\n`,
+      `a = ${'\\"'.repeat(200_000)}\n`,
+    ])
+      expect(applyStep(step, existing).status, existing).toBe("update");
+  });
+
   it("merges servers into a JSON config and keeps what is there", () => {
     const step = {
       action: "merge-json",

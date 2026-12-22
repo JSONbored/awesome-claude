@@ -365,6 +365,38 @@ export function submissionFields(
   return { ...draft, slug: draft?.slug ?? slugify(draft?.name ?? "") };
 }
 
+/**
+ * The draft that a link to the form brings along, as the connector and the
+ * skill validator write it: `/submit#category=mcp&name=...`. Older versions of
+ * the connector put it into the query.
+ */
+export function linkedDraft(location: { hash: string; search: string }) {
+  const params = [location.hash.slice(1), location.search]
+    .map((text) => new URLSearchParams(text))
+    .find((found) => found.has("category"));
+  const category = params?.get("category") ?? "";
+  const spec = Object.hasOwn(SUBMISSION_SPEC, category)
+    ? SUBMISSION_SPEC[category as Category]
+    : undefined;
+  if (!params || !spec || spec.webOnly) return null;
+
+  const fields: Record<string, string> = {};
+  for (const { key, kind } of [
+    ...spec.fields,
+    ...REVIEW_FIELDS,
+    { key: "safety_notes", kind: "textarea" },
+    { key: "privacy_notes", kind: "textarea" },
+  ]) {
+    const value = params.get(key)?.trim();
+    if (!value) continue;
+    // A field of one line shows only that, so it must not hold more.
+    fields[key] = ["textarea", "code"].includes(kind) ? value : value.replace(/\s+/g, " ");
+  }
+  // The suggested slug follows the name while somebody edits it.
+  if (fields.slug === slugify(fields.name ?? "")) delete fields.slug;
+  return { category: spec.category, fields };
+}
+
 export function noteLimits(input: string) {
   const notes =
     input.trim() === "_No response_"

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "heyclaude",
+  "version": "1.0.0",
+  "description": "Find MCP servers, skills and other tools that fit your task, set them up with your approval, and check the setup you already have.",
+  "author": { "name": "HeyClaude", "url": "https://heyclau.de" },
+  "homepage": "https://heyclau.de/integrations/plugin",
+  "repository": "https://github.com/JSONbored/awesome-claude",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-servers", "skills", "plugins", "directory", "setup"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/find-tools/SKILL.md",
+      "interface": {
+        "displayName": "HeyClaude",
+        "shortDescription": "Find and set up agent tools",
+        "longDescription": "HeyClaude is a free directory of MCP servers, skills, agents, hooks, commands and rules for AI coding agents.\n\nAsk which tool fits a task or your project and get at most three suggestions, with what each one needs, what it can access and a link to its page. Set one up after you have seen what changes and said yes. Check the setup on your computer for keys in plain text, servers that cannot start and duplicates. Prepare a listing for a tool of your own.\n\nIt needs no account. Setting up tools and checking a setup need an agent that can work on your computer, such as Codex. The directory reviews what a listing says, not its code.",
+        "developerName": "HeyClaude",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Find tools for a task",
+          "Compare tools",
+          "Set up a tool after your approval",
+          "Check an existing setup",
+          "Prepare a listing"
+        ],
+        "websiteURL": "https://heyclau.de/integrations/plugin",
+        "supportURL": "https://github.com/JSONbored/awesome-claude/issues",
+        "privacyPolicyURL": "https://heyclau.de/legal#privacy",
+        "termsOfServiceURL": "https://heyclau.de/legal#terms",
+        "defaultPrompt": [
+          "Which MCP servers would help with this project?",
+          "Is there a skill for writing release notes?",
+          "Check my agent setup for problems."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

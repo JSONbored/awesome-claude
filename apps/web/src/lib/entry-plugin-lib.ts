@@ -1,7 +1,7 @@
 import type { Entry } from "@/types/registry";
 
-// The list is .claude-plugin/marketplace.json in this repository.
-const MARKETPLACE = "JSONbored/awesome-claude";
+/** What a reader adds to an app to see our plugins: .claude-plugin/marketplace.json in this repository. */
+export const PLUGIN_MARKETPLACE = "JSONbored/awesome-claude";
 
 export type PluginInstall = {
   id: string;
@@ -22,16 +22,19 @@ export function pluginInstalls(entry: Pick<Entry, "category" | "pluginName">): P
   const claude = {
     id: "claude-code",
     label: "Claude Code",
-    command: `claude plugin install ${name} --marketplace ${MARKETPLACE}`,
+    command: `claude plugin install ${name} --marketplace ${PLUGIN_MARKETPLACE}`,
     note: "For a terminal, with Claude Code 2.1.292 or later. In a session, type /plugin in place of claude plugin.",
     refresh: "claude plugin marketplace update heyclaude",
   };
   const codex = {
     id: "codex",
     label: "Codex",
-    command: `codex plugin marketplace add ${MARKETPLACE} && codex plugin add ${name}@heyclaude`,
+    command: `codex plugin marketplace add ${PLUGIN_MARKETPLACE} && codex plugin add ${name}@heyclaude`,
     note: "For a terminal. Start a new Codex session afterwards.",
     refresh: "codex plugin marketplace upgrade heyclaude",
   };
   return entry.category === "skills" ? [claude, codex] : [claude];
 }
+
+/** The commands that install our own plugin, for Claude Code and for Codex. */
+export const PLUGIN_COMMANDS = pluginInstalls({ category: "skills", pluginName: "heyclaude" });
