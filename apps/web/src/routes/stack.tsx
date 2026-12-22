@@ -80,7 +80,7 @@ function StackPage() {
   const starters = React.useMemo(
     () =>
       ENTRIES.filter((entry) => STARTER_CATEGORIES.includes(entry.category))
-        .filter((entry) => (entry.repoStats?.stars ?? 0) > 0)
+        .filter((entry) => !entry.repoStats?.archived && (entry.repoStats?.stars ?? 0) > 0)
         .sort((left, right) => (right.repoStats?.stars ?? 0) - (left.repoStats?.stars ?? 0))
         .slice(0, 6),
     [],

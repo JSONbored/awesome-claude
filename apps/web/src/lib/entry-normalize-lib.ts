@@ -81,6 +81,7 @@ export type RegistryEntry = Record<string, unknown> & {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
+  repoArchived?: boolean | null;
   packageLicenses?: Entry["packageLicenses"];
   repoStats?: {
     repository?: string;
@@ -89,6 +90,7 @@ export type RegistryEntry = Record<string, unknown> & {
     forks?: number | null;
     updatedAt?: string | null;
     license?: string | null;
+    archived?: boolean;
     appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
     label?: string;
   };
@@ -369,6 +371,7 @@ export function normalizeRepoStats(entry: RegistryEntry): Entry["repoStats"] {
     forks: typeof forks === "number" ? forks : undefined,
     updatedAt: updatedAt || undefined,
     license: stats?.license ?? entry.repoLicense ?? undefined,
+    archived: stats?.archived || entry.repoArchived || undefined,
     appliesTo: stats?.appliesTo ?? (url ? "listing_source_repo" : "none"),
     label: stats?.label ?? "Source repo",
   };

@@ -834,6 +834,13 @@ describe("registry-toolbox-lib toolboxFitReasons", () => {
 });
 
 describe("registry-toolbox-lib toolboxCaveats", () => {
+  it("names an archived source first", () => {
+    const [first] = toolboxCaveats(
+      makeEntry({ repoStats: { archived: true } }),
+    );
+    expect(first).toContain("archived the source repository");
+  });
+
   it("warns about missing source, notes, and risk-bearing categories", () => {
     const caveats = toolboxCaveats(
       makeEntry({

@@ -181,6 +181,15 @@ describe("scoreFreshness", () => {
     expect(scoreFreshness({ dateAdded: "not-a-date" }, REFERENCE)).toBe(45);
   });
 
+  it("does not take the last push before an archive for freshness", () => {
+    const entry = { repoUpdatedAt: "2026-05-01", repoArchived: true };
+    expect(scoreFreshness(entry, REFERENCE)).toBe(20);
+    expect(deriveSourceFreshness(entry, REFERENCE)).toMatchObject({
+      freshness: "dormant",
+      lastActivityAt: "2026-05-01T00:00:00.000Z",
+    });
+  });
+
   it("scores age buckets against a Date or string reference", () => {
     expect(scoreFreshness({ dateAdded: "2026-05-01" }, REFERENCE)).toBe(100); // <=180 days
     expect(scoreFreshness({ dateAdded: "2025-08-01" }, REFERENCE)).toBe(85); // <=365

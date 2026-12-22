@@ -75,6 +75,7 @@ export function pickAtlasEntry(entry) {
           forks: entry.githubForks,
           updatedAt: entry.repoUpdatedAt,
           license: entry.repoLicense || undefined,
+          archived: entry.repoArchived || undefined,
           appliesTo: entry.repoUrl ? "listing_source_repo" : "none",
           label: "Source repo",
         }

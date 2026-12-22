@@ -46,8 +46,10 @@ export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
   return {
     stars: typeof data.stargazers_count === "number" ? data.stargazers_count : null,
     forks: typeof data.forks_count === "number" ? data.forks_count : null,
-    repoUpdatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
+    // The last push. GitHub's `updated_at` moves with every new star.
+    repoUpdatedAt: typeof data.pushed_at === "string" ? data.pushed_at : null,
     license: licenseId(data.license),
+    archived: typeof data.archived === "boolean" ? data.archived : undefined,
   };
 }
 
@@ -76,6 +78,7 @@ export type FetchedSourceSignal = {
   repoUpdatedAt: string | null;
   /** Missing when the answer does not say, as when only Shields answered. */
   license?: string | null;
+  archived?: boolean;
 };
 
 export async function fetchGitHubSourceSignal(

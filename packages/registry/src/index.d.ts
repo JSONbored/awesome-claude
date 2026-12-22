@@ -216,8 +216,11 @@ export type RepoStats = {
   url?: string;
   stars?: number | null;
   forks?: number | null;
+  /** The last push. */
   updatedAt?: string | null;
   license?: string | null;
+  /** Set when the owner has archived the repository. */
+  archived?: boolean;
   source?: "github" | "unknown";
   appliesTo?: "listing_source_repo" | "none";
   label?: string;
@@ -317,6 +320,7 @@ export type ContentEntry = {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
+  repoArchived?: boolean | null;
   packageLicenses?: {
     registry: "npm" | "pypi";
     name: string;

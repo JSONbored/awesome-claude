@@ -26,12 +26,13 @@ describe("signalsFileFromD1Response", () => {
     for (const file of [
       "0009_source_repo_signals.sql",
       "0023_source_repo_license.sql",
+      "0024_source_repo_activity.sql",
     ]) {
       const sql = path.join(repoRoot, "apps/web/migrations", file);
       sqlite.exec(fs.readFileSync(sql, "utf8"));
     }
     sqlite.exec(
-      "INSERT INTO source_repo_signals (repo, stars, forks, repo_updated_at, license, fetched_at) VALUES ('a/b', 5, 2, '2026-01-01', 'MIT', 'now')",
+      "INSERT INTO source_repo_signals (repo, stars, forks, pushed_at, license, archived, fetched_at) VALUES ('a/b', 5, 2, '2026-01-01', 'MIT', 1, 'now')",
     );
     const rows = sqlite.prepare(SOURCE_REPO_SIGNALS_QUERY).all();
     sqlite.close();
@@ -46,6 +47,7 @@ describe("signalsFileFromD1Response", () => {
       githubForks: 2,
       repoUpdatedAt: "2026-01-01",
       repoLicense: "MIT",
+      repoArchived: true,
     });
   });
 
@@ -79,10 +81,10 @@ describe("signalsFileFromD1Response", () => {
             repo: "Upstash/Context7",
             stars: 41234,
             forks: 2100,
-            repo_updated_at: "2026-12-18T10:00:00Z",
+            pushed_at: "2026-12-18T10:00:00Z",
           },
-          { repo: "a/b", stars: 5, forks: null, repo_updated_at: null },
-          { repo: "c/d", stars: -1, forks: 1.5, repo_updated_at: "" },
+          { repo: "a/b", stars: 5, forks: null, pushed_at: null },
+          { repo: "c/d", stars: -1, forks: 1.5, pushed_at: "" },
           { repo: "not a repo", stars: 9 },
           { repo: "e/f/g", stars: 9 },
           { stars: 9 },
@@ -172,10 +174,11 @@ describe("repoStatsFromSignalsFile", () => {
           repo: "a/b",
           stars: 5,
           forks: 2,
-          repo_updated_at: "2026-01-01",
+          pushed_at: "2026-01-01",
           license: "Apache-2.0",
+          archived: 1,
         },
-        { repo: "c/d", stars: 7, license: "not an SPDX id" },
+        { repo: "c/d", stars: 7, license: "not an SPDX id", archived: 0 },
       ]),
       "now",
     );
@@ -188,9 +191,19 @@ describe("repoStatsFromSignalsFile", () => {
           forks: 2,
           updatedAt: "2026-01-01",
           license: "Apache-2.0",
+          archived: true,
         },
       ],
-      ["c/d", { stars: 7, forks: undefined, updatedAt: undefined }],
+      [
+        "c/d",
+        {
+          stars: 7,
+          forks: undefined,
+          updatedAt: undefined,
+          license: undefined,
+          archived: false,
+        },
+      ],
     ]);
   });
 
@@ -211,7 +224,16 @@ describe("repoStatsFromSignalsFile", () => {
       },
     });
     expect([...stats]).toEqual([
-      ["ok/repo", { stars: undefined, forks: undefined, updatedAt: undefined }],
+      [
+        "ok/repo",
+        {
+          stars: undefined,
+          forks: undefined,
+          updatedAt: undefined,
+          license: undefined,
+          archived: false,
+        },
+      ],
     ]);
   });
 });

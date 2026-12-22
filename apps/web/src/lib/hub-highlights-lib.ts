@@ -135,7 +135,7 @@ export function hubHighlights(entries: Entry[], limit = 4): Highlight[] {
     "Most-starred source repo",
     pickBest(
       entries,
-      (e) => free(e) && (e.repoStats?.stars ?? 0) > 0,
+      (e) => free(e) && !e.repoStats?.archived && (e.repoStats?.stars ?? 0) > 0,
       (e) => e.repoStats?.stars ?? 0,
     ),
     (e) => `${(e.repoStats?.stars ?? 0).toLocaleString()} stars on its source repository.`,

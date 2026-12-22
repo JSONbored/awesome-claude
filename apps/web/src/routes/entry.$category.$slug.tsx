@@ -45,6 +45,7 @@ import { ComparisonTable } from "@/components/comparison-table";
 import { buildEntryJsonLd } from "@heyclaude/registry";
 import { commandFilePath } from "@heyclaude/registry/presentation";
 import { EntryInstallCli } from "@/components/entry-install-cli";
+import { ArchivedNotice } from "@/components/archived-notice";
 import { EntryPluginInstall } from "@/components/entry-plugin-install";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
@@ -810,6 +811,14 @@ function Dossier() {
                 </span>
               </>
             )}
+            {entry.repoStats?.archived && (
+              <>
+                <span aria-hidden>·</span>
+                <a href="#archived" className="text-trust-review">
+                  archived
+                </a>
+              </>
+            )}
             {headerSummary.map((part) => (
               <Fragment key={part}>
                 <span aria-hidden>·</span>
@@ -835,6 +844,14 @@ function Dossier() {
                   <Star className="h-3 w-3" />
                   {entry.repoStats.stars.toLocaleString()} source repo stars
                 </span>
+              </>
+            )}
+            {entry.repoStats?.archived && (
+              <>
+                <span>·</span>
+                <a href="#archived" className="text-trust-review hover:underline">
+                  archived by its owner
+                </a>
               </>
             )}
             {licenses && (
@@ -932,6 +949,7 @@ function Dossier() {
               </div>
             </section>
           )}
+          {entry.repoStats?.archived && <ArchivedNotice url={entry.repoStats.url} />}
           <DossierSection id="about" title="About this resource">
             {entry.bodyHtml ? (
               <MarkdownHtml html={entry.bodyHtml} />
@@ -1535,7 +1553,11 @@ function SchemaDetails({ entry }: { entry: Entry }) {
                     : undefined
                 }
               />
-              <FieldRow label="Updated" value={entry.repoStats.updatedAt} />
+              <FieldRow label="Last push" value={entry.repoStats.updatedAt?.slice(0, 10)} />
+              <FieldRow
+                label="Status"
+                value={entry.repoStats.archived ? "Archived by its owner" : undefined}
+              />
               <FieldRow label="License" value={repoLicenseLabel(entry.repoStats)} />
             </FieldGrid>
           </MetadataGroup>

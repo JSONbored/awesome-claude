@@ -58,7 +58,11 @@ function SourceRepoStars({ entry, compact = false }: { entry: Entry; compact?: b
       title="Source repository stars"
     >
       <Star className="h-3 w-3" aria-hidden /> {fmtNum(entry.repoStats.stars)}
-      {!compact && <span className="hidden sm:inline"> repo</span>}
+      {entry.repoStats.archived ? (
+        <span className="text-trust-review"> archived</span>
+      ) : (
+        !compact && <span className="hidden sm:inline"> repo</span>
+      )}
     </span>
   );
 }
@@ -475,7 +479,11 @@ function ResourceCardInner({
               <div className="flex items-center gap-1 font-mono">
                 <Star className="h-3 w-3" aria-hidden /> {fmtNum(entry.repoStats.stars)}
               </div>
-              <div className="font-mono text-ink-subtle">repo stars</div>
+              {entry.repoStats.archived ? (
+                <div className="font-mono text-trust-review">archived</div>
+              ) : (
+                <div className="font-mono text-ink-subtle">repo stars</div>
+              )}
             </>
           ) : (
             <span aria-hidden className="block h-7" />
