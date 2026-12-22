@@ -5,7 +5,7 @@ export function ArchivedNotice({ url }: { url?: string }) {
   return (
     <section
       id="archived"
-      className="flex scroll-mt-24 items-start gap-3 rounded-xl border border-trust-review/40 bg-trust-review/5 p-4 text-sm"
+      className="flex scroll-mt-40 items-start gap-3 rounded-xl border border-trust-review/40 bg-trust-review/5 p-4 text-sm"
     >
       <Archive className="mt-0.5 h-4 w-4 shrink-0 text-trust-review" aria-hidden />
       <div className="min-w-0 flex-1">

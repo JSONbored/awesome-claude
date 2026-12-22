@@ -1,6 +1,6 @@
 import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
 import { parseGitHubRepoUrl } from "@/lib/source-repo-signals-lib";
-import type { Entry, RepoStats } from "@/types/registry";
+import type { RepoStats } from "@/types/registry";
 
 /**
  * A source repository's license in words: the SPDX ID GitHub reports, else what
@@ -16,25 +16,5 @@ export function repoLicenseLabel(stats: RepoStats | undefined): string | undefin
   }
   return (
     REPO_LICENSES[repo] ?? (license === "NONE" ? "no license file" : "custom, see the repository")
-  );
-}
-
-/**
- * Whether the linked repository is the listed software, so that its license
- * says something about it. An MCP entry links its server's source. A skill
- * counts when its install command fetches the repository; a plain download can
- * be reference material. Any other entry can link a project it only refers to.
- */
-export function listsRepoItself(
-  entry: Pick<Entry, "category" | "installCommand" | "repoStats">,
-): boolean {
-  if (entry.category === "mcp") return true;
-  const install = entry.installCommand?.toLowerCase() ?? "";
-  const repo = parseGitHubRepoUrl(entry.repoStats?.url)?.key;
-  return Boolean(
-    entry.category === "skills" &&
-    repo &&
-    install.includes(repo) &&
-    !/^(?:curl|wget)\b/.test(install),
   );
 }

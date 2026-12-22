@@ -602,6 +602,7 @@ describe("source repo signals", () => {
       calls++ === 0 ? failed() : Response.json({ value: "1.2k" });
     expect(await refresh(12, shields)).toMatchObject({
       stars: 1200,
+      forks: 1,
       repoUpdatedAt: "2026-01-02T00:00:00Z",
       archived: true,
       license: "Apache-2.0",

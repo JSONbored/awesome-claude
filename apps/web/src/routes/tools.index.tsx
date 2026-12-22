@@ -17,6 +17,8 @@ import {
   toolFamilyCounts,
   toolPricingCounts,
 } from "@/lib/tools-directory-lib";
+import { ListingFlag } from "@/components/listing-flag";
+import { ARCHIVED_FLAG } from "@/lib/resource-card-summary-lib";
 import type { CommercialTool } from "@/types/registry";
 import { cn } from "@/lib/utils";
 import {
@@ -332,6 +334,7 @@ function ToolCard({
             </div>
           </div>
         </div>
+        {t.archived ? <ListingFlag flag={ARCHIVED_FLAG} /> : null}
         {needsDisclosureBadge(t.disclosure) ? <DisclosureBadge value={t.disclosure} /> : null}
       </div>
       <p className="line-clamp-3 text-sm text-ink-muted">{t.tagline}</p>

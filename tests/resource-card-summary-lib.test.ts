@@ -92,6 +92,16 @@ describe("resourceCardFlag", () => {
     }
   });
 
+  it("says when the project is archived, before what its listing lacks", () => {
+    const repoStats = { archived: true };
+    expect(
+      resourceCardFlag(listing({ repoStats, source: "unverified" }))?.id,
+    ).toBe("archived");
+    expect(resourceCardFlag(listing({ repoStats, trust: "blocked" }))?.id).toBe(
+      "blocked",
+    );
+  });
+
   it("puts the most serious exception first", () => {
     const bare = { safetyNotes: undefined, privacyNotes: undefined };
     expect(

@@ -11,7 +11,13 @@ import { isRiskBearingCategory } from "@/lib/quality-dashboard-lib";
 import type { Entry } from "@/types/registry";
 
 export type ResourceCardFlagId =
-  "blocked" | "limited" | "unverified-source" | "no-notes" | "no-safety-notes" | "no-privacy-notes";
+  | "blocked"
+  | "limited"
+  | "archived"
+  | "unverified-source"
+  | "no-notes"
+  | "no-safety-notes"
+  | "no-privacy-notes";
 
 export interface ResourceCardFlag {
   id: ResourceCardFlagId;
@@ -30,6 +36,7 @@ type FlagEntry = Pick<
   | "safetyNotesList"
   | "privacyNotes"
   | "privacyNotesList"
+  | "repoStats"
 >;
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -58,6 +65,14 @@ export function resourceCardCategoryLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
+/** The project's owner has made its repository read-only. */
+export const ARCHIVED_FLAG: ResourceCardFlag = {
+  id: "archived",
+  label: "Archived",
+  detail: "The owner has archived the source repository: nothing is fixed there any more",
+  tone: "warn",
+};
+
 /**
  * The one flag a card raises, most serious first, or null when nothing is
  * missing. Missing notes count only where a listing can run code or reach an
@@ -75,6 +90,7 @@ export function resourceCardFlag(entry: FlagEntry): ResourceCardFlag | null {
       tone: "warn",
     };
   }
+  if (entry.repoStats?.archived) return ARCHIVED_FLAG;
   if (entry.source === "unverified") {
     return {
       id: "unverified-source",

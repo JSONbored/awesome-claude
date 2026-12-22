@@ -421,6 +421,8 @@ export interface CommercialTool {
   operatingSystem?: string[];
   dateAdded: string;
   featured?: boolean;
+  /** Its owner has archived the project's repository. */
+  archived?: boolean;
 }
 
 /* -------- Integrations -------- */

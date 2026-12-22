@@ -13,7 +13,6 @@ type EntryWithRepoStats = {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
-  repoArchived?: boolean | null;
   repoStats?: {
     repository?: string;
     url?: string;
@@ -34,7 +33,11 @@ export type SourceRepoSignal = {
   /** The last push. */
   repoUpdatedAt: string | null;
   license: string | null;
-  /** Whether the owner has archived it, or null when it was never asked. */
+  /**
+   * Whether the owner has archived it, or null when it was never asked. The
+   * deploy build decides which entries that matters to, so it is not put on an
+   * entry here.
+   */
   archived: boolean | null;
   fetchedAt: string;
   status: "ok" | "error";
@@ -104,7 +107,6 @@ function stripVolatileRepoStats<T extends EntryWithRepoStats>(entry: T): T {
     githubForks: _githubForks,
     repoUpdatedAt: _repoUpdatedAt,
     repoLicense: _repoLicense,
-    repoArchived: _repoArchived,
     repoStats: _repoStats,
     ...rest
   } = entry;
@@ -138,7 +140,6 @@ export function applySourceRepoSignal<T extends EntryWithRepoStats>(
     ...(typeof signal.forks === "number" ? { forks: signal.forks } : {}),
     ...(signal.repoUpdatedAt ? { updatedAt: signal.repoUpdatedAt } : {}),
     license: signal.license ?? undefined,
-    archived: signal.archived || undefined,
   };
 
   return {
@@ -147,7 +148,6 @@ export function applySourceRepoSignal<T extends EntryWithRepoStats>(
     githubForks: signal.forks,
     repoUpdatedAt: signal.repoUpdatedAt,
     repoLicense: signal.license,
-    repoArchived: signal.archived,
     repoStats,
   };
 }

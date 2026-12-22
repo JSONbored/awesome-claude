@@ -39,7 +39,9 @@ export function signalsFileFromD1Response(payload, generatedAt) {
         ? { updatedAt: row.pushed_at }
         : {}),
       ...(isSpdxId(row.license) ? { license: row.license } : {}),
-      ...(row.archived === 1 ? { archived: true } : {}),
+      ...(row.archived === null || row.archived === undefined
+        ? {}
+        : { archived: row.archived === 1 }),
     };
     if (Object.keys(signal).length) signals[repo] = signal;
   }
@@ -94,17 +96,22 @@ export function repoStatsFromSignalsFile(value) {
           ? signal.updatedAt
           : undefined,
       license: isSpdxId(signal.license) ? signal.license : undefined,
-      archived: signal.archived === true,
+      archived:
+        typeof signal.archived === "boolean" ? signal.archived : undefined,
     });
   }
   return stats;
 }
 
-/** Puts a repo's stats on an entry, in the fields the registry artifacts read. */
-export function applyRepoStats(entry, stats) {
+/**
+ * Puts a repo's stats on an entry, in the fields the registry artifacts read.
+ * That it is archived counts only for an entry that `depends` on it.
+ */
+export function applyRepoStats(entry, stats, depends) {
   entry.githubStars = stats.stars ?? null;
   entry.githubForks = stats.forks ?? null;
   entry.repoUpdatedAt = stats.updatedAt ?? null;
   entry.repoLicense = stats.license ?? null;
-  entry.repoArchived = stats.archived ?? null;
+  entry.repoArchived =
+    stats.archived === undefined ? null : stats.archived && depends;
 }

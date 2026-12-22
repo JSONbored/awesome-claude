@@ -30,7 +30,6 @@ type EntryWithRepoStats = {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
-  repoArchived?: boolean | null;
   repoStats?: {
     repository?: string;
     url?: string;
@@ -214,6 +213,7 @@ export async function refreshSourceRepoSignalsForEntries(
             repo,
             {
               ...signal,
+              forks: signal.forks ?? known?.forks ?? null,
               repoUpdatedAt: signal.repoUpdatedAt ?? known?.repoUpdatedAt ?? null,
               license: signal.license ?? known?.license ?? null,
               archived: signal.archived ?? known?.archived ?? null,

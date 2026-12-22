@@ -2475,7 +2475,7 @@ function sourceRepoSignalsLibTests() {
   lines.push(`  it("normalizes database row shape", () => {`);
   lines.push(`    expect(normalizeSourceRepoSignalRow({`);
   lines.push(
-    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, repo_updated_at: "2026-01-01", license: "MIT", fetched_at: "2026-01-02", status: "ok", last_error: null,`,
+    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, pushed_at: "2026-01-01", license: "MIT", fetched_at: "2026-01-02", status: "ok", last_error: null,`,
   );
   lines.push(
     `    })).toEqual({ repo: "openai/whisper", stars: 10, forks: 2, repoUpdatedAt: "2026-01-01", license: "MIT", fetchedAt: "2026-01-02", status: "ok", lastError: null });`,
@@ -2486,7 +2486,7 @@ function sourceRepoSignalsLibTests() {
     lines.push(`  it("normalizeSourceRepoSignalRow matrix ${i}", () => {`);
     lines.push(`    const signal = normalizeSourceRepoSignalRow({`);
     lines.push(
-      `      repo: "org-${i}/repo-${i}", stars: ${i}, forks: ${i % 5}, repo_updated_at: "2026-06-${String((i % 28) + 1).padStart(2, "0")}", fetched_at: "2026-06-02", status: ${i % 3 === 0 ? '"error"' : '"ok"'}, last_error: ${i % 3 === 0 ? '"boom"' : "null"},`,
+      `      repo: "org-${i}/repo-${i}", stars: ${i}, forks: ${i % 5}, pushed_at: "2026-06-${String((i % 28) + 1).padStart(2, "0")}", fetched_at: "2026-06-02", status: ${i % 3 === 0 ? '"error"' : '"ok"'}, last_error: ${i % 3 === 0 ? '"boom"' : "null"},`,
     );
     lines.push(`    });`);
     lines.push(`    expect(signal.repo).toBe("org-${i}/repo-${i}");`);
@@ -3768,7 +3768,7 @@ function sourceRepoSignalsFetchLibTests() {
   );
   lines.push(`  it("parses public repo stats", () => {`);
   lines.push(
-    `    expect(parseGitHubRepoApiPayload({ stargazers_count: 42, forks_count: 7, updated_at: "2026-01-01", license: { spdx_id: "MIT" } })).toEqual({`,
+    `    expect(parseGitHubRepoApiPayload({ stargazers_count: 42, forks_count: 7, pushed_at: "2026-01-01", license: { spdx_id: "MIT" } })).toEqual({`,
   );
   lines.push(
     `      stars: 42, forks: 7, repoUpdatedAt: "2026-01-01", license: "MIT",`,
@@ -3796,7 +3796,7 @@ function sourceRepoSignalsFetchLibTests() {
   for (let i = 0; i < 100; i++) {
     lines.push(`  it("parseGitHubRepoApiPayload matrix ${i}", () => {`);
     lines.push(
-      `    const parsed = parseGitHubRepoApiPayload({ stargazers_count: ${i}, forks_count: ${i % 10}, updated_at: "2026-06-01" });`,
+      `    const parsed = parseGitHubRepoApiPayload({ stargazers_count: ${i}, forks_count: ${i % 10}, pushed_at: "2026-06-01" });`,
     );
     lines.push(`    expect(parsed.stars).toBe(${i});`);
     lines.push(`    expect(parsed.forks).toBe(${i % 10});`);
@@ -3836,7 +3836,7 @@ function sourceRepoSignalsFetchLibTests() {
     `  it("returns parsed GitHub API payload on success", async () => {`,
   );
   lines.push(
-    `    const signal = await fetchGitHubSourceSignal("demo/repo", async () => new Response(JSON.stringify({ stargazers_count: 99, forks_count: 3, updated_at: "2026-01-01" }), { status: 200 }));`,
+    `    const signal = await fetchGitHubSourceSignal("demo/repo", async () => new Response(JSON.stringify({ stargazers_count: 99, forks_count: 3, pushed_at: "2026-01-01" }), { status: 200 }));`,
   );
   lines.push(`    expect(signal.stars).toBe(99);`);
   lines.push(`  });`);

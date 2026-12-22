@@ -40,7 +40,7 @@ describe("signalsFileFromD1Response", () => {
     const file = JSON.stringify(signalsFileFromD1Response(d1(rows), "now"));
     const stats = repoStatsFromSignalsFile(JSON.parse(file));
     const entry = { title: "Example" };
-    applyRepoStats(entry, stats.get("a/b") ?? {});
+    applyRepoStats(entry, stats.get("a/b") ?? {}, true);
     expect(entry).toEqual({
       title: "Example",
       githubStars: 5,
@@ -49,6 +49,12 @@ describe("signalsFileFromD1Response", () => {
       repoLicense: "MIT",
       repoArchived: true,
     });
+    // A hosted service goes on without the repository of its old client.
+    applyRepoStats(entry, stats.get("a/b") ?? {}, false);
+    expect(entry).toMatchObject({ repoArchived: false });
+    // Not asked yet is no answer.
+    applyRepoStats(entry, { stars: 5 }, true);
+    expect(entry).toMatchObject({ repoArchived: null });
   });
 
   it("keeps the last good values of a repo whose latest fetch failed", () => {
@@ -231,7 +237,7 @@ describe("repoStatsFromSignalsFile", () => {
           forks: undefined,
           updatedAt: undefined,
           license: undefined,
-          archived: false,
+          archived: undefined,
         },
       ],
     ]);

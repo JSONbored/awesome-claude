@@ -811,14 +811,6 @@ function Dossier() {
                 </span>
               </>
             )}
-            {entry.repoStats?.archived && (
-              <>
-                <span aria-hidden>·</span>
-                <a href="#archived" className="text-trust-review">
-                  archived
-                </a>
-              </>
-            )}
             {headerSummary.map((part) => (
               <Fragment key={part}>
                 <span aria-hidden>·</span>
@@ -849,8 +841,8 @@ function Dossier() {
             {entry.repoStats?.archived && (
               <>
                 <span>·</span>
-                <a href="#archived" className="text-trust-review hover:underline">
-                  archived by its owner
+                <a href="#archived" className="text-ink underline underline-offset-4">
+                  source repo archived
                 </a>
               </>
             )}
