@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { agentSkillFiles } from "../scripts/lib/agent-skills-index.mjs";
+import {
+  agentSkillFiles,
+  pageInstalledSkills,
+} from "../scripts/lib/agent-skills-index.mjs";
 
 const skillMd = (name: string, description: string) =>
   Buffer.from(
@@ -95,5 +98,36 @@ describe("agentSkillFiles", () => {
             .skills[0],
       ),
     );
+  });
+});
+
+describe("pageInstalledSkills", () => {
+  const entry = (slug: string, fields: Record<string, unknown> = {}) => ({
+    category: "skills",
+    slug,
+    title: slug,
+    description: `Does ${slug}.`,
+    body: "## Core Workflow\n\nDo the thing.",
+    installCommand: `npx skills add https://heyclau.de/entry/skills/${slug}`,
+    ...fields,
+  });
+
+  it("takes a skill's own package, else makes one from its page", () => {
+    const [packaged, made, ...rest] = pageInstalledSkills(
+      [alpha, beta],
+      [
+        entry("beta"),
+        entry("gamma"),
+        // It installs from its own repository, or is no skill.
+        entry("delta", { installCommand: "npx skills add owner/delta" }),
+        entry("hook", { category: "hooks" }),
+      ],
+    );
+    expect(packaged).toBe(beta);
+    expect(made.slug).toBe("gamma");
+    expect(made.files.map((file) => file.path)).toEqual(["SKILL.md"]);
+    expect(String(made.files[0].data)).toContain("name: gamma\n");
+    expect(String(made.files[0].data)).toContain("Do the thing.");
+    expect(rest).toEqual([]);
   });
 });

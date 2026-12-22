@@ -23,9 +23,10 @@ Notes:
   tool/resource lists come from `@heyclaude/mcp/registry`
   (`TOOL_DEFINITIONS` / `RESOURCE_TEMPLATES` in `packages/mcp/src/registry.js`).
   The server-card route imports both, so neither can drift from the real server.
-- The build writes the agent-skills indexes as static files from the packages in
-  `content/skills/<slug>/`. The site-wide one lists them all. Each packaged skill's page has its
-  own at `/entry/skills/<slug>/.well-known/agent-skills/index.json`, so
+- The build writes the agent-skills indexes as static files, for every skill that installs from
+  its page: our packages in `content/skills/<slug>/`, and listings whose page holds the skill's
+  full instructions. The site-wide one lists them all. Each page has its own at
+  `/entry/skills/<slug>/.well-known/agent-skills/index.json`, so
   `npx skills add https://heyclau.de/entry/skills/<slug>` installs that skill.
 - OAuth/OIDC discovery (`/.well-known/openid-configuration`,
   `/.well-known/oauth-protected-resource`, `auth.md`) is intentionally **not** published: the

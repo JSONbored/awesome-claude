@@ -6,11 +6,9 @@ import { fileURLToPath } from "node:url";
 import prettier from "prettier";
 
 import {
-  buildSkillFile,
   categorySpec,
   buildRegistryArtifactSet,
   parseAbbreviatedCount,
-  skillPageInstallCommand,
 } from "@heyclaude/registry";
 import {
   buildContentEntryFromMdx,
@@ -18,7 +16,10 @@ import {
   parseGitHubRepo,
 } from "@heyclaude/registry/content-builder";
 
-import { agentSkillFiles } from "./lib/agent-skills-index.mjs";
+import {
+  agentSkillFiles,
+  pageInstalledSkills,
+} from "./lib/agent-skills-index.mjs";
 import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
 import {
@@ -250,23 +251,10 @@ function publishDownloads(skillPackages) {
  * from its package folder, or from the instructions on its page.
  */
 function publishSkillInstalls(skillPackages, entries) {
-  const packaged = new Map(skillPackages.map((skill) => [skill.slug, skill]));
-  const skills = entries
-    .filter(
-      (entry) =>
-        entry.category === "skills" &&
-        entry.installCommand === skillPageInstallCommand(entry.slug),
-    )
-    .map(
-      (entry) =>
-        packaged.get(entry.slug) ?? {
-          slug: entry.slug,
-          files: [
-            { path: "SKILL.md", data: Buffer.from(buildSkillFile(entry)) },
-          ],
-        },
-    );
-  publishFiles(["entry", ".well-known/agent-skills"], agentSkillFiles(skills));
+  publishFiles(
+    ["entry", ".well-known/agent-skills"],
+    agentSkillFiles(pageInstalledSkills(skillPackages, entries)),
+  );
 }
 
 async function main() {

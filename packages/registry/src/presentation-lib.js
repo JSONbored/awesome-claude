@@ -305,7 +305,8 @@ export function buildSkillFile(entry) {
   const name = String(entry?.slug || "").trim();
   const instructions = bodyWithout(entry?.body, SKILL_LISTING_SECTIONS);
   if (!name || !instructions) return "";
-  // An agent picks a skill by its description, so say when to use it too.
+  // An agent picks a skill by its description, so say when to use it too. The
+  // format allows 1024 characters; a cut must not leave half of an emoji.
   const description = [entry.description, entry.usageSnippet]
     .map((text) =>
       String(text || "")
@@ -315,6 +316,7 @@ export function buildSkillFile(entry) {
     .filter(Boolean)
     .join(" ")
     .slice(0, 1024)
+    .replace(/[\uD800-\uDBFF]$/, "")
     .trim();
   const author = String(entry.author || "").trim();
   const notes = [entry.safetyNotes, entry.privacyNotes]

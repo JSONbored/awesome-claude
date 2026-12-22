@@ -47,9 +47,9 @@ Upvotes are now owned by D1 (`votes_entries`) and not contributor metadata.
 Every installable skill needs one command that puts it where an agent loads it:
 
 - **The skill lives in its own repository.** Set `installCommand` to the command that installs it, such as `npx skills add owner/repo --skill name` or `/plugin install name --marketplace owner/repo`.
-- **The page is the skill.** Set `installable: true` and leave out `installCommand` and `downloadUrl`. The site makes a `SKILL.md` from the instructions on the page, and the page shows the command that installs it.
+- **The page is the skill.** Put its full instructions on the page, set `installCommand` to `npx skills add https://heyclau.de/entry/skills/<slug>`, and leave out `downloadUrl`. The site makes the `SKILL.md` which that command installs from the page.
 
-Libraries the skill uses belong in `prerequisites`. A command that only installs a library, or clones a repository into the current folder, is refused.
+Set `installable: true` for both. Libraries the skill uses belong in `prerequisites`: a command that only installs a library, or downloads a repository into the current folder, is refused.
 
 ## Skills capability metadata
 

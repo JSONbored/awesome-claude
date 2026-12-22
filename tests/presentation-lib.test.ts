@@ -847,6 +847,12 @@ describe("subagent files", () => {
     // The Agent Skills format allows 1024 characters.
     const long = buildSkillFile({ ...entry, description: "x".repeat(2000) });
     expect(/^description: "(x+)"$/m.exec(long)?.[1]).toHaveLength(1024);
+    // An emoji on the limit is dropped whole.
+    const emoji = buildSkillFile({
+      ...entry,
+      description: `${"x".repeat(1023)}🙂`,
+    });
+    expect(/^description: "(x+)"$/m.exec(emoji)?.[1]).toHaveLength(1023);
   });
 
   it("prefers the file an entry already publishes for .claude/agents", () => {

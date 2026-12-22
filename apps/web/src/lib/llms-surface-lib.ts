@@ -117,7 +117,7 @@ export function buildLlmsIndexTxt(origin: string, context: LlmsTxtContext): stri
     "- Install an agent, command, rule or MCP server: `npx -y @heyclaude/mcp install {category}/{slug} --write` (add `--client codex|cursor|windsurf|gemini` for another coding agent)",
   );
   lines.push(
-    `- Install a skill: run the install command its entry gives. A skill packaged by HeyClaude installs from its page address: \`npx skills add ${origin}/entry/skills/{slug}\``,
+    `- Install a skill: run the install command its entry gives. Some install from their page address: \`npx skills add ${origin}/entry/skills/{slug}\``,
   );
   lines.push(`- Query it as an MCP server: ${origin}/api/mcp (streamable HTTP)`);
   lines.push("");

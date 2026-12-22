@@ -98,6 +98,9 @@ describe("skillPackageProblems", () => {
       "SKILL.md frontmatter missing description",
     ]);
     expect(
+      skillPackageProblems(skill({ "SKILL.md": skillMd("2048") }, "2048")),
+    ).toEqual(["SKILL.md is named 2048, not 2048"]);
+    expect(
       skillPackageProblems(
         skill({ "SKILL.md": skillMd("example", "x".repeat(1025)) }),
       ),

@@ -650,32 +650,25 @@ function packagedSkillSlug(category, data) {
   return /^\/downloads\/skills\/([a-z0-9-]+)\.zip$/.exec(downloadUrl)?.[1];
 }
 
-/**
- * The slug of a skill that installs from its page: one packaged here, or an
- * installable one whose page holds its instructions, so it names no other
- * source to install from. The build publishes the files for both:
- * scripts/lib/agent-skills-index.mjs.
- */
-function pageInstalledSkillSlug(category, data) {
-  const fromPage =
-    category === "skills" && data.installable === true && !data.downloadUrl;
-  return (
-    packagedSkillSlug(category, data) ?? (fromPage ? data.slug : undefined)
-  );
-}
-
-// A package manager adding a library, or a clone into any folder but an agent's
-// skills folder. Neither puts a skill where an agent loads it.
+// Steps that put no skill where an agent loads it: a package manager adding a
+// library, a version check, and a clone or a download that lands outside an
+// agent's skills folder, such as ~/.claude/skills. A script piped to a shell may.
 const LIBRARY_INSTALL =
-  /^(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv(?:\s+(?:pip|tool))?|poetry|npm|pnpm|yarn|bun|cargo|brew|gem|go|apt|apt-get)\s+(?:install|i|add|get|create|init)\b|^git\s+clone\b(?!.*\/skills\/)|--version$/;
+  /^(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv(?:\s+(?:pip|tool))?|poetry|npm|pnpm|yarn(?:\s+global)?|bun|cargo|brew|gem|go|apt|apt-get)\s+(?:install|i|add|get|create|init)\b|--version$/;
+const DOWNLOAD =
+  /^(?:(?:git|gh\s+repo)\s+clone|curl|wget)\b(?!.*(?:\||[\s/]\.[\w-]+\/(?:[\w.-]+\/)*skills\b))/;
 
 /** True when no step of a skill's install command installs the skill. */
 function installsOnlyLibraries(command) {
   const steps = String(command ?? "")
+    .replace(/\\\r?\n/g, " ")
     .split(/\n|&&|;/)
-    .map((step) => step.trim())
-    .filter(Boolean);
-  return steps.length > 0 && steps.every((step) => LIBRARY_INSTALL.test(step));
+    .map((step) => step.trim().replace(/^sudo\s+/, ""))
+    .filter((step) => step && !step.startsWith("#"));
+  return (
+    steps.length > 0 &&
+    steps.every((step) => LIBRARY_INSTALL.test(step) || DOWNLOAD.test(step))
+  );
 }
 
 export function inferStructuredFields(data, body, category) {
@@ -687,7 +680,7 @@ export function inferStructuredFields(data, body, category) {
   const commandFromTitle =
     String(data.title || "").match(/^(\/[^\s]+)/)?.[1] || "";
 
-  const pageSkill = pageInstalledSkillSlug(category, data);
+  const packagedSkill = packagedSkillSlug(category, data);
 
   const installCommand = data.installCommand
     ? String(data.installCommand)
@@ -695,8 +688,8 @@ export function inferStructuredFields(data, body, category) {
       ? usageCodeBlock.split("\n")[0].trim()
       : category === "commands" && commandFromTitle
         ? commandFromTitle
-        : pageSkill
-          ? skillPageInstallCommand(pageSkill)
+        : packagedSkill
+          ? skillPageInstallCommand(packagedSkill)
           : FIRST_CODE_BLOCK_INSTALL_CATEGORIES.has(category) &&
               firstCodeBlock &&
               firstCodeBlock.code.split("\n").length === 1
@@ -908,36 +901,36 @@ export function validateEntry(category, data, inferred = {}) {
     }
   }
 
-  // Either one is a way to install a skill.
-  if (category === "skills" && (merged.downloadUrl || merged.installCommand)) {
-    for (const field of ["installCommand", "downloadUrl"]) {
-      const index = recommendedFields.indexOf(field);
-      if (index >= 0) recommendedFields.splice(index, 1);
-    }
+  // A skill needs a command: an archive of its source installs nothing.
+  if (category === "skills") {
+    const index = recommendedFields.indexOf("downloadUrl");
+    if (index >= 0) recommendedFields.splice(index, 1);
   }
 
   const enumErrors = [];
   const semanticErrors = [];
   const slug = String(merged.slug || "").trim();
 
-  // The build derives this command for the pages whose files it publishes.
-  // Written by hand, it could name a page that has none.
-  if (
-    category === "skills" &&
-    data.installCommand &&
-    (packagedSkillSlug(category, data) ||
-      String(data.installCommand).includes("heyclau.de/entry/skills/"))
-  ) {
-    semanticErrors.push(
-      "installCommand must be left out for a skill that installs from its page here; the page derives it, and libraries the skill uses belong in prerequisites",
-    );
-  } else if (
-    category === "skills" &&
-    installsOnlyLibraries(data.installCommand)
-  ) {
-    semanticErrors.push(
-      "installCommand must install the skill itself, such as npx skills add owner/repo --skill name; libraries the skill uses belong in prerequisites",
-    );
+  if (category === "skills" && data.installCommand) {
+    const command = String(data.installCommand);
+    const pageCommand = skillPageInstallCommand(slug);
+    if (packagedSkillSlug(category, data)) {
+      semanticErrors.push(
+        "installCommand must be left out for a skill packaged here; the page derives it, and libraries the skill uses belong in prerequisites",
+      );
+    } else if (
+      command.includes("heyclau.de") &&
+      (command !== pageCommand || data.downloadUrl)
+    ) {
+      // The build publishes what this command downloads, for this address only.
+      semanticErrors.push(
+        `installCommand for a skill that installs from its page must be exactly ${pageCommand}, with no downloadUrl`,
+      );
+    } else if (installsOnlyLibraries(command)) {
+      semanticErrors.push(
+        "installCommand must install the skill itself, such as npx skills add owner/repo --skill name; libraries the skill uses belong in prerequisites",
+      );
+    }
   }
 
   if (category === "mcp" && missingMcpTarget(merged.installCommand)) {

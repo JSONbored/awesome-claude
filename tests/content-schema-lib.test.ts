@@ -995,36 +995,22 @@ describe("inferStructuredFields", () => {
     );
   });
 
-  it("installs a skill from its page when the page holds the instructions", () => {
+  it("never guesses how a skill installs", () => {
     const installCommand = (
       fields: Record<string, unknown>,
       category = "skills",
     ) =>
       inferStructuredFields(
-        { slug: "review", ...fields },
+        { slug: "review", installable: true, ...fields },
         "Lead.\n\n```bash\nnpm test\n```",
         category,
       ).installCommand;
-    expect(installCommand({ installable: true })).toBe(
-      "npx skills add https://heyclau.de/entry/skills/review",
-    );
-    // It is not installable, or it says where else to get it.
-    expect(installCommand({ installable: false })).toBe("");
     expect(installCommand({})).toBe("");
-    expect(
-      installCommand({
-        installable: true,
-        downloadUrl: "https://github.com/owner/repo/archive/main.zip",
-      }),
-    ).toBe("");
-    expect(
-      installCommand({
-        installable: true,
-        installCommand: "npx skills add a/b",
-      }),
-    ).toBe("npx skills add a/b");
+    expect(installCommand({ installCommand: "npx skills add a/b" })).toBe(
+      "npx skills add a/b",
+    );
     // A one-line code block still names the command of the other kinds.
-    expect(installCommand({ installable: true }, "mcp")).toBe("npm test");
+    expect(installCommand({}, "mcp")).toBe("npm test");
   });
 
   it("derives no install command from any other download", () => {
@@ -1516,25 +1502,37 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
     expect(result.missingRecommended).not.toContain("installCommand");
   });
 
-  it("refuses a hand-written install command on a skill packaged here", () => {
+  it("accepts only a skill's own page as the page it installs from", () => {
     const errors = (fields: Record<string, unknown>) =>
       validateEntry("skills", {
         slug: "s",
         title: "S",
         ...fields,
       }).semanticErrors.join("\n");
+    const page = "npx skills add https://heyclau.de/entry/skills/s";
     const packaged = { downloadUrl: "/downloads/skills/s.zip" };
-    for (const fields of [
-      { ...packaged, installCommand: "pip install s" },
-      { installCommand: "npx skills add https://heyclau.de/entry/skills/s" },
-      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
-    ]) {
-      expect(errors(fields)).toContain("installCommand must be left out");
-    }
     expect(errors(packaged)).not.toContain("installCommand");
+    expect(errors({ installCommand: page })).not.toContain("installCommand");
     expect(
       errors({ installCommand: "npx skills add owner/repo --skill s" }),
     ).not.toContain("installCommand");
+    // The page of a skill packaged here derives the command.
+    for (const installCommand of [page, "pip install s"]) {
+      expect(errors({ ...packaged, installCommand })).toContain(
+        "installCommand must be left out",
+      );
+    }
+    for (const fields of [
+      { installCommand: `${page}-other` },
+      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
+      { installCommand: "npx skills add https://heyclau.de" },
+      {
+        installCommand: page,
+        downloadUrl: "https://github.com/owner/repo/archive/main.zip",
+      },
+    ]) {
+      expect(errors(fields)).toContain(`must be exactly ${page}`);
+    }
   });
 
   it("refuses a skill's install command that only installs libraries", () => {
@@ -1551,8 +1549,13 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       "npm install --save-dev wrangler@4.97.0 && npx wrangler --version",
       "npm create vite@latest my-app",
       "cargo install wasm-pack",
+      "yarn global add vercel",
       "gh --version",
+      "# Install the SDK\npip install \\\n  anthropic",
+      "sudo apt install ripgrep",
       "git clone https://github.com/owner/repo.git",
+      "gh repo clone owner/repo ./skills/s",
+      "curl -L https://example.com/v1.2.zip -o v1.2.zip",
     ]) {
       expect(refused(command)).toBe(true);
     }
@@ -1565,26 +1568,32 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       "pipx install plasma-wiki\nwiki install",
       "npx @owner/s install claude-code",
       "git clone https://github.com/owner/s.git ~/.claude/skills/s",
+      "git clone https://github.com/owner/claude-skills.git ~/.claude/skills",
+      "git clone https://github.com/owner/s.git ~/.config/opencode/skills/s",
+      "curl -fsSL https://example.com/SKILL.md -o .claude/skills/s/SKILL.md",
+      "curl -fsSL https://example.com/install.sh | sh",
     ]) {
       expect(refused(command)).toBe(false);
     }
     expect(refused("npm install -g server", "mcp")).toBe(false);
   });
 
-  it("asks a skill for one way to install it, not two", () => {
+  it("asks an installable skill for its command, never for an archive", () => {
     const missing = (fields: Record<string, unknown>) =>
-      validateEntry("skills", {
-        slug: "s",
-        title: "S",
-        installable: true,
-        ...fields,
-      }).missingRecommended;
-    expect(missing({ installCommand: "npx skills add a/b" })).not.toContain(
-      "downloadUrl",
+      validateEntry("skills", { slug: "s", title: "S", ...fields })
+        .missingRecommended;
+    const archive = {
+      downloadUrl: "https://github.com/owner/repo/archive/main.zip",
+    };
+    expect(missing({ installable: true })).toContain("installCommand");
+    expect(missing({ installable: true, ...archive })).toContain(
+      "installCommand",
     );
-    expect(missing({})).toEqual(
-      expect.arrayContaining(["installCommand", "downloadUrl"]),
+    expect(missing({ installable: true, installCommand: " " })).toContain(
+      "installCommand",
     );
+    expect(missing({})).not.toContain("installCommand");
+    expect(missing({ installable: true })).not.toContain("downloadUrl");
   });
 
   it("rejects http documentationUrl on skills (retrievalSources fallback needs https)", () => {

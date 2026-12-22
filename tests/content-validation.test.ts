@@ -60,33 +60,48 @@ function runContentValidation(tmpDir: string, category = "hooks") {
 }
 
 describe("content validation", () => {
-  it("refuses an installable skill whose page holds no instructions", () => {
+  it("checks that a skill can install from its page", () => {
     const tmpDir = makeTempContentRoot();
     const skillsDir = path.join(tmpDir, "content", "skills");
     fs.mkdirSync(skillsDir, { recursive: true });
-    const write = (body: string) =>
+    const validate = (body: string, slug = "example-skill") => {
       fs.writeFileSync(
-        path.join(skillsDir, "example-skill.mdx"),
+        path.join(skillsDir, `${slug}.mdx`),
         `---
 title: Example Skill
-slug: example-skill
+slug: "${slug}"
 category: skills
 description: Example skill used by validation tests.
 cardDescription: Example skill used by validation tests.
 installable: true
+installCommand: npx skills add https://heyclau.de/entry/skills/${slug}
 ---
 
 ${body}
 `,
         "utf8",
       );
-    write("See the project's own page for this skill.");
-    expect(() => runContentValidation(tmpDir, "skills")).toThrow(
-      "an installable skill needs its instructions on the page",
+      return runContentValidation(tmpDir, "skills");
+    };
+    const instructions = `## Core Workflow\n\n${"Check the diff first. ".repeat(50)}`;
+    expect(() => validate("See the project's own page.")).toThrow(
+      "needs its instructions there",
     );
-    write(`## Core Workflow\n\n${"Check the diff first. ".repeat(50)}`);
-    expect(runContentValidation(tmpDir, "skills")).toContain(
-      "Content validation passed.",
+    expect(() =>
+      validate(`${instructions}\n\nRun \`npx skills add owner/repo\`.`),
+    ).toThrow("installs the skill with another command (skills add owner/repo");
+    expect(validate(instructions)).toContain("Content validation passed.");
+    // YAML reads this name as a number, which other clients refuse.
+    expect(() => validate(instructions, "2048")).toThrow(
+      "SKILL.md is named 2048",
+    );
+  });
+
+  it("refuses a slug that differs from the file name", () => {
+    const tmpDir = makeTempContentRoot();
+    writeHookFixture(tmpDir, "echo ok", "other-hook");
+    expect(() => runContentValidation(tmpDir)).toThrow(
+      'slug must match the file name (slug="other-hook")',
     );
   });
 

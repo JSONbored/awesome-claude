@@ -11,14 +11,13 @@ import {
   validateEntry,
 } from "@heyclaude/registry/content-schema";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
-import {
-  buildSkillFile,
-  skillPageInstallCommand,
-} from "@heyclaude/registry/presentation";
+import { skillPageInstallCommand } from "@heyclaude/registry/presentation";
 
+import { pageSkillPackage } from "./lib/agent-skills-index.mjs";
 import { duplicateTopLevelFrontmatterKeys } from "./lib/frontmatter-dupe-keys.mjs";
 import { findPredictableSharedTmpDebugPaths } from "./lib/shared-tmp-debug-paths.mjs";
 import { parseSelectedCategories } from "./lib/selected-categories.mjs";
+import { skillPackageProblems } from "./lib/skill-packages.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -40,6 +39,26 @@ const oldBrandOrDomainPattern = new RegExp(
   ].join("")}`,
   "i",
 );
+
+/** What keeps a skill from installing from its page, as messages. */
+function pageSkillProblems(entry) {
+  // A page that sends readers to another source describes a skill kept there.
+  const elsewhere = /\bskills\s+add\s+(?!https:\/\/heyclau\.de\/)\S+/.exec(
+    `${entry.usageSnippet ?? ""}\n${entry.body}`,
+  )?.[0];
+  if (elsewhere) {
+    return [
+      `the page installs the skill with another command (${elsewhere}); give that one as installCommand`,
+    ];
+  }
+  const skill = pageSkillPackage(entry);
+  const words = String(skill.files[0].data).split(/\s+/).length;
+  return words < MIN_PAGE_SKILL_WORDS
+    ? [
+        "a skill that installs from its page needs its instructions there; for one kept elsewhere, installCommand must get it from its source",
+      ]
+    : skillPackageProblems(skill);
+}
 
 function checkBashSyntax(scriptBody) {
   const result = spawnSync("bash", ["--noprofile", "--norc", "-n", "-s"], {
@@ -171,6 +190,13 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
       }
     }
 
+    const fileSlug = path.basename(fileName, ".mdx");
+    if (parsed.data.slug && String(parsed.data.slug) !== fileSlug) {
+      failures.push(
+        `${entry}: slug must match the file name (slug="${parsed.data.slug}")`,
+      );
+    }
+
     if (
       parsed.data.category &&
       String(parsed.data.category).trim() !== category
@@ -244,14 +270,11 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
       category === "skills" &&
       inferred.installCommand === skillPageInstallCommand(parsed.data.slug)
     ) {
-      const skillFile = buildSkillFile({
+      for (const problem of pageSkillProblems({
         ...parsed.data,
         body: normalizedBody,
-      });
-      if (skillFile.split(/\s+/).length < MIN_PAGE_SKILL_WORDS) {
-        failures.push(
-          `${entry}: an installable skill needs its instructions on the page, or an installCommand that gets them from its source`,
-        );
+      })) {
+        failures.push(`${entry}: ${problem}`);
       }
     }
 
