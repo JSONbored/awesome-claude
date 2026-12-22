@@ -142,6 +142,18 @@ describe("getTrustReasons core reasons", () => {
     expect(emptySourceUrl?.sourceHref).toBe("");
     expect(emptySourceUrl?.sourceLabel).toBe("Repository");
 
+    const docsOnly = byId(
+      getTrustReasons(
+        entry({
+          sourceUrl: "https://example.com/docs",
+          docsUrl: "https://example.com/docs",
+        }),
+      ),
+      "source",
+    );
+    expect(docsOnly?.sourceHref).toBe("https://example.com/docs");
+    expect(docsOnly?.sourceLabel).toBeUndefined();
+
     const withoutUrls = byId(getTrustReasons(entry()), "source");
     expect(withoutUrls?.sourceHref).toBeUndefined();
     expect(withoutUrls?.sourceLabel).toBeUndefined();

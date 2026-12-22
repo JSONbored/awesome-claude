@@ -7,6 +7,7 @@
 
 import type { Entry, TrustLevel } from "@/types/registry";
 import { sameEntry } from "@/lib/entry-identity";
+import { sourceLink } from "@/lib/source-citations-lib";
 import { ENTRY_COMMAND_CENTER_ID } from "@/lib/entry-detail-command-center-lib";
 import { entryDetailCompareCtaState } from "@/lib/entry-detail-compare-ui-lib";
 
@@ -182,9 +183,11 @@ function sourceChecklist(entry: Entry): DecisionPlaybookSection {
     {
       id: "source-linked",
       label: "Source link available",
-      detail: entry.sourceUrl
-        ? "Open the canonical repository and verify ownership."
-        : "No source URL is listed on this entry.",
+      detail: !entry.sourceUrl
+        ? "No source URL is listed on this entry."
+        : sourceLink(entry)?.label === "Source repository"
+          ? "Open the canonical repository and verify ownership."
+          : "Open the linked page and check who publishes it.",
       done: Boolean(entry.sourceUrl),
       required: true,
     },

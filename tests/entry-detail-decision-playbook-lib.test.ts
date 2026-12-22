@@ -358,4 +358,19 @@ describe("entry detail decision playbook lib", () => {
       primary: true,
     });
   });
+
+  it("asks to open a repository only when the source is one", () => {
+    const detail = (links: Partial<Entry>) =>
+      entryDetailDecisionPlaybookState(entry(links), [])
+        .sections.flatMap((section) => section.items)
+        .find((item) => item.id === "source-linked")?.detail;
+    const url = "https://example.com/docs";
+    expect(detail({ sourceUrl: url, docsUrl: undefined })).toContain(
+      "canonical repository",
+    );
+    expect(detail({ sourceUrl: url, docsUrl: url })).toBe(
+      "Open the linked page and check who publishes it.",
+    );
+    expect(detail({ sourceUrl: undefined })).toContain("No source URL");
+  });
 });

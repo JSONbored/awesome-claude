@@ -9,6 +9,7 @@
 import { skillPageInstallCommand } from "@heyclaude/registry/presentation";
 import type { InstallRisk } from "@/lib/trust-lib";
 import { entryLlmsApiPath } from "@/lib/entry-detail-integration-links-lib";
+import { sourceLink } from "@/lib/source-citations-lib";
 import type { Entry } from "@/types/registry";
 import { TRUST_LABEL } from "@/types/registry";
 
@@ -126,7 +127,7 @@ export function skillUploadFile(
 }
 
 export function resolveDetailQuickLinks(
-  entry: Pick<Entry, "docsUrl" | "sourceUrl" | "category" | "slug">,
+  entry: Pick<Entry, "docsUrl" | "sourceUrl" | "repoUrl" | "websiteUrl">,
 ): DetailQuickLink[] {
   const links: DetailQuickLink[] = [];
 
@@ -139,14 +140,8 @@ export function resolveDetailQuickLinks(
     });
   }
 
-  if (entry.sourceUrl) {
-    links.push({
-      id: "source",
-      label: "Source repository",
-      href: entry.sourceUrl,
-      external: true,
-    });
-  }
+  const source = sourceLink(entry);
+  if (source) links.push({ id: "source", ...source, external: true });
 
   links.push({
     id: "browse",

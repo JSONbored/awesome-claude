@@ -1,6 +1,34 @@
 import { describe, expect, it } from "vitest";
 
-import { hostOf } from "../apps/web/src/lib/source-citations-lib";
+import { hostOf, sourceLink } from "../apps/web/src/lib/source-citations-lib";
+
+describe("sourceLink", () => {
+  const repo = "https://github.com/org/repo";
+  const docs = "https://example.com/docs";
+  const site = "https://example.com";
+
+  it("names a repository, even when it is also the documentation", () => {
+    const link = { label: "Source repository", href: repo };
+    expect(sourceLink({ sourceUrl: repo, repoUrl: repo })).toEqual(link);
+    expect(sourceLink({ repoUrl: repo })).toEqual(link);
+    expect(
+      sourceLink({ sourceUrl: repo, repoUrl: repo, docsUrl: repo }),
+    ).toEqual(link);
+    // A source that is neither the documentation nor the website.
+    expect(sourceLink({ sourceUrl: repo, docsUrl: docs })).toEqual(link);
+  });
+
+  it("does not call the documentation or the website a repository", () => {
+    expect(
+      sourceLink({ sourceUrl: docs, docsUrl: docs, websiteUrl: site }),
+    ).toBeUndefined();
+    expect(sourceLink({ sourceUrl: site, websiteUrl: site })).toEqual({
+      label: "Website",
+      href: site,
+    });
+    expect(sourceLink({})).toBeUndefined();
+  });
+});
 
 describe("hostOf", () => {
   it("returns undefined for an empty or missing url", () => {

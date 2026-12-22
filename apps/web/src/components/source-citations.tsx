@@ -11,7 +11,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { Entry } from "@/types/registry";
 import { trackEvent, outboundHost } from "@/lib/analytics";
-import { hostOf } from "@/lib/source-citations-lib";
+import { hostOf, sourceLink } from "@/lib/source-citations-lib";
 import {
   SOURCE_CITATIONS_DETAIL_SURFACE,
   sourceCitationAnalyticsData,
@@ -45,22 +45,16 @@ export function SourceCitations({
   surface?: string;
 }) {
   const cites: Citation[] = [];
-  if (entry.sourceUrl) {
+  const source = sourceLink(entry);
+  if (source) {
+    const website = source.label === "Website";
     cites.push({
-      label: "Source repository",
-      href: entry.sourceUrl,
-      hint: hostOf(entry.sourceUrl),
-      Icon: GitBranch,
+      label: source.label,
+      href: source.href,
+      hint: hostOf(source.href),
+      Icon: website ? ExternalLink : GitBranch,
       verifiedAt: entry.brandVerifiedAt ?? entry.reviewedAt,
-      kind: "source-repo",
-    });
-  } else if (entry.repoUrl) {
-    cites.push({
-      label: "Repository",
-      href: entry.repoUrl,
-      hint: hostOf(entry.repoUrl),
-      Icon: GitBranch,
-      kind: "repo",
+      kind: website ? "website" : "source-repo",
     });
   }
   if (entry.docsUrl) {

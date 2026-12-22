@@ -11,6 +11,7 @@
 
 import { scanDangerousShellPatterns } from "@heyclaude/registry/command-safety";
 
+import { sourceLink } from "@/lib/source-citations-lib";
 import type { Entry } from "@/types/registry";
 
 export type TrustSeverity = "ok" | "info" | "warning" | "blocker";
@@ -82,7 +83,7 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
             : "No source repository linked. Treat as unverified.",
     docHref: "/quality#source-provenance",
     sourceHref: entry.sourceUrl ?? entry.repoUrl,
-    sourceLabel: entry.sourceUrl || entry.repoUrl ? "Repository" : undefined,
+    sourceLabel: sourceLink(entry)?.label === "Source repository" ? "Repository" : undefined,
   });
 
   // Reviewer attribution
