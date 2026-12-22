@@ -29,12 +29,14 @@ type EntryWithRepoStats = {
   githubStars?: number | null;
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
+  repoLicense?: string | null;
   repoStats?: {
     repository?: string;
     url?: string;
     stars?: number | null;
     forks?: number | null;
     updatedAt?: string | null;
+    license?: string | null;
     appliesTo?: string;
     label?: string;
   };
@@ -45,6 +47,7 @@ type SourceRepoSignalRow = {
   stars: number | null;
   forks: number | null;
   repo_updated_at: string | null;
+  license: string | null;
   fetched_at: string;
   status: "ok" | "error";
   last_error: string | null;
@@ -59,7 +62,7 @@ export async function querySourceRepoSignals(db: D1DatabaseLike, repos: readonly
     const placeholders = inPlaceholders(batch.length);
     const { results } = await db
       .prepare(
-        `SELECT repo, stars, forks, repo_updated_at, fetched_at, status, last_error
+        `SELECT repo, stars, forks, repo_updated_at, license, fetched_at, status, last_error
          FROM source_repo_signals
          WHERE repo IN (${placeholders})`,
       )
@@ -112,24 +115,26 @@ export async function upsertSourceRepoSignalSuccess(
     stars: number | null;
     forks: number | null;
     repoUpdatedAt: string | null;
+    license: string | null;
   },
   fetchedAt: string,
 ) {
   await db
     .prepare(
       `INSERT INTO source_repo_signals
-        (repo, stars, forks, repo_updated_at, fetched_at, status, last_error, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'ok', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        (repo, stars, forks, repo_updated_at, license, fetched_at, status, last_error, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'ok', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
        ON CONFLICT(repo) DO UPDATE SET
          stars = excluded.stars,
          forks = excluded.forks,
          repo_updated_at = excluded.repo_updated_at,
+         license = excluded.license,
          fetched_at = excluded.fetched_at,
          status = 'ok',
          last_error = NULL,
          updated_at = CURRENT_TIMESTAMP`,
     )
-    .bind(repo, signal.stars, signal.forks, signal.repoUpdatedAt, fetchedAt)
+    .bind(repo, signal.stars, signal.forks, signal.repoUpdatedAt, signal.license, fetchedAt)
     .run();
 }
 
@@ -189,7 +194,9 @@ export async function refreshSourceRepoSignalsForEntries(
       batch.map(async (repo) => {
         try {
           const signal = await fetchGitHubSourceSignal(repo, fetcher, { githubToken });
-          await upsertSourceRepoSignalSuccess(db, repo, signal, fetchedAt);
+          const license =
+            signal.license === undefined ? (existing.get(repo)?.license ?? null) : signal.license;
+          await upsertSourceRepoSignalSuccess(db, repo, { ...signal, license }, fetchedAt);
           refreshed += 1;
         } catch (error) {
           await upsertSourceRepoSignalFailure(db, repo, error, fetchedAt);

@@ -76,7 +76,7 @@ describe("entryContentUpdatedAt", () => {
   });
 
   it("gives the commit's UTC day, not the committer's", () => {
-    // 20:01 on the 18th in California is 04:01 on the 19th in UTC.
+    // 20:01 on the 18th at UTC-8 is 04:01 on the 19th in UTC.
     expect(
       entryContentUpdatedAt({ dateAdded }, "2026-06-18T20:01:09-08:00"),
     ).toBe("2026-06-19T04:01:09.000Z");

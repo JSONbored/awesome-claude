@@ -12,12 +12,14 @@ type EntryWithRepoStats = {
   githubStars?: number | null;
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
+  repoLicense?: string | null;
   repoStats?: {
     repository?: string;
     url?: string;
     stars?: number | null;
     forks?: number | null;
     updatedAt?: string | null;
+    license?: string | null;
     appliesTo?: string;
     label?: string;
   };
@@ -28,6 +30,7 @@ export type SourceRepoSignal = {
   stars: number | null;
   forks: number | null;
   repoUpdatedAt: string | null;
+  license: string | null;
   fetchedAt: string;
   status: "ok" | "error";
   lastError: string | null;
@@ -43,6 +46,7 @@ type SourceRepoSignalRow = {
   stars: number | null;
   forks: number | null;
   repo_updated_at: string | null;
+  license: string | null;
   fetched_at: string;
   status: "ok" | "error";
   last_error: string | null;
@@ -69,6 +73,7 @@ export function normalizeSourceRepoSignalRow(row: SourceRepoSignalRow): SourceRe
     stars: typeof row.stars === "number" ? row.stars : null,
     forks: typeof row.forks === "number" ? row.forks : null,
     repoUpdatedAt: row.repo_updated_at || null,
+    license: row.license || null,
     fetchedAt: row.fetched_at,
     status: row.status === "error" ? "error" : "ok",
     lastError: row.last_error || null,
@@ -91,6 +96,7 @@ function stripVolatileRepoStats<T extends EntryWithRepoStats>(entry: T): T {
     githubStars: _githubStars,
     githubForks: _githubForks,
     repoUpdatedAt: _repoUpdatedAt,
+    repoLicense: _repoLicense,
     repoStats: _repoStats,
     ...rest
   } = entry;
@@ -123,6 +129,7 @@ export function applySourceRepoSignal<T extends EntryWithRepoStats>(
     ...(typeof signal.stars === "number" ? { stars: signal.stars } : {}),
     ...(typeof signal.forks === "number" ? { forks: signal.forks } : {}),
     ...(signal.repoUpdatedAt ? { updatedAt: signal.repoUpdatedAt } : {}),
+    license: signal.license ?? undefined,
   };
 
   return {
@@ -130,6 +137,7 @@ export function applySourceRepoSignal<T extends EntryWithRepoStats>(
     githubStars: signal.stars,
     githubForks: signal.forks,
     repoUpdatedAt: signal.repoUpdatedAt,
+    repoLicense: signal.license,
     repoStats,
   };
 }
@@ -152,21 +160,18 @@ export function shouldRefreshSourceRepoSignal(signal: SourceRepoSignal | undefin
     // Permanently-broken / rate-limited repos must not consume every run's budget.
     return ageMs > ERROR_REFRESH_BACKOFF_MS;
   }
-  return ageMs > REFRESH_STALE_MS;
+  // GitHub always answers with a license, if only NONE. A row without one was stored before this was read.
+  return signal.license === null || ageMs > REFRESH_STALE_MS;
 }
 
 /**
- * Prefer missing, then stale-ok, then error-backoff-due repos so broken repos
- * cannot starve healthy refreshes within the per-run limit.
+ * Never-read repos first, then the rows read longest ago. More fall due in a
+ * day than the job reads, so any other order leaves some without a turn. A
+ * broken repo is due once per backoff, so it cannot crowd out the rest.
  */
 export function compareSourceRepoRefreshPriority(
   a: SourceRepoSignal | undefined,
   b: SourceRepoSignal | undefined,
 ) {
-  const rank = (signal: SourceRepoSignal | undefined) => {
-    if (!signal) return 0;
-    if (signal.status !== "error") return 1;
-    return 2;
-  };
-  return rank(a) - rank(b);
+  return (a?.fetchedAt ?? "").localeCompare(b?.fetchedAt ?? "");
 }

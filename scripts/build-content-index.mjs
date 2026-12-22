@@ -22,7 +22,14 @@ import {
   entryContentUpdatedAt,
   parseGitContentUpdatedAt,
 } from "./lib/git-content-updated-at.mjs";
-import { repoStatsFromSignalsFile } from "./lib/source-repo-signals-file.mjs";
+import {
+  entryPackageLicenses,
+  packagesFromLicensesFile,
+} from "./lib/package-licenses.mjs";
+import {
+  applyRepoStats,
+  repoStatsFromSignalsFile,
+} from "./lib/source-repo-signals-file.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
@@ -46,6 +53,8 @@ const mcpDownloadsDir = path.join(repoRoot, "apps/web/public/downloads/mcp");
 // from the site's D1 signals. Without it (every local and pull request build,
 // and the committed artifacts) entries carry no stars.
 const SOURCE_REPO_SIGNALS_FILE = process.env.SOURCE_REPO_SIGNALS_FILE || "";
+// Likewise the file scripts/fetch-package-licenses.mjs wrote from npm and PyPI.
+const PACKAGE_LICENSES_FILE = process.env.PACKAGE_LICENSES_FILE || "";
 const buildLockDir = path.join(repoRoot, ".build-content-index.lock");
 const categories = categorySpec.categoryOrder.filter((category) =>
   fs.existsSync(path.join(contentRoot, category)),
@@ -188,6 +197,21 @@ function loadSourceRepoSignals() {
   }
 }
 
+function loadPackageLicenses() {
+  if (!PACKAGE_LICENSES_FILE) return new Map();
+  try {
+    const packages = packagesFromLicensesFile(
+      JSON.parse(fs.readFileSync(PACKAGE_LICENSES_FILE, "utf8")),
+    );
+    console.log(`Package licenses: ${packages.size} packages`);
+    return packages;
+  } catch (error) {
+    // Licenses are optional; a missing or unreadable file must not fail a build.
+    console.warn(`Package licenses unavailable: ${error.message}`);
+    return new Map();
+  }
+}
+
 function copyFileIfChanged(sourcePath, destPath) {
   const source = fs.readFileSync(sourcePath);
   if (fs.existsSync(destPath)) {
@@ -234,6 +258,7 @@ async function main() {
   const entries = [];
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
   const sourceRepoSignals = loadSourceRepoSignals();
+  const packageLicenses = loadPackageLicenses();
 
   for (const category of categories) {
     const categoryDir = path.join(contentRoot, category);
@@ -267,15 +292,16 @@ async function main() {
   }
 
   for (const entry of entries) {
+    const licenses = entryPackageLicenses(entry, packageLicenses);
+    if (licenses.length) entry.packageLicenses = licenses;
+
     const githubRepo = parseGitHubRepo(entry.repoUrl);
     if (!githubRepo) continue;
 
     const stats = sourceRepoSignals.get(githubRepo.key.toLowerCase());
     if (!stats) continue;
 
-    entry.githubStars = stats.stars ?? null;
-    entry.githubForks = stats.forks ?? null;
-    entry.repoUpdatedAt = stats.updatedAt ?? null;
+    applyRepoStats(entry, stats);
   }
 
   entries.sort((left, right) => left.title.localeCompare(right.title));

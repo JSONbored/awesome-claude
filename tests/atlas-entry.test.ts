@@ -57,6 +57,7 @@ describe("pickAtlasEntry", () => {
       githubStars: 12,
       githubForks: 3,
       repoUpdatedAt: "2026-01-01",
+      repoLicense: "MIT",
     });
 
     expect(result.description).toBe(
@@ -68,6 +69,7 @@ describe("pickAtlasEntry", () => {
       stars: 12,
       forks: 3,
       updatedAt: "2026-01-01",
+      license: "MIT",
       appliesTo: "listing_source_repo",
       label: "Source repo",
     });

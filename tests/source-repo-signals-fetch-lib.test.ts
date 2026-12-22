@@ -788,12 +788,22 @@ describe("source-repo-signals-fetch-lib parseGitHubRepoApiPayload", () => {
         stargazers_count: 42,
         forks_count: 7,
         updated_at: "2026-01-01",
+        license: { spdx_id: "MIT" },
       }),
     ).toEqual({
       stars: 42,
       forks: 7,
       repoUpdatedAt: "2026-01-01",
+      license: "MIT",
     });
+  });
+  it("tells no license from one GitHub cannot name", () => {
+    const license = (value: unknown) =>
+      parseGitHubRepoApiPayload({ license: value }).license;
+    expect(license(null)).toBe("NONE");
+    expect(license({ spdx_id: "NOASSERTION" })).toBe("NOASSERTION");
+    expect(license({ key: "other" })).toBe("NOASSERTION");
+    expect(parseGitHubRepoApiPayload({}).license).toBeUndefined();
   });
   it("throws for private repos", () => {
     expect(() => parseGitHubRepoApiPayload({ private: true })).toThrow(

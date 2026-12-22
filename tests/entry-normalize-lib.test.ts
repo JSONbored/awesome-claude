@@ -352,6 +352,7 @@ describe("entry normalize lib helpers", () => {
             githubStars: 12,
             githubForks: 3,
             repoUpdatedAt: "2026-01-02",
+            repoLicense: "MIT",
             repoUrl: "https://github.com/example/repo",
           }),
         ),
@@ -360,6 +361,7 @@ describe("entry normalize lib helpers", () => {
         stars: 12,
         forks: 3,
         updatedAt: "2026-01-02",
+        license: "MIT",
         appliesTo: "listing_source_repo",
         label: "Source repo",
       });

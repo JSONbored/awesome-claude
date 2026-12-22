@@ -48,6 +48,8 @@ import { EntryInstallCli } from "@/components/entry-install-cli";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
+import { licenseSummary } from "@/lib/entry-license-lib";
+import { repoLicenseLabel } from "@/lib/repo-license-lib";
 import { buildEntryFaq } from "@/lib/entry-faq-lib";
 import { faqPageJsonLd } from "@/lib/faq-page-jsonld-lib";
 import { hasSchemaDetails } from "@/lib/entry-schema-details-lib";
@@ -677,6 +679,7 @@ function Dossier() {
     [entry, benchmarkPreset, compare.items],
   );
   const entryUrl = `/entry/${entry.category}/${entry.slug}`;
+  const licenses = licenseSummary(entry);
   // The date the page's JSON-LD carries as dateModified.
   const updated = entryWebPageDateModified({ ...entry, ...context.dates }).slice(0, 10);
   const headerSummary = resourceCardSummaryParts(entry, { showCategory: false });
@@ -831,6 +834,12 @@ function Dossier() {
                   <Star className="h-3 w-3" />
                   {entry.repoStats.stars.toLocaleString()} source repo stars
                 </span>
+              </>
+            )}
+            {licenses && (
+              <>
+                <span>·</span>
+                <span>{licenses}</span>
               </>
             )}
             <span>·</span>
@@ -1525,6 +1534,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
                 }
               />
               <FieldRow label="Updated" value={entry.repoStats.updatedAt} />
+              <FieldRow label="License" value={repoLicenseLabel(entry.repoStats)} />
             </FieldGrid>
           </MetadataGroup>
         )}

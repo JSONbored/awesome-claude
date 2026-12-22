@@ -1,11 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 import {
+  applyRepoStats,
   repoStatsFromSignalsFile,
   signalsFileFromD1Response,
   SOURCE_REPO_SIGNALS_QUERY,
   summarizeD1SignalRows,
 } from "../scripts/lib/source-repo-signals-file.mjs";
+import { repoRoot } from "./helpers/registry-fixtures";
 
 const d1 = (results: unknown) => ({ success: true, result: [{ results }] });
 
@@ -14,6 +19,34 @@ describe("signalsFileFromD1Response", () => {
     expect(SOURCE_REPO_SIGNALS_QUERY).toMatch(
       /^SELECT [a-z_, ]+ FROM source_repo_signals$/,
     );
+  });
+
+  it("carries every stat from the migrated table to the entry", () => {
+    const sqlite = new DatabaseSync(":memory:");
+    for (const file of [
+      "0009_source_repo_signals.sql",
+      "0023_source_repo_license.sql",
+    ]) {
+      const sql = path.join(repoRoot, "apps/web/migrations", file);
+      sqlite.exec(fs.readFileSync(sql, "utf8"));
+    }
+    sqlite.exec(
+      "INSERT INTO source_repo_signals (repo, stars, forks, repo_updated_at, license, fetched_at) VALUES ('a/b', 5, 2, '2026-01-01', 'MIT', 'now')",
+    );
+    const rows = sqlite.prepare(SOURCE_REPO_SIGNALS_QUERY).all();
+    sqlite.close();
+
+    const file = JSON.stringify(signalsFileFromD1Response(d1(rows), "now"));
+    const stats = repoStatsFromSignalsFile(JSON.parse(file));
+    const entry = { title: "Example" };
+    applyRepoStats(entry, stats.get("a/b") ?? {});
+    expect(entry).toEqual({
+      title: "Example",
+      githubStars: 5,
+      githubForks: 2,
+      repoUpdatedAt: "2026-01-01",
+      repoLicense: "MIT",
+    });
   });
 
   it("keeps the last good values of a repo whose latest fetch failed", () => {
@@ -135,14 +168,28 @@ describe("repoStatsFromSignalsFile", () => {
   it("round-trips a written file into build stats", () => {
     const file = signalsFileFromD1Response(
       d1([
-        { repo: "a/b", stars: 5, forks: 2, repo_updated_at: "2026-01-01" },
-        { repo: "c/d", stars: 7 },
+        {
+          repo: "a/b",
+          stars: 5,
+          forks: 2,
+          repo_updated_at: "2026-01-01",
+          license: "Apache-2.0",
+        },
+        { repo: "c/d", stars: 7, license: "not an SPDX id" },
       ]),
       "now",
     );
     const stats = repoStatsFromSignalsFile(JSON.parse(JSON.stringify(file)));
     expect([...stats]).toEqual([
-      ["a/b", { stars: 5, forks: 2, updatedAt: "2026-01-01" }],
+      [
+        "a/b",
+        {
+          stars: 5,
+          forks: 2,
+          updatedAt: "2026-01-01",
+          license: "Apache-2.0",
+        },
+      ],
       ["c/d", { stars: 7, forks: undefined, updatedAt: undefined }],
     ]);
   });
@@ -160,7 +207,7 @@ describe("repoStatsFromSignalsFile", () => {
       signals: {
         "A/B": { stars: 1 },
         "x/y": null,
-        "ok/repo": { stars: "12", forks: -3, updatedAt: 5 },
+        "ok/repo": { stars: "12", forks: -3, updatedAt: 5, license: "<b>" },
       },
     });
     expect([...stats]).toEqual([

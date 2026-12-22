@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -11,12 +14,16 @@ import {
   refreshSourceRepoSignalsForEntries,
   type SourceRepoSignalState,
 } from "../apps/web/src/lib/source-repo-signals.server";
+import { shouldRefreshSourceRepoSignal } from "../apps/web/src/lib/source-repo-signals-lib";
+import { repoRoot } from "./helpers/registry-fixtures";
+import { sqliteSiteDb } from "./helpers/sqlite-site-db";
 
 type Row = {
   repo: string;
   stars: number | null;
   forks: number | null;
   repo_updated_at: string | null;
+  license: string | null;
   fetched_at: string;
   status: "ok" | "error";
   last_error: string | null;
@@ -48,12 +55,14 @@ class FakeD1 {
               stars: existing?.stars ?? null,
               forks: existing?.forks ?? null,
               repo_updated_at: existing?.repo_updated_at ?? null,
+              license: existing?.license ?? null,
               fetched_at: String(fetchedAt),
               status: "error",
               last_error: String(lastError),
             });
           } else {
-            const [repo, stars, forks, repoUpdatedAt, fetchedAt] = values;
+            const [repo, stars, forks, repoUpdatedAt, license, fetchedAt] =
+              values;
             const key = String(repo);
             this.rows.set(key, {
               repo: key,
@@ -61,6 +70,7 @@ class FakeD1 {
               forks: typeof forks === "number" ? forks : null,
               repo_updated_at:
                 typeof repoUpdatedAt === "string" ? repoUpdatedAt : null,
+              license: typeof license === "string" ? license : null,
               fetched_at: String(fetchedAt),
               status: "ok",
               last_error: null,
@@ -227,6 +237,7 @@ describe("source repo signals", () => {
       stars: 50,
       forks: 5,
       repo_updated_at: "2026-06-01T00:00:00Z",
+      license: null,
       fetched_at: "2026-06-01T00:00:00Z",
       status: "ok",
       last_error: null,
@@ -325,6 +336,7 @@ describe("source repo signals", () => {
       stars: null,
       forks: null,
       repo_updated_at: null,
+      license: null,
       fetched_at: "2026-06-02T00:00:00Z",
       status: "error",
       last_error: "github_api_404",
@@ -334,6 +346,7 @@ describe("source repo signals", () => {
       stars: 1,
       forks: 0,
       repo_updated_at: "2026-05-01T00:00:00Z",
+      license: null,
       fetched_at: "2026-06-01T00:00:00Z",
       status: "ok",
       last_error: null,
@@ -448,6 +461,7 @@ describe("source repo signals", () => {
       stars: 50,
       forks: 5,
       repo_updated_at: "2026-06-01T00:00:00Z",
+      license: null,
       fetched_at: "2026-06-03T00:00:00Z",
       status: "ok",
       last_error: null,
@@ -529,5 +543,139 @@ describe("source repo signals", () => {
       forks: null,
       repoUpdatedAt: null,
     });
+  });
+
+  it("stores and clears the license through the migrated table", async () => {
+    const sqlite = new DatabaseSync(":memory:");
+    for (const file of [
+      "0009_source_repo_signals.sql",
+      "0023_source_repo_license.sql",
+    ]) {
+      const sql = path.join(repoRoot, "apps/web/migrations", file);
+      sqlite.exec(fs.readFileSync(sql, "utf8"));
+    }
+    const db = sqliteSiteDb(sqlite);
+    const refresh = async (day: number, response: () => Response) => {
+      await refreshSourceRepoSignalsForEntries(
+        [{ repoUrl: "https://github.com/example/tool" }],
+        {
+          db,
+          now: new Date(Date.UTC(2026, 5, day)),
+          fetcher: async () => response(),
+        },
+      );
+      const signals = await querySourceRepoSignals(db, ["example/tool"]);
+      return signals.get("example/tool");
+    };
+    const github = (license: unknown) => () =>
+      Response.json({ stargazers_count: 5, forks_count: 1, license });
+
+    expect(await refresh(1, github({ spdx_id: "Apache-2.0" }))).toMatchObject({
+      stars: 5,
+      license: "Apache-2.0",
+      fetchedAt: "2026-06-01T00:00:00.000Z",
+      status: "ok",
+    });
+    // The last license stays when GitHub fails, also when Shields still answers with stars.
+    const failed = () => new Response("nope", { status: 503 });
+    expect(await refresh(3, failed)).toMatchObject({
+      license: "Apache-2.0",
+      status: "error",
+    });
+    let calls = 0;
+    const shields = () =>
+      calls++ === 0 ? failed() : Response.json({ value: "1.2k" });
+    expect(await refresh(12, shields)).toMatchObject({
+      stars: 1200,
+      license: "Apache-2.0",
+      status: "ok",
+    });
+    // A repository that drops its license loses it here too.
+    expect(await refresh(20, github(null))).toMatchObject({
+      stars: 5,
+      license: "NONE",
+      status: "ok",
+    });
+    sqlite.close();
+  });
+
+  it("refreshes a fresh row again only while its license was never read", () => {
+    const now = Date.parse("2026-06-02T00:00:00Z");
+    const row = (license: string | null, status: "ok" | "error" = "ok") => ({
+      repo: "example/tool",
+      stars: 5,
+      forks: 1,
+      repoUpdatedAt: null,
+      license,
+      fetchedAt: "2026-06-01T23:00:00Z",
+      status,
+      lastError: null,
+    });
+    expect(shouldRefreshSourceRepoSignal(row(null), now)).toBe(true);
+    expect(shouldRefreshSourceRepoSignal(row("NONE"), now)).toBe(false);
+    expect(shouldRefreshSourceRepoSignal(row("MIT"), now)).toBe(false);
+    expect(shouldRefreshSourceRepoSignal(row(null, "error"), now)).toBe(false);
+  });
+
+  it("reads the rows read longest ago first when more are due than fit", async () => {
+    const db = new FakeD1();
+    const days = { "a/one": 3, "b/two": 1, "c/three": 2 };
+    for (const [repo, day] of Object.entries(days)) {
+      db.rows.set(repo, {
+        repo,
+        stars: 1,
+        forks: 1,
+        repo_updated_at: null,
+        license: "MIT",
+        fetched_at: `2026-06-0${day}T00:00:00.000Z`,
+        status: "ok",
+        last_error: null,
+      });
+    }
+    const read: string[] = [];
+    await refreshSourceRepoSignalsForEntries(
+      Object.keys(days).map((repo) => ({
+        repoUrl: `https://github.com/${repo}`,
+      })),
+      {
+        db,
+        limit: 2,
+        now: new Date("2026-06-10T00:00:00Z"),
+        fetcher: async (url) => {
+          read.push(String(url).split("/repos/")[1]);
+          return Response.json({ stargazers_count: 2, license: null });
+        },
+      },
+    );
+    expect(read).toEqual(["b/two", "c/three"]);
+  });
+
+  it("puts the license on the entry and strips it with the other stats", () => {
+    const repoUrl = "https://github.com/example/tool";
+    const apply = (license: string | null, known = true) => {
+      const signal = {
+        repo: "example/tool",
+        stars: 5,
+        forks: null,
+        repoUpdatedAt: null,
+        license,
+        fetchedAt: "2026-06-01T00:00:00Z",
+        status: "ok" as const,
+        lastError: null,
+      };
+      return applySourceRepoSignal(
+        { repoUrl, repoLicense: "GPL-3.0", repoStats: { license: "GPL-3.0" } },
+        {
+          available: true,
+          signals: new Map(known ? [[signal.repo, signal]] : []),
+        },
+      );
+    };
+    expect(apply("MIT")).toMatchObject({
+      repoLicense: "MIT",
+      repoStats: { license: "MIT" },
+    });
+    expect(apply(null).repoStats?.license).toBeUndefined();
+    expect(apply(null, false)).toEqual({ repoUrl });
   });
 });

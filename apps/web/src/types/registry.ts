@@ -132,12 +132,21 @@ export interface SkillFields {
   testedPlatforms?: string[];
 }
 
+/** What npm or PyPI states as the license of a package an entry runs from. */
+export interface PackageLicense {
+  registry: "npm" | "pypi";
+  name: string;
+  license: string;
+}
+
 export interface RepoStats {
   repository?: string;
   url?: string;
   stars?: number;
   forks?: number;
   updatedAt?: string;
+  /** What GitHub reports: an SPDX ID, NOASSERTION (one it cannot name) or NONE. */
+  license?: string;
   appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
   label?: string;
 }
@@ -213,6 +222,7 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   source: SourceStatus;
   trustSignals?: EntryTrustSignals;
   repoStats?: RepoStats;
+  packageLicenses?: PackageLicense[];
   relatedEntries?: EntryRelation[];
   /** @deprecated Repo stars are source metadata, not listing popularity. */
   stars?: number;

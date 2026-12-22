@@ -1205,6 +1205,7 @@ describe("source-repo-signals-lib normalizeSourceRepoSignalRow", () => {
         stars: 10,
         forks: 2,
         repo_updated_at: "2026-01-01",
+        license: "MIT",
         fetched_at: "2026-01-02",
         status: "ok",
         last_error: null,
@@ -1214,6 +1215,7 @@ describe("source-repo-signals-lib normalizeSourceRepoSignalRow", () => {
       stars: 10,
       forks: 2,
       repoUpdatedAt: "2026-01-01",
+      license: "MIT",
       fetchedAt: "2026-01-02",
       status: "ok",
       lastError: null,
@@ -4705,31 +4707,28 @@ describe("source-repo-signals-lib shouldRefreshSourceRepoSignal", () => {
     };
     expect(shouldRefreshSourceRepoSignal(signal, now)).toBe(true);
   });
-  it("prefers missing and ok signals over error in refresh priority", () => {
-    const errorSignal: SourceRepoSignal = {
-      repo: "z/broken",
+  it("takes never-read repos first, then the row read longest ago, broken or not", () => {
+    const row = (
+      status: "ok" | "error",
+      fetchedAt: string,
+    ): SourceRepoSignal => ({
+      repo: "a/b",
       stars: null,
       forks: null,
       repoUpdatedAt: null,
-      fetchedAt: "2026-06-01T00:00:00.000Z",
-      status: "error",
-      lastError: "boom",
-    };
-    const okSignal: SourceRepoSignal = {
-      repo: "a/ok",
-      stars: 1,
-      forks: null,
-      repoUpdatedAt: null,
-      fetchedAt: "2026-06-01T00:00:00.000Z",
-      status: "ok",
+      license: null,
+      fetchedAt,
+      status,
       lastError: null,
-    };
-    expect(
-      compareSourceRepoRefreshPriority(undefined, errorSignal),
-    ).toBeLessThan(0);
-    expect(
-      compareSourceRepoRefreshPriority(okSignal, errorSignal),
-    ).toBeLessThan(0);
+    });
+    const broken = row("error", "2026-06-01T00:00:00.000Z");
+    const healthy = row("ok", "2026-06-07T00:00:00.000Z");
+    expect(compareSourceRepoRefreshPriority(undefined, broken)).toBeLessThan(0);
+    expect(compareSourceRepoRefreshPriority(broken, healthy)).toBeLessThan(0);
+    expect(compareSourceRepoRefreshPriority(healthy, broken)).toBeGreaterThan(
+      0,
+    );
+    expect(compareSourceRepoRefreshPriority(undefined, undefined)).toBe(0);
   });
   it("returns false for fresh ok signal", () => {
     const signal: SourceRepoSignal = {

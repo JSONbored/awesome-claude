@@ -1,4 +1,4 @@
-// The source-repo signals file: stars, forks and last update per GitHub repo,
+// The source-repo signals file: stars, forks, last update and license per GitHub repo,
 // read from the site's D1 table `source_repo_signals` at deploy time and handed
 // to scripts/build-content-index.mjs. Committed artifacts never carry these
 // values (they change daily); only a deploy build does.
@@ -9,10 +9,12 @@
 // good fetch, and the Worker shows those too. `status` and `last_error` are
 // read only for the summary the fetch step prints.
 export const SOURCE_REPO_SIGNALS_QUERY =
-  "SELECT repo, stars, forks, repo_updated_at, status, last_error FROM source_repo_signals";
+  "SELECT repo, stars, forks, repo_updated_at, license, status, last_error FROM source_repo_signals";
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const REPO_KEY = /^[a-z0-9_.-]+\/[a-z0-9_.-]+$/;
+const isSpdxId = (value) =>
+  typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9.+-]*$/.test(value);
 
 /**
  * The file's content from a D1 REST query response. Throws when the response
@@ -36,6 +38,7 @@ export function signalsFileFromD1Response(payload, generatedAt) {
       ...(typeof row.repo_updated_at === "string" && row.repo_updated_at
         ? { updatedAt: row.repo_updated_at }
         : {}),
+      ...(isSpdxId(row.license) ? { license: row.license } : {}),
     };
     if (Object.keys(signal).length) signals[repo] = signal;
   }
@@ -89,7 +92,16 @@ export function repoStatsFromSignalsFile(value) {
         typeof signal.updatedAt === "string" && signal.updatedAt
           ? signal.updatedAt
           : undefined,
+      license: isSpdxId(signal.license) ? signal.license : undefined,
     });
   }
   return stats;
+}
+
+/** Puts a repo's stats on an entry, in the fields the registry artifacts read. */
+export function applyRepoStats(entry, stats) {
+  entry.githubStars = stats.stars ?? null;
+  entry.githubForks = stats.forks ?? null;
+  entry.repoUpdatedAt = stats.updatedAt ?? null;
+  entry.repoLicense = stats.license ?? null;
 }

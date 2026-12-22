@@ -79,12 +79,15 @@ export type RegistryEntry = Record<string, unknown> & {
   githubStars?: number | null;
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
+  repoLicense?: string | null;
+  packageLicenses?: Entry["packageLicenses"];
   repoStats?: {
     repository?: string;
     url?: string;
     stars?: number | null;
     forks?: number | null;
     updatedAt?: string | null;
+    license?: string | null;
     appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
     label?: string;
   };
@@ -364,6 +367,7 @@ export function normalizeRepoStats(entry: RegistryEntry): Entry["repoStats"] {
     stars: typeof stars === "number" ? stars : undefined,
     forks: typeof forks === "number" ? forks : undefined,
     updatedAt: updatedAt || undefined,
+    license: stats?.license ?? entry.repoLicense ?? undefined,
     appliesTo: stats?.appliesTo ?? (url ? "listing_source_repo" : "none"),
     label: stats?.label ?? "Source repo",
   };
@@ -495,6 +499,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     source,
     trustSignals: entry.trustSignals,
     repoStats: normalizeRepoStats(entry),
+    packageLicenses: entry.packageLicenses,
     relatedEntries: normalizeRelatedEntries(entry.relatedEntries),
     dateAdded: entry.dateAdded ?? entry.contentUpdatedAt?.slice(0, 10) ?? "2026-01-01",
     // Requires a named reviewer. `reviewedAt` falls back to the build-time

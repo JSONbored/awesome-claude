@@ -28,6 +28,18 @@ export function buildShieldsStarsUrl(owner: string, repo: string) {
   return `https://img.shields.io/github/stars/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}.json`;
 }
 
+/**
+ * The license as SPDX writes it: an ID, NOASSERTION for one GitHub found but
+ * cannot name, or NONE for a repository without one. Undefined when the answer
+ * does not say.
+ */
+function licenseId(license: unknown) {
+  if (license === undefined) return undefined;
+  if (license === null) return "NONE";
+  const id = (license as { spdx_id?: unknown }).spdx_id;
+  return typeof id === "string" && id ? id : "NOASSERTION";
+}
+
 export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
   if (data.private === true) throw new Error("github_api_private_repo");
 
@@ -35,6 +47,7 @@ export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
     stars: typeof data.stargazers_count === "number" ? data.stargazers_count : null,
     forks: typeof data.forks_count === "number" ? data.forks_count : null,
     repoUpdatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
+    license: licenseId(data.license),
   };
 }
 
@@ -57,11 +70,19 @@ async function fetchShieldsStars(repo: { owner: string; repo: string }, fetcher:
   }
 }
 
+export type FetchedSourceSignal = {
+  stars: number | null;
+  forks: number | null;
+  repoUpdatedAt: string | null;
+  /** Missing when the answer does not say, as when only Shields answered. */
+  license?: string | null;
+};
+
 export async function fetchGitHubSourceSignal(
   repoKey: string,
   fetcher: Fetcher = fetch,
   options: { githubToken?: string | null } = {},
-) {
+): Promise<FetchedSourceSignal> {
   const parsed = parseGitHubRepoKey(repoKey);
   if (!parsed) throw new Error(`invalid_repo:${repoKey}`);
   const { owner, repo } = parsed;
