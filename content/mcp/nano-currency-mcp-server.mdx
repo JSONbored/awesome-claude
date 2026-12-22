@@ -1,0 +1,186 @@
+---
+title: Nano Currency MCP Server
+slug: nano-currency-mcp-server
+category: mcp
+description: >-
+  Stdio MCP server that lets Claude read Nano (XNO) accounts and blocks through
+  any Nano node RPC and, with a configured account private key, send XNO or sign
+  an x402 PAYMENT-SIGNATURE header for the Nano exact scheme, with a per-send cap
+  that defaults to 0.01 XNO.
+cardDescription: Read Nano (XNO) accounts and blocks, send capped XNO payments and sign x402 Nano headers.
+seoTitle: Nano Currency MCP Server for Claude - Nano (XNO) Payments and x402
+seoDescription: >-
+  Connect Claude to a Nano node RPC with the Nano Currency MCP Server: read
+  account balances and blocks, send Nano (XNO) from a dedicated account under a
+  per-send cap, and sign x402 payment headers for the Nano exact scheme.
+author: Frank Kilkelly
+authorProfileUrl: "https://github.com/kilkelly"
+submittedBy: dhyabi2
+submittedByUrl: "https://github.com/dhyabi2"
+dateAdded: "2026-12-23"
+submittedAt: "2026-12-23"
+brandName: Nano Currency MCP Server
+brandDomain: github.com/kilkelly/nano-currency-mcp-server
+websiteUrl: "https://github.com/kilkelly/nano-currency-mcp-server"
+repoUrl: "https://github.com/kilkelly/nano-currency-mcp-server"
+documentationUrl: "https://github.com/kilkelly/nano-currency-mcp-server/blob/main/README.md"
+installable: true
+installCommand: "git clone https://github.com/kilkelly/nano-currency-mcp-server.git && cd nano-currency-mcp-server && npm install"
+usageSnippet: "Start with only NANO_RPC_URL set and ask Claude to look up a Nano account with nano_account_info. Add NANO_PRIVATE_KEY for a dedicated low-balance account only when you want sends, keep the default 0.01 XNO cap, and confirm every send yourself."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "nano_currency": {
+        "command": "node",
+        "args": ["/path/to/nano-currency-mcp-server/nano-currency.js"],
+        "env": {
+          "NANO_RPC_URL": "https://node.somenano.com/proxy"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "nano_currency": {
+        "command": "node",
+        "args": ["/path/to/nano-currency-mcp-server/nano-currency.js"],
+        "env": {
+          "NANO_RPC_URL": "<nano-node-rpc-url>",
+          "NANO_WORK_GENERATION_URL": "<optional-work_generate-rpc-url>",
+          "NANO_PRIVATE_KEY": "<dedicated-account-private-key>",
+          "NANO_MAX_SEND_AMOUNT": "0.01"
+        },
+        "autoApprove": []
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: intermediate
+prerequisites:
+  - Node.js with npm, and a local clone of the repository (the server is not published to npm).
+  - A Nano node RPC URL. Read-only tools need nothing else; a public endpoint such as https://node.somenano.com/proxy answers account_info and block_info.
+  - For sends and x402 signing, a node or service that answers work_generate (NANO_WORK_GENERATION_URL, or the same NANO_RPC_URL) and the private key of a dedicated low-balance account. It is an account private key, not a wallet seed.
+safetyNotes:
+  - nano_send, raw_send and x402_payment_signature_exact_scheme_create sign Nano blocks with NANO_PRIVATE_KEY, so the MCP process holds real spending authority over that account. Without the key only the read tools work.
+  - Each send is capped at 0.01 XNO by default (NANO_MAX_SEND_AMOUNT or RAW_MAX_SEND_AMOUNT raise it, and setting both is refused at startup). The cap is per transaction, not per day, so keep the account balance small.
+  - Nano transactions are final once confirmed. Verify the destination address and amount outside the conversation and keep autoApprove empty for the send and sign tools.
+  - The x402 tool returns a signed payment payload; whoever receives it can publish the block and move the amount it names.
+privacyNotes:
+  - Account addresses, block hashes and send requests go to the configured RPC and work-generation endpoints, and the results enter the model context.
+  - Nano accounts and blocks are public on the ledger, so sends link the configured account to every recipient.
+  - NANO_PRIVATE_KEY is a signing secret. Keep it out of prompts, committed MCP config, screenshots and logs.
+sourceUrls:
+  - "https://github.com/kilkelly/nano-currency-mcp-server/blob/main/nano-currency.js"
+  - "https://github.com/kilkelly/nano-currency-mcp-server/blob/main/package.json"
+  - "https://github.com/kilkelly/nano-currency-mcp-server/blob/main/smithery.yaml"
+  - "https://github.com/kilkelly/nano-currency-mcp-server/blob/main/LICENSE"
+  - "https://github.com/x402nano/schemes/blob/main/exact.md"
+  - "https://docs.nano.org/commands/rpc-protocol/"
+tags:
+  - nano
+  - xno
+  - crypto
+  - payments
+  - x402
+keywords:
+  - Nano MCP server
+  - XNO MCP
+  - nano-currency-mcp-server
+  - Nano x402
+  - Nano payments for AI agents
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Nano Currency MCP Server is an MIT-licensed Node.js MCP server for Nano (XNO),
+a feeless cryptocurrency. It talks to any Nano node RPC that you configure and
+exposes six tools over stdio:
+
+- `nano_account_info` and `nano_my_account_info`: balance (in XNO and raw),
+  representative and frontier block of an account.
+- `block_info`: details of one block by hash.
+- `nano_send` and `raw_send`: send from the configured account, in XNO or raw
+  units, up to the per-send cap.
+- `x402_payment_signature_exact_scheme_create`: build the `PAYMENT-SIGNATURE`
+  header that pays an x402 resource under the Nano `exact` scheme.
+
+Without `NANO_PRIVATE_KEY` it is a read-only Nano ledger connector. With a key
+it becomes a spending tool, so treat it like the other wallet MCP servers here.
+
+## Source Review
+
+- https://github.com/kilkelly/nano-currency-mcp-server
+- https://github.com/kilkelly/nano-currency-mcp-server/blob/main/README.md
+- https://github.com/kilkelly/nano-currency-mcp-server/blob/main/nano-currency.js
+- https://github.com/kilkelly/nano-currency-mcp-server/blob/main/package.json
+- https://github.com/kilkelly/nano-currency-mcp-server/blob/main/smithery.yaml
+- https://github.com/kilkelly/nano-currency-mcp-server/blob/main/LICENSE
+
+Reviewed on **2026-12-23** at commit of 2026-02-13 (package version 1.1.0). The
+server reads `NANO_RPC_URL`, `NANO_WORK_GENERATION_URL`, `NANO_PRIVATE_KEY`,
+`NANO_MAX_SEND_AMOUNT` / `RAW_MAX_SEND_AMOUNT` and `X402_NANO_NETWORK`
+(default `nano:mainnet`); the 0.01 XNO default cap is the constant
+`NANO_MAX_SEND_AMOUNT_DEFAULT` in `nano-currency.js`.
+
+## Features
+
+- Six MCP tools: three ledger reads, two capped sends, one x402 signer.
+- Works with any Nano node RPC; work generation can use a separate endpoint.
+- Per-transaction send cap, 0.01 XNO unless raised in env.
+- x402 support through `@x402nano/exact` (CAIP-2 network `nano:mainnet` by default).
+- `smithery.yaml` and a Dockerfile in the repository for hosted or container setups.
+
+## Installation
+
+```sh
+git clone https://github.com/kilkelly/nano-currency-mcp-server.git
+cd nano-currency-mcp-server
+npm install
+```
+
+Point the MCP client at `nano-currency.js` with `node`, set `NANO_RPC_URL`, and
+add the other variables only when you need sends or x402 signing (see the config
+above).
+
+## Example
+
+Run on 2026-12-23 with only `NANO_RPC_URL=https://node.somenano.com/proxy` set,
+a `tools/list` call returned the six tools above, and a call to
+`nano_account_info` for
+`nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3` returned:
+
+```text
+The account information for nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 is
+{"frontier":"023B94B7D27B311666C8636954FE17F1FD2EAA97A8BAC27DE5084FBBD5C6B02C",
+ "open_block":"991CF190094C00F0B68E2E5F75F6BEE95A2E0BD93CEAA4A6734DB9F19B728948",
+ "balance":"0.325586539664609129644855132177 in nano units or 325586539664609129644855132177 in raw units",
+ "block_count":"44", ...}
+```
+
+## Use Cases
+
+- Check the balance and recent frontier of a Nano account before or after a payment.
+- Look up a block hash that a seller or a payment receipt names.
+- Let an agent pay small x402 prices in XNO from a dedicated account with a hard per-send cap.
+- Send a capped tip or refund in XNO after a human confirms the address and amount.
+
+## Safety and Privacy
+
+The send and x402 tools sign with the configured account key. Use a dedicated
+account that holds only what the agent may spend, keep the default cap or lower
+it, and confirm every send. The cap applies per transaction, so many calls can
+still drain the account. The x402 tool output is a signed block: treat it like
+money in transit and only send it to the resource that asked for it.
+
+Everything the server reads is public ledger data, but the addresses you ask
+about and the payments you make are visible to the RPC operator and, on chain,
+to everyone.
+
+## Duplicate Check
+
+No Nano, XNO or `kilkelly/nano-currency-mcp-server` entry was found in
+`content/mcp`, `content/skills` or `content/tools`. The closest entries are the
+Solana MCP Server and IMBA Wallet Agent MCP, which cover other payment rails.
