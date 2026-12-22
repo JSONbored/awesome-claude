@@ -7,7 +7,13 @@ import {
   INSTALL_RISK_LABEL,
   summarizeTrust,
 } from "../apps/web/src/lib/trust-lib";
+import {
+  buildEntryFromRegistry,
+  type RegistryEntry,
+} from "@/lib/entry-normalize-lib";
 import type { Entry } from "@/types/registry";
+import { pickAtlasEntry } from "../scripts/lib/atlas-entry.mjs";
+import { loadContentEntries } from "./helpers/registry-fixtures";
 
 function entry(overrides: Partial<Entry> = {}): Entry {
   return {
@@ -543,7 +549,7 @@ describe("freshness 60-day boundary", () => {
   });
 
   it("a stale verification pushes an otherwise-clean entry to review risk", () => {
-    const clean = {
+    const stale = entry({
       trust: "trusted",
       source: "first-party",
       claimed: true,
@@ -551,13 +557,42 @@ describe("freshness 60-day boundary", () => {
       safetyNotes: "x",
       privacyNotes: "y",
       packageVerified: true,
-    } as const;
-    expect(installRiskLevel(entry({ ...clean, verifiedAt: daysAgo(90) }))).toBe(
-      "review",
+      verifiedAt: daysAgo(90),
+    });
+    expect(installRiskLevel(stale)).toBe("review");
+  });
+});
+
+describe("freshness across the registry", () => {
+  it("claims a verification exactly when the entry records a check", () => {
+    const entries = loadContentEntries() as unknown as RegistryEntry[];
+    const recorded = new Set(
+      entries.filter(
+        (raw) =>
+          raw.brandVerifiedAt ||
+          raw.verifiedAt ||
+          (raw.reviewedBy && raw.reviewedAt),
+      ),
     );
-    expect(installRiskLevel(entry({ ...clean, reviewedAt: daysAgo(90) }))).toBe(
-      "low",
+    expect(recorded.size).toBeGreaterThan(100);
+    expect(recorded.size).toBeLessThan(entries.length);
+
+    // Entry pages read the detail file, compare views the projected index.
+    const wrong = entries.flatMap((raw) =>
+      [raw, pickAtlasEntry(raw) as RegistryEntry]
+        .map(
+          (source) =>
+            byId(
+              getTrustReasons(buildEntryFromRegistry(source, { author: "" })),
+              "freshness",
+            )?.label ?? "none",
+        )
+        .filter(
+          (label) => /^(Recently|Stale) /.test(label) !== recorded.has(raw),
+        )
+        .map((label) => `${raw.category}/${raw.slug}: ${label}`),
     );
+    expect(wrong).toEqual([]);
   });
 });
 

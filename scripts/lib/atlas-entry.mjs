@@ -110,6 +110,7 @@ export function pickAtlasEntry(entry) {
     brandName: entry.brandName,
     brandDomain: entry.brandDomain,
     brandIconUrl: entry.brandIconUrl,
+    brandVerifiedAt: entry.brandVerifiedAt,
     prerequisites: entry.prerequisites,
     safetyNotes: entry.safetyNotes,
     privacyNotes: entry.privacyNotes,
