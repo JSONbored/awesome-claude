@@ -127,9 +127,17 @@ function judgeAddress(text) {
   return random ? "maybe" : null;
 }
 
-// --token, -api-key as Go programs have it, and TOKEN= with a space after it.
-const OPTION =
-  /^(?:--([\w-]{2,})|-((?:[a-z]+-)*(?:api-?key|key|token|password|secret))|([\w.-]{2,})=)$/;
+const isSuspicious = (name) =>
+  [KEY_NAME, MAYBE_KEY_NAME].some((names) => names.test(wordsOf(name)));
+
+/** The setting that a word gives the next one to. */
+function settingOf(word) {
+  // --token, -api-key as Go programs have it, and TOKEN= with a space after it
+  const option = /^--([\w-]{2,})$/.exec(word)?.[1];
+  const short = /^-([a-z-]{3,})$|^([\w.-]{2,})=$/.exec(word);
+  const name = short?.[1] ?? short?.[2] ?? "";
+  return option ?? (isSuspicious(name) ? name : undefined);
+}
 
 /**
  * `judge`, or "hide" for a value that is no finding but that the name of its
@@ -137,9 +145,7 @@ const OPTION =
  */
 function judgeOrHide(name, value) {
   const suspicious =
-    typeof value === "string" &&
-    !isReference(value) &&
-    [KEY_NAME, MAYBE_KEY_NAME].some((names) => names.test(wordsOf(name)));
+    typeof value === "string" && !isReference(value) && isSuspicious(name);
   return judge(name, value) ?? (suspicious ? "hide" : null);
 }
 
@@ -147,9 +153,7 @@ function judgeOrHide(name, value) {
 export function keysInWords(words) {
   return words.flatMap((word, i) => {
     // --token abc, then --token=abc, TOKEN=abc or "Authorization: Bearer abc"
-    const option = OPTION.exec(words[i - 1] ?? "")
-      ?.slice(1)
-      .find(Boolean);
+    const option = settingOf(words[i - 1] ?? "");
     const [, name, rest] =
       /^-{0,2}([\w.-]{2,})(?:=|:(?!\/\/)\s*)(.*)$/s.exec(word) ?? [];
     const named = [

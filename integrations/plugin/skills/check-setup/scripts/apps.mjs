@@ -85,11 +85,11 @@ export const hiddenSpaces = (server) =>
     .map(([where]) => where);
 
 const NAMES = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
-/** Whether the server gets every variable in an argument from its `env`. */
-const takesOwn = ({ env }, [where, value]) => {
+/** Whether mcp-remote puts in every variable of an argument, from its `env`. */
+const takesOwn = ({ env, args }, [where, value]) => {
   const names = [...value.matchAll(NAMES)].map(([, name]) => name);
-  // Programs such as mcp-remote put them in themselves.
   return (
+    listOf(args).some((word) => /^mcp-remote(?:@|$)/.test(word)) &&
     /^argument/.test(where) &&
     names.length > 0 &&
     names.every((name) => Object.hasOwn(env ?? {}, name))

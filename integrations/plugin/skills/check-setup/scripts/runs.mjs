@@ -1,15 +1,35 @@
 // Tells what the command of an MCP server runs.
 
 const setOf = (words) => new Set(words.split(/\s+/));
-// Options without a value. After any other one, the next word can be its value,
-// and that can be a key.
-const SWITCHES = {
-  npm: setOf(`-y --yes --no -q --quiet -s --silent --verbose --offline
-    --prefer-offline --prefer-online --no-install --bun`),
-  pypi: setOf(`-q --quiet -v --verbose --offline --isolated --refresh -n
-    --reinstall -U --upgrade --no-cache --no-config --native-tls --no-progress`),
-  image: setOf(`-i -t -it -ti -d --interactive --tty --detach --rm --init
-    --privileged --read-only -P --publish-all -q --quiet --no-healthcheck`),
+// The options of what starts a package: `alone` without a value, `valued` with
+// one in the next word. After any other option, the next word can be a key, so
+// nothing behind it is taken for a name.
+const OPTIONS = {
+  npm: {
+    alone: setOf(`-y --yes --no -q --quiet -s --silent --verbose --offline
+      --prefer-offline --prefer-online --no-install --ignore-scripts --no-audit
+      --no-fund --bun`),
+    valued: setOf(`--registry --cache --prefix --userconfig -w --workspace
+      --loglevel --node-options`),
+  },
+  pypi: {
+    alone: setOf(`-q --quiet -v --verbose --offline --isolated --refresh -n
+      --no-cache --reinstall -U --upgrade --no-config --native-tls
+      --no-progress --managed-python --no-managed-python --no-build`),
+    valued: setOf(`-p --python --with --with-requirements --with-editable
+      --index --index-url -i --extra-index-url --default-index --find-links -f
+      --cache-dir --directory --project --config-file --env-file --constraints
+      -c --exclude-newer --link-mode --prerelease --resolution`),
+  },
+  image: {
+    alone: setOf(`-i -t -it -ti -d --interactive --tty --detach --rm --init
+      --privileged --read-only -P --publish-all -q --quiet --no-healthcheck`),
+    valued: setOf(`-e --env --env-file -v --volume --mount --name -p --publish
+      --network --net --platform --entrypoint -w --workdir -u --user -l --label
+      --add-host --pull -m --memory --cpus --gpus --cap-drop --cap-add
+      --security-opt -h --hostname --tmpfs --ulimit --device --log-driver
+      --restart --dns --shm-size --pids-limit`),
+  },
 };
 
 export const programName = (command) =>
@@ -78,14 +98,17 @@ export function unwrap(words) {
   return words;
 }
 
-/** The first word that is no option, or the value of one of `options`. */
-function mainArgument(args, switches, options = []) {
+/** The first word that is no option, or the value of one that `names` it. */
+function mainArgument(args, { alone, valued }, names = []) {
   for (let i = 0; i < args.length; i++) {
     const [option, value] = args[i].split(/=(.*)/s);
-    if (options.includes(option)) return value ?? args[i + 1];
+    if (names.includes(option)) return value ?? args[i + 1];
     if (option === "--") return args[i + 1];
     if (!option.startsWith("-")) return args[i];
-    if (value === undefined && !switches.has(option)) i++;
+    if (value || alone.has(option)) continue;
+    // Also after "--key=" with a space behind it.
+    if (value === "" || !valued.has(option)) return "";
+    i++;
   }
   return "";
 }
@@ -125,8 +148,8 @@ export function whatItRuns(words) {
   const docker = launcher(DOCKER, line);
   if (npm || python) {
     const spec = npm
-      ? mainArgument(line.slice(npm), SWITCHES.npm, ["-p", "--package"])
-      : mainArgument(line.slice(python), SWITCHES.pypi, ["--from", "--spec"]);
+      ? mainArgument(line.slice(npm), OPTIONS.npm, ["-p", "--package"])
+      : mainArgument(line.slice(python), OPTIONS.pypi, ["--from", "--spec"]);
     // A Git address, without the login that it can hold.
     const [, address, commit = ""] =
       /^(?:git\+)?\w+:\/\/(?:[^/@]*@)?([\w.-]+(?:\/[\w.-]+)+)(?:[@#]([^@/]+))?/.exec(
@@ -149,9 +172,10 @@ export function whatItRuns(words) {
     return runs(npm ? "npm" : "pypi", name, { fixed });
   }
   if (docker) {
+    // Without a slash, the word can also be a key that somebody put there.
     const [, name, tag, digest] =
-      /^([\w.-]+(?::\d+)?(?:\/[\w.-]+)*)(?::([\w.-]+))?(?:@(sha256:\w+))?$/.exec(
-        mainArgument(line.slice(docker), SWITCHES.image),
+      /^([\w.-]+(?::\d+)?(?:\/[\w.-]+)+)(?::([\w.-]+))?(?:@(sha256:\w+))?$/.exec(
+        mainArgument(line.slice(docker), OPTIONS.image),
       ) ?? [];
     // "main" and "latest" move on.
     const fixed = Boolean(digest) || /\d/.test(tag ?? "");

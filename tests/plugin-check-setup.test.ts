@@ -213,6 +213,15 @@ describe("the setup check", () => {
       ],
       [uuid, run(`npx -y -k ${uuid} acme`)],
       ["hunter2", run("npx -y --password hunter2 acme")],
+      ["hunter2x", run("docker run -i -e ACME_KEY hunter2x mcp/acme")],
+      ["hunter2x", run("npx -y --some-switch acme-mcp hunter2x")],
+      ["hunter2x", run("npx -y -k= hunter2x acme-mcp")],
+      [
+        "c2VjcmV0MTI",
+        run(
+          "acme-mcp --token c2VjcmV0MTI= postgresql://me:hunter22x@db.example.com/x",
+        ),
+      ],
       ["p4ss@word1", run("npx -y --password p4ss@word1 acme")],
       [words, run(`uvx --key ${words} acme`)],
       [words, run(`docker run --token ${words} acme/acme`)],
@@ -392,6 +401,15 @@ describe("the setup check", () => {
     ] as [object, string][])
       expect(findingsOf(CLAUDE, server)).toEqual([finding]);
 
+    // Another program gets the text as it is.
+    expect(
+      findingsOf(
+        CLAUDE,
+        { ...node, args: ["a.js", "--key", "${B}"], env: { B: "c d" } },
+        { CLAUDECODE: "1" },
+      ),
+    ).toEqual(["variable-not-set (B)"]);
+
     for (const server of [
       { ...node, type: "stdio", env: { A: "${NAME}", B: "${NAME:-c}" } },
       { ...node, url: web.url },
@@ -399,7 +417,11 @@ describe("the setup check", () => {
       { ...web, type: "streamable-http" },
       { command: "sh", args: ["-c", "node a.js --key ${env:NAME}"] },
       // mcp-remote puts this one in itself.
-      { ...node, args: ["a.js", "--header", "A:${B}"], env: { B: "c d" } },
+      {
+        command: "npx",
+        args: ["mcp-remote@0.1.2", "https://a", "--header", "A:${B}"],
+        env: { B: "c d" },
+      },
       { command: "sh", args: ["-c", "node a.js\n"], env: { A: "b\nc\n" } },
     ])
       expect(findingsOf(CLAUDE, server)).toEqual([]);
@@ -485,15 +507,16 @@ describe("the setup check", () => {
   it("lays a project's Codex settings over the user's", () => {
     const { result } = check({
       [CODEX]:
-        '[mcp_servers.a]\ncommand = "no-such-program"\n[mcp_servers.b]\ncommand = "node"\nenv = { A = "b" }\n',
+        '[mcp_servers.a]\ncommand = "no-such-program"\n[mcp_servers.b]\ncommand = "node"\nenv = { A = "b" }\n[mcp_servers.d]\ncommand = "npx"\nargs = ["d"]\n',
       "project/.codex/config.toml":
-        '[mcp_servers.a]\nenabled = false\n[mcp_servers.b]\nurl = "https://a.example.com"\n[mcp_servers.c]\nenabled = false\n',
+        '[mcp_servers.a]\nenabled = false\n[mcp_servers.b]\nurl = "https://a.example.com"\n[mcp_servers.c]\nenabled = false\n[mcp_servers.d]\nstartup_timeout_sec = 30\n',
     });
     const report = result();
     expect(found(report)).toEqual([
       'unreadable-file .codex/config.toml b (it has a "command" and a "url")',
       'unreadable-file .codex/config.toml c (there is no "command" and no "url")',
       "program-missing ~/.codex/config.toml a (no-such-program)",
+      "no-fixed-version ~/.codex/config.toml d (d)",
     ]);
     expect(formatReport(report)).toContain(
       "Codex, project: a -> program no-such-program (turned off)",

@@ -43,7 +43,7 @@ export function checkServers(at, context) {
         const whole = asTheAppSeesIt(place, name, server);
         const off = isOff(place, name, whole);
         reportKeys(place, name, keysIn(server), { off });
-        const one = { place, name, server: whole, off, isSet };
+        const one = { place, name, server: whole, own: server, off, isSet };
         const row = checkServer(at, context, one);
         if (row) rows.push({ ...row, place, name, off, settings: whole });
       });
@@ -116,7 +116,7 @@ function setVariables(at, { env, load, windows }) {
   return (name) => names.has(own(name));
 }
 
-function checkServer(at, context, { place, name, server, off, isSet }) {
+function checkServer(at, context, { place, name, server, own, off, isSet }) {
   const { file, app } = place;
   const mistake = apps.mistakeIn(app, name, server);
   // Codex does not start at all when it cannot read one server.
@@ -145,8 +145,14 @@ function checkServer(at, context, { place, name, server, off, isSet }) {
       report("not-encrypted", { detail: host });
     return { kind: "web", target: host || "an address from a variable" };
   }
+  // The program can stand in another file, which is checked on its own.
+  const isOwn = own.command !== undefined || own.args !== undefined;
   return wordsOf(server).length
-    ? checkProgram(at, context, { app, server, report })
+    ? checkProgram(at, context, {
+        app,
+        server,
+        report: isOwn ? report : () => {},
+      })
     : undefined;
 }
 
