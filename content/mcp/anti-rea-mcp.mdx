@@ -1,0 +1,71 @@
+---
+title: "antiRea MCP"
+slug: "anti-rea-mcp"
+category: "mcp"
+description: "Submitted by its author, dankezo (Danny Phan). antiRea MCP (anti-rea-mcp) is a defensive runtime guardrail / metering and advisory-signal MCP server for coordinated bot/agent abuse. An agent can open a signal session, feed events, and read a verdict using list_signals, create_signal, observe, observe_reference, evaluate, and close_signal. It covers per-identity dataset/record budgets, quota/pagination/export guards, herd detection, and seat-squatting signals; the host app makes the final decision. It is explicitly NOT a prompt-injection detector. This MCP channel is for evaluation/demo; production protection belongs in-process (library: @dannyphan190/anti-rea). Official MCP Registry id: io.github.dankezo/anti-rea-mcp. npm: @dannyphan190/anti-rea-mcp. MIT licensed, zero runtime dependencies, Node.js 20+. No account, subscription, or usage credits required for the free open-source package. Adoption is still small (about 6 GitHub stars)."
+cardDescription: "Advisory MCP guardrail signals for coordinated bot/agent abuse: per-identity budgets, quota/export guards, herd and seat-squatting detection."
+author: "dankezo"
+authorProfileUrl: "https://github.com/dankezo"
+submittedBy: "dankezo"
+submittedByUrl: "https://github.com/dankezo"
+dateAdded: "2026-12-20"
+listingStatus: "active"
+repoUrl: "https://github.com/dankezo/antiRea"
+installCommand: "npx -y @dannyphan190/anti-rea-mcp"
+usageSnippet: "list_signals -> create_signal -> observe / observe_reference -> evaluate -> close_signal"
+copySnippet: '{"mcpServers":{"anti-rea":{"command":"npx","args":["-y","@dannyphan190/anti-rea-mcp"]}}}'
+configSnippet: '{"mcpServers":{"anti-rea":{"command":"npx","args":["-y","@dannyphan190/anti-rea-mcp"]}}}'
+safetyNotes:
+  - "Runs locally over stdio via npx -y @dannyphan190/anti-rea-mcp (Node.js 20+); review the source/package before installing."
+  - "Advisory only with no enforcement: it returns signals/verdicts and the host app makes the final decision; do not ban, kick, or block solely on this wrapper's output."
+  - "Evaluation/demo channel; production protection belongs in-process, not behind an agent-facing MCP tool."
+  - "Explicitly NOT a prompt-injection detector."
+privacyNotes:
+  - "Sessions are in-memory only: close_signal drops the session and nothing is persisted."
+  - "Events fed by the MCP client (such as identities and timestamps) are processed in the local stdio session; use synthetic or anonymised identities for evaluation."
+  - "Do not feed credentials or raw personal data into signal sessions."
+  - "npx downloads the @dannyphan190/anti-rea-mcp package from npm when first run."
+tags:
+  - "mcp"
+  - "security"
+  - "guardrails"
+  - "bot-detection"
+  - "rate-limiting"
+  - "anti-scraping"
+  - "dataset-protection"
+  - "agent-abuse"
+keywords:
+  - "antiRea"
+  - "anti-rea-mcp"
+  - "io.github.dankezo/anti-rea-mcp"
+sourceUrls:
+  - "https://github.com/dankezo/antiRea"
+  - "https://github.com/dankezo/anti-rea-mcp"
+retrievalSources:
+  - "https://github.com/dankezo/antiRea"
+  - "https://github.com/dankezo/anti-rea-mcp"
+disclosure: "Author-submitted by dankezo (Danny Phan), the author/maintainer. No paid placement; adoption is still small (about 6 GitHub stars)."
+pricingModel: "free"
+pricingNotes: "Free open-source package (MIT); no account, subscription, or usage credits required."
+---
+
+## Overview
+
+antiRea MCP is an evaluation/demo MCP channel for antiRea, a defensive runtime guardrail for coordinated bot/agent abuse: per-identity dataset/record budgets, quota/pagination/export guards, herd detection, and seat-squatting signals. It is advisory only — the host app makes the final decision — and it is explicitly not a prompt-injection detector. Production protection belongs in-process with the `@dannyphan190/anti-rea` library.
+
+## Tools
+
+- `list_signals` — list available signals.
+- `create_signal` — open a signal session.
+- `observe` / `observe_reference` — feed events into the session.
+- `evaluate` — read the verdict (score, verdict, top reasons).
+- `close_signal` — drop the in-memory session.
+
+Documented first session: `list_signals`, then `create_signal` with a session id, `observe` events such as many distinct identities claiming seats within a short window, `evaluate` to read the verdict, and `close_signal` to drop the session. Enforcement is none.
+
+## Source
+
+- Library: https://github.com/dankezo/antiRea
+- MCP wrapper: https://github.com/dankezo/anti-rea-mcp
+- Official MCP Registry id: `io.github.dankezo/anti-rea-mcp`
+- npm: `@dannyphan190/anti-rea-mcp` (MIT, zero runtime dependencies, Node.js 20+)
