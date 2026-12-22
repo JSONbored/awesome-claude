@@ -22,9 +22,7 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/get-convex/convex-js"
 documentationUrl: "https://docs.convex.dev/quickstart/nextjs"
-downloadUrl: "https://github.com/get-convex/convex-js/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add convex"
 usageSnippet: >-
   Use this skill when a Next.js App Router project needs Convex reactive data,
   typed backend functions, realtime UI updates, data imports, auth integration,
@@ -61,8 +59,8 @@ prerequisites:
   - "Data model plan for Convex tables, indexes, generated API functions, and client query/mutation usage."
   - "Auth integration decision, such as Clerk, Auth0, custom JWT, or unauthenticated prototype."
   - "Realtime UX plan covering loading states, optimistic UI, offline behavior, and conflict handling."
+  - "`convex`, added with `pnpm add convex`."
 safetyNotes:
-  - "The download URL is Convex's external JavaScript SDK source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "`convex dev` logs in, creates or connects a cloud dev deployment, writes deployment URLs, and syncs backend functions; confirm the target account and project first."
   - "Treat `convex import`, migrations, table rewrites, backfills, deletes, and scheduled functions as data-mutating operations that need environment confirmation."
   - "Do not commit Convex deployment secrets, auth provider secrets, API keys for actions, webhook secrets, or copied dashboard values."

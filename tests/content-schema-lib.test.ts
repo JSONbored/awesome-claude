@@ -995,6 +995,38 @@ describe("inferStructuredFields", () => {
     );
   });
 
+  it("installs a skill from its page when the page holds the instructions", () => {
+    const installCommand = (
+      fields: Record<string, unknown>,
+      category = "skills",
+    ) =>
+      inferStructuredFields(
+        { slug: "review", ...fields },
+        "Lead.\n\n```bash\nnpm test\n```",
+        category,
+      ).installCommand;
+    expect(installCommand({ installable: true })).toBe(
+      "npx skills add https://heyclau.de/entry/skills/review",
+    );
+    // It is not installable, or it says where else to get it.
+    expect(installCommand({ installable: false })).toBe("");
+    expect(installCommand({})).toBe("");
+    expect(
+      installCommand({
+        installable: true,
+        downloadUrl: "https://github.com/owner/repo/archive/main.zip",
+      }),
+    ).toBe("");
+    expect(
+      installCommand({
+        installable: true,
+        installCommand: "npx skills add a/b",
+      }),
+    ).toBe("npx skills add a/b");
+    // A one-line code block still names the command of the other kinds.
+    expect(installCommand({ installable: true }, "mcp")).toBe("npm test");
+  });
+
   it("derives no install command from any other download", () => {
     for (const downloadUrl of [
       "https://github.com/owner/repo/archive/refs/heads/main.zip",
@@ -1503,6 +1535,56 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
     expect(
       errors({ installCommand: "npx skills add owner/repo --skill s" }),
     ).not.toContain("installCommand");
+  });
+
+  it("refuses a skill's install command that only installs libraries", () => {
+    const refused = (installCommand: string, category = "skills") =>
+      validateEntry(category, { slug: "s", title: "S", installCommand })
+        .semanticErrors.join("\n")
+        .includes("installCommand must install the skill itself");
+    for (const command of [
+      "pip install pandas openpyxl",
+      "python -m pip install llms-txt==0.0.6",
+      "uv pip install fastmcp==3.4.0",
+      "uv tool install browser-act-cli --python 3.12",
+      "pnpm add drizzle-orm && pnpm add -D drizzle-kit",
+      "npm install --save-dev wrangler@4.97.0 && npx wrangler --version",
+      "npm create vite@latest my-app",
+      "cargo install wasm-pack",
+      "gh --version",
+      "git clone https://github.com/owner/repo.git",
+    ]) {
+      expect(refused(command)).toBe(true);
+    }
+    for (const command of [
+      "npx skills add owner/repo --skill s",
+      "/plugin install s --marketplace owner/repo",
+      "claude plugin marketplace add owner/repo && claude plugin install s@repo",
+      "apm install owner/repo",
+      "npm install -g s-cli && s-cli install claude-code",
+      "pipx install plasma-wiki\nwiki install",
+      "npx @owner/s install claude-code",
+      "git clone https://github.com/owner/s.git ~/.claude/skills/s",
+    ]) {
+      expect(refused(command)).toBe(false);
+    }
+    expect(refused("npm install -g server", "mcp")).toBe(false);
+  });
+
+  it("asks a skill for one way to install it, not two", () => {
+    const missing = (fields: Record<string, unknown>) =>
+      validateEntry("skills", {
+        slug: "s",
+        title: "S",
+        installable: true,
+        ...fields,
+      }).missingRecommended;
+    expect(missing({ installCommand: "npx skills add a/b" })).not.toContain(
+      "downloadUrl",
+    );
+    expect(missing({})).toEqual(
+      expect.arrayContaining(["installCommand", "downloadUrl"]),
+    );
   });
 
   it("rejects http documentationUrl on skills (retrievalSources fallback needs https)", () => {

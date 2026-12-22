@@ -16,8 +16,8 @@ documentationUrl: "https://github.com/medenh/google-ads-workflow-kit-lite#readme
 sourceUrl: "https://github.com/medenh/google-ads-workflow-kit-lite/blob/53365dfff9fab7ad6f1b13e3cf9f97a04a61b87f/skills/google-ads-workflow-kit-lite/SKILL.md"
 downloadUrl: "https://github.com/medenh/google-ads-workflow-kit-lite/archive/refs/heads/main.zip"
 installable: true
-installCommand: "git clone https://github.com/medenh/google-ads-workflow-kit-lite.git"
-usageSnippet: "Use /google-ads-workflow-kit-lite after copying the complete skill folder into your project's .claude/skills/ directory. Supply redacted rows, the offer, currency, report scope and conversion maturity."
+installCommand: "npx skills add medenh/google-ads-workflow-kit-lite"
+usageSnippet: "/google-ads-workflow-kit-lite with redacted rows, the offer, currency, report scope and conversion maturity"
 copySnippet: |-
   Use the Google Ads Workflow Kit Lite skill to review examples/search-terms.csv.
   Use the fictional business context in examples/review-example.md.
@@ -69,11 +69,11 @@ manage bids, perform SEO or connect to a Google Ads account.
 
 ## Install and Invoke
 
-Clone the source using the command above, or download its source ZIP. Review
-SKILL.md and the references before use. Copy the entire
+Run the command above, or clone the source and copy the entire
 `skills/google-ads-workflow-kit-lite/` folder into your own project's
-`.claude/skills/google-ads-workflow-kit-lite/` directory, then invoke
-`/google-ads-workflow-kit-lite` in Claude Code. The documented Codex destination
+`.claude/skills/google-ads-workflow-kit-lite/` directory. Review SKILL.md and
+the references before use, then invoke `/google-ads-workflow-kit-lite` in
+Claude Code. The documented Codex destination
 is `.agents/skills/google-ads-workflow-kit-lite/`, invoked with
 `$google-ads-workflow-kit-lite`.
 

@@ -22,9 +22,7 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/TanStack/query"
 documentationUrl: "https://tanstack.com/query/latest/docs/framework/react/overview"
-downloadUrl: "https://github.com/TanStack/query/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add @tanstack/react-query"
 usageSnippet: >-
   Use this skill when a React app needs reliable server-state fetching,
   background refetching, mutation flows, query invalidation, pagination, or
@@ -60,8 +58,8 @@ prerequisites:
   - "Inventory of API endpoints, auth requirements, response shapes, mutation side effects, and loading/error UX requirements."
   - "Decision on client-only fetching, server rendering, hydration, or router-level prefetching."
   - "Approved handling plan for user-specific, tenant-specific, or regulated response data."
+  - "`@tanstack/react-query`, added with `pnpm add @tanstack/react-query`."
 safetyNotes:
-  - "The download URL is TanStack Query's external source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "TanStack Query defaults can refetch stale data on mount, reconnect, and window focus; tune `staleTime`, refetch behavior, and polling for expensive or rate-limited APIs."
   - "Failed queries retry by default before surfacing errors. Disable or reduce retries for non-idempotent, quota-sensitive, auth-sensitive, or expensive requests."
   - "Mutations can write production data. Require explicit mutation functions, optimistic update rollback logic, and post-success invalidation before trusting assistant-generated changes."

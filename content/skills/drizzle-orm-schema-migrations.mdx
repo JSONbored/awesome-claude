@@ -22,9 +22,7 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/drizzle-team/drizzle-orm"
 documentationUrl: "https://orm.drizzle.team/docs/migrations"
-downloadUrl: "https://github.com/drizzle-team/drizzle-orm/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add drizzle-orm && pnpm add -D drizzle-kit"
 usageSnippet: >-
   Use this skill when a TypeScript project needs Drizzle schema modeling,
   database driver setup, typed query review, generated SQL migrations, schema
@@ -61,8 +59,8 @@ prerequisites:
   - "`DATABASE_URL` or equivalent connection string managed through local, preview, staging, and production secret configuration."
   - "`drizzle.config.ts` ownership and generated migration folder policy."
   - "Rollback, backup, and review path for schema changes that touch production data."
+  - "`drizzle-orm` and `drizzle-kit`, added with `pnpm add drizzle-orm` and `pnpm add -D drizzle-kit`."
 safetyNotes:
-  - "The download URL is Drizzle ORM's external source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "`drizzle-kit push`, `drizzle-kit migrate`, manual SQL, runtime migrators, and external migration tools can mutate live databases; confirm the target environment first."
   - "Review generated SQL before applying it, especially renames, drops, constraint changes, enum changes, index changes, backfills, and large-table operations."
   - "Do not commit database URLs, migration credentials, read replicas, production connection strings, Drizzle Studio credentials, or copied dashboard values."

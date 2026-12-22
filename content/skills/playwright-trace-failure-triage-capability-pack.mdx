@@ -19,9 +19,7 @@ submittedByUrl: "https://github.com/JSONbored"
 dateAdded: "2026-06-05"
 repoUrl: "https://github.com/microsoft/playwright"
 documentationUrl: "https://playwright.dev/docs/trace-viewer-intro"
-downloadUrl: "https://github.com/microsoft/playwright/archive/refs/heads/main.zip"
 installable: true
-installCommand: "npm init playwright@latest"
 usageSnippet: >-
   Use this skill when a Playwright failure includes trace artifacts,
   screenshots, video, retries, test output, or CI artifacts that need
@@ -55,6 +53,7 @@ prerequisites:
   - Playwright test failure, trace artifact, test report, or CI run under review.
   - Access to test source, Playwright config, browser/project name, retry settings, and relevant artifacts.
   - Permission to inspect screenshots, DOM snapshots, console logs, network events, and request/response metadata.
+  - "Playwright in the project. A new setup starts with `npm init playwright@latest`."
 safetyNotes:
   - "Trace artifacts can include screenshots, DOM text, URLs, request metadata, console output, and application state; review them before sharing publicly."
   - "Do not fix a trace-only symptom by adding broad waits, retries, or timeouts unless the trace evidence supports that change."

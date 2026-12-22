@@ -20,18 +20,18 @@ seoDescription: >-
 author: Flutter Team
 authorProfileUrl: "https://github.com/flutter"
 dateAdded: "2026-06-18"
-repoUrl: "https://github.com/flutter/skills"
-documentationUrl: "https://github.com/flutter/skills#readme"
-websiteUrl: "https://www.skills.sh/flutter/skills"
-downloadUrl: "https://github.com/flutter/skills/archive/refs/heads/main.zip"
+repoUrl: "https://github.com/flutter/agent-plugins"
+documentationUrl: "https://docs.flutter.dev/ai/get-started"
+websiteUrl: "https://www.skills.sh/flutter/agent-plugins"
+downloadUrl: "https://github.com/flutter/agent-plugins/archive/refs/heads/main.zip"
 installable: true
-installCommand: "npx skills add flutter/skills --skill '*' --agent universal --yes"
-usageSnippet: >-
-  Install the Flutter skills into the standard `.agents/skills` folder, then
-  use focused workflows for layout errors, tests, previews, architecture,
-  routing, localization, JSON serialization, or HTTP integration.
+installCommand: "npx skills add flutter/agent-plugins --skill 'flutter-*'"
+usageSnippet: "Install the Flutter skills, then use focused workflows for layout errors, tests, previews, architecture, routing, localization, JSON serialization, or HTTP integration."
 copySnippet: |-
-  npx skills add flutter/skills --skill '*' --agent universal --yes
+  npx skills add flutter/agent-plugins --skill 'flutter-*'
+
+  # Or the official plugin, which adds the Dart skills and MCP server
+  claude plugin install dart-and-flutter@anthropic-plugin-directory
 
   # Update installed skills
   npx skills update
@@ -40,13 +40,13 @@ skillLevel: expert
 verificationStatus: validated
 verifiedAt: "2026-06-18"
 retrievalSources:
-  - "https://github.com/flutter/skills"
-  - "https://raw.githubusercontent.com/flutter/skills/main/README.md"
-  - "https://www.skills.sh/flutter/skills"
-  - "https://raw.githubusercontent.com/flutter/skills/main/skills/flutter-fix-layout-issues/SKILL.md"
-  - "https://raw.githubusercontent.com/flutter/skills/main/skills/flutter-add-integration-test/SKILL.md"
-  - "https://raw.githubusercontent.com/flutter/skills/main/skills/flutter-apply-architecture-best-practices/SKILL.md"
-  - "https://raw.githubusercontent.com/flutter/skills/main/LICENSE"
+  - "https://github.com/flutter/agent-plugins"
+  - "https://raw.githubusercontent.com/flutter/agent-plugins/main/README.md"
+  - "https://www.skills.sh/flutter/agent-plugins"
+  - "https://raw.githubusercontent.com/flutter/agent-plugins/main/skills/flutter-fix-layout-issues/SKILL.md"
+  - "https://raw.githubusercontent.com/flutter/agent-plugins/main/skills/flutter-add-integration-test/SKILL.md"
+  - "https://raw.githubusercontent.com/flutter/agent-plugins/main/skills/flutter-apply-architecture-best-practices/SKILL.md"
+  - "https://raw.githubusercontent.com/flutter/agent-plugins/main/LICENSE"
 testedPlatforms:
   - Claude Code
   - Codex
@@ -54,7 +54,7 @@ testedPlatforms:
   - Generic Agent Skills hosts
 prerequisites:
   - "Flutter SDK and Dart tooling installed for the target project."
-  - "An AI coding assistant or skill host compatible with Agent Skills, preferably using the standard `.agents/skills` install target."
+  - "An AI coding assistant or skill host compatible with Agent Skills, preferably such as Claude Code, Codex or Gemini CLI."
   - "Project-specific Flutter targets, devices, emulators, browsers, test commands, and package constraints available before modifying app code."
   - "For MCP-assisted testing or UI exploration, access to the Dart/Flutter MCP server or equivalent app interaction tools."
 safetyNotes:
@@ -97,7 +97,7 @@ robotsFollow: true
 
 # Flutter Agent Skills
 
-`flutter/skills` is the official Flutter team Agent Skills repository. It gives
+`flutter/agent-plugins` is the official Flutter team Agent Skills repository. It gives
 AI coding agents repeatable, Flutter-specific workflows for common app work:
 layout errors, widget previews, widget tests, integration tests, responsive
 layouts, layered architecture, routing, localization, JSON serialization, and
@@ -123,7 +123,7 @@ against the target Flutter project and current Flutter documentation.
 
 This listing is grounded in:
 
-- The `flutter/skills` repository README.
+- The `flutter/agent-plugins` repository README.
 - The public skills.sh listing for Flutter skills.
 - Representative `SKILL.md` files for layout debugging, integration tests, and
   architecture best practices.
@@ -132,10 +132,17 @@ This listing is grounded in:
 
 ## Core Workflow
 
-Install all Flutter skills into the standard universal skill location:
+Install all Flutter skills for the coding agents you use:
 
 ```bash
-npx skills add flutter/skills --skill '*' --agent universal --yes
+npx skills add flutter/agent-plugins --skill 'flutter-*'
+```
+
+Or install the official plugin in Claude Code, which adds the Dart skills and
+the Dart and Flutter MCP server:
+
+```bash
+claude plugin install dart-and-flutter@anthropic-plugin-directory
 ```
 
 Update installed skills:
@@ -144,8 +151,9 @@ Update installed skills:
 npx skills update
 ```
 
-The README recommends using the universal `.agents/skills` target so most
-agents can discover the installed skills.
+Most agents read the shared `.agents/skills` folder. Claude Code reads
+`.claude/skills` instead, so choose it when the command asks which agents to
+install for.
 
 ## Capability Scope
 
@@ -201,8 +209,8 @@ Use these skills with project-specific Flutter discipline:
   Flutter app development workflows.
 - The README says skills complement MCP by teaching agents how to use tools for
   a task.
-- The install command uses `npx skills add flutter/skills --skill '*' --agent
-  universal --yes`.
+- The repository publishes its skills under `skills/flutter-*`, beside the Dart
+  skills, and the Flutter documentation gives the plugin command.
 - The available skills list covers integration tests, widget previews, widget
   tests, architecture, responsive layouts, layout fixes, JSON serialization,
   declarative routing, localization, and HTTP.
@@ -215,7 +223,7 @@ Use these skills with project-specific Flutter discipline:
 ## Duplicate Review
 
 Checked current `content/skills/`, `content/tools/`, `content/mcp/`, open pull
-requests, and repository-wide content for `flutter/skills`, Flutter Agent
+requests, and repository-wide content for `flutter/agent-plugins`, Flutter Agent
 Skills, Flutter skills, Flutter MCP integration tests, Flutter layout skills,
 and representative skill names. No dedicated Flutter Agent Skills entry, exact
 source URL duplicate, target file, or open duplicate PR was found.

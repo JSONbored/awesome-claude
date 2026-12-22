@@ -19,10 +19,10 @@ import {
   isAllowedBrandAssetUrl,
   normalizeBrandDomain,
 } from "./brand-assets.js";
+import { skillPageInstallCommand } from "./presentation-lib.js";
 
 const DEFAULT_DIRECTORY_REPO_URL =
   "https://github.com/JSONbored/awesome-claude";
-const DEFAULT_SITE_URL = "https://heyclau.de";
 
 export const CATEGORY_SCHEMAS = Object.fromEntries(
   Object.entries(categorySpec.categories).map(([category, spec]) => [
@@ -624,7 +624,6 @@ export function statuslineRefreshMilliseconds(snippet) {
 
 const FIRST_CODE_BLOCK_INSTALL_CATEGORIES = new Set([
   "mcp",
-  "skills",
   "hooks",
   "statuslines",
 ]);
@@ -651,6 +650,34 @@ function packagedSkillSlug(category, data) {
   return /^\/downloads\/skills\/([a-z0-9-]+)\.zip$/.exec(downloadUrl)?.[1];
 }
 
+/**
+ * The slug of a skill that installs from its page: one packaged here, or an
+ * installable one whose page holds its instructions, so it names no other
+ * source to install from. The build publishes the files for both:
+ * scripts/lib/agent-skills-index.mjs.
+ */
+function pageInstalledSkillSlug(category, data) {
+  const fromPage =
+    category === "skills" && data.installable === true && !data.downloadUrl;
+  return (
+    packagedSkillSlug(category, data) ?? (fromPage ? data.slug : undefined)
+  );
+}
+
+// A package manager adding a library, or a clone into any folder but an agent's
+// skills folder. Neither puts a skill where an agent loads it.
+const LIBRARY_INSTALL =
+  /^(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv(?:\s+(?:pip|tool))?|poetry|npm|pnpm|yarn|bun|cargo|brew|gem|go|apt|apt-get)\s+(?:install|i|add|get|create|init)\b|^git\s+clone\b(?!.*\/skills\/)|--version$/;
+
+/** True when no step of a skill's install command installs the skill. */
+function installsOnlyLibraries(command) {
+  const steps = String(command ?? "")
+    .split(/\n|&&|;/)
+    .map((step) => step.trim())
+    .filter(Boolean);
+  return steps.length > 0 && steps.every((step) => LIBRARY_INSTALL.test(step));
+}
+
 export function inferStructuredFields(data, body, category) {
   const codeBlocks = extractCodeBlocks(body);
   const firstCodeBlock = codeBlocks[0];
@@ -660,7 +687,7 @@ export function inferStructuredFields(data, body, category) {
   const commandFromTitle =
     String(data.title || "").match(/^(\/[^\s]+)/)?.[1] || "";
 
-  const packagedSkill = packagedSkillSlug(category, data);
+  const pageSkill = pageInstalledSkillSlug(category, data);
 
   const installCommand = data.installCommand
     ? String(data.installCommand)
@@ -668,9 +695,8 @@ export function inferStructuredFields(data, body, category) {
       ? usageCodeBlock.split("\n")[0].trim()
       : category === "commands" && commandFromTitle
         ? commandFromTitle
-        : packagedSkill
-          ? // The page serves the index this command reads: scripts/lib/agent-skills-index.mjs.
-            `npx skills add ${DEFAULT_SITE_URL}/entry/skills/${packagedSkill}`
+        : pageSkill
+          ? skillPageInstallCommand(pageSkill)
           : FIRST_CODE_BLOCK_INSTALL_CATEGORIES.has(category) &&
               firstCodeBlock &&
               firstCodeBlock.code.split("\n").length === 1
@@ -882,9 +908,12 @@ export function validateEntry(category, data, inferred = {}) {
     }
   }
 
-  if (category === "skills" && merged.downloadUrl && !merged.installCommand) {
-    const installIndex = recommendedFields.indexOf("installCommand");
-    if (installIndex >= 0) recommendedFields.splice(installIndex, 1);
+  // Either one is a way to install a skill.
+  if (category === "skills" && (merged.downloadUrl || merged.installCommand)) {
+    for (const field of ["installCommand", "downloadUrl"]) {
+      const index = recommendedFields.indexOf(field);
+      if (index >= 0) recommendedFields.splice(index, 1);
+    }
   }
 
   const enumErrors = [];
@@ -901,6 +930,13 @@ export function validateEntry(category, data, inferred = {}) {
   ) {
     semanticErrors.push(
       "installCommand must be left out for a skill that installs from its page here; the page derives it, and libraries the skill uses belong in prerequisites",
+    );
+  } else if (
+    category === "skills" &&
+    installsOnlyLibraries(data.installCommand)
+  ) {
+    semanticErrors.push(
+      "installCommand must install the skill itself, such as npx skills add owner/repo --skill name; libraries the skill uses belong in prerequisites",
     );
   }
 

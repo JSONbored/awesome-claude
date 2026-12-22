@@ -42,6 +42,15 @@ Upvotes are now owned by D1 (`votes_entries`) and not contributor metadata.
 - Skills local packages must be `.zip` under `/downloads/skills/...`.
 - MCP local packages must be `.mcpb` under `/downloads/mcp/...`.
 
+## How a skill installs
+
+Every installable skill needs one command that puts it where an agent loads it:
+
+- **The skill lives in its own repository.** Set `installCommand` to the command that installs it, such as `npx skills add owner/repo --skill name` or `/plugin install name --marketplace owner/repo`.
+- **The page is the skill.** Set `installable: true` and leave out `installCommand` and `downloadUrl`. The site makes a `SKILL.md` from the instructions on the page, and the page shows the command that installs it.
+
+Libraries the skill uses belong in `prerequisites`. A command that only installs a library, or clones a repository into the current folder, is refused.
+
 ## Skills capability metadata
 
 Skills support two operating modes:

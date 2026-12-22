@@ -11,6 +11,10 @@ import {
   validateEntry,
 } from "@heyclaude/registry/content-schema";
 import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
+import {
+  buildSkillFile,
+  skillPageInstallCommand,
+} from "@heyclaude/registry/presentation";
 
 import { duplicateTopLevelFrontmatterKeys } from "./lib/frontmatter-dupe-keys.mjs";
 import { findPredictableSharedTmpDebugPaths } from "./lib/shared-tmp-debug-paths.mjs";
@@ -25,6 +29,9 @@ const failures = [];
 const warnings = [];
 let filesChecked = 0;
 const bashScriptLanguages = new Set(["bash", "sh", "shell"]);
+// The shortest skill made from a page has about 320 words. Far fewer means the
+// entry describes a skill that lives elsewhere.
+const MIN_PAGE_SKILL_WORDS = 150;
 const oldBrandOrDomainPattern = new RegExp(
   `${["claude", "pro"].join("")}\\.directory|${[
     "Claude",
@@ -232,6 +239,19 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
             `${entry}: the package it offers is missing (content/skills/${skillMd})`,
           );
         }
+      }
+    } else if (
+      category === "skills" &&
+      inferred.installCommand === skillPageInstallCommand(parsed.data.slug)
+    ) {
+      const skillFile = buildSkillFile({
+        ...parsed.data,
+        body: normalizedBody,
+      });
+      if (skillFile.split(/\s+/).length < MIN_PAGE_SKILL_WORDS) {
+        failures.push(
+          `${entry}: an installable skill needs its instructions on the page, or an installCommand that gets them from its source`,
+        );
       }
     }
 

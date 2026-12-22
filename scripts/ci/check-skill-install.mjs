@@ -15,8 +15,11 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const CLI = "skills@1.12.1";
-// One skill that is a single SKILL.md, and one that ships a reference file.
+const liveOrigin = process.argv[2];
+// One skill that is a single SKILL.md, one that ships a reference file and, on
+// the live site, one the build made from the instructions on its page.
 const SAMPLES = {
+  ...(liveOrigin ? { "authjs-nextjs-authentication": ["SKILL.md"] } : {}),
   "audio-transcription-summarization": ["SKILL.md"],
   "heyclaude-content-submission-factory": [
     "SKILL.md",
@@ -65,7 +68,6 @@ async function install(origin, slug, cwd) {
   return folder;
 }
 
-const liveOrigin = process.argv[2];
 // The live check runs without dependencies installed, so it reads no packages.
 const packages = liveOrigin
   ? []

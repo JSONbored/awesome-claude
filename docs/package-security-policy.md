@@ -20,6 +20,7 @@ This project distinguishes between:
 - Entry frontmatter must include `packageVerified: true`, and no `installCommand`: the build derives it.
 - Each packaged skill's page serves an [Agent Skills index](https://github.com/cloudflare/agent-skills-discovery-rfc), so `npx skills add https://heyclau.de/entry/skills/<slug>` installs it. CI runs that command, and so does the daily production check.
 - External/community skill submissions can use `installCommand`, canonical source URLs, retrieval sources, or full copyable source content instead of a downloadable ZIP.
+- A community skill whose page holds its instructions installs from that page too. The build makes the `SKILL.md` from the reviewed text; it is not a package and is never marked verified.
 - Validation enforces:
   - maintainer-only local hosting
   - size limits

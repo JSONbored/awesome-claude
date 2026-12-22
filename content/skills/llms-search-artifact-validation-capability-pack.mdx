@@ -16,9 +16,7 @@ sourceSubmissionNumber: 724
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/724"
 repoUrl: "https://github.com/AnswerDotAI/llms-txt"
 documentationUrl: "https://llmstxt.org/"
-downloadUrl: "https://github.com/AnswerDotAI/llms-txt/archive/refs/tags/0.0.6.zip"
 installable: true
-installCommand: "python -m pip install llms-txt==0.0.6"
 usageSnippet: "Use this skill when reviewing /llms.txt, llms-full context, sitemap, robots, canonical, structured data, or search artifact readiness."
 copySnippet: |-
   # Trigger
@@ -58,6 +56,7 @@ prerequisites:
   - "`sitemap.xml`, `robots.txt`, canonical URL policy, and structured data inventory"
   - "Python 3.10 or newer when using the pinned `llms-txt` parser and context helpers"
   - "Owner decision on which linked pages are essential, optional, stale, or out of scope"
+  - "`llms-txt` 0.0.6, added with `python -m pip install llms-txt==0.0.6`."
 safetyNotes:
   - "Installing `llms-txt` adds Python dependencies in the selected environment; pin the reviewed version and prefer project-scoped tooling."
   - "The `llms_txt2ctx` helper can retrieve linked HTTPS resources while expanding context; review target URLs before running it against private staging content."

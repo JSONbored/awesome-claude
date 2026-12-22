@@ -60,6 +60,36 @@ function runContentValidation(tmpDir: string, category = "hooks") {
 }
 
 describe("content validation", () => {
+  it("refuses an installable skill whose page holds no instructions", () => {
+    const tmpDir = makeTempContentRoot();
+    const skillsDir = path.join(tmpDir, "content", "skills");
+    fs.mkdirSync(skillsDir, { recursive: true });
+    const write = (body: string) =>
+      fs.writeFileSync(
+        path.join(skillsDir, "example-skill.mdx"),
+        `---
+title: Example Skill
+slug: example-skill
+category: skills
+description: Example skill used by validation tests.
+cardDescription: Example skill used by validation tests.
+installable: true
+---
+
+${body}
+`,
+        "utf8",
+      );
+    write("See the project's own page for this skill.");
+    expect(() => runContentValidation(tmpDir, "skills")).toThrow(
+      "an installable skill needs its instructions on the page",
+    );
+    write(`## Core Workflow\n\n${"Check the diff first. ".repeat(50)}`);
+    expect(runContentValidation(tmpDir, "skills")).toContain(
+      "Content validation passed.",
+    );
+  });
+
   it("refuses a skill whose hosted package is missing", () => {
     const tmpDir = makeTempContentRoot();
     const skillsDir = path.join(tmpDir, "content", "skills");

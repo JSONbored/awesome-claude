@@ -6,6 +6,7 @@
  * output is deterministic — no network or DOM access.
  */
 
+import { skillPageInstallCommand } from "@heyclaude/registry/presentation";
 import type { InstallRisk } from "@/lib/trust-lib";
 import { entryLlmsApiPath } from "@/lib/entry-detail-integration-links-lib";
 import type { Entry } from "@/types/registry";
@@ -108,12 +109,19 @@ export function resolveDetailReadinessItems(
   return items;
 }
 
-/** The ZIP of a skill this site packages. The Claude app takes it as an upload. */
-export function packagedSkillZip(
-  entry: Pick<Entry, "category" | "downloadUrl">,
-): string | undefined {
-  return entry.category === "skills" && entry.downloadUrl?.startsWith("/downloads/skills/")
-    ? entry.downloadUrl
+/**
+ * The file the Claude app takes as an upload, for a skill that installs from
+ * its page: the ZIP of a packaged one, else the SKILL.md made from the page.
+ */
+export function skillUploadFile(
+  entry: Pick<Entry, "category" | "slug" | "downloadUrl" | "installCommand">,
+): { href: string; name: string } | undefined {
+  if (entry.category !== "skills") return undefined;
+  if (entry.downloadUrl?.startsWith("/downloads/skills/")) {
+    return { href: entry.downloadUrl, name: "the ZIP" };
+  }
+  return entry.installCommand === skillPageInstallCommand(entry.slug)
+    ? { href: `/entry/skills/${entry.slug}/SKILL.md`, name: "its SKILL.md" }
     : undefined;
 }
 

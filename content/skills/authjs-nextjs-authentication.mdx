@@ -23,9 +23,7 @@ submittedAt: "2026-06-04"
 websiteUrl: "https://authjs.dev/"
 repoUrl: "https://github.com/nextauthjs/next-auth"
 documentationUrl: "https://authjs.dev/getting-started/installation?framework=next-js"
-downloadUrl: "https://github.com/nextauthjs/next-auth/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add next-auth@beta"
 usageSnippet: >-
   Use this skill when a Next.js project needs Auth.js or NextAuth.js provider
   setup, session access, route protection, adapter configuration, deployment
@@ -66,8 +64,8 @@ prerequisites:
   - "Session strategy decision covering database sessions, JWT sessions, stateless requirements, callback customization, token lifetime, and logout behavior."
   - "Adapter and database plan if persistent users, accounts, sessions, verification tokens, or WebAuthn/passkey data are required."
   - "Route protection plan for pages, route handlers, server components, API routes, proxy or middleware, and resource-level authorization close to data access."
+  - "`next-auth`, added with `pnpm add next-auth@beta`."
 safetyNotes:
-  - "The download URL is the external `nextauthjs/next-auth` source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "Auth.js is now part of Better Auth, and the official README recommends Better Auth for many new projects. Confirm why Auth.js remains the intended choice before adding it to a greenfield app."
   - "Do not commit `AUTH_SECRET`, OAuth client secrets, adapter connection strings, email SMTP credentials, WebAuthn secrets, session tokens, cookies, or copied dashboard values."
   - "Authentication changes can alter sign-in, sign-out, callback URLs, cookie names, session lifetime, authorization behavior, provider access, and account-linking semantics."

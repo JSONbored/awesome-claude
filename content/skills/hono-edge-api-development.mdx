@@ -25,9 +25,7 @@ submittedAt: "2026-06-04"
 websiteUrl: "https://hono.dev"
 repoUrl: "https://github.com/honojs/hono"
 documentationUrl: "https://hono.dev/docs/"
-downloadUrl: "https://github.com/honojs/hono/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm create hono@latest"
 usageSnippet: >-
   Use this skill when a TypeScript project needs a Hono API, route refactor,
   Cloudflare Workers deployment, middleware stack, validation layer, RPC client,
@@ -67,8 +65,8 @@ prerequisites:
   - "Validation strategy for params, queries, headers, cookies, request bodies, responses, and shared schemas."
   - "Auth, CORS, CSRF, rate-limit, logging, tracing, error-handling, and secret-management policy for the target runtime."
   - "Platform binding plan for resources such as D1, KV, R2, Durable Objects, Queues, databases, caches, or external APIs when the service runs on an edge platform."
+  - "A Hono project. A new one starts with `pnpm create hono@latest`."
 safetyNotes:
-  - "The download URL is the external `honojs/hono` source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "`pnpm create hono@latest` or similar scaffolding commands create project files and may prompt for runtime/framework choices. Confirm the target directory and runtime before running them in an existing repo."
   - "Hono apps often run at the edge where secrets, environment bindings, request metadata, body limits, streaming support, and Node.js API compatibility vary by platform."
   - "Auth, CORS, cookie, CSRF, JWT, bearer-token, and middleware order mistakes can expose APIs or make browser clients fail in production."

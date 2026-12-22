@@ -16,9 +16,7 @@ sourceSubmissionNumber: 717
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/717"
 repoUrl: "https://github.com/PrefectHQ/fastmcp"
 documentationUrl: "https://gofastmcp.com/servers/server"
-downloadUrl: "https://github.com/PrefectHQ/fastmcp/archive/refs/tags/v3.4.0.zip"
 installable: true
-installCommand: "uv pip install fastmcp==3.4.0"
 usageSnippet: "Use this skill when reviewing a FastMCP-based Python MCP server for tool quality, resource exposure, prompt templates, transport behavior, and release readiness."
 copySnippet: |-
   # Trigger
@@ -57,6 +55,7 @@ prerequisites:
   - Tool, resource, prompt, transport, and deployment target inventory
   - Expected client behavior and sample inputs for critical tools
   - Approval to inspect the server code, configuration, and review fixtures
+  - "`fastmcp` 3.4.0, added with `uv pip install fastmcp==3.4.0`."
 safetyNotes:
   - Installing FastMCP adds Python packages to the selected environment; use an isolated project environment and pin the reviewed version.
   - Reviewing a server can exercise tool, resource, and prompt paths; use controlled fixtures and avoid live side effects unless the release plan explicitly permits them.

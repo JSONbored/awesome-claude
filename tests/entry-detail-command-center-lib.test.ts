@@ -4,12 +4,12 @@ import {
   detailMobileActionIds,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
-  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailMobileActions,
   resolveDetailQuickLinks,
   resolveDetailReadinessItems,
   shouldElevateDetailSafetyGate,
+  skillUploadFile,
 } from "@/lib/entry-detail-command-center-lib";
 
 function entry(overrides: Partial<Entry> = {}): Entry {
@@ -30,16 +30,26 @@ function entry(overrides: Partial<Entry> = {}): Entry {
 }
 
 describe("entry detail command center lib", () => {
-  it("offers the ZIP only for a skill this site packages", () => {
+  it("offers the Claude app a file only for a skill that installs from its page", () => {
     const downloadUrl = "/downloads/skills/fixture.zip";
-    expect(packagedSkillZip(entry({ downloadUrl }))).toBe(downloadUrl);
-    expect(packagedSkillZip(entry())).toBeUndefined();
-    expect(
-      packagedSkillZip(entry({ downloadUrl: "https://example.com/skill.zip" })),
-    ).toBeUndefined();
-    expect(
-      packagedSkillZip(entry({ category: "mcp", downloadUrl })),
-    ).toBeUndefined();
+    const installCommand =
+      "npx skills add https://heyclau.de/entry/skills/fixture";
+    expect(skillUploadFile(entry({ downloadUrl, installCommand }))).toEqual({
+      href: downloadUrl,
+      name: "the ZIP",
+    });
+    expect(skillUploadFile(entry({ installCommand }))).toEqual({
+      href: "/entry/skills/fixture/SKILL.md",
+      name: "its SKILL.md",
+    });
+    for (const fields of [
+      {},
+      { installCommand: "npx skills add owner/repo --skill fixture" },
+      { downloadUrl: "https://example.com/skill.zip" },
+      { category: "mcp" as const, downloadUrl, installCommand },
+    ]) {
+      expect(skillUploadFile(entry(fields))).toBeUndefined();
+    }
   });
 
   it("builds readiness rows from trust metadata", () => {

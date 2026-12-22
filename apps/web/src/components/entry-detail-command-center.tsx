@@ -25,11 +25,11 @@ import {
   ENTRY_COMMAND_CENTER_ID,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
-  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailQuickLinks,
   resolveDetailReadinessItems,
   shouldElevateDetailSafetyGate,
+  skillUploadFile,
 } from "@/lib/entry-detail-command-center";
 import {
   entryDetailCompareCtaState,
@@ -180,7 +180,7 @@ export function EntryDetailCommandCenter({
 }: EntryDetailCommandCenterProps) {
   const readiness = resolveDetailReadinessItems(entry);
   const quickLinks = resolveDetailQuickLinks(entry);
-  const skillZip = tab === "install" ? packagedSkillZip(entry) : undefined;
+  const skillUpload = tab === "install" ? skillUploadFile(entry) : undefined;
   const integrationLinks = resolveDetailIntegrationLinks(entry);
   const communityAnchors = resolveDetailCommunityAnchors(relatedCount, guideCount, true);
   const compareState = entryDetailCompareCtaState(
@@ -396,17 +396,17 @@ export function EntryDetailCommandCenter({
                     }}
                   />
                 </div>
-                {skillZip && (
+                {skillUpload && (
                   <p className="mt-3 text-xs leading-5 text-ink-muted">
                     Adds the skill to Claude Code, Codex, Cursor or another coding agent. In the
                     Claude app,{" "}
                     <a
-                      href={skillZip}
+                      href={skillUpload.href}
                       download
                       onClick={() => void recordIntentEvent("download", entry)}
                       className="font-medium text-ink underline underline-offset-2"
                     >
-                      download the ZIP
+                      download {skillUpload.name}
                     </a>{" "}
                     and{" "}
                     <a

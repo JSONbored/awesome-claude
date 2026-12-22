@@ -25,17 +25,16 @@ documentationUrl: "https://github.com/wanshuiyin/Auto-claude-code-research-in-sl
 websiteUrl: "https://wanshuiyin.github.io/Auto-claude-code-research-in-sleep/ARIS_INTRO.html"
 downloadUrl: "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/archive/refs/heads/main.zip"
 installable: true
-installCommand: "git clone https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep.git"
-usageSnippet: >-
-  Copy the relevant ARIS `skills/<name>/SKILL.md` workflows, or the
-  `skills/skills-codex/` mirror for Codex, into your agent skill path, then
-  invoke research workflows such as `/research-pipeline`, `/idea-discovery`,
-  `/experiment-bridge`, `/auto-review-loop`, `/paper-writing`, or `/rebuttal`.
+installCommand: "claude plugin marketplace add wanshuiyin/Auto-claude-code-research-in-sleep && claude plugin install aris@aris"
+usageSnippet: "Run `/aris:setup` once and restart, then start a workflow such as `/aris:research-pipeline`, `/aris:idea-discovery`, `/aris:experiment-bridge`, `/aris:auto-review-loop`, `/aris:paper-writing` or `/aris:rebuttal`."
 copySnippet: |-
-  git clone https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep.git
+  # Claude Code
+  claude plugin marketplace add wanshuiyin/Auto-claude-code-research-in-sleep
+  claude plugin install aris@aris
 
-  # Copy selected skills into your agent skill directory.
-  # Codex users can review the skills/skills-codex mirror first.
+  # Codex
+  codex plugin marketplace add wanshuiyin/Auto-claude-code-research-in-sleep
+  codex plugin add aris@aris
 skillType: capability-pack
 skillLevel: expert
 verificationStatus: validated
