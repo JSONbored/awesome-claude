@@ -6,6 +6,10 @@
  * the repository. This writes the name of a variable instead,
  * `"API_KEY": "${API_KEY}"`, which Claude Code replaces, and which
  * mcp-harness-variants-lib.js turns into the form of the other apps.
+ *
+ * It leaves an example as it is where a variable could do harm: under a name
+ * that many programs use, such as API_TOKEN, and for a key that is optional,
+ * because Claude Code hands an unset variable on as text.
  */
 
 const isRecord = (value) =>
@@ -15,12 +19,32 @@ const SECRET =
   /(?:^|[_-])(?:api[_-]?key|key|token|secret|password|pass|pwd|jwt|pat)(?:[_-](?:id|value))?$/i;
 const NO_SECRET = /(?:^|[_-])(?:tag|sort|public|publishable)[_-]key$/i;
 const isSecret = (name) => SECRET.test(name) && !NO_SECRET.test(name);
+const COMMON_NAME =
+  /^(?:(?:API|ACCESS|APP|AUTH|CLIENT|DB|DATABASE|PAT|SERVICE|USER)_?)*(?:KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|JWT|PAT|VALUE)$/i;
 
-/** Whether a value is one word or `<an example>`, and not a variable yet. */
-const isOneWord = (value) =>
+/**
+ * Whether a value is an example of a key: one word or `<an example>`, no
+ * variable yet, and nothing that calls itself optional.
+ */
+const isExample = (value) =>
   typeof value === "string" &&
   /^(?:\S+|<[^<>]+>)$/.test(value) &&
-  !value.includes("${");
+  !value.includes("${") &&
+  !/optional/i.test(value);
+
+/** Whether a server's `env` can take this key from a variable of that name. */
+function canName(name, env) {
+  // Another service with Amazon's interface must not get Amazon's keys.
+  const isAmazon =
+    /^AWS_/.test(name) &&
+    Object.keys(env).some((key) => /^AWS_ENDPOINT/.test(key));
+  return (
+    /^[A-Za-z_]\w*$/.test(name) &&
+    isSecret(name) &&
+    !COMMON_NAME.test(name) &&
+    !isAmazon
+  );
+}
 
 // A name that says which service it is for: ALPIC_TOKEN, but not API_KEY.
 const OWN_NAME =
@@ -65,14 +89,14 @@ export function nameSecretVariables(snippet) {
   const changed = Object.entries(config.mcpServers).map(
     ([server, settings]) => [
       nameKeys(settings?.env, (name, value) =>
-        isSecret(name) && /^[A-Za-z_]\w*$/.test(name) && isOneWord(value)
+        canName(name, settings.env) && isExample(value)
           ? `\${${name}}`
           : undefined,
       ),
       nameKeys(settings?.headers, (name, value) => {
         const [, bearer = "", key] = /^(Bearer )?(.*)$/s.exec(String(value));
         return (/^authorization$/i.test(name) || isSecret(name)) &&
-          isOneWord(key)
+          isExample(key)
           ? `${bearer}\${${headerVariable(server, key)}}`
           : undefined;
       }),

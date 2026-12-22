@@ -84,9 +84,10 @@ describe("requiredSecretsFromSteps", () => {
     ).toEqual([
       { server: "remote", name: "api_key", kind: "header" },
       { server: "remote", name: "X-Org", kind: "header" },
-      { server: "local", name: "DATABASE_URI", kind: "env" },
+      { server: "remote", name: "https://mcp.example.com", kind: "setting" },
+      { server: "local", name: "DATABASE_URI", kind: "setting" },
       { server: "local", name: "REGION", kind: "env" },
-      { server: "local", name: "EMPTY", kind: "env" },
+      { server: "local", name: "EMPTY", kind: "setting" },
     ]);
   });
 
@@ -118,6 +119,33 @@ describe("requiredSecretsFromSteps", () => {
     ]);
   });
 
+  it("finds the examples that a server would use as they are", () => {
+    const settings = {
+      command: "npx",
+      args: ["-y", "x", "--dsn", "YOUR_DATABASE_DSN", "/path/to/data"],
+      env: {
+        SPACE: "yourspace.backlog.com",
+        SITE: "https://portainer.example.com",
+        NAME: "{team-name}",
+        FILE: "PATH_TO_FILE",
+        MODE: "read-only",
+        HOST: "https://api.real.dev",
+      },
+    };
+    expect(
+      requiredSecretsFromSteps([
+        { action: "merge-json", key: "mcpServers", value: { a: settings } },
+      ]).map(({ name, kind }) => `${kind} ${name}`),
+    ).toEqual([
+      "setting SPACE",
+      "setting SITE",
+      "setting NAME",
+      "setting FILE",
+      "setting YOUR_DATABASE_DSN",
+      "setting /path/to/data",
+    ]);
+  });
+
   it("reads every form of a Codex config.toml block", () => {
     const content = [
       "[mcp_servers.local]",
@@ -144,8 +172,8 @@ describe("requiredSecretsFromSteps", () => {
       ]),
     ).toEqual([
       { server: "local", name: "FORWARDED", kind: "env" },
-      { server: "local", name: "API_TOKEN", kind: "env" },
-      { server: "local", name: "quoted name", kind: "env" },
+      { server: "local", name: "API_TOKEN", kind: "setting" },
+      { server: "local", name: "quoted name", kind: "setting" },
       { server: "two words", name: "TOKEN", kind: "env" },
       { server: "two words", name: "api_key", kind: "header" },
       { server: "two words", name: "ORG_ID", kind: "env" },
@@ -184,7 +212,7 @@ describe("requiredSecretsFromSteps", () => {
           value: { a: { env: { TOKEN: "x" } } },
         },
       ]),
-    ).toEqual([{ server: "a", name: "TOKEN", kind: "env" }]);
+    ).toEqual([{ server: "a", name: "TOKEN", kind: "setting" }]);
     expect(requiredSecretsFromSteps(undefined)).toEqual([]);
   });
 });

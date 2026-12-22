@@ -135,28 +135,19 @@ export function forInstallPlatform(entry, requested) {
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
-  let configSnippet = "";
-  let translatedCommand = "";
-  if (platform === "codex") {
-    const setup = codexSetup(entry);
-    configSnippet = setup?.configSnippet || "";
-    translatedCommand = setup?.installCommand || "";
-  } else if (platform === "gemini") {
-    configSnippet = jsonSetup(entry, platform)?.configSnippet || "";
-  } else if (
+  const setup =
+    platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
+  const readsOriginal =
     platform === "claude-code" ||
     (entry.category === "mcp" &&
-      ["claude-desktop", "cursor"].includes(platform))
-  ) {
-    configSnippet =
-      (platform === "cursor" && jsonSetup(entry, platform)?.configSnippet) ||
-      entry.configSnippet ||
-      "";
-  }
+      ["claude-desktop", "cursor"].includes(platform));
   return {
     ...entry,
-    installCommand: native ? command : translatedCommand,
+    installCommand: native ? command : setup?.installCommand || "",
     commandSyntax: "",
-    configSnippet,
+    configSnippet:
+      setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",
+    // How the config gets into this client, and what to set first.
+    ...(setup?.note ? { setupNote: setup.note } : {}),
   };
 }

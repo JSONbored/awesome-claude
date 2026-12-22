@@ -19,7 +19,7 @@ import type { RaycastDetail, RaycastEntry } from "./feed";
 const execFileAsync = promisify(execFile);
 const SAFE_SERVER_NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const SAFE_ENV_KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const ENV_EXPANSION_PATTERN = /\$\{([A-Z_][A-Z0-9_]*)(?::-([^}]*))?\}/g;
+const ENV_EXPANSION_PATTERN = /\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g;
 const LITERAL_PLACEHOLDER_PATTERN =
   /<[^>\n]{2,}>|\b(?:YOUR|REPLACE|TODO|INSERT)_[A-Z0-9_]+\b|(?:YOUR|REPLACE|INSERT)[ _-]?(?:KEY|TOKEN|SECRET|ID)/i;
 const ONE_CLICK_STDIO_COMMANDS = new Set(["npx", "uvx"]);
@@ -445,6 +445,13 @@ export function mcpConfigSupportsTarget(
     (config.url !== undefined ||
       config.serverUrl !== undefined ||
       !isOneClickSafeStdioCommand(config.command))
+  ) {
+    return false;
+  }
+  // These two take a config as it stands and replace no ${NAME} in it.
+  if (
+    (target === "codex" || target === "antigravity") &&
+    JSON.stringify(config).includes("${")
   ) {
     return false;
   }

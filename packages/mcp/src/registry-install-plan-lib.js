@@ -63,7 +63,7 @@ function plainObject(value) {
 // A value the user has to replace: empty, a variable expansion, or a
 // placeholder such as YOUR_API_KEY, <token> or username:password@host.
 const PLACEHOLDER =
-  /\$\{|^$|your[_ -]|<[^>]+>|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@/i;
+  /\$\{|^$|\byour|<[^>]+>|\{[a-z-]+\}|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@|\bexample\.(?:com|org|net)\b|\bpath\/to\/|^path_to_/i;
 // A name that holds a credential whatever its sample value is.
 const CREDENTIAL_NAME =
   /(?:key|token|secret|password|passwd|credential|authorization)$/i;
@@ -78,17 +78,17 @@ function secretsFromServers(servers) {
   const secrets = [];
   for (const [server, config] of Object.entries(plainObject(servers) || {})) {
     // A setting that names a variable needs that variable, whatever it is
-    // called itself.
+    // called itself. Any other example stands in the file.
     const add = (kind, name, value) => {
       const variables = [...String(value ?? "").matchAll(VARIABLE)];
       for (const [, variable] of variables)
         secrets.push({ server, name: variable, kind: "env" });
-      if (!variables.length && kind && userSupplied(name, value))
-        secrets.push({ server, name, kind });
+      if (!variables.length && userSupplied(name, value))
+        secrets.push({ server, name: name || String(value), kind });
     };
     const settings = plainObject(config) || {};
     for (const [name, value] of Object.entries(plainObject(settings.env) || {}))
-      add("env", name, value);
+      add("setting", name, value);
     for (const [name, value] of Object.entries(
       plainObject(settings.headers) || {},
     ))
@@ -98,7 +98,7 @@ function secretsFromServers(servers) {
       settings.httpUrl,
       ...(Array.isArray(settings.args) ? settings.args : []),
     ])
-      add("", "", value);
+      if (value) add("setting", "", value);
   }
   return secrets;
 }
@@ -153,7 +153,7 @@ function secretsFromToml(content) {
       );
       const name = key?.[1] ?? key?.[2];
       if (name && userSupplied(name, key[3]))
-        secrets.push({ server, name, kind: "env" });
+        secrets.push({ server, name, kind: "setting" });
       continue;
     }
     const assignment = line.match(/^([a-z_]+)\s*=\s*(.*)$/);
@@ -176,13 +176,14 @@ function secretsFromToml(content) {
   }
   return secrets.filter(
     (secret) =>
-      secret.kind === "env" || !PLAIN_HEADERS.has(secret.name.toLowerCase()),
+      secret.kind !== "header" || !PLAIN_HEADERS.has(secret.name.toLowerCase()),
   );
 }
 
 /**
- * The secrets the steps of a plan expect the user to fill in: variables a
- * config forwards by name, and values that are a placeholder or a credential.
+ * What the steps of a plan expect from the user: variables that a config names
+ * (kind `env`), and settings and headers with an example or a credential (kind
+ * `setting` and `header`), which stand in the file and have to be edited there.
  * A fixed setting such as `NODE_ENV=production` is not listed.
  */
 export function requiredSecretsFromSteps(steps) {
@@ -289,7 +290,7 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
     steps,
     requiredSecrets: requiredSecretsFromSteps(steps),
     secretsNote:
-      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A header needs the user's own value: keep it out of committed files.",
+      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A setting or header holds an example, which the user replaces in the file before the first start. Keep a key out of committed files.",
     restartRequired: activation.restartRequired,
     activation:
       activation.mcpActivation &&

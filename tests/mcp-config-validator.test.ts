@@ -504,6 +504,23 @@ describe("MCP config validator", () => {
     expect(result.warnings.join("\n")).not.toContain("dockerPinned");
   });
 
+  it("takes the name of a variable for a finished setting", () => {
+    const env = { A_KEY: "${A_KEY}", B_TOKEN: "Bearer ${env:B_TOKEN}" };
+    const result = validateMcpConfigText(
+      JSON.stringify({
+        mcpServers: {
+          a: { command: "npx", args: ["a@1.0.0", "--token", "${env:C}"], env },
+        },
+      }),
+    );
+    expect(result.warnings).toEqual([]);
+    expect(result.redactedSecretCount).toBe(0);
+    expect(JSON.parse(result.fixedConfigText).mcpServers.a).toMatchObject({
+      args: ["a@1.0.0", "--token", "${env:C}"],
+      env,
+    });
+  });
+
   it("wraps bare server objects and warns on placeholders", () => {
     const result = validateMcpConfigText(
       JSON.stringify({
@@ -511,7 +528,7 @@ describe("MCP config validator", () => {
           command: "npx",
           args: ["-y", "@modelcontextprotocol/server-linear"],
           env: {
-            LINEAR_API_KEY: "${LINEAR_API_KEY}",
+            LINEAR_API_KEY: "YOUR_LINEAR_API_KEY",
           },
         },
       }),

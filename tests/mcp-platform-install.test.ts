@@ -92,6 +92,26 @@ describe("client-specific setup", () => {
       JSON.parse(forInstallPlatform(input, "gemini").configSnippet).mcpServers
         .demo.env.API_KEY,
     ).toBe("${API_KEY}");
+    expect(forInstallPlatform(input, "claude-code")).toMatchObject({
+      configSnippet: input.configSnippet,
+      setupNote: expect.stringContaining(
+        "under env in ~/.claude/settings.json",
+      ),
+    });
+  });
+  it("tells an agent how the config gets into the client", async () => {
+    const guide = (platform: string) =>
+      getInstallGuidance({ ...demo, platform }, options(demo));
+    expect(await guide("claude-desktop")).toMatchObject({
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("open Connectors"),
+    });
+    expect(await guide("claude-code")).not.toHaveProperty("setupNote");
+    const plan = await planWorkflowToolbox(
+      { goal: "demo", platform: "claude-desktop" },
+      options({ ...demo, platforms: ["claude-desktop"] }),
+    );
+    expect(plan.entries[0].install.setupNote).toContain("open Connectors");
   });
   it("writes each client's own keys for a remote server", () => {
     const headers = { Authorization: "Bearer ${TOKEN}" };
@@ -258,9 +278,11 @@ describe("client-specific setup", () => {
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);
     expect(forInstallPlatform(demo, "claude")).toMatchObject(demo);
+    // The Claude app takes the address of a server, not a config.
     expect(forInstallPlatform(demo, "claude-desktop")).toMatchObject({
       installCommand: "",
-      configSnippet: demo.configSnippet,
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("open Connectors"),
     });
     expect(forInstallPlatform(demo, "unknown")).toMatchObject({
       installCommand: "",

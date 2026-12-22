@@ -424,8 +424,8 @@ const VERBS = {
 
 /**
  * The text printed for one entry. `results` holds one
- * `{ relative, status, message, content }` per step, in order. `needed` has the
- * names of what the user has to supply.
+ * `{ relative, status, message, content }` per step, in order. `needed` is what
+ * the user has to supply, as `requiredSecretsFromSteps` returns it.
  */
 export function renderInstallReport(
   plan,
@@ -451,7 +451,12 @@ export function renderInstallReport(
           .map((line) => `    | ${line}`),
       );
   }
-  if (needed.length) lines.push(`  needs from you: ${needed.join(", ")}`);
+  const namesOf = (test) =>
+    [...new Set(needed.filter(test).map(({ name }) => name))].join(", ");
+  const variables = namesOf(({ kind }) => kind === "env");
+  const examples = namesOf(({ kind }) => kind !== "env");
+  if (variables) lines.push(`  set these variables: ${variables}`);
+  if (examples) lines.push(`  replace the examples in the file: ${examples}`);
   for (const note of plan.notes ?? [])
     lines.push(`  ${note.kind}: ${note.text}`);
   lines.push(`  ${plan.url}`);

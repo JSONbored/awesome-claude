@@ -209,7 +209,7 @@ async function carryOut(
         renderInstallReport(plan, results, {
           write: writable,
           showContent: !options.write,
-          needed: requiredSecretsFromSteps(plan.steps).map(({ name }) => name),
+          needed: requiredSecretsFromSteps(plan.steps),
         }),
       );
   }

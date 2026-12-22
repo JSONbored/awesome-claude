@@ -5,7 +5,11 @@ import { SECRET_VALUE_PATTERN } from "./mcp-config-validator-constants";
 
 const SENSITIVE_ENV_PATTERN =
   /(api[_-]?key|auth|authorization|bearer|client[_-]?secret|credential|env|password|private[_-]?key|secret|token|x-api-key)/i;
-const PLACEHOLDER_PATTERN = /(\$\{[A-Z0-9_]+\}|YOUR_|REPLACE_|INSERT_|<[^>]+>|\bxxx+\b|\bTODO\b)/i;
+// The name of a variable, as an app replaces it: ${NAME}, or ${env:NAME} in Cursor.
+const VARIABLE_PATTERN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*(?::-[^}]*)?\}/i;
+const PLACEHOLDER_PATTERN = /(YOUR_|REPLACE_|INSERT_|<[^>]+>|\bxxx+\b|\bTODO\b)/i;
+const holdsNoKey = (value: string) =>
+  VARIABLE_PATTERN.test(value) || PLACEHOLDER_PATTERN.test(value);
 const SHELL_OPERATOR_PATTERN = /(?:&&|\|\||[;|`<>]|\$\()/;
 const SENSITIVE_SPLIT_ARG_KEYS = new Set([
   "api_key",
@@ -104,7 +108,7 @@ export function redactEnvValue(key: string, value: unknown) {
   if (!SENSITIVE_ENV_PATTERN.test(key) && !SECRET_VALUE_PATTERN.test(normalized)) {
     return normalized;
   }
-  if (!normalized || PLACEHOLDER_PATTERN.test(normalized)) return normalized;
+  if (!normalized || holdsNoKey(normalized)) return normalized;
   const placeholderKey = key || "SECRET";
   return `\${${placeholderKey.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}}`;
 }
@@ -204,7 +208,7 @@ export function redactArgArray(values: unknown[]): SanitizedValue {
       pendingPlaceholder &&
       normalized &&
       !normalized.startsWith("-") &&
-      !PLACEHOLDER_PATTERN.test(normalized)
+      !holdsNoKey(normalized)
     ) {
       const placeholder = pendingPlaceholder;
       redactedCount += 1;
@@ -433,11 +437,7 @@ export function validateServer(name: string, raw: unknown) {
   }
   for (const [key, value] of Object.entries(env)) {
     const normalizedValue = String(value ?? "");
-    if (
-      SENSITIVE_ENV_PATTERN.test(key) &&
-      normalizedValue &&
-      !PLACEHOLDER_PATTERN.test(normalizedValue)
-    ) {
+    if (SENSITIVE_ENV_PATTERN.test(key) && normalizedValue && !holdsNoKey(normalizedValue)) {
       warnings.push(`${key} looks secret-like and was redacted from output.`);
     }
     if (PLACEHOLDER_PATTERN.test(normalizedValue)) {

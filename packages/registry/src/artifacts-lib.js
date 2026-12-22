@@ -205,12 +205,20 @@ function isRaycastOneClickMcpInstallConfig(config) {
   );
 }
 
+// Raycast writes a config into these apps as it stands, and they replace no
+// ${NAME} in it.
+const RAYCAST_TARGETS_WITHOUT_VARIABLES = new Set(["codex", "antigravity"]);
+
 function resolveRaycastMcpInstallConfig(entry) {
-  const mcpInstallConfig = resolveMcpInstallConfig(entry);
-  if (!mcpInstallConfig) return null;
-  return isRaycastOneClickMcpInstallConfig(mcpInstallConfig.config)
-    ? mcpInstallConfig
-    : null;
+  const install = resolveMcpInstallConfig(entry);
+  if (!install || !isRaycastOneClickMcpInstallConfig(install.config))
+    return null;
+  const targets = install.configSnippet.includes("${")
+    ? install.targets.filter(
+        (target) => !RAYCAST_TARGETS_WITHOUT_VARIABLES.has(target),
+      )
+    : install.targets;
+  return targets.length ? { ...install, targets } : null;
 }
 
 export function buildRaycastDetailMarkdown(entry) {

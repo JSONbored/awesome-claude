@@ -81,11 +81,47 @@ describe("buildMcpHarnessVariants", () => {
     });
     expect(Object.keys(variants ?? {})).toEqual([
       "claude-code",
+      "claude-desktop",
       "codex",
       "cursor",
       "gemini",
     ]);
     expect(variants?.["claude-code"]).toEqual({});
+  });
+
+  it("sends Claude app users to the file for a program, and to Connectors for an address", () => {
+    const claudeApp = (servers: Record<string, unknown>) =>
+      buildMcpHarnessVariants({ configSnippet: config(servers) })?.[
+        "claude-desktop"
+      ];
+    const program = claudeApp({
+      docs: {
+        command: "npx",
+        args: ["docs"],
+        env: { DOCS_KEY: "${DOCS_KEY}" },
+      },
+    });
+    expect(JSON.parse(program?.configSnippet ?? "").mcpServers.docs).toEqual({
+      command: "npx",
+      args: ["docs"],
+      env: { DOCS_KEY: "<DOCS_KEY>" },
+    });
+    expect(program?.note).toContain("claude_desktop_config.json");
+    expect(program?.note).toContain("the app does not read variables");
+    expect(claudeApp({ docs: { command: "npx" } })?.note).not.toContain("<");
+
+    const url = "https://e.com/mcp";
+    expect(claudeApp({ docs: { type: "http", url } })).toMatchObject({
+      configSnippet: url,
+      note: expect.stringContaining("Connectors"),
+    });
+    // A connector takes no header, and one address at a time.
+    for (const servers of [
+      { docs: { type: "http", url, headers: { "X-Key": "a" } } },
+      { docs: { type: "http", url: `${url}?key=\${KEY}` } },
+      { docs: { type: "http", url }, more: { type: "http", url } },
+    ])
+      expect(claudeApp(servers)).toBeUndefined();
   });
 
   it("returns undefined when there is no server config", () => {
@@ -163,7 +199,7 @@ describe("buildMcpHarnessVariants", () => {
       }),
     });
     expect(variants?.codex?.installCommand).toBe(
-      "codex mcp add api --url https://api.example.com/mcp\ncodex mcp add open --url https://open.example.com/mcp",
+      "codex mcp add api --url https://api.example.com/mcp --bearer-token-env-var API_TOKEN\ncodex mcp add open --url https://open.example.com/mcp",
     );
     expect(variants?.codex?.configSnippet).toBe(
       [

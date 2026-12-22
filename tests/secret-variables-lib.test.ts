@@ -13,9 +13,8 @@ describe("nameSecretVariables", () => {
     const env = {
       ACME_API_KEY: "YOUR_API_KEY",
       ACME_TOKEN: "<your token>",
-      DB_PASSWORD: "password",
+      ACME_DB_PASSWORD: "password",
       AWS_ACCESS_KEY_ID: "your-id",
-      PAT_VALUE: "your_pat_value",
       ACME_URL: "https://your-instance.example.com",
       MAX_TOKENS: "50000",
       TAG_KEY: "your-tag-key",
@@ -30,11 +29,25 @@ describe("nameSecretVariables", () => {
         ...env,
         ACME_API_KEY: "${ACME_API_KEY}",
         ACME_TOKEN: "${ACME_TOKEN}",
-        DB_PASSWORD: "${DB_PASSWORD}",
+        ACME_DB_PASSWORD: "${ACME_DB_PASSWORD}",
         AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}",
-        PAT_VALUE: "${PAT_VALUE}",
       },
     });
+  });
+
+  it("leaves an example where a variable could do harm", () => {
+    for (const env of [
+      // Other programs use these names too.
+      { API_TOKEN: "YOUR_TOKEN" },
+      { API_KEY: "YOUR_KEY" },
+      { DB_PASSWORD: "your-password" },
+      { PAT_VALUE: "your_pat_value" },
+      // Without a key, Claude Code would hand on the text "${ACME_KEY}".
+      { ACME_KEY: "YOUR_OPTIONAL_KEY" },
+      // Not Amazon, so it must not get the keys for Amazon.
+      { AWS_ACCESS_KEY_ID: "YOUR_ID", AWS_ENDPOINT_URL_S3: "https://a.dev" },
+    ])
+      expect(named({ command: "npx", env }).env).toEqual(env);
   });
 
   it("names the key in a header after its service", () => {
@@ -80,14 +93,17 @@ describe("nameSecretVariables", () => {
     );
     const variants = buildMcpHarnessVariants({ configSnippet: snippet })!;
     expect(variants["claude-code"].note).toBe(
-      "The config takes ACME_KEY and ACME_TOKEN from your environment. Set them first, in your shell or under env in ~/.claude/settings.json.",
+      "The config takes ACME_KEY and ACME_TOKEN from your environment. Set them first, in your shell or under env in ~/.claude/settings.json, and take out the ones that you do not use.",
     );
     expect(variants.codex!.configSnippet).toContain(
       'env_vars = ["ACME_KEY", "ACME_TOKEN"]',
     );
-    expect(variants.codex!.note).toContain("Set them first, in your shell.");
+    expect(variants.codex!.note).toContain("Set them first, in your shell,");
     expect(variants.cursor!.configSnippet).toContain('"${env:ACME_KEY}"');
     expect(variants.gemini!.configSnippet).toContain('"${ACME_KEY}"');
+    // The Claude app replaces nothing, so it shows what to fill in.
+    expect(variants["claude-desktop"]!.configSnippet).toContain('"<ACME_KEY>"');
+    expect(variants["claude-desktop"]!.note).toContain("in the place of each");
     // Nothing to set, nothing to say.
     expect(
       buildMcpHarnessVariants({ configSnippet: config({ command: "npx" }) }),
