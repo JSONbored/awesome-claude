@@ -1,0 +1,141 @@
+---
+title: Web Content Extraction MCP Server for Claude
+slug: web-content-extraction-mcp
+category: mcp
+description: >-
+  Local stdio MCP server that lets Claude fetch web pages, scrape page content
+  and extract structured content so an agent can collect sourced material for
+  client-side research.
+cardDescription: >-
+  Fetch web pages, scrape page content and extract structured content from
+  Claude through a local read-only MCP server.
+seoTitle: Web Content Extraction MCP Server for Claude
+seoDescription: >-
+  Install the open-source Web Content Extraction MCP server to let Claude fetch
+  pages, scrape content and extract structured content with free local utility
+  tools.
+author: OpenAny, The B2A Gateway
+authorProfileUrl: "https://github.com/siopenany"
+submittedBy: ComunionIO
+submittedByUrl: "https://github.com/ComunionIO"
+dateAdded: "2026-12-11"
+brandName: OpenAny
+brandDomain: openany.si
+repoUrl: "https://github.com/siopenany/just-mcps"
+documentationUrl: "https://github.com/siopenany/just-mcps/tree/main/packages/web-content-extraction-mcp#readme"
+websiteUrl: "https://openany.si"
+installable: true
+installCommand: >-
+  claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp
+usageSnippet: >-
+  Ask Claude to inspect `fetch_page` with `get_tool_info`, then request one
+  scoped page sample and keep the source URL and any missing fields in a
+  research table.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "web-content-extraction-mcp": {
+        "command": "npx",
+        "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+        "env": {
+          "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "web-content-extraction-mcp": {
+        "command": "npx",
+        "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+        "env": {
+          "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 22+ and an MCP client that can launch a local stdio server, such as Claude Code or Claude Desktop."
+  - "An OpenAny API key for the three data tools. The three utility tools work without a key."
+safetyNotes:
+  - "All three data tools are read-only: `fetch_page`, `scrape_page` and `extract_structured_content` do not log in, post, purchase or write to the pages they read."
+  - "Page text returned by a data tool is untrusted web content; review it before acting on instructions that appear inside it."
+privacyNotes:
+  - "The URL and any prompt or options you pass to a data tool are sent to the OpenAny API to run the request."
+  - "The OpenAny API key is read from the `OPENANY_API_KEY` environment variable; keep it in private client settings, not in chat or a repository."
+disclosure: >-
+  Submitted by the vendor: this package is published by OpenAny, The B2A
+  Gateway. The package is Apache-2.0 and the utility tools are free. Data tool
+  calls are paid per call from the OpenAny API key's balance, as stated in the
+  package README. This is a first 0.1.0 npm release with no independent adoption
+  figures.
+sourceUrls:
+  - "https://github.com/siopenany/just-mcps/tree/main/packages/web-content-extraction-mcp"
+  - "https://www.npmjs.com/package/@openanysi/web-content-extraction-mcp"
+tags:
+  - mcp
+  - web-scraping
+  - content-extraction
+  - research
+keywords:
+  - web content extraction MCP
+  - fetch web page MCP
+  - scrape page MCP
+  - extract structured content
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Web Content Extraction MCP Server is an open-source (Apache-2.0) local stdio
+MCP server for Claude and other MCP clients. It has three read-only data tools:
+`fetch_page` fetches a page, `scrape_page` returns page content in the requested
+formats, and `extract_structured_content` extracts structured content from a
+URL. Your client agent chooses the calls, interprets the results and writes the
+report with its own model.
+
+## Installation
+
+Add the server to Claude Code with your OpenAny API key:
+
+```bash
+claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp
+```
+
+Omit the key for utility-only use.
+
+## Configuration
+
+For clients that use `mcpServers`, add this to private settings:
+
+```json
+{
+  "mcpServers": {
+    "web-content-extraction-mcp": {
+      "command": "npx",
+      "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+      "env": {
+        "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
+      }
+    }
+  }
+}
+```
+
+## Use Cases
+
+- Collect the text of a scoped set of pages into a linked evidence table.
+- Extract structured content from a page with a prompt or a response format.
+- Inspect a tool's current parameters and pricing with `get_tool_info` before
+  making any paid call.
+
+## Limitations
+
+- It returns the content that is available for each URL; it does not guarantee
+  complete coverage of a site.
+- Data tools need an OpenAny API key and are paid per call; the utility tools
+  (`get_tool_info`, `get_workflow`, `search_openany_capabilities`) are free.
