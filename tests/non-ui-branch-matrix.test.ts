@@ -627,7 +627,7 @@ describe("non-UI branch matrix", () => {
       skillLevel: "expert",
       verificationStatus: "validated",
       verifiedAt: "2026-01-01",
-      testedPlatforms: expect.arrayContaining(["Claude", "Codex"]),
+      testedPlatforms: [],
       installCommand:
         "npx skills add https://heyclau.de/entry/skills/capability",
     });
@@ -704,7 +704,6 @@ describe("non-UI branch matrix", () => {
         "slug must contain only lowercase letters, numbers, and single hyphens",
         "capability-pack skills must include retrievalSources",
         "capability-pack skills must use skillLevel: expert",
-        "skills must define testedPlatforms",
         "brandDomain must be a canonical domain such as asana.com",
         "brandAssetSource must be one of brandfetch, manual, website, github, none",
         "brandIconUrl must be HTTPS and served by Brandfetch, HeyClaude, or a local asset path",

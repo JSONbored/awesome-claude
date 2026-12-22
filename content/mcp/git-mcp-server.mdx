@@ -68,7 +68,7 @@ prerequisites:
   - >-
     Understanding of Git concepts (branches, commits, tags, repository
     structure)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Permission to read or modify the selected repository as needed
   - "Platform: macOS, Windows, or Linux (cross-platform support)"
@@ -137,7 +137,7 @@ claude mcp get git
 
 ### Claude Desktop
 
-1. Open your Claude Desktop configuration file (see configPath below)
+1. Open `claude_desktop_config.json`: in the Claude app under **Settings → Developer → Edit Config**
 2. Add the Git MCP server configuration with uvx command and mcp-server-git package
 3. Restart Claude Desktop
 4. Navigate to a Git repository root directory and ask Claude about recent commit history to verify connection
@@ -149,7 +149,7 @@ claude mcp get git
 - Local Git repository (server works with local repositories only, navigate to repository root directory)
 - File system read permissions for repository directory (check with ls -l or icacls)
 - Understanding of Git concepts (branches, commits, tags, repository structure)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Permission to read or modify the selected repository as needed
 - Platform: macOS, Windows, or Linux (cross-platform support)
 - Ability to create and edit JSON configuration files (.mcp.json or claude_desktop_config.json)

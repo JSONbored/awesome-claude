@@ -185,9 +185,7 @@ function buildSkillSubmissionFields(params: {
       "validated",
     ),
     retrieval_sources: params.frontmatter.retrieval_sources || "",
-    tested_platforms:
-      params.frontmatter.tested_platforms ||
-      "Claude, Codex, Windsurf, Gemini, Cursor, Generic AGENTS",
+    tested_platforms: params.frontmatter.tested_platforms || "",
   }) as Record<string, string>;
 }
 

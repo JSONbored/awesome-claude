@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORY_SCHEMAS,
   CLAIM_STATUS_VALUES,
+  claudeJsonBlocks,
   DEFAULT_DIRECTORY_REPO_URL,
   FORBIDDEN_CONTENT_FIELDS,
   SAFE_CONTENT_SLUG_PATTERN,
@@ -24,9 +25,9 @@ import {
   inferSectionBooleans,
   inferStructuredFields,
   looksLikeRawScript,
+  mcpConfigErrors,
   normalizeBody,
   orderFrontmatter,
-  remoteServersWithoutType,
   stripCodeBlocks,
   statuslineRefreshMilliseconds,
   unsentStatuslineFields,
@@ -800,41 +801,119 @@ describe("hook settings validation", () => {
   });
 });
 
-describe("remote MCP servers without a type", () => {
+describe("MCP configs that Claude Code cannot use", () => {
   const config = (servers: unknown) => JSON.stringify({ mcpServers: servers });
+  const url = "https://example.com/mcp";
+  const noType =
+    'server "a" has a url but no type; add "type": "http" or "sse"';
 
   it.each([
-    [config({ a: { url: "https://example.com/mcp" } }), ["a"]],
+    [config({ a: { url } }), [noType]],
+    [
+      config({ a: { url, transport: "http" } }),
+      [`${noType} instead of "transport"`],
+    ],
+    [
+      config({ a: { url, type: "url" } }),
+      ['server "a" has a url, so its type is "http" or "sse"'],
+    ],
+    [
+      config({ a: { url, type: "stdio" } }),
+      ['server "a" has a url, so its type is "http" or "sse"'],
+    ],
+    [`// .mcp.json\n${config({ a: { url } })}`, [noType]],
+    [
+      JSON.stringify({ a: { url } }),
+      ['server "a" needs "mcpServers" around it'],
+    ],
+    [
+      JSON.stringify({ a: { command: "npx" }, b: { type: "http", url } }),
+      [
+        'server "a" needs "mcpServers" around it',
+        'server "b" needs "mcpServers" around it',
+      ],
+    ],
     [
       config({
-        a: { type: "http", url: "https://example.com/mcp" },
-        b: { url: "https://example.com/sse", headers: {} },
+        a: { url: "https://example.com/sse", headers: {} },
+        b: { type: "http", url },
         c: { command: "npx", args: ["-y", "server"] },
-        d: { command: "proxy", url: "https://example.com/mcp" },
+        d: { command: "proxy", url },
         e: null,
       }),
-      ["b"],
+      [noType],
     ],
-    [config({ a: { type: "sse", url: "https://example.com/sse" } }), []],
+    [config({ a: { type: "sse", url }, b: { type: "ws", url } }), []],
+    [config({ a: { type: "streamable-http", url } }), []],
     [config({ a: { url: 42 } }), []],
-    ['{"servers": {"a": {"url": "https://example.com/mcp"}}}', []],
+    [JSON.stringify({ servers: { a: { url } } }), []],
+    [JSON.stringify({ name: "a", url }), []],
+    [JSON.stringify({ name: "fetch", arguments: { url } }), []],
+    [JSON.stringify({ ok: true, data: { url } }), []],
+    [JSON.stringify({ name: "a", repository: { url, source: "github" } }), []],
+    [JSON.stringify({ statusLine: { type: "command", command: "bash" } }), []],
     ['{"mcpServers": "none"}', []],
-    ["claude mcp add --transport http a https://example.com/mcp", []],
+    ["[]", []],
+    [`claude mcp add --transport http a ${url}`, []],
+    ["{ not JSON }", []],
     [undefined, []],
   ])("reads %j", (snippet, expected) => {
-    expect(remoteServersWithoutType(snippet)).toEqual(expected);
+    expect(mcpConfigErrors(snippet)).toEqual(expected);
   });
 
-  it("reports the server on MCP entries only", () => {
-    const configSnippet = config({ docs: { url: "https://example.com/mcp" } });
-    expect(
-      validateEntry("mcp", { slug: "demo", configSnippet }).semanticErrors,
-    ).toEqual([
-      'configSnippet server "docs" has a url but no type; add "type": "http" or "sse"',
+  it.each([
+    ' {"mcpServers": {"a": {"command": "npx",}}}',
+    '"mcpServers": {"a": {"command": "npx"}}',
+    "{“mcpServers”: {}}",
+  ])("reports %s as invalid JSON", (snippet) => {
+    expect(mcpConfigErrors(snippet)).toEqual([
+      expect.stringMatching(/^is not valid JSON \(.+\)$/),
     ]);
-    expect(
-      validateEntry("skills", { slug: "demo", configSnippet }).semanticErrors,
-    ).not.toContainEqual(expect.stringContaining("has a url but no type"));
+  });
+
+  it("reports both snippets of MCP entries only", () => {
+    const snippets = {
+      slug: "demo",
+      configSnippet: config({ a: { url } }),
+      copySnippet: JSON.stringify({ a: { command: "npx" } }),
+    };
+    expect(validateEntry("mcp", snippets).semanticErrors).toEqual([
+      `configSnippet ${noType}`,
+      'copySnippet server "a" needs "mcpServers" around it',
+    ]);
+    expect(validateEntry("agents", snippets).semanticErrors).toEqual([]);
+  });
+
+  it("finds the JSON blocks of a page that are for Claude", () => {
+    const block = (text: string, language = "json", fence = "```") =>
+      `${fence}${language}\n${text}\n${fence}`;
+    const body = [
+      block("1"),
+      "1. In a list:",
+      '   ```json title=".mcp.json"',
+      "   2",
+      "   ```",
+      block("no", "bash"),
+      block("no", "jsonc"),
+      "## Claude Code and Cursor",
+      block("3", "JSON", "````"),
+      "### Cursor",
+      block("no"),
+      "For Claude Code:",
+      block("4", "json", "~~~"),
+      "## Setup",
+      "Gemini CLI reads this instead:",
+      block("no"),
+      block("5"),
+    ].join("\r\n");
+    expect(claudeJsonBlocks(body).map((text) => text.trim())).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+    ]);
+    expect(claudeJsonBlocks(undefined)).toEqual([]);
   });
 });
 

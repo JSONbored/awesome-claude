@@ -58,7 +58,7 @@ prerequisites:
     Understanding of build capacity limits (concurrent builds: Free=1,
     Personal=1+, Pro=3+)
   - Understanding of Netlify workspace permissions and site access settings
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of web deployment concepts (static sites, serverless
     functions, edge functions, build processes)
@@ -141,13 +141,11 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 
 ### Claude Desktop
 
-1. Get your Personal Access Token from Netlify (Applications > Personal access tokens)
-2. Open Claude Desktop configuration file (see configPath below)
-3. Add the Netlify server configuration with HTTP transport pointing to https://mcp.netlify.com/mcp
-4. Add PAT to environment variables or configuration
-5. Restart Claude Desktop
-6. Authenticate with your Netlify account when prompted
-7. Verify access: Ask Claude to list your sites
+Open **Connectors** in the Claude app and look for Netlify in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.netlify.com/mcp`. Then sign in to Netlify.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+To try it, ask Claude to list your sites.
 
 ## Requirements
 
@@ -158,7 +156,7 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 - Understanding of Netlify API rate limits (500 requests/minute general, 3 deployments/minute, 100 deployments/day)
 - Understanding of build capacity limits (concurrent builds: Free=1, Personal=1+, Pro=3+)
 - Understanding of Netlify workspace permissions and site access settings
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of web deployment concepts (static sites, serverless functions, edge functions, build processes)
 - Optional: Git repository connected for continuous deployment (manual deploys also supported)
 

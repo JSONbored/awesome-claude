@@ -155,19 +155,13 @@ Find your cluster ID in the Cloud Console URL: `cockroachlabs.cloud/cluster/YOUR
 
 ### Claude Desktop
 
-```json
-{
-  "mcpServers": {
-    "cockroachdb": {
-      "type": "http",
-      "url": "https://cockroachlabs.cloud/mcp",
-      "headers": {
-        "mcp-cluster-id": "YOUR_CLUSTER_ID"
-      }
-    }
-  }
-}
-```
+Open **Connectors** in the Claude app, choose **Add custom connector** and enter
+`https://cockroachlabs.cloud/mcp`. Then sign in.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+Without the header `mcp-cluster-id`, Claude can reach every cluster that your user can reach. You can add
+the header under **Other options**, but the app refuses a header name that Anthropic has not approved. If the
+sign-in is refused, an admin of your CockroachDB organization has to allow the app first.
 
 ## Requirements
 
@@ -189,7 +183,7 @@ Verified on **2026-06-18**:
 - Official CockroachDB Cloud MCP documentation at
   `www.cockroachlabs.com/docs/cockroachcloud/connect-to-the-cockroachdb-cloud-mcp-server`
   (SSR HTML, HTTP 200) documents the hosted endpoint `https://cockroachlabs.cloud/mcp`, the
-  `mcp-cluster-id` header requirement, OAuth 2.1 and service account API key authentication,
+  optional `mcp-cluster-id` header, OAuth 2.1 and service account API key authentication,
   all tools, read-only default mode, and opt-in write operations (create_database,
   create_table, insert_rows; no DROP/TRUNCATE).
 - Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the `--transport http`

@@ -52,7 +52,7 @@ prerequisites:
   - agentage account (sign in at https://platform.agentage.io/memory)
   - OAuth 2.1 authentication (PKCE + Dynamic Client Registration, handled in the connect flow)
   - Network access to memory.agentage.io (HTTPS required)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP (HTTP transport) support
+  - The Claude app or Claude Code
 privacyNotes:
   - Notes you read or write are stored server-side in your Agentage Memory and mirrored locally as Markdown you can export anytime; note contents pass through model context.
 safetyNotes:
@@ -102,10 +102,9 @@ Connect Claude to Agentage Memory, the shared memory layer for every AI. One Mar
 
 ### Claude Desktop
 
-1. Open your Claude Desktop configuration file
-2. Add the Agentage Memory server configuration (HTTP transport, URL https://memory.agentage.io/mcp)
-3. Restart Claude Desktop
-4. Authenticate with your agentage account (OAuth flow)
+Open **Connectors** in the Claude app and look for Agentage Memory in the directory. If it is not there, choose
+**Add custom connector** and enter `https://memory.agentage.io/mcp`. Then sign in to Agentage Memory.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Configuration
 

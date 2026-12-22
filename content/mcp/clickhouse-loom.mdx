@@ -44,8 +44,7 @@ configSnippet: |-
     "mcpServers": {
       "loom": {
         "type": "http",
-        "url": "https://loom.example.com/mcp?toolset=coding",
-        "headers": { "Authorization": "Bearer ${LOOM_API_KEY}" }
+        "url": "http://localhost:7777/mcp?toolset=coding"
       }
     }
   }
@@ -190,7 +189,8 @@ repository's `.mcp.json`:
 ```
 
 A personal installation needs no token for either. For a shared deployment, use
-its URL and a token from **Settings → Tokens**.
+its URL and a token from **Settings → Tokens**, in the header
+`"Authorization": "Bearer ${LOOM_API_KEY}"`.
 
 ## Use Cases
 

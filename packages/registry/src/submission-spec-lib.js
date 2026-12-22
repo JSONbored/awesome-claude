@@ -235,7 +235,7 @@ export const OPTIONAL_FIELDS = [
     label: "Tested platforms",
     type: "text",
     required: false,
-    placeholder: categorySpec.defaultTestedPlatforms?.join(", "),
+    placeholder: "Only the apps you ran it in, such as Claude Code.",
   },
   {
     id: "safety_notes",

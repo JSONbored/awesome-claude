@@ -237,7 +237,6 @@ describe("inferStructuredFields", () => {
         "capability-pack skills must include retrievalSources",
         "capability-pack skills must use skillLevel: expert",
         "verifiedAt must be ISO date format YYYY-MM-DD",
-        "skills must define testedPlatforms",
         "brandDomain must be a canonical domain such as asana.com",
         "brandAssetSource must be one of brandfetch, manual, website, github, none",
         "brandIconUrl must be HTTPS and served by Brandfetch, HeyClaude, or a local asset path",

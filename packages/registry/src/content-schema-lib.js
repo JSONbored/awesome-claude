@@ -43,7 +43,6 @@ export const SKILL_TYPE_VALUES = categorySpec.skillTypeValues;
 export const SKILL_LEVEL_VALUES = categorySpec.skillLevelValues;
 export const VERIFICATION_STATUS_VALUES = categorySpec.verificationStatusValues;
 export const CLAIM_STATUS_VALUES = ["unclaimed", "pending", "verified"];
-const DEFAULT_TESTED_PLATFORMS = categorySpec.defaultTestedPlatforms;
 const NOTE_LIST_FIELDS = new Set(["safetyNotes", "privacyNotes"]);
 const MAX_NOTE_ITEMS = 8;
 const MAX_NOTE_LENGTH = 320;
@@ -569,30 +568,87 @@ export function hookSettingsErrors(snippet) {
   return errors;
 }
 
+const MCP_ADDRESS_TYPES = ["http", "streamable-http", "sse", "ws"];
+
 /**
- * Names of `mcpServers` entries that give a `url` without a `type`. Claude Code
- * reads an entry with no `type` as stdio and skips it with an error:
+ * What keeps Claude Code from using a server of a JSON config. In a project or
+ * in its own settings it reads only `mcpServers`, takes an entry with no `type`
+ * for a program, and skips one that has a `url` then:
  * https://code.claude.com/docs/en/mcp
+ * JSON about something else, such as the `servers` of VS Code or the result of
+ * a tool, has no errors.
  */
-export function remoteServersWithoutType(snippet) {
+export function mcpConfigErrors(snippet) {
+  // A line such as "// .mcp.json" on top only names the file.
+  const text = String(snippet ?? "")
+    .replace(/^(?:\s*\/\/[^\n]*\n)+/, "")
+    .trim();
   let config;
   try {
-    config = JSON.parse(String(snippet ?? ""));
-  } catch {
-    return [];
+    config = JSON.parse(text);
+  } catch (error) {
+    return /^(?:\{[\s\S]*\bmcpServers\b|"mcpServers"\s*:)/.test(text)
+      ? [`is not valid JSON (${error.message})`]
+      : [];
   }
-  const servers = config?.mcpServers;
-  if (!servers || typeof servers !== "object") return [];
-  return Object.entries(servers)
-    .filter(
-      ([, server]) =>
-        server &&
-        typeof server === "object" &&
-        typeof server.url === "string" &&
-        !server.type &&
-        !server.command,
-    )
-    .map(([name]) => name);
+  const isRecord = (value) =>
+    Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  const isServer = (value) =>
+    isRecord(value) &&
+    (typeof value.url === "string" || typeof value.command === "string") &&
+    (!value.type || [...MCP_ADDRESS_TYPES, "stdio"].includes(value.type));
+  if (!isRecord(config)) return [];
+  if (config.mcpServers === undefined) {
+    const names = Object.keys(config);
+    return names.every((name) => isServer(config[name]))
+      ? names.map((name) => `server "${name}" needs "mcpServers" around it`)
+      : [];
+  }
+  if (!isRecord(config.mcpServers)) return [];
+  return Object.entries(config.mcpServers).flatMap(([name, server]) => {
+    if (typeof server?.url !== "string" || server.command) return [];
+    if (!server.type)
+      return [
+        `server "${name}" has a url but no type; add "type": "http" or "sse"${server.transport ? ' instead of "transport"' : ""}`,
+      ];
+    return MCP_ADDRESS_TYPES.includes(server.type)
+      ? []
+      : [`server "${name}" has a url, so its type is "http" or "sse"`];
+  });
+}
+
+const OTHER_APPS =
+  /\b(?:antigravity|cline|codex|continue|copilot|cursor|gemini|goose|jetbrains|kiro|lm studio|opencode|raycast|roo|vs ?code|windsurf|zed)\b/i;
+
+/**
+ * The JSON blocks in the text of a page that are for Claude. One under a
+ * heading or after a line that names only another app follows its rules.
+ */
+export function claudeJsonBlocks(body) {
+  const blocks = [];
+  let heading = "";
+  let label = "";
+  let open;
+  for (const line of String(body ?? "").split(/\r?\n/)) {
+    const [, fence, language] = /^\s*(`{3,}|~{3,})\s*(\w*)/.exec(line) ?? [];
+    if (open) {
+      if (fence?.startsWith(open.fence) && line.trim() === fence) {
+        if (open.forClaude) blocks.push(open.lines.join("\n"));
+        open = undefined;
+        label = "";
+      } else open.lines.push(line);
+    } else if (fence) {
+      const place = `${heading} ${label}`;
+      const forClaude =
+        /^json$/i.test(language) &&
+        (/claude/i.test(place) || !OTHER_APPS.test(place));
+      open = { fence, forClaude, lines: [] };
+    } else if (/^#{1,6} /.test(line)) {
+      heading = line;
+      label = "";
+    } else if (line.trim()) label = line;
+  }
+  return blocks;
 }
 
 // Fields older statusline scripts read from stdin that Claude Code never sent.
@@ -794,13 +850,11 @@ export function inferStructuredFields(data, body, category) {
       ? [String(data.documentationUrl).trim()]
       : [];
   const testedPlatforms =
-    category === "skills"
-      ? Array.isArray(data.testedPlatforms)
-        ? data.testedPlatforms
-            .map(String)
-            .map((value) => value.trim())
-            .filter(Boolean)
-        : [...DEFAULT_TESTED_PLATFORMS]
+    category === "skills" && Array.isArray(data.testedPlatforms)
+      ? data.testedPlatforms
+          .map(String)
+          .map((value) => value.trim())
+          .filter(Boolean)
       : [];
 
   return {
@@ -952,11 +1006,9 @@ export function validateEntry(category, data, inferred = {}) {
   }
 
   if (category === "mcp") {
-    for (const name of remoteServersWithoutType(merged.configSnippet)) {
-      semanticErrors.push(
-        `configSnippet server "${name}" has a url but no type; add "type": "http" or "sse"`,
-      );
-    }
+    for (const field of ["configSnippet", "copySnippet"])
+      for (const error of mcpConfigErrors(merged[field]))
+        semanticErrors.push(`${field} ${error}`);
   }
 
   if (category === "statuslines") {
@@ -1016,11 +1068,6 @@ export function validateEntry(category, data, inferred = {}) {
           .map((value) => String(value).trim())
           .filter(Boolean)
       : [];
-    const testedPlatforms = Array.isArray(merged.testedPlatforms)
-      ? merged.testedPlatforms
-          .map((value) => String(value).trim())
-          .filter(Boolean)
-      : [];
 
     if (skillType && !SKILL_TYPE_VALUES.includes(skillType)) {
       enumErrors.push(`Invalid skillType: ${skillType}`);
@@ -1052,10 +1099,6 @@ export function validateEntry(category, data, inferred = {}) {
           "capability-pack skills must use skillLevel: expert",
         );
       }
-    }
-
-    if (!testedPlatforms.length) {
-      semanticErrors.push("skills must define testedPlatforms");
     }
   }
 

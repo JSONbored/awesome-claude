@@ -45,7 +45,7 @@ prerequisites:
   - "Network access to mcp.zapier.com (HTTPS required, HTTP transport)"
   - Understanding of Zapier Zaps/workflows (automation concepts)
   - Zapier Dashboard access (for token management and Zap configuration)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of Zapier API rate limits (1000 req/min, 10000 req/hour,
     100000 req/day)
@@ -114,13 +114,12 @@ Access thousands of app integrations through Zapier's no-code automation platfor
 
 ### Claude Desktop
 
-1. Visit mcp.zapier.com
-2. Sign in to your Zapier account
-3. Generate your personal MCP endpoint
-4. Copy the provided URL and add to Claude Desktop configuration
-5. Authenticate with your Zapier account (personal token)
-6. Grant required permissions (Zap access, task execution)
-7. Verify connection in Claude Desktop
+1. Sign in at [mcp.zapier.com](https://mcp.zapier.com), choose the actions that Claude may use, and copy the
+   address of your server.
+2. Open **Connectors** in the Claude app, choose **Add custom connector** and enter that address.
+
+Treat the address like a password: whoever has it can use the actions.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -129,7 +128,7 @@ Access thousands of app integrations through Zapier's no-code automation platfor
 - Network access to mcp.zapier.com (HTTPS required, HTTP transport)
 - Understanding of Zapier Zaps/workflows (automation concepts)
 - Zapier Dashboard access (for token management and Zap configuration)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of Zapier API rate limits (1000 req/min, 10000 req/hour, 100000 req/day)
 - Understanding of task limits (daily/monthly quotas, plan-specific limits)
 - Understanding of Zap throttling (burst thresholds, delay steps)

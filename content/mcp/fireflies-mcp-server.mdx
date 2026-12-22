@@ -46,7 +46,7 @@ prerequisites:
   - Fireflies API key (obtain from Fireflies settings/API section)
   - OAuth authentication support (for workspace access)
   - "HTTP transport support (remote MCP server at https://api.fireflies.ai/mcp)"
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - Internet connection (remote API access required)
   - >-
     Understanding of rate limits (Free/Pro: 50 requests/day,
@@ -111,10 +111,10 @@ Unlock the power of your meeting data by connecting Claude to Fireflies.ai's mee
 
 ### Claude Desktop
 
-1. Open your Claude Desktop configuration file (see configPath below)
-2. Add the Fireflies server configuration with HTTP transport and your API key
-3. Restart Claude Desktop
-4. Authenticate with your Fireflies account (API key should be in Authorization header)
+Open **Connectors** in the Claude app and look for Fireflies in the directory. If it is not there, choose
+**Add custom connector** and enter `https://api.fireflies.ai/mcp`. Sign in to Fireflies, or pick **API key** as
+the sign-in method and send your key as `Authorization: Bearer`.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -122,7 +122,7 @@ Unlock the power of your meeting data by connecting Claude to Fireflies.ai's mee
 - Fireflies API key (obtain from Fireflies settings/API section)
 - OAuth authentication support (for workspace access)
 - HTTP transport support (remote MCP server at https://api.fireflies.ai/mcp)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Internet connection (remote API access required)
 - Understanding of rate limits (Free/Pro: 50 requests/day, Business/Enterprise: 60 requests/minute)
 - Workspace permissions (viewer or higher role for accessing meetings in Fireflies workspace)

@@ -8,6 +8,7 @@
 export {
   CATEGORY_SCHEMAS,
   CLAIM_STATUS_VALUES,
+  claudeJsonBlocks,
   DEFAULT_DIRECTORY_REPO_URL,
   FORBIDDEN_CONTENT_FIELDS,
   SAFE_CONTENT_SLUG_PATTERN,
@@ -30,9 +31,9 @@ export {
   inferSectionBooleans,
   inferStructuredFields,
   looksLikeRawScript,
+  mcpConfigErrors,
   normalizeBody,
   orderFrontmatter,
-  remoteServersWithoutType,
   stripCodeBlocks,
   statuslineRefreshMilliseconds,
   unsentStatuslineFields,

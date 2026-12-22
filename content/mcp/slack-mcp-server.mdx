@@ -208,7 +208,8 @@ claude mcp list
 
 ### Claude Desktop or Other MCP Clients
 
-Use the client-specific remote HTTP MCP configuration format. A generic shape is:
+Open **Connectors** in the Claude app, find Slack in the directory and add it. Other clients take the
+address in their own config:
 
 ```json
 {
@@ -221,9 +222,8 @@ Use the client-specific remote HTTP MCP configuration format. A generic shape is
 }
 ```
 
-Restart or reconnect the client, complete Slack OAuth, and verify the scopes and
-workspace approval status before asking the assistant to read or write Slack
-content.
+Complete the Slack OAuth flow, and verify the scopes and workspace approval status
+before asking the assistant to read or write Slack content.
 
 ## Requirements
 

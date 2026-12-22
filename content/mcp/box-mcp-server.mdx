@@ -50,7 +50,7 @@ prerequisites:
     (for testing/development)
   - HTTP transport support in MCP client (required for Box MCP server)
   - "Internet connection for accessing Box API (https://api.box.com endpoints)"
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Rate limit awareness: 1,000 API calls per minute per user (16.67
     calls/second), 12 searches per second enterprise-wide, 4 uploads per second
@@ -116,10 +116,9 @@ Connect Claude to Box for enterprise content management and document automation.
 
 ### Claude Desktop
 
-1. Open your Claude Desktop configuration file
-2. Add the Box MCP server configuration
-3. Restart Claude Desktop
-4. Authenticate with your Box account
+Open **Connectors** in the Claude app and look for Box in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.box.com/`. Then sign in to Box.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -128,7 +127,7 @@ Connect Claude to Box for enterprise content management and document automation.
 - OAuth 2.0 authentication configured (for production apps) or Developer Token (for testing/development)
 - HTTP transport support in MCP client (required for Box MCP server)
 - Internet connection for accessing Box API (https://api.box.com endpoints)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Rate limit awareness: 1,000 API calls per minute per user (16.67 calls/second), 12 searches per second enterprise-wide, 4 uploads per second per user
 - Understanding of Box folder/file structure, permissions, and metadata
 - Appropriate Box folder permissions for target operations (read, write, delete as needed)
