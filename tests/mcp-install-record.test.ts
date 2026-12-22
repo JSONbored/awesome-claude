@@ -701,11 +701,16 @@ describe("runInstall, runList and runUpdate", () => {
       await installBoth();
       fs.writeFileSync(file(CONFIG), 'model = "a"\n');
       expect(await update(["--write"])).toBe(0);
-      expect(output()).toContain(`already up to date: ${CONFIG}`);
       publish("Rule 1.", server("2"));
       expect(await update(["--write"])).toBe(0);
       expect(output()).toContain(`removed by hand: ${CONFIG}`);
       expect(read(CONFIG)).toBe('model = "a"\n');
+      // The first version is back, and it is still an old one.
+      const back = `model = "a"\n\n${server("1", 'cwd = "/a"\n')}`;
+      fs.writeFileSync(file(CONFIG), back);
+      expect(await update(["--write"])).toBe(0);
+      expect(read(CONFIG)).toBe(`model = "a"\n\n${server("2")}`);
+      fs.writeFileSync(file(CONFIG), 'model = "a"\n');
       expect(await install(["mcp/docs", "--client", "codex", "--write"])).toBe(
         0,
       );
@@ -770,6 +775,11 @@ describe("runInstall, runList and runUpdate", () => {
     expect(await update(["mcp/docs", "--write"])).toBe(0);
     expect(output()).toContain("removed by hand: .mcp.json");
     expect(read(".mcp.json")).toBe('{ "mcpServers": {} }');
+    // So does a file that somebody deleted.
+    fs.rmSync(file(".claude/hooks/fmt.sh"));
+    plans["hooks/fmt"] = hookPlan("#!/usr/bin/env bash\necho new\n");
+    expect(await update(["hooks/fmt", "--write"])).toBe(0);
+    expect(fs.existsSync(file(".claude/hooks/fmt.sh"))).toBe(false);
   });
 
   it("refuses the plan of another entry", async () => {

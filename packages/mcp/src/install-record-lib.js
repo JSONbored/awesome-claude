@@ -175,12 +175,16 @@ function fileOfStep(step, result) {
  * outcome per plan step, in order. The first install date is kept.
  */
 export function recordInstall(record, plan, results, now) {
-  const files = plan.steps
-    .map((step, index) => fileOfStep(step, results[index]))
-    .filter(Boolean);
   const previous = record.installs.find(
     (item) => item.entry === plan.entry && item.client === plan.client,
   );
+  const files = plan.steps
+    .map((step, index) =>
+      results[index]?.status === "removed"
+        ? recordedFile(previous, results[index].relative, step.action)
+        : fileOfStep(step, results[index]),
+    )
+    .filter(Boolean);
   const next = {
     entry: plan.entry,
     client: plan.client,
@@ -283,10 +287,12 @@ export function nothingNew(install, step, relative) {
   return file.sha256 === stepHash(step);
 }
 
-/** Whether somebody took out every server that an install merged into a file. */
+/** Whether somebody deleted a file, or took out every server merged into it. */
 export function removedSince(install, step, relative, existing) {
-  const file = recordedFile(install, relative, "merge-json");
-  if (step?.action !== "merge-json" || !file) return false;
+  const file = recordedFile(install, relative, step?.action);
+  if (!file) return false;
+  if (existing === null) return true;
+  if (step.action !== "merge-json") return false;
   try {
     const current = JSON.parse(existing)?.[file.key];
     return !Object.keys(file.values).some((name) =>

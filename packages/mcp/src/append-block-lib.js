@@ -10,11 +10,10 @@
 const QUOTED = String.raw`"(?:\\.|[^"\\\n])*"|'[^'\n]*'`;
 const HEADER = new RegExp(`^\\s*\\[((?:${QUOTED}|[^[\\]"'])+)\\]\\s*(?:#.*)?$`);
 const KEY = new RegExp(`^((?:${QUOTED}|[\\w.\\- \\t])+?)=`);
-// A text of several lines can hold anything, also what looks like a table.
-const LONG_TEXT = new RegExp(
-  `("""[^]*?"""|'''[^]*?''')|${QUOTED}|#[^\\n]*`,
-  "g",
-);
+// A text of several lines can hold anything, also what looks like a table. The
+// end of each part is optional, so that one without an end takes no longer.
+const LONG_TEXT =
+  /("""(?:\\[^]|[^\\])*?(?:"""|$)|'''[^]*?(?:'''|$))|"(?:\\.|[^"\\\n])*"?|'[^'\n]*'?|#[^\n]*/g;
 
 /** The names in a dotted one: `a."b.c"` is a and b.c. */
 function namesIn(dotted) {

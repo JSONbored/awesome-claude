@@ -263,6 +263,9 @@ describe("applyStep", () => {
       ['mcp_servers."my.docs".command = "npx"\n'],
       ["mcp_servers = {}\n", "mcp_servers"],
       ['a = """\n[Style]\n"""\nmcp_servers."my.docs".command = "npx"\n'],
+      [
+        'a = """\n\\""" b\n[Style]\n"""\nmcp_servers."my.docs".command = "npx"\n',
+      ],
       // What an earlier version of this command left behind.
       [`[mcp_servers."my.docs"]\nurl = "a"\n\n${step.content}`],
     ])
@@ -282,6 +285,8 @@ describe("applyStep", () => {
       // Codex writes this when somebody allows a tool for good.
       '[mcp_servers."my.docs".tools.search]\napproval_mode = "approve"\n',
       "\n".repeat(20_000),
+      `# ${'\\"'.repeat(200_000)}\na = 'b\n`,
+      `a = ${'\\"'.repeat(200_000)}\n`,
     ])
       expect(applyStep(step, existing).status, existing).toBe("update");
   });

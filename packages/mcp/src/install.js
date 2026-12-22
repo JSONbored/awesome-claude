@@ -147,10 +147,10 @@ async function carryOut(
     }
     const existing = await readIfPresent(resolved.target);
     const { relative } = resolved;
-    if (update && existing !== null && !options.force) {
-      const status = nothingNew(install, step, relative)
-        ? "unchanged"
-        : removedSince(install, step, relative, existing) && "removed";
+    if (update && !options.force) {
+      const status = removedSince(install, step, relative, existing)
+        ? "removed"
+        : nothingNew(install, step, relative) && "unchanged";
       if (status) {
         results.push({ status, ...resolved });
         continue;
