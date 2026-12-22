@@ -7,6 +7,8 @@ import {
   FORBIDDEN_CONTENT_FIELDS,
   inferSectionBooleans,
   inferStructuredFields,
+  jsonBlocks,
+  mcpConfigErrors,
   normalizeBody,
   validateEntry,
 } from "@heyclaude/registry/content-schema";
@@ -167,6 +169,12 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
 
     if (validation.semanticErrors?.length) {
       failures.push(`${entry}: ${validation.semanticErrors.join("; ")}`);
+    }
+
+    if (category === "mcp") {
+      for (const error of jsonBlocks(normalizedBody).flatMap(mcpConfigErrors)) {
+        failures.push(`${entry}: a JSON block of the page: ${error}`);
+      }
     }
 
     if (scriptBody.trim() && bashScriptLanguages.has(scriptLanguage)) {

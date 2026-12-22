@@ -135,15 +135,28 @@ claude mcp add --transport http inngest-dev http://127.0.0.1:8288/mcp
 
 ### Step 2 (alternative): Claude Desktop
 
+The Claude app opens web addresses from Anthropic's servers, which cannot reach your computer. The
+bridge [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) passes the calls on. Add it to
+`claude_desktop_config.json`, under **Settings → Developer → Edit Config**:
+
 ```json
 {
   "mcpServers": {
     "inngest-dev": {
-      "type": "http",
-      "url": "http://127.0.0.1:8288/mcp"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:8288/mcp"]
     }
   }
 }
+```
+
+### Inngest Cloud
+
+Inngest also has a server for the apps that you have deployed. It asks you to sign in, and some of its
+tools change data in production:
+
+```bash
+claude mcp add --transport http inngest-cloud https://api.inngest.com/mcp
 ```
 
 ## Requirements
@@ -156,7 +169,7 @@ claude mcp add --transport http inngest-dev http://127.0.0.1:8288/mcp
 
 - Entirely local — no API keys, no network traffic to Inngest's servers.
 - `send_event` and `invoke_function` run against your local dev server only.
-- For production Inngest workflows, use the Inngest Cloud dashboard separately.
+- The server for Inngest Cloud reaches production. Look at a tool call before you approve it.
 
 ## Source Verification Notes
 

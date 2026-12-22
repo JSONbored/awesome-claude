@@ -569,31 +569,54 @@ export function hookSettingsErrors(snippet) {
   return errors;
 }
 
+const MCP_SERVER_TYPES = ["http", "streamable-http", "sse", "ws", "stdio"];
+
 /**
- * Names of `mcpServers` entries that give a `url` without a `type`. Claude Code
- * reads an entry with no `type` as stdio and skips it with an error:
- * https://code.claude.com/docs/en/mcp
+ * What keeps Claude Code from using a server of a JSON config. It reads only
+ * `mcpServers`, takes an entry with no `type` for a program, and skips one that
+ * has a `url` then: https://code.claude.com/docs/en/mcp
+ * JSON about something else, such as the `servers` of VS Code, has no errors.
  */
-export function remoteServersWithoutType(snippet) {
+export function mcpConfigErrors(snippet) {
+  const text = String(snippet ?? "").trim();
   let config;
   try {
-    config = JSON.parse(String(snippet ?? ""));
-  } catch {
-    return [];
+    config = JSON.parse(text);
+  } catch (error) {
+    return /^\{[\s\S]*"mcpServers"/.test(text)
+      ? [`is not valid JSON (${error.message})`]
+      : [];
   }
-  const servers = config?.mcpServers;
-  if (!servers || typeof servers !== "object") return [];
-  return Object.entries(servers)
-    .filter(
-      ([, server]) =>
-        server &&
-        typeof server === "object" &&
-        typeof server.url === "string" &&
-        !server.type &&
-        !server.command,
-    )
-    .map(([name]) => name);
+  const isRecord = (value) =>
+    Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  const isServer = (value) =>
+    isRecord(value) &&
+    (typeof value.url === "string" || typeof value.command === "string");
+  if (!isRecord(config)) return [];
+  if (config.mcpServers === undefined)
+    return Object.keys(config)
+      .filter((name) => isServer(config[name]))
+      .map((name) => `server "${name}" needs "mcpServers" around it`);
+  if (!isRecord(config.mcpServers)) return [];
+  return Object.entries(config.mcpServers).flatMap(([name, server]) => {
+    if (!isServer(server) || server.command) return [];
+    if (!server.type)
+      return [
+        `server "${name}" has a url but no type; add "type": "http" or "sse"${server.transport ? ' instead of "transport"' : ""}`,
+      ];
+    return MCP_SERVER_TYPES.includes(server.type)
+      ? []
+      : [`server "${name}" has an unknown type; use "http" or "sse"`];
+  });
 }
+
+/** The JSON blocks in the text of a page. */
+export const jsonBlocks = (body) =>
+  [
+    ...String(body ?? "").matchAll(
+      /^( *)```jsonc?\b[^\n]*\n([\s\S]*?)\n\1```/gm,
+    ),
+  ].map((block) => block[2]);
 
 // Fields older statusline scripts read from stdin that Claude Code never sent.
 // The documented payload is at https://code.claude.com/docs/en/statusline
@@ -952,11 +975,9 @@ export function validateEntry(category, data, inferred = {}) {
   }
 
   if (category === "mcp") {
-    for (const name of remoteServersWithoutType(merged.configSnippet)) {
-      semanticErrors.push(
-        `configSnippet server "${name}" has a url but no type; add "type": "http" or "sse"`,
-      );
-    }
+    for (const field of ["configSnippet", "copySnippet"])
+      for (const error of mcpConfigErrors(merged[field]))
+        semanticErrors.push(`${field} ${error}`);
   }
 
   if (category === "statuslines") {

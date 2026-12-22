@@ -23,10 +23,11 @@ import {
   inferRepoUrl,
   inferSectionBooleans,
   inferStructuredFields,
+  jsonBlocks,
   looksLikeRawScript,
+  mcpConfigErrors,
   normalizeBody,
   orderFrontmatter,
-  remoteServersWithoutType,
   stripCodeBlocks,
   statuslineRefreshMilliseconds,
   unsentStatuslineFields,
@@ -800,41 +801,94 @@ describe("hook settings validation", () => {
   });
 });
 
-describe("remote MCP servers without a type", () => {
+describe("MCP configs that Claude Code cannot use", () => {
   const config = (servers: unknown) => JSON.stringify({ mcpServers: servers });
+  const url = "https://example.com/mcp";
+  const noType =
+    'server "a" has a url but no type; add "type": "http" or "sse"';
 
   it.each([
-    [config({ a: { url: "https://example.com/mcp" } }), ["a"]],
+    [config({ a: { url } }), [noType]],
+    [
+      config({ a: { url, transport: "http" } }),
+      [`${noType} instead of "transport"`],
+    ],
+    [
+      config({ a: { url, type: "url" } }),
+      ['server "a" has an unknown type; use "http" or "sse"'],
+    ],
+    [
+      JSON.stringify({ a: { url } }),
+      ['server "a" needs "mcpServers" around it'],
+    ],
+    [
+      JSON.stringify({ a: { command: "npx" }, b: { type: "http", url } }),
+      [
+        'server "a" needs "mcpServers" around it',
+        'server "b" needs "mcpServers" around it',
+      ],
+    ],
     [
       config({
-        a: { type: "http", url: "https://example.com/mcp" },
-        b: { url: "https://example.com/sse", headers: {} },
+        a: { url: "https://example.com/sse", headers: {} },
+        b: { type: "http", url },
         c: { command: "npx", args: ["-y", "server"] },
-        d: { command: "proxy", url: "https://example.com/mcp" },
+        d: { command: "proxy", url },
         e: null,
       }),
-      ["b"],
+      [noType],
     ],
-    [config({ a: { type: "sse", url: "https://example.com/sse" } }), []],
+    [config({ a: { type: "sse", url }, b: { type: "ws", url } }), []],
+    [config({ a: { type: "streamable-http", url } }), []],
     [config({ a: { url: 42 } }), []],
-    ['{"servers": {"a": {"url": "https://example.com/mcp"}}}', []],
+    [JSON.stringify({ servers: { a: { url } } }), []],
+    [JSON.stringify({ name: "a", url }), []],
     ['{"mcpServers": "none"}', []],
-    ["claude mcp add --transport http a https://example.com/mcp", []],
+    ["[]", []],
+    [`claude mcp add --transport http a ${url}`, []],
+    ["{ not JSON }", []],
     [undefined, []],
   ])("reads %j", (snippet, expected) => {
-    expect(remoteServersWithoutType(snippet)).toEqual(expected);
+    expect(mcpConfigErrors(snippet)).toEqual(expected);
   });
 
-  it("reports the server on MCP entries only", () => {
-    const configSnippet = config({ docs: { url: "https://example.com/mcp" } });
+  it("reports a config that is not valid JSON", () => {
     expect(
-      validateEntry("mcp", { slug: "demo", configSnippet }).semanticErrors,
-    ).toEqual([
-      'configSnippet server "docs" has a url but no type; add "type": "http" or "sse"',
+      mcpConfigErrors(` {"mcpServers": {"a": {"command": "npx",}}}`),
+    ).toEqual([expect.stringMatching(/^is not valid JSON \(.+\)$/)]);
+  });
+
+  it("reports both snippets of MCP entries only", () => {
+    const snippets = {
+      slug: "demo",
+      configSnippet: config({ a: { url } }),
+      copySnippet: JSON.stringify({ a: { command: "npx" } }),
+    };
+    expect(validateEntry("mcp", snippets).semanticErrors).toEqual([
+      `configSnippet ${noType}`,
+      'copySnippet server "a" needs "mcpServers" around it',
     ]);
-    expect(
-      validateEntry("skills", { slug: "demo", configSnippet }).semanticErrors,
-    ).not.toContainEqual(expect.stringContaining("has a url but no type"));
+    expect(validateEntry("agents", snippets).semanticErrors).toEqual([]);
+  });
+
+  it("finds the JSON blocks of a page", () => {
+    const body = [
+      "```json",
+      '{"a": 1}',
+      "```",
+      "1. In a list:",
+      '   ```jsonc title=".mcp.json"',
+      '   {"b": 2}',
+      "   ```",
+      "```bash",
+      "echo '{}'",
+      "```",
+      "```json5",
+      "{c: 3}",
+      "```",
+    ].join("\n");
+    expect(jsonBlocks(body)).toEqual(['{"a": 1}', '   {"b": 2}']);
+    expect(jsonBlocks(undefined)).toEqual([]);
   });
 });
 

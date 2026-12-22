@@ -137,18 +137,8 @@ Run `/mcp` in Claude Code to authenticate with your Sanity account via OAuth.
 
 ### Claude Desktop
 
-Go to **Settings → Connectors** and enter `https://mcp.sanity.io`, or add manually:
-
-```json
-{
-  "mcpServers": {
-    "Sanity": {
-      "type": "http",
-      "url": "https://mcp.sanity.io"
-    }
-  }
-}
-```
+Open **Connectors** in the Claude app, choose **Add custom connector** and enter
+`https://mcp.sanity.io`. Then sign in to Sanity.
 
 Sessions expire after 7 days; re-authenticate as needed.
 
