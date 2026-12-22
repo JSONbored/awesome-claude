@@ -299,29 +299,40 @@ describe("the published marketplace", () => {
     ).toEqual(["ship-it: plugin.json names other"]);
   });
 
-  it("refuses a skill or an agent that runs commands, and any hooks", () => {
-    const check = (entry: ReturnType<typeof agent>) =>
+  it("refuses a file that runs commands by itself or declares hooks", () => {
+    const check = (text: string) =>
       checkMarketplaceFiles(
-        buildMarketplace([entry], { firstPartyAuthors: ["JSONbored"] }).files,
-      );
-    const run = "Status: !`git status`";
-    expect(check(agent({ body: run }))).toEqual([
-      "plugins/review-agent/agents/review-agent.md: runs a command by itself",
-    ]);
-    const skillMd = (text: string) =>
-      check(
-        skill({ skillFiles: [{ path: "SKILL.md", data: Buffer.from(text) }] }),
+        buildMarketplace(
+          [skill({ skillFiles: [{ path: "SKILL.md", data: text }] })],
+          { firstPartyAuthors: ["JSONbored"] },
+        ).files,
       );
     const file = "plugins/trace-audio/skills/trace-audio/SKILL.md";
-    expect(skillMd(`---\nname: x\n---\n\n${run}\n`)).toEqual([
-      `${file}: runs a command by itself`,
-    ]);
-    expect(skillMd("---\nname: x\nhooks:\n  Stop: []\n---\n")).toEqual([
-      `${file}: declares hooks`,
-    ]);
-    // An example further down is text, and a command's user starts it.
-    expect(skillMd("---\nname: x\n---\n\n---\nhooks:\n---\n")).toEqual([]);
-    expect(check(command({ body: run }))).toEqual([]);
+    for (const text of [
+      "Status: !`git status`",
+      "!`git status`",
+      "1. Look:\n   ```!\n   git status\n   ```",
+    ])
+      expect(check(text)).toEqual([`${file}: runs a command by itself`]);
+    for (const text of [
+      "---\nhooks:\n  Stop: []\n---\n",
+      '---\r\n"hooks": {}\r\n---\r\n',
+    ])
+      expect(check(text)).toEqual([`${file}: declares hooks`]);
+    for (const text of [
+      "Mark a breaking change with `!`, as in `feat!:`.",
+      "---\nname: x\n---\n\nAn example:\n\n---\nhooks:\n---\n",
+    ])
+      expect(check(text)).toEqual([]);
+    // A command and an agent follow the same rule.
+    for (const entry of [command, agent])
+      expect(
+        checkMarketplaceFiles(
+          buildMarketplace([entry({ body: "Now: !`date`" })], {
+            firstPartyAuthors: ["JSONbored"],
+          }).files,
+        ),
+      ).toHaveLength(1);
   });
 
   it("reports bad names, duplicates, foreign sources and stray plugin files", () => {

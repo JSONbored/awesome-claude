@@ -8,6 +8,7 @@
 
 import crypto from "node:crypto";
 
+import { parseSafeFrontmatter } from "../../packages/registry/src/frontmatter-lib.js";
 import {
   buildCommandFile,
   buildSubagentFile,
@@ -307,13 +308,14 @@ export function checkMarketplaceFiles(files) {
       problems.push(`${name}: no skill, agent or command file`);
   }
   for (const [filePath, content] of byPath) {
-    const [, owner, kind] = /^plugins\/([^/]+)\/([^/]+)\//.exec(filePath) ?? [];
-    // Claude Code runs `!` lines itself. A command may have them, because its
-    // user starts it. A skill or an agent starts on the model's own decision.
-    if (["skills", "agents"].includes(kind) && /!`[^`]+`|^```!/m.test(content))
-      problems.push(`${filePath}: runs a command by itself`);
-    if (/^---\n(?:(?!---\n).*\n)*?hooks:/.test(content))
-      problems.push(`${filePath}: declares hooks`);
+    const owner = /^plugins\/([^/]+)\//.exec(filePath)?.[1];
+    if (filePath.endsWith(".md")) {
+      // Claude Code runs a `!` line itself, before the model reads the file.
+      if (/(?<=^|\s)!`|```!/m.test(content))
+        problems.push(`${filePath}: runs a command by itself`);
+      if (parseSafeFrontmatter(content).data.hooks !== undefined)
+        problems.push(`${filePath}: declares hooks`);
+    }
     if (owner && !seen.has(owner))
       problems.push(`${filePath}: belongs to no listed plugin`);
   }

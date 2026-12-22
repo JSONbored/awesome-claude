@@ -331,6 +331,7 @@ describe("PR change classifier", () => {
   it("checks the plugin list when it or its builder changes", () => {
     for (const file of [
       ".claude-plugin/marketplace.json",
+      "content/skills/example/assets/template.csv",
       "scripts/lib/plugin-marketplace.mjs",
     ]) {
       const { cwd, baseSha } = createFixtureRepo();

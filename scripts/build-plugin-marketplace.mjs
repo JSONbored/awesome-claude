@@ -5,7 +5,7 @@
 //   node scripts/build-plugin-marketplace.mjs --out dist/plugin-marketplace
 //   node scripts/build-plugin-marketplace.mjs --check dist/plugin-marketplace
 //   node scripts/build-plugin-marketplace.mjs --list        write .claude-plugin/marketplace.json
-//   node scripts/build-plugin-marketplace.mjs --check-list  fail when it lacks or keeps a plugin
+//   node scripts/build-plugin-marketplace.mjs --check-list  fail when that file is out of date
 //   claude plugin validate dist/plugin-marketplace
 //
 // .github/workflows/publish-plugin-marketplace.yml publishes the build to the
@@ -82,16 +82,21 @@ function readTree(root, folder = "") {
     });
 }
 
-const checkFlag = process.argv.indexOf("--check");
-if (checkFlag > -1) {
-  const checkDir = path.resolve(process.argv[checkFlag + 1] ?? "");
-  const problems = fs.existsSync(checkDir)
-    ? checkMarketplaceFiles(readTree(checkDir))
-    : [`${checkDir} does not exist`];
+function finish(problems) {
   for (const problem of problems) process.stderr.write(`${problem}\n`);
   if (problems.length === 0)
     process.stdout.write("Marketplace is consistent\n");
   process.exit(problems.length === 0 ? 0 : 1);
+}
+
+const checkFlag = process.argv.indexOf("--check");
+if (checkFlag > -1) {
+  const checkDir = path.resolve(process.argv[checkFlag + 1] ?? "");
+  finish(
+    fs.existsSync(checkDir)
+      ? checkMarketplaceFiles(readTree(checkDir))
+      : [`${checkDir} does not exist`],
+  );
 }
 
 const result = buildMarketplace(readEntries(), {
@@ -107,18 +112,19 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 if (process.argv.includes("--check-list")) {
-  const listed = JSON.parse(fs.readFileSync(listPath, "utf8")).plugins.map(
-    (plugin) => plugin.name,
-  );
-  const wrong = [
-    ...result.plugins.filter((name) => !listed.includes(name)),
-    ...listed.filter((name) => !result.plugins.includes(name)),
-  ];
-  if (wrong.length)
-    process.stderr.write(
-      `.claude-plugin/marketplace.json is out of date (${wrong.join(", ")}). Run: pnpm generate:marketplace\n`,
+  const withoutDescriptions = (list) =>
+    JSON.stringify(JSON.parse(list), (key, value) =>
+      key === "description" ? undefined : value,
     );
-  process.exit(wrong.length ? 1 : 0);
+  const current = withoutDescriptions(fs.readFileSync(listPath, "utf8"));
+  finish([
+    ...checkMarketplaceFiles(result.files),
+    ...(current === withoutDescriptions(result.list)
+      ? []
+      : [
+          ".claude-plugin/marketplace.json is out of date. Run: pnpm generate:marketplace",
+        ]),
+  ]);
 }
 
 const outFlag = process.argv.indexOf("--out");
