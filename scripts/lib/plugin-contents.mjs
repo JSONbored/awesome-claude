@@ -274,10 +274,81 @@ export function contentsList(contents) {
     .join("\n");
 }
 
+/**
+ * What `claude plugin details` says about an installed plugin: how many parts of
+ * each kind it has, and the tokens that their descriptions take in a session.
+ */
+export function inventoryOf(details) {
+  const count = (label) =>
+    Number(new RegExp(`^ *${label} \\((\\d+)\\)`, "m").exec(details)?.[1]);
+  return {
+    skills: count("Skills"),
+    agents: count("Agents"),
+    hooks: count("Hooks"),
+    mcpServers: count("MCP servers"),
+    languageServers: count("LSP servers"),
+    tokens: Number(
+      /Always-on: +~([\d,]+) tok/.exec(details)?.[1].replaceAll(",", ""),
+    ),
+  };
+}
+
+/** Where Claude Code finds other parts than we do, or "" if it agrees. */
+export function differences(contents, inventory) {
+  // Claude Code lists commands with the skills, but not those that a manifest
+  // names one by one, although they work.
+  const { skills, commands } = contents;
+  const ours = {
+    skills:
+      inventory.skills === skills.length
+        ? skills.length
+        : skills.length + commands.length,
+    agents: contents.agents.length,
+    hooks: contents.hooks.length,
+    mcpServers: contents.mcpServers.length,
+    languageServers: contents.languageServers.length,
+  };
+  return Object.entries(ours)
+    .filter(([kind, count]) => inventory[kind] !== count)
+    .map(
+      ([kind, count]) =>
+        `Claude Code finds ${inventory[kind]} ${kind}, not ${count}`,
+    )
+    .join(", ");
+}
+
+// To two digits, because the count is an estimate.
+function rounded(tokens) {
+  const step = 10 ** Math.max(1, Math.floor(Math.log10(tokens)) - 1);
+  return (Math.round(tokens / step) * step).toLocaleString("en-US");
+}
+
+/** What the parts cost before anyone uses them. */
+function costLine({ hooks, mcpServers }, tokens) {
+  if (!tokens) return "";
+  const amount = tokens < 100 ? "fewer than 100" : `about ${rounded(tokens)}`;
+  const more = [hooks.length && "hooks", mcpServers.length && "servers"]
+    .filter(Boolean)
+    .join(" and ");
+  return `The names and descriptions of its parts take ${amount} tokens in every session, by Claude Code's own estimate.${more ? ` What its ${more} add comes on top.` : ""}`;
+}
+
+/** Whether the page states another cost, by more than a tenth. */
+function costChanged(section, line, tokens) {
+  if (!line || section.includes(line)) return false;
+  const stated = /take about ([\d,]+) tokens/.exec(section)?.[1];
+  if (!stated) return true;
+  const before = Number(stated.replaceAll(",", ""));
+  return Math.abs(tokens - before) > before / 10;
+}
+
 const HEADING = "## What is in it";
 
-/** The page with the list of the parts, and the date on which they changed. */
-export function withContents(page, contents, date) {
+/**
+ * The page with the list of the parts, what they cost in a session, and the
+ * date on which one of the two changed. Without `tokens`, the cost stays.
+ */
+export function withContents(page, contents, date, tokens) {
   const found = contentsList(contents);
   if (!found) throw new Error("the plugin has no parts");
   const start = page.indexOf(`\n${HEADING}\n`);
@@ -285,11 +356,22 @@ export function withContents(page, contents, date) {
   const from = start + HEADING.length + 2;
   const next = page.slice(from).search(/^## /m);
   const end = next < 0 ? page.length : from + next;
-  if (page.startsWith(`\n${found}\n\n`, from)) return page;
+  const section = page.slice(from, end);
+  const line =
+    tokens === undefined
+      ? (/^The names and descriptions of its parts take .*$/m.exec(
+          section,
+        )?.[0] ?? "")
+      : costLine(contents, tokens);
+  if (
+    section.startsWith(`\n${found}\n\n`) &&
+    !costChanged(section, line, tokens)
+  )
+    return page;
   const source = `https://github.com/${contents.repo}${contents.folder ? `/tree/HEAD/${contents.folder}` : ""}`;
   return `${page.slice(0, from)}
 ${found}
-
+${line ? `\n${line}\n` : ""}
 Read from [its source](${source}) on ${date}.
 
 ${page.slice(end)}`;

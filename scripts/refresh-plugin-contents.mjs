@@ -1,13 +1,26 @@
 #!/usr/bin/env node
 // Reads what each listed plugin has in it, and updates the list on its page:
-// refresh-plugin-contents.mjs [slug…]. It reads public files only, runs nothing
-// from them and needs no packages. GITHUB_TOKEN raises GitHub's limit of requests.
-// It ends with an error when it could not read a plugin, after all the others.
+// refresh-plugin-contents.mjs [--claude] [slug…]. It reads public files only, runs
+// nothing from them and needs no packages. GITHUB_TOKEN raises GitHub's limit of
+// requests. It ends with an error when it could not read a plugin, after all the
+// others.
+//
+// With --claude, an installed Claude Code installs each plugin into an empty
+// config folder. That gives the tokens that a plugin takes in every session, and
+// shows whether we found the same parts. Installing runs nothing of a plugin.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pluginOf, readPlugin, withContents } from "./lib/plugin-contents.mjs";
+import {
+  differences,
+  inventoryOf,
+  pluginOf,
+  readPlugin,
+  withContents,
+} from "./lib/plugin-contents.mjs";
 
 const folder = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -57,7 +70,27 @@ const github = {
 // The install command in the frontmatter, on one line or in a block.
 const INSTALL_COMMAND = /^installCommand:\s*(?:[>|]-?\s*\n\s+)?"?(.+?)"?\s*$/m;
 
-const wanted = process.argv.slice(2);
+const args = process.argv.slice(2);
+const wanted = args.filter((arg) => arg !== "--claude");
+const config = args.includes("--claude")
+  ? fs.mkdtempSync(path.join(os.tmpdir(), "plugins-"))
+  : "";
+
+/** What Claude Code itself says about a plugin, without any of our settings. */
+function askClaude({ name, marketplace }) {
+  const claude = (...command) =>
+    execFileSync("claude", ["plugin", ...command], {
+      encoding: "utf8",
+      env: { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config },
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 180_000,
+    });
+  const { pluginId } = JSON.parse(
+    claude("install", name, "--marketplace", marketplace, "--json"),
+  );
+  return inventoryOf(claude("details", pluginId));
+}
+
 const date = new Date().toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -74,7 +107,11 @@ for (const name of fs.readdirSync(folder).sort()) {
   try {
     const plugin = pluginOf(INSTALL_COMMAND.exec(page)?.[1]);
     if (!plugin) throw new Error("its command names no marketplace on GitHub");
-    const updated = withContents(page, await readPlugin(plugin, github), date);
+    const contents = await readPlugin(plugin, github);
+    const inventory = config ? askClaude(plugin) : undefined;
+    const other = inventory && differences(contents, inventory);
+    if (other) throw new Error(other);
+    const updated = withContents(page, contents, date, inventory?.tokens);
     if (updated === page) continue;
     fs.writeFileSync(file, updated);
     console.log(`${slug}: updated`);
@@ -83,6 +120,7 @@ for (const name of fs.readdirSync(folder).sort()) {
     console.log(`${slug}: ${error.message}`);
   }
 }
+if (config) fs.rmSync(config, { recursive: true, force: true });
 if (failed.length) {
   console.log(`Could not read ${failed.join(", ")}.`);
   process.exitCode = 1;

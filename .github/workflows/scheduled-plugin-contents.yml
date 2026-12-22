@@ -1,7 +1,8 @@
 name: scheduled-plugin-contents
 
 # Reads once a week what the listed plugins have in them: their skills, commands,
-# agents, hooks and servers. A change comes as a pull request, because a new hook
+# agents, hooks and servers. Claude Code installs each of them into an empty config
+# folder, to compare the parts and to count the tokens that they take in a session. A change comes as a pull request, because a new hook
 # or server is worth a look before the page shows it. A run fails when a plugin
 # cannot be read, for example because it left its marketplace, and still proposes
 # the changes of the others.
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     outputs:
       changed: ${{ steps.changes.outputs.changed }}
     steps:
@@ -34,11 +35,16 @@ jobs:
         with:
           node-version: 24.24.0
 
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Read the plugins
         shell: bash # With pipefail, so that tee does not hide a failure.
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/refresh-plugin-contents.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node scripts/refresh-plugin-contents.mjs --claude | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Look for changes
         id: changes

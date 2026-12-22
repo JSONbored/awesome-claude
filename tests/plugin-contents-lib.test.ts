@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   contentsList,
+  differences,
+  inventoryOf,
   pluginOf,
   readPlugin,
   sourceOf,
@@ -409,6 +411,43 @@ bye
     }
   });
 
+  it("says what the parts cost in a session, and leaves small changes alone", () => {
+    const cost = (tokens?: number, before = page) =>
+      /^The names and .*$/m.exec(
+        withContents(before, contents, "1 May 2026", tokens),
+      )?.[0];
+    expect(cost(5_918)).toBe(
+      "The names and descriptions of its parts take about 5,900 tokens in every session, by Claude Code's own estimate. What its hooks add comes on top.",
+    );
+    expect(cost(21_589)).toContain("about 22,000 tokens");
+    expect(cost(549)).toContain("about 550 tokens");
+    expect(cost(101)).toContain("about 100 tokens");
+    expect(cost(42)).toContain("fewer than 100 tokens");
+    expect(cost(0)).toBeUndefined();
+    expect(cost()).toBeUndefined();
+
+    const priced = withContents(page, contents, "1 May 2026", 5_918);
+    const later = (tokens?: number) =>
+      withContents(priced, contents, "8 May 2026", tokens);
+    expect(later(6_200)).toBe(priced);
+    expect(later()).toBe(priced);
+    expect(later(7_000)).toContain("about 7,000 tokens");
+    // A new part keeps the cost, if nobody has counted again.
+    const more = { ...contents, agents: ["fixer"] };
+    expect(withContents(priced, more, "8 May 2026")).toContain(
+      "about 5,900 tokens",
+    );
+  });
+
+  it("names servers and hooks, whose cost Claude Code does not count", () => {
+    const both = { ...contents, mcpServers: ["https://lint.example/mcp"] };
+    expect(withContents(page, both, "1 May 2026", 200)).toContain(
+      "What its hooks and servers add comes on top.",
+    );
+    const none = { ...contents, hooks: [] };
+    expect(withContents(page, none, "1 May 2026", 200)).not.toContain("on top");
+  });
+
   it("shortens a long list", () => {
     const skills = Array.from({ length: 33 }, (_, index) => `s${index}`);
     expect(contentsList({ ...contents, skills })).toContain(
@@ -422,5 +461,54 @@ bye
     );
     const empty = { ...contents, skills: [], hooks: [] };
     expect(() => withContents(page, empty, "x")).toThrow("has no parts");
+  });
+});
+
+describe("Claude Code's own inventory", () => {
+  const details = `lint 1.2.0
+  Description: Agents (9)  in a text are no line of their own.
+  Source: lint@acme
+
+Component inventory
+  Skills (3)  lint, types, run
+  Agents (1)  fixer
+  Hooks (1)  Stop  (harness-only — no model context cost)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~5,918 tok   added to every session
+`;
+  const contents = {
+    skills: ["lint", "types"],
+    commands: ["run"],
+    agents: ["fixer"],
+    hooks: ["Stop"],
+    mcpServers: [],
+    languageServers: [],
+  };
+
+  it("reads the counts and the cost", () => {
+    expect(inventoryOf(details)).toEqual({
+      skills: 3,
+      agents: 1,
+      hooks: 1,
+      mcpServers: 0,
+      languageServers: 0,
+      tokens: 5918,
+    });
+  });
+
+  it("agrees with ours, or says where it does not", () => {
+    expect(differences(contents, inventoryOf(details))).toBe("");
+    const named = { ...contents, skills: ["a", "b", "c"], commands: ["d"] };
+    expect(differences(named, inventoryOf(details))).toBe("");
+    expect(differences({ ...contents, agents: [] }, inventoryOf(details))).toBe(
+      "Claude Code finds 1 agents, not 0",
+    );
+    // Another format of the answer must not pass for an empty plugin.
+    expect(differences(contents, inventoryOf("no inventory"))).toContain(
+      "finds NaN skills",
+    );
   });
 });
