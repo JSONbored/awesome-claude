@@ -1,0 +1,66 @@
+---
+title: Dryvn Pro MCP Server for Claude
+slug: dryvn-pro
+category: mcp
+description: "AI business management software for trades, contractors and small businesses. Manage estimates, jobs and invoices from Claude."
+cardDescription: "AI business management software for trades, contractors and small businesses."
+author: Dryvn AI Inc.
+authorProfileUrl: "https://dryvn.ca/"
+submittedBy: brentmelsom1005-max
+submittedByUrl: "https://github.com/brentmelsom1005-max"
+dateAdded: "2026-12-18"
+documentationUrl: "https://github.com/brentmelsom1005-max/dryvn-pro-mcp"
+websiteUrl: "https://dryvn.ca/"
+retrievalSources:
+  - "https://github.com/brentmelsom1005-max/dryvn-pro-mcp"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.brentmelsom1005-max%2Fdryvn-pro/versions/1.0.0"
+  - "https://www.dryvn.ca/pricing"
+installable: true
+installCommand: "claude mcp add --transport http dryvn-pro https://api.dryvn.ca/mcp"
+usageSnippet: "List my outstanding invoices in Dryvn Pro. Show invoice number, due date and unpaid balance when available. Do not change records or contact anyone."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "dryvn-pro": {
+        "type": "http",
+        "url": "https://api.dryvn.ca/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "dryvn-pro": {
+        "type": "http",
+        "url": "https://api.dryvn.ca/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "A Dryvn Pro account with workspace access and a client supporting Streamable HTTP and OAuth."
+  - "Dryvn Pro requires a paid subscription after the 30-day trial. Check your Claude plan for client usage costs."
+safetyNotes:
+  - "The example reads invoices. Other tools can create or change tasks and quotes when authorized. Review the workspace, permissions and proposed changes before confirming any write."
+privacyNotes:
+  - "Requests go to Dryvn over HTTPS. Results can expose business and customer records to the connected AI client. Sign in through OAuth and keep access tokens out of chat and configuration files."
+tags:
+  - contractors
+  - invoicing
+  - remote-mcp
+keywords:
+  - Dryvn Pro
+  - contractor job tracking
+  - invoice follow-up
+---
+
+## Connect
+
+Run the install command in Claude Code. Use `/mcp` to select Dryvn Pro and sign in. Check the workspace and authorize only the access you need. The [connection guide](https://github.com/brentmelsom1005-max/dryvn-pro-mcp) includes prompts for jobs, tasks and estimates.
+
+## Review unpaid invoices
+
+Ask Claude to list outstanding invoices without sending reminders. Compare the invoice numbers, due dates and balances with the same workspace in Dryvn Pro. If the records omit a due date, leave it unknown. An empty list can mean there are no outstanding invoices. An authorization error requires checking the connection and workspace permissions.
+
+## Access and cost
+
+Dryvn AI Inc. operates the hosted service and submitted this entry. The public repository contains documentation and a manifest. Dryvn Pro is proprietary. See [subscription terms and trial details](https://www.dryvn.ca/pricing). The example does not initiate payments or send messages.
