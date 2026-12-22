@@ -1,6 +1,6 @@
 {
   "name": "bun-runtime-modern-javascript",
-  "version": "1.0.0-re45e19f4fb57",
+  "version": "1.0.0-rd108c538e26c",
   "description": "One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API.",
   "author": {
     "name": "HeyClaude",
