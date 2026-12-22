@@ -26,7 +26,7 @@ jobs:
     # OIDC publishing must only run from the reviewed default branch.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       id-token: write # OIDC: proves the io.github.JSONbored namespace
       contents: read
@@ -88,13 +88,14 @@ jobs:
           NODE
 
       - name: Wait for npm package visibility
-        # npm publish can succeed before the new version is readable by the Registry.
+        # npm publish can succeed minutes before the new version is readable by the
+        # Registry. Three of them were too few for 1.2.0.
         run: |
           set -euo pipefail
           version="$(node -p 'require("./server.json").packages[0].version')"
           metadata_path="$RUNNER_TEMP/heyclaude-npm-release.json"
-          curl -fsS --max-time 10 --retry 18 --retry-all-errors \
-            --retry-delay 10 --retry-max-time 195 --header 'Cache-Control: no-cache' \
+          curl -fsS --max-time 10 --retry 60 --retry-all-errors \
+            --retry-delay 15 --retry-max-time 900 --header 'Cache-Control: no-cache' \
             --output "$metadata_path" "https://registry.npmjs.org/@heyclaude%2fmcp/$version"
           node - "$version" "$metadata_path" <<'NODE'
           const fs = require("node:fs");
