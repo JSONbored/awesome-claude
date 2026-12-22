@@ -1,8 +1,7 @@
 {
   "name": "parallel-subagent-distributor",
-  "displayName": "Parallel Subagent Distributor",
+  "version": "1.0.0-rd55a49f2e064",
   "description": "Coordinates concurrent Claude Code subagents on independent subtasks, each with isolated context and scoped tools, then merges their output.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "workload-distribution",
     "performance",
     "git-worktrees"
-  ]
+  ],
+  "displayName": "Parallel Subagent Distributor"
 }

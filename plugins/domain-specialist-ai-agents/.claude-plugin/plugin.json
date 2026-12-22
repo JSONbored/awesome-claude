@@ -1,8 +1,7 @@
 {
   "name": "domain-specialist-ai-agents",
-  "displayName": "Domain Specialist AI Agents",
+  "version": "1.0.0-r84f9e62a47b0",
   "description": "Industry-specific AI agents for healthcare, legal, and financial domains with specialized knowledge, compliance automation, and regulator...",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "finance",
     "compliance",
     "domain-specific"
-  ]
+  ],
+  "displayName": "Domain Specialist AI Agents"
 }

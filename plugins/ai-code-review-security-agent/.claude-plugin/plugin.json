@@ -1,8 +1,7 @@
 {
   "name": "ai-code-review-security-agent",
-  "displayName": "AI Code Review Security Agent",
+  "version": "1.0.0-r5fc2031170c1",
   "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s...",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "ai",
     "vulnerability-detection",
     "static-analysis"
-  ]
+  ],
+  "displayName": "AI Code Review Security Agent"
 }

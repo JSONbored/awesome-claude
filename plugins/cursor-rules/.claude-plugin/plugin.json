@@ -1,8 +1,7 @@
 {
   "name": "cursor-rules",
-  "displayName": "/cursor-rules - Cursor Rules Generator for Claude Code",
+  "version": "1.0.0-r8e0a99e15c81",
   "description": "Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "code-standards",
     "context",
     "ai-ide"
-  ]
+  ],
+  "displayName": "/cursor-rules - Cursor Rules Generator for Claude Code"
 }

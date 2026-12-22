@@ -1,8 +1,7 @@
 {
   "name": "ai-devops-automation-engineer-agent",
-  "displayName": "DevOps Engineer Agent - CI/CD, Terraform, Kubernetes",
+  "version": "1.0.0-ra4c23b58aeca",
   "description": "DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims.",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "ai",
     "ci-cd",
     "infrastructure"
-  ]
+  ],
+  "displayName": "DevOps Engineer Agent - CI/CD, Terraform, Kubernetes"
 }

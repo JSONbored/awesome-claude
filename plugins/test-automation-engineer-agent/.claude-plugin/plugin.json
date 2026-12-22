@@ -1,8 +1,7 @@
 {
   "name": "test-automation-engineer-agent",
-  "displayName": "Test Automation Engineer",
+  "version": "1.0.0-rb6028c200a17",
   "description": "Expert in automated testing strategies, test frameworks, and quality assurance across unit, integration, and end-to-end testing",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "qa",
     "tdd",
     "bdd"
-  ]
+  ],
+  "displayName": "Test Automation Engineer"
 }

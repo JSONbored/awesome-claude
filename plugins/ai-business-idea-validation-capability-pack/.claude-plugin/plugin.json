@@ -1,0 +1,18 @@
+{
+  "name": "ai-business-idea-validation-capability-pack",
+  "version": "1.0.0-r716096470da4",
+  "description": "Validate AI business ideas with evidence-driven demand checks, positioning tests, and practical go/no-go decisions.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/ai-business-idea-validation-capability-pack",
+  "keywords": [
+    "business",
+    "validation",
+    "product-strategy",
+    "growth",
+    "capability-pack"
+  ],
+  "displayName": "AI Business Idea Validation Capability Pack Skill"
+}

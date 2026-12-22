@@ -1,8 +1,7 @@
 {
   "name": "slash-command-gen",
-  "displayName": "Slash Command Generator for Claude Code",
+  "version": "1.0.0-ra48689c30a55",
   "description": "Generate .claude/commands/*.md slash command files from templates — run once, add arguments and metadata, share across the team.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "templates",
     "team-collaboration",
     "productivity"
-  ]
+  ],
+  "displayName": "Slash Command Generator for Claude Code"
 }

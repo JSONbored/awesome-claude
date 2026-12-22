@@ -1,8 +1,7 @@
 {
   "name": "plugin-ecosystem-architect",
-  "displayName": "Plugin Ecosystem Architect",
+  "version": "1.0.0-rb768f340003e",
   "description": "Design Claude Code plugins — bundle commands, agents, hooks, and MCP servers — and publish them to a plugin marketplace.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "extensibility",
     "customization",
     "bundles"
-  ]
+  ],
+  "displayName": "Plugin Ecosystem Architect"
 }

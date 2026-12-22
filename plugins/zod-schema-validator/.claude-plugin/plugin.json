@@ -1,0 +1,18 @@
+{
+  "name": "zod-schema-validator",
+  "version": "1.0.0-rfbf322c33c16",
+  "description": "Zod skill: define a schema, get runtime validation and inferred TypeScript types with no duplication — works with APIs, forms, and config.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/zod-schema-validator",
+  "keywords": [
+    "zod",
+    "validation",
+    "typescript",
+    "type-safety",
+    "schema"
+  ],
+  "displayName": "Zod Schema Validation Skill"
+}

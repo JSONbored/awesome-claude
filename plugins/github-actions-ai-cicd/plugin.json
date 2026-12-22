@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "github-actions-ai-cicd",
+  "version": "1.0.0-rceddaecae77a",
+  "description": "Build intelligent CI/CD pipelines with GitHub Actions, AI-assisted workflow generation, automated testing, and deployment orchestration.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/github-actions-ai-cicd",
+  "keywords": [
+    "github-actions",
+    "ci-cd",
+    "automation",
+    "devops",
+    "ai"
+  ]
+}

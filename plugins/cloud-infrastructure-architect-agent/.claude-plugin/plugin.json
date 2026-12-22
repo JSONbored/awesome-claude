@@ -1,8 +1,7 @@
 {
   "name": "cloud-infrastructure-architect-agent",
-  "displayName": "Cloud Infrastructure Architect Agent",
+  "version": "1.0.0-r0427013133e8",
   "description": "Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns.",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "azure",
     "infrastructure",
     "architecture"
-  ]
+  ],
+  "displayName": "Cloud Infrastructure Architect Agent"
 }

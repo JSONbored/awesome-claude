@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cloudflare-workers-d1-kv-r2-capability-pack",
+  "version": "1.0.0-rbf3a3de2b022",
+  "description": "Deep data-layer architecture skill for Cloudflare Workers using D1, KV, and R2 in production-safe patterns.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/cloudflare-workers-d1-kv-r2-capability-pack",
+  "keywords": [
+    "cloudflare",
+    "workers",
+    "d1",
+    "kv",
+    "r2"
+  ]
+}

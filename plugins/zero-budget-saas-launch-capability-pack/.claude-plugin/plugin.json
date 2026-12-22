@@ -1,0 +1,18 @@
+{
+  "name": "zero-budget-saas-launch-capability-pack",
+  "version": "1.0.0-r1e584bf2af01",
+  "description": "Launch lean SaaS products with free-tier stacks, strict scope control, and measurable traction loops.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/zero-budget-saas-launch-capability-pack",
+  "keywords": [
+    "saas",
+    "bootstrap",
+    "growth",
+    "cost-optimization",
+    "capability-pack"
+  ],
+  "displayName": "Zero-Budget SaaS Launch Capability Pack Skill"
+}

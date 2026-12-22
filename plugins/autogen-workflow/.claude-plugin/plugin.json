@@ -1,8 +1,7 @@
 {
   "name": "autogen-workflow",
-  "displayName": "AutoGen Multi-Agent Workflow for Claude",
+  "version": "1.0.0-rd4466bd12891",
   "description": "Orchestrate multi-agent workflows using Microsoft AutoGen v0.4 with role-based task delegation, conversation patterns, and collaborative...",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "workflow",
     "orchestration",
     "ai"
-  ]
+  ],
+  "displayName": "AutoGen Multi-Agent Workflow for Claude"
 }

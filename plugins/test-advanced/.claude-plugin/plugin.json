@@ -1,8 +1,7 @@
 {
   "name": "test-advanced",
-  "displayName": "/test-advanced - Advanced Test Planning Custom Command",
+  "version": "1.0.0-r0b0ef252fdeb",
   "description": "Custom .claude/commands/test-advanced.md recipe for planning deeper, source-grounded test coverage without claiming a built-in Claude Code command.",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "integration-tests",
     "property-based",
     "mutation-testing"
-  ]
+  ],
+  "displayName": "/test-advanced - Advanced Test Planning Custom Command"
 }

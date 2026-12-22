@@ -1,0 +1,18 @@
+{
+  "name": "codex-automations-orchestrator-capability-pack",
+  "version": "1.0.0-re89717049eab",
+  "description": "Plan and operate recurring agent automations with deterministic prompts, guardrails, and output contracts.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/codex-automations-orchestrator-capability-pack",
+  "keywords": [
+    "codex",
+    "automation",
+    "orchestration",
+    "scheduling",
+    "capability-pack"
+  ],
+  "displayName": "Codex Automations Orchestrator Capability Pack Skill"
+}

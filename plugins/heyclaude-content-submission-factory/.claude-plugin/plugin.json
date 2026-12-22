@@ -1,0 +1,18 @@
+{
+  "name": "heyclaude-content-submission-factory",
+  "version": "1.0.0-r60c42bee6bee",
+  "description": "Create validated HeyClaude submission drafts with MCP-assisted schema checks, brand metadata, source URLs, SEO fields, and PR-first review notes.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/heyclaude-content-submission-factory",
+  "keywords": [
+    "heyclaude",
+    "submissions",
+    "registry",
+    "content-workflow",
+    "seo"
+  ],
+  "displayName": "HeyClaude Content Submission Factory"
+}

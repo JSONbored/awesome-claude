@@ -1,8 +1,7 @@
 {
   "name": "debug",
-  "displayName": "/debug - Debugging Assistant Command for Claude Code",
+  "version": "1.0.0-r65e8360c6790",
   "description": "Advanced debugging assistant with root cause analysis, step-by-step troubleshooting, and automated fix suggestions",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "error-analysis",
     "diagnostics",
     "fixes"
-  ]
+  ],
+  "displayName": "/debug - Debugging Assistant Command for Claude Code"
 }

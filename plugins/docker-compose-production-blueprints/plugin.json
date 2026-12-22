@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "docker-compose-production-blueprints",
+  "version": "1.0.0-r60c55822a36e",
+  "description": "Opinionated Docker Compose patterns for reliable production deployments and maintainable operations.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/docker-compose-production-blueprints",
+  "keywords": [
+    "docker",
+    "docker-compose",
+    "devops",
+    "deployment",
+    "reliability"
+  ]
+}

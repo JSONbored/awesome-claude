@@ -1,0 +1,18 @@
+{
+  "name": "bun-runtime-modern-javascript",
+  "version": "1.0.0-re45e19f4fb57",
+  "description": "One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/bun-runtime-modern-javascript",
+  "keywords": [
+    "bun",
+    "runtime",
+    "javascript",
+    "typescript",
+    "performance"
+  ],
+  "displayName": "Bun JavaScript Runtime Development Skill"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "n8n-production-security-capability-pack",
+  "version": "1.0.0-ra924446bff29",
+  "description": "Deep n8n production security skill for safe AI workflows, credential protection, and incident-ready operations.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/n8n-production-security-capability-pack",
+  "keywords": [
+    "n8n",
+    "security",
+    "automation",
+    "ai-workflows",
+    "capability-pack"
+  ],
+  "displayName": "n8n Production Security Capability Pack Skill"
+}

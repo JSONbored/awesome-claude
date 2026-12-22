@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "supabase-realtime-database",
+  "version": "1.0.0-rd6231c089c11",
+  "description": "Build on Supabase: Postgres with RLS, realtime subscriptions, Auth, Edge Functions, and pgvector embeddings via @supabase/supabase-js.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/supabase-realtime-database",
+  "keywords": [
+    "supabase",
+    "postgres",
+    "realtime",
+    "backend",
+    "database"
+  ]
+}

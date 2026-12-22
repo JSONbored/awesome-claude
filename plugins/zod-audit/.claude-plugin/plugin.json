@@ -1,8 +1,7 @@
 {
   "name": "zod-audit",
-  "displayName": "/zod-audit - Zod Auditor Command for Claude Code",
+  "version": "1.0.0-rbd7837ed2f7e",
   "description": "Audit a codebase for Zod coverage, security gaps, dead code, and duplication.",
-  "version": "2025-09-26",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -17,5 +16,6 @@
     "duplication",
     "schema-validation",
     "open-source"
-  ]
+  ],
+  "displayName": "/zod-audit - Zod Auditor Command for Claude Code"
 }

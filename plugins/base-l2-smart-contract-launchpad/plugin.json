@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "base-l2-smart-contract-launchpad",
+  "version": "1.0.0-rd6dd5d9fecd8",
+  "description": "Practical launch workflow for Base contracts from local build to verified deployment and post-launch operations.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/base-l2-smart-contract-launchpad",
+  "keywords": [
+    "base",
+    "layer2",
+    "smart-contracts",
+    "deployment",
+    "web3"
+  ]
+}

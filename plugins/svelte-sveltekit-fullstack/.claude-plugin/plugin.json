@@ -1,0 +1,18 @@
+{
+  "name": "svelte-sveltekit-fullstack",
+  "version": "1.0.0-r272b259b1b14",
+  "description": "Build full-stack web apps with Svelte and SvelteKit. Minimal runtime overhead, reactive components, and server-side rendering.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/svelte-sveltekit-fullstack",
+  "keywords": [
+    "svelte",
+    "sveltekit",
+    "frontend",
+    "full-stack",
+    "reactive"
+  ],
+  "displayName": "Svelte SvelteKit Full-Stack Development Skill"
+}

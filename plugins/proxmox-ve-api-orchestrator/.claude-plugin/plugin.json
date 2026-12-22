@@ -1,0 +1,18 @@
+{
+  "name": "proxmox-ve-api-orchestrator",
+  "version": "1.0.0-r2b172c68937c",
+  "description": "Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/proxmox-ve-api-orchestrator",
+  "keywords": [
+    "proxmox",
+    "virtualization",
+    "infrastructure",
+    "api",
+    "homelab"
+  ],
+  "displayName": "Proxmox VE API Orchestrator Skill"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "fastapi-python-backend",
+  "version": "1.0.0-r79953f55bb07",
+  "description": "Build high-performance async REST APIs with FastAPI, Python's fastest-growing web framework.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/fastapi-python-backend",
+  "keywords": [
+    "fastapi",
+    "python",
+    "api",
+    "async",
+    "pydantic"
+  ],
+  "displayName": "FastAPI Python API Development Skill"
+}

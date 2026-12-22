@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-agent-observability-incident-response",
+  "version": "1.0.0-r15a13332da95",
+  "description": "Add actionable observability for prompts, tools, latency, failures, and safety events with incident response runbooks.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/ai-agent-observability-incident-response",
+  "keywords": [
+    "observability",
+    "incident-response",
+    "reliability",
+    "telemetry",
+    "ai-agents"
+  ]
+}

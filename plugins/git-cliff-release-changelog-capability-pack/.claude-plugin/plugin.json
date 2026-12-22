@@ -1,0 +1,18 @@
+{
+  "name": "git-cliff-release-changelog-capability-pack",
+  "version": "1.0.0-r4e9fabf0ff6f",
+  "description": "Generate stable, high-signal changelogs and release notes with git-cliff and conventional commit discipline.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/git-cliff-release-changelog-capability-pack",
+  "keywords": [
+    "git-cliff",
+    "changelog",
+    "releases",
+    "conventional-commits",
+    "capability-pack"
+  ],
+  "displayName": "Git-Cliff Release Changelog Capability Pack Skill"
+}

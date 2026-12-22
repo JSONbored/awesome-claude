@@ -1,8 +1,7 @@
 {
   "name": "ui-ux-design-expert-agent",
-  "displayName": "UI UX Design Expert Agent",
+  "version": "1.0.0-re344909a15e3",
   "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences",
-  "version": "2025-09-15",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "design",
     "user-experience",
     "interface"
-  ]
+  ],
+  "displayName": "UI UX Design Expert Agent"
 }

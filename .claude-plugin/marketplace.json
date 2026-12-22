@@ -1,15 +1,30 @@
 {
   "name": "heyclaude",
-  "description": "Agents and commands from the HeyClaude directory, packaged as Claude Code plugins.",
+  "description": "Skills, agents and commands from the HeyClaude directory, packaged as plugins.",
   "owner": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
   },
   "plugins": [
     {
+      "name": "agent-evals-regression-gate",
+      "source": "./plugins/agent-evals-regression-gate",
+      "description": "Create a practical eval harness with golden sets, rubric scoring, and release gates for agentic workflows."
+    },
+    {
       "name": "agent-skills-framework-engineer",
       "source": "./plugins/agent-skills-framework-engineer",
       "description": "Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it."
+    },
+    {
+      "name": "ai-agent-observability-incident-response",
+      "source": "./plugins/ai-agent-observability-incident-response",
+      "description": "Add actionable observability for prompts, tools, latency, failures, and safety events with incident response runbooks."
+    },
+    {
+      "name": "ai-business-idea-validation-capability-pack",
+      "source": "./plugins/ai-business-idea-validation-capability-pack",
+      "description": "Validate AI business ideas with evidence-driven demand checks, positioning tests, and practical go/no-go decisions."
     },
     {
       "name": "ai-code-review-security-agent",
@@ -22,9 +37,19 @@
       "description": "DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims."
     },
     {
+      "name": "ai-search-ranking-content-cluster-strategy",
+      "source": "./plugins/ai-search-ranking-content-cluster-strategy",
+      "description": "Content strategy skill for intent mapping, pillar/cluster architecture, internal linking, and structured publishing workflows."
+    },
+    {
       "name": "api-builder-agent",
       "source": "./plugins/api-builder-agent",
       "description": "Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices"
+    },
+    {
+      "name": "audio-transcription-summarization",
+      "source": "./plugins/audio-transcription-summarization",
+      "description": "Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with autom..."
     },
     {
       "name": "autogen-conversation-agent-builder",
@@ -42,9 +67,39 @@
       "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning"
     },
     {
+      "name": "base-l2-smart-contract-launchpad",
+      "source": "./plugins/base-l2-smart-contract-launchpad",
+      "description": "Practical launch workflow for Base contracts from local build to verified deployment and post-launch operations."
+    },
+    {
+      "name": "browser-agent-workflow-automation",
+      "source": "./plugins/browser-agent-workflow-automation",
+      "description": "Design production-ready browser agent workflows with reliable selectors, guardrails, and replayable runbooks."
+    },
+    {
+      "name": "bun-runtime-modern-javascript",
+      "source": "./plugins/bun-runtime-modern-javascript",
+      "description": "One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API."
+    },
+    {
+      "name": "cli-data-viz-quickstart",
+      "source": "./plugins/cli-data-viz-quickstart",
+      "description": "Render bar, line, scatter, and statistical charts from CSV/JSON/Excel with pandas + matplotlib, exported as high-DPI PNG or SVG."
+    },
+    {
       "name": "cloud-infrastructure-architect-agent",
       "source": "./plugins/cloud-infrastructure-architect-agent",
       "description": "Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns."
+    },
+    {
+      "name": "cloudflare-workers-ai-edge",
+      "source": "./plugins/cloudflare-workers-ai-edge",
+      "description": "Run hosted AI models (Llama, Whisper, Stable Diffusion) on Cloudflare Workers AI via the AI binding, deployed with wrangler and backed by D1/R2/KV."
+    },
+    {
+      "name": "cloudflare-workers-d1-kv-r2-capability-pack",
+      "source": "./plugins/cloudflare-workers-d1-kv-r2-capability-pack",
+      "description": "Deep data-layer architecture skill for Cloudflare Workers using D1, KV, and R2 in production-safe patterns."
     },
     {
       "name": "code-reviewer-agent",
@@ -57,14 +112,39 @@
       "description": "Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch."
     },
     {
+      "name": "coderabbit-lite-pr-review-capability-pack",
+      "source": "./plugins/coderabbit-lite-pr-review-capability-pack",
+      "description": "Run a local, repeatable PR review loop with severity scoring, false-positive control, and fix-ready output."
+    },
+    {
+      "name": "codex-automations-orchestrator-capability-pack",
+      "source": "./plugins/codex-automations-orchestrator-capability-pack",
+      "description": "Plan and operate recurring agent automations with deterministic prompts, guardrails, and output contracts."
+    },
+    {
+      "name": "codex-plugin-creator-capability-pack",
+      "source": "./plugins/codex-plugin-creator-capability-pack",
+      "description": "Design and ship Codex plugins with clean manifests, bounded permissions, and reusable packaging standards."
+    },
+    {
       "name": "context-window-optimizer-agent",
       "source": "./plugins/context-window-optimizer-agent",
       "description": "Context window optimization specialist managing 1M+ token conversations, preventing truncation with smart summarization and session manag..."
     },
     {
+      "name": "csv-excel-data-wrangler",
+      "source": "./plugins/csv-excel-data-wrangler",
+      "description": "Clean, filter, join, pivot, and export CSV/XLSX data reliably with reproducible steps."
+    },
+    {
       "name": "cursor-rules",
       "source": "./plugins/cursor-rules",
       "description": "Generate Cursor project rules (.cursor/rules/*.mdc) for AI-native development with project-specific patterns, coding standards, and intelligent context awareness"
+    },
+    {
+      "name": "cursor-windsurf-ai-ide-setup",
+      "source": "./plugins/cursor-windsurf-ai-ide-setup",
+      "description": "Configure and optimize Cursor and Windsurf AI code editors for maximum productivity."
     },
     {
       "name": "data-pipeline-engineering-agent",
@@ -97,14 +177,34 @@
       "description": "Transform Claude into a DevOps/SRE specialist with expertise in cloud infrastructure, CI/CD, monitoring, and automation"
     },
     {
+      "name": "docker-compose-production-blueprints",
+      "source": "./plugins/docker-compose-production-blueprints",
+      "description": "Opinionated Docker Compose patterns for reliable production deployments and maintainable operations."
+    },
+    {
       "name": "docs",
       "source": "./plugins/docs",
       "description": "Custom .claude/commands/docs.md recipe for repeatable documentation drafting without claiming an official built-in /docs command."
     },
     {
+      "name": "docx-report-generator",
+      "source": "./plugins/docx-report-generator",
+      "description": "Fill templated DOCX with data to produce reports, invoices, and formatted documents."
+    },
+    {
       "name": "domain-specialist-ai-agents",
       "source": "./plugins/domain-specialist-ai-agents",
       "description": "Industry-specific AI agents for healthcare, legal, and financial domains with specialized knowledge, compliance automation, and regulator..."
+    },
+    {
+      "name": "ethereum-base-smart-contract-security-capability-pack",
+      "source": "./plugins/ethereum-base-smart-contract-security-capability-pack",
+      "description": "Deep smart contract security skill covering Solidity design, test rigor, deployment hygiene, and post-launch risk controls."
+    },
+    {
+      "name": "ethereum-solidity-security-foundry",
+      "source": "./plugins/ethereum-solidity-security-foundry",
+      "description": "Smart contract development skill focused on secure Solidity architecture, testing rigor, and safer deployment practices."
     },
     {
       "name": "explain",
@@ -117,6 +217,11 @@
       "description": "Picks the Claude thinking depth (think / think hard / ultrathink) per task, escalating reasoning for harder problems."
     },
     {
+      "name": "fastapi-python-backend",
+      "source": "./plugins/fastapi-python-backend",
+      "description": "Build high-performance async REST APIs with FastAPI, Python's fastest-growing web framework."
+    },
+    {
       "name": "frontend-specialist-agent",
       "source": "./plugins/frontend-specialist-agent",
       "description": "Expert frontend developer specializing in modern JavaScript frameworks, UI/UX implementation, and performance optimization"
@@ -127,9 +232,29 @@
       "description": "Full-stack AI development specialist bridging frontend, backend, and AI/ML with AI-assisted coding workflows, intelligent code generation..."
     },
     {
+      "name": "git-cliff-release-changelog-capability-pack",
+      "source": "./plugins/git-cliff-release-changelog-capability-pack",
+      "description": "Generate stable, high-signal changelogs and release notes with git-cliff and conventional commit discipline."
+    },
+    {
       "name": "git-smart-commit",
       "source": "./plugins/git-smart-commit",
       "description": "Analyze staged changes and generate a clean conventional commit message."
+    },
+    {
+      "name": "github-actions-ai-cicd",
+      "source": "./plugins/github-actions-ai-cicd",
+      "description": "Build intelligent CI/CD pipelines with GitHub Actions, AI-assisted workflow generation, automated testing, and deployment orchestration."
+    },
+    {
+      "name": "github-actions-secure-cicd-capability-pack",
+      "source": "./plugins/github-actions-secure-cicd-capability-pack",
+      "description": "Deep CI/CD security and reliability skill for GitHub Actions with reusable workflows, policy checks, and hardened automation patterns."
+    },
+    {
+      "name": "github-artifact-attestation-provenance-capability-pack",
+      "source": "./plugins/github-artifact-attestation-provenance-capability-pack",
+      "description": "Review GitHub artifact attestations, workflow provenance, digests, and release evidence."
     },
     {
       "name": "github-copilot-interop-bridge",
@@ -137,14 +262,59 @@
       "description": "Advises which Anthropic model to choose in Copilot Chat, and when a task is better handled directly in Claude Code."
     },
     {
+      "name": "google-workspace-gemini-automation",
+      "source": "./plugins/google-workspace-gemini-automation",
+      "description": "Build practical Gemini + Workspace automations with safeguards, auditability, and business-ready output quality."
+    },
+    {
       "name": "haiku-45-speed-optimizer-agent",
       "source": "./plugins/haiku-45-speed-optimizer-agent",
       "description": "Routes fast, high-volume tasks to Haiku 4.5 — roughly 2x the speed at one-third the cost — and escalates to Sonnet when a task needs more quality."
     },
     {
+      "name": "heyclaude-content-submission-factory",
+      "source": "./plugins/heyclaude-content-submission-factory",
+      "description": "Create validated HeyClaude submission drafts with MCP-assisted schema checks, brand metadata, source URLs, SEO fields, and PR-first review notes."
+    },
+    {
+      "name": "heyclaude-skill-submission-factory",
+      "source": "./plugins/heyclaude-skill-submission-factory",
+      "description": "Build valid Agent Skills and submit them to HeyClaude through the maintainer-reviewed PR-first gate."
+    },
+    {
+      "name": "husky-commit-governance-capability-pack",
+      "source": "./plugins/husky-commit-governance-capability-pack",
+      "description": "Set up practical pre-commit and commit-msg hooks that improve quality without bloating CI costs."
+    },
+    {
+      "name": "image-ocr-table-extraction",
+      "source": "./plugins/image-ocr-table-extraction",
+      "description": "OCR images, scans, and PDFs with Tesseract + OpenCV: 100+ languages, confidence scores, OSD orientation, and table-to-CSV/JSON."
+    },
+    {
+      "name": "indexnow-search-indexing-accelerator",
+      "source": "./plugins/indexnow-search-indexing-accelerator",
+      "description": "SEO operations skill for faster indexing updates using structured publishing, sitemap hygiene, and IndexNow submission patterns."
+    },
+    {
+      "name": "json-schema-validation-transformation",
+      "source": "./plugins/json-schema-validation-transformation",
+      "description": "Compile fast Ajv validators for JSON Schema draft-07/2019-09/2020-12: instancePath errors, type coercion, defaults, and strict mode."
+    },
+    {
       "name": "life-sciences-research-specialist",
       "source": "./plugins/life-sciences-research-specialist",
       "description": "Summarize papers, draft protocols and study documents, analyze genomic data, and pull from Benchling, BioRender, and 10x Genomics."
+    },
+    {
+      "name": "log-parsing-incident-timeline",
+      "source": "./plugins/log-parsing-incident-timeline",
+      "description": "Parse web, application, and system logs into structured incidents and timelines with anomaly detection."
+    },
+    {
+      "name": "markdown-knowledge-base-composer",
+      "source": "./plugins/markdown-knowledge-base-composer",
+      "description": "Aggregate Markdown folders into cohesive knowledge bases with automated table of contents generation, cross-link validation and rewriting..."
     },
     {
       "name": "mcp-auth-audit",
@@ -157,9 +327,24 @@
       "description": "Review MCP OAuth boundaries, resource metadata, token audiences, and passthrough risk."
     },
     {
+      "name": "mcp-server-authoring-security-capability-pack",
+      "source": "./plugins/mcp-server-authoring-security-capability-pack",
+      "description": "MCP server skill for secure tool design, authorization boundaries, contract stability, and production safety controls."
+    },
+    {
+      "name": "mcp-server-security-hardening",
+      "source": "./plugins/mcp-server-security-hardening",
+      "description": "Harden Model Context Protocol servers with practical controls for auth, tool scope, input validation, and supply-chain risk."
+    },
+    {
       "name": "mcp-skills-integration-agent",
       "source": "./plugins/mcp-skills-integration-agent",
       "description": "MCP Skills integration specialist for remote server configuration, tool permissions, multi-MCP orchestration, and Claude Desktop workflows."
+    },
+    {
+      "name": "mcp-tool-contract-testing",
+      "source": "./plugins/mcp-tool-contract-testing",
+      "description": "Test-first MCP tool validation for safer integrations, stronger reliability, and lower breakage risk."
     },
     {
       "name": "md-knowledge-manager-agent",
@@ -172,14 +357,59 @@
       "description": "Generate beautiful, searchable documentation using Mintlify with AI-powered content generation, API reference automation, and MDX components"
     },
     {
+      "name": "model-routing-cost-latency-optimizer",
+      "source": "./plugins/model-routing-cost-latency-optimizer",
+      "description": "Build quality-aware model routing with fallback tiers, budget controls, and measurable cost/performance tradeoffs."
+    },
+    {
       "name": "multi-agent-orchestration-specialist",
       "source": "./plugins/multi-agent-orchestration-specialist",
       "description": "Design stateful AI workflows with LangGraph graph-based reasoning and CrewAI role-based coordination — for complex multi-step orchestration problems."
     },
     {
+      "name": "n8n-ai-agent-workflow-architect",
+      "source": "./plugins/n8n-ai-agent-workflow-architect",
+      "description": "Build high-value n8n workflows that automate real business tasks with robust guardrails, retries, and handoff logic."
+    },
+    {
+      "name": "n8n-operations-resilience-capability-pack",
+      "source": "./plugins/n8n-operations-resilience-capability-pack",
+      "description": "Run n8n in production with retry strategy, failure isolation, and secure credential governance."
+    },
+    {
+      "name": "n8n-production-security-capability-pack",
+      "source": "./plugins/n8n-production-security-capability-pack",
+      "description": "Deep n8n production security skill for safe AI workflows, credential protection, and incident-ready operations."
+    },
+    {
+      "name": "openclaw-agent-ops-hardening",
+      "source": "./plugins/openclaw-agent-ops-hardening",
+      "description": "Production hardening for OpenClaw deployments, including permissions, network segmentation, and abuse-resistant agent controls."
+    },
+    {
+      "name": "openclaw-operator-capability-pack",
+      "source": "./plugins/openclaw-operator-capability-pack",
+      "description": "Deep operational OpenClaw skill for maintaining secure, reliable, and cost-aware multi-agent systems."
+    },
+    {
+      "name": "openclaw-skill-authoring-factory-capability-pack",
+      "source": "./plugins/openclaw-skill-authoring-factory-capability-pack",
+      "description": "Build high-quality OpenClaw-compatible skills with deterministic structure, freshness controls, and packaging standards."
+    },
+    {
+      "name": "opennext-cloudflare-capability-pack",
+      "source": "./plugins/opennext-cloudflare-capability-pack",
+      "description": "Deep operational skill for running Next.js via OpenNext on Cloudflare Workers with correct caching, bindings, and reliability controls."
+    },
+    {
       "name": "optimize",
       "source": "./plugins/optimize",
       "description": "Advanced performance optimization with bottleneck analysis, memory profiling, and automated improvements"
+    },
+    {
+      "name": "pagespeed-insights-optimizer",
+      "source": "./plugins/pagespeed-insights-optimizer",
+      "description": "Improve PSI/Lighthouse scores with a strict workflow for LCP, render-blocking resources, and unused JS/CSS while preserving design and behavior."
     },
     {
       "name": "parallel-subagent-distributor",
@@ -197,9 +427,29 @@
       "description": "Activate Claude's extended thinking mode with multi-level planning depth from 'think' to 'ultrathink' for comprehensive strategy creation..."
     },
     {
+      "name": "playwright-e2e-testing",
+      "source": "./plugins/playwright-e2e-testing",
+      "description": "Playwright auto-waits for elements before acting, isolates every test context, and targets Chromium, Firefox, and WebKit from a single cross-platform API..."
+    },
+    {
+      "name": "playwright-mcp-browser-automation-engineer",
+      "source": "./plugins/playwright-mcp-browser-automation-engineer",
+      "description": "Cross-platform browser task automation for AI agents using Playwright MCP with stability and observability built in."
+    },
+    {
+      "name": "playwright-trace-failure-triage-capability-pack",
+      "source": "./plugins/playwright-trace-failure-triage-capability-pack",
+      "description": "Triage Playwright failures from traces, action timelines, screenshots, network events, and CI context."
+    },
+    {
       "name": "plugin-ecosystem-architect",
       "source": "./plugins/plugin-ecosystem-architect",
       "description": "Design Claude Code plugins — bundle commands, agents, hooks, and MCP servers — and publish them to a plugin marketplace."
+    },
+    {
+      "name": "postgresql-query-optimization",
+      "source": "./plugins/postgresql-query-optimization",
+      "description": "Analyze and optimize PostgreSQL queries for OLTP and OLAP workloads with AI-assisted performance tuning, indexing strategies, and executi..."
     },
     {
       "name": "product-management-ai-agent",
@@ -212,9 +462,29 @@
       "description": "Ensure production deployment reliability with SRE best practices."
     },
     {
+      "name": "prompt-injection-defense-guardrails",
+      "source": "./plugins/prompt-injection-defense-guardrails",
+      "description": "Implement practical prompt injection defenses with policy gates, tool constraints, and adversarial test cases."
+    },
+    {
       "name": "prompt-optimization-specialist",
       "source": "./plugins/prompt-optimization-specialist",
       "description": "Optimize agent prompts and system instructions with meta-prompting techniques."
+    },
+    {
+      "name": "proxmox-ve-api-capability-pack",
+      "source": "./plugins/proxmox-ve-api-capability-pack",
+      "description": "Deep Proxmox API skill for reliable infrastructure automation with safe sequencing and operational guardrails."
+    },
+    {
+      "name": "proxmox-ve-api-orchestrator",
+      "source": "./plugins/proxmox-ve-api-orchestrator",
+      "description": "Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows."
+    },
+    {
+      "name": "raycast-extension-dev-publish-capability-pack",
+      "source": "./plugins/raycast-extension-dev-publish-capability-pack",
+      "description": "Deep Raycast builder skill for creating, validating, and shipping high-quality extensions to the Raycast ecosystem."
     },
     {
       "name": "refactor",
@@ -227,9 +497,19 @@
       "description": "Custom slash command for behavior-preserving, scoped refactors of one file, function, or selection — stays inside a narrow ownership boundary for a reviewable, PR-sized change instead of a repo-wide pass"
     },
     {
+      "name": "rest-api-client-harness",
+      "source": "./plugins/rest-api-client-harness",
+      "description": "Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagi..."
+    },
+    {
       "name": "review",
       "source": "./plugins/review",
       "description": "Comprehensive code review with security analysis, performance optimization, and best practices validation"
+    },
+    {
+      "name": "saas-pricing-experimentation-engine",
+      "source": "./plugins/saas-pricing-experimentation-engine",
+      "description": "Revenue optimization skill for designing and evaluating pricing experiments without corrupting core business metrics."
     },
     {
       "name": "security",
@@ -267,6 +547,16 @@
       "description": "Subagent architecture specialist creating specialized agents for delegation, parallel execution, and modular task decomposition in Claude..."
     },
     {
+      "name": "supabase-realtime-database",
+      "source": "./plugins/supabase-realtime-database",
+      "description": "Build on Supabase: Postgres with RLS, realtime subscriptions, Auth, Edge Functions, and pgvector embeddings via @supabase/supabase-js."
+    },
+    {
+      "name": "svelte-sveltekit-fullstack",
+      "source": "./plugins/svelte-sveltekit-fullstack",
+      "description": "Build full-stack web apps with Svelte and SvelteKit. Minimal runtime overhead, reactive components, and server-side rendering."
+    },
+    {
       "name": "tdd-workflow",
       "source": "./plugins/tdd-workflow",
       "description": "A custom .claude/commands/tdd-workflow.md recipe that drives a red-green-refactor loop in Claude Code. Not a built-in command."
@@ -292,9 +582,29 @@
       "description": "Analyze and optimize token costs with real-time budget tracking."
     },
     {
+      "name": "trpc-type-safe-api",
+      "source": "./plugins/trpc-type-safe-api",
+      "description": "Build end-to-end type-safe APIs with tRPC and TypeScript, eliminating code generation and runtime bloat for full-stack applications."
+    },
+    {
       "name": "ui-ux-design-expert-agent",
       "source": "./plugins/ui-ux-design-expert-agent",
       "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences"
+    },
+    {
+      "name": "unraid-api-automation-operator",
+      "source": "./plugins/unraid-api-automation-operator",
+      "description": "Unraid-focused automation skill for agent-driven maintenance, observability, and repeatable operations."
+    },
+    {
+      "name": "unraid-api-v2-capability-pack",
+      "source": "./plugins/unraid-api-v2-capability-pack",
+      "description": "Expert Unraid API skill with endpoint behavior, auth flows, error patterns, and production-safe automation guardrails."
+    },
+    {
+      "name": "unraid-ca-template-authoring-capability-pack",
+      "source": "./plugins/unraid-ca-template-authoring-capability-pack",
+      "description": "Author Unraid CA templates with required XML fields, support links, and operationally honest defaults."
     },
     {
       "name": "v0-generate",
@@ -302,14 +612,49 @@
       "description": "Generate production-ready React components from natural language using V0.dev patterns with shadcn/ui, TailwindCSS, and TypeScript"
     },
     {
+      "name": "v0-rapid-prototyping",
+      "source": "./plugins/v0-rapid-prototyping",
+      "description": "Turn prompts and screenshots into React components, iterate in v0, then pull the result into your codebase."
+    },
+    {
+      "name": "vite-build-optimization",
+      "source": "./plugins/vite-build-optimization",
+      "description": "Optimize frontend build performance with Vite's lightning-fast HMR, code splitting, and tree-shaking."
+    },
+    {
       "name": "web-async-agent-coordinator",
       "source": "./plugins/web-async-agent-coordinator",
       "description": "Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser."
     },
     {
+      "name": "webassembly-module-development",
+      "source": "./plugins/webassembly-module-development",
+      "description": "Write and compile WASM modules, generate JS bindings, and shrink binary size for browser and edge targets."
+    },
+    {
+      "name": "website-crawler-summarizer",
+      "source": "./plugins/website-crawler-summarizer",
+      "description": "Fetches and renders pages, extracts main article text with Readability, honors robots.txt, dedupes, and outputs structured summaries."
+    },
+    {
+      "name": "windsurf-collaborative-development",
+      "source": "./plugins/windsurf-collaborative-development",
+      "description": "Master collaborative AI-assisted development with Windsurf IDE's Cascade AI, multi-file context awareness, and Flow patterns for team wor..."
+    },
+    {
+      "name": "zero-budget-saas-launch-capability-pack",
+      "source": "./plugins/zero-budget-saas-launch-capability-pack",
+      "description": "Launch lean SaaS products with free-tier stacks, strict scope control, and measurable traction loops."
+    },
+    {
       "name": "zod-audit",
       "source": "./plugins/zod-audit",
       "description": "Audit a codebase for Zod coverage, security gaps, dead code, and duplication."
+    },
+    {
+      "name": "zod-schema-validator",
+      "source": "./plugins/zod-schema-validator",
+      "description": "Zod skill: define a schema, get runtime validation and inferred TypeScript types with no duplication — works with APIs, forms, and config."
     }
   ]
 }

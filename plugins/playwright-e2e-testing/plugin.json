@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "playwright-e2e-testing",
+  "version": "1.0.0-r5158d1bd01e7",
+  "description": "Playwright auto-waits for elements before acting, isolates every test context, and targets Chromium, Firefox, and WebKit from a single cross-platform API...",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/playwright-e2e-testing",
+  "keywords": [
+    "testing",
+    "playwright",
+    "e2e",
+    "automation",
+    "ai"
+  ]
+}

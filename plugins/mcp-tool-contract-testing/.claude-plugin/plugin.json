@@ -1,0 +1,18 @@
+{
+  "name": "mcp-tool-contract-testing",
+  "version": "1.0.0-r5ab30da11d4c",
+  "description": "Test-first MCP tool validation for safer integrations, stronger reliability, and lower breakage risk.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/mcp-tool-contract-testing",
+  "keywords": [
+    "mcp",
+    "testing",
+    "contracts",
+    "reliability",
+    "api"
+  ],
+  "displayName": "MCP Tool Contract Testing Skill"
+}

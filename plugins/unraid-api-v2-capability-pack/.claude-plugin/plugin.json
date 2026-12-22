@@ -1,0 +1,18 @@
+{
+  "name": "unraid-api-v2-capability-pack",
+  "version": "1.0.0-r611b9fc2f16e",
+  "description": "Expert Unraid API skill with endpoint behavior, auth flows, error patterns, and production-safe automation guardrails.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/unraid-api-v2-capability-pack",
+  "keywords": [
+    "unraid",
+    "api",
+    "homelab",
+    "automation",
+    "capability-pack"
+  ],
+  "displayName": "Unraid API v2 Capability Pack Skill"
+}

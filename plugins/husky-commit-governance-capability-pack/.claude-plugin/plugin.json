@@ -1,0 +1,18 @@
+{
+  "name": "husky-commit-governance-capability-pack",
+  "version": "1.0.0-r42fda8e6aede",
+  "description": "Set up practical pre-commit and commit-msg hooks that improve quality without bloating CI costs.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/husky-commit-governance-capability-pack",
+  "keywords": [
+    "husky",
+    "git-hooks",
+    "commitlint",
+    "developer-experience",
+    "capability-pack"
+  ],
+  "displayName": "Husky Commit Governance Capability Pack Skill"
+}

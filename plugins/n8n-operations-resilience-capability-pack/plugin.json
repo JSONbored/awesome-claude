@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "n8n-operations-resilience-capability-pack",
+  "version": "1.0.0-rd6f5c7970843",
+  "description": "Run n8n in production with retry strategy, failure isolation, and secure credential governance.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/n8n-operations-resilience-capability-pack",
+  "keywords": [
+    "n8n",
+    "operations",
+    "workflow-automation",
+    "reliability",
+    "capability-pack"
+  ]
+}

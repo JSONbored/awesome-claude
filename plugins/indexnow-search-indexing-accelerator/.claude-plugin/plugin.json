@@ -1,0 +1,18 @@
+{
+  "name": "indexnow-search-indexing-accelerator",
+  "version": "1.0.0-r229933503b54",
+  "description": "SEO operations skill for faster indexing updates using structured publishing, sitemap hygiene, and IndexNow submission patterns.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/indexnow-search-indexing-accelerator",
+  "keywords": [
+    "indexnow",
+    "seo",
+    "indexing",
+    "sitemap",
+    "search"
+  ],
+  "displayName": "IndexNow Search Indexing Accelerator Skill"
+}

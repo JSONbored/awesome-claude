@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "v0-rapid-prototyping",
+  "version": "1.0.0-r4f7bb476f288",
+  "description": "Turn prompts and screenshots into React components, iterate in v0, then pull the result into your codebase.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/v0-rapid-prototyping",
+  "keywords": [
+    "v0",
+    "prototyping",
+    "ui",
+    "shadcn",
+    "react"
+  ]
+}

@@ -1,8 +1,7 @@
 {
   "name": "plan-mode",
-  "displayName": "Plan Mode & Extended Thinking for Claude Code",
+  "version": "1.0.0-r81ce70574816",
   "description": "Activate Claude's extended thinking mode with multi-level planning depth from 'think' to 'ultrathink' for comprehensive strategy creation...",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "architecture",
     "deep-reasoning",
     "ultrathink"
-  ]
+  ],
+  "displayName": "Plan Mode & Extended Thinking for Claude Code"
 }

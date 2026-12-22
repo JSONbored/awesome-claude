@@ -1,0 +1,18 @@
+{
+  "name": "heyclaude-skill-submission-factory",
+  "version": "1.0.0-r0c7cf1506d42",
+  "description": "Build valid Agent Skills and submit them to HeyClaude through the maintainer-reviewed PR-first gate.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/heyclaude-skill-submission-factory",
+  "keywords": [
+    "heyclaude",
+    "skill-authoring",
+    "agent-skills",
+    "registry",
+    "submissions"
+  ],
+  "displayName": "HeyClaude Skill Submission Factory"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "browser-agent-workflow-automation",
+  "version": "1.0.0-reca6e6b79afe",
+  "description": "Design production-ready browser agent workflows with reliable selectors, guardrails, and replayable runbooks.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/browser-agent-workflow-automation",
+  "keywords": [
+    "browser-automation",
+    "ai-agents",
+    "playwright",
+    "workflows",
+    "reliability"
+  ]
+}

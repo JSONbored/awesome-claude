@@ -1,0 +1,18 @@
+{
+  "name": "image-ocr-table-extraction",
+  "version": "1.0.0-rf387d8b20778",
+  "description": "OCR images, scans, and PDFs with Tesseract + OpenCV: 100+ languages, confidence scores, OSD orientation, and table-to-CSV/JSON.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/image-ocr-table-extraction",
+  "keywords": [
+    "ocr",
+    "image",
+    "pytesseract",
+    "opencv",
+    "tables"
+  ],
+  "displayName": "Image OCR + Table Extraction Skill"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "mcp-server-security-hardening",
+  "version": "1.0.0-r4137ffc4e351",
+  "description": "Harden Model Context Protocol servers with practical controls for auth, tool scope, input validation, and supply-chain risk.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/mcp-server-security-hardening",
+  "keywords": [
+    "mcp",
+    "security",
+    "hardening",
+    "auth",
+    "ai-infrastructure"
+  ],
+  "displayName": "MCP Server Security Hardening Skill"
+}

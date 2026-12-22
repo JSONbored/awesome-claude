@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openclaw-skill-authoring-factory-capability-pack",
+  "version": "1.0.0-rbaea3f3a3fa5",
+  "description": "Build high-quality OpenClaw-compatible skills with deterministic structure, freshness controls, and packaging standards.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/openclaw-skill-authoring-factory-capability-pack",
+  "keywords": [
+    "openclaw",
+    "skill-authoring",
+    "packaging",
+    "ai-agents",
+    "capability-pack"
+  ]
+}

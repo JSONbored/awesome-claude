@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "n8n-ai-agent-workflow-architect",
+  "version": "1.0.0-rc020c128283d",
+  "description": "Build high-value n8n workflows that automate real business tasks with robust guardrails, retries, and handoff logic.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/n8n-ai-agent-workflow-architect",
+  "keywords": [
+    "n8n",
+    "ai-automation",
+    "workflows",
+    "no-code",
+    "operations"
+  ]
+}

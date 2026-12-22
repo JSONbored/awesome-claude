@@ -1,8 +1,7 @@
 {
   "name": "frontend-specialist-agent",
-  "displayName": "Frontend Specialist Agent",
+  "version": "1.0.0-r179fa6e50370",
   "description": "Expert frontend developer specializing in modern JavaScript frameworks, UI/UX implementation, and performance optimization",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "typescript",
     "ui-ux",
     "performance"
-  ]
+  ],
+  "displayName": "Frontend Specialist Agent"
 }

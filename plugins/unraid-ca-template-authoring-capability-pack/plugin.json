@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unraid-ca-template-authoring-capability-pack",
+  "version": "1.0.0-r5ec548f8e73e",
+  "description": "Author Unraid CA templates with required XML fields, support links, and operationally honest defaults.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/unraid-ca-template-authoring-capability-pack",
+  "keywords": [
+    "unraid",
+    "community-apps",
+    "docker",
+    "templates",
+    "capability-pack"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "playwright-trace-failure-triage-capability-pack",
+  "version": "1.0.0-rd15e2ee1af30",
+  "description": "Triage Playwright failures from traces, action timelines, screenshots, network events, and CI context.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/playwright-trace-failure-triage-capability-pack",
+  "keywords": [
+    "playwright",
+    "trace-viewer",
+    "testing",
+    "browser-automation",
+    "flaky-tests"
+  ]
+}

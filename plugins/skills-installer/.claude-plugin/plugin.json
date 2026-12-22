@@ -1,8 +1,7 @@
 {
   "name": "skills-installer",
-  "displayName": "Agent Skills Installer for Claude Code",
+  "version": "1.0.0-r8aa6be3750d1",
   "description": "Install and manage Claude Code Agent Skills - specialized knowledge packages that extend Claude's capabilities with domain expertise and...",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "domain-expertise",
     "plugins",
     "extensions"
-  ]
+  ],
+  "displayName": "Agent Skills Installer for Claude Code"
 }

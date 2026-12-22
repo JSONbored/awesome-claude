@@ -1,8 +1,7 @@
 {
   "name": "optimize",
-  "displayName": "/optimize - Performance Optimizer Command for Claude Code",
+  "version": "1.0.0-rb48fa96471f6",
   "description": "Advanced performance optimization with bottleneck analysis, memory profiling, and automated improvements",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "profiling",
     "bottleneck",
     "efficiency"
-  ]
+  ],
+  "displayName": "/optimize - Performance Optimizer Command for Claude Code"
 }

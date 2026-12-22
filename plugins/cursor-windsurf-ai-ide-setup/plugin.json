@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cursor-windsurf-ai-ide-setup",
+  "version": "1.0.0-ra0ec0cf90ff7",
+  "description": "Configure and optimize Cursor and Windsurf AI code editors for maximum productivity.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/cursor-windsurf-ai-ide-setup",
+  "keywords": [
+    "cursor",
+    "windsurf",
+    "ide",
+    "ai-coding",
+    "editor"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "vite-build-optimization",
+  "version": "1.0.0-r9e04ec7e7605",
+  "description": "Optimize frontend build performance with Vite's lightning-fast HMR, code splitting, and tree-shaking.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/vite-build-optimization",
+  "keywords": [
+    "vite",
+    "build-tools",
+    "webpack",
+    "performance",
+    "frontend"
+  ],
+  "displayName": "Vite Frontend Build Performance Optimization Skill"
+}

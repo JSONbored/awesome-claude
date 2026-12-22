@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mcp-server-authoring-security-capability-pack",
+  "version": "1.0.0-r58b229b139a4",
+  "description": "MCP server skill for secure tool design, authorization boundaries, contract stability, and production safety controls.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/mcp-server-authoring-security-capability-pack",
+  "keywords": [
+    "mcp",
+    "security",
+    "server-authoring",
+    "tools",
+    "capability-pack"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "raycast-extension-dev-publish-capability-pack",
+  "version": "1.0.0-r4aa8f1bc9ce2",
+  "description": "Deep Raycast builder skill for creating, validating, and shipping high-quality extensions to the Raycast ecosystem.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/raycast-extension-dev-publish-capability-pack",
+  "keywords": [
+    "raycast",
+    "extensions",
+    "developer-tools",
+    "publishing",
+    "capability-pack"
+  ],
+  "displayName": "Raycast Extension Dev Publish Capability Pack Skill"
+}

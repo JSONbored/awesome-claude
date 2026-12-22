@@ -1,8 +1,7 @@
 {
   "name": "mcp-auth-audit",
-  "displayName": "/mcp-auth-audit - MCP Authorization Audit Command",
+  "version": "1.0.0-rb56f870fbda2",
   "description": "Audit MCP OAuth metadata, resource indicators, audience validation, and scopes.",
-  "version": "2026-06-05",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "slash-command",
     "security-audit",
     "authorization"
-  ]
+  ],
+  "displayName": "/mcp-auth-audit - MCP Authorization Audit Command"
 }

@@ -1,8 +1,7 @@
 {
   "name": "git-smart-commit",
-  "displayName": "Git Smart Commit for Claude Code",
+  "version": "1.0.0-r5d34b6c6c2fd",
   "description": "Analyze staged changes and generate a clean conventional commit message.",
-  "version": "2025-09-15",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -13,5 +12,6 @@
     "commit",
     "version-control",
     "conventional-commits"
-  ]
+  ],
+  "displayName": "Git Smart Commit for Claude Code"
 }

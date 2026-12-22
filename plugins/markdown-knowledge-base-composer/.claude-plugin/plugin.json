@@ -1,0 +1,17 @@
+{
+  "name": "markdown-knowledge-base-composer",
+  "version": "1.0.0-r43506f91d88a",
+  "description": "Aggregate Markdown folders into cohesive knowledge bases with automated table of contents generation, cross-link validation and rewriting...",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/markdown-knowledge-base-composer",
+  "keywords": [
+    "markdown",
+    "docs",
+    "remark",
+    "node"
+  ],
+  "displayName": "Markdown Knowledge Base Composer Skill"
+}

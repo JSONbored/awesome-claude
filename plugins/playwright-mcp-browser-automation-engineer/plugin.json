@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "playwright-mcp-browser-automation-engineer",
+  "version": "1.0.0-r2b0e1411d841",
+  "description": "Cross-platform browser task automation for AI agents using Playwright MCP with stability and observability built in.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/playwright-mcp-browser-automation-engineer",
+  "keywords": [
+    "playwright",
+    "mcp",
+    "browser-automation",
+    "testing",
+    "ai-agents"
+  ]
+}

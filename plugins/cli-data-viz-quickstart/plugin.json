@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cli-data-viz-quickstart",
+  "version": "1.0.0-r57f1480a40fb",
+  "description": "Render bar, line, scatter, and statistical charts from CSV/JSON/Excel with pandas + matplotlib, exported as high-DPI PNG or SVG.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/cli-data-viz-quickstart",
+  "keywords": [
+    "visualization",
+    "charts",
+    "python",
+    "vega"
+  ]
+}

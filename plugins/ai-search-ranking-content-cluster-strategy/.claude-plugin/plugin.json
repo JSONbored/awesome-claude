@@ -1,0 +1,18 @@
+{
+  "name": "ai-search-ranking-content-cluster-strategy",
+  "version": "1.0.0-rb7e55dddee79",
+  "description": "Content strategy skill for intent mapping, pillar/cluster architecture, internal linking, and structured publishing workflows.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/ai-search-ranking-content-cluster-strategy",
+  "keywords": [
+    "seo",
+    "content-strategy",
+    "growth",
+    "ranking",
+    "publishing"
+  ],
+  "displayName": "AI Search Ranking Content Cluster Strategy Skill"
+}

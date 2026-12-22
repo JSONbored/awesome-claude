@@ -1,0 +1,18 @@
+{
+  "name": "openclaw-agent-ops-hardening",
+  "version": "1.0.0-r83abb8f85970",
+  "description": "Production hardening for OpenClaw deployments, including permissions, network segmentation, and abuse-resistant agent controls.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/openclaw-agent-ops-hardening",
+  "keywords": [
+    "openclaw",
+    "ai-agents",
+    "security",
+    "hardening",
+    "operations"
+  ],
+  "displayName": "OpenClaw Agent Ops Hardening Skill"
+}

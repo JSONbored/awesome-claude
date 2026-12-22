@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "model-routing-cost-latency-optimizer",
+  "version": "1.0.0-r52fc159a81d2",
+  "description": "Build quality-aware model routing with fallback tiers, budget controls, and measurable cost/performance tradeoffs.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/model-routing-cost-latency-optimizer",
+  "keywords": [
+    "model-routing",
+    "cost-optimization",
+    "latency",
+    "token-budget",
+    "ai-operations"
+  ]
+}

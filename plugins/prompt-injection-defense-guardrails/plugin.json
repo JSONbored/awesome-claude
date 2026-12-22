@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prompt-injection-defense-guardrails",
+  "version": "1.0.0-re40504f8e862",
+  "description": "Implement practical prompt injection defenses with policy gates, tool constraints, and adversarial test cases.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/prompt-injection-defense-guardrails",
+  "keywords": [
+    "prompt-injection",
+    "guardrails",
+    "security",
+    "ai-safety",
+    "red-teaming"
+  ]
+}

@@ -10,10 +10,12 @@ allowed-tools:
 
 ## Context
 
-- Current git status: !`git status --short`
-- Staged changes: !`git diff --cached --stat`
-- Unstaged changes: !`git diff --stat`
-- Recent commits: !`git log --oneline -5`
+Run these first, and base the commit on what they show:
+
+- `git status --short`
+- `git diff --cached --stat`
+- `git diff --stat`
+- `git log --oneline -5`
 
 ## Your Task
 

@@ -1,8 +1,7 @@
 {
   "name": "mcp-authorization-boundary-review-agent",
-  "displayName": "MCP Authorization Boundary Review Agent",
+  "version": "1.0.0-r02deb29e8a62",
   "description": "Review MCP OAuth boundaries, resource metadata, token audiences, and passthrough risk.",
-  "version": "2026-06-05",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "authorization",
     "security-review",
     "remote-mcp"
-  ]
+  ],
+  "displayName": "MCP Authorization Boundary Review Agent"
 }

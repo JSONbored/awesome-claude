@@ -1,0 +1,17 @@
+{
+  "name": "website-crawler-summarizer",
+  "version": "1.0.0-rd10cc0dbf3c9",
+  "description": "Fetches and renders pages, extracts main article text with Readability, honors robots.txt, dedupes, and outputs structured summaries.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/website-crawler-summarizer",
+  "keywords": [
+    "crawler",
+    "scraping",
+    "summarization",
+    "readability"
+  ],
+  "displayName": "Website Crawler + Summarizer Skill"
+}

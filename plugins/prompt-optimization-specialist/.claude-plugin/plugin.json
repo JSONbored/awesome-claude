@@ -1,8 +1,7 @@
 {
   "name": "prompt-optimization-specialist",
-  "displayName": "Prompt Optimization Specialist",
+  "version": "1.0.0-rac8d0da384a1",
   "description": "Optimize agent prompts and system instructions with meta-prompting techniques.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "optimization",
     "meta-prompting",
     "performance"
-  ]
+  ],
+  "displayName": "Prompt Optimization Specialist"
 }

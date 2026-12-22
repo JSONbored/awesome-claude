@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openclaw-operator-capability-pack",
+  "version": "1.0.0-rdd5ec33fade9",
+  "description": "Deep operational OpenClaw skill for maintaining secure, reliable, and cost-aware multi-agent systems.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/openclaw-operator-capability-pack",
+  "keywords": [
+    "openclaw",
+    "ai-agents",
+    "operations",
+    "security",
+    "capability-pack"
+  ]
+}

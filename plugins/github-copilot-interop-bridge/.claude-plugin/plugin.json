@@ -1,8 +1,7 @@
 {
   "name": "github-copilot-interop-bridge",
-  "displayName": "Claude Models in GitHub Copilot Advisor",
+  "version": "1.0.0-re3580131fa6a",
   "description": "Advises which Anthropic model to choose in Copilot Chat, and when a task is better handled directly in Claude Code.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "integration",
     "interoperability",
     "hybrid"
-  ]
+  ],
+  "displayName": "Claude Models in GitHub Copilot Advisor"
 }

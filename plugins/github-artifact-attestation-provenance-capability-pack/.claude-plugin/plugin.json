@@ -1,0 +1,18 @@
+{
+  "name": "github-artifact-attestation-provenance-capability-pack",
+  "version": "1.0.0-ra00ce6385973",
+  "description": "Review GitHub artifact attestations, workflow provenance, digests, and release evidence.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/github-artifact-attestation-provenance-capability-pack",
+  "keywords": [
+    "github-actions",
+    "artifact-attestations",
+    "provenance",
+    "release-security",
+    "supply-chain"
+  ],
+  "displayName": "GitHub Artifact Attestation Provenance Capability Pack Skill"
+}

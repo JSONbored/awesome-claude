@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rest-api-client-harness",
+  "version": "1.0.0-r9cb1b7d1f822",
+  "description": "Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagi...",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/rest-api-client-harness",
+  "keywords": [
+    "rest",
+    "http",
+    "api",
+    "curl",
+    "node"
+  ]
+}

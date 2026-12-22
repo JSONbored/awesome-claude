@@ -1,0 +1,18 @@
+{
+  "name": "agent-evals-regression-gate",
+  "version": "1.0.0-ref1de9a66964",
+  "description": "Create a practical eval harness with golden sets, rubric scoring, and release gates for agentic workflows.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/agent-evals-regression-gate",
+  "keywords": [
+    "evals",
+    "regression",
+    "ai-agents",
+    "qa",
+    "quality-gate"
+  ],
+  "displayName": "Agent Evals Regression Gate Skill"
+}

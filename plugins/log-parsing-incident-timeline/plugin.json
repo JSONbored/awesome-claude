@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "log-parsing-incident-timeline",
+  "version": "1.0.0-rd629b6c47bbf",
+  "description": "Parse web, application, and system logs into structured incidents and timelines with anomaly detection.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/log-parsing-incident-timeline",
+  "keywords": [
+    "logs",
+    "observability",
+    "ripgrep",
+    "bash"
+  ]
+}

@@ -1,8 +1,7 @@
 {
   "name": "web-async-agent-coordinator",
-  "displayName": "Web Async Agent Coordinator",
+  "version": "1.0.0-rd9411bea75bf",
   "description": "Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "browser-based",
     "autonomous",
     "long-running-tasks"
-  ]
+  ],
+  "displayName": "Web Async Agent Coordinator"
 }

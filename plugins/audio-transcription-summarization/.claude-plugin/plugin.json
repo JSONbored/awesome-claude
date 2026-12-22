@@ -1,0 +1,17 @@
+{
+  "name": "audio-transcription-summarization",
+  "version": "1.0.0-r928bf769761e",
+  "description": "Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with autom...",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/audio-transcription-summarization",
+  "keywords": [
+    "audio",
+    "transcription",
+    "whisper",
+    "ffmpeg"
+  ],
+  "displayName": "Audio Transcription + Summarization Skill"
+}

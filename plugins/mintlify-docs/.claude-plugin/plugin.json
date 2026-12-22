@@ -1,8 +1,7 @@
 {
   "name": "mintlify-docs",
-  "displayName": "Mintlify Documentation Generator for Claude",
+  "version": "1.0.0-r5519ebfda3f3",
   "description": "Generate beautiful, searchable documentation using Mintlify with AI-powered content generation, API reference automation, and MDX components",
-  "version": "2025-10-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "mdx",
     "api-docs",
     "ai"
-  ]
+  ],
+  "displayName": "Mintlify Documentation Generator for Claude"
 }

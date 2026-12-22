@@ -1,0 +1,18 @@
+{
+  "name": "postgresql-query-optimization",
+  "version": "1.0.0-r71afa9e0ea72",
+  "description": "Analyze and optimize PostgreSQL queries for OLTP and OLAP workloads with AI-assisted performance tuning, indexing strategies, and executi...",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/postgresql-query-optimization",
+  "keywords": [
+    "postgresql",
+    "database",
+    "optimization",
+    "performance",
+    "sql"
+  ],
+  "displayName": "PostgreSQL Query Optimization Skill"
+}

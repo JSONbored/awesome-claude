@@ -1,0 +1,18 @@
+{
+  "name": "github-actions-secure-cicd-capability-pack",
+  "version": "1.0.0-r65cb527b2f83",
+  "description": "Deep CI/CD security and reliability skill for GitHub Actions with reusable workflows, policy checks, and hardened automation patterns.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/github-actions-secure-cicd-capability-pack",
+  "keywords": [
+    "github-actions",
+    "cicd",
+    "security",
+    "devops",
+    "capability-pack"
+  ],
+  "displayName": "GitHub Actions Secure CI/CD Capability Pack Skill"
+}

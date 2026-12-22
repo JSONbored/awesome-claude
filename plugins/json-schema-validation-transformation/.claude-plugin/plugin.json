@@ -1,0 +1,18 @@
+{
+  "name": "json-schema-validation-transformation",
+  "version": "1.0.0-rce3ce454fa80",
+  "description": "Compile fast Ajv validators for JSON Schema draft-07/2019-09/2020-12: instancePath errors, type coercion, defaults, and strict mode.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/json-schema-validation-transformation",
+  "keywords": [
+    "json",
+    "schema",
+    "validation",
+    "ajv",
+    "zod"
+  ],
+  "displayName": "JSON Schema Validate + Transform Skill"
+}

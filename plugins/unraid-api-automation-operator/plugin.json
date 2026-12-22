@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unraid-api-automation-operator",
+  "version": "1.0.0-r2eb44f491fa7",
+  "description": "Unraid-focused automation skill for agent-driven maintenance, observability, and repeatable operations.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/unraid-api-automation-operator",
+  "keywords": [
+    "unraid",
+    "homelab",
+    "automation",
+    "api",
+    "operations"
+  ]
+}

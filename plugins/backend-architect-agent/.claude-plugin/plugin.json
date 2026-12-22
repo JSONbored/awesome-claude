@@ -1,8 +1,7 @@
 {
   "name": "backend-architect-agent",
-  "displayName": "Backend Architect Agent",
+  "version": "1.0.0-r77362940b241",
   "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning",
-  "version": "2025-09-16",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -14,5 +13,6 @@
     "microservices",
     "api",
     "scalability"
-  ]
+  ],
+  "displayName": "Backend Architect Agent"
 }

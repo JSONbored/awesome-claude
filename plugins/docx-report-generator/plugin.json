@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "docx-report-generator",
+  "version": "1.0.0-ra1ab8233fd5e",
+  "description": "Fill templated DOCX with data to produce reports, invoices, and formatted documents.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/docx-report-generator",
+  "keywords": [
+    "docx",
+    "reports",
+    "templating",
+    "python"
+  ]
+}

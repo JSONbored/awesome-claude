@@ -1,8 +1,7 @@
 {
   "name": "production-reliability-engineer",
-  "displayName": "Production Reliability Engineer",
+  "version": "1.0.0-r2134e5c2aa30",
   "description": "Ensure production deployment reliability with SRE best practices.",
-  "version": "2025-10-25",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -15,5 +14,6 @@
     "observability",
     "sre",
     "self-healing"
-  ]
+  ],
+  "displayName": "Production Reliability Engineer"
 }

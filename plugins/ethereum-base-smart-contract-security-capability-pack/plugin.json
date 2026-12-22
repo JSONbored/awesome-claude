@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ethereum-base-smart-contract-security-capability-pack",
+  "version": "1.0.0-rf22a62c0e451",
+  "description": "Deep smart contract security skill covering Solidity design, test rigor, deployment hygiene, and post-launch risk controls.",
+  "author": {
+    "name": "HeyClaude",
+    "url": "https://heyclau.de"
+  },
+  "homepage": "https://heyclau.de/entry/skills/ethereum-base-smart-contract-security-capability-pack",
+  "keywords": [
+    "ethereum",
+    "base",
+    "solidity",
+    "security",
+    "capability-pack"
+  ]
+}
