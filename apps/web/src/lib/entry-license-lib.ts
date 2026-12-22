@@ -50,9 +50,13 @@ export function entryLicenses(entry: EntryLicenseSource): EntryLicense[] {
 /** SPDX retired IDs such as GPL-3.0, which GitHub still uses, in favor of -only and -or-later. */
 const family = (license: string) => license.replace(/-(?:only|or-later)$/, "");
 
-/** The header line: one license when everything agrees, else each with what it covers. */
+/**
+ * The header line: one license when everything agrees, else each with what it
+ * covers. A hosted server gets none, because its repository can hold another
+ * product and the line has no room to say so. Its FAQ answer does.
+ */
 export function licenseSummary(entry: EntryLicenseSource): string | undefined {
-  const licenses = entryLicenses(entry);
+  const licenses = isHosted(entry) ? [] : entryLicenses(entry);
   if (!licenses.length) return undefined;
   const [first] = licenses;
   if (

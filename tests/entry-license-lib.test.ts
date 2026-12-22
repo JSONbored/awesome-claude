@@ -58,7 +58,8 @@ describe("entry licenses", () => {
     expect(entryLicenses(service).map((item) => item.covers)).toEqual([
       "source repo",
     ]);
-    expect(licenseSummary(service)).toBe("source repo license: MIT");
+    // The header has no room to say what the license leaves out.
+    expect(licenseSummary(service)).toBeUndefined();
     expect(licenseAnswer(service)).toBe(
       "Source repo acme/server: MIT. The server itself runs as a hosted service, which this does not cover.",
     );
@@ -84,7 +85,9 @@ describe("entry licenses", () => {
       packageLicenses: undefined,
       repoStats: { ...entry().repoStats, license: "NONE" },
     });
-    expect(licenseAnswer(none)).toBe("Source repo acme/server: none stated.");
+    expect(licenseAnswer(none)).toBe(
+      "Source repo acme/server: no license file.",
+    );
     // A hook can link the project it works on.
     expect(
       licenseAnswer(entry({ category: "hooks", packageLicenses: undefined })),

@@ -9,7 +9,7 @@ const SEE_FILE = "custom, see the license file in the package";
 const FROM_FILE = Object.fromEntries(
   ["filesystem", "memory", "sequential-thinking"].map((name) => [
     `npm:@modelcontextprotocol/server-${name}`,
-    "Apache-2.0, with older contributions still under MIT",
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
   ]),
 );
 

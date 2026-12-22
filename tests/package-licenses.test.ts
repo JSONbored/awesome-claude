@@ -103,7 +103,7 @@ describe("entryPackageLicenses", () => {
         ]),
       )[0].license;
     expect(license(npmLicense({ license: "SEE LICENSE IN LICENSE" }))).toBe(
-      "Apache-2.0, with older contributions still under MIT",
+      "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
     );
     expect(license("MIT")).toBe("MIT");
   });

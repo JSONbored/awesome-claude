@@ -14,20 +14,27 @@ export function repoLicenseLabel(stats: RepoStats | undefined): string | undefin
     const note = REPO_LICENSE_NOTES[repo];
     return note ? `${license}, ${note}` : license;
   }
-  return REPO_LICENSES[repo] ?? (license === "NONE" ? "none stated" : "custom, see the repository");
+  return (
+    REPO_LICENSES[repo] ?? (license === "NONE" ? "no license file" : "custom, see the repository")
+  );
 }
 
 /**
  * Whether the linked repository is the listed software, so that its license
- * belongs next to the title. An MCP entry links its server's source. A skill
- * counts when its install command names the repository. Any other entry can
- * link the project it works on or refers to.
+ * says something about it. An MCP entry links its server's source. A skill
+ * counts when its install command fetches the repository; a plain download can
+ * be reference material. Any other entry can link a project it only refers to.
  */
 export function listsRepoItself(
   entry: Pick<Entry, "category" | "installCommand" | "repoStats">,
 ): boolean {
   if (entry.category === "mcp") return true;
-  if (entry.category !== "skills") return false;
+  const install = entry.installCommand?.toLowerCase() ?? "";
   const repo = parseGitHubRepoUrl(entry.repoStats?.url)?.key;
-  return Boolean(repo && entry.installCommand?.toLowerCase().includes(repo));
+  return Boolean(
+    entry.category === "skills" &&
+    repo &&
+    install.includes(repo) &&
+    !/^(?:curl|wget)\b/.test(install),
+  );
 }

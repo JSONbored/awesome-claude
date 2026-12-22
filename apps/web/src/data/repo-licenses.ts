@@ -11,12 +11,13 @@ export const REPO_LICENSES: Record<string, string> = {
   "alainsvrd/borealhost-mcp": "proprietary, all rights reserved",
   "anthropics/claude-code":
     "all rights reserved, use under Anthropic's Commercial Terms of Service",
-  "anthropics/skills": "each skill has its own license file, many are Apache-2.0",
+  "anthropics/skills": "most skills have their own license file, many are Apache-2.0",
   "archestra-ai/archestra": "AGPL-3.0, with parts under the Archestra Enterprise License",
-  "arize-ai/phoenix": "Elastic-2.0",
+  "arize-ai/phoenix": "Elastic-2.0, with its MCP package under Apache-2.0",
   "beehiveinnovations/pal-mcp-server": "Apache-2.0",
   "berriai/litellm": "MIT, except its enterprise directory",
-  "browserless/browserless": "SSPL-1.0 or a commercial license",
+  "browserless/browserless":
+    "SSPL-1.0, or a commercial license, which closed-source commercial or CI use needs",
   "charmbracelet/crush": "FSL-1.1-MIT",
   "circleci-public/mcp-server-circleci": "Apache-2.0",
   "codacy/codacy-mcp-server": "Apache-2.0",
@@ -24,12 +25,14 @@ export const REPO_LICENSES: Record<string, string> = {
   "demand-discovery-ai/mcp": "proprietary, no license granted",
   "elastic/kibana":
     "AGPL-3.0, SSPL-1.0 or Elastic-2.0, with some x-pack code only under Elastic-2.0",
-  "fizzious1/tvwizard-mcp": "MIT for its documentation, Apache-2.0 for the app it distributes",
+  "fizzious1/tvwizard-mcp":
+    "MIT for its documentation, Apache-2.0 for the app, source-available and non-commercial for the relay",
   "formulahendry/mcp-server-mcp-registry": "MIT",
-  "frumu-ai/tandem": "MIT or Apache-2.0 for some parts, BUSL-1.1 for the engine",
+  "frumu-ai/tandem":
+    "MIT or Apache-2.0 for some parts, BUSL-1.1 for the engine, commercial production use needs a paid license",
   "full-vibe/calendarmcp-public":
     "MIT for its documentation and examples, the hosted service is not open source",
-  "get-convex/convex-backend": "FSL-1.1-ALv2",
+  "get-convex/convex-backend": "FSL-1.1-ALv2, with the convex npm package under Apache-2.0",
   "git/git": "GPL-2.0",
   "inference-sh/grid": "BUSL-1.1",
   "influxdata/influxdb3_mcp_server": "Apache-2.0 or MIT",
@@ -39,25 +42,38 @@ export const REPO_LICENSES: Record<string, string> = {
     "free for non-commercial use, a paid license is required for commercial use",
   "langfuse/langfuse": "MIT, except its ee/ directories",
   "langgenius/dify": "Apache-2.0 with added limits on multi-tenant use and branding",
-  "lobehub/lobehub": "LobeHub Community License: Apache-2.0 with limits on derivative works",
+  "lobehub/lobehub":
+    "LobeHub Community License: Apache-2.0, but distributing derivative works needs a commercial license",
   "mastra-ai/mastra": "Apache-2.0, except its ee/ directories",
   "matlab/matlab-mcp-server": "BSD-style text limited to use with MathWorks products",
   "mksglu/context-mode": "Elastic-2.0",
-  "modelcontextprotocol/csharp-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/go-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/inspector": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/kotlin-sdk": "Apache-2.0, with older contributions still under MIT",
+  "modelcontextprotocol/csharp-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/go-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/inspector":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/kotlin-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
   "modelcontextprotocol/modelcontextprotocol":
-    "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/php-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/registry": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/ruby-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/rust-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/servers": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/swift-sdk": "Apache-2.0, with older contributions still under MIT",
-  "modelcontextprotocol/typescript-sdk": "Apache-2.0, with older contributions still under MIT",
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/php-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/registry":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/ruby-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/rust-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/servers":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/swift-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
+  "modelcontextprotocol/typescript-sdk":
+    "Apache-2.0, with some older contributions still under MIT and documentation under CC-BY-4.0",
   "mozilla/firefox-devtools-mcp": "MIT or Apache-2.0",
-  "n8n-io/n8n": "Sustainable Use License 1.0, with .ee files under the n8n Enterprise License",
+  "n8n-io/n8n":
+    "Sustainable Use License 1.0 for internal business, personal or non-commercial use, with .ee files under the n8n Enterprise License",
   "neo4j/mcp": "GPL-3.0",
   "nousresearch/hermes-agent": "MIT",
   "npm/cli": "Artistic-2.0",
@@ -68,7 +84,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "owasp/www-project-top-10-for-large-language-model-applications": "CC-BY-SA-4.0",
   "pact-foundation/pact-js": "MIT",
   "posthog/posthog": "MIT, except its ee/ directory",
-  "posthog/posthog-js": "Apache-2.0, with some bundled code under MIT",
+  "posthog/posthog-js": "Apache-2.0, with @posthog/core and some bundled code under MIT",
   "powerline/powerline": "MIT",
   "skydoves/android-skills-mcp": "Apache-2.0",
   "slsa-framework/slsa": "Community Specification License 1.0",
@@ -80,7 +96,8 @@ export const REPO_LICENSES: Record<string, string> = {
   "vercel/ai": "Apache-2.0",
   "vostride/agent-qa": "FSL-1.1-ALv2",
   "weaviate/weaviate": "BSD-3-Clause, except its wl/ directory",
-  "webiny/webiny-js": "MIT, except its enterprise/ directories",
+  "webiny/webiny-js":
+    "MIT, except its enterprise/ directories and packages marked Webiny Enterprise",
   "withastro/astro": "MIT",
   "wordpress/agent-skills": "GPL-2.0-or-later",
   "zed-industries/zed": "GPL-3.0-or-later, with some Apache-2.0 components",

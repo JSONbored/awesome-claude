@@ -617,6 +617,39 @@ describe("source repo signals", () => {
     expect(shouldRefreshSourceRepoSignal(row(null, "error"), now)).toBe(false);
   });
 
+  it("reads the rows read longest ago first when more are due than fit", async () => {
+    const db = new FakeD1();
+    const days = { "a/one": 3, "b/two": 1, "c/three": 2 };
+    for (const [repo, day] of Object.entries(days)) {
+      db.rows.set(repo, {
+        repo,
+        stars: 1,
+        forks: 1,
+        repo_updated_at: null,
+        license: "MIT",
+        fetched_at: `2026-06-0${day}T00:00:00.000Z`,
+        status: "ok",
+        last_error: null,
+      });
+    }
+    const read: string[] = [];
+    await refreshSourceRepoSignalsForEntries(
+      Object.keys(days).map((repo) => ({
+        repoUrl: `https://github.com/${repo}`,
+      })),
+      {
+        db,
+        limit: 2,
+        now: new Date("2026-06-10T00:00:00Z"),
+        fetcher: async (url) => {
+          read.push(String(url).split("/repos/")[1]);
+          return Response.json({ stargazers_count: 2, license: null });
+        },
+      },
+    );
+    expect(read).toEqual(["b/two", "c/three"]);
+  });
+
   it("puts the license on the entry and strips it with the other stats", () => {
     const repoUrl = "https://github.com/example/tool";
     const apply = (license: string | null, known = true) => {

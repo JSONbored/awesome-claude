@@ -18,7 +18,7 @@ describe("repoLicenseLabel", () => {
     expect(label("NOASSERTION", "owner/repo")).toBe(
       "custom, see the repository",
     );
-    expect(label("NONE", "owner/repo")).toBe("none stated");
+    expect(label("NONE", "owner/repo")).toBe("no license file");
   });
 
   it("adds what a named license leaves out", () => {
@@ -58,6 +58,15 @@ describe("listsRepoItself", () => {
     const installCommand = "npx skills add someone/else";
     expect(
       listsRepoItself({ category: "skills", installCommand, repoStats }),
+    ).toBe(false);
+    const download =
+      "curl -L https://github.com/owner/repo/archive/refs/tags/v1.zip -o spec.zip";
+    expect(
+      listsRepoItself({
+        category: "skills",
+        installCommand: download,
+        repoStats,
+      }),
     ).toBe(false);
     expect(
       listsRepoItself({
