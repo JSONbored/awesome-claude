@@ -19,6 +19,7 @@ export type RegistrySearchDocumentLike = {
   mcpInstallTargets?: string[];
   tags?: string[];
   keywords?: string[];
+  identifiers?: string[];
   installable?: boolean;
   downloadUrl?: string;
   installCommand?: string;

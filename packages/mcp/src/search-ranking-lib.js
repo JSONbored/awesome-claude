@@ -8,6 +8,8 @@
  * The public surface (`search-ranking.js` / `@heyclaude/mcp/search-ranking`)
  * re-exports everything below so existing imports stay unchanged.
  */
+import { namesEntry, queryIdentifiers } from "./search-identifiers.js";
+
 const TOKEN_SPLIT_PATTERN = /[^a-z0-9+#.-]+/i;
 const MAX_QUERY_LENGTH = 256;
 const MAX_QUERY_TOKENS = 12;
@@ -126,6 +128,7 @@ const QUERY_INTENT_PROFILES = [
 ];
 
 const SEARCH_REASON_PRIORITY = [
+  "exact package or address",
   "query intent",
   "title phrase",
   "slug phrase",
@@ -425,10 +428,14 @@ function registrySearchQueryPlan(query) {
   let plan = QUERY_PLANS.get(key);
   if (!plan) {
     const normalizedQuery = normalizeRegistrySearchQuery(key);
-    const tokens = tokenizeRegistrySearchQuery(normalizedQuery);
+    // "https" is not a word to search for.
+    const tokens = tokenizeRegistrySearchQuery(
+      normalizedQuery.replace(/\bhttps?:\/\//g, ""),
+    );
     plan = {
       normalizedQuery,
       tokens,
+      identifiers: queryIdentifiers(normalizedQuery),
       candidates: tokens.map((token) => expandedTokenCandidates(token)),
       profiles: matchingIntentProfiles(tokens),
     };
@@ -511,12 +518,13 @@ export function registrySearchHaystack(entry) {
 }
 
 export function matchesRegistryQuery(entry, query) {
-  const { normalizedQuery, tokens, candidates } =
+  const { normalizedQuery, tokens, candidates, identifiers } =
     registrySearchQueryPlan(query);
   if (!normalizedQuery) return true;
   if (!tokens.length) return false;
 
   const signals = buildEntrySearchSignals(entry);
+  if (namesEntry(identifiers, entry)) return true;
   if (
     normalizedQuery.length > 2
       ? signals.haystack.includes(normalizedQuery)
@@ -580,6 +588,7 @@ function scoreRegistrySearchEntrySignals(entry, query) {
     tokens,
     candidates: tokenCandidates,
     profiles,
+    identifiers,
   } = registrySearchQueryPlan(query);
   if (!tokens.length) return { score: 0, reasonSet: new Set() };
 
@@ -587,6 +596,10 @@ function scoreRegistrySearchEntrySignals(entry, query) {
   let score = 0;
   const reasons = new Set();
 
+  if (namesEntry(identifiers, entry)) {
+    score += 400;
+    reasons.add("exact package or address");
+  }
   if (signals.title.includes(normalizedQuery)) {
     score += 90;
     reasons.add("title phrase");

@@ -4,6 +4,7 @@
  * Keeps registry.js free of direct search-ranking imports while preserving
  * the same function names for in-module use.
  */
+import { isIdentifierQuery } from "./search-identifiers.js";
 import {
   matchesRegistryPlatform,
   matchesRegistryQuery,
@@ -47,7 +48,8 @@ const genericTerms = new Set(
 
 export function filterEntriesByQuery(entries, query) {
   const matched = entries.filter((entry) => entryMatchesQuery(entry, query));
-  if (matched.length) return matched;
+  // An address or a package that is not listed has no close match: say so.
+  if (matched.length || isIdentifierQuery(query)) return matched;
   const tokens = searchTokens(query).filter(
     (token) => !genericTerms.has(token),
   );

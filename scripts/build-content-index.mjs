@@ -31,6 +31,7 @@ import {
   entryPackageLicenses,
   packagesFromLicensesFile,
 } from "./lib/package-licenses.mjs";
+import { addIdentifiers } from "./lib/entry-identifiers.mjs";
 import { addPluginNames } from "./lib/plugin-marketplace.mjs";
 import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
 import {
@@ -316,6 +317,7 @@ async function main() {
     ),
   );
 
+  addIdentifiers(entries);
   for (const entry of entries) {
     const licenses = entryPackageLicenses(entry, packageLicenses);
     if (licenses.length) entry.packageLicenses = licenses;
