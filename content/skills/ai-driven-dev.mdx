@@ -25,16 +25,16 @@ submittedAt: "2026-12-09"
 websiteUrl: "https://www.ai-driven-development.org"
 repoUrl: "https://github.com/ai-driven-dev/framework"
 documentationUrl: "https://github.com/ai-driven-dev/framework/blob/main/docs/INSTALL.md"
-downloadUrl: "https://github.com/ai-driven-dev/framework/archive/refs/heads/main.zip"
+downloadUrl: "https://github.com/ai-driven-dev/framework/archive/refs/tags/v5.15.0.zip"
 installable: true
-installCommand: "npx @ai-driven-dev/cli@latest setup"
+installCommand: "npx @ai-driven-dev/cli@5.9.0 setup"
 usageSnippet: >-
   Run the setup command in a project, pick your coding tool and plugins, then
   ask the agent to deliver a change end to end with the aidd-orchestrator SDLC
   skill, or call a single step such as planning, review, or project memory.
 copySnippet: |-
   # Interactive setup in the current project
-  npx @ai-driven-dev/cli@latest setup
+  npx @ai-driven-dev/cli@5.9.0 setup
 
   # Or, in Claude Code, through the plugin marketplace
   /plugin marketplace add ai-driven-dev/framework
@@ -57,25 +57,15 @@ sourceUrls:
   - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-orchestrator/skills/01-sdlc/SKILL.md"
   - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-dev/skills/05-review/SKILL.md"
   - "https://github.com/ai-driven-dev/framework/blob/main/plugins/aidd-context/skills/02-project-memory/SKILL.md"
-testedPlatforms:
-  - Claude Code
-  - Codex CLI
-  - Cursor
-  - GitHub Copilot
-  - OpenCode
-  - Kilo Code
-  - Antigravity CLI
-  - Kiro
-  - Kimi Code CLI
 prerequisites:
-  - "Node.js, to run the `@ai-driven-dev/cli` setup command and the plugin hooks."
+  - "Node.js 22.12 or newer, to run the `@ai-driven-dev/cli` setup command and the plugin hooks."
   - "One of the supported coding tools, installed and signed in."
   - "A Git repository where the framework can add skills, hooks, and its `aidd_docs/` project documentation."
 safetyNotes:
   - "The plugins ship hooks that run local Node.js scripts at session start, after file writes or shell commands, and at turn end. Review each plugin's `hooks/hooks.json` before enabling it."
   - "The orchestrator can drive agents to write specs and plans, edit code, run commands, create branches and commits, and open a draft pull request. Keep human approval on the steps that matter for your project."
   - "A `spec-lock` hook refuses file-tool writes to a spec marked `status: locked`; only a person unlocks it by hand."
-  - "`npx @ai-driven-dev/cli@latest clean` previews what it would delete; `--force` deletes it."
+  - "`npx @ai-driven-dev/cli@5.9.0 clean` previews what it would delete; `--force` deletes it."
 privacyNotes:
   - "Skills run inside your coding tool, so prompts, code, and project context go to that tool's model provider under its own terms."
   - "The optional aidd-telemetry plugin is off until you run `aidd telemetry on`; it keeps a local token ledger and, per its README, nothing leaves your machine."
@@ -134,7 +124,7 @@ the public `ai-driven-dev/framework` repository on **2026-12-09**:
 
 ## Core Workflow
 
-1. Run `npx @ai-driven-dev/cli@latest setup` and pick your coding tool and
+1. Run `npx @ai-driven-dev/cli@5.9.0 setup` and pick your coding tool and
    plugins, or install them from the tool's plugin marketplace.
 2. Build the project memory so agents start from a written picture of the
    codebase, new or legacy.
@@ -174,7 +164,7 @@ own model and permissions.
 ## Installation
 
 ```bash
-npx @ai-driven-dev/cli@latest setup
+npx @ai-driven-dev/cli@5.9.0 setup
 ```
 
 Marketplace, flat-file, update, and removal paths for each tool are in the
