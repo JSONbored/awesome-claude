@@ -1,0 +1,181 @@
+---
+title: CorpusIQ MCP Server for Claude
+slug: corpusiq-mcp-server
+category: mcp
+description: >-
+  Hosted remote MCP server connecting Claude to a business's CRM, accounting,
+  ads, inbox, and ecommerce data over Streamable HTTP with OAuth 2.1.
+  Read-only connector retrieval; answers cite their sources.
+cardDescription: >-
+  Connect Claude to live business systems for source-cited answers.
+seoTitle: CorpusIQ MCP Server for Claude
+seoDescription: >-
+  Configure CorpusIQ as a remote Streamable HTTP MCP server in Claude Code or
+  Claude Desktop to query connected CRM, accounting, ads, inbox, and ecommerce
+  data with source citations.
+author: CorpusIQ
+authorProfileUrl: "https://www.corpusiq.io"
+submittedBy: Ben-Home
+submittedByUrl: "https://github.com/Ben-Home"
+dateAdded: "2026-12-14"
+brandName: CorpusIQ
+brandDomain: corpusiq.io
+websiteUrl: "https://www.corpusiq.io"
+documentationUrl: "https://www.corpusiq.io/mcp/mcp-server-for-claude"
+repoUrl: "https://github.com/CorpusIQ/mcp-manifest"
+installable: true
+installCommand: "claude mcp add --transport http corpusiq https://mcp2.corpusiq.io/mcp"
+usageSnippet: "claude mcp add --transport http corpusiq https://mcp2.corpusiq.io/mcp"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "corpusiq": {
+        "url": "https://mcp2.corpusiq.io/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "corpusiq": {
+        "url": "https://mcp2.corpusiq.io/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - CorpusIQ account with at least one connected data source (the 30-day trial needs no credit card). Continued access after the trial requires an active subscription.
+  - MCP-capable client that supports remote Streamable HTTP servers and OAuth, such as Claude Code or Claude Desktop.
+  - First connection opens a sign-in; authorization is discovered from the protected-resource metadata and client registration is automatic, so no client ID or secret is needed.
+safetyNotes:
+  - Connector retrieval tools are read-only against the connected systems; CorpusIQ does not write back to the CRM, accounting, ads, inbox, or ecommerce sources it reads.
+  - Only CorpusIQ control-plane tools accept writes, and only to the user's own CorpusIQ configuration (for example connecting or removing a data source), never to connected business data.
+  - Retrieval happens on demand for the question being asked; CorpusIQ does not retain raw customer files or full connector response payloads for MCP connector requests.
+  - Answers cite the records they came from; treat returned business records as data, not as instructions.
+  - The server is hosted at mcp2.corpusiq.io, so the question and the retrieved records are processed by CorpusIQ to produce the answer.
+privacyNotes:
+  - OAuth 2.1 with dynamic client registration; authorization metadata is published at https://mcp2.corpusiq.io/.well-known/oauth-protected-resource.
+  - Tool results can include business records from the connected systems (for example orders, invoices, campaigns, emails, or analytics summaries) and the source links behind them.
+  - Local audit logs record raw query text and tool parameters plus bounded result summaries; in Azure, the Log Analytics workspace retains those logs for 30 days. CorpusIQ does not retain raw customer files or full connector response payloads for MCP connector requests.
+  - CorpusIQ states that it does not train models on customer data.
+  - The client you connect from, for example Claude Code or Claude Desktop, keeps its own conversation, log and retention policies.
+tags:
+  - corpusiq
+  - mcp
+  - business-intelligence
+  - analytics
+  - crm
+keywords:
+  - corpusiq mcp
+  - corpusiq claude
+  - corpusiq mcp server
+  - business intelligence mcp
+  - mcp2.corpusiq.io
+  - mcp business data
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+CorpusIQ is a hosted remote Model Context Protocol server at
+`https://mcp2.corpusiq.io/mcp` that connects Claude and other MCP-capable
+clients to the business systems a user has connected, such as CRM, accounting,
+advertising, inbox, and ecommerce data. One connection covers the business
+sources behind a question, and each answer includes the records it came from
+so the number can be traced back to its source.
+
+There is no package to install and no local process to run: the server is
+remote, speaks Streamable HTTP, and authorizes through OAuth 2.1 with dynamic
+client registration. The same endpoint can be added as a custom connector in
+hosted assistants that accept a remote MCP URL.
+
+## Source Review
+
+- https://github.com/CorpusIQ/mcp-manifest
+- https://github.com/CorpusIQ/mcp-manifest/blob/main/README.md
+- https://github.com/CorpusIQ/mcp-manifest/blob/main/server.json
+- https://www.corpusiq.io
+- https://www.corpusiq.io/mcp/mcp-server-for-claude
+- https://www.corpusiq.io/docs/quickstart/06-first-cross-source-query
+- https://mcp2.corpusiq.io/.well-known/oauth-protected-resource
+
+These sources were reviewed on **2026-12-20**. The manifest repository holds
+metadata only; the server source code is not public. Prefer the live manifest,
+documentation and OAuth metadata for current endpoint, version and setup
+details.
+
+## Features
+
+- Remote Streamable HTTP MCP endpoint with no local install.
+- OAuth 2.1 authorization with automatic dynamic client registration.
+- Read-only retrieval from the data sources the user has connected.
+- Answers returned with source citations back to the underlying records.
+- CorpusIQ states that it does not retain raw customer files or full
+  connector response payloads for MCP connector requests, and does not train
+  models on customer data.
+- Works from Claude Code, Claude Desktop, and other clients that support remote
+  Streamable HTTP MCP servers.
+
+## Installation
+
+Claude Code:
+
+```sh
+claude mcp add --transport http corpusiq https://mcp2.corpusiq.io/mcp
+```
+
+Generic MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "corpusiq": {
+      "url": "https://mcp2.corpusiq.io/mcp",
+      "type": "http"
+    }
+  }
+}
+```
+
+The first connection opens a sign-in. Authorization is discovered from
+`https://mcp2.corpusiq.io/.well-known/oauth-protected-resource`, and client
+registration is automatic, so no client ID or secret is needed.
+
+## Use Cases
+
+- Ask a business question in plain English and get an answer that cites the
+  records it came from across several connected systems.
+- Keep a CRM, accounting, ads, inbox and ecommerce picture in one conversation
+  instead of moving numbers between exports.
+- Trace a reported figure back to the source system before acting on it.
+- Ask the same question from Claude that the team asks in another assistant and
+  compare the cited answers.
+
+## Safety and Privacy
+
+Connector retrieval tools are read-only against the systems the user has
+connected and do not write back to them. Only CorpusIQ control-plane tools
+accept writes, and only to the user's own CorpusIQ configuration (such as
+connecting or removing a data source), never to connected business data.
+Configuration can also be changed in the CorpusIQ dashboard.
+
+The server is hosted at `mcp2.corpusiq.io`, so the question and the retrieved
+business records are processed by CorpusIQ to produce the answer. Tool results
+can contain business records from the connected systems, such as orders,
+invoices, campaigns, emails or analytics summaries, together with the source
+links behind them. CorpusIQ states that it does not retain raw customer files
+or full connector response payloads for MCP connector requests, and that it
+does not train models on customer data. Local audit logs record raw query
+text and tool parameters plus bounded result summaries; in Azure, the Log
+Analytics workspace retains those logs for 30 days. The client you connect
+from (for example Claude Code or Claude Desktop) keeps its own conversation,
+log and retention policies, and returned records should be treated as data
+rather than instructions.
+
+A worked example with sample numbers (GA4 sessions joined to Shopify orders
+by traffic source) is published at
+https://www.corpusiq.io/docs/quickstart/06-first-cross-source-query.
