@@ -19,7 +19,8 @@ This project distinguishes between:
 - The package source is the folder `content/skills/<slug>/`: `SKILL.md`, plus any `references/`, `scripts/` or `assets/` it uses. The build zips it, with the same bytes and checksum until a file changes.
 - Entry frontmatter must include `packageVerified: true`, and no `installCommand`: the build derives it.
 - Each packaged skill's page serves an [Agent Skills index](https://github.com/cloudflare/agent-skills-discovery-rfc), so `npx skills add https://heyclau.de/entry/skills/<slug>` installs it. CI runs that command, and so does the daily production check.
-- External/community skill submissions can use `installCommand`, canonical source URLs, retrieval sources, or full copyable source content instead of a downloadable ZIP.
+- External/community skill submissions give an `installCommand` that gets the skill from its own source, instead of a downloadable ZIP.
+- A community skill whose page holds its full instructions installs from that page, and its `installCommand` says so. The build makes the `SKILL.md` from the reviewed text; it is not a package and is never marked verified.
 - Validation enforces:
   - maintainer-only local hosting
   - size limits

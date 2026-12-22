@@ -24,13 +24,10 @@ documentationUrl: "https://github.com/dart-lang/skills#readme"
 websiteUrl: "https://www.skills.sh/dart-lang/skills"
 downloadUrl: "https://github.com/dart-lang/skills/archive/refs/heads/main.zip"
 installable: true
-installCommand: "npx skills add dart-lang/skills --skill '*' --agent universal --yes"
-usageSnippet: >-
-  Install all Dart skills into the standard `.agents/skills` folder, then use
-  focused workflows for tests, static analysis, runtime errors, pub conflicts,
-  FFI/native assets, ffigen, CLI apps, or pattern matching.
+installCommand: "npx skills add dart-lang/skills --skill '*'"
+usageSnippet: "Install the Dart skills, then use focused workflows for tests, static analysis, runtime errors, pub conflicts, FFI/native assets, ffigen, CLI apps, or pattern matching."
 copySnippet: |-
-  npx skills add dart-lang/skills --skill '*' --agent universal --yes
+  npx skills add dart-lang/skills --skill '*'
 
   # Update installed skills
   npx skills update
@@ -53,7 +50,7 @@ testedPlatforms:
   - Generic Agent Skills hosts
 prerequisites:
   - "Dart SDK and project-local tooling installed for the package being edited."
-  - "An AI coding assistant or skill host compatible with Agent Skills, preferably using the standard `.agents/skills` install target."
+  - "An AI coding assistant or skill host compatible with Agent Skills, preferably such as Claude Code, Codex or Gemini CLI."
   - "Project `pubspec.yaml`, `analysis_options.yaml`, test structure, package constraints, and platform targets available before modifying code."
   - "For FFI or Native Assets work, compatible host compiler toolchains, package hooks, native source, binding generation configuration, and platform targets."
 safetyNotes:
@@ -132,10 +129,10 @@ This listing is grounded in:
 
 ## Core Workflow
 
-Install all Dart skills into the standard universal skill location:
+Install all Dart skills for the coding agents you use:
 
 ```bash
-npx skills add dart-lang/skills --skill '*' --agent universal --yes
+npx skills add dart-lang/skills --skill '*'
 ```
 
 Update installed skills:
@@ -144,8 +141,9 @@ Update installed skills:
 npx skills update
 ```
 
-The README recommends the universal `.agents/skills` target so most agents can
-discover the installed skills.
+Most agents read the shared `.agents/skills` folder. Claude Code reads
+`.claude/skills` instead, so choose it when the command asks which agents to
+install for.
 
 ## Capability Scope
 
@@ -201,8 +199,8 @@ Use these skills with Dart-specific change control:
   development workflows.
 - The README says skills complement MCP by teaching an agent how to use tools
   for a specific task.
-- The install command uses `npx skills add dart-lang/skills --skill '*' --agent
-  universal --yes`.
+- The README documents `npx skills add dart-lang/skills --skill '*'`, with
+  `--agent universal` for the shared `.agents/skills` folder.
 - The available skills list covers unit tests, CLI apps, coverage, FFI/native
   assets, runtime errors, mocks, package conflicts, static analysis, ffigen, and
   pattern matching.

@@ -995,6 +995,24 @@ describe("inferStructuredFields", () => {
     );
   });
 
+  it("never guesses how a skill installs", () => {
+    const installCommand = (
+      fields: Record<string, unknown>,
+      category = "skills",
+    ) =>
+      inferStructuredFields(
+        { slug: "review", installable: true, ...fields },
+        "Lead.\n\n```bash\nnpm test\n```",
+        category,
+      ).installCommand;
+    expect(installCommand({})).toBe("");
+    expect(installCommand({ installCommand: "npx skills add a/b" })).toBe(
+      "npx skills add a/b",
+    );
+    // A one-line code block still names the command of the other kinds.
+    expect(installCommand({}, "mcp")).toBe("npm test");
+  });
+
   it("derives no install command from any other download", () => {
     for (const downloadUrl of [
       "https://github.com/owner/repo/archive/refs/heads/main.zip",
@@ -1484,25 +1502,109 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
     expect(result.missingRecommended).not.toContain("installCommand");
   });
 
-  it("refuses a hand-written install command on a skill packaged here", () => {
+  it("accepts only a skill's own page as the page it installs from", () => {
     const errors = (fields: Record<string, unknown>) =>
       validateEntry("skills", {
         slug: "s",
         title: "S",
         ...fields,
       }).semanticErrors.join("\n");
+    const page = "npx skills add https://heyclau.de/entry/skills/s";
     const packaged = { downloadUrl: "/downloads/skills/s.zip" };
-    for (const fields of [
-      { ...packaged, installCommand: "pip install s" },
-      { installCommand: "npx skills add https://heyclau.de/entry/skills/s" },
-      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
-    ]) {
-      expect(errors(fields)).toContain("installCommand must be left out");
-    }
     expect(errors(packaged)).not.toContain("installCommand");
+    expect(errors({ installCommand: page })).not.toContain("installCommand");
     expect(
       errors({ installCommand: "npx skills add owner/repo --skill s" }),
     ).not.toContain("installCommand");
+    // The page of a skill packaged here derives the command.
+    for (const installCommand of [page, "pip install s"]) {
+      expect(errors({ ...packaged, installCommand })).toContain(
+        "installCommand must be left out",
+      );
+    }
+    for (const fields of [
+      { installCommand: `${page}-other` },
+      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
+      { installCommand: "npx skills add https://heyclau.de" },
+      { installCommand: page.replace("heyclau", "HeyClau") },
+      {
+        installCommand: page,
+        downloadUrl: "https://github.com/owner/repo/archive/main.zip",
+      },
+    ]) {
+      expect(errors(fields)).toContain(`must be exactly ${page}`);
+    }
+  });
+
+  it("refuses a skill's install command that only installs libraries", () => {
+    const refused = (installCommand: string, category = "skills") =>
+      validateEntry(category, { slug: "s", title: "S", installCommand })
+        .semanticErrors.join("\n")
+        .includes("installCommand must install the skill itself");
+    for (const command of [
+      "pip install pandas openpyxl",
+      "python -m pip install llms-txt==0.0.6",
+      "uv pip install fastmcp==3.4.0",
+      "uv tool install browser-act-cli --python 3.12",
+      "pnpm add drizzle-orm && pnpm add -D drizzle-kit",
+      "npm install --save-dev wrangler@4.97.0 && npx wrangler --version",
+      "npm create vite@latest my-app",
+      "cargo install wasm-pack",
+      "yarn global add vercel",
+      "gh --version",
+      "# Install the SDK\npip install \\\n  anthropic",
+      "sudo apt install ripgrep",
+      "git clone https://github.com/owner/repo.git",
+      "gh repo clone owner/repo ./skills/s",
+      "curl -L https://example.com/v1.2.zip -o v1.2.zip",
+    ]) {
+      expect(refused(command)).toBe(true);
+    }
+    for (const command of [
+      "npx skills add owner/repo --skill s",
+      "/plugin install s --marketplace owner/repo",
+      "claude plugin marketplace add owner/repo && claude plugin install s@repo",
+      "apm install owner/repo",
+      "npm install -g s-cli && s-cli install claude-code",
+      "pipx install plasma-wiki\nwiki install",
+      "npx @owner/s install claude-code",
+      "git clone https://github.com/owner/s.git ~/.claude/skills/s",
+      "git clone https://github.com/owner/claude-skills.git ~/.claude/skills",
+      "git clone https://github.com/owner/s.git ~/.config/opencode/skills/s",
+      'git clone https://github.com/owner/s.git "$CODEX_HOME/skills/s"',
+      'git clone https://github.com/owner/s.git "${CODEX_HOME:-$HOME/.codex}/skills/s"',
+      'git clone https://github.com/owner/s.git ".claude/skills/s"',
+      "wget --directory-prefix=.claude/skills/s https://example.com/SKILL.md",
+      "curl -fsSL https://example.com/SKILL.md -o .claude/skills/s/SKILL.md",
+      "curl -fsSL https://example.com/install.sh | sh",
+    ]) {
+      expect(refused(command)).toBe(false);
+    }
+    expect(refused("npm install -g server", "mcp")).toBe(false);
+  });
+
+  it("asks an installable skill for its command, never for an archive", () => {
+    const missing = (fields: Record<string, unknown>) => {
+      const data = { slug: "s", title: "S", ...fields };
+      return validateEntry(
+        "skills",
+        data,
+        inferStructuredFields(data, "", "skills"),
+      ).missingRecommended;
+    };
+    const archive = {
+      downloadUrl: "https://github.com/owner/repo/archive/main.zip",
+    };
+    expect(missing({ installable: true })).toContain("installCommand");
+    expect(missing({ installable: true, ...archive })).toContain(
+      "installCommand",
+    );
+    expect(missing({ installable: true, installCommand: " " })).toContain(
+      "installCommand",
+    );
+    // Leaving the field out does not hide a forgotten command.
+    expect(missing({})).toContain("installCommand");
+    expect(missing({ installable: false })).not.toContain("installCommand");
   });
 
   it("rejects http documentationUrl on skills (retrievalSources fallback needs https)", () => {

@@ -22,9 +22,8 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/better-auth/better-auth"
 documentationUrl: "https://better-auth.com/docs/integrations/next"
-downloadUrl: "https://github.com/better-auth/better-auth/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add better-auth"
+installCommand: npx skills add https://heyclau.de/entry/skills/better-auth-nextjs-authentication
 usageSnippet: >-
   Use this skill when a Next.js project needs Better Auth email/password,
   social sign-in, database-backed sessions, server actions, protected routes,
@@ -61,8 +60,8 @@ prerequisites:
   - "Route map that separates public pages, authenticated pages, API routes, server actions, admin routes, and organization-scoped areas."
   - "Decision on email/password, social providers, passkeys, magic links, organization support, API keys, or other Better Auth plugins."
   - "Production base URL, trusted origins, cookie domain, callback URL, and redirect URL plan."
+  - "`better-auth`, added with `pnpm add better-auth`."
 safetyNotes:
-  - "The download URL is Better Auth's external source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "Do not commit Better Auth secrets, OAuth provider secrets, database URLs, email-provider credentials, API-key plugin secrets, or copied dashboard values."
   - "Run schema generation or migrations only against the intended database environment; auth tables, sessions, accounts, and verification records are production-critical."
   - "Treat route protection as server-side authorization work. UI hiding, optimistic middleware redirects, or cookie existence checks are not full access control."

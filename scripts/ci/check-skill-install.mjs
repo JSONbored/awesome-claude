@@ -15,9 +15,12 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const CLI = "skills@1.12.1";
-// One skill that is a single SKILL.md, and one that ships a reference file.
+const liveOrigin = process.argv[2];
+// One skill that is a single SKILL.md, one the build makes from the instructions
+// on its page, and one that ships a reference file.
 const SAMPLES = {
   "audio-transcription-summarization": ["SKILL.md"],
+  "authjs-nextjs-authentication": ["SKILL.md"],
   "heyclaude-content-submission-factory": [
     "SKILL.md",
     "references/category-fields.md",
@@ -28,6 +31,31 @@ const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
+
+/** The samples as the build publishes them from this checkout. */
+async function samplePackages() {
+  const { buildContentEntryFromMdx } =
+    await import("@heyclaude/registry/content-builder");
+  const { pageInstalledSkills } = await import("../lib/agent-skills-index.mjs");
+  const { readSkillPackages } = await import("../lib/skill-packages.mjs");
+  const contentRoot = path.join(repoRoot, "content");
+  const entries = Object.keys(SAMPLES).map((slug) => {
+    const fileName = `${slug}.mdx`;
+    const filePath = path.join(contentRoot, "skills", fileName);
+    return buildContentEntryFromMdx({
+      category: "skills",
+      fileName,
+      filePath,
+      source: fs.readFileSync(filePath, "utf8"),
+      repoRoot,
+      contentRoot,
+    });
+  });
+  return pageInstalledSkills(
+    readSkillPackages(path.join(contentRoot, "skills")),
+    entries,
+  );
+}
 
 /** Serve the files the build publishes for `packages` on a free local port. */
 async function serve(packages) {
@@ -65,13 +93,8 @@ async function install(origin, slug, cwd) {
   return folder;
 }
 
-const liveOrigin = process.argv[2];
 // The live check runs without dependencies installed, so it reads no packages.
-const packages = liveOrigin
-  ? []
-  : (await import("../lib/skill-packages.mjs")).readSkillPackages(
-      path.join(repoRoot, "content/skills"),
-    );
+const packages = liveOrigin ? [] : await samplePackages();
 const server = liveOrigin ? null : await serve(packages);
 const origin = liveOrigin ?? `http://127.0.0.1:${server.address().port}`;
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-install-"));

@@ -16,9 +16,8 @@ sourceSubmissionNumber: 719
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/719"
 repoUrl: "https://github.com/renovatebot/renovate"
 documentationUrl: "https://docs.renovatebot.com/configuration-options/"
-downloadUrl: "https://github.com/renovatebot/renovate/archive/refs/tags/43.210.1.zip"
 installable: true
-installCommand: "npm install --save-dev renovate@43.210.1"
+installCommand: npx skills add https://heyclau.de/entry/skills/renovate-dependency-upgrade-review-capability-pack
 usageSnippet: "Use this skill when reviewing Renovate dependency upgrade PRs, config changes, grouped updates, lockfile diffs, or automerge readiness."
 copySnippet: |-
   # Trigger
@@ -56,6 +55,7 @@ prerequisites:
   - Renovate config source such as `renovate.json`, package config, or inherited presets
   - Release notes, changelog, package metadata, or source tag for the updated dependency
   - Project validation commands and owner policy for grouped updates or automerge
+  - "`renovate` 43.210.1, added with `npm install --save-dev renovate@43.210.1`."
 safetyNotes:
   - Installing Renovate adds an npm package to the selected project environment; pin the reviewed version and avoid global installs for review work.
   - Renovate can update dependency manifests and lockfiles; review generated diffs before approving automerge or grouped updates.

@@ -20,7 +20,7 @@ Every entry should include:
 - `hooks`: `trigger`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`
 - `mcp`: `installCommand`, `usageSnippet`, `copySnippet`, `configSnippet`
 - `rules`: `copySnippet`
-- `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `downloadUrl`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`, `testedPlatforms`
+- `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`, `testedPlatforms`
 - `statuslines`: `scriptLanguage`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`
 - `tools`: `pricingModel`, `websiteUrl`, `disclosure`
 
@@ -41,6 +41,15 @@ Upvotes are now owned by D1 (`votes_entries`) and not contributor metadata.
 - Community ZIP/MCPB artifacts are not published as HeyClaude-hosted downloads.
 - Skills local packages must be `.zip` under `/downloads/skills/...`.
 - MCP local packages must be `.mcpb` under `/downloads/mcp/...`.
+
+## How a skill installs
+
+Every skill needs one command that puts it where an agent loads it, unless the entry says `installable: false`:
+
+- **The skill lives in its own repository.** Set `installCommand` to the command that installs it, such as `npx skills add owner/repo --skill name` or `/plugin install name --marketplace owner/repo`.
+- **The page is the skill.** Put its full instructions on the page, set `installCommand` to `npx skills add https://heyclau.de/entry/skills/<slug>`, and leave out `downloadUrl`. The site makes the `SKILL.md` which that command installs from the page.
+
+Set `installable: true` for both. Libraries the skill uses belong in `prerequisites`: a command that only installs a library, or downloads a repository into the current folder, is refused.
 
 ## Skills capability metadata
 

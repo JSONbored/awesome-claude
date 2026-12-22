@@ -84,7 +84,7 @@ For one-entry PRs, open **Checks** on GitHub. Start with `validate-submission-so
 Community submissions should be source-backed, not artifact-hosting requests.
 
 - Do not ask HeyClaude to host a community-submitted ZIP/MCPB at `/downloads/...`.
-- For skills, use an install command, canonical source URL, retrieval sources, or full copyable source content.
+- For skills, give the command that installs the skill itself. A skill whose full instructions are on its page installs from that page. See [How a skill installs](examples/content/SCHEMA.md#how-a-skill-installs).
 - Maintainer-built package downloads are convenience artifacts created after review.
 - Package validation/scanning is defense in depth, not a guarantee that anything is safe to run.
 

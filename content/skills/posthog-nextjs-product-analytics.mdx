@@ -22,9 +22,8 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/PostHog/posthog-js"
 documentationUrl: "https://posthog.com/docs/libraries/next-js"
-downloadUrl: "https://github.com/PostHog/posthog-js/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add posthog-js posthog-node @posthog/react"
+installCommand: npx skills add https://heyclau.de/entry/skills/posthog-nextjs-product-analytics
 usageSnippet: >-
   Use this skill when a Next.js project needs PostHog product analytics,
   feature flags, session replay, event capture, server-side events, or a privacy
@@ -65,8 +64,8 @@ prerequisites:
   - "Event taxonomy plan covering page views, user actions, conversion funnels, account or organization identifiers, feature flags, experiments, and server-side events."
   - "Decision on session replay, autocapture, rageclicks, heatmaps, network capture, feature flags, reverse proxy, and whether PostHog should run in preview deployments."
   - "Access-control plan for who can view PostHog dashboards, persons, recordings, feature flags, experiments, cohorts, and exported analytics data."
+  - "`posthog-js`, `posthog-node` and `@posthog/react`, added with `pnpm add posthog-js posthog-node @posthog/react`."
 safetyNotes:
-  - "The download URL is PostHog's external source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "Do not commit PostHog personal API keys, project API keys, write keys for other services, session cookies, OAuth credentials, data warehouse credentials, or copied dashboard values."
   - "A PostHog project token is normally exposed to client-side code, but it still must be scoped to the intended project and environment; do not confuse it with private API credentials."
   - "Analytics code can change route behavior, client bundle size, network requests, cookies, local storage, feature-flag rollout behavior, and server-side request timing."

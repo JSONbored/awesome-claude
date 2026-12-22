@@ -17,7 +17,13 @@ export async function checkSkillInstalls(clientDir) {
   for (const file of await readdir(entriesDir)) {
     const { entry } = JSON.parse(await readFile(join(entriesDir, file), "utf8"));
     const page = `/entry/skills/${entry.slug}`;
-    if (entry.installCommand !== `npx skills add https://heyclau.de${page}`) continue;
+    const command = entry.installCommand ?? "";
+    if (command !== `npx skills add https://heyclau.de${page}`) {
+      if (command.toLowerCase().includes("heyclau.de/entry/skills/")) {
+        throw new Error(`${page} tells readers to install another page: ${command}`);
+      }
+      continue;
+    }
     const skills = await readIndex(page);
     if (skills.length !== 1 || skills[0].name !== entry.slug) {
       throw new Error(`${page} has an index that does not list its skill alone`);

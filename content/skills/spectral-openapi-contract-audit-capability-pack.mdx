@@ -16,9 +16,8 @@ sourceSubmissionNumber: 722
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/722"
 repoUrl: "https://github.com/stoplightio/spectral"
 documentationUrl: "https://github.com/stoplightio/spectral/blob/v6.15.0/README.md"
-downloadUrl: "https://github.com/stoplightio/spectral/archive/refs/tags/v6.15.0.zip"
 installable: true
-installCommand: "npm install --save-dev @stoplight/spectral-cli@6.15.0"
+installCommand: npx skills add https://heyclau.de/entry/skills/spectral-openapi-contract-audit-capability-pack
 usageSnippet: "Use this skill when reviewing an OpenAPI contract, Spectral ruleset, lint report, schema drift, or API release gate."
 copySnippet: |-
   # Trigger
@@ -56,6 +55,7 @@ prerequisites:
   - Lint output, CI output, or proposed contract diff
   - API owner expectations for breaking changes, naming, examples, and release gates
   - Consumer impact notes, changelog, or compatibility policy for the reviewed API
+  - "`@stoplight/spectral-cli` 6.15.0, added with `npm install --save-dev @stoplight/spectral-cli@6.15.0`."
 safetyNotes:
   - Installing Spectral adds npm packages to the selected project environment; pin the reviewed version and avoid global installs for review work.
   - Spectral can lint local files, globs, and remote contract URLs; review source locations before running checks in shared CI.

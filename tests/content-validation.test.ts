@@ -60,6 +60,53 @@ function runContentValidation(tmpDir: string, category = "hooks") {
 }
 
 describe("content validation", () => {
+  it("checks that a skill can install from its page", () => {
+    const tmpDir = makeTempContentRoot();
+    const skillsDir = path.join(tmpDir, "content", "skills");
+    fs.mkdirSync(skillsDir, { recursive: true });
+    const validate = (body: string, slug = "example-skill") => {
+      fs.writeFileSync(
+        path.join(skillsDir, `${slug}.mdx`),
+        `---
+title: Example Skill
+slug: "${slug}"
+category: skills
+description: Example skill used by validation tests.
+cardDescription: Example skill used by validation tests.
+installable: true
+installCommand: npx skills add https://heyclau.de/entry/skills/${slug}
+---
+
+${body}
+`,
+        "utf8",
+      );
+      return runContentValidation(tmpDir, "skills");
+    };
+    const instructions = `## Core Workflow\n\n${"Check the diff first. ".repeat(50)}`;
+    expect(() => validate("See the project's own page.")).toThrow(
+      "needs its instructions there",
+    );
+    expect(() =>
+      validate(`${instructions}\n\nRun \`npx skills@latest add owner/repo\`.`),
+    ).toThrow("with another command (npx skills@latest add owner/repo");
+    expect(
+      validate(`${instructions}\n\nOther skills add optional files.`),
+    ).toContain("Content validation passed.");
+    // YAML reads this name as a number, which other clients refuse.
+    expect(() => validate(instructions, "2048")).toThrow(
+      "SKILL.md is named 2048",
+    );
+  });
+
+  it("refuses a slug that differs from the file name", () => {
+    const tmpDir = makeTempContentRoot();
+    writeHookFixture(tmpDir, "echo ok", "other-hook");
+    expect(() => runContentValidation(tmpDir)).toThrow(
+      'slug must match the file name (slug="other-hook")',
+    );
+  });
+
   it("refuses a skill whose hosted package is missing", () => {
     const tmpDir = makeTempContentRoot();
     const skillsDir = path.join(tmpDir, "content", "skills");

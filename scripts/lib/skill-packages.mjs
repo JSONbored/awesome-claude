@@ -63,7 +63,7 @@ export function skillPackageProblems({ slug, files }) {
   } catch (error) {
     return [...problems, `SKILL.md frontmatter is invalid (${error.message})`];
   }
-  const name = String(data.name ?? "").trim();
+  const name = data.name ?? "";
   const description = String(data.description ?? "").trim();
   if (name !== slug)
     problems.push(`SKILL.md is named ${JSON.stringify(name)}, not ${slug}`);

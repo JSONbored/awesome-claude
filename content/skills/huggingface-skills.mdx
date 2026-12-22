@@ -25,7 +25,7 @@ documentationUrl: "https://github.com/huggingface/skills#readme"
 repoUrl: "https://github.com/huggingface/skills"
 downloadUrl: "https://github.com/huggingface/skills/archive/refs/heads/main.zip"
 installable: true
-installCommand: "/plugin marketplace add huggingface/skills"
+installCommand: "/plugin install hf-cli --marketplace huggingface/skills"
 usageSnippet: >-
   Register `huggingface/skills` as a Claude Code plugin marketplace, install
   the specific Hugging Face skill you need, or copy selected `skills/`
@@ -33,7 +33,7 @@ usageSnippet: >-
   discovery.
 copySnippet: |-
   /plugin marketplace add huggingface/skills
-  /plugin install hf-cli@huggingface/skills
+  /plugin install hf-cli@huggingface-skills
 
   # For Codex, copy selected folders from the repo's skills/ directory into
   # a project or user .agents/skills directory.

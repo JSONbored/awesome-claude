@@ -16,7 +16,10 @@ import {
   parseGitHubRepo,
 } from "@heyclaude/registry/content-builder";
 
-import { agentSkillFiles } from "./lib/agent-skills-index.mjs";
+import {
+  agentSkillFiles,
+  pageInstalledSkills,
+} from "./lib/agent-skills-index.mjs";
 import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
 import {
@@ -210,29 +213,9 @@ function loadPackageLicenses() {
   }
 }
 
-/**
- * Write the packages the site hosts: the ZIP of each skill, the files that let
- * `npx skills add <page address>` install it, and the MCP packages.
- */
-function publishPackages() {
-  const skills = readSkillPackages(path.join(contentRoot, "skills"));
-  const mcpDir = path.join(contentRoot, "mcp");
-  const files = [
-    ...skills.map((skill) => ({
-      path: `downloads/skills/${skill.slug}.zip`,
-      data: skillPackageZip(skill),
-    })),
-    ...agentSkillFiles(skills),
-    ...fs
-      .readdirSync(mcpDir)
-      .filter((fileName) => fileName.endsWith(".mcpb"))
-      .map((fileName) => ({
-        path: `downloads/mcp/${fileName}`,
-        data: fs.readFileSync(path.join(mcpDir, fileName)),
-      })),
-  ];
-  // Generated in full, so a package that is gone leaves nothing behind.
-  for (const dir of ["downloads", "entry", ".well-known/agent-skills"]) {
+/** Replace `dirs` of the public folder with `files`, so nothing stale stays. */
+function publishFiles(dirs, files) {
+  for (const dir of dirs) {
     fs.rmSync(path.join(publicDir, dir), { recursive: true, force: true });
   }
   for (const file of files) {
@@ -242,10 +225,43 @@ function publishPackages() {
   }
 }
 
+/** Write the packages the site hosts: the ZIP of each skill, and the MCP ones. */
+function publishDownloads(skillPackages) {
+  const mcpDir = path.join(contentRoot, "mcp");
+  publishFiles(
+    ["downloads"],
+    [
+      ...skillPackages.map((skill) => ({
+        path: `downloads/skills/${skill.slug}.zip`,
+        data: skillPackageZip(skill),
+      })),
+      ...fs
+        .readdirSync(mcpDir)
+        .filter((fileName) => fileName.endsWith(".mcpb"))
+        .map((fileName) => ({
+          path: `downloads/mcp/${fileName}`,
+          data: fs.readFileSync(path.join(mcpDir, fileName)),
+        })),
+    ],
+  );
+}
+
+/**
+ * Write the files that let `npx skills add <page address>` install a skill:
+ * from its package folder, or from the instructions on its page.
+ */
+function publishSkillInstalls(skillPackages, entries) {
+  publishFiles(
+    ["entry", ".well-known/agent-skills"],
+    agentSkillFiles(pageInstalledSkills(skillPackages, entries)),
+  );
+}
+
 async function main() {
   ensureDir(generatedDir);
   ensureDir(publicDataDir);
-  publishPackages();
+  const skillPackages = readSkillPackages(path.join(contentRoot, "skills"));
+  publishDownloads(skillPackages);
 
   const entries = [];
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
@@ -269,7 +285,7 @@ async function main() {
         source,
         repoRoot,
         contentRoot,
-        // The checksum of the package publishPackages wrote.
+        // The checksum of the package publishDownloads wrote.
         getLocalDownloadSha256(localDownloadPath) {
           const published = path.join(
             publicDir,
@@ -286,6 +302,8 @@ async function main() {
       entries.push(entry);
     }
   }
+
+  publishSkillInstalls(skillPackages, entries);
 
   for (const entry of entries) {
     const licenses = entryPackageLicenses(entry, packageLicenses);

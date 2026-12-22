@@ -15,6 +15,7 @@ import {
 import {
   agentPrompt,
   buildCommandFile,
+  buildSkillFile,
   buildSubagentFile,
   commandFilePath,
   reusableBody,
@@ -787,6 +788,71 @@ describe("subagent files", () => {
       "",
     );
     expect(buildSubagentFile({ body: "Prompt" })).toBe("");
+  });
+
+  it("builds a SKILL.md from a skill page, with its author and without listing notes", () => {
+    const entry = {
+      slug: "auth-review",
+      title: "Auth Review Skill",
+      author: "octocat",
+      description: 'Reviews "sign-in"\n  code.',
+      usageSnippet: "Use this skill when a change touches login.\n",
+      safetyNotes: ["Read-only: it\n  changes nothing."],
+      privacyNotes: ["Keep tokens out of the prompt."],
+      body: [
+        "## Scope Note\n\nNot a pentest.",
+        "## Core Workflow\n\n1. Read the diff.\n\n```md\n## Not a section\n```",
+        "## Compatibility\n\nClaude Code.",
+        "## Duplicate And Source Review\n\nNo duplicate.",
+        "## Editorial Disclosure\n\nNot sponsored.",
+      ].join("\n\n"),
+    };
+    expect(buildSkillFile(entry)).toBe(
+      [
+        "---",
+        "name: auth-review",
+        'description: "Reviews \\"sign-in\\" code. Use this skill when a change touches login."',
+        "metadata:",
+        '  author: "octocat"',
+        "  source: https://heyclau.de/entry/skills/auth-review",
+        "---",
+        "",
+        "# Auth Review Skill",
+        "",
+        "## Scope Note",
+        "",
+        "Not a pentest.",
+        "",
+        "## Core Workflow",
+        "",
+        "1. Read the diff.",
+        "",
+        "```md",
+        "## Not a section",
+        "```",
+        "",
+        "## Safety and Privacy",
+        "",
+        "- Read-only: it changes nothing.",
+        "- Keep tokens out of the prompt.",
+        "",
+      ].join("\n"),
+    );
+    // Without instructions there is nothing to install.
+    expect(buildSkillFile({ ...entry, body: "## Compatibility\n\nx" })).toBe(
+      "",
+    );
+    expect(buildSkillFile({ ...entry, slug: "" })).toBe("");
+    expect(buildSkillFile(undefined)).toBe("");
+    // The Agent Skills format allows 1024 characters.
+    const long = buildSkillFile({ ...entry, description: "x".repeat(2000) });
+    expect(/^description: "(x+)"$/m.exec(long)?.[1]).toHaveLength(1024);
+    // An emoji on the limit is dropped whole.
+    const emoji = buildSkillFile({
+      ...entry,
+      description: `${"x".repeat(1023)}🙂`,
+    });
+    expect(/^description: "(x+)"$/m.exec(emoji)?.[1]).toHaveLength(1023);
   });
 
   it("prefers the file an entry already publishes for .claude/agents", () => {

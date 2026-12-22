@@ -23,18 +23,13 @@ documentationUrl: "https://github.com/browser-act/skills/blob/main/README.md"
 repoUrl: "https://github.com/browser-act/skills"
 downloadUrl: "https://github.com/browser-act/skills/archive/refs/heads/main.zip"
 installable: true
-installCommand: "uv tool install browser-act-cli --python 3.12"
-usageSnippet: >-
-  Install the BrowserAct entry skill from
-  `https://github.com/browser-act/skills/tree/main/browser-act`, install the
-  `browser-act` CLI with uv, then have the agent run `browser-act get-skills
-  core --skill-version 2.0.2` before any browser automation command.
+installCommand: "npx skills add browser-act/skills --skill browser-act"
+usageSnippet: "Install the `browser-act` CLI, then have the agent run `browser-act get-skills core --skill-version 2.0.2` before any browser automation command."
 copySnippet: |-
+  npx skills add browser-act/skills --skill browser-act
+
+  # The CLI the skill drives
   uv tool install browser-act-cli --python 3.12
-
-  # Install the BrowserAct entry skill into your agent host.
-  # Skill source: https://github.com/browser-act/skills/tree/main/browser-act
-
   browser-act get-skills core --skill-version 2.0.2
 skillType: capability-pack
 skillLevel: expert
@@ -71,6 +66,7 @@ prerequisites:
   - "Chrome or Chromium for local `chrome` and `chrome-direct` browser modes."
   - "A BrowserAct API key only for optional stealth browsers, stealth extraction, managed proxies, and CAPTCHA assistance."
   - "A policy for which websites, accounts, browser profiles, uploads, downloads, form submissions, cookies, and network captures an agent may access."
+  - "The `browser-act` CLI, installed with `uv tool install browser-act-cli --python 3.12`."
 safetyNotes:
   - "BrowserAct can open pages, click, type, upload files, inspect state, capture screenshots, read page text, handle dialogs, export cookies, capture network requests, and operate logged-in browser sessions."
   - "Use BrowserAct only on sites, accounts, and data sources where the user has authorization. Do not use it to evade access controls, violate site terms, scrape disallowed data, or bypass rate limits."

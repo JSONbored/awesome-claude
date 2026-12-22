@@ -191,6 +191,13 @@ const EDITORIAL_SECTIONS = new Set([
   "sources",
 ]);
 
+// The same for a skill, whose scope note tells an agent when to use it.
+const SKILL_LISTING_SECTIONS = new Set([
+  ...[...EDITORIAL_SECTIONS].filter((key) => key !== "scope note"),
+  "compatibility",
+  "duplicate and source review",
+]);
+
 // Split a body at its `## ` headings, leaving fenced code alone.
 function bodySections(body) {
   const sections = [{ key: "", lines: [], markdown: [] }];
@@ -218,13 +225,17 @@ function bodySections(body) {
     .filter((section) => section.text);
 }
 
-/** An entry body without the sections that only describe the listing. */
-export function reusableBody(body) {
+function bodyWithout(body, sectionKeys) {
   return bodySections(body)
-    .filter((section) => !EDITORIAL_SECTIONS.has(section.key))
+    .filter((section) => !sectionKeys.has(section.key))
     .map((section) => section.text)
     .join("\n\n")
     .trim();
+}
+
+/** An entry body without the sections that only describe the listing. */
+export function reusableBody(body) {
+  return bodyWithout(body, EDITORIAL_SECTIONS);
 }
 
 /** The system prompt an agent entry publishes. */
@@ -276,6 +287,55 @@ export function buildSubagentFile(entry) {
     "---",
     "",
     prompt,
+  ].join("\n");
+}
+
+/** The command that installs a skill from its page, which serves the files the skills CLI reads. */
+export function skillPageInstallCommand(slug) {
+  return `npx skills add https://heyclau.de/entry/skills/${slug}`;
+}
+
+/**
+ * The SKILL.md of a skill entry whose page holds the instructions: required
+ * `name` and `description` frontmatter, the author, the body, then the safety
+ * and privacy notes, which its reader no longer has beside it.
+ * https://agentskills.io/specification
+ */
+export function buildSkillFile(entry) {
+  const name = String(entry?.slug || "").trim();
+  const instructions = bodyWithout(entry?.body, SKILL_LISTING_SECTIONS);
+  if (!name || !instructions) return "";
+  // An agent picks a skill by its description, so say when to use it too. The
+  // format allows 1024 characters; a cut must not leave half of an emoji.
+  const description = [entry.description, entry.usageSnippet]
+    .map((text) =>
+      String(text || "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 1024)
+    .replace(/[\uD800-\uDBFF]$/, "")
+    .trim();
+  const author = String(entry.author || "").trim();
+  const notes = [entry.safetyNotes, entry.privacyNotes]
+    .flatMap((list) => (Array.isArray(list) ? list : []))
+    .map((note) => `- ${String(note).replace(/\s+/g, " ").trim()}`);
+  return [
+    "---",
+    `name: ${name}`,
+    `description: ${JSON.stringify(description || entry.title || name)}`,
+    "metadata:",
+    ...(author ? [`  author: ${JSON.stringify(author)}`] : []),
+    `  source: https://heyclau.de/entry/skills/${name}`,
+    "---",
+    "",
+    `# ${String(entry.title || name).trim()}`,
+    "",
+    instructions,
+    "",
+    ...(notes.length ? ["## Safety and Privacy", "", ...notes, ""] : []),
   ].join("\n");
 }
 

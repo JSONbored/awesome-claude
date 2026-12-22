@@ -17,6 +17,8 @@ export {
   getCopyText,
   agentPrompt,
   buildSubagentFile,
+  buildSkillFile,
+  skillPageInstallCommand,
   buildCommandFile,
   commandFilePath,
   reusableBody,

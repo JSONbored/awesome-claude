@@ -1011,6 +1011,8 @@ export const INSTALL_PLAN_CATEGORIES: string[];
 export function buildInstallPlan(entry?: unknown, client?: string): InstallPlan;
 export function installPlanClients(entry?: unknown): string[];
 export function buildSubagentFile(entry?: NativeFileSource): string;
+export function buildSkillFile(entry?: NativeFileSource): string;
+export function skillPageInstallCommand(slug: string): string;
 export function buildCommandFile(entry?: NativeFileSource): string;
 export function commandFilePath(entry?: NativeFileSource): string;
 export function reusableBody(body?: string): string;

@@ -72,6 +72,23 @@ describe("checkSkillInstalls", () => {
     );
   });
 
+  it("refuses a page that tells readers to install another page", async () => {
+    const { dir, write } = clientDir();
+    write(
+      "data/entries/skills/renamed.json",
+      JSON.stringify({
+        entry: {
+          slug: "renamed",
+          installCommand:
+            "npx skills add https://heyclau.de/entry/skills/packaged",
+        },
+      }),
+    );
+    await expect(checkSkillInstalls(dir)).rejects.toThrow(
+      "/entry/skills/renamed tells readers to install another page",
+    );
+  });
+
   it("refuses a build whose pages lost their command", async () => {
     const { dir, write } = clientDir();
     write(

@@ -17,10 +17,10 @@ export {
   detailMobileActionIds,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
-  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailMobileActions,
   resolveDetailQuickLinks,
   resolveDetailReadinessItems,
   shouldElevateDetailSafetyGate,
+  skillUploadFile,
 } from "@/lib/entry-detail-command-center-lib";

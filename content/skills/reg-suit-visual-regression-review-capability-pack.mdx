@@ -16,9 +16,8 @@ sourceSubmissionNumber: 720
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/720"
 repoUrl: "https://github.com/reg-viz/reg-suit"
 documentationUrl: "https://github.com/reg-viz/reg-suit#readme"
-downloadUrl: "https://github.com/reg-viz/reg-suit/archive/refs/tags/v0.14.6.zip"
 installable: true
-installCommand: "npm install --save-dev reg-suit@0.14.5"
+installCommand: npx skills add https://heyclau.de/entry/skills/reg-suit-visual-regression-review-capability-pack
 usageSnippet: "Use this skill when reviewing reg-suit visual regression runs, image baseline changes, threshold policy, report artifacts, or visual QA release gates."
 copySnippet: |-
   # Trigger
@@ -53,6 +52,7 @@ prerequisites:
   - Baseline image source, actual image directory, and generated report location
   - Threshold policy for accepted pixel or rate differences
   - CI logs, storage configuration, and reviewer policy for accepting baseline changes
+  - "`reg-suit` 0.14.5, added with `npm install --save-dev reg-suit@0.14.5`."
 safetyNotes:
   - Installing reg-suit adds npm packages to the selected project environment; pin the reviewed package version and avoid global installs for review work.
   - reg-suit can publish image snapshots and HTML reports through storage plugins such as S3 or Google Cloud Storage; review destination configuration before running in shared CI.

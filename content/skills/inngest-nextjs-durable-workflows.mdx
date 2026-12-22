@@ -22,9 +22,8 @@ dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 repoUrl: "https://github.com/inngest/inngest-js"
 documentationUrl: "https://www.inngest.com/docs/getting-started/nextjs-quick-start"
-downloadUrl: "https://github.com/inngest/inngest-js/archive/refs/heads/main.zip"
 installable: true
-installCommand: "pnpm add inngest"
+installCommand: npx skills add https://heyclau.de/entry/skills/inngest-nextjs-durable-workflows
 usageSnippet: >-
   Use this skill when a Next.js App Router project needs background jobs,
   event-driven workflows, durable AI steps, scheduled work, retries,
@@ -63,8 +62,8 @@ prerequisites:
   - "Inventory of existing API routes, webhooks, cron jobs, queue workers, server actions, form submissions, and background jobs that may send events."
   - "Event naming, payload shape, idempotency key, retry, concurrency, and failure-handling plan for each workflow."
   - "Deployment-provider limits for route runtime, request duration, background execution, and webhook reachability."
+  - "`inngest`, added with `pnpm add inngest`."
 safetyNotes:
-  - "The download URL is Inngest's external JavaScript SDK source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "The official quickstart documents both package installation and a CLI install path for the Dev Server; review shell installers before piping remote scripts into a shell."
   - "Inngest functions can send email, charge billing systems, call LLMs, write databases, enqueue follow-up work, and retry failed steps; design idempotency before production use."
   - "Do not commit Inngest signing keys, event keys, dashboard tokens, API keys used inside steps, webhook secrets, or copied dashboard values."

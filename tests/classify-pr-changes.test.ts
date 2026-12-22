@@ -313,6 +313,21 @@ describe("PR change classifier", () => {
     expect(runClassifier(cwd, baseSha).packages).toBe("true");
   });
 
+  it("checks skill installs when the code that makes a page's skill changes", () => {
+    for (const file of [
+      "packages/registry/src/presentation-lib.js",
+      "packages/registry/src/content-schema-lib.js",
+      "scripts/lib/agent-skills-index.mjs",
+    ]) {
+      const { cwd, baseSha } = createFixtureRepo();
+      commitFile(cwd, file);
+      expect(runClassifier(cwd, baseSha)).toMatchObject({
+        content_config: "true",
+        packages: "true",
+      });
+    }
+  });
+
   it("routes direct PR submission automation changes through full owned validation lanes", () => {
     const { cwd, baseSha } = createFixtureRepo();
     const scriptDir = path.join(cwd, "scripts");

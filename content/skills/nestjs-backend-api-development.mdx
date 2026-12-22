@@ -24,9 +24,8 @@ submittedAt: "2026-06-04"
 websiteUrl: "https://nestjs.com"
 repoUrl: "https://github.com/nestjs/nest"
 documentationUrl: "https://docs.nestjs.com/"
-downloadUrl: "https://github.com/nestjs/nest/archive/refs/heads/master.zip"
 installable: true
-installCommand: "pnpm add @nestjs/core @nestjs/common @nestjs/platform-express reflect-metadata rxjs"
+installCommand: npx skills add https://heyclau.de/entry/skills/nestjs-backend-api-development
 usageSnippet: >-
   Use this skill when a TypeScript backend needs a NestJS module, controller,
   provider, validation, guard, OpenAPI, testing, or production-readiness plan.
@@ -65,8 +64,8 @@ prerequisites:
   - "Configuration and secret plan for environment variables, validation, local development, staging, production, CI, and deployment providers."
   - "DTO and validation strategy using Nest pipes and class-based validation or another explicitly chosen validation library."
   - "Testing plan covering unit tests for providers, integration tests for modules, e2e tests for HTTP behavior, and database or external-service boundaries."
+  - "The NestJS packages, added with `pnpm add @nestjs/core @nestjs/common @nestjs/platform-express reflect-metadata rxjs`."
 safetyNotes:
-  - "The download URL is the external `nestjs/nest` source archive, not a HeyClaude-packaged skill archive; review source provenance before using it in automated workflows."
   - "NestJS changes can alter route behavior, dependency-injection graph, middleware order, guards, authentication, authorization, validation, error handling, and request/response contracts."
   - "Do not commit `.env` files, database URLs, JWT secrets, API keys, OAuth credentials, cloud credentials, service tokens, private certificates, or copied production config."
   - "Global pipes, filters, guards, interceptors, and middleware affect every matching request. Review denial paths, public routes, admin routes, and backward compatibility before enabling them globally."
@@ -280,5 +279,4 @@ backend collection and a command example; no dedicated `content/skills`,
 
 This is an independent, source-backed HeyClaude content entry submitted by
 `oktofeesh1`. It is not sponsored by NestJS, the NestJS maintainers, or
-OpenJS-style ecosystem projects. The linked source archive is the official
-upstream repository archive and is not repackaged or verified by HeyClaude.
+OpenJS-style ecosystem projects.

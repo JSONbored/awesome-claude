@@ -16,9 +16,8 @@ sourceSubmissionNumber: 714
 sourceSubmissionUrl: "https://github.com/JSONbored/awesome-claude/issues/714"
 repoUrl: "https://github.com/cloudflare/workers-sdk"
 documentationUrl: "https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler"
-downloadUrl: "https://github.com/cloudflare/workers-sdk/archive/refs/tags/wrangler@4.97.0.zip"
 installable: true
-installCommand: "npm install --save-dev wrangler@4.97.0 && npx wrangler --version"
+installCommand: npx skills add https://heyclau.de/entry/skills/wrangler-deployment-operations-capability-pack
 usageSnippet: "Use this skill when a Wrangler-managed Worker release needs config review, deploy command planning, version traffic control, trigger updates, and rollback evidence."
 copySnippet: |-
   # Trigger
@@ -57,6 +56,7 @@ prerequisites:
   - Access to account ID, Worker name, environment name, route, and binding inventory
   - CI or local authentication plan for non-interactive deploys
   - Known smoke checks and rollback target for the release
+  - "`wrangler` 4.97.0, added with `npm install --save-dev wrangler@4.97.0`."
 safetyNotes:
   - Wrangler deployment and rollback commands mutate live Worker traffic; verify account, Worker name, route, and environment before running them.
   - The archive URL points to Cloudflare's external Workers SDK tag archive; pin versions and review release provenance before using it in CI.

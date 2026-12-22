@@ -1474,13 +1474,22 @@ Use this hook after reviewing the notes.`,
     expect(skills.length).toBeGreaterThan(0);
     const packageBackedSkills = skills.filter((entry) => entry.downloadUrl);
     const copyOnlySkill = skills.find(
+      (entry) => entry.slug === "tree-ring-memory",
+    );
+    const pageSkill = skills.find(
       (entry) =>
         entry.slug === "nanoclaw-container-isolation-review-capability-pack",
     );
     expect(packageBackedSkills.length).toBeGreaterThan(0);
     expect(copyOnlySkill?.installable).toBe(false);
     expect(copyOnlySkill?.downloadUrl).toBe("");
+    expect(copyOnlySkill?.installCommand).toBeUndefined();
     expect(copyOnlySkill?.skillPackage).toBeUndefined();
+    expect(pageSkill?.installable).toBe(true);
+    expect(pageSkill?.downloadUrl).toBe("");
+    expect(pageSkill?.installCommand).toBe(
+      "npx skills add https://heyclau.de/entry/skills/nanoclaw-container-isolation-review-capability-pack",
+    );
 
     for (const entry of skills) {
       if (entry.downloadUrl) {

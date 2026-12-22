@@ -20,7 +20,8 @@ dateAdded: "2026-06-05"
 repoUrl: "https://github.com/openai/skills"
 documentationUrl: "https://developers.openai.com/learn/docs-mcp"
 downloadUrl: "https://github.com/openai/skills/archive/refs/heads/main.zip"
-installable: false
+installable: true
+installCommand: "npx skills add https://github.com/openai/skills/tree/main/skills/.curated/openai-docs"
 usageSnippet: >-
   Use this skill when an agent answers OpenAI API, Codex, Apps SDK, model
   selection, migration, or prompt-upgrade questions and should consult official
@@ -128,10 +129,10 @@ your agent's supported skill-install workflow.
 codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp
 ```
 
-2. Install or reference the skill source from:
+2. Install the skill from its source folder:
 
-```txt
-https://github.com/openai/skills/tree/main/skills/.curated/openai-docs
+```sh
+npx skills add https://github.com/openai/skills/tree/main/skills/.curated/openai-docs
 ```
 
 3. Add a project instruction telling the agent to use the skill for OpenAI

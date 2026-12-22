@@ -16,11 +16,8 @@ repoUrl: "https://github.com/xsignon-secure/EffectivePasskey"
 documentationUrl: "https://github.com/xsignon-secure/EffectivePasskey#readme"
 downloadUrl: "https://github.com/xsignon-secure/EffectivePasskey/releases/download/v0.3.0/effective-passkey-skill.zip"
 installable: true
-installCommand: "pip install effective-passkey"
-usageSnippet: >-
-  Install the CLI, unzip the skill into your Claude skills folder, then ask
-  Claude to analyze a folder of Entra exports, for example: "Analyze my Entra
-  passkey export in ./export and explain who is blocked when SMS is retired."
+installCommand: "npx skills add xsignon-secure/EffectivePasskey"
+usageSnippet: "Analyze my Entra passkey export in ./export and explain who is blocked when SMS is retired."
 copySnippet: |-
   pip install effective-passkey
   effective-passkey validate ./export
@@ -41,6 +38,7 @@ testedPlatforms:
 prerequisites:
   - "Python 3.10 or newer."
   - "Read-only exports of an Entra tenant (the bundled PowerShell collector can produce them), or the bundled demo tenants."
+  - "The `effective-passkey` CLI, installed with `pip install effective-passkey`."
 safetyNotes:
   - "Runs a local Python CLI; review before installing. It only reads local JSON export files and writes reports to a folder you choose."
   - "It never writes to a Microsoft Entra tenant. The optional PowerShell collector makes read-only Microsoft Graph GET requests with the read scopes you grant."

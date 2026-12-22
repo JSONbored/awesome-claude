@@ -24,13 +24,8 @@ repoUrl: "https://github.com/Azharthegreat/netsuite-agent-skills"
 documentationUrl: "https://github.com/Azharthegreat/netsuite-agent-skills#readme"
 downloadUrl: "https://github.com/Azharthegreat/netsuite-agent-skills/archive/refs/heads/main.zip"
 installable: true
-installCommand: "git clone https://github.com/Azharthegreat/netsuite-agent-skills.git"
-usageSnippet: >-
-  Clone the repository and copy the skill folders you want into
-  `~/.claude/skills/` (Claude Code), `~/.codex/skills/` (Codex) or a project's
-  `.cursor/skills/` (Cursor). The agent loads a skill when a request matches its
-  description, for example "my User Event did not fire" or "convert this saved
-  search to SuiteQL".
+installCommand: "npx skills add Azharthegreat/netsuite-agent-skills"
+usageSnippet: "The agent loads a skill when a request matches its description, for example \"my User Event did not fire\" or \"convert this saved search to SuiteQL\"."
 copySnippet: |-
   git clone https://github.com/Azharthegreat/netsuite-agent-skills.git
 
