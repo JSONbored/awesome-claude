@@ -435,17 +435,22 @@ describe("classifyPackage", () => {
     ).toBe("ok");
   });
 
-  it("reports no newer version for a pin that stays on purpose", () => {
-    const kept = (version: string) =>
-      classifyPackage(
-        { kind: "npm", name: "bb-browser", version },
-        {
-          versions: { "0.11.5": {}, "0.11.6": {}, "0.14.2": {} },
-          "dist-tags": { latest: "0.14.2" },
+  it("keeps quiet about a pin that stays on purpose until something changes", () => {
+    const pin = { kind: "npm", name: "bb-browser", version: "0.11.6" };
+    const state = (latest: string, own: object | null = {}, target = pin) =>
+      classifyPackage(target, {
+        versions: {
+          "0.11.5": {},
+          ...(own && { "0.11.6": own }),
+          [latest]: {},
         },
-      ).state;
-    expect(kept("0.11.6")).toBe("ok");
-    expect(kept("0.11.5")).toBe("outdated");
+        "dist-tags": { latest },
+      }).state;
+    expect(state("0.14.2")).toBe("ok");
+    expect(state("0.15.0")).toBe("outdated");
+    expect(state("0.14.2", { deprecated: "Do not use." })).toBe("outdated");
+    expect(state("0.14.2", null)).toBe("broken");
+    expect(state("0.14.2", {}, { ...pin, version: "0.11.5" })).toBe("outdated");
   });
 
   it("checks a PyPI pin and gives up on an empty record", () => {
