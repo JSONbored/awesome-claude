@@ -1572,6 +1572,7 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       "git clone https://github.com/owner/claude-skills.git ~/.claude/skills",
       "git clone https://github.com/owner/s.git ~/.config/opencode/skills/s",
       'git clone https://github.com/owner/s.git "$CODEX_HOME/skills/s"',
+      'git clone https://github.com/owner/s.git "${CODEX_HOME:-$HOME/.codex}/skills/s"',
       'git clone https://github.com/owner/s.git ".claude/skills/s"',
       "wget --directory-prefix=.claude/skills/s https://example.com/SKILL.md",
       "curl -fsSL https://example.com/SKILL.md -o .claude/skills/s/SKILL.md",

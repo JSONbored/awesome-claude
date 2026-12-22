@@ -656,7 +656,7 @@ function packagedSkillSlug(category, data) {
 const LIBRARY_INSTALL =
   /^(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv(?:\s+(?:pip|tool))?|poetry|npm|pnpm|yarn(?:\s+global)?|bun|cargo|brew|gem|go|apt|apt-get)\s+(?:install|i|add|get|create|init)\b|--version$/;
 const DOWNLOAD =
-  /^(?:(?:git|gh\s+repo)\s+clone|curl|wget)\b(?!.*(?:\||(?:[\s/"'=]\.[\w-]+|\$\{?(?:CLAUDE_CONFIG_DIR|CODEX_HOME)\}?)\/(?:[\w.-]+\/)*skills\b))/;
+  /^(?:(?:git|gh\s+repo)\s+clone|curl|wget)\b(?!.*(?:\||(?:[\s/"'=]\.[\w-]+|\$\{?(?:CLAUDE_CONFIG_DIR|CODEX_HOME)(?::-[^}]*)?\}?)\/(?:[\w.-]+\/)*skills\b))/;
 
 /** True when no step of a skill's install command installs the skill. */
 function installsOnlyLibraries(command) {

@@ -91,7 +91,7 @@ ${body}
       validate(`${instructions}\n\nRun \`npx skills@latest add owner/repo\`.`),
     ).toThrow("with another command (npx skills@latest add owner/repo");
     expect(
-      validate(`${instructions}\n\nSkills add optional files to an agent.`),
+      validate(`${instructions}\n\nOther skills add optional files.`),
     ).toContain("Content validation passed.");
     // YAML reads this name as a number, which other clients refuse.
     expect(() => validate(instructions, "2048")).toThrow(
