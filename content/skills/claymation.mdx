@@ -1,0 +1,126 @@
+---
+title: Claymation
+slug: claymation
+category: skills
+description: >-
+  MIT-licensed Agent Skill for Claude Code, Codex and Cursor that turns one
+  sentence into a stop-motion clay scene, loop, web page or small game in
+  three.js, and renders its own frames headless so the agent can check them.
+cardDescription: >-
+  Sculpt plasticine scenes, loops, hero sections and small games in three.js
+  from one sentence, with a headless renderer for checking every frame.
+seoTitle: Claymation Agent Skill for Claude Code, Codex and Cursor
+seoDescription: >-
+  Install the Claymation skill to make stop-motion clay scenes, loops, landing
+  pages and games in three.js, rendered headless to PNG, MP4, WebP or GLB.
+author: fournarin
+authorProfileUrl: "https://github.com/fournarin"
+submittedBy: fournarin
+submittedByUrl: "https://github.com/fournarin"
+dateAdded: "2026-12-13"
+submittedAt: "2026-12-13"
+repoUrl: "https://github.com/fournarin/claymation"
+documentationUrl: "https://github.com/fournarin/claymation#readme"
+downloadUrl: "https://github.com/fournarin/claymation/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add fournarin/claymation"
+usageSnippet: >-
+  Install the skill, then ask your agent for something in clay, for example
+  "a 4 second loop of a frog hopping across lily pads" or "a clay hero section
+  for a bakery". The agent writes a scene file, renders stills and a contact
+  sheet headless, looks at them, fixes what is off and delivers a still, a
+  loop, a web page or a GLB model.
+copySnippet: |-
+  npx skills add fournarin/claymation
+
+  # Or inside Claude Code:
+  /plugin marketplace add fournarin/claymation
+  /plugin install claymation@claymation
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-13"
+retrievalSources:
+  - "https://github.com/fournarin/claymation"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/README.md"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/skills/claymation/SKILL.md"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/.claude-plugin/marketplace.json"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/evals/README.md"
+  - "https://raw.githubusercontent.com/fournarin/claymation/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+  - Cursor
+  - CLI
+prerequisites:
+  - "A SKILL.md-compatible agent: Claude Code, Codex, Cursor or another host the skills CLI supports."
+  - "Node.js 22 or newer to render headless; `npm install` in the skill folder installs three 0.162.0, gl (headless WebGL) and pngjs."
+  - "ffmpeg on PATH for MP4, WebP and GIF output (stills, contact sheets and GLB need none)."
+safetyNotes:
+  - "The agent writes scene files into your project and runs the bundled `scripts/render.mjs` with Node to render them. Keep normal command approvals on."
+  - "The first render runs `npm install` in the skill folder, which installs three, gl and pngjs from npm; gl builds a native module."
+  - "Web pages and the playground load three.js 0.162.0 from the jsDelivr CDN through an import map."
+privacyNotes:
+  - "No server, account or telemetry. Scenes and renders are files in your own project and only leave your machine if you share them."
+  - "Rendering is local, on the CPU when there is no GPU; nothing is sent to a model or image API."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - cursor
+  - threejs
+  - animation
+  - 3d
+  - creative-coding
+keywords:
+  - claymation agent skill
+  - stop-motion three.js
+  - plasticine 3D scenes
+  - clay hero section
+  - headless three.js renderer
+  - signed distance sculpting
+readingTime: 3
+difficultyScore: 40
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Claymation
+
+`fournarin/claymation` is an MIT-licensed Agent Skill that makes things look as
+if they were sculpted from plasticine and shot one frame at a time on a
+tabletop: lumpy pieces that melt together at their joins, finger marks and tool
+dents, a matte waxy material, frames that "boil", movement on twos, and a
+shallow macro lens. It is built on three.js and comes with a small kit the
+agent sculpts with (signed distance shapes meshed into clay pieces), a set and
+light presets, and a headless renderer.
+
+## Core Workflow
+
+1. Install with `npx skills add fournarin/claymation`, or as a Claude Code
+   plugin with `/plugin marketplace add fournarin/claymation`.
+2. Ask for a scene in one sentence: a character, a diorama, a loop, a clay
+   hero section, or a small game.
+3. The agent writes a scene module, renders a still and a contact sheet
+   headless (`render.mjs scene.js --still 1.5`, then `--sheet 6`), looks
+   at them against the skill's checklist and fixes what is off, usually over
+   two or three rounds.
+4. It delivers a still (up to 4K), a loop (`--mp4`, `--webp`), a web page with
+   `mountStage`, a game, or a 3D model (`--glb`, `--obj`).
+
+## Checks the agent can run
+
+- `--crop x,y,w,h` zooms into a join, an eye or an edge.
+- `--loopcheck` says whether a loop jumps where it wraps.
+- `--stats` reports build time and triangles, and lists the costliest pieces.
+
+## Capability Scope
+
+The repository ships an `evals/` folder with ten prompts run through the skill
+from scratch, with every round and the scores (3 good, 5 ok, 2 weak at the time
+of writing). The kit is also published on npm as `claymation` for use without
+an agent. Live demos and a playground: https://fournarin.github.io/claymation/
