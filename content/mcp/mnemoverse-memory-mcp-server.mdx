@@ -27,7 +27,7 @@ installable: true
 installCommand: >-
   claude mcp add mnemoverse -s user -e MNEMOVERSE_API_KEY=mk_live_YOUR_KEY -e
   MNEMOVERSE_API_URL=https://core.mnemoverse.com/api/v1 -- npx -y
-  @mnemoverse/mcp-memory-server@0.18.1
+  @mnemoverse/mcp-memory-server@0.21.0
 usageSnippet: >-
   Start a new Claude session after adding the server and ask about something
   stored earlier; when a recalled memory helped or misled, say so and later
@@ -37,7 +37,7 @@ copySnippet: |-
     "mcpServers": {
       "mnemoverse": {
         "command": "npx",
-        "args": ["-y", "@mnemoverse/mcp-memory-server@0.18.1"],
+        "args": ["-y", "@mnemoverse/mcp-memory-server@0.21.0"],
         "env": {
           "MNEMOVERSE_API_KEY": "mk_live_YOUR_KEY",
           "MNEMOVERSE_API_URL": "https://core.mnemoverse.com/api/v1"
@@ -50,7 +50,7 @@ configSnippet: |-
     "mcpServers": {
       "mnemoverse": {
         "command": "npx",
-        "args": ["-y", "@mnemoverse/mcp-memory-server@0.18.1"],
+        "args": ["-y", "@mnemoverse/mcp-memory-server@0.21.0"],
         "env": {
           "MNEMOVERSE_API_KEY": "mk_live_YOUR_KEY",
           "MNEMOVERSE_API_URL": "https://core.mnemoverse.com/api/v1"
@@ -73,7 +73,7 @@ prerequisites:
 safetyNotes:
   - Write tools store memories in your hosted Mnemoverse account, so review what an agent is allowed to save.
   - Feedback calls change how the same account ranks later recall.
-  - The install command runs npx with @0.18.1, which fetches the published package at each session start.
+  - The install command runs npx with @0.21.0, which fetches the published package at each session start.
 privacyNotes:
   - Memory text and the queries used to recall it are sent to the hosted Mnemoverse API and stored there.
   - The API key is a bearer credential; keep it in user-scope config rather than a committed project file.
@@ -108,7 +108,7 @@ them is a hosted service with Free, Pro, Team, and Enterprise tiers.
 - Local stdio server from npm (`@mnemoverse/mcp-memory-server`), MIT licensed
 - Hosted endpoint at https://mcp.mnemoverse.com/mcp with OAuth sign-in and no key to paste
 - Listed in the official MCP Registry as `io.github.mnemoverse/mcp-memory-server`
-- Packaged `.mcpb` bundle published with each release (v0.18.1, 2026-11-13)
+- Packaged `.mcpb` bundle published with each release (v0.21.0, 2026-12-20)
 
 ## Use Cases
 
@@ -121,7 +121,7 @@ them is a hosted service with Free, Pro, Team, and Enterprise tiers.
 ### Claude Code
 
 1. Get an API key at https://console.mnemoverse.com
-2. Run: claude mcp add mnemoverse -s user -e MNEMOVERSE_API_KEY=mk_live_YOUR_KEY -e MNEMOVERSE_API_URL=https://core.mnemoverse.com/api/v1 -- npx -y @mnemoverse/mcp-memory-server@0.18.1
+2. Run: claude mcp add mnemoverse -s user -e MNEMOVERSE_API_KEY=mk_live_YOUR_KEY -e MNEMOVERSE_API_URL=https://core.mnemoverse.com/api/v1 -- npx -y @mnemoverse/mcp-memory-server@0.21.0
 3. Verify installation: claude mcp list
 4. Open a new session and ask about something stored earlier
 
@@ -138,7 +138,7 @@ them is a hosted service with Free, Pro, Team, and Enterprise tiers.
   "mcpServers": {
     "mnemoverse": {
       "command": "npx",
-      "args": ["-y", "@mnemoverse/mcp-memory-server@0.18.1"],
+      "args": ["-y", "@mnemoverse/mcp-memory-server@0.21.0"],
       "env": {
         "MNEMOVERSE_API_KEY": "mk_live_YOUR_KEY",
         "MNEMOVERSE_API_URL": "https://core.mnemoverse.com/api/v1"

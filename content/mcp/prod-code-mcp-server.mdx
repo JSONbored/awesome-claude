@@ -65,6 +65,7 @@ safetyNotes:
   - "Claude can run any command on the worker through code_exec, with the rights of the account that runs prod-code-server. Builds and tests run project code there."
   - "Refactoring tools and code_workflow change files in your checkout. A preview shows the diff first, and code_workflow can take a change set back."
   - "25 of the 73 tools in version 0.7.1 carry the read-only annotation. The others have no annotations, so keep confirmation on for them."
+  - "The install script also adds a search skill to the coding agents that it finds. PROD_CODE_INSTALL_SKILLS=0 prevents that. Homebrew does not add it."
   - "node add starts a background coordinator, and a worker process when the worker is local. prod-code node stop ends both."
 privacyNotes:
   - "The files of your checkout are copied to the worker you choose. A local worker keeps the copy under ~/.prod-code; a remote one keeps it on that host."

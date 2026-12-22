@@ -349,6 +349,13 @@ export function classifyResponse(target, { status, errorCode, url } = {}) {
   return { state: "unknown", detail: `HTTP ${status}` };
 }
 
+// Pins that stay on purpose, each with the latest version that we have looked at.
+// The next release brings it back into the report.
+const KEPT_PINS = new Map([
+  // The last version with an MCP server.
+  ["npm:bb-browser@0.11.6", "0.14.2"],
+]);
+
 /**
  * Read a package registry record: is the pinned version published, and is it
  * still the latest one?
@@ -371,7 +378,10 @@ export function classifyPackage(target, record) {
       detail: `version ${target.version} is not published`,
       latest,
     };
-  if (latest && latest !== target.version)
+  const kept =
+    KEPT_PINS.get(targetKey(target)) === latest &&
+    !record.versions?.[target.version]?.deprecated;
+  if (latest && latest !== target.version && !kept)
     return { state: "outdated", detail: `latest is ${latest}`, latest };
   return { state: "ok", detail: "", latest };
 }
