@@ -222,6 +222,10 @@ export async function readPlugin({ name, marketplace }, github) {
       ...keysOf("commands"),
       ...filesOf("commands", ".md").map(([, name]) => name),
     ]),
+    // Claude Code runs these, but does not list them.
+    commandsNamedOneByOne:
+      keysOf("commands").length +
+      places("commands").filter((place) => files.includes(place)).length,
     agents: names(await named(filesOf("agents", ".md"))),
     workflows: names(filesOf("workflows", ".js").map(([, name]) => name)),
     hooks: names(
@@ -276,45 +280,44 @@ export function contentsList(contents) {
 
 /**
  * What `claude plugin details` says about an installed plugin: how many parts of
- * each kind it has, and the tokens that their descriptions take in a session.
+ * each kind it has, and the tokens that names and descriptions take in a session.
  */
 export function inventoryOf(details) {
-  const count = (label) =>
-    Number(new RegExp(`^ *${label} \\((\\d+)\\)`, "m").exec(details)?.[1]);
+  const number = (line) =>
+    Number(
+      new RegExp(`^ *${line}`, "m").exec(details)?.[1].replaceAll(",", ""),
+    );
   return {
-    skills: count("Skills"),
-    agents: count("Agents"),
-    hooks: count("Hooks"),
-    mcpServers: count("MCP servers"),
-    languageServers: count("LSP servers"),
-    tokens: Number(
-      /Always-on: +~([\d,]+) tok/.exec(details)?.[1].replaceAll(",", ""),
-    ),
+    skills: number("Skills \\((\\d+)\\)"),
+    agents: number("Agents \\((\\d+)\\)"),
+    hooks: number("Hooks \\((\\d+)\\)"),
+    mcpServers: number("MCP servers \\((\\d+)\\)"),
+    languageServers: number("LSP servers \\((\\d+)\\)"),
+    tokens: number("Always-on: +~([\\d,]+) tok"),
   };
 }
 
-/** Where Claude Code finds other parts than we do, or "" if it agrees. */
+/** Where Claude Code finds another number of parts, or "" if it agrees. */
 export function differences(contents, inventory) {
-  // Claude Code lists commands with the skills, but not those that a manifest
-  // names one by one, although they work.
-  const { skills, commands } = contents;
   const ours = {
+    // It counts commands as skills.
     skills:
-      inventory.skills === skills.length
-        ? skills.length
-        : skills.length + commands.length,
+      contents.skills.length +
+      contents.commands.length -
+      contents.commandsNamedOneByOne,
     agents: contents.agents.length,
     hooks: contents.hooks.length,
     mcpServers: contents.mcpServers.length,
     languageServers: contents.languageServers.length,
   };
-  return Object.entries(ours)
+  const found = Object.entries(ours)
     .filter(([kind, count]) => inventory[kind] !== count)
     .map(
       ([kind, count]) =>
         `Claude Code finds ${inventory[kind]} ${kind}, not ${count}`,
-    )
-    .join(", ");
+    );
+  if (Number.isNaN(inventory.tokens)) found.push("Claude Code names no cost");
+  return found.join(", ");
 }
 
 // To two digits, because the count is an estimate.
@@ -323,23 +326,41 @@ function rounded(tokens) {
   return (Math.round(tokens / step) * step).toLocaleString("en-US");
 }
 
+const kindsOf = (parts) =>
+  new Intl.ListFormat("en-GB").format(
+    Object.keys(parts).filter((kind) => parts[kind].length),
+  );
+
 /** What the parts cost before anyone uses them. */
-function costLine({ hooks, mcpServers }, tokens) {
+function costLine(
+  { skills, commands, agents, hooks, mcpServers: servers },
+  tokens,
+) {
   if (!tokens) return "";
-  const amount = tokens < 100 ? "fewer than 100" : `about ${rounded(tokens)}`;
-  const more = [hooks.length && "hooks", mcpServers.length && "servers"]
+  // 1% of the usual window of 200,000 tokens.
+  const many = tokens >= 2_000;
+  const amount =
+    tokens < 100
+      ? "fewer than 100"
+      : `${many ? "up to " : ""}about ${rounded(tokens)}`;
+  const more = kindsOf({ hooks, servers });
+  return [
+    `The names and descriptions of its ${kindsOf({ skills, commands, agents })} take ${amount} tokens in every session, by Claude Code's own estimate.`,
+    many &&
+      "Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
+    more && `Its ${more} can add more.`,
+  ]
     .filter(Boolean)
-    .join(" and ");
-  return `The names and descriptions of its parts take ${amount} tokens in every session, by Claude Code's own estimate.${more ? ` What its ${more} add comes on top.` : ""}`;
+    .join(" ");
 }
 
-/** Whether the page states another cost, by more than a tenth. */
-function costChanged(section, line, tokens) {
-  if (!line || section.includes(line)) return false;
-  const stated = /take about ([\d,]+) tokens/.exec(section)?.[1];
-  if (!stated) return true;
-  const before = Number(stated.replaceAll(",", ""));
-  return Math.abs(tokens - before) > before / 10;
+/** The tokens that a page states, or 0. */
+function statedCost(section) {
+  const [, few, about = "0"] =
+    / take (?:(fewer than 100)|(?:up to )?about ([\d,]+)) tokens /.exec(
+      section,
+    ) ?? [];
+  return few ? 99 : Number(about.replaceAll(",", ""));
 }
 
 const HEADING = "## What is in it";
@@ -356,23 +377,17 @@ export function withContents(page, contents, date, tokens) {
   const from = start + HEADING.length + 2;
   const next = page.slice(from).search(/^## /m);
   const end = next < 0 ? page.length : from + next;
-  const section = page.slice(from, end);
-  const line =
-    tokens === undefined
-      ? (/^The names and descriptions of its parts take .*$/m.exec(
-          section,
-        )?.[0] ?? "")
-      : costLine(contents, tokens);
-  if (
-    section.startsWith(`\n${found}\n\n`) &&
-    !costChanged(section, line, tokens)
-  )
-    return page;
+  const before = statedCost(page.slice(from, end));
+  // An estimate that moves by up to a tenth is no news.
+  const same = tokens === undefined || Math.abs(tokens - before) <= before / 10;
+  const line = costLine(contents, same ? before : tokens);
   const source = `https://github.com/${contents.repo}${contents.folder ? `/tree/HEAD/${contents.folder}` : ""}`;
-  return `${page.slice(0, from)}
+  const section = `
 ${found}
 ${line ? `\n${line}\n` : ""}
-Read from [its source](${source}) on ${date}.
+Read from [its source](${source}) on `;
+  if (page.startsWith(section, from)) return page;
+  return `${page.slice(0, from)}${section}${date}.
 
 ${page.slice(end)}`;
 }

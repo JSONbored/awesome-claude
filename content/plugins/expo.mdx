@@ -61,7 +61,7 @@ Each skill that belongs to the paid service says so at its top.
 - **Hooks (2):** `PostToolUse`, `UserPromptExpansion`
 - **MCP servers:** `https://mcp.expo.dev/mcp`
 
-The names and descriptions of its parts take about 2,900 tokens in every session, by Claude Code's own estimate. What its hooks and servers add comes on top.
+The names and descriptions of its skills take up to about 2,900 tokens in every session, by Claude Code's own estimate. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least. Its hooks and servers can add more.
 
 Read from [its source](https://github.com/expo/skills/tree/HEAD/plugins/expo) on 22 December 2026.
 

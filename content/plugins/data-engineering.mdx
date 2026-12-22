@@ -59,7 +59,7 @@ The skills use the `af` command line tool to ask your Airflow. For questions abo
 - **Skills (34):** `airflow`, `airflow-hitl`, `airflow-plugins`, `airflow-state-store`, `analyzing-data`, `annotating-task-lineage`, `authoring-dags`, `authoring-go-sdk-tasks`, `authoring-java-sdk-tasks`, `authoring-language-sdk-tasks`, `blueprint`, `checking-freshness`, `configuring-airflow-language-sdks`, `cosmos-dbt-core`, `cosmos-dbt-fusion`, `creating-openlineage-extractors`, `dag-factory`, `debugging-dags`, `delegating-to-otto`, `deploying-airflow`, `deploying-go-sdk-bundles`, `deploying-java-sdk-bundles`, `managing-astro-deployments`, `managing-astro-local-env`, `migrating-ai-sdk-to-common-ai`, `migrating-airflow-2-to-3`, `migrating-dagster-to-airflow`, `profiling-tables`, `setting-up-astro-project`, `testing-dags` and 4 more
 - **Hooks (2):** `SessionStart`, `Stop`
 
-The names and descriptions of its parts take about 4,000 tokens in every session, by Claude Code's own estimate. What its hooks add comes on top.
+The names and descriptions of its skills take up to about 4,000 tokens in every session, by Claude Code's own estimate. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least. Its hooks can add more.
 
 Read from [its source](https://github.com/astronomer/agents) on 22 December 2026.
 

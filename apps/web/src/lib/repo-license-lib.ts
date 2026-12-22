@@ -24,6 +24,9 @@ export function repoLicenseLabel(stats: RepoStats | undefined): string | undefin
  * license of its own. The build shortens an entry's link to the repository, so
  * the link does not tell.
  */
-export function folderLicense({ category, slug }: Pick<Entry, "category" | "slug">) {
+export function folderLicense({
+  category,
+  slug,
+}: Pick<Entry, "category" | "slug">): { folder: string; license: string } | undefined {
   return FOLDER_LICENSES[`${category}/${slug}`];
 }

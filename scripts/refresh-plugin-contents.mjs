@@ -5,9 +5,10 @@
 // requests. It ends with an error when it could not read a plugin, after all the
 // others.
 //
-// With --claude, an installed Claude Code installs each plugin into an empty
-// config folder. That gives the tokens that a plugin takes in every session, and
-// shows whether we found the same parts. Installing runs nothing of a plugin.
+// With --claude, an installed Claude Code installs the plugins into a config
+// folder made for this run. That gives the tokens that a plugin takes in every
+// session, and shows whether we found as many parts. Installing runs nothing of a
+// plugin.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -78,16 +79,32 @@ const config = args.includes("--claude")
 
 /** What Claude Code itself says about a plugin, without any of our settings. */
 function askClaude({ name, marketplace }) {
-  const claude = (...command) =>
-    execFileSync("claude", ["plugin", ...command], {
-      encoding: "utf8",
-      env: { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config },
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: 180_000,
-    });
-  const { pluginId } = JSON.parse(
-    claude("install", name, "--marketplace", marketplace, "--json"),
+  const claude = (...command) => {
+    try {
+      return execFileSync("claude", ["plugin", ...command], {
+        encoding: "utf8",
+        env: {
+          PATH: process.env.PATH,
+          HOME: config,
+          CLAUDE_CONFIG_DIR: config,
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 180_000,
+      }).trim();
+    } catch (error) {
+      // With --json, the reason is in the output and not in the message.
+      error.message += ` ${error.stdout ?? ""}`;
+      throw error;
+    }
+  };
+  const answer = claude(
+    "install",
+    name,
+    "--marketplace",
+    marketplace,
+    "--json",
   );
+  const { pluginId } = JSON.parse(answer.split("\n").at(-1));
   return inventoryOf(claude("details", pluginId));
 }
 

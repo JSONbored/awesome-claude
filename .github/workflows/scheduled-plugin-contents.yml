@@ -1,8 +1,8 @@
 name: scheduled-plugin-contents
 
 # Reads once a week what the listed plugins have in them: their skills, commands,
-# agents, hooks and servers. Claude Code installs each of them into an empty config
-# folder, to compare the parts and to count the tokens that they take in a session.
+# agents, hooks and servers. Claude Code installs each of them too, which shows
+# whether we count the same parts, and gives the tokens they take in a session.
 # A change comes as a pull request, because a new hook or server is worth a look
 # before the page shows it. A run fails when a plugin cannot be read, for example
 # because it left its marketplace, and still proposes the changes of the others.
@@ -107,7 +107,7 @@ jobs:
           if [[ "$open" == 0 ]]; then
             gh pr create \
               --title "fix(content): refresh what plugins have in them" \
-              --body "The parts of these plugins have changed since their pages were written. Look at new hooks and servers first: they run by themselves or connect to a service, and the safety and privacy notes may need a word on them." \
+              --body "The parts of these plugins, or the tokens that they take in every session, have changed since their pages were written. Look at new hooks and servers first: they run by themselves or connect to a service, and the safety and privacy notes may need a word on them." \
               --base main \
               --head "$BRANCH_NAME" \
               --label automation

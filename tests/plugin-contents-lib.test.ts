@@ -109,6 +109,7 @@ describe("readPlugin", () => {
   const none = {
     skills: [],
     commands: [],
+    commandsNamedOneByOne: 0,
     agents: [],
     workflows: [],
     hooks: [],
@@ -154,6 +155,7 @@ describe("readPlugin", () => {
       folder: "plugins/lint",
       skills: ["lint"],
       commands: ["db:migrate", "run"],
+      commandsNamedOneByOne: 0,
       agents: ["fixer"],
       workflows: ["scan"],
       hooks: ["PostToolUse", "Stop"],
@@ -234,6 +236,7 @@ describe("readPlugin", () => {
       folder: "",
       skills: ["extra", "one", "usual"],
       commands: ["go"],
+      commandsNamedOneByOne: 1,
       agents: ["ann"],
       hooks: ["PreToolUse", "SessionStart", "Stop"],
       monitors: ["deploys"],
@@ -255,6 +258,7 @@ describe("readPlugin", () => {
     expect(await pack(null, entry, all)).toMatchObject({
       skills: ["pdf"],
       commands: ["status"],
+      commandsNamedOneByOne: 1,
       hooks: ["SessionStart"],
       mcpServers: ["https://a.examplex"],
     });
@@ -411,41 +415,62 @@ bye
     }
   });
 
-  it("says what the parts cost in a session, and leaves small changes alone", () => {
-    const cost = (tokens?: number, before = page) =>
-      /^The names and .*$/m.exec(
-        withContents(before, contents, "1 May 2026", tokens),
-      )?.[0];
-    expect(cost(5_918)).toBe(
-      "The names and descriptions of its parts take about 5,900 tokens in every session, by Claude Code's own estimate. What its hooks add comes on top.",
-    );
-    expect(cost(21_589)).toContain("about 22,000 tokens");
-    expect(cost(549)).toContain("about 550 tokens");
-    expect(cost(101)).toContain("about 100 tokens");
-    expect(cost(42)).toContain("fewer than 100 tokens");
-    expect(cost(0)).toBeUndefined();
-    expect(cost()).toBeUndefined();
+  const cost = (page: string) => /^The names and .*$/m.exec(page)?.[0];
+  const priced = withContents(page, contents, "1 May 2026", 590);
 
-    const priced = withContents(page, contents, "1 May 2026", 5_918);
-    const later = (tokens?: number) =>
-      withContents(priced, contents, "8 May 2026", tokens);
-    expect(later(6_200)).toBe(priced);
-    expect(later()).toBe(priced);
-    expect(later(7_000)).toContain("about 7,000 tokens");
-    // A new part keeps the cost, if nobody has counted again.
-    const more = { ...contents, agents: ["fixer"] };
-    expect(withContents(priced, more, "8 May 2026")).toContain(
-      "about 5,900 tokens",
+  it("says what the parts cost in every session", () => {
+    const said = (tokens: number) =>
+      cost(withContents(page, contents, "1 May 2026", tokens));
+    expect(cost(priced)).toBe(
+      "The names and descriptions of its skills take about 590 tokens in every session, by Claude Code's own estimate. Its hooks can add more.",
+    );
+    expect(said(549)).toContain("take about 550 tokens");
+    expect(said(101)).toContain("take about 100 tokens");
+    expect(said(42)).toContain("take fewer than 100 tokens");
+    expect(said(0)).toBeUndefined();
+    expect(cost(filled)).toBeUndefined();
+  });
+
+  it("says that Claude Code limits a long list of skills", () => {
+    expect(cost(withContents(page, contents, "1 May 2026", 21_589))).toBe(
+      "The names and descriptions of its skills take up to about 22,000 tokens in every session, by Claude Code's own estimate. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least. Its hooks can add more.",
     );
   });
 
-  it("names servers and hooks, whose cost Claude Code does not count", () => {
-    const both = { ...contents, mcpServers: ["https://lint.example/mcp"] };
-    expect(withContents(page, both, "1 May 2026", 200)).toContain(
-      "What its hooks and servers add comes on top.",
+  it("names the parts that count, and those that do not", () => {
+    const said = (parts: object) =>
+      cost(withContents(page, { ...contents, ...parts }, "1 May 2026", 200));
+    expect(
+      said({ commands: ["run"], agents: ["fixer"], mcpServers: ["npx -y x"] }),
+    ).toMatch(
+      /of its skills, commands and agents take .* hooks and servers can/,
     );
-    const none = { ...contents, hooks: [] };
-    expect(withContents(page, none, "1 May 2026", 200)).not.toContain("on top");
+    expect(said({ skills: [], agents: ["fixer"] })).toContain(
+      "of its agents take",
+    );
+    expect(said({ hooks: [] })).not.toContain("add more");
+  });
+
+  it("proposes no other cost for a change of up to a tenth", () => {
+    const later = (before: string, tokens?: number) =>
+      withContents(before, contents, "8 May 2026", tokens);
+    for (const tokens of [540, 640, undefined])
+      expect(later(priced, tokens)).toBe(priced);
+    expect(later(priced, 700)).toContain("about 700 tokens");
+    const few = later(filled, 42);
+    for (const tokens of [3, 99, 105, undefined])
+      expect(later(few, tokens)).toBe(few);
+    const much = later(filled, 2_100);
+    expect(later(much, 1_950)).toBe(much);
+  });
+
+  it("corrects the rest of the sentence, and drops it with the cost", () => {
+    const more = { ...contents, mcpServers: ["npx -y x"] };
+    for (const tokens of [600, undefined])
+      expect(cost(withContents(priced, more, "8 May 2026", tokens))).toMatch(
+        /about 590 tokens .* Its hooks and servers can add more\.$/,
+      );
+    expect(withContents(priced, contents, "1 May 2026", 0)).toBe(filled);
   });
 
   it("shortens a long list", () => {
@@ -466,7 +491,7 @@ bye
 
 describe("Claude Code's own inventory", () => {
   const details = `lint 1.2.0
-  Description: Agents (9)  in a text are no line of their own.
+  Description: Agents (9)  or Always-on: ~1 tok in a text do not count.
   Source: lint@acme
 
 Component inventory
@@ -482,6 +507,7 @@ Projected token cost
   const contents = {
     skills: ["lint", "types"],
     commands: ["run"],
+    commandsNamedOneByOne: 0,
     agents: ["fixer"],
     hooks: ["Stop"],
     mcpServers: [],
@@ -501,14 +527,24 @@ Projected token cost
 
   it("agrees with ours, or says where it does not", () => {
     expect(differences(contents, inventoryOf(details))).toBe("");
-    const named = { ...contents, skills: ["a", "b", "c"], commands: ["d"] };
-    expect(differences(named, inventoryOf(details))).toBe("");
+    // It does not list commands that a manifest names one by one.
+    const named = { ...contents, commands: ["run", "stop"] };
+    expect(differences(named, inventoryOf(details))).toBe(
+      "Claude Code finds 3 skills, not 4",
+    );
+    expect(
+      differences({ ...named, commandsNamedOneByOne: 1 }, inventoryOf(details)),
+    ).toBe("");
     expect(differences({ ...contents, agents: [] }, inventoryOf(details))).toBe(
       "Claude Code finds 1 agents, not 0",
     );
     // Another format of the answer must not pass for an empty plugin.
     expect(differences(contents, inventoryOf("no inventory"))).toContain(
       "finds NaN skills",
+    );
+    const other = details.replace("~5,918 tok", "~5.9k tok");
+    expect(differences(contents, inventoryOf(other))).toBe(
+      "Claude Code names no cost",
     );
   });
 });
