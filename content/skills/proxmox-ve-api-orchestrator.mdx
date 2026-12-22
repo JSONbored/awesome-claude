@@ -2,49 +2,41 @@
 title: Proxmox VE API Orchestrator Skill
 slug: proxmox-ve-api-orchestrator
 category: skills
-description: "Orchestrate Proxmox VM and LXC lifecycle operations via API with safe sequencing, capacity checks, and rollback-aware automation."
-cardDescription: "Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows."
-seoTitle: Proxmox VE API Orchestrator Skill
-seoDescription: "Reusable AI skill for Proxmox API operations with secure token auth, orchestration sequencing, and operational safeguards."
+description: "Have an AI agent operate Proxmox VE virtual machines and containers through the API: inspect, clone, start, stop, resize, snapshot, back up, restore and migrate. It follows every task to its real result and asks before anything that cannot be undone."
+cardDescription: "Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone."
+seoTitle: Proxmox VE API Skill for AI Agents
+seoDescription: "Let Claude Code or Codex manage Proxmox VMs and containers through the API, with a limited token, tasks followed to their real result, and approval for risky steps."
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2026-04-10"
-documentationUrl: "https://pve.proxmox.com/mediawiki/index.php?title=Proxmox_VE_API"
+documentationUrl: "https://pve.proxmox.com/wiki/Proxmox_VE_API"
 downloadUrl: /downloads/skills/proxmox-ve-api-orchestrator.zip
 installable: true
-usageSnippet: Use this skill to execute Proxmox infrastructure automations with predictable state transitions and reduced operational risk.
+usageSnippet: "Clone the Debian template to a new VM called web-1 with 2 cores and 4 GB of memory, and tell me its address."
 copySnippet: |-
-  # Trigger
-  "Run the Proxmox VE API orchestrator skill for this infrastructure request."
-
-  # Required output
-  1) Pre-flight checks (capacity, node health, locks)
-  2) Operation sequence with dependencies
-  3) Failure and rollback handling
-  4) Post-operation verification report
+  curl -sS --cacert pve-root-ca.pem -H "Authorization: PVEAPIToken=$PVE_TOKEN" "$PVE_URL/api2/json/cluster/resources?type=vm" | jq '.data'
 skillType: general
 skillLevel: advanced
-verificationStatus: draft
-verifiedAt: "2026-04-10"
+verificationStatus: validated
+verifiedAt: "2026-12-22"
 retrievalSources:
-  - "https://pve.proxmox.com/mediawiki/index.php?title=Proxmox_VE_API"
+  - "https://pve.proxmox.com/wiki/Proxmox_VE_API"
+  - "https://pve.proxmox.com/pve-docs/api-viewer/"
+  - "https://pve.proxmox.com/pve-docs/chapter-pveum.html"
 testedPlatforms:
-  - Claude
+  - Claude Code
   - Codex
-  - OpenClaw
-  - Cursor
-  - Windsurf
-  - Gemini
 prerequisites:
-  - Proxmox VE cluster or node API access
-  - Token-based auth with scoped permissions
-  - Defined operational policy for infra changes
+  - A coding agent that can run commands on your computer, such as Claude Code or Codex
+  - Proxmox VE 8 or 9, reachable from that computer
+  - An API token. The skill has the commands that create one with limited rights
+  - curl and jq
 safetyNotes:
-  - "Can design automation for live browsers, accounts, workflows, or infrastructure; use staging targets and human approval before destructive or account-write actions."
-  - "Keep API tokens and service credentials least-privileged, and verify generated runbooks before scheduling or unattended execution."
+  - "The agent can start, stop, change and delete virtual machines and containers, as far as its token allows. Give it a token of its own with only the rights it needs, never root's."
+  - "The skill has the agent ask before it deletes, rolls back, restores over a guest, stops one hard or moves a running one. That is an instruction, not a lock: the token's rights are the real limit."
 privacyNotes:
-  - "Inputs and outputs can include browser state, account metadata, workflow payloads, infrastructure inventory, logs, and operational screenshots."
-  - "Redact credentials, session data, customer records, internal hostnames, and private workspace details before sharing prompts or artifacts."
+  - "The names, addresses and settings of your guests are read by your agent, so they go to that agent's model provider."
+  - "Keep the token in your shell's environment. The skill tells the agent never to ask for it in the chat or print it."
 tags:
   - proxmox
   - virtualization
@@ -53,12 +45,13 @@ tags:
   - homelab
 keywords:
   - proxmox automation
+  - proxmox api
+  - proxmox ai agent
   - vm orchestration
   - lxc automation
-  - proxmox api
-readingTime: 7
+readingTime: 4
 packageVerified: true
-difficultyScore: 79
+difficultyScore: 60
 hasTroubleshooting: true
 hasPrerequisites: true
 hasBreakingChanges: false
@@ -66,74 +59,46 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## Overview
+## What it does
 
-This skill helps AI agents orchestrate Proxmox operations in a way that is safe for real infrastructure. It emphasizes pre-flight validation, explicit sequencing, and validation after each change.
+Gives Claude Code, Codex or another coding agent a safe way to work on your Proxmox server or cluster. You say what you want, the agent looks at what is there, tells you what will change, does it, and checks the result.
 
-## Compatibility
+- Lists guests, nodes and storage, and finds a guest by its name
+- Clones a cloud-init template with cores, memory, a network setting and your SSH key
+- Starts and shuts down, grows disks, takes and rolls back snapshots
+- Backs up, restores to a new guest, and migrates between nodes
+- Works with virtual machines and with containers
 
-### Native
+## How to use it
 
-- **Claude Code / Claude**: native skill usage via `SKILL.md`.
-- **Codex/OpenAI workflows**: compatible with Agent Skills-style `SKILL.md` content as reusable workflow instructions.
+Install the skill, set the address and the token in your shell, and ask in your own words:
 
-### Manual Adaptation
+```text
+Take a snapshot of the VM called gitlab, then give it 4 more GB of memory. Tell me before you restart it.
+```
 
-- **Gemini CLI**: native skill usage via `.gemini/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md` where supported.
-- **Cursor**: use the generated `.cursor/rules/*.mdc` adapter for project rules.
-- **OpenClaw and similar agents**: use the same skill content as a reusable prompt/workflow file when native skill import is unavailable.
+If you have no API token yet, ask for the commands that create one. They let the agent read everything and manage guests, and nothing else. For a look around, read rights alone are enough.
 
-## Prerequisites
+## Why a skill, when agents know curl
 
-- Inventory of target nodes, VMs, and LXCs
-- Maintenance window and rollback criteria
-- Backup/snapshot policy for stateful workloads
+The Proxmox API has traps that agents fall into:
 
-## What This Skill Delivers
+- **A call that returns has done nothing yet.** It starts a task and gives you its number. The task can still fail. The skill has the agent follow each task and read its log.
+- **Backups can delete backups.** By default, a new backup removes older ones by the storage's retention rules. The skill turns that off unless you want it.
+- **Tokens have two sets of rights.** A token can only do what both it and its user may do. A right that is given to one of them alone changes nothing.
+- **SSH keys need encoding twice** when a machine is set up with cloud-init.
+- **A shutdown can fail quietly.** If the system inside does not answer, the guest keeps running.
 
-- Operation plans for create/update/migrate/backup/restore
-- Cluster-safe sequencing and lock awareness
-- Capacity and health validation checks
-- Change reporting with verification evidence
+## How it was checked
 
-## How to Use This Skill
-
-1. Gather current cluster state and constraints.
-2. Build deterministic operation graph.
-3. Gate risky operations behind approvals.
-4. Execute with bounded retries and timeout limits.
-5. Validate final state and produce run report.
+Every call in the skill was compared with the API description that Proxmox publishes for version 9.3: the paths, the parameters, and the ones that are required. Its shell functions were run in bash and zsh against a simulated server, with successful tasks, failed tasks, missing rights and wrong parameters. It was not run against a production cluster, so try it on a test guest first.
 
 ## Troubleshooting
 
-**Issue:** Migration operations fail mid-flight  
-**Fix:** Add pre-flight checks for storage/network/node health and fallback target node.
+**`Permission check failed`.** The message names the path and the right that is missing. Add it for the user and for the token.
 
-**Issue:** API token works but operation is denied  
-**Fix:** Review token role scopes and map required privileges per endpoint.
+**The certificate is not accepted.** Proxmox makes its own by default. Copy `/etc/pve/pve-root-ca.pem` from a node and set `PVE_CA` to it, instead of turning the check off.
 
-**Issue:** Post-change drift appears hours later  
-**Fix:** Add delayed verification checks for resource pressure and service health.
+**`VM is locked`.** A backup, a migration or another task is using the guest. Wait for it to end.
 
-## Knowledge Freshness
-
-Treat tooling details as time-sensitive. Re-validate APIs, limits, pricing, auth models, and deployment flags immediately before implementation. If docs conflict with prior memory, follow current official docs and release notes.
-
-## Retrieval Sources
-
-- https://pve.proxmox.com/mediawiki/index.php?title=Proxmox_VE_API
-
-## Output Contract
-
-1. Return a concrete plan with implementation order.
-2. Provide production-ready commands/config/code snippets (not placeholders).
-3. Include explicit assumptions and unresolved risks.
-4. Include a verification checklist with pass/fail criteria.
-
-## Quality Gates
-
-- All commands are copy/paste ready.
-- Security-sensitive steps call out secret handling and least privilege.
-- Version-sensitive guidance cites current docs used.
-- Rollback path is included for risky changes.
-- Final output includes quick validation commands/tests.
+**The guest's address is missing.** Install the QEMU guest agent in the machine and turn it on in its options.

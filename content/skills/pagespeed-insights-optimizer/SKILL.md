@@ -1,114 +1,133 @@
 ---
 name: pagespeed-insights-optimizer
-description: "Structured optimization workflow for PageSpeed Insights and Lighthouse that improves Core Web Vitals without changing UI/UX."
+description: "Measure a page with Lighthouse, find what holds back its Core Web Vitals, fix the largest causes in the code without changing how the page looks or works, and prove the gain with repeated runs. Use when the user wants a better PageSpeed Insights or Lighthouse score, or a faster LCP, INP, CLS or TBT."
 ---
 
-## Overview
+# PageSpeed and Core Web Vitals
 
-This skill gives an AI agent a strict, repeatable process for improving PageSpeed Insights and Lighthouse results without changing your visual design or removing product functionality. It is built for real-world optimization work: isolate bottlenecks, apply minimum-safe fixes, re-measure, and stop once gains flatten.
+Measure, fix the largest cause, measure again. Keep a change only if the numbers improve.
 
-## Compatibility
+## Rules
 
-### Native
+- Keep the design, the content, accessibility and SEO as they are. If a fix needs a visible change, ask first.
+- One cause per change, so each gain or loss has a known reason.
+- Compare medians of five runs from the same machine. A score moves by several points with no change at all, and the same page can score 75 on one machine and 98 on another.
 
-- **Claude Code / Claude**: direct skill package support using `SKILL.md`.
-- **Codex/OpenAI workflows**: compatible with Agent Skills-format content (`SKILL.md`) and can be used as reusable workflow instructions.
+## 1. Measure
 
-### Manual Adaptation
+Test a production build or the live page, never a development server. This needs Node 22.19 or later and Chrome.
 
-- **OpenClaw, Cursor, Windsurf, Gemini, and other IDE agents**: use the same `SKILL.md` content as a workflow template or prompt file if native skill import is unavailable.
-
-## Prerequisites
-
-- A route to test (production, staging, or preview URL)
-- Baseline Lighthouse/PageSpeed run for **mobile and desktop**
-- Ability to run project checks after edits (`type-check`, `build`, smoke tests)
-- Access to deploy and re-test
-
-## What This Skill Optimizes
-
-- LCP diagnosis and render delay reduction
-- Render-blocking CSS/JS mitigation
-- Unused JavaScript/CSS reduction
-- Third-party script scheduling strategy
-- Cache policy and static asset delivery consistency
-- Regression-safe micro-optimizations for initial route payload
-
-## How to Use This Skill
-
-### Prompt Pattern
-
-Use this prompt:
-
-```text
-Apply the PageSpeed Insights optimizer skill to <route>.
-Constraints:
-1) No UI/UX redesign or feature removal.
-2) Preserve accessibility and SEO behavior.
-3) Prioritize highest-impact, lowest-risk fixes first.
-Deliverables:
-- Baseline metrics table (mobile + desktop)
-- Ranked bottlenecks and root causes
-- Minimal patch plan
-- Post-change metrics with deltas
+```bash
+mkdir -p lighthouse
+for run in 1 2 3 4 5; do
+  npx -y lighthouse@13 "https://example.com/" --only-categories=performance --output=json --output-path="lighthouse/before-$run.json" --chrome-flags="--headless=new" --quiet
+done
 ```
 
-### Execution Flow
+This tests a mid-range phone, as PageSpeed Insights does first. For desktop, add `--preset=desktop` and use other file names.
 
-1. Capture baseline metrics and record exact failing audits.
-2. Identify the current LCP element and why it is delayed.
-3. Apply smallest change set that targets top bottlenecks only.
-4. Re-run benchmarks and compare deltas.
-5. If gains are below threshold, stop and report diminishing returns.
+Save this as `lighthouse/summary.mjs`. It prints the median of each metric, then what holds the median run back:
 
-## Optimization Playbook
+```js
+import { readFileSync } from "node:fs";
 
-### 1) LCP and above-the-fold path
+const runs = process.argv
+  .slice(2)
+  .map((file) => JSON.parse(readFileSync(file, "utf8")));
+const score = (run) => run.categories.performance.score;
+runs.sort((a, b) => score(a) - score(b));
+const median = runs[Math.floor(runs.length / 2)];
 
-- Reduce server and render delay for the LCP element.
-- Ensure critical route data and styles load predictably.
-- Move non-critical work after first render.
+const middle = (values) =>
+  values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const metrics = [
+  "largest-contentful-paint",
+  "total-blocking-time",
+  "cumulative-layout-shift",
+  "first-contentful-paint",
+  "speed-index",
+];
+console.log(
+  `${median.finalDisplayedUrl}: score ${runs.map((run) => Math.round(score(run) * 100)).join(", ")}`,
+);
+for (const id of metrics) {
+  const value = middle(runs.map((run) => run.audits[id].numericValue));
+  console.log(
+    `${id}: ${id.endsWith("shift") ? value.toFixed(3) : `${Math.round(value)} ms`}`,
+  );
+}
 
-### 2) Render-blocking resources
+console.log("\nCauses in the median run, largest saving first:");
+const saving = (audit) =>
+  Math.max(0, ...Object.values(audit.metricSavings ?? {}));
+Object.values(median.audits)
+  .filter(
+    (audit) =>
+      audit.score !== null &&
+      audit.score < 1 &&
+      audit.details &&
+      !metrics.includes(audit.id),
+  )
+  .sort((a, b) => saving(b) - saving(a))
+  .forEach((audit) =>
+    console.log(
+      `- ${audit.id}: ${audit.displayValue ?? audit.title} ${JSON.stringify(audit.metricSavings ?? {})}`,
+    ),
+  );
+```
 
-- Keep critical CSS minimal.
-- Defer non-critical scripts and low-priority widgets.
-- Avoid introducing blocking dependencies in root layout.
+```bash
+node lighthouse/summary.mjs lighthouse/before-*.json
+```
 
-### 3) Bundle pressure
+Then read the details of a cause, for example the elements and files behind the largest paint:
 
-- Defer or split route-noncritical bundles.
-- Remove or gate dead/unused client-side modules.
-- Keep initial route payload focused on first-screen needs.
+```bash
+node -e 'const run = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(JSON.stringify(run.audits[process.argv[2]].details, null, 2))' lighthouse/before-1.json lcp-breakdown-insight
+```
 
-### 4) Third-party impact
+### Real visitors
 
-- Delay analytics and low-priority scripts.
-- Verify no third-party library blocks first paint.
-- Keep third-party bytes and main-thread work accountable.
+Lab runs do not show what visitors get. If the page has enough traffic, https://pagespeed.web.dev shows the last 28 days. From a script this needs the user's own free API key, because requests without one share a quota that is usually used up:
 
-### 5) Cache + delivery checks
+```bash
+curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&strategy=mobile&key=$PAGESPEED_API_KEY" | jq '.loadingExperience.metrics'
+```
 
-- Ensure static assets use long-lived immutable caching where safe.
-- Ensure API and dynamic routes are not accidentally over-cached.
-- Validate cache behavior after deploy.
+Good means that three of four visits have an LCP of at most 2.5 s, an INP of at most 200 ms and a CLS of at most 0.1. INP needs real clicks, so a lab run cannot show it. Total Blocking Time is the lab stand-in.
 
-## Troubleshooting
+## 2. Find the cause in the code
 
-**Issue:** Score regresses after adding "helpful" scripts
-**Fix:** Prioritize first-view rendering; move non-critical scripts to idle/lazy load.
+| The run points to                                                                 | Look for                                                        | Usual fix                                                                                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `document-latency-insight`                                                        | redirects, a slow first byte, no compression                    | cache or prerender the page, link to the final address, turn on compression                            |
+| `lcp-discovery-insight`                                                           | the main image is lazy-loaded, or found only by a script or CSS | put it in the HTML, remove `loading="lazy"`, add `fetchpriority="high"`                                |
+| `lcp-breakdown-insight`                                                           | which part of the wait is longest                               | fix that part first; a long render delay usually means blocking CSS, JavaScript or a font              |
+| `render-blocking-insight`                                                         | stylesheets and scripts in `<head>`                             | `defer` scripts, inline the small critical CSS, load the rest later                                    |
+| `image-delivery-insight`                                                          | images larger than shown, or in old formats                     | `srcset` and `sizes`, AVIF or WebP                                                                     |
+| `cls-culprits-insight`, `unsized-images`                                          | content that moves when an image, ad, banner or font arrives    | `width` and `height` or `aspect-ratio`, reserved space, a fallback font with matching metrics          |
+| `unused-javascript`, `duplicated-javascript-insight`, `legacy-javascript-insight` | code the first view does not use                                | split by route, import on demand, drop the second copy of a library, raise the browser target          |
+| `bootup-time`, `mainthread-work-breakdown`, `forced-reflow-insight`               | long tasks                                                      | do less before the first paint, break up long tasks, read layout before writing it                     |
+| `third-parties-insight`                                                           | analytics, chat, tag managers                                   | load after interaction or when idle; ask before you remove one                                         |
+| `cache-insight`                                                                   | static files with a short lifetime                              | `Cache-Control: public, max-age=31536000, immutable` for files with a hash in the name, and only those |
+| `font-display-insight`                                                            | hidden text while a font loads                                  | `font-display: swap`, preload the one font the first view needs                                        |
 
-**Issue:** LCP remains high despite JS reductions
-**Fix:** Re-check the actual LCP element, image/font loading path, and render delay.
+Name the file and line behind each cause before you change anything.
 
-**Issue:** Mobile score volatile between runs
-**Fix:** Use median over multiple runs and compare stable deltas, not single spikes.
+## 3. Fix and measure again
 
-**Issue:** Good lab scores but poor field data
-**Fix:** Track CrUX trends and verify real-user bottlenecks (device/network mix, third-party load).
+For each cause, largest saving first:
 
-## Notes for This Repository
+1. Make the smallest change that removes it.
+2. Run the project's own checks and look at the page on a phone-sized and a desktop screen.
+3. Build, then repeat the five runs into `after-*.json` in the same way: same machine, same kind of build, nothing else running.
+4. Keep the change if the median moved by more than the runs differ among themselves. Otherwise revert it.
 
-- Use the generated index and existing scripts (`pnpm type-check`, `pnpm build`) after each optimization patch.
-- Keep changes scoped to measurable performance deltas.
-- Preserve the current visual layout and interaction model.
+Stop when the targets are met, or when two changes in a row bring nothing. Say so instead of adding complexity.
+
+## 4. Report
+
+| Metric | Before | After | Target |
+| ------ | ------ | ----- | ------ |
+
+Give medians and the spread of the runs. List each change with its file and its effect, what you tried and reverted, and what is left that needs a decision, such as a third-party script or a design change. If you measured a local build, say that the live numbers are still to be checked. Field data follows a release over about four weeks.
