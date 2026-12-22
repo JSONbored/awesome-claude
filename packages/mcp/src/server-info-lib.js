@@ -44,7 +44,7 @@ Before recommending an install
 
 Installing an entry
 - install takes a category, slug and client and returns the exact files to write: each path, its content or config, the secrets to supply, and whether the client must be restarted. Prefer it over composing config by hand.
-- If install answers supported: false, the entry has no single file that client loads. Use install with view 'guidance' and the entry page instead.
+- If install answers supported: false with an installCommand, as for a skill, that command installs the entry. Show it and ask the user before running it. Without one, use install with view 'guidance' and the entry page.
 - A plan marked runsCode installs a hook or statusline script the client runs on its own. Show the script and ask the user before writing it.
 - Ask the user before writing any file. Never invent a secret value; name the variable and let the user supply it.
 - about with topic 'connect' returns the config for connecting a client to this HeyClaude server itself. It does not install entries.

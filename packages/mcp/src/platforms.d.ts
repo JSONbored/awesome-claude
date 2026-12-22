@@ -7,3 +7,9 @@ export function buildSkillPlatformCompatibility(entry: {
   slug?: string;
   platformCompatibility?: unknown[];
 }): unknown[];
+
+/** The entry with only the install command and config that serve `platform`. */
+export function forInstallPlatform<T extends object>(
+  entry: T,
+  platform?: string,
+): T & { installCommand: string; commandSyntax: string; configSnippet: string };

@@ -105,7 +105,7 @@ export const TOOL_OUTPUT_PROPERTIES = {
     restartRequired: any("View 'plan': whether to restart the client."),
     runsCode: any("View 'plan': true for a script the client runs itself."),
     cli: any("View 'plan': the matching heyclaude-mcp install command."),
-    installCommand: any("View 'guidance'."),
+    installCommand: any("View 'guidance', or 'plan' for a skill."),
     configSnippet: any("View 'guidance'."),
     safetyNotes: any("View 'guidance'."),
     privacyNotes: any("View 'guidance'."),

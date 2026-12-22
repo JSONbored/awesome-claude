@@ -70,7 +70,7 @@ export const TOOL_DEFINITIONS = [
   tool(
     "install",
     "Plan an install",
-    "Return the exact files one entry needs for one client: each path, its content or config, the secrets to supply and whether the client must be restarted. Other views give install guidance, a skill's compatibility per client, or its Cursor rule adapter. Read-only: it returns the plan and writes nothing.",
+    "Return the exact files one entry needs for one client: each path, its content or config, the secrets to supply and whether the client must be restarted. A skill returns the command that installs it instead. Other views give install guidance, a skill's compatibility per client, or its Cursor rule adapter. Read-only: it returns the plan and writes nothing.",
   ),
   tool(
     "about",

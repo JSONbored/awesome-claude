@@ -1027,7 +1027,7 @@ export const apiRouteDefinitions = {
     path: "/api/registry/entries/{category}/{slug}/install",
     summary: "Registry entry install plan",
     description:
-      "Returns the files an entry needs for one coding agent as steps: write a file, merge servers into a JSON config, or append to a file the agent reads. Used by `heyclaude-mcp install`. Entries whose install is a script or several files answer with supported false and a reason.",
+      "Returns the files an entry needs for one coding agent as steps: write a file, merge servers into a JSON config, or append to a file the agent reads. Used by `heyclaude-mcp install`. A skill answers with supported false and the command that installs it; any other entry without a file for the agent, with supported false and a reason.",
     tags: ["Registry"],
     originCheck: true,
     paramsSchema: entryParamsSchema,

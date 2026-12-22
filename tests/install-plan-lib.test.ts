@@ -260,14 +260,37 @@ describe("buildInstallPlan", () => {
     expect(buildInstallPlan(defaults, "codex").supported).toBe(false);
   });
 
-  it("explains categories, clients and entries it cannot plan", () => {
-    expect(
-      buildInstallPlan({ category: "skills", slug: "lint" }),
-    ).toMatchObject({
+  it("names the command of a skill, which has no steps", () => {
+    const installCommand = "npx skills add owner/repo --skill lint";
+    const skill = {
+      category: "skills",
+      slug: "lint",
+      installCommand,
+      safetyNotes: ["Runs a linter."],
+    };
+    expect(buildInstallPlan(skill, "codex")).toMatchObject({
       supported: false,
-      reason:
-        "Entries in skills install several files. Follow the steps on the entry page.",
+      reason: `This skill installs with its own command: ${installCommand}`,
+      installCommand,
+      steps: [],
+      notes: [{ kind: "safety", text: "Runs a linter." }],
     });
+    // forInstallPlatform empties a command that serves another client.
+    const other = buildInstallPlan({ ...skill, installCommand: "" }, "codex");
+    expect(other.reason).toBe(
+      "This entry has no install for codex here. Follow the steps on the entry page.",
+    );
+    expect(other).not.toHaveProperty("installCommand");
+  });
+
+  it("explains categories, clients and entries it cannot plan", () => {
+    for (const category of ["skills", "guides"])
+      expect(buildInstallPlan({ category, slug: "lint" })).toMatchObject({
+        supported: false,
+        reason:
+          "This entry has no install for claude-code here. Follow the steps on the entry page.",
+        notes: [],
+      });
     expect(buildInstallPlan({ category: "hooks", slug: "lint" })).toMatchObject(
       {
         supported: false,

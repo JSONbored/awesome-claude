@@ -502,7 +502,7 @@ describe("HeyClaude read-only MCP helpers", () => {
         client: match[3],
         url: `https://heyclau.de/entry/${match[1]}/${match[2]}`,
         supported: false,
-        reason: "Entries in skills install several files.",
+        reason: "This skill installs with its own command.",
         steps: [],
         notes: [],
       };
