@@ -28,6 +28,7 @@ const PALETTE: Record<string, string> = {
   mcp: "#7cd17c",
   agents: "#f3b85a",
   skills: "#8aa9ff",
+  plugins: "#c5e06b",
   rules: "#d4a5ff",
   commands: "#ff9a7a",
   hooks: "#76d7c4",

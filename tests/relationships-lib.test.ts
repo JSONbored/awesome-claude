@@ -738,6 +738,43 @@ describe("buildRegistryRelationGraph", () => {
       ).toBe(!changed);
     }
   });
+
+  it("does not take the entries of a marketplace for one project", () => {
+    const plugin = (slug: string, tags: string[]) => ({
+      category: "plugins",
+      slug,
+      title: slug,
+      repoUrl: `https://github.com/acme/market/tree/HEAD/plugins/${slug}`,
+      tags,
+    });
+    const inside = ["one", "two", "three", "four"].map((slug) =>
+      plugin(slug, [slug]),
+    );
+    const review = plugin("inside-review", ["code-review", "pull-requests"]);
+    const outside = {
+      ...plugin("outside-review", ["code-review", "pull-requests"]),
+      repoUrl: "https://github.com/other/review",
+    };
+    const related = (records: object[]) =>
+      buildRegistryRelationGraph(records).entries[0].related.map(
+        (row) => `${row.slug} ${row.relation}`,
+      );
+    // Five entries can still be one project, six are a marketplace.
+    const five = [review, outside, ...inside];
+    expect(related(five)).toContain("one same-project");
+    const six = [...five, plugin("five", ["five"])];
+    expect(related(six)).toEqual(["outside-review alternative"]);
+    // One that has much in common is a neighbor, not an alternative.
+    const close = plugin("inside-checks", ["code-review", "pull-requests"]);
+    expect(related([...six, close])).toEqual([
+      "inside-checks same-ecosystem",
+      "outside-review alternative",
+    ]);
+    expect(buildEntryRelations(review, six).map((row) => row.slug)).toEqual([
+      "outside-review",
+    ]);
+  });
+
   it("uses an explicit generatedAt when provided", () => {
     const graph = buildRegistryRelationGraph([entry()], {
       generatedAt: "2026-01-02T00:00:00.000Z",

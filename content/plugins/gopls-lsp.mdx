@@ -1,0 +1,66 @@
+---
+title: "Go Language Server Plugin"
+slug: gopls-lsp
+category: plugins
+description: >-
+  Connects Claude Code to gopls, the language server for Go. Claude sees errors right after an
+  edit, jumps to a definition and finds all places that use a function, instead of searching for
+  text.
+cardDescription: >-
+  Lets Claude Code see types, errors and references in Go code through gopls.
+seoTitle: "Go Language Server Plugin for Claude Code: What It Adds"
+seoDescription: "Lets Claude Code see types, errors and references in Go code through gopls."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/gopls-lsp"
+documentationUrl: "https://claude.com/marketplace/plugins/gopls-lsp"
+installable: true
+installCommand: "claude plugin install gopls-lsp@claude-plugins-official"
+usageSnippet: "Where is this function used? Rename it everywhere."
+prerequisites:
+  - "gopls on your computer, which the plugin does not install: `go install golang.org/x/tools/gopls@latest`, with the Go bin folder in your PATH."
+safetyNotes:
+  - "The language server reads the project and runs as long as the session. In a large one it can take a lot of memory."
+privacyNotes:
+  - "The language server runs on your computer. The plugin sends nothing by itself."
+tags:
+  - lsp
+  - language-server
+  - code-intelligence
+  - go
+  - golang
+keywords:
+  - go language server plugin
+  - claude code plugin gopls-lsp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install gopls-lsp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Where is this function used? Rename it everywhere.
+```
+
+After each edit of a `.go` file, Claude gets the errors of the language server and can fix them at once.
+
+## What is in it
+
+- **Language servers:** `gopls`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/gopls-lsp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall gopls-lsp@claude-plugins-official
+```

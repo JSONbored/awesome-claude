@@ -1,0 +1,68 @@
+---
+title: "PR Review Toolkit Plugin"
+slug: pr-review-toolkit
+category: plugins
+description: >-
+  Six agents that each look at one side of a change: whether comments are true, whether tests
+  cover what matters, whether errors get lost, how types are designed, whether the code follows
+  your rules, and what could be simpler. The command /review-pr runs those that fit.
+cardDescription: >-
+  Six review agents: comments, tests, silent errors, types, code quality and simpler code.
+seoTitle: "PR Review Toolkit Plugin for Claude Code: What It Adds"
+seoDescription: "Six review agents: comments, tests, silent errors, types, code quality and simpler code."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/pr-review-toolkit"
+documentationUrl: "https://claude.com/marketplace/plugins/pr-review-toolkit"
+installable: true
+installCommand: "claude plugin install pr-review-toolkit@claude-plugins-official"
+usageSnippet: "/pr-review-toolkit:review-pr tests errors"
+prerequisites:
+  - "Claude Code and a git repository. For a pull request also the GitHub CLI `gh`."
+safetyNotes:
+  - "All six agents on a large change use many tokens. Pick two or three."
+  - "The simplifier edits files. The others report. While `/review-pr` runs, Claude may use every shell command without asking."
+privacyNotes:
+  - "The plugin has no server and no hooks, and sends nothing by itself."
+tags:
+  - code-review
+  - testing
+  - pull-requests
+  - subagents
+keywords:
+  - pr review toolkit plugin
+  - claude code plugin pr-review-toolkit
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install pr-review-toolkit@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/pr-review-toolkit) and select **Add to Claude**.
+
+## Try it
+
+```text
+/pr-review-toolkit:review-pr tests errors
+```
+
+Name the sides you want, or `all`. You can also ask for one agent in plain words, for example: check the error handling in this change.
+
+## What is in it
+
+- **Commands:** `review-pr`
+- **Agents (6):** `code-reviewer`, `code-simplifier`, `comment-analyzer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/pr-review-toolkit) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall pr-review-toolkit@claude-plugins-official
+```

@@ -30,6 +30,8 @@ const QUERY_ALIASES = {
   security: ["safe", "safety", "secure", "trust"],
   skill: ["skills"],
   skills: ["skill"],
+  plugin: ["plugins"],
+  plugins: ["plugin"],
   statusline: ["statuslines", "status"],
   statuslines: ["statusline", "status"],
 };

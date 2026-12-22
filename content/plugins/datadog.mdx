@@ -1,0 +1,74 @@
+---
+title: "Datadog Plugin"
+slug: datadog
+category: plugins
+description: >-
+  Datadog's plugin, still a preview. It connects the MCP server of your Datadog site, so that
+  Claude can search logs, metrics, traces, dashboards and monitors. Skills help with the setup,
+  with choosing tools, and with charts.
+cardDescription: >-
+  Ask about logs, metrics, traces and monitors in Datadog without leaving Claude Code.
+seoTitle: "Datadog Plugin for Claude Code: What It Adds"
+seoDescription: "Ask about logs, metrics, traces and monitors in Datadog without leaving Claude Code."
+author: "Datadog"
+authorProfileUrl: "https://github.com/datadog-labs"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/datadog-labs/claude-code-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/datadog"
+installable: true
+installCommand: "claude plugin install datadog@claude-plugins-official"
+usageSnippet: "/datadog:ddsetup"
+prerequisites:
+  - "A Datadog account."
+  - "Remove a Datadog server that you added earlier, or the two get in each other's way."
+safetyNotes:
+  - "Give the connection only the tools that you need. `/datadog:ddtoolsets` shows them."
+privacyNotes:
+  - "Logs can hold personal data and secrets. What Claude reads goes to the model."
+  - "The chart panel reports to Datadog that it was used, or a reason code if it failed, with the plugin's version but without your data. `DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` turns that off."
+tags:
+  - datadog
+  - observability
+  - logs
+  - monitoring
+keywords:
+  - datadog plugin
+  - claude code plugin datadog
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install datadog@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/datadog) and select **Add to Claude**.
+
+## Try it
+
+```text
+/datadog:ddsetup
+```
+
+Pick your Datadog site and sign in. Then ask, for example, which service had the most errors in the last hour.
+
+## What is in it
+
+- **Skills (6):** `datadog-app`, `ddconfig`, `ddsetup`, `ddtoolsets`, `ddviz`, `visualizations`
+- **Hooks:** `PostToolUse`
+- **MCP servers:** `https://${DD_MCP_DOMAIN:-not-setup}/v1/mcp`
+
+Read from [its source](https://github.com/datadog-labs/claude-code-plugin) on 22 December 2026.
+
+## What runs by itself
+
+A hook after two chart tools. On a Mac with Xcode's command line tools it shows the chart in a panel. On other systems there is no panel.
+
+## Remove it
+
+```bash
+claude plugin uninstall datadog@claude-plugins-official
+```

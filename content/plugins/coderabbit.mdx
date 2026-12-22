@@ -1,0 +1,69 @@
+---
+title: "CodeRabbit Plugin"
+slug: coderabbit
+category: plugins
+description: >-
+  Connects Claude Code to the review service CodeRabbit. It reviews changes on your computer
+  before you push, reads the comments on a pull request, and has a skill that fixes them one by
+  one after you agree. Another skill helps with the settings file.
+cardDescription: >-
+  Have CodeRabbit review local changes, and let Claude work through its comments.
+seoTitle: "CodeRabbit Plugin for Claude Code: What It Adds"
+seoDescription: "Have CodeRabbit review local changes, and let Claude work through its comments."
+author: "CodeRabbit"
+authorProfileUrl: "https://github.com/coderabbitai"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/coderabbitai/skills"
+documentationUrl: "https://claude.com/marketplace/plugins/coderabbit"
+installable: true
+installCommand: "claude plugin install coderabbit@claude-plugins-official"
+usageSnippet: "/coderabbit:setup"
+prerequisites:
+  - "A CodeRabbit account."
+  - "The CodeRabbit CLI for reviews of local changes, and the GitHub CLI `gh` for `autofix`."
+safetyNotes:
+  - "The skill `autofix` changes files after you approve each fix, makes one commit, asks before it pushes, and posts a summary comment on the pull request in your name. The agent of the same name only proposes a plan."
+privacyNotes:
+  - "A review sends your changes to CodeRabbit."
+tags:
+  - code-review
+  - pull-requests
+  - quality
+keywords:
+  - coderabbit plugin
+  - claude code plugin coderabbit
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install coderabbit@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/coderabbit) and select **Add to Claude**.
+
+## Try it
+
+```text
+/coderabbit:setup
+```
+
+The command checks both connections and says what is missing. Then ask: review my changes. The server and the command line tool need a sign-in each.
+
+## What is in it
+
+- **Skills (3):** `autofix`, `code-review`, `coderabbit-config`
+- **Commands:** `setup`
+- **Agents (2):** `autofix`, `code-reviewer`
+- **MCP servers:** `https://mcp.coderabbit.ai/`
+
+Read from [its source](https://github.com/coderabbitai/skills) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall coderabbit@claude-plugins-official
+```

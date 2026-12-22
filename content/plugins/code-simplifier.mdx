@@ -1,0 +1,66 @@
+---
+title: "Code Simplifier Plugin"
+slug: code-simplifier
+category: plugins
+description: >-
+  Adds one agent that goes over the code you just changed and makes it easier to read: less
+  nesting, clearer names, no needless layers. It keeps the behaviour as it is and follows the
+  rules in your CLAUDE.md.
+cardDescription: >-
+  An agent that makes recently changed code simpler without changing what it does.
+seoTitle: "Code Simplifier Plugin for Claude Code: What It Adds"
+seoDescription: "An agent that makes recently changed code simpler without changing what it does."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/code-simplifier"
+documentationUrl: "https://claude.com/marketplace/plugins/code-simplifier"
+installable: true
+installCommand: "claude plugin install code-simplifier@claude-plugins-official"
+usageSnippet: "Use the code-simplifier agent on the files I changed today."
+prerequisites:
+  - "Claude Code. The agent asks for the Opus model."
+safetyNotes:
+  - "It edits your files, and its instructions tell it to act right after a change without being asked. Commit first, so that you can compare and go back."
+  - "Its default rules are written for TypeScript and React. For another language, put your own rules into CLAUDE.md."
+privacyNotes:
+  - "The plugin has no server and no hooks, and sends nothing by itself."
+tags:
+  - refactoring
+  - code-quality
+  - subagents
+keywords:
+  - code simplifier plugin
+  - claude code plugin code-simplifier
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install code-simplifier@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/code-simplifier) and select **Add to Claude**.
+
+## Try it
+
+```text
+Use the code-simplifier agent on the files I changed today.
+```
+
+The agent edits the files directly. Run the tests afterwards and read the diff, because an agent can take a special case for noise.
+
+## What is in it
+
+- **Agents:** `code-simplifier`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/code-simplifier) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall code-simplifier@claude-plugins-official
+```

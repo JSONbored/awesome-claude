@@ -154,6 +154,7 @@ export function getPrimarySnippet(entry: ContentEntry) {
       };
     case "mcp":
     case "skills":
+    case "plugins":
     case "commands":
       return {
         title: entry.installCommand

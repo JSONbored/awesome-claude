@@ -19,6 +19,7 @@ Every entry should include:
 - `guides`: `usageSnippet`
 - `hooks`: `trigger`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`
 - `mcp`: `installCommand`, `usageSnippet`, `copySnippet`, `configSnippet`
+- `plugins`: `installCommand`, `usageSnippet`, `repoUrl`, `safetyNotes`, `privacyNotes`
 - `rules`: `copySnippet`
 - `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`
 - `statuslines`: `scriptLanguage`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`

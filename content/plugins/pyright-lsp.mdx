@@ -1,0 +1,66 @@
+---
+title: "Python Language Server Plugin"
+slug: pyright-lsp
+category: plugins
+description: >-
+  Connects Claude Code to Pyright, the language server for Python. Claude sees errors right after
+  an edit, jumps to a definition and finds all places that use a function, instead of searching
+  for text.
+cardDescription: >-
+  Lets Claude Code see types, errors and references in Python code through Pyright.
+seoTitle: "Python Language Server Plugin for Claude Code: What It Adds"
+seoDescription: "Lets Claude Code see types, errors and references in Python code through Pyright."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/pyright-lsp"
+documentationUrl: "https://claude.com/marketplace/plugins/pyright-lsp"
+installable: true
+installCommand: "claude plugin install pyright-lsp@claude-plugins-official"
+usageSnippet: "Where is this function used? Rename it everywhere."
+prerequisites:
+  - "Pyright on your computer, which the plugin does not install: `npm install -g pyright` or `pip install pyright`."
+safetyNotes:
+  - "The language server reads the project and runs as long as the session. In a large one it can take a lot of memory."
+privacyNotes:
+  - "The language server runs on your computer. The plugin sends nothing by itself."
+tags:
+  - lsp
+  - language-server
+  - code-intelligence
+  - python
+  - type-checking
+keywords:
+  - python language server plugin
+  - claude code plugin pyright-lsp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install pyright-lsp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Where is this function used? Rename it everywhere.
+```
+
+After each edit of a `.py` or `.pyi` file, Claude gets the errors of the language server and can fix them at once.
+
+## What is in it
+
+- **Language servers:** `pyright-langserver --stdio`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/pyright-lsp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall pyright-lsp@claude-plugins-official
+```

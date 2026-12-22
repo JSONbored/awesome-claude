@@ -1,0 +1,73 @@
+---
+title: "Discord Channel Plugin"
+slug: discord
+category: plugins
+description: >-
+  Connects a Discord bot of your own to a running Claude Code session. Direct messages, and
+  channels if you allow them, reach Claude, which can answer, react and edit its messages. An
+  access list says who may write.
+cardDescription: >-
+  Talk to a running Claude Code session through your own Discord bot, with a list of allowed
+  people.
+seoTitle: "Discord Channel Plugin for Claude Code: What It Adds"
+seoDescription: "Talk to a running Claude Code session through your own Discord bot, with a list of allowed people."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/discord"
+documentationUrl: "https://claude.com/marketplace/plugins/discord"
+installable: true
+installCommand: "claude plugin install discord@claude-plugins-official"
+usageSnippet: "/discord:configure <bot token>"
+prerequisites:
+  - "Bun."
+  - "A Discord application with a bot, its Message Content Intent turned on, and the right to add it to a server that you share with it."
+  - "A Claude Code session that keeps running."
+  - "Claude Code signed in with claude.ai or a Console API key. Channels are a preview and do not work through Bedrock, Google Cloud or Microsoft Foundry. On a Team or Enterprise plan an owner has to turn them on first."
+safetyNotes:
+  - "Everybody on the access list gives work to an agent on your computer. Use an allowlist, and leave public channels out."
+  - "Text from a chat can try to steer Claude. Permission prompts also go to everybody on the allowlist, who can approve them in Discord. Only add people whom you trust to run commands on your computer."
+privacyNotes:
+  - "The messages pass through Discord's servers."
+  - "The bot token is saved in `~/.claude/channels/discord/.env`."
+tags:
+  - discord
+  - channels
+  - remote
+  - chat
+keywords:
+  - discord channel plugin
+  - claude code plugin discord
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install discord@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+/discord:configure <bot token>
+```
+
+Then start Claude Code with `claude --channels plugin:discord@claude-plugins-official`, write to the bot and confirm the pairing code in the session.
+
+## What is in it
+
+- **Skills (2):** `access`, `configure`
+- **MCP servers:** `bun run --cwd <plugin> --shell=bun --silent start`
+- **Installs the packages in:** `bun.lock`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/discord) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall discord@claude-plugins-official
+```

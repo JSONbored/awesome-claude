@@ -346,6 +346,7 @@ function installPair(entry: EntryFaqSource, subject: string): EntryFaqPair | und
   const install = installCommand(entry);
   const installs =
     entry.category === "mcp" ||
+    entry.category === "plugins" ||
     (entry.category === "skills" && SKILL_INSTALL.test(install)) ||
     (entry.category === "commands" && !install.startsWith("/"));
   if (!install || !installs || install.includes("\n")) return undefined;

@@ -104,6 +104,14 @@ export const REPO_LICENSES: Record<string, string> = {
 };
 
 /**
+ * A folder of a shared repository with a license of its own, where an entry links
+ * that folder. Read from its LICENSE file on 2026-12-22.
+ */
+export const FOLDER_LICENSES: Record<string, string> = {
+  "anthropics/claude-plugins-official/plugins/claude-security": "proprietary, see its LICENSE file",
+};
+
+/**
  * What a repository's license leaves out although GitHub names it, where the
  * entry installs that part. Read from the repository on 2026-12-21.
  */

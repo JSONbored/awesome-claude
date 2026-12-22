@@ -1,0 +1,72 @@
+---
+title: "Data Engineering Plugin"
+slug: data-engineering
+category: plugins
+description: >-
+  Astronomer's plugin for data teams. More than 30 skills cover writing and debugging Airflow
+  DAGs, the move from Airflow 2 to 3, dbt with Cosmos, lineage, and questions to your data
+  warehouse in plain words.
+cardDescription: >-
+  Skills for Airflow, dbt and data warehouses, from the company behind Astro.
+seoTitle: "Data Engineering Plugin for Claude Code: What It Adds"
+seoDescription: "Skills for Airflow, dbt and data warehouses, from the company behind Astro."
+author: "Astronomer"
+authorProfileUrl: "https://github.com/astronomer"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/astronomer/agents"
+documentationUrl: "https://claude.com/marketplace/plugins/data-engineering"
+installable: true
+installCommand: "claude plugin install data-engineering@claude-plugins-official"
+usageSnippet: "Why did the DAG daily_orders fail last night?"
+prerequisites:
+  - "`uv`, which runs the tools."
+  - "An Airflow instance or a data warehouse to work with."
+safetyNotes:
+  - "Claude runs SQL in your warehouse and uses `af` on your Airflow, with the rights of the accounts you set up. `af` can start, clear and delete runs, pause DAGs and change variables, and the skill does not tell Claude to ask first. Use accounts that can only read."
+privacyNotes:
+  - "The `af` tool sends the name of each command to Astronomer, without arguments. `af telemetry disable` turns that off."
+  - "Rows that Claude reads go to the model."
+tags:
+  - airflow
+  - dbt
+  - data-engineering
+  - sql
+keywords:
+  - data engineering plugin
+  - claude code plugin data-engineering
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install data-engineering@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Why did the DAG daily_orders fail last night?
+```
+
+The skills use the `af` command line tool to ask your Airflow. For questions about data, set up the warehouse connection first.
+
+## What is in it
+
+- **Skills (34):** `airflow`, `airflow-hitl`, `airflow-plugins`, `airflow-state-store`, `analyzing-data`, `annotating-task-lineage`, `authoring-dags`, `authoring-go-sdk-tasks`, `authoring-java-sdk-tasks`, `authoring-language-sdk-tasks`, `blueprint`, `checking-freshness`, `configuring-airflow-language-sdks`, `cosmos-dbt-core`, `cosmos-dbt-fusion`, `creating-openlineage-extractors`, `dag-factory`, `debugging-dags`, `delegating-to-otto`, `deploying-airflow`, `deploying-go-sdk-bundles`, `deploying-java-sdk-bundles`, `managing-astro-deployments`, `managing-astro-local-env`, `migrating-ai-sdk-to-common-ai`, `migrating-airflow-2-to-3`, `migrating-dagster-to-airflow`, `profiling-tables`, `setting-up-astro-project`, `testing-dags` and 4 more
+- **Hooks (2):** `SessionStart`, `Stop`
+
+Read from [its source](https://github.com/astronomer/agents) on 22 December 2026.
+
+## What runs by itself
+
+One hook at session start loads the tools into the cache, one stops the analysis process when Claude is done.
+
+## Remove it
+
+```bash
+claude plugin uninstall data-engineering@claude-plugins-official
+```

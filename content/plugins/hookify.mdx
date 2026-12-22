@@ -1,0 +1,73 @@
+---
+title: "Hookify Plugin"
+slug: hookify
+category: plugins
+description: >-
+  Makes hooks out of plain sentences. Say what should not happen again, or let the plugin look
+  through the session for things that you had to correct. It writes a small Markdown file with a
+  pattern, and from then on Claude is warned or stopped.
+cardDescription: >-
+  Say what Claude must not do, and get a rule that warns or blocks, without writing a hook.
+seoTitle: "Hookify Plugin for Claude Code: What It Adds"
+seoDescription: "Say what Claude must not do, and get a rule that warns or blocks, without writing a hook."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/hookify"
+documentationUrl: "https://claude.com/marketplace/plugins/hookify"
+installable: true
+installCommand: "claude plugin install hookify@claude-plugins-official"
+usageSnippet: "/hookify:hookify Block rm -rf outside of the build folder"
+prerequisites:
+  - "Python 3."
+safetyNotes:
+  - "A rule is a pattern, not a guard: a command that is written another way passes. For real limits, use permissions or a sandbox."
+  - "A pattern that is too wide can stop honest work. Start with a warning."
+privacyNotes:
+  - "The rules are in `.claude/hookify.*.local.md` in your project. The hooks run on your computer and send nothing."
+tags:
+  - hooks
+  - guardrails
+  - automation
+keywords:
+  - hookify plugin
+  - claude code plugin hookify
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install hookify@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/hookify) and select **Add to Claude**.
+
+## Try it
+
+```text
+/hookify:hookify Block rm -rf outside of the build folder
+```
+
+The rule works at once, without a restart. `/hookify:list` shows all rules, and `/hookify:configure` turns them on and off.
+
+## What is in it
+
+- **Skills:** `writing-hookify-rules`
+- **Commands (4):** `configure`, `help`, `hookify`, `list`
+- **Agents:** `conversation-analyzer`
+- **Hooks (4):** `PostToolUse`, `PreToolUse`, `Stop`, `UserPromptSubmit`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/hookify) on 22 December 2026.
+
+## What runs by itself
+
+Hooks before and after each tool, when you send a prompt and when Claude stops. They compare the text with your rules.
+
+## Remove it
+
+```bash
+claude plugin uninstall hookify@claude-plugins-official
+```

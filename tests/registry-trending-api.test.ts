@@ -193,6 +193,41 @@ describe("/api/registry/trending", () => {
     ]);
   });
 
+  it("splits the stars of a marketplace between its plugins", async () => {
+    const stars = (repository: string) => ({
+      dateAdded: "2026-12-08",
+      repoStats: {
+        repository,
+        stars: 50_000,
+        updatedAt: "2026-12-09T00:00:00Z",
+        appliesTo: "listing_source_repo",
+      },
+    });
+    state.repoSignals = {};
+    state.entries.length = 0;
+    state.entries.push(
+      ...["a", "b", "c", "d", "e"].map((slug) =>
+        entry(slug, { category: "plugins", ...stars("acme/market") }),
+      ),
+      entry("z", { category: "plugins", ...stars("acme/alone") }),
+    );
+    const { GET } =
+      await import("../apps/web/src/routes/api/registry/trending");
+    // The filter leaves out none of the six, and a limit does not change the split.
+    const body = await (
+      await GET(request("/api/registry/trending?category=plugins&limit=2"))
+    ).json();
+    expect(
+      body.entries.map(({ slug, score }: { slug: string; score: number }) => [
+        slug,
+        score,
+      ]),
+    ).toEqual([
+      ["z", 40 + 20 + 28],
+      ["a", 40 + 20 + 24],
+    ]);
+  });
+
   it("rejects malformed query parameters before route execution", async () => {
     const { GET } =
       await import("../apps/web/src/routes/api/registry/trending");

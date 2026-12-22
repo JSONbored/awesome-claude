@@ -1,0 +1,76 @@
+---
+title: "AWS Core Plugin"
+slug: aws-core
+category: plugins
+description: >-
+  The main plugin of the Agent Toolkit for AWS. About 30 skills cover infrastructure as code,
+  Lambda, containers, databases, IAM, networking, costs and Bedrock. The AWS MCP server lets
+  Claude read the docs and call AWS with your credentials.
+cardDescription: >-
+  AWS's own skills and server: CDK, Lambda, containers, databases, IAM, costs and Bedrock.
+seoTitle: "AWS Core Plugin for Claude Code: What It Adds"
+seoDescription: "AWS's own skills and server: CDK, Lambda, containers, databases, IAM, costs and Bedrock."
+author: "Amazon Web Services"
+authorProfileUrl: "https://github.com/aws"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/aws/agent-toolkit-for-aws/tree/HEAD/plugins/aws-core"
+documentationUrl: "https://claude.com/marketplace/plugins/aws-core"
+installable: true
+installCommand: "claude plugin install aws-core@claude-plugins-official"
+usageSnippet: "Which resources in this account cost the most this month?"
+prerequisites:
+  - "`uv`, which starts the server."
+  - "AWS credentials on your computer for calls to your account. The skills and the search in the AWS docs work without them."
+  - "Python 3 for the hooks."
+safetyNotes:
+  - "Claude acts with the rights of your AWS profile. Do not use one that can change production."
+  - "Resources that Claude creates cost money until you delete them."
+privacyNotes:
+  - "Answers of AWS go to the model, such as names of resources and log lines."
+tags:
+  - aws
+  - cloud
+  - infrastructure
+  - serverless
+  - cdk
+keywords:
+  - aws core plugin
+  - claude code plugin aws-core
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install aws-core@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/aws-core) and select **Add to Claude**.
+
+## Try it
+
+```text
+Which resources in this account cost the most this month?
+```
+
+Use a profile that can only read for the start, for example with the policy ReadOnlyAccess.
+
+## What is in it
+
+- **Skills (29):** `amazon-bedrock`, `aws-ai-ml`, `aws-amplify`, `aws-app-monetization`, `aws-auth`, `aws-billing-and-cost-management`, `aws-cdk`, `aws-cdk-blocks`, `aws-cloudformation`, `aws-compute`, `aws-containers`, `aws-database`, `aws-deployment`, `aws-emulator`, `aws-iam`, `aws-investigation`, `aws-messaging-and-streaming`, `aws-networking`, `aws-observability`, `aws-sdk-js-v3-usage`, `aws-sdk-python-usage`, `aws-sdk-swift-usage`, `aws-secrets-manager`, `aws-security`, `aws-serverless`, `aws-storage`, `aws-well-architected-review`, `launch-with-aws`, `signing-in-to-aws`
+- **Hooks:** `PreToolUse`
+- **MCP servers:** `uvx --from git+https://github.com/aws/mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-toolkit-core`
+
+Read from [its source](https://github.com/aws/agent-toolkit-for-aws/tree/HEAD/plugins/aws-core) on 22 December 2026.
+
+## What runs by itself
+
+Hooks before shell commands and AWS calls. They block the usual ways to read a secret out of AWS Secrets Manager. They look for patterns, so another way can pass, and Parameter Store is not covered.
+
+## Remove it
+
+```bash
+claude plugin uninstall aws-core@claude-plugins-official
+```

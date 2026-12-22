@@ -1,12 +1,18 @@
 import { hostedServiceOf, listsRepoItself } from "@heyclaude/registry/entry-source";
 
-import { repoLicenseLabel } from "@/lib/repo-license-lib";
+import { folderLicense, repoLicenseLabel } from "@/lib/repo-license-lib";
 import { parseGitHubRepoUrl } from "@/lib/source-repo-signals-lib";
 import type { Entry } from "@/types/registry";
 
 export type EntryLicenseSource = Pick<
   Entry,
-  "category" | "installCommand" | "configSnippet" | "copySnippet" | "repoStats" | "packageLicenses"
+  | "category"
+  | "installCommand"
+  | "configSnippet"
+  | "copySnippet"
+  | "repoUrl"
+  | "repoStats"
+  | "packageLicenses"
 >;
 
 /** One stated license and exactly what it covers. */
@@ -23,7 +29,9 @@ export type EntryLicense = {
  * for "the entry".
  */
 export function entryLicenses(entry: EntryLicenseSource): EntryLicense[] {
-  const repoLicense = listsRepoItself(entry) ? repoLicenseLabel(entry.repoStats) : undefined;
+  const own = folderLicense(entry.repoUrl);
+  const repoLicense =
+    own?.license ?? (listsRepoItself(entry) ? repoLicenseLabel(entry.repoStats) : undefined);
   const repo = parseGitHubRepoUrl(entry.repoStats?.url);
   return [
     ...(entry.packageLicenses ?? []).map(({ registry, name, license }) => ({
@@ -35,7 +43,7 @@ export function entryLicenses(entry: EntryLicenseSource): EntryLicense[] {
       ? [
           {
             covers: "source repo" as const,
-            name: `${repo.owner}/${repo.repo}`,
+            name: own?.name ?? `${repo.owner}/${repo.repo}`,
             license: repoLicense,
           },
         ]

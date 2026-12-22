@@ -1,0 +1,68 @@
+---
+title: "Frontend Design Plugin"
+slug: frontend-design
+category: plugins
+description: >-
+  Adds Anthropic's frontend-design skill to Claude Code. When you ask for a page, a component or a
+  dashboard, Claude first settles on a visual direction, with type, colour, layout and motion, and
+  then writes the code for it.
+cardDescription: >-
+  One skill from Anthropic that makes Claude pick a clear visual direction before it writes
+  interface code.
+seoTitle: "Frontend Design Plugin for Claude Code: What It Adds"
+seoDescription: "One skill from Anthropic that makes Claude pick a clear visual direction before it writes interface code."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/frontend-design"
+documentationUrl: "https://claude.com/marketplace/plugins/frontend-design"
+installable: true
+installCommand: "claude plugin install frontend-design@claude-plugins-official"
+usageSnippet: "Build a landing page for a small bakery. Use the brand colours in styles.css."
+prerequisites:
+  - "Claude Code. The skill also loads in the Claude app."
+safetyNotes:
+  - "The skill is text only: no hooks, no servers, no scripts of its own."
+  - "It pushes for a strong visual style. In an existing product, name the design system that Claude has to follow."
+privacyNotes:
+  - "The plugin sends nothing by itself. Claude works with your files as in any other session."
+tags:
+  - design
+  - frontend
+  - ui
+  - css
+keywords:
+  - frontend design plugin
+  - claude code plugin frontend-design
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install frontend-design@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/frontend-design) and select **Add to Claude**.
+
+## Try it
+
+```text
+Build a landing page for a small bakery. Use the brand colours in styles.css.
+```
+
+Claude loads the skill by itself and names the direction it takes before it writes code. If you have a design system, say where it is, or the skill picks a look of its own.
+
+## What is in it
+
+- **Skills:** `frontend-design`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/frontend-design) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall frontend-design@claude-plugins-official
+```

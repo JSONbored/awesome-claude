@@ -35,6 +35,7 @@ describe("constants", () => {
       "commands",
       "hooks",
       "mcp",
+      "plugins",
       "skills",
       "statuslines",
     ]);

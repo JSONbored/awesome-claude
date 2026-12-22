@@ -1,0 +1,68 @@
+---
+title: "Supabase Plugin"
+slug: supabase
+category: plugins
+description: >-
+  Supabase's own plugin. It connects the hosted MCP server for your projects, with tables, SQL,
+  migrations, edge functions and logs, and adds two skills: one on the platform and one on fast
+  and safe Postgres.
+cardDescription: >-
+  Supabase's server and its Postgres skills in one install: tables, auth, functions and logs.
+seoTitle: "Supabase Plugin for Claude Code: What It Adds"
+seoDescription: "Supabase's server and its Postgres skills in one install: tables, auth, functions and logs."
+author: "Supabase"
+authorProfileUrl: "https://github.com/supabase-community"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/supabase-community/supabase-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/supabase"
+installable: true
+installCommand: "claude plugin install supabase@claude-plugins-official"
+usageSnippet: "Look at the slow queries of my project and suggest indexes."
+prerequisites:
+  - "A Supabase account and a project."
+safetyNotes:
+  - "The server can run SQL and apply migrations. Work with a development project or a branch, not with production data."
+  - "Text in your tables can hold instructions for an agent. Read what Claude wants to run."
+privacyNotes:
+  - "Rows that Claude reads go to the model. Do not connect a project with personal data without a reason."
+tags:
+  - supabase
+  - postgres
+  - database
+  - backend
+keywords:
+  - supabase plugin
+  - claude code plugin supabase
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install supabase@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/supabase) and select **Add to Claude**.
+
+## Try it
+
+```text
+Look at the slow queries of my project and suggest indexes.
+```
+
+Sign in with `/mcp`. In a project without declarative schemas the skill tells Claude to change the tables directly with SQL and to write the migration afterwards. Say so first if you want to see a migration before anything changes.
+
+## What is in it
+
+- **Skills (2):** `supabase`, `supabase-postgres-best-practices`
+- **MCP servers:** `https://mcp.supabase.com/mcp`
+
+Read from [its source](https://github.com/supabase-community/supabase-plugin) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall supabase@claude-plugins-official
+```

@@ -1,0 +1,67 @@
+---
+title: "Sentry Plugin"
+slug: sentry
+category: plugins
+description: >-
+  Sentry's official plugin. With the hosted MCP server Claude reads an issue, its stack trace and
+  events and looks for the cause in your code. Skills help to set up the SDK, alerts, releases and
+  readable stack traces.
+cardDescription: >-
+  From a Sentry issue to its cause and a fix, plus guided setup of Sentry for any platform.
+seoTitle: "Sentry Plugin for Claude Code: What It Adds"
+seoDescription: "From a Sentry issue to its cause and a fix, plus guided setup of Sentry for any platform."
+author: "Sentry"
+authorProfileUrl: "https://github.com/getsentry"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/getsentry/plugin-claude"
+documentationUrl: "https://claude.com/marketplace/plugins/sentry"
+installable: true
+installCommand: "claude plugin install sentry@claude-plugins-official"
+usageSnippet: "Look at the newest unresolved issue of the checkout project and find its cause."
+prerequisites:
+  - "A Sentry account."
+safetyNotes:
+  - "Claude can change issues and create alerts with your rights. Read what it wants to do before you agree."
+privacyNotes:
+  - "Events can hold data of your users, such as addresses or request bodies. What Claude reads goes to the model."
+tags:
+  - sentry
+  - debugging
+  - error-tracking
+  - observability
+keywords:
+  - sentry plugin
+  - claude code plugin sentry
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install sentry@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/sentry) and select **Add to Claude**.
+
+## Try it
+
+```text
+Look at the newest unresolved issue of the checkout project and find its cause.
+```
+
+Sign in with `/mcp` first. Claude reads the issue, its stack trace and the last events, and then looks into your code.
+
+## What is in it
+
+- **Skills (8):** `sentry-create-alert`, `sentry-debug-issue`, `sentry-fix-stack-traces`, `sentry-get-started`, `sentry-instrument`, `sentry-otel-exporter-setup`, `sentry-setup-releases`, `sentry-snapshots-cocoa`
+- **MCP servers:** `https://mcp.sentry.dev/mcp?utm_source=plugin`
+
+Read from [its source](https://github.com/getsentry/plugin-claude) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall sentry@claude-plugins-official
+```

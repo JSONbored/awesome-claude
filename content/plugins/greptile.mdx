@@ -1,0 +1,69 @@
+---
+title: "Greptile Plugin"
+slug: greptile
+category: plugins
+description: >-
+  Connects Claude Code to Greptile, a review service for GitHub and GitLab. Claude can start a
+  review of your branch before there is a pull request, read Greptile's comments on open ones and
+  help to fix them.
+cardDescription: >-
+  Greptile's code reviews in Claude Code: review a branch, read the comments, fix them.
+seoTitle: "Greptile Plugin for Claude Code: What It Adds"
+seoDescription: "Greptile's code reviews in Claude Code: review a branch, read the comments, fix them."
+author: "Greptile"
+authorProfileUrl: "https://github.com/greptileai"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/greptileai/skills/tree/HEAD/plugins/greptile"
+documentationUrl: "https://claude.com/marketplace/plugins/greptile"
+installable: true
+installCommand: "claude plugin install greptile@claude-plugins-official"
+usageSnippet: "/greptile:review"
+prerequisites:
+  - "A Greptile account with access to the repository."
+  - "Node.js for reviews of a branch."
+safetyNotes:
+  - "Greptile's comments are suggestions of a model. Check them before Claude changes code because of one."
+privacyNotes:
+  - "A review sends the changes of your branch to Greptile. Reviews use the plan of your account."
+  - "The command line tool in the plugin also sends anonymous usage events, with a random ID, your system and the kind of agent, but no code. `GREPTILE_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1` turns that off."
+tags:
+  - code-review
+  - pull-requests
+  - github
+  - gitlab
+keywords:
+  - greptile plugin
+  - claude code plugin greptile
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install greptile@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/greptile) and select **Add to Claude**.
+
+## Try it
+
+```text
+/greptile:review
+```
+
+Sign in first: `/greptile:login` for reviews of a branch, and `/mcp` for the comments on pull requests. These are two separate sign-ins.
+
+## What is in it
+
+- **Skills (2):** `login`, `review`
+- **MCP servers:** `https://api.greptile.com/mcp`
+
+Read from [its source](https://github.com/greptileai/skills/tree/HEAD/plugins/greptile) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall greptile@claude-plugins-official
+```

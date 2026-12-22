@@ -115,6 +115,44 @@ describe("searchDuplicateEntries source-URL matching", () => {
     }
   });
 
+  it("puts the plugin itself before the others in its marketplace", () => {
+    const plugin = (slug: string) =>
+      entry({
+        category: "plugins",
+        slug,
+        title: `${slug} Plugin`,
+        documentationUrl: "",
+        repoUrl: `https://github.com/acme/market/tree/HEAD/plugins/${slug}`,
+      });
+    const all = ["alpha", "bravo", "charlie", "delta", "echo", "zebra"];
+    const result = searchDuplicateEntries(all.map(plugin), {
+      title: "Zebra",
+      githubUrl: "https://github.com/acme/market/tree/main/plugins/zebra",
+    });
+    const slugs = (result.matches as Array<{ slug: string }>).map(
+      (match) => match.slug,
+    );
+    expect(slugs).toEqual(["zebra", "alpha", "bravo", "charlie", "delta"]);
+  });
+
+  it("puts the entry that agrees in most first", () => {
+    const servers = ["alpha", "bravo", "charlie", "delta", "echo", "zebra"].map(
+      (slug) =>
+        entry({
+          slug,
+          title: `${slug} Server`,
+          documentationUrl: "",
+          repoUrl: "https://github.com/acme/servers",
+        }),
+    );
+    const result = searchDuplicateEntries(servers, {
+      slug: "zebra",
+      title: "zebra Server",
+      githubUrl: "https://github.com/acme/servers",
+    });
+    expect((result.matches as Array<{ slug: string }>)[0].slug).toBe("zebra");
+  });
+
   it("matches a trailing-slash variant against an indexed entry's repoUrl", () => {
     const result = searchDuplicateEntries([entry()], {
       sourceUrl: "https://github.com/domdomegg/airtable-mcp-server/",
