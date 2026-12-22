@@ -56,10 +56,11 @@ estimatedSetupTime: 2 minutes
 difficulty: beginner
 prerequisites:
   - "An MCP client supporting remote Streamable HTTP servers (Claude Code, Claude Desktop, Cursor, or Codex)."
-  - "A StaticBox box: instant 5-minute no-signup guest browser, 7-day free trial without a card, then $5/month flat (or 1 USDC / 6-day pass via x402 on Base)."
+  - "A StaticBox box. A short guest session starts without an account, and longer use needs an email and later a paid plan. Current terms: https://staticbox.co/pricing."
 safetyNotes:
   - "Each user gets a dedicated, isolated cloud Chrome instance on a fixed US residential IP rather than using your local desktop browser."
   - "Browser actions run against live websites under whatever accounts are signed into your StaticBox Chrome profile; review write actions before confirming."
+  - "You are bound by the terms of every site you automate. The StaticBox terms (https://staticbox.co/terms) allow only accounts you own or are allowed to use, require you to follow each site's terms, and forbid spam, fraud, attacks on other systems and anything illegal. Boxes used for abuse can be suspended."
   - "For read-only staging verification without full browser control, use the dedicated read-only endpoint at https://staticbox.co/staging/mcp."
 privacyNotes:
   - "Authentication uses OAuth 2.0 (protected resource metadata at https://staticbox.co/.well-known/oauth-protected-resource) or a bearer API key."
@@ -125,7 +126,8 @@ Once connected in Claude Code, ask Claude:
 - Repository: https://github.com/staticbox-co/staticbox (MIT-licensed plugin manifests, skills, and CI integrations).
 - Official MCP Registry name: `co.staticbox/browser` (declared in `server.json`).
 - Documentation and tool reference: https://staticbox.co/docs.
-- Pricing: https://staticbox.co/pricing (5-minute no-signup guest browser, 7-day free trial without a card, then $5/month flat).
+- Pricing: https://staticbox.co/pricing.
+- Terms of use: https://staticbox.co/terms.
 
 ## Editorial Disclosure
 
