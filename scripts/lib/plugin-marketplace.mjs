@@ -35,8 +35,8 @@ const BUILDERS = {
     const name = commandFilePath(entry).split("/").pop();
     return content && name ? [{ path: `commands/${name}`, content }] : [];
   },
-  // `skillFiles` is what the skill's page installs. A skill that ships a script
-  // is left out, as a hook is.
+  // `skillFiles` is what the skill's page installs. A skill that ships another
+  // kind of file, such as a script, is left out, as a hook is.
   skills: (entry) => {
     const files = entry.skillFiles ?? [];
     return files.every((file) => file.path.endsWith(".md"))
@@ -72,15 +72,17 @@ const oneLine = (value) =>
     .trim();
 
 /**
- * True for an entry the marketplace may package: a first-party prompt entry.
- * Community entries stay links to their own source. Whether an entry yields a
+ * True for an entry the marketplace may package: a first-party prompt entry
+ * that nobody else submitted. Community entries stay links to their own source. Whether an entry yields a
  * file at all is the builder's call (`installable` on an agent only says it
  * has no install command).
  */
 export function isPackagable(entry, firstPartyAuthors) {
   return (
     Object.hasOwn(BUILDERS, entry?.category) &&
-    firstPartyAuthors.includes(oneLine(entry.author))
+    [entry.author, entry.submittedBy || entry.author].every((name) =>
+      firstPartyAuthors.includes(oneLine(name)),
+    )
   );
 }
 
@@ -225,7 +227,7 @@ export function marketplaceReadme(plugins) {
   return [
     "# HeyClaude plugin marketplace",
     "",
-    `Skills, agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as plugins. A plugin holds instructions only: no hooks, servers or scripts.`,
+    `Skills, agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as plugins. A plugin holds Markdown files only: no hooks, servers or scripts.`,
     "",
     "This branch is generated from the directory's content. Do not edit it; change the entry under `content/` on `main` instead.",
     "",
@@ -304,8 +306,14 @@ export function checkMarketplaceFiles(files) {
     if (components.length === 0)
       problems.push(`${name}: no skill, agent or command file`);
   }
-  for (const filePath of byPath.keys()) {
-    const owner = /^plugins\/([^/]+)\//.exec(filePath)?.[1];
+  for (const [filePath, content] of byPath) {
+    const [, owner, kind] = /^plugins\/([^/]+)\/([^/]+)\//.exec(filePath) ?? [];
+    // Claude Code runs `!` lines itself. A command may have them, because its
+    // user starts it. A skill or an agent starts on the model's own decision.
+    if (["skills", "agents"].includes(kind) && /!`[^`]+`|^```!/m.test(content))
+      problems.push(`${filePath}: runs a command by itself`);
+    if (/^---\n(?:(?!---\n).*\n)*?hooks:/.test(content))
+      problems.push(`${filePath}: declares hooks`);
     if (owner && !seen.has(owner))
       problems.push(`${filePath}: belongs to no listed plugin`);
   }

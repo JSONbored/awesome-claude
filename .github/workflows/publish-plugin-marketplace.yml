@@ -7,7 +7,7 @@ name: publish-plugin-marketplace
 #   /plugin marketplace add JSONbored/awesome-claude
 #
 # The branch holds generated output only. Nothing is merged into main and no pull request is
-# opened or changed. The last step fails when the list on main needs `pnpm generate:marketplace`.
+# opened or changed.
 on:
   push:
     branches: [main]
@@ -15,12 +15,12 @@ on:
       - content/agents/**
       - content/commands/**
       - content/skills/**
+      - packages/registry/src/frontmatter-lib.js
       - packages/registry/src/presentation-lib.js
       - scripts/build-plugin-marketplace.mjs
       - scripts/lib/agent-skills-index.mjs
       - scripts/lib/plugin-marketplace.mjs
       - scripts/lib/skill-packages.mjs
-      - .claude-plugin/marketplace.json
       - .github/workflows/publish-plugin-marketplace.yml
   workflow_dispatch:
 
@@ -44,6 +44,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          # A re-run of an older run must not put older plugins back.
+          ref: main
           persist-credentials: false
 
       - name: Setup pnpm
@@ -66,9 +68,9 @@ jobs:
       - name: Publish branch
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          SOURCE_SHA="$(git rev-parse HEAD)"
           work="$RUNNER_TEMP/marketplace-branch"
           git init --quiet --initial-branch "$BRANCH_NAME" "$work"
           cd "$work"
@@ -92,7 +94,3 @@ jobs:
           git commit --quiet -m "chore(marketplace): build from ${SOURCE_SHA}"
           git push origin "HEAD:refs/heads/$BRANCH_NAME"
           echo "Published $(git rev-parse HEAD) to \`$BRANCH_NAME\`." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Check the list on main
-        if: ${{ !cancelled() }}
-        run: node scripts/build-plugin-marketplace.mjs --check-list

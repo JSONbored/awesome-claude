@@ -5,7 +5,7 @@
 //   node scripts/build-plugin-marketplace.mjs --out dist/plugin-marketplace
 //   node scripts/build-plugin-marketplace.mjs --check dist/plugin-marketplace
 //   node scripts/build-plugin-marketplace.mjs --list        write .claude-plugin/marketplace.json
-//   node scripts/build-plugin-marketplace.mjs --check-list  fail when that file is out of date
+//   node scripts/build-plugin-marketplace.mjs --check-list  fail when it lacks or keeps a plugin
 //   claude plugin validate dist/plugin-marketplace
 //
 // .github/workflows/publish-plugin-marketplace.yml publishes the build to the
@@ -15,8 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import matter from "gray-matter";
-
+import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 import { skillPageInstallCommand } from "@heyclaude/registry/presentation";
 
 import { pageSkillPackage } from "./lib/agent-skills-index.mjs";
@@ -52,7 +51,7 @@ function readEntries() {
     const folder = path.join(repoRoot, "content", category);
     for (const file of fs.readdirSync(folder).sort()) {
       if (!file.endsWith(".mdx")) continue;
-      const { data, content } = matter(
+      const { data, content } = parseSafeFrontmatter(
         fs.readFileSync(path.join(folder, file), "utf8"),
       );
       const entry = {
@@ -99,8 +98,8 @@ const result = buildMarketplace(readEntries(), {
   firstPartyAuthors: FIRST_PARTY_AUTHORS,
 });
 
-// The list on the main branch. Only a new, renamed, removed or redescribed
-// plugin changes it.
+// The list on the main branch. A pull request that adds, renames or removes one
+// of our entries has to update it. A description may lag until the next update.
 const listPath = path.join(repoRoot, ".claude-plugin/marketplace.json");
 if (process.argv.includes("--list")) {
   fs.mkdirSync(path.dirname(listPath), { recursive: true });
@@ -108,14 +107,18 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 if (process.argv.includes("--check-list")) {
-  const current = fs.existsSync(listPath)
-    ? fs.readFileSync(listPath, "utf8")
-    : "";
-  if (current === result.list) process.exit(0);
-  process.stderr.write(
-    ".claude-plugin/marketplace.json is out of date. Run: pnpm generate:marketplace\n",
+  const listed = JSON.parse(fs.readFileSync(listPath, "utf8")).plugins.map(
+    (plugin) => plugin.name,
   );
-  process.exit(1);
+  const wrong = [
+    ...result.plugins.filter((name) => !listed.includes(name)),
+    ...listed.filter((name) => !result.plugins.includes(name)),
+  ];
+  if (wrong.length)
+    process.stderr.write(
+      `.claude-plugin/marketplace.json is out of date (${wrong.join(", ")}). Run: pnpm generate:marketplace\n`,
+    );
+  process.exit(wrong.length ? 1 : 0);
 }
 
 const outFlag = process.argv.indexOf("--out");

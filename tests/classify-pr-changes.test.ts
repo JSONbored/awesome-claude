@@ -328,6 +328,17 @@ describe("PR change classifier", () => {
     }
   });
 
+  it("checks the plugin list when it or its builder changes", () => {
+    for (const file of [
+      ".claude-plugin/marketplace.json",
+      "scripts/lib/plugin-marketplace.mjs",
+    ]) {
+      const { cwd, baseSha } = createFixtureRepo();
+      commitFile(cwd, file);
+      expect(runClassifier(cwd, baseSha).registry).toBe("true");
+    }
+  });
+
   it("routes direct PR submission automation changes through full owned validation lanes", () => {
     const { cwd, baseSha } = createFixtureRepo();
     const scriptDir = path.join(cwd, "scripts");

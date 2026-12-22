@@ -188,7 +188,7 @@ The page of each skill shows the command that installs it, such as:
 npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization
 \`\`\`
 
-HeyClaude's own skills, agents and commands are also [plugins](https://github.com/${MARKETPLACE_SOURCE}/tree/marketplace). In Claude Code:
+HeyClaude's own skills, agents and commands are also [plugins](https://github.com/${MARKETPLACE_SOURCE}/tree/marketplace). In Claude Code 2.1.275 or later:
 
 \`\`\`text
 /plugin install <name> --marketplace ${MARKETPLACE_SOURCE}

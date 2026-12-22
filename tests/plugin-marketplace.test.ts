@@ -75,6 +75,12 @@ describe("isPackagable", () => {
       true,
     );
     expect(isPackagable(agent({ author: "someone" }), authors)).toBe(false);
+    expect(isPackagable(agent({ submittedBy: "JSONbored" }), authors)).toBe(
+      true,
+    );
+    expect(isPackagable(agent({ submittedBy: "someone" }), authors)).toBe(
+      false,
+    );
     expect(isPackagable(agent({ category: "hooks" }), authors)).toBe(false);
     expect(isPackagable(agent({ category: "toString" }), authors)).toBe(false);
     expect(isPackagable(undefined, authors)).toBe(false);
@@ -291,6 +297,31 @@ describe("the published marketplace", () => {
         ),
       ),
     ).toEqual(["ship-it: plugin.json names other"]);
+  });
+
+  it("refuses a skill or an agent that runs commands, and any hooks", () => {
+    const check = (entry: ReturnType<typeof agent>) =>
+      checkMarketplaceFiles(
+        buildMarketplace([entry], { firstPartyAuthors: ["JSONbored"] }).files,
+      );
+    const run = "Status: !`git status`";
+    expect(check(agent({ body: run }))).toEqual([
+      "plugins/review-agent/agents/review-agent.md: runs a command by itself",
+    ]);
+    const skillMd = (text: string) =>
+      check(
+        skill({ skillFiles: [{ path: "SKILL.md", data: Buffer.from(text) }] }),
+      );
+    const file = "plugins/trace-audio/skills/trace-audio/SKILL.md";
+    expect(skillMd(`---\nname: x\n---\n\n${run}\n`)).toEqual([
+      `${file}: runs a command by itself`,
+    ]);
+    expect(skillMd("---\nname: x\nhooks:\n  Stop: []\n---\n")).toEqual([
+      `${file}: declares hooks`,
+    ]);
+    // An example further down is text, and a command's user starts it.
+    expect(skillMd("---\nname: x\n---\n\n---\nhooks:\n---\n")).toEqual([]);
+    expect(check(command({ body: run }))).toEqual([]);
   });
 
   it("reports bad names, duplicates, foreign sources and stray plugin files", () => {
