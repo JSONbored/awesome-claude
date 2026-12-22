@@ -1,6 +1,7 @@
-import { marked } from "marked";
+import { Marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
+import { leadingTextTag, RENDERED_TAGS, replaceRawTags } from "@/lib/entry-html-tags-lib";
 import { sameEntry } from "@/lib/entry-identity";
 import type { ContentEntry, DirectoryEntry } from "@/lib/content.server";
 
@@ -30,8 +31,28 @@ export function stripCodeBlocks(markdown: string) {
   return output.join("\n").trim();
 }
 
+// The sanitizer drops a tag it does not know, and a lone <script> takes the rest of the page with it. Read such a tag
+// as text instead, so "Detects <script setup>" keeps its words. In a tokenizer, `undefined` means "not HTML" and
+// `false` hands over to marked's own rule.
+const entryMarkdown = new Marked({
+  tokenizer: {
+    html: (source) => (leadingTextTag(source.trimStart()) ? undefined : false),
+    tag: (source) => {
+      const raw = leadingTextTag(source);
+      if (!raw) return false;
+      // Already escaped, so the renderer below passes it on as it is.
+      const text = escapeHtml(raw);
+      return { type: "html", raw, text, block: false, inLink: false, inRawBlock: false };
+    },
+  },
+  renderer: {
+    // Tags inside a block that starts with markup, such as <div>.
+    html: ({ text }) => replaceRawTags(text, { markup: (tag) => tag, text: escapeHtml }),
+  },
+});
+
 export async function renderMarkdown(markdown: string) {
-  const output = await marked.parse(markdown);
+  const output = await entryMarkdown.parse(markdown);
   return sanitizeRenderedHtml(typeof output === "string" ? output : String(output));
 }
 
@@ -50,32 +71,7 @@ function sanitizeRenderedHtml(html: string) {
     ? { h1: "h2", h2: "h3", h3: "h4", h4: "h5", h5: "h6" }
     : {};
   return sanitizeHtml(html, {
-    allowedTags: [
-      "a",
-      "blockquote",
-      "br",
-      "code",
-      "em",
-      "h2",
-      "h3",
-      "h4",
-      "h5",
-      "h6",
-      "hr",
-      "img",
-      "li",
-      "ol",
-      "p",
-      "pre",
-      "strong",
-      "table",
-      "tbody",
-      "td",
-      "th",
-      "thead",
-      "tr",
-      "ul",
-    ],
+    allowedTags: RENDERED_TAGS,
     allowedAttributes: {
       "*": ["id"],
       a: ["href", "title", "target", "rel"],

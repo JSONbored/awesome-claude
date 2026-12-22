@@ -53,7 +53,7 @@ describe("faqPlainText", () => {
     const markdown = [
       "## Setup",
       "**Fast** and _simple_ via [the docs](https://example.com). ![logo](x.png)",
-      "<Callout>Heads up</Callout>",
+      "<div>Heads up</div>",
       "```bash",
       "rm -rf /tmp/x",
       "```",
@@ -79,16 +79,21 @@ describe("faqPlainText", () => {
     );
   });
 
-  it("strips only real tags and keeps an autolink's URL", () => {
+  it("drops only markup and keeps other tags and an autolink's URL", () => {
     expect(
-      faqPlainText(
-        'Refine with grep "<script" -A 200, or drop <template> blocks.',
-      ),
-    ).toBe('Refine with grep "<script" -A 200, or drop blocks.');
-    // The page drops a tag but keeps its text; a line break reads as a space.
+      faqPlainText('Use grep "<script" -A 200 or run login <your_user_name>.'),
+    ).toBe('Use grep "<script" -A 200 or run login <your_user_name>.');
+    // The page drops markup but keeps its text; a line break reads as a space.
     expect(
-      faqPlainText('Exclude with grep -v "<template>".<br />Then retry.'),
-    ).toBe('Exclude with grep -v "". Then retry.');
+      faqPlainText("Exclude <b>all</b> <template> blocks.<br />Then retry."),
+    ).toBe("Exclude all <template> blocks. Then retry.");
+    expect(faqPlainText('Match <script lang=\\"ts\\"> too.')).toBe(
+      'Match <script lang="ts"> too.',
+    );
+    // Comments are not on the page, and marks this code uses cannot be input.
+    expect(
+      faqPlainText("`\uE0000\uE000` ok <!-- not <shown --> here\uE002."),
+    ).toBe("0 ok here.");
     expect(faqPlainText("See <https://example.com/docs> first.")).toBe(
       "See https://example.com/docs first.",
     );
