@@ -2475,10 +2475,10 @@ function sourceRepoSignalsLibTests() {
   lines.push(`  it("normalizes database row shape", () => {`);
   lines.push(`    expect(normalizeSourceRepoSignalRow({`);
   lines.push(
-    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, pushed_at: "2026-01-01", license: "MIT", fetched_at: "2026-01-02", status: "ok", last_error: null,`,
+    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, pushed_at: "2026-01-01", license: "MIT", archived: 1, fetched_at: "2026-01-02", status: "ok", last_error: null,`,
   );
   lines.push(
-    `    })).toEqual({ repo: "openai/whisper", stars: 10, forks: 2, repoUpdatedAt: "2026-01-01", license: "MIT", fetchedAt: "2026-01-02", status: "ok", lastError: null });`,
+    `    })).toEqual({ repo: "openai/whisper", stars: 10, forks: 2, repoUpdatedAt: "2026-01-01", license: "MIT", archived: true, fetchedAt: "2026-01-02", status: "ok", lastError: null });`,
   );
   lines.push(`  });`);
 

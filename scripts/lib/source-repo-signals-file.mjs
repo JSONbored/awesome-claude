@@ -105,13 +105,15 @@ export function repoStatsFromSignalsFile(value) {
 
 /**
  * Puts a repo's stats on an entry, in the fields the registry artifacts read.
- * That it is archived counts only for an entry that `depends` on it.
+ * That it is archived counts only for an entry that `depends` on it. For
+ * another one, and for a repository that was not asked yet, nothing is said.
  */
 export function applyRepoStats(entry, stats, depends) {
   entry.githubStars = stats.stars ?? null;
   entry.githubForks = stats.forks ?? null;
   entry.repoUpdatedAt = stats.updatedAt ?? null;
   entry.repoLicense = stats.license ?? null;
-  entry.repoArchived =
-    stats.archived === undefined ? null : stats.archived && depends;
+  entry.repoArchived = stats.archived
+    ? depends || null
+    : (stats.archived ?? null);
 }

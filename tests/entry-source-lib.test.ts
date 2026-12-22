@@ -16,6 +16,11 @@ describe("dependsOnRepo", () => {
         repoUrl,
         installCommand: "npx skills add acme/thing",
       },
+      {
+        category: "hooks",
+        repoUrl,
+        installCommand: "git clone https://github.com/Acme/Thing",
+      },
     ])
       expect(dependsOnRepo(entry), entry.category).toBe(true);
   });

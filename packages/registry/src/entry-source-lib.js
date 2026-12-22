@@ -35,6 +35,15 @@ export function hostedServiceOf(entry) {
     );
 }
 
+/** Whether the install command fetches the repository, not just one file. */
+function installsRepo(entry) {
+  const install = entry.installCommand?.toLowerCase() ?? "";
+  const repo = repoKey(entry);
+  return Boolean(
+    repo && install.includes(repo) && !/^(?:curl|wget)\b/.test(install),
+  );
+}
+
 /**
  * Whether the linked repository is the listed software, so that its license
  * says something about it. An MCP entry links its server's source. A skill
@@ -42,14 +51,9 @@ export function hostedServiceOf(entry) {
  * be reference material. Any other entry can link a project it only refers to.
  */
 export function listsRepoItself(entry) {
-  if (entry.category === "mcp") return true;
-  const install = entry.installCommand?.toLowerCase() ?? "";
-  const repo = repoKey(entry);
-  return Boolean(
-    entry.category === "skills" &&
-    repo &&
-    install.includes(repo) &&
-    !/^(?:curl|wget)\b/.test(install),
+  return (
+    entry.category === "mcp" ||
+    (entry.category === "skills" && installsRepo(entry))
   );
 }
 
@@ -59,8 +63,7 @@ export function listsRepoItself(entry) {
  * older local server is archived.
  */
 export function dependsOnRepo(entry) {
-  return (
-    entry.category === "tools" ||
-    (listsRepoItself(entry) && !hostedServiceOf(entry))
-  );
+  if (entry.category === "tools") return true;
+  if (entry.category === "mcp") return !hostedServiceOf(entry);
+  return installsRepo(entry);
 }

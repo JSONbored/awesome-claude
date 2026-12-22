@@ -51,7 +51,7 @@ describe("signalsFileFromD1Response", () => {
     });
     // A hosted service goes on without the repository of its old client.
     applyRepoStats(entry, stats.get("a/b") ?? {}, false);
-    expect(entry).toMatchObject({ repoArchived: false });
+    expect(entry).toMatchObject({ repoArchived: null });
     // Not asked yet is no answer.
     applyRepoStats(entry, { stars: 5 }, true);
     expect(entry).toMatchObject({ repoArchived: null });
