@@ -483,7 +483,7 @@ describe("freshness 60-day boundary", () => {
   });
 
   it("treats verification under 60 days old as fresh", () => {
-    const reasons = getTrustReasons(entry({ reviewedAt: daysAgo(59) }));
+    const reasons = getTrustReasons(entry({ verifiedAt: daysAgo(59) }));
     const freshness = byId(reasons, "freshness");
     expect(freshness?.severity).toBe("ok");
     expect(freshness?.label).toBe("Recently verified");
@@ -491,40 +491,59 @@ describe("freshness 60-day boundary", () => {
   });
 
   it("treats verification at/after 60 days as stale", () => {
-    expect(
-      byId(getTrustReasons(entry({ reviewedAt: daysAgo(60) })), "freshness")
-        ?.severity,
-    ).toBe("warning");
-    expect(
-      byId(getTrustReasons(entry({ reviewedAt: daysAgo(120) })), "freshness")
-        ?.severity,
-    ).toBe("warning");
-    expect(
-      byId(getTrustReasons(entry({ reviewedAt: daysAgo(120) })), "freshness")
-        ?.label,
-    ).toBe("Stale verification");
+    for (const age of [60, 120]) {
+      const freshness = byId(
+        getTrustReasons(entry({ verifiedAt: daysAgo(age) })),
+        "freshness",
+      );
+      expect(freshness?.severity).toBe("warning");
+      expect(freshness?.label).toBe("Stale verification");
+    }
   });
 
-  it("prefers brandVerifiedAt over reviewedAt/submittedAt for freshness", () => {
-    const reasons = getTrustReasons(
-      entry({ brandVerifiedAt: daysAgo(1), reviewedAt: daysAgo(900) }),
+  it("prefers the brand check, then a named review, then verifiedAt", () => {
+    const detail = (dates: Partial<Entry>) =>
+      byId(getTrustReasons(entry(dates)), "freshness")?.detail;
+    const all = {
+      brandVerifiedAt: daysAgo(1),
+      maintainerReviewDate: daysAgo(2),
+      verifiedAt: daysAgo(3),
+      reviewedAt: daysAgo(900),
+    };
+    expect(detail(all)).toContain(daysAgo(1));
+    expect(detail({ ...all, brandVerifiedAt: undefined })).toContain(
+      daysAgo(2),
     );
-    expect(byId(reasons, "freshness")?.severity).toBe("ok");
+    expect(
+      detail({
+        ...all,
+        brandVerifiedAt: undefined,
+        maintainerReviewDate: undefined,
+      }),
+    ).toContain(daysAgo(3));
   });
 
-  it("falls back to submittedAt when no brand or review timestamps exist", () => {
-    const reasons = getTrustReasons(entry({ submittedAt: daysAgo(10) }));
-    expect(byId(reasons, "freshness")?.severity).toBe("ok");
-    expect(byId(reasons, "freshness")?.detail).toContain(daysAgo(10));
+  it("never presents the content date of an unverified entry as a verification", () => {
+    for (const age of [1, 900]) {
+      const freshness = byId(
+        getTrustReasons(entry({ reviewedAt: daysAgo(age) })),
+        "freshness",
+      );
+      expect(freshness?.severity).toBe("info");
+      expect(freshness?.label).toBe(`Updated ${daysAgo(age).slice(0, 10)}`);
+      expect(freshness?.detail).toContain("No verification date is recorded");
+    }
+    const submitted = getTrustReasons(entry({ submittedAt: daysAgo(1) }));
+    expect(byId(submitted, "freshness")).toBeUndefined();
   });
 
-  it("treats invalid freshness timestamps as stale", () => {
-    const reasons = getTrustReasons(entry({ reviewedAt: "not-a-date" }));
+  it("treats an invalid verification date as stale", () => {
+    const reasons = getTrustReasons(entry({ verifiedAt: "not-a-date" }));
     expect(byId(reasons, "freshness")?.severity).toBe("warning");
   });
 
   it("a stale verification pushes an otherwise-clean entry to review risk", () => {
-    const stale = entry({
+    const clean = {
       trust: "trusted",
       source: "first-party",
       claimed: true,
@@ -532,9 +551,13 @@ describe("freshness 60-day boundary", () => {
       safetyNotes: "x",
       privacyNotes: "y",
       packageVerified: true,
-      reviewedAt: daysAgo(90),
-    });
-    expect(installRiskLevel(stale)).toBe("review");
+    } as const;
+    expect(installRiskLevel(entry({ ...clean, verifiedAt: daysAgo(90) }))).toBe(
+      "review",
+    );
+    expect(installRiskLevel(entry({ ...clean, reviewedAt: daysAgo(90) }))).toBe(
+      "low",
+    );
   });
 });
 
@@ -554,7 +577,7 @@ describe("combined trust drilldown scenarios", () => {
         packageVerified: true,
         installCommand: "npm install demo",
         prerequisites: ["Node 20"],
-        reviewedAt: new Date().toISOString(),
+        verifiedAt: new Date().toISOString(),
       }),
     );
     for (const id of [
