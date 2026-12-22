@@ -32,8 +32,9 @@ prerequisites:
   - An API token. The skill has the commands that create one with a role of its own
   - curl and jq
 safetyNotes:
-  - "The agent can start, stop, change and delete virtual machines and containers, and delete their backups, as far as its token allows. Give it a token of its own, never root's. The role in the skill has no right to a guest's console or to run commands through the guest agent, but it can reach a guest's data through backups, copies or a new cloud-init login. Treat the token like a login to every guest."
-  - "The skill has the agent ask before it deletes, rolls back, restores over a guest, grows a disk or cuts the power, and before it shuts down, restarts or moves a running guest unless your request names both. That is an instruction, not a lock: the token's rights are the real limit."
+  - "The agent can start, stop, change and delete virtual machines and containers, and delete their backups, as far as its token allows. Give it a token of its own, never root's."
+  - "The role in the skill has no right to a guest's console or to run commands through the guest agent. It can still reach a guest's data through backups, copies or a new cloud-init login, so treat the token like a login to every guest."
+  - "The skill has the agent ask before it deletes, rolls back, restores over a guest, grows a disk or cuts the power, and before it stops or moves a running guest unless you named both. That is an instruction, not a lock: the token's rights are the real limit."
 privacyNotes:
   - "The names, addresses and settings of your guests are read by your agent, so they go to that agent's model provider."
   - "You write the token into a file that only you can read. The skill tells the agent to use that file without opening it, and never to ask for the token in the chat."
