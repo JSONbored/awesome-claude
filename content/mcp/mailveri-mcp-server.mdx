@@ -68,9 +68,11 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - A MailVeri account and API key from https://app.mailveri.com/api-keys/
+  - "Credits. A new account gets a one-time trial amount. After that every verification needs credits that you buy: https://mailveri.com/pricing."
   - uv and git installed so uvx can clone the pinned GitHub revision
   - An MCP-capable client such as Claude Code, Claude Desktop, Cursor, Codex, or Windsurf
 safetyNotes:
+  - "`mailveri_verify_email` uses credits, and one batch can use many at once. Check the length of a list and the balance first."
   - MailVeri MCP is launched with uvx from the pinned git URL git+https://github.com/mailveri/mailveri-mcp.git@01f1bbd0aa1a454b65d6900937dd42d2876a05d9. It is not a HeyClaude-hosted package. Review that commit before running it.
   - The server calls the MailVeri API over the network. Single-email verification is rate-limited to 1 request per second. Batch jobs run server-side.
   - The mailveri_delete_batch tool cancels or deletes a verification batch. Confirm the batch id before calling it.
@@ -103,8 +105,8 @@ MailVeri MCP Server is MailVeri's official Model Context Protocol server. It let
 Claude and other MCP-capable clients verify email deliverability, check remaining
 credits, and manage bulk verification batches. The server is written in Python,
 licensed under MIT, and runs locally with `uvx` from the pinned revision
-https://github.com/mailveri/mailveri-mcp/tree/01f1bbd0aa1a454b65d6900937dd42d2876a05d9. It is not published on PyPI
-or npm.
+https://github.com/mailveri/mailveri-mcp/tree/01f1bbd0aa1a454b65d6900937dd42d2876a05d9. Newer versions are on
+PyPI as `mailveri-mcp`.
 
 ## Features
 
@@ -121,7 +123,8 @@ Default transport is stdio. SSE transport is available for local multi-client se
 
 ```bash
 export MAILVERI_API_KEY="YOUR_MAILVERI_API_KEY"
-mailveri-mcp --transport sse --host 127.0.0.1 --port 8000
+uvx --from git+https://github.com/mailveri/mailveri-mcp.git@01f1bbd0aa1a454b65d6900937dd42d2876a05d9 \
+  mailveri-mcp --transport sse --host 127.0.0.1 --port 8000
 ```
 
 ## Installation
@@ -167,5 +170,4 @@ These sources were reviewed on **2026-11-08**:
 
 This is MailVeri's official MCP server, submitted by the MailVeri GitHub account.
 It is not a paid, sponsored, or affiliate listing. MailVeri is a commercial email
-verification API with a free credit allotment; use the live docs and dashboard for
-current pricing and credit rules.
+verification API. The credits of a new account are a one-time trial, and further checks are paid.

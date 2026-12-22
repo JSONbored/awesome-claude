@@ -53,7 +53,7 @@ prerequisites:
   - "A free Design Details account and an MCP key. Use is free within a weekly allowance."
   - "An MCP client with streamable HTTP support."
 safetyNotes:
-  - "Read-only: returns section references, screenshots and layout details. Code changes are made by your own AI client."
+  - "Only `save` writes. It adds a website or a section to the Saved list of your account, or removes it. Code changes are made by your own AI client."
   - "The key can also be passed in a link; anyone with that link can use up your calls. Revoke it on your account page."
 privacyNotes:
   - "Search words, sections or sites opened, app name, country and result status are recorded and tied to your MCP key."
@@ -69,6 +69,14 @@ tags:
 ## What it does
 
 Design Details MCP gives Claude real references to design from. It searches a curated library of sections cut from live websites, shows each screenshot, and returns a build blueprint with measured type, spacing and layout. Every result names and links the website it came from. It borrows the layout, not the look.
+
+## Tools
+
+- `search_sections`, `get_section`, `get_section_preview`, `get_section_design_md` and
+  `get_section_build_blueprint`: find a section and see how it is built.
+- `list_websites`, `get_website_design` and `list_section_taxonomy`: browse the library.
+- `create_page_recipe`: a plan for a page that has a certain job, such as pricing.
+- `list_boards`, `get_board`, `list_saved` and `save`: the boards and the Saved list of your account.
 
 ## Example
 

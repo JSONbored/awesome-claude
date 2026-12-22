@@ -41,13 +41,13 @@ configSnippet: |-
     }
   }
 prerequisites:
-  - "A traxy account with an authorized workspace."
+  - "A traxy account with an authorized workspace and a paid plan (https://traxy.ai/pricing). Without one, only the setup and connection status tools run."
   - "An MCP client such as Claude Code with OAuth support."
   - "Browser access for OAuth sign-in."
 safetyNotes:
   - "The server is remote and makes network requests to https://api.traxy.ai/api/v1/mcp."
   - "OAuth sign-in through the browser is required."
-  - "Outreach is drafted for review. Nothing is sent without the user's approval."
+  - "The tools can launch a campaign, switch it between approval and automatic sending, delete leads, and change team members and the plan. The docs tell you to look at a preview of a launch, a message, a billing change or a deletion before you confirm it."
 privacyNotes:
   - "The server is accessed at the listed remote endpoint using OAuth."
   - "Tool calls can read and update lead, campaign and workspace data in the authorized traxy workspaces."
@@ -77,7 +77,7 @@ robotsFollow: true
 
 traxy is the AI GTM engine for B2B teams. traxy agents find the buyers already talking about what you sell. Its remote MCP server lets Claude work with an authorized traxy workspace: find qualified leads that match your ideal customer profile (ICP), keep lead lists tidy, research companies, draft LinkedIn and email outreach campaigns and per-lead messages, handle inbox replies, and read results.
 
-Nothing is sent without your approval. You review messages and campaigns before they go out. When a lead replies asking to stop or unsubscribe, traxy removes them from the campaign and cancels every message still queued for them. Every email traxy sends includes an unsubscribe line.
+For each campaign you choose whether you approve every message or the messages go out on their own. The [tool reference](https://docs.traxy.ai/api-reference/mcp/tools) names every tool. A reply, an unsubscribe request or a hard bounce stops the outreach to that lead. To keep someone out of later campaigns, add them under **Settings → Do not contact**. traxy does not add an unsubscribe line to your emails, so write one yourself.
 
 ## Installation
 
