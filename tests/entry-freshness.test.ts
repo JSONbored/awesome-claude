@@ -177,6 +177,32 @@ describe("the repositories in commands", () => {
     expect(repos({ installCommand })).toEqual(["https://github.com/acme/tool"]);
   });
 
+  it.each([
+    ["brew install acme/kit/tool", "acme/homebrew-kit"],
+    ["brew install --cask acme/kit/tool", "acme/homebrew-kit"],
+    ["brew tap acme/kit && brew install tool", "acme/homebrew-kit"],
+    ["brew tap acme/homebrew-kit", "acme/homebrew-kit"],
+    // An address of its own takes the place of the usual name.
+    ["brew tap acme/kit https://github.com/acme/tool.git", "acme/tool"],
+  ])("finds the Homebrew tap in %s", (installCommand, repo) => {
+    expect(repos({ installCommand })).toEqual([`https://github.com/${repo}`]);
+  });
+
+  it("leaves a formula of Homebrew itself alone", () => {
+    expect(repos({ installCommand: "brew install jq" })).toEqual([]);
+  });
+
+  it("reads what a reader has to install first", () => {
+    const prerequisites = [
+      "The tool, from `brew install acme/kit/tool`.",
+      "A clone of https://github.com/acme/data.",
+    ];
+    expect(repos({ prerequisites })).toEqual([
+      "https://github.com/acme/data",
+      "https://github.com/acme/homebrew-kit",
+    ]);
+  });
+
   it("looks into configs too, and leaves other addresses alone", () => {
     const configSnippet =
       '{ "command": "uvx", "args": ["--from", "git+https://github.com/acme/tool", "tool"] }';
@@ -311,6 +337,35 @@ describe("classifyResponse", () => {
     for (const status of [400, 401, 403, 405, 406, 415, 422])
       expect(classifyResponse(endpoint, { status }).state).toBe("ok");
     expect(classifyResponse(endpoint, { status: 429 }).state).toBe("unknown");
+  });
+});
+
+describe("the page of an npm package", () => {
+  const targets = (packageUrl: string, more = {}) =>
+    entryTargets({ category: "mcp", slug: "demo", packageUrl, ...more });
+
+  it("is asked at the registry, because the site refuses programs", () => {
+    for (const [page, name] of [
+      ["https://www.npmjs.com/package/acme", "acme"],
+      ["https://npmjs.com/package/@acme/server/", "@acme/server"],
+    ])
+      expect(targets(page)).toEqual([
+        { kind: "npm", field: "packageUrl", name, version: "" },
+      ]);
+    expect(targets("https://pypi.org/project/acme/")).toEqual([
+      {
+        kind: "link",
+        field: "packageUrl",
+        url: "https://pypi.org/project/acme/",
+      },
+    ]);
+  });
+
+  it("is asked once if the setup runs the same package", () => {
+    const installCommand = "npx -y acme";
+    expect(
+      targets("https://www.npmjs.com/package/acme", { installCommand }),
+    ).toHaveLength(1);
   });
 });
 
@@ -451,6 +506,26 @@ describe("summarizeFreshness and renderFreshnessReport", () => {
     expect(summary.broken[0].what).toBe("npm a|pkg@1.0.0");
     expect(summary.outdated[0].what).toBe("pypi a");
     expect(summary.unknown[0].what).toBe("https://a.dev/mcp");
+  });
+
+  it("names the people last, because one of them can be behind many entries", () => {
+    const profile = (slug: string) =>
+      result(
+        slug,
+        "broken",
+        {
+          kind: "link",
+          field: "submittedByUrl",
+          url: "https://github.com/gone",
+        },
+        "HTTP 404",
+      );
+    const summary = summarizeFreshness([profile("a"), ...results]);
+    expect(summary.broken.map((row) => row.field)).toEqual([
+      "installCommand",
+      "repoUrl",
+      "submittedByUrl",
+    ]);
   });
 
   it("renders both sections, escapes pipes and truncates long tables", () => {

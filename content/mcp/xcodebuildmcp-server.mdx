@@ -61,8 +61,7 @@ safetyNotes:
   - Require human review before allowing an agent to change signing settings, delete derived data, run device workflows, or modify project configuration.
 privacyNotes:
   - Project paths, scheme names, bundle identifiers, build logs, simulator logs, test output, screenshots, crash data, and device details may be sent to the MCP client and model.
-  - The README says MobileBuildMCP uses Sentry for internal runtime error telemetry and links to opt-out instructions.
-  - Review telemetry settings and model-provider retention before using the tool on proprietary or regulated apps.
+  - "The server reports its own crashes to Sentry by default, without tool inputs, tool results, source code or errors of your project. MOBILEBUILDMCP_SENTRY_DISABLED=true switches this off."
 sourceUrls:
   - "https://github.com/getsentry/MobileBuildMCP"
   - "https://xcodebuildmcp.com/docs"
@@ -90,9 +89,9 @@ robotsFollow: true
 
 MobileBuildMCP is a Model Context Protocol server and CLI for iOS and macOS
 projects. Until September 2026 it was called XcodeBuildMCP. The old npm package
-has had no update since July 2026. It gives AI coding agents a structured way to discover Xcode projects,
-build and test schemes, manage simulators, launch apps, inspect logs, and work
-with device-oriented app utilities.
+has had no update since July 2026. It gives AI coding agents a structured way to
+discover Xcode projects, build and test schemes, manage simulators, launch apps,
+inspect logs, and work with device-oriented app utilities.
 
 The package ships as one tool with two modes: an MCP server for AI agents and a
 CLI for direct terminal use. The docs include drop-in configs for Claude Code,
@@ -108,7 +107,7 @@ other clients.
 - https://xcodebuildmcp.com/docs/privacy
 - https://www.npmjs.com/package/mobilebuildmcp
 
-These sources were reviewed on **2026-06-05**. Prefer the live documentation for
+These sources were reviewed on **2026-12-22**. Prefer the live documentation for
 current client snippets, tool names, Xcode requirements, telemetry settings,
 device signing guidance, and CLI behavior.
 
@@ -144,8 +143,16 @@ Or configure an MCP client to launch the server on demand:
 }
 ```
 
-Homebrew users can install from the documented tap and run `mobilebuildmcp mcp`
-directly. Follow the client docs for Claude Code, Codex, Cursor, Claude Desktop,
+With Homebrew, no Node.js is needed:
+
+```sh
+brew tap getsentry/xcodebuildmcp
+brew install mobilebuildmcp
+```
+
+By default, an agent sees the tools for simulators. `mobilebuildmcp setup` asks
+which platforms you build for and switches on others, such as devices and macOS.
+Follow the client docs for Claude Code, Codex, Cursor, Claude Desktop,
 VS Code, Windsurf, Kiro, Trae, and Xcode agent setup.
 
 ## Use Cases
@@ -163,9 +170,10 @@ Review build logs, test logs, screenshots, crash output, and device metadata
 before sharing them outside approved systems. Keep signing and provisioning
 changes under human control.
 
-The project documents Sentry runtime error telemetry. Review the privacy docs
-and opt-out settings before using MobileBuildMCP on confidential applications or
-regulated projects.
+The server reports its own crashes to Sentry. According to the privacy page, tool
+inputs and results, build errors, source code and certificates are never sent.
+Set `MOBILEBUILDMCP_SENTRY_DISABLED` to `true` in the server's environment to
+switch it off.
 
 ## Duplicate Check
 

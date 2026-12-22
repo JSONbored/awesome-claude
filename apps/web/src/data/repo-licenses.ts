@@ -21,6 +21,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "charmbracelet/crush": "FSL-1.1-MIT",
   "circleci-public/mcp-server-circleci": "Apache-2.0",
   "codacy/codacy-mcp-server": "Apache-2.0",
+  "convex/convex-backend": "FSL-1.1-ALv2, with the convex npm package under Apache-2.0",
   "daytonaio/daytona": "AGPL-3.0 for its last public version, v0.190.0",
   "demand-discovery-ai/mcp": "proprietary, no license granted",
   "elastic/kibana":

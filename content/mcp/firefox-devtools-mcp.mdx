@@ -1,33 +1,35 @@
 ---
-title: Firefox DevTools MCP
+title: Firefox MCP
 slug: firefox-devtools-mcp
 category: mcp
-description: "Mozilla-maintained MCP server for automating Firefox through WebDriver BiDi, with tools for page navigation, snapshots, UID-based input, screenshots, network requests, console messages, dialogs, history, viewport changes, optional JavaScript evaluation, privileged Firefox contexts, preferences, and WebExtension."
-cardDescription: Connect Claude to local Firefox DevTools automation through WebDriver BiDi.
-seoTitle: Firefox DevTools MCP for Claude
+description: >-
+  Mozilla's own MCP server for Firefox, formerly called Firefox DevTools MCP.
+  Claude can read and use pages, take screenshots and run JavaScript in them.
+  With the developer preset it also reads network requests and console messages.
+cardDescription: Let Claude use and inspect pages in your local Firefox, with Mozilla's own server.
+seoTitle: Firefox MCP (formerly Firefox DevTools MCP) for Claude
 seoDescription: >-
-  Configure Firefox DevTools MCP with Claude to inspect and control local Firefox
-  pages using snapshots, screenshots, network and console inspection, UID-based
-  interactions, dialogs, viewport controls, optional scripts, privileged
-  contexts, Firefox prefs, and extensions.
+  Set up Mozilla's Firefox MCP server, formerly Firefox DevTools MCP, with
+  Claude. What each preset allows, what is on by default, and which limits to
+  set first.
 author: Mozilla
 authorProfileUrl: "https://github.com/mozilla"
 submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
-brandName: Firefox DevTools MCP
+brandName: Firefox MCP
 brandDomain: github.com/mozilla/firefox-mcp
 websiteUrl: "https://github.com/mozilla/firefox-mcp"
 repoUrl: "https://github.com/mozilla/firefox-mcp"
 documentationUrl: "https://github.com/mozilla/firefox-mcp/blob/main/README.md"
-packageUrl: "https://registry.npmjs.org/@mozilla%2ffirefox-devtools-mcp"
+packageUrl: "https://www.npmjs.com/package/@mozilla/firefox-mcp"
 installable: true
-installCommand: "npx -y @mozilla/firefox-mcp@latest"
-usageSnippet: "Run Firefox DevTools MCP against a dedicated Firefox profile, start with snapshots and screenshots, and enable script or privileged-context tools only for isolated trusted work."
+installCommand: "claude mcp add firefox -- npx -y @mozilla/firefox-mcp@latest"
+usageSnippet: "Open http://localhost:3000 in Firefox, take a snapshot, and tell me which buttons have no name that a screen reader can say."
 copySnippet: |-
   {
     "mcpServers": {
-      "firefox-devtools": {
+      "firefox": {
         "command": "npx",
         "args": ["-y", "@mozilla/firefox-mcp@latest"]
       }
@@ -36,49 +38,35 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "firefox-devtools": {
+      "firefox": {
         "command": "npx",
-        "args": [
-          "-y",
-          "@mozilla/firefox-mcp@latest",
-          "--headless",
-          "--viewport",
-          "1280x720"
-        ],
-        "env": {
-          "START_URL": "about:home",
-          "FIREFOX_HEADLESS": "true"
-        }
+        "args": ["-y", "@mozilla/firefox-mcp@latest"]
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - Node.js 20.19.0 or newer.
-  - Local Firefox 100 or newer, or an explicit Firefox binary path passed through the documented CLI option.
-  - A dedicated Firefox automation profile with no personal cookies, saved passwords, or regular browsing sessions.
-  - Optional adb and Firefox for Android setup when using Android automation mode.
-  - Explicit approval before enabling JavaScript evaluation, privileged Firefox contexts, insecure certificates, extension management, or connect-existing mode.
+  - "Node.js 20.19 or newer."
+  - "Firefox 153 or newer on the same computer. The server finds it, or takes its path from `--firefox-path`."
+  - "A Firefox profile of its own, without your cookies, passwords and sessions."
 safetyNotes:
-  - Browser pages can contain prompt-injection text in visible content, hidden HTML, ARIA labels, console output, network responses, or page metadata.
-  - The server can navigate pages, click, hover, fill forms, drag, upload files, accept dialogs, dismiss dialogs, go through history, change viewport size, close tabs, and restart Firefox.
-  - Enabling evaluate_script allows arbitrary JavaScript in page context; compromised instructions could read page data, modify the DOM, or interact with accessible browser APIs.
-  - Enabling privileged context tools with the required Firefox system-access environment variable can expose privileged Firefox APIs and may extend beyond web-content sandbox boundaries.
-  - Connect-existing mode can attach to a real browsing session with cookies, logins, active tabs, history, and saved state, so avoid it unless the profile is dedicated to automation.
-  - Accepting insecure certificates weakens TLS validation and can hide man-in-the-middle or misconfiguration signals.
+  - "By default, Claude can run any JavaScript in a page and install Firefox extensions. `--tool-preset slim` leaves only the tools that open, read, use and capture pages."
+  - "A page can contain text that tries to steer Claude, also in hidden HTML, labels and console messages. Stay with sites that you control or trust."
+  - "The server runs with all rights of your user. Claude's sandbox does not cover MCP servers."
+  - "`--connect-existing` attaches to a Firefox that is already running. If that is your everyday profile, Claude gets your cookies, sessions and history."
+  - "`--accept-insecure-certs` switches off the check of certificates. `--unrestricted-save-paths` lets the tools write to every file that you can write."
+  - "On Android, every session deletes all data of the Firefox app on the device, such as tabs, passwords and history. The server therefore asks for `--android-wipe-app-data`."
 privacyNotes:
-  - Page content, DOM snapshots, accessibility labels, console messages, network requests, headers, screenshots, uploaded file paths, extension names, Firefox prefs, and browser logs can be sent to the MCP client and model.
-  - A regular Firefox profile can expose cookies, saved sessions, browsing history, account data, extensions, and private tabs to browser automation.
-  - Screenshot save paths, uploaded files, downloaded artifacts, and model transcripts can reveal local project names, test data, credentials shown on pages, or customer information.
-  - Use a separate profile, minimize enabled capabilities, avoid sensitive sites, and review provider/browser data handling before automating logged-in sessions.
+  - "Your AI model gets what the tools return: page text, snapshots, screenshots and script results, and with the developer preset also request headers, bodies and console messages."
+  - "Saved screenshots, PDFs and logs stay in the working folder or in ~/.firefox-mcp/output. They can contain whatever the page showed."
 sourceUrls:
-  - "https://github.com/mozilla/firefox-mcp/blob/main/package.json"
-  - "https://github.com/mozilla/firefox-mcp/blob/main/src/index.ts"
-  - "https://github.com/mozilla/firefox-mcp/blob/main/src/tools/index.ts"
+  - "https://github.com/mozilla/firefox-mcp"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/README.md"
   - "https://github.com/mozilla/firefox-mcp/blob/main/SECURITY.md"
-  - "https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-MIT"
-  - "https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-APACHE"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/docs/tools.md"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/package.json"
+  - "https://www.npmjs.com/package/@mozilla/firefox-mcp"
 tags:
   - firefox
   - browser-automation
@@ -86,8 +74,8 @@ tags:
   - testing
   - web
 keywords:
-  - Firefox DevTools MCP
   - Firefox MCP
+  - Firefox DevTools MCP
   - Firefox browser automation MCP
   - WebDriver BiDi MCP
   - browser DevTools MCP
@@ -96,64 +84,28 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+Firefox MCP lets Claude work in a Firefox on your computer. It serves two jobs:
+using websites, such as reading a page or filling in a form, and looking into the
+page that you are building.
 
-Firefox DevTools MCP is a Mozilla-maintained Model Context Protocol server for
-automating local Firefox through WebDriver BiDi and Selenium WebDriver. It lets
-Claude and other MCP clients inspect pages, navigate tabs, capture snapshots,
-interact with page elements by UID, collect network and console information,
-take screenshots, handle dialogs, adjust viewport size, restart Firefox, and
-optionally use script, privileged-context, preference, and WebExtension tools.
+Mozilla maintains it. Until November 2026 it was called Firefox DevTools MCP. The
+old package, `@mozilla/firefox-devtools-mcp`, still gets the same versions, so an
+existing setup keeps working.
 
-The project runs locally through npm and requires a local Firefox installation.
-It is intended for development, debugging, testing, and controlled browser
-automation rather than cloud-hosted MCP execution.
+## Set it up
 
-## Source Review
-
-- https://github.com/mozilla/firefox-mcp
-- https://github.com/mozilla/firefox-mcp/blob/main/README.md
-- https://registry.npmjs.org/%40mozilla%2Ffirefox-devtools-mcp
-- https://github.com/mozilla/firefox-mcp/blob/main/package.json
-- https://github.com/mozilla/firefox-mcp/blob/main/src/index.ts
-- https://github.com/mozilla/firefox-mcp/blob/main/src/tools/index.ts
-- https://github.com/mozilla/firefox-mcp/blob/main/SECURITY.md
-- https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-MIT
-- https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-APACHE
-
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, npm metadata, package metadata, server entrypoint, tool exports, security
-policy, and license files for current install commands, Firefox requirements,
-tool behavior, risky flags, package naming, and licensing.
-
-## Features
-
-- Local stdio MCP server launched with `npx -y @mozilla/firefox-mcp@latest`.
-- Firefox automation through WebDriver BiDi and Selenium WebDriver.
-- Page tools for listing, creating, navigating, selecting, and closing pages.
-- Snapshot and UID workflows for element discovery and stable element actions.
-- Input tools for click, hover, fill, drag, form fill, and file upload.
-- Network request and console message inspection.
-- Screenshot tools for full-page or element-level captures.
-- Dialog, history, viewport, Firefox info, Firefox output, and restart tools.
-- Optional tools for JavaScript evaluation, privileged Firefox contexts, Firefox
-  preferences, and WebExtension management.
-- Dual MIT or Apache-2.0 license, at the user's option.
-
-## Installation
-
-Install and launch through npx:
+For Claude Code:
 
 ```sh
-npx -y @mozilla/firefox-mcp@latest
+claude mcp add firefox -- npx -y @mozilla/firefox-mcp@latest
 ```
 
-Configure your MCP client:
+For another app, add this to its MCP settings:
 
 ```json
 {
   "mcpServers": {
-    "firefox-devtools": {
+    "firefox": {
       "command": "npx",
       "args": ["-y", "@mozilla/firefox-mcp@latest"]
     }
@@ -161,52 +113,34 @@ Configure your MCP client:
 }
 ```
 
-Use a clean Firefox profile for automation. Add documented flags such as
-`--headless`, `--viewport`, `--profile-path`, or `--start-url` only when needed,
-and avoid risky flags unless the environment is isolated.
+The options go at the end of the command, or into `args`. Often useful are
+`--headless`, `--viewport 1280x720`, `--start-url` and `--profile-path`.
 
-## Use Cases
+## Choose what Claude may do
 
-- Inspect a local web app with snapshots, screenshots, console messages, and
-  network request details.
-- Navigate test pages and interact with elements through UID-based click, fill,
-  drag, form-fill, and upload tools.
-- Debug Firefox-specific behavior without switching to another browser MCP
-  server.
-- Capture browser logs, page screenshots, and network request evidence for a
-  development note or issue.
-- Automate Firefox for Android workflows when adb and the target package are
-  configured.
-- Use privileged context and preference tools only for browser-development or
-  isolated Firefox debugging tasks.
+A preset decides which tools Claude gets. Each one contains the one before it.
 
-## Safety and Privacy
+| Option                             | What Claude can do                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--tool-preset slim`               | Open, read and use pages, and take screenshots                                                          |
+| `--tool-preset basic`, the default | Also run JavaScript in a page, install extensions, download files, save PDFs and record a page as video |
+| `--tool-preset developer`          | Also read network requests and console messages, set log points and record a performance profile        |
 
-Browser automation gives an AI assistant access to whatever the controlled
-browser can reach. Use a dedicated Firefox profile, avoid sensitive sites, and
-assume web content can try to manipulate the agent through prompt injection in
-visible text, hidden markup, accessibility labels, console output, or network
-responses.
+To choose the parts yourself, name them: `--tools pages network console`.
 
-Keep optional capabilities narrow. JavaScript evaluation, privileged context
-access, Firefox preference changes, extension installation, insecure-certificate
-acceptance, and connect-existing mode all expand the risk surface. The upstream
-security guidance warns that privileged context with system access can cross
-normal web-content boundaries and should be used only in fully isolated
-environments.
+Two more presets, `mozilla` and `all`, contain tools for people who develop
+Firefox itself. The public package leaves these tools out.
 
-Snapshots, screenshots, logs, headers, request URLs, file upload paths, extension
-lists, Firefox prefs, and browser state can expose credentials, customer data,
-private browsing context, local file names, or active sessions. Save screenshots
-and logs only to approved locations, and clear or discard dedicated profiles
-after sensitive test runs.
+## Good to know
 
-## Duplicate Check
+- For work on a website, add `--tool-preset developer`. Without it, Claude cannot
+  see requests or the console.
+- Large results can go to a file: ask Claude to use `saveTo`. The file has the
+  full result, and the conversation stays short.
+- `--connect-existing` needs a Firefox that was started with `--marionette` and
+  `--remote-debugging-port`. Use a profile that you made for this.
+- On Windows 10, the server may close at once. Then use `cmd` as the command and
+  `/c`, `npx`, `-y`, `@mozilla/firefox-mcp@latest` as its arguments.
 
-Existing content includes browser automation entries such as Playwright, Chrome
-DevTools, Browser MCP, and Browserbase. Firefox DevTools MCP is distinct because
-it covers `mozilla/firefox-mcp`, a Mozilla-maintained server for local
-Firefox automation through WebDriver BiDi with Firefox-specific profile,
-preference, privileged-context, extension, Android, and browser-management
-workflows. No dedicated Firefox DevTools MCP or Mozilla Firefox MCP entry was
-found in `content/mcp`.
+It has the MIT license or Apache 2.0, as you choose. The README, the security
+page and the list of tools were read on **2026-12-22**, for version 0.11.2.

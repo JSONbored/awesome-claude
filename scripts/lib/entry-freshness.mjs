@@ -17,6 +17,14 @@ const GITHUB_REPO =
 // A repository in a command: a clone, a script, a plugin marketplace or a skill.
 const REPO_IN_COMMAND =
   /(?:github\.com[/:]|raw\.githubusercontent\.com\/|(?:\b(?:skills|marketplace) add|--marketplace)\s+|\bgithub:)([\w-]+\/[\w.-]+?)(?=\.git\b|[\s"'/@#]|$)/g;
+// A Homebrew tap, which is the repository `homebrew-<name>` of its owner, unless
+// the command gives an address for it.
+const TAP_IN_COMMAND =
+  /\bbrew (?:install|tap)\s+(?:--cask\s+)?([\w-]+)\/(?:homebrew-)?([\w.-]+)(?=[/\s]|$)(?!\s+https:)/g;
+
+// npmjs.com refuses programs. Its registry answers them.
+const NPM_PAGE =
+  /^https:\/\/(?:www\.)?npmjs\.com\/package\/((?:@[\w.-]+\/)?[\w.-]+)\/?$/i;
 
 const NPM_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
@@ -78,12 +86,38 @@ export function isCheckableUrl(value) {
   );
 }
 
+const COMMAND_FIELDS = [
+  "installCommand",
+  "copySnippet",
+  "configSnippet",
+  "prerequisites",
+];
+
+function reposIn(text) {
+  return [
+    // A dot at the end belongs to the sentence.
+    ...Array.from(text.matchAll(REPO_IN_COMMAND), ([, repo]) =>
+      repo.replace(/\.$/, ""),
+    ),
+    ...Array.from(
+      text.matchAll(TAP_IN_COMMAND),
+      ([, owner, name]) => `${owner}/homebrew-${name}`,
+    ),
+  ];
+}
+
 function linkTargets(entry) {
   const targets = LINK_FIELDS.filter((field) =>
     isCheckableUrl(entry[field]),
-  ).map((field) => ({ kind: "link", field, url: String(entry[field]).trim() }));
-  for (const field of ["installCommand", "copySnippet", "configSnippet"])
-    for (const [, repo] of String(entry[field] ?? "").matchAll(REPO_IN_COMMAND))
+  ).map((field) => {
+    const url = String(entry[field]).trim();
+    const name = NPM_PAGE.exec(url)?.[1];
+    return name
+      ? { kind: "npm", field, name, version: "" }
+      : { kind: "link", field, url };
+  });
+  for (const field of COMMAND_FIELDS)
+    for (const repo of reposIn([entry[field] ?? ""].flat().join("\n")))
       if (isCheckableUrl(`https://github.com/${repo}`))
         targets.push({
           kind: "link",
@@ -369,9 +403,16 @@ export function summarizeFreshness(results) {
       detail: result.detail,
     });
   }
+  // One account that is gone can stand behind hundreds of entries, so it must
+  // not push the others out of a report that shows a limited number of rows.
+  const isProfile = ({ field }) =>
+    Number(field === "authorProfileUrl" || field === "submittedByUrl");
   for (const list of Object.values(rows))
     list.sort(
-      (a, b) => a.entry.localeCompare(b.entry) || a.what.localeCompare(b.what),
+      (a, b) =>
+        isProfile(a) - isProfile(b) ||
+        a.entry.localeCompare(b.entry) ||
+        a.what.localeCompare(b.what),
     );
   return { entries: entries.size, checked: results.length, counts, ...rows };
 }
