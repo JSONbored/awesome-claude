@@ -256,11 +256,15 @@ function sortKeys(value) {
 /**
  * What a step does to a file. `existing` is the file's current text, or null
  * when it does not exist. Returns `{ status, content?, message? }` where
- * status is `create`, `update`, `unchanged` or `conflict`. A conflict leaves
- * the file alone; `force` turns it into an update. `installed` is what an
- * earlier install appended, as `appendBlock` takes it.
+ * status is `create`, `update`, `unchanged`, `removed` or `conflict`. A
+ * conflict leaves the file alone; `force` turns it into an update. `installed`
+ * and `update` are for a text that is appended, see `appendBlock`.
  */
-export function applyStep(step, existing, { force = false, installed } = {}) {
+export function applyStep(
+  step,
+  existing,
+  { force = false, installed, update } = {},
+) {
   const content = typeof step?.content === "string" ? step.content : "";
   if (step?.action === "write") {
     if (!content) return { status: "conflict", message: "The step is empty." };
@@ -280,6 +284,7 @@ export function applyStep(step, existing, { force = false, installed } = {}) {
     return appendBlock(existing, content, {
       toml: String(step.path).endsWith(".toml"),
       installed,
+      update,
       force,
     });
   }
@@ -413,6 +418,7 @@ const VERBS = {
   create: { plan: "would create", done: "created" },
   update: { plan: "would update", done: "updated" },
   unchanged: { plan: "already up to date", done: "already up to date" },
+  removed: { plan: "removed by hand", done: "removed by hand" },
   conflict: { plan: "cannot write", done: "skipped" },
 };
 

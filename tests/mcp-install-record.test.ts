@@ -203,7 +203,7 @@ describe("parseInstallRecord and serializeInstallRecord", () => {
             key: "mcpServers",
             values: { ok: hash },
           },
-          { path: "AGENTS.md", action: "append" },
+          { path: "AGENTS.md", action: "append", sha256: hash },
           { path: "x", action: "append", sha256: hash, length: 5 },
         ],
       },
@@ -688,6 +688,43 @@ describe("runInstall, runList and runUpdate", () => {
       expect(read(CONFIG)).toBe(config);
     });
 
+    it("replaces its own text, not the same words above it", async () => {
+      await installBoth();
+      const above = read("AGENTS.md").replace("# Mine", "# Mine\nSee: Rule 1.");
+      fs.writeFileSync(file("AGENTS.md"), above);
+      publish("Rule 2.", server("2"));
+      expect(await update(["--write"])).toBe(0);
+      expect(read("AGENTS.md")).toBe("# Mine\nSee: Rule 1.\n\nRule 2.\n");
+    });
+
+    it("does not bring back a server that somebody took out", async () => {
+      await installBoth();
+      fs.writeFileSync(file(CONFIG), 'model = "a"\n');
+      expect(await update(["--write"])).toBe(0);
+      expect(output()).toContain(`already up to date: ${CONFIG}`);
+      publish("Rule 1.", server("2"));
+      expect(await update(["--write"])).toBe(0);
+      expect(output()).toContain(`removed by hand: ${CONFIG}`);
+      expect(read(CONFIG)).toBe('model = "a"\n');
+      expect(await install(["mcp/docs", "--client", "codex", "--write"])).toBe(
+        0,
+      );
+      expect(read(CONFIG)).toBe(`model = "a"\n\n${server("2")}`);
+    });
+
+    it("gives up on a record that would take too long to follow", () => {
+      const step = { action: "append", path: "AGENTS.md", content: "x" };
+      const recorded = (length: number) =>
+        ({
+          files: [{ path: "AGENTS.md", action: "append", sha256: "0", length }],
+        }) as unknown as Parameters<typeof installedBlock>[0];
+      const text = "a\n".repeat(500_000);
+      for (const length of [100_001, 500_001])
+        expect(
+          installedBlock(recorded(length), step, "AGENTS.md", text),
+        ).toBeNull();
+    });
+
     it("replaces only servers in the config, whatever a record says", () => {
       const text = 'sandbox_mode = "read-only"';
       const step = { action: "append", path: CONFIG, content: server("1") };
@@ -701,13 +738,38 @@ describe("runInstall, runList and runUpdate", () => {
           },
         ],
       } as unknown as Parameters<typeof installedBlock>[0];
-      expect(installedBlock(install, step, CONFIG, `${text}\n`)).toBe("");
+      expect(installedBlock(install, step, CONFIG, `${text}\n`)).toBeNull();
       const older = {
         files: [{ path: CONFIG, action: "append" }],
       } as unknown as Parameters<typeof installedBlock>[0];
-      expect(installedBlock(older, step, CONFIG, server("1"))).toBe("");
+      expect(installedBlock(older, step, CONFIG, server("1"))).toBeNull();
       expect(installedBlock(undefined, step, CONFIG, "")).toBeUndefined();
     });
+  });
+
+  it("keeps what somebody filled in while there is nothing new", async () => {
+    plans["mcp/docs"] = mcpPlan("https://example.com/YOUR_KEY");
+    expect(
+      await install(["mcp/docs", "hooks/fmt", "--write", "--allow-scripts"]),
+    ).toBe(0);
+    const filled = read(".mcp.json").replace("YOUR_KEY", "abc");
+    fs.writeFileSync(file(".mcp.json"), filled);
+    fs.writeFileSync(file(".claude/settings.json"), "{}");
+    fs.writeFileSync(file(".claude/hooks/fmt.sh"), "mine\n");
+    lines = [];
+    expect(await update(["--write"])).toBe(0);
+    expect(output()).toContain("Everything is up to date.");
+    expect(read(".mcp.json")).toBe(filled);
+    expect(read(".claude/settings.json")).toBe("{}");
+    // Something new does not overwrite it either.
+    plans["mcp/docs"] = mcpPlan("https://example.com/v2/YOUR_KEY");
+    expect(await update(["mcp/docs", "--write"])).toBe(1);
+    expect(read(".mcp.json")).toBe(filled);
+    // A server that somebody took out stays out.
+    fs.writeFileSync(file(".mcp.json"), '{ "mcpServers": {} }');
+    expect(await update(["mcp/docs", "--write"])).toBe(0);
+    expect(output()).toContain("removed by hand: .mcp.json");
+    expect(read(".mcp.json")).toBe('{ "mcpServers": {} }');
   });
 
   it("refuses the plan of another entry", async () => {

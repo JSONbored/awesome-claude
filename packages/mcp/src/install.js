@@ -24,9 +24,11 @@ import {
 import {
   INSTALL_RECORD_PATH,
   installedBlock,
+  nothingNew,
   parseInstallRecord,
   recordInstall,
   recordedFileState,
+  removedSince,
   renderInstallList,
   resolveRecordedFile,
   selectInstalls,
@@ -129,9 +131,13 @@ async function planOrError(options, entryKey, client, fetchImpl) {
  * Carries out one plan: decides every step, asks before a script is written,
  * writes when asked to, and prints what happened. `install` is the entry's
  * record from an earlier install, if any: a file nobody changed since may be
- * replaced by a newer version without --force.
+ * replaced by a newer version without --force. An `update` changes only what
+ * is new on the site.
  */
-async function carryOut(plan, { options, scope, print, confirm, install }) {
+async function carryOut(
+  plan,
+  { options, scope, print, confirm, install, update = false },
+) {
   const results = [];
   for (const step of plan.supported ? plan.steps : []) {
     const resolved = resolveStepTarget(step, scope);
@@ -140,11 +146,22 @@ async function carryOut(plan, { options, scope, print, confirm, install }) {
       continue;
     }
     const existing = await readIfPresent(resolved.target);
+    const { relative } = resolved;
+    if (update && existing !== null && !options.force) {
+      const status = nothingNew(install, step, relative)
+        ? "unchanged"
+        : removedSince(install, step, relative, existing) && "removed";
+      if (status) {
+        results.push({ status, ...resolved });
+        continue;
+      }
+    }
     const outcome = applyStep(step, existing, {
       force:
         options.force ||
-        unchangedSinceInstall(install, step, resolved.relative, existing),
-      installed: installedBlock(install, step, resolved.relative, existing),
+        unchangedSinceInstall(install, step, relative, existing),
+      installed: installedBlock(install, step, relative, existing),
+      update,
     });
     results.push({ ...outcome, ...resolved });
   }
@@ -403,6 +420,7 @@ export async function runUpdate(argv, context = {}) {
       print,
       confirm,
       install,
+      update: true,
     });
     if (outcome.failed) failed = true;
     if (outcome.pending) pending = true;

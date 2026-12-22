@@ -241,6 +241,9 @@ describe("applyStep", () => {
     expect(applyStep(step, "Mine.\r\n").content).toBe(
       "Mine.\r\n\r\nOne.\r\nTwo.\r\n",
     );
+    expect(applyStep(step, "Mine.\r\nAlso\nmine.\n").content).toBe(
+      "Mine.\r\nAlso\nmine.\n\nOne.\nTwo.\n",
+    );
   });
 
   // Codex does not start with either of these files.
@@ -259,6 +262,7 @@ describe("applyStep", () => {
       ['[mcp_servers]\n"my.docs".command = "npx"\n'],
       ['mcp_servers."my.docs".command = "npx"\n'],
       ["mcp_servers = {}\n", "mcp_servers"],
+      ['a = """\n[Style]\n"""\nmcp_servers."my.docs".command = "npx"\n'],
       // What an earlier version of this command left behind.
       [`[mcp_servers."my.docs"]\nurl = "a"\n\n${step.content}`],
     ])
@@ -272,6 +276,7 @@ describe("applyStep", () => {
       '# [mcp_servers."my.docs"]\n',
       '[mcp_servers."my.docs2"]\n',
       '[features]\n"my.docs" = true\n',
+      'a = """\n[mcp_servers."my.docs"]\n"""\n',
       '[[list]]\n"my.docs" = true\n',
       '[mcp_servers.fetch]\nargs = [\n  "my.docs"\n]\n',
       // Codex writes this when somebody allows a tool for good.

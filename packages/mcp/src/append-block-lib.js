@@ -6,9 +6,15 @@
  * server goes in only when the file does not define any part of it yet.
  */
 
-const QUOTED = String.raw`"(?:\\.|[^"\\])*"|'[^']*'`;
+// A text on one line.
+const QUOTED = String.raw`"(?:\\.|[^"\\\n])*"|'[^'\n]*'`;
 const HEADER = new RegExp(`^\\s*\\[((?:${QUOTED}|[^[\\]"'])+)\\]\\s*(?:#.*)?$`);
 const KEY = new RegExp(`^((?:${QUOTED}|[\\w.\\- \\t])+?)=`);
+// A text of several lines can hold anything, also what looks like a table.
+const LONG_TEXT = new RegExp(
+  `("""[^]*?"""|'''[^]*?''')|${QUOTED}|#[^\\n]*`,
+  "g",
+);
 
 /** The names in a dotted one: `a."b.c"` is a and b.c. */
 function namesIn(dotted) {
@@ -28,7 +34,10 @@ function namesIn(dotted) {
 function definitionsIn(text) {
   const found = [];
   let table = [];
-  for (const line of text.split("\n")) {
+  const lines = text
+    .replace(LONG_TEXT, (all, long) => (long ? '""' : all))
+    .split("\n");
+  for (const line of lines) {
     const header = HEADER.exec(line)?.[1];
     const key = KEY.exec(line)?.[1];
     if (header || /^\s*\[\[/.test(line)) {
@@ -88,38 +97,58 @@ export function tableEnds(after) {
   return next === undefined || /^\s*\[/.test(next);
 }
 
+/** The text with the line ends that most lines of `example` have. */
+function withLineEnds(text, example) {
+  const windows = example.split("\r\n").length - 1;
+  const all = example.split("\n").length - 1;
+  return windows > all / 2 ? text.replaceAll("\n", "\r\n") : text;
+}
+
 /**
  * The outcome of adding `content` to a file, as `applyStep` returns it.
  *
- * `installed` is the text that an earlier install added: the text itself while
- * the file still has it as it was, "" when it does not, and undefined when
- * there was no earlier install.
+ * `installed` is where the text of an earlier install is, `{ start, end }` in
+ * the file with plain line ends. It is null when the file does not have that
+ * text as it was, and undefined when there was no earlier install. An `update`
+ * does not bring back what somebody took out.
  */
-export function appendBlock(existing, content, { toml, installed, force }) {
+export function appendBlock(existing, content, options) {
+  const { toml, installed, update, force } = options;
   const text = existing.replaceAll("\r\n", "\n");
   const block = content.trim();
-  const old = installed || (text.includes(block) ? block : "");
-  const twice = toml && definedTwice(old ? text.replace(old, "") : text, block);
+  const same = text.indexOf(block);
+  const old =
+    installed ??
+    (same < 0 ? undefined : { start: same, end: same + block.length });
+  const [before, after] = old
+    ? [text.slice(0, old.start), text.slice(old.end)]
+    : [text, ""];
+
+  const twice = toml && definedTwice(before + after, block);
   if (twice)
     return {
       status: "conflict",
       message: `The file already defines ${twice}. Codex does not start when something is defined twice, so change it by hand.`,
     };
-  if (old === block) return { status: "unchanged" };
-  if (installed === "" && !toml && !force)
+  if (old && text.slice(old.start, old.end) === block)
+    return { status: "unchanged" };
+  if (!old && installed === null && !force) {
+    if (toml && update) return { status: "removed" };
+    if (!toml)
+      return {
+        status: "conflict",
+        message:
+          "The text of the earlier install has changed since. Edit it by hand, or use --force to add the new text at the end.",
+      };
+  }
+  if (old)
     return {
-      status: "conflict",
-      message:
-        "The text of the earlier install has changed since. Edit it by hand, or use --force to add the new text at the end.",
+      status: "update",
+      content: withLineEnds(before + block + after, existing),
     };
   const gap = /^$|\n\n$/.test(text) ? "" : text.endsWith("\n") ? "\n" : "\n\n";
-  const result = old
-    ? text.replace(old, () => block)
-    : `${text}${gap}${content}`;
   return {
     status: "update",
-    content: existing.includes("\r\n")
-      ? result.replaceAll("\n", "\r\n")
-      : result,
+    content: existing + withLineEnds(gap + content, existing),
   };
 }
