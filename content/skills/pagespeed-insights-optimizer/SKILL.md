@@ -129,7 +129,7 @@ For each cause, largest saving first:
 
 1. Make the smallest change that removes it.
 2. Run the project's own checks and look at the page on a phone-sized and a desktop screen.
-3. Build, then repeat the five runs into `after-*.json` in the same way: same machine, same kind of build, nothing else running.
+3. Build, then repeat the five runs in the same way: same machine, same kind of build, nothing else running. Give each change its own files, such as `change-1-*.json`.
 4. Keep the change if the median moved by more than the runs differ among themselves, and nothing else got worse. Otherwise revert it.
 5. The runs of a change that you keep are the baseline for the next one.
 
