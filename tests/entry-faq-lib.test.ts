@@ -412,32 +412,6 @@ describe("buildEntryFaq", () => {
     expect(toolsAnswer(2, { category: "skills" })).toBeUndefined();
   });
 
-  it("states a license only for a server that runs locally", () => {
-    const licenseAnswer = (over: Partial<EntryFaqSource>) =>
-      buildEntryFaq({
-        ...mcp,
-        configSnippet: '{ "command": "npx", "args": ["-y", "server"] }',
-        repoStats: { license: "MIT" },
-        ...over,
-      }).find((pair) => pair.q.startsWith("What license"));
-    expect(licenseAnswer({})).toEqual({
-      q: "What license does Filesystem MCP Server use?",
-      a: "The source repository listed for Filesystem MCP Server uses the MIT license, according to GitHub.",
-    });
-    expect(licenseAnswer({ repoStats: {} })).toBeUndefined();
-    // A hosted server's repository can hold only its clients or docs.
-    for (const configSnippet of [
-      '{ "type": "http", "url": "https://example.com/mcp" }',
-      '{ "command": "npx", "args": ["mcp-remote", "https://example.com/mcp"] }',
-      "Ask the vendor for access.",
-      undefined,
-    ]) {
-      expect(licenseAnswer({ configSnippet }), configSnippet).toBeUndefined();
-    }
-    // A hook can link the project it works on instead of its own code.
-    expect(licenseAnswer({ category: "hooks" })).toBeUndefined();
-  });
-
   it("feeds faqPageJsonLd exactly the text the page renders", () => {
     const pairs = buildEntryFaq(mcp);
     const ld = faqPageJsonLd(pairs);
@@ -691,7 +665,7 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     // The share of entries with a section that get its answer, so a parser
     // regression on any common section shape fails here.
     const FIXED =
-      /^(?:What (?:is|does|tools|license|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
+      /^(?:What (?:is|does|tools|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
     const coverage = (heading: string, answers: (q: string) => boolean) => {
       const headed = faqs.filter(({ pageEntry }) =>
         new RegExp(`^##\\s+${heading}\\s*$`, "im").test(pageEntry.body ?? ""),

@@ -1,14 +1,12 @@
 // Pure builder for the "Frequently asked" block on an entry page. Each answer
 // restates something the page already shows: the description, the listed
-// install command or command syntax, the author, the source repository's
-// license, and the Tools, Use Cases, Features and Troubleshooting sections of
-// the rendered body. head() hands the same pairs to faqPageJsonLd, so the
-// FAQPage markup can never claim more than the visible <dl> says (the contract
-// the category hubs follow, #5594).
+// install command or command syntax, the author, and the Tools, Use Cases,
+// Features and Troubleshooting sections of the rendered body. head() hands the same
+// pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
+// visible <dl> says (the contract the category hubs follow, #5594).
 
 import { replaceRawTags } from "@/lib/entry-html-tags-lib";
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
-import { classifyTransport } from "@/lib/mcp-stats-lib";
 import type { Entry } from "@/types/registry";
 
 export type EntryFaqSource = Pick<
@@ -18,12 +16,9 @@ export type EntryFaqSource = Pick<
   | "description"
   | "author"
   | "installCommand"
-  | "configSnippet"
-  | "copySnippet"
   | "commandSyntax"
   | "estimatedSetupTime"
   | "body"
-  | "repoStats"
 >;
 
 /**
@@ -188,8 +183,8 @@ const LEADING_CODE = /^(?:\*\*)?((?:`[^`]+`(?:\s*(?:[,/&]|and)\s*)?)+)/;
 
 /**
  * Tool names an MCP entry lists, in the shapes the content uses: a table column
- * headed "Tool" or "... Tools", a "### `name`" subsection per tool, or a list
- * whose items open with the name. A list under "Tool Scope" can name filter
+ * headed "Tool", "Tools" or "Example Tools", a "### `name`" subsection per
+ * tool, or a list whose items open with the name. A list under "Tool Scope" can name filter
  * tags instead, and one under a tool's own subsection names its parameters, so
  * neither counts.
  */
@@ -360,17 +355,6 @@ function installPair(entry: EntryFaqSource, subject: string): EntryFaqPair | und
 }
 
 /**
- * Whether an MCP server's own code runs on the reader's machine. The repository
- * of a hosted server can hold only its clients or docs, and an entry of another
- * category can link the project it works on, so their licenses say nothing
- * about the listed software. `mcp-remote` is a local proxy to a hosted server.
- */
-const runsLocally = (entry: EntryFaqSource) =>
-  entry.category === "mcp" &&
-  classifyTransport(entry) === "stdio (local)" &&
-  !/\bmcp-remote\b/.test(`${entry.configSnippet} ${entry.installCommand}`);
-
-/**
  * FAQ pairs for one entry, in display order. A question appears only when the
  * page shows its answer, so a thin entry gets a short FAQ and an empty one none.
  */
@@ -426,14 +410,6 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
   const author = entry.author?.trim().replace(/\.+$/, "");
   if (author) {
     add({ q: `Who is the author of ${subject}?`, a: `The author of ${subject} is ${author}.` });
-  }
-
-  const license = runsLocally(entry) ? entry.repoStats?.license : undefined;
-  if (license) {
-    add({
-      q: `What license does ${subject} use?`,
-      a: `The source repository listed for ${subject} uses the ${license} license, according to GitHub.`,
-    });
   }
 
   let troubleshooting = 0;
