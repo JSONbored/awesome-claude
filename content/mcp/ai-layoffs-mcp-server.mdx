@@ -50,7 +50,7 @@ prerequisites:
   - "An MCP client such as Claude Code or Claude Desktop."
   - "No API key is required for the remote MCP server."
 safetyNotes:
-  - "Answers also carry links to the operator's own paid products, such as data passes and a severance check. The tools themselves are free."
+  - "Answers also carry links to the operator's own paid products, such as data passes and a personal audit of a severance offer. The tools themselves are free."
   - "Read-only public labor-market and US WARN Act government filing data; no write or destructive actions are exposed."
   - "All layoff attribution entries cite their primary public source and evidence tier."
 privacyNotes:
@@ -98,8 +98,9 @@ source-cited AI Layoffs Register and live 0-100 AI job-loss index.
   the register of layoffs that are linked to AI.
 - `search_warn_notices`, `get_upcoming_layoffs`, `match_hiring_map` and `check_company_list`: the
   notices under the US WARN Act.
-- `calculate_severance_runway`, `get_layoff_recovery_guide` and `get_2027_workforce_impact`: a
-  calculator and guides for people who were laid off.
+- `calculate_severance_runway` and `get_layoff_recovery_guide`: a calculator and guides for people
+  who were laid off.
+- `get_2027_workforce_impact`: pages on what AI may change in a line of work in 2027.
 
 ## Installation
 
@@ -111,16 +112,7 @@ claude mcp add --transport http ai-layoffs https://ailayoffs.org/mcp
 
 ### Claude Desktop
 
-```json
-{
-  "mcpServers": {
-    "ai-layoffs": {
-      "type": "http",
-      "url": "https://ailayoffs.org/mcp"
-    }
-  }
-}
-```
+Open **Settings → Connectors → Add custom connector** and enter `https://ailayoffs.org/mcp`.
 
 ## Requirements
 

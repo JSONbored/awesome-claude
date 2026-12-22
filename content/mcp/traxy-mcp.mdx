@@ -47,7 +47,7 @@ prerequisites:
 safetyNotes:
   - "The server is remote and makes network requests to https://api.traxy.ai/api/v1/mcp."
   - "OAuth sign-in through the browser is required."
-  - "The tools can launch a campaign, switch it between approval and automatic sending, delete leads, and change team members and the plan. traxy asks for a confirmation of such a change. Keep the approval of your client on too."
+  - "The tools can launch a campaign, switch it between approval and automatic sending, delete leads, and change team members and the plan. The docs name a question to you before the campaign steps, but not before each deletion or change of the plan. Keep the approval of your client on."
 privacyNotes:
   - "The server is accessed at the listed remote endpoint using OAuth."
   - "Tool calls can read and update lead, campaign and workspace data in the authorized traxy workspaces."
@@ -77,8 +77,7 @@ robotsFollow: true
 
 traxy is the AI GTM engine for B2B teams. traxy agents find the buyers already talking about what you sell. Its remote MCP server lets Claude work with an authorized traxy workspace: find qualified leads that match your ideal customer profile (ICP), keep lead lists tidy, research companies, draft LinkedIn and email outreach campaigns and per-lead messages, handle inbox replies, and read results.
 
-By default you review messages and campaigns before they go out. A campaign can also send on its own, if you
-turn that on. The [tool reference](https://docs.traxy.ai/api-reference/mcp/tools) names every tool. When a lead replies asking to stop or unsubscribe, traxy removes them from the campaign and cancels every message still queued for them. Every email traxy sends includes an unsubscribe line.
+For each campaign you choose whether you approve every message or the messages go out on their own. The [tool reference](https://docs.traxy.ai/api-reference/mcp/tools) names every tool. When a lead replies asking to stop or unsubscribe, traxy removes them from the campaign and cancels every message still queued for them. Every email traxy sends includes an unsubscribe line.
 
 ## Installation
 

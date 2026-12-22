@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1560+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1561+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
@@ -34,7 +34,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#rules"><strong>📏 Rules</strong></a><br>
-          <code>90</code><br>
+          <code>91</code><br>
           <sub>Prompt guardrails, project rules, and operating constraints.</sub>
         </td>
 </tr>
@@ -1323,7 +1323,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zod Schema Validation Skill](https://heyclau.de/entry/skills/zod-schema-validator)** - TypeScript-first validation skill using Zod — define schemas once, get runtime checks and inferred types for APIs, forms, and data pipelines.
 - **[AION Forecast Audit](https://heyclau.de/entry/skills/ztxtech-aion-forecast-audit)** - Standalone agent skill that checks whether a forecast comparison scores the same cases: verify forecast availability, pair predictions by series, origin, horizon and target time, exclude off-schedule rows, and recompute paired MAE alongside coverage.
 
-## 📏 Rules (90)
+## 📏 Rules (91)
 
 - **[AI Assistant Secret Handling Rules](https://heyclau.de/entry/rules/ai-assistant-secret-handling-rules)** - Source-backed rules for AI coding assistants that must avoid exposing, copying, logging, committing, or normalizing secrets while editing code, configs, tests, prompts, documentation, and CI workflows.
 - **[AI-Generated OS Command Injection Review Rules](https://heyclau.de/entry/rules/ai-generated-command-injection-review-rules)** - Source-backed review rules for AI-generated code that runs OS commands or subprocesses: prefer libraries to shelling out, use array-form process APIs, allowlist inputs and run with least privilege.
@@ -1346,6 +1346,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Astro Expert - CLAUDE.md Rules for Claude Code](https://heyclau.de/entry/rules/astro-expert)** - Transform Claude into an Astro specialist with deep knowledge of islands architecture, content collections, view transitions, and hybrid static/server rendering.
 - **[AWS Cloud Architect - CLAUDE.md Rules for Claude Code](https://heyclau.de/entry/rules/aws-cloud-architect)** - Expert AWS architect with deep knowledge of cloud services, best practices, and Well-Architected Framework
 - **[Biome Strict Linting Rules - Production Code Quality Config](https://heyclau.de/entry/rules/biome-strict-linting-rules)** - Biome linting rules configuration for code quality validation. Strict enforcement, custom overrides, VCS integration, and automated fixes for TypeScript.
+- **[Claude Code Blueprint](https://heyclau.de/entry/rules/claude-code-blueprint)** - A global CLAUDE.md that makes Claude Code plan before non-trivial changes, verify before saying done, and manage its context window. Copy it into ~/.claude with one curl command, then add the optional hooks, agents, skills and rules from the same repo as a project grows. Free and MIT-licensed; no account or usage costs beyond your existing Claude plan.
 - **[Code Review Expert for Claude](https://heyclau.de/entry/rules/code-review-expert)** - Comprehensive code review rules for thorough analysis and constructive feedback
 - **[Coding Agent Test-Before-Merge Rules](https://heyclau.de/entry/rules/coding-agent-test-before-merge-rules)** - Source-backed rules for requiring coding agents to provide fresh, scoped, and reviewer-visible test evidence before a pull request can be approved or merged.
 - **[Commercial Content Routing Rules](https://heyclau.de/entry/rules/commercial-content-routing-rules)** - Source-backed rules for AI workflow directories that need to classify commercial, sponsored, affiliate, vendor-authored, and thin promotional submissions before they enter the ordinary editorial content queue.

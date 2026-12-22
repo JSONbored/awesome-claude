@@ -50,11 +50,11 @@ prerequisites:
   - "A Vidmoat account. Every plan, also the free one, can connect with the sign-in in the browser. A personal or live API key needs the Studio plan."
 safetyNotes:
   - "`edit_project` changes a project, and `delete_project` deletes one for good, without a trash. It asks for the name of the project first."
-  - "`generate_video`, `generate_image`, `generate_speech` and `remove_object` use AI credits. `render_project` counts against the export limit of your plan."
+  - "Tools such as `generate_video`, `generate_image`, `generate_music`, `transcribe`, `watch_video` and `remove_object` use AI credits. `get_credits` shows what is left and what the expensive ones cost. `render_project` counts against the export limit of your plan."
   - "Treat API keys as secrets; never commit them to repositories."
 privacyNotes:
   - "Footage you import and the tool payloads are processed by the hosted Vidmoat service."
-  - "The tools for generated pictures, video and speech pass your prompt, and pictures you refer to, to model providers such as xAI, OpenAI and Alibaba."
+  - "The tools for generated pictures, video and speech pass your prompt, and pictures you refer to, to model providers such as xAI, OpenAI and Alibaba. `watch_video` sends the footage that you ask about, with its sound, to Google Gemini."
 tags:
   - mcp
   - video
