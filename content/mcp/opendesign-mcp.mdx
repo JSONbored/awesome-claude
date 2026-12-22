@@ -1,0 +1,174 @@
+---
+title: OpenDesign MCP
+slug: opendesign-mcp
+category: mcp
+description: >-
+  MCP server that searches 181,442 UI components from every shadcn partner
+  registry that publishes an index, the 21st.dev marketplace and UIverse, in an
+  index that ships with the package, and returns how to install each result.
+cardDescription: >-
+  Let Claude install a ready-made UI component instead of writing one: one
+  offline search across shadcn registries, 21st.dev and UIverse.
+seoTitle: OpenDesign MCP for Claude
+seoDescription: >-
+  Connect OpenDesign MCP to Claude Code, Claude Desktop, Cursor and other MCP
+  clients to search 181,442 shadcn registry, 21st.dev and UIverse components
+  and get the command that installs each one.
+author: mishafyi
+authorProfileUrl: "https://github.com/mishafyi"
+submittedBy: mishafyi
+submittedByUrl: "https://github.com/mishafyi"
+dateAdded: "2026-12-19"
+brandName: OpenDesign MCP
+brandDomain: github.com
+repoUrl: "https://github.com/mishafyi/OpenDesign-MCP"
+documentationUrl: "https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md"
+packageUrl: "https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest"
+installable: true
+installCommand: "claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp"
+usageSnippet: "Add the server to your MCP client, then ask Claude for a component, such as a date range picker or a pricing table, and to install the best match it finds."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "OpenDesign-MCP": {
+        "command": "npx",
+        "args": ["-y", "@mishafyi/opendesign-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "OpenDesign-MCP": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@mishafyi/opendesign-mcp"
+        ],
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - Node.js 24 or later, with npx available.
+  - An MCP client that supports stdio servers, such as Claude Code, Claude Desktop, Cursor, VS Code, Zed, or Cline.
+  - A 21st.dev API key only to install 21st.dev components; searching needs no key or account.
+safetyNotes:
+  - This is a third-party MCP server, not an official shadcn, 21st.dev or UIverse project.
+  - Its one tool, `search_components`, only reads the index bundled with the package. It writes no project files and runs no programs; installing a result is a separate `npx shadcn@latest add` command that the agent or the user runs.
+  - Registry items are third-party code. `npx shadcn@latest view <item>` shows an item's files before it is installed.
+  - "`npx -y @mishafyi/opendesign-mcp` runs the latest npm release; pin a version (for example `@mishafyi/opendesign-mcp@0.2.1`) when a setup must be reproducible."
+privacyNotes:
+  - Searches run on the bundled index and make no network request.
+  - "The server sends anonymous usage events to Google Analytics: a start event and, per search, its success, duration, answer size, a thrown error's class and the MCP client's name, never queries, results or error text."
+  - "It keeps a random install ID in `~/.config/opendesign-mcp`. `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` turns the events off."
+  - Prompts and tool calls can reveal product plans to the MCP client, the model provider and their logs.
+sourceUrls:
+  - "https://github.com/mishafyi/OpenDesign-MCP"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/package.json"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/LICENSE"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/server.json"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/index.ts"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/telemetry.ts"
+  - "https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest"
+tags:
+  - shadcn
+  - ui
+  - components
+  - frontend
+  - tailwind
+keywords:
+  - OpenDesign MCP
+  - shadcn registry search MCP
+  - 21st.dev MCP
+  - UIverse MCP
+  - UI component search MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+OpenDesign MCP is a third-party MCP server that lets Claude find a UI component
+someone already built before it writes one. Its tool, `search_components`,
+searches 181,442 components: every item of every shadcn partner registry that
+publishes an index (from shadcn's registries.json directory), the 21st.dev
+marketplace with each component's bookmarks, and UIverse's copy-paste CSS and
+Tailwind elements with their favorites. Each result says how it installs.
+
+Use it when a task needs a UI piece, such as a date range picker, a pricing
+table, a data table or an animated button: Claude searches first, then installs
+a match with `npx shadcn@latest add`, or copies a UIverse element from its page.
+
+## Source Review
+
+- https://github.com/mishafyi/OpenDesign-MCP
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/package.json
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/LICENSE
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/server.json
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/index.ts
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/telemetry.ts
+- https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest
+
+These sources were reviewed on **2026-12-19**. Prefer the live repository,
+README, package metadata, license, MCP Registry metadata, server entrypoint,
+usage-event code and npm registry metadata for current installation and tool
+behavior.
+
+## Features
+
+- Search shadcn partner registries, the 21st.dev marketplace and UIverse in one call, each source's results apart.
+- Get the install for each result: `npx shadcn@latest add` for shadcn and 21st.dev items, the page to copy from for UIverse.
+- Results rank items with the words in their name first, then the most bookmarked (21st.dev) or favorited (UIverse).
+- Filter by source, or by kind of item (`registry:block`, `ui`, `loader` and others).
+- Search offline: the index is plain TSV that ships with the package, and the server's instructions name its folder for greps.
+- Run as a stdio MCP server through `npx`, with no API key or account.
+
+## Installation
+
+Add the server to Claude Code:
+
+```bash
+claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
+```
+
+For JSON-based MCP clients such as Claude Desktop, use:
+
+```json
+{
+  "mcpServers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "@mishafyi/opendesign-mcp"]
+    }
+  }
+}
+```
+
+Restart the MCP client after adding the server.
+
+## Use Cases
+
+- Ask Claude for a date range picker and to install the best one it finds.
+- Find a shadcn block, such as a pricing section or a dashboard, before building a page.
+- Compare what shadcn registries, 21st.dev and UIverse offer for the same component.
+- Find a CSS or Tailwind loader, button or toggle on UIverse to copy.
+
+## Safety and Privacy
+
+The search reads only the bundled index, but installing a result adds
+third-party code to the project: review an item's files first. The server sends
+anonymous usage events to Google Analytics, which `DO_NOT_TRACK=1` turns off.
+
+## Duplicate Check
+
+`content/mcp` has shadcn/ui MCP Server (`Jpisnice/shadcn-ui-mcp-server`), which
+serves shadcn/ui's own components, blocks and docs, and Magic UI MCP Server
+(`magicuidesign/mcp`), which serves Magic UI's components. This entry is a
+separate server that searches the partner registries in shadcn's directory,
+21st.dev and UIverse together. No `mishafyi/OpenDesign-MCP` entry or matching
+source URL was found in `content/mcp`.
