@@ -32,35 +32,54 @@ export function registryIdentifier(value) {
 // A word that can only be an address or a scoped package. "ci/cd" is neither.
 const NAMES_ONE_THING =
   /^(?:[a-z][\w+.-]*:\/\/\S+|@[\w.~-]+\/[\w.~@:^*-]+|[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:\/\S*)?)$/i;
-// What starts a package. After it, a word such as mcp-server-git names one.
-const RUNNER = /^(?:npx|bunx|pnpx|uvx|pipx|npm|pnpm|yarn|uv|docker|podman)$/;
-const PACKAGE = /^[a-z\d][\w.]*(?:[-/][\w./@:=-]+)$/;
+// What starts a package, with the package right behind it.
+const COMMAND =
+  /^(?:npx|bunx|pnpx|uvx|(?:npm (?:exec|x)|(?:pnpm|yarn) dlx|pipx run|uv tool run|(?:docker|podman) run))(?= )/;
 const MAX_NAMES = 5;
 
-/** Whether a query is one address, scoped package or command, and no more. */
+const wordsOf = (query) =>
+  String(query ?? "")
+    .trim()
+    .toLowerCase()
+    .split(/\s+/);
+
+/** Whether a query is one address or one scoped package, and nothing else. */
 export function isIdentifierQuery(query) {
-  const text = String(query ?? "").trim();
-  return (
-    NAMES_ONE_THING.test(text) ||
-    (RUNNER.test(text.split(/\s+/)[0]) && queryIdentifiers(text).length > 0)
-  );
+  return NAMES_ONE_THING.test(String(query ?? "").trim());
+}
+
+/** Whether a query is a command that starts a package. */
+export function isCommandQuery(query) {
+  return COMMAND.test(wordsOf(query).join(" "));
+}
+
+/** The package that a command starts, or the source of a skill that it adds. */
+function nameInCommand(words) {
+  const start = COMMAND.exec(words.join(" "))?.[0];
+  if (!start) return undefined;
+  const rest = words
+    .slice(start.split(" ").length)
+    .filter((word) => !word.startsWith("-"));
+  if (/^skills(?:@|$)/.test(rest[0]) && rest[1] === "add")
+    return /^[\w.-]+\/[\w.-]+$/.test(rest[2] ?? "")
+      ? `github.com/${rest[2]}`
+      : rest[2];
+  // An option can have a value: docker run -e TOKEN ghcr.io/a/b
+  return /run$/.test(start) ? rest.find((word) => word.includes("/")) : rest[0];
 }
 
 /** The packages and addresses that a query names. */
 export function queryIdentifiers(query) {
-  const words = String(query ?? "")
-    .trim()
-    .toLowerCase()
-    .split(/\s+/);
-  const command = RUNNER.test(words[0]);
+  const words = wordsOf(query);
+  const command = nameInCommand(words);
   return (
-    words
-      .filter(
-        (word) =>
-          words.length === 1 ||
-          NAMES_ONE_THING.test(word) ||
-          (command && PACKAGE.test(word)),
-      )
+    (
+      command
+        ? [command]
+        : words.filter(
+            (word) => words.length === 1 || NAMES_ONE_THING.test(word),
+          )
+    )
       .map(registryIdentifier)
       // An image has the name of its repository.
       .map((identifier) => identifier.replace(/^ghcr\.io\//, "github.com/"))
@@ -73,30 +92,41 @@ const CODE_HOST = /^(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/;
 // One host for the servers of many projects: it names none of them.
 const SHARED_HOST =
   /(?:^|\.)(?:smithery\.ai|composio\.dev|zapier\.com|pipedream\.net|glama\.ai|gitmcp\.io|mcp\.run)$/;
-// Where a server answers, below its host.
-const ENDPOINT = /^(?:v\d+\/)?(?:mcp|sse)(?:\/(?:mcp|sse))?$/;
+// How the address of a server ends.
+const ENDPOINT = /(?:^|\/)(?:mcp|sse)$/;
 
-/** An identifier with its host and the rest, if it is an address. */
-function parts(name) {
+/**
+ * An identifier with its host and the rest, if it is an address. One that ends
+ * in a slash stands for everything below it.
+ */
+function parts(identifier) {
+  const name = identifier.replace(/\/$/, "");
   const at = name.indexOf("/");
   const host = at < 0 ? name : name.slice(0, at);
-  return host.includes(".") && !host.startsWith("@")
-    ? { name, host, path: at < 0 ? "" : name.slice(at + 1) }
-    : { name, host: "", path: "" };
+  const isAddress = host.includes(".") && !host.startsWith("@");
+  return {
+    name,
+    host: isAddress ? host : "",
+    path: isAddress && at > 0 ? name.slice(at + 1) : "",
+    open: name !== identifier,
+  };
 }
 
 /**
  * How well a name fits one that an entry has: 2 for the same, 1 for something
- * that belongs to it, such as a folder of its repository or another address of
- * its server, and 0 otherwise.
+ * that belongs to it, such as a page in its repository or another address of its
+ * server, and 0 otherwise.
  */
 function fit(asked, known) {
   if (asked.name === known.name) return 2;
   if (!asked.host || asked.host !== known.host || known.exact) return 0;
+  const isBelow = known.path
+    ? asked.path.startsWith(`${known.path}/`)
+    : known.open;
+  if (isBelow) return 1;
   if (CODE_HOST.test(asked.host))
-    return asked.path.includes("/") &&
-      (asked.path.startsWith(`${known.path}/`) ||
-        known.path.startsWith(`${asked.path}/`))
+    // The repository of an entry that is one folder in it.
+    return asked.path.includes("/") && known.path.startsWith(`${asked.path}/`)
       ? 1
       : 0;
   return !SHARED_HOST.test(asked.host) &&
@@ -114,13 +144,22 @@ const cached = (cache, key, make) => {
 
 /** What an entry is called elsewhere: its packages, addresses and pages. */
 function identifiersOf(entry) {
+  const identifiers = entry.identifiers ?? [];
   const pages = [entry.repoUrl, entry.documentationUrl, entry.docsUrl]
     .map(registryIdentifier)
     .filter(Boolean)
     .map(parts)
-    // Another page of the documentation is about something else.
-    .map((page) => ({ ...page, exact: !CODE_HOST.test(page.host) }));
-  return [...(entry.identifiers ?? []).map(parts), ...pages];
+    .map((page) => ({
+      ...page,
+      exact:
+        // Another page of the documentation is about something else, and so is
+        // another folder of a repository that several entries share.
+        !CODE_HOST.test(page.host) || identifiers.includes(`=${page.name}`),
+    }));
+  return [
+    ...identifiers.filter((name) => !name.startsWith("=")).map(parts),
+    ...pages,
+  ];
 }
 
 /**

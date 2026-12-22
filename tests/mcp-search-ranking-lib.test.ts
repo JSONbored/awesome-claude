@@ -559,6 +559,26 @@ describe("search-ranking-lib packages and addresses", () => {
       expect(found(query)[0], query).toBe("playwright");
   });
 
+  it("puts what is named above what only has the words", () => {
+    const words = makeEntry({
+      slug: "mcp-linear-app-mcp",
+      title: "https mcp.linear.app/mcp",
+      tags: ["mcp", "linear", "app"],
+    });
+    const query = "https://mcp.linear.app/mcp";
+    const [first, second] = rankRegistrySearchEntries([words, linear], query);
+    expect(first.entry).toBe(linear);
+    expect(first.reasons[0]).toBe("exact package or address");
+    expect(second.reasons).not.toContain("exact package or address");
+    // Another address of the same server counts, but less.
+    const other = rankRegistrySearchEntries(
+      [linear],
+      "https://mcp.linear.app/sse",
+    );
+    expect(other[0].reasons).toContain("same repository or server");
+    expect(other[0].score).toBeLessThan(first.score);
+  });
+
   it("does not take a part of an address for a match", () => {
     expect(found("https://mcp.other.dev/mcp")).toEqual([]);
     expect(found("https://github.com/microsoft/other")).toEqual([]);

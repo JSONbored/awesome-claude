@@ -4,7 +4,12 @@
  * Keeps registry.js free of direct search-ranking imports while preserving
  * the same function names for in-module use.
  */
-import { isIdentifierQuery, queryIdentifiers } from "./search-identifiers.js";
+import {
+  isCommandQuery,
+  isIdentifierQuery,
+  namesEntry,
+  queryIdentifiers,
+} from "./search-identifiers.js";
 import {
   matchesRegistryPlatform,
   matchesRegistryQuery,
@@ -48,15 +53,21 @@ const genericTerms = new Set(
 
 export function filterEntriesByQuery(entries, query) {
   const matched = entries.filter((entry) => entryMatchesQuery(entry, query));
-  // An address or a package that is not listed has no close match: say so.
-  if (isIdentifierQuery(query)) return matched;
+  const isNamedBy = (text) => {
+    const names = queryIdentifiers(text);
+    return (entry) => namesEntry(names, entry) > 0;
+  };
+  const named = entries.filter(isNamedBy(query));
+  // An address or a package that is not listed has no close match: say so. A
+  // command that starts a listed one asks for nothing else.
+  if (isIdentifierQuery(query) || (named.length && isCommandQuery(query)))
+    return matched;
   // With other words around a name, the query asks for more than its entry.
-  if (matched.length && !queryIdentifiers(query).length) return matched;
-  // What the names stand for is found already.
-  const words = String(query)
+  if (matched.length && !named.length) return matched;
+  const others = String(query)
     .split(/\s+/)
-    .filter((one) => !isIdentifierQuery(one));
-  const tokens = searchTokens(words.join(" ")).filter(
+    .filter((word) => !named.some(isNamedBy(word)));
+  const tokens = searchTokens(others.join(" ")).filter(
     (token) => !genericTerms.has(token),
   );
   const found = new Set(matched);

@@ -100,6 +100,46 @@ describe("addIdentifiers", () => {
     ]);
   });
 
+  it("keeps what is fixed of an address that the reader completes", () => {
+    for (const [url, identifier] of [
+      ["https://mcp.a.dev/<team>/mcp", "mcp.a.dev/"],
+      ["https://mcp.a.dev/v1/{org}/mcp", "mcp.a.dev/v1/"],
+      ["https://mcp.a.dev/your-team", "mcp.a.dev/"],
+      ["https://mcp.a.dev/mcp?project=<ref>", "mcp.a.dev/mcp"],
+      ["https://mcp.a.dev/mcp?key=${KEY}", "mcp.a.dev/mcp"],
+      ["https://<team>.a.dev/mcp", undefined],
+      ["https://your-team.a.dev/mcp", undefined],
+    ])
+      expect(
+        identify(mcp("a", { configSnippet: config({ url }) })),
+        url,
+      ).toEqual([identifier && [identifier]]);
+  });
+
+  it("takes the page's word only for the same server", () => {
+    const body =
+      "Also https://mcp.a.dev/code. The other server is https://cloud.a.dev/mcp.";
+    expect(
+      identify(
+        mcp("a", {
+          configSnippet: config({ url: "https://mcp.a.dev/mcp" }),
+          body,
+        }),
+      ),
+    ).toEqual([["mcp.a.dev/mcp", "mcp.a.dev/code"]]);
+  });
+
+  it("marks a repository that several entries link", () => {
+    const repoUrl = "https://github.com/a/servers";
+    expect(
+      identify(
+        mcp("one", { repoUrl }),
+        mcp("two", { repoUrl: `${repoUrl}/tree/main/src/two` }),
+        mcp("three", { repoUrl: "https://github.com/a/three" }),
+      ),
+    ).toEqual([["=github.com/a/servers"], undefined, undefined]);
+  });
+
   it("gives an example that several entries show to the one it belongs to", () => {
     const configSnippet = config({ command: "uvx", args: ["mcp-server-time"] });
     expect(
@@ -139,6 +179,10 @@ describe("filterEntriesByQuery", () => {
     expect(slugs("https://mcp.linear.app/mcp")).toEqual(["linear"]);
     expect(slugs("https://mcp.unknown.dev/mcp")).toEqual([]);
     expect(slugs("@unknown/mcp")).toEqual([]);
+    // A command that starts nothing listed is a search like any other.
+    expect(slugs("npx linear-thing")).toEqual([]);
+    expect(slugs("docker multi-stage browserbase")).toEqual(["browserbase"]);
+    expect(slugs("other.js browserbase")).toEqual(["browserbase"]);
     // Words still fall back to a partial match, also next to a name.
     expect(slugs("linear unicorns")).toEqual(["linear"]);
     expect(

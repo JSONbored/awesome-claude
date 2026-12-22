@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { catalogSearch } from "@/lib/catalog-search";
 import type { Entry } from "@/types/registry";
 import {
+  isCommandQuery,
   isIdentifierQuery,
   namesEntry,
   queryIdentifiers,
@@ -34,10 +35,14 @@ describe("queryIdentifiers", () => {
       ["firecrawl-mcp", ["firecrawl-mcp"]],
       ["npx -y firecrawl-mcp@latest --port 3000", ["firecrawl-mcp"]],
       ["uvx mcp-server-git", ["mcp-server-git"]],
-      ["docker run -i ghcr.io/a/b", ["github.com/a/b"]],
+      ["docker run -i --rm -e TOKEN ghcr.io/a/b", ["github.com/a/b"]],
+      ["uvx --from git+https://github.com/a/b c", ["github.com/a/b"]],
+      ["npx -y skills add a/b --skill c", ["github.com/a/b"]],
       ["is https://mcp.linear.app/mcp listed", ["mcp.linear.app/mcp"]],
       ["postgres database", []],
       ["docker mcp", []],
+      ["docker multi-stage build", []],
+      ["npm audit", []],
       ["code-review agent", []],
     ] as [string, string[]][])
       expect(queryIdentifiers(query), query).toEqual(identifiers);
@@ -49,9 +54,16 @@ describe("queryIdentifiers", () => {
       "https://mcp.linear.app/mcp",
       "mcp.linear.app",
       "@playwright/mcp@latest",
-      "npx -y firecrawl-mcp",
     ])
       expect(isIdentifierQuery(query), query).toBe(true);
+    for (const query of [
+      "npx -y firecrawl-mcp",
+      "pnpm dlx a",
+      "docker run a/b",
+    ])
+      expect(isCommandQuery(query), query).toBe(true);
+    for (const query of ["npx", "docker swarm", "npm audit", "uv python"])
+      expect(isCommandQuery(query), query).toBe(false);
     for (const query of [
       "ci/cd",
       "playwright",
@@ -83,10 +95,16 @@ describe("namesEntry", () => {
       "https://mcp.other.app/mcp",
     ])
       expect(fit(query, linear), query).toBe(0);
+    // An organization or a project below the address.
+    expect(fit("https://mcp.linear.app/mcp/my-team", linear)).toBe(1);
     // The host serves many projects, so only the whole address names one.
     const shared = { identifiers: ["server.smithery.ai/@a/b/mcp"] };
     expect(fit("https://server.smithery.ai/@a/b/mcp", shared)).toBe(2);
     expect(fit("https://server.smithery.ai/mcp", shared)).toBe(0);
+    // The listing shows an address that ends with the reader's own part.
+    const own = { identifiers: ["gitmcp.io/"] };
+    expect(fit("https://gitmcp.io/a/b", own)).toBe(1);
+    expect(fit("https://gitmcp.io", own)).toBe(2);
   });
 
   it("knows a server by its repository, and by its folder in one", () => {
@@ -105,6 +123,13 @@ describe("namesEntry", () => {
     expect(fit(`${servers}/blob/main/src/fetch/README.md`, fetch)).toBe(2);
     expect(fit(servers, fetch)).toBe(1);
     expect(fit(`${servers}/tree/main/src/memory`, fetch)).toBe(0);
+    // Other listings link this repository too, so a folder can be theirs.
+    const whole = {
+      repoUrl: servers,
+      identifiers: ["=github.com/modelcontextprotocol/servers"],
+    };
+    expect(fit(servers, whole)).toBe(2);
+    expect(fit(`${servers}/tree/main/src/memory`, whole)).toBe(0);
   });
 
   it("knows a package by its page", () => {
