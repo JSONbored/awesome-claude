@@ -77,8 +77,9 @@ const VERSION =
   /(?<=[^\s@])(?:@v?\d[\w.+-]*|@[\da-f]{7,40}|==[\w.+-]+)(?=[\s#]|$)/g;
 
 /**
- * The parts of a plugin. `github` reads the paths of the files in a repository
- * with `tree(repo, ref)`, and one of them with `file(repo, ref, path)`, or null.
+ * The parts of a plugin. `github` reads a file with `file(repo, ref, path)`, or
+ * null, and all paths in a repository with `tree(repo, ref)`. The tree comes with
+ * the current name of the repository, because a marketplace can have an old one.
  */
 export async function readPlugin({ name, marketplace }, github) {
   const market = parse(
@@ -88,9 +89,10 @@ export async function readPlugin({ name, marketplace }, github) {
   if (!entry) throw new Error(`${marketplace} has no plugin ${name}`);
   const source = sourceOf(entry, marketplace, market.metadata?.pluginRoot);
   if (!source) throw new Error(`${name} has a source that is not on GitHub`);
-  const { repo, folder, ref } = source;
-  const files = under(await github.tree(repo, ref), folder);
-  if (!files.length) throw new Error(`${name} has no files in ${repo}`);
+  const { folder, ref } = source;
+  const { repo, paths: all } = await github.tree(source.repo, ref);
+  const files = under(all, folder);
+  if (!files.length) throw new Error(`${name} has no files in ${source.repo}`);
   const text = (file) => github.file(repo, ref, path.posix.join(folder, file));
   const read = async (file) =>
     files.includes(file) ? parse(await text(file)) : null;
@@ -135,8 +137,8 @@ export async function readPlugin({ name, marketplace }, github) {
       return [at, inFolder === "." ? name : inFolder];
     });
   });
-  const filesOf = (field, ending) =>
-    places(field)
+  const filesOf = (field, ending, from = places(field)) =>
+    from
       .flatMap((place) =>
         files.includes(place)
           ? [[place, path.posix.basename(place)]]
@@ -222,6 +224,14 @@ export async function readPlugin({ name, marketplace }, github) {
       ...keysOf("commands"),
       ...filesOf("commands", ".md").map(([, name]) => name),
     ]),
+    // Claude Code does not list those that a manifest names one by one.
+    commandsInFolders: new Set(
+      filesOf(
+        "commands",
+        ".md",
+        places("commands").filter((place) => !files.includes(place)),
+      ).map(([file]) => file),
+    ).size,
     agents: names(await named(filesOf("agents", ".md"))),
     workflows: names(filesOf("workflows", ".js").map(([, name]) => name)),
     hooks: names(
@@ -274,10 +284,93 @@ export function contentsList(contents) {
     .join("\n");
 }
 
+/**
+ * What `claude plugin details` says about an installed plugin: how many parts of
+ * each kind it has, and the tokens that names and descriptions take in a session.
+ */
+export function inventoryOf(details) {
+  const number = (line) =>
+    Number(
+      new RegExp(`^ *${line}`, "m").exec(details)?.[1].replaceAll(",", ""),
+    );
+  return {
+    skills: number("Skills \\((\\d+)\\)"),
+    agents: number("Agents \\((\\d+)\\)"),
+    hooks: number("Hooks \\((\\d+)\\)"),
+    mcpServers: number("MCP servers \\((\\d+)\\)"),
+    languageServers: number("LSP servers \\((\\d+)\\)"),
+    tokens: number("Always-on: +~([\\d,]+) tok"),
+  };
+}
+
+/** Where Claude Code finds another number of parts, or "" if it agrees. */
+export function differences(contents, inventory) {
+  const ours = {
+    // It counts commands as skills.
+    skills: contents.skills.length + contents.commandsInFolders,
+    agents: contents.agents.length,
+    hooks: contents.hooks.length,
+    mcpServers: contents.mcpServers.length,
+    languageServers: contents.languageServers.length,
+  };
+  const found = Object.entries(ours)
+    .filter(([kind, count]) => inventory[kind] !== count)
+    .map(
+      ([kind, count]) =>
+        `Claude Code finds ${inventory[kind]} ${kind}, not ${count}`,
+    );
+  if (Number.isNaN(inventory.tokens)) found.push("Claude Code names no cost");
+  return found.join(", ");
+}
+
+const kindsOf = (parts) =>
+  new Intl.ListFormat("en-GB").format(
+    Object.keys(parts).filter((kind) => parts[kind].length),
+  );
+
+/** What the parts cost before anyone uses them. */
+function costLine(contents, tokens) {
+  const { skills, agents, workflows, hooks, mcpServers: servers } = contents;
+  const commands = contents.commands.slice(0, contents.commandsInFolders);
+  const counted = kindsOf({ skills, commands, agents });
+  if (!tokens || !counted) return "";
+  // To two digits, because the count is an estimate.
+  const step = 10 ** Math.max(1, Math.floor(Math.log10(tokens)) - 1);
+  const about = Math.round(tokens / step) * step;
+  // 1% of a window of 200,000 tokens. It limits skills and commands, not agents.
+  const limited =
+    about >= 2_000 && skills.length + commands.length > agents.length;
+  const amount =
+    tokens < 100
+      ? "fewer than 100"
+      : `${limited ? "up to " : ""}about ${about.toLocaleString("en-US")}`;
+  const more = kindsOf({ workflows, hooks, servers });
+  return [
+    `The names and descriptions of its ${counted} take ${amount} tokens in every session, by Claude Code's own estimate.`,
+    more && `Its ${more} can add more.`,
+    limited &&
+      "Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** The tokens that a page states, or 0. */
+function statedCost(section) {
+  const [, few, about = "0"] =
+    / take (?:(fewer than 100)|(?:up to )?about ([\d,]+)) tokens /.exec(
+      section,
+    ) ?? [];
+  return few ? 99 : Number(about.replaceAll(",", ""));
+}
+
 const HEADING = "## What is in it";
 
-/** The page with the list of the parts, and the date on which they changed. */
-export function withContents(page, contents, date) {
+/**
+ * The page with the list of the parts, what they cost in a session, and the
+ * date on which one of the two changed. Without `tokens`, the cost stays.
+ */
+export function withContents(page, contents, date, tokens) {
   const found = contentsList(contents);
   if (!found) throw new Error("the plugin has no parts");
   const start = page.indexOf(`\n${HEADING}\n`);
@@ -285,12 +378,17 @@ export function withContents(page, contents, date) {
   const from = start + HEADING.length + 2;
   const next = page.slice(from).search(/^## /m);
   const end = next < 0 ? page.length : from + next;
-  if (page.startsWith(`\n${found}\n\n`, from)) return page;
+  const before = statedCost(page.slice(from, end));
+  // An estimate that moves by up to a tenth is no news.
+  const same = tokens === undefined || Math.abs(tokens - before) <= before / 10;
+  const line = costLine(contents, same ? before : tokens);
   const source = `https://github.com/${contents.repo}${contents.folder ? `/tree/HEAD/${contents.folder}` : ""}`;
-  return `${page.slice(0, from)}
+  const section = `
 ${found}
-
-Read from [its source](${source}) on ${date}.
+${line ? `\n${line}\n` : ""}
+Read from [its source](${source}) on `;
+  if (page.startsWith(section, from)) return page;
+  return `${page.slice(0, from)}${section}${date}.
 
 ${page.slice(end)}`;
 }

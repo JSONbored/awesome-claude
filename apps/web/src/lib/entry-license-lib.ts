@@ -7,10 +7,10 @@ import type { Entry } from "@/types/registry";
 export type EntryLicenseSource = Pick<
   Entry,
   | "category"
+  | "slug"
   | "installCommand"
   | "configSnippet"
   | "copySnippet"
-  | "repoUrl"
   | "repoStats"
   | "packageLicenses"
 >;
@@ -29,7 +29,7 @@ export type EntryLicense = {
  * for "the entry".
  */
 export function entryLicenses(entry: EntryLicenseSource): EntryLicense[] {
-  const own = folderLicense(entry.repoUrl);
+  const own = folderLicense(entry);
   const repoLicense =
     own?.license ?? (listsRepoItself(entry) ? repoLicenseLabel(entry.repoStats) : undefined);
   const repo = parseGitHubRepoUrl(entry.repoStats?.url);
@@ -43,7 +43,7 @@ export function entryLicenses(entry: EntryLicenseSource): EntryLicense[] {
       ? [
           {
             covers: "source repo" as const,
-            name: own?.name ?? `${repo.owner}/${repo.repo}`,
+            name: own?.folder ?? `${repo.owner}/${repo.repo}`,
             license: repoLicense,
           },
         ]

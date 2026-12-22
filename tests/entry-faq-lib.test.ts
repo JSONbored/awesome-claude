@@ -28,6 +28,7 @@ import {
 
 const entry = (over: Partial<EntryFaqSource> = {}): EntryFaqSource => ({
   category: "mcp",
+  slug: "filesystem",
   title: "Filesystem MCP Server - MCP Servers",
   description: "Read, write and search local files from Claude.",
   author: "Anthropic",

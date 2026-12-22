@@ -63,6 +63,8 @@ Use a profile that can only read for the start, for example with the policy Read
 - **Hooks:** `PreToolUse`
 - **MCP servers:** `uvx --from git+https://github.com/aws/mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-toolkit-core`
 
+The names and descriptions of its skills take up to about 5,900 tokens in every session, by Claude Code's own estimate. Its hooks and servers can add more. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.
+
 Read from [its source](https://github.com/aws/agent-toolkit-for-aws/tree/HEAD/plugins/aws-core) on 22 December 2026.
 
 ## What runs by itself
