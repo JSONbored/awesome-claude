@@ -273,6 +273,13 @@ export function fieldFor(id, required = false) {
   };
 }
 
+// examples/content/SCHEMA.md, "How a skill installs".
+const SKILL_INSTALL_COMMAND = {
+  placeholder: "npx skills add owner/repo --skill name",
+  helpText:
+    "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it.",
+};
+
 export function buildSubmissionFieldModel(category) {
   const spec = categorySpec.categories[category];
   if (!spec) return null;
@@ -291,7 +298,6 @@ export function buildSubmissionFieldModel(category) {
 
   if (category === "skills") {
     fieldIds.push(
-      "install_command",
       "download_url",
       "full_copyable_content",
       "verified_at",
@@ -320,9 +326,13 @@ export function buildSubmissionFieldModel(category) {
     .filter((id, index, list) => list.indexOf(id) === index)
     .map((id) => {
       const baseField = BASE_FIELDS.find((field) => field.id === id);
-      return baseField
-        ? { ...baseField, required: required.has(id) }
-        : fieldFor(id, required.has(id));
+      return {
+        ...(baseField ?? fieldFor(id)),
+        ...(category === "skills" && id === "install_command"
+          ? SKILL_INSTALL_COMMAND
+          : {}),
+        required: required.has(id),
+      };
     });
 
   return {

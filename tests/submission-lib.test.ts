@@ -74,6 +74,7 @@ const validSkillsFields = {
   full_copyable_content:
     "Useful copyable skill content for Claude-compatible clients.",
   tested_platforms: "Claude Code, Cursor",
+  install_command: "npx skills add example/demo --skill demo",
 };
 
 const validRulesFields = {
@@ -820,6 +821,7 @@ describe("validateSubmission skills", () => {
   });
 
   it.each([
+    "install_command",
     "usage_snippet",
     "skill_type",
     "skill_level",
@@ -830,23 +832,6 @@ describe("validateSubmission skills", () => {
       body: buildValidBody({ ...validSkillsFields, [field]: "" }),
     });
     expect(result.errors).toContain(`Missing required field: ${field}`);
-  });
-
-  it("requires an install path when all sources are removed", () => {
-    const result = validateSubmission({
-      title: "Add Skill: Demo",
-      body: buildValidBody({
-        ...validSkillsFields,
-        install_command: "",
-        github_url: "",
-        docs_url: "",
-        full_copyable_content: "",
-        retrieval_sources: "",
-      }),
-    });
-    expect(result.errors).toContain(
-      "Skills submissions require install_command, source URL, retrieval_sources, or full_copyable_content",
-    );
   });
 
   it("rejects GitHub blob download_url paths", () => {

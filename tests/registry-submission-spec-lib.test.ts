@@ -192,16 +192,27 @@ describe("buildSubmissionFieldModel", () => {
     const ids = fieldIds(buildSubmissionFieldModel("skills")!);
     expect(ids).toEqual(
       expect.arrayContaining([
-        "install_command",
         "download_url",
         "full_copyable_content",
         "retrieval_sources",
         "tested_platforms",
       ]),
     );
-    expect(requiredIds(buildSubmissionFieldModel("skills")!)).not.toContain(
-      "install_command",
-    );
+  });
+
+  it("asks a skill for the command that installs it", () => {
+    const command = (category: string) =>
+      buildSubmissionFieldModel(category)!.fields.find(
+        (field) => field.id === "install_command",
+      );
+    expect(command("skills")).toMatchObject({
+      required: true,
+      placeholder: "npx skills add owner/repo --skill name",
+      helpText: expect.stringContaining(
+        "npx skills add https://heyclau.de/entry/skills/<slug>",
+      ),
+    });
+    expect(command("mcp")?.placeholder).toBe("npx -y @org/package");
   });
 
   it("adds config snippets for mcp, hooks, and statuslines", () => {
@@ -219,9 +230,9 @@ describe("buildSubmissionFieldModel", () => {
     const model = buildSubmissionFieldModel("skills")!;
     const ids = fieldIds(model);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.indexOf("name")).toBeLessThan(ids.indexOf("usage_snippet"));
-    expect(ids.indexOf("usage_snippet")).toBeLessThan(
-      ids.indexOf("install_command"),
+    expect(ids.indexOf("name")).toBeLessThan(ids.indexOf("install_command"));
+    expect(ids.indexOf("install_command")).toBeLessThan(
+      ids.indexOf("download_url"),
     );
   });
 

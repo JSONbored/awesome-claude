@@ -934,18 +934,6 @@ export function validateSubmission(draft) {
   }
 
   if (category === "skills") {
-    const hasSkillInstallPath =
-      normalizeValue(fields.install_command) ||
-      normalizeValue(fields.download_url) ||
-      normalizeValue(fields.github_url) ||
-      normalizeValue(fields.docs_url) ||
-      normalizeValue(fields.full_copyable_content) ||
-      normalizeValue(fields.retrieval_sources);
-    if (!hasSkillInstallPath) {
-      errors.push(
-        "Skills submissions require install_command, source URL, retrieval_sources, or full_copyable_content",
-      );
-    }
     if (
       installCommandReferencesLocalScript(fields.install_command) &&
       isGitHubSourcePath(fields.github_url) &&
