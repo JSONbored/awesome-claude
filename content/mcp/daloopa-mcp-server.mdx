@@ -26,9 +26,11 @@ installCommand: >-
 usageSnippet: claude mcp get daloopa
 copySnippet: |-
   {
-    "daloopa": {
-      "url": "https://mcp.daloopa.com/server/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "daloopa": {
+        "type": "http",
+        "url": "https://mcp.daloopa.com/server/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -138,9 +140,11 @@ Access comprehensive financial data and SEC filing information through Daloopa's
 
 ```json
 {
-  "daloopa": {
-    "url": "https://mcp.daloopa.com/server/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "daloopa": {
+      "type": "http",
+      "url": "https://mcp.daloopa.com/server/mcp"
+    }
   }
 }
 ```

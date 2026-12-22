@@ -26,9 +26,11 @@ installCommand: "claude mcp add lockdocs -- npx -y @sylphx/lockdocs mcp"
 usageSnippet: "claude mcp add lockdocs -- npx -y @sylphx/lockdocs mcp"
 copySnippet: |-
   {
-    "lockdocs": {
-      "command": "npx",
-      "args": ["-y", "@sylphx/lockdocs", "mcp"]
+    "mcpServers": {
+      "lockdocs": {
+        "command": "npx",
+        "args": ["-y", "@sylphx/lockdocs", "mcp"]
+      }
     }
   }
 configSnippet: |-
@@ -134,9 +136,11 @@ Coding agents write code against the library version they remember, not the one 
 
 ```json
 {
-  "lockdocs": {
-    "command": "npx",
-    "args": ["-y", "@sylphx/lockdocs", "mcp"]
+  "mcpServers": {
+    "lockdocs": {
+      "command": "npx",
+      "args": ["-y", "@sylphx/lockdocs", "mcp"]
+    }
   }
 }
 ```

@@ -25,9 +25,11 @@ usageSnippet: >-
   list
 copySnippet: |-
   {
-    "vercel": {
-      "url": "https://mcp.vercel.com",
-      "transport": "http"
+    "mcpServers": {
+      "vercel": {
+        "type": "http",
+        "url": "https://mcp.vercel.com"
+      }
     }
   }
 configSnippet: |-
@@ -142,9 +144,11 @@ Control Vercel deployments and infrastructure through Claude for seamless deploy
 
 ```json
 {
-  "vercel": {
-    "url": "https://mcp.vercel.com",
-    "transport": "http"
+  "mcpServers": {
+    "vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.com"
+    }
   }
 }
 ```

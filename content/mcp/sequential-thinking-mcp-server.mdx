@@ -19,15 +19,17 @@ submittedBy: glorydavid03023
 submittedByUrl: "https://github.com/glorydavid03023"
 dateAdded: "2026-06-03"
 documentationUrl: "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking"
-repoUrl: "https://github.com/modelcontextprotocol/servers"
+repoUrl: "https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking"
 installable: true
 installCommand: "claude mcp add sequential-thinking -- npx -y @modelcontextprotocol/server-sequential-thinking"
 usageSnippet: "claude mcp add sequential-thinking -- npx -y @modelcontextprotocol/server-sequential-thinking"
 copySnippet: |-
   {
-    "sequential-thinking": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    "mcpServers": {
+      "sequential-thinking": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+      }
     }
   }
 configSnippet: |-
@@ -116,9 +118,11 @@ Sequential Thinking is one of the official Model Context Protocol reference serv
 
 ```json
 {
-  "sequential-thinking": {
-    "command": "npx",
-    "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    }
   }
 }
 ```

@@ -24,25 +24,26 @@ brandDomain: portswigger.net
 repoUrl: "https://github.com/PortSwigger/mcp-server"
 documentationUrl: "https://raw.githubusercontent.com/PortSwigger/mcp-server/main/README.md"
 installable: true
-installCommand: "./gradlew embedProxyJar"
-usageSnippet: "Build `burp-mcp-all.jar` with `./gradlew embedProxyJar`, load it as a Java extension in Burp Suite, enable the MCP tab, then connect Claude to the extension's SSE server or packaged stdio proxy."
+installCommand: "claude mcp add --transport http burp http://127.0.0.1:9876/mcp"
+usageSnippet: "Build `burp-mcp-all.jar` with `./gradlew embedProxyJar`, load it as a Java extension in Burp Suite, enable the MCP tab, then connect Claude to http://127.0.0.1:9876/mcp."
 copySnippet: |-
   {
     "mcpServers": {
       "burp": {
-        "command": "/path/to/packaged/burp/java",
-        "args": [
-          "-jar",
-          "/path/to/mcp-proxy-all.jar",
-          "--sse-url",
-          "BURP_MCP_SSE_URL"
-        ]
+        "type": "http",
+        "url": "http://127.0.0.1:9876/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  ./gradlew embedProxyJar
+  {
+    "mcpServers": {
+      "burp": {
+        "type": "http",
+        "url": "http://127.0.0.1:9876/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
@@ -149,11 +150,11 @@ cd mcp-server
 ```
 
 Then load `build/libs/burp-mcp-all.jar` in Burp Suite from the Extensions tab
-as a Java extension. Configure the MCP tab in Burp and connect your MCP client
-to the local SSE server, usually:
+as a Java extension. Turn it on in the MCP tab in Burp and connect your MCP
+client to its address:
 
-```text
-127.0.0.1:9876
+```bash
+claude mcp add --transport http burp http://127.0.0.1:9876/mcp
 ```
 
 For stdio-only clients, use the packaged proxy JAR extracted by the extension:

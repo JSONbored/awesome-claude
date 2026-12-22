@@ -32,7 +32,7 @@ copySnippet: |-
     "mcpServers": {
       "unreal-engine": {
         "command": "npx",
-        "args": ["unreal-engine-mcp-server"],
+        "args": ["-y", "unreal-engine-mcp-server"],
         "env": {
           "UE_PROJECT_PATH": "C:/Path/To/YourProject"
         }
@@ -40,8 +40,17 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add unreal-engine -- npx unreal-engine-mcp-server
+  {
+    "mcpServers": {
+      "unreal-engine": {
+        "command": "npx",
+        "args": ["-y", "unreal-engine-mcp-server"],
+        "env": {
+          "UE_PROJECT_PATH": "C:/Path/To/YourProject"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 30 minutes
 difficulty: advanced
 prerequisites:

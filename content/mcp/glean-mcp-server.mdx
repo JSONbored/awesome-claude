@@ -4,34 +4,32 @@ slug: glean-mcp-server
 category: mcp
 description: >-
   Connect Claude to Glean — run company-wide enterprise search and chat with the Glean AI Assistant
-  across your connected workplace apps — with the official MCP server for the Glean platform.
+  across your connected workplace apps — with the MCP server in your Glean instance.
 cardDescription: "Official Glean MCP server: enterprise search and Glean Assistant chat from Claude."
 seoTitle: "Glean MCP Server for Claude — Enterprise Search & Chat"
-seoDescription: "Connect Claude to Glean with the official MCP server: run company-wide enterprise search and chat with Glean Assistant across your connected workplace apps from Claude Code or Desktop."
+seoDescription: "Connect Claude to Glean with the MCP server in your instance: run company-wide enterprise search and chat with Glean Assistant across your connected workplace apps from Claude Code or Desktop."
 author: Glean
 authorProfileUrl: "https://www.glean.com"
 dateAdded: "2026-06-17"
-documentationUrl: "https://github.com/gleanwork/mcp-server"
+documentationUrl: "https://docs.glean.com/user-guide/mcp/usage"
 websiteUrl: "https://www.glean.com"
 repoUrl: "https://github.com/gleanwork/mcp-server"
 retrievalSources:
+  - "https://docs.glean.com/user-guide/mcp/usage"
+  - "https://docs.glean.com/administration/platform/mcp/about"
   - "https://github.com/gleanwork/mcp-server"
   - "https://developers.glean.com/"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add glean -e GLEAN_API_TOKEN=<your-token> -e GLEAN_INSTANCE=<your-instance> -- npx -y @gleanwork/mcp-server"
+installCommand: "claude mcp add --transport http glean YOUR_GLEAN_MCP_SERVER_URL"
 usageSnippet: >-
   Ask Claude to search your company's knowledge in Glean or to chat with Glean Assistant about it.
 copySnippet: |-
   {
     "mcpServers": {
       "glean": {
-        "command": "npx",
-        "args": ["-y", "@gleanwork/mcp-server"],
-        "env": {
-          "GLEAN_API_TOKEN": "<your-token>",
-          "GLEAN_INSTANCE": "<your-instance>"
-        }
+        "type": "http",
+        "url": "YOUR_GLEAN_MCP_SERVER_URL"
       }
     }
   }
@@ -39,26 +37,21 @@ configSnippet: |-
   {
     "mcpServers": {
       "glean": {
-        "command": "npx",
-        "args": ["-y", "@gleanwork/mcp-server"],
-        "env": {
-          "GLEAN_API_TOKEN": "<your-token>",
-          "GLEAN_INSTANCE": "<your-instance>"
-        }
+        "type": "http",
+        "url": "YOUR_GLEAN_MCP_SERVER_URL"
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - "A Glean account/instance (GLEAN_INSTANCE) and an API token (GLEAN_API_TOKEN)."
-  - "Node.js (npx) and an MCP client such as Claude Code or Claude Desktop."
+  - "A Glean account, in an organization whose admin has turned on the Glean MCP server."
+  - "The address of your server, which Glean shows in its MCP Configurator."
 safetyNotes:
-  - "Glean recommends the remote MCP server integrated directly in Glean; this local server is intended for experimental and testing use."
-  - "Search and chat run against your connected company data — scope the API token to the right user/permissions."
+  - "Search and chat run against your company's data with the permissions of the Glean user who signs in."
 privacyNotes:
   - "Search results and Glean Assistant responses surface internal company content into the MCP client context and the model's prompt."
-  - "GLEAN_API_TOKEN and GLEAN_INSTANCE are secrets — keep them in the client config or environment, never in shared repositories."
+  - "The sign-in runs through your company's SSO. The client keeps the token, so sign out on a shared computer."
 tags:
   - glean
   - enterprise-search
@@ -77,13 +70,12 @@ robotsFollow: true
 
 ## Overview
 
-The **Glean MCP Server** is the official Model Context Protocol server from Glean. It lets Claude run
-company-wide enterprise search and chat with Glean Assistant across your connected workplace apps —
-bringing internal knowledge into Claude in natural language. It runs locally via
-`npx @gleanwork/mcp-server` over stdio and is licensed under MIT.
+Glean has an MCP server in every instance. It lets Claude search your company's knowledge and chat
+with Glean Assistant across your connected workplace apps. You sign in with your company's SSO, and
+Claude sees only what you may see.
 
-Glean recommends using the remote MCP server integrated directly in Glean for production; this local
-server is primarily intended for experimental and testing use.
+Glean's older local package, `@gleanwork/mcp-server`, is deprecated. Glean asks not to use it for new
+setups.
 
 ## Key capabilities
 
@@ -97,25 +89,25 @@ is allowed to see.
 
 ### Claude Code
 
+1. Open the MCP Configurator in Glean and copy the address of your server. It usually starts with
+   `https://your-company-be.glean.com`. If the page is missing, your admin has to turn the server on.
+2. Add it, then run `/mcp` and sign in:
+
 ```bash
-claude mcp add glean \
-  -e GLEAN_API_TOKEN=<your-token> \
-  -e GLEAN_INSTANCE=<your-instance> -- \
-  npx -y @gleanwork/mcp-server
+claude mcp add --transport http glean YOUR_GLEAN_MCP_SERVER_URL
 ```
 
-### Claude Desktop
+### Claude app and others
+
+In the Claude app, add the address under Connectors as a custom connector. For an app with a config
+file:
 
 ```json
 {
   "mcpServers": {
     "glean": {
-      "command": "npx",
-      "args": ["-y", "@gleanwork/mcp-server"],
-      "env": {
-        "GLEAN_API_TOKEN": "<your-token>",
-        "GLEAN_INSTANCE": "<your-instance>"
-      }
+      "type": "http",
+      "url": "YOUR_GLEAN_MCP_SERVER_URL"
     }
   }
 }
@@ -123,21 +115,15 @@ claude mcp add glean \
 
 ## Requirements
 
-- A Glean instance and API token.
-- Node.js (`npx`) and an MCP client (Claude Code or Claude Desktop).
+- A Glean account, and the MCP server turned on for your organization.
+- An MCP client that connects over HTTP and can sign in.
 
 ## Security
 
-- For production, prefer Glean's integrated remote MCP server; the local server is for testing.
-- Search and chat surface internal company data — scope the token to the right user and permissions.
-- Treat `GLEAN_API_TOKEN` and `GLEAN_INSTANCE` as secrets.
+- Results carry internal company content into the client's context and to the model provider. Check
+  that your company allows this.
 
 ## Source Verification Notes
 
-Verified on **2026-06-17**:
-
-- The official repository `github.com/gleanwork/mcp-server` (MIT) documents the
-  `@gleanwork/mcp-server` package, the `GLEAN_API_TOKEN`/`GLEAN_INSTANCE` configuration, the search
-  and chat capabilities, and the recommendation to use Glean's integrated remote MCP for production.
-- Glean's developer documentation describes the underlying search and assistant APIs.
-- Claude Code's MCP documentation describes the connector setup pattern used here.
+Checked on **2026-12-22**: Glean's user guide describes the server, the MCP Configurator and the
+sign-in. The README of `gleanwork/mcp-server` and npm mark the local package as deprecated.

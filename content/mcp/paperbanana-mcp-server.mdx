@@ -34,14 +34,23 @@ copySnippet: |-
         "command": "uvx",
         "args": ["--from", "paperbanana[mcp]", "paperbanana-mcp"],
         "env": {
-          "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY"
+          "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  uvx --from "paperbanana[mcp]" paperbanana-mcp
+  {
+    "mcpServers": {
+      "paperbanana": {
+        "command": "uvx",
+        "args": ["--from", "paperbanana[mcp]", "paperbanana-mcp"],
+        "env": {
+          "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:

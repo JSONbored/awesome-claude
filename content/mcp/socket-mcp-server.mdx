@@ -29,9 +29,11 @@ usageSnippet: >-
   list
 copySnippet: |-
   {
-    "socket": {
-      "url": "https://mcp.socket.dev/",
-      "transport": "http"
+    "mcpServers": {
+      "socket": {
+        "type": "http",
+        "url": "https://mcp.socket.dev/"
+      }
     }
   }
 configSnippet: |-
@@ -156,9 +158,11 @@ Use Socket for pre-install/supply-chain risk review of new or updated packages; 
 
 ```json
 {
-  "socket": {
-    "url": "https://mcp.socket.dev/",
-    "transport": "http"
+  "mcpServers": {
+    "socket": {
+      "type": "http",
+      "url": "https://mcp.socket.dev/"
+    }
   }
 }
 ```

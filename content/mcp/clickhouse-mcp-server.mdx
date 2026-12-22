@@ -24,46 +24,63 @@ installCommand: >-
   claude mcp add clickhouse --env CLICKHOUSE_HOST=YOUR_CLICKHOUSE_HOST --env
   CLICKHOUSE_PORT=8443 --env CLICKHOUSE_USER=YOUR_CLICKHOUSE_USER --env
   CLICKHOUSE_PASSWORD=YOUR_CLICKHOUSE_PASSWORD --env CLICKHOUSE_SECURE=true
-  --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.10
+  --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.12
   mcp-clickhouse
 usageSnippet: >-
   claude mcp add clickhouse --env CLICKHOUSE_HOST=YOUR_CLICKHOUSE_HOST --env
   CLICKHOUSE_PORT=8443 --env CLICKHOUSE_USER=YOUR_CLICKHOUSE_USER --env
   CLICKHOUSE_PASSWORD=YOUR_CLICKHOUSE_PASSWORD --env CLICKHOUSE_SECURE=true
-  --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.10
+  --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.12
   mcp-clickhouse
 copySnippet: |-
   {
-    "clickhouse": {
-      "command": "uv",
-      "args": ["run", "--with", "mcp-clickhouse", "--python", "3.10", "mcp-clickhouse"],
-      "env": {
-        "CLICKHOUSE_HOST": "<clickhouse-host>",
-        "CLICKHOUSE_PORT": "8443",
-        "CLICKHOUSE_USER": "<clickhouse-user>",
-        "CLICKHOUSE_PASSWORD": "<clickhouse-password>",
-        "CLICKHOUSE_SECURE": "true",
-        "CLICKHOUSE_VERIFY": "true",
-        "CLICKHOUSE_CONNECT_TIMEOUT": "30",
-        "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+    "mcpServers": {
+      "clickhouse": {
+        "command": "uv",
+        "args": [
+          "run",
+          "--with",
+          "mcp-clickhouse",
+          "--python",
+          "3.12",
+          "mcp-clickhouse"
+        ],
+        "env": {
+          "CLICKHOUSE_HOST": "YOUR_CLICKHOUSE_HOST",
+          "CLICKHOUSE_PORT": "8443",
+          "CLICKHOUSE_USER": "YOUR_CLICKHOUSE_USER",
+          "CLICKHOUSE_PASSWORD": "YOUR_CLICKHOUSE_PASSWORD",
+          "CLICKHOUSE_SECURE": "true",
+          "CLICKHOUSE_VERIFY": "true",
+          "CLICKHOUSE_CONNECT_TIMEOUT": "30",
+          "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+        }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "clickhouse": {
-      "command": "uv",
-      "args": ["run", "--with", "mcp-clickhouse", "--python", "3.10", "mcp-clickhouse"],
-      "env": {
-        "CLICKHOUSE_HOST": "<clickhouse-host>",
-        "CLICKHOUSE_PORT": "8443",
-        "CLICKHOUSE_USER": "<clickhouse-user>",
-        "CLICKHOUSE_PASSWORD": "<clickhouse-password>",
-        "CLICKHOUSE_SECURE": "true",
-        "CLICKHOUSE_VERIFY": "true",
-        "CLICKHOUSE_CONNECT_TIMEOUT": "30",
-        "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+    "mcpServers": {
+      "clickhouse": {
+        "command": "uv",
+        "args": [
+          "run",
+          "--with",
+          "mcp-clickhouse",
+          "--python",
+          "3.12",
+          "mcp-clickhouse"
+        ],
+        "env": {
+          "CLICKHOUSE_HOST": "YOUR_CLICKHOUSE_HOST",
+          "CLICKHOUSE_PORT": "8443",
+          "CLICKHOUSE_USER": "YOUR_CLICKHOUSE_USER",
+          "CLICKHOUSE_PASSWORD": "YOUR_CLICKHOUSE_PASSWORD",
+          "CLICKHOUSE_SECURE": "true",
+          "CLICKHOUSE_VERIFY": "true",
+          "CLICKHOUSE_CONNECT_TIMEOUT": "30",
+          "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+        }
       }
     }
   }
@@ -186,7 +203,7 @@ file-backed analysis is explicitly part of the MCP setup.
 3. Add the MCP server with the ClickHouse connection environment:
 
 ```bash
-claude mcp add clickhouse --env CLICKHOUSE_HOST=YOUR_CLICKHOUSE_HOST --env CLICKHOUSE_PORT=8443 --env CLICKHOUSE_USER=YOUR_CLICKHOUSE_USER --env CLICKHOUSE_PASSWORD=YOUR_CLICKHOUSE_PASSWORD --env CLICKHOUSE_SECURE=true --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.10 mcp-clickhouse
+claude mcp add clickhouse --env CLICKHOUSE_HOST=YOUR_CLICKHOUSE_HOST --env CLICKHOUSE_PORT=8443 --env CLICKHOUSE_USER=YOUR_CLICKHOUSE_USER --env CLICKHOUSE_PASSWORD=YOUR_CLICKHOUSE_PASSWORD --env CLICKHOUSE_SECURE=true --env CLICKHOUSE_VERIFY=true -- uv run --with mcp-clickhouse --python 3.12 mcp-clickhouse
 ```
 
 4. Restart or refresh the MCP client session.
@@ -205,18 +222,27 @@ claude mcp add clickhouse --env CLICKHOUSE_HOST=YOUR_CLICKHOUSE_HOST --env CLICK
 
 ```json
 {
-  "clickhouse": {
-    "command": "uv",
-    "args": ["run", "--with", "mcp-clickhouse", "--python", "3.10", "mcp-clickhouse"],
-    "env": {
-      "CLICKHOUSE_HOST": "<clickhouse-host>",
-      "CLICKHOUSE_PORT": "8443",
-      "CLICKHOUSE_USER": "<clickhouse-user>",
-      "CLICKHOUSE_PASSWORD": "<clickhouse-password>",
-      "CLICKHOUSE_SECURE": "true",
-      "CLICKHOUSE_VERIFY": "true",
-      "CLICKHOUSE_CONNECT_TIMEOUT": "30",
-      "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+  "mcpServers": {
+    "clickhouse": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--with",
+        "mcp-clickhouse",
+        "--python",
+        "3.12",
+        "mcp-clickhouse"
+      ],
+      "env": {
+        "CLICKHOUSE_HOST": "YOUR_CLICKHOUSE_HOST",
+        "CLICKHOUSE_PORT": "8443",
+        "CLICKHOUSE_USER": "YOUR_CLICKHOUSE_USER",
+        "CLICKHOUSE_PASSWORD": "YOUR_CLICKHOUSE_PASSWORD",
+        "CLICKHOUSE_SECURE": "true",
+        "CLICKHOUSE_VERIFY": "true",
+        "CLICKHOUSE_CONNECT_TIMEOUT": "30",
+        "CLICKHOUSE_SEND_RECEIVE_TIMEOUT": "30"
+      }
     }
   }
 }

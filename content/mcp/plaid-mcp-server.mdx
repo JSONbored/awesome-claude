@@ -27,9 +27,11 @@ installCommand: >-
 usageSnippet: claude mcp get plaid
 copySnippet: |-
   {
-    "plaid": {
-      "url": "https://api.dashboard.plaid.com/mcp/",
-      "type": "http"
+    "mcpServers": {
+      "plaid": {
+        "type": "http",
+        "url": "https://api.dashboard.plaid.com/mcp/"
+      }
     }
   }
 configSnippet: |-
@@ -154,9 +156,11 @@ Streamline your banking data integration and financial services by connecting Cl
 
 ```json
 {
-  "plaid": {
-    "url": "https://api.dashboard.plaid.com/mcp/",
-    "type": "http"
+  "mcpServers": {
+    "plaid": {
+      "type": "http",
+      "url": "https://api.dashboard.plaid.com/mcp/"
+    }
   }
 }
 ```

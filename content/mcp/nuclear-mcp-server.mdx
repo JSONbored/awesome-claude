@@ -23,19 +23,26 @@ brandDomain: nuclearplayer.com
 repoUrl: "https://github.com/nukeop/nuclear"
 documentationUrl: "https://raw.githubusercontent.com/nukeop/nuclear/master/packages/docs/integrations/mcp-server.md"
 installable: true
-installCommand: "claude mcp add nuclear --transport http <copy-url-from-nuclear-settings>"
+installCommand: "claude mcp add --transport http nuclear http://127.0.0.1:8800/mcp"
 usageSnippet: "Enable the MCP server in Nuclear's Settings > Integrations panel, copy the localhost URL, then connect a Streamable HTTP MCP client."
 copySnippet: |-
   {
     "mcpServers": {
       "nuclear": {
-        "url": "<copy the MCP Server URL from Nuclear Settings>"
+        "type": "http",
+        "url": "http://127.0.0.1:8800/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add nuclear --transport http <copy-url-from-nuclear-settings>
+  {
+    "mcpServers": {
+      "nuclear": {
+        "type": "http",
+        "url": "http://127.0.0.1:8800/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: beginner
 prerequisites:
@@ -148,6 +155,7 @@ For MCP clients that accept URL-based server configuration:
 {
   "mcpServers": {
     "nuclear": {
+      "type": "http",
       "url": "<copy the MCP Server URL from Nuclear Settings>"
     }
   }

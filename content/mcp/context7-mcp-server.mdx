@@ -26,9 +26,11 @@ installCommand: "claude mcp add context7 -- npx -y @upstash/context7-mcp"
 usageSnippet: "claude mcp add context7 -- npx -y @upstash/context7-mcp"
 copySnippet: |-
   {
-    "context7": {
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"]
+    "mcpServers": {
+      "context7": {
+        "command": "npx",
+        "args": ["-y", "@upstash/context7-mcp"]
+      }
     }
   }
 configSnippet: |-
@@ -107,6 +109,13 @@ Context7 keeps Claude's answers aligned with the libraries you actually depend o
 
 ## Installation
 
+Context7 also runs as a hosted server at `https://mcp.context7.com/mcp`, without a package on your
+computer. An API key is optional and raises the limits:
+
+```bash
+claude mcp add --transport http context7 https://mcp.context7.com/mcp
+```
+
 ### Claude Code
 
 1. Make sure Node.js 18+ is installed (verify with `npx --version`).
@@ -125,9 +134,11 @@ Context7 keeps Claude's answers aligned with the libraries you actually depend o
 
 ```json
 {
-  "context7": {
-    "command": "npx",
-    "args": ["-y", "@upstash/context7-mcp"]
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    }
   }
 }
 ```

@@ -27,25 +27,28 @@ installCommand: >-
 usageSnippet: claude mcp get filesystem
 copySnippet: |-
   {
-    "filesystem": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "/path/to/allowed/directory"
-      ],
-      "command": "npx"
+    "mcpServers": {
+      "filesystem": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "/path/to/allowed/directory"
+        ]
+      }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "filesystem": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "/path/to/allowed/directory"
-      ],
-      "command": "npx"
+    "mcpServers": {
+      "filesystem": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "/path/to/allowed/directory"
+        ]
+      }
     }
   }
 estimatedSetupTime: 3 minutes
@@ -150,13 +153,15 @@ Securely enable Claude to read, write, and manage files in your local file syste
 
 ```json
 {
-  "filesystem": {
-    "args": [
-      "-y",
-      "@modelcontextprotocol/server-filesystem",
-      "/path/to/allowed/directory"
-    ],
-    "command": "npx"
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/path/to/allowed/directory"
+      ]
+    }
   }
 }
 ```

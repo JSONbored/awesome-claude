@@ -138,17 +138,19 @@ Select the backend components you need from the collection below. Each resource 
 
 Install backend-architect-agent first to establish system design. Database and API agents will follow architectural decisions. Enable only one agent at a time when designing new components.
 
-### AWS MCP server version incompatible with agent-generated code
+### The AWS MCP server and generated code use different AWS SDK versions
 
-Verify aws-services-mcp-server supports AWS SDK v3. Check package.json for @aws-sdk version compatibility with generated code. Update MCP server to latest version matching SDK requirements.
+The server is hosted by AWS, so no package of it is on your computer and it sets no version for your project. Tell the agent which AWS SDK your project uses, for example version 3 for JavaScript.
 
 ### Database agent schema conflicts with API Builder endpoints
 
 Follow installationOrder: install database-specialist-agent before api-builder-agent. Database agent sets schema first, API agent generates compatible endpoints matching established design.
 
-### Missing AWS credentials prevent MCP server initialization
+### The AWS MCP server does not connect
 
-Configure AWS credentials first: run aws configure or set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Verify with aws sts get-caller-identity then install aws-services-mcp-server.
+The server runs at AWS and asks you to sign in with your AWS account in the browser, so it reads no
+access keys from your computer. The role or user you sign in with needs the managed policy
+`AWSMCPSignInOAuthAccessPolicy`. In Claude Code, run `/mcp`, choose `aws-mcp` and sign in.
 
 ### Collection items require different Node.js versions
 

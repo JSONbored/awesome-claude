@@ -25,9 +25,11 @@ installCommand: "claude mcp add --transport http slack https://mcp.slack.com/mcp
 usageSnippet: "claude mcp add --transport http slack https://mcp.slack.com/mcp"
 copySnippet: |-
   {
-    "slack": {
-      "url": "https://mcp.slack.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "slack": {
+        "type": "http",
+        "url": "https://mcp.slack.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -212,8 +214,8 @@ Use the client-specific remote HTTP MCP configuration format. A generic shape is
 {
   "mcpServers": {
     "slack": {
-      "url": "https://mcp.slack.com/mcp",
-      "transport": "http"
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
     }
   }
 }
@@ -243,8 +245,8 @@ content.
 {
   "mcpServers": {
     "slack": {
-      "url": "https://mcp.slack.com/mcp",
-      "transport": "http"
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
     }
   }
 }

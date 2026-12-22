@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get hubspot
 copySnippet: |-
   {
-    "hubspot": {
-      "url": "https://mcp.hubspot.com/anthropic",
-      "transport": "http"
+    "mcpServers": {
+      "hubspot": {
+        "type": "http",
+        "url": "https://mcp.hubspot.com/anthropic"
+      }
     }
   }
 configSnippet: |-
@@ -138,9 +140,11 @@ Seamlessly connect Claude to your HubSpot CRM to manage contacts, companies, and
 
 ```json
 {
-  "hubspot": {
-    "url": "https://mcp.hubspot.com/anthropic",
-    "transport": "http"
+  "mcpServers": {
+    "hubspot": {
+      "type": "http",
+      "url": "https://mcp.hubspot.com/anthropic"
+    }
   }
 }
 ```

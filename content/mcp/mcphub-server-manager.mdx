@@ -31,24 +31,23 @@ copySnippet: |-
   {
     "mcpServers": {
       "mcphub": {
-        "url": "MCPHUB_ALL_SERVERS_ENDPOINT",
+        "type": "http",
+        "url": "http://localhost:3000/mcp",
         "headers": {
-          "Authorization": "Bearer ${MCPHUB_API_KEY}"
+          "Authorization": "Bearer YOUR_MCPHUB_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
     "mcpServers": {
-      "time": {
-        "command": "npx",
-        "args": ["-y", "time-mcp"]
-      },
-      "fetch": {
-        "command": "uvx",
-        "args": ["mcp-server-fetch"]
+      "mcphub": {
+        "type": "http",
+        "url": "http://localhost:3000/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_MCPHUB_KEY"
+        }
       }
     }
   }
@@ -182,8 +181,14 @@ docker run -p 127.0.0.1:3000:3000 \
 ```
 
 After the container starts, log in to the dashboard, verify the loaded servers,
-create a bearer key, and connect your MCP client to the appropriate hub endpoint
-for all servers, a group, a single server, or smart routing.
+create a bearer key, and connect your MCP client to the hub: `/mcp` has all
+servers, `/mcp/{group}` one group, `/mcp/{server}` one server, and `/mcp/$smart`
+smart routing.
+
+```bash
+claude mcp add --transport http mcphub http://localhost:3000/mcp \
+  --header "Authorization: Bearer YOUR_MCPHUB_KEY"
+```
 
 ## Use Cases
 

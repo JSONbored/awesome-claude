@@ -43,13 +43,15 @@ usageSnippet: >-
   spend month-over-month, or surface Savings Plans and right-sizing tips.
 copySnippet: |-
   {
-    "awslabs.billing-cost-management-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.billing-cost-management-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.billing-cost-management-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.billing-cost-management-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

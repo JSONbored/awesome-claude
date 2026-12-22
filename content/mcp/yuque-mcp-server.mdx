@@ -34,7 +34,7 @@ copySnippet: |-
         "command": "npx",
         "args": ["-y", "yuque-mcp"],
         "env": {
-          "YUQUE_PERSONAL_TOKEN": ""
+          "YUQUE_TOKEN": ""
         }
       }
     }
@@ -46,8 +46,8 @@ configSnippet: |-
         "command": "npx",
         "args": ["-y", "yuque-mcp"],
         "env": {
-          "YUQUE_PERSONAL_TOKEN": "<yuque-personal-token>",
-          "YUQUE_BASE_URL": "<yuque-api-base-url>"
+          "YUQUE_TOKEN": "<yuque-token>",
+          "YUQUE_HOST": "<yuque-space-address>"
         }
       }
     }
@@ -64,12 +64,12 @@ safetyNotes:
   - Yuque MCP Server can search and read content, but it also exposes create, update, and delete workflows for books, documents, notes, resources, and tables of contents.
   - The upstream security policy recommends read-only tokens when only read access is needed.
   - Tokens passed as CLI arguments can appear in shell history, process listings, or client logs; prefer environment variables or a secrets manager.
-  - Custom YUQUE_BASE_URL values should point only to trusted Yuque deployments and should use HTTPS for remote services.
+  - Custom YUQUE_HOST values should point only to trusted Yuque deployments and should use HTTPS for remote services.
   - Rate limits, deleted resources, token expiration, private-deployment behavior, and Yuque API changes can affect tool results.
 privacyNotes:
   - Yuque searches, user details, book metadata, document titles, document bodies, notes, resources, TOC data, group names, repo namespaces, slugs, and private deployment URLs can be sent to the MCP client and model.
   - Created or updated Yuque content persists in the selected knowledge base and may be visible to collaborators according to Yuque permissions.
-  - Keep YUQUE_PERSONAL_TOKEN, YUQUE_GROUP_TOKEN, YUQUE_TOKEN, and private deployment URLs out of prompts, committed config, screenshots, public issues, and shared logs.
+  - Keep YUQUE_TOKEN and private deployment URLs out of prompts, committed config, screenshots, public issues, and shared logs.
 sourceUrls:
   - "https://github.com/yuque/yuque-mcp-server/blob/main/package.json"
   - "https://github.com/yuque/yuque-mcp-server/blob/main/server.json"
@@ -103,7 +103,7 @@ table-of-contents workflows through a stdio MCP server.
 
 The server uses the `yuque-mcp` npm package. It authenticates with a Yuque token
 from an environment variable or CLI argument and defaults to the Yuque Cloud API,
-with optional `YUQUE_BASE_URL` support for private deployments.
+with optional `YUQUE_HOST` support for private deployments.
 
 ## Source Review
 
@@ -130,8 +130,8 @@ support, API scope, and licensing.
 - NPM package `yuque-mcp` with an executable CLI.
 - Stdio MCP server for local clients and install/setup helpers for multiple MCP
   clients.
-- Yuque Cloud API support plus custom `YUQUE_BASE_URL` for private deployments.
-- Token support through `YUQUE_PERSONAL_TOKEN`, group or legacy token variables,
+- Yuque Cloud API support plus custom `YUQUE_HOST` for private deployments.
+- Token support through `YUQUE_TOKEN`, personal or of a team,
   or the documented CLI token flag.
 - User lookup and Yuque search tools.
 - Book workflows for listing, reading, creating, and updating books.
@@ -157,14 +157,14 @@ Configure an MCP client with a Yuque token:
       "command": "npx",
       "args": ["-y", "yuque-mcp"],
       "env": {
-        "YUQUE_PERSONAL_TOKEN": "<yuque-personal-token>"
+        "YUQUE_TOKEN": "<yuque-token>"
       }
     }
   }
 }
 ```
 
-For private deployments, add `YUQUE_BASE_URL` with the approved Yuque API base
+For private deployments, add `YUQUE_HOST` with the approved Yuque API base
 URL. Restart the MCP client and test with a read-only query before allowing
 create or update actions.
 

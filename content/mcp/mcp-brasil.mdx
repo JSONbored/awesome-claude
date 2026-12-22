@@ -25,26 +25,26 @@ repoUrl: "https://github.com/Mcp-Brasil/mcp-brasil"
 documentationUrl: "https://raw.githubusercontent.com/Mcp-Brasil/mcp-brasil/main/README.md"
 packageUrl: "https://pypi.org/pypi/mcp-brasil/json"
 installable: true
-installCommand: "uvx --from mcp-brasil python -m mcp_brasil.server"
-usageSnippet: "Run MCP-Brasil with `uvx --from mcp-brasil python -m mcp_brasil.server`, then add optional API keys for the public data sources that require registration."
+installCommand: "uvx mcp-brasil"
+usageSnippet: "Run MCP-Brasil with `uvx mcp-brasil`, then add optional API keys for the public data sources that require registration."
 copySnippet: |-
   {
     "mcpServers": {
       "mcp-brasil": {
         "command": "uvx",
-        "args": ["--from", "mcp-brasil", "python", "-m", "mcp_brasil.server"],
-        "env": {
-          "TRANSPARENCIA_API_KEY": "OPTIONAL_TRANSPARENCIA_KEY",
-          "DATAJUD_API_KEY": "OPTIONAL_DATAJUD_KEY",
-          "META_ACCESS_TOKEN": "OPTIONAL_META_AD_LIBRARY_TOKEN",
-          "MCP_BRASIL_DATASETS": "OPTIONAL_DATASET_IDS"
-        }
+        "args": ["mcp-brasil"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add mcp-brasil -- uvx --from mcp-brasil python -m mcp_brasil.server
+  {
+    "mcpServers": {
+      "mcp-brasil": {
+        "command": "uvx",
+        "args": ["mcp-brasil"]
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
@@ -148,7 +148,7 @@ Install and run the published Python package with `uvx`:
   "mcpServers": {
     "mcp-brasil": {
       "command": "uvx",
-      "args": ["--from", "mcp-brasil", "python", "-m", "mcp_brasil.server"],
+      "args": ["mcp-brasil"],
       "env": {
         "TRANSPARENCIA_API_KEY": "OPTIONAL_TRANSPARENCIA_KEY",
         "DATAJUD_API_KEY": "OPTIONAL_DATAJUD_KEY",
@@ -163,7 +163,7 @@ Install and run the published Python package with `uvx`:
 Claude Code users can add the server with:
 
 ```bash
-claude mcp add mcp-brasil -- uvx --from mcp-brasil python -m mcp_brasil.server
+claude mcp add mcp-brasil -- uvx mcp-brasil
 ```
 
 Most sources can be explored without optional API keys, but restricted sources

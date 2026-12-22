@@ -39,11 +39,12 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "mcpjungle-gateway": {
-        "name": "context7",
-        "description": "Context7 MCP Server",
-        "url": "https://mcp.context7.com/mcp",
-        "type": "http"
+      "mcpjungle": {
+        "type": "http",
+        "url": "https://<mcpjungle-host>/mcp",
+        "headers": {
+          "Authorization": "Bearer <mcpjungle-client-token>"
+        }
       }
     }
   }

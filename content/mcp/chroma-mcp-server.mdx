@@ -24,14 +24,14 @@ repoUrl: "https://github.com/chroma-core/chroma-mcp"
 documentationUrl: "https://docs.trychroma.com/integrations/frameworks/anthropic-mcp"
 packageUrl: "https://pypi.org/pypi/chroma-mcp/json"
 installable: true
-installCommand: "uvx chroma-mcp"
+installCommand: "uvx --with 'pydantic<2.12' chroma-mcp"
 usageSnippet: "Ask Claude to list Chroma collections, inspect collection counts, query a collection with filters, then cite retrieved document IDs before using the context."
 copySnippet: |-
   {
     "mcpServers": {
       "chroma": {
         "command": "uvx",
-        "args": ["chroma-mcp"]
+        "args": ["--with", "pydantic<2.12", "chroma-mcp"]
       }
     }
   }
@@ -40,13 +40,14 @@ configSnippet: |-
     "mcpServers": {
       "chroma": {
         "command": "uvx",
-        "args": ["chroma-mcp"]
+        "args": ["--with", "pydantic<2.12", "chroma-mcp"]
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
+  - Version 2.11 of Pydantic, which the commands here ask for with `--with 'pydantic<2.12'`. The package does not start with a newer one yet.
   - Python 3.10 or newer available through uv for local stdio usage.
   - Chroma client mode selected: ephemeral, persistent, HTTP, or cloud.
   - Storage, backup, and retention plan for persistent collections before enabling write tools.
@@ -117,7 +118,7 @@ providers, and authentication behavior.
 ## Features
 
 - Official MCP server from `chroma-core/chroma-mcp`.
-- Local stdio launch with `uvx chroma-mcp`.
+- Local stdio launch with `uvx --with 'pydantic<2.12' chroma-mcp`.
 - Ephemeral in-memory mode for testing and development.
 - Persistent mode for file-backed Chroma storage.
 - HTTP mode for self-hosted Chroma instances.
@@ -138,7 +139,7 @@ For an ephemeral local client:
   "mcpServers": {
     "chroma": {
       "command": "uvx",
-      "args": ["chroma-mcp"]
+      "args": ["--with", "pydantic<2.12", "chroma-mcp"]
     }
   }
 }

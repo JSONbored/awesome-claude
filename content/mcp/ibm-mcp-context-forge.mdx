@@ -27,20 +27,17 @@ documentationUrl: "https://github.com/IBM/mcp-context-forge/blob/main/README.md"
 packageUrl: "https://pypi.org/pypi/mcp-contextforge-gateway/json"
 installable: true
 installCommand: "uvx --from mcp-contextforge-gateway mcpgateway"
-usageSnippet: "Run the ContextForge gateway with reviewed environment settings, register a virtual server, then expose that server to stdio-only MCP clients through `python3 -m mcpgateway.wrapper` with `MCP_SERVER_URL` and `MCP_AUTH` set."
+usageSnippet: "Run the ContextForge gateway with reviewed environment settings, register a virtual server, then connect your MCP client to the address of that server with a bearer token."
 copySnippet: |-
   uvx --from mcp-contextforge-gateway mcpgateway
 configSnippet: |-
   {
     "mcpServers": {
-      "mcpgateway-wrapper": {
-        "command": "python3",
-        "args": ["-m", "mcpgateway.wrapper"],
-        "env": {
-          "MCP_SERVER_URL": "LOCAL_CONTEXTFORGE_SERVER_URL",
-          "MCP_AUTH": "Bearer CONTEXTFORGE_JWT_TOKEN",
-          "MCP_TOOL_CALL_TIMEOUT": "120",
-          "MCP_WRAPPER_LOG_LEVEL": "OFF"
+      "context-forge": {
+        "type": "http",
+        "url": "http://localhost:4444/servers/<virtual-server-id>/mcp/",
+        "headers": {
+          "Authorization": "Bearer YOUR_CONTEXTFORGE_JWT_TOKEN"
         }
       }
     }
@@ -52,7 +49,7 @@ prerequisites:
   - uv, pip, or container deployment path selected from the upstream quick-start docs.
   - Gateway environment reviewed before launch, including admin credentials, JWT settings, UI/API enablement, database configuration, and exposed host/port.
   - At least one downstream MCP server, REST API, gRPC service, A2A agent, or virtual server to register behind the gateway.
-  - Bearer token and virtual server URL available before connecting stdio-only clients through `mcpgateway.wrapper`.
+  - Bearer token and the address of a virtual server before you connect a client.
 safetyNotes:
   - ContextForge is a gateway and control plane; it can expose many downstream tools, agents, prompts, resources, REST APIs, and gRPC methods through one MCP-facing surface.
   - Downstream permissions are inherited by the gateway, so review every registered server, virtualized API, plugin, and route before giving an agent access.
@@ -103,10 +100,8 @@ surfaces to MCP clients with centralized authentication, governance,
 observability, retries, and admin workflows.
 
 The project can run from the `mcp-contextforge-gateway` Python package or the
-published container image. For clients that need stdio, the package includes
-`mcpgateway.wrapper`, which connects a local MCP client to a selected
-ContextForge virtual server while forwarding the configured gateway bearer
-token.
+published container image. Every virtual server has an address of its own, which
+an MCP client opens with a bearer token of the gateway.
 
 ## Source Review
 
@@ -115,7 +110,6 @@ token.
 - https://github.com/IBM/mcp-context-forge/blob/main/pyproject.toml
 - https://github.com/IBM/mcp-context-forge/blob/main/.env.example
 - https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/overview/quick_start.md
-- https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/using/mcpgateway-wrapper.md
 - https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/using/clients/claude-desktop.md
 - https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/manage/securing.md
 - https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/manage/observability.md
@@ -124,9 +118,9 @@ token.
 - https://github.com/IBM/mcp-context-forge/pkgs/container/mcp-context-forge
 
 These sources were reviewed on **2026-06-06**. Prefer the live repository,
-package metadata, quick-start docs, wrapper docs, Claude Desktop integration
+package metadata, quick-start docs, Claude Desktop integration
 guide, security guide, observability docs, and container deployment docs for
-current gateway startup, authentication, admin, wrapper, and deployment
+current gateway startup, authentication, admin, and deployment
 behavior.
 
 ## Features
@@ -136,8 +130,7 @@ behavior.
 - Federate native MCP servers, A2A agents, REST APIs, and gRPC services.
 - Register tools, prompts, resources, virtual servers, and adapted APIs in one
   gateway catalog.
-- Bridge ContextForge virtual servers to stdio-only MCP clients with
-  `mcpgateway.wrapper`.
+- Give every virtual server an address that MCP clients open over HTTP.
 - Manage gateway configuration through Admin UI/API flows when explicitly
   enabled.
 - Use JWT, platform admin accounts, RBAC, configurable auth headers, and
@@ -156,27 +149,24 @@ uvx --from mcp-contextforge-gateway mcpgateway
 ```
 
 Then register or import the downstream services you want the gateway to expose.
-For a stdio MCP client such as Claude Desktop, use the wrapper after selecting a
-specific ContextForge virtual server and creating an appropriate bearer token:
+Create a bearer token, and connect your client to the address of one virtual
+server:
 
 ```json
 {
   "mcpServers": {
-    "mcpgateway-wrapper": {
-      "command": "python3",
-      "args": ["-m", "mcpgateway.wrapper"],
-      "env": {
-        "MCP_SERVER_URL": "LOCAL_CONTEXTFORGE_SERVER_URL",
-        "MCP_AUTH": "Bearer CONTEXTFORGE_JWT_TOKEN",
-        "MCP_TOOL_CALL_TIMEOUT": "120",
-        "MCP_WRAPPER_LOG_LEVEL": "OFF"
+    "context-forge": {
+      "type": "http",
+      "url": "http://localhost:4444/servers/<virtual-server-id>/mcp/",
+      "headers": {
+        "Authorization": "Bearer YOUR_CONTEXTFORGE_JWT_TOKEN"
       }
     }
   }
 }
 ```
 
-Follow the upstream quick-start, wrapper, Claude Desktop, security, and
+Follow the upstream quick-start, Claude Desktop, security, and
 deployment docs for the exact gateway URL, virtual server path, token
 generation, container options, database settings, and production hardening.
 

@@ -25,9 +25,11 @@ usageSnippet: >-
   list
 copySnippet: |-
   {
-    "stytch": {
-      "url": "http://mcp.stytch.dev/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "stytch": {
+        "type": "http",
+        "url": "http://mcp.stytch.dev/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -153,9 +155,11 @@ Manage Stytch authentication configurations and workspace settings for identity 
 
 ```json
 {
-  "stytch": {
-    "url": "http://mcp.stytch.dev/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "stytch": {
+      "type": "http",
+      "url": "http://mcp.stytch.dev/mcp"
+    }
   }
 }
 ```

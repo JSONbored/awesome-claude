@@ -25,9 +25,11 @@ installCommand: "claude mcp add --transport http bigquery https://bigquery.googl
 usageSnippet: "claude mcp add --transport http bigquery https://bigquery.googleapis.com/mcp"
 copySnippet: |-
   {
-    "bigquery": {
-      "type": "http",
-      "url": "https://bigquery.googleapis.com/mcp"
+    "mcpServers": {
+      "bigquery": {
+        "type": "http",
+        "url": "https://bigquery.googleapis.com/mcp"
+      }
     }
   }
 configSnippet: |-

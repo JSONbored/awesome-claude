@@ -31,16 +31,19 @@ copySnippet: |-
     "mcpServers": {
       "mcp-proxy": {
         "command": "mcp-proxy",
-        "args": ["https://example.com/sse"],
-        "env": {
-          "API_ACCESS_TOKEN": "REPLACE_WITH_ACCESS_TOKEN"
-        }
+        "args": ["https://example.com/sse"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  mcp-proxy https://example.com/sse
+  {
+    "mcpServers": {
+      "mcp-proxy": {
+        "command": "mcp-proxy",
+        "args": ["https://example.com/sse"]
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:

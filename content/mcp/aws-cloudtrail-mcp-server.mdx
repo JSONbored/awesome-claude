@@ -43,12 +43,14 @@ usageSnippet: >-
   last 90 days, or run a CloudTrail Lake SQL query for deeper analysis.
 copySnippet: |-
   {
-    "awslabs.cloudtrail-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.cloudtrail-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.cloudtrail-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.cloudtrail-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

@@ -24,11 +24,11 @@ installCommand: claude mcp add reddit-buddy -- npx reddit-mcp-buddy && claude mc
 usageSnippet: claude mcp add reddit-buddy -- npx reddit-mcp-buddy && claude mcp list
 copySnippet: |-
   {
-    "reddit": {
-      "args": [
-        "reddit-mcp-buddy"
-      ],
-      "command": "npx"
+    "mcpServers": {
+      "reddit": {
+        "command": "npx",
+        "args": ["reddit-mcp-buddy"]
+      }
     }
   }
 configSnippet: |-
@@ -146,9 +146,11 @@ Streamline your Reddit research and analysis by connecting Claude to Reddit. Bro
 
 ```json
 {
-  "reddit": {
-    "args": ["reddit-mcp-buddy"],
-    "command": "npx"
+  "mcpServers": {
+    "reddit": {
+      "command": "npx",
+      "args": ["reddit-mcp-buddy"]
+    }
   }
 }
 ```

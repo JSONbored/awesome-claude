@@ -24,9 +24,11 @@ installCommand: >-
 usageSnippet: claude mcp get netlify
 copySnippet: |-
   {
-    "netlify": {
-      "url": "https://mcp.netlify.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "netlify": {
+        "type": "http",
+        "url": "https://mcp.netlify.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -164,9 +166,11 @@ Use the Netlify MCP server when your sites and functions run on Netlify; the equ
 
 ```json
 {
-  "netlify": {
-    "url": "https://mcp.netlify.com/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "netlify": {
+      "type": "http",
+      "url": "https://mcp.netlify.com/mcp"
+    }
   }
 }
 ```

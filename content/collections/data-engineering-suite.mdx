@@ -135,7 +135,7 @@ Start with a sample schema and a slow query. Ask one agent to suggest an index a
 
 ### AWS MCP server auth conflicts with Airtable MCP credentials
 
-Configure separate credential stores for each MCP server. Use AWS_PROFILE env var for aws-services-mcp-server, AIRTABLE_API_KEY for airtable-mcp-server. Keep credentials in different config files.
+The AWS server signs in through the browser with your AWS account and needs no key in a file. Airtable reads its token from AIRTABLE_API_KEY. Keep that one in the environment and out of the shared config.
 
 ### The agents disagree about an index
 

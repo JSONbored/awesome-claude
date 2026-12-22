@@ -26,17 +26,17 @@ repoUrl: "https://github.com/poolside-ventures/datamerge-mcp"
 documentationUrl: "https://www.datamerge.ai/docs/mcp.md"
 websiteUrl: "https://www.datamerge.ai"
 installable: true
-installCommand: >-
-  claude mcp add --transport http datamerge https://mcp.datamerge.ai
-usageSnippet: >-
-  Connect to https://mcp.datamerge.ai with Authorization Token headers, or run
-  npx -y @datamerge/mcp locally with DATAMERGE_API_KEY in the MCP environment.
+installCommand: "claude mcp add datamerge --env DATAMERGE_API_KEY=YOUR_DATAMERGE_API_KEY -- npx -y -p @datamerge/mcp datamerge-mcp"
+usageSnippet: "Run `npx -y -p @datamerge/mcp datamerge-mcp` with DATAMERGE_API_KEY in the environment. The hosted address https://mcp.datamerge.ai had a certificate for another name on 2026-12-22, so clients refused it."
 copySnippet: |-
   {
     "mcpServers": {
       "datamerge": {
-        "url": "https://mcp.datamerge.ai",
-        "type": "http"
+        "command": "npx",
+        "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+        "env": {
+          "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
+        }
       }
     }
   }
@@ -44,10 +44,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "datamerge": {
-        "url": "https://mcp.datamerge.ai",
-        "type": "http",
-        "headers": {
-          "Authorization": "Token YOUR_DATAMERGE_API_KEY"
+        "command": "npx",
+        "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+        "env": {
+          "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
         }
       }
     }
@@ -114,34 +114,15 @@ Documentation is at [datamerge.ai/docs/mcp.md](https://www.datamerge.ai/docs/mcp
 
 ## Installation
 
-### Remote HTTP (Cursor, Claude, Windsurf)
-
-```json
-{
-  "mcpServers": {
-    "datamerge": {
-      "url": "https://mcp.datamerge.ai",
-      "headers": {
-        "Authorization": "Token your-api-key"
-      }
-    }
-  }
-}
-```
-
 ### Local stdio
 
 ```bash
-claude mcp add datamerge --env DATAMERGE_API_KEY=your-api-key -- npx -y @datamerge/mcp
+claude mcp add datamerge --env DATAMERGE_API_KEY=your-api-key -- npx -y -p @datamerge/mcp datamerge-mcp
 ```
 
-### Claude Code remote shortcut
+### Hosted address
 
-```bash
-claude mcp add --transport http datamerge https://mcp.datamerge.ai
-```
-
-Add the `Authorization: Token` header in your client auth settings.
+DataMerge also has a hosted server at `https://mcp.datamerge.ai`, with `Authorization: Token` and your key. On 2026-12-22 its certificate was for another name, so clients refused it. Use the local package until that is fixed.
 
 ## Configuration
 
@@ -149,10 +130,10 @@ Add the `Authorization: Token` header in your client auth settings.
 {
   "mcpServers": {
     "datamerge": {
-      "url": "https://mcp.datamerge.ai",
-      "type": "http",
-      "headers": {
-        "Authorization": "Token YOUR_DATAMERGE_API_KEY"
+      "command": "npx",
+      "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+      "env": {
+        "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
       }
     }
   }

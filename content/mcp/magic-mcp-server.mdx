@@ -1,62 +1,49 @@
 ---
-title: Magic MCP Server for Claude
+title: 21st MCP Server (formerly Magic MCP)
 slug: magic-mcp-server
 category: mcp
 description: >-
-  Magic MCP by 21st.dev lets Claude generate polished, production-ready UI
-  components from natural language, returning React and Tailwind code you can
-  drop straight into a project.
+  The MCP server of 21st.dev lets Claude search its library of React and
+  Tailwind components, get their code, look up logos and, on a plan with AI,
+  generate new ones. It replaced Magic MCP.
 cardDescription: >-
-  21st.dev Magic MCP server that generates production-ready React and Tailwind UI
-  components for Claude from natural-language descriptions.
-seoTitle: Magic MCP Server for Claude
-seoDescription: >-
-  Connect Claude to the 21st.dev Magic MCP server to generate modern UI
-  components from natural language. Get React and Tailwind code for buttons,
-  forms, and layouts directly in your editor workflow.
+  Search, fetch and generate React and Tailwind UI components from 21st.dev. The
+  successor of Magic MCP.
+seoTitle: "21st MCP Server (Magic MCP) for Claude: Setup and Tools"
+seoDescription: "Magic MCP is now the 21st MCP. Connect Claude to 21st.dev with one address and a sign-in, move an old Magic setup over, and see which old tool names became which new ones."
 author: 21st.dev
 submittedBy: glorydavid03023
 submittedByUrl: "https://github.com/glorydavid03023"
 dateAdded: "2026-06-03"
-documentationUrl: "https://github.com/21st-dev/magic-mcp"
+documentationUrl: "https://21st.dev/mcp"
 repoUrl: "https://github.com/21st-dev/magic-mcp"
 websiteUrl: "https://21st.dev"
 installable: true
-installCommand: "claude mcp add magic --env API_KEY=your-api-key -- npx -y @21st-dev/magic@latest"
-usageSnippet: "claude mcp add magic --env API_KEY=your-api-key -- npx -y @21st-dev/magic@latest"
+installCommand: "claude mcp add --transport http 21st https://21st.dev/api/mcp"
+usageSnippet: "Ask Claude to find a pricing table with three tiers on 21st.dev and to adapt it to the colors and spacing of your project."
 copySnippet: |-
   {
-    "magic": {
-      "command": "npx",
-      "args": ["-y", "@21st-dev/magic@latest"],
-      "env": {
-        "API_KEY": "${API_KEY}"
+    "mcpServers": {
+      "21st": {
+        "type": "http",
+        "url": "https://21st.dev/api/mcp"
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "magic": {
-        "command": "npx",
-        "args": [
-          "-y",
-          "@21st-dev/magic@latest"
-        ],
-        "env": {
-          "API_KEY": "${API_KEY}"
-        },
-        "type": "stdio"
+      "21st": {
+        "type": "http",
+        "url": "https://21st.dev/api/mcp"
       }
     }
   }
 estimatedSetupTime: 3 minutes
 difficulty: beginner
 prerequisites:
-  - "Node.js 18+ and npx available (verify with: npx --version)"
-  - "A 21st.dev Magic API key (create one at https://21st.dev/magic/console)"
-  - Claude Code or Claude Desktop with MCP support
-  - Internet access so the server can reach the 21st.dev Magic service
+  - "An account at 21st.dev. The client signs in with it in the browser."
+  - "For a client that cannot sign in, an API key from https://21st.dev/mcp. Keys from the old Magic console no longer work."
 tags:
   - ui
   - components
@@ -64,127 +51,89 @@ tags:
   - react
   - generation
 keywords:
+  - 21st mcp
   - magic mcp
+  - 21st dev magic
   - ui component generator
   - react tailwind components
-  - 21st dev magic
-  - ai frontend components
 safetyNotes:
-  - >-
-    Generates UI code that is inserted into your project; review the output
-    before committing or shipping it.
-  - >-
-    Makes outbound network requests to the 21st.dev Magic service to produce
-    components.
+  - "It returns code for your project. Read it before you commit it, as any code from somebody else."
+  - "Generating components uses the AI credit of your plan. The tools for it appear only if your plan has it."
 privacyNotes:
-  - >-
-    The component descriptions and prompts you provide are sent to the 21st.dev
-    Magic service to generate code, so avoid embedding secrets in them.
-  - >-
-    The Magic API key is a credential; store it securely and do not commit it to
-    source control.
+  - "Your descriptions and search terms go to 21st.dev. Keep secrets and customer data out of them."
+  - "An API key belongs into an environment variable, not into a committed file."
 robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-Magic turns natural-language descriptions into polished UI components without leaving your editor. Ask for a pricing table, a sign-in form, or a navigation bar, and the server returns modern React and Tailwind code ready to paste into a project. It is aimed at speeding up frontend work: instead of hand-writing boilerplate markup and styles, you describe the component you want and refine the generated result. The server exposes generation as an MCP tool, so Claude can call it as part of a normal coding conversation.
+**Magic MCP is now the 21st MCP.** 21st.dev moved everything to one hosted server. Claude connects to
+its address and you sign in in the browser. There is no package to install and no key to store.
 
-## Features
+The old package `@21st-dev/magic` still exists, but only passes messages on to the new server. The
+keys from the old Magic console were reset and no longer work anywhere.
 
-- Generate production-ready UI components from plain-language descriptions.
-- Returns React and Tailwind code you can drop directly into a project.
-- Covers common building blocks like buttons, forms, cards, and layouts.
-- Keeps you in the editor rather than copying snippets from a separate site.
-- Runs as a standard stdio MCP server that installs into Claude Code and Claude Desktop with one command.
-- Maintained by 21st.dev as the official Magic integration.
+## Move an old setup over
 
-## Use Cases
+1. Remove the old server: `claude mcp remove magic`
+2. Add the new one with the command below, then run `/mcp` and sign in.
 
-- Scaffold a new component quickly instead of writing boilerplate by hand.
-- Produce a first-draft layout to iterate on with Claude.
-- Generate consistent Tailwind markup for repetitive UI elements.
-- Prototype a page section during early frontend development.
-- Hand Claude a design description and get usable code back in the same conversation.
+The server still takes the old tool names and translates them:
+
+| Old tool | New tool |
+| --- | --- |
+| `21st_magic_component_builder` | `generate` |
+| `21st_magic_component_inspiration` | `get_inspiration` |
+| `21st_magic_component_refiner` | `generate`, from your refinement |
+| `logo_search` | `search_logo`, one search per call |
 
 ## Installation
 
 ### Claude Code
 
-1. Make sure Node.js 18+ is installed (verify with `npx --version`).
-2. Create a Magic API key at https://21st.dev/magic/console.
-3. Run: `claude mcp add magic --env API_KEY=your-api-key -- npx -y @21st-dev/magic@latest`
-4. Verify the server is registered: `claude mcp list`
+```bash
+claude mcp add --transport http 21st https://21st.dev/api/mcp
+```
 
-### Claude Desktop
+Then run `/mcp`, choose `21st` and sign in.
 
-1. Create a Magic API key at https://21st.dev/magic/console.
-2. Open your Claude Desktop configuration file.
-3. Add the Magic server to the `mcpServers` section using the configuration below, with `API_KEY` set from your environment or replaced by your key in the `env` object.
-4. Restart Claude Desktop and confirm the server appears.
-
-## Configuration
+### Other apps
 
 ```json
 {
-  "magic": {
-    "command": "npx",
-    "args": ["-y", "@21st-dev/magic@latest"],
-    "env": {
-      "API_KEY": "${API_KEY}"
+  "mcpServers": {
+    "21st": {
+      "type": "http",
+      "url": "https://21st.dev/api/mcp"
     }
   }
 }
 ```
 
-## Examples
+In the Claude app, add the address under Connectors. A client that cannot sign in sends an API key in
+the header `x-api-key` instead.
 
-### Generate a component
+## What needs a plan with AI
 
-Describe what you want and let Magic produce the code.
-
-```text
-"Create a responsive pricing section with three tiers using React and Tailwind."
-```
-
-### Build a form
-
-Ask for a specific input layout.
-
-```text
-"Generate a sign-in form with email and password fields, a remember-me checkbox, and a submit button."
-```
-
-### Iterate on a result
-
-Refine the generated component in the same conversation.
-
-```text
-"Take that card component and add a hover state and a small badge in the top-right corner."
-```
-
-## Security
-
-- Magic generates code that is inserted into your project. Always review the output before committing or shipping it, just as you would review any generated code.
-- The server makes outbound requests to the 21st.dev Magic service; the prompts and component descriptions you provide are sent there to generate results.
-- The Magic API key is a credential. Keep it out of source control and shared configs, and rotate it if it may have been exposed.
-- Avoid placing secrets or private data in component descriptions, since they are transmitted to the service.
+Searching the library and getting the code of a component works without it: `search` and
+`get_component`. The server lists `generate` and `iterate_generation` only if AI is turned on for your
+account. `get_usage` says whether it is. Without it, let Claude fetch a component that is close and
+adapt it.
 
 ## Troubleshooting
 
-### Authentication or invalid API key errors
+### "Your API key is missing or was reset"
 
-Confirm the API key from https://21st.dev/magic/console is correct and active, and that it is set via `--env API_KEY=...` or the configuration `env` object. Regenerate the key if needed.
+The key is from the old Magic console. Remove it and sign in in the browser, or create a new key at
+https://21st.dev/mcp.
 
-### `npx` cannot resolve the package
+### Claude has no tool to generate a component
 
-Verify Node.js 18+ and npx are installed (`npx --version`). Networks that block the npm registry will prevent `npx -y @21st-dev/magic@latest` from resolving.
+AI is off for your account. After you turned it on, reconnect the server so that Claude gets the new
+list of tools.
 
-### Generation requests fail or time out
+## Source notes
 
-Check internet access to the 21st.dev Magic service. Transient rate limiting can also cause failures; retry after a short wait and review your plan limits.
-
-### Server not listed in Claude Code
-
-Re-run the `claude mcp add magic ...` command, then `claude mcp list`. Confirm the `API_KEY` environment value was included and that the server was added to the scope (project versus user) you are running in.
+Checked on **2026-12-22** against the README of `21st-dev/magic-mcp`, which describes the change, the
+address, the reset of old keys and the new tool names.

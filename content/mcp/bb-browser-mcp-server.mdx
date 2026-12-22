@@ -26,22 +26,23 @@ repoUrl: "https://github.com/epiral/bb-browser"
 documentationUrl: "https://github.com/epiral/bb-browser/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/bb-browser"
 installable: true
-installCommand: "npx -y bb-browser --mcp"
-usageSnippet: "Configure your MCP client with `npx -y bb-browser --mcp`, run the local daemon/extension path documented upstream, and start with read-only page inspection before actions."
+installCommand: "npx -y bb-browser@0.11.6 --mcp"
+usageSnippet: "Configure your MCP client with `npx -y bb-browser@0.11.6 --mcp`, run the local daemon/extension path documented upstream, and start with read-only page inspection before actions."
 copySnippet: |-
-  npx -y bb-browser --mcp
+  npx -y bb-browser@0.11.6 --mcp
 configSnippet: |-
   {
     "mcpServers": {
       "bb-browser": {
         "command": "npx",
-        "args": ["-y", "bb-browser", "--mcp"]
+        "args": ["-y", "bb-browser@0.11.6", "--mcp"]
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
+  - "Version 0.11.6 of bb-browser, the last one with an MCP server. From 0.12.0 on the package has only the command line, although the README still shows `--mcp`."
   - Node.js 18 or newer.
   - Chrome session, local daemon, and Chrome extension or supported OpenClaw browser path configured according to the upstream README.
   - MCP client such as Claude Code, Codex, Cursor, or another compatible host.
@@ -109,7 +110,7 @@ site commands, privacy claims, and adapter coverage.
 
 ## Features
 
-- Run an MCP server with `npx -y bb-browser --mcp`.
+- Run an MCP server with `npx -y bb-browser@0.11.6 --mcp`.
 - Control a real Chrome session through a local daemon and extension.
 - Use site adapters for search, social, news, developer, video, finance, jobs,
   knowledge, shopping, and tool workflows.
@@ -129,7 +130,7 @@ Configure bb-browser in an MCP client:
   "mcpServers": {
     "bb-browser": {
       "command": "npx",
-      "args": ["-y", "bb-browser", "--mcp"]
+      "args": ["-y", "bb-browser@0.11.6", "--mcp"]
     }
   }
 }

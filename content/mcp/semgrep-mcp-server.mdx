@@ -19,7 +19,7 @@ retrievalSources:
   - "https://semgrep.dev/docs/"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add semgrep -- uvx semgrep-mcp"
+installCommand: "claude mcp add semgrep -- uvx semgrep mcp"
 usageSnippet: >-
   Ask Claude to scan the current code for security issues, run a custom Semgrep rule, or list findings.
 copySnippet: |-
@@ -27,7 +27,7 @@ copySnippet: |-
     "mcpServers": {
       "semgrep": {
         "command": "uvx",
-        "args": ["semgrep-mcp"]
+        "args": ["semgrep", "mcp"]
       }
     }
   }
@@ -36,14 +36,14 @@ configSnippet: |-
     "mcpServers": {
       "semgrep": {
         "command": "uvx",
-        "args": ["semgrep-mcp"]
+        "args": ["semgrep", "mcp"]
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: intermediate
 prerequisites:
-  - "uv (uvx) to run semgrep-mcp, or Docker (ghcr.io/semgrep/mcp), or the hosted endpoint (https://mcp.semgrep.ai/mcp)."
+  - "uv (uvx) to run Semgrep, or Docker (semgrep/semgrep), or the hosted endpoint (https://mcp.semgrep.ai/mcp)."
   - "Optional: a Semgrep AppSec Platform token (SEMGREP_APP_TOKEN) to fetch platform findings."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
@@ -73,9 +73,8 @@ robotsFollow: true
 The **Semgrep MCP Server** is the official Model Context Protocol server for Semgrep, the static
 analysis (SAST) tool. It lets Claude scan code for security vulnerabilities, run custom rules,
 inspect the abstract syntax tree, and pull findings from the Semgrep AppSec Platform — in natural
-language. It runs locally via `uvx semgrep-mcp` or Docker, or as a hosted endpoint, supports stdio,
-streamable-HTTP, and SSE transports. The `semgrep-mcp` package is licensed under MIT. Semgrep has
-since moved the server into its main repository, which is under LGPL-2.1.
+language. It is part of Semgrep itself, which is under LGPL-2.1: `semgrep mcp` starts it, locally via `uvx`
+or Docker. There is a hosted endpoint too. The older `semgrep-mcp` package no longer starts.
 
 ## Key capabilities
 
@@ -97,7 +96,7 @@ Semgrep focuses on static analysis of your own code; pair it with a dependency/s
 ### Claude Code
 
 ```bash
-claude mcp add semgrep -- uvx semgrep-mcp
+claude mcp add semgrep -- uvx semgrep mcp
 ```
 
 ### Claude Desktop
@@ -107,13 +106,13 @@ claude mcp add semgrep -- uvx semgrep-mcp
   "mcpServers": {
     "semgrep": {
       "command": "uvx",
-      "args": ["semgrep-mcp"]
+      "args": ["semgrep", "mcp"]
     }
   }
 }
 ```
 
-Docker (`docker run -i --rm ghcr.io/semgrep/mcp -t stdio`) and a hosted endpoint
+Docker (`docker run -i --rm semgrep/semgrep semgrep mcp -t stdio`) and a hosted endpoint
 (`https://mcp.semgrep.ai/mcp`, streamable-HTTP) are also available. Set `SEMGREP_APP_TOKEN` to fetch
 AppSec Platform findings.
 
@@ -134,8 +133,8 @@ AppSec Platform findings.
 Verified on **2026-06-17**:
 
 - The official Semgrep MCP code (in `github.com/semgrep/semgrep` under
-  `cli/src/semgrep/mcp`, LGPL-2.1) documents the `semgrep-mcp` package, the Docker image
-  `ghcr.io/semgrep/mcp`, the hosted `mcp.semgrep.ai/mcp` endpoint, stdio/streamable-HTTP/SSE
+  `cli/src/semgrep/mcp`, LGPL-2.1) documents the `semgrep mcp` command, the Docker image
+  `semgrep/semgrep`, the hosted `mcp.semgrep.ai/mcp` endpoint, stdio/streamable-HTTP/SSE
   transports, the optional `SEMGREP_APP_TOKEN`, and the seven tools above.
 - Semgrep's documentation describes the underlying static-analysis engine and rules.
 - Claude Code's MCP documentation describes the connector setup pattern used here.

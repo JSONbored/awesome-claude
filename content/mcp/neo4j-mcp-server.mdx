@@ -33,12 +33,12 @@ copySnippet: |-
         "command": "python",
         "args": ["-m", "neo4j_mcp_server"],
         "env": {
-          "NEO4J_URI": "bolt://localhost:7687",
-          "NEO4J_USERNAME": "neo4j",
-          "NEO4J_PASSWORD": "<your-neo4j-password>",
-          "NEO4J_DATABASE": "neo4j",
-          "NEO4J_READ_ONLY": "true",
-          "NEO4J_TELEMETRY": "false"
+          "NEO4J_MCP_URI": "bolt://localhost:7687",
+          "NEO4J_MCP_USERNAME": "neo4j",
+          "NEO4J_MCP_PASSWORD": "<your-neo4j-password>",
+          "NEO4J_MCP_DATABASE": "neo4j",
+          "NEO4J_MCP_READ_ONLY": "true",
+          "NEO4J_MCP_TELEMETRY": "false"
         }
       }
     }
@@ -50,12 +50,12 @@ configSnippet: |-
         "command": "python",
         "args": ["-m", "neo4j_mcp_server"],
         "env": {
-          "NEO4J_URI": "bolt://localhost:7687",
-          "NEO4J_USERNAME": "neo4j",
-          "NEO4J_PASSWORD": "<your-neo4j-password>",
-          "NEO4J_DATABASE": "neo4j",
-          "NEO4J_READ_ONLY": "true",
-          "NEO4J_TELEMETRY": "false"
+          "NEO4J_MCP_URI": "bolt://localhost:7687",
+          "NEO4J_MCP_USERNAME": "neo4j",
+          "NEO4J_MCP_PASSWORD": "<your-neo4j-password>",
+          "NEO4J_MCP_DATABASE": "neo4j",
+          "NEO4J_MCP_READ_ONLY": "true",
+          "NEO4J_MCP_TELEMETRY": "false"
         }
       }
     }
@@ -71,13 +71,13 @@ prerequisites:
 safetyNotes:
   - Neo4j MCP can expose graph schema, labels, relationship types, property keys, nodes, relationships, paths, and procedure availability.
   - The read-cypher tool is documented as read-only and uses EXPLAIN plus Neo4j query-type classification, but custom procedures or functions incorrectly classified as read-only may bypass that check.
-  - The write-cypher tool can execute database mutations and is disabled when NEO4J_READ_ONLY is true.
+  - The write-cypher tool can execute database mutations and is disabled when NEO4J_MCP_READ_ONLY is true.
   - GDS procedure discovery can reveal installed analytics capabilities and graph-processing surface area.
   - Connecting to production graph databases should use least-privilege credentials, read-only mode by default, and human approval for any write query.
-  - Telemetry is configurable with `NEO4J_TELEMETRY`; teams should decide whether to disable it before sensitive use.
+  - Telemetry is configurable with `NEO4J_MCP_TELEMETRY`; teams should decide whether to disable it before sensitive use.
 privacyNotes:
   - Graph schema, sampled properties, returned nodes, relationships, paths, query text, and GDS procedure lists can expose customer data, internal topology, access patterns, business logic, or sensitive relationships.
-  - NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, database names, Aura details, and query logs should stay out of prompts, issues, logs, screenshots, and committed files.
+  - NEO4J_MCP_URI, NEO4J_MCP_USERNAME, NEO4J_MCP_PASSWORD, database names, Aura details, and query logs should stay out of prompts, issues, logs, screenshots, and committed files.
   - Claude outputs based on graph data may re-expose retrieved private data in transcripts or downstream tickets.
   - Log format, log level, schema sample size, and telemetry settings should be reviewed before connecting regulated or production datasets.
 sourceUrls:
@@ -163,12 +163,12 @@ with read-only mode enabled:
       "command": "python",
       "args": ["-m", "neo4j_mcp_server"],
       "env": {
-        "NEO4J_URI": "bolt://localhost:7687",
-        "NEO4J_USERNAME": "neo4j",
-        "NEO4J_PASSWORD": "<your-neo4j-password>",
-        "NEO4J_DATABASE": "neo4j",
-        "NEO4J_READ_ONLY": "true",
-        "NEO4J_TELEMETRY": "false"
+        "NEO4J_MCP_URI": "bolt://localhost:7687",
+        "NEO4J_MCP_USERNAME": "neo4j",
+        "NEO4J_MCP_PASSWORD": "<your-neo4j-password>",
+        "NEO4J_MCP_DATABASE": "neo4j",
+        "NEO4J_MCP_READ_ONLY": "true",
+        "NEO4J_MCP_TELEMETRY": "false"
       }
     }
   }

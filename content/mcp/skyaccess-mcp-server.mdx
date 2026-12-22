@@ -129,7 +129,14 @@ Project `.mcp.json` for Claude Code:
 Cursor (`~/.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "skyaccess": { "url": "https://mcp.skyaccess.com/mcp" } } }
+{
+  "mcpServers": {
+    "skyaccess": {
+      "type": "http",
+      "url": "https://mcp.skyaccess.com/mcp"
+    }
+  }
+}
 ```
 
 Connection details: Streamable HTTP, stateless (no `Mcp-Session-Id`). Prices and estimates are in USD. Coverage is global, with most inventory in the United States.

@@ -26,14 +26,11 @@ installCommand: docker mcp client connect claude-code && claude mcp list
 usageSnippet: docker mcp client connect claude-code && claude mcp list
 copySnippet: |-
   {
-    "MCP_DOCKER": {
-      "command": "docker",
-      "args": [
-        "mcp",
-        "gateway",
-        "run"
-      ],
-      "type": "stdio"
+    "mcpServers": {
+      "MCP_DOCKER": {
+        "command": "docker",
+        "args": ["mcp", "gateway", "run"]
+      }
     }
   }
 configSnippet: |-

@@ -25,29 +25,36 @@ repoUrl: "https://github.com/openags/paper-search-mcp"
 documentationUrl: "https://github.com/openags/paper-search-mcp/blob/main/README.md"
 packageUrl: "https://pypi.org/pypi/paper-search-mcp/json"
 installable: true
-installCommand: "uvx paper-search-mcp"
+installCommand: "uvx --with 'mcp<2' paper-search-mcp"
 usageSnippet: "Run `paper-search-mcp` with uvx or uv, configure optional source API keys, then ask Claude to search papers, resolve open-access downloads, or read extracted paper text."
 copySnippet: |-
   {
     "mcpServers": {
-      "paper-search-mcp": {
+      "paper-search": {
         "command": "uvx",
-        "args": ["paper-search-mcp"],
+        "args": ["--with", "mcp<2", "paper-search-mcp"],
         "env": {
-          "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "YOUR_EMAIL",
-          "PAPER_SEARCH_MCP_SEMANTIC_SCHOLAR_API_KEY": "OPTIONAL_API_KEY",
-          "PAPER_SEARCH_MCP_CORE_API_KEY": "OPTIONAL_API_KEY"
+          "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "your@email.com"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  uv tool install paper-search-mcp
-  uv tool run paper-search-mcp
+  {
+    "mcpServers": {
+      "paper-search": {
+        "command": "uvx",
+        "args": ["--with", "mcp<2", "paper-search-mcp"],
+        "env": {
+          "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "your@email.com"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
+  - "Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet."
   - Python 3.10 or newer, with uv recommended for the documented no-install and persistent-install paths.
   - Network access to public academic sources and repositories.
   - Optional API keys or emails configured only for sources the user is authorized to access.
@@ -160,7 +167,7 @@ source support, and caveats.
 Run the MCP server with uvx:
 
 ```bash
-uvx paper-search-mcp
+uvx --with 'mcp<2' paper-search-mcp
 ```
 
 For Claude Desktop-style JSON configuration:
@@ -170,7 +177,7 @@ For Claude Desktop-style JSON configuration:
   "mcpServers": {
     "paper-search-mcp": {
       "command": "uvx",
-      "args": ["paper-search-mcp"],
+      "args": ["--with", "mcp<2", "paper-search-mcp"],
       "env": {
         "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "YOUR_EMAIL",
         "PAPER_SEARCH_MCP_SEMANTIC_SCHOLAR_API_KEY": "OPTIONAL_API_KEY",

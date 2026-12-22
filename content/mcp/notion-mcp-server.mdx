@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get notion
 copySnippet: |-
   {
-    "notion": {
-      "url": "https://mcp.notion.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "notion": {
+        "type": "http",
+        "url": "https://mcp.notion.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -153,9 +155,11 @@ Streamline your documentation and knowledge management by connecting Claude to N
 
 ```json
 {
-  "notion": {
-    "url": "https://mcp.notion.com/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    }
   }
 }
 ```

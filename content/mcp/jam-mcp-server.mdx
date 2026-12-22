@@ -26,9 +26,11 @@ installCommand: >-
 usageSnippet: claude mcp get jam
 copySnippet: |-
   {
-    "jam": {
-      "url": "https://mcp.jam.dev/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "jam": {
+        "type": "http",
+        "url": "https://mcp.jam.dev/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -151,9 +153,11 @@ Accelerate your debugging workflow by connecting Claude to Jam's bug recording p
 
 ```json
 {
-  "jam": {
-    "url": "https://mcp.jam.dev/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "jam": {
+      "type": "http",
+      "url": "https://mcp.jam.dev/mcp"
+    }
   }
 }
 ```

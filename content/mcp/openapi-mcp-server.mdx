@@ -29,9 +29,11 @@ usageSnippet: >-
   https://openapi-mcp.openapisearch.com/mcp
 copySnippet: |-
   {
-    "openapi": {
-      "transport": "http",
-      "url": "https://openapi-mcp.openapisearch.com/mcp"
+    "mcpServers": {
+      "openapi": {
+        "type": "http",
+        "url": "https://openapi-mcp.openapisearch.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -184,7 +186,7 @@ Use HTTP transport in clients that support remote MCP servers:
 {
   "mcpServers": {
     "openapi": {
-      "transport": "http",
+      "type": "http",
       "url": "https://openapi-mcp.openapisearch.com/mcp"
     }
   }

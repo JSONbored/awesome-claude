@@ -139,9 +139,11 @@ Browse the collection items below to find the specific AWS resources you need. E
 
 ## Troubleshooting
 
-### AWS MCP server fails: 'Credentials not configured' error
+### The AWS MCP server does not connect
 
-Run aws configure to set credentials. Ensure AWS_REGION, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY are in environment or ~/.aws/credentials file.
+The server runs at AWS and asks you to sign in with your AWS account in the browser, so it reads no
+access keys from your computer. The role or user you sign in with needs the managed policy
+`AWSMCPSignInOAuthAccessPolicy`. In Claude Code, run `/mcp`, choose `aws-mcp` and sign in.
 
 ### CloudFormation validator conflicts with AWS services MCP
 

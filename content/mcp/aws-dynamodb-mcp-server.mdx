@@ -43,11 +43,13 @@ usageSnippet: >-
   source database, or generate CDK resources from the model.
 copySnippet: |-
   {
-    "awslabs.dynamodb-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.dynamodb-mcp-server@latest"],
-      "env": {
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.dynamodb-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.dynamodb-mcp-server@latest"],
+        "env": {
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

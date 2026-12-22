@@ -34,16 +34,23 @@ copySnippet: |-
         "command": "uvx",
         "args": ["elevenlabs-mcp"],
         "env": {
-          "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY",
-          "ELEVENLABS_MCP_BASE_PATH": "/path/to/approved/audio-output",
-          "ELEVENLABS_MCP_OUTPUT_MODE": "files"
+          "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add elevenlabs --env ELEVENLABS_API_KEY=YOUR_ELEVENLABS_API_KEY -- uvx elevenlabs-mcp
+  {
+    "mcpServers": {
+      "elevenlabs": {
+        "command": "uvx",
+        "args": ["elevenlabs-mcp"],
+        "env": {
+          "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:

@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get figma
 copySnippet: |-
   {
-    "figma": {
-      "url": "http://127.0.0.1:3845/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "figma": {
+        "type": "http",
+        "url": "http://127.0.0.1:3845/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -151,9 +153,11 @@ Enable your AI assistants to seamlessly interact with Figma Desktop through the 
 
 ```json
 {
-  "figma": {
-    "url": "http://127.0.0.1:3845/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "figma": {
+      "type": "http",
+      "url": "http://127.0.0.1:3845/mcp"
+    }
   }
 }
 ```

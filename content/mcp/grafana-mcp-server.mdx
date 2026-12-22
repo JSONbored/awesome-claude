@@ -29,24 +29,27 @@ usageSnippet: >-
   GRAFANA_SERVICE_ACCOUNT_TOKEN=YOUR_SERVICE_ACCOUNT_TOKEN -- uvx mcp-grafana
 copySnippet: |-
   {
-    "grafana": {
-      "command": "uvx",
-      "args": ["mcp-grafana"],
-      "env": {
-        "GRAFANA_URL": "https://myinstance.grafana.net",
-        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "<your service account token>"
+    "mcpServers": {
+      "grafana": {
+        "command": "uvx",
+        "args": ["mcp-grafana"],
+        "env": {
+          "GRAFANA_URL": "https://myinstance.grafana.net",
+          "GRAFANA_SERVICE_ACCOUNT_TOKEN": "YOUR_SERVICE_ACCOUNT_TOKEN"
+        }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "grafana": {
-      "command": "uvx",
-      "args": ["mcp-grafana"],
-      "env": {
-        "GRAFANA_URL": "https://myinstance.grafana.net",
-        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "<your service account token>"
+    "mcpServers": {
+      "grafana": {
+        "command": "uvx",
+        "args": ["mcp-grafana"],
+        "env": {
+          "GRAFANA_URL": "https://myinstance.grafana.net",
+          "GRAFANA_SERVICE_ACCOUNT_TOKEN": "YOUR_SERVICE_ACCOUNT_TOKEN"
+        }
       }
     }
   }
@@ -191,12 +194,14 @@ claude mcp add grafana --env GRAFANA_URL=https://myinstance.grafana.net --env GR
 
 ```json
 {
-  "grafana": {
-    "command": "uvx",
-    "args": ["mcp-grafana"],
-    "env": {
-      "GRAFANA_URL": "https://myinstance.grafana.net",
-      "GRAFANA_SERVICE_ACCOUNT_TOKEN": "<your service account token>"
+  "mcpServers": {
+    "grafana": {
+      "command": "uvx",
+      "args": ["mcp-grafana"],
+      "env": {
+        "GRAFANA_URL": "https://myinstance.grafana.net",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "<your service account token>"
+      }
     }
   }
 }

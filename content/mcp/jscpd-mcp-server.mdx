@@ -29,15 +29,20 @@ installable: true
 installCommand: "npm install -g jscpd-server && jscpd-server PROJECT_DIR"
 usageSnippet: "Install `jscpd-server`, start it against the project directory you want to scan, then point your MCP client at the local server's `/mcp` endpoint."
 copySnippet: |-
-  npm install -g jscpd-server
-  jscpd-server PROJECT_DIR
-configSnippet: |-
-  Manual-only setup:
   {
     "mcpServers": {
       "jscpd": {
-        "type": "streamable-http",
-        "url": "LOCAL_JSCPD_SERVER_MCP_URL"
+        "type": "http",
+        "url": "http://localhost:3000/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "jscpd": {
+        "type": "http",
+        "url": "http://localhost:3000/mcp"
       }
     }
   }
@@ -139,8 +144,13 @@ Start it against a project directory:
 jscpd-server PROJECT_DIR
 ```
 
-Configure your MCP client to use Streamable HTTP and the local server's `/mcp`
-route. Keep the service bound to a trusted local interface unless you have a
+Connect your MCP client to the `/mcp` route of the local server:
+
+```bash
+claude mcp add --transport http jscpd http://localhost:3000/mcp
+```
+
+Keep the service bound to a trusted local interface unless you have a
 separate access-control layer.
 
 ## Tools

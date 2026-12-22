@@ -23,7 +23,7 @@ repoUrl: "https://github.com/D4Vinci/Scrapling"
 documentationUrl: "https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html"
 packageUrl: "https://pypi.org/project/scrapling/"
 installable: true
-installCommand: "claude mcp add ScraplingServer scrapling mcp"
+installCommand: "claude mcp add ScraplingServer -- uvx --from 'scrapling[ai]' scrapling mcp"
 usageSnippet: "Ask Claude to use Scrapling's selector-targeted fetch tools on an allowed page, then review extracted content before using it downstream."
 copySnippet: |-
   {
@@ -39,7 +39,7 @@ configSnippet: |-
     "mcpServers": {
       "ScraplingServer": {
         "command": "uvx",
-        "args": ["scrapling", "mcp"]
+        "args": ["--from", "scrapling[ai]", "scrapling", "mcp"]
       }
     }
   }

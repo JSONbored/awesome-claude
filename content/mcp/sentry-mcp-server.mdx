@@ -25,9 +25,11 @@ usageSnippet: >-
   mcp list
 copySnippet: |-
   {
-    "sentry": {
-      "url": "https://mcp.sentry.dev/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "sentry": {
+        "type": "http",
+        "url": "https://mcp.sentry.dev/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -138,9 +140,11 @@ Connect Claude to Sentry for comprehensive error monitoring, debugging, and appl
 
 ```json
 {
-  "sentry": {
-    "url": "https://mcp.sentry.dev/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "sentry": {
+      "type": "http",
+      "url": "https://mcp.sentry.dev/mcp"
+    }
   }
 }
 ```

@@ -43,13 +43,15 @@ usageSnippet: >-
   query against an S3 Table; enable the write flag only when you intend changes.
 copySnippet: |-
   {
-    "awslabs.s3-tables-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.s3-tables-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.s3-tables-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.s3-tables-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

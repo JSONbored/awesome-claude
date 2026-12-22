@@ -15,6 +15,10 @@
     "skills/proxmox-ve-api-capability-pack": {
       "category": "skills",
       "slug": "proxmox-ve-api-orchestrator"
+    },
+    "mcp/elasticsearch-mcp-server": {
+      "category": "mcp",
+      "slug": "elastic-agent-builder-mcp-server"
     }
   },
   "retired": [
@@ -30,10 +34,12 @@
     "mcp/domain-search-king",
     "mcp/enscan-go-mcp-server",
     "mcp/gittensory-mcp",
+    "mcp/klavis-strata-mcp-router",
     "mcp/loopover-mcp",
     "mcp/nhtsa-vehicle-recalls-vin-mcp",
     "mcp/oursmeme-mcp-server",
     "mcp/postgresql-mcp-server",
+    "mcp/remembite-mcp-server",
     "mcp/sf-tech-events-luma",
     "mcp/socialmediascraper-local-mcp-planner",
     "mcp/transformer-gg-mcp-server",

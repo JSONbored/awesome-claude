@@ -29,16 +29,20 @@ copySnippet: |-
   {
     "mcpServers": {
       "ai-game-developer": {
-        "type": "streamableHttp",
-        "url": "LOCAL_UNITY_MCP_ENDPOINT"
+        "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+        "args": ["port=<port>", "client-transport=stdio"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  npm install -g unity-mcp-cli
-  unity-mcp-cli install-plugin ./MyUnityProject
-  unity-mcp-cli open ./MyUnityProject
+  {
+    "mcpServers": {
+      "ai-game-developer": {
+        "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+        "args": ["port=<port>", "client-transport=stdio"]
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
@@ -147,17 +151,24 @@ unity-mcp-cli open ./MyUnityProject
 The repository also documents Unity Editor UI setup through `Window/AI Game
 Developer`, OpenUPM installation, Docker, and release-binary deployments.
 
-For streamable HTTP, use the default local endpoint:
+The CLI writes the config of your app:
+
+```bash
+unity-mcp-cli setup-mcp claude-code ./MyUnityProject --transport stdio
+```
+
+By hand it looks like this. The window of AI Game Developer in Unity shows the port, and the folder
+`Library/mcp-server` has the program for your platform:
 
 ```json
 {
-    "mcpServers": {
-      "ai-game-developer": {
-        "type": "streamableHttp",
-      "url": "LOCAL_UNITY_MCP_ENDPOINT"
-      }
+  "mcpServers": {
+    "ai-game-developer": {
+      "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+      "args": ["port=<port>", "client-transport=stdio"]
     }
   }
+}
 ```
 
 For stdio or Docker, follow the server docs for the exact binary or Docker

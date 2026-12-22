@@ -36,22 +36,30 @@ sourceUrls:
   - "https://pypi.org/project/awslabs.ecs-mcp-server/"
   - "https://github.com/awslabs/mcp/blob/main/LICENSE"
 installable: true
-installCommand: uvx --from awslabs-ecs-mcp-server ecs-mcp-server
+installCommand: uvx --with 'fastmcp<4' --from awslabs-ecs-mcp-server ecs-mcp-server
 usageSnippet: >-
   Configure the server with uvx and a scoped AWS profile, then ask Claude to
   containerize an app, inspect ECS clusters/services/tasks, or troubleshoot a
   deployment; flip the write/sensitive-data env toggles only when intended.
 copySnippet: |-
   {
-    "awslabs.ecs-mcp-server": {
-      "command": "uvx",
-      "args": ["--from", "awslabs-ecs-mcp-server", "ecs-mcp-server"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR",
-        "ALLOW_WRITE": "false",
-        "ALLOW_SENSITIVE_DATA": "false"
+    "mcpServers": {
+      "awslabs.ecs-mcp-server": {
+        "command": "uvx",
+        "args": [
+          "--with",
+          "fastmcp<4",
+          "--from",
+          "awslabs-ecs-mcp-server",
+          "ecs-mcp-server"
+        ],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR",
+          "ALLOW_WRITE": "false",
+          "ALLOW_SENSITIVE_DATA": "false"
+        }
       }
     }
   }
@@ -60,7 +68,7 @@ configSnippet: |-
     "mcpServers": {
       "awslabs.ecs-mcp-server": {
         "command": "uvx",
-        "args": ["--from", "awslabs-ecs-mcp-server", "ecs-mcp-server"],
+        "args": ["--with", "fastmcp<4", "--from", "awslabs-ecs-mcp-server", "ecs-mcp-server"],
         "env": {
           "AWS_PROFILE": "${AWS_PROFILE}",
           "AWS_REGION": "us-east-1",
@@ -75,6 +83,7 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
+  - Version 3 of FastMCP, which the commands here ask for with `--with 'fastmcp<4'`. The package does not start with a newer one yet.
   - An AWS account with Amazon ECS/ECR and permissions to view (and, if enabled, deploy) the target resources.
   - Docker or Finch for containerization and local image builds.
   - Python 3.10 or newer and `uv` / `uvx` installed (Astral) to run the package.

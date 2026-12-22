@@ -22,25 +22,26 @@ brandDomain: keeper.sh
 repoUrl: "https://github.com/ridafkih/keeper.sh"
 documentationUrl: "https://raw.githubusercontent.com/ridafkih/keeper.sh/main/README.md"
 installable: true
-installCommand: "Deploy Keeper.sh with the MCP service enabled, configure `MCP_PUBLIC_URL`, and connect an MCP client to the Keeper MCP endpoint with an authorized bearer token."
+installCommand: "claude mcp add --transport http keeper https://<keeper-host>/mcp"
 usageSnippet: "Use `list_calendars` first, read events with explicit date ranges, and require approval before `create_event`, `update_event`, `delete_event`, or `rsvp_event`."
 copySnippet: |-
   {
     "mcpServers": {
       "keeper": {
         "type": "http",
-        "url": "https://<keeper-host>/mcp",
-        "headers": {
-          "Authorization": "Bearer <keeper-mcp-token>"
-        }
+        "url": "https://<keeper-host>/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  BETTER_AUTH_URL=https://<keeper-host>
-  MCP_PUBLIC_URL=https://<keeper-host>/mcp
-  MCP_PORT=3002
+  {
+    "mcpServers": {
+      "keeper": {
+        "type": "http",
+        "url": "https://<keeper-host>/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 45 minutes
 difficulty: advanced
 prerequisites:

@@ -27,9 +27,11 @@ usageSnippet: >-
   claude mcp add --transport stdio microsandbox -- npx -y microsandbox-mcp
 copySnippet: |-
   {
-    "microsandbox": {
-      "command": "npx",
-      "args": ["-y", "microsandbox-mcp"]
+    "mcpServers": {
+      "microsandbox": {
+        "command": "npx",
+        "args": ["-y", "microsandbox-mcp"]
+      }
     }
   }
 configSnippet: |-
@@ -215,9 +217,11 @@ arguments:
 
 ```json
 {
-  "microsandbox": {
-    "command": "npx",
-    "args": ["-y", "microsandbox-mcp"]
+  "mcpServers": {
+    "microsandbox": {
+      "command": "npx",
+      "args": ["-y", "microsandbox-mcp"]
+    }
   }
 }
 ```

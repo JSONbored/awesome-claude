@@ -43,13 +43,15 @@ usageSnippet: >-
   messages; enable resource creation only when you intend it.
 copySnippet: |-
   {
-    "awslabs.amazon-sns-sqs-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.amazon-sns-sqs-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.amazon-sns-sqs-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.amazon-sns-sqs-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

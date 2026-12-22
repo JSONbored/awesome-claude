@@ -43,16 +43,18 @@ usageSnippet: >-
   functions as a tool to reach internal apps, databases, or private networks.
 copySnippet: |-
   {
-    "awslabs.lambda-tool-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.lambda-tool-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FUNCTION_PREFIX": "your-function-prefix",
-        "FUNCTION_LIST": "your-first-function,your-second-function",
-        "FUNCTION_TAG_KEY": "your-tag-key",
-        "FUNCTION_TAG_VALUE": "your-tag-value"
+    "mcpServers": {
+      "awslabs.lambda-tool-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.lambda-tool-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FUNCTION_PREFIX": "your-function-prefix",
+          "FUNCTION_LIST": "your-first-function,your-second-function",
+          "FUNCTION_TAG_KEY": "your-tag-key",
+          "FUNCTION_TAG_VALUE": "your-tag-value"
+        }
       }
     }
   }

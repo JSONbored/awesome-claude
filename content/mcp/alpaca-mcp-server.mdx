@@ -35,16 +35,24 @@ copySnippet: |-
         "args": ["alpaca-mcp-server"],
         "env": {
           "ALPACA_API_KEY": "YOUR_ALPACA_API_KEY",
-          "ALPACA_SECRET_KEY": "YOUR_ALPACA_SECRET_KEY",
-          "ALPACA_PAPER_TRADE": "true",
-          "ALPACA_TOOLSETS": "account,stock-data,crypto-data"
+          "ALPACA_SECRET_KEY": "YOUR_ALPACA_SECRET_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add alpaca --scope user --transport stdio uvx alpaca-mcp-server --env ALPACA_API_KEY=YOUR_ALPACA_API_KEY --env ALPACA_SECRET_KEY=YOUR_ALPACA_SECRET_KEY
+  {
+    "mcpServers": {
+      "alpaca": {
+        "command": "uvx",
+        "args": ["alpaca-mcp-server"],
+        "env": {
+          "ALPACA_API_KEY": "YOUR_ALPACA_API_KEY",
+          "ALPACA_SECRET_KEY": "YOUR_ALPACA_SECRET_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:

@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get box
 copySnippet: |-
   {
-    "box": {
-      "url": "https://mcp.box.com/",
-      "transport": "http"
+    "mcpServers": {
+      "box": {
+        "type": "http",
+        "url": "https://mcp.box.com/"
+      }
     }
   }
 configSnippet: |-
@@ -136,9 +138,11 @@ Connect Claude to Box for enterprise content management and document automation.
 
 ```json
 {
-  "box": {
-    "url": "https://mcp.box.com/",
-    "transport": "http"
+  "mcpServers": {
+    "box": {
+      "type": "http",
+      "url": "https://mcp.box.com/"
+    }
   }
 }
 ```

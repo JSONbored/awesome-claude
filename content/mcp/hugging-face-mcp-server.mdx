@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get huggingface
 copySnippet: |-
   {
-    "huggingface": {
-      "url": "https://huggingface.co/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "huggingface": {
+        "type": "http",
+        "url": "https://huggingface.co/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -147,9 +149,11 @@ Unlock the power of the Hugging Face ecosystem by connecting Claude to the Huggi
 
 ```json
 {
-  "huggingface": {
-    "url": "https://huggingface.co/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "huggingface": {
+      "type": "http",
+      "url": "https://huggingface.co/mcp"
+    }
   }
 }
 ```
