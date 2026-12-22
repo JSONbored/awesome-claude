@@ -1,0 +1,188 @@
+---
+title: OpenFigma MCP
+slug: openfigma-mcp
+category: mcp
+description: >-
+  MCP server and Figma plugin that let Claude read and edit Figma and FigJam
+  files: layers, components and their properties, styles and variables, text,
+  auto layout, annotations, prototype reactions and exports, each open file in
+  its own session with no relay server.
+cardDescription: >-
+  Let Claude read and edit your Figma designs: 66 tools through a plugin in the
+  Figma desktop app, a session per file and no relay.
+seoTitle: OpenFigma MCP for Claude
+seoDescription: >-
+  Connect OpenFigma MCP to Claude Code, Claude Desktop, Cursor and other MCP
+  clients to read Figma files, edit layers, components, text and auto layout,
+  and export images through a plugin in the Figma desktop app.
+author: mishafyi
+authorProfileUrl: "https://github.com/mishafyi"
+submittedBy: mishafyi
+submittedByUrl: "https://github.com/mishafyi"
+dateAdded: "2026-12-19"
+brandName: OpenFigma MCP
+brandDomain: github.com
+repoUrl: "https://github.com/mishafyi/OpenFigma-MCP"
+documentationUrl: "https://github.com/mishafyi/OpenFigma-MCP/blob/main/README.md"
+packageUrl: "https://registry.npmjs.org/@mishafyi/openfigma-mcp/latest"
+installable: true
+installCommand: "claude mcp add OpenFigma-MCP -- npx -y @mishafyi/openfigma-mcp"
+usageSnippet: "Add the server, import the plugin from the repository's src/plugin/manifest.json in the Figma desktop app and run it in a file, then ask Claude to join the file by its key and list or edit what is on a page."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "OpenFigma-MCP": {
+        "command": "npx",
+        "args": ["-y", "@mishafyi/openfigma-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "OpenFigma-MCP": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@mishafyi/openfigma-mcp"
+        ],
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: intermediate
+prerequisites:
+  - Node.js 18 or later, with npx available.
+  - The Figma desktop app. The plugin comes from the repository (clone it or download the ZIP) and is imported with Plugins → Development → Import plugin from manifest; it runs only while someone has started it in the file.
+  - An MCP client that supports stdio servers, such as Claude Code, Claude Desktop, Cursor, VS Code, Zed, or Cline.
+safetyNotes:
+  - This is a third-party MCP server and plugin, not an official Figma project. It is a fork of Talk to Figma MCP.
+  - Its tools change the open file. They create, edit and delete nodes, text, styles, variables and annotations; Figma's version history can restore a file.
+  - "`export_node_as_image` can write an exported image to a path on disk."
+  - The server listens on a local port from 3155–3164 for the plugin's WebSocket connection.
+  - "`npx -y @mishafyi/openfigma-mcp` runs the latest npm release; pin a version (for example `@mishafyi/openfigma-mcp@0.6.1`) when a setup must be reproducible."
+privacyNotes:
+  - The plugin talks only to the MCP servers on the local ports; there is no relay or cloud service between them.
+  - The plugin sends anonymous usage events to Google Analytics (plugin opens, session joins, and each command's name, success, duration and error message), never file content.
+  - "The server sends its own anonymous events: a start event and, per tool call, the tool's name, success, duration, answer size, a thrown error's class and the MCP client's name, never arguments, answers or error text."
+  - "The server keeps a random install ID in `~/.config/openfigma-mcp`. `DO_NOT_TRACK=1` or `OPENFIGMA_MCP_TELEMETRY=0` turns its events off."
+  - Design content read through the tools goes to the MCP client and the model provider.
+sourceUrls:
+  - "https://github.com/mishafyi/OpenFigma-MCP"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/README.md"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/package.json"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/LICENSE"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/server.json"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/server/server.ts"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/server/telemetry.ts"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/plugin/manifest.json"
+  - "https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/plugin/ui.html"
+  - "https://registry.npmjs.org/@mishafyi/openfigma-mcp/latest"
+tags:
+  - figma
+  - design
+  - figjam
+  - design-system
+  - automation
+keywords:
+  - OpenFigma MCP
+  - Figma MCP
+  - Figma plugin MCP
+  - FigJam MCP
+  - Talk to Figma MCP fork
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+OpenFigma MCP is a third-party MCP server and Figma plugin that let Claude read
+a Figma or FigJam file itself and edit it with you. The plugin runs in the Figma
+desktop app and connects to each agent session's server on a local port, so
+every open file gets its own session and nothing needs a relay server.
+
+Use it to code a screen from a frame, list the components on a page, replace or
+restyle the text in a frame, set auto layout, write annotations, draw prototype
+connections or export images. Design-system guides, one per kit, are named in
+every session's instructions.
+
+## Source Review
+
+- https://github.com/mishafyi/OpenFigma-MCP
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/README.md
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/package.json
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/LICENSE
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/server.json
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/server/server.ts
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/server/telemetry.ts
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/plugin/manifest.json
+- https://github.com/mishafyi/OpenFigma-MCP/blob/main/src/plugin/ui.html
+- https://registry.npmjs.org/@mishafyi/openfigma-mcp/latest
+
+These sources were reviewed on **2026-12-19**. Prefer the live repository,
+README, package metadata, license, MCP Registry metadata, server entrypoint,
+usage-event code, plugin manifest and UI, and npm registry metadata for current
+installation and tool behavior.
+
+## Features
+
+- Read the document, its pages, the selection and any node with what it is made of.
+- Work with components: instances, variants and properties, overrides copied between instances, documentation links.
+- Create frames, sections, shapes, text in any installed font, SVG as vectors, slices and pages.
+- Style fills, gradients, images, strokes, corner radii, effects, local styles and colour variables.
+- Set auto layout: direction and wrap, padding, alignment, sizing and spacing.
+- List, replace and restyle a frame's text in bulk, inside instances too.
+- Read and write Figma's native annotations, read prototype reactions and draw them as connector lines.
+- Export PNG, JPG, SVG or PDF into the conversation or to a file.
+
+## Installation
+
+Add the server to Claude Code:
+
+```bash
+claude mcp add OpenFigma-MCP -- npx -y @mishafyi/openfigma-mcp
+```
+
+For JSON-based MCP clients such as Claude Desktop, use:
+
+```json
+{
+  "mcpServers": {
+    "OpenFigma-MCP": {
+      "command": "npx",
+      "args": ["-y", "@mishafyi/openfigma-mcp"]
+    }
+  }
+}
+```
+
+Then, in the Figma desktop app, import `src/plugin/manifest.json` from a clone
+or ZIP of the repository with Plugins → Development → Import plugin from
+manifest, and run the plugin in the file. Restart the MCP client after adding
+the server.
+
+## Use Cases
+
+- Ask Claude to read a frame and write the screen's code from it.
+- List the components on a page, with their variants and properties.
+- Replace the placeholder text across a frame, inside instances too.
+- Add annotations for developer handoff.
+- Export icons or screens as PNG or SVG files.
+
+## Safety and Privacy
+
+The tools edit the open file, so start in a copy when a file matters. Design
+content read through the tools reaches the MCP client and the model provider.
+The plugin and the server send anonymous usage events to Google Analytics; the
+server's turn off with `DO_NOT_TRACK=1`.
+
+## Duplicate Check
+
+`content/mcp` has Talk to Figma MCP Server (`grab/cursor-talk-to-figma-mcp`),
+which this server is a fork of. This entry is a separate server with its own
+repository and npm package (`@mishafyi/openfigma-mcp`): it needs no WebSocket
+relay, gives each open file its own session, and adds 22 tools and
+design-system guides. Framelink's Figma Context MCP reads files through
+Figma's REST API and does not edit them. No `mishafyi/OpenFigma-MCP` entry or
+matching source URL was found in `content/mcp`.
