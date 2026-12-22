@@ -15,6 +15,7 @@
  */
 import { createHash } from "node:crypto";
 
+import { isServerBlock, tableEnds } from "./append-block-lib.js";
 import { INSTALL_CLIENTS, resolveStepTarget } from "./install-lib.js";
 
 export const INSTALL_RECORD_PATH = ".heyclaude/installed.json";
@@ -52,10 +53,12 @@ function cleanFile(file) {
   if (!isRecord(file) || typeof file.path !== "string") return null;
   if (!ACTIONS.includes(file.action)) return null;
   const clean = { path: file.path, action: file.action };
-  if (file.action === "write") {
-    if (typeof file.sha256 !== "string" || !HASH.test(file.sha256)) return null;
+  // Records of older versions have a hash only for a file that was written.
+  if (typeof file.sha256 === "string" && HASH.test(file.sha256))
     clean.sha256 = file.sha256;
-  }
+  else if (file.action === "write") return null;
+  if (file.action === "append" && Number.isInteger(file.length))
+    clean.length = file.length;
   if (file.action === "merge-json") {
     if (typeof file.key !== "string" || !isRecord(file.values)) return null;
     clean.key = file.key;
@@ -138,6 +141,14 @@ export function serializeInstallRecord(record) {
   )}\n`;
 }
 
+/** The hash of what a step writes. */
+const stepHash = (step) =>
+  step.action === "merge-hooks"
+    ? valueHash(step.value)
+    : contentHash(
+        step.action === "append" ? step.content.trim() : step.content,
+      );
+
 /**
  * What an install leaves in the record for one step, or null for a step that
  * was not written. `result` is the step's outcome with its `relative` path.
@@ -145,7 +156,8 @@ export function serializeInstallRecord(record) {
 function fileOfStep(step, result) {
   if (!result?.relative || result.status === "conflict") return null;
   const file = { path: result.relative, action: step.action };
-  if (step.action === "write") file.sha256 = contentHash(step.content);
+  if (step.action !== "merge-json") file.sha256 = stepHash(step);
+  if (step.action === "append") file.length = step.content.trim().length;
   if (step.action === "merge-json") {
     file.key = step.key;
     file.values = Object.fromEntries(
@@ -163,12 +175,16 @@ function fileOfStep(step, result) {
  * outcome per plan step, in order. The first install date is kept.
  */
 export function recordInstall(record, plan, results, now) {
-  const files = plan.steps
-    .map((step, index) => fileOfStep(step, results[index]))
-    .filter(Boolean);
   const previous = record.installs.find(
     (item) => item.entry === plan.entry && item.client === plan.client,
   );
+  const files = plan.steps
+    .map((step, index) =>
+      results[index]?.status === "removed"
+        ? recordedFile(previous, results[index].relative, step.action)
+        : fileOfStep(step, results[index]),
+    )
+    .filter(Boolean);
   const next = {
     entry: plan.entry,
     client: plan.client,
@@ -221,6 +237,70 @@ export function unchangedSinceInstall(install, step, relative, existing) {
     );
   }
   return false;
+}
+
+// No entry has a text this long, and looking for one takes time.
+const MAX_BLOCK = 200_000;
+const MAX_TRIES = 1_000;
+
+/**
+ * Where the text is that an earlier install appended for a step, as
+ * `appendBlock` takes it.
+ */
+export function installedBlock(install, step, relative, existing) {
+  const file = recordedFile(install, relative, "append");
+  if (step?.action !== "append" || !file || existing === null) return undefined;
+  const { sha256, length } = file;
+  const text = existing.replaceAll("\r\n", "\n");
+  // An older record does not say which text it was.
+  if (!length || length > MAX_BLOCK) return null;
+  let tries = 0;
+  // A text starts at the start of a line, and ends at the end of one.
+  for (let start = 0; start + length <= text.length;) {
+    const end = start + length;
+    if (/\S/.test(text[start]) && (text[end] ?? "\n") === "\n") {
+      const block = text.slice(start, end);
+      if (contentHash(block) === sha256)
+        return !relative.endsWith(".toml") ||
+          (isServerBlock(block) && tableEnds(text.slice(end)))
+          ? { start, end }
+          : null;
+      if (++tries === MAX_TRIES) return null;
+    }
+    start = text.indexOf("\n", start) + 1;
+    if (!start) break;
+  }
+  return null;
+}
+
+/**
+ * Whether the site has nothing new for a step. Then an update leaves the file
+ * alone, whatever somebody did to it, such as filling in a key.
+ */
+export function nothingNew(install, step, relative) {
+  const file = recordedFile(install, relative, step?.action);
+  if (!file) return false;
+  if (step.action === "merge-json")
+    return Object.entries(step.value ?? {}).every(
+      ([name, value]) => file.values[name] === valueHash(value),
+    );
+  return file.sha256 === stepHash(step);
+}
+
+/** Whether somebody deleted a file, or took out every server merged into it. */
+export function removedSince(install, step, relative, existing) {
+  const file = recordedFile(install, relative, step?.action);
+  if (!file) return false;
+  if (existing === null) return true;
+  if (step.action !== "merge-json") return false;
+  try {
+    const current = JSON.parse(existing)?.[file.key];
+    return !Object.keys(file.values).some((name) =>
+      Object.hasOwn(current ?? {}, name),
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**
