@@ -40,8 +40,6 @@ describe("mcpAnalyticsEvents", () => {
         arguments: {
           query: "private words",
           "private key": true,
-          context: "private goal",
-          llm_model: "private model",
         },
       }),
       ok,
@@ -66,26 +64,21 @@ describe("mcpAnalyticsEvents", () => {
     expect(events[0].properties).not.toHaveProperty("$mcp_llm_model");
   });
 
-  it("prefers client metadata over self-reported model and accepts only known goal categories", () => {
+  it("takes a known model from the client's metadata, and none from the arguments", () => {
     const call = (model: unknown) =>
       mcpAnalyticsEvents(
         one("tools/call", {
           name: "entry",
-          arguments: { context: "evaluate", llm_model: "gpt-6" },
+          arguments: { llm_model: "gpt-6" },
           _meta: { "x-codex-turn-metadata": { model } },
         }),
         ok,
       )[0].properties;
     expect(call("gpt-5.4")).toMatchObject({
-      $mcp_intent: "evaluate",
-      $mcp_intent_source: "context_parameter",
       $mcp_llm_model: "gpt-5.4",
       $mcp_llm_model_source: "client_metadata",
     });
-    expect(call("secret")).toMatchObject({
-      $mcp_llm_model: "gpt-6",
-      $mcp_llm_model_source: "self_reported",
-    });
+    expect(call("secret")).not.toHaveProperty("$mcp_llm_model");
   });
 
   it("records only known handshake and capability metadata", () => {
@@ -469,7 +462,7 @@ describe("mcpAnalyticsEvents", () => {
     const [event] = mcpAnalyticsEvents(
       one("tools/call", {
         name: "search",
-        arguments: { query: "private", llm_model: "gpt-6" },
+        arguments: { query: "private" },
       }),
       outcome({
         result: {

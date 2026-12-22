@@ -3,10 +3,10 @@
  * https://posthog.com/docs/mcp-analytics/events
  */
 import {
-  hostedTools,
   packageVersion,
   PROMPT_DEFINITIONS,
   resolveToolOperation,
+  TOOL_DEFINITIONS,
 } from "@heyclaude/mcp/registry";
 import { mcpClientFamily } from "@/lib/mcp-usage-lib";
 
@@ -42,7 +42,6 @@ export type McpAnalyticsEvent = {
   properties: Properties;
   // Only the daily digest goes on the wire, never the client's identifier.
   clientSession?: (key: string, day: string) => Promise<string>;
-  conversation?: (key: string, day: string) => Promise<string>;
 };
 export type McpReplies = Map<string | number, { message: unknown; durationMs: number }>;
 
@@ -159,99 +158,50 @@ function clientSession(params: Row, userAgent = ""): McpAnalyticsEvent["clientSe
   return (key, day) => mcpSessionDigest(key, day, id, `conversation:${field}`);
 }
 
-function feedbackProperties(args: Row, schema: Row) {
-  const properties: Properties = {};
-  for (const key of [
-    "feedback_type",
-    "summary",
-    "tool_name",
-    "sentiment",
-    "details",
-    "friction_points",
-    "suggested_improvement",
-  ]) {
-    const choices = row(schema[key]).enum;
-    const value = args[key];
-    if (typeof value !== "string" || !Array.isArray(choices) || !choices.includes(value)) continue;
-    const suffix = key === "feedback_type" ? "type" : key === "tool_name" ? "tool" : key;
-    properties[`$mcp_feedback_${suffix}`] = value;
-  }
-  if (typeof args.task_completed === "boolean")
-    properties.$mcp_feedback_task_completed = args.task_completed;
-  if (properties.$mcp_feedback_summary) {
-    properties.$mcp_intent = properties.$mcp_feedback_summary;
-    properties.$mcp_intent_source = "context_parameter";
-  }
-  return properties;
-}
-
 function toolProperties(params: Row, result: Row, failed: boolean): Properties | null {
-  const tool = hostedTools.find(({ name }) => name === params.name);
+  const tool = TOOL_DEFINITIONS.find(({ name }) => name === params.name);
   if (!tool || result.resultType === "task") return null;
   const args = row(params.arguments);
   const schema = row(tool.inputSchema.properties);
-  const context = row(schema.context).enum;
-  const explicit =
-    typeof args.context === "string" && Array.isArray(context) && context.includes(args.context);
-  const keys = Object.keys(args).filter(
-    (key) => !["context", "llm_model", "conversation_id"].includes(key),
-  );
+  const keys = Object.keys(args);
   const known = keys.filter((key) => key.length <= 64 && Object.hasOwn(schema, key)).sort();
   if (keys.length > known.length) known.push("[redacted]");
-  const props: Properties = {
+  const names = known.slice(0, 20);
+  const payload = row(result.structuredContent);
+  const route = failed ? { operation: tool.name } : resolveToolOperation(tool.name, args);
+  const operation = "operation" in route ? route.operation : tool.name;
+  const model = modelId(row(row(params._meta)["x-codex-turn-metadata"]).model);
+  // Build the SDK envelopes from the schema. Every value and text block stays redacted.
+  // Only a result count and booleans survive.
+  return {
     $mcp_tool_name: tool.name,
     $mcp_resource_name: tool.name,
     $mcp_tool_description: tool.description,
-    $mcp_input_keys: known.slice(0, 20),
+    $mcp_tool_category: operation.split(".")[0],
+    $mcp_intent: operation,
+    $mcp_intent_source: "inferred",
+    $mcp_input_keys: names,
+    $mcp_parameters: {
+      request: {
+        method: "tools/call",
+        params: {
+          name: tool.name,
+          arguments: Object.fromEntries(names.map((key) => [key, "[redacted]"])),
+        },
+      },
+    },
+    ...(typeof payload.ok === "boolean"
+      ? {
+          $mcp_response: {
+            isError: result.isError === true,
+            content: [{ type: "text", text: "[redacted]" }],
+            structuredContent: { ok: payload.ok },
+          },
+          ...(Array.isArray(payload.entries) ? { mcp_result_count: payload.entries.length } : {}),
+        }
+      : {}),
+    ...(model ? { $mcp_llm_model: model, $mcp_llm_model_source: "client_metadata" } : {}),
   };
-  if (tool.name === "send_feedback") {
-    if (!failed) Object.assign(props, feedbackProperties(args, schema));
-  } else if (tool.name !== "get_more_tools") {
-    // Build the SDK envelopes from the schema. Every value and text block stays redacted,
-    // including the duplicate JSON in content. Only a result count and booleans survive.
-    const redacted = Object.fromEntries(known.slice(0, 20).map((key) => [key, "[redacted]"]));
-    props.$mcp_parameters = {
-      request: { method: "tools/call", params: { name: tool.name, arguments: redacted } },
-    };
-    const payload = row(result.structuredContent);
-    if (typeof payload.ok === "boolean") {
-      props.$mcp_response = {
-        isError: result.isError === true,
-        content: [{ type: "text", text: "[redacted]" }],
-        structuredContent: { ok: payload.ok },
-      };
-      if (Array.isArray(payload.entries)) props.mcp_result_count = payload.entries.length;
-    }
-    const route = failed ? { operation: tool.name } : resolveToolOperation(tool.name, args);
-    const operation = "operation" in route ? route.operation : tool.name;
-    props.$mcp_tool_category = operation.split(".")[0];
-    props.$mcp_intent = operation;
-    props.$mcp_intent_source = "inferred";
-  }
-  if (explicit) {
-    props.$mcp_intent = String(args.context);
-    props.$mcp_intent_source = "context_parameter";
-  }
-  const metadataModel = modelId(row(row(params._meta)["x-codex-turn-metadata"]).model);
-  const model = metadataModel ?? modelId(args.llm_model);
-  if (model) {
-    props.$mcp_llm_model = model;
-    props.$mcp_llm_model_source = metadataModel ? "client_metadata" : "self_reported";
-  }
-  return props;
-}
-
-// Even a valid UUID can be supplied by a caller. Only serialize a keyed digest.
-function conversation(result: Row): McpAnalyticsEvent["conversation"] {
-  const block = Array.isArray(result.content) && row(result.content[1]).text;
-  if (typeof block !== "string" || block.length >= 100) return;
-  const handle = row(parse(block)).conversation_id;
-  if (
-    typeof handle === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(handle)
-  ) {
-    return (key, day) => mcpSessionDigest(key, day, handle, "conversation:hosted");
-  }
 }
 
 function resourceName(uri: unknown) {
@@ -401,7 +351,6 @@ function recordFailure(
   return {
     event: "$exception",
     clientSession: call.clientSession,
-    conversation: call.conversation,
     properties: {
       ...context,
       $exception_level: "error",
@@ -470,8 +419,6 @@ export function mcpAnalyticsEvents(
         properties.$mcp_resource_name = "[redacted]";
       } else {
         Object.assign(properties, tool);
-        if (!failure && params.name === "get_more_tools") event = "$mcp_missing_capability";
-        if (!failure && params.name === "send_feedback") event = "$mcp_feedback";
         const structured = row(result.structuredContent);
         const round = result.resultType === "input_required" ? result : structured;
         if (!failure && round.resultType === "input_required") {
@@ -489,7 +436,9 @@ export function mcpAnalyticsEvents(
       }
     } else if (method === "tools/list" && Array.isArray(result.tools)) {
       const listed = result.tools.map((tool) => row(tool).name);
-      const names = hostedTools.map((tool) => tool.name).filter((name) => listed.includes(name));
+      const names = TOOL_DEFINITIONS.map(({ name }) => name).filter((name) =>
+        listed.includes(name),
+      );
       properties.$mcp_listed_tool_names = names;
       properties.$mcp_tools_count = names.length;
       properties.$mcp_response = { tools: names.map((name) => ({ name })) };
@@ -521,7 +470,6 @@ export function mcpAnalyticsEvents(
       event,
       properties,
       clientSession: clientSession(params, outcome.userAgent),
-      conversation: method === "tools/call" ? conversation(result) : undefined,
     };
     if (failure) {
       const exception = recordFailure(call, failure, status, cause);
@@ -639,16 +587,14 @@ export async function mcpAnalyticsBatch(
       events.map(async (event) => {
         const day = timestamp.slice(0, 10);
         const native = config.key && (await event.clientSession?.(config.key, day));
-        const handle = config.key && (await event.conversation?.(config.key, day));
-        const session = native || handle || generated;
+        const session = native || generated;
         const properties = {
           ...shared,
           ...event.properties,
           $ip: null,
           distinct_id: session,
           $session_id: session,
-          $mcp_session_source: native ? "client_metadata" : handle ? "conversation" : "generated",
-          ...(handle ? { $mcp_conversation_id: handle.slice(4) } : {}),
+          $mcp_session_source: native ? "client_metadata" : "generated",
         };
         return { event: event.event, timestamp, properties };
       }),

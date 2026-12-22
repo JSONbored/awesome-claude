@@ -37,6 +37,7 @@ import {
   buildFolderPlugin,
   pluginZip,
 } from "./lib/plugin-marketplace.mjs";
+import { openAiSubmissionZip } from "./lib/openai-submission.mjs";
 import {
   readFiles,
   readSkillPackages,
@@ -265,6 +266,10 @@ function publishDownloads(skillPackages) {
       {
         path: "downloads/heyclaude-plugin.zip",
         data: pluginZip(buildFolderPlugin(plugin)),
+      },
+      {
+        path: "downloads/heyclaude-plugin-for-openai.zip",
+        data: openAiSubmissionZip(plugin),
       },
       ...skillPackages.map((skill) => ({
         path: `downloads/skills/${skill.slug}.zip`,

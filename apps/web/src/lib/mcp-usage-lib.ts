@@ -6,7 +6,7 @@
  * session, query text or entry asked for. A request body is read only for its
  * method names and, for tools/call and prompts/get, the tool or prompt name.
  */
-import { hostedTools, PROMPT_DEFINITIONS } from "@heyclaude/mcp/registry";
+import { PROMPT_DEFINITIONS, TOOL_DEFINITIONS } from "@heyclaude/mcp/registry";
 import type { D1DatabaseLike } from "@/lib/db";
 
 /** The methods counted. Pings and notifications say nothing about use. */
@@ -26,7 +26,7 @@ export const MCP_USAGE_BATCH_LIMIT = 20;
 
 const METHODS = new Set<string>(MCP_USAGE_METHODS);
 const NAMED_METHODS = new Set(["tools/call", "prompts/get"]);
-const TOOLS = new Set<string>(hostedTools.map(({ name }) => name));
+const TOOLS = new Set<string>(TOOL_DEFINITIONS.map(({ name }) => name));
 const PROMPTS = new Set<string>(PROMPT_DEFINITIONS.map(({ name }) => String(name)));
 
 const CLIENT_FAMILIES: [string, RegExp][] = [

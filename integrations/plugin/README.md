@@ -40,7 +40,7 @@ There are no hooks, so nothing runs by itself.
 
 ## Your data
 
-The connector receives what your agent searches for, such as "query a Postgres database", and answers it. HeyClaude does not store what was searched for. It records which tool was used, how long it took, the app and the model. The skills tell your agent to leave out code, file contents, names and keys. Read the [privacy policy](https://heyclau.de/legal#privacy).
+The connector receives what your agent searches for, such as "query a Postgres database", and answers it. HeyClaude does not store what was searched for. It records which tool was used, how long it took, the app, and the model if the app names it. The skills tell your agent to leave out code, file contents, names and keys. Read the [privacy policy](https://heyclau.de/legal#privacy).
 
 ## Good to know
 

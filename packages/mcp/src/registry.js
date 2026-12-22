@@ -1,5 +1,4 @@
 export * from "./schemas.js";
-export { hostedTools } from "./hosted-analytics-lib.js";
 export { packageVersion } from "./package-metadata.js";
 
 export {

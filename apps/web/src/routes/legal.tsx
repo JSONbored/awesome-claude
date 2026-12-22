@@ -86,7 +86,7 @@ function LegalPage() {
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <div className="eyebrow">Legal</div>
           <h1 className="mt-2 h-display-2 text-ink text-balance">Plain-English legal</h1>
-          <p className="mt-2 text-xs text-ink-muted">Last updated 2026-12-14.</p>
+          <p className="mt-2 text-xs text-ink-muted">Last updated 2026-12-22.</p>
           <nav className="mt-5 space-y-1 text-sm">
             {SECTIONS.map((s, rowIndex) => {
               const destination = legalPageSectionDestination(s.id);
@@ -144,14 +144,14 @@ function LegalPage() {
               <strong>MCP usage statistics.</strong> We keep daily totals for hosted MCP requests.
               We send PostHog registered tool and prompt names, resource types, input field names,
               result counts, timing, error categories, code locations and limited client and
-              protocol details. Optional fields describe goals, feedback, task completion and the
-              model. We may infer the goal from the operation. Calls in one conversation can be
-              linked using a pseudonymous ID derived from a conversation identifier with a keyed
-              hash that changes daily at midnight UTC. Otherwise we use a random ID per request.
-              These analytics exclude search text, draft contents, listing identifiers, response
-              text, raw identifiers and IP addresses. We disable person profiles and geolocation. To
-              skip both usage counts and PostHog, send <code>DNT: 1</code> or{" "}
-              <code>Sec-GPC: 1</code> on each hosted MCP request. Rate limits still apply.
+              protocol details, such as the model if the client names it. We infer the goal from the
+              operation. No tool asks for anything that only serves these statistics. If a client
+              sends an ID for a conversation, we link its calls by a keyed hash of that ID, which
+              changes daily at midnight UTC. Otherwise we use a random ID per request. These
+              analytics exclude search text, draft contents, listing identifiers, response text, raw
+              identifiers and IP addresses. We disable person profiles and geolocation. To skip both
+              usage counts and PostHog, send <code>DNT: 1</code> or <code>Sec-GPC: 1</code> on each
+              hosted MCP request. Rate limits still apply.
             </span>
           </Section>
 
