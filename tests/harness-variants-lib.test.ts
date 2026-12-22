@@ -134,12 +134,34 @@ describe("setupLink", () => {
       "claude-desktop",
       { type: "http", url: "https://example.com/${TEAM}/mcp" },
     ],
+    [
+      "claude-desktop",
+      { type: "http", url: "https://example.com/mcp?project=YOUR_PROJECT" },
+    ],
+    [
+      "claude-desktop",
+      { type: "http", url: "https://github.com@example.com/mcp" },
+    ],
+    ["cursor", { type: "http", url: "YOUR_SERVER_URL" }],
+    ["cursor", { type: "http", url: "https://<host>/mcp" }],
+    ["cursor", { type: "http", url: "https://example.com/${TEAM}/mcp" }],
+    ["cursor", { type: "http", url: "https://ACCOUNT.example.com/mcp" }],
+    ["cursor", { type: "http", url: "http://example.com/mcp" }],
+    ["cursor", { type: "http", url: "https://token@example.com/mcp" }],
     ["cursor", { command: "/tmp/npx" }],
     ["cursor", { command: "bash", args: ["-c", "docs"] }],
     ["codex", { type: "http", url }],
     ["gemini", { type: "http", url }],
   ])("has none for %s with %j", (harness, server) => {
     expect(link(harness, server)).toBeUndefined();
+  });
+
+  it.each([
+    "http://localhost:3000/mcp",
+    "http://127.0.0.1:8288/mcp",
+    "https://example.com:8443/mcp",
+  ])("lets Cursor open %s", (address) => {
+    expect(link("cursor", { type: "http", url: address })).toMatch(/^cursor:/);
   });
 
   it("has none for several servers at once", () => {
@@ -195,8 +217,13 @@ describe("buildMcpHarnessVariants", () => {
       claudeApp({ docs: { type: "http", url: `${url}?key=\${KEY}` } }),
     ).toMatchObject({
       configSnippet: `${url}?key=<KEY>`,
-      note: expect.stringContaining("in the place of <NAME>"),
+      note: expect.stringContaining("in the place of <KEY>."),
     });
+    expect(
+      claudeApp({
+        docs: { type: "http", url: "https://ACCOUNT.e.com/YOUR_TEAM/mcp" },
+      })?.note,
+    ).toContain("in the place of ACCOUNT, YOUR_TEAM.");
     // Claude reaches a connector from its own servers, one address at a time.
     for (const servers of [
       { docs: { type: "http", url: "http://e.com/mcp" } },

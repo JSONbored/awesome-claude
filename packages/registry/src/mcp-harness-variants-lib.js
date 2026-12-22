@@ -302,10 +302,15 @@ function isConnectorAddress(address) {
   return (
     url.protocol === "https:" &&
     !url.port &&
+    !url.username &&
+    !url.password &&
     /\.[a-z][a-z\d-]*$/i.test(url.hostname) &&
     !/\.(?:local|internal|test|localhost)$/i.test(url.hostname)
   );
 }
+
+// A value that the reader puts in: <NAME>, ${NAME}, YOUR_NAME or ACCOUNT.
+const PLACEHOLDER = /<[^>]+>|\$\{[^}]+\}|[A-Z][A-Z\d_]{3,}/g;
 
 /** How the Claude app sends the headers of a server, from its own form. */
 function connectorHeaders(headers) {
@@ -350,15 +355,16 @@ function claudeAppVariant(servers) {
   const headers = connectorHeaders(server.headers ?? {});
   if (servers.length > 1 || !isConnectorAddress(address)) return undefined;
   if (headers === undefined) return undefined;
+  const missing = address.match(PLACEHOLDER);
   return {
     installCommand: "",
     configSnippet: address,
     fullCopy: address,
     note: [
       "In the Claude app, open Connectors, add a custom connector and enter this address.",
-      address === server.url
-        ? ""
-        : "Put your own value in the place of <NAME>.",
+      missing
+        ? `Put your own value in the place of ${missing.join(", ")}.`
+        : "",
       headers,
     ]
       .filter(Boolean)
@@ -366,18 +372,35 @@ function claudeAppVariant(servers) {
   };
 }
 
+// What the other one-click installs accept too (mcp-install-config-lib.js): one
+// of the two package runners, or an address that is encrypted or local.
+function opensInOneClick({ url, command }) {
+  if (url === undefined) return /^(npx|uvx)$/.test(command);
+  if (url.match(PLACEHOLDER)) return false;
+  try {
+    const { protocol, hostname, username, password } = new URL(url);
+    return (
+      !username &&
+      !password &&
+      (protocol === "https:" ||
+        (protocol === "http:" && /^(localhost|127[\d.]+)$/.test(hostname)))
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A link that opens an app with the config of its variant filled in, for the
- * person to confirm. The Claude app has one for an address that is complete,
- * Cursor for an address or a program of the two package runners that the other
- * one-click installs accept (see mcp-install-config-lib.js).
+ * person to confirm. There is none while a value of the reader is missing from
+ * the address.
  * https://docs.grok.com/build/agents-window/mcp/install-links
  */
 export function setupLink(harness, snippet, title) {
   if (
     harness === "claude-desktop" &&
     isConnectorAddress(snippet) &&
-    !snippet.includes("<")
+    !snippet.match(PLACEHOLDER)
   ) {
     return `https://claude.ai/customize/connectors?${new URLSearchParams({
       modal: "add-custom-connector",
@@ -391,8 +414,7 @@ export function setupLink(harness, snippet, title) {
   if (harness !== "cursor") return undefined;
   const servers = Object.entries(JSON.parse(snippet).mcpServers);
   const [[name, server]] = servers;
-  if (servers.length > 1 || !/^(npx|uvx)?$/.test(server.command ?? ""))
-    return undefined;
+  if (servers.length > 1 || !opensInOneClick(server)) return undefined;
   const bytes = new TextEncoder().encode(JSON.stringify(server));
   return `cursor://anysphere.cursor-deeplink/mcp/install?${new URLSearchParams({
     name,

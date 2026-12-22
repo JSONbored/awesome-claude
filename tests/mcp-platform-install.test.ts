@@ -116,10 +116,12 @@ describe("client-specific setup", () => {
       { goal: "demo", platform: "claude-desktop" },
       options({ ...demo, platforms: ["claude-desktop"] }),
     );
-    expect(plan.entries[0].install).toMatchObject({
-      setupNote: expect.stringContaining("open Connectors"),
-      setupLink: expect.stringContaining("claude.ai/customize/connectors"),
-    });
+    for (const step of [plan.entries[0].install, plan.installPlan[0]])
+      expect(step).toMatchObject({
+        configSnippet: endpoint,
+        setupNote: expect.stringContaining("open Connectors"),
+        setupLink: expect.stringContaining("claude.ai/customize/connectors"),
+      });
   });
   it("writes each client's own keys for a remote server", () => {
     const headers = { Authorization: "Bearer ${TOKEN}" };

@@ -42,8 +42,15 @@ export function buildInstallPlanFromEntries(entries) {
       ];
     }
     if (install.configSnippet) {
+      const { configSnippet, setupNote, setupLink } = install;
       return [
-        { ...base, step: "config", configSnippet: install.configSnippet },
+        {
+          ...base,
+          step: "config",
+          configSnippet,
+          ...(setupNote ? { setupNote } : {}),
+          ...(setupLink ? { setupLink } : {}),
+        },
       ];
     }
     if (install.configHint) {
