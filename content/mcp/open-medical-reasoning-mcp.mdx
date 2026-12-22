@@ -1,0 +1,113 @@
+---
+title: Open Medical Reasoning MCP Server
+slug: open-medical-reasoning-mcp
+category: mcp
+description: >-
+  Zero-auth remote Streamable HTTP MCP discovery server for Open Medical Reasoning (CC-BY-4.0).
+  Claude inspects 14 peer-reviewed clinical guideline KnowledgeModules and a 34,658-triple WHO ATC
+  drug-drug interaction RDF/SKOS engine (parameters, units, half-open lab intervals, and DOI/PMID
+  citations) without guessing thresholds in prose.
+cardDescription: >-
+  Inspect CC-BY-4.0 clinical guidelines, lab thresholds, and WHO ATC drug-interaction contracts via
+  MCP, with optional offline deterministic evaluation in YPipe.
+seoTitle: Open Medical Reasoning MCP Server for Claude - Clinical & WHO ATC KnowledgeModules
+seoDescription: >-
+  Connect Claude to the Open Medical Reasoning MCP server (https://ypipe.com/mcp) to inspect
+  CC-BY-4.0 clinical guideline parameters, half-open lab cutoffs, and WHO ATC drug-drug interaction
+  rules with DOI/PMID provenance.
+author: iunera Research
+authorProfileUrl: "https://github.com/neurosymbolic-ai"
+submittedBy: schmichri
+submittedByUrl: "https://github.com/schmichri"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+documentationUrl: "https://ypipe.com/mcp/"
+websiteUrl: "https://ypipe.com/reasoning/open-medical-reasoning/"
+repositoryUrl: "https://github.com/neurosymbolic-ai/open-medical-reasoning"
+retrievalSources:
+  - "https://github.com/neurosymbolic-ai/open-medical-reasoning"
+  - "https://ypipe.com/mcp/"
+  - "https://ypipe.com/reasoning/open-medical-reasoning/"
+installable: true
+installCommand: "claude mcp add --transport http ypipe-open-medical-reasoning https://ypipe.com/mcp"
+usageSnippet: >-
+  Add the server, then ask Claude to list available clinical KnowledgeModules or inspect the
+  parameters, units, and DOI/PMID provenance of who-atc-clinical-drug-interaction-safety or
+  ese-parat-2021-adult-parathyroid-disorders-338c7d2a21 via ypipe_inspect_module.
+copySnippet: |-
+  claude mcp add --transport http ypipe-open-medical-reasoning https://ypipe.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "ypipe": {
+        "type": "http",
+        "url": "https://ypipe.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers (no account or API key required for https://ypipe.com/mcp discovery)."
+  - "Optional: For 100% offline deterministic ypipe_evaluate execution on patient cases, install the free local YPipe desktop runtime (https://ypipe.com/download) and point the MCP URL to http://127.0.0.1:12000/mcp."
+safetyNotes:
+  - "Research and educational reference only — not a medical device (EU MDR 2017/745) and not medical advice. Always verify outputs against the primary publication with a qualified healthcare professional."
+  - "The hosted endpoint at https://ypipe.com/mcp is read-only discovery (ypipe_inspect_module) and intentionally returns LOCAL_YPIPE_REQUIRED instead of evaluating patient text in the cloud."
+privacyNotes:
+  - "Do not send personally identifiable patient data (PHI) to the public discovery endpoint https://ypipe.com/mcp; switch to the local loopback endpoint http://127.0.0.1:12000/mcp for offline case evaluation with zero cloud data egress."
+  - "Module metadata and parameter contracts returned by ypipe_inspect_module enter Claude's conversation context."
+tags:
+  - healthcare
+  - medical
+  - knowledge-graph
+  - neuro-symbolic
+  - remote-mcp
+keywords:
+  - open medical reasoning mcp
+  - clinical guidelines mcp server
+  - who atc drug interaction mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+[Open Medical Reasoning](https://github.com/neurosymbolic-ai/open-medical-reasoning) (`CC-BY-4.0`)
+publishes 14 declarative neuro-symbolic clinical KnowledgeModules (endocrinology, nephrology,
+urology, and a 34,658-triple WHO ATC drug-drug interaction RDF/SKOS safety engine) paired with a
+stateless Streamable HTTP MCP server at `https://ypipe.com/mcp`.
+
+## What Claude can do
+
+- List all published clinical and pharmacological KnowledgeModules via `ypipe_inspect_module`
+- Inspect exact parameter names, measurement units, half-open `[min, max)` lab intervals, and
+  primary `DOI` / `PMID` citations before answering clinical research questions
+- Hand off deterministic rule evaluation (`ypipe_evaluate`) to a local YPipe instance at
+  `http://127.0.0.1:12000/mcp` so clinical thresholds and formulas are evaluated offline without
+  probabilistic LLM drift
+
+## Installation
+
+```bash
+claude mcp add --transport http ypipe-open-medical-reasoning https://ypipe.com/mcp
+```
+
+Or add the server to `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "ypipe": {
+      "type": "http",
+      "url": "https://ypipe.com/mcp"
+    }
+  }
+}
+```
+
+## Example workflow
+
+Ask Claude:
+
+> Call `ypipe_inspect_module` for `who-atc-clinical-drug-interaction-safety` and list the declared
+> input parameters, renal `eGFR` thresholds, and source registries.
+
+*Research and educational use only — not a medical device and not medical advice.*
