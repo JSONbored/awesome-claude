@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Terminal, Command, FileCode, Puzzle } from "lucide-react";
 import { CopyButton } from "./copy-button";
-import { PLUGIN_COMMANDS } from "@/data/integrations";
 import { trackEvent } from "@/lib/analytics";
 import {
   agentNativeStripCopyAnalyticsData,
@@ -12,6 +11,7 @@ import {
   type AgentNativeStripCardId,
   type AgentNativeStripDestination,
 } from "@/lib/agent-native-strip-cta-events";
+import { PLUGIN_COMMANDS } from "@/lib/entry-plugin-lib";
 import { cn } from "@/lib/utils";
 
 type Card = {

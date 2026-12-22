@@ -1,7 +1,7 @@
 import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
 import mcpPackage from "../../../../packages/mcp/package.json";
-import { pluginInstalls } from "@/lib/entry-plugin-lib";
+import { PLUGIN_COMMANDS } from "@/lib/entry-plugin-lib";
 import { mcpConnectSnippets } from "@/lib/mcp-connect-lib";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
@@ -14,9 +14,6 @@ export const CLAUDE_CONNECTOR_URL = `https://claude.ai/customize/connectors?${ne
 export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
 export const MCP_CONNECT_SNIPPETS = mcpConnectSnippets(PUBLIC_MCP_URL);
 export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
-
-/** The commands that install our own plugin, for Claude Code and for Codex. */
-export const PLUGIN_COMMANDS = pluginInstalls({ category: "skills", pluginName: "heyclaude" });
 
 export const INTEGRATIONS: Integration[] = [
   {

@@ -35,3 +35,6 @@ export function pluginInstalls(entry: Pick<Entry, "category" | "pluginName">): P
   };
   return entry.category === "skills" ? [claude, codex] : [claude];
 }
+
+/** The commands that install our own plugin, for Claude Code and for Codex. */
+export const PLUGIN_COMMANDS = pluginInstalls({ category: "skills", pluginName: "heyclaude" });

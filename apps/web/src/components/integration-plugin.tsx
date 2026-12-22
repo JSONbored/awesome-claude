@@ -2,8 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { CopyButton } from "@/components/copy-button";
 import { IntegrationBlock } from "@/components/integration-block";
-import { PLUGIN_COMMANDS } from "@/data/integrations";
-import { PLUGIN_MARKETPLACE } from "@/lib/entry-plugin-lib";
+import { PLUGIN_COMMANDS, PLUGIN_MARKETPLACE } from "@/lib/entry-plugin-lib";
 import {
   integrationsDetailInstallCopyAnalyticsData,
   integrationsDetailInstallCopyAnalyticsEvent,
