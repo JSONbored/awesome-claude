@@ -13,6 +13,7 @@
  */
 import path from "node:path";
 
+import { appendBlock } from "./append-block-lib.js";
 import { SITE_URL } from "./platforms-lib.js";
 
 export const INSTALL_CLIENTS = [
@@ -54,7 +55,8 @@ Options:
                     instead of the current project.
   --dir <path>      Project directory. Default is the current directory.
   --force           Replace a file or server entry that already exists
-                    with different content.
+                    with different content. A server in Codex's config.toml
+                    has to be changed by hand.
   --allow-scripts   Install hooks and statuslines without asking. They are
                     scripts your coding agent runs on its own; without this
                     flag the command shows the script and asks first.
@@ -96,7 +98,8 @@ Options:
   --global          Update what is installed for your user instead of the
                     current project.
   --dir <path>      Project directory. Default is the current directory.
-  --force           Also replace files and server entries you changed.
+  --force           Also replace files and server entries you changed. A
+                    server in Codex's config.toml has to be changed by hand.
   --allow-scripts   Update hooks and statuslines without asking. Without this
                     flag the command shows the new script and asks first.
   --json            Print the result as JSON.
@@ -253,10 +256,15 @@ function sortKeys(value) {
 /**
  * What a step does to a file. `existing` is the file's current text, or null
  * when it does not exist. Returns `{ status, content?, message? }` where
- * status is `create`, `update`, `unchanged` or `conflict`. A conflict leaves
- * the file alone; `force` turns it into an update.
+ * status is `create`, `update`, `unchanged`, `removed` or `conflict`. A
+ * conflict leaves the file alone; `force` turns it into an update. `installed`
+ * and `update` are for a text that is appended, see `appendBlock`.
  */
-export function applyStep(step, existing, { force = false } = {}) {
+export function applyStep(
+  step,
+  existing,
+  { force = false, installed, update } = {},
+) {
   const content = typeof step?.content === "string" ? step.content : "";
   if (step?.action === "write") {
     if (!content) return { status: "conflict", message: "The step is empty." };
@@ -273,14 +281,12 @@ export function applyStep(step, existing, { force = false } = {}) {
   if (step?.action === "append") {
     if (!content) return { status: "conflict", message: "The step is empty." };
     if (existing === null) return { status: "create", content };
-    if (existing.includes(content.trim())) return { status: "unchanged" };
-    const gap =
-      existing.endsWith("\n\n") || !existing
-        ? ""
-        : existing.endsWith("\n")
-          ? "\n"
-          : "\n\n";
-    return { status: "update", content: `${existing}${gap}${content}` };
+    return appendBlock(existing, content, {
+      toml: String(step.path).endsWith(".toml"),
+      installed,
+      update,
+      force,
+    });
   }
   if (step?.action === "merge-json") {
     const key = step.key;
@@ -412,6 +418,7 @@ const VERBS = {
   create: { plan: "would create", done: "created" },
   update: { plan: "would update", done: "updated" },
   unchanged: { plan: "already up to date", done: "already up to date" },
+  removed: { plan: "removed by hand", done: "removed by hand" },
   conflict: { plan: "cannot write", done: "skipped" },
 };
 

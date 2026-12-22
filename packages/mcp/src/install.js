@@ -23,9 +23,12 @@ import {
 } from "./install-lib.js";
 import {
   INSTALL_RECORD_PATH,
+  installedBlock,
+  nothingNew,
   parseInstallRecord,
   recordInstall,
   recordedFileState,
+  removedSince,
   renderInstallList,
   resolveRecordedFile,
   selectInstalls,
@@ -114,12 +117,11 @@ const recordFile = (scope) =>
 /** Fetches a plan, or returns the reason it could not be fetched. */
 async function planOrError(options, entryKey, client, fetchImpl) {
   try {
-    return {
-      plan: await fetchPlan(
-        installPlanUrl(options.siteUrl, entryKey, client),
-        fetchImpl,
-      ),
-    };
+    const url = installPlanUrl(options.siteUrl, entryKey, client);
+    const plan = await fetchPlan(url, fetchImpl);
+    if (plan.entry !== entryKey)
+      throw new Error("The site answered with the plan of another entry.");
+    return { plan };
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
@@ -129,9 +131,13 @@ async function planOrError(options, entryKey, client, fetchImpl) {
  * Carries out one plan: decides every step, asks before a script is written,
  * writes when asked to, and prints what happened. `install` is the entry's
  * record from an earlier install, if any: a file nobody changed since may be
- * replaced by a newer version without --force.
+ * replaced by a newer version without --force. An `update` changes only what
+ * is new on the site.
  */
-async function carryOut(plan, { options, scope, print, confirm, install }) {
+async function carryOut(
+  plan,
+  { options, scope, print, confirm, install, update = false },
+) {
   const results = [];
   for (const step of plan.supported ? plan.steps : []) {
     const resolved = resolveStepTarget(step, scope);
@@ -140,10 +146,22 @@ async function carryOut(plan, { options, scope, print, confirm, install }) {
       continue;
     }
     const existing = await readIfPresent(resolved.target);
+    const { relative } = resolved;
+    if (update && !options.force) {
+      const status = removedSince(install, step, relative, existing)
+        ? "removed"
+        : nothingNew(install, step, relative) && "unchanged";
+      if (status) {
+        results.push({ status, ...resolved });
+        continue;
+      }
+    }
     const outcome = applyStep(step, existing, {
       force:
         options.force ||
-        unchangedSinceInstall(install, step, resolved.relative, existing),
+        unchangedSinceInstall(install, step, relative, existing),
+      installed: installedBlock(install, step, relative, existing),
+      update,
     });
     results.push({ ...outcome, ...resolved });
   }
@@ -247,9 +265,9 @@ export async function runInstall(argv, context = {}) {
   const scope = scopeOf(options, { cwd, home });
   const report = [];
   let failed = false;
-  // The record is only read when something may be written. A record that
-  // cannot be read is left as it is: the install goes ahead, unrecorded.
-  const stored = options.write ? await readRecord(scope) : {};
+  // A record that cannot be read is left as it is: the install goes ahead,
+  // unrecorded.
+  const stored = await readRecord(scope);
   let record = stored.record;
   let recorded = false;
 
@@ -287,7 +305,7 @@ export async function runInstall(argv, context = {}) {
   if (recorded) await writeRecord(scope, record);
   if (options.json) print(JSON.stringify({ entries: report }, null, 2));
   else {
-    if (stored.error)
+    if (stored.error && options.write)
       print(`\nNot recorded for list and update: ${stored.error}`);
     if (!options.write && !failed)
       print("\nNothing was written. Run again with --write to install.");
@@ -402,6 +420,7 @@ export async function runUpdate(argv, context = {}) {
       print,
       confirm,
       install,
+      update: true,
     });
     if (outcome.failed) failed = true;
     if (outcome.pending) pending = true;
