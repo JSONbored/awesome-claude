@@ -7,10 +7,10 @@
 
 export const AGENT_NATIVE_STRIP_SURFACE = "agent-native-strip";
 
-export type AgentNativeStripCardId = "mcp" | "raycast" | "llms";
+export type AgentNativeStripCardId = "plugin" | "mcp" | "raycast" | "llms";
 
 export type AgentNativeStripDestination =
-  "integrations-mcp" | "integrations-raycast" | "api-docs" | "ecosystem";
+  "integrations-plugin" | "integrations-mcp" | "integrations-raycast" | "api-docs" | "ecosystem";
 
 export function agentNativeStripEgressAnalyticsEvent(): string {
   return "agent_native_strip_egress_click";
@@ -44,6 +44,8 @@ export function agentNativeStripEgressDestination(
   destination: string,
 ): AgentNativeStripRouteDestination | null {
   switch (destination) {
+    case "integrations-plugin":
+      return { to: "/integrations/$slug", params: { slug: "plugin" } };
     case "integrations-mcp":
       return { to: "/integrations/$slug", params: { slug: "mcp-server" } };
     case "integrations-raycast":

@@ -428,7 +428,15 @@ export interface CommercialTool {
 /* -------- Integrations -------- */
 
 export type IntegrationKind =
-  "web" | "extension" | "mcp-server" | "feed" | "adapter" | "api" | "automation" | "package";
+  | "web"
+  | "extension"
+  | "plugin"
+  | "mcp-server"
+  | "feed"
+  | "adapter"
+  | "api"
+  | "automation"
+  | "package";
 export type IntegrationStatus = "live" | "beta" | "read-only";
 
 export interface Integration {
@@ -440,6 +448,7 @@ export interface Integration {
     | "Website"
     | "Automation"
     | "Official extension"
+    | "Official plugin"
     | "First-party server"
     | "Public feed"
     | "Adapter"
@@ -470,7 +479,7 @@ export interface Integration {
   secondaryAction?: { label: string; href: string };
   version?: string;
   updatedAt?: string;
-  install?: { client: string; snippet: string }[];
+  install?: { client: string; snippet: string; note?: string }[];
   trustPosture?: string;
   /** Real npm package name for live version chip. */
   npmPackage?: string;

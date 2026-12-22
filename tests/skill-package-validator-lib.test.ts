@@ -81,7 +81,7 @@ describe("skill-package-validator-lib validateSkillPackageFiles", () => {
     expect(result.ok).toBe(true);
     expect(result.entrypoint).toBe("sample-skill/SKILL.md");
     expect(result.slug).toBe("sample-skill");
-    expect(result.submissionUrl).toContain("https://heyclau.de/submit?");
+    expect(result.submissionUrl).toContain("https://heyclau.de/submit#");
     expect(result.pullRequestUrl).toBe(result.submissionUrl);
     expect(result.submissionFields).toMatchObject({
       category: "skills",

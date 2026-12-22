@@ -117,7 +117,8 @@ function buildSubmissionUrl(siteUrl: string, fields: Record<string, string>) {
   for (const [key, value] of Object.entries(fields)) {
     if (value && !params.has(key)) params.set(key, value);
   }
-  return `${siteUrl.replace(/\/$/, "")}/submit?${params.toString()}`;
+  // Behind the #, the draft can be long and stays in the browser.
+  return `${siteUrl.replace(/\/$/, "")}/submit#${params.toString()}`;
 }
 
 function buildPrDraft(fields: Record<string, string>) {

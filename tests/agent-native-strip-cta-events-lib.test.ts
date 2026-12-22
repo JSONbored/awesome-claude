@@ -49,6 +49,10 @@ describe("agent native strip cta events lib", () => {
   });
 
   it("maps agent-native strip egress destinations", () => {
+    expect(agentNativeStripEgressDestination("integrations-plugin")).toEqual({
+      to: "/integrations/$slug",
+      params: { slug: "plugin" },
+    });
     expect(agentNativeStripEgressDestination("integrations-mcp")).toEqual({
       to: "/integrations/$slug",
       params: { slug: "mcp-server" },

@@ -14,6 +14,7 @@ import {
   buildSubagentFile,
   commandFilePath,
 } from "../../packages/registry/src/presentation-lib.js";
+import { skillPackageProblems, zipFiles } from "./skill-packages.mjs";
 
 export const MARKETPLACE_NAME = "heyclaude";
 /** What a reader adds as the marketplace: the directory's own repository. */
@@ -108,10 +109,11 @@ export function addPluginNames(entries, list) {
 
 // An update replaces an installed plugin only when its version string differs,
 // so the version follows the files.
-function contentVersion(files) {
+function contentVersion(files, version = "1.0.0") {
   const hash = crypto.createHash("sha256");
-  for (const file of files) hash.update(`${file.path}\0${file.content}\0`);
-  return `1.0.0-r${hash.digest("hex").slice(0, 12)}`;
+  for (const { path, content } of files)
+    hash.update(`${path}\0`).update(content).update("\0");
+  return `${version}-r${hash.digest("hex").slice(0, 12)}`;
 }
 
 /**
@@ -165,15 +167,52 @@ export function buildPlugin(entry) {
 }
 
 /**
- * The whole marketplace, sorted by plugin name; a second entry that maps to a
- * name already taken is left out and reported. `files` is what the marketplace
- * branch holds: its `marketplace.json` and every plugin's files, as
- * `{ path, content }`. `list` is the `marketplace.json` of the main branch,
- * which fetches the same plugins from there. Adding this repository reads that
- * one, in Claude Code, Codex and the Claude app.
+ * A plugin that is a folder of this repository, from its `{ path, data }`
+ * files. They ship as they are, only with a version that follows them.
  */
-export function buildMarketplace(entries, { firstPartyAuthors }) {
-  const plugins = new Map();
+export function buildFolderPlugin(folder) {
+  const files = folder.map(({ path, data }) => ({ path, content: data }));
+  const manifests = [".claude-plugin/plugin.json", "plugin.json"];
+  const read = ({ content }) => JSON.parse(String(content));
+  const manifest = read(files.find((file) => file.path === manifests[0]));
+  const version = contentVersion(files, manifest.version);
+  return {
+    name: manifest.name,
+    category: "plugins",
+    description: manifest.description,
+    homepage: manifest.homepage,
+    files: files.map((file) =>
+      manifests.includes(file.path)
+        ? { path: file.path, content: json({ ...read(file), version }) }
+        : file,
+    ),
+  };
+}
+
+/** A plugin as a ZIP with one folder, for the apps that take a file. */
+export function pluginZip({ name, files }) {
+  return zipFiles(
+    files.map(({ path, content }) => ({
+      path: `${name}/${path}`,
+      data: Buffer.from(content),
+    })),
+  );
+}
+
+/**
+ * The whole marketplace: `folderPlugins` first, then a plugin for each entry,
+ * sorted by name. A second one with a name already taken is left out and
+ * reported. `files` is what the marketplace branch holds: its
+ * `marketplace.json` and every plugin's files, as `{ path, content }`. `list`
+ * is the `marketplace.json` of the main branch, which fetches the same plugins
+ * from there. Adding this repository reads that one, in Claude Code, Codex and
+ * the Claude app.
+ */
+export function buildMarketplace(
+  entries,
+  { firstPartyAuthors, folderPlugins = [] },
+) {
+  const plugins = new Map(folderPlugins.map((plugin) => [plugin.name, plugin]));
   const skipped = [];
   for (const entry of entries) {
     if (!isPackagable(entry, firstPartyAuthors)) continue;
@@ -184,14 +223,17 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
       skipped.push({ entry: key, reason: `name ${plugin.name} is taken` });
     else plugins.set(plugin.name, plugin);
   }
-  const sorted = [...plugins.values()].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
+  const sorted = [
+    ...folderPlugins,
+    ...[...plugins.values()]
+      .filter((plugin) => !folderPlugins.includes(plugin))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  ];
   const marketplace = (sourceOf) =>
     json({
       name: MARKETPLACE_NAME,
       description:
-        "Skills, agents and commands from the HeyClaude directory, packaged as plugins.",
+        "The HeyClaude plugin, and skills, agents and commands from the HeyClaude directory as plugins of their own.",
       owner: { name: "HeyClaude", url: SITE_URL },
       plugins: sorted.map(({ name, description, homepage }) => ({
         name,
@@ -248,9 +290,11 @@ export function marketplaceReadme(plugins) {
   return [
     "# HeyClaude plugin marketplace",
     "",
-    `Skills, agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as plugins. A plugin holds Markdown files only: no hooks, servers or scripts.`,
+    `**\`${MARKETPLACE_NAME}\`** brings the [HeyClaude directory](${SITE_URL}) into your agent. It finds tools for your task, sets them up with your approval, and checks the setup you already have. [Read what it does](plugins/${MARKETPLACE_NAME}/README.md).`,
     "",
-    "This branch is generated from the directory's content. Do not edit it; change the entry under `content/` on `main` instead.",
+    "The other plugins are one skill, agent or command each. They hold Markdown files only: no hooks, servers or scripts.",
+    "",
+    "This branch is generated. Do not edit it. On `main`, change `integrations/plugin/` or the entry under `content/`.",
     "",
     "## Install",
     "",
@@ -329,6 +373,14 @@ export function checkMarketplaceFiles(files) {
   }
   for (const [filePath, content] of byPath) {
     const owner = /^plugins\/([^/]+)\//.exec(filePath)?.[1];
+    const slug = /^plugins\/[^/]+\/skills\/([^/]+)\/SKILL\.md$/.exec(
+      filePath,
+    )?.[1];
+    if (slug) {
+      const files = [{ path: "SKILL.md", data: Buffer.from(content) }];
+      for (const problem of skillPackageProblems({ slug, files }))
+        problems.push(`${filePath}: ${problem}`);
+    }
     if (filePath.endsWith(".md")) {
       // Claude Code runs a `!` line itself, before the model reads the file.
       if (/(?<=^|\s)!`|```!/m.test(content))

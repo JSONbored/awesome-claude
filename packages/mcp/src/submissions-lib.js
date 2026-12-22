@@ -472,14 +472,16 @@ export function buildSubmissionUrlsFromSpec(spec, args = {}) {
   const prDraft = buildPrDraftFromSpec(spec, fields);
   const submitUrl = new URL(SUBMISSION_SITE_URL);
 
+  // The draft stands behind the #: there it can be long, and the browser does
+  // not send it to a server. The form reads it from there.
+  const draft = new URLSearchParams();
   for (const [key, value] of Object.entries(fields)) {
     if (key === "source_url" && (fields.github_url || fields.docs_url))
       continue;
-    setParam(submitUrl.searchParams, key, value);
+    setParam(draft, key, value);
   }
-  if (category) {
-    submitUrl.searchParams.set("category", category);
-  }
+  if (category) draft.set("category", category);
+  submitUrl.hash = draft.toString();
 
   return {
     ok: true,

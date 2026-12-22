@@ -29,6 +29,11 @@ function readFolder(dir, prefix = "") {
   });
 }
 
+/** Every file under `dir` as `{ path, data }`, in the same order everywhere. */
+export function readFiles(dir) {
+  return readFolder(dir).sort(byPath);
+}
+
 /** Every package folder under `skillsDir` as `{ slug, files }`, in slug order. */
 export function readSkillPackages(skillsDir) {
   if (!fs.existsSync(skillsDir)) return [];
@@ -39,7 +44,7 @@ export function readSkillPackages(skillsDir) {
     .sort()
     .map((slug) => ({
       slug,
-      files: readFolder(path.join(skillsDir, slug)).sort(byPath),
+      files: readFiles(path.join(skillsDir, slug)),
     }));
 }
 

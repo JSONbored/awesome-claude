@@ -35,6 +35,7 @@ export default defineConfig({
         "apps/web/src/data/**",
         "apps/web/src/types/**",
         "scripts/lib/**",
+        "integrations/plugin/**",
       ],
       exclude: [
         "**/node_modules/**",
