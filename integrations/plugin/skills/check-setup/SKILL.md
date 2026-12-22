@@ -13,7 +13,7 @@ Go to the user's project and run the script of this skill with Node:
 node "<the folder of this skill>/scripts/check.mjs"
 ```
 
-It reads the settings of Claude Code, the Claude app, Codex, Cursor, VS Code, Copilot, Windsurf, Devin and Gemini CLI. It changes nothing and sends nothing. It prints names, never a key.
+It reads the settings of Claude Code, the Claude app, Codex, Cursor, VS Code, Copilot, Windsurf, Devin and Gemini CLI. It changes nothing and sends nothing. It prints names, never a key. It always ends with a list of findings, even an empty one. Without that list, it did not run.
 
 Do not read those settings files yourself, and do not run `claude mcp list`, `claude mcp get` or `codex mcp list`. They show keys in plain text, and those would become part of this conversation.
 
@@ -51,7 +51,9 @@ A server that is not in the directory is not a problem by itself.
 
 ## 4. Report
 
-Start with the most important finding. For each one, say what is wrong, what it means for the user, and the fix, in one or two sentences. Put findings of one kind together. Say in one sentence what is fine.
+If the user misses a server, a skill or a hook, start with what explains that: `unreadable-file`, `no-type`, `program-missing`, `file-missing`, `not-filled-in`, or a server that is turned off in the settings. Otherwise start with the most important finding. A key in Git always belongs near the top.
+
+For each finding, say what is wrong, what it means for the user, and the fix, in one or two sentences. Put findings of one kind together. Say in one sentence what is fine.
 
 Then ask what to fix, and fix one thing at a time. To change a file that holds a key, you have to read it, and the key becomes part of this conversation. So tell the user the file, the setting and the new value, and let them change it, unless they want you to do it anyway.
 

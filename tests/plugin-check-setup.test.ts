@@ -155,7 +155,7 @@ describe("the setup check", () => {
         '{\n "mcpServers": {\n  "a": {}\n  "b": {}\n } }',
     });
     expect(found(result())).toEqual([
-      "unreadable-file .cursor/mcp.json mcp.json (line 4)",
+      "unreadable-file .cursor/mcp.json the whole file (line 4)",
       "no-type .mcp.json untyped",
       "program-missing .mcp.json gone (no-such-program)",
       "file-missing .mcp.json script (server.js)",
@@ -184,7 +184,7 @@ describe("the setup check", () => {
     const report = result();
     // Claude Code refuses a comment, Cursor does not.
     expect(found(report)).toEqual([
-      "unreadable-file .mcp.json .mcp.json (line 1)",
+      "unreadable-file .mcp.json the whole file (line 1)",
     ]);
     expect(
       report.servers.map(({ app, scope, name }) => `${app} ${scope} ${name}`),
@@ -246,22 +246,28 @@ describe("the setup check", () => {
   });
 
   it("runs from the command line and explains every finding in the skill", () => {
-    const { cwd, setup } = check({ "project/.mcp.json": "{" });
+    const { base, cwd, setup } = check({ "project/.mcp.json": "{" });
     const folder = fileURLToPath(
       new URL("../integrations/plugin/skills/check-setup", import.meta.url),
     );
-    const run = (...args: string[]) =>
+    // Also through a link, as /tmp is one on a Mac.
+    const link = path.join(base, "link");
+    fs.symlinkSync(folder, link, "junction");
+    const run = (from: string, ...args: string[]) =>
       execFileSync(
         process.execPath,
-        [path.join(folder, "scripts/check.mjs"), ...args],
+        [path.join(from, "scripts/check.mjs"), ...args],
         {
           cwd,
           encoding: "utf8",
           env: { ...process.env, HOME: setup.home, USERPROFILE: setup.home },
         },
       );
-    expect(run()).toContain("unreadable-file");
-    expect(JSON.parse(run("--json")).findings[0].id).toBe("unreadable-file");
+    expect(run(folder)).toContain("unreadable-file");
+    expect(run(link)).toBe(run(folder));
+    expect(JSON.parse(run(folder, "--json")).findings[0].id).toBe(
+      "unreadable-file",
+    );
     const skill = fs.readFileSync(path.join(folder, "SKILL.md"), "utf8");
     for (const id of Object.keys(FINDINGS))
       expect(skill).toContain(`\`${id}\``);

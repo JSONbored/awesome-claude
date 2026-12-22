@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { IS_PATH, keysOf, LOCAL_HOST, REFERENCE } from "./keys.mjs";
 import { parseJson, parseToml } from "./parse.mjs";
@@ -114,7 +114,7 @@ export function checkSetup({
         ? `line ${text.slice(0, position).split("\n").length}`
         : /^line \d+$/.exec(error.message)?.[0];
       if (!findings.some((one) => one.file === show(file)))
-        report("unreadable-file", file, path.basename(file), line);
+        report("unreadable-file", file, "the whole file", line);
       return {};
     }
   };
@@ -347,10 +347,10 @@ export function formatReport(result) {
       `${title} (${rows.length})`,
       ...rows.map((row) => `  ${row}`),
     );
-  const off = (row) => (row.off ? " (off)" : "");
+  const off = (row) => (row.off ? " (turned off in the settings)" : "");
 
   lines.push(`Project: ${result.project}`);
-  lines.push("Only names are shown, never the values of settings.");
+  lines.push("A path without ~/ is in the project. Values are never shown.");
   section(
     "MCP servers",
     servers.map(
@@ -361,8 +361,9 @@ export function formatReport(result) {
   section(
     "Plugins",
     plugins.map((row) => {
+      const version = row.version ? ` ${row.version}` : "";
       const updated = row.updated ? `, updated ${row.updated}` : "";
-      return `${row.app}: ${row.name} ${row.version ?? ""}${updated}${off(row)}`;
+      return `${row.app}: ${row.name}${version}${updated}${off(row)}`;
     }),
   );
   lines.push("", `Skills (${skills.length})`);
@@ -390,7 +391,9 @@ export function formatReport(result) {
   return `${lines.join("\n")}\n`;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node resolves links in this file's own path, but not in the one it was given.
+const called = process.argv[1] && fs.realpathSync(process.argv[1]);
+if (called === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const result = checkSetup();
   process.stdout.write(
     process.argv.includes("--json")
