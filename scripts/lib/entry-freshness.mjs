@@ -16,11 +16,11 @@ const GITHUB_REPO =
   /^https:\/\/(?:www\.)?github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/?#]|$)/i;
 // A repository in a command: a clone, a script, a plugin marketplace or a skill.
 const REPO_IN_COMMAND =
-  /(?:github\.com[/:]|raw\.githubusercontent\.com\/|(?:\b(?:skills|marketplace) add|--marketplace)\s+|\bgithub:)([\w-]+\/[\w.-]+?)(?=\.git\b|[\s"'/@#]|$)/g;
+  /(?:(?<![\w.-])(?:www\.)?github\.com[/:]|raw\.githubusercontent\.com\/|(?:\b(?:skills|marketplace) add|--marketplace)\s+|\bgithub:)([\w-]+\/[\w.-]+?)(?=\.git\b|[^\w.-]|$)/g;
 // A Homebrew tap, which is the repository `homebrew-<name>` of its owner, unless
 // the command gives an address for it.
 const TAP_IN_COMMAND =
-  /\bbrew (?:install|tap)\s+(?:--cask\s+)?([\w-]+)\/(?:homebrew-)?([\w.-]+)(?=[/\s]|$)(?!\s+https:)/g;
+  /\bbrew (?:install|tap)\s+(?:--cask\s+)?([\w-]+)\/(?:homebrew-)?([\w.-]+)(?![\w.-])(?!\s+https:)/g;
 
 // npmjs.com refuses programs. Its registry answers them.
 const NPM_PAGE =
@@ -95,15 +95,13 @@ const COMMAND_FIELDS = [
 
 function reposIn(text) {
   return [
-    // A dot at the end belongs to the sentence.
-    ...Array.from(text.matchAll(REPO_IN_COMMAND), ([, repo]) =>
-      repo.replace(/\.$/, ""),
-    ),
+    ...Array.from(text.matchAll(REPO_IN_COMMAND), ([, repo]) => repo),
     ...Array.from(
       text.matchAll(TAP_IN_COMMAND),
       ([, owner, name]) => `${owner}/homebrew-${name}`,
     ),
-  ];
+    // A dot at the end belongs to the sentence.
+  ].map((repo) => repo.replace(/\.$/, ""));
 }
 
 function linkTargets(entry) {

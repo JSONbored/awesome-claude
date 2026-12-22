@@ -194,12 +194,17 @@ describe("the repositories in commands", () => {
 
   it("reads what a reader has to install first", () => {
     const prerequisites = [
-      "The tool, from `brew install acme/kit/tool`.",
+      "The tool, from `brew install acme/kit/tool`, `brew tap acme/more`.",
       "A clone of https://github.com/acme/data.",
+      "A bucket (`scoop bucket add acme https://github.com/acme/bucket`), www.github.com/acme/web, too.",
+      "Rights as in https://docs.github.com/en/actions and https://api.github.com/repos/x",
     ];
     expect(repos({ prerequisites })).toEqual([
       "https://github.com/acme/data",
+      "https://github.com/acme/bucket",
+      "https://github.com/acme/web",
       "https://github.com/acme/homebrew-kit",
+      "https://github.com/acme/homebrew-more",
     ]);
   });
 

@@ -55,6 +55,7 @@ prerequisites:
   - Xcode project, workspace, simulator, or device target the agent is authorized to build and test.
   - Code signing configured in Xcode for physical-device workflows.
 safetyNotes:
+  - "Builds skip Xcode's question whether you trust the Swift macros of a package. Macros run during a build, so build only projects whose packages you trust."
   - MobileBuildMCP can build, test, launch, inspect, and manage simulator or device app workflows.
   - Device operations may depend on code signing, provisioning profiles, bundle identifiers, and Apple developer account configuration.
   - Build and test logs can reveal secrets, internal endpoints, customer fixtures, signing errors, and unreleased product details.
@@ -150,8 +151,8 @@ brew tap getsentry/xcodebuildmcp
 brew install mobilebuildmcp
 ```
 
-By default, an agent sees the tools for simulators. `mobilebuildmcp setup` asks
-which platforms you build for and switches on others, such as devices and macOS.
+By default, an agent sees the tools for simulators. Run `mobilebuildmcp setup` in
+your project's folder to choose more, such as those for devices and macOS.
 Follow the client docs for Claude Code, Codex, Cursor, Claude Desktop,
 VS Code, Windsurf, Kiro, Trae, and Xcode agent setup.
 

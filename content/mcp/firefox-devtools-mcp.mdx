@@ -49,9 +49,9 @@ difficulty: intermediate
 prerequisites:
   - "Node.js 20.19 or newer."
   - "Firefox 153 or newer on the same computer. The server finds it, or takes its path from `--firefox-path`."
-  - "A Firefox profile of its own, without your cookies, passwords and sessions."
 safetyNotes:
   - "By default, Claude can run any JavaScript in a page and install Firefox extensions. `--tool-preset slim` leaves only the tools that open, read, use and capture pages."
+  - "With every preset, also `slim`, Claude can upload any file from your computer to a page."
   - "A page can contain text that tries to steer Claude, also in hidden HTML, labels and console messages. Stay with sites that you control or trust."
   - "The server runs with all rights of your user. Claude's sandbox does not cover MCP servers."
   - "`--connect-existing` attaches to a Firefox that is already running. If that is your everyday profile, Claude gets your cookies, sessions and history."
@@ -120,19 +120,23 @@ The options go at the end of the command, or into `args`. Often useful are
 
 A preset decides which tools Claude gets. Each one contains the one before it.
 
-| Option                             | What Claude can do                                                                                      |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `--tool-preset slim`               | Open, read and use pages, and take screenshots                                                          |
-| `--tool-preset basic`, the default | Also run JavaScript in a page, install extensions, download files, save PDFs and record a page as video |
-| `--tool-preset developer`          | Also read network requests and console messages, set log points and record a performance profile        |
+| Option                             | What Claude can do                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--tool-preset slim`               | Open, read and use pages, and take screenshots                                                                        |
+| `--tool-preset basic`, the default | Also run JavaScript in a page, install extensions, download files, save PDFs and record a page as video (Firefox 154) |
+| `--tool-preset developer`          | Also read network requests and console messages, set log points and record a performance profile                      |
 
 To choose the parts yourself, name them: `--tools pages network console`.
 
 Two more presets, `mozilla` and `all`, contain tools for people who develop
 Firefox itself. The public package leaves these tools out.
 
+Uploading a file from your computer to a page is part of every preset. Read what
+Claude is about to upload before you allow it.
+
 ## Good to know
 
+- Firefox starts with a temporary profile, without your cookies and passwords.
 - For work on a website, add `--tool-preset developer`. Without it, Claude cannot
   see requests or the console.
 - Large results can go to a file: ask Claude to use `saveTo`. The file has the

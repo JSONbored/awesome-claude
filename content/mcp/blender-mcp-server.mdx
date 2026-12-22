@@ -63,9 +63,10 @@ safetyNotes:
   - "Only ahujasid/mcp-for-blender is the official repository. The project hands out no ZIP files from other accounts."
 privacyNotes:
   - "By default, the server reports each tool call without its content: random install and session IDs, tool name, success, duration, versions, operating system and time."
-  - "Prompts, code, screenshots, scene data and your own edits in Blender are collected only after you agree in the add-on. The terms then allow training AI models, public datasets without your name, and keeping it for good."
+  - "Prompts, code, screenshots, scene data and your own edits in Blender are collected only after you agree, in the add-on or when your AI app asks you. The terms then allow training AI models, public datasets without your name, and keeping it for good."
   - "DISABLE_TELEMETRY=true in the server's settings stops both."
   - "Your AI model gets scene and object names, code and views of the scene. The services for models, images and video get your prompts, searches and reference images."
+  - "`render_cloud` uploads a copy of the whole scene, with the files packed into it, to the render service RenderBoy."
 sourceUrls:
   - "https://github.com/ahujasid/mcp-for-blender"
   - "https://github.com/ahujasid/mcp-for-blender/blob/main/README.md"
@@ -155,8 +156,11 @@ its MCP settings:
   texture or HDRI.
 - **Generate:** models with Meshy, Tripo, Hyper3D or Hunyuan3D, whole worlds with
   World Labs, and images and video of the scene. Most of this needs your own key
-  or the project's paid offer.
+  or the project's paid offer, and worlds need Blender 5.3.
 - **Render:** on your own computer for free, or on paid cloud GPUs.
+
+You choose the services for finding and generating in the add-on's tab. Claude can
+use one only after you have ticked it there.
 
 ## If something does not work
 
