@@ -1,7 +1,7 @@
 // Pure builder for the "Frequently asked" block on an entry page. Each answer
 // restates something the page already shows: the description, the listed
-// install command or command syntax, the author, and the Use Cases, Features
-// and Troubleshooting sections of the rendered body. head() hands the same
+// install command or command syntax, the author, and the Tools, Use Cases,
+// Features and Troubleshooting sections of the rendered body. head() hands the same
 // pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
 // visible <dl> says (the contract the category hubs follow, #5594).
 
@@ -97,12 +97,13 @@ export function clipAnswer(text: string, max = MAX_ANSWER_CHARS): string {
 }
 
 /**
- * The markdown under one "## Title" heading of an entry body, ignoring
- * headings inside code fences. Detail artifacts drop the parsed sections, so
- * the body (which the page renders) is the source.
+ * The markdown under the first "## Title" heading of an entry body that is, or
+ * matches, `title`, ignoring headings inside code fences. Detail artifacts drop
+ * the parsed sections, so the body (which the page renders) is the source.
  */
-export function bodySection(body: string, title: string): string {
-  const wanted = title.toLowerCase();
+export function bodySection(body: string, title: string | RegExp): string {
+  const wanted = (heading: string) =>
+    typeof title === "string" ? heading.toLowerCase() === title.toLowerCase() : title.test(heading);
   const lines: string[] = [];
   let inside = false;
   let fenced = false;
@@ -112,7 +113,7 @@ export function bodySection(body: string, title: string): string {
       const heading = /^ {0,3}##\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
       if (heading) {
         if (inside) break;
-        inside = heading[1].toLowerCase() === wanted;
+        inside = wanted(heading[1]);
         continue;
       }
     }
@@ -161,6 +162,68 @@ function listAnswer(lead: string, items: readonly string[]): string | undefined 
     picked.push(clean);
   }
   return picked.length ? clipAnswer(`${lead} ${picked.join("; ")}.`) : undefined;
+}
+
+// "Tools", "Available Tools", "Tools (40+)". An unknown qualifier can name
+// something else ("Required Tools", "Tool Modes"), so it gives no answer.
+const TOOLS_TITLE =
+  /^(?:(?:mcp|available|key|core|docs|bridge|public|read-only) )*tools?(?: \([^)]*\))?$/i;
+const TOOL_SCOPE_TITLE = /^tool (?:scope|surface)$/i;
+const TOOL_COLUMN = /\btools?(?: family)?$/i;
+// A tool's name, or its call: `open_pdf(path)`.
+const TOOL_NAME = /^([A-Za-z][\w.-]*)(?:\(.*\))?$/;
+// The code spans an item or a cell opens with: `a`, or `a` / `b`.
+const LEADING_CODE = /^(?:\*\*)?((?:`[^`]+`(?:\s*(?:[,/&]|and)\s*)?)+)/;
+
+/**
+ * Tool names an MCP entry lists, in the shapes the content uses: a table column
+ * headed "Tool" or "... Tools", a "### `name`" subsection per tool, or a list
+ * whose items open with the name. A list under "Tool Scope" can name filter
+ * tags instead, and one under a tool's own subsection names its parameters, so
+ * neither counts.
+ */
+export function faqToolNames(body: string): string[] {
+  const listed = bodySection(body, TOOLS_TITLE);
+  const names = new Set<string>();
+  const add = (text: string | undefined) => {
+    for (const [, code] of (text ?? "").matchAll(/`([^`]+)`/g)) {
+      const name = TOOL_NAME.exec(code)?.[1];
+      if (name) names.add(name);
+    }
+  };
+  let fenced = false;
+  let ownSection = false;
+  let column: number | undefined;
+  for (const line of (listed || bodySection(body, TOOL_SCOPE_TITLE)).split("\n")) {
+    if (line.trim().startsWith("```")) fenced = !fenced;
+    if (fenced) continue;
+    const subheading = /^ {0,3}#{3,6}\s+(.+?)(?:\s+#+)?\s*$/.exec(line)?.[1];
+    if (subheading) {
+      // "### `get_user`" documents one tool, "### Accounts" groups several.
+      ownSection = /^[`a-z]/.test(subheading);
+      if (/^`[^`]+`$/.test(subheading)) add(subheading);
+    }
+    if (/^\s*\|/.test(line)) {
+      const cells = line.split("|").slice(1);
+      if (column === undefined) column = cells.findIndex((cell) => TOOL_COLUMN.test(cell.trim()));
+      else if (!ownSection) add(LEADING_CODE.exec((cells[column] ?? "").trim())?.[1]);
+      continue;
+    }
+    column = undefined;
+    if (listed && !ownSection) add(LEADING_CODE.exec(LIST_ITEM.exec(line)?.[1] ?? "")?.[1]);
+  }
+  return [...names];
+}
+
+/** "Tools include: a, b, c." with as many leading names as fit the answer cap. */
+function toolsAnswer(names: readonly string[]): string | undefined {
+  let answer = "";
+  for (const name of names) {
+    const next = answer ? `${answer}, ${name}` : `Tools include: ${name}`;
+    if (next.length >= MAX_ANSWER_CHARS) break;
+    answer = next;
+  }
+  return answer ? `${answer}.` : undefined;
 }
 
 const SUBHEADING = /^ {0,3}###\s+(.+?)(?:\s+#+)?\s*$/;
@@ -327,6 +390,9 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
         : { q, a: `Invoke it with: ${usage.syntax}`, command: usage.syntax },
     );
   }
+
+  const tools = entry.category === "mcp" ? toolsAnswer(faqToolNames(body)) : undefined;
+  if (tools) add({ q: `What tools does ${subject} provide?`, a: tools });
 
   const useCases = listAnswer("Use cases include:", faqListItems(bodySection(body, "Use Cases")));
   if (useCases) add({ q: `What can I use ${subject} for?`, a: useCases });

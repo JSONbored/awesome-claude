@@ -677,6 +677,8 @@ function Dossier() {
     [entry, benchmarkPreset, compare.items],
   );
   const entryUrl = `/entry/${entry.category}/${entry.slug}`;
+  // The date the page's JSON-LD carries as dateModified.
+  const updated = entryWebPageDateModified({ ...entry, ...context.dates }).slice(0, 10);
   const headerSummary = resourceCardSummaryParts(entry, { showCategory: false });
   const headerFlag = resourceCardFlag(entry);
 
@@ -820,6 +822,8 @@ function Dossier() {
             <LinkedEntryAuthor entry={entry} links={attribution} />
             <span>·</span>
             <span>added {entry.dateAdded}</span>
+            <span>·</span>
+            <span>updated {updated}</span>
             {entry.repoStats?.stars !== undefined && (
               <>
                 <span>·</span>

@@ -36,3 +36,20 @@ export function parseGitContentUpdatedAt(output) {
 
   return values;
 }
+
+/**
+ * The date an entry last changed: its own frontmatter date, else its file's
+ * last commit, else dateAdded. A commit date is given in UTC, the day the
+ * sitemap uses, because git prints it in the committer's own time zone. Never
+ * before dateAdded, which has no time of day and can be the UTC day after the
+ * commit that added the entry.
+ */
+export function entryContentUpdatedAt(entry, committedAt) {
+  const updatedAt =
+    entry.contentUpdatedAt ||
+    (committedAt && new Date(committedAt).toISOString()) ||
+    entry.dateAdded;
+  return Date.parse(updatedAt) < Date.parse(entry.dateAdded)
+    ? entry.dateAdded
+    : updatedAt;
+}

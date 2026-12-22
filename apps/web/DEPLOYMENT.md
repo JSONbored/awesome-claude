@@ -115,6 +115,7 @@ Current migrations include:
 - `0020_ai_visits_daily.sql` for daily counts of visits from AI tools by tool, purpose and site section (counts only, no caller data)
 - `0021_analytics_buffer.sql` for encrypted analytics deliveries pending retry
 - `0022_listing_inbox.sql`
+- `0023_source_repo_license.sql` for the license GitHub reports for each cached source repository
 
 The jobs board renders active reviewed D1 rows only. Curated, employer-submitted,
 claimed, featured, and sponsored jobs all go through the same private D1-backed
