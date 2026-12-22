@@ -16,8 +16,7 @@ safetyNotes:
   - "Scaffolds and runs Vite (npm create vite, install, dev/build/preview servers that listen on a port and install dependencies); review plugins and config before running."
 privacyNotes:
   - "Vite exposes only env vars prefixed VITE_ to client code — keep secrets unprefixed/server-side, and review what build config and source maps embed before publishing."
-installCommand: npm create vite@latest my-app
-usageSnippet: npm create vite@latest my-app
+usageSnippet: "Optimize my Vite config for production with: code splitting by route, lazy loading for heavy components, CSS extraction, source maps, and tree-shaking. Target modern browsers (ES2020)."
 copySnippet: |-
   import { defineConfig } from 'vite';
   import react from '@vitejs/plugin-react';

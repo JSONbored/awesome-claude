@@ -108,6 +108,15 @@ export function resolveDetailReadinessItems(
   return items;
 }
 
+/** The ZIP of a skill this site packages. The Claude app takes it as an upload. */
+export function packagedSkillZip(
+  entry: Pick<Entry, "category" | "downloadUrl">,
+): string | undefined {
+  return entry.category === "skills" && entry.downloadUrl?.startsWith("/downloads/skills/")
+    ? entry.downloadUrl
+    : undefined;
+}
+
 export function resolveDetailQuickLinks(
   entry: Pick<Entry, "docsUrl" | "sourceUrl" | "category" | "slug">,
 ): DetailQuickLink[] {

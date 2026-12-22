@@ -17,7 +17,8 @@ This project distinguishes between:
 
 - First-party skills packages may be hosted locally at `/downloads/skills/<slug>.zip`.
 - The package source is the folder `content/skills/<slug>/`: `SKILL.md`, plus any `references/`, `scripts/` or `assets/` it uses. The build zips it, with the same bytes and checksum until a file changes.
-- Entry frontmatter must include `packageVerified: true`.
+- Entry frontmatter must include `packageVerified: true`, and no `installCommand`: the build derives it.
+- Each packaged skill's page serves an [Agent Skills index](https://github.com/cloudflare/agent-skills-discovery-rfc), so `npx skills add https://heyclau.de/entry/skills/<slug>` installs it. CI runs that command, and so does the daily production check.
 - External/community skill submissions can use `installCommand`, canonical source URLs, retrieval sources, or full copyable source content instead of a downloadable ZIP.
 - Validation enforces:
   - maintainer-only local hosting

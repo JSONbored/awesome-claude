@@ -644,6 +644,13 @@ function normalizeIsoDateField(value) {
   return isoMatch?.[0] ?? normalized;
 }
 
+/** The slug of a skill this site packages, from its download address; else undefined. */
+function packagedSkillSlug(category, data) {
+  if (category !== "skills") return undefined;
+  const downloadUrl = String(data.downloadUrl ?? "").trim();
+  return /^\/downloads\/skills\/([a-z0-9-]+)\.zip$/.exec(downloadUrl)?.[1];
+}
+
 export function inferStructuredFields(data, body, category) {
   const codeBlocks = extractCodeBlocks(body);
   const firstCodeBlock = codeBlocks[0];
@@ -653,11 +660,7 @@ export function inferStructuredFields(data, body, category) {
   const commandFromTitle =
     String(data.title || "").match(/^(\/[^\s]+)/)?.[1] || "";
 
-  const normalizedDownloadUrl = String(data.downloadUrl || "").trim();
-  const downloadInstallCommand =
-    category === "skills" && normalizedDownloadUrl.startsWith("/")
-      ? `curl -L ${DEFAULT_SITE_URL}${normalizedDownloadUrl} -o ${String(data.slug || "skill")}.zip && unzip -o ${String(data.slug || "skill")}.zip -d ./${String(data.slug || "skill")}`
-      : "";
+  const packagedSkill = packagedSkillSlug(category, data);
 
   const installCommand = data.installCommand
     ? String(data.installCommand)
@@ -665,8 +668,9 @@ export function inferStructuredFields(data, body, category) {
       ? usageCodeBlock.split("\n")[0].trim()
       : category === "commands" && commandFromTitle
         ? commandFromTitle
-        : downloadInstallCommand
-          ? downloadInstallCommand
+        : packagedSkill
+          ? // The page serves the index this command reads: scripts/lib/agent-skills-index.mjs.
+            `npx skills add ${DEFAULT_SITE_URL}/entry/skills/${packagedSkill}`
           : FIRST_CODE_BLOCK_INSTALL_CATEGORIES.has(category) &&
               firstCodeBlock &&
               firstCodeBlock.code.split("\n").length === 1
@@ -886,6 +890,19 @@ export function validateEntry(category, data, inferred = {}) {
   const enumErrors = [];
   const semanticErrors = [];
   const slug = String(merged.slug || "").trim();
+
+  // The build derives this command for the pages whose files it publishes.
+  // Written by hand, it could name a page that has none.
+  if (
+    category === "skills" &&
+    data.installCommand &&
+    (packagedSkillSlug(category, data) ||
+      String(data.installCommand).includes("heyclau.de/entry/skills/"))
+  ) {
+    semanticErrors.push(
+      "installCommand must be left out for a skill that installs from its page here; the page derives it, and libraries the skill uses belong in prerequisites",
+    );
+  }
 
   if (category === "mcp" && missingMcpTarget(merged.installCommand)) {
     semanticErrors.push(

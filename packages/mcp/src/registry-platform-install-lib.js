@@ -58,6 +58,55 @@ function jsonSetup(entry, platform) {
   return buildMcpHarnessVariants(entry)?.[platform] ?? null;
 }
 
+const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
+
+// The agents the skills CLI installs into one shared folder, .agents/skills, by
+// its own names (https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+// A command that names one of them installs for all. Claude Code reads its own
+// folder only.
+const SHARED_FOLDER_AGENTS = [
+  "codex",
+  "cursor",
+  "gemini-cli",
+  "github-copilot",
+  "universal",
+  "windsurf",
+  "zed",
+];
+
+// The agents whose install serves each client. A chat app such as Claude
+// Desktop is not listed: it takes a skill as an upload.
+const SKILLS_CLI_AGENTS = {
+  "claude-code": ["claude-code"],
+  continue: ["continue"],
+  // It shares the project folder but has a folder of its own for `-g`.
+  antigravity: ["antigravity", "universal"],
+  cli: SHARED_FOLDER_AGENTS,
+  codex: SHARED_FOLDER_AGENTS,
+  cursor: SHARED_FOLDER_AGENTS,
+  gemini: SHARED_FOLDER_AGENTS,
+  vscode: SHARED_FOLDER_AGENTS,
+  windsurf: SHARED_FOLDER_AGENTS,
+  zed: SHARED_FOLDER_AGENTS,
+};
+
+/** True when an `npx skills add` command installs into `platform`. */
+function skillsCliInstalls(command, platform) {
+  const agents = SKILLS_CLI_AGENTS[platform];
+  if (!agents || !SKILLS_CLI.test(command)) return false;
+  // A command that names its agents installs into those alone. Otherwise the
+  // CLI asks, or uses the agent that runs it.
+  const [options] = command
+    .replace(/\\\r?\n/g, " ")
+    .split(/\n|;\s|\s[&|;#]/, 1);
+  const named = [
+    ...options.matchAll(/\s(?:-a|--agent)((?:[\s=]+[^\s=-]\S*)+)/g),
+  ].flatMap((match) => match[1].match(/[\w*-]+/g));
+  return (
+    !named.length || named.some((name) => name === "*" || agents.includes(name))
+  );
+}
+
 // Entry-level platform tags describe a resource, not every published command.
 // Keep original assets available on entry.detail for manual review.
 export function forInstallPlatform(entry, requested) {
@@ -67,6 +116,7 @@ export function forInstallPlatform(entry, requested) {
     entry.installCommand || entry.commandSyntax || "",
   ).trim();
   const native =
+    skillsCliInstalls(command, platform) ||
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));

@@ -13,7 +13,6 @@ contentUpdatedAt: "2026-06-02T00:00:00-07:00"
 documentationUrl: "https://heyclau.de/submit"
 downloadUrl: /downloads/skills/heyclaude-skill-submission-factory.zip
 installable: true
-installCommand: "curl -L https://heyclau.de/downloads/skills/heyclaude-skill-submission-factory.zip -o heyclaude-skill-submission-factory.zip && unzip -o heyclaude-skill-submission-factory.zip -d ./heyclaude-skill-submission-factory"
 usageSnippet: "Use this skill when creating a portable Agent Skill and submitting it to the HeyClaude skills registry."
 copySnippet: |-
   # Trigger
@@ -48,7 +47,7 @@ prerequisites:
   - Official docs or source URLs
   - Validation commands or acceptance criteria
 safetyNotes:
-  - Downloads and unzips a HeyClaude-maintainer-packaged skill archive into a local folder when using the install command.
+  - The install command copies the HeyClaude-maintained skill files into your agent's skills folder.
   - Produces public skill package and submission drafts; review generated files before opening a PR or sharing them.
 privacyNotes:
   - Does not require credentials and should only process public skill requirements, source URLs, and validation notes.

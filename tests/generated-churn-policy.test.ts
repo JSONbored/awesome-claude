@@ -45,6 +45,8 @@ describe("generated churn policy", () => {
       gitTrackedFiles([
         "apps/web/public/data",
         "apps/web/public/downloads",
+        "apps/web/public/entry",
+        "apps/web/public/.well-known/agent-skills",
         "apps/web/src/generated",
         "apps/web/src/routeTree.gen.ts",
       ]),
@@ -55,6 +57,8 @@ describe("generated churn policy", () => {
     const gitignore = read(".gitignore");
     expect(gitignore).toContain("apps/web/public/data/");
     expect(gitignore).toContain("apps/web/public/downloads/");
+    expect(gitignore).toContain("apps/web/public/entry/");
+    expect(gitignore).toContain("apps/web/public/.well-known/agent-skills/");
     expect(gitignore).toContain("apps/web/src/generated/");
     expect(gitignore).toContain("apps/web/src/routeTree.gen.ts");
     expect(gitignore).toContain("!content/mcp/*.mcpb");

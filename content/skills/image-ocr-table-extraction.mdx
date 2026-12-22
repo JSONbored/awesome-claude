@@ -12,7 +12,6 @@ dateAdded: "2025-10-15"
 documentationUrl: "https://tesseract-ocr.github.io/"
 downloadUrl: /downloads/skills/image-ocr-table-extraction.zip
 installable: true
-installCommand: "curl -L https://heyclau.de/downloads/skills/image-ocr-table-extraction.zip -o image-ocr-table-extraction.zip && unzip -o image-ocr-table-extraction.zip -d ./image-ocr-table-extraction"
 usageSnippet: "Extract text and tabular data from images, scanned documents, and PDFs using Tesseract OCR engine with OpenCV preprocessing. Supports multi-language OCR (100+ languages), table structure detection, confidence scoring, orientation correction, and exports to CSV, JSON, and structured formats. Includes advanced image preprocessing pipelines for noise reduction, binarization, deskewing, and contrast enhancement to maximize OCR accuracy."
 copySnippet: |-
   import cv2
@@ -50,7 +49,7 @@ prerequisites:
   - Image file access permissions - read access to input image files and write access for OCR output files
   - "System libraries: Tesseract OCR binary installed system-wide (not just Python package) with language data packs for target languages"
 safetyNotes:
-  - "This skill installs the Tesseract binary, pytesseract, OpenCV, and Pillow (or the maintainer-built package via the curl download), runs OCR scripts, and writes extracted text/CSV/JSON to disk, overwriting existing output files."
+  - "This skill installs the Tesseract binary, pytesseract, OpenCV, and Pillow, runs OCR scripts, and writes extracted text/CSV/JSON to disk, overwriting existing output files."
 privacyNotes:
   - "Image and document contents are processed locally through Tesseract and OpenCV; scans can contain personal or sensitive data, so handle the extracted output accordingly. Nothing leaves the machine beyond the initial package downloads."
 tags:

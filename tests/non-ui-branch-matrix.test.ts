@@ -628,7 +628,8 @@ describe("non-UI branch matrix", () => {
       verificationStatus: "validated",
       verifiedAt: "2026-01-01",
       testedPlatforms: expect.arrayContaining(["Claude", "Codex"]),
-      installCommand: expect.stringContaining("curl -L"),
+      installCommand:
+        "npx skills add https://heyclau.de/entry/skills/capability",
     });
     expect(
       inferStructuredFields(

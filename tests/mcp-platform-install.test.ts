@@ -163,6 +163,75 @@ describe("client-specific setup", () => {
       "/plugin marketplace add org/repo",
     );
   });
+  it("offers the skills CLI to the clients it installs into", async () => {
+    const skill = { ...demo, category: "skills", configSnippet: "" };
+    const offered = (installCommand: string, platform: string) =>
+      forInstallPlatform({ ...skill, installCommand }, platform)
+        .installCommand === installCommand;
+    const command = "npx skills add https://heyclau.de/entry/skills/demo";
+    const agents = ["claude", "codex", "cursor", "gemini", "windsurf", "zed"];
+    for (const platform of agents) {
+      expect(offered(command, platform)).toBe(true);
+      expect(offered("npx -y skills@1.12.1 add owner/repo", platform)).toBe(
+        true,
+      );
+      expect(offered("npx skills-server add demo", platform)).toBe(false);
+    }
+    // Not coding agents, or not ones the CLI installs into.
+    for (const platform of [
+      "claude-desktop",
+      "claude.ai",
+      "raycast",
+      "aider",
+      "api",
+    ]) {
+      expect(offered(command, platform)).toBe(false);
+    }
+    const plan = await planWorkflowToolbox(
+      { goal: "demo", platform: "codex" },
+      options({ ...skill, installCommand: command }),
+    );
+    expect(plan.installPlan[0].installCommand).toBe(command);
+  });
+  it("keeps a skills CLI command to the agents it names", () => {
+    const offeredTo = (options: string) =>
+      ["claude", "codex", "cursor", "gemini", "continue"].filter(
+        (platform) =>
+          forInstallPlatform(
+            {
+              ...demo,
+              category: "skills",
+              configSnippet: "",
+              installCommand: `npx skills add owner/repo --skill demo ${options}`,
+            },
+            platform,
+          ).installCommand,
+      );
+    // Codex, Cursor and Gemini read one shared folder; Claude Code does not.
+    const shared = ["codex", "cursor", "gemini"];
+    expect(offeredTo("--agent universal --yes")).toEqual(shared);
+    expect(offeredTo("-a codex")).toEqual(shared);
+    expect(offeredTo("--agent codex claude-code cursor -g -y")).toEqual([
+      "claude",
+      ...shared,
+    ]);
+    for (const options of [
+      "-a claude-code",
+      "--agent=claude-code",
+      "--agent claude-code && codex login",
+      "--agent claude-code # or codex",
+      "\\\n  --agent claude-code",
+    ]) {
+      expect(offeredTo(options)).toEqual(["claude"]);
+    }
+    expect(offeredTo("-a claude-code -a continue")).toEqual([
+      "claude",
+      "continue",
+    ]);
+    for (const options of ["", "--agent '*'"]) {
+      expect(offeredTo(options)).toEqual(["claude", ...shared, "continue"]);
+    }
+  });
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);
     expect(forInstallPlatform(demo, "claude")).toMatchObject(demo);

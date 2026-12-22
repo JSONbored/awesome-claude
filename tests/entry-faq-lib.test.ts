@@ -582,7 +582,7 @@ describe("buildEntryFaq", () => {
     for (const command of [
       "npx skills add owner/repo --skill csv-wrangler",
       "/plugin install csv-wrangler@owner-tools",
-      "curl -L https://heyclau.de/downloads/skills/csv-wrangler.zip -o csv-wrangler.zip",
+      "npx skills add https://heyclau.de/entry/skills/csv-wrangler",
     ]) {
       expect(install(command)).toBe(command);
     }

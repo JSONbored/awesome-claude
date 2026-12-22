@@ -972,7 +972,7 @@ describe("inferStructuredFields", () => {
     });
   });
 
-  it("infers capability-pack skill metadata and download install command", () => {
+  it("infers capability-pack skill metadata and the install command of a packaged skill", () => {
     const inferred = inferStructuredFields(
       {
         slug: "review-capability-pack",
@@ -990,8 +990,29 @@ describe("inferStructuredFields", () => {
       retrievalSources: ["https://docs.example/skill"],
       usageSnippet: "Lead paragraph for the skill.",
     });
-    expect(inferred.installCommand).toContain("curl -L");
-    expect(inferred.installCommand).toContain("review.zip");
+    expect(inferred.installCommand).toBe(
+      "npx skills add https://heyclau.de/entry/skills/review",
+    );
+  });
+
+  it("derives no install command from any other download", () => {
+    for (const downloadUrl of [
+      "https://github.com/owner/repo/archive/refs/heads/main.zip",
+      "/downloads/mcp/review.mcpb",
+      "/downloads/skills/../review.zip",
+    ]) {
+      expect(
+        inferStructuredFields({ slug: "review", downloadUrl }, "", "skills")
+          .installCommand,
+      ).toBe("");
+    }
+    expect(
+      inferStructuredFields(
+        { slug: "review", downloadUrl: "/downloads/skills/review.zip" },
+        "",
+        "tools",
+      ).installCommand,
+    ).toBe("");
   });
 
   it("uses body as copySnippet for rules without explicit copySnippet", () => {
@@ -1461,6 +1482,27 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       downloadUrl: "/downloads/skills/s.zip",
     });
     expect(result.missingRecommended).not.toContain("installCommand");
+  });
+
+  it("refuses a hand-written install command on a skill packaged here", () => {
+    const errors = (fields: Record<string, unknown>) =>
+      validateEntry("skills", {
+        slug: "s",
+        title: "S",
+        ...fields,
+      }).semanticErrors.join("\n");
+    const packaged = { downloadUrl: "/downloads/skills/s.zip" };
+    for (const fields of [
+      { ...packaged, installCommand: "pip install s" },
+      { installCommand: "npx skills add https://heyclau.de/entry/skills/s" },
+      { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
+    ]) {
+      expect(errors(fields)).toContain("installCommand must be left out");
+    }
+    expect(errors(packaged)).not.toContain("installCommand");
+    expect(
+      errors({ installCommand: "npx skills add owner/repo --skill s" }),
+    ).not.toContain("installCommand");
   });
 
   it("rejects http documentationUrl on skills (retrievalSources fallback needs https)", () => {

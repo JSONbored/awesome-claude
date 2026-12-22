@@ -2,6 +2,8 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
+import { checkSkillInstalls } from "./skill-install-check.mjs";
+
 const [clientDir] = process.argv.slice(2);
 if (!clientDir) throw new Error("Usage: node scripts/check-release-pages.mjs <client-dir>");
 
@@ -99,3 +101,4 @@ if (categoryHub.top?.length !== 24 || categoryHub.itemList?.numberOfItems !== ca
 if (!(await stat(join(clientDir, "data/claim-index.json"))).size) {
   throw new Error("The claim form listing index is empty");
 }
+console.log(`${await checkSkillInstalls(clientDir)} skill pages install from their own address`);

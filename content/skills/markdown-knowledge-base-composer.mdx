@@ -15,8 +15,7 @@ downloadUrl: /downloads/skills/markdown-knowledge-base-composer.zip
 installable: true
 safetyNotes:
   - "Installs npm packages (remark, unified) and runs scripts that read your Markdown files and write composed/transformed output to disk, overwriting files at the target path; review before running on an existing knowledge base."
-installCommand: npm i remark unified
-usageSnippet: npm i remark unified
+usageSnippet: "Generate a table of contents from all these Markdown files. Include links to each section."
 copySnippet: |-
   import { readFileSync, readdirSync } from 'node:fs';
   import { join } from 'node:path';

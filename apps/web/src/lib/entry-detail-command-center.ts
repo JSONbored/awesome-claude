@@ -17,6 +17,7 @@ export {
   detailMobileActionIds,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
+  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailMobileActions,
   resolveDetailQuickLinks,

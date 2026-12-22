@@ -67,7 +67,6 @@ const TEXT_ROUTES = [
   "/.well-known/mcp.json",
   "/.well-known/api-catalog",
   "/.well-known/mcp/server-card.json",
-  "/.well-known/agent-skills/index.json",
   "/api/registry/manifest",
   "/api/registry/categories",
   "/api/registry/feed",
