@@ -26,9 +26,11 @@ repoUrl: "https://github.com/IBM/mcp-context-forge"
 documentationUrl: "https://github.com/IBM/mcp-context-forge/blob/main/README.md"
 packageUrl: "https://pypi.org/pypi/mcp-contextforge-gateway/json"
 installable: true
-installCommand: "uvx --from mcp-contextforge-gateway mcpgateway"
+installCommand: "uvx --from mcp-contextforge-gateway python -m mcpgateway.scripts.init_secrets && set -a && . ./.env.secrets && set +a && uvx --from mcp-contextforge-gateway mcpgateway"
 usageSnippet: "Run the ContextForge gateway with reviewed environment settings, register a virtual server, then connect your MCP client to the address of that server with a bearer token."
 copySnippet: |-
+  uvx --from mcp-contextforge-gateway python -m mcpgateway.scripts.init_secrets
+  set -a; . ./.env.secrets; set +a
   uvx --from mcp-contextforge-gateway mcpgateway
 configSnippet: |-
   {
@@ -45,9 +47,9 @@ configSnippet: |-
 estimatedSetupTime: 35 minutes
 difficulty: advanced
 prerequisites:
-  - Python 3.11 or newer, or a Docker/Podman runtime for the published container image.
+  - Python 3.12 or newer, or a Docker/Podman runtime for the published container image.
   - uv, pip, or container deployment path selected from the upstream quick-start docs.
-  - "`JWT_SECRET_KEY` and `AUTH_ENCRYPTION_SECRET` in the environment. The gateway does not start without them."
+  - "`JWT_SECRET_KEY`, `AUTH_ENCRYPTION_SECRET`, `PLATFORM_ADMIN_PASSWORD` and `DEFAULT_USER_PASSWORD` in the environment. The gateway does not start without the secrets or with the default passwords. Its script `init_secrets` creates all of them."
   - Gateway environment reviewed before launch, including admin credentials, JWT settings, UI/API enablement, database configuration, and exposed host/port.
   - At least one downstream MCP server, REST API, gRPC service, A2A agent, or virtual server to register behind the gateway.
   - Bearer token and the address of a virtual server before you connect a client.
@@ -124,7 +126,7 @@ behavior.
 
 ## Features
 
-- Run a compliant MCP gateway from PyPI with `uvx --from mcp-contextforge-gateway mcpgateway`.
+- Run a compliant MCP gateway from PyPI with `uvx`.
 - Deploy the gateway from the published container image.
 - Federate native MCP servers, A2A agents, REST APIs, and gRPC services.
 - Register tools, prompts, resources, virtual servers, and adapted APIs in one
@@ -141,13 +143,13 @@ behavior.
 
 ## Installation
 
-The gateway does not start without two secrets. Create them once, and then start
-it with reviewed environment settings:
+The gateway does not start without its secrets or with the default passwords. Its
+own script writes all of them to `.env.secrets`. Run it once, load the file, and
+then start the gateway with reviewed environment settings:
 
 ```bash
 uvx --from mcp-contextforge-gateway python -m mcpgateway.scripts.init_secrets
-export JWT_SECRET_KEY="$(grep '^JWT_SECRET_KEY=' .env.secrets | cut -d= -f2)"
-export AUTH_ENCRYPTION_SECRET="$(grep '^AUTH_ENCRYPTION_SECRET=' .env.secrets | cut -d= -f2)"
+set -a; . ./.env.secrets; set +a
 uvx --from mcp-contextforge-gateway mcpgateway
 ```
 

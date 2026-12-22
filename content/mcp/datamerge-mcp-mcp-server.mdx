@@ -55,30 +55,28 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - "DataMerge API key from https://app.datamerge.ai with available credits."
-  - "Claude with remote HTTP connectors or stdio MCP support for @datamerge/mcp."
+  - "Node.js 18 or newer, and a client that can start a local server."
   - "Understanding that enrichment and contact lookups consume credits per successful record."
   - "Patience for async jobs; many tools use start-and-poll or start_and_wait patterns."
 safetyNotes:
   - "Contact search and enrichment can return personal emails and phone numbers; handle under privacy policy."
   - "List create/delete tools mutate saved DataMerge collections in your account."
-  - "API keys in Authorization headers are billable credentials; never commit them to git."
+  - "The API key is a billable credential. Never commit it to git."
   - "Verify enrichment results before using them in automated CRM updates."
 privacyNotes:
   - "Domains, executive names, and LinkedIn URLs sent to tools are processed by DataMerge APIs."
-  - "Store DATAMERGE_API_KEY in MCP headers or env vars, not in chat or public issues."
+  - "Store DATAMERGE_API_KEY in an environment variable, not in chat or public issues."
   - "Mobile phone enrichment costs more credits and reveals sensitive contact data."
 tags:
   - b2b-data
   - enrichment
   - companies
   - contacts
-  - remote-mcp
 keywords:
   - datamerge mcp
   - company enrichment claude
   - corporate hierarchy mcp
   - poolside ventures datamerge
-  - mcp.datamerge.ai
 readingTime: 4
 difficultyScore: 35
 hasTroubleshooting: true

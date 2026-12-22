@@ -19,7 +19,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/reminia/zendesk-mcp-server/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "git clone https://github.com/reminia/zendesk-mcp-server.git && cd zendesk-mcp-server && uv sync && uv run zendesk-auth"
+installCommand: "git clone https://github.com/reminia/zendesk-mcp-server.git && cd zendesk-mcp-server && uv sync && cp .env.example .env"
 usageSnippet: >-
   Ask Claude to list the latest open tickets, analyze a specific ticket's history, draft a
   response to a customer complaint, search the Help Center for relevant articles, or create
@@ -47,10 +47,11 @@ difficulty: beginner
 prerequisites:
   - "A Zendesk account with Admin or Agent access."
   - "A public OAuth client in Zendesk (Admin Center → Apps and integrations → APIs → OAuth clients) with the redirect URL `http://localhost:4567/callback`."
+  - "`ZENDESK_SUBDOMAIN` (the part before `.zendesk.com`) and `ZENDESK_CLIENT_ID` (the identifier of that client) in the file `.env` of the repository."
   - "Python 3.12 or newer, git and uv."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
-  - "Run the server from its repository. The package `zendesk-mcp-server` on PyPI is not from this project: the repository names no package, and the account that uploaded it is not among its contributors."
+  - "Run the server from its repository. The package `zendesk-mcp-server` on PyPI is not from this project: its README names no package there, and the account that uploaded it is not among its contributors."
   - "`create_ticket` and `update_ticket` write to your live Zendesk instance — changes affect real customer tickets and are visible to your support team."
   - "`create_ticket_comment` posts public or internal notes on tickets — set the `public` parameter to `false` for internal notes only."
 privacyNotes:
