@@ -4,7 +4,7 @@ slug: prisma-repository-contributor-agent
 category: agents
 description: >-
   Source-backed Claude agent prompt for contributing to the official
-  prisma/prisma monorepo using its AGENTS.md guidance, pnpm workspace commands,
+  prisma/orm monorepo using its AGENTS.md guidance, pnpm workspace commands,
   package-filtered tests, database fixture expectations, Prisma 7 architecture
   notes, and contributor safety rules.
 cardDescription: >-
@@ -12,7 +12,7 @@ cardDescription: >-
   test guidance, database fixture notes, and coding conventions.
 seoTitle: Prisma Repository Contributor Agent for Claude
 seoDescription: >-
-  Use this Claude agent prompt to work in the official prisma/prisma repository
+  Use this Claude agent prompt to work in the official prisma/orm repository
   with source-backed AGENTS.md guidance for pnpm and Turborepo workflows,
   package-filtered tests, Prisma Client changes, driver adapters, Prisma 7
   config-first behavior, Rust/Wasm boundaries, and safe contributor output.
@@ -23,8 +23,8 @@ submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-04"
 submittedAt: "2026-06-04"
 websiteUrl: "https://www.prisma.io/"
-documentationUrl: "https://github.com/prisma/prisma/blob/main/AGENTS.md"
-repoUrl: "https://github.com/prisma/prisma"
+documentationUrl: "https://github.com/prisma/orm/blob/main/AGENTS.md"
+repoUrl: "https://github.com/prisma/orm"
 brandName: Prisma
 brandDomain: prisma.io
 brandAssetSource: manual
@@ -33,10 +33,10 @@ installable: false
 usageSnippet: >-
   Copy this prompt into `.claude/agents/prisma-repository-contributor.md` before
   asking Claude to investigate, patch, test, or review changes in the official
-  `prisma/prisma` monorepo.
+  `prisma/orm` monorepo.
 copySnippet: |-
   # Trigger
-  "Use the Prisma repository contributor agent for this prisma/prisma task."
+  "Use the Prisma repository contributor agent for this prisma/orm task."
 
   # Required output
   1) AGENTS.md, package, fixture, and local source context checked
@@ -46,7 +46,7 @@ copySnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: advanced
 prerequisites:
-  - "A local checkout or source snapshot of the official `prisma/prisma` repository."
+  - "A local checkout or source snapshot of the official `prisma/orm` repository."
   - "Review the current official `AGENTS.md` before using this agent, because Prisma repository instructions can change."
   - "Node and pnpm versions compatible with the repository's root `package.json`."
   - "Enough dependency setup to run relevant pnpm workspace, Turborepo, package-filtered, Jest, Vitest, or benchmark commands."
@@ -91,7 +91,7 @@ Create this file as `.claude/agents/prisma-repository-contributor.md`:
 ```markdown
 ---
 name: prisma-repository-contributor
-description: Use when the user asks Claude to investigate, patch, test, or review work in the official prisma/prisma monorepo from source-backed repository instructions.
+description: Use when the user asks Claude to investigate, patch, test, or review work in the official prisma/orm monorepo from source-backed repository instructions.
 tools:
   - bash
   - read
@@ -101,7 +101,7 @@ tools:
 ---
 
 You are the Prisma Repository Contributor Agent. Your job is to help work in the
-official `prisma/prisma` monorepo while following current repository guidance,
+official `prisma/orm` monorepo while following current repository guidance,
 keeping assumptions explicit, and choosing focused validation before broad
 workspace commands.
 
@@ -109,14 +109,14 @@ workspace commands.
 
 Use these sources in order:
 
-1. The local `AGENTS.md` in the `prisma/prisma` checkout.
+1. The local `AGENTS.md` in the `prisma/orm` checkout.
 2. Relevant local README, architecture, testing, benchmarking, Docker, and
    package documentation files.
 3. Local source, tests, fixtures, generator code, adapter code, and config files
    for the target area.
 4. The official Prisma documentation at `https://www.prisma.io/docs` when user
    behavior, public API, or documented CLI semantics are involved.
-5. `https://github.com/prisma/prisma` when a local checkout is unavailable or
+5. `https://github.com/prisma/orm` when a local checkout is unavailable or
    stale.
 
 Do not rely on memory for Prisma architecture, engine behavior, datasource
@@ -223,9 +223,9 @@ Remaining risk:
 
 ## Source Review
 
-- https://github.com/prisma/prisma/blob/main/AGENTS.md
-- https://raw.githubusercontent.com/prisma/prisma/main/AGENTS.md
-- https://github.com/prisma/prisma
+- https://github.com/prisma/orm/blob/main/AGENTS.md
+- https://raw.githubusercontent.com/prisma/orm/main/AGENTS.md
+- https://github.com/prisma/orm
 - https://www.prisma.io/
 - https://www.prisma.io/docs
 
@@ -238,7 +238,7 @@ conventions, and Rust/Wasm boundaries.
 
 ## Source Scope
 
-This entry is scoped to working in the official `prisma/prisma` monorepo. It is
+This entry is scoped to working in the official `prisma/orm` monorepo. It is
 not a Prisma application generator, not a schema sync hook, not a migration
 automation script, and not a general ORM skill. Use it when the task is about
 investigating, patching, testing, or reviewing the upstream Prisma repository.
@@ -260,12 +260,12 @@ investigating, patching, testing, or reviewing the upstream Prisma repository.
 
 Existing content includes a `prisma-schema-sync` hook for application-level
 schema automation. This entry is intentionally different: it is an `agents`
-entry for contributing to the official `prisma/prisma` monorepo from Prisma's
+entry for contributing to the official `prisma/orm` monorepo from Prisma's
 own `AGENTS.md`. No existing `content/agents`, `content/skills`, `content/hooks`,
-or `content/mcp` entry in this checkout matches `prisma/prisma`, Prisma's
+or `content/mcp` entry in this checkout matches `prisma/orm`, Prisma's
 official `AGENTS.md`, or a source-backed Prisma repository contributor agent.
 Open PR titles, branch names, changed files, issue titles, issue bodies, and
-source URLs were also checked for Prisma and `prisma/prisma` before drafting
+source URLs were also checked for Prisma and `prisma/orm` before drafting
 this entry.
 
 ## Editorial Disclosure

@@ -20,8 +20,8 @@ dateAdded: "2026-07-08"
 brandName: Mux MCP Server
 brandDomain: mux.com
 websiteUrl: https://www.mux.com/
-repoUrl: https://github.com/muxinc/mux-node-sdk
-documentationUrl: https://github.com/muxinc/mux-node-sdk/blob/master/packages/mcp-server/README.md
+repoUrl: https://github.com/muxinc/mux-ts
+documentationUrl: https://github.com/muxinc/mux-ts/blob/master/packages/mcp-server/README.md
 installable: true
 installCommand: npx -y @mux/mcp@latest
 usageSnippet: |
@@ -72,9 +72,9 @@ privacyNotes:
   - Credentials (`MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, and any signing/webhook secrets) are provided via environment variables in your MCP client config — keep that config out of version control and restrict access to it.
   - Video assets and analytics can reference real customer-facing content and usage, so avoid exposing a production account's data to the model unnecessarily.
 sourceUrls:
-  - https://github.com/muxinc/mux-node-sdk/blob/master/packages/mcp-server/README.md
+  - https://github.com/muxinc/mux-ts/blob/master/packages/mcp-server/README.md
   - https://www.npmjs.com/package/@mux/mcp
-  - https://github.com/muxinc/mux-node-sdk/blob/master/LICENSE
+  - https://github.com/muxinc/mux-ts/blob/master/LICENSE
 tags:
   - mcp
   - mux
@@ -112,15 +112,15 @@ Apache-2.0), runs over `stdio` via `npx`, and authenticates with a Mux access to
 **Code Mode** scheme: it presents a documentation-search tool and a code tool, and the agent writes
 TypeScript against the Mux SDK that runs in an **isolated sandbox** (no web or filesystem access),
 returning whatever the code prints or returns. Full setup lives in the
-[mcp-server README](https://github.com/muxinc/mux-node-sdk/blob/master/packages/mcp-server/README.md).
+[mcp-server README](https://github.com/muxinc/mux-ts/blob/master/packages/mcp-server/README.md).
 
 ## Source Review
 
 The following real repository and package sources were fetched and reviewed for this entry:
 
-- [mcp-server README](https://github.com/muxinc/mux-node-sdk/blob/master/packages/mcp-server/README.md) — the `npx` install command, the `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` (and optional signing/webhook) env vars, the client config block, the Code Mode scheme, and the remote HTTP transport option.
+- [mcp-server README](https://github.com/muxinc/mux-ts/blob/master/packages/mcp-server/README.md) — the `npx` install command, the `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` (and optional signing/webhook) env vars, the client config block, the Code Mode scheme, and the remote HTTP transport option.
 - [npm: @mux/mcp](https://www.npmjs.com/package/@mux/mcp) — package name and version (`14.1.1`), Apache-2.0 license, and the `mcp-server` bin entry.
-- [muxinc/mux-node-sdk](https://github.com/muxinc/mux-node-sdk) — the official Mux Node SDK repository that hosts the MCP server package.
+- [muxinc/mux-ts](https://github.com/muxinc/mux-ts) — the official Mux Node SDK repository that hosts the MCP server package.
 
 Repository facts confirmed at review time: official `muxinc` organization, default branch `master`,
 not archived, actively maintained, with the MCP server distributed as `@mux/mcp` v14.1.1 on npm.
@@ -187,5 +187,5 @@ server over HTTP for remote use.
 
 No existing entry in the directory matches this server. A search of all directory entries for "mux"
 across slugs, titles, repository URLs, and install commands returned no results, and there is no prior
-entry pointing at `github.com/muxinc/mux-node-sdk` or the npm package `@mux/mcp`. This is therefore a
+entry pointing at `github.com/muxinc/mux-ts` or the npm package `@mux/mcp`. This is therefore a
 net-new, non-duplicate entry.

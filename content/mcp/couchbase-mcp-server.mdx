@@ -3,7 +3,7 @@ title: Couchbase MCP Server
 slug: couchbase-mcp-server
 category: mcp
 description: >-
-  An MCP server from the official Couchbase-Ecosystem org that lets LLMs
+  An MCP server from Couchbase that lets LLMs
   interact directly with Couchbase clusters — running SQL++/N1QL queries,
   performing document CRUD, discovering schema and data models, and analyzing
   query performance, with a read-only mode enabled by default.
@@ -12,14 +12,14 @@ cardDescription: >-
   schema, and analyze query performance — read-only by default.
 seoTitle: Couchbase MCP Server — SQL++/N1QL, CRUD & Performance Tools for LLMs
 seoDescription: >-
-  The official Couchbase-Ecosystem MCP server (couchbase-mcp-server) gives LLMs
+  The official Couchbase MCP server (couchbase-mcp-server) gives LLMs
   25+ tools to query, inspect, and analyze Couchbase clusters over SQL++/N1QL.
   Read-only by default, with mTLS auth and stdio/HTTP transports.
-author: Couchbase-Ecosystem
-authorProfileUrl: https://github.com/Couchbase-Ecosystem
+author: Couchbase
+authorProfileUrl: https://github.com/couchbase
 dateAdded: "2026-06-11"
 brandName: Couchbase MCP Server
-brandDomain: github.com/Couchbase-Ecosystem/mcp-server-couchbase
+brandDomain: github.com/couchbase/mcp-server-couchbase
 websiteUrl: https://www.couchbase.com/
 repoUrl: https://github.com/couchbase/mcp-server-couchbase
 documentationUrl: https://mcp-server.couchbase.com/
@@ -88,12 +88,12 @@ privacyNotes:
   - Performance-analysis tools read from the query monitoring catalog (e.g. completed/running queries), which can expose query text and parameters processed by the cluster.
   - Credentials (connection string, username/password, or cert/key paths) are provided via environment variables in your MCP client config — store that config securely and avoid committing it.
 sourceUrls:
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/README.md
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/pyproject.toml
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/src/mcp_server.py
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/LICENSE
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/Dockerfile
-  - https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/server.json
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/README.md
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/pyproject.toml
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/src/mcp_server.py
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/LICENSE
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/Dockerfile
+  - https://github.com/couchbase/mcp-server-couchbase/blob/main/server.json
 tags:
   - mcp
   - couchbase
@@ -121,8 +121,8 @@ robotsFollow: true
 
 ## Content
 
-The **Couchbase MCP Server** is an official Model Context Protocol server maintained by the
-[Couchbase-Ecosystem](https://github.com/Couchbase-Ecosystem) organization. It lets LLMs and
+The **Couchbase MCP Server** is an official Model Context Protocol server maintained by
+[Couchbase](https://github.com/couchbase). It lets LLMs and
 agentic clients talk directly to a Couchbase cluster — self-managed or
 [Couchbase Capella](https://www.couchbase.com/products/capella/) — to run **SQL++/N1QL** queries,
 perform **document CRUD**, **discover schema and data models**, and **analyze query performance**.
@@ -138,11 +138,11 @@ cluster but cannot mutate data unless you explicitly opt in. Full documentation 
 
 The following real repository files were fetched and reviewed for this entry:
 
-- [README.md](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/README.md) — install instructions, client config blocks, env vars, transports, tool list, read-only security model, and Docker usage.
-- [pyproject.toml](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/pyproject.toml) — package name `couchbase-mcp-server` (v0.8.1rc2), Python `>=3.10,<3.15`, Apache-2.0 license, entry point `couchbase-mcp-server = "mcp_server:main"`, and dependencies (`fastmcp`, `couchbase`, `click`, `lark-sqlpp`).
-- [src/mcp_server.py](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/src/mcp_server.py) — server entrypoint referenced by the from-source config and the package script.
-- [LICENSE](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/LICENSE) — Apache License 2.0.
-- [Dockerfile](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/Dockerfile) and [server.json](https://github.com/Couchbase-Ecosystem/mcp-server-couchbase/blob/main/server.json) — container build and server manifest.
+- [README.md](https://github.com/couchbase/mcp-server-couchbase/blob/main/README.md) — install instructions, client config blocks, env vars, transports, tool list, read-only security model, and Docker usage.
+- [pyproject.toml](https://github.com/couchbase/mcp-server-couchbase/blob/main/pyproject.toml) — package name `couchbase-mcp-server` (v0.8.1rc2), Python `>=3.10,<3.15`, Apache-2.0 license, entry point `couchbase-mcp-server = "mcp_server:main"`, and dependencies (`fastmcp`, `couchbase`, `click`, `lark-sqlpp`).
+- [src/mcp_server.py](https://github.com/couchbase/mcp-server-couchbase/blob/main/src/mcp_server.py) — server entrypoint referenced by the from-source config and the package script.
+- [LICENSE](https://github.com/couchbase/mcp-server-couchbase/blob/main/LICENSE) — Apache License 2.0.
+- [Dockerfile](https://github.com/couchbase/mcp-server-couchbase/blob/main/Dockerfile) and [server.json](https://github.com/couchbase/mcp-server-couchbase/blob/main/server.json) — container build and server manifest.
 
 Repository facts confirmed at review time: Apache-2.0 license, default branch `main`, 32 stars, not archived, actively maintained (recent commits June 2026).
 
@@ -251,4 +251,4 @@ docker run --rm -i \
 ## Duplicate Check
 
 No existing entry in the directory matches this server. A search of all directory entries for "couchbase" across repository URLs and owners returned no results, and there is no prior entry pointing at
-`github.com/Couchbase-Ecosystem/mcp-server-couchbase`. This is therefore a net-new, non-duplicate entry.
+`github.com/couchbase/mcp-server-couchbase`. This is therefore a net-new, non-duplicate entry.

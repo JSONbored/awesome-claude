@@ -23,7 +23,7 @@ dateAdded: "2026-06-06"
 brandName: MATLAB
 brandDomain: mathworks.com
 repoUrl: "https://github.com/matlab/matlab-mcp-server"
-documentationUrl: "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/README.md"
+documentationUrl: "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/README.md"
 installable: true
 installCommand: "Download the release binary or Claude Desktop MCPB bundle, review the MathWorks license terms, then add the stdio server command to your MCP client."
 usageSnippet: "Use MATLAB MCP Core Server when Claude needs to inspect toolboxes, check MATLAB code, evaluate reviewed MATLAB snippets, or run selected MATLAB scripts and tests."
@@ -31,7 +31,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "matlab": {
-        "command": "{path-to-matlab-mcp-core-server}",
+        "command": "{path-to-matlab-mcp-server}",
         "args": ["--disable-telemetry=true"]
       }
     }
@@ -40,7 +40,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "matlab": {
-        "command": "{path-to-matlab-mcp-core-server}",
+        "command": "{path-to-matlab-mcp-server}",
         "args": [
           "--disable-telemetry=true",
           "--initial-working-folder={project-folder}"
@@ -72,14 +72,14 @@ disclosure: >-
   redistribution with conditions and restricts use to MathWorks products and
   service offerings; MATLAB itself requires an appropriate MathWorks license.
 sourceUrls:
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/LICENSE.md"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/cmd/matlab-mcp-core-server/main.go"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/application/parameter/defaultparameters/defaultparameters.go"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/evalmatlabcode/definition.go"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabfile/definition.go"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabtestfile/definition.go"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/guides/custom-tools.md"
-  - "https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/telemetry/factory.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/LICENSE.md"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/cmd/matlab-mcp-server/main.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/application/parameter/defaultparameters/defaultparameters.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/evalmatlabcode/definition.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabfile/definition.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabtestfile/definition.go"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/guides/custom-tools.md"
+  - "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/telemetry/factory.go"
 tags:
   - matlab
   - code-execution
@@ -110,16 +110,16 @@ MATLAB functions already on the MATLAB path.
 
 ## Source Review
 
-- https://github.com/matlab/matlab-mcp-core-server
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/README.md
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/LICENSE.md
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/cmd/matlab-mcp-core-server/main.go
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/application/parameter/defaultparameters/defaultparameters.go
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/evalmatlabcode/definition.go
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabfile/definition.go
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabtestfile/definition.go
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/guides/custom-tools.md
-- https://raw.githubusercontent.com/matlab/matlab-mcp-core-server/main/internal/adaptors/telemetry/factory.go
+- https://github.com/matlab/matlab-mcp-server
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/README.md
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/LICENSE.md
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/cmd/matlab-mcp-server/main.go
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/application/parameter/defaultparameters/defaultparameters.go
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/evalmatlabcode/definition.go
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabfile/definition.go
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/mcp/tools/singlesession/runmatlabtestfile/definition.go
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/guides/custom-tools.md
+- https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/internal/adaptors/telemetry/factory.go
 
 These sources were reviewed on **2026-06-06**. Prefer the live repository,
 README, license, server entry point, CLI parameter definitions, tool definition
@@ -127,7 +127,7 @@ source, custom tool guide, and telemetry factory for current behavior.
 
 ## Features
 
-- Run as a local stdio MCP server named `matlab-mcp-core-server`.
+- Run as a local stdio MCP server named `matlab-mcp-server`.
 - Detect installed MATLAB versions and toolboxes.
 - Start MATLAB on demand or initialize MATLAB when the server starts.
 - Connect to a new MATLAB process, an existing MATLAB instance, or automatic
@@ -153,7 +153,7 @@ Example MCP client configuration:
 {
   "mcpServers": {
     "matlab": {
-      "command": "{path-to-matlab-mcp-core-server}",
+      "command": "{path-to-matlab-mcp-server}",
       "args": ["--disable-telemetry=true"]
     }
   }
@@ -167,7 +167,7 @@ Claude should be allowed to work in that project:
 {
   "mcpServers": {
     "matlab": {
-      "command": "{path-to-matlab-mcp-core-server}",
+      "command": "{path-to-matlab-mcp-server}",
       "args": [
         "--disable-telemetry=true",
         "--initial-working-folder={project-folder}"
@@ -214,6 +214,6 @@ enterprise, or service-style deployments.
 
 ## Duplicate Check
 
-No `matlab/matlab-mcp-core-server`, MATLAB MCP Core Server, MathWorks MCP
+No `matlab/matlab-mcp-server`, MATLAB MCP Core Server, MathWorks MCP
 server, or matching MATLAB MCP source URL entry was found in `content/mcp` or
 `README.md`.

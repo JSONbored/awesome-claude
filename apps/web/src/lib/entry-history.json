@@ -30,6 +30,7 @@
     "mcp/affixio-mcp-server",
     "mcp/agent-skills-search-server-mcp-server",
     "mcp/ai-baselight-baselight-mcp-server",
+    "mcp/bittlebits-geo-assistant-mcp-server",
     "mcp/clarid-compliance-mcp-server",
     "mcp/complyhat-mcp-server",
     "mcp/cupertino-mcp-server",
@@ -38,6 +39,7 @@
     "mcp/domain-search-king",
     "mcp/enscan-go-mcp-server",
     "mcp/gittensory-mcp",
+    "mcp/klinepic-mcp-server",
     "mcp/loopover-mcp",
     "mcp/nhtsa-vehicle-recalls-vin-mcp",
     "mcp/oursmeme-mcp-server",
@@ -46,6 +48,7 @@
     "mcp/sf-tech-events-luma",
     "mcp/socialmediascraper-local-mcp-planner",
     "mcp/transformer-gg-mcp-server",
+    "mcp/vibe-prospecting",
     "mcp/yield-intelligence-mcp",
     "tools/agent-island",
     "tools/flowise"
