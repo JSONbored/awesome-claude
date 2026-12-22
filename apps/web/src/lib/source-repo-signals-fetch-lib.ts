@@ -48,7 +48,7 @@ export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
 export function parseShieldsStarsPayload(payload: { value?: string; message?: string }) {
   const stars = parseAbbreviatedCount(payload.value ?? payload.message);
   if (stars === null) return null;
-  return { stars, forks: null, repoUpdatedAt: null, license: null };
+  return { stars, forks: null, repoUpdatedAt: null };
 }
 
 async function fetchShieldsStars(repo: { owner: string; repo: string }, fetcher: Fetcher) {
@@ -64,11 +64,19 @@ async function fetchShieldsStars(repo: { owner: string; repo: string }, fetcher:
   }
 }
 
+export type FetchedSourceSignal = {
+  stars: number | null;
+  forks: number | null;
+  repoUpdatedAt: string | null;
+  /** Missing when only Shields answered, which knows no licenses. */
+  license?: string | null;
+};
+
 export async function fetchGitHubSourceSignal(
   repoKey: string,
   fetcher: Fetcher = fetch,
   options: { githubToken?: string | null } = {},
-) {
+): Promise<FetchedSourceSignal> {
   const parsed = parseGitHubRepoKey(repoKey);
   if (!parsed) throw new Error(`invalid_repo:${repoKey}`);
   const { owner, repo } = parsed;

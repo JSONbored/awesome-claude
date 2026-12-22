@@ -167,7 +167,6 @@ export function buildEntryJsonLd(entry, params = {}) {
     entry.githubUrl,
     entry.websiteUrl,
   ]);
-  const repoLicense = entry.repoStats?.license || entry.repoLicense;
   const additionalProperty = [
     entry.downloadSha256
       ? {
@@ -237,12 +236,6 @@ export function buildEntryJsonLd(entry, params = {}) {
     isBasedOn: sourceUrls.length ? sourceUrls : undefined,
     codeRepository:
       entryType === "SoftwareSourceCode" ? entry.repoUrl : undefined,
-    // Only an MCP entry's repository is the listed software itself. A hook or
-    // command can link the project it works on, whose license is not its own.
-    license:
-      entry.category === "mcp" && repoLicense
-        ? `https://spdx.org/licenses/${repoLicense}.html`
-        : undefined,
     programmingLanguage:
       entryType === "SoftwareSourceCode" ? entry.scriptLanguage : undefined,
     runtimePlatform:

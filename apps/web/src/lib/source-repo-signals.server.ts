@@ -194,7 +194,9 @@ export async function refreshSourceRepoSignalsForEntries(
       batch.map(async (repo) => {
         try {
           const signal = await fetchGitHubSourceSignal(repo, fetcher, { githubToken });
-          await upsertSourceRepoSignalSuccess(db, repo, signal, fetchedAt);
+          const license =
+            signal.license === undefined ? (existing.get(repo)?.license ?? null) : signal.license;
+          await upsertSourceRepoSignalSuccess(db, repo, { ...signal, license }, fetchedAt);
           refreshed += 1;
         } catch (error) {
           await upsertSourceRepoSignalFailure(db, repo, error, fetchedAt);

@@ -284,8 +284,10 @@ describe("faqToolNames", () => {
       "get_invoice",
       "list_invoices",
     ]);
-    const none = rows("| Tool area | Count |", "| `docs` | `3` |");
-    expect(faqToolNames(body(["Tools", none]))).toEqual([]);
+    for (const header of ["Tool area | Count", "Required tools | Why"]) {
+      const none = rows(`| ${header} |`, "| `docker` | `3` |");
+      expect(faqToolNames(body(["Tools", none])), header).toEqual([]);
+    }
   });
 
   it("reads subsections named after a tool, not the parameters they list", () => {
@@ -297,6 +299,8 @@ describe("faqToolNames", () => {
       "- `metadata`: optional",
       "### plain_name",
       "- `parameter`: text",
+      "### GetUser",
+      "- `user_id`: number",
     ].join("\n\n");
     expect(faqToolNames(body(["Tools", markdown]))).toEqual([
       "qdrant-find",
@@ -408,19 +412,30 @@ describe("buildEntryFaq", () => {
     expect(toolsAnswer(2, { category: "skills" })).toBeUndefined();
   });
 
-  it("answers the license from the source repository, for MCP entries only", () => {
+  it("states a license only for a server that runs locally", () => {
     const licenseAnswer = (over: Partial<EntryFaqSource>) =>
-      buildEntryFaq({ ...mcp, ...over }).find((pair) =>
-        pair.q.startsWith("What license"),
-      );
-    const repoStats = { license: "MIT" };
-    expect(licenseAnswer({ repoStats })).toEqual({
+      buildEntryFaq({
+        ...mcp,
+        configSnippet: '{ "command": "npx", "args": ["-y", "server"] }',
+        repoStats: { license: "MIT" },
+        ...over,
+      }).find((pair) => pair.q.startsWith("What license"));
+    expect(licenseAnswer({})).toEqual({
       q: "What license does Filesystem MCP Server use?",
-      a: "The source repository of Filesystem MCP Server uses the MIT license, according to GitHub.",
+      a: "The source repository listed for Filesystem MCP Server uses the MIT license, according to GitHub.",
     });
     expect(licenseAnswer({ repoStats: {} })).toBeUndefined();
-    // A hook or agent can link the project it works on instead of its own code.
-    expect(licenseAnswer({ repoStats, category: "hooks" })).toBeUndefined();
+    // A hosted server's repository can hold only its clients or docs.
+    for (const configSnippet of [
+      '{ "type": "http", "url": "https://example.com/mcp" }',
+      '{ "command": "npx", "args": ["mcp-remote", "https://example.com/mcp"] }',
+      "Ask the vendor for access.",
+      undefined,
+    ]) {
+      expect(licenseAnswer({ configSnippet }), configSnippet).toBeUndefined();
+    }
+    // A hook can link the project it works on instead of its own code.
+    expect(licenseAnswer({ category: "hooks" })).toBeUndefined();
   });
 
   it("feeds faqPageJsonLd exactly the text the page renders", () => {

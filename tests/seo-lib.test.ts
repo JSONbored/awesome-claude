@@ -187,27 +187,6 @@ describe("buildEntryJsonLd", () => {
     }
   });
 
-  it("states the repository's license only for MCP entries", () => {
-    const license = (category: string, over: Record<string, unknown>) =>
-      buildEntryJsonLd({
-        category,
-        slug: "tool",
-        title: "Tool",
-        description: "Desc",
-        dateAdded: "2026-01-01",
-        repoUrl: "https://github.com/a/b",
-        ...over,
-      }).license;
-    const spdx = "https://spdx.org/licenses/Apache-2.0.html";
-    // The page passes a normalized entry, the build a raw one.
-    expect(license("mcp", { repoStats: { license: "Apache-2.0" } })).toBe(spdx);
-    expect(license("mcp", { repoLicense: "Apache-2.0" })).toBe(spdx);
-    expect(license("mcp", {})).toBeUndefined();
-    for (const category of ["hooks", "commands", "agents", "guides"]) {
-      expect(license(category, { repoLicense: "MIT" })).toBeUndefined();
-    }
-  });
-
   it("defaults other categories to CreativeWork with organization author", () => {
     const doc = buildEntryJsonLd({
       category: "skills",

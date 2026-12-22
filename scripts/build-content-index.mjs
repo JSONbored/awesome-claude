@@ -22,7 +22,10 @@ import {
   entryContentUpdatedAt,
   parseGitContentUpdatedAt,
 } from "./lib/git-content-updated-at.mjs";
-import { repoStatsFromSignalsFile } from "./lib/source-repo-signals-file.mjs";
+import {
+  applyRepoStats,
+  repoStatsFromSignalsFile,
+} from "./lib/source-repo-signals-file.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
@@ -273,10 +276,7 @@ async function main() {
     const stats = sourceRepoSignals.get(githubRepo.key.toLowerCase());
     if (!stats) continue;
 
-    entry.githubStars = stats.stars ?? null;
-    entry.githubForks = stats.forks ?? null;
-    entry.repoUpdatedAt = stats.updatedAt ?? null;
-    entry.repoLicense = stats.license ?? null;
+    applyRepoStats(entry, stats);
   }
 
   entries.sort((left, right) => left.title.localeCompare(right.title));

@@ -1715,7 +1715,6 @@ describe("source-repo-signals-fetch-lib parseShieldsStarsPayload", () => {
       stars: 1200,
       forks: null,
       repoUpdatedAt: null,
-      license: null,
     });
   });
   it("returns null for invalid payload", () => {

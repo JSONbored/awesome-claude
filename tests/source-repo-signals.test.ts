@@ -427,7 +427,6 @@ describe("source repo signals", () => {
       stars: 1200,
       forks: null,
       repoUpdatedAt: null,
-      license: null,
     });
   });
 
@@ -577,12 +576,21 @@ describe("source repo signals", () => {
       fetchedAt: "2026-06-01T00:00:00.000Z",
       status: "ok",
     });
-    // A failed refresh keeps the last license; a repository that drops its license loses it here too.
+    // The last license stays when GitHub fails, also when Shields still answers with stars.
     const failed = () => new Response("nope", { status: 503 });
     expect(await refresh(3, failed)).toMatchObject({
       license: "Apache-2.0",
       status: "error",
     });
+    let calls = 0;
+    const shields = () =>
+      calls++ === 0 ? failed() : Response.json({ value: "1.2k" });
+    expect(await refresh(12, shields)).toMatchObject({
+      stars: 1200,
+      license: "Apache-2.0",
+      status: "ok",
+    });
+    // A repository that drops its license loses it here too.
     expect(await refresh(20, github(null))).toMatchObject({
       stars: 5,
       license: null,

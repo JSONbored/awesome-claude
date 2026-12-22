@@ -56,10 +56,10 @@ jobs:
         with:
           node-version: 24.24.0
           cache: pnpm
-      # Stars, forks and last update per source repo, read from the site's D1 with one SELECT. Only main's build gets
-      # them, so committed artifacts and pull request builds stay free of values that change daily. The script
-      # imports no dependency and runs before the install, so the token never meets dependency code; without the
-      # token or on any error it warns and the build ships without stars.
+      # Stars, forks, last update and license per source repo, read from the site's D1 with one SELECT. Only main's
+      # build gets them, so committed artifacts and pull request builds stay free of values that change daily. The
+      # script imports no dependency and runs before the install, so the token never meets dependency code; without
+      # the token or on any error it warns and the build ships without these values.
       - name: Fetch source repo signals
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:

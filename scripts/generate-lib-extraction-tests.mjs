@@ -3809,7 +3809,7 @@ function sourceRepoSignalsFetchLibTests() {
   );
   lines.push(`  it("parses abbreviated star counts", () => {`);
   lines.push(
-    `    expect(parseShieldsStarsPayload({ value: "1.2k" })).toEqual({ stars: 1200, forks: null, repoUpdatedAt: null, license: null });`,
+    `    expect(parseShieldsStarsPayload({ value: "1.2k" })).toEqual({ stars: 1200, forks: null, repoUpdatedAt: null });`,
   );
   lines.push(`  });`);
   lines.push(`  it("returns null for invalid payload", () => {`);

@@ -97,3 +97,11 @@ export function repoStatsFromSignalsFile(value) {
   }
   return stats;
 }
+
+/** Puts a repo's stats on an entry, in the fields the registry artifacts read. */
+export function applyRepoStats(entry, stats) {
+  entry.githubStars = stats.stars ?? null;
+  entry.githubForks = stats.forks ?? null;
+  entry.repoUpdatedAt = stats.updatedAt ?? null;
+  entry.repoLicense = stats.license ?? null;
+}

@@ -8,6 +8,7 @@
 
 import { replaceRawTags } from "@/lib/entry-html-tags-lib";
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
+import { classifyTransport } from "@/lib/mcp-stats-lib";
 import type { Entry } from "@/types/registry";
 
 export type EntryFaqSource = Pick<
@@ -17,6 +18,8 @@ export type EntryFaqSource = Pick<
   | "description"
   | "author"
   | "installCommand"
+  | "configSnippet"
+  | "copySnippet"
   | "commandSyntax"
   | "estimatedSetupTime"
   | "body"
@@ -177,7 +180,7 @@ function listAnswer(lead: string, items: readonly string[]): string | undefined 
 const TOOLS_TITLE =
   /^(?:(?:mcp|available|key|core|docs|bridge|public|read-only) )*tools?(?: \([^)]*\))?$/i;
 const TOOL_SCOPE_TITLE = /^tool (?:scope|surface)$/i;
-const TOOL_COLUMN = /\btools?(?: family)?$/i;
+const TOOL_COLUMN = /^(?:(?:example|representative|available|key) )?tools?(?: family)?$/i;
 // A tool's name, or its call: `open_pdf(path)`.
 const TOOL_NAME = /^([A-Za-z][\w.-]*)(?:\(.*\))?$/;
 // The code spans an item or a cell opens with: `a`, or `a` / `b`.
@@ -207,8 +210,9 @@ export function faqToolNames(body: string): string[] {
     if (fenced) continue;
     const subheading = /^ {0,3}#{3,6}\s+(.+?)(?:\s+#+)?\s*$/.exec(line)?.[1];
     if (subheading) {
-      // "### `get_user`" documents one tool, "### Accounts" groups several.
-      ownSection = /^[`a-z]/.test(subheading);
+      // "### `get_user`" or "### GetUser" documents one tool, "### Accounts"
+      // groups several.
+      ownSection = /^(?:[`a-z]|\w+(?:_|[a-z][A-Z])\w*$)/.test(subheading);
       if (/^`[^`]+`$/.test(subheading)) add(subheading);
     }
     if (/^\s*\|/.test(line)) {
@@ -356,6 +360,17 @@ function installPair(entry: EntryFaqSource, subject: string): EntryFaqPair | und
 }
 
 /**
+ * Whether an MCP server's own code runs on the reader's machine. The repository
+ * of a hosted server can hold only its clients or docs, and an entry of another
+ * category can link the project it works on, so their licenses say nothing
+ * about the listed software. `mcp-remote` is a local proxy to a hosted server.
+ */
+const runsLocally = (entry: EntryFaqSource) =>
+  entry.category === "mcp" &&
+  classifyTransport(entry) === "stdio (local)" &&
+  !/\bmcp-remote\b/.test(`${entry.configSnippet} ${entry.installCommand}`);
+
+/**
  * FAQ pairs for one entry, in display order. A question appears only when the
  * page shows its answer, so a thin entry gets a short FAQ and an empty one none.
  */
@@ -413,12 +428,11 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
     add({ q: `Who is the author of ${subject}?`, a: `The author of ${subject} is ${author}.` });
   }
 
-  // Only an MCP entry's repository is the listed software itself.
-  const license = entry.category === "mcp" ? entry.repoStats?.license : undefined;
+  const license = runsLocally(entry) ? entry.repoStats?.license : undefined;
   if (license) {
     add({
       q: `What license does ${subject} use?`,
-      a: `The source repository of ${subject} uses the ${license} license, according to GitHub.`,
+      a: `The source repository listed for ${subject} uses the ${license} license, according to GitHub.`,
     });
   }
 
