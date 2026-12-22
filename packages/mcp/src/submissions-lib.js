@@ -370,19 +370,6 @@ function validateAgainstSpec(spec, fields = {}) {
       errors.push(field + " allows up to eight lines of 320 characters each.");
   }
 
-  if (
-    category === "skills" &&
-    !normalizeText(normalized.install_command) &&
-    !normalizeText(normalized.download_url) &&
-    !normalizeText(normalized.github_url) &&
-    !normalizeText(normalized.docs_url) &&
-    !normalizeText(normalized.full_copyable_content) &&
-    !normalizeText(normalized.retrieval_sources)
-  ) {
-    errors.push(
-      "Skills submissions require install_command, source URL, retrieval_sources, or full_copyable_content.",
-    );
-  }
   if (category === "collections" && !normalizeText(normalized.items)) {
     errors.push("Collections submissions require items.");
   }
@@ -607,7 +594,9 @@ function exampleValueForField(fieldId, category, label) {
     case "full_copyable_content":
       return `# Example ${singularLabel(label)}\n\nUse this complete content as the copyable public artifact.`;
     case "install_command":
-      return `npx -y example-${category || "entry"}`;
+      return category === "skills"
+        ? "npx skills add example/example-skills --skill example-skills"
+        : `npx -y example-${category || "entry"}`;
     case "usage_snippet":
       return `Use this ${singularLabel(label).toLowerCase()} to speed up a Claude workflow.`;
     case "command_syntax":

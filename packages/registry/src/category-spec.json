@@ -152,6 +152,7 @@
         "testedPlatforms"
       ],
       "submissionRequired": [
+        "install_command",
         "usage_snippet",
         "skill_type",
         "skill_level",

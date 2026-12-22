@@ -205,7 +205,9 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
         key: "install_command",
         label: "Install command",
         kind: "code",
-        placeholder: "Optional install command if this is package-backed.",
+        required: true,
+        placeholder: "npx skills add owner/repo --skill name",
+        help: "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it. For a skill that cannot be installed, open a pull request with installable: false instead.",
       },
       {
         key: "download_url",

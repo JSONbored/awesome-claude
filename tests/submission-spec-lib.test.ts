@@ -453,7 +453,10 @@ describe("submission-spec-lib buildSubmissionPacket", () => {
   });
 
   it("checks capability pack requirements and preserves the verified date in a manual draft", () => {
-    const incomplete = validSkillsFields({ skill_type: "capability-pack" });
+    const incomplete = validSkillsFields({
+      install_command: "npx skills add example/skills --skill example",
+      skill_type: "capability-pack",
+    });
     expect(
       preflight("skills", incomplete).filter((i) => i.kind === "blocker"),
     ).toHaveLength(3);

@@ -2567,6 +2567,7 @@ describe("HeyClaude read-only MCP helpers", () => {
       brand_domain: "example.com",
       description:
         "Create a complete HeyClaude-ready skill submission draft from source material.",
+      install_command: "npx skills add example/skills --skill example",
       usage_snippet: "Use this skill to prepare a reviewed submission.",
       skill_type: "general",
       skill_level: "advanced",
