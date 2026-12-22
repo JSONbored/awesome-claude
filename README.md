@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1621+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1622+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
@@ -29,7 +29,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#skills"><strong>🧠 Skills</strong></a><br>
-          <code>209</code><br>
+          <code>210</code><br>
           <sub>Source-backed skill packs and reusable capabilities.</sub>
         </td>
 <td align="center" width="20%">
@@ -1122,7 +1122,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zapier AI](https://heyclau.de/entry/tools/zapier-ai)** - Automation platform with AI-assisted workflows, app integrations, agents, actions, and business process automation.
 - **[Zed](https://heyclau.de/entry/tools/zed)** - Collaborative code editor with AI assistance, fast native performance, and developer-focused collaboration workflows.
 
-## 🧠 Skills (209)
+## 🧠 Skills (210)
 
 - **[100x Engineer Skill](https://heyclau.de/entry/skills/100x-engineer-skill)** - A free, MIT-licensed suite of 13 Agent Skills for Claude Code, Cursor, Codex and Pi: setup and planning before code, a build loop, an overnight mode, a second-model judge review, and a report with screenshots, test results and anything still open.
 - **[Addy Osmani Agent Skills](https://heyclau.de/entry/skills/addy-osmani-agent-skills)** - Addy Osmani's production-grade Agent Skills pack for AI coding agents, with lifecycle slash commands, engineering workflow skills, review personas, quality gates, and cross-agent setup guidance for Claude Code, Cursor, Gemini CLI, Antigravity CLI, OpenCode, GitHub Copilot, and other agents.
@@ -1265,6 +1265,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Nightjar lite morning brief](https://heyclau.de/entry/skills/nightjar-lite-morning-brief)** - Claude Code plugin skill that writes a short morning brief (Today, Open threads, Yesterday, One suggestion) into today's daily note from a local Markdown or Obsidian notes folder, with a dry-run mode. Free, MIT. Written and maintained by a Claude Code agent.
 - **[NVIDIA Agent Skills](https://heyclau.de/entry/skills/nvidia-agent-skills)** - Official NVIDIA-verified Agent Skills catalog for AI agents working with CUDA-X, RAG Blueprint, NemoClaw and OpenClaw, NeMo, TAO, cuOpt, Omniverse, Physical AI, vision AI, simulation, robotics, and GPU workflows.
 - **[Obsidian Agent Skills](https://heyclau.de/entry/skills/obsidian-agent-skills)** - Agent Skills for Obsidian by Steph Ango, teaching Claude Code, Codex, OpenCode, and skills-compatible agents to work with Obsidian Flavored Markdown, Bases, JSON Canvas, Obsidian CLI, vaults, plugins, themes, and Defuddle-powered web-to-markdown extraction.
+- **[OneFeedAPI Competitor Monitor](https://heyclau.de/entry/skills/onefeedapi-competitor-monitor)** - Plan separate public brand searches on Xiaohongshu and Douyin in Claude Code, review per-page costs and compare approved samples.
 - **[Open GovCon Recompete Audit](https://heyclau.de/entry/skills/open-govcon-recompete-audit)** - Agent skill that ranks the US federal prime contracts ending from December 2026 to December 2028 for recompete capture, by NAICS code, agency or incumbent, with contracts that have no option years left first.
 - **[OpenAI Docs Skill](https://heyclau.de/entry/skills/openai-docs-skill)** - Official OpenAI skill that tells agents to use the OpenAI developer documentation MCP server first for API, Codex, Apps SDK, model-selection, and migration questions.
 - **[OpenClaw Agent Ops Hardening Skill](https://heyclau.de/entry/skills/openclaw-agent-ops-hardening)** - Harden OpenClaw agent environments with secure defaults, policy boundaries, tool governance, and incident response playbooks.
