@@ -187,14 +187,23 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
     });
   }
 
-  // Freshness
-  const ts = entry.brandVerifiedAt ?? entry.reviewedAt ?? entry.submittedAt;
-  if (ts) {
+  // Freshness. Only a recorded check counts as verification: reviewedAt falls back to the date of the
+  // last content change, which nobody verified.
+  const verifiedAt = entry.brandVerifiedAt ?? entry.maintainerReviewDate ?? entry.verifiedAt;
+  if (verifiedAt) {
     reasons.push({
       id: "freshness",
-      severity: isFresh(ts) ? "ok" : "warning",
-      label: isFresh(ts) ? "Recently verified" : "Stale verification",
-      detail: `Last verified ${ts}. We flag entries that haven't been re-checked in 60 days.`,
+      severity: isFresh(verifiedAt) ? "ok" : "warning",
+      label: isFresh(verifiedAt) ? "Recently verified" : "Stale verification",
+      detail: `Last verified ${verifiedAt}. We flag entries that haven't been re-checked in 60 days.`,
+      docHref: "/quality#freshness",
+    });
+  } else if (entry.reviewedAt) {
+    reasons.push({
+      id: "freshness",
+      severity: "info",
+      label: `Updated ${entry.reviewedAt.slice(0, 10)}`,
+      detail: "Date of the last content change. No verification date is recorded for this entry.",
       docHref: "/quality#freshness",
     });
   }
