@@ -11,6 +11,10 @@
     "rules/security-auditor-penetration-tester": {
       "category": "rules",
       "slug": "security-auditor"
+    },
+    "skills/proxmox-ve-api-capability-pack": {
+      "category": "skills",
+      "slug": "proxmox-ve-api-orchestrator"
     }
   },
   "retired": [

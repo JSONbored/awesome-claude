@@ -2,54 +2,49 @@
 title: Audio Transcription + Summarization Skill
 slug: audio-transcription-summarization
 category: skills
-description: "Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with automatic summarization and action item extraction. Supports multilingual transcription, speaker diarization, and meeting minutes generation."
-cardDescription: "Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with autom..."
+description: "Transcribe audio or video on your own machine with Whisper, then get notes, minutes, action items, quotes, chapters or subtitles that point to timestamps. Checks the transcript for skipped and invented text, and can label who speaks."
+cardDescription: "Turns a recording into a checked transcript on your own machine, then into notes, action items or subtitles with timestamps. Can label speakers."
 seoTitle: "Transcribe Audio with Claude — Whisper Transcription Skill"
-seoDescription: "Yes, Claude can transcribe audio — pair it with OpenAI Whisper and ffmpeg to turn MP3/WAV/M4A files into timestamped transcripts, summaries, and action items."
+seoDescription: "Yes, Claude can transcribe audio. This skill has Claude Code or Codex run Whisper on your computer and turn MP3, M4A or MP4 files into transcripts and notes."
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2025-10-15"
-documentationUrl: "https://github.com/openai/whisper"
+documentationUrl: "https://github.com/Softcatala/whisper-ctranslate2"
 downloadUrl: /downloads/skills/audio-transcription-summarization.zip
 installable: true
-usageSnippet: "Transcribe this audio file and give me a clean text transcript."
+usageSnippet: "Transcribe meeting.m4a and write up the decisions and action items, with timestamps."
 copySnippet: |-
-  # Convert to mono 16kHz WAV
-  ffmpeg -i input.mp3 -ar 16000 -ac 1 input.wav
-
-  # Python whisper (pip install -U openai-whisper)
-  whisper input.wav --model small --language en --output_format txt
+  uvx --python 3.12 whisper-ctranslate2 "meeting.m4a" --model turbo --vad_filter True --condition_on_previous_text False --word_timestamps True --verbose False --output_dir transcript
 skillType: general
 skillLevel: advanced
-verificationStatus: draft
-verifiedAt: "2025-10-15"
+verificationStatus: validated
+verifiedAt: "2026-12-21"
 retrievalSources:
+  - "https://github.com/Softcatala/whisper-ctranslate2"
   - "https://github.com/openai/whisper"
+  - "https://github.com/k2-fsa/sherpa-onnx"
   - "https://developers.deepgram.com/docs"
   - "https://www.assemblyai.com/docs"
+  - "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
 testedPlatforms:
-  - Claude
+  - Claude Code
   - Codex
-  - OpenClaw
-  - Cursor
-  - Windsurf
-  - Gemini
 prerequisites:
-  - ffmpeg
-  - Python 3.11+ or whisper.cpp
-  - openai-whisper (pip) or whisper.cpp binary
-  - Sufficient disk space for model downloads (Whisper models range from 39MB small to 1.5GB large model)
-  - Audio file access permissions - read access to input audio files and write access for transcription output files
-  - "System resources: Minimum 4GB RAM for small model, 8GB+ recommended for medium/large models, GPU optional but recommended for faster processing"
+  - A coding agent that can run commands on your computer, such as Claude Code or Codex
+  - uv, a free tool that runs the transcriber without a separate install
+  - "Disk space for the speech model: 0.5 GB for small, 1.6 GB for turbo, 3.1 GB for large-v3"
+  - The number of speakers, if you want speaker labels
 safetyNotes:
-  - "Installs and runs local executables: pip install openai-whisper (or whisper.cpp) plus ffmpeg, and downloads Whisper model files (39MB-1.5GB) on first use. Review the install and transcription commands and run them in a trusted environment."
+  - "Your agent downloads and runs whisper-ctranslate2 from PyPI and a Whisper model from Hugging Face. Speaker labels also use sherpa-onnx from PyPI and two models from its GitHub releases."
+  - "Transcripts can contain mistakes, and Whisper sometimes invents text over silence or music. Check a quote or a decision against the recording before you rely on it."
 privacyNotes:
-  - "Audio files and the generated transcripts may contain personal or confidential speech. Transcription runs locally (no cloud upload) but transcripts, summaries, and downloaded models are written to local disk; control where these outputs are stored and shared."
+  - "The recording is transcribed on your computer and is not uploaded. The transcript is read by your agent, so its text goes to that agent's model provider."
+  - "Recordings hold personal speech. Get consent where the law asks for it, and keep recordings and transcripts out of shared folders and version control."
 tags:
   - audio
   - transcription
   - whisper
-  - ffmpeg
+  - meeting-notes
 keywords:
   - claude audio transcription
   - transcribe audio with claude
@@ -57,9 +52,9 @@ keywords:
   - audio to text
   - meeting transcription
   - speaker diarization
-readingTime: 3
+readingTime: 4
 packageVerified: true
-difficultyScore: 71
+difficultyScore: 40
 hasTroubleshooting: true
 hasPrerequisites: true
 hasBreakingChanges: false
@@ -67,174 +62,71 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## What This Skill Enables
+## What it does
 
-Claude can transcribe audio files (MP3, WAV, M4A, etc.) and generate structured summaries with timestamps, action items, and speaker identification. This skill leverages Whisper AI and ffmpeg through Claude's Code Interpreter to process audio locally.
+Claude cannot hear a recording by itself. This skill gives Claude Code, Codex or another coding agent the steps to run Whisper on your computer, check the transcript, and write what you asked for.
 
-## Compatibility
+- A plain transcript, with or without speaker labels
+- Meeting notes with decisions, actions, owners and open points
+- A summary, quotes or chapters of an interview or a podcast
+- SRT or VTT subtitles
+- An English translation of a recording in another language
 
-### Native
+Every decision, action and quote gets a timestamp, so you can check it against the recording.
 
-- **Claude Code / Claude**: native skill usage via `SKILL.md`.
-- **Codex/OpenAI workflows**: compatible with Agent Skills-style `SKILL.md` content as reusable workflow instructions.
+## How to use it
 
-### Manual Adaptation
+Install the skill, start your agent in the folder that holds the recording, and ask in your own words:
 
-- **Gemini CLI**: native skill usage via `.gemini/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md` where supported.
-- **Cursor**: use the generated `.cursor/rules/*.mdc` adapter for project rules.
-- **OpenClaw and similar agents**: use the same skill content as a reusable prompt/workflow file when native skill import is unavailable.
-
-## Prerequisites
-
-**Required:**
-
-- Claude Pro subscription
-- Code Interpreter feature enabled in Claude Desktop settings
-- Audio file uploaded to conversation (drag and drop)
-
-**What Claude handles automatically:**
-
-- Installing and running Whisper AI models
-- Audio format conversion with ffmpeg
-- Timestamp extraction and alignment
-- Summary generation and structuring
-
-## How to Use This Skill
-
-### Basic Transcription
-
-**Prompt:** "Transcribe this audio file and give me a clean text transcript."
-
-Claude will:
-
-1. Detect the audio format
-2. Convert to optimal format for transcription
-3. Run Whisper AI transcription
-4. Return formatted text
-
-### Timestamped Summary
-
-**Prompt:** "Transcribe this meeting recording and create a timestamped summary with key discussion points every 5 minutes."
-
-Claude will:
-
-1. Transcribe the full audio
-2. Chunk by time intervals
-3. Summarize each segment
-4. Present with timestamps
-
-### Action Items Extraction
-
-**Prompt:** "Transcribe this audio and extract all action items, decisions, and to-dos mentioned."
-
-Claude will:
-
-1. Transcribe the audio
-2. Analyze for actionable items
-3. List action items with timestamps
-4. Identify who was assigned what (if mentioned)
-
-### Speaker Diarization
-
-**Prompt:** "Transcribe this conversation and identify different speakers. Label them as Speaker 1, Speaker 2, etc."
-
-Claude will:
-
-1. Detect speaker changes in the audio
-2. Segment by speaker
-3. Label each segment
-4. Present as a conversation transcript
-
-## Transcription engines compared
-
-This skill defaults to OpenAI Whisper, but you can pair it with hosted APIs when you need streaming or built-in audio intelligence:
-
-| Engine | Type | Runs locally | Notable for |
-| --- | --- | --- | --- |
-| **Whisper (OpenAI)** | Open-source model | Yes | Free, self-hosted, strong multilingual accuracy |
-| **Deepgram** | Hosted API | No | Low-latency streaming and speaker diarization |
-| **AssemblyAI** | Hosted API | No | Built-in summaries, topic detection, and audio intelligence |
-
-Use Whisper for local, no-cost, privacy-preserving transcription; reach for Deepgram for real-time streaming or AssemblyAI when you want higher-level audio analysis out of the box.
-
-## Tips for Best Results
-
-1. **Audio Quality Matters**: Clear audio with minimal background noise produces better transcriptions
-2. **File Size**: For files over 25MB, mention if you want a specific time range transcribed first
-3. **Language**: Specify the language if it's not English (e.g., "Transcribe this Spanish audio...")
-4. **Model Selection**: For better accuracy on difficult audio, ask Claude to use the "medium" or "large" Whisper model
-5. **Post-Processing**: Ask Claude to clean up transcription artifacts like repeated words or filler sounds
-
-## Common Workflows
-
-### Meeting Minutes Generation
-
-```
-"Transcribe this meeting and create:
-1. Attendee list (if mentioned)
-2. Key discussion topics with timestamps
-3. Decisions made
-4. Action items with owners
-5. Next steps"
+```text
+Transcribe interview.m4a. Two people speak. I want the transcript with speaker labels and a one-page summary.
 ```
 
-### Podcast Summary
+Say how many people speak if you want labels, and give the spelling of names the recording uses. Both make the result better.
 
-```
-"Transcribe this podcast episode and create:
-1. Episode summary (2-3 sentences)
-2. Main topics discussed with timestamps
-3. Key quotes
-4. Chapters (every 10 minutes)"
+## What your agent runs
+
+```bash
+uvx --python 3.12 whisper-ctranslate2 "meeting.m4a" --model turbo --vad_filter True --condition_on_previous_text False --word_timestamps True --verbose False --output_dir transcript
 ```
 
-### Interview Transcription
+[whisper-ctranslate2](https://github.com/Softcatala/whisper-ctranslate2) runs OpenAI's Whisper models and takes the same options as OpenAI's own command. It reads MP3, M4A, WAV, MP4, MOV and other formats without a separate ffmpeg, and writes text, SRT, VTT, TSV and JSON files.
 
-```
-"Transcribe this interview with speaker labels.
-Format as Q&A with:
-- Interviewer questions highlighted
-- Interviewee responses
-- Notable quotes pulled out"
-```
+The options matter. In our tests, Whisper without them repeated a sentence many times, or added a "Thank you" that nobody said after the recording had ended.
+
+The agent then lists the parts where text is missing, repeated or uncertain, and transcribes again with a larger model if needed. Speaker labels come from [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and need no account.
+
+## Which model to choose
+
+| Model      | Download | An hour of audio takes | Choose it for                                                 |
+| ---------- | -------- | ---------------------- | ------------------------------------------------------------- |
+| `small`    | 0.5 GB   | 6 to 15 minutes        | A slow machine, or a first look                               |
+| `turbo`    | 1.6 GB   | 20 to 60 minutes       | Most recordings                                               |
+| `large-v3` | 3.1 GB   | Longer                 | Accents, noise, less common languages, translation to English |
+
+The times are estimates from our test runs on a four-core Linux computer and a three-core Mac, both without a graphics card. An NVIDIA graphics card is used when there is one.
+
+## Where it works
+
+- **Claude Code, Codex and other agents with a terminal:** yes. The commands were run on macOS, Linux and Windows.
+- **The Claude app:** the summary part works with a transcript you upload. Transcribing does not work with the default settings, because the app's sandbox may not download the model from Hugging Face.
+
+## Whisper or a hosted service
+
+| Option                                        | Runs on your computer | Choose it for                              |
+| --------------------------------------------- | --------------------- | ------------------------------------------ |
+| Whisper, as in this skill                     | Yes                   | Private recordings, no cost per minute     |
+| [Deepgram](https://developers.deepgram.com)   | No                    | Live transcription                         |
+| [AssemblyAI](https://www.assemblyai.com/docs) | No                    | Summaries and topics from the same service |
+
+This skill does not transcribe live audio.
 
 ## Troubleshooting
 
-**Issue:** Transcription is inaccurate
-**Solution:** Ask Claude to use a larger Whisper model or pre-process the audio for noise reduction
+**The same sentence appears many times.** Whisper got stuck. The skill's command avoids most of these, and its check finds the rest. Ask the agent to transcribe again with `large-v3`.
 
-**Issue:** Wrong language detected
-**Solution:** Explicitly specify the language in your prompt ("Transcribe this French audio...")
+**The speakers are mixed up.** Tell the agent how many people speak. Labels are least reliable when people talk over each other.
 
-**Issue:** Timestamps are off
-**Solution:** Ask Claude to re-align timestamps or specify the desired timestamp interval
+**Names are misspelled.** Give the agent the names before it transcribes.
 
-**Issue:** Speaker diarization missing
-**Solution:** Request it explicitly: "Please identify different speakers and label them"
-
-## Learn More
-
-- [Whisper AI by OpenAI](https://github.com/openai/whisper) - The underlying transcription model
-- [ffmpeg Audio Processing](https://ffmpeg.org/ffmpeg-filters.html#Audio-Filters) - Audio format conversion details
-- [Claude Code Interpreter](https://www.anthropic.com/news/code-interpreter) - How Claude executes code
-- [Simon Willison's Analysis](https://simonwillison.net/2025/Oct/10/claude-skills/) - Deep dive into Claude's skills
-
-## Features
-
-- Local processing via Whisper
-- Format conversion with ffmpeg
-- Timestamped notes and action items
-- Optional speaker labels
-- Multilingual support (99 languages with auto-detection)
-- Word-level timestamp accuracy
-- Multiple output formats (TXT, VTT, SRT, JSON)
-- Real-time streaming transcription support with live audio processing, continuous transcription updates, and low-latency transcription for live events or meetings
-
-## Use Cases
-
-- Summarize meetings and podcasts
-- Generate action items
-- Create searchable transcripts
-- Generate meeting minutes with action items
-- Create accessible transcripts for video content
-- Extract insights from podcast episodes
+**The model cannot be downloaded.** Your network blocks huggingface.co. Use another network, or give the agent a transcript from Zoom, Teams or Google Meet.

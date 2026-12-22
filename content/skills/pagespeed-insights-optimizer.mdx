@@ -2,54 +2,40 @@
 title: PageSpeed Insights Optimization Skill for AI Agents
 slug: pagespeed-insights-optimizer
 category: skills
-description: Structured optimization workflow for PageSpeed Insights and Lighthouse that improves Core Web Vitals without changing UI/UX.
-cardDescription: "Improve PSI/Lighthouse scores with a strict workflow for LCP, render-blocking resources, and unused JS/CSS while preserving design and behavior."
+description: "Measure a page with Lighthouse, find what holds back its Core Web Vitals, fix the largest causes in your code without changing how the page looks or works, and prove each gain with repeated runs."
+cardDescription: "Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs."
 seoTitle: PageSpeed Insights Optimization Skill for AI Agents
-seoDescription: "Reusable AI skill for PageSpeed Insights optimization focused on Core Web Vitals, practical remediation, and regression-safe performance improvements."
+seoDescription: "Have Claude Code or Codex raise a PageSpeed Insights score: measure with Lighthouse, fix slow LCP, CLS and blocking time in the code, and prove the gain."
 author: JSONbored
 authorProfileUrl: "https://github.com/JSONbored"
 dateAdded: "2026-04-10"
 documentationUrl: "https://web.dev/articles/vitals"
 downloadUrl: /downloads/skills/pagespeed-insights-optimizer.zip
 installable: true
-usageSnippet: Use this skill whenever you need measurable PSI/Lighthouse improvements while keeping UI/UX unchanged.
+usageSnippet: "Make the product page faster on phones. Measure it with Lighthouse first, and keep the design as it is."
 copySnippet: |-
-  # Trigger
-  "Run the PageSpeed Insights optimizer skill on this route and only propose
-  changes that preserve visual output and behavior."
-
-  # Required output
-  1) Baseline metrics (mobile + desktop): FCP, LCP, TBT, CLS, SI
-  2) Top bottlenecks ordered by expected impact
-  3) Smallest safe patch set
-  4) Validation rerun with before/after deltas
-
-  # Hard constraints
-  - No visual redesign
-  - No feature removal
-  - Keep accessibility and SEO intact
+  npx -y lighthouse@13 "https://example.com/" --only-categories=performance --output=json --output-path=lighthouse.json --chrome-flags="--headless=new" --quiet
 skillType: general
 skillLevel: advanced
-verificationStatus: draft
-verifiedAt: "2026-04-10"
+verificationStatus: validated
+verifiedAt: "2026-12-21"
 retrievalSources:
   - "https://web.dev/articles/vitals"
-safetyNotes:
-  - "The skill runs local build/type-check commands and can patch frontend code for verification; review any proposed code changes before applying them."
-privacyNotes:
-  - "Running PageSpeed Insights / Lighthouse submits the target URL to Google's PSI service (and field data may be drawn from the public CrUX dataset); only test URLs you are authorized to assess and avoid authenticated or preview URLs that would expose private content."
+  - "https://github.com/GoogleChrome/lighthouse"
+  - "https://developers.google.com/speed/docs/insights/v5/get-started"
 testedPlatforms:
-  - Claude
+  - Claude Code
   - Codex
-  - OpenClaw
-  - Cursor
-  - Windsurf
-  - Gemini
 prerequisites:
-  - Live URL or preview URL that can be tested by Lighthouse/PageSpeed Insights
-  - Access to run local build/type-check commands
-  - Ability to patch frontend code and redeploy for verification
-  - Optional access to Chrome DevTools trace for deep diagnostics
+  - A coding agent that can run commands on your computer, such as Claude Code or Codex
+  - Node 22.19 or later, and Chrome
+  - The page's source code, and a production build or live address to measure
+  - "Optional: a free PageSpeed Insights API key, to read real visitors' numbers from a script"
+safetyNotes:
+  - "Your agent downloads Lighthouse from npm, opens the page in a headless Chrome, and edits your front-end code. Review the changes before you release them."
+privacyNotes:
+  - "Lighthouse runs on your computer and stores its reports in the project folder. A report holds the page's address, its requests and a screenshot, so keep reports of private pages out of version control."
+  - "PageSpeed Insights is a Google service. It fetches the address you give it, so use it only for public pages."
 tags:
   - pagespeed
   - lighthouse
@@ -61,9 +47,9 @@ keywords:
   - lighthouse optimization claude
   - core web vitals skill
   - improve pagespeed score claude
-readingTime: 7
+readingTime: 4
 packageVerified: true
-difficultyScore: 78
+difficultyScore: 55
 hasTroubleshooting: true
 hasPrerequisites: true
 hasBreakingChanges: false
@@ -71,114 +57,63 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## Overview
+## What it does
 
-This skill gives an AI agent a strict, repeatable process for improving PageSpeed Insights and Lighthouse results without changing your visual design or removing product functionality. It is built for real-world optimization work: isolate bottlenecks, apply minimum-safe fixes, re-measure, and stop once gains flatten.
+Gives your coding agent a fixed way to make a page faster: measure, fix the largest cause, measure again, and keep only what helped.
 
-## Compatibility
+- Runs Lighthouse five times and works with the median, because a single score proves nothing
+- Ranks the causes by how much each holds the page back from a good result
+- Finds the element, file and line behind a cause before changing anything
+- Leaves the design, the content, accessibility and SEO as they are, and asks before it removes a third-party script
+- Ends with a table of before and after, and what it tried and reverted
 
-### Native
+## How to use it
 
-- **Claude Code / Claude**: direct skill package support using `SKILL.md`.
-- **Codex/OpenAI workflows**: compatible with Agent Skills-format content (`SKILL.md`) and can be used as reusable workflow instructions.
-
-### Manual Adaptation
-
-- **Gemini CLI**: native skill usage via `.gemini/skills/<skill-name>/SKILL.md` or `.agents/skills/<skill-name>/SKILL.md` where supported.
-- **Cursor**: use the generated `.cursor/rules/*.mdc` adapter for project rules.
-- **OpenClaw and other IDE agents**: use the same `SKILL.md` content as a workflow template or prompt file if native skill import is unavailable.
-
-## Prerequisites
-
-- A route to test (production, staging, or preview URL)
-- Baseline Lighthouse/PageSpeed run for **mobile and desktop**
-- Ability to run project checks after edits (`type-check`, `build`, regression tests)
-- Access to deploy and re-test
-
-## What This Skill Optimizes
-
-- LCP diagnosis and render delay reduction
-- Render-blocking CSS/JS mitigation
-- Unused JavaScript/CSS reduction
-- Third-party script scheduling strategy
-- Cache policy and static asset delivery consistency
-- Regression-safe micro-optimizations for initial route payload
-
-## How to Use This Skill
-
-### Prompt Pattern
-
-Use this prompt:
+Install the skill, open your agent in the site's project and say which page matters:
 
 ```text
-Apply the PageSpeed Insights optimizer skill to <route>.
-Constraints:
-1) No UI/UX redesign or feature removal.
-2) Preserve accessibility and SEO behavior.
-3) Prioritize highest-impact, lowest-risk fixes first.
-Deliverables:
-- Baseline metrics table (mobile + desktop)
-- Ranked bottlenecks and root causes
-- Minimal patch plan
-- Post-change metrics with deltas
+Make /pricing faster on phones. Measure the live page first, keep the design as it is, and show me the gain of each change.
 ```
 
-### Execution Flow
+## What your agent sees
 
-1. Capture baseline metrics and record exact failing audits.
-2. Identify the current LCP element and why it is delayed.
-3. Apply smallest change set that targets top bottlenecks only.
-4. Re-run benchmarks and compare deltas.
-5. If gains are below threshold, stop and report diminishing returns.
+The skill turns five Lighthouse reports into a short list. This is part of its output for the HeyClaude home page:
 
-## Optimization Playbook
+```text
+https://heyclau.de/: score 90, 92, 93, 94, 94
+largest-contentful-paint: 1777 ms
+total-blocking-time: 312 ms
+cumulative-layout-shift: 0.000
 
-### 1) LCP and above-the-fold path
+Causes in the median run, largest saving first:
+- mainthread-work-breakdown: 2.1 s {"TBT":300}
+- render-blocking-insight: Est savings of 30 ms {"FCP":50,"LCP":50}
+- unused-javascript: Est savings of 251 KiB {"FCP":0,"LCP":0}
+```
 
-- Reduce server and render delay for the LCP element.
-- Ensure critical route data and styles load predictably.
-- Move non-critical work after first render.
+The same page scored 63 to 81 on another computer and 95 to 99 on a third. Compare only runs from the same machine.
 
-### 2) Render-blocking resources
+## What it looks for
 
-- Keep critical CSS minimal.
-- Defer non-critical scripts and low-priority widgets.
-- Avoid introducing blocking dependencies in root layout.
+| Slow number                     | Usual causes                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| Largest Contentful Paint (LCP)  | A slow server, an image found late or loaded lazily, stylesheets and scripts that block |
+| Cumulative Layout Shift (CLS)   | Images, ads or banners without reserved space, and fonts that change the text's size    |
+| Total Blocking Time (TBT)       | Too much JavaScript, long tasks, third-party scripts                                    |
+| Interaction to Next Paint (INP) | The same as TBT. Only real visitors show it, not a lab run                              |
 
-### 3) Bundle pressure
+Google calls a page good when three of four visits have an LCP of at most 2.5 seconds, an INP of at most 200 milliseconds and a CLS of at most 0.1.
 
-- Defer or split route-noncritical bundles.
-- Remove or gate dead/unused client-side modules.
-- Keep initial route payload focused on first-screen needs.
+## Lighthouse or PageSpeed Insights
 
-### 4) Third-party impact
-
-- Delay analytics and low-priority scripts.
-- Verify no third-party library blocks first paint.
-- Keep third-party bytes and main-thread work accountable.
-
-### 5) Cache + delivery checks
-
-- Ensure static assets use long-lived immutable caching where safe.
-- Ensure API and dynamic routes are not accidentally over-cached.
-- Validate cache behavior after deploy.
+[PageSpeed Insights](https://pagespeed.web.dev) runs Lighthouse on Google's computers and adds the last 28 days of real visits, if the page has enough of them. The skill uses Lighthouse on your computer, which also reaches a local build and has no daily limit. Requests to Google's API without a key share a quota that is usually used up, so reading real visits from a script needs a free API key.
 
 ## Troubleshooting
 
-**Issue:** Score regresses after adding "helpful" scripts  
-**Fix:** Prioritize first-view rendering; move non-critical scripts to idle/lazy load.
+**The score changes on every run.** That is normal. Close other programs and compare medians.
 
-**Issue:** LCP remains high despite JS reductions  
-**Fix:** Re-check the actual LCP element, image/font loading path, and render delay.
+**The lab score is good but real visits are slow.** Look at the real numbers in PageSpeed Insights. Visitors have slower phones and networks, and they click.
 
-**Issue:** Mobile score volatile between runs  
-**Fix:** Use median over multiple runs and compare stable deltas, not single spikes.
+**The real numbers did not move after a release.** They cover 28 days, so a change needs about four weeks to show in full.
 
-**Issue:** Good lab scores but poor field data  
-**Fix:** Track CrUX trends and verify real-user bottlenecks (device/network mix, third-party load).
-
-## Notes for This Repository
-
-- Use the generated index and existing scripts (`pnpm type-check`, `pnpm build`) after each optimization patch.
-- Keep changes scoped to measurable performance deltas.
-- Preserve the current visual layout and interaction model.
+**Lighthouse cannot find Chrome.** Install Chrome, or set `CHROME_PATH` to the browser's program file.
