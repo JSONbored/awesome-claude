@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
 import {
   buildReadmeRefreshBody,
@@ -13,6 +14,12 @@ import {
 } from "../scripts/build-readme-refresh-body.mjs";
 import { buildZip } from "./helpers/zip-fixtures";
 import { repoRoot } from "./helpers/registry-fixtures";
+
+type WorkflowStep = {
+  run?: string;
+  uses?: string;
+  with?: Record<string, unknown>;
+};
 
 describe("submission automation workflows", () => {
   function writeFile(filePath: string, content: string) {
@@ -1040,23 +1047,40 @@ scriptBody: |-
     );
   });
 
-  it("checks out full history in every workflow that builds the registry", () => {
+  it("checks out full history in every job that builds the registry", () => {
     // The registry build dates each entry's contentUpdatedAt from `git log -- content`; a shallow clone dates every
-    // file to the head commit, so IndexNow and the Weekly Brief would treat the whole catalog as changed. Reach: any
-    // workflow file that runs `generate:registry` (a floor; the build's other callers are covered by their own tests).
+    // file to the head commit, so the sitemap, page metadata and IndexNow would treat the whole catalog as changed.
+    // The last group lists the web package's scripts whose pre-script runs the registry build.
+    const buildsRegistry =
+      /build-content-index|generate:(?:registry|artifacts)|test:registry-artifacts|(?:pnpm|--filter web) (?:run )?(?:pre)?(?:build|type-check|dev|preview|deploy|versions:upload)\b/;
     const workflowsDir = path.join(repoRoot, ".github/workflows");
     const builders = fs
       .readdirSync(workflowsDir)
       .filter((name) => /\.ya?ml$/.test(name))
-      .map((name) => ({
-        name,
-        source: fs.readFileSync(path.join(workflowsDir, name), "utf8"),
-      }))
-      .filter(({ source }) => source.includes("generate:registry"));
+      .flatMap((name) => {
+        const workflow = parse(
+          fs.readFileSync(path.join(workflowsDir, name), "utf8"),
+        ) as { jobs: Record<string, { steps?: WorkflowStep[] }> };
+        return Object.entries(workflow.jobs).map(([id, { steps = [] }]) => ({
+          job: `${name} ${id}`,
+          steps,
+        }));
+      })
+      .filter(({ steps }) =>
+        steps.some(({ run }) => buildsRegistry.test(run ?? "")),
+      );
 
-    expect(builders.map(({ name }) => name)).toContain("scheduled-jobs.yml");
-    for (const { name, source } of builders) {
-      expect(source, name).toContain("fetch-depth: 0");
+    expect(builders.map(({ job }) => job)).toEqual(
+      expect.arrayContaining([
+        "scheduled-jobs.yml run",
+        "web-deploy.yml build",
+      ]),
+    );
+    for (const { job, steps } of builders) {
+      const checkout = steps.find(({ uses }) =>
+        uses?.startsWith("actions/checkout@"),
+      );
+      expect(checkout?.with?.["fetch-depth"], job).toBe(0);
     }
   });
 
