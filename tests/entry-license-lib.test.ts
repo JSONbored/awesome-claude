@@ -99,6 +99,24 @@ describe("entry licenses", () => {
     expect(
       at('{ "command": "npx", "args": ["mcp-remote", "https://b.io/sse"] }'),
     ).toBe("b.io");
+    expect(
+      hostedServiceOf(
+        entry({ configSnippet: "", copySnippet: url("https://c.io/mcp") }),
+      ),
+    ).toBe("c.io");
+    // A gateway that registers someone else's server as an example.
+    const gateway = {
+      url: "https://github.com/mcpjungle/MCPJungle",
+      license: "MPL-2.0",
+    };
+    expect(
+      hostedServiceOf(
+        entry({
+          configSnippet: url("https://mcp.context7.com/mcp"),
+          repoStats: gateway,
+        }),
+      ),
+    ).toBeUndefined();
     // Another address in the config is not the server.
     expect(
       at('{ "command": "npx", "env": { "API": "https://api.acme.io" } }'),

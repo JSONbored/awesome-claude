@@ -24,6 +24,7 @@ describe("npmLicense", () => {
       "custom, see the license file in the package",
     ],
     [{ licenses: [{ type: "MIT" }, { type: "GPL-2.0" }] }, "MIT, GPL-2.0"],
+    [{ licenses: ["MIT", { url: "https://example.com" }] }, "MIT"],
     [
       { license: "(MIT OR ISC) AND (BSD-3-Clause OR 0BSD)" },
       "(MIT or ISC) and (BSD-3-Clause or 0BSD)",
@@ -185,6 +186,13 @@ describe("deploy wiring", () => {
       "run: pnpm --filter web build",
     ].map((step) => workflow.indexOf(step));
     expect(order).not.toContain(-1);
+    const build = fs.readFileSync(
+      path.join(repoRoot, "scripts/build-content-index.mjs"),
+      "utf8",
+    );
+    expect(build).toMatch(
+      /const licenses = entryPackageLicenses\(entry, packageLicenses\);\s+if \(licenses\.length\) entry\.packageLicenses = licenses;/,
+    );
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 });

@@ -52,7 +52,10 @@ export function npmLicense(manifest) {
   const stated =
     manifest?.license?.type ??
     manifest?.license ??
-    older.map((item) => item?.type ?? item).join(", ");
+    older
+      .map((item) => item?.type ?? item?.name ?? item)
+      .filter((item) => typeof item === "string")
+      .join(", ");
   if (typeof stated !== "string" || !stated.trim()) return undefined;
   // npm's word for "no rights granted". "Unlicense" is a public-domain license.
   if (stated.trim() === "UNLICENSED") return "proprietary";
