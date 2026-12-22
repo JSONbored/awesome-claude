@@ -154,7 +154,14 @@ function loadGitContentUpdatedAt() {
     const output = execFileSync(
       "git",
       ["log", "--format=@@heyclaude:%cI", "--name-only", "--", "content"],
-      { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      {
+        cwd: repoRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        // The full log grows with every content commit. Past Node's 1 MiB default this call throws, and the catch
+        // below would quietly date every entry by dateAdded.
+        maxBuffer: 64 * 1024 * 1024,
+      },
     );
     return parseGitContentUpdatedAt(output);
   } catch {

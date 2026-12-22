@@ -1049,10 +1049,10 @@ scriptBody: |-
 
   it("checks out full history in every job that builds the registry", () => {
     // The registry build dates each entry's contentUpdatedAt from `git log -- content`; a shallow clone dates every
-    // file to the head commit, so the sitemap, page metadata, IndexNow and the Weekly Brief would treat the whole
-    // catalog as changed. `build` and `type-check` run the registry build through the web package's pre-scripts.
+    // file to the head commit, so the sitemap, page metadata and IndexNow would treat the whole catalog as changed.
+    // The last group lists the web package's scripts whose pre-script runs the registry build.
     const buildsRegistry =
-      /build-content-index|generate:(?:registry|artifacts)|test:registry-artifacts|(?:pnpm|--filter web) (?:run )?(?:pre)?(?:build|type-check)\b/;
+      /build-content-index|generate:(?:registry|artifacts)|test:registry-artifacts|(?:pnpm|--filter web) (?:run )?(?:pre)?(?:build|type-check|dev|preview|deploy|versions:upload)\b/;
     const workflowsDir = path.join(repoRoot, ".github/workflows");
     const builders = fs
       .readdirSync(workflowsDir)
