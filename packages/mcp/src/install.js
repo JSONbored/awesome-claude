@@ -23,6 +23,7 @@ import {
 } from "./install-lib.js";
 import {
   INSTALL_RECORD_PATH,
+  installedBlock,
   parseInstallRecord,
   recordInstall,
   recordedFileState,
@@ -144,6 +145,7 @@ async function carryOut(plan, { options, scope, print, confirm, install }) {
       force:
         options.force ||
         unchangedSinceInstall(install, step, resolved.relative, existing),
+      installed: installedBlock(install, step, resolved.relative, existing),
     });
     results.push({ ...outcome, ...resolved });
   }

@@ -52,6 +52,16 @@ function cleanFile(file) {
   if (!isRecord(file) || typeof file.path !== "string") return null;
   if (!ACTIONS.includes(file.action)) return null;
   const clean = { path: file.path, action: file.action };
+  if (
+    file.action === "append" &&
+    typeof file.sha256 === "string" &&
+    HASH.test(file.sha256) &&
+    Number.isInteger(file.length) &&
+    file.length > 0
+  ) {
+    clean.sha256 = file.sha256;
+    clean.length = file.length;
+  }
   if (file.action === "write") {
     if (typeof file.sha256 !== "string" || !HASH.test(file.sha256)) return null;
     clean.sha256 = file.sha256;
@@ -146,6 +156,11 @@ function fileOfStep(step, result) {
   if (!result?.relative || result.status === "conflict") return null;
   const file = { path: result.relative, action: step.action };
   if (step.action === "write") file.sha256 = contentHash(step.content);
+  if (step.action === "append") {
+    const block = step.content.trim();
+    file.sha256 = contentHash(block);
+    file.length = block.length;
+  }
   if (step.action === "merge-json") {
     file.key = step.key;
     file.values = Object.fromEntries(
@@ -221,6 +236,24 @@ export function unchangedSinceInstall(install, step, relative, existing) {
     );
   }
   return false;
+}
+
+/**
+ * The block that an earlier install appended for a step, when it is still in
+ * the file as it was. An older record does not say which text that is.
+ */
+export function installedBlock(install, step, relative, existing) {
+  const { sha256, length } =
+    recordedFile(install, relative, step?.action) ?? {};
+  if (step?.action !== "append" || !existing || !length) return "";
+  // A block starts at the start of a line.
+  for (let at = 0; ;) {
+    const block = existing.slice(at, at + length);
+    if (contentHash(block) === sha256) return block;
+    const next = existing.indexOf("\n", at);
+    if (next < 0 || next + 1 + length > existing.length) return "";
+    at = next + 1;
+  }
 }
 
 /**

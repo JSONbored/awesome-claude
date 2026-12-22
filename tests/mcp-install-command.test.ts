@@ -235,6 +235,39 @@ describe("applyStep", () => {
     );
   });
 
+  it("appends a block that is there with Windows line ends once", () => {
+    const step = { action: "append", content: "One.\nTwo.\n" };
+    expect(applyStep(step, "One.\r\nTwo.\r\n").status).toBe("unchanged");
+  });
+
+  it("never defines a Codex server twice", () => {
+    const step = {
+      action: "append",
+      path: ".codex/config.toml",
+      content: '[mcp_servers."my.docs"]\nurl = "https://example.com/mcp"\n',
+    };
+    for (const existing of [
+      '[mcp_servers."my.docs"]\nurl = "https://old.example.com"\n',
+      "  [ mcp_servers . 'my.docs' ]\n",
+      '[mcp_servers."my.docs".env]\nA = "b"\n',
+      '[mcp_servers]\n"my.docs" = { command = "npx" }\n',
+      '[mcp_servers]\n"my.docs".command = "npx"\n',
+      'mcp_servers."my.docs".command = "npx"\n',
+    ])
+      for (const force of [false, true])
+        expect(applyStep(step, existing, { force }), existing).toMatchObject({
+          status: "conflict",
+          message: expect.stringContaining("Already in the file: my.docs."),
+        });
+    for (const existing of [
+      "[mcp_servers.my-docs]\n",
+      '# [mcp_servers."my.docs"]\n',
+      '[mcp_servers."my.docs2"]\n',
+      '[features]\n"my.docs" = true\n',
+    ])
+      expect(applyStep(step, existing).status, existing).toBe("update");
+  });
+
   it("merges servers into a JSON config and keeps what is there", () => {
     const step = {
       action: "merge-json",

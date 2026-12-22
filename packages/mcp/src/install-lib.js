@@ -54,7 +54,8 @@ Options:
                     instead of the current project.
   --dir <path>      Project directory. Default is the current directory.
   --force           Replace a file or server entry that already exists
-                    with different content.
+                    with different content. A server in Codex's config.toml
+                    has to be changed by hand.
   --allow-scripts   Install hooks and statuslines without asking. They are
                     scripts your coding agent runs on its own; without this
                     flag the command shows the script and asks first.
@@ -250,13 +251,40 @@ function sortKeys(value) {
   );
 }
 
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The servers of a block for Codex's config.toml that the file defines already.
+ * Codex does not start when a file defines one server twice.
+ */
+function serversDefinedTwice(existing, block) {
+  const names = [
+    ...block.matchAll(/^\[mcp_servers\.(?:"([^"]+)"|'([^']+)'|([\w-]+))/gm),
+  ].map(([, double, single, bare]) => double ?? single ?? bare);
+  // TOML can also define a server below [mcp_servers], without that prefix.
+  const prefix = /^\s*\[\s*["']?mcp_servers["']?\s*\]/m.test(existing)
+    ? "(?:mcp_servers\\s*\\.\\s*)?"
+    : "[\"']?mcp_servers[\"']?\\s*\\.\\s*";
+  return [...new Set(names)].filter((name) =>
+    new RegExp(
+      `^\\s*\\[?\\s*${prefix}["']?${escapeRegExp(name)}["']?\\s*[\\].=]`,
+      "m",
+    ).test(existing),
+  );
+}
+
 /**
  * What a step does to a file. `existing` is the file's current text, or null
  * when it does not exist. Returns `{ status, content?, message? }` where
  * status is `create`, `update`, `unchanged` or `conflict`. A conflict leaves
- * the file alone; `force` turns it into an update.
+ * the file alone; `force` turns it into an update. `installed` is the block
+ * that an earlier install appended, when it is still there as it was.
  */
-export function applyStep(step, existing, { force = false } = {}) {
+export function applyStep(
+  step,
+  existing,
+  { force = false, installed = "" } = {},
+) {
   const content = typeof step?.content === "string" ? step.content : "";
   if (step?.action === "write") {
     if (!content) return { status: "conflict", message: "The step is empty." };
@@ -273,7 +301,22 @@ export function applyStep(step, existing, { force = false } = {}) {
   if (step?.action === "append") {
     if (!content) return { status: "conflict", message: "The step is empty." };
     if (existing === null) return { status: "create", content };
-    if (existing.includes(content.trim())) return { status: "unchanged" };
+    if (existing.replaceAll("\r\n", "\n").includes(content.trim()))
+      return { status: "unchanged" };
+    const rest = installed ? existing.replace(installed, "") : existing;
+    const twice = String(step.path).endsWith(".toml")
+      ? serversDefinedTwice(rest, content)
+      : [];
+    if (twice.length)
+      return {
+        status: "conflict",
+        message: `Already in the file: ${twice.join(", ")}. Codex does not start when a server is there twice. Change it by hand.`,
+      };
+    if (installed)
+      return {
+        status: "update",
+        content: existing.replace(installed, () => content.trim()),
+      };
     const gap =
       existing.endsWith("\n\n") || !existing
         ? ""

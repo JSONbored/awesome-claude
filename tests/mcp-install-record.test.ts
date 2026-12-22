@@ -8,6 +8,7 @@ import { parseInstallArgs } from "../packages/mcp/src/install-lib.js";
 import {
   INSTALL_RECORD_PATH,
   contentHash,
+  installedBlock,
   parseInstallRecord,
   recordInstall,
   recordedFileState,
@@ -79,6 +80,12 @@ const hookPlan = (script = "#!/usr/bin/env bash\necho fmt\n") => ({
     },
   ],
   notes: [],
+});
+const codexPlan = (entry: string, path: string, content: string) => ({
+  ...agentPlan(),
+  entry,
+  client: "codex",
+  steps: [{ action: "append", path, content }],
 });
 const results = (plan: { steps: { path: string }[] }, status = "create") =>
   plan.steps.map((step) => ({ status, relative: step.path }));
@@ -172,7 +179,8 @@ describe("parseInstallRecord and serializeInstallRecord", () => {
                 key: "mcpServers",
                 values: { ok: hash, bad: "x", worse: 4 },
               },
-              { path: "AGENTS.md", action: "append" },
+              { path: "AGENTS.md", action: "append", sha256: hash },
+              { path: "x", action: "append", sha256: hash, length: 5 },
             ],
           },
           { entry: "agents/b", client: "codex", files: [] },
@@ -196,6 +204,7 @@ describe("parseInstallRecord and serializeInstallRecord", () => {
             values: { ok: hash },
           },
           { path: "AGENTS.md", action: "append" },
+          { path: "x", action: "append", sha256: hash, length: 5 },
         ],
       },
       {
@@ -614,6 +623,52 @@ describe("runInstall, runList and runUpdate", () => {
       },
       { entry: "mcp/docs", files: [{ path: ".mcp.json", state: "missing" }] },
     ]);
+  });
+
+  it("replaces the block it appended, unless somebody changed it", async () => {
+    const server = (version: string) =>
+      `[mcp_servers.docs]\ncommand = "npx"\nargs = ["docs@${version}"]\n`;
+    const publish = (version: string) => {
+      plans["rules/r"] = codexPlan(
+        "rules/r",
+        "AGENTS.md",
+        `Rule ${version}.\n`,
+      );
+      plans["mcp/docs"] = codexPlan(
+        "mcp/docs",
+        ".codex/config.toml",
+        server(version),
+      );
+    };
+    fs.mkdirSync(file(".codex"));
+    fs.writeFileSync(file("AGENTS.md"), "# Mine\n");
+    fs.writeFileSync(file(".codex/config.toml"), 'model = "a"\n');
+    publish("1");
+    const both = ["rules/r", "mcp/docs", "--client", "codex", "--write"];
+    expect(await install(both)).toBe(0);
+
+    fs.appendFileSync(file("AGENTS.md"), "\nMore.\n");
+    publish("2");
+    expect(await update(["--write"])).toBe(0);
+    expect(read("AGENTS.md")).toBe("# Mine\n\nRule 2.\n\nMore.\n");
+    expect(read(".codex/config.toml")).toBe(`model = "a"\n\n${server("2")}`);
+
+    const edited = read(".codex/config.toml").replace("npx", "bunx");
+    fs.writeFileSync(file(".codex/config.toml"), edited);
+    publish("3");
+    expect(await update(["--write"])).toBe(1);
+    expect(output()).toContain("Already in the file: docs.");
+    expect(read(".codex/config.toml")).toBe(edited);
+    expect(read("AGENTS.md")).toBe("# Mine\n\nRule 3.\n\nMore.\n");
+  });
+
+  it("finds no block that an older record does not describe", () => {
+    const step = { action: "append", path: "AGENTS.md", content: "New." };
+    const install = {
+      files: [{ path: "AGENTS.md", action: "append" }],
+    } as Parameters<typeof installedBlock>[0];
+    expect(installedBlock(install, step, "AGENTS.md", "Old.")).toBe("");
+    expect(installedBlock(undefined, step, "AGENTS.md", "Old.")).toBe("");
   });
 
   it("never reads a recorded file outside agent folders", async () => {
