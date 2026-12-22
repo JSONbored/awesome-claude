@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { lazyArray, lazyObject, lazyProperty } from "@/lib/lazy-value";
+import { lazyArray, lazyObject } from "@/lib/lazy-value";
 
 // A Worker builds a module's top-level values inside the request that first imports it, so registry-wide values
 // built at module load put about a second of CPU on every cold request (Workers Free allows 10 ms).
@@ -73,28 +73,6 @@ describe("lazyObject", () => {
     expect({ ...stats }.total).toBe(4);
     expect(Object.getPrototypeOf(stats)).toBe(Object.prototype);
     expect(build).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("lazyProperty", () => {
-  it("builds its value on the first read and keeps it", () => {
-    let built = 0;
-    const entry: { name: string; formats?: string[] } = { name: "demo" };
-    expect(
-      lazyProperty(entry, "formats", () => {
-        built += 1;
-        return ["json"];
-      }),
-    ).toBe(entry);
-    expect(Object.keys(entry)).toEqual(["name", "formats"]);
-    expect(built).toBe(0);
-
-    expect({ ...entry }).toEqual({ name: "demo", formats: ["json"] });
-    expect(JSON.stringify(entry)).toBe('{"name":"demo","formats":["json"]}');
-    expect(entry.formats).toBe(entry.formats);
-    expect(built).toBe(1);
-    entry.formats = undefined;
-    expect(entry.formats).toBeUndefined();
   });
 });
 

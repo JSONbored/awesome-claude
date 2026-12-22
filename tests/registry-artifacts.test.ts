@@ -250,19 +250,20 @@ describe("registry artifacts", () => {
     );
   });
 
-  it("writes ASCII only into the files that the Worker holds as text", () => {
+  it("gives the Worker ASCII copies of the files that it holds as text", () => {
     for (const name of [
       "directory-index.json",
       "registry-manifest.json",
       "relation-graph.json",
       "search-index.json",
-    ])
-      expect(
-        fs.readFileSync(
-          path.join(repoRoot, "apps/web/public/data", name),
-          "latin1",
-        ),
-      ).not.toMatch(/[\u0080-\u00ff]/);
+    ]) {
+      const copy = fs.readFileSync(
+        path.join(repoRoot, "apps/web/src/generated/bundled", name),
+        "latin1",
+      );
+      expect(copy, name).not.toMatch(/[\u0080-\u00ff]/);
+      expect(JSON.parse(copy), name).toEqual(readDataJson(name));
+    }
   });
 
   it("keeps public registry payloads within reviewable byte budgets", () => {

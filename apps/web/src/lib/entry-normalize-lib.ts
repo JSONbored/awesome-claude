@@ -7,7 +7,6 @@ import {
   buildSubagentFile,
 } from "@heyclaude/registry/presentation";
 
-import { lazyProperty } from "@/lib/lazy-value";
 import { HOOK_TRIGGERS } from "@/types/registry";
 import type {
   Category,
@@ -453,8 +452,8 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     entry.reviewedAt ?? entry.trustSignals?.lastVerifiedAt ?? entry.contentUpdatedAt;
 
   // No spread in here: V8 then adds the properties behind it one by one, which
-  // took a third of the time for the whole registry.
-  const built: Entry = {
+  // took a third of the time for the whole registry while the Worker starts.
+  return {
     category,
     slug: entry.slug,
     title: entry.title,
@@ -486,6 +485,15 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     installCommand,
     configSnippet: entry.configSnippet,
     fullCopy: copyPayload,
+    // MCP configs, agent prompts and rules are translated into each harness's
+    // own format, so the harness picker shows a file that harness can load.
+    harnessVariants: (category === "mcp"
+      ? buildMcpHarnessVariants(entry)
+      : category === "agents"
+        ? buildAgentHarnessVariants(entry)
+        : category === "rules"
+          ? buildRuleHarnessVariants(entry)
+          : undefined) as Entry["harnessVariants"],
     usageSnippet: entry.usageSnippet,
     copySnippet: entry.copySnippet,
     // Match inferSource: the always-present directory githubUrl is not real
@@ -583,21 +591,4 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     hasBreakingChanges: entry.hasBreakingChanges,
     harness: platforms,
   };
-  // MCP configs, agent prompts and rules are translated into each harness's
-  // own format, so the harness picker shows a file that harness can load. Only an
-  // entry's page reads that, so the Worker does not make it for all while it starts.
-  const buildVariants =
-    category === "mcp"
-      ? buildMcpHarnessVariants
-      : category === "agents"
-        ? buildAgentHarnessVariants
-        : category === "rules"
-          ? buildRuleHarnessVariants
-          : undefined;
-  if (!buildVariants) return built;
-  return lazyProperty(
-    built,
-    "harnessVariants",
-    () => buildVariants(entry) as Entry["harnessVariants"],
-  );
 }

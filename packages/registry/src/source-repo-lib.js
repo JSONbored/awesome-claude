@@ -122,7 +122,7 @@ export function parseGitHubRepoUrl(value) {
   // Nearly every link has this form, which needs no URL parser. The Worker reads
   // thousands of them while it starts.
   const usual =
-    /^https:\/\/github\.com\/(?![^]*(?:\/\.|%))([\w-]+)\/([\w.-]+)(?:\/|$)/.exec(
+    /^https:\/\/github\.com\/(?![^]*(?:\/\.|[%\\\t\n\r]))([\w-]+)\/([\w.-]+)(?:\/|$)/.exec(
       raw,
     );
   let parsed = usual

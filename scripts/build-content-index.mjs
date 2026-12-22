@@ -157,8 +157,16 @@ function writeJsonFile(filePath, value) {
   return writeFileIfChanged(filePath, `${JSON.stringify(value)}\n`);
 }
 
-// The Worker holds the registry-wide files as text, 10 MB in all. A text takes one
-// byte for each character, but two if a single one of them is no Latin letter.
+// The files that the Worker holds as text while it runs, 10 MB in all
+// (apps/web/src/lib/registry-bundled-artifacts.server.ts). It gets ASCII copies: V8
+// takes one byte for each character of a text, but two if a single one does not fit.
+const BUNDLED_ARTIFACTS = new Set([
+  "directory-index.json",
+  "registry-manifest.json",
+  "relation-graph.json",
+  "search-index.json",
+]);
+
 function writeAsciiJsonFile(filePath, value) {
   ensureDir(path.dirname(filePath));
   const text = JSON.stringify(value).replace(
@@ -397,11 +405,14 @@ async function main() {
   const artifactResults = artifactFiles.map((file) => {
     const outputPath = artifactOutputPath(file.path, publicDataDir);
     const wrote =
-      file.type !== "json"
-        ? writeTextFile(outputPath, file.value)
-        : file.path.includes("/")
-          ? writeJsonFile(outputPath, file.value)
-          : writeAsciiJsonFile(outputPath, file.value);
+      file.type === "json"
+        ? writeJsonFile(outputPath, file.value)
+        : writeTextFile(outputPath, file.value);
+    if (BUNDLED_ARTIFACTS.has(file.path))
+      writeAsciiJsonFile(
+        path.join(generatedDir, "bundled", file.path),
+        file.value,
+      );
     return { ...file, wrote, outputPath };
   });
 

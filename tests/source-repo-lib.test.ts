@@ -125,6 +125,8 @@ describe("parseGitHubRepoUrl with and without the URL parser", () => {
     ["https://github.com/acme/tool?tab=readme", "acme/tool"],
     ["https://github.com/acme/../other/tool", "other/tool"],
     ["https://github.com/acme/tool/%2e%2e/more", "acme/more"],
+    ["https://github.com/acme/tool/\\..\\..\\..\\other/more", "other/more"],
+    ["https://github.com/acme/tool/\t../\n../more/one", "more/one"],
     ["https://github.com/acme/.github", "acme/.github"],
   ])("reads the same repository from %s", (value, name) => {
     const parsed = parseGitHubRepoUrl(value);
