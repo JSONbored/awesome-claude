@@ -199,6 +199,15 @@ describe("submission-spec-lib linkedDraft", () => {
       category: "rules",
       fields: { name: "My Rule" },
     });
+    // Nobody sees a second line in a field of one line.
+    expect(
+      linked(
+        "#category=rules&author=Jane%0A%0A%23%23%23+Category&description=A%0AB",
+      ),
+    ).toEqual({
+      category: "rules",
+      fields: { author: "Jane ### Category", description: "A\nB" },
+    });
   });
 });
 

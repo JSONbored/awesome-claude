@@ -84,6 +84,18 @@ export const hiddenSpaces = (server) =>
     .filter((text) => !isLine(text) && !/\n/.test(text[1].trim()))
     .map(([where]) => where);
 
+const NAMES = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
+/** Whether the server gets every variable in an argument from its `env`. */
+const takesOwn = ({ env }, [where, value]) => {
+  const names = [...value.matchAll(NAMES)].map(([, name]) => name);
+  // Programs such as mcp-remote put them in themselves.
+  return (
+    /^argument/.test(where) &&
+    names.length > 0 &&
+    names.every((name) => Object.hasOwn(env ?? {}, name))
+  );
+};
+
 const UPPER_CASE = /\$\{[A-Z_][A-Z\d_]*(?::-[^}]*)?\}/;
 // The forms of a variable that an app passes on as they are.
 const WRONG_FORM = {
@@ -98,7 +110,7 @@ export const wrongVariables = (app, server) =>
   WRONG_FORM[app]
     ? textsOf(server)
         // A shell replaces them itself.
-        .filter((text) => !isLine(text))
+        .filter((text) => !isLine(text) && !takesOwn(server, text))
         .filter(
           ([, value]) =>
             WRONG_FORM[app].test(value) ||
@@ -110,8 +122,10 @@ export const wrongVariables = (app, server) =>
 /** The variables that Claude Code replaces in a server's settings. */
 export const variablesIn = (server) => [
   ...new Set(
-    textsOf(server).flatMap(([, value]) =>
-      [...value.matchAll(/\$\{([A-Za-z_]\w*)\}/g)].map(([, name]) => name),
-    ),
+    textsOf(server)
+      .filter((text) => !takesOwn(server, text))
+      .flatMap(([, value]) =>
+        [...value.matchAll(/\$\{([A-Za-z_]\w*)\}/g)].map(([, name]) => name),
+      ),
   ),
 ];

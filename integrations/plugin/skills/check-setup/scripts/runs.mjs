@@ -1,13 +1,16 @@
 // Tells what the command of an MCP server runs.
 
-// Options that take the next word as their value.
-const TAKES_VALUE = new Set(
-  `-e --env --env-file -v --volume --mount --name -p --publish --network --net
-  --platform --entrypoint -w --workdir -u --user -l --label --add-host --pull
-  --python --with --index --index-url --extra-index-url --default-index
-  --registry --cache --prefix --userconfig --directory --project --cwd -m
-  --memory --cpus --gpus --cap-drop --cap-add --security-opt`.split(/\s+/),
-);
+const setOf = (words) => new Set(words.split(/\s+/));
+// Options without a value. After any other one, the next word can be its value,
+// and that can be a key.
+const SWITCHES = {
+  npm: setOf(`-y --yes --no -q --quiet -s --silent --verbose --offline
+    --prefer-offline --prefer-online --no-install --bun`),
+  pypi: setOf(`-q --quiet -v --verbose --offline --isolated --refresh -n
+    --reinstall -U --upgrade --no-cache --no-config --native-tls --no-progress`),
+  image: setOf(`-i -t -it -ti -d --interactive --tty --detach --rm --init
+    --privileged --read-only -P --publish-all -q --quiet --no-healthcheck`),
+};
 
 export const programName = (command) =>
   command
@@ -15,6 +18,10 @@ export const programName = (command) =>
     .pop()
     .replace(/\.(?:exe|cmd|bat|ps1)$/i, "")
     .toLowerCase();
+
+/** A name that can be shown, or undefined. */
+export const plainName = (name) =>
+  /^[\w.@+-]+$/.test(name) ? name : undefined;
 
 /** The words of a shell command. `"$DIR"/a.sh` is one word. */
 export function shellWords(command) {
@@ -37,14 +44,28 @@ export function isPlainCommand(line) {
   );
 }
 
+// What cmd does itself, without a program.
+const CMD_OWN = /^(?:cd|chdir|pushd|set|call|start|if|for|echo|type)$/i;
+
+/** The words of a line for cmd, where a backslash is a part of a path. */
+const cmdWords = (line) =>
+  [...line.matchAll(/(?:"[^"]*"|[^\s"])+/g)].map(([word]) =>
+    word.replaceAll('"', ""),
+  );
+
 /** The words without a wrapper: `cmd /c`, `env A=b`, `A=b` or `sh -c "..."`. */
 export function unwrap(words) {
   const command = words.findIndex((word) => !/^\w+=/.test(word));
   if (command > 0) return unwrap(words.slice(command));
   const [first = "", second = "", third] = words;
   const name = programName(first);
-  if (name === "cmd" && second.toLowerCase() === "/c")
-    return unwrap(words.length === 3 ? shellWords(third) : words.slice(2));
+  if (name === "cmd" && /^\/[a-z]$/i.test(second)) {
+    const line = words.slice(1).filter((word) => !/^\/[a-z]$/i.test(word));
+    const own = line.length === 1 ? cmdWords(line[0]) : line;
+    return /[&|]/.test(line.join(" ")) || CMD_OWN.test(own[0] ?? "cd")
+      ? [first]
+      : unwrap(own);
+  }
   if (name === "env") {
     const start = words.findIndex((word, i) => i && !/^-|=/.test(word));
     return start > 0 ? unwrap(words.slice(start)) : words;
@@ -58,12 +79,13 @@ export function unwrap(words) {
 }
 
 /** The first word that is no option, or the value of one of `options`. */
-function mainArgument(args, options = []) {
+function mainArgument(args, switches, options = []) {
   for (let i = 0; i < args.length; i++) {
     const [option, value] = args[i].split(/=(.*)/s);
     if (options.includes(option)) return value ?? args[i + 1];
-    if (!args[i].startsWith("-")) return args[i];
-    if (TAKES_VALUE.has(args[i])) i++;
+    if (option === "--") return args[i + 1];
+    if (!option.startsWith("-")) return args[i];
+    if (value === undefined && !switches.has(option)) i++;
   }
   return "";
 }
@@ -103,8 +125,8 @@ export function whatItRuns(words) {
   const docker = launcher(DOCKER, line);
   if (npm || python) {
     const spec = npm
-      ? mainArgument(line.slice(npm), ["-p", "--package"])
-      : mainArgument(line.slice(python), ["--from", "--spec"]);
+      ? mainArgument(line.slice(npm), SWITCHES.npm, ["-p", "--package"])
+      : mainArgument(line.slice(python), SWITCHES.pypi, ["--from", "--spec"]);
     // A Git address, without the login that it can hold.
     const [, address, commit = ""] =
       /^(?:git\+)?\w+:\/\/(?:[^/@]*@)?([\w.-]+(?:\/[\w.-]+)+)(?:[@#]([^@/]+))?/.exec(
@@ -129,7 +151,7 @@ export function whatItRuns(words) {
   if (docker) {
     const [, name, tag, digest] =
       /^([\w.-]+(?::\d+)?(?:\/[\w.-]+)*)(?::([\w.-]+))?(?:@(sha256:\w+))?$/.exec(
-        mainArgument(line.slice(docker)),
+        mainArgument(line.slice(docker), SWITCHES.image),
       ) ?? [];
     // "main" and "latest" move on.
     const fixed = Boolean(digest) || /\d/.test(tag ?? "");
@@ -139,10 +161,14 @@ export function whatItRuns(words) {
   if (module && line.includes("-m"))
     return runs("module", /^[\w.]+$/.test(module) ? module : undefined);
   if (/^(?:node|deno|bun|tsx|python[\d.]*|ruby|php|java)$/.test(program)) {
-    const file = line.find((word) =>
-      /\.(?:[cm]?[jt]s|py|rb|php|jar)$/.test(word),
+    // No option, and no whole line in one word.
+    const file = line.find(
+      (word) =>
+        /^[^-].*\.(?:[cm]?[jt]s|py|rb|php|jar)$/.test(word) &&
+        !/\s-/.test(word),
     );
-    if (file) return runs("file", file.split(/[\\/]/).pop(), { file });
+    if (file)
+      return runs("file", plainName(file.split(/[\\/]/).pop()), { file });
   }
-  return runs("program", /^[\w.+-]+$/.test(program) ? program : undefined);
+  return runs("program", plainName(program));
 }

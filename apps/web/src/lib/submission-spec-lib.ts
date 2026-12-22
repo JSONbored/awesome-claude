@@ -381,13 +381,16 @@ export function linkedDraft(location: { hash: string; search: string }) {
   if (!params || !spec || spec.webOnly) return null;
 
   const fields: Record<string, string> = {};
-  for (const key of [
-    ...[...spec.fields, ...REVIEW_FIELDS].map((field) => field.key),
-    "safety_notes",
-    "privacy_notes",
+  for (const { key, kind } of [
+    ...spec.fields,
+    ...REVIEW_FIELDS,
+    { key: "safety_notes", kind: "textarea" },
+    { key: "privacy_notes", kind: "textarea" },
   ]) {
     const value = params.get(key)?.trim();
-    if (value) fields[key] = value;
+    if (!value) continue;
+    // A field of one line shows only that, so it must not hold more.
+    fields[key] = ["textarea", "code"].includes(kind) ? value : value.replace(/\s+/g, " ");
   }
   // The suggested slug follows the name while somebody edits it.
   if (fields.slug === slugify(fields.name ?? "")) delete fields.slug;

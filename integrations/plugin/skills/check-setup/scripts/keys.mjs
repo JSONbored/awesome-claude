@@ -6,7 +6,7 @@ import { shellWords } from "./runs.mjs";
 // A setting holds a key when its name ends in one of these: API_TOKEN and
 // PGPASSWORD, but not TOKEN_TYPE.
 const KEY_NAME =
-  /(?:(?:^|[-_.\s])(?:(?:api|access|private|secret)[-_]?key|pat|cookie)|password|passwd|passphrase|pwd|secret|token|apikey)(?:[-_.\s]?(?:\d+|prod|dev|test|staging|live))?$/i;
+  /(?:(?:^|[-_.\s])(?:(?:api|access|private|secret)[-_]?key|pass|pat|cookie)|password|passwd|passphrase|pwd|secret|token|apikey)(?:[-_.\s]?(?:\d+|prod|dev|test|staging|live))?$/i;
 // LICENSE_KEY holds a key and SORT_KEY does not, and AUTH can be "disabled". So
 // these names count only with a value that looks random.
 const MAYBE_KEY_NAME =
@@ -51,8 +51,12 @@ const FILE_NAME =
 
 const IS_ADDRESS = /^[a-z][\w+.-]*:\/\//i;
 const UUID = /[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/i;
-/** A run of letters and digits that no word looks like. */
-const isRandom = (part) => /^(?=.*\d)(?=.*[a-z])[a-z\d]{12,}$/i.test(part);
+/** A run of letters and digits that no word and no name looks like. */
+const isRandom = (part) =>
+  /^(?=.*\d)(?=.*[a-z])[a-z\d]{12,}$/i.test(part) &&
+  (part.length > 15 ||
+    /(?:\d.*){3}/.test(part) ||
+    (/[a-z]/.test(part) && /[A-Z]/.test(part)));
 
 /** A path as it stands in a setting or a command. */
 export const IS_PATH = /^(?:~?[\\/]|\.{1,2}[\\/]|[A-Za-z]:[\\/])/;
@@ -123,26 +127,52 @@ function judgeAddress(text) {
   return random ? "maybe" : null;
 }
 
+// --token, -api-key as Go programs have it, and TOKEN= with a space after it.
+const OPTION =
+  /^(?:--([\w-]{2,})|-((?:[a-z]+-)*(?:api-?key|key|token|password|secret))|([\w.-]{2,})=)$/;
+
+/**
+ * `judge`, or "hide" for a value that is no finding but that the name of its
+ * setting makes suspicious. The report leaves it out.
+ */
+function judgeOrHide(name, value) {
+  const suspicious =
+    typeof value === "string" &&
+    !isReference(value) &&
+    [KEY_NAME, MAYBE_KEY_NAME].some((names) => names.test(wordsOf(name)));
+  return judge(name, value) ?? (suspicious ? "hide" : null);
+}
+
 /** What the words of a command hold: `{ where, verdict, value }`. */
 export function keysInWords(words) {
   return words.flatMap((word, i) => {
     // --token abc, then --token=abc, TOKEN=abc or "Authorization: Bearer abc"
-    const option = /^--?([\w-]{2,})$/.exec(words[i - 1] ?? "")?.[1];
+    const option = OPTION.exec(words[i - 1] ?? "")
+      ?.slice(1)
+      .find(Boolean);
     const [, name, rest] =
       /^-{0,2}([\w.-]{2,})(?:=|:(?!\/\/)\s*)(.*)$/s.exec(word) ?? [];
-    for (const [setting, value] of [
+    const named = [
       ...(option && !word.startsWith("-") ? [[option, word]] : []),
       ...(name ? [[name, rest]] : []),
-    ]) {
-      const verdict = judge(setting, value);
-      if (verdict) return [{ where: `argument ${setting}`, verdict, value }];
-    }
+    ]
+      .map(([setting, value]) => ({
+        where: `argument ${setting}`,
+        verdict: judgeOrHide(setting, value),
+        value,
+      }))
+      .filter(({ verdict }) => verdict);
+    const found = named.find(({ verdict }) => verdict !== "hide");
+    if (found) return [found];
     // Some write a whole command line into one argument.
     const inner = /\s/.test(word) ? keysInWords(shellWords(word)) : [];
-    if (inner.length) return inner;
-    const verdict = judge("", word);
+    const verdict = inner.length ? null : judge("", word);
     const where = i ? `argument ${i}` : "the command";
-    return verdict ? [{ where, verdict, value: word }] : [];
+    return [
+      ...named,
+      ...inner,
+      ...(verdict ? [{ where, verdict, value: word }] : []),
+    ];
   });
 }
 
@@ -152,7 +182,7 @@ export function keysOf(server, words, address) {
     Object.entries(settings ?? {})
       .map(([name, value]) => ({
         where: title + name,
-        verdict: judge(name, value),
+        verdict: judgeOrHide(name, value),
         value,
       }))
       .filter(({ verdict }) => verdict);
@@ -163,10 +193,8 @@ export function keysOf(server, words, address) {
     // Such as a client secret. A description can start with "your", too.
     ...[server, server.oauth, server.auth]
       .flatMap((settings) => judged(settings))
-      .filter(
-        ({ verdict, value }) => verdict === "key" && !words.includes(value),
-      )
-      .filter(({ value }) => value !== address),
+      .filter(({ verdict }) => verdict !== "placeholder" && verdict !== "maybe")
+      .filter(({ value }) => value !== address && !words.includes(value)),
     ...keysInWords(words),
     { where: "the web address", verdict: judge("", address), value: address },
   ].filter(({ verdict }) => verdict);
@@ -195,24 +223,28 @@ export const oneLine = (text) =>
   text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ");
 
 /**
- * A text that can be shown: on one line, without any of the `secrets`, and
- * without a part that looks like a key.
+ * A text that can be shown. With `secrets`, it comes from a command or an
+ * address: then no part of them is left in it, and nothing that looks like one.
+ * Without, it is a name that the user chose.
  */
-export function printable(text, secrets = []) {
+export function printable(text, secrets) {
   const line = oneLine(text);
   const shown = line.toLowerCase();
-  const hidden = secrets.some((one) => {
+  const hidden = secrets?.some((one) => {
     const secret = one.toLowerCase();
     if (secret.length < 4) return false;
-    if (shown === secret) return true;
     // A password can be a plain word, such as "postgres", that names contain.
     return (
-      (shown.length > 7 && secret.includes(shown)) ||
+      shown === secret ||
+      (shown.length > 3 && secret.includes(shown)) ||
       (secret.length > 7 && /\d/.test(secret) && shown.includes(secret))
     );
   });
   if (hidden) return "(hidden)";
-  return line.replace(/[a-z\d+=~]{16,}/gi, (part) =>
-    isRandom(part) || part.length > 27 ? "\u2026" : part,
-  );
+  const runs = secrets ? /[a-z\d+=~]{12,}/gi : /[a-z\d+=~]{16,}/gi;
+  return line
+    .replace(new RegExp(UUID, "gi"), "\u2026")
+    .replace(runs, (part) =>
+      isRandom(part) || part.length > 27 ? "\u2026" : part,
+    );
 }

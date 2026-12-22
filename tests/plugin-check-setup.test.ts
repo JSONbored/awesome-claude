@@ -67,10 +67,12 @@ function check(
   return { base, cwd, setup, result: () => checkSetup(setup) };
 }
 
+const about = ({ setting, detail }: Record<string, string | undefined>) =>
+  setting || detail ? ` (${setting ?? detail})` : "";
 const found = (result: ReturnType<typeof checkSetup>) =>
   result.findings.map(
-    ({ id, file, name, detail }) =>
-      `${id} ${file} ${name}${detail ? ` (${detail})` : ""}`,
+    (finding) =>
+      `${finding.id} ${finding.file} ${finding.name}${about(finding)}`,
   );
 const servers = (all: object) => ({ mcpServers: all });
 /** The findings for one server of an app, as `id (detail)`. */
@@ -85,9 +87,7 @@ function findingsOf(
       : JSON.stringify(servers({ it: server }));
   const report = check({ [file]: content }, env).result();
   expect(report.skipped).toEqual([]);
-  return report.findings.map(({ id, detail }) =>
-    detail ? `${id} (${detail})` : id,
-  );
+  return report.findings.map((finding) => finding.id + about(finding));
 }
 const CLAUDE = "home/.claude.json";
 const CODEX = "home/.codex/config.toml";
@@ -159,11 +159,11 @@ describe("the setup check", () => {
       },
     });
     const report = result();
-    const about = (id: string) =>
+    const all = (id: string) =>
       report.findings
         .filter((finding) => finding.id === id)
-        .map(({ name, detail }) => `${name} (${detail})`);
-    expect(about("key-in-file")).toEqual([
+        .map((finding) => finding.name + about(finding));
+    expect(all("key-in-file")).toEqual([
       "env (A)",
       "option (argument token)",
       "glued (argument key)",
@@ -181,19 +181,64 @@ describe("the setup check", () => {
       "oauth (clientSecret)",
       "toml (MY_TOKEN)",
     ]);
-    expect(about("random-address")).toEqual(["path (the web address)"]);
-    expect(about("key-not-ignored")).toEqual([
+    expect(all("random-address")).toEqual(["path (the web address)"]);
+    expect(all("key-not-ignored")).toEqual([
       "env (SOME_TOKEN)",
       "hook Stop (argument Authorization)",
     ]);
     const git = report.servers.find(({ name }) => name === "git");
     expect(git).toMatchObject({
-      runs: "git",
+      kind: "git",
       target: "github.com/acme/mcp.git",
     });
     expect(report.skipped).toEqual([]);
     for (const text of [formatReport(report), JSON.stringify(report)])
       expect(text).not.toMatch(/secret.?secret/i);
+  });
+
+  it("shows no part of a key, however the command is written", () => {
+    const uuid = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    const words = "correcthorsebattery";
+    const random = "q83vEjRWeJCrze8S/kA12Zx7";
+    const run = (line: string) => {
+      const [command, ...args] = line.split(" ");
+      return { command, args };
+    };
+    for (const [key, server] of [
+      [uuid, run(`docker run -i --rm -e ACME_KEY ${uuid} mcp/acme`)],
+      [uuid, { command: "sh", args: ["-c", `ACME_KEY= ${uuid} npx -y acme`] }],
+      [
+        words,
+        { command: "sh", args: ["-c", `ACME_KEY= ${words} npx -y acme`] },
+      ],
+      [uuid, run(`npx -y -k ${uuid} acme`)],
+      ["hunter2", run("npx -y --password hunter2 acme")],
+      ["p4ss@word1", run("npx -y --password p4ss@word1 acme")],
+      [words, run(`uvx --key ${words} acme`)],
+      [words, run(`docker run --token ${words} acme/acme`)],
+      [words, { command: "node", args: [`--password ${words} server.js`] }],
+      [words, { command: "node", args: [`server.js --password ${words}`] }],
+      [words, { command: "node", args: [`-p${words}.js`] }],
+      [
+        "a1b2c3d4e5f6",
+        run("npx -y https://pkgs.example.com/t/a1b2c3d4e5f6/acme.tgz"),
+      ],
+      ["S3cretPassw0rd", run("mysql-mcp -pS3cretPassw0rd your-database")],
+      [random, { command: `/usr/local/bin/acme --api-key ${random}` }],
+      [words, { command: `/no/such/acme --api-key ${words}`, args: ["x"] }],
+      [words, run(`grafana-mcp -api-key ${words}`)],
+      [words, { command: "cmd", args: ["/c", `acme --key ${words}`] }],
+    ] as [string, object][])
+      for (const file of [CLAUDE, "home/.cursor/mcp.json"]) {
+        const report = check({ [file]: servers({ it: server }) }).result();
+        expect(report.skipped).toEqual([]);
+        const shown = formatReport(report) + JSON.stringify(report);
+        const text = shown.replaceAll(report.project, "").toLowerCase();
+        for (let i = 0; i + 5 <= key.length; i++)
+          expect(text, JSON.stringify(server)).not.toContain(
+            key.slice(i, i + 5).toLowerCase(),
+          );
+      }
   });
 
   it("still names what a weak password is a part of", () => {
@@ -312,6 +357,7 @@ describe("the setup check", () => {
     ).toEqual(["server-skipped (Claude Code keeps this name for itself)"]);
 
     for (const [server, finding] of [
+      [{ command: "/no/such app/a" }, "program-missing"],
       [
         { command: "node server.js" },
         'program-missing (what follows the program has to stand in "args")',
@@ -352,6 +398,8 @@ describe("the setup check", () => {
       { ...web, type: "sse" },
       { ...web, type: "streamable-http" },
       { command: "sh", args: ["-c", "node a.js --key ${env:NAME}"] },
+      // mcp-remote puts this one in itself.
+      { ...node, args: ["a.js", "--header", "A:${B}"], env: { B: "c d" } },
       { command: "sh", args: ["-c", "node a.js\n"], env: { A: "b\nc\n" } },
     ])
       expect(findingsOf(CLAUDE, server)).toEqual([]);
@@ -372,6 +420,8 @@ describe("the setup check", () => {
       {
         [CLAUDE]: servers({ it: server }),
         "home/.claude/settings.json": { env: { ONE: "1", THREE: "3" } },
+        // It does not take these for a server's settings.
+        "project/.claude/settings.json": { env: { CLAUDE_PROJECT_DIR: "." } },
       },
       { CLAUDECODE: "1" },
     );
@@ -430,6 +480,24 @@ describe("the setup check", () => {
       `${line}args = [] # a comment`,
     ])
       expect(findingsOf(CODEX, `[mcp_servers.it]\n${settings}\n`)).toEqual([]);
+  });
+
+  it("lays a project's Codex settings over the user's", () => {
+    const { result } = check({
+      [CODEX]:
+        '[mcp_servers.a]\ncommand = "no-such-program"\n[mcp_servers.b]\ncommand = "node"\nenv = { A = "b" }\n',
+      "project/.codex/config.toml":
+        '[mcp_servers.a]\nenabled = false\n[mcp_servers.b]\nurl = "https://a.example.com"\n[mcp_servers.c]\nenabled = false\n',
+    });
+    const report = result();
+    expect(found(report)).toEqual([
+      'unreadable-file .codex/config.toml b (it has a "command" and a "url")',
+      'unreadable-file .codex/config.toml c (there is no "command" and no "url")',
+      "program-missing ~/.codex/config.toml a (no-such-program)",
+    ]);
+    expect(formatReport(report)).toContain(
+      "Codex, project: a -> program no-such-program (turned off)",
+    );
   });
 
   it("finds servers where the app does not look for them", () => {
@@ -630,6 +698,7 @@ describe("the setup check", () => {
       "home/.claude/skills/repo/skills/one/SKILL.md": skill,
       "home/.claude/skills/repo/skills/two/SKILL.md": skill,
       "home/.claude/skills/plugin/.claude-plugin/plugin.json": "{}",
+      "home/.claude/skills/_shared/style.md": "",
     });
     const link = (to: string, from: string) =>
       fs.symlinkSync(path.join(base, to), path.join(base, from), "junction");
@@ -785,6 +854,7 @@ describe("judge", () => {
       ["apiKey", "abcdefgh"],
       ["PGPASSWORD", "abcdefgh"],
       ["MYSQL_PWD", "pa$sword"],
+      ["MYSQL_PASS", "abcdefgh"],
       ["DB_PASSWORD_PROD", "correct horse"],
       ["LICENSE_KEY", "a1b2c3d4e5f6a7b8"],
       ["AUTH_HEADER", "Bearer abcdefgh"],
@@ -814,6 +884,7 @@ describe("judge", () => {
       ["AUTH", "oauth2"],
       ["AUTH", "managed-identity"],
       ["SORT_KEY", "created_at_desc"],
+      ["BYPASS", "everything"],
       ["GOOGLE_CREDENTIALS", "/home/me/key.json"],
       ["GOOGLE_CREDENTIALS", "service-account.json"],
       ["CLERK_PUBLISHABLE_KEY", "a1b2c3d4e5f6a7b8"],
@@ -844,11 +915,15 @@ describe("judge", () => {
 describe("printable", () => {
   it("hides a secret and what looks like one", () => {
     expect(printable("server-postgres", ["postgres"])).toBe("server-postgres");
+    expect(printable("post", ["postgres"])).toBe("(hidden)");
     expect(printable("postgres", ["postgres"])).toBe("(hidden)");
     expect(printable("a hunter2x b", ["Hunter2X"])).toBe("(hidden)");
     expect(printable("key-part", ["my-key-part-0"])).toBe("(hidden)");
     expect(printable("a/0123456789abcdef0/b")).toBe("a/…/b");
-    expect(printable("a/sequentialthinking/b")).toBe("a/sequentialthinking/b");
+    expect(printable("a/a1b2c3d4e5f6/b", [])).toBe("a/…/b");
+    expect(printable("0f8fad5b-d9cb-469f-a165-70867728950e", [])).toBe("…");
+    for (const name of ["a/sequentialthinking/b", "context7-mcp", "web3js-mcp"])
+      expect(printable(name, [])).toBe(name);
   });
 });
 
@@ -867,6 +942,11 @@ describe("whatItRuns", () => {
       ["npm exec -- a@2", "npm", "a", false],
       ["C:/node/npx.cmd a", "npm", "a", false],
       ["cmd /c npx a@1.0.0", "npm", "a", true],
+      ['cmd /d /s /c "npx a"', "npm", "a", false],
+      ['cmd /c "cd /d C:/x && node a.js"', "program", "cmd", undefined],
+      ['cmd /c "set A=b&& npx a"', "program", "cmd", undefined],
+      ["npx --some-option a", "npm", undefined, undefined],
+      ["npx --some-option=1 a", "npm", "a", false],
       ["npx github:a/b", "git", "github.com/a/b", false],
       ["npx a/b#0123abc", "git", "github.com/a/b", true],
       ["npx ./local", "npm", undefined, undefined],
@@ -896,6 +976,16 @@ describe("whatItRuns", () => {
       ['bash -lc "source ~/x && npx a"', "program", "bash", undefined],
     ] as [string, ...unknown[]][])
       expect(runs(line), line).toEqual(expected);
+  });
+});
+
+describe("a line for cmd", () => {
+  it("keeps the backslashes of a path", () => {
+    const words = ["cmd", "/c", 'C:\\Users\\me\\start.bat "a b"'];
+    expect(whatItRuns(words)).toMatchObject({
+      command: "C:\\Users\\me\\start.bat",
+      name: "start",
+    });
   });
 });
 

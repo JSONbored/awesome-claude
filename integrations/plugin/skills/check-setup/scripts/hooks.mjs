@@ -62,7 +62,9 @@ export function checkHooks(at, context) {
             !hasVariable(file) &&
             !fs.existsSync(file)
           )
-            report("hook-file-missing", place.file, event, show(file));
+            report("hook-file-missing", place.file, event, {
+              detail: show(file),
+            });
           rows.push({
             app: place.app,
             file: show(place.file),

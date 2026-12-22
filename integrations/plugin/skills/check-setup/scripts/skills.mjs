@@ -32,7 +32,9 @@ export function checkSkills(at, { attempt, read, report }) {
     if (!found.length) return report("skill-empty", own, name);
     // Codex and Cursor also look into inner folders, Claude Code does not.
     if (app === "Claude Code" && found[0] !== own)
-      return report("skill-too-deep", own, name, `${found.length} inside`);
+      return report("skill-too-deep", own, name, {
+        setting: `${found.length} inside`,
+      });
     for (const skill of found) {
       const text = read(path.join(skill, "SKILL.md"));
       const header = /^---\r?\n(.*?)\r?\n---/s.exec(text)?.[1] ?? "";
@@ -54,7 +56,8 @@ export function checkSkills(at, { attempt, read, report }) {
   for (const place of at.skills) {
     if (!isFolder(place.file)) continue;
     const names = attempt(place.file, () => fs.readdirSync(place.file)) ?? [];
-    for (const name of names.filter((one) => !one.startsWith(".")))
+    // A name such as _shared is for files that several skills use.
+    for (const name of names.filter((one) => !/^[._]/.test(one)))
       attempt(place.file, () => checkFolder(place, name));
   }
 
@@ -65,7 +68,8 @@ export function checkSkills(at, { attempt, read, report }) {
   }
   for (const group of groups.values()) {
     const other = group.find(({ real }) => real !== group[0].real);
-    if (other) report("skill-twice", other.folder, other.called, other.app);
+    if (other)
+      report("skill-twice", other.folder, other.called, { setting: other.app });
   }
   return rows.map(({ app, scope, name }) => ({ app, scope, name }));
 }

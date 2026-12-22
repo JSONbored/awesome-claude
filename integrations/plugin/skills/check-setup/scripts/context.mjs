@@ -35,8 +35,13 @@ export function createContext({ home, env, platform }, root) {
     return file;
   };
 
-  const report = (id, file, name, detail) =>
-    findings.push({ id, file: show(file), name, detail });
+  /**
+   * Adds a finding. `setting` says which setting it is about, or a sentence of
+   * ours. `detail` is for a part of a command or an address, which can hold a
+   * key.
+   */
+  const report = (id, file, name, { setting, detail } = {}) =>
+    findings.push({ id, file: show(file), name, setting, detail });
 
   /** Runs one part of the check. A part that fails does not end the others. */
   const attempt = (file, part) => {
@@ -77,7 +82,7 @@ export function createContext({ home, env, platform }, root) {
       const line = position
         ? `line ${text.slice(0, position).split("\n").length}`
         : /^line \d+$/.exec(error.message)?.[0];
-      report("unreadable-file", file, "the whole file", line);
+      report("unreadable-file", file, "the whole file", { setting: line });
       return {};
     }
   };
@@ -159,10 +164,12 @@ export function createContext({ home, env, platform }, root) {
     const seen = new Set();
     for (const { where, verdict, value } of found) {
       if (verdict !== "placeholder") secrets.push(...secretParts(value));
-      if (seen.has(where) || (verdict === "placeholder" && off)) continue;
+      if (verdict === "hide" || seen.has(where)) continue;
+      if (verdict === "placeholder" && off) continue;
       seen.add(where);
       const id = { placeholder: "not-filled-in", maybe: "random-address" };
-      report(id[verdict] ?? keyFinding(place), place.file, name, where);
+      const own = id[verdict] ?? keyFinding(place);
+      report(own, place.file, name, { setting: where });
     }
   };
 

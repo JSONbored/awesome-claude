@@ -66,7 +66,9 @@ function checkInstructions(at, { load, read, report, show }) {
     const size = codex ? Buffer.byteLength(text) : text.length;
     const limit = codex ? codexLimit : CLAUDE_CHARACTERS;
     if (size > limit && !(codex && scope === "user"))
-      report("long-instructions", file, app, `${size} of ${limit}`);
+      report("long-instructions", file, app, {
+        setting: `${size} of ${limit}`,
+      });
     const unit = codex ? "bytes" : "characters";
     rows.push({ app, file: show(file), size, unit });
   }
@@ -95,6 +97,10 @@ function listPlugins(at, { load }) {
     rows.push({ app: "Codex", name, off: plugin?.enabled === false });
   return rows;
 }
+
+// The texts that are a part of a command or an address. The others are names
+// that the user chose, and words of ours.
+const FROM_COMMANDS = new Set(["target", "detail", "runs"]);
 
 export function checkSetup(options = {}) {
   const computer = {
@@ -125,12 +131,11 @@ export function checkSetup(options = {}) {
     !result.findings.length;
   const order = Object.keys(FINDINGS);
   result.findings.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  // Every text passes this one gate, wherever it came from. The user chose the
-  // names, and a password such as "postgres" says nothing about them.
+  // Every text passes this one gate, wherever it came from.
   return JSON.parse(JSON.stringify(result), (key, value) => {
     if (typeof value !== "string") return value;
     if (key === "project") return oneLine(value);
-    return printable(value, key === "name" ? [] : context.secrets);
+    return printable(value, FROM_COMMANDS.has(key) ? context.secrets : null);
   });
 }
 
@@ -156,7 +161,7 @@ export function formatReport(result) {
     "MCP servers",
     servers.map(
       (row) =>
-        `${row.app}, ${row.scope}: ${row.name} -> ${row.runs} ${row.target}${off(row)}`,
+        `${row.app}, ${row.scope}: ${row.name} -> ${row.kind} ${row.target}${off(row)}`,
     ),
   );
   section(
@@ -190,8 +195,10 @@ export function formatReport(result) {
   for (const [id, meaning] of Object.entries(FINDINGS)) {
     const rows = findings.filter((finding) => finding.id === id);
     if (rows.length) lines.push(`  ${id}: ${meaning}`);
-    for (const { file, name, detail } of rows)
-      lines.push(`    ${file}: ${name}${detail ? ` (${detail})` : ""}`);
+    for (const { file, name, setting, detail } of rows) {
+      const about = setting ?? detail;
+      lines.push(`    ${file}: ${name}${about ? ` (${about})` : ""}`);
+    }
   }
   return `${lines.join("\n")}\n`;
 }

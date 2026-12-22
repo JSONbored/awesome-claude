@@ -269,7 +269,10 @@ if (!commandExists("unzip")) {
 const archives = archivePaths().map((archivePath) => ({ archivePath }));
 const builtDir = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-skills-"));
 try {
-  archives.push(...buildSkillArchives(builtDir), ...buildPluginArchives(builtDir));
+  archives.push(
+    ...buildSkillArchives(builtDir),
+    ...buildPluginArchives(builtDir),
+  );
   for (const { archivePath, name } of archives) scanArchive(archivePath, name);
 } catch (error) {
   failures.push(error.message);
