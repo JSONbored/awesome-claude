@@ -21,6 +21,18 @@
       "matchStrings": ["- prettier@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "prettier",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "The Claude Code that installs the listed plugins once a week, to compare their parts and count their tokens; an old one may not know what a new plugin uses",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/scheduled-plugin-contents\\.yml$/"
+      ],
+      "matchStrings": [
+        "@anthropic-ai/claude-code@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "@anthropic-ai/claude-code",
+      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [

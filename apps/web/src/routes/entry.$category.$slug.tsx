@@ -1567,7 +1567,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
               />
               <FieldRow
                 label="License"
-                value={folderLicense(entry.repoUrl)?.license ?? repoLicenseLabel(entry.repoStats)}
+                value={folderLicense(entry)?.license ?? repoLicenseLabel(entry.repoStats)}
               />
             </FieldGrid>
           </MetadataGroup>

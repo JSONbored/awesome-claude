@@ -12,6 +12,7 @@ const local = '{ "command": "npx", "args": ["-y", "@acme/server"] }';
 const hosted = '{ "type": "http", "url": "https://mcp.acme.dev/mcp" }';
 const entry = (over: Partial<EntryLicenseSource> = {}): EntryLicenseSource => ({
   category: "mcp",
+  slug: "server",
   configSnippet: local,
   repoStats: {
     url: "https://github.com/acme/server",
@@ -147,14 +148,14 @@ describe("entry licenses", () => {
   });
 
   it("states the license of a folder that has its own", () => {
-    const repoUrl =
-      "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-security";
+    // The build shortens the link of an entry to the repository.
+    const url = "https://github.com/anthropics/claude-plugins-official";
     const security = entry({
       category: "plugins",
+      slug: "claude-security",
       configSnippet: undefined,
       packageLicenses: undefined,
-      repoUrl,
-      repoStats: { url: repoUrl, license: "Apache-2.0" },
+      repoStats: { url, license: "Apache-2.0" },
     });
     expect(licenseSummary(security)).toBe(
       "source repo license: proprietary, see its LICENSE file",

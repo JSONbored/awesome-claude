@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   contentsList,
+  differences,
+  inventoryOf,
   pluginOf,
   readPlugin,
   sourceOf,
@@ -12,12 +14,14 @@ const files = (all: Record<string, unknown>) => {
   const text = (value: unknown) =>
     typeof value === "string" ? value : JSON.stringify(value);
   return {
-    tree: async (repo: string, ref: string) =>
-      Object.keys(all).flatMap((key) =>
+    tree: async (repo: string, ref: string) => ({
+      repo,
+      paths: Object.keys(all).flatMap((key) =>
         key.startsWith(`${repo}@${ref}:`)
           ? [key.slice(repo.length + ref.length + 2)]
           : [],
       ),
+    }),
     file: async (repo: string, ref: string, path: string) =>
       Object.hasOwn(all, `${repo}@${ref}:${path}`)
         ? text(all[`${repo}@${ref}:${path}`])
@@ -107,6 +111,7 @@ describe("readPlugin", () => {
   const none = {
     skills: [],
     commands: [],
+    commandsInFolders: 0,
     agents: [],
     workflows: [],
     hooks: [],
@@ -152,6 +157,7 @@ describe("readPlugin", () => {
       folder: "plugins/lint",
       skills: ["lint"],
       commands: ["db:migrate", "run"],
+      commandsInFolders: 2,
       agents: ["fixer"],
       workflows: ["scan"],
       hooks: ["PostToolUse", "Stop"],
@@ -232,6 +238,7 @@ describe("readPlugin", () => {
       folder: "",
       skills: ["extra", "one", "usual"],
       commands: ["go"],
+      commandsInFolders: 0,
       agents: ["ann"],
       hooks: ["PreToolUse", "SessionStart", "Stop"],
       monitors: ["deploys"],
@@ -253,6 +260,7 @@ describe("readPlugin", () => {
     expect(await pack(null, entry, all)).toMatchObject({
       skills: ["pdf"],
       commands: ["status"],
+      commandsInFolders: 0,
       hooks: ["SessionStart"],
       mcpServers: ["https://a.examplex"],
     });
@@ -339,6 +347,21 @@ describe("readPlugin", () => {
     ]);
   });
 
+  it("names the repository as it is called today", async () => {
+    const source = { source: "github", repo: "acme/old" };
+    const github = files({
+      [market]: { plugins: [{ name: "lint", source }] },
+      "acme/new@HEAD:skills/lint/SKILL.md": "---\nname: style\n---\n",
+    });
+    const moved = {
+      ...github,
+      tree: (_: string, ref: string) => github.tree("acme/new", ref),
+    };
+    expect(
+      await readPlugin({ name: "lint", marketplace: "acme/all" }, moved),
+    ).toMatchObject({ repo: "acme/new", skills: ["style"] });
+  });
+
   it("says what is missing", async () => {
     const github = files({
       [market]: {
@@ -362,6 +385,7 @@ describe("the list on the page", () => {
     folder: "plugins/lint",
     skills: ["lint", "types"],
     commands: [],
+    commandsInFolders: 0,
     agents: [],
     workflows: [],
     hooks: ["Stop"],
@@ -409,6 +433,81 @@ bye
     }
   });
 
+  const cost = (page: string) => /^The names and .*$/m.exec(page)?.[0];
+  const priced = withContents(page, contents, "1 May 2026", 590);
+
+  it("says what the parts cost in every session", () => {
+    const said = (tokens: number) =>
+      cost(withContents(page, contents, "1 May 2026", tokens));
+    expect(cost(priced)).toBe(
+      "The names and descriptions of its skills take about 590 tokens in every session, by Claude Code's own estimate. Its hooks can add more.",
+    );
+    expect(said(549)).toContain("take about 550 tokens");
+    expect(said(101)).toContain("take about 100 tokens");
+    expect(said(42)).toContain("take fewer than 100 tokens");
+    expect(said(0)).toBeUndefined();
+    expect(cost(filled)).toBeUndefined();
+  });
+
+  it("says that Claude Code limits a long list of skills", () => {
+    expect(cost(withContents(page, contents, "1 May 2026", 21_589))).toBe(
+      "The names and descriptions of its skills take up to about 22,000 tokens in every session, by Claude Code's own estimate. Its hooks can add more. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
+    );
+    // The number on the page decides, so that the next run agrees.
+    const near = withContents(page, contents, "1 May 2026", 1_960);
+    expect(near).toContain("up to about 2,000");
+    expect(withContents(near, contents, "8 May 2026")).toBe(near);
+    // It does not limit agents.
+    const agents = ["a", "b", "c"];
+    expect(
+      withContents(page, { ...contents, agents }, "1 May 2026", 2_500),
+    ).toContain("take about 2,500 tokens");
+  });
+
+  it("names the parts that count, and those that do not", () => {
+    const said = (parts: object) =>
+      cost(withContents(page, { ...contents, ...parts }, "1 May 2026", 200));
+    const commands = { commands: ["run"], commandsInFolders: 1 };
+    expect(
+      said({ ...commands, agents: ["fixer"], mcpServers: ["npx -y x"] }),
+    ).toMatch(
+      /of its skills, commands and agents take .* hooks and servers can/,
+    );
+    expect(said({ ...commands, commandsInFolders: 0 })).toContain(
+      "of its skills take",
+    );
+    expect(said({ workflows: ["scan"] })).toContain(
+      "Its workflows and hooks can add more.",
+    );
+    expect(said({ skills: [] })).toBeUndefined();
+    expect(said({ skills: [], agents: ["fixer"] })).toContain(
+      "of its agents take",
+    );
+    expect(said({ hooks: [] })).not.toContain("add more");
+  });
+
+  it("proposes no other cost for a change of up to a tenth", () => {
+    const later = (before: string, tokens?: number) =>
+      withContents(before, contents, "8 May 2026", tokens);
+    for (const tokens of [540, 640, undefined])
+      expect(later(priced, tokens)).toBe(priced);
+    expect(later(priced, 700)).toContain("about 700 tokens");
+    const few = later(filled, 42);
+    for (const tokens of [3, 99, 105, undefined])
+      expect(later(few, tokens)).toBe(few);
+    const much = later(filled, 2_100);
+    expect(later(much, 1_950)).toBe(much);
+  });
+
+  it("corrects the rest of the sentence, and drops it with the cost", () => {
+    const more = { ...contents, mcpServers: ["npx -y x"] };
+    for (const tokens of [600, undefined])
+      expect(cost(withContents(priced, more, "8 May 2026", tokens))).toMatch(
+        /about 590 tokens .* Its hooks and servers can add more\.$/,
+      );
+    expect(withContents(priced, contents, "1 May 2026", 0)).toBe(filled);
+  });
+
   it("shortens a long list", () => {
     const skills = Array.from({ length: 33 }, (_, index) => `s${index}`);
     expect(contentsList({ ...contents, skills })).toContain(
@@ -422,5 +521,61 @@ bye
     );
     const empty = { ...contents, skills: [], hooks: [] };
     expect(() => withContents(page, empty, "x")).toThrow("has no parts");
+  });
+});
+
+describe("Claude Code's own inventory", () => {
+  const details = `lint 1.2.0
+  Description: Agents (9)  or Always-on: ~1 tok in a text do not count.
+  Source: lint@acme
+
+Component inventory
+  Skills (3)  lint, types, run
+  Agents (1)  fixer
+  Hooks (1)  Stop  (harness-only — no model context cost)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~5,918 tok   added to every session
+`;
+  const contents = {
+    skills: ["lint", "types"],
+    commands: ["run"],
+    commandsInFolders: 1,
+    agents: ["fixer"],
+    hooks: ["Stop"],
+    mcpServers: [],
+    languageServers: [],
+  };
+
+  it("reads the counts and the cost", () => {
+    expect(inventoryOf(details)).toEqual({
+      skills: 3,
+      agents: 1,
+      hooks: 1,
+      mcpServers: 0,
+      languageServers: 0,
+      tokens: 5918,
+    });
+  });
+
+  it("agrees with ours, or says where it does not", () => {
+    expect(differences(contents, inventoryOf(details))).toBe("");
+    const named = { ...contents, commandsInFolders: 0 };
+    expect(differences(named, inventoryOf(details))).toBe(
+      "Claude Code finds 3 skills, not 2",
+    );
+    expect(differences({ ...contents, agents: [] }, inventoryOf(details))).toBe(
+      "Claude Code finds 1 agents, not 0",
+    );
+    // Another format of the answer must not pass for an empty plugin.
+    expect(differences(contents, inventoryOf("no inventory"))).toContain(
+      "finds NaN skills",
+    );
+    const other = details.replace("~5,918 tok", "~5.9k tok");
+    expect(differences(contents, inventoryOf(other))).toBe(
+      "Claude Code names no cost",
+    );
   });
 });

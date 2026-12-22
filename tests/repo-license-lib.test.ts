@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -45,24 +47,25 @@ describe("repoLicenseLabel", () => {
       for (const key of keys)
         expect(key).toMatch(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/);
     }
-    for (const key of Object.keys(FOLDER_LICENSES))
-      expect(key).toMatch(/^[a-z0-9_.-]+(?:\/[a-z0-9_.-]+){2,}$/);
   });
 
-  it("knows a folder with a license of its own", () => {
-    const marketplace = "https://github.com/anthropics/claude-plugins-official";
+  it("knows the entries that are a folder with a license of its own", () => {
     expect(
-      folderLicense(`${marketplace}/tree/HEAD/plugins/claude-security`),
+      folderLicense({ category: "plugins", slug: "claude-security" }),
     ).toEqual({
-      name: "anthropics/claude-plugins-official/plugins/claude-security",
+      folder: "anthropics/claude-plugins-official/plugins/claude-security",
       license: "proprietary, see its LICENSE file",
     });
-    for (const url of [
-      `${marketplace}/tree/HEAD/plugins/hookify`,
-      marketplace,
-      undefined,
-    ])
-      expect(folderLicense(url)).toBeUndefined();
+    expect(
+      folderLicense({ category: "plugins", slug: "hookify" }),
+    ).toBeUndefined();
+    for (const [key, { folder }] of Object.entries(FOLDER_LICENSES)) {
+      const page = new URL(`../content/${key}.mdx`, import.meta.url);
+      const [owner, repo, ...path] = folder.split("/");
+      expect(fs.readFileSync(page, "utf8")).toContain(
+        `repoUrl: "https://github.com/${owner}/${repo}/tree/HEAD/${path.join("/")}"`,
+      );
+    }
   });
 });
 
