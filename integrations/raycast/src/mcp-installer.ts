@@ -26,7 +26,10 @@ const ONE_CLICK_STDIO_COMMANDS = new Set(["npx", "uvx"]);
 const SQLITE_BUSY = 5;
 
 export type McpInstallTargetId =
-  "claude-code" | "codex" | "cursor" | "antigravity";
+  | "claude-code"
+  | "codex"
+  | "cursor"
+  | "antigravity";
 
 export type McpInstallKind = "cli" | "json-config";
 
