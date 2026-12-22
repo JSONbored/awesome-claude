@@ -39,7 +39,7 @@
     {
       "name": "ai-code-review-security-agent",
       "source": "./plugins/ai-code-review-security-agent",
-      "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s...",
+      "description": "A subagent without edit tools. It finds security holes in a change, names the attack for each one, and leaves out advice that nobody can act on.",
       "homepage": "https://heyclau.de/entry/agents/ai-code-review-security-agent"
     },
     {
@@ -81,7 +81,7 @@
     {
       "name": "backend-architect-agent",
       "source": "./plugins/backend-architect-agent",
-      "description": "Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning",
+      "description": "A subagent that plans a backend change on one page: data, API, failure, rollout, and the options it turned down.",
       "homepage": "https://heyclau.de/entry/agents/backend-architect-agent"
     },
     {
@@ -705,7 +705,7 @@
     {
       "name": "ui-ux-design-expert-agent",
       "source": "./plugins/ui-ux-design-expert-agent",
-      "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences",
+      "description": "A subagent that designs or reviews screens with your own components, covers every state, and checks contrast, keyboard and phones.",
       "homepage": "https://heyclau.de/entry/agents/ui-ux-design-expert-agent"
     },
     {

@@ -107,11 +107,11 @@ The skills also follow the [open plugin format](https://agent-plugins.org) for o
 | Name | Description |
 | --- | --- |
 | `agent-skills-framework-engineer` | Designs SKILL.md files — sharp trigger descriptions, progressive disclosure, and bundled resources — so Claude loads procedural knowledge only when a task needs it. |
-| `ai-code-review-security-agent` | AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s... |
+| `ai-code-review-security-agent` | A subagent without edit tools. It finds security holes in a change, names the attack for each one, and leaves out advice that nobody can act on. |
 | `ai-devops-automation-engineer-agent` | DevOps subagent persona for GitHub Actions CI/CD, Terraform IaC, Docker, and Kubernetes. Real workflows and manifests, no predictive or self-healing claims. |
 | `api-builder-agent` | Specialized agent for designing, building, and optimizing RESTful APIs and GraphQL services with modern best practices |
 | `autogen-conversation-agent-builder` | Build AutoGen v0.4 multi-agent systems — the async agent runtime, message-passing, AgentChat conversations, cross-language Python/.NET, and tool use. |
-| `backend-architect-agent` | Expert backend architect specializing in scalable system design, microservices, API development, and infrastructure planning |
+| `backend-architect-agent` | A subagent that plans a backend change on one page: data, API, failure, rollout, and the options it turned down. |
 | `cloud-infrastructure-architect-agent` | Design AWS/GCP/Azure architectures against the Well-Architected pillars — cost, reliability, security, and operations — with HA and DR patterns. |
 | `code-reviewer-agent` | Expert code reviewer that provides thorough, constructive feedback on code quality, security, performance, and best practices |
 | `codebase-migration-refactoring-agent` | Claude Code agent prompt that plans framework upgrades and applies catalog refactorings while preserving behavior on a branch. |
@@ -144,7 +144,7 @@ The skills also follow the [open plugin format](https://agent-plugins.org) for o
 | `technical-documentation-writer-agent` | Specialized in creating clear, comprehensive technical documentation for APIs, software, and complex systems |
 | `test-automation-engineer-agent` | Expert in automated testing strategies, test frameworks, and quality assurance across unit, integration, and end-to-end testing |
 | `token-cost-budget-optimizer` | Analyze and optimize token costs with real-time budget tracking. |
-| `ui-ux-design-expert-agent` | Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences |
+| `ui-ux-design-expert-agent` | A subagent that designs or reviews screens with your own components, covers every state, and checks contrast, keyboard and phones. |
 | `web-async-agent-coordinator` | Coordinate long-running Claude Code on the web tasks: parallel cloud sessions, GitHub repo linking, and PRs from the browser. |
 
 ## Commands (21)

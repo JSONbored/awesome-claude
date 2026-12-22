@@ -1,7 +1,7 @@
 {
   "name": "ai-code-review-security-agent",
-  "version": "1.0.0-r5fc2031170c1",
-  "description": "AI-powered code review specialist focusing on security vulnerabilities, OWASP Top 10, static analysis, secrets detection, and automated s...",
+  "version": "1.0.0-r475f0f618e3f",
+  "description": "A subagent without edit tools. It finds security holes in a change, names the attack for each one, and leaves out advice that nobody can act on.",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
@@ -10,9 +10,8 @@
   "keywords": [
     "security",
     "code-review",
-    "ai",
-    "vulnerability-detection",
-    "static-analysis"
+    "subagent",
+    "vulnerabilities"
   ],
-  "displayName": "AI Code Review Security Agent"
+  "displayName": "Security Review Agent for Claude Code"
 }

@@ -1,18 +1,19 @@
 {
   "name": "ui-ux-design-expert-agent",
-  "version": "1.0.0-re344909a15e3",
-  "description": "Specialized in creating beautiful, intuitive user interfaces and exceptional user experiences",
+  "version": "1.0.0-r727f5e0ea0e0",
+  "description": "A subagent that designs or reviews screens with your own components, covers every state, and checks contrast, keyboard and phones.",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
   },
   "homepage": "https://heyclau.de/entry/agents/ui-ux-design-expert-agent",
   "keywords": [
+    "design",
     "ui",
     "ux",
-    "design",
-    "user-experience",
-    "interface"
+    "accessibility",
+    "frontend",
+    "subagent"
   ],
-  "displayName": "UI UX Design Expert Agent"
+  "displayName": "UI and UX Design Agent for Claude Code"
 }
