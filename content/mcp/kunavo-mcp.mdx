@@ -83,6 +83,40 @@ The `get_balance` tool reports the wallet, holds, available amount, the key's
 monthly limit and any account cap in one read. The operator of Kunavo submitted
 this entry with help from Codex.
 
+## Who operates the gateway and handles content?
+
+Kunavo's [legal notice](https://kunavo.com/legal/impressum) names DaoWorks
+Limited as its operator. The [service terms](https://kunavo.com/legal/terms)
+and [privacy policy](https://kunavo.com/legal/privacy) describe themselves
+as draft summaries.
+
+**Access.** Kunavo [resells model access](https://kunavo.com/guides/best-llm-gateway).
+The gateway holds upstream credentials. Clients use a Kunavo key and prepaid
+balance. The linked materials do not establish authorized reseller status
+for Claude or GPT. If vendor authorization is required, verify it before use.
+
+**Recipients.** Paid tools send prompts and any supplied media through
+Kunavo. The privacy policy lists Anthropic, Google and OpenAI as examples
+of upstream providers. The terms allow failover between channels for the
+same model. These documents do not identify every intermediary or the
+recipient of each individual request.
+
+**Retention.** Kunavo's policy states that it keeps prompts and outputs
+for up to 180 days for support and troubleshooting. Upstream providers
+apply their own policies. The documents give no route-specific retention
+period or zero-retention commitment.
+
+**Files.** The [MCP server's file handling notes](https://github.com/cooldk/kunavo-mcp#what-it-reads-on-your-machine)
+explain that a source image for editing or video over stdio may be stored
+at a public URL before the rest of the request is checked. Anyone with
+the URL can view it. The [upload guide](https://kunavo.com/docs/video) describes
+permanent file URLs. [Archived results](https://kunavo.com/docs/images)
+on files.kunavo.com have permanent links, while provider links may expire.
+[Task lookup](https://github.com/cooldk/kunavo-mcp#generation-is-a-task)
+is available for at least 30 days. Treat links as sensitive and
+keep private files out of these workflows. The task lookup window does
+not set a deletion deadline for files.
+
 ## Set up the local server
 
 Export `KUNAVO_API_KEY` in the environment that launches Claude Code. From the
