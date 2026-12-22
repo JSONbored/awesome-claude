@@ -1,0 +1,113 @@
+---
+title: ASOAPI MCP Server for Claude
+slug: asoapi-mcp-server
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server for App Store and Google Play intelligence, breakout app
+  discovery, 1-2 star review pain-point clustering, and ASO keyword scoring.
+cardDescription: "Connect Claude to live App Store & Google Play charts, review pain points, and ASO keyword scoring over Streamable HTTP."
+seoTitle: "ASOAPI MCP Server for Claude: App Store & Google Play Intelligence"
+seoDescription: "Connect Claude Code or another MCP client to ASOAPI (asoapi.dev/mcp) for App Store and Google Play search, breakout app discovery, 1-2 star review clustering, and iOS metadata optimization."
+author: ASOAPI
+authorProfileUrl: "https://asoapi.dev"
+submittedBy: Weld00
+submittedByUrl: "https://github.com/Weld00"
+dateAdded: "2026-12-20"
+documentationUrl: "https://asoapi.dev/mcp"
+websiteUrl: "https://asoapi.dev"
+retrievalSources:
+  - "https://asoapi.dev/mcp"
+  - "https://asoapi.dev/docs"
+  - "https://asoapi.dev/.well-known/mcp/server-card.json"
+  - "https://github.com/Weld00/open-aso"
+  - "https://www.npmjs.com/package/asoapi-cli"
+installable: true
+installCommand: "claude mcp add --transport http asoapi https://asoapi.dev/mcp"
+usageSnippet: >-
+  Ask Claude to scan US Health & Fitness Top Grossing for breakout apps launched in the last 365
+  days with fewer than 3,000 ratings, cluster 1-2 star review pain points for a competitor app, or
+  score habit tracker keyword difficulty across US and JP storefronts.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "asoapi": {
+        "type": "http",
+        "url": "https://asoapi.dev/mcp",
+        "headers": {
+          "X-API-Key": "${ASOAPI_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "asoapi": {
+        "type": "http",
+        "url": "https://asoapi.dev/mcp",
+        "headers": {
+          "X-API-Key": "${ASOAPI_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP servers, such as Claude Code or Cursor."
+  - "Optional X-API-Key header (asoapi.dev). Up to 5 preview calls per hour per IP work without a key, and free keys include 100 non-expiring credits."
+safetyNotes:
+  - "Read-only: all nine MCP tools query public storefront charts, metadata, reviews, and keyword hints without modifying apps or accounts."
+  - "Includes 5 free preview calls per hour per IP without authentication, plus a free 100-credit tier for extended testing."
+privacyNotes:
+  - "Queries and optional X-API-Key headers are sent to asoapi.dev over HTTPS."
+  - "Storefront listings and user reviews are public store data; do not commit API keys to source control."
+tags:
+  - asoapi
+  - app-store
+  - google-play
+  - aso
+  - market-research
+  - mcp
+keywords:
+  - asoapi mcp server
+  - app store mcp
+  - google play mcp
+  - app store optimization claude
+  - review pain point analysis mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **ASOAPI MCP Server** is a remote Streamable HTTP Model Context Protocol server at `https://asoapi.dev/mcp` (with open-source CLI and skill repository at [Weld00/open-aso](https://github.com/Weld00/open-aso)).
+
+## What it does
+
+- Searches Apple App Store and Google Play across country storefronts (`search_apps`, `get_app_details`).
+- Discovers recently launched breakout apps and tracks daily chart rank movers (`find_breakout_apps`, `find_rising_apps`, `get_app_rank_history`).
+- Pulls filtered store reviews and clusters 1–2 star complaints into quantified pain-point themes (`get_app_reviews`, `analyze_app_pain_points`).
+- Scores ASO keywords and audits iOS Title/Subtitle/Keyword metadata budgets (`research_aso_keywords`, `optimize_ios_metadata`).
+
+## Example
+
+In Claude Code, ask: "Scan US Health & Fitness Top Grossing for apps launched in the last 365 days with fewer than 3,000 ratings, then analyze 1-2 star pain points of the top result."
+
+## Connect
+
+Claude Code (preview without key, or pass `X-API-Key` header):
+
+```bash
+claude mcp add --transport http asoapi https://asoapi.dev/mcp
+```
+
+Or install the open-source CLI and skill via npm:
+
+```bash
+npx asoapi-cli
+```
+
+## Limits
+
+Returns public App Store and Google Play storefront data only. Offers 5 free preview tool calls per hour per IP without a key and 100 free non-expiring credits for new API keys.
