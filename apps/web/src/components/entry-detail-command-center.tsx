@@ -19,6 +19,7 @@ import { Link } from "@tanstack/react-router";
 import type { Entry, Harness } from "@/types/registry";
 import { CopyButton } from "@/components/copy-button";
 import { HarnessVariantPicker } from "@/components/harness-variant-picker";
+import { SetupNote } from "@/components/setup-note";
 import type { VariantOption } from "@/components/copy-segmented";
 import type { CopyVariant } from "@/lib/dossier-prefs";
 import {
@@ -342,11 +343,7 @@ export function EntryDetailCommandCenter({
                   )
                 }
               />
-              {harness && entry.harnessVariants?.[harness]?.note && (
-                <p className="mt-2 text-xs leading-5 text-ink-muted">
-                  {entry.harnessVariants[harness]?.note}
-                </p>
-              )}
+              <SetupNote entry={entry} harness={harness} />
             </div>
           )}
           <div

@@ -635,6 +635,7 @@ describe("buildEntryFromRegistry", () => {
     );
     expect(Object.keys(mcp.harnessVariants ?? {})).toEqual([
       "claude-code",
+      "claude-desktop",
       "codex",
       "cursor",
       "gemini",

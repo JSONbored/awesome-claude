@@ -404,6 +404,49 @@ describe("buildContentEntryFromMdx", () => {
     expect(entry.codeBlocks.length).toBeGreaterThan(0);
   });
 
+  it("names the variable of a key in a server's config, and in nothing else", () => {
+    const snippet = [
+      "  {",
+      '    "mcpServers": {',
+      '      "demo": { "command": "npx", "env": { "DEMO_KEY": "YOUR_KEY" } }',
+      "    }",
+      "  }",
+    ];
+    const build = (category: string, config = snippet) =>
+      buildEntry({
+        category,
+        source: mdx(
+          [
+            "title: Demo Server",
+            "slug: demo-server",
+            "description: Demo server.",
+            "dateAdded: 2026-01-03",
+            "installCommand: claude mcp add demo -e DEMO_KEY=YOUR_KEY -- npx demo",
+            "configSnippet: |-",
+            ...config,
+            "copySnippet: |-",
+            ...snippet,
+          ].join("\n"),
+          "Put your key in the place of YOUR_KEY.",
+        ),
+      });
+    const server = build("mcp");
+    for (const text of [server.configSnippet, server.copySnippet])
+      expect(JSON.parse(text).mcpServers.demo.env).toEqual({
+        DEMO_KEY: "${DEMO_KEY}",
+      });
+    expect(server.installCommand).toContain("DEMO_KEY=YOUR_KEY");
+    expect(server.body).toContain("YOUR_KEY");
+    expect(build("hooks").configSnippet).toContain('"YOUR_KEY"');
+    // The note on the page goes by the config, so nothing changes that it does
+    // not name.
+    for (const config of [
+      ["  npx demo"],
+      [snippet.join("\n").replaceAll("DEMO_KEY", "DEMO_TOKEN")],
+    ])
+      expect(build("mcp", config).copySnippet).toContain('"YOUR_KEY"');
+  });
+
   it("marks external downloads when the package is not first-party", () => {
     const entry = buildEntry({
       source: mdx(

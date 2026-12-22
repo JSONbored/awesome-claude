@@ -431,6 +431,7 @@ export function buildInstallGuidanceResponse({
     title: entry.title,
     installCommand: entry.installCommand || entry.commandSyntax || "",
     configSnippet: entry.configSnippet || "",
+    ...(entry.setupNote ? { setupNote: entry.setupNote } : {}),
     usageSnippet: entry.usageSnippet || "",
     downloadUrl: entry.downloadUrl || "",
     documentationUrl: entry.documentationUrl || "",

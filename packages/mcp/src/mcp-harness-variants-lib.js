@@ -3,6 +3,9 @@
  * other harnesses load. Each format is taken from the harness's own
  * documentation:
  *
+ * - Claude app: `mcpServers` in `claude_desktop_config.json`, for programs
+ *   only. A web address goes under Connectors.
+ *   https://modelcontextprotocol.io/docs/develop/connect-local-servers
  * - Codex: `[mcp_servers.<name>]` in `~/.codex/config.toml`, and
  *   `codex mcp add`. https://learn.chatgpt.com/docs/extend/mcp
  * - Cursor: `mcpServers` in `.cursor/mcp.json`.
@@ -13,7 +16,8 @@
  *
  * Claude Code expands `${VAR}` in a config. Cursor writes that `${env:VAR}`,
  * Gemini CLI reads it as is, and Codex has no expansion: it forwards variables
- * by name (`env_vars`, `env_http_headers`, `bearer_token_env_var`).
+ * by name (`env_vars`, `env_http_headers`, `bearer_token_env_var`). The Claude
+ * app replaces nothing, so its config shows `<VAR>` to fill in.
  *
  * A harness is left out whenever a server cannot be expressed in its format,
  * so a variant that is present is one the harness can load.
@@ -183,8 +187,13 @@ function codexToml(servers) {
 }
 
 function codexAddCommand(server) {
-  if (server.transport !== "stdio")
-    return `codex mcp add ${shellQuote(server.name)} --url ${shellQuote(server.url)}`;
+  if (server.transport !== "stdio") {
+    const bearer = bearerTokenVariable(server.headers);
+    return [
+      `codex mcp add ${shellQuote(server.name)} --url ${shellQuote(server.url)}`,
+      ...(bearer ? [`--bearer-token-env-var ${bearer.variable}`] : []),
+    ].join(" ");
+  }
   // A forwarded variable is passed with its current value from the shell.
   const env = Object.entries(server.env).flatMap(([key, value]) => [
     "--env",
@@ -200,6 +209,19 @@ function codexAddCommand(server) {
   ].join(" ");
 }
 
+/**
+ * Whether the program replaces the variables of an argument itself. mcp-remote
+ * does that behind `--header`, with what its own `env` holds.
+ */
+export function isFilledByProgram(args, index, env) {
+  const names = [...args[index].matchAll(VARIABLE)].map(([, name]) => name);
+  return (
+    args[index - 1] === "--header" &&
+    names.length > 0 &&
+    names.every((name) => Object.hasOwn(env, name))
+  );
+}
+
 function jsonServers(servers, remote, expand = (value) => value) {
   const expandAll = (record) =>
     Object.fromEntries(
@@ -210,7 +232,11 @@ function jsonServers(servers, remote, expand = (value) => value) {
       ? {
           ...server,
           command: expand(server.command),
-          args: server.args.map(expand),
+          args: server.args.map((arg, index) =>
+            isFilledByProgram(server.args, index, server.env)
+              ? arg
+              : expand(arg),
+          ),
           env: expandAll(server.env),
         }
       : {
@@ -244,6 +270,102 @@ function jsonServers(servers, remote, expand = (value) => value) {
   );
 }
 
+/** A sentence on the variables that a config names, for its note. */
+function variablesNote(servers, where) {
+  const names = servers
+    .map((server) => ({
+      ...server,
+      args: server.args?.filter(
+        (_, index) => !isFilledByProgram(server.args, index, server.env),
+      ),
+    }))
+    .flatMap(serverStrings)
+    .flatMap((value) => [...value.matchAll(VARIABLE)].map(([, name]) => name));
+  if (!names.length) return "";
+  const list = [...new Set(names)];
+  const last = list.length > 1 ? ` and ${list.pop()}` : "";
+  const how = last
+    ? `Set them first, ${where}, and take out the ones that you do not use.`
+    : `Set it first, ${where}, or take it out if the server works without it.`;
+  return `The config takes ${list.join(", ")}${last} from your environment. ${how}`;
+}
+
+// Claude connects from its own servers: over HTTPS, on the usual port, and to
+// an address that the internet knows.
+function isConnectorAddress(address) {
+  let url;
+  try {
+    url = new URL(address);
+  } catch {
+    return false;
+  }
+  return (
+    url.protocol === "https:" &&
+    !url.port &&
+    /\.[a-z][a-z\d-]*$/i.test(url.hostname) &&
+    !/\.(?:local|internal|test|localhost)$/i.test(url.hostname)
+  );
+}
+
+/** How the Claude app sends the headers of a server, from its own form. */
+function connectorHeaders(headers) {
+  const isKey = ([name, value]) =>
+    /^authorization$/i.test(name) || value.search(VARIABLE) >= 0;
+  const keys = Object.entries(headers).filter(isKey);
+  const others = Object.entries(headers).filter((header) => !isKey(header));
+  if (keys.length > 1) return undefined;
+  const steps = [];
+  if (keys.length) {
+    const [[name, value]] = keys;
+    const prefix = /^(\w+) /.exec(value)?.[1];
+    const how = !/^authorization$/i.test(name)
+      ? `Custom header, ${name}`
+      : prefix === "Bearer"
+        ? "Authorization: Bearer"
+        : `Authorization (no prefix)${prefix ? `, with ${prefix} in front of the key` : ""}`;
+    steps.push(`Under Sign-in method, pick API key and send it as ${how}.`);
+  }
+  if (others.length)
+    steps.push(
+      `Under Other options, add ${others.map(([name, value]) => `the header ${name}: ${value}`).join(" and ")}.`,
+    );
+  return steps.join(" ");
+}
+
+/** The setup in the Claude app, where programs and addresses go apart. */
+function claudeAppVariant(servers) {
+  const fillIn = (value) => value.replace(VARIABLE, "<$1>");
+  if (servers.every(({ transport }) => transport === "stdio")) {
+    const config = jsonServers(servers, undefined, fillIn);
+    const names = config !== jsonServers(servers);
+    return {
+      installCommand: "",
+      configSnippet: config,
+      fullCopy: config,
+      note: `In the Claude app, open Settings, Developer, Edit Config, and add this to claude_desktop_config.json.${names ? " Put your own value in the place of each <NAME>: the app does not read variables." : ""}`,
+    };
+  }
+  const [server] = servers;
+  const address = fillIn(server.url ?? "");
+  const headers = connectorHeaders(server.headers ?? {});
+  if (servers.length > 1 || !isConnectorAddress(address)) return undefined;
+  if (headers === undefined) return undefined;
+  return {
+    installCommand: "",
+    configSnippet: address,
+    fullCopy: address,
+    note: [
+      "In the Claude app, open Connectors, add a custom connector and enter this address.",
+      address === server.url
+        ? ""
+        : "Put your own value in the place of <NAME>.",
+      headers,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 /**
  * Harness variants for an MCP entry, keyed by harness id. `claude-code` comes
  * first with no overrides, so the entry's own install command and config stay
@@ -257,6 +379,17 @@ export function buildMcpHarnessVariants(entry) {
   if (servers.some((server) => serverStrings(server).some(hasDefaultExpansion)))
     return undefined;
 
+  const claudeNote = variablesNote(
+    servers,
+    "in your shell or under env in ~/.claude/settings.json",
+  );
+  if (claudeNote) variants["claude-code"].note = claudeNote;
+  const variables = variablesNote(servers, "in your shell");
+  const withVariables = (note) => (variables ? `${note} ${variables}` : note);
+
+  const claudeApp = claudeAppVariant(servers);
+  if (claudeApp) variants["claude-desktop"] = claudeApp;
+
   // Codex documents stdio and streamable HTTP servers only.
   if (servers.every(codexCanExpress)) {
     const config = codexToml(servers);
@@ -264,7 +397,9 @@ export function buildMcpHarnessVariants(entry) {
       installCommand: servers.map(codexAddCommand).join("\n"),
       configSnippet: config,
       fullCopy: config,
-      note: "Run the command, or add the config to ~/.codex/config.toml or a project .codex/config.toml.",
+      note: withVariables(
+        "Run the command, or add the config to ~/.codex/config.toml or a project .codex/config.toml.",
+      ),
     };
   }
 
@@ -277,7 +412,9 @@ export function buildMcpHarnessVariants(entry) {
     installCommand: "",
     configSnippet: cursor,
     fullCopy: cursor,
-    note: "Save as .cursor/mcp.json in the project, or ~/.cursor/mcp.json for every project.",
+    note: withVariables(
+      "Save as .cursor/mcp.json in the project, or ~/.cursor/mcp.json for every project.",
+    ),
   };
 
   const gemini = jsonServers(servers, (server) =>
@@ -287,7 +424,9 @@ export function buildMcpHarnessVariants(entry) {
     installCommand: "",
     configSnippet: gemini,
     fullCopy: gemini,
-    note: "Merge into ~/.gemini/settings.json, or .gemini/settings.json in the project.",
+    note: withVariables(
+      "Merge into ~/.gemini/settings.json, or .gemini/settings.json in the project.",
+    ),
   };
 
   return variants;

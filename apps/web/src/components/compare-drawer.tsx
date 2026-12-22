@@ -19,6 +19,7 @@ import {
 } from "@/components/badges";
 import { HarnessBadgeRow } from "@/components/harness-badge";
 import { HarnessVariantPicker } from "@/components/harness-variant-picker";
+import { SetupNote } from "@/components/setup-note";
 import { TrustDrilldown } from "./trust-drilldown";
 import { CopyButton } from "./copy-button";
 import { CopySegmented, variantsForEntry } from "./copy-segmented";
@@ -412,6 +413,7 @@ function SnippetCell({ entry }: { entry: Entry }) {
           <pre className="max-h-24 overflow-auto rounded-md bg-background p-2 font-mono text-[11px] text-ink">
             <code>{payload}</code>
           </pre>
+          <SetupNote entry={entry} harness={harness} />
           <CopyButton
             value={payload}
             label={`Copy ${active}`}

@@ -25,6 +25,7 @@ import { buildBrandAssetMetadata } from "./brand-assets.js";
 import { parseGitHubRepoUrl } from "./source-repo.js";
 import { isPublicHttpUrl } from "./source-url.js";
 import { parseSafeFrontmatter } from "./frontmatter.js";
+import { nameSecretVariables } from "./secret-variables-lib.js";
 
 export const DEFAULT_DIRECTORY_REPO_URL =
   "https://github.com/JSONbored/awesome-claude";
@@ -261,6 +262,16 @@ export function buildContentEntryFromMdx(params) {
       allowAliasFallback: true,
     },
   );
+  // A server's settings name the variable that holds a key. The note that says
+  // so goes by the config, so the other snippet names no others.
+  const [configSnippet, named] =
+    category === "mcp"
+      ? [inferred.configSnippet, inferred.copySnippet].map(nameSecretVariables)
+      : [inferred.configSnippet, inferred.copySnippet];
+  const variables = String(named ?? "").match(/\$\{\w+\}/g) ?? [];
+  const copySnippet = variables.every((name) => configSnippet?.includes(name))
+    ? named
+    : inferred.copySnippet;
   const prerequisites = normalizeStringList(data.prerequisites);
   const safetyNotes = normalizeStringList(data.safetyNotes);
   const privacyNotes = normalizeStringList(data.privacyNotes);
@@ -321,8 +332,8 @@ export function buildContentEntryFromMdx(params) {
     installable: inferred.installable,
     installCommand: inferred.installCommand || undefined,
     usageSnippet: inferred.usageSnippet || undefined,
-    copySnippet: inferred.copySnippet || undefined,
-    configSnippet: inferred.configSnippet || undefined,
+    copySnippet: copySnippet || undefined,
+    configSnippet: configSnippet || undefined,
     commandSyntax:
       inferred.commandSyntax ||
       (data.commandSyntax ? String(data.commandSyntax) : undefined),
