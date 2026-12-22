@@ -1003,6 +1003,8 @@ export type InstallPlan = {
   /** True when the plan installs something the harness runs on its own. */
   runsCode?: boolean;
   reason?: string;
+  /** The command that installs a skill, whose plan has no steps. */
+  installCommand?: string;
   steps: InstallPlanStep[];
   notes: Array<{ kind: "prerequisite" | "safety" | "privacy"; text: string }>;
 };

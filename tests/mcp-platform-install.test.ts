@@ -175,7 +175,6 @@ describe("client-specific setup", () => {
       expect(offered("npx -y skills@1.12.1 add owner/repo", platform)).toBe(
         true,
       );
-      expect(offered("npx skills-server add demo", platform)).toBe(false);
     }
     // Not coding agents, or not ones the CLI installs into.
     for (const platform of [
@@ -192,6 +191,27 @@ describe("client-specific setup", () => {
       options({ ...skill, installCommand: command }),
     );
     expect(plan.installPlan[0].installCommand).toBe(command);
+  });
+  it("offers a skill's other installer to the agent it names, or to all", () => {
+    const offeredTo = (installCommand: string, category = "skills") =>
+      ["claude", "codex", "cursor", "claude-desktop"].filter(
+        (platform) =>
+          forInstallPlatform(
+            { ...demo, category, configSnippet: "", installCommand },
+            platform,
+          ).installCommand,
+      );
+    expect(offeredTo("apm install owner/repo")).toEqual([
+      "claude",
+      "codex",
+      "cursor",
+    ]);
+    expect(offeredTo("npx @owner/demo install claude-code")).toEqual([
+      "claude",
+    ]);
+    expect(offeredTo("npx @owner/demo install cursor")).toEqual(["cursor"]);
+    // Only a skill's command is known to install the entry into an agent.
+    expect(offeredTo("npx @owner/demo install cursor", "mcp")).toEqual([]);
   });
   it("keeps a skills CLI command to the agents it names", () => {
     const offeredTo = (options: string) =>

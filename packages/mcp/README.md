@@ -196,8 +196,9 @@ What it writes, by category:
 - Statuslines (Claude Code): the script as an executable file under
   `.claude/statuslines/`, and `statusLine` set in `.claude/settings.json`.
 
-Skills ship several files; the command points to the entry page for those. So
-does it for a hook or statusline that is not one script plus its settings.
+A skill has a command of its own, which this one prints. For a hook or
+statusline that is not one script plus its settings, it points to the entry
+page.
 
 Safeguards:
 

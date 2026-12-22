@@ -107,6 +107,21 @@ function skillsCliInstalls(command, platform) {
   );
 }
 
+// Whether another installer's command puts a skill where `platform` loads it:
+// unless it belongs to one client or names one. The site's install plan has the
+// same rule in packages/registry/src/install-plan-lib.js.
+function skillInstallerServes(command, platform) {
+  if (!command || SKILLS_CLI.test(command)) return false;
+  const owner = /^(?:claude|\/plugin)\s/.test(command)
+    ? "claude-code"
+    : /(?:^|\s)(claude-code|codex|cursor|windsurf|gemini)(?=\s|$)/.exec(
+        command,
+      )?.[1];
+  return owner
+    ? owner === platform
+    : Object.hasOwn(SKILLS_CLI_AGENTS, platform);
+}
+
 // Entry-level platform tags describe a resource, not every published command.
 // Keep original assets available on entry.detail for manual review.
 export function forInstallPlatform(entry, requested) {
@@ -117,6 +132,7 @@ export function forInstallPlatform(entry, requested) {
   ).trim();
   const native =
     skillsCliInstalls(command, platform) ||
+    (entry.category === "skills" && skillInstallerServes(command, platform)) ||
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));

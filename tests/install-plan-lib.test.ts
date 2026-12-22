@@ -1,11 +1,17 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { forInstallPlatform } from "../packages/mcp/src/registry-platform-install-lib.js";
+import { parseSafeFrontmatter } from "../packages/registry/src/frontmatter-lib.js";
 import {
   INSTALL_PLAN_CATEGORIES,
   INSTALL_PLAN_CLIENTS,
   buildInstallPlan,
   installPlanClients,
 } from "../packages/registry/src/install-plan-lib.js";
+import { repoRoot } from "./helpers/registry-fixtures";
 
 const agent = (overrides: Record<string, unknown> = {}) => ({
   category: "agents",
@@ -276,16 +282,43 @@ describe("buildInstallPlan", () => {
         steps: [],
         notes: [{ kind: "safety", text: "Runs a linter." }],
       });
+    // The rest of a skills command is an address, whatever it is called.
+    const named = "npx skills add owner/repo --skill cursor";
+    expect(buildInstallPlan(skill(named), "codex").installCommand).toBe(named);
+    const other = "apm install owner/repo";
+    expect(buildInstallPlan(skill(other), "codex").installCommand).toBe(other);
     const plugin = "/plugin install lint --marketplace owner/repo";
-    expect(buildInstallPlan(skill(plugin)).installCommand).toBe(plugin);
+    for (const own of [plugin, "npx @owner/lint install claude-code"]) {
+      expect(buildInstallPlan(skill(own)).installCommand).toBe(own);
+      expect(buildInstallPlan(skill(own), "codex").installCommand).toBe(
+        undefined,
+      );
+    }
     expect(buildInstallPlan(skill(plugin), "codex")).toMatchObject({
       supported: false,
       reason:
         "This entry has no install for codex here. Follow the steps on the entry page.",
     });
-    expect(buildInstallPlan(skill(plugin), "codex")).not.toHaveProperty(
-      "installCommand",
-    );
+  });
+
+  it("gives a skill the command that the connector's guidance gives", () => {
+    const dir = path.join(repoRoot, "content/skills");
+    const commands = fs
+      .readdirSync(dir)
+      .filter((file) => file.endsWith(".mdx"))
+      .map((file) => {
+        const source = fs.readFileSync(path.join(dir, file), "utf8");
+        return parseSafeFrontmatter(source).data.installCommand;
+      })
+      .filter(Boolean);
+    expect(commands.length).toBeGreaterThan(100);
+    for (const installCommand of commands)
+      for (const client of INSTALL_PLAN_CLIENTS) {
+        const entry = { category: "skills", slug: "lint", installCommand };
+        expect(buildInstallPlan(entry, client).installCommand ?? "").toBe(
+          forInstallPlatform(entry, client).installCommand,
+        );
+      }
   });
 
   it("explains categories, clients and entries it cannot plan", () => {

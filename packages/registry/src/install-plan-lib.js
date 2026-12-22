@@ -254,21 +254,22 @@ const STEP_BUILDERS = {
   statuslines: statuslineSteps,
 };
 
-// Commands that one client runs, or that install into that client only.
-const CLIENT_COMMANDS = {
-  "claude-code": /^(?:claude\s|\/plugin\s)/,
-  codex: /^codex\s/,
-  gemini: /^gemini\s/,
-};
-
-/** The command that installs a skill for `client`; empty when it has none. */
+/**
+ * The command that installs a skill for `client`; empty when it has none.
+ * `npx skills add` serves every client. Another command can belong to one, or
+ * name one: `npx @owner/skill install claude-code`. The connector has the same
+ * rule in packages/mcp/src/registry-platform-install-lib.js.
+ */
 function skillCommand(entry, client) {
   const command = text(entry.installCommand);
-  const [owner = client] =
-    Object.entries(CLIENT_COMMANDS).find(([, pattern]) =>
-      pattern.test(command),
-    ) ?? [];
-  return owner === client ? command : "";
+  if (/^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/.test(command))
+    return command;
+  const owner = /^(?:claude|\/plugin)\s/.test(command)
+    ? "claude-code"
+    : /(?:^|\s)(claude-code|codex|cursor|windsurf|gemini)(?=\s|$)/.exec(
+        command,
+      )?.[1];
+  return !owner || owner === client ? command : "";
 }
 
 /** Whether a plan's steps install something the harness runs on its own. */
