@@ -57,8 +57,14 @@ describe("generated churn policy", () => {
     expect(gitignore).toContain("apps/web/public/downloads/");
     expect(gitignore).toContain("apps/web/src/generated/");
     expect(gitignore).toContain("apps/web/src/routeTree.gen.ts");
-    expect(gitignore).toContain("!content/skills/*.zip");
     expect(gitignore).toContain("!content/mcp/*.mcpb");
+  });
+
+  it("keeps skill packages as readable folders, not archives", () => {
+    expect(gitTrackedFiles(["content/skills/*.zip"])).toEqual([]);
+    expect(
+      gitTrackedFiles(["content/skills/*/SKILL.md"]).length,
+    ).toBeGreaterThan(0);
   });
 
   it("keeps CodeRabbit fully removed (eliminated 2026-06-19; reviewbot is the reviewer)", () => {

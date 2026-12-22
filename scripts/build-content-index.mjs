@@ -26,6 +26,7 @@ import {
   entryPackageLicenses,
   packagesFromLicensesFile,
 } from "./lib/package-licenses.mjs";
+import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
 import {
   applyRepoStats,
   repoStatsFromSignalsFile,
@@ -44,11 +45,7 @@ const atlasRegistryMetadataFile = path.join(
   generatedDir,
   "atlas-registry.meta.json",
 );
-const skillsDownloadsDir = path.join(
-  repoRoot,
-  "apps/web/public/downloads/skills",
-);
-const mcpDownloadsDir = path.join(repoRoot, "apps/web/public/downloads/mcp");
+const downloadsDir = path.join(repoRoot, "apps/web/public/downloads");
 // A deploy build names the file scripts/fetch-source-repo-signals.mjs wrote
 // from the site's D1 signals. Without it (every local and pull request build,
 // and the committed artifacts) entries carry no stars.
@@ -212,48 +209,57 @@ function loadPackageLicenses() {
   }
 }
 
-function copyFileIfChanged(sourcePath, destPath) {
-  const source = fs.readFileSync(sourcePath);
-  if (fs.existsSync(destPath)) {
-    const current = fs.readFileSync(destPath);
-    if (Buffer.compare(source, current) === 0) return false;
-  }
-
-  fs.writeFileSync(destPath, source);
-  return true;
+function writeBytesIfChanged(filePath, bytes) {
+  if (fs.existsSync(filePath) && fs.readFileSync(filePath).equals(bytes))
+    return;
+  fs.writeFileSync(filePath, bytes);
 }
 
-function syncDownloadPackages(category, extension, downloadsDir) {
-  const sourceDir = path.join(contentRoot, category);
-  const sourceNames = new Set(
-    fs
-      .readdirSync(sourceDir)
-      .filter((fileName) => fileName.endsWith(extension)),
-  );
+/** Publish `packages` (file name -> bytes) as the only `extension` files in `downloadsDir`. */
+function syncDownloads(downloadsDir, extension, packages) {
   ensureDir(downloadsDir);
-
-  for (const fileName of sourceNames) {
-    copyFileIfChanged(
-      path.join(sourceDir, fileName),
-      path.join(downloadsDir, fileName),
-    );
+  for (const [fileName, bytes] of packages) {
+    writeBytesIfChanged(path.join(downloadsDir, fileName), bytes);
   }
   for (const file of fs.readdirSync(downloadsDir, { withFileTypes: true })) {
     if (
       file.isFile() &&
       file.name.endsWith(extension) &&
-      !sourceNames.has(file.name)
+      !packages.has(file.name)
     ) {
       fs.unlinkSync(path.join(downloadsDir, file.name));
     }
   }
 }
 
+function syncDownloadPackages() {
+  const skills = readSkillPackages(path.join(contentRoot, "skills"));
+  syncDownloads(
+    path.join(downloadsDir, "skills"),
+    ".zip",
+    new Map(skills.map((pkg) => [`${pkg.slug}.zip`, skillPackageZip(pkg)])),
+  );
+
+  const mcpDir = path.join(contentRoot, "mcp");
+  const mcp = fs
+    .readdirSync(mcpDir)
+    .filter((fileName) => fileName.endsWith(".mcpb"));
+  syncDownloads(
+    path.join(downloadsDir, "mcp"),
+    ".mcpb",
+    new Map(
+      mcp.map((fileName) => [
+        fileName,
+        fs.readFileSync(path.join(mcpDir, fileName)),
+      ]),
+    ),
+  );
+}
+
 async function main() {
   ensureDir(generatedDir);
   ensureDir(publicDataDir);
-  syncDownloadPackages("skills", ".zip", skillsDownloadsDir);
-  syncDownloadPackages("mcp", ".mcpb", mcpDownloadsDir);
+  syncDownloadPackages();
 
   const entries = [];
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
@@ -277,10 +283,13 @@ async function main() {
         source,
         repoRoot,
         contentRoot,
+        // The checksum of the package syncDownloadPackages published.
         getLocalDownloadSha256(localDownloadPath) {
-          return fs.existsSync(localDownloadPath)
-            ? sha256File(localDownloadPath)
-            : null;
+          const published = path.join(
+            downloadsDir,
+            path.relative(contentRoot, localDownloadPath),
+          );
+          return fs.existsSync(published) ? sha256File(published) : null;
         },
       });
       entry.contentUpdatedAt = entryContentUpdatedAt(

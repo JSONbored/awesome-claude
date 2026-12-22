@@ -1871,61 +1871,74 @@ packageVerified: true
     expect(result.stdout).toContain("Package artifact scan passed");
   });
 
-  it("validator rejects skill archives missing SKILL.md", () => {
+  it("scanner scans the archive a skill folder is published as", () => {
+    const result = runScanner({
+      "content/skills/example-skill/SKILL.md": VALID_SKILL_MD,
+      "content/skills/example-skill/scripts/setup.sh": "echo hi\n",
+      "content/skills/example-skill/assets/installer.exe": "MZ",
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain(
+      "content/skills/example-skill: script file requires source review (example-skill/scripts/setup.sh)",
+    );
+    expect(result.stderr).toContain(
+      "content/skills/example-skill: executable package file is not allowed (example-skill/assets/installer.exe)",
+    );
+  });
+
+  it("validator rejects a skill package without SKILL.md", () => {
     const result = runValidator({
       "content/skills/example-skill.mdx": verifiedSkillMdx,
-      "content/skills/example-skill.zip": buildZip([
-        { name: "example-skill/notes.md", content: "no skill manifest" },
-      ]),
+      "content/skills/example-skill/references/notes.md": "no skill manifest",
     });
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "skills archive must include example-skill/SKILL.md",
+      "skills/example-skill/: the package has no SKILL.md",
     );
   });
 
-  it("validator rejects skill archives with unexpected files", () => {
+  it("validator rejects an entry whose package folder is missing", () => {
     const result = runValidator({
       "content/skills/example-skill.mdx": verifiedSkillMdx,
-      "content/skills/example-skill.zip": buildZip([
-        { name: "example-skill/SKILL.md", content: VALID_SKILL_MD },
-        { name: "example-skill/payload.bin", content: "binary blob" },
-      ]),
     });
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "unexpected Agent Skill file (example-skill/payload.bin)",
+      "package folder is missing (content/skills/example-skill/)",
     );
   });
 
-  it("validator rejects skill archives with multiple root folders", () => {
+  it("validator rejects a skill package under another entry's address", () => {
     const result = runValidator({
-      "content/skills/example-skill.mdx": verifiedSkillMdx,
-      "content/skills/example-skill.zip": buildZip([
-        { name: "example-skill/SKILL.md", content: VALID_SKILL_MD },
-        { name: "second-skill/SKILL.md", content: VALID_SKILL_MD },
-      ]),
+      "content/skills/other-skill.mdx": verifiedSkillMdx,
+      "content/skills/other-skill/SKILL.md": VALID_SKILL_MD,
     });
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "skills archive must contain one root folder",
+      "skills local downloadUrl must be /downloads/skills/other-skill.zip",
+    );
+    expect(result.stderr).toContain(
+      'SKILL.md is named "example-skill", not other-skill',
     );
   });
 
-  it("validator rejects unsafe paths inside skill archives", () => {
+  it("validator rejects a skill package that no entry offers", () => {
     const result = runValidator({
       "content/skills/example-skill.mdx": verifiedSkillMdx,
-      "content/skills/example-skill.zip": buildZip([
-        { name: "example-skill/SKILL.md", content: VALID_SKILL_MD },
-        { name: "example-skill/../escape.md", content: "payload" },
-      ]),
+      "content/skills/example-skill/SKILL.md": VALID_SKILL_MD,
+      "content/skills/second-skill/SKILL.md": VALID_SKILL_MD.replace(
+        "example-skill",
+        "second-skill",
+      ),
     });
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("unsafe archive path detected");
+    expect(result.stderr).toContain(
+      "skills/second-skill/: no entry offers this package",
+    );
   });
 
   it("validator rejects MCPB archives missing required files", () => {
@@ -1974,13 +1987,11 @@ downloadUrl: /downloads/skills/example-skill.zip
     );
   });
 
-  it("validator accepts verified skill and MCPB archives", () => {
+  it("validator accepts verified skill folders and MCPB archives", () => {
     const result = runValidator({
       "content/skills/example-skill.mdx": verifiedSkillMdx,
-      "content/skills/example-skill.zip": buildZip([
-        { name: "example-skill/SKILL.md", content: VALID_SKILL_MD },
-        { name: "example-skill/scripts/run.py", content: "print('hi')\n" },
-      ]),
+      "content/skills/example-skill/SKILL.md": VALID_SKILL_MD,
+      "content/skills/example-skill/scripts/run.py": "print('hi')\n",
       "content/mcp/example-server.mdx": verifiedMcpMdx,
       "content/mcp/example-server.mcpb": buildZip(requiredMcpFiles),
     });

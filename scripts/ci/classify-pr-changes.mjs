@@ -269,9 +269,10 @@ const flags = {
       )),
   packages: touches(
     /^apps\/web\/public\/downloads\//,
-    /^content\/skills\/.*\.zip$/,
+    /^content\/skills\/(?:[^/]+\/|.*\.zip$)/,
     /^content\/mcp\/.*\.mcpb$/,
     /^scripts\/(scan-download-packages|validate-download-packages)\.mjs$/,
+    /^scripts\/lib\/(download-package-[a-z]+|skill-packages)\.mjs$/,
     "package.json",
     "pnpm-lock.yaml",
   ),

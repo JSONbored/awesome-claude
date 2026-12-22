@@ -7,6 +7,7 @@ import {
   hasDependencyManifest,
   parseUnzipSummary,
 } from "./lib/download-package-scan.mjs";
+import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -100,6 +101,20 @@ function archivePathsInDirectory(dir) {
   return paths;
 }
 
+/**
+ * A skill package is a folder of text; scan the ZIP it is published as, with
+ * the checks every archive gets. Returns each ZIP's path and the folder it
+ * was built from.
+ */
+function buildSkillArchives(outDir) {
+  const skillsDir = path.join(contentRoot, "skills");
+  return readSkillPackages(skillsDir).map((skillPackage) => {
+    const archivePath = path.join(outDir, `${skillPackage.slug}.zip`);
+    fs.writeFileSync(archivePath, skillPackageZip(skillPackage));
+    return { archivePath, name: path.join(skillsDir, skillPackage.slug) };
+  });
+}
+
 function runScanner(command, args, label, archivePath) {
   if (!commandExists(command)) {
     const message = `${label} is not installed; skipped optional scans`;
@@ -120,8 +135,8 @@ function runScanner(command, args, label, archivePath) {
   }
 }
 
-function scanArchive(archivePath) {
-  const relative = rel(archivePath);
+function scanArchive(archivePath, name = archivePath) {
+  const relative = rel(name);
   const stat = fs.statSync(archivePath);
   let unsafeForExtraction = false;
   if (stat.size > MAX_ARCHIVE_BYTES) {
@@ -208,7 +223,7 @@ function scanArchive(archivePath) {
           tempRoot,
         ],
         "ClamAV",
-        archivePath,
+        name,
       );
       runScanner(
         "trivy",
@@ -221,16 +236,11 @@ function scanArchive(archivePath) {
           tempRoot,
         ],
         "Trivy filesystem scan",
-        archivePath,
+        name,
       );
     }
     if (runExternalScanners && hasDependencyManifest(names)) {
-      runScanner(
-        "osv-scanner",
-        ["--recursive", tempRoot],
-        "OSV-Scanner",
-        archivePath,
-      );
+      runScanner("osv-scanner", ["--recursive", tempRoot], "OSV-Scanner", name);
     }
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
@@ -242,8 +252,16 @@ if (!commandExists("unzip")) {
   process.exit(1);
 }
 
-const archives = archivePaths();
-for (const archivePath of archives) scanArchive(archivePath);
+const archives = archivePaths().map((archivePath) => ({ archivePath }));
+const builtDir = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-skills-"));
+try {
+  archives.push(...buildSkillArchives(builtDir));
+  for (const { archivePath, name } of archives) scanArchive(archivePath, name);
+} catch (error) {
+  failures.push(error.message);
+} finally {
+  fs.rmSync(builtDir, { recursive: true, force: true });
+}
 
 if (warnings.length) {
   console.log(`Warnings (${warnings.length}):`);

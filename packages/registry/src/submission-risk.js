@@ -1839,7 +1839,7 @@ export function directContentRequestChangesReasons(report = {}) {
     generated_registry_artifact_change:
       "Direct contributor PRs should not edit generated registry/data/download artifacts.",
     community_package_artifact_change:
-      "Community PRs cannot add HeyClaude-hosted ZIP/MCPB package artifacts.",
+      "Community PRs cannot add HeyClaude-hosted packages.",
     unsafe_package_verified_true:
       "External contributor PRs cannot mark packages as packageVerified: true.",
     missing_safety_notes:
@@ -2033,7 +2033,7 @@ function addGeneratedArtifactSignals(report, files, contentFiles, sourceType) {
     .map((file) => normalizeText(file.filename))
     .filter(
       (filename) =>
-        /^content\/skills\/.+\.zip$/i.test(filename) ||
+        /^content\/skills\/(?:[^/]+\/|.+\.zip$)/i.test(filename) ||
         /^content\/mcp\/.+\.mcpb$/i.test(filename),
     );
 
@@ -2059,7 +2059,7 @@ function addGeneratedArtifactSignals(report, files, contentFiles, sourceType) {
     addClassificationWarning(
       report,
       "community_package_artifact_change",
-      "Community PRs cannot add or modify HeyClaude-hosted ZIP/MCPB package artifacts",
+      "Community PRs cannot add or modify HeyClaude-hosted packages",
       packageArtifactFiles.slice(0, 10).join(", "),
     );
   }
