@@ -24,7 +24,7 @@ for run in 1 2 3 4 5; do
 done
 ```
 
-This tests a mid-range phone, as PageSpeed Insights does first. For desktop, add `--preset=desktop` and use other file names.
+This tests a mid-range phone, as PageSpeed Insights does first. For desktop, add `--preset=desktop` and use other file names. A report holds the page's address, its requests and a screenshot, so keep the folder out of version control.
 
 Save this as `lighthouse/summary.mjs`. It prints the median of each metric, then what holds the median run back:
 
@@ -57,9 +57,16 @@ for (const id of metrics) {
   );
 }
 
-console.log("\nCauses in the median run, largest saving first:");
+// Each saving as a share of what counts as good, so that time and layout shift compare.
+const good = { LCP: 2500, FCP: 1800, TBT: 200, INP: 200, CLS: 0.1 };
 const saving = (audit) =>
-  Math.max(0, ...Object.values(audit.metricSavings ?? {}));
+  Math.max(
+    0,
+    ...Object.entries(audit.metricSavings ?? {}).map(
+      ([metric, value]) => value / good[metric],
+    ),
+  );
+console.log("\nCauses in the median run, largest saving first:");
 Object.values(median.audits)
   .filter(
     (audit) =>
@@ -80,7 +87,7 @@ Object.values(median.audits)
 node lighthouse/summary.mjs lighthouse/before-*.json
 ```
 
-Then read the details of a cause, for example the elements and files behind the largest paint:
+Lighthouse does not score third-party scripts, so they are not in the list. Read `third-parties-insight` yourself. The details of a cause name the elements and files behind it, here for the largest paint:
 
 ```bash
 node -e 'const run = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(JSON.stringify(run.audits[process.argv[2]].details, null, 2))' lighthouse/before-1.json lcp-breakdown-insight
@@ -88,11 +95,13 @@ node -e 'const run = JSON.parse(require("fs").readFileSync(process.argv[1], "utf
 
 ### Real visitors
 
-Lab runs do not show what visitors get. If the page has enough traffic, https://pagespeed.web.dev shows the last 28 days. From a script this needs the user's own free API key, because requests without one share a quota that is usually used up:
+Lab runs do not show what visitors get. If the page has enough traffic, https://pagespeed.web.dev shows the last 28 days. Google fetches the address, so use this for public pages only. From a script this needs the user's own free API key, because requests without one share a quota that is usually used up:
 
 ```bash
-curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&strategy=mobile&key=$PAGESPEED_API_KEY" | jq '.loadingExperience.metrics'
+curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&strategy=mobile&key=$PAGESPEED_API_KEY" | jq '.error.message // (.loadingExperience | {id, origin_fallback, metrics})'
 ```
+
+`origin_fallback: true` means that the numbers are for the whole site, because the page itself has too few visits.
 
 Good means that three of four visits have an LCP of at most 2.5 s, an INP of at most 200 ms and a CLS of at most 0.1. INP needs real clicks, so a lab run cannot show it. Total Blocking Time is the lab stand-in.
 
@@ -105,7 +114,7 @@ Good means that three of four visits have an LCP of at most 2.5 s, an INP of at 
 | `lcp-breakdown-insight`                                                           | which part of the wait is longest                               | fix that part first; a long render delay usually means blocking CSS, JavaScript or a font              |
 | `render-blocking-insight`                                                         | stylesheets and scripts in `<head>`                             | `defer` scripts, inline the small critical CSS, load the rest later                                    |
 | `image-delivery-insight`                                                          | images larger than shown, or in old formats                     | `srcset` and `sizes`, AVIF or WebP                                                                     |
-| `cls-culprits-insight`, `unsized-images`                                          | content that moves when an image, ad, banner or font arrives    | `width` and `height` or `aspect-ratio`, reserved space, a fallback font with matching metrics          |
+| `layout-shifts`, `cls-culprits-insight`, `unsized-images`                         | content that moves when an image, ad, banner or font arrives    | `width` and `height` or `aspect-ratio`, reserved space, a fallback font with matching metrics          |
 | `unused-javascript`, `duplicated-javascript-insight`, `legacy-javascript-insight` | code the first view does not use                                | split by route, import on demand, drop the second copy of a library, raise the browser target          |
 | `bootup-time`, `mainthread-work-breakdown`, `forced-reflow-insight`               | long tasks                                                      | do less before the first paint, break up long tasks, read layout before writing it                     |
 | `third-parties-insight`                                                           | analytics, chat, tag managers                                   | load after interaction or when idle; ask before you remove one                                         |
@@ -121,7 +130,8 @@ For each cause, largest saving first:
 1. Make the smallest change that removes it.
 2. Run the project's own checks and look at the page on a phone-sized and a desktop screen.
 3. Build, then repeat the five runs into `after-*.json` in the same way: same machine, same kind of build, nothing else running.
-4. Keep the change if the median moved by more than the runs differ among themselves. Otherwise revert it.
+4. Keep the change if the median moved by more than the runs differ among themselves, and nothing else got worse. Otherwise revert it.
+5. The runs of a change that you keep are the baseline for the next one.
 
 Stop when the targets are met, or when two changes in a row bring nothing. Say so instead of adding complexity.
 

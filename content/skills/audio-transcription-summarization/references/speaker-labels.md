@@ -79,7 +79,7 @@ This works out who speaks when and adds it to the transcript. It runs on this ma
 5. Run it with the number of speakers. It writes `transcript/meeting-speakers.txt`:
 
    ```bash
-   uv run --python 3.12 --with sherpa-onnx --with av --with numpy python label_speakers.py "meeting.m4a" transcript/meeting.json 3
+   uv run --no-project --python 3.12 --with sherpa-onnx --with av --with numpy python label_speakers.py "meeting.m4a" transcript/meeting.json 3
    ```
 
 Read the result against the conversation: a question and its answer should not carry the same label. Labels are least reliable where people talk over each other and for very short replies. Say so when you hand it over.

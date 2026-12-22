@@ -14,11 +14,11 @@ downloadUrl: /downloads/skills/proxmox-ve-api-orchestrator.zip
 installable: true
 usageSnippet: "Clone the Debian template to a new VM called web-1 with 2 cores and 4 GB of memory, and tell me its address."
 copySnippet: |-
-  curl -sS --cacert pve-root-ca.pem -H "Authorization: PVEAPIToken=$PVE_TOKEN" "$PVE_URL/api2/json/cluster/resources?type=vm" | jq '.data'
+  printf 'header = "Authorization: PVEAPIToken=%s"' "$PVE_TOKEN" | curl -sS --config - --cacert pve-root-ca.pem "$PVE_URL/api2/json/cluster/resources?type=vm" | jq '.data'
 skillType: general
 skillLevel: advanced
 verificationStatus: validated
-verifiedAt: "2026-12-22"
+verifiedAt: "2026-12-21"
 retrievalSources:
   - "https://pve.proxmox.com/wiki/Proxmox_VE_API"
   - "https://pve.proxmox.com/pve-docs/api-viewer/"
@@ -28,15 +28,15 @@ testedPlatforms:
   - Codex
 prerequisites:
   - A coding agent that can run commands on your computer, such as Claude Code or Codex
-  - Proxmox VE 8 or 9, reachable from that computer
-  - An API token. The skill has the commands that create one with limited rights
+  - Proxmox VE 9, or 8.4 and later, reachable from that computer
+  - An API token. The skill has the commands that create one with a role of its own
   - curl and jq
 safetyNotes:
-  - "The agent can start, stop, change and delete virtual machines and containers, as far as its token allows. Give it a token of its own with only the rights it needs, never root's."
-  - "The skill has the agent ask before it deletes, rolls back, restores over a guest, stops one hard or moves a running one. That is an instruction, not a lock: the token's rights are the real limit."
+  - "The agent can start, stop, change and delete virtual machines and containers, and delete their backups, as far as its token allows. Give it a token of its own, never root's. The role in the skill cannot open a guest's console, run commands in it or read its files."
+  - "The skill has the agent ask before it deletes, rolls back, restores over a guest, grows a disk, or stops, restarts or moves a running one. That is an instruction, not a lock: the token's rights are the real limit."
 privacyNotes:
   - "The names, addresses and settings of your guests are read by your agent, so they go to that agent's model provider."
-  - "Keep the token in your shell's environment. The skill tells the agent never to ask for it in the chat or print it."
+  - "You write the token into a file that only you can read. The skill tells the agent to use that file without opening it, and never to ask for the token in the chat."
 tags:
   - proxmox
   - virtualization
@@ -71,13 +71,13 @@ Gives Claude Code, Codex or another coding agent a safe way to work on your Prox
 
 ## How to use it
 
-Install the skill, set the address and the token in your shell, and ask in your own words:
+Install the skill, write the server's address and your token into the small file that it describes, and ask in your own words:
 
 ```text
 Take a snapshot of the VM called gitlab, then give it 4 more GB of memory. Tell me before you restart it.
 ```
 
-If you have no API token yet, ask for the commands that create one. They let the agent read everything and manage guests, and nothing else. For a look around, read rights alone are enough.
+If you have no API token yet, ask for the commands that create one. They let the agent read the settings of your servers and manage guests, but not look inside a guest. For a look around, read rights alone are enough.
 
 ## Why a skill, when agents know curl
 
@@ -86,12 +86,13 @@ The Proxmox API has traps that agents fall into:
 - **A call that returns has done nothing yet.** It starts a task and gives you its number. The task can still fail. The skill has the agent follow each task and read its log.
 - **Backups can delete backups.** By default, a new backup removes older ones by the storage's retention rules. The skill turns that off unless you want it.
 - **Tokens have two sets of rights.** A token can only do what both it and its user may do. A right that is given to one of them alone changes nothing.
+- **A backup can leave data out.** Extra volumes of a container are only in it if they are marked for backup. The skill has the agent check before it deletes anything.
 - **SSH keys need encoding twice** when a machine is set up with cloud-init.
 - **A shutdown can fail quietly.** If the system inside does not answer, the guest keeps running.
 
 ## How it was checked
 
-Every call in the skill was compared with the API description that Proxmox publishes for version 9.3: the paths, the parameters, and the ones that are required. Its shell functions were run in bash and zsh against a simulated server, with successful tasks, failed tasks, missing rights and wrong parameters. It was not run against a production cluster, so try it on a test guest first.
+Every call in the skill was compared with the API description that Proxmox publishes for version 9.3: the paths, the parameters, and the ones that are required. Its commands were run in bash and zsh against a simulated server, with tasks that succeed and fail, missing rights and wrong parameters. They were not run against a real Proxmox server, so try the skill on a test guest first.
 
 ## Troubleshooting
 

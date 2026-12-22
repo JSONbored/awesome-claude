@@ -30,7 +30,7 @@ The first run downloads the model. Tell the user its size and the likely wait be
 Add what fits the recording:
 
 - **Known language:** `--language en`. Without it, the first 30 seconds decide.
-- **Names and jargon:** `--initial_prompt "Priya Raman and Tomasz Zieliński discuss SOC 2 and Kubernetes."` Take the spellings from the user, the calendar entry or the project.
+- **Names and jargon:** `--hotwords "Priya Raman, Tomasz Zieliński, SOC 2, Kubernetes"`. Take the spellings from the user, the calendar entry or the project.
 - **Subtitles:** `--max_line_width 42 --max_line_count 2`.
 - **Translation to English:** `--task translate --model large-v3`. `turbo` cannot translate.
 - **Long recording:** run it in the background and report progress. `--batched True` can halve the wait, but its times are only right to about half a minute.
@@ -41,7 +41,7 @@ Add what fits the recording:
 Whisper can still skip speech, repeat a line, or invent one over music and silence. List the places to look at before you rely on the text:
 
 ```bash
-uv run --python 3.12 --with av python - "meeting.m4a" transcript/meeting.json <<'PY'
+uv run --no-project --python 3.12 --with av python - "meeting.m4a" transcript/meeting.json <<'PY'
 import json, sys
 from itertools import groupby
 import av
@@ -51,9 +51,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 def clock(seconds):
     return f"{int(seconds) // 3600}:{int(seconds) // 60 % 60:02}:{int(seconds) % 60:02}"
 
-length = av.open(sys.argv[1]).duration / 1_000_000
+length = (av.open(sys.argv[1]).duration or 0) / 1_000_000
 segments = json.load(open(sys.argv[2], encoding="utf-8"))["segments"]
-print(f"{clock(length)} of audio, {len(segments)} segments")
+print(f"{clock(length) if length else 'unknown length'} of audio, {len(segments)} segments")
 end = 0
 for text, same in groupby(segments, key=lambda s: s["text"].strip()):
     same = list(same)
