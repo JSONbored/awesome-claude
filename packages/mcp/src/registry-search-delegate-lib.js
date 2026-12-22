@@ -46,7 +46,7 @@ export function entryMatchesPlatform(entry, platform) {
 // A category, client or filler word alone is not evidence that a specific
 // missing resource exists. Keep broad queries intact in the strict pass.
 const genericTerms = new Set(
-  "a an and the or for in on to with of from my me find show get best ai claude code claude-code codex mcp server servers tool tools skill skills agent agents command commands hook hooks rule rules statusline statuslines guide guides collection collections".split(
+  "a an and the or for in on to with of from my me find show get best ai claude code claude-code codex mcp server servers tool tools skill skills plugin plugins agent agents command commands hook hooks rule rules statusline statuslines guide guides collection collections".split(
     " ",
   ),
 );

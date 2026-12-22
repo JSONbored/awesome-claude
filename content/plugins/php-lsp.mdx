@@ -1,0 +1,65 @@
+---
+title: "PHP Language Server Plugin"
+slug: php-lsp
+category: plugins
+description: >-
+  Connects Claude Code to Intelephense, the language server for PHP. Claude sees errors right
+  after an edit, jumps to a definition and finds all places that use a function, instead of
+  searching for text.
+cardDescription: >-
+  Lets Claude Code see types, errors and references in PHP code through Intelephense.
+seoTitle: "PHP Language Server Plugin for Claude Code: What It Adds"
+seoDescription: "Lets Claude Code see types, errors and references in PHP code through Intelephense."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/php-lsp"
+documentationUrl: "https://claude.com/marketplace/plugins/php-lsp"
+installable: true
+installCommand: "claude plugin install php-lsp@claude-plugins-official"
+usageSnippet: "Where is this function used? Rename it everywhere."
+prerequisites:
+  - "Intelephense on your computer, which the plugin does not install: `npm install -g intelephense`."
+safetyNotes:
+  - "The language server reads the project and runs as long as the session. In a large one it can take a lot of memory."
+privacyNotes:
+  - "The language server runs on your computer. The plugin sends nothing by itself."
+tags:
+  - lsp
+  - language-server
+  - code-intelligence
+  - php
+keywords:
+  - php language server plugin
+  - claude code plugin php-lsp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install php-lsp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Where is this function used? Rename it everywhere.
+```
+
+After each edit of a `.php` file, Claude gets the errors of the language server and can fix them at once.
+
+## What is in it
+
+- **Language servers:** `intelephense --stdio`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/php-lsp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall php-lsp@claude-plugins-official
+```

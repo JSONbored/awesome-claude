@@ -4,7 +4,7 @@ These instructions are for AI coding agents working in this repository. Keep the
 
 ## Project Intent
 
-HeyClaude is a curated, GitHub-native directory for Claude and AI workflow resources: agents, MCP servers, skills, hooks, commands, rules, guides, collections, statuslines, and related tools.
+HeyClaude is a curated, GitHub-native directory for Claude and AI workflow resources: agents, MCP servers, skills, plugins, hooks, commands, rules, guides, collections, statuslines, and related tools.
 
 Directory inclusion is free and earned on merit. Free and paid resources follow the same editorial criteria. Sponsorship buys labeled visibility only. It never affects acceptance, organic ranking or trust badges.
 
@@ -42,7 +42,7 @@ Use the fields for their intended purpose:
 - `privacyNotes`: local files, logs, credentials, telemetry, third-party data handling, retention, or user-data exposure.
 - `disclosure`: commercial/tool listing disclosure, not runtime safety notes.
 
-Risk-bearing hooks, MCP servers, skills, commands, and statuslines should disclose meaningful safety/privacy behavior.
+Risk-bearing hooks, MCP servers, skills, plugins, commands, and statuslines should disclose meaningful safety/privacy behavior.
 
 ## Automation Boundaries
 

@@ -2,6 +2,7 @@
 // documentation credential placeholders out of arbitrary values and projecting a
 // content entry down to the fields the Atlas index publishes. Split out so the
 // projection and scrubbing can be unit-tested without the build pipeline.
+import { repositoryName } from "@heyclaude/registry/source-repo";
 
 const ATLAS_CREDENTIAL_PLACEHOLDER_REPLACEMENTS = [
   [
@@ -67,9 +68,7 @@ export function pickAtlasEntry(entry) {
     entry.githubForks != null ||
     entry.repoUpdatedAt
       ? {
-          repository: entry.repoUrl
-            ? entry.repoUrl.replace(/^https:\/\/github\.com\//, "")
-            : undefined,
+          repository: entry.repoUrl ? repositoryName(entry.repoUrl) : undefined,
           url: entry.repoUrl || undefined,
           stars: entry.githubStars,
           forks: entry.githubForks,

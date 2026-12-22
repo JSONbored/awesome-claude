@@ -222,6 +222,7 @@ describe("submission-spec-lib SUBMISSION_SPEC", () => {
         "guides",
         "hooks",
         "mcp",
+        "plugins",
         "rules",
         "skills",
         "statuslines",

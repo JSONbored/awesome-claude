@@ -128,6 +128,7 @@ const categoryIcons: Record<string, [Icon, Color]> = {
   mcp: [Icon.Network, Color.Blue],
   tools: [Icon.AppWindow, Color.Magenta],
   skills: [Icon.Hammer, Color.Green],
+  plugins: [Icon.Plug, Color.Green],
   rules: [Icon.TextDocument, Color.Yellow],
   commands: [Icon.Terminal, Color.Orange],
   hooks: [Icon.Bolt, Color.Orange],

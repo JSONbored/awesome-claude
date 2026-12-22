@@ -1,0 +1,66 @@
+---
+title: "Claude Code Setup Plugin"
+slug: claude-code-setup
+category: plugins
+description: >-
+  A skill from Anthropic that reads your project and suggests one or two things of each kind: an
+  MCP server, a skill, a hook, a subagent and a command. For each it says why it fits this code
+  base and how to add it.
+cardDescription: >-
+  Looks at your project and suggests the hooks, skills, servers and agents that would help there.
+seoTitle: "Claude Code Setup Plugin for Claude Code: What It Adds"
+seoDescription: "Looks at your project and suggests the hooks, skills, servers and agents that would help there."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-code-setup"
+documentationUrl: "https://claude.com/marketplace/plugins/claude-code-setup"
+installable: true
+installCommand: "claude plugin install claude-code-setup@claude-plugins-official"
+usageSnippet: "Which Claude Code automations would help in this project?"
+prerequisites:
+  - "Claude Code, started in the project."
+safetyNotes:
+  - "It changes nothing by itself. What it suggests can: check a server or a hook before you add it."
+privacyNotes:
+  - "The skill reads files such as package.json and your settings folder. It also tells Claude to search the web for your tools and libraries, so their names can appear in searches."
+tags:
+  - setup
+  - automation
+  - hooks
+  - onboarding
+keywords:
+  - claude code setup plugin
+  - claude code plugin claude-code-setup
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install claude-code-setup@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/claude-code-setup) and select **Add to Claude**.
+
+## Try it
+
+```text
+Which Claude Code automations would help in this project?
+```
+
+You get a short list with reasons. The skill only reads and suggests. Ask Claude to add the parts that you want.
+
+## What is in it
+
+- **Skills:** `claude-automation-recommender`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-code-setup) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall claude-code-setup@claude-plugins-official
+```

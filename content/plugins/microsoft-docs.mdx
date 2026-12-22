@@ -1,0 +1,67 @@
+---
+title: "Microsoft Docs Plugin"
+slug: microsoft-docs
+category: plugins
+description: >-
+  Microsoft's official plugin for its documentation. Claude searches Microsoft Learn, reads whole
+  pages and finds code samples, instead of answering from memory. Three skills say when to look
+  something up and how to check a method or a package.
+cardDescription: >-
+  Microsoft Learn as a source for Claude: docs and code samples for Azure, .NET, Windows and more.
+seoTitle: "Microsoft Docs Plugin for Claude Code: What It Adds"
+seoDescription: "Microsoft Learn as a source for Claude: docs and code samples for Azure, .NET, Windows and more."
+author: "Microsoft"
+authorProfileUrl: "https://github.com/MicrosoftDocs"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/MicrosoftDocs/mcp"
+documentationUrl: "https://claude.com/marketplace/plugins/microsoft-docs"
+installable: true
+installCommand: "claude plugin install microsoft-docs@claude-plugins-official"
+usageSnippet: "How do I use a managed identity with Azure SQL in .NET 10? Give me the page."
+prerequisites:
+  - "Claude Code. The service is free."
+safetyNotes:
+  - "All tools only read public documentation. If the server cannot be reached, the skills tell Claude to use `npx @microsoft/learn-cli`, which downloads and runs a program from Microsoft."
+privacyNotes:
+  - "The search words go to Microsoft. Do not put code or names of customers into them."
+tags:
+  - microsoft
+  - azure
+  - dotnet
+  - documentation
+keywords:
+  - microsoft docs plugin
+  - claude code plugin microsoft-docs
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install microsoft-docs@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/microsoft-docs) and select **Add to Claude**.
+
+## Try it
+
+```text
+How do I use a managed identity with Azure SQL in .NET 10? Give me the page.
+```
+
+Claude answers with links to the pages that it read. No account and no key are needed.
+
+## What is in it
+
+- **Skills (3):** `microsoft-code-reference`, `microsoft-docs`, `microsoft-skill-creator`
+- **MCP servers:** `https://learn.microsoft.com/api/mcp`
+
+Read from [its source](https://github.com/MicrosoftDocs/mcp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall microsoft-docs@claude-plugins-official
+```

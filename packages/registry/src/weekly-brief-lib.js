@@ -323,6 +323,7 @@ export const CATEGORY_NOUNS = {
   rules: ["rule", "rules"],
   hooks: ["hook", "hooks"],
   skills: ["skill", "skills"],
+  plugins: ["plugin", "plugins"],
   commands: ["command", "commands"],
   statuslines: ["statusline", "statuslines"],
   agents: ["agent", "agents"],

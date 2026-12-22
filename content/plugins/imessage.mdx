@@ -1,0 +1,71 @@
+---
+title: "iMessage Channel Plugin"
+slug: imessage
+category: plugins
+description: >-
+  Lets a running Claude Code session on your Mac read and answer iMessages. It reads the local
+  message database and sends through the Messages app, without a bot or a server in between. By
+  default only messages from yourself reach Claude.
+cardDescription: >-
+  Text yourself on iMessage and a running Claude Code session on your Mac answers.
+seoTitle: "iMessage Channel Plugin for Claude Code: What It Adds"
+seoDescription: "Text yourself on iMessage and a running Claude Code session on your Mac answers."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/imessage"
+documentationUrl: "https://claude.com/marketplace/plugins/imessage"
+installable: true
+installCommand: "claude plugin install imessage@claude-plugins-official"
+usageSnippet: "claude --channels plugin:imessage@claude-plugins-official"
+prerequisites:
+  - "A Mac with Messages signed in."
+  - "Bun."
+  - "Full Disk Access for your terminal, because macOS protects the message database."
+  - "Claude Code signed in with claude.ai or a Console API key. Channels are a preview and do not work through Bedrock, Google Cloud or Microsoft Foundry. On a Team or Enterprise plan an owner has to turn them on first."
+safetyNotes:
+  - "Full Disk Access holds for everything that you start in this terminal, not only for the plugin."
+  - "People on the access list give work to an agent on your Mac. Text in a message can try to steer Claude."
+privacyNotes:
+  - "The server can read your whole message history. What Claude looks up goes to the model."
+tags:
+  - imessage
+  - macos
+  - channels
+  - remote
+keywords:
+  - imessage channel plugin
+  - claude code plugin imessage
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install imessage@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+claude --channels plugin:imessage@claude-plugins-official
+```
+
+Then send yourself a message. Other senders are dropped without an answer until you allow them with `/imessage:access`.
+
+## What is in it
+
+- **Skills (2):** `access`, `configure`
+- **MCP servers:** `bun run --cwd <plugin> --shell=bun --silent start`
+- **Installs the packages in:** `bun.lock`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/imessage) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall imessage@claude-plugins-official
+```

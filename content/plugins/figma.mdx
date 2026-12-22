@@ -1,0 +1,68 @@
+---
+title: "Figma Plugin"
+slug: figma
+category: plugins
+description: >-
+  Figma's official plugin: its hosted MCP server and 17 skills. Claude can turn a frame into code
+  with your components, connect both with Code Connect, and also draw into Figma: screens,
+  diagrams, FigJam boards and slides.
+cardDescription: >-
+  Figma's server with skills to build code from a design, and to draw in Figma from code.
+seoTitle: "Figma Plugin for Claude Code: What It Adds"
+seoDescription: "Figma's server with skills to build code from a design, and to draw in Figma from code."
+author: "Figma"
+authorProfileUrl: "https://github.com/figma"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/figma/mcp-server-guide"
+documentationUrl: "https://claude.com/marketplace/plugins/figma"
+installable: true
+installCommand: "claude plugin install figma@claude-plugins-official"
+usageSnippet: "Implement this frame with the components in src/ui: https://www.figma.com/design/…"
+prerequisites:
+  - "A Figma account."
+  - "A Dev or Full seat on a paid plan for regular use. With the Starter plan, or a View or Collab seat, Figma's docs allow up to 20 reading calls a month."
+safetyNotes:
+  - "Some skills write into your Figma files. Try them in a copy first."
+  - "Figma says that writing to the canvas will become a paid feature. It is free during the beta. When a picture is missing, a skill can make one with Figma AI. That uses AI credits, and Claude tells you afterwards."
+privacyNotes:
+  - "The parts of a file that Claude opens go to the model. Figma's terms for developers apply to the server."
+tags:
+  - figma
+  - design
+  - frontend
+  - design-to-code
+keywords:
+  - figma plugin
+  - claude code plugin figma
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install figma@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Implement this frame with the components in src/ui: https://www.figma.com/design/…
+```
+
+Run `/mcp` first and sign in to Figma. Give Claude the link to one frame, not to the whole file.
+
+## What is in it
+
+- **Skills (17):** `figma-3d-transforms`, `figma-code-connect`, `figma-code-workflows`, `figma-create-new-file`, `figma-design-to-code`, `figma-generate-design`, `figma-generate-diagram`, `figma-generate-library`, `figma-generative-plugins`, `figma-implement-motion`, `figma-shaders`, `figma-spec`, `figma-swiftui`, `figma-use`, `figma-use-figjam`, `figma-use-motion`, `figma-use-slides`
+- **MCP servers:** `https://mcp.figma.com/mcp`
+
+Read from [its source](https://github.com/figma/mcp-server-guide) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall figma@claude-plugins-official
+```

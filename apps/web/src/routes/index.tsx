@@ -7,17 +7,11 @@ import {
   GitBranch,
   Flame,
   Calendar,
-  Bot,
   Server,
-  BookOpen,
-  Terminal,
-  Cpu,
-  Wrench,
-  FileCode,
   Layers,
-  Activity,
   Package,
 } from "lucide-react";
+import { categoryIcon } from "@/components/category-glyph";
 import { CommandBar } from "@/components/command-bar";
 import { HERO_CHIP, HERO_CHIP_ICON, HERO_CHIP_ROW, IntentChips } from "@/components/intent-chips";
 import { cn } from "@/lib/utils";
@@ -62,7 +56,7 @@ import {
 import { useRecents } from "@/lib/recents";
 import { useEffect, useRef, useState } from "react";
 import { createServerFn } from "@tanstack/react-start";
-import { CATEGORIES, type Category, type Entry } from "@/types/registry";
+import { CATEGORIES, type Entry } from "@/types/registry";
 import { absoluteUrl } from "@/lib/seo";
 import { filterRecentPulseEntries } from "@/lib/ecosystem-pulse-window";
 
@@ -136,19 +130,6 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
     } satisfies EcosystemPulseData,
   };
 });
-
-const CATEGORY_ICONS: Partial<Record<Category, typeof Bot>> = {
-  agents: Bot,
-  mcp: Server,
-  skills: Sparkles,
-  commands: Terminal,
-  hooks: Activity,
-  rules: BookOpen,
-  statuslines: Cpu,
-  guides: FileCode,
-  collections: Layers,
-  tools: Wrench,
-};
 
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = absoluteUrl("/og-image.png");
@@ -528,10 +509,11 @@ function Home() {
             railId="categories"
           />
         </div>
-        <div className="stagger-children max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden max-sm:-mx-4 max-sm:flex max-sm:gap-2 max-sm:overflow-x-auto max-sm:px-4 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-px sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-border lg:grid-cols-5">
+        <div className="stagger-children max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden max-sm:-mx-4 max-sm:flex max-sm:gap-2 max-sm:overflow-x-auto max-sm:px-4 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-px sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-border lg:grid-cols-6">
+          {/* The last tile is two columns wide, so that 11 categories fill rows of 3 and of 6. */}
           {CATEGORIES.map((c) => {
             const count = categoryCounts[c.id] ?? 0;
-            const Icon = CATEGORY_ICONS[c.id] ?? Sparkles;
+            const Icon = categoryIcon(c.id);
             const destination = homeCategorySelectDestination(c.id);
             if (!destination) return null;
             return (
@@ -545,7 +527,7 @@ function Home() {
                     homeCategorySelectAnalyticsData(c.id, count),
                   )
                 }
-                className="group hover-lift relative flex bg-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 max-sm:shrink-0 max-sm:flex-row-reverse max-sm:items-center max-sm:gap-1.5 max-sm:rounded-full max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2 sm:flex-col sm:gap-1 sm:p-4"
+                className="group hover-lift relative flex bg-surface hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 max-sm:shrink-0 max-sm:flex-row-reverse max-sm:items-center max-sm:gap-1.5 max-sm:rounded-full max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2 sm:flex-col sm:gap-1 sm:p-4 sm:last:col-span-2"
               >
                 <div className="flex items-center justify-between">
                   <Icon className="h-3.5 w-3.5 text-ink-muted transition-colors duration-200 ease-out group-hover:text-ink-hover max-sm:hidden" />

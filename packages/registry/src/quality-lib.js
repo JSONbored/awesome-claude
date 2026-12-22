@@ -329,6 +329,7 @@ export const SOURCE_HEALTH_RISK_CATEGORIES = new Set([
   "mcp",
   "hooks",
   "skills",
+  "plugins",
   "statuslines",
   "commands",
 ]);

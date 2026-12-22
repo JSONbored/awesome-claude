@@ -76,6 +76,8 @@ describe("search query aliases", () => {
         "security",
         "skill",
         "skills",
+        "plugin",
+        "plugins",
         "statusline",
         "statuslines",
       ].sort(),

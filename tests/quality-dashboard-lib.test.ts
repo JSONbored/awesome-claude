@@ -430,6 +430,7 @@ describe("buildQualityDashboardSummary", () => {
       "mcp",
       "hooks",
       "skills",
+      "plugins",
       "statuslines",
       "commands",
     ]);

@@ -525,6 +525,7 @@ export function createRegistryCommand(options: RegistryCommandOptions = {}) {
         group("Core resources", [
           "mcp",
           "skills",
+          "plugins",
           "hooks",
           "agents",
           "commands",

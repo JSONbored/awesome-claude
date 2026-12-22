@@ -381,7 +381,7 @@ async function main() {
     siteUrl: "https://heyclau.de",
     siteName: "HeyClaude",
     siteDescription:
-      "The Claude directory for agents, MCP servers, skills, commands, hooks, rules, guides, collections, and statuslines.",
+      "The Claude directory for agents, MCP servers, skills, plugins, commands, hooks, rules, guides, collections, and statuslines.",
   });
   const artifactResults = artifactFiles.map((file) => {
     const outputPath = artifactOutputPath(file.path, publicDataDir);

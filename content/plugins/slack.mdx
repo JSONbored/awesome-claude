@@ -1,0 +1,69 @@
+---
+title: "Slack Plugin"
+slug: slack
+category: plugins
+description: >-
+  Slack's official plugin for two kinds of work. For daily use it searches channels, sums up a
+  discussion, prepares a stand-up and drafts announcements. For developers it has skills on Block
+  Kit, the Slack CLI and on creating, testing and deploying an app.
+cardDescription: >-
+  Search and write in Slack from Claude, and build Slack apps with Slack's own skills.
+seoTitle: "Slack Plugin for Claude Code: What It Adds"
+seoDescription: "Search and write in Slack from Claude, and build Slack apps with Slack's own skills."
+author: "Slack"
+authorProfileUrl: "https://github.com/slackapi"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/slackapi/slack-mcp-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/slack"
+installable: true
+installCommand: "claude plugin install slack@claude-plugins-official"
+usageSnippet: "/slack:summarize-channel release"
+prerequisites:
+  - "A Slack workspace whose admin allows the connection."
+safetyNotes:
+  - "Claude can post as you. Read a message before it goes out."
+  - "Slack says that updates arrive late in Anthropic's marketplace, and recommends its own: `claude plugin install slack --marketplace slackapi/slack-skills-plugin`. Install only one of the two."
+privacyNotes:
+  - "Messages that Claude reads, also from private channels that you can see, go to the model."
+tags:
+  - slack
+  - communication
+  - search
+  - block-kit
+keywords:
+  - slack plugin
+  - claude code plugin slack
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install slack@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/slack) and select **Add to Claude**.
+
+## Try it
+
+```text
+/slack:summarize-channel release
+```
+
+Sign in to your workspace when Claude asks. Drafts stay drafts until you send them.
+
+## What is in it
+
+- **Skills (9):** `block-kit`, `create-slack-app`, `deploy-slack-app`, `slack-api`, `slack-cli`, `slack-docs`, `slack-messaging`, `slack-search`, `test-slack-app`
+- **Commands (5):** `channel-digest`, `draft-announcement`, `find-discussions`, `standup`, `summarize-channel`
+- **MCP servers:** `https://mcp.slack.com/mcp`
+
+Read from [its source](https://github.com/slackapi/slack-mcp-plugin) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall slack@claude-plugins-official
+```

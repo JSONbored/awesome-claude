@@ -19,6 +19,10 @@
     "mcp/elasticsearch-mcp-server": {
       "category": "mcp",
       "slug": "elastic-agent-builder-mcp-server"
+    },
+    "skills/superpowers-skills": {
+      "category": "plugins",
+      "slug": "superpowers"
     }
   },
   "retired": [

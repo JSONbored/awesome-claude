@@ -1,0 +1,66 @@
+---
+title: "MCP Server Dev Plugin"
+slug: mcp-server-dev
+category: plugins
+description: >-
+  Anthropic's skills for building an MCP server. The first asks what the server is for and helps
+  to choose between a hosted server, a local one and a desktop extension. The other two cover an
+  interface inside the chat and the packing as an extension.
+cardDescription: >-
+  Three skills to build an MCP server: choose the kind, design the tools, add an interface.
+seoTitle: "MCP Server Dev Plugin for Claude Code: What It Adds"
+seoDescription: "Three skills to build an MCP server: choose the kind, design the tools, add an interface."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/mcp-server-dev"
+documentationUrl: "https://claude.com/marketplace/plugins/mcp-server-dev"
+installable: true
+installCommand: "claude plugin install mcp-server-dev@claude-plugins-official"
+usageSnippet: "I want to build an MCP server for our internal ticket system."
+prerequisites:
+  - "Node.js or Python, depending on what you build."
+safetyNotes:
+  - "Think about sign-in and rights before you make a server public. The skills say what to look at, and the decision is yours."
+privacyNotes:
+  - "The plugin has no server and no hooks, and sends nothing by itself."
+tags:
+  - mcp
+  - server-development
+  - api
+  - tools
+keywords:
+  - mcp server dev plugin
+  - claude code plugin mcp-server-dev
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install mcp-server-dev@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/mcp-server-dev) and select **Add to Claude**.
+
+## Try it
+
+```text
+I want to build an MCP server for our internal ticket system.
+```
+
+Claude asks who uses the server, where it runs and how people sign in, before it writes code.
+
+## What is in it
+
+- **Skills (3):** `build-mcp-app`, `build-mcp-server`, `build-mcpb`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/mcp-server-dev) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall mcp-server-dev@claude-plugins-official
+```

@@ -1,0 +1,68 @@
+---
+title: "Cloudflare Plugin"
+slug: cloudflare
+category: plugins
+description: >-
+  Cloudflare's official plugin. More than 20 skills cover Workers, Durable Objects, the Agents
+  SDK, Wrangler, Turnstile, email and web performance. The hosted MCP server gives access to the
+  Cloudflare API of your account.
+cardDescription: >-
+  Cloudflare's skills for Workers, Durable Objects, Agents and more, with its server for the API.
+seoTitle: "Cloudflare Plugin for Claude Code: What It Adds"
+seoDescription: "Cloudflare's skills for Workers, Durable Objects, Agents and more, with its server for the API."
+author: "Cloudflare"
+authorProfileUrl: "https://github.com/cloudflare"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/cloudflare/skills"
+documentationUrl: "https://claude.com/marketplace/plugins/cloudflare"
+installable: true
+installCommand: "claude plugin install cloudflare@claude-plugins-official"
+usageSnippet: "Check this Worker against Cloudflare's best practices."
+prerequisites:
+  - "A Cloudflare account for everything beyond the skills."
+safetyNotes:
+  - "The server can change DNS, Workers and other parts of your account. Choose the smallest rights at the sign-in."
+  - "Some products cost money by use."
+privacyNotes:
+  - "Most skills are text on your computer. `turnstile-spin` also runs its own scripts, which create a Turnstile widget and store its secret. Calls to the API go to Cloudflare, and the answers to the model."
+tags:
+  - cloudflare
+  - workers
+  - serverless
+  - deployment
+keywords:
+  - cloudflare plugin
+  - claude code plugin cloudflare
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install cloudflare@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/cloudflare) and select **Add to Claude**.
+
+## Try it
+
+```text
+Check this Worker against Cloudflare's best practices.
+```
+
+The skills load when they fit. Sign in with `/mcp` only if Claude should look at your account or change it.
+
+## What is in it
+
+- **Skills (22):** `agents-sdk`, `basin`, `cf-cli`, `cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `frameworks-on-cloudflare`, `gateway-workers`, `k2`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `workers-development`, `workers-profiling`, `wrangler`
+- **MCP servers:** `https://mcp.cloudflare.com/mcp`
+
+Read from [its source](https://github.com/cloudflare/skills) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall cloudflare@claude-plugins-official
+```

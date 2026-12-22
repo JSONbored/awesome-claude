@@ -1,6 +1,6 @@
 # Contributing to HeyClaude
 
-HeyClaude is a curated directory for Claude agents, MCP servers, skills, commands, hooks, rules, guides, collections, statuslines, and related AI workflow resources.
+HeyClaude is a curated directory for Claude agents, MCP servers, skills, plugins, commands, hooks, rules, guides, collections, statuslines, and related AI workflow resources.
 
 ## Contribution paths
 

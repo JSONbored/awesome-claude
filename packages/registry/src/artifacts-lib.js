@@ -24,6 +24,7 @@ import { SAFE_CONTENT_SLUG_PATTERN } from "./content-schema.js";
 import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config.js";
 import { normalizePlatforms } from "./platforms.js";
+import { repositoryName } from "./source-repo.js";
 import {
   buildRegistryRelationGraph,
   relationLookupFromGraph,
@@ -302,9 +303,7 @@ function buildRepoStats(entry) {
     typeof entry.repoUpdatedAt === "string";
   if (!entry.repoUrl && !hasStats) return undefined;
   return {
-    repository: entry.repoUrl
-      ? String(entry.repoUrl).replace(/^https:\/\/github\.com\//, "")
-      : undefined,
+    repository: entry.repoUrl ? repositoryName(entry.repoUrl) : undefined,
     url: entry.repoUrl || undefined,
     stars:
       typeof entry.githubStars === "number" ? entry.githubStars : undefined,
@@ -482,7 +481,7 @@ function buildEntryPlatformNames(entry) {
     }
   }
   if (
-    ["agents", "commands", "hooks", "rules", "statuslines"].includes(
+    ["agents", "commands", "hooks", "plugins", "rules", "statuslines"].includes(
       entry.category,
     )
   ) {
@@ -1173,7 +1172,9 @@ export function buildMcpRegistryFeed(entries) {
 
 export function buildPluginExportFeed(entries) {
   const pluginEntries = entries.filter((entry) =>
-    ["agents", "commands", "hooks", "mcp", "skills"].includes(entry.category),
+    ["agents", "commands", "hooks", "mcp", "plugins", "skills"].includes(
+      entry.category,
+    ),
   );
   const plugins = pluginEntries.map((entry) => ({
     name: entry.slug,

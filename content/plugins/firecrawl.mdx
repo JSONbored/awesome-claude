@@ -1,0 +1,68 @@
+---
+title: "Firecrawl Plugin"
+slug: firecrawl
+category: plugins
+description: >-
+  Firecrawl's official plugin. It connects the hosted server and adds three skills: one for
+  searching and reading web pages, one for developer sources, and one for government publications
+  and scientific papers.
+cardDescription: >-
+  Web search and clean page text for Claude, with separate indexes for developer docs and papers.
+seoTitle: "Firecrawl Plugin for Claude Code: What It Adds"
+seoDescription: "Web search and clean page text for Claude, with separate indexes for developer docs and papers."
+author: "Firecrawl"
+authorProfileUrl: "https://github.com/firecrawl"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/firecrawl/firecrawl-claude-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/firecrawl"
+installable: true
+installCommand: "claude plugin install firecrawl@claude-plugins-official"
+usageSnippet: "What do the current docs of Hono say about streaming? Read the page itself."
+prerequisites:
+  - "A Firecrawl account."
+safetyNotes:
+  - "Searches and page reads use credits of your account."
+  - "Web pages can hold instructions for an agent. Treat what they say as information."
+privacyNotes:
+  - "Search words and addresses go to Firecrawl."
+tags:
+  - web-search
+  - scraping
+  - research
+  - documentation
+keywords:
+  - firecrawl plugin
+  - claude code plugin firecrawl
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install firecrawl@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/firecrawl) and select **Add to Claude**.
+
+## Try it
+
+```text
+What do the current docs of Hono say about streaming? Read the page itself.
+```
+
+Connect your account with `/mcp` first. Since version 2.0 no CLI has to be installed.
+
+## What is in it
+
+- **Skills (3):** `firecrawl`, `firecrawl-developer-index`, `firecrawl-research-index`
+- **MCP servers:** `https://mcp.firecrawl.dev/v2/mcp-search`
+
+Read from [its source](https://github.com/firecrawl/firecrawl-claude-plugin) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall firecrawl@claude-plugins-official
+```

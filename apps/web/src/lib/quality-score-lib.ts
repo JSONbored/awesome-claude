@@ -26,6 +26,7 @@ export function scoreEntry(e: Entry): QualityRow {
     (e.category === "mcp" ||
       e.category === "hooks" ||
       e.category === "skills" ||
+      e.category === "plugins" ||
       e.category === "commands")
   ) {
     score -= 20;
@@ -33,7 +34,7 @@ export function scoreEntry(e: Entry): QualityRow {
   }
   if (
     !(e.privacyNotes || e.privacyNotesList?.length) &&
-    (e.category === "mcp" || e.category === "skills")
+    (e.category === "mcp" || e.category === "skills" || e.category === "plugins")
   ) {
     score -= 10;
     recs.push("Add privacy notes covering data flow.");

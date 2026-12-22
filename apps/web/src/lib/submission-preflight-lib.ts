@@ -125,7 +125,11 @@ function sourceProfile(values: unknown[]) {
 
   for (const value of new Set(values)) {
     if (!value) continue;
-    const canonical = canonicalizeSourceUrl(value);
+    // A folder of a repository is the same one on each of its branches.
+    const canonical = canonicalizeSourceUrl(value).replace(
+      /^(https:\/\/github\.com\/[^/]+\/[^/]+\/(?:tree|blob))\/[^/]+/,
+      "$1/HEAD",
+    );
     if (canonical) canonicalUrls.add(canonical);
 
     const host = sourceHost(canonical || value);

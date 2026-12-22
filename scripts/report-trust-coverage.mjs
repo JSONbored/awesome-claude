@@ -36,6 +36,7 @@ const RISK_BEARING = new Set([
   "hooks",
   "mcp",
   "skills",
+  "plugins",
   "commands",
   "statuslines",
 ]);

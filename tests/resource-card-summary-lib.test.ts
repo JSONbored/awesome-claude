@@ -211,7 +211,7 @@ describe("resourceCardCategoryLabel", () => {
   });
 
   it("falls back to a capitalised id, and to nothing for no category", () => {
-    expect(resourceCardCategoryLabel("plugins")).toBe("Plugins");
+    expect(resourceCardCategoryLabel("prompts")).toBe("Prompts");
     expect(resourceCardCategoryLabel("")).toBe("");
     expect(
       resourceCardSummaryParts({

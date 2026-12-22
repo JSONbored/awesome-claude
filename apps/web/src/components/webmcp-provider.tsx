@@ -25,7 +25,7 @@ export function WebMcpProvider() {
           {
             name: "search_heyclaude",
             description:
-              "Search the HeyClaude directory of Claude Code resources (MCP servers, agents, skills, hooks, commands, rules, collections, tools). Returns matching entries with titles, categories, descriptions, and URLs.",
+              "Search the HeyClaude directory of Claude Code resources (MCP servers, agents, skills, plugins, hooks, commands, rules, collections, tools). Returns matching entries with titles, categories, descriptions, and URLs.",
             inputSchema: {
               type: "object",
               properties: {
@@ -33,7 +33,7 @@ export function WebMcpProvider() {
                 category: {
                   type: "string",
                   description:
-                    "Optional category filter, e.g. mcp, agents, skills, hooks, commands, rules, collections, tools.",
+                    "Optional category filter, e.g. mcp, agents, skills, plugins, hooks, commands, rules, collections, tools.",
                 },
               },
               required: ["query"],

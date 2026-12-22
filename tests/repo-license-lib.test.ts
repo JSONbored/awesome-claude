@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
+import {
+  FOLDER_LICENSES,
+  REPO_LICENSE_NOTES,
+  REPO_LICENSES,
+} from "@/data/repo-licenses";
 import { listsRepoItself } from "@heyclaude/registry/entry-source";
 
-import { repoLicenseLabel } from "@/lib/repo-license-lib";
+import { folderLicense, repoLicenseLabel } from "@/lib/repo-license-lib";
 
 describe("repoLicenseLabel", () => {
   const label = (license: string | undefined, repo = "n8n-io/n8n") =>
@@ -41,6 +45,24 @@ describe("repoLicenseLabel", () => {
       for (const key of keys)
         expect(key).toMatch(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/);
     }
+    for (const key of Object.keys(FOLDER_LICENSES))
+      expect(key).toMatch(/^[a-z0-9_.-]+(?:\/[a-z0-9_.-]+){2,}$/);
+  });
+
+  it("knows a folder with a license of its own", () => {
+    const marketplace = "https://github.com/anthropics/claude-plugins-official";
+    expect(
+      folderLicense(`${marketplace}/tree/HEAD/plugins/claude-security`),
+    ).toEqual({
+      name: "anthropics/claude-plugins-official/plugins/claude-security",
+      license: "proprietary, see its LICENSE file",
+    });
+    for (const url of [
+      `${marketplace}/tree/HEAD/plugins/hookify`,
+      marketplace,
+      undefined,
+    ])
+      expect(folderLicense(url)).toBeUndefined();
   });
 });
 

@@ -184,7 +184,7 @@ describe("SubmissionFieldsSchema", () => {
   });
 
   it.each([
-    ["invalid category", { category: "plugins" }],
+    ["invalid category", { category: "tools" }],
     ["invalid slug", { slug: "Bad Slug" }],
     ["text over 4000 chars", { name: "n".repeat(4001) }],
     ["description over 24000 chars", { description: "d".repeat(24001) }],

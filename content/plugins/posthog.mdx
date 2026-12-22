@@ -1,0 +1,75 @@
+---
+title: "PostHog Plugin"
+slug: posthog
+category: plugins
+description: >-
+  PostHog's official plugin. Claude can build insights and dashboards, look at errors and replays,
+  manage feature flags and experiments, and write queries, through PostHog's MCP server and a
+  large set of skills.
+cardDescription: >-
+  Product data for Claude: insights, feature flags, experiments, errors and session replays.
+seoTitle: "PostHog Plugin for Claude Code: What It Adds"
+seoDescription: "Product data for Claude: insights, feature flags, experiments, errors and session replays."
+author: "PostHog"
+authorProfileUrl: "https://github.com/PostHog"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/PostHog/ai-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/posthog"
+installable: true
+installCommand: "claude plugin install posthog@claude-plugins-official"
+usageSnippet: "How many people used the export last week, and where do they drop out?"
+prerequisites:
+  - "A PostHog account."
+safetyNotes:
+  - "Claude can change flags and experiments, which real users see at once. Read the change before you agree."
+  - "More than 150 skills come along. Turn the plugin off in projects that do not use PostHog."
+privacyNotes:
+  - "Whole Claude Code sessions can be sent to PostHog for analysis, but only if you set `POSTHOG_LLMA_CC_ENABLED` and a key. `POSTHOG_LLMA_PRIVACY_MODE=true` leaves the texts out."
+tags:
+  - posthog
+  - analytics
+  - feature-flags
+  - experiments
+keywords:
+  - posthog plugin
+  - claude code plugin posthog
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install posthog@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/posthog) and select **Add to Claude**.
+
+## Try it
+
+```text
+How many people used the export last week, and where do they drop out?
+```
+
+Sign in with `/mcp` and choose the project.
+
+## What is in it
+
+- **Skills (161):** `adding-warehouse-person-properties`, `analyzing-expensive-users`, `analyzing-experiment-session-replays`, `analyzing-task-runs`, `assessing-heatmaps`, `auditing-endpoints`, `auditing-experiments-flags`, `auditing-warehouse-source-health`, `auditing-warehouse-view-health`, `authoring-data-quality-checks`, `authoring-error-tracking-alerts`, `authoring-log-alerts`, `authoring-scouts`, `building-a-dashboard`, `building-canvases`, `building-html-canvases`, `building-loops`, `building-react-quill-canvases`, `building-workflows`, `checking-deploy-timing`, `checking-member-access`, `choosing-trend-or-slope-view`, `cleaning-up-stale-feature-flags`, `composing-grid-canvases`, `configuring-experiment-analytics`, `configuring-experiment-rollout`, `consuming-endpoints-from-client-code`, `context-layer-consolidation`, `context-layer-dreaming`, `context-layer-health-check` and 131 more
+- **Commands (3):** `llma-cc-ingest`, `llma-cc-setup`, `llma-cc-status`
+- **Agents:** `error-analyzer`
+- **Hooks (2):** `PreToolUse`, `SessionEnd`
+- **MCP servers:** `https://mcp.posthog.com/mcp`
+
+Read from [its source](https://github.com/PostHog/ai-plugin) on 22 December 2026.
+
+## What runs by itself
+
+A hook that asks before a flag changes, before a delete, and before an experiment, survey or workflow starts. Other writes, such as a new dashboard or a changed cohort, pass without that question. A second hook at the end of a session does nothing unless you turn session capture on.
+
+## Remove it
+
+```bash
+claude plugin uninstall posthog@claude-plugins-official
+```
