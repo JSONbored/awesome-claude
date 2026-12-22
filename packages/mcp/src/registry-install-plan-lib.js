@@ -71,22 +71,34 @@ const CREDENTIAL_NAME =
 const userSupplied = (name, value) =>
   CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? ""));
 
+// ${NAME} in Claude Code and Gemini CLI, ${env:NAME} in Cursor.
+const VARIABLE = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
+
 function secretsFromServers(servers) {
   const secrets = [];
   for (const [server, config] of Object.entries(plainObject(servers) || {})) {
+    // A setting that names a variable needs that variable, whatever it is
+    // called itself.
+    const add = (kind, name, value) => {
+      const variables = [...String(value ?? "").matchAll(VARIABLE)];
+      for (const [, variable] of variables)
+        secrets.push({ server, name: variable, kind: "env" });
+      if (!variables.length && kind && userSupplied(name, value))
+        secrets.push({ server, name, kind });
+    };
+    const settings = plainObject(config) || {};
+    for (const [name, value] of Object.entries(plainObject(settings.env) || {}))
+      add("env", name, value);
     for (const [name, value] of Object.entries(
-      plainObject(config?.env) || {},
-    )) {
-      if (userSupplied(name, value))
-        secrets.push({ server, name, kind: "env" });
-    }
-    for (const [name, value] of Object.entries(
-      plainObject(config?.headers) || {},
-    )) {
-      if (PLAIN_HEADERS.has(name.toLowerCase())) continue;
-      if (userSupplied(name, value))
-        secrets.push({ server, name, kind: "header" });
-    }
+      plainObject(settings.headers) || {},
+    ))
+      if (!PLAIN_HEADERS.has(name.toLowerCase())) add("header", name, value);
+    for (const value of [
+      settings.url,
+      settings.httpUrl,
+      ...(Array.isArray(settings.args) ? settings.args : []),
+    ])
+      add("", "", value);
   }
   return secrets;
 }
@@ -277,7 +289,7 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
     steps,
     requiredSecrets: requiredSecretsFromSteps(steps),
     secretsNote:
-      "Each name is an environment variable or header the user has to supply. Replace a placeholder with the user's own value and keep real values out of committed files.",
+      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A header needs the user's own value: keep it out of committed files.",
     restartRequired: activation.restartRequired,
     activation:
       activation.mcpActivation &&

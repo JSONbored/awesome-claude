@@ -244,6 +244,17 @@ function jsonServers(servers, remote, expand = (value) => value) {
   );
 }
 
+/** A sentence on the variables that a config names, for its note. */
+function variablesNote(servers, where) {
+  const names = servers
+    .flatMap(serverStrings)
+    .flatMap((value) => [...value.matchAll(VARIABLE)].map(([, name]) => name));
+  if (!names.length) return "";
+  const list = [...new Set(names)];
+  const last = list.length > 1 ? ` and ${list.pop()}` : "";
+  return `The config takes ${list.join(", ")}${last} from your environment. Set ${last ? "them" : "it"} first, ${where}.`;
+}
+
 /**
  * Harness variants for an MCP entry, keyed by harness id. `claude-code` comes
  * first with no overrides, so the entry's own install command and config stay
@@ -257,6 +268,14 @@ export function buildMcpHarnessVariants(entry) {
   if (servers.some((server) => serverStrings(server).some(hasDefaultExpansion)))
     return undefined;
 
+  const claudeNote = variablesNote(
+    servers,
+    "in your shell or under env in ~/.claude/settings.json",
+  );
+  if (claudeNote) variants["claude-code"].note = claudeNote;
+  const variables = variablesNote(servers, "in your shell");
+  const withVariables = (note) => (variables ? `${note} ${variables}` : note);
+
   // Codex documents stdio and streamable HTTP servers only.
   if (servers.every(codexCanExpress)) {
     const config = codexToml(servers);
@@ -264,7 +283,9 @@ export function buildMcpHarnessVariants(entry) {
       installCommand: servers.map(codexAddCommand).join("\n"),
       configSnippet: config,
       fullCopy: config,
-      note: "Run the command, or add the config to ~/.codex/config.toml or a project .codex/config.toml.",
+      note: withVariables(
+        "Run the command, or add the config to ~/.codex/config.toml or a project .codex/config.toml.",
+      ),
     };
   }
 
@@ -277,7 +298,9 @@ export function buildMcpHarnessVariants(entry) {
     installCommand: "",
     configSnippet: cursor,
     fullCopy: cursor,
-    note: "Save as .cursor/mcp.json in the project, or ~/.cursor/mcp.json for every project.",
+    note: withVariables(
+      "Save as .cursor/mcp.json in the project, or ~/.cursor/mcp.json for every project.",
+    ),
   };
 
   const gemini = jsonServers(servers, (server) =>
@@ -287,7 +310,9 @@ export function buildMcpHarnessVariants(entry) {
     installCommand: "",
     configSnippet: gemini,
     fullCopy: gemini,
-    note: "Merge into ~/.gemini/settings.json, or .gemini/settings.json in the project.",
+    note: withVariables(
+      "Merge into ~/.gemini/settings.json, or .gemini/settings.json in the project.",
+    ),
   };
 
   return variants;

@@ -90,6 +90,34 @@ describe("requiredSecretsFromSteps", () => {
     ]);
   });
 
+  it("names the variable that a setting takes, wherever it stands", () => {
+    expect(
+      requiredSecretsFromSteps([
+        {
+          action: "merge-json",
+          key: "mcpServers",
+          value: {
+            web: {
+              type: "http",
+              url: "https://mcp.example.com/?key=${URL_KEY}",
+              headers: { Authorization: "Bearer ${WEB_TOKEN}" },
+            },
+            local: {
+              command: "x",
+              args: ["--key", "${env:LOCAL_KEY}"],
+              env: { KEY: "${env:LOCAL_KEY}", REGION: "${REGION:-eu}" },
+            },
+          },
+        },
+      ]),
+    ).toEqual([
+      { server: "web", name: "WEB_TOKEN", kind: "env" },
+      { server: "web", name: "URL_KEY", kind: "env" },
+      { server: "local", name: "LOCAL_KEY", kind: "env" },
+      { server: "local", name: "REGION", kind: "env" },
+    ]);
+  });
+
   it("reads every form of a Codex config.toml block", () => {
     const content = [
       "[mcp_servers.local]",

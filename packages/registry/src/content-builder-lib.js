@@ -25,6 +25,7 @@ import { buildBrandAssetMetadata } from "./brand-assets.js";
 import { parseGitHubRepoUrl } from "./source-repo.js";
 import { isPublicHttpUrl } from "./source-url.js";
 import { parseSafeFrontmatter } from "./frontmatter.js";
+import { nameSecretVariables } from "./secret-variables-lib.js";
 
 export const DEFAULT_DIRECTORY_REPO_URL =
   "https://github.com/JSONbored/awesome-claude";
@@ -261,6 +262,9 @@ export function buildContentEntryFromMdx(params) {
       allowAliasFallback: true,
     },
   );
+  // A server's settings name the variable that holds a key.
+  const withVariables =
+    category === "mcp" ? nameSecretVariables : (value) => value;
   const prerequisites = normalizeStringList(data.prerequisites);
   const safetyNotes = normalizeStringList(data.safetyNotes);
   const privacyNotes = normalizeStringList(data.privacyNotes);
@@ -321,8 +325,8 @@ export function buildContentEntryFromMdx(params) {
     installable: inferred.installable,
     installCommand: inferred.installCommand || undefined,
     usageSnippet: inferred.usageSnippet || undefined,
-    copySnippet: inferred.copySnippet || undefined,
-    configSnippet: inferred.configSnippet || undefined,
+    copySnippet: withVariables(inferred.copySnippet) || undefined,
+    configSnippet: withVariables(inferred.configSnippet) || undefined,
     commandSyntax:
       inferred.commandSyntax ||
       (data.commandSyntax ? String(data.commandSyntax) : undefined),
