@@ -521,6 +521,29 @@ describe("MCP config validator", () => {
     });
   });
 
+  it("finds a key in the default of a variable, and leaves one in an address", () => {
+    // Built from parts, so that no scanner takes it for a real key.
+    const key = ["sk", "proj", "a1B2c3D4".repeat(4)].join("-");
+    const args = ["a@1.0.0", "https://a.dev/mcp?aKey=x&apiKey=${A_KEY}"];
+    const result = validateMcpConfigText(
+      JSON.stringify({
+        mcpServers: {
+          a: {
+            command: "npx",
+            args: [...args, "--token=${A_TOKEN}"],
+            env: { OPENAI_API_KEY: `\${OPENAI_API_KEY:-${key}}` },
+          },
+        },
+      }),
+    );
+    expect(result.fixedConfigText).not.toContain(key);
+    expect(result.warnings.join("\n")).toContain("OPENAI_API_KEY looks");
+    expect(JSON.parse(result.fixedConfigText).mcpServers.a.args).toEqual([
+      ...args,
+      "--token=${A_TOKEN}",
+    ]);
+  });
+
   it("wraps bare server objects and warns on placeholders", () => {
     const result = validateMcpConfigText(
       JSON.stringify({

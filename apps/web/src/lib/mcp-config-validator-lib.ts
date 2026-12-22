@@ -8,8 +8,10 @@ const SENSITIVE_ENV_PATTERN =
 // The name of a variable, as an app replaces it: ${NAME}, or ${env:NAME} in Cursor.
 const VARIABLE_PATTERN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*(?::-[^}]*)?\}/i;
 const PLACEHOLDER_PATTERN = /(YOUR_|REPLACE_|INSERT_|<[^>]+>|\bxxx+\b|\bTODO\b)/i;
+// A variable can have a default, ${NAME:-value}, and that can be a key.
 const holdsNoKey = (value: string) =>
-  VARIABLE_PATTERN.test(value) || PLACEHOLDER_PATTERN.test(value);
+  !SECRET_VALUE_PATTERN.test(value) &&
+  (VARIABLE_PATTERN.test(value) || PLACEHOLDER_PATTERN.test(value));
 const SHELL_OPERATOR_PATTERN = /(?:&&|\|\||[;|`<>]|\$\()/;
 const SENSITIVE_SPLIT_ARG_KEYS = new Set([
   "api_key",
@@ -131,7 +133,10 @@ export function redactUrlValue(value: string) {
       redacted = true;
     }
     for (const [key, queryValue] of parsed.searchParams.entries()) {
-      if (SENSITIVE_ENV_PATTERN.test(key) || SECRET_VALUE_PATTERN.test(queryValue)) {
+      if (
+        (SENSITIVE_ENV_PATTERN.test(key) || SECRET_VALUE_PATTERN.test(queryValue)) &&
+        !holdsNoKey(queryValue)
+      ) {
         const placeholder = `\${${key.toUpperCase().replace(/[^A-Z0-9_]/g, "_") || "SECRET"}}`;
         parsed.searchParams.set(key, placeholder);
         redactedPlaceholders.push({ kind: "query", key, placeholder });
@@ -166,7 +171,10 @@ export function redactArgValue(value: string) {
   if (equalIndex > 0) {
     const rawKey = normalized.slice(0, equalIndex);
     const rawValue = normalized.slice(equalIndex + 1);
-    if (SENSITIVE_ENV_PATTERN.test(rawKey) || SECRET_VALUE_PATTERN.test(rawValue)) {
+    if (
+      (SENSITIVE_ENV_PATTERN.test(rawKey) || SECRET_VALUE_PATTERN.test(rawValue)) &&
+      !holdsNoKey(rawValue)
+    ) {
       const placeholder = resolveRedactionPlaceholder(rawKey);
       return {
         value: `${rawKey}=\${${placeholder}}`,

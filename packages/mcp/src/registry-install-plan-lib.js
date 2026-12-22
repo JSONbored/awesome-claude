@@ -16,6 +16,7 @@ import {
   planRunsCode,
   resolveStepTarget,
 } from "./install-lib.js";
+import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
 import { packageName } from "./package-metadata.js";
 
 export { INSTALL_CLIENTS };
@@ -60,16 +61,18 @@ function plainObject(value) {
     : null;
 }
 
-// A value the user has to replace: empty, a variable expansion, or a
-// placeholder such as YOUR_API_KEY, <token> or username:password@host.
+// A value the user has to replace: a variable expansion, or a placeholder such
+// as YOUR_API_KEY, <token> or username:password@host.
 const PLACEHOLDER =
-  /\$\{|^$|\byour|<[^>]+>|\{[a-z-]+\}|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@|\bexample\.(?:com|org|net)\b|\bpath\/to\/|^path_to_/i;
+  /\$\{|\byour|your[_ -]|<[^>]+>|\{[a-z-]+\}|xxx|changeme|replace[_ -]?me|placeholder|\.\.\.|username:password@|\bexample\.(?:com|org|net)\b|\bpath\/to\/|^path_to_|^(?:username|password)$|connection-string/i;
 // A name that holds a credential whatever its sample value is.
 const CREDENTIAL_NAME =
   /(?:key|token|secret|password|passwd|credential|authorization)$/i;
 
+// An empty value is an option that the server does without.
 const userSupplied = (name, value) =>
-  CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? ""));
+  value !== "" &&
+  (CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? "")));
 
 // ${NAME} in Claude Code and Gemini CLI, ${env:NAME} in Cursor.
 const VARIABLE = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
@@ -87,16 +90,19 @@ function secretsFromServers(servers) {
         secrets.push({ server, name: name || String(value), kind });
     };
     const settings = plainObject(config) || {};
-    for (const [name, value] of Object.entries(plainObject(settings.env) || {}))
+    const env = plainObject(settings.env) || {};
+    for (const [name, value] of Object.entries(env))
       add("setting", name, value);
     for (const [name, value] of Object.entries(
       plainObject(settings.headers) || {},
     ))
       if (!PLAIN_HEADERS.has(name.toLowerCase())) add("header", name, value);
+    const args = Array.isArray(settings.args) ? settings.args.map(String) : [];
     for (const value of [
       settings.url,
       settings.httpUrl,
-      ...(Array.isArray(settings.args) ? settings.args : []),
+      settings.command,
+      ...args.filter((_, index) => !isFilledByProgram(args, index, env)),
     ])
       if (value) add("setting", "", value);
   }
@@ -169,6 +175,12 @@ function secretsFromToml(content) {
       for (const [headerName, headerValue] of tomlInlinePairs(value))
         if (userSupplied(headerName, headerValue))
           secrets.push({ server, name: headerName, kind: "header" });
+    } else if (["command", "url", "args"].includes(name)) {
+      for (const item of tomlStringArray(
+        name === "args" ? value : `[${value}]`,
+      ))
+        if (userSupplied("", item))
+          secrets.push({ server, name: item, kind: "setting" });
     } else if (name === "env_http_headers") {
       for (const [, variable] of tomlInlinePairs(value))
         secrets.push({ server, name: variable, kind: "env" });

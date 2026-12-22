@@ -42,6 +42,8 @@ describe("nameSecretVariables", () => {
       { API_KEY: "YOUR_KEY" },
       { DB_PASSWORD: "your-password" },
       { PAT_VALUE: "your_pat_value" },
+      // The reader picks one for this server, not the one that is there.
+      { SOLANA_PRIVATE_KEY: "<dedicated-wallet-private-key>" },
       // Without a key, Claude Code would hand on the text "${ACME_KEY}".
       { ACME_KEY: "YOUR_OPTIONAL_KEY" },
       // Not Amazon, so it must not get the keys for Amazon.

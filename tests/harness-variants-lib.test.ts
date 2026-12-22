@@ -115,13 +115,75 @@ describe("buildMcpHarnessVariants", () => {
       configSnippet: url,
       note: expect.stringContaining("Connectors"),
     });
-    // A connector takes no header, and one address at a time.
+    expect(
+      claudeApp({ docs: { type: "http", url: `${url}?key=\${KEY}` } }),
+    ).toMatchObject({
+      configSnippet: `${url}?key=<KEY>`,
+      note: expect.stringContaining("in the place of <NAME>"),
+    });
+    // Claude reaches a connector from its own servers, one address at a time.
     for (const servers of [
-      { docs: { type: "http", url, headers: { "X-Key": "a" } } },
-      { docs: { type: "http", url: `${url}?key=\${KEY}` } },
+      { docs: { type: "http", url: "http://e.com/mcp" } },
+      { docs: { type: "http", url: "https://e.com:8443/mcp" } },
+      { docs: { type: "http", url: "https://localhost/mcp" } },
+      { docs: { type: "http", url: "https://192.168.1.2/mcp" } },
+      { docs: { type: "http", url: "https://nas.local/mcp" } },
+      { docs: { type: "http", url: "YOUR_ADDRESS" } },
       { docs: { type: "http", url }, more: { type: "http", url } },
     ])
-      expect(claudeApp(servers)).toBeUndefined();
+      expect(claudeApp(servers), JSON.stringify(servers)).toBeUndefined();
+  });
+
+  it("says how a connector in the Claude app sends the key", () => {
+    const note = (headers: Record<string, string>) =>
+      buildMcpHarnessVariants({
+        configSnippet: config({
+          docs: { type: "http", url: "https://e.com/mcp", headers },
+        }),
+      })?.["claude-desktop"]?.note?.replace(/^.*this address\. ?/, "");
+    const send = "Under Sign-in method, pick API key and send it as";
+    expect(note({})).toBe("");
+    expect(note({ Authorization: "Bearer ${DOCS_KEY}" })).toBe(
+      `${send} Authorization: Bearer.`,
+    );
+    expect(note({ Authorization: "Token YOUR_KEY" })).toBe(
+      `${send} Authorization (no prefix), with Token in front of the key.`,
+    );
+    expect(note({ authorization: "${DOCS_KEY}" })).toBe(
+      `${send} Authorization (no prefix).`,
+    );
+    expect(note({ "x-api-key": "${DOCS_KEY}", team: "YOUR_TEAM" })).toBe(
+      `${send} Custom header, x-api-key. Under Other options, add the header team: YOUR_TEAM.`,
+    );
+    // Its form takes one key.
+    expect(note({ "x-id": "${DOCS_ID}", "x-key": "${DOCS_KEY}" })).toBe(
+      undefined,
+    );
+  });
+
+  it("leaves a header alone that mcp-remote fills in itself", () => {
+    const args = ["mcp-remote", "https://e.com/${TEAM}", "--header"];
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        docs: {
+          command: "npx",
+          args: [...args, "X-Key:${KEY}"],
+          env: { KEY: "YOUR_KEY", TEAM: "YOUR_TEAM" },
+        },
+      }),
+    });
+    const argsOf = (harness: "cursor" | "claude-desktop") =>
+      JSON.parse(variants?.[harness]?.configSnippet ?? "").mcpServers.docs.args;
+    expect(argsOf("cursor").slice(1)).toEqual([
+      "https://e.com/${env:TEAM}",
+      "--header",
+      "X-Key:${KEY}",
+    ]);
+    expect(argsOf("claude-desktop").slice(1)).toEqual([
+      "https://e.com/<TEAM>",
+      "--header",
+      "X-Key:${KEY}",
+    ]);
   });
 
   it("returns undefined when there is no server config", () => {

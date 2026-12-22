@@ -11,6 +11,7 @@ import {
 import { HarnessBadgeRow } from "@/components/harness-badge";
 import { TrustDrilldown } from "@/components/trust-drilldown";
 import { CopyButton } from "@/components/copy-button";
+import { SetupNote } from "@/components/setup-note";
 import { SourceCitations } from "@/components/source-citations";
 import { formatCompact } from "@/lib/format";
 import { brandIdentityLabel } from "@/lib/brand-icons";
@@ -300,6 +301,7 @@ export const COMPARISON_ROWS: RowDef[] = [
           <pre className="max-h-24 overflow-auto rounded-md bg-background p-2 font-mono text-[11px] text-ink">
             <code>{e.configSnippet}</code>
           </pre>
+          <SetupNote entry={e} />
           <CopyButton
             value={e.configSnippet}
             label="Copy config"

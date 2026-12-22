@@ -412,7 +412,7 @@ describe("buildContentEntryFromMdx", () => {
       "    }",
       "  }",
     ];
-    const build = (category: string) =>
+    const build = (category: string, config = snippet) =>
       buildEntry({
         category,
         source: mdx(
@@ -423,7 +423,7 @@ describe("buildContentEntryFromMdx", () => {
             "dateAdded: 2026-01-03",
             "installCommand: claude mcp add demo -e DEMO_KEY=YOUR_KEY -- npx demo",
             "configSnippet: |-",
-            ...snippet,
+            ...config,
             "copySnippet: |-",
             ...snippet,
           ].join("\n"),
@@ -438,6 +438,8 @@ describe("buildContentEntryFromMdx", () => {
     expect(server.installCommand).toContain("DEMO_KEY=YOUR_KEY");
     expect(server.body).toContain("YOUR_KEY");
     expect(build("hooks").configSnippet).toContain('"YOUR_KEY"');
+    // The note on the page goes by the config, so nothing changes without it.
+    expect(build("mcp", ["  npx demo"]).copySnippet).toContain('"YOUR_KEY"');
   });
 
   it("marks external downloads when the package is not first-party", () => {

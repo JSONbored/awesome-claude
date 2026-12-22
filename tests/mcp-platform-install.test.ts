@@ -135,6 +135,41 @@ describe("client-specific setup", () => {
       },
     });
   });
+  it("gives no app a variable in a form that it does not replace", () => {
+    const docker = { command: "docker", args: ["run", "-i", "a/b"] };
+    const setup = (server: object, platform: string) =>
+      forInstallPlatform(
+        {
+          ...demo,
+          configSnippet: JSON.stringify({ mcpServers: { demo: server } }),
+        },
+        platform,
+      );
+    // Also for a server that no one-click button installs.
+    const program = { ...docker, env: { DEMO_KEY: "${DEMO_KEY}" } };
+    for (const [platform, value] of [
+      ["claude-code", "${DEMO_KEY}"],
+      ["cursor", "${env:DEMO_KEY}"],
+      ["claude-desktop", "<DEMO_KEY>"],
+    ]) {
+      const { configSnippet, setupNote } = setup(program, platform);
+      expect(JSON.parse(configSnippet).mcpServers.demo.env).toEqual({
+        DEMO_KEY: value,
+      });
+      expect(setupNote, platform).toMatch(/DEMO_KEY|<NAME>/);
+    }
+    // With a setting that no translation carries, there is none to give.
+    const special = { ...program, autoApprove: ["read"] };
+    expect(setup(special, "claude-code").configSnippet).toContain(
+      "autoApprove",
+    );
+    for (const platform of ["cursor", "claude-desktop"])
+      expect(setup(special, platform).configSnippet, platform).toBe("");
+    // The Claude app's file does not load a web address.
+    const web = { type: "http", url: "http://localhost:3000/mcp" };
+    expect(setup(web, "claude-desktop").configSnippet).toBe("");
+    expect(setup(web, "cursor").configSnippet).toContain("localhost");
+  });
   it("leaves a server with settings it cannot carry untranslated", () => {
     const configSnippet = JSON.stringify({
       mcpServers: { demo: { ...config, oauth: { clientId: "demo" } } },

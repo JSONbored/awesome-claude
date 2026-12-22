@@ -262,9 +262,16 @@ export function buildContentEntryFromMdx(params) {
       allowAliasFallback: true,
     },
   );
-  // A server's settings name the variable that holds a key.
-  const withVariables =
-    category === "mcp" ? nameSecretVariables : (value) => value;
+  // A server's settings name the variable that holds a key. The note that says
+  // so goes by the config, so the other snippet names one only if that does.
+  const configSnippet =
+    category === "mcp"
+      ? nameSecretVariables(inferred.configSnippet)
+      : inferred.configSnippet;
+  const copySnippet =
+    configSnippet === inferred.configSnippet
+      ? inferred.copySnippet
+      : nameSecretVariables(inferred.copySnippet);
   const prerequisites = normalizeStringList(data.prerequisites);
   const safetyNotes = normalizeStringList(data.safetyNotes);
   const privacyNotes = normalizeStringList(data.privacyNotes);
@@ -325,8 +332,8 @@ export function buildContentEntryFromMdx(params) {
     installable: inferred.installable,
     installCommand: inferred.installCommand || undefined,
     usageSnippet: inferred.usageSnippet || undefined,
-    copySnippet: withVariables(inferred.copySnippet) || undefined,
-    configSnippet: withVariables(inferred.configSnippet) || undefined,
+    copySnippet: copySnippet || undefined,
+    configSnippet: configSnippet || undefined,
     commandSyntax:
       inferred.commandSyntax ||
       (data.commandSyntax ? String(data.commandSyntax) : undefined),

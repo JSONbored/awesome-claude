@@ -90,7 +90,6 @@ describe("requiredSecretsFromSteps", () => {
       { server: "remote", name: "https://mcp.example.com", kind: "setting" },
       { server: "local", name: "DATABASE_URI", kind: "setting" },
       { server: "local", name: "REGION", kind: "env" },
-      { server: "local", name: "EMPTY", kind: "setting" },
     ]);
   });
 
@@ -149,10 +148,31 @@ describe("requiredSecretsFromSteps", () => {
     ]);
   });
 
+  it("asks for a value once, where the user puts it", () => {
+    const needed = (server: object) =>
+      requiredSecretsFromSteps([
+        { action: "merge-json", key: "mcpServers", value: { a: server } },
+      ]).map(({ name, kind }) => `${kind} ${name}`);
+    // mcp-remote fills in the header from the server's own settings.
+    const args = ["mcp-remote", "https://a.dev/mcp", "--header", "Key:${KEY}"];
+    expect(needed({ command: "npx", args, env: { KEY: "YOUR_KEY" } })).toEqual([
+      "setting KEY",
+    ]);
+    expect(needed({ command: "npx", args })).toEqual(["env KEY"]);
+    // An empty setting is an option, and a program can be an example too.
+    expect(
+      needed({
+        command: "<path-to-the-server>",
+        env: { SHODAN_API_KEY: "", DB_USER: "username" },
+      }),
+    ).toEqual(["setting DB_USER", "setting <path-to-the-server>"]);
+  });
+
   it("reads every form of a Codex config.toml block", () => {
     const content = [
       "[mcp_servers.local]",
       'command = "x"',
+      'args = ["--owner", "YOUR_OWNER_ID"]',
       'env_vars = ["FORWARDED"]',
       "",
       "[mcp_servers.local.env]",
@@ -174,9 +194,11 @@ describe("requiredSecretsFromSteps", () => {
         { action: "append", path: ".codex/config.toml", content },
       ]),
     ).toEqual([
+      { server: "local", name: "YOUR_OWNER_ID", kind: "setting" },
       { server: "local", name: "FORWARDED", kind: "env" },
       { server: "local", name: "API_TOKEN", kind: "setting" },
       { server: "local", name: "quoted name", kind: "setting" },
+      { server: "two words", name: "https://mcp.example.com", kind: "setting" },
       { server: "two words", name: "TOKEN", kind: "env" },
       { server: "two words", name: "api_key", kind: "header" },
       { server: "two words", name: "ORG_ID", kind: "env" },

@@ -8,8 +8,9 @@
  * mcp-harness-variants-lib.js turns into the form of the other apps.
  *
  * It leaves an example as it is where a variable could do harm: under a name
- * that many programs use, such as API_TOKEN, and for a key that is optional,
- * because Claude Code hands an unset variable on as text.
+ * that many programs use, such as API_TOKEN, for a private key, which must be
+ * the one that the reader picks for this server, and for a key that calls
+ * itself optional, because Claude Code hands an unset variable on as text.
  */
 
 const isRecord = (value) =>
@@ -41,6 +42,7 @@ function canName(name, env) {
   return (
     /^[A-Za-z_]\w*$/.test(name) &&
     isSecret(name) &&
+    !/private_?key/i.test(name) &&
     !COMMON_NAME.test(name) &&
     !isAmazon
   );
