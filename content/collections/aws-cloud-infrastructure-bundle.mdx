@@ -153,10 +153,6 @@ Install validator hook after AWS MCP server. Update config order: MCP servers fi
 
 Prioritize AWS cloud architect rule for AWS-specific patterns. Use backend architect for general design. Set rule precedence in config hierarchy.
 
-### AWS CLI version 1.x incompatible with MCP server features
-
-Upgrade to AWS CLI v2 using the official installer: download `https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip`, unzip it, and run `sudo ./aws/install`. Verify with `aws --version`. MCP server requires CLI v2.0+ for SSO support.
-
 ### Permission errors when validator checks CloudFormation templates
 
 Grant IAM permissions: cloudformation:ValidateTemplate and cloudformation:DescribeStacks. Add to AWS user/role policy, then restart validator hook.

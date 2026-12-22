@@ -47,7 +47,7 @@ difficulty: advanced
 prerequisites:
   - Self-hosted or hosted Keeper.sh deployment with the MCP service available.
   - Keeper API, database, auth secret, and MCP public URL configured.
-  - Authorized Keeper bearer token with the required MCP read scope.
+  - A Keeper account for the browser sign-in, which gives the client a token with the MCP read scope.
   - Connected calendar accounts and calendars reviewed for read and write access.
   - Clear approval policy for calendar creation, updates, deletes, RSVP changes, and invite handling.
 safetyNotes:
@@ -145,18 +145,15 @@ MCP_PUBLIC_URL=https://<keeper-host>/mcp
 MCP_PORT=3002
 ```
 
-Then configure an MCP client with the Keeper MCP endpoint and an authorized
-bearer token:
+Then configure an MCP client with the Keeper MCP endpoint and sign in in the
+browser. In Claude Code, run `/mcp` and choose `keeper`:
 
 ```json
 {
   "mcpServers": {
     "keeper": {
       "type": "http",
-      "url": "https://<keeper-host>/mcp",
-      "headers": {
-        "Authorization": "Bearer <keeper-mcp-token>"
-      }
+      "url": "https://<keeper-host>/mcp"
     }
   }
 }

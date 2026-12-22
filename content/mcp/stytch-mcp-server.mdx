@@ -18,17 +18,17 @@ dateAdded: "2025-09-18"
 documentationUrl: "https://stytch.com/docs/resources/workspace-management/stytch-mcp-server"
 installable: true
 installCommand: >-
-  claude mcp add --transport http stytch http://mcp.stytch.dev/mcp && claude mcp
+  claude mcp add --transport http stytch https://mcp.stytch.dev/mcp && claude mcp
   list
 usageSnippet: >-
-  claude mcp add --transport http stytch http://mcp.stytch.dev/mcp && claude mcp
+  claude mcp add --transport http stytch https://mcp.stytch.dev/mcp && claude mcp
   list
 copySnippet: |-
   {
     "mcpServers": {
       "stytch": {
         "type": "http",
-        "url": "http://mcp.stytch.dev/mcp"
+        "url": "https://mcp.stytch.dev/mcp"
       }
     }
   }
@@ -36,7 +36,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "stytch": {
-        "url": "http://mcp.stytch.dev/mcp",
+        "url": "https://mcp.stytch.dev/mcp",
         "type": "http"
       }
     }
@@ -45,9 +45,7 @@ estimatedSetupTime: 1 minute
 difficulty: beginner
 prerequisites:
   - Stytch account (free or paid plan)
-  - Stytch API key authentication (for mcp.stytch.dev MCP connection)
-  - Stytch project_id and secret from Dashboard (test or live environment)
-  - "Network access to mcp.stytch.dev (HTTP transport, not HTTPS)"
+  - A browser to sign in to the Stytch workspace. The server needs no API key.
   - >-
     Understanding of Stytch authentication concepts (magic links, OAuth, MFA,
     sessions)
@@ -123,27 +121,20 @@ Manage Stytch authentication configurations and workspace settings for identity 
 
 ### Claude Code
 
-1. Run: claude mcp add --transport http stytch http://mcp.stytch.dev/mcp
+1. Run: claude mcp add --transport http stytch https://mcp.stytch.dev/mcp
 2. Verify installation: claude mcp list
-3. Test connection: claude mcp get stytch
-4. Configure your Stytch project_id and secret (from Dashboard API Keys section)
-5. Authenticate with your Stytch account
+3. Run `/mcp` in Claude Code, choose `stytch` and sign in to your Stytch workspace
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Stytch server configuration with HTTP transport and URL
-3. Restart Claude Desktop
-4. Configure your Stytch project_id and secret (from Dashboard API Keys section)
-5. Authenticate with your Stytch account
-6. Verify connection in Claude Desktop
+1. Open **Settings → Connectors → Add custom connector**
+2. Paste `https://mcp.stytch.dev/mcp` and connect
+3. Sign in to your Stytch workspace
 
 ## Requirements
 
 - Stytch account (free or paid plan)
-- Stytch API key authentication (for mcp.stytch.dev MCP connection)
-- Stytch project_id and secret from Dashboard (test or live environment)
-- Network access to mcp.stytch.dev (HTTP transport, not HTTPS)
+- A browser to sign in to the Stytch workspace. The server needs no API key.
 - Understanding of Stytch authentication concepts (magic links, OAuth, MFA, sessions)
 - Stytch Dashboard access (for API key management and redirect URL configuration)
 - Claude Desktop 0.7.0+ or Claude Code with MCP support
@@ -158,7 +149,7 @@ Manage Stytch authentication configurations and workspace settings for identity 
   "mcpServers": {
     "stytch": {
       "type": "http",
-      "url": "http://mcp.stytch.dev/mcp"
+      "url": "https://mcp.stytch.dev/mcp"
     }
   }
 }

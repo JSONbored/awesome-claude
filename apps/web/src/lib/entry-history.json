@@ -34,7 +34,6 @@
     "mcp/domain-search-king",
     "mcp/enscan-go-mcp-server",
     "mcp/gittensory-mcp",
-    "mcp/klavis-strata-mcp-router",
     "mcp/loopover-mcp",
     "mcp/nhtsa-vehicle-recalls-vin-mcp",
     "mcp/oursmeme-mcp-server",

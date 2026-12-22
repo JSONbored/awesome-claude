@@ -8,7 +8,7 @@ description: >-
   supporting ticket CRUD, threaded comments, and built-in analysis prompts.
 cardDescription: "Zendesk MCP: tickets, comments, knowledge base, analyze & draft responses from Claude."
 seoTitle: "Zendesk MCP Server for Claude — Tickets, Comments, Knowledge Base & Response Drafting"
-seoDescription: "Connect Claude to Zendesk with the open-source MCP server: fetch, create, and update tickets; read and post comments; search the Help Center knowledge base; draft ticket responses — via uvx zendesk-mcp-server, Apache-2.0."
+seoDescription: "Connect Claude to Zendesk with the open-source MCP server: fetch, create, and update tickets; read and post comments; search the Help Center knowledge base; draft ticket responses. Runs from its repository with a Zendesk sign-in, Apache-2.0."
 author: reminia
 authorProfileUrl: "https://github.com/reminia"
 dateAdded: "2026-06-18"
@@ -19,7 +19,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/reminia/zendesk-mcp-server/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add zendesk -e ZENDESK_SUBDOMAIN=your-subdomain -e ZENDESK_EMAIL=you@example.com -e ZENDESK_API_KEY=your-api-key -- uvx --with 'mcp<2' zendesk-mcp-server"
+installCommand: "git clone https://github.com/reminia/zendesk-mcp-server.git && cd zendesk-mcp-server && uv sync && uv run zendesk-auth"
 usageSnippet: >-
   Ask Claude to list the latest open tickets, analyze a specific ticket's history, draft a
   response to a customer complaint, search the Help Center for relevant articles, or create
@@ -28,13 +28,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "zendesk": {
-        "command": "uvx",
-        "args": ["--with", "mcp<2", "zendesk-mcp-server"],
-        "env": {
-          "ZENDESK_SUBDOMAIN": "your-subdomain",
-          "ZENDESK_EMAIL": "you@example.com",
-          "ZENDESK_API_KEY": "your-api-key"
-        }
+        "command": "uv",
+        "args": ["--directory", "/path/to/zendesk-mcp-server", "run", "zendesk"]
       }
     }
   }
@@ -42,31 +37,26 @@ configSnippet: |-
   {
     "mcpServers": {
       "zendesk": {
-        "command": "uvx",
-        "args": ["--with", "mcp<2", "zendesk-mcp-server"],
-        "env": {
-          "ZENDESK_SUBDOMAIN": "your-subdomain",
-          "ZENDESK_EMAIL": "you@example.com",
-          "ZENDESK_API_KEY": "your-api-key"
-        }
+        "command": "uv",
+        "args": ["--directory", "/path/to/zendesk-mcp-server", "run", "zendesk"]
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: beginner
 prerequisites:
-  - Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet.
   - "A Zendesk account with Admin or Agent access."
-  - "Your Zendesk subdomain (the part before `.zendesk.com`), email address, and API token (Settings → API → Zendesk API → Add API Token)."
-  - "Python with `uv` installed: `pip install uv` or `brew install uv`."
+  - "A public OAuth client in Zendesk (Admin Center → Apps and integrations → APIs → OAuth clients) with the redirect URL `http://localhost:4567/callback`."
+  - "Python 3.12 or newer, git and uv."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
+  - "`zendesk-mcp-server` on PyPI is a copy that somebody else uploaded, not a release of this project. Do not give it your Zendesk login. Run the server from its repository."
   - "`create_ticket` and `update_ticket` write to your live Zendesk instance — changes affect real customer tickets and are visible to your support team."
   - "`create_ticket_comment` posts public or internal notes on tickets — set the `public` parameter to `false` for internal notes only."
 privacyNotes:
   - "Ticket content including customer messages, email addresses, and conversation history are surfaced in Claude's context."
   - "The Zendesk Help Center knowledge base (zendesk://knowledge-base) exposes all published articles in your instance."
-  - "Treat your Zendesk API token as a secret — do not commit it to version control."
+  - "The sign-in is stored in `~/.config/zendesk-mcp/tokens.json`. Treat that file like a password and keep it out of version control."
 tags:
   - zendesk
   - customer-support
@@ -90,7 +80,7 @@ The **Zendesk MCP Server** connects Claude to your Zendesk support instance for 
 management, comment threading, and knowledge base access. It includes two specialized prompts —
 `analyze-ticket` and `draft-ticket-response` — that leverage Claude's reasoning to help
 support agents understand complex tickets and write effective responses faster. Licensed under
-Apache-2.0 with 104 stars on GitHub.
+Apache-2.0.
 
 ## Key capabilities
 
@@ -117,7 +107,7 @@ Apache-2.0 with 104 stars on GitHub.
 
 | Server | Ticket CRUD | Comments | Knowledge base | Built-in prompts | Auth |
 | --- | --- | --- | --- | --- | --- |
-| **Zendesk MCP** | Yes | Yes | Yes | Yes | API token |
+| **Zendesk MCP** | Yes | Yes | Yes | Yes | OAuth |
 | Intercom MCP | Yes | Yes | Limited | No | API key |
 | Freshdesk MCP | Yes | Limited | No | No | API key |
 | HubSpot MCP | Partial | Yes | No | No | OAuth |
@@ -127,14 +117,22 @@ unique among help desk MCP servers.
 
 ## Installation
 
+Zendesk creates no new API tokens since October 2026, so the server signs in with OAuth. First create
+a **public** OAuth client in Zendesk (Admin Center → Apps and integrations → APIs → OAuth clients)
+with the redirect URL `http://localhost:4567/callback`. Then:
+
+```bash
+git clone https://github.com/reminia/zendesk-mcp-server.git
+cd zendesk-mcp-server
+cp .env.example .env   # set ZENDESK_SUBDOMAIN and ZENDESK_CLIENT_ID
+uv sync
+uv run zendesk-auth    # opens the browser once
+```
+
 ### Claude Code
 
 ```bash
-claude mcp add zendesk \
-  -e ZENDESK_SUBDOMAIN=your-subdomain \
-  -e ZENDESK_EMAIL=you@example.com \
-  -e ZENDESK_API_KEY=your-api-key \
-  -- uvx --with 'mcp<2' zendesk-mcp-server
+claude mcp add zendesk -- uv --directory /path/to/zendesk-mcp-server run zendesk
 ```
 
 ### Claude Desktop
@@ -143,47 +141,32 @@ claude mcp add zendesk \
 {
   "mcpServers": {
     "zendesk": {
-      "command": "uvx",
-      "args": ["--with", "mcp<2", "zendesk-mcp-server"],
-      "env": {
-        "ZENDESK_SUBDOMAIN": "your-subdomain",
-        "ZENDESK_EMAIL": "you@example.com",
-        "ZENDESK_API_KEY": "your-api-key"
-      }
+      "command": "uv",
+      "args": ["--directory", "/path/to/zendesk-mcp-server", "run", "zendesk"]
     }
   }
 }
 ```
 
-Get your API token in Zendesk: Admin Center → Apps and integrations → APIs → Zendesk API
-→ Add API token.
-
 ### Docker
 
-```bash
-docker run --rm -i --env-file /path/to/.env zendesk-mcp-server
-```
+The repository also has a Dockerfile. Sign in on your computer first, and mount the folder with the
+stored sign-in into the container, as its README shows.
 
 ## Requirements
 
-- A Zendesk account with API access and an API token.
-- Python with `uv` installed.
+- A Zendesk account with Admin or Agent access and a public OAuth client.
+- Python 3.12 or newer with `uv`, and git.
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security
 
-- Uses API token + email authentication — no OAuth or stored sessions.
-- Keep your API token out of version control; use environment variables or a secrets manager.
+- Everybody signs in with their own Zendesk login, so the server can do what that person may do.
+- Limit what it can ask for with `ZENDESK_OAUTH_SCOPES`. For reading only, use
+  `tickets:read users:read hc:read`.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
-
-- GitHub repository `reminia/zendesk-mcp-server` (Apache-2.0, 104 stars) documents the
-  `zendesk-mcp-server` PyPI package (v0.1.1), the `ZENDESK_SUBDOMAIN`/`ZENDESK_EMAIL`/
-  `ZENDESK_API_KEY` environment variables, all six tools (get_tickets, get_ticket,
-  get_ticket_comments, create_ticket_comment, create_ticket, update_ticket), the
-  `zendesk://knowledge-base` resource, the analyze-ticket and draft-ticket-response prompts,
-  and the Docker build option.
-- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the stdio connector
-  pattern used above.
+Checked on **2026-12-22** against the README, `pyproject.toml` and `uv.lock` of
+`reminia/zendesk-mcp-server` (Apache-2.0): the sign-in with OAuth, the settings, the program names
+`zendesk` and `zendesk-auth`, the tools and the prompts. The project does not publish to PyPI.

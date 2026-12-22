@@ -44,9 +44,9 @@ prerequisites:
   - Understanding of database concepts
 safetyNotes:
   - "The aws-services-mcp-server and airtable-mcp-server connect Claude to live AWS and Airtable accounts and can read and write data there; scope credentials to least privilege."
-  - "Setup installs MCP servers and may require AWS SDK packages and environment variables (AWS_PROFILE, AWS_REGION); review each component before granting access."
+  - "The AWS server runs at AWS and signs in through the browser. The Airtable server runs on your computer. Review each component before granting access."
 privacyNotes:
-  - "Configuring these MCP servers requires storing AWS credentials/profiles and an Airtable API key locally; treat these config files as secrets."
+  - "The Airtable server needs an API key on your computer. Treat a config file with it as a secret. The AWS server keeps none there."
   - "Connecting Claude to AWS and Airtable exposes data from those accounts to the model during use."
 tags:
   - data
@@ -149,6 +149,6 @@ Check the setup instructions for the specific AWS MCP server you selected. Verif
 
 Include the database engine and a redacted schema with the query when using the optimize command.
 
-### Collection setup fails without proper AWS region configuration
+### The AWS server answers for another region than expected
 
-Set AWS_REGION environment variable before installing MCP servers: export AWS_REGION=us-east-1. Configure region in Claude Code settings under MCP server preferences. Restart Claude after setting.
+The region in its address is where the server runs, not where your resources are. Name the region of your resources in the request, for example eu-central-1.

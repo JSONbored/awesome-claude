@@ -58,7 +58,7 @@ prerequisites:
 safetyNotes:
   - "The server connects to your live Dynatrace environment — start with a non-production environment."
   - "A platform token works for everybody who has it. Give it only the scopes that you need, and an end date."
-  - "DQL execution and automation tools (event notifications, Slack messaging) can take actions on your Dynatrace account — review Claude's proposed operations before executing."
+  - "DQL queries can scan much data, which counts against your Dynatrace licence. Ask for a narrow time range first."
 privacyNotes:
   - "DQL query results, entity data, problem details, and log content from your Dynatrace environment are surfaced in Claude's context."
   - "Dynatrace Platform Tokens are secrets — store them in your environment or MCP client config, never in repositories."
@@ -100,7 +100,6 @@ deprecated, and version 2.1.2 was its last release. Dynatrace points to the host
 - **Timeseries analysis** — forecast and analyze metric timeseries data.
 - **Entity resolution** — resolve entity names to IDs and explore entity metadata.
 - **Document retrieval** — retrieve Dynatrace troubleshooting documentation and guidance.
-- **Automation** — trigger event notifications and Slack messages from workflows.
 - **Davis AI** — access Davis Intelligence for AI-powered root cause analysis.
 
 ## How it compares

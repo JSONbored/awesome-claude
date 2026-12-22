@@ -8,13 +8,13 @@ description: >-
   discovery, governance, authentication, observability, and admin controls.
 cardDescription: >-
   Run ContextForge as a Python or containerized MCP gateway, register downstream
-  tools and virtual servers, bridge HTTP/SSE services into stdio clients with
-  mcpgateway.wrapper, and manage auth, policies, logs, and tracing centrally.
+  tools and virtual servers, connect clients to them over HTTP, and manage
+  auth, policies, logs, and tracing centrally.
 seoTitle: IBM MCP Context Forge for Claude
 seoDescription: >-
   Configure IBM MCP Context Forge with Claude and other MCP clients to federate
-  MCP servers, REST and gRPC APIs, A2A agents, gateway policies, auth, tracing,
-  and the mcpgateway.wrapper stdio bridge.
+  MCP servers, REST and gRPC APIs, A2A agents, gateway policies, auth, and
+  tracing.
 author: IBM
 authorProfileUrl: "https://github.com/IBM"
 submittedBy: oktofeesh1
@@ -47,6 +47,7 @@ difficulty: advanced
 prerequisites:
   - Python 3.11 or newer, or a Docker/Podman runtime for the published container image.
   - uv, pip, or container deployment path selected from the upstream quick-start docs.
+  - "`JWT_SECRET_KEY` and `AUTH_ENCRYPTION_SECRET` in the environment. The gateway does not start without them."
   - Gateway environment reviewed before launch, including admin credentials, JWT settings, UI/API enablement, database configuration, and exposed host/port.
   - At least one downstream MCP server, REST API, gRPC service, A2A agent, or virtual server to register behind the gateway.
   - Bearer token and the address of a virtual server before you connect a client.
@@ -67,7 +68,6 @@ sourceUrls:
   - "https://github.com/IBM/mcp-context-forge/blob/main/pyproject.toml"
   - "https://github.com/IBM/mcp-context-forge/blob/main/.env.example"
   - "https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/overview/quick_start.md"
-  - "https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/using/mcpgateway-wrapper.md"
   - "https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/using/clients/claude-desktop.md"
   - "https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/manage/securing.md"
   - "https://github.com/IBM/mcp-context-forge/blob/main/docs/docs/manage/observability.md"
@@ -84,7 +84,6 @@ keywords:
   - IBM MCP Context Forge
   - ContextForge MCP gateway
   - MCP gateway registry
-  - mcpgateway wrapper
   - MCP A2A REST gRPC proxy
 robotsIndex: true
 robotsFollow: true
@@ -142,9 +141,13 @@ behavior.
 
 ## Installation
 
-Start by running the gateway with reviewed environment settings:
+The gateway does not start without two secrets. Create them once, and then start
+it with reviewed environment settings:
 
 ```bash
+uvx --from mcp-contextforge-gateway python -m mcpgateway.scripts.init_secrets
+export JWT_SECRET_KEY="$(grep '^JWT_SECRET_KEY=' .env.secrets | cut -d= -f2)"
+export AUTH_ENCRYPTION_SECRET="$(grep '^AUTH_ENCRYPTION_SECRET=' .env.secrets | cut -d= -f2)"
 uvx --from mcp-contextforge-gateway mcpgateway
 ```
 

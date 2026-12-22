@@ -5,7 +5,7 @@ category: mcp
 description: >-
   Built-in MCP interface for Nginx UI that lets Claude-compatible agents manage
   Nginx configuration files, inspect Nginx status, reload Nginx, and restart the
-  Nginx service through an authenticated SSE endpoint.
+  Nginx service over HTTP with a service token.
 cardDescription: Manage Nginx UI configuration files and service operations through its built-in authenticated MCP module.
 seoTitle: Nginx UI MCP Module for Claude
 seoDescription: >-
@@ -85,7 +85,6 @@ tags:
   - devops
   - configuration
   - server-management
-  - sse
 keywords:
   - Nginx UI MCP
   - Nginx MCP Module
@@ -177,7 +176,7 @@ enable, reload, and restart operation as production-impacting unless you know th
 target node is a sandbox. Require human approval, config validation, backups, and
 a rollback plan before using the write or service-control tools.
 
-Treat `node_secret`, Nginx configuration contents, hostnames, internal upstreams,
+Treat the service token, Nginx configuration contents, hostnames, internal upstreams,
 TLS paths, status output, change history, logs, and MCP transcripts as sensitive.
 Limit endpoint exposure to trusted networks and redact operational details before
 sharing prompts, screenshots, or validation notes.

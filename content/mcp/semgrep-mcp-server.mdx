@@ -80,12 +80,12 @@ or Docker. There is a hosted endpoint too. The older `semgrep-mcp` package no lo
 
 | Tool | What it does |
 | --- | --- |
-| `security_check` | Scan code for security vulnerabilities |
 | `semgrep_scan` | Scan files with a config string |
 | `semgrep_scan_with_custom_rule` | Scan with a custom Semgrep rule |
 | `get_abstract_syntax_tree` | Output the AST for code |
 | `semgrep_findings` | Fetch findings from the AppSec Platform |
-| `supported_languages` | List supported languages |
+| `semgrep_scan_supply_chain` | Scan dependencies for known vulnerabilities |
+| `get_supported_languages` | List supported languages |
 | `semgrep_rule_schema` | Return the Semgrep rule JSON Schema |
 
 Semgrep focuses on static analysis of your own code; pair it with a dependency/supply-chain scanner
@@ -130,7 +130,7 @@ AppSec Platform findings.
 
 ## Source Verification Notes
 
-Verified on **2026-06-17**:
+Verified on **2026-12-22**:
 
 - The official Semgrep MCP code (in `github.com/semgrep/semgrep` under
   `cli/src/semgrep/mcp`, LGPL-2.1) documents the `semgrep mcp` command, the Docker image

@@ -22,13 +22,7 @@ repoUrl: https://github.com/render-oss/render-mcp-server
 documentationUrl: https://render.com/docs/mcp-server
 installable: true
 installCommand: "claude mcp add --transport http render https://mcp.render.com/mcp --header 'Authorization: Bearer YOUR_RENDER_API_KEY'"
-usageSnippet: |
-  # Run the local binary over stdio (default transport):
-  ./render-mcp-server --transport stdio
-  # Or http transport:
-  ./render-mcp-server --transport http
-  # Print version:
-  ./render-mcp-server --version
+usageSnippet: "Ask Claude to list the services of a Render workspace, then to read the last logs of one of them."
 copySnippet: |-
   {
     "mcpServers": {

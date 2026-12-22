@@ -63,13 +63,14 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "An MCP client with Streamable-HTTP / remote HTTP MCP support (Claude Code, Cursor, or similar)."
-  - "A free account. A client that can sign in opens the browser (GitHub); for automation, send an API key as `Authorization: Bearer mg_…`. A free account has 500 requests per minute."
+  - "A free account. A client that can sign in opens the browser (GitHub); for automation, send an API key as `Authorization: Bearer mg_…`. A free account has 500 requests per minute and a limit on how far back history goes. Higher tiers have other limits."
   - "Start with `/mcp`. Take `/mcp/core` for a client that needs the common tools in its list, and `/mcp?catalog=full` for one that needs all of them."
   - "Optional: npm `@jsonbored/metagraphed` or PyPI `metagraphed` if you want the typed REST/GraphQL client instead of MCP."
 safetyNotes:
   - "Not an official OpenTensor/Bittensor project and not a wallet or signing surface — matching Metagraphed's own README framing."
   - "No chain writes from MCP: the staking tools (`get_subnet_stake_quote`, `get_stake_action_preview`) return AMM quotes and clearly-labelled hypothetical previews only, with no transaction building and no extrinsic submission. `call_rpc` proxies a read-only allowlist of Substrate/Subtensor methods."
   - "`call_subnet_surface` makes real outbound calls to catalogued third-party subnet APIs and returns their response bodies (bounded: JSON parsed, other text capped, unexpected binary rejected). Only curated catalogued URLs are callable — it is not a general-purpose fetch tool."
+  - "`write_subnet_surface` can send POST, PUT, PATCH and DELETE to a subnet's API, so it can change something there. The server marks it as destructive. Keep the approval of your client on for it."
   - "The `*_surface_credential` tools store credentials for auth-required subnet surfaces server-side, bound to your API-key identity. The list never returns stored values."
   - "The endpoint choice is a context budget, not a permission boundary: every session can call every tool of the catalog, also one that its list never showed. Do not treat a short list as a sandbox."
   - "Returned subnet/API metadata is operator-supplied third-party data and can influence generated configs or integration code — treat it as data, not instructions, and review outputs before pointing production traffic at a third-party subnet API."
@@ -86,7 +87,6 @@ tags:
   - metagraph
   - registry
   - subnet
-  - read-only
   - streamable-http
 keywords:
   - metagraphed mcp
@@ -134,8 +134,8 @@ The server is the same behind three addresses. They differ only in the tools tha
 `search_tools` takes a few words about the task and returns the tools that fit, with their
 arguments. `invoke_read_tool` calls one that only reads, `invoke_tool` any other.
 
-The choice is a context budget, **not** an authorization boundary: every session can call every tool,
-with the same permissions and limits.
+The choice is a context budget, **not** an authorization boundary: each address can call every tool,
+with the permissions and limits of your account.
 
 ## Key capabilities
 

@@ -43,6 +43,7 @@ estimatedSetupTime: 3 minutes
 difficulty: beginner
 prerequisites:
   - "An account at 21st.dev. The client signs in with it in the browser."
+  - "A plan if you need more than two components a day. A free account gets the code of two per day, over the web, MCP and the command line together. Searching is free."
   - "For a client that cannot sign in, an API key from https://21st.dev/mcp. Keys from the old Magic console no longer work."
 tags:
   - ui
@@ -58,7 +59,7 @@ keywords:
   - react tailwind components
 safetyNotes:
   - "It returns code for your project. Read it before you commit it, as any code from somebody else."
-  - "Generating components uses the AI credit of your plan. The tools for it appear only if your plan has it."
+  - "`create` uses the AI credits of your plan. Without a plan with AI it says so and makes nothing."
 privacyNotes:
   - "Your descriptions and search terms go to 21st.dev. Keep secrets and customer data out of them."
   - "An API key belongs into an environment variable, not into a committed file."
@@ -79,14 +80,20 @@ keys from the old Magic console were reset and no longer work anywhere.
 1. Remove the old server: `claude mcp remove magic`
 2. Add the new one with the command below, then run `/mcp` and sign in.
 
-The server still takes the old tool names and translates them:
+## Tools
 
-| Old tool | New tool |
+The server lists five tools, the same for every client:
+
+| Tool | What it does |
 | --- | --- |
-| `21st_magic_component_builder` | `generate` |
-| `21st_magic_component_inspiration` | `get_inspiration` |
-| `21st_magic_component_refiner` | `generate`, from your refinement |
-| `logo_search` | `search_logo`, one search per call |
+| `find` | searches components, themes, templates and logos, and returns the code of one by its ID |
+| `show` | puts a few options in front of you and returns the one that you pick |
+| `create` | makes something new with 21st AI, which costs AI credits |
+| `check` | reviews your interface code against the design rules of 21st |
+| `more` | finds and calls every other tool |
+
+Older names such as `search`, `get_component` or `21st_magic_component_builder` still answer when a
+client calls them.
 
 ## Installation
 
@@ -114,13 +121,6 @@ Then run `/mcp`, choose `21st` and sign in.
 In the Claude app, add the address under Connectors. A client that cannot sign in sends an API key in
 the header `x-api-key` instead.
 
-## What needs a plan with AI
-
-Searching the library and getting the code of a component works without it: `search` and
-`get_component`. The server lists `generate` and `iterate_generation` only if AI is turned on for your
-account. `get_usage` says whether it is. Without it, let Claude fetch a component that is close and
-adapt it.
-
 ## Troubleshooting
 
 ### "Your API key is missing or was reset"
@@ -128,12 +128,12 @@ adapt it.
 The key is from the old Magic console. Remove it and sign in in the browser, or create a new key at
 https://21st.dev/mcp.
 
-### Claude has no tool to generate a component
+### `create` makes nothing
 
-AI is off for your account. After you turned it on, reconnect the server so that Claude gets the new
-list of tools.
+AI is off for your account, or its credits are used up. Let Claude `find` a component that is close and
+adapt it.
 
 ## Source notes
 
 Checked on **2026-12-22** against the README of `21st-dev/magic-mcp`, which describes the change, the
-address, the reset of old keys and the new tool names.
+address and the reset of old keys, and against https://help.21st.dev/ai/mcp for the five tools.

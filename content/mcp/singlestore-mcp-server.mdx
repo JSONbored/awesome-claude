@@ -27,9 +27,6 @@ installCommand: uvx --with 'mcp<2' singlestore-mcp-server start
 usageSnippet: |
   # Run the published package with uv (stdio transport); browser OAuth on start
   uvx --with 'mcp<2' singlestore-mcp-server start
-
-  # Or scaffold client config automatically for a specific client
-  uvx --with 'mcp<2' singlestore-mcp-server init --client=claude-desktop
 copySnippet: |
   {
     "mcpServers": {
@@ -105,8 +102,8 @@ The project is written in Python, distributed as the PyPI package
 [`singlestore-mcp-server`](https://pypi.org/project/singlestore-mcp-server/) (v0.4.19, Python
 `>=3.10`), and licensed under MIT. Its standout is a **zero-config** experience: **no API keys,
 tokens, or environment variables are required** for the standard setup — the server handles
-authentication via **browser-based OAuth** when started. A `uvx --with 'mcp<2' singlestore-mcp-server init` helper
-scaffolds config for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini, and more.
+authentication via **browser-based OAuth** when started. Its `init` helper writes the config of a
+client, but without the older SDK that the server needs now, so copy the config from this page.
 
 ## Source Review
 
@@ -128,7 +125,6 @@ Repository facts confirmed at review time: official `singlestore-labs` organizat
 - **Notebooks & jobs** — `create_notebook_file`, `upload_notebook_file`, `create_job_from_notebook`, `get_job`, and `delete_job` manage SingleStore Spaces notebooks and scheduled jobs.
 - **Stage file system** — `stage_list_files`, `stage_get_file`, `stage_create_folder`, `stage_upload_file`, `stage_move`, and `stage_delete` operate on a deployment's Stage.
 - **Zero-config OAuth** — the standard setup requires no API keys; authentication happens through browser OAuth on start.
-- **Per-client scaffolding** — `uvx --with 'mcp<2' singlestore-mcp-server init --client=<name>` generates config for popular MCP clients.
 - **Docker option** — a container image (built from the repo) runs with an `MCP_API_KEY`, since OAuth is not supported inside containers.
 
 ## Installation
@@ -153,12 +149,6 @@ Add it to an MCP client (e.g. Claude Desktop's `claude_desktop_config.json`) wit
 }
 ```
 
-Or scaffold client config automatically:
-
-```bash
-uvx --with 'mcp<2' singlestore-mcp-server init --client=claude-desktop
-```
-
 For **Docker**, an API key is required because the OAuth flow is not supported inside containers:
 
 ```json
@@ -178,7 +168,7 @@ For **Docker**, an API key is required because the OAuth flow is not supported i
 - **Workspace operations** — inspect, resume, create, and terminate starter workspaces during development.
 - **Notebook & job automation** — create notebooks and schedule or manage jobs from an agentic workflow.
 - **Stage file management** — list, read, upload, move, and delete files in a deployment's Stage.
-- **Frictionless onboarding** — start with zero API-key setup via browser OAuth and per-client `init` scaffolding.
+- **Frictionless onboarding** — start with zero API-key setup via browser OAuth.
 
 ## Safety and Privacy
 

@@ -124,11 +124,11 @@ names, transport options, and scraping guidance.
 - Stdio MCP server through `scrapling mcp`.
 - PyPI package metadata and MCP `server.json` package metadata for `uvx` usage.
 - Optional Streamable HTTP mode through the Scrapling CLI.
-- Basic HTTP scraping with `get` and `bulk_get`.
-- Browser-backed dynamic fetching with `fetch` and `bulk_fetch`.
-- Stealth browser fetching with `stealthy_fetch` and `bulk_stealthy_fetch`.
-- Screenshot capture from an existing dynamic or stealth browser session.
-- Persistent session management with `open_session`, `close_session`, and `list_sessions`.
+- Plain HTTP requests with `make_request`, or `session_make_request` in a session.
+- Pages in a real browser with `browser_fetch_once`, `browser_open` and `browser_fetch`.
+- Actions, extraction and scripts in an open page with `browser_actions`, `browser_extract` and `browser_evaluate`.
+- Screenshots with `browser_screenshot`, and what a page loads with `browser_network_requests`.
+- Sessions with `open_request_session`, `list_sessions` and `close_session`.
 - CSS selector targeting before content is handed to the model.
 - Proxy support, browser impersonation, parallel processing, and session reuse.
 - Automatic hidden-content sanitization when `main_content_only` is enabled.
@@ -163,15 +163,14 @@ For MCP clients that use JSON configuration:
 }
 ```
 
-The project's MCP metadata also documents `uvx` with the fixed `mcp` package
-argument:
+Or without an installation, with `uvx`:
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "uvx",
-      "args": ["scrapling", "mcp"]
+      "args": ["--from", "scrapling[ai]", "scrapling", "mcp"]
     }
   }
 }
@@ -197,7 +196,7 @@ scope, rate limits, and legal basis before letting an agent scrape or screenshot
 a site. Its own documentation advises checking robots guidance, respecting rate
 limits, complying with site terms, and respecting copyright.
 
-Use the least invasive tool that works. Prefer selector-targeted `get` requests
+Use the least invasive tool that works. Prefer `make_request` with a selector
 for simple public pages, and reserve browser, stealth, proxy, screenshot, and
 bulk workflows for cases where they are allowed and necessary. Close persistent
 sessions when finished, and review scraped content for prompt injection,

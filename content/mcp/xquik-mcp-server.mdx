@@ -80,7 +80,7 @@ robotsFollow: true
 
 Xquik MCP Server connects Claude and other MCP clients to Xquik's X and Twitter automation platform. Agents can search tweets, fetch profile timelines, export followers, retrieve media metadata, manage monitors, configure webhooks, and run confirmation-gated X write workflows through a remote MCP endpoint.
 
-The server exposes `explore` for searching the API catalog and `xquik` for authenticated API calls. This makes it useful for social listening workflows, analytics pipelines, media collection, campaign monitoring, and controlled write flows that need human confirmation before account actions.
+The server exposes four tools: `docs` and `search` to find an API call, `execute` to make it, and `whoami` for the account. This makes it useful for social listening workflows, analytics pipelines, media collection, campaign monitoring, and controlled write flows that need human confirmation before account actions.
 
 ## Usage
 
@@ -99,7 +99,7 @@ codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API
 
 ## Auth Requirements
 
-Xquik recommends the sign-in in the browser (OAuth 2.1), and also takes an API key in the header `x-api-key` or as a bearer token. Create an API key from the Xquik dashboard, keep it out of prompts, logs, and shell-expanded command arguments, and connect an X account only when you need write workflows. The `mcp-remote` command examples quote the header placeholder with single quotes so the client can resolve `XQUIK_API_KEY` from the environment without placing the expanded secret in shell argv.
+Xquik recommends the sign-in in the browser (OAuth 2.1), and also takes an API key in the header `x-api-key` or as a bearer token. Create an API key from the Xquik dashboard, keep it out of prompts, logs, and shell-expanded command arguments, and connect an X account only when you need write workflows.
 
 ## Capabilities
 
