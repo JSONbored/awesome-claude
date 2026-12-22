@@ -1,0 +1,104 @@
+---
+title: Pathmint MCP Server
+slug: pathmint-mcp-server
+category: mcp
+description: >-
+  Remote MCP server that checks an x402 seller before an AI agent pays: live or dead ping, listing check against the
+  live 402 price, seller payment history, a Messari gate, and a seller-vet bundle. Paid per call in USDC on Base
+  through x402.
+cardDescription: >-
+  Check an x402 seller from Claude before paying it, with a live or dead ping, listing check and seller vet.
+seoTitle: Pathmint MCP Server for Claude - Check an x402 Seller Before You Pay
+seoDescription: >-
+  Connect Claude to the Pathmint remote MCP server to check an x402 seller before paying: live or dead ping, listing
+  check, seller payments and a seller-vet bundle, paid per call in USDC on Base with x402.
+author: Pathmint
+authorProfileUrl: "https://github.com/konstantinbozukov"
+submittedBy: konstantinbozukov
+submittedByUrl: "https://github.com/konstantinbozukov"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+repoUrl: "https://github.com/konstantinbozukov/edge-signals-kits"
+documentationUrl: "https://pathmint.edge.report/llms.txt"
+websiteUrl: "https://pathmint.edge.report"
+retrievalSources:
+  - "https://pathmint.edge.report/llms.txt"
+  - "https://pathmint.edge.report/openapi.json"
+  - "https://github.com/konstantinbozukov/edge-signals-kits"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.konstantinbozukov/pathmint"
+installable: true
+installCommand: "claude mcp add --transport http pathmint https://pathmint.edge.report/mcp"
+usageSnippet: >-
+  Add the server, then when Claude receives an HTTP 402 from a paid API, ask it to check that seller first, for example
+  "ping this x402 URL and tell me if it is live before I pay". The tool is ping_x402_before_pay. The free tool
+  pathmint_probe_basic checks HTTPS reachability and a 402 hint without payment.
+copySnippet: |-
+  claude mcp add --transport http pathmint https://pathmint.edge.report/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "pathmint": {
+        "type": "http",
+        "url": "https://pathmint.edge.report/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers. No account or API key is needed to connect or list tools."
+  - "For paid tools, an x402 client with a wallet holding USDC on Base. Checks cost from $0.01 (ping) to $0.08 (seller-vet bundle) per call."
+safetyNotes:
+  - "Read-only checks: the tools inspect public x402 endpoints and on-chain payment history. They never sign, send or hold funds."
+  - "Paid tool calls spend USDC from the caller's wallet through x402. The client sees the price in the 402 response before it pays, and the wallet or client sets its own spending limits."
+  - "TRUSTED, CAUTION or FAIL results are informational signals about a seller, not a guarantee or an audit."
+privacyNotes:
+  - "The x402 URL or payee address you ask about is sent to pathmint.edge.report."
+  - "No API key is used. A paid call identifies the paying wallet address on Base, which is public on-chain."
+disclosure: "Submitted by the operator of Pathmint. Paid tools are charged per call in USDC on Base through x402; a free probe tool is available without payment."
+tags:
+  - x402
+  - payments
+  - security
+  - crypto
+  - remote-mcp
+keywords:
+  - pathmint mcp server
+  - x402 seller check
+  - x402 endpoint ping
+  - before you pay mcp
+  - agent payments mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Pathmint** is a hosted remote MCP server (Streamable HTTP) at https://pathmint.edge.report/mcp, listed in the
+official MCP Registry as **io.github.konstantinbozukov/pathmint**. It helps an agent decide whether to pay an x402
+seller: ping_x402_before_pay reports whether a paid URL is live or dead, listing_check_before_pay compares a listed
+price with the live 402 price and checks the payee wallet, seller_payments summarizes outside USDC payments to a
+payee, messari_gate_before_pay advises on paying Messari, and pathmint_seller_vet combines ping, listing check and
+seller payments into one TRUSTED, CAUTION or FAIL report.
+
+All checks are read-only. They return information and never sign or send transactions.
+
+## Pricing and payment
+
+Connecting and listing tools needs no key or account. Paid tools are charged per call in USDC on Base through the x402
+protocol: the server answers a paid call with HTTP 402 and the payment requirements, and an x402 client pays and
+retries. The free tool pathmint_probe_basic checks HTTPS reachability and a 402 hint without payment.
+
+## Installation
+
+```bash
+claude mcp add --transport http pathmint https://pathmint.edge.report/mcp
+```
+
+## Source Verification Notes
+
+- https://pathmint.edge.report/mcp answers MCP tools/list with 9 tools, including ping_x402_before_pay,
+  listing_check_before_pay, seller_payments, messari_gate_before_pay, pathmint_seller_vet and the free
+  pathmint_probe_basic.
+- Documentation: https://pathmint.edge.report/llms.txt and https://pathmint.edge.report/openapi.json.
+- Client kits and examples: https://github.com/konstantinbozukov/edge-signals-kits (MIT).
