@@ -1,0 +1,158 @@
+---
+title: FairValid MCP for email verification and FairMatch
+slug: fairvalid-mcp
+category: mcp
+description: >-
+  Check a FairValid workspace credit balance from Claude before starting email
+  verification or acquiring verified work-email contacts with FairMatch.
+cardDescription: Check FairValid credits before verifying email lists or acquiring FairMatch contacts.
+author: FairValid
+authorProfileUrl: "https://fairvalid.com"
+submittedBy: moonlitnayeem-p
+submittedByUrl: "https://github.com/moonlitnayeem-p"
+dateAdded: "2026-12-17"
+repoUrl: "https://github.com/moonlitnayeem/fairvalid-ai"
+documentationUrl: "https://fairvalid.com/en/help/mcp"
+websiteUrl: "https://fairvalid.com"
+pricingModel: freemium
+disclosure: >-
+  Submitted on behalf of the FairValid maker with AI-assisted editing.
+  The hosted service is proprietary; the public integration package is MIT-licensed.
+installable: true
+installCommand: >-
+  claude mcp add-json --scope project fairvalid '{"type":"http","url":"https://mcp.fairvalid.com/mcp","headers":{"Authorization":"Bearer ${FAIRVALID_API_KEY}"}}'
+usageSnippet: >-
+  Call FairValid's get_balance tool with no arguments. Summarize the available
+  credit buckets privately. Do not verify an address or unlock a contact.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "fairvalid": {
+        "type": "http",
+        "url": "https://mcp.fairvalid.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${FAIRVALID_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "fairvalid": {
+        "type": "http",
+        "url": "https://mcp.fairvalid.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${FAIRVALID_API_KEY}"
+        }
+      }
+    }
+  }
+prerequisites:
+  - Claude Code with remote HTTP MCP and project configuration support
+  - A FairValid workspace and an API key available through protected client credentials
+  - A Live key with the balance scope for the read-only example
+  - Permission to process any addresses or contacts used in later workflows
+safetyNotes:
+  - Reading a balance does not spend verification credits. Live verification and FairMatch acquisitions can reserve or consume shared workspace credits.
+  - Submit jobs or unlock contacts only after approval of the input and credit ceiling. Preserve the same idempotency key and payload when reconciling an uncertain submission.
+  - Other tools create verification jobs, request cancellation, or acquire contacts. They are separate from the read-only example; no message-sending workflow is claimed.
+privacyNotes:
+  - Tool inputs travel over HTTPS to FairValid. Verification inputs, selected contact records, results and usage records may be processed by the hosted service and its verification providers under its privacy notice.
+  - Results enter the assistant context. Keep API keys in protected credentials, never in prompts, tool arguments, URLs or committed configuration; the JSON contains only an environment-variable reference.
+  - Share only data you are authorized to process. Consult the current privacy notice for storage periods, subprocessors and deletion controls.
+retrievalSources:
+  - "https://fairvalid.com/en/help/mcp"
+  - "https://fairvalid.com/en/pricing"
+  - "https://fairvalid.com/en/privacy"
+  - "https://github.com/moonlitnayeem/fairvalid-ai"
+  - "https://code.claude.com/docs/en/mcp"
+tags:
+  - email-verification
+  - lead-generation
+  - fairmatch
+  - remote-mcp
+  - claude-code
+---
+
+## Content
+
+FairValid exposes a hosted Streamable HTTP MCP endpoint for email verification,
+asynchronous job results, workspace credit balance and FairMatch work-email
+discovery. Start by checking the balance before authorizing a paid operation.
+This example reads account data and does not create a verification job.
+
+## Installation
+
+1. Follow the [official setup guide](https://fairvalid.com/en/help/mcp) to create
+   an appropriately scoped API key. For this live balance example, grant the
+   balance scope. Keep its value in the protected environment that launches
+   Claude Code as `FAIRVALID_API_KEY`.
+2. In your chosen project, run the install command above. It registers the
+   configuration shown below with a literal environment-variable reference.
+   Review any existing `fairvalid` entry before changing it; preserve other servers.
+3. Run `claude mcp list`, open `/mcp` in Claude Code and confirm the server
+   connects. A saved configuration alone does not establish a working connection.
+
+The provider also documents OAuth for Claude on the web and Desktop. Use that
+client's official connection flow rather than treating an API key as an OAuth
+client secret. Do not assume that one client's setup authenticates another.
+
+## Configuration
+
+Copy the `mcpServers.fairvalid` object above into the appropriate project MCP
+configuration if configuring it manually. The key value stays outside that file.
+
+## Usage
+
+Ask Claude:
+
+```text
+Call FairValid's get_balance tool with no arguments and summarize my credit
+buckets privately. Do not submit email verification or acquire any contacts.
+```
+
+The published tool name is `fairvalid_get_balance`; a client may prepend its
+server name. It takes no API-key or workspace argument: authentication selects
+the workspace. A successful response is an account read, not evidence that an
+email was verified.
+
+### Recorded connection check
+
+On 17 December 2026 at 09:00:15 UTC, the maker's installed official FairValid
+connector completed `fairvalid_get_balance` with no error. The recorded
+observation was `success: true` and `isError: false`; private balance values
+are omitted. No verification job, contact acquisition or credit spending was
+performed. This is a connector check, not a claim that the exact Claude Code
+setup above was freshly tested in that run. Reproduce the read in your own
+client after connecting.
+
+## Costs and later workflows
+
+A FairValid account includes 300 shared free credits each month. A completed
+Valid or Invalid verification costs one credit; Unknown and unresolved Catch-all
+results have no net verification charge. A newly delivered verified FairMatch
+work-email contact costs four credits. Balance reads and lead previews do not
+acquire contacts. Additional credits are available through optional monthly
+plans or one-time purchases; see [current pricing](https://fairvalid.com/en/pricing).
+
+Live verification creates asynchronous jobs. Keep the returned job ID and wait
+for the job and result records before describing an address as verified. An
+accepted submission is not a completed mailbox check. Before acquiring contacts,
+review the selected records and quote, then explicitly approve the credit ceiling.
+
+## Safety and privacy
+
+The hosted service is proprietary; its public MIT integration package does not
+make the backend self-hostable. The MCP connection sends approved tool inputs
+to FairValid. Read the [privacy notice](https://fairvalid.com/en/privacy) before
+sending contact data. The example above needs no uploaded list or external
+contact lookup, and its private balance should remain in the user's session.
+
+## Troubleshooting
+
+If the balance read fails, check the selected workspace, key type, balance scope,
+revocation and client environment. A Test key exercises simulated workflows and
+does not read a live balance. Do not submit a live verification merely to test
+connectivity. Permission or spending-limit errors require correcting the granted
+access or limit; a new idempotency key does not fix them.
