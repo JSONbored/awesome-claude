@@ -71,6 +71,7 @@ Use the three note-style fields for different jobs:
 - `mcp`: prefer `installCommand`, `usageSnippet`
 - `tools`: use `websiteUrl`, `pricingModel`, and `disclosure`; products and services should go through `/tools/submit`
 - `skills`: prefer source-backed `installCommand`, `usageSnippet`, `copySnippet`, `retrievalSources`, and capability metadata
+- `plugins`: use `installCommand` with the plugin and its marketplace (`claude plugin install name --marketplace owner/repo`), and `usageSnippet` for the first thing to try. `safetyNotes` name the hooks and what they do, `privacyNotes` name telemetry and how to turn it off
 - `hooks`: prefer `trigger`, `usageSnippet`, `copySnippet`
 - `statuslines`: prefer `scriptLanguage`, `copySnippet`
 - `commands`: prefer `usageSnippet`, `copySnippet`

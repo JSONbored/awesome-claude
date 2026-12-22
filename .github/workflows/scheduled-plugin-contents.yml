@@ -1,0 +1,97 @@
+name: scheduled-plugin-contents
+
+# Reads once a week what the listed plugins have in them: their skills, commands,
+# agents, hooks and servers. A change comes as a pull request, because a new hook
+# or server is worth a look before the page shows it.
+on:
+  schedule:
+    - cron: "17 3 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-plugin-contents
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.24.0
+
+      - name: Read the plugins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/refresh-plugin-contents.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Look for changes
+        id: changes
+        run: |
+          git diff -- content/plugins > "$RUNNER_TEMP/plugins.patch"
+          if [[ -s "$RUNNER_TEMP/plugins.patch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the changes
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugins
+          path: ${{ runner.temp }}/plugins.patch
+          retention-days: 7
+
+  propose:
+    needs: read
+    if: needs.read.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH_NAME: automation/plugin-contents
+      # Reuse the repository's release identity to trigger native PR validation.
+      GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Get the changes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugins
+          path: ${{ runner.temp }}
+
+      - name: Open or update the pull request
+        run: |
+          git switch -C "$BRANCH_NAME"
+          git apply --include="content/plugins/*.mdx" "$RUNNER_TEMP/plugins.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/plugins
+          git commit -m "fix(content): refresh what plugins have in them"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force origin "$BRANCH_NAME"
+          if [[ -z "$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[].number')" ]]; then
+            gh pr create \
+              --title "fix(content): refresh what plugins have in them" \
+              --body "The parts of these plugins have changed since their pages were written. Look at new hooks and servers first: they run by themselves or connect to a service, and the safety and privacy notes may need a word on them." \
+              --base main \
+              --head "$BRANCH_NAME" \
+              --label automation
+          fi

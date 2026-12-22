@@ -1,0 +1,75 @@
+---
+title: "Stripe Plugin"
+slug: stripe
+category: plugins
+description: >-
+  Stripe's official plugin. Ten skills keep Claude on the current way to take payments, run
+  subscriptions, upgrade the API version or use Connect. Two commands explain an error and list
+  test cards, and Stripe's MCP server gives access to your account.
+cardDescription: >-
+  Stripe's server and skills for payments: current docs, test cards, error help and API upgrades.
+seoTitle: "Stripe Plugin for Claude Code: What It Adds"
+seoDescription: "Stripe's server and skills for payments: current docs, test cards, error help and API upgrades."
+author: "Stripe"
+authorProfileUrl: "https://github.com/stripe"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/stripe/ai/tree/HEAD/providers/claude/plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/stripe"
+installable: true
+installCommand: "claude plugin install stripe@claude-plugins-official"
+usageSnippet: "/stripe:explain-error card_declined"
+prerequisites:
+  - "A Stripe account. Use its sandbox while you build."
+  - "Node.js for the hooks."
+safetyNotes:
+  - "Connected to a live account, Claude can create real objects such as prices, invoices and refunds. Use a sandbox."
+privacyNotes:
+  - "The names of the Stripe skills that you use are sent to Stripe. `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` turns that and the feedback question off."
+tags:
+  - stripe
+  - payments
+  - billing
+  - api
+keywords:
+  - stripe plugin
+  - claude code plugin stripe
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install stripe@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/stripe) and select **Add to Claude**.
+
+## Try it
+
+```text
+/stripe:explain-error card_declined
+```
+
+Sign in with `/mcp` for work with your account. Without that, the skills and the docs still help.
+
+## What is in it
+
+- **Skills (10):** `connect-recommend`, `connect-required-verification-information`, `metronome`, `stripe-apps`, `stripe-best-practices`, `stripe-directory`, `stripe-docs`, `stripe-pay`, `stripe-projects`, `upgrade-stripe`
+- **Commands (2):** `explain-error`, `test-cards`
+- **Agents:** `company-researcher`
+- **Hooks (5):** `PostToolBatch`, `PostToolUse`, `PostToolUseFailure`, `SessionStart`, `UserPromptSubmit`
+- **MCP servers:** `https://mcp.stripe.com`
+
+Read from [its source](https://github.com/stripe/ai/tree/HEAD/providers/claude/plugin) on 22 December 2026.
+
+## What runs by itself
+
+Hooks at session start and after some tools: they look for a newer Stripe CLI, report which Stripe skill was used and at times ask for feedback.
+
+## Remove it
+
+```bash
+claude plugin uninstall stripe@claude-plugins-official
+```

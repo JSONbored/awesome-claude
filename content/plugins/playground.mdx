@@ -1,0 +1,67 @@
+---
+title: "Playground Plugin"
+slug: playground
+category: plugins
+description: >-
+  Some things are easier to show than to describe. Claude builds one HTML file with controls on
+  one side and a live preview on the other. You move the controls until it looks right, copy the
+  sentence at the bottom and give it back to Claude.
+cardDescription: >-
+  Claude makes a small web page with sliders and a preview, and the page gives you the next
+  prompt.
+seoTitle: "Playground Plugin for Claude Code: What It Adds"
+seoDescription: "Claude makes a small web page with sliders and a preview, and the page gives you the next prompt."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/playground"
+documentationUrl: "https://claude.com/marketplace/plugins/playground"
+installable: true
+installCommand: "claude plugin install playground@claude-plugins-official"
+usageSnippet: "Make a playground to try spacing, radius and shadow for our cards."
+prerequisites:
+  - "A web browser."
+safetyNotes:
+  - "Claude writes a new HTML file into your project and opens it. Delete it, or keep it out of git."
+privacyNotes:
+  - "The page holds everything itself and loads nothing from the web."
+tags:
+  - design
+  - prototyping
+  - html
+  - prompts
+keywords:
+  - playground plugin
+  - claude code plugin playground
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install playground@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/playground) and select **Add to Claude**.
+
+## Try it
+
+```text
+Make a playground to try spacing, radius and shadow for our cards.
+```
+
+The page opens in your browser. It also works for SQL queries, diagrams of a code base and notes on a text.
+
+## What is in it
+
+- **Skills:** `playground`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/playground) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall playground@claude-plugins-official
+```

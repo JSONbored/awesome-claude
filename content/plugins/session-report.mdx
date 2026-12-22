@@ -1,0 +1,67 @@
+---
+title: "Session Report Plugin"
+slug: session-report
+category: plugins
+description: >-
+  Shows where your tokens go. The skill reads the session files on your computer and writes a web
+  page with the use per day and project, how well the cache works, what subagents and skills cost,
+  and which prompts were the most expensive.
+cardDescription: >-
+  An HTML report on your own Claude Code use: tokens, cache, subagents and costly prompts.
+seoTitle: "Session Report Plugin for Claude Code: What It Adds"
+seoDescription: "An HTML report on your own Claude Code use: tokens, cache, subagents and costly prompts."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/session-report"
+documentationUrl: "https://claude.com/marketplace/plugins/session-report"
+installable: true
+installCommand: "claude plugin install session-report@claude-plugins-official"
+usageSnippet: "/session-report:session-report 30d"
+prerequisites:
+  - "Node.js."
+  - "Claude Code sessions on this computer."
+safetyNotes:
+  - "It only reads your session files and writes one page."
+privacyNotes:
+  - "The report quotes your own prompts. Do not commit it, and look through it before you share it."
+tags:
+  - usage
+  - costs
+  - tokens
+  - reporting
+keywords:
+  - session report plugin
+  - claude code plugin session-report
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install session-report@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/session-report) and select **Add to Claude**.
+
+## Try it
+
+```text
+/session-report:session-report 30d
+```
+
+Without a number it covers the last seven days. Open the HTML file that it writes into the current folder.
+
+## What is in it
+
+- **Skills:** `session-report`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/session-report) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall session-report@claude-plugins-official
+```

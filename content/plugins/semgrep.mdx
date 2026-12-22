@@ -1,0 +1,73 @@
+---
+title: "Semgrep Guardian Plugin"
+slug: semgrep
+category: plugins
+description: >-
+  Semgrep's plugin scans the files that Claude writes for security problems, risky dependencies
+  and secrets. The findings go straight back to Claude, which fixes them before you push. You can
+  also add rules of your own.
+cardDescription: >-
+  Scans each file that Claude changes for security holes, and gives the findings back to Claude.
+seoTitle: "Semgrep Guardian Plugin for Claude Code: What It Adds"
+seoDescription: "Scans each file that Claude changes for security holes, and gives the findings back to Claude."
+author: "Semgrep"
+authorProfileUrl: "https://github.com/semgrep"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/semgrep/mcp-marketplace/tree/HEAD/plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/semgrep"
+installable: true
+installCommand: "claude plugin install semgrep@claude-plugins-official"
+usageSnippet: "Log in to Semgrep."
+prerequisites:
+  - "A Semgrep account."
+safetyNotes:
+  - "The plugin downloads a program from Semgrep and keeps it up to date by itself. `SEMGREP_GUARDIAN_AUTO_UPDATE=0` turns the updates off."
+  - "A finished scan can wake an idle session, so that Claude fixes a finding without a new prompt from you."
+privacyNotes:
+  - "The contents of changed files, lock files and manifests go to `scanner.semgrep.ai`, which deletes them after the scan, as Semgrep says."
+  - "Usage data goes to Semgrep too, with the repository name and a hash of your git email. `DO_NOT_TRACK=1` turns it off."
+tags:
+  - security
+  - static-analysis
+  - secrets
+  - supply-chain
+keywords:
+  - semgrep guardian plugin
+  - claude code plugin semgrep
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install semgrep@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Log in to Semgrep.
+```
+
+After that the scans run by themselves. Ask Claude which findings were fixed in this session.
+
+## What is in it
+
+- **Skills (3):** `add-and-validate-guardian-developer-semgrep-rule`, `install-mfw`, `remove-guardian-developer-semgrep-rule`
+- **Hooks (5):** `PostToolUse`, `PreToolUse`, `SessionEnd`, `SessionStart`, `Stop`
+- **MCP servers:** `<plugin>/scripts/hook claude mcp`
+
+Read from [its source](https://github.com/semgrep/mcp-marketplace/tree/HEAD/plugin) on 22 December 2026.
+
+## What runs by itself
+
+Hooks before and after edits and shell commands, at session start and when Claude stops. One of them updates the scanner in the background.
+
+## Remove it
+
+```bash
+claude plugin uninstall semgrep@claude-plugins-official
+```

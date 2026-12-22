@@ -5,6 +5,7 @@
     "mcp",
     "tools",
     "skills",
+    "plugins",
     "rules",
     "commands",
     "hooks",
@@ -17,6 +18,7 @@
     "rules",
     "mcp",
     "skills",
+    "plugins",
     "hooks",
     "commands",
     "statuslines",
@@ -59,6 +61,8 @@
     "services": "tools",
     "skill": "skills",
     "skills": "skills",
+    "plugin": "plugins",
+    "plugins": "plugins",
     "hook": "hooks",
     "hooks": "hooks",
     "command": "commands",
@@ -162,6 +166,27 @@
         "Review the source, install command, or full copyable content.",
         "Review retrieval sources and tested platforms.",
         "Invoke it only for the workflows listed in the skill scope."
+      ]
+    },
+    "plugins": {
+      "label": "Plugins",
+      "description": "Claude Code plugins, with what each one adds and runs.",
+      "seoDescription": "Find Claude Code plugins and see what each one installs: skills, commands, agents, hooks and MCP servers, what it sends, and how to remove it again.",
+      "usageHint": "Check what the plugin adds and which hooks run by themselves, then install it with one command.",
+      "template": "",
+      "contentRequired": ["title", "slug", "description", "cardDescription"],
+      "contentRecommended": [
+        "installCommand",
+        "usageSnippet",
+        "repoUrl",
+        "safetyNotes",
+        "privacyNotes"
+      ],
+      "submissionRequired": ["install_command", "usage_snippet"],
+      "quickstart": [
+        "Read what the plugin adds and which hooks run without being asked.",
+        "Run the install command, then start a new Claude Code session.",
+        "Try the example. Remove the plugin with claude plugin uninstall if it does not help."
       ]
     },
     "rules": {

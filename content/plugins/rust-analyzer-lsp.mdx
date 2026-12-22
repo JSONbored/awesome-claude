@@ -1,0 +1,66 @@
+---
+title: "Rust Language Server Plugin"
+slug: rust-analyzer-lsp
+category: plugins
+description: >-
+  Connects Claude Code to rust-analyzer, the language server for Rust. Claude sees errors right
+  after an edit, jumps to a definition and finds all places that use a function, instead of
+  searching for text.
+cardDescription: >-
+  Lets Claude Code see types, errors and references in Rust code through rust-analyzer.
+seoTitle: "Rust Language Server Plugin for Claude Code: What It Adds"
+seoDescription: "Lets Claude Code see types, errors and references in Rust code through rust-analyzer."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/rust-analyzer-lsp"
+documentationUrl: "https://claude.com/marketplace/plugins/rust-analyzer-lsp"
+installable: true
+installCommand: "claude plugin install rust-analyzer-lsp@claude-plugins-official"
+usageSnippet: "Where is this function used? Rename it everywhere."
+prerequisites:
+  - "rust-analyzer on your computer, which the plugin does not install: `rustup component add rust-analyzer`."
+safetyNotes:
+  - "The language server reads the project and runs as long as the session. In a large one it can take a lot of memory."
+  - "rust-analyzer runs the build scripts and macros of the project. Open only code that you trust."
+privacyNotes:
+  - "The language server runs on your computer. The plugin sends nothing by itself."
+tags:
+  - lsp
+  - language-server
+  - code-intelligence
+  - rust
+keywords:
+  - rust language server plugin
+  - claude code plugin rust-analyzer-lsp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install rust-analyzer-lsp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Where is this function used? Rename it everywhere.
+```
+
+After each edit of a `.rs` file, Claude gets the errors of the language server and can fix them at once.
+
+## What is in it
+
+- **Language servers:** `rust-analyzer`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/rust-analyzer-lsp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall rust-analyzer-lsp@claude-plugins-official
+```

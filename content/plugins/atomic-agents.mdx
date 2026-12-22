@@ -1,0 +1,67 @@
+---
+title: "Atomic Agents Plugin"
+slug: atomic-agents
+category: plugins
+description: >-
+  Helps to build applications with Atomic Agents, a Python framework for AI agents with clear
+  inputs and outputs. Skills create a schema, an agent, a tool or a whole project, one helps with
+  errors, and two agents explore and review a code base.
+cardDescription: >-
+  Skills and two agents for building AI agents in Python with the Atomic Agents framework.
+seoTitle: "Atomic Agents Plugin for Claude Code: What It Adds"
+seoDescription: "Skills and two agents for building AI agents in Python with the Atomic Agents framework."
+author: "BrainBlend AI"
+authorProfileUrl: "https://github.com/BrainBlend-AI"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/BrainBlend-AI/atomic-agents/tree/HEAD/claude-plugin/atomic-agents"
+documentationUrl: "https://claude.com/marketplace/plugins/atomic-agents"
+installable: true
+installCommand: "claude plugin install atomic-agents@claude-plugins-official"
+usageSnippet: "/atomic-agents:new-app"
+prerequisites:
+  - "Python and `uv`."
+  - "An API key of a model provider for the app that you build."
+safetyNotes:
+  - "The skills create files and install packages in your project."
+privacyNotes:
+  - "The plugin has no server and no hooks, and sends nothing by itself."
+tags:
+  - python
+  - ai-agents
+  - framework
+  - scaffolding
+keywords:
+  - atomic agents plugin
+  - claude code plugin atomic-agents
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install atomic-agents@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+/atomic-agents:new-app
+```
+
+Four short questions, then you have a project that runs, with a first agent.
+
+## What is in it
+
+- **Skills (7):** `create-atomic-agent`, `create-atomic-context-provider`, `create-atomic-schema`, `create-atomic-tool`, `framework`, `new-app`, `troubleshoot`
+- **Agents (2):** `atomic-explorer`, `atomic-reviewer`
+
+Read from [its source](https://github.com/BrainBlend-AI/atomic-agents/tree/HEAD/claude-plugin/atomic-agents) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall atomic-agents@claude-plugins-official
+```

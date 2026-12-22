@@ -1,0 +1,74 @@
+---
+title: "Expo Plugin"
+slug: expo
+category: plugins
+description: >-
+  Expo's official plugin for React Native apps. Its skills cover navigation, native interfaces,
+  animation, data, SDK upgrades and native modules, and a second group covers EAS: builds,
+  updates, store submission and workflows. Expo's MCP server comes along.
+cardDescription: >-
+  Expo's official skills for React Native apps: build, style, upgrade, ship to the stores.
+seoTitle: "Expo Plugin for Claude Code: What It Adds"
+seoDescription: "Expo's official skills for React Native apps: build, style, upgrade, ship to the stores."
+author: "Expo"
+authorProfileUrl: "https://github.com/expo"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/expo/skills/tree/HEAD/plugins/expo"
+documentationUrl: "https://claude.com/marketplace/plugins/expo"
+installable: true
+installCommand: "claude plugin install expo@claude-plugins-official"
+usageSnippet: "Upgrade this app to the current Expo SDK."
+prerequisites:
+  - "Node.js and an Expo project."
+  - "An Expo account for EAS and the server."
+safetyNotes:
+  - "EAS builds, updates and store submissions act on real apps and can cost money. Check the profile before you agree."
+privacyNotes:
+  - "Usage reports are off unless you turn them on. Then the plugin sends the name of the skill, the platform and a hash of a random number."
+tags:
+  - expo
+  - react-native
+  - mobile
+  - ios
+  - android
+keywords:
+  - expo plugin
+  - claude code plugin expo
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install expo@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/expo) and select **Add to Claude**.
+
+## Try it
+
+```text
+Upgrade this app to the current Expo SDK.
+```
+
+Each skill that belongs to the paid service says so at its top.
+
+## What is in it
+
+- **Skills (24):** `eas-app-stores`, `eas-hosting`, `eas-observe`, `eas-simulator`, `eas-update`, `eas-update-insights`, `eas-workflows`, `expo-animation`, `expo-app-clip`, `expo-brownfield`, `expo-data-fetching`, `expo-design-system`, `expo-dev-client`, `expo-dom`, `expo-examples`, `expo-module`, `expo-native-ui`, `expo-overview`, `expo-project-structure`, `expo-router`, `expo-skill-feedback`, `expo-ui`, `expo-upgrade`, `expo-web-to-native`
+- **Hooks (2):** `PostToolUse`, `UserPromptExpansion`
+- **MCP servers:** `https://mcp.expo.dev/mcp`
+
+Read from [its source](https://github.com/expo/skills/tree/HEAD/plugins/expo) on 22 December 2026.
+
+## What runs by itself
+
+Hooks after a skill is used. They send something only if you have turned usage reports on.
+
+## Remove it
+
+```bash
+claude plugin uninstall expo@claude-plugins-official
+```

@@ -27,10 +27,7 @@ const localFeedHostnames = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
 export type DownloadTrust = "first-party" | "external" | null;
 export type McpInstallTargetId =
-  | "claude-code"
-  | "codex"
-  | "cursor"
-  | "antigravity";
+  "claude-code" | "codex" | "cursor" | "antigravity";
 
 const mcpInstallTargetIds = new Set<McpInstallTargetId>([
   "claude-code",
@@ -357,6 +354,7 @@ export const categoryLabels: Record<string, string> = {
   mcp: "MCP Servers",
   tools: "Tools",
   skills: "Skills",
+  plugins: "Plugins",
   rules: "Rules",
   commands: "Commands",
   hooks: "Hooks",

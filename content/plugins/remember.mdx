@@ -1,0 +1,74 @@
+---
+title: "Remember Plugin"
+slug: remember
+category: plugins
+description: >-
+  Gives Claude Code a memory that lasts longer than a session. In the background it sums up what
+  you did, first in detail, then as a day, then as a week, and puts the short version into the
+  next session. So Claude knows where you stopped.
+cardDescription: >-
+  Writes a short diary of your sessions and loads it when the next one starts.
+seoTitle: "Remember Plugin for Claude Code: What It Adds"
+seoDescription: "Writes a short diary of your sessions and loads it when the next one starts."
+author: "Digital Process Tools"
+authorProfileUrl: "https://github.com/Digital-Process-Tools"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/Digital-Process-Tools/claude-remember"
+documentationUrl: "https://claude.com/marketplace/plugins/remember"
+installable: true
+installCommand: "claude plugin install remember@claude-plugins-official"
+usageSnippet: "/remember:remember"
+prerequisites:
+  - "The Claude CLI with access to Haiku, which writes the summaries."
+  - "Bash and Python 3."
+safetyNotes:
+  - "The summaries are extra model calls on your account. The project speaks of a few cents a day."
+  - "The licence is not open source: you may use and change the plugin, but not sell it or build a competing product with it."
+privacyNotes:
+  - "Parts of your sessions go to the model once more for the summary. The notes are saved in `.remember/` in the project. Keep that folder out of git."
+  - "With a folder for the notes outside of the project, the plugin commits and pushes them if that folder is in a git repository with a remote."
+tags:
+  - memory
+  - context
+  - hooks
+  - sessions
+keywords:
+  - remember plugin
+  - claude code plugin remember
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install remember@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+/remember:remember
+```
+
+There is little to do: work as usual, and start the next session in the same project. The command writes a note for the next session on purpose.
+
+## What is in it
+
+- **Skills:** `remember`
+- **Commands:** `doctor`
+- **Hooks (4):** `PostToolUse`, `SessionEnd`, `SessionStart`, `UserPromptSubmit`
+
+Read from [its source](https://github.com/Digital-Process-Tools/claude-remember) on 22 December 2026.
+
+## What runs by itself
+
+Hooks at the start and the end of a session, with each prompt and after each tool. They save and shorten the session.
+
+## Remove it
+
+```bash
+claude plugin uninstall remember@claude-plugins-official
+```

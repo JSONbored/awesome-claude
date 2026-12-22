@@ -3,6 +3,7 @@ export type Category =
   | "mcp"
   | "tools"
   | "skills"
+  | "plugins"
   | "rules"
   | "commands"
   | "hooks"
@@ -308,6 +309,7 @@ export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
   { id: "agents", label: "Agents", blurb: "Autonomous and semi-autonomous agents" },
   { id: "mcp", label: "MCP servers", blurb: "Model Context Protocol servers and bridges" },
   { id: "skills", label: "Skills", blurb: "Reusable Claude Skills and capability packs" },
+  { id: "plugins", label: "Plugins", blurb: "Skills, commands, hooks and servers in one install" },
   { id: "commands", label: "Commands", blurb: "Slash commands for Claude Code and Codex" },
   { id: "hooks", label: "Hooks", blurb: "Pre/post hooks for agent lifecycles" },
   { id: "rules", label: "Rules", blurb: "Editor rules and CLAUDE.md / AGENTS.md presets" },

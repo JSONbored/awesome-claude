@@ -1,0 +1,76 @@
+---
+title: "Claude Security Plugin"
+slug: claude-security
+category: plugins
+description: >-
+  Anthropic's security scan for Claude Code. Agents map the code, look for holes in each part, and
+  others then try to prove each finding wrong. You get a report, and if you want, patch files for
+  the findings that remain. It also scans only the changes of a branch.
+cardDescription: >-
+  A team of agents looks for security holes in your code, checks each finding and proposes
+  patches.
+seoTitle: "Claude Security Plugin for Claude Code: What It Adds"
+seoDescription: "A team of agents looks for security holes in your code, checks each finding and proposes patches."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-security"
+documentationUrl: "https://claude.com/marketplace/plugins/claude-security"
+installable: true
+installCommand: "claude plugin install claude-security@claude-plugins-official"
+usageSnippet: "/claude-security scan my branch"
+prerequisites:
+  - "Claude Code. Anthropic recommends Opus 5.5 or Fable 5.2."
+  - "Python 3.9 or newer."
+safetyNotes:
+  - "A scan of a whole code base starts many agents and uses a lot of tokens. Start with a branch or a folder."
+  - "The licence is Anthropic's own, not an open one."
+  - "Scan only code that you trust: the plugin reads the repository with your rights and adds no isolation of its own."
+privacyNotes:
+  - "The code goes to the model. The plugin reports counts, such as scans and findings by severity, through Claude Code's own telemetry. `DISABLE_TELEMETRY=1` turns that off."
+tags:
+  - security
+  - vulnerability-scan
+  - code-review
+  - subagents
+keywords:
+  - claude security plugin
+  - claude code plugin claude-security
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install claude-security@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/claude-security) and select **Add to Claude**.
+
+## Try it
+
+```text
+/claude-security scan my branch
+```
+
+Before it starts, the scan says how much time and how many tokens it needs, and waits for your yes. The report is written into a folder in your project.
+
+## What is in it
+
+- **Skills (6):** `attack-surface-analysis`, `ci-review`, `claude-security`, `hosted`, `install-cli`, `threat-model`
+- **Agents (17):** `attack-surface-redactor`, `attack-surface-stage`, `attack-surface-verifier`, `claude-security`, `explore`, `finding-explainer`, `patch-generator`, `patch-verifier`, `scan-component-researcher`, `scan-context`, `scan-inventory`, `scan-loader`, `scan-path-checker`, `scan-redactor`, `scan-researcher`, `scan-sheet-researcher`, `scan-verifier`
+- **Hooks (5):** `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `PreToolUse`, `UserPromptExpansion`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-security) on 22 December 2026.
+
+## What runs by itself
+
+Hooks around shell commands and questions. They count what the plugin does, and after a push or a new pull request one of them at times suggests a scan. `CLAUDE_SECURITY_SCAN_TIP=off` stops that.
+
+## Remove it
+
+```bash
+claude plugin uninstall claude-security@claude-plugins-official
+```

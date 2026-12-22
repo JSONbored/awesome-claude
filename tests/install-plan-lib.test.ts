@@ -260,28 +260,37 @@ describe("buildInstallPlan", () => {
     expect(buildInstallPlan(defaults, "codex").supported).toBe(false);
   });
 
-  it("names the command of a skill, which has no steps", () => {
-    const installCommand = "npx skills add owner/repo --skill lint";
-    const skill = {
-      category: "skills",
-      slug: "lint",
-      installCommand,
-      safetyNotes: ["Runs a linter."],
-    };
-    expect(buildInstallPlan(skill, "codex")).toMatchObject({
-      supported: false,
-      reason: `This skill installs with its own command: ${installCommand}`,
-      installCommand,
-      steps: [],
-      notes: [{ kind: "safety", text: "Runs a linter." }],
-    });
-    // forInstallPlatform empties a command that serves another client.
-    const other = buildInstallPlan({ ...skill, installCommand: "" }, "codex");
-    expect(other.reason).toBe(
-      "This entry has no install for codex here. Follow the steps on the entry page.",
-    );
-    expect(other).not.toHaveProperty("installCommand");
-  });
+  it.each([
+    ["skills", "skill", "npx skills add owner/repo --skill lint"],
+    [
+      "plugins",
+      "plugin",
+      "claude plugin install lint --marketplace owner/repo",
+    ],
+  ])(
+    "names the command of %s, which have no steps",
+    (category, kind, installCommand) => {
+      const skill = {
+        category,
+        slug: "lint",
+        installCommand,
+        safetyNotes: ["Runs a linter."],
+      };
+      expect(buildInstallPlan(skill, "codex")).toMatchObject({
+        supported: false,
+        reason: `This ${kind} installs with its own command: ${installCommand}`,
+        installCommand,
+        steps: [],
+        notes: [{ kind: "safety", text: "Runs a linter." }],
+      });
+      // forInstallPlatform empties a command that serves another client.
+      const other = buildInstallPlan({ ...skill, installCommand: "" }, "codex");
+      expect(other.reason).toBe(
+        "This entry has no install for codex here. Follow the steps on the entry page.",
+      );
+      expect(other).not.toHaveProperty("installCommand");
+    },
+  );
 
   it("explains categories, clients and entries it cannot plan", () => {
     for (const category of ["skills", "guides"])

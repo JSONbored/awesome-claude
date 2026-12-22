@@ -42,6 +42,7 @@ const submissionCategory = z.enum([
   "rules",
   "mcp",
   "skills",
+  "plugins",
   "hooks",
   "commands",
   "statuslines",

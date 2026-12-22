@@ -1,0 +1,69 @@
+---
+title: "Telegram Channel Plugin"
+slug: telegram
+category: plugins
+description: >-
+  Connects a Telegram bot of your own to a running Claude Code session. What you write to the bot
+  reaches Claude, and Claude answers, reacts and sends files there. You decide who may write.
+cardDescription: >-
+  Send messages to a running Claude Code session from Telegram, and get its answers there.
+seoTitle: "Telegram Channel Plugin for Claude Code: What It Adds"
+seoDescription: "Send messages to a running Claude Code session from Telegram, and get its answers there."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/telegram"
+documentationUrl: "https://claude.com/marketplace/plugins/telegram"
+installable: true
+installCommand: "claude plugin install telegram@claude-plugins-official"
+usageSnippet: "/telegram:configure <token from @BotFather>"
+prerequisites:
+  - "Bun."
+  - "A Telegram bot, which @BotFather makes for free."
+  - "A Claude Code session that keeps running."
+safetyNotes:
+  - "Whoever may write to the bot gives work to an agent on your computer. After pairing, set `/telegram:access policy allowlist`."
+  - "Text from a chat can try to steer Claude. Keep the permission prompts on."
+privacyNotes:
+  - "The messages pass through Telegram's servers and are not end-to-end encrypted for bots."
+  - "The bot token is saved in `~/.claude/channels/telegram/.env`."
+tags:
+  - telegram
+  - channels
+  - remote
+  - chat
+keywords:
+  - telegram channel plugin
+  - claude code plugin telegram
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install telegram@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+/telegram:configure <token from @BotFather>
+```
+
+Then start Claude Code with `claude --channels plugin:telegram@claude-plugins-official`, write to the bot, and confirm the code it sends with `/telegram:access pair <code>`.
+
+## What is in it
+
+- **Skills (2):** `access`, `configure`
+- **MCP servers:** `bun run --cwd <plugin> --shell=bun --silent start`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/external_plugins/telegram) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall telegram@claude-plugins-official
+```

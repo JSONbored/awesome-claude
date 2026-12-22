@@ -19,6 +19,7 @@ const categoryIcons: Record<string, Icon> = {
   mcp: Icon.Network,
   tools: Icon.AppWindow,
   skills: Icon.Hammer,
+  plugins: Icon.Plug,
   rules: Icon.TextDocument,
   commands: Icon.Terminal,
   hooks: Icon.Bolt,

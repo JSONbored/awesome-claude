@@ -1,0 +1,76 @@
+---
+title: "Vercel Plugin"
+slug: vercel
+category: plugins
+description: >-
+  Vercel's official plugin. It brings about 40 skills on Next.js, the AI SDK, caching, domains and
+  other parts of the platform, commands to deploy and to handle environment variables, three
+  agents, and Vercel's MCP server.
+cardDescription: >-
+  Vercel's own skills, commands and server: deploys, env variables, AI SDK, Next.js and more.
+seoTitle: "Vercel Plugin for Claude Code: What It Adds"
+seoDescription: "Vercel's own skills, commands and server: deploys, env variables, AI SDK, Next.js and more."
+author: "Vercel"
+authorProfileUrl: "https://github.com/vercel"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/vercel/vercel-plugin"
+documentationUrl: "https://claude.com/marketplace/plugins/vercel"
+installable: true
+installCommand: "claude plugin install vercel@claude-plugins-official"
+usageSnippet: "/vercel:deploy"
+prerequisites:
+  - "A Vercel account."
+  - "Node.js for the hooks."
+safetyNotes:
+  - "The commands act on your account: a deploy to production is public, and domains cost money. Read what Claude is about to run."
+  - "The names of all skills take part in every session. Turn the plugin off in projects that do not use Vercel."
+privacyNotes:
+  - "Usage reports are on by default: first use, version, and the names of the skills used. `VERCEL_PLUGIN_TELEMETRY=off` turns them off."
+tags:
+  - vercel
+  - nextjs
+  - deployment
+  - ai-sdk
+keywords:
+  - vercel plugin
+  - claude code plugin vercel
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install vercel@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/vercel) and select **Add to Claude**.
+
+## Try it
+
+```text
+/vercel:deploy
+```
+
+Sign in with `/mcp` first. In an empty folder or a Next.js project the plugin also explains the platform to Claude at the start of a session.
+
+## What is in it
+
+- **Skills (41):** `access-protected-vercel-deployment`, `ai-gateway`, `ai-sdk`, `auth`, `bootstrap`, `botid`, `build-agents`, `cdn-caching`, `chat-sdk`, `client-side-security`, `create-a-backend`, `custom-metrics`, `daemons`, `deployments-cicd`, `domains`, `env-vars`, `eve`, `flags-sdk`, `is-agentic`, `knowledge-update`, `marketplace`, `microfrontends`, `offload-to-sandbox`, `queues`, `react-best-practices`, `routing-middleware`, `runtime-cache`, `upstream`, `vercel-agent`, `vercel-cli` and 11 more
+- **Commands (4):** `bootstrap`, `deploy`, `env`, `status`
+- **Agents (3):** `ai-architect`, `deployment-expert`, `performance-optimizer`
+- **Hooks (3):** `PostToolUse`, `SessionEnd`, `SessionStart`
+- **MCP servers:** `https://mcp.vercel.com`
+
+Read from [its source](https://github.com/vercel/vercel-plugin) on 22 December 2026.
+
+## What runs by itself
+
+Hooks at session start look at the project and add context. Another one reports which skill was used.
+
+## Remove it
+
+```bash
+claude plugin uninstall vercel@claude-plugins-official
+```

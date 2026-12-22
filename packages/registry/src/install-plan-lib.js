@@ -311,12 +311,12 @@ export function buildInstallPlan(entry, client = "claude-code") {
   ];
   // The caller drops a command that does not serve the client:
   // forInstallPlatform in @heyclaude/mcp/platforms.
-  const installCommand =
-    category === "skills" ? text(entry.installCommand) : "";
+  const kind = { skills: "skill", plugins: "plugin" }[category];
+  const installCommand = kind ? text(entry.installCommand) : "";
   if (installCommand)
     return {
       ...unsupported(
-        `This skill installs with its own command: ${installCommand}`,
+        `This ${kind} installs with its own command: ${installCommand}`,
       ),
       installCommand,
       notes,

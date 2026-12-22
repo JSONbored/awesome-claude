@@ -1,0 +1,68 @@
+---
+title: "Chrome DevTools Plugin"
+slug: chrome-devtools-mcp
+category: plugins
+description: >-
+  The Chrome team's server with skills on top. Claude opens a real Chrome, records a performance
+  trace, reads the network and the console, looks for memory leaks and checks accessibility. The
+  skills say in which order to look.
+cardDescription: >-
+  Claude drives a real Chrome: performance traces, network, console, memory and accessibility.
+seoTitle: "Chrome DevTools Plugin for Claude Code: What It Adds"
+seoDescription: "Claude drives a real Chrome: performance traces, network, console, memory and accessibility."
+author: "Google Chrome"
+authorProfileUrl: "https://github.com/ChromeDevTools"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+documentationUrl: "https://claude.com/marketplace/plugins/chrome-devtools-mcp"
+installable: true
+installCommand: "claude plugin install chrome-devtools-mcp@claude-plugins-official"
+usageSnippet: "Why is the largest image on http://localhost:3000 so slow to appear?"
+prerequisites:
+  - "Node.js LTS and a current Chrome."
+safetyNotes:
+  - "Claude can see and change everything in the browser it opens, and act as you on pages where you are signed in. Use a profile without private accounts."
+privacyNotes:
+  - "Google collects usage statistics of the server by default. `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1` turns that off."
+  - "Performance traces can ask Google's CrUX service about the address of the page."
+tags:
+  - chrome
+  - performance
+  - debugging
+  - accessibility
+  - testing
+keywords:
+  - chrome devtools plugin
+  - claude code plugin chrome-devtools-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install chrome-devtools-mcp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Why is the largest image on http://localhost:3000 so slow to appear?
+```
+
+Chrome starts when Claude needs it for the first time. The debug-optimize-lcp skill then records a trace and goes from the cause to the fix.
+
+## What is in it
+
+- **Skills (7):** `a11y-debugging`, `chrome-devtools`, `chrome-devtools-cli`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `troubleshooting`
+- **MCP servers:** `npx chrome-devtools-mcp@1.11.0`
+
+Read from [its source](https://github.com/ChromeDevTools/chrome-devtools-mcp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall chrome-devtools-mcp@claude-plugins-official
+```

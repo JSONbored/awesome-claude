@@ -66,6 +66,7 @@ export function categoryPrimaryAsset(entry) {
     hooks: ["config_snippet", "script", "install_command", "usage"],
     mcp: ["config_snippet", "install_command", "usage"],
     skills: ["install_command", "full_content", "usage"],
+    plugins: ["install_command", "usage", "full_content"],
     statuslines: ["config_snippet", "script", "full_content", "usage"],
     commands: ["command_syntax", "install_command", "full_content", "usage"],
     collections: ["items", "full_content", "usage"],

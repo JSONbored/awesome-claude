@@ -17,7 +17,14 @@ export interface ReviewCoverage {
   needsAttention: Entry[];
 }
 
-const RISK_CATEGORIES = new Set<Category>(["mcp", "hooks", "skills", "commands", "statuslines"]);
+const RISK_CATEGORIES = new Set<Category>([
+  "mcp",
+  "hooks",
+  "skills",
+  "plugins",
+  "commands",
+  "statuslines",
+]);
 
 export const EXPERTISE_OPTIONS: Expertise[] = [
   "MCP",

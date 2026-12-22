@@ -20,6 +20,8 @@ export const SEARCH_QUERY_ALIASES: Record<string, readonly string[]> = {
   security: ["safe", "safety", "secure", "trust"],
   skill: ["skills"],
   skills: ["skill"],
+  plugin: ["plugins"],
+  plugins: ["plugin"],
   statusline: ["statuslines", "status"],
   statuslines: ["statusline", "status"],
 };
@@ -102,7 +104,7 @@ export function correctedQuery(query: string) {
 // Keep identifiers intact and never suggest a client or a category alone
 // for an unknown product. Browse counts these alternatives with all filters.
 const broadTerms = new Set(
-  "a an and the or for in on to with of from my me find show get best ai claude code claude-code codex mcp server servers tool tools skill skills agent agents command commands hook hooks rule rules statusline statuslines guide guides collection collections".split(
+  "a an and the or for in on to with of from my me find show get best ai claude code claude-code codex mcp server servers tool tools skill skills plugin plugins agent agents command commands hook hooks rule rules statusline statuslines guide guides collection collections".split(
     " ",
   ),
 );

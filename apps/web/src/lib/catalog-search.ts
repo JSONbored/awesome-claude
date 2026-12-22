@@ -366,7 +366,7 @@ export function catalogSearch(defaultEntries: Entry[]) {
  * hook or command usually names the upstream project it works with (a NestJS
  * skill names nestjs/nest), whose stars say nothing about the listing.
  */
-const STAR_RANKED_CATEGORIES: ReadonlySet<string> = new Set(["mcp", "tools"]);
+const STAR_RANKED_CATEGORIES: ReadonlySet<string> = new Set(["mcp", "plugins", "tools"]);
 
 export function isStarRankedCategory(category: string) {
   return STAR_RANKED_CATEGORIES.has(category);

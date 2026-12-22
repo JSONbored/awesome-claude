@@ -1,0 +1,71 @@
+---
+title: "Ralph Loop Plugin"
+slug: ralph-loop
+category: plugins
+description: >-
+  Runs a task as a loop inside one session. Each time Claude wants to stop, a hook gives it the
+  same prompt again, with the files and the git history of the last round, until it writes the
+  words you agreed on or the limit is reached.
+cardDescription: >-
+  Gives Claude the same task again and again until it reports that the work is done.
+seoTitle: "Ralph Loop Plugin for Claude Code: What It Adds"
+seoDescription: "Gives Claude the same task again and again until it reports that the work is done."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/ralph-loop"
+documentationUrl: "https://claude.com/marketplace/plugins/ralph-loop"
+installable: true
+installCommand: "claude plugin install ralph-loop@claude-plugins-official"
+usageSnippet: "/ralph-loop:ralph-loop \"Make all tests in tests/api pass. Write <promise>DONE</promise> when they do.\" --completion-promise \"DONE\" --max-iterations 15"
+prerequisites:
+  - "Bash and `jq`. On Windows, Git for Windows."
+safetyNotes:
+  - "Without `--max-iterations` the loop has no end. Always set a limit: every round costs tokens."
+  - "The loop runs with the permissions of your session. Use a branch or a container, and do not skip the permission prompts on your own computer."
+privacyNotes:
+  - "The plugin keeps the state of the loop in a file in `.claude/` and sends nothing elsewhere."
+tags:
+  - automation
+  - loop
+  - workflow
+  - testing
+keywords:
+  - ralph loop plugin
+  - claude code plugin ralph-loop
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install ralph-loop@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+/ralph-loop:ralph-loop "Make all tests in tests/api pass. Write <promise>DONE</promise> when they do." --completion-promise "DONE" --max-iterations 15
+```
+
+Stop it with `/ralph-loop:cancel-ralph`. It works best with a result that a command can check, such as tests.
+
+## What is in it
+
+- **Commands (3):** `cancel-ralph`, `help`, `ralph-loop`
+- **Hooks:** `Stop`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/ralph-loop) on 22 December 2026.
+
+## What runs by itself
+
+A hook when Claude stops, which does nothing unless a loop is on.
+
+## Remove it
+
+```bash
+claude plugin uninstall ralph-loop@claude-plugins-official
+```

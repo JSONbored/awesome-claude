@@ -101,7 +101,7 @@ export function finding(kind, status, data, now = Date.now()) {
 export function reviewNotes(entry) {
   const notes = [];
   if (
-    ["mcp", "skills", "hooks", "commands", "statuslines"].includes(
+    ["mcp", "skills", "plugins", "hooks", "commands", "statuslines"].includes(
       entry.category,
     ) &&
     (!entry.safetyNotes?.length || !entry.privacyNotes?.length)

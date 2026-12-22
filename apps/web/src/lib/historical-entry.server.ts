@@ -3,6 +3,7 @@ import { getEntryRedirectTarget, isRetiredEntry } from "./entry-redirects";
 const labels: Record<string, string> = {
   mcp: "MCP servers",
   skills: "skills",
+  plugins: "plugins",
   agents: "agents",
   hooks: "hooks",
   commands: "commands",

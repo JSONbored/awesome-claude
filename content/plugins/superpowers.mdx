@@ -1,0 +1,76 @@
+---
+title: "Superpowers Plugin"
+slug: superpowers
+category: plugins
+description: >-
+  A way of working for coding agents, written by Jesse Vincent as a set of skills. Claude
+  brainstorms before it plans, plans before it writes, works test first, looks for the cause of a
+  bug before it fixes it, and has its work reviewed by subagents.
+cardDescription: >-
+  A development method as skills: brainstorm, plan, test first, debug by cause, review and finish
+  a branch.
+seoTitle: "Superpowers Plugin for Claude Code: What It Adds"
+seoDescription: "A development method as skills: brainstorm, plan, test first, debug by cause, review and finish a branch."
+author: "Jesse Vincent"
+authorProfileUrl: "https://github.com/obra"
+dateAdded: "2026-06-18"
+repoUrl: "https://github.com/obra/superpowers"
+documentationUrl: "https://claude.com/marketplace/plugins/superpowers"
+installable: true
+installCommand: "claude plugin install superpowers@claude-plugins-official"
+usageSnippet: "I want to add rate limits to our API. Let's brainstorm it first."
+prerequisites:
+  - "Claude Code 2 or newer. The project also describes the install for Codex, Cursor, Gemini CLI and a dozen other agents."
+safetyNotes:
+  - "The start hook puts instructions into every session, so it changes how Claude works in all projects where the plugin is on."
+  - "Plans that run with subagents use many more tokens than one session."
+  - "The skills create git worktrees, branches and commits as part of the method."
+privacyNotes:
+  - "The optional visual companion of the brainstorming skill loads a logo from the author's website, which shows them the version in use. `SUPERPOWERS_DISABLE_TELEMETRY=1` turns that off."
+  - "The skills themselves send nothing."
+tags:
+  - workflow
+  - tdd
+  - debugging
+  - planning
+  - subagents
+keywords:
+  - superpowers plugin
+  - claude code plugin superpowers
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install superpowers@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/superpowers) and select **Add to Claude**.
+
+## Try it
+
+```text
+I want to add rate limits to our API. Let's brainstorm it first.
+```
+
+Claude asks questions one at a time, writes down the design, and only then makes a plan and starts to build. Small fixes go through the same steps, so say so when you want something quick.
+
+## What is in it
+
+- **Skills (15):** `brainstorming`, `diagnosing-superpowers`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `using-superpowers`, `verification-before-completion`, `writing-plans`, `writing-skills`
+- **Hooks:** `SessionStart`
+
+Read from [its source](https://github.com/obra/superpowers) on 22 December 2026.
+
+## What runs by itself
+
+A hook at the start of each session tells Claude to look for a fitting skill before it answers.
+
+## Remove it
+
+```bash
+claude plugin uninstall superpowers@claude-plugins-official
+```

@@ -97,7 +97,7 @@ export function toolboxCaveats(entry) {
     caveats.push("No structured privacy notes are present.");
   }
   if (
-    ["mcp", "hooks", "commands", "skills", "statuslines"].includes(
+    ["mcp", "hooks", "commands", "skills", "plugins", "statuslines"].includes(
       entry.category,
     )
   ) {

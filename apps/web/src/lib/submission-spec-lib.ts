@@ -232,6 +232,30 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
     exampleSafety: SAFETY_EXAMPLES,
     examplePrivacy: PRIVACY_EXAMPLES,
   },
+  plugins: {
+    category: "plugins",
+    blurb: "Claude Code plugins from a public marketplace.",
+    riskBearing: true,
+    fields: [
+      ...COMMON,
+      {
+        key: "install_command",
+        label: "Install command",
+        kind: "code",
+        required: true,
+        placeholder: "claude plugin install name --marketplace owner/repo",
+      },
+      {
+        key: "usage_snippet",
+        label: "Usage snippet",
+        kind: "textarea",
+        required: true,
+        placeholder: "The first thing to ask or run after the install.",
+      },
+    ],
+    exampleSafety: SAFETY_EXAMPLES,
+    examplePrivacy: PRIVACY_EXAMPLES,
+  },
   hooks: {
     category: "hooks",
     blurb: "Claude Code lifecycle hooks.",

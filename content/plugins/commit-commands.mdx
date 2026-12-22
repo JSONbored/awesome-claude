@@ -1,0 +1,68 @@
+---
+title: "Commit Commands Plugin"
+slug: commit-commands
+category: plugins
+description: >-
+  Three commands for daily git work. One writes a commit in the style of your repository, one
+  commits, pushes and opens the pull request, and one removes local branches whose remote branch
+  is gone.
+cardDescription: >-
+  Three commands for git: commit, commit with push and pull request, and clean up old branches.
+seoTitle: "Commit Commands Plugin for Claude Code: What It Adds"
+seoDescription: "Three commands for git: commit, commit with push and pull request, and clean up old branches."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/commit-commands"
+documentationUrl: "https://claude.com/marketplace/plugins/commit-commands"
+installable: true
+installCommand: "claude plugin install commit-commands@claude-plugins-official"
+usageSnippet: "/commit-commands:commit"
+prerequisites:
+  - "Git. For pull requests the GitHub CLI `gh`, signed in, and a remote named `origin`."
+safetyNotes:
+  - "`commit-push-pr` publishes your branch without another question, so look at the changes before."
+  - "`clean_gone` deletes local branches and their worktrees. Work that exists only there is lost."
+  - "Pull requests get a line that says they were made with Claude Code."
+privacyNotes:
+  - "The changes go to the model, and a push goes to your remote. Files such as `.env` belong into .gitignore first."
+tags:
+  - git
+  - commits
+  - pull-requests
+  - github
+keywords:
+  - commit commands plugin
+  - claude code plugin commit-commands
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install commit-commands@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/commit-commands) and select **Add to Claude**.
+
+## Try it
+
+```text
+/commit-commands:commit
+```
+
+Claude reads the changes and the last commits, stages the files and commits. `/commit-commands:commit-push-pr` goes on to the pull request.
+
+## What is in it
+
+- **Commands (3):** `clean_gone`, `commit`, `commit-push-pr`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/commit-commands) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall commit-commands@claude-plugins-official
+```

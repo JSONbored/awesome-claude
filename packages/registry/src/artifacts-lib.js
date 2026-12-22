@@ -482,7 +482,7 @@ function buildEntryPlatformNames(entry) {
     }
   }
   if (
-    ["agents", "commands", "hooks", "rules", "statuslines"].includes(
+    ["agents", "commands", "hooks", "plugins", "rules", "statuslines"].includes(
       entry.category,
     )
   ) {
@@ -1173,7 +1173,9 @@ export function buildMcpRegistryFeed(entries) {
 
 export function buildPluginExportFeed(entries) {
   const pluginEntries = entries.filter((entry) =>
-    ["agents", "commands", "hooks", "mcp", "skills"].includes(entry.category),
+    ["agents", "commands", "hooks", "mcp", "plugins", "skills"].includes(
+      entry.category,
+    ),
   );
   const plugins = pluginEntries.map((entry) => ({
     name: entry.slug,

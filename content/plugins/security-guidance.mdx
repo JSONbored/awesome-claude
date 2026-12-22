@@ -1,0 +1,72 @@
+---
+title: "Security Guidance Plugin"
+slug: security-guidance
+category: plugins
+description: >-
+  Looks at the code that Claude writes in three steps: patterns such as pickle.load or innerHTML
+  are pointed out at once, a model reads the changes when Claude finishes a turn, and an agent
+  reviews each commit with the files around it. It also looks for live keys in a commit.
+cardDescription: >-
+  Warns about risky code while Claude writes, and reviews each change and commit with a model.
+seoTitle: "Security Guidance Plugin for Claude Code: What It Adds"
+seoDescription: "Warns about risky code while Claude writes, and reviews each change and commit with a model."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/security-guidance"
+documentationUrl: "https://claude.com/marketplace/plugins/security-guidance"
+installable: true
+installCommand: "claude plugin install security-guidance@claude-plugins-official"
+usageSnippet: "Add an endpoint that reads a YAML file that a user uploads."
+prerequisites:
+  - "Python 3.8 or newer."
+  - "A sign-in or an API key that the reviews can use. Without one only the pattern warnings and the search for keys run."
+safetyNotes:
+  - "The reviews call the newest Opus model for each turn and each commit, which costs tokens or money. `SECURITY_REVIEW_MODEL` picks a cheaper one."
+  - "On first use the plugin installs the Agent SDK with pip into its own folder."
+  - "A review can miss things. It does not replace a scan or a person."
+privacyNotes:
+  - "The changes go to the Claude API, or to the provider that your Claude Code uses. The search for keys runs on your computer and also covers files such as `.env` that are never sent."
+tags:
+  - security
+  - code-review
+  - hooks
+  - secrets
+keywords:
+  - security guidance plugin
+  - claude code plugin security-guidance
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install security-guidance@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Add an endpoint that reads a YAML file that a user uploads.
+```
+
+If Claude writes `yaml.load`, the plugin points it out at once. At the end of the turn the review looks at the whole change, and Claude gets the findings to fix before you see its answer.
+
+## What is in it
+
+- **Hooks (4):** `PostToolUse`, `SessionStart`, `Stop`, `UserPromptSubmit`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/security-guidance) on 22 December 2026.
+
+## What runs by itself
+
+Hooks at session start, when you send a prompt, after edits and shell commands, and when Claude stops.
+
+## Remove it
+
+```bash
+claude plugin uninstall security-guidance@claude-plugins-official
+```

@@ -18,6 +18,7 @@ export const RISK_BEARING_SUBMISSION_CATEGORIES = new Set([
   "mcp",
   "hooks",
   "skills",
+  "plugins",
   "commands",
   "statuslines",
 ]);
@@ -312,13 +313,7 @@ export function buildSubmissionFieldModel(category) {
   ) {
     fieldIds.push("config_snippet");
   }
-  if (
-    category === "hooks" ||
-    category === "mcp" ||
-    category === "skills" ||
-    category === "commands" ||
-    category === "statuslines"
-  ) {
+  if (RISK_BEARING_SUBMISSION_CATEGORIES.has(category)) {
     fieldIds.push("safety_notes", "privacy_notes");
   }
 

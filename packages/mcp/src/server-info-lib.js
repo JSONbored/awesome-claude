@@ -11,7 +11,7 @@ export const SERVER_INFO = {
   title: "HeyClaude",
   version: packageVersion,
   description:
-    "Read-only directory of Claude and AI coding resources: MCP servers, skills, agents, hooks, commands, rules, statuslines, collections and guides.",
+    "Read-only directory of Claude and AI coding resources: MCP servers, skills, plugins, agents, hooks, commands, rules, statuslines, collections and guides.",
   websiteUrl: SITE_URL,
   icons: [
     { src: `${SITE_URL}/icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
@@ -26,7 +26,7 @@ export const SERVER_INFO = {
 /** The MCP specification caps server instructions at this many characters. */
 export const SERVER_INSTRUCTIONS_MAX_LENGTH = 4096;
 
-export const SERVER_INSTRUCTIONS = `HeyClaude is a curated directory of resources for Claude and other AI coding agents: MCP servers, skills, agents, hooks, commands, rules, statuslines, collections and guides. Use it when the user wants to find, compare, vet or install one of these, or to submit one.
+export const SERVER_INSTRUCTIONS = `HeyClaude is a curated directory of resources for Claude and other AI coding agents: MCP servers, skills, plugins, agents, hooks, commands, rules, statuslines, collections and guides. Use it when the user wants to find, compare, vet or install one of these, or to submit one.
 
 Every tool is read-only. Nothing here installs software, writes files, opens issues or pull requests, or needs an API key.
 

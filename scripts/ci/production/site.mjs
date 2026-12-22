@@ -167,7 +167,7 @@ try {
     .locator('[role="listbox"] a[href^="/entry/rules/"]')
     .first()
     .waitFor();
-  assert.equal(await category.locator("option").count(), 11);
+  assert.equal(await category.locator("option").count(), 12);
   await field.press("Shift+Enter");
   await p.waitForURL(
     (u) =>

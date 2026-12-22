@@ -1,0 +1,68 @@
+---
+title: "Code Review Plugin"
+slug: code-review
+category: plugins
+description: >-
+  Adds the command /code-review for GitHub pull requests. Four agents look at the change from
+  different sides, such as bugs, your CLAUDE.md rules and the history of the code. Each finding
+  gets a score, and those below 80 of 100 are left out.
+cardDescription: >-
+  One command that reviews a pull request with several agents and drops findings it is not sure
+  of.
+seoTitle: "Code Review Plugin for Claude Code: What It Adds"
+seoDescription: "One command that reviews a pull request with several agents and drops findings it is not sure of."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/code-review"
+documentationUrl: "https://claude.com/marketplace/plugins/code-review"
+installable: true
+installCommand: "claude plugin install code-review@claude-plugins-official"
+usageSnippet: "/code-review:code-review"
+prerequisites:
+  - "The GitHub CLI `gh`, signed in to an account that can read the pull request."
+safetyNotes:
+  - "With `--comment` the command writes on the pull request in your name."
+  - "Several agents run at once, so a review of a large pull request uses many tokens."
+privacyNotes:
+  - "The change and the files around it go to the model, as in any session. The plugin sends nothing elsewhere."
+tags:
+  - code-review
+  - pull-requests
+  - github
+  - subagents
+keywords:
+  - code review plugin
+  - claude code plugin code-review
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install code-review@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/code-review) and select **Add to Claude**.
+
+## Try it
+
+```text
+/code-review:code-review
+```
+
+Run it on a branch with an open pull request. The findings appear in the terminal. With `--comment` they are posted on the pull request.
+
+## What is in it
+
+- **Commands:** `code-review`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/code-review) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall code-review@claude-plugins-official
+```

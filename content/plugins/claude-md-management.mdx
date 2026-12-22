@@ -1,0 +1,66 @@
+---
+title: "CLAUDE.md Management Plugin"
+slug: claude-md-management
+category: plugins
+description: >-
+  Keeps CLAUDE.md files useful. A skill reads all of them, compares them with the code, grades
+  them and proposes short additions. The command /revise-claude-md collects what you had to
+  explain in this session, so that you do not have to explain it again.
+cardDescription: >-
+  Checks your CLAUDE.md files against the code and adds what a session has taught you.
+seoTitle: "CLAUDE.md Management Plugin for Claude Code: What It Adds"
+seoDescription: "Checks your CLAUDE.md files against the code and adds what a session has taught you."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-md-management"
+documentationUrl: "https://claude.com/marketplace/plugins/claude-md-management"
+installable: true
+installCommand: "claude plugin install claude-md-management@claude-plugins-official"
+usageSnippet: "Check whether my CLAUDE.md files are still right."
+prerequisites:
+  - "Claude Code and a repository with a CLAUDE.md, or the wish to have one."
+safetyNotes:
+  - "Both parts change CLAUDE.md files, which Claude reads in every session. Keep the additions short: each line costs tokens every time."
+privacyNotes:
+  - "CLAUDE.md is usually committed. Read the proposed lines for names, paths and secrets, and put personal notes into `.claude.local.md`."
+tags:
+  - claude-md
+  - memory
+  - documentation
+keywords:
+  - claude.md management plugin
+  - claude code plugin claude-md-management
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install claude-md-management@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/claude-md-management) and select **Add to Claude**.
+
+## Try it
+
+```text
+Check whether my CLAUDE.md files are still right.
+```
+
+You get a report with a grade for each file and the lines that Claude would add. Nothing is written before you agree.
+
+## What is in it
+
+- **Skills:** `claude-md-improver`
+- **Commands:** `revise-claude-md`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-md-management) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall claude-md-management@claude-plugins-official
+```

@@ -100,7 +100,13 @@ describe("SEO JSON-LD policy", () => {
   });
 
   it("maps entry categories to correct JSON-LD @type via unified buildEntryJsonLd", () => {
-    const CODE_LIKE_CATEGORIES = ["commands", "hooks", "mcp", "statuslines"];
+    const CODE_LIKE_CATEGORIES = [
+      "commands",
+      "hooks",
+      "mcp",
+      "plugins",
+      "statuslines",
+    ];
 
     const guideEntry = entries.find((e) => e.category === "guides");
     if (guideEntry) {
