@@ -78,10 +78,23 @@ npx -y @heyclaude/mcp install rules/ai-assistant-secret-handling-rules --client 
 
 Supported coding agents: Claude Code, Codex, Cursor, Windsurf and Gemini CLI. Share a set of entries as one link with a [stack](https://heyclau.de/stack).
 
-In Claude Code, the agents and commands are also a plugin marketplace:
+The page of each skill shows the command that installs it, such as:
+
+```sh
+npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization
+```
+
+HeyClaude's own skills, agents and commands are also [plugins](https://github.com/JSONbored/awesome-claude/tree/marketplace). In Claude Code:
 
 ```text
-/plugin marketplace add JSONbored/awesome-claude#marketplace
+/plugin install <name> --marketplace JSONbored/awesome-claude
+```
+
+In Codex:
+
+```sh
+codex plugin marketplace add JSONbored/awesome-claude
+codex plugin add <name>@heyclaude
 ```
 
 ## How we choose listings
@@ -317,7 +330,7 @@ packages use checksums and package trust metadata after review.
 - **[Archestra MCP Platform](https://heyclau.de/entry/mcp/archestra-mcp-platform)** - AGPL-licensed MCP-native platform with a private MCP registry, MCP gateway, Kubernetes MCP orchestrator, access control, credential resolution, observability, and deterministic tool guardrails for shared AI deployments.
 - **[Arclan MCP Registry MCP Server](https://heyclau.de/entry/mcp/arclan-mcp-registry-mcp-server)** - Arclan MCP Registry scores and monitors MCP servers with live handshake validation.
 - **[Argo CD MCP Server](https://heyclau.de/entry/mcp/argocd-mcp-server)** - Argo Project Labs MCP server for connecting Claude to Argo CD applications, clusters, managed resources, workload logs, events, sync operations, and resource actions through stdio or HTTP stream transports.
-- **[Arize Phoenix MCP Server for Claude](https://heyclau.de/entry/mcp/arize-phoenix-mcp-server)** - Inspect LLM traces and spans, manage prompts, explore datasets, and review evaluation experiments from Claude — with the official Arize Phoenix MCP server, built into the open-source Phoenix AI observability platform.
+- **[Arize Phoenix MCP Server for Claude](https://heyclau.de/entry/mcp/arize-phoenix-mcp-server)** - Inspect LLM traces and spans, manage prompts, explore datasets, and review evaluation experiments from Claude — with the official Arize Phoenix MCP server, built into the source-available Phoenix AI observability platform.
 - **[ArtiGram MCP Server for Claude](https://heyclau.de/entry/mcp/artigram-mcp-server)** - Hosted ArtiGram MCP server that posts Claude artifacts (HTML, React, SVG, Markdown, Mermaid) to the ArtiGram community and publishes new versions to the same post.
 - **[arXiv MCP Server](https://heyclau.de/entry/mcp/arxiv-mcp-server)** - MCP server for searching, downloading, reading, and analyzing arXiv papers through Claude and other MCP clients.
 - **[Asana MCP Server for Claude](https://heyclau.de/entry/mcp/asana-mcp-server)** - Interact with Asana workspaces to manage projects and tasks
@@ -836,7 +849,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Apify](https://heyclau.de/entry/tools/apify)** - Web automation and scraping platform with actors, datasets, APIs, and integrations for data extraction workflows.
 - **[Arcade](https://heyclau.de/entry/tools/arcade-ai)** - Tool-calling platform for AI agents with authenticated actions, user approvals, and external service integrations.
 - **[Archon](https://heyclau.de/entry/tools/archon)** - Open-source workflow engine for AI coding agents that runs YAML-defined development processes with deterministic phases, isolated git worktrees, validation gates, and integration with Claude Code and other AI assistants.
-- **[Arize Phoenix](https://heyclau.de/entry/tools/arize-phoenix)** - Open-source observability and evaluation tooling for LLM applications, traces, datasets, and experiments.
+- **[Arize Phoenix](https://heyclau.de/entry/tools/arize-phoenix)** - Source-available observability and evaluation tooling for LLM applications, traces, datasets, and experiments.
 - **[Asciinema](https://heyclau.de/entry/tools/asciinema)** - Open-source CLI and web ecosystem for recording, replaying, live streaming, sharing, and embedding terminal sessions as lightweight asciicast files.
 - **[ast-grep](https://heyclau.de/entry/tools/ast-grep)** - Open-source CLI for structural code search, linting, and rewriting with abstract syntax tree patterns.
 - **[Atomic Agents](https://heyclau.de/entry/tools/atomic-agents)** - Lightweight, modular open-source Python framework for building agentic AI pipelines from atomic, composable components (agents, tools, context providers), built on Instructor and Pydantic.
@@ -1618,7 +1631,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Cloudflare AI App Builder](https://heyclau.de/entry/collections/cloudflare-ai-app-builder)** - A source-backed Cloudflare collection for building AI apps on the edge: combine Workers, Workers AI, Agents, D1, KV, R2, Wrangler deployment operations, and Cloudflare MCP access with explicit environment and data boundaries.
 - **[Code Quality & Review](https://heyclau.de/entry/collections/code-quality-toolkit)** - A collection that bundles three Claude Code resources for code review: a code-reviewer sub-agent plus the generate-tests and explain commands.
 - **[Content Creation](https://heyclau.de/entry/collections/content-creation-workflow)** - Streamlined workflow for content creators and marketers. Manage projects across multiple platforms, design graphics, and automate content distribution with integrated tools.
-- **[Data Engineering Suite](https://heyclau.de/entry/collections/data-engineering-suite)** - A starter kit for database and data-engineering work with Claude: bundles a database-specialist agent and database-expert rules with AWS and Airtable MCP servers and optimize/debug commands.
+- **[Data Engineering Suite](https://heyclau.de/entry/collections/data-engineering-suite)** - Design schemas and tune queries with two Claude agents, connect to AWS and Airtable through MCP, and use the optimize and debug commands to investigate slow pipelines.
 - **[Debug & Troubleshoot](https://heyclau.de/entry/collections/debugging-troubleshooting-system)** - Complete debugging toolkit for identifying, analyzing, and resolving complex software issues. Combines AI-assisted debugging with powerful diagnostic commands.
 - **[Productivity Booster](https://heyclau.de/entry/collections/developer-productivity-booster)** - Maximize your development efficiency with automated workflows, smart backups, code formatting, and enhanced visual feedback. This collection combines productivity hooks, informative statuslines, and time-saving commands for a streamlined development experience.
 - **[Documentation Automation](https://heyclau.de/entry/collections/documentation-automation)** - An automation bundle for keeping project documentation accurate and current: generate docs from code, measure documentation coverage, validate README structure and links, document API endpoints, and publish to a docs site.

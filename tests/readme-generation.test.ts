@@ -86,7 +86,7 @@ describe("generated README catalog", () => {
   // compare descriptions against an un-escaped view of the rendered README.
   const unescapedReadme = readme.replace(/\\([^0-9A-Za-z\s])/g, "$1");
 
-  it("shows the install command and the plugin marketplace", () => {
+  it("shows the install commands and the plugins", () => {
     const readme = fs.readFileSync(
       path.join(process.cwd(), "README.md"),
       "utf8",
@@ -96,11 +96,15 @@ describe("generated README catalog", () => {
       "npx -y @heyclaude/mcp install mcp/context7-mcp-server --write",
     );
     expect(readme).toContain(
-      "/plugin marketplace add JSONbored/awesome-claude#marketplace",
+      "npx skills add https://heyclau.de/entry/skills/audio-transcription-summarization",
+    );
+    expect(readme).toContain(
+      "/plugin install <name> --marketplace JSONbored/awesome-claude\n",
     );
     for (const ref of [
       "mcp/context7-mcp-server",
       "rules/ai-assistant-secret-handling-rules",
+      "skills/audio-transcription-summarization",
     ]) {
       expect(
         fs.existsSync(path.join(process.cwd(), "content", `${ref}.mdx`)),

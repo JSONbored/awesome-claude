@@ -1,21 +1,26 @@
 name: publish-plugin-marketplace
 
-# Builds the Claude Code plugin marketplace from first-party agent and command entries and
-# publishes it to the `marketplace` branch of this repository. Claude Code clones the ref that
-# holds marketplace.json, so the generated files live on their own branch and stay out of main:
+# Builds the plugins from first-party skill, agent and command entries and publishes them to the
+# `marketplace` branch of this repository. The list on main, .claude-plugin/marketplace.json, points
+# there, so the plugins' files stay out of main:
 #
-#   /plugin marketplace add JSONbored/awesome-claude#marketplace
+#   /plugin marketplace add JSONbored/awesome-claude
 #
 # The branch holds generated output only. Nothing is merged into main and no pull request is
-# opened or changed.
+# opened or changed. The last step fails when the list on main needs `pnpm generate:marketplace`.
 on:
   push:
     branches: [main]
     paths:
       - content/agents/**
       - content/commands/**
+      - content/skills/**
+      - packages/registry/src/presentation-lib.js
       - scripts/build-plugin-marketplace.mjs
+      - scripts/lib/agent-skills-index.mjs
       - scripts/lib/plugin-marketplace.mjs
+      - scripts/lib/skill-packages.mjs
+      - .claude-plugin/marketplace.json
       - .github/workflows/publish-plugin-marketplace.yml
   workflow_dispatch:
 
@@ -87,3 +92,7 @@ jobs:
           git commit --quiet -m "chore(marketplace): build from ${SOURCE_SHA}"
           git push origin "HEAD:refs/heads/$BRANCH_NAME"
           echo "Published $(git rev-parse HEAD) to \`$BRANCH_NAME\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the list on main
+        if: ${{ !cancelled() }}
+        run: node scripts/build-plugin-marketplace.mjs --check-list

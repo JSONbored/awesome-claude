@@ -37,6 +37,23 @@ const command = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+const skill = (overrides: Record<string, unknown> = {}) => ({
+  category: "skills",
+  slug: "trace-audio",
+  title: "Trace Audio Skill",
+  author: "JSONbored",
+  cardDescription: "Traces audio.",
+  tags: ["audio"],
+  skillFiles: [
+    { path: "SKILL.md", data: Buffer.from("---\nname: trace-audio\n---\n") },
+    { path: "references/labels.md", data: Buffer.from("# Labels") },
+  ],
+  ...overrides,
+});
+
+const versionOf = (plugin: { files: { content: string }[] } | null) =>
+  JSON.parse(plugin!.files[0].content).version;
+
 describe("pluginName", () => {
   it("uses the slug without the words Claude Code reserves", () => {
     expect(pluginName("agents", "review-agent")).toBe("review-agent");
@@ -67,9 +84,8 @@ describe("isPackagable", () => {
 describe("buildPlugin", () => {
   it("packages an agent as a subagent file with a manifest", () => {
     const plugin = buildPlugin(agent());
-    expect(plugin?.entry).toEqual({
+    expect(plugin).toMatchObject({
       name: "review-agent",
-      source: "./plugins/review-agent",
       description: "Reviews diffs for regressions.",
     });
     expect(plugin?.files.map((file) => file.path)).toEqual([
@@ -80,7 +96,7 @@ describe("buildPlugin", () => {
       name: "review-agent",
       displayName: "Review Agent",
       description: "Reviews diffs for regressions.",
-      version: "2026-01-02",
+      version: expect.stringMatching(/^1\.0\.0-r[0-9a-f]{12}$/),
       author: { name: "HeyClaude", url: "https://heyclau.de" },
       homepage: "https://heyclau.de/entry/agents/review-agent",
       keywords: ["review", "quality"],
@@ -94,15 +110,45 @@ describe("buildPlugin", () => {
     expect(plugin?.files[1].path).toBe("commands/ship-it.md");
     const manifest = JSON.parse(plugin!.files[0].content);
     expect(manifest.description).toBe("Ships the branch.");
-    expect(manifest.version).toBe("2026-03-04");
     expect(manifest.keywords).toEqual([]);
   });
 
-  it("falls back to version 1 and returns null without a native file", () => {
+  it("packages a skill's folder, for Claude Code and the open plugin format", () => {
+    const plugin = buildPlugin(skill());
+    expect(plugin?.files.map((file) => file.path)).toEqual([
+      ".claude-plugin/plugin.json",
+      "plugin.json",
+      "skills/trace-audio/SKILL.md",
+      "skills/trace-audio/references/labels.md",
+    ]);
+    expect(plugin!.files[3].content).toBe("# Labels\n");
+    const { displayName, ...shared } = JSON.parse(plugin!.files[0].content);
+    expect(displayName).toBe("Trace Audio Skill");
+    expect(JSON.parse(plugin!.files[1].content)).toEqual({
+      $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+      ...shared,
+    });
+  });
+
+  it("leaves out a skill that ships a script, or has no files", () => {
+    const script = { path: "scripts/run.py", data: Buffer.from("print()") };
     expect(
-      JSON.parse(buildPlugin(agent({ dateAdded: undefined }))!.files[0].content)
-        .version,
-    ).toBe("1");
+      buildPlugin(skill({ skillFiles: [...skill().skillFiles, script] })),
+    ).toBeNull();
+    expect(buildPlugin(skill({ skillFiles: undefined }))).toBeNull();
+  });
+
+  it("gives a plugin a new version when its files change, and only then", () => {
+    const version = versionOf(buildPlugin(agent()));
+    expect(versionOf(buildPlugin(agent({ dateAdded: "2027-01-01" })))).toBe(
+      version,
+    );
+    expect(versionOf(buildPlugin(agent({ body: "You review SQL." })))).not.toBe(
+      version,
+    );
+  });
+
+  it("returns null without a native file", () => {
     expect(buildPlugin(command({ installable: false }))).toBeNull();
     expect(buildPlugin(agent({ body: "", copySnippet: "" }))).toBeNull();
     expect(buildPlugin(agent({ slug: "" }))).toBeNull();
@@ -144,9 +190,31 @@ describe("buildMarketplace", () => {
       name: "HeyClaude",
       url: "https://heyclau.de",
     });
-    expect(
-      marketplace.plugins.map((plugin: { name: string }) => plugin.name),
-    ).toEqual(["review-agent", "ship-it"]);
+    expect(marketplace.plugins).toEqual([
+      {
+        name: "review-agent",
+        source: "./plugins/review-agent",
+        description: "Reviews diffs for regressions.",
+      },
+      {
+        name: "ship-it",
+        source: "./plugins/ship-it",
+        description: "Ships the branch.",
+      },
+    ]);
+    // The list on the main branch differs only in where the files are.
+    const list = JSON.parse(result.list);
+    expect(list.plugins[0].source).toEqual({
+      source: "git-subdir",
+      url: "https://github.com/JSONbored/awesome-claude.git",
+      path: "plugins/review-agent",
+      ref: "marketplace",
+    });
+    const withoutSources = (value: { plugins: object[] }) => ({
+      ...value,
+      plugins: value.plugins.map((plugin) => ({ ...plugin, source: null })),
+    });
+    expect(withoutSources(list)).toEqual(withoutSources(marketplace));
   });
 });
 
@@ -165,11 +233,16 @@ describe("the published marketplace", () => {
       return { ...file, content: JSON.stringify(value) };
     });
 
-  it("tells readers how to add it and lists each plugin", () => {
+  it("tells readers how to add it and lists each plugin by kind", () => {
     const readme = build().find((file) => file.path === "README.md")!.content;
+    expect(readme).toContain(
+      `/plugin install <name> --marketplace ${MARKETPLACE_SOURCE}`,
+    );
     expect(readme).toContain(`/plugin marketplace add ${MARKETPLACE_SOURCE}`);
-    expect(readme).toContain(`/plugin install <name>@${MARKETPLACE_NAME}`);
-    expect(readme).toContain("## Plugins (2)");
+    expect(readme).toContain(`codex plugin add <name>@${MARKETPLACE_NAME}`);
+    expect(readme).toContain("## Agents (1)");
+    expect(readme).toContain("## Commands (1)");
+    expect(readme).not.toContain("## Skills");
     expect(readme).toContain(
       "| `review-agent` | Reviews diffs for regressions. |",
     );
@@ -204,7 +277,7 @@ describe("the published marketplace", () => {
 
   it("reports plugins whose files do not match their listing", () => {
     expect(checkMarketplaceFiles(without("agents/review-agent.md"))).toEqual([
-      "review-agent: no agent or command file",
+      "review-agent: no skill, agent or command file",
     ]);
     expect(
       checkMarketplaceFiles(without("review-agent/.claude-plugin/plugin.json")),

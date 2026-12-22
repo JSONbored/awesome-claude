@@ -6,6 +6,8 @@
 // https://code.claude.com/docs/en/plugin-marketplaces
 // https://code.claude.com/docs/en/plugins-reference
 
+import crypto from "node:crypto";
+
 import {
   buildCommandFile,
   buildSubagentFile,
@@ -13,20 +15,36 @@ import {
 } from "../../packages/registry/src/presentation-lib.js";
 
 export const MARKETPLACE_NAME = "heyclaude";
+/** What a reader adds as the marketplace: the directory's own repository. */
+export const MARKETPLACE_SOURCE = "JSONbored/awesome-claude";
 const SITE_URL = "https://heyclau.de";
+// The open plugin format: https://agent-plugins.org
+const AGENT_PLUGIN_SCHEMA =
+  "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 
 // Only prompt files are packaged. A hook, statusline or MCP entry runs code on
-// the reader's machine, and packaging that is a separate review decision.
+// the reader's machine, and packaging that is a separate review decision. Each
+// builder returns the plugin's files, or none when the entry has no prompt file.
 const BUILDERS = {
   agents: (entry) => {
-    const file = buildSubagentFile(entry);
-    return file ? { path: `agents/${entry.slug}.md`, content: file } : null;
+    const content = buildSubagentFile(entry);
+    return content ? [{ path: `agents/${entry.slug}.md`, content }] : [];
   },
   commands: (entry) => {
-    const file = buildCommandFile(entry);
-    if (!file) return null;
+    const content = buildCommandFile(entry);
     const name = commandFilePath(entry).split("/").pop();
-    return name ? { path: `commands/${name}`, content: file } : null;
+    return content && name ? [{ path: `commands/${name}`, content }] : [];
+  },
+  // `skillFiles` is what the skill's page installs. A skill that ships a script
+  // is left out, as a hook is.
+  skills: (entry) => {
+    const files = entry.skillFiles ?? [];
+    return files.every((file) => file.path.endsWith(".md"))
+      ? files.map((file) => ({
+          path: `skills/${entry.slug}/${file.path}`,
+          content: String(file.data),
+        }))
+      : [];
   },
 };
 
@@ -66,51 +84,71 @@ export function isPackagable(entry, firstPartyAuthors) {
   );
 }
 
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+// An update replaces an installed plugin only when its version string differs,
+// so the version follows the files.
+function contentVersion(files) {
+  const hash = crypto.createHash("sha256");
+  for (const file of files) hash.update(`${file.path}\0${file.content}\0`);
+  return `1.0.0-r${hash.digest("hex").slice(0, 12)}`;
+}
+
 /**
  * One plugin: its marketplace entry and the files under its directory.
  * Returns null when the entry yields no native file.
  */
 export function buildPlugin(entry) {
   const name = pluginName(entry.category, entry.slug);
-  const component = BUILDERS[entry.category]?.(entry);
-  if (!name || !component) return null;
+  const files = (BUILDERS[entry.category]?.(entry) ?? []).map((file) => ({
+    path: file.path,
+    content: file.content.endsWith("\n") ? file.content : `${file.content}\n`,
+  }));
+  if (!name || !files.length) return null;
   const description = oneLine(entry.cardDescription || entry.description);
-  const homepage = `${SITE_URL}/entry/${entry.category}/${entry.slug}`;
-  const manifest = {
+  const shared = {
     name,
-    displayName: oneLine(entry.title).replace(/\s+-\s+[A-Z][a-z]+s?$/, ""),
+    version: contentVersion(files),
     description,
-    version: oneLine(entry.contentUpdatedAt || entry.dateAdded) || "1",
     author: { name: "HeyClaude", url: SITE_URL },
-    homepage,
+    homepage: `${SITE_URL}/entry/${entry.category}/${entry.slug}`,
     keywords: (Array.isArray(entry.tags) ? entry.tags : [])
       .map(oneLine)
       .filter(Boolean)
       .slice(0, 8),
   };
+  const manifest = {
+    ...shared,
+    displayName: oneLine(entry.title).replace(/\s+-\s+[A-Z][a-z]+s?$/, ""),
+  };
   return {
     name,
-    entry: { name, source: `./plugins/${name}`, description },
+    category: entry.category,
+    description,
     files: [
-      {
-        path: ".claude-plugin/plugin.json",
-        content: `${JSON.stringify(manifest, null, 2)}\n`,
-      },
-      {
-        path: component.path,
-        content: component.content.endsWith("\n")
-          ? component.content
-          : `${component.content}\n`,
-      },
+      { path: ".claude-plugin/plugin.json", content: json(manifest) },
+      // A skill is also a plugin for Codex, Cursor, VS Code and the other
+      // clients of the open format, which has no agents or commands.
+      ...(entry.category === "skills"
+        ? [
+            {
+              path: "plugin.json",
+              content: json({ $schema: AGENT_PLUGIN_SCHEMA, ...shared }),
+            },
+          ]
+        : []),
+      ...files,
     ],
   };
 }
 
 /**
- * The whole marketplace: `marketplace.json` plus every plugin's files, as
- * `{ path, content }` relative to the marketplace root. Plugins are sorted by
- * name; a second entry that maps to a name already taken is left out and
- * reported.
+ * The whole marketplace, sorted by plugin name; a second entry that maps to a
+ * name already taken is left out and reported. `files` is what the marketplace
+ * branch holds: its `marketplace.json` and every plugin's files, as
+ * `{ path, content }`. `list` is the `marketplace.json` of the main branch,
+ * which fetches the same plugins from there. Adding this repository reads that
+ * one, in Claude Code, Codex and the Claude app.
  */
 export function buildMarketplace(entries, { firstPartyAuthors }) {
   const plugins = new Map();
@@ -127,22 +165,33 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
   const sorted = [...plugins.values()].sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  const marketplace = {
-    name: MARKETPLACE_NAME,
-    description:
-      "Agents and commands from the HeyClaude directory, packaged as Claude Code plugins.",
-    owner: { name: "HeyClaude", url: SITE_URL },
-    plugins: sorted.map((plugin) => plugin.entry),
-  };
+  const marketplace = (sourceOf) =>
+    json({
+      name: MARKETPLACE_NAME,
+      description:
+        "Skills, agents and commands from the HeyClaude directory, packaged as plugins.",
+      owner: { name: "HeyClaude", url: SITE_URL },
+      plugins: sorted.map(({ name, description }) => ({
+        name,
+        source: sourceOf(`plugins/${name}`),
+        description,
+      })),
+    });
   return {
     plugins: sorted.map((plugin) => plugin.name),
     skipped,
+    list: marketplace((path) => ({
+      source: "git-subdir",
+      url: `https://github.com/${MARKETPLACE_SOURCE}.git`,
+      path,
+      ref: "marketplace",
+    })),
     files: [
       {
         path: ".claude-plugin/marketplace.json",
-        content: `${JSON.stringify(marketplace, null, 2)}\n`,
+        content: marketplace((path) => `./${path}`),
       },
-      { path: "README.md", content: marketplaceReadme(marketplace.plugins) },
+      { path: "README.md", content: marketplaceReadme(sorted) },
       ...sorted.flatMap((plugin) =>
         plugin.files.map((file) => ({
           path: `plugins/${plugin.name}/${file.path}`,
@@ -153,35 +202,59 @@ export function buildMarketplace(entries, { firstPartyAuthors }) {
   };
 }
 
-/** Where the published marketplace lives: a branch of the directory's own repository. */
-export const MARKETPLACE_SOURCE = "JSONbored/awesome-claude#marketplace";
-
 /** The README at the root of the published marketplace. */
-export function marketplaceReadme(pluginEntries) {
-  const rows = pluginEntries.map(
-    (plugin) =>
-      `| \`${plugin.name}\` | ${plugin.description.replaceAll("|", "\\|")} |`,
-  );
+export function marketplaceReadme(plugins) {
+  const section = (title, category) => {
+    const rows = plugins
+      .filter((plugin) => plugin.category === category)
+      .map(
+        ({ name, description }) =>
+          `| \`${name}\` | ${description.replaceAll("|", "\\|")} |`,
+      );
+    return rows.length
+      ? [
+          `## ${title} (${rows.length})`,
+          "",
+          "| Name | Description |",
+          "| --- | --- |",
+          ...rows,
+          "",
+        ]
+      : [];
+  };
   return [
     "# HeyClaude plugin marketplace",
     "",
-    `Agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as Claude Code plugins. Each plugin is one prompt file; none runs code on your machine.`,
+    `Skills, agents and commands from the [HeyClaude directory](${SITE_URL}), packaged as plugins. A plugin holds instructions only: no hooks, servers or scripts.`,
     "",
     "This branch is generated from the directory's content. Do not edit it; change the entry under `content/` on `main` instead.",
     "",
     "## Install",
     "",
+    "In Claude Code:",
+    "",
+    "```",
+    `/plugin install <name> --marketplace ${MARKETPLACE_SOURCE}`,
+    "```",
+    "",
+    "That needs version 2.1.275 or later. To browse them all in `/plugin`, add the marketplace first:",
+    "",
     "```",
     `/plugin marketplace add ${MARKETPLACE_SOURCE}`,
-    `/plugin install <name>@${MARKETPLACE_NAME}`,
     "```",
     "",
-    `## Plugins (${pluginEntries.length})`,
+    "In Codex:",
     "",
-    "| Name | Description |",
-    "| --- | --- |",
-    ...rows,
+    "```",
+    `codex plugin marketplace add ${MARKETPLACE_SOURCE}`,
+    `codex plugin add <name>@${MARKETPLACE_NAME}`,
+    "```",
     "",
+    "The skills also follow the [open plugin format](https://agent-plugins.org) for other agents that load it.",
+    "",
+    ...section("Skills", "skills"),
+    ...section("Agents", "agents"),
+    ...section("Commands", "commands"),
   ].join("\n");
 }
 
@@ -223,13 +296,13 @@ export function checkMarketplaceFiles(files) {
       problems.push(`${name}: plugin.json is missing or is not JSON`);
     else if (manifest.name !== name)
       problems.push(`${name}: plugin.json names ${manifest.name}`);
-    const components = [...byPath.keys()].filter(
-      (filePath) =>
-        filePath.startsWith(`${root}agents/`) ||
-        filePath.startsWith(`${root}commands/`),
+    const components = [...byPath.keys()].filter((filePath) =>
+      Object.keys(BUILDERS).some((kind) =>
+        filePath.startsWith(`${root}${kind}/`),
+      ),
     );
     if (components.length === 0)
-      problems.push(`${name}: no agent or command file`);
+      problems.push(`${name}: no skill, agent or command file`);
   }
   for (const filePath of byPath.keys()) {
     const owner = /^plugins\/([^/]+)\//.exec(filePath)?.[1];
