@@ -758,6 +758,10 @@ describe("Raycast feed helpers", () => {
       ]),
     );
 
+    // Each app replaces a variable in its own form.
+    assert.match(plans["claude-code"].configJson, /"\$\{CONTEXT7_API_KEY\}"/);
+    assert.match(plans.cursor.configJson, /"\$\{env:CONTEXT7_API_KEY\}"/);
+    assert.deepEqual(plans.cursor.envPlaceholders, ["${CONTEXT7_API_KEY}"]);
     assert.deepEqual(plans["claude-code"].addArgs?.slice(0, 3), [
       "mcp",
       "add-json",

@@ -36,6 +36,7 @@ import {
   unchangedSinceInstall,
 } from "./install-record-lib.js";
 import { packageName, packageVersion } from "./package-metadata.js";
+import { requiredSecretsFromSteps } from "./registry-install-plan-lib.js";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_PLAN_BYTES = 2_000_000;
@@ -208,6 +209,7 @@ async function carryOut(
         renderInstallReport(plan, results, {
           write: writable,
           showContent: !options.write,
+          needed: requiredSecretsFromSteps(plan.steps).map(({ name }) => name),
         }),
       );
   }

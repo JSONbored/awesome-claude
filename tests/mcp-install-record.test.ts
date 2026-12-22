@@ -782,6 +782,16 @@ describe("runInstall, runList and runUpdate", () => {
     expect(fs.existsSync(file(".claude/hooks/fmt.sh"))).toBe(false);
   });
 
+  it("says what the user has to supply", async () => {
+    plans["mcp/docs"] = codexPlan(
+      "mcp/docs",
+      ".codex/config.toml",
+      '[mcp_servers.docs]\ncommand = "npx"\nenv_vars = ["DOCS_KEY"]\n',
+    );
+    expect(await install(["mcp/docs", "--client", "codex"])).toBe(0);
+    expect(output()).toContain("  needs from you: DOCS_KEY\n");
+  });
+
   it("refuses the plan of another entry", async () => {
     plans["agents/b"] = agentPlan();
     expect(await install(["agents/b", "--write"])).toBe(1);

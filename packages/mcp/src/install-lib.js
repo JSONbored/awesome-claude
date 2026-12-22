@@ -424,9 +424,14 @@ const VERBS = {
 
 /**
  * The text printed for one entry. `results` holds one
- * `{ relative, status, message, content }` per step, in order.
+ * `{ relative, status, message, content }` per step, in order. `needed` has the
+ * names of what the user has to supply.
  */
-export function renderInstallReport(plan, results, { write, showContent }) {
+export function renderInstallReport(
+  plan,
+  results,
+  { write, showContent, needed = [] },
+) {
   const lines = [
     `${plan.title || plan.entry} (${plan.entry}) for ${plan.client}`,
   ];
@@ -446,6 +451,7 @@ export function renderInstallReport(plan, results, { write, showContent }) {
           .map((line) => `    | ${line}`),
       );
   }
+  if (needed.length) lines.push(`  needs from you: ${needed.join(", ")}`);
   for (const note of plan.notes ?? [])
     lines.push(`  ${note.kind}: ${note.text}`);
   lines.push(`  ${plan.url}`);

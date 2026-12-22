@@ -26,10 +26,7 @@ const ONE_CLICK_STDIO_COMMANDS = new Set(["npx", "uvx"]);
 const SQLITE_BUSY = 5;
 
 export type McpInstallTargetId =
-  | "claude-code"
-  | "codex"
-  | "cursor"
-  | "antigravity";
+  "claude-code" | "codex" | "cursor" | "antigravity";
 
 export type McpInstallKind = "cli" | "json-config";
 
@@ -321,7 +318,11 @@ function normalizeConfigForTarget(
     delete next.serverUrl;
     next[target === "antigravity" ? "serverUrl" : "url"] = url;
   }
-  return next;
+  if (target !== "cursor") return next;
+  // Cursor replaces a variable only in this form.
+  return JSON.parse(
+    JSON.stringify(next).replace(/\$\{([A-Za-z_]\w*)\}/g, "${env:$1}"),
+  ) as McpServerConfig;
 }
 
 function normalizedConfigType(config: McpServerConfig) {
@@ -553,7 +554,7 @@ export function buildMcpInstallPlan(
   }
   const config = normalizeConfigForTarget(targetId, extracted.config);
   const configJson = stableJson(config);
-  const envPlaceholders = collectEnvPlaceholders(config);
+  const envPlaceholders = collectEnvPlaceholders(extracted.config);
   const serverPreview = formatServerPreview(config);
   const warnings = [
     ...(envPlaceholders.length
