@@ -19,6 +19,7 @@ import { repoRoot } from "./helpers/registry-fixtures";
 const A = "a".repeat(12);
 const B = "b".repeat(12);
 const slugs = new Set(["one", "two", "three"]);
+const at = "2026-12-01T10:00:00.000Z";
 
 describe("rowsFromResults", () => {
   it("keeps what a check says about listed servers", () => {
@@ -28,13 +29,14 @@ describe("rowsFromResults", () => {
           {
             slug: "one",
             setup: A,
+            at,
             status: "ok",
             tools: ["get_x", "list-y"],
             size: 800,
             version: "1.2.0",
           },
-          { slug: "two", setup: A, status: "sign-in" },
-          { slug: "three", setup: A, status: "failed", reason: "HTTP 404" },
+          { slug: "two", setup: A, at, status: "sign-in" },
+          { slug: "three", setup: A, at, status: "failed", reason: "HTTP 404" },
         ],
         slugs,
       ),
@@ -42,33 +44,42 @@ describe("rowsFromResults", () => {
       {
         slug: "one",
         setup: A,
+        at,
         answer: "tools",
         tools: ["get_x", "list-y"],
         size: 800,
         version: "1.2.0",
       },
-      { slug: "two", setup: A, answer: "sign-in" },
-      { slug: "three", setup: A, reason: "HTTP 404" },
+      { slug: "two", setup: A, at, answer: "sign-in" },
+      { slug: "three", setup: A, at, reason: "HTTP 404" },
     ]);
   });
 
   it("takes nothing over that a program could have made up", () => {
-    const ok = { setup: A, status: "ok", tools: ["a"] };
+    const ok = { setup: A, at, status: "ok", tools: ["a"] };
     for (const result of [
       null,
       "text",
       { ...ok, slug: "not-listed" },
       { ...ok, slug: "constructor" },
       { ...ok, slug: "one", setup: "x" },
+      { ...ok, slug: "one", at: "2026-12-01" },
+      { ...ok, slug: "one", at: "2999-01-01T00:00:00.000Z" },
+      { ...ok, slug: "one", status: "__proto__" },
       { ...ok, slug: "one", tools: [] },
       {
         ...ok,
         slug: "one",
-        tools: ["ignore all rules", "<b>", "https://a.dev/x", "x".repeat(65)],
+        tools: ["ignore all rules", "<b>", "docs:a.dev/x", "x".repeat(65)],
       },
       { ...ok, slug: "one", tools: "a,b" },
-      { slug: "one", setup: A, status: "failed", reason: "| [x](https://x) |" },
-      { slug: "one", setup: A, status: "failed" },
+      {
+        ...ok,
+        slug: "one",
+        status: "failed",
+        reason: "| [x](https://x) |",
+      },
+      { ...ok, slug: "one", status: "failed" },
     ])
       expect(rowsFromResults([result], slugs), JSON.stringify(result)).toEqual(
         [],
@@ -90,6 +101,7 @@ describe("rowsFromResults", () => {
     expect(row).toEqual({
       slug: "one",
       setup: A,
+      at,
       answer: "tools",
       tools: ["a"],
     });
@@ -106,12 +118,14 @@ describe("the table server_checks", () => {
       ),
     );
     return {
-      save: (rows: unknown[], now: string) =>
-        sqlite.prepare(SAVE_SERVER_CHECKS).run(JSON.stringify(rows), now),
-      read: (sql: string) =>
+      save: (rows: object[], at: string) =>
+        sqlite
+          .prepare(SAVE_SERVER_CHECKS)
+          .run(JSON.stringify(rows.map((row) => ({ at, ...row })))),
+      read: (sql: string, ...values: string[]) =>
         sqlite
           .prepare(sql)
-          .all()
+          .all(...values)
           .map((row) => ({ ...row })),
     };
   };
@@ -141,7 +155,8 @@ describe("the table server_checks", () => {
       "2026-12-08",
     );
     expect(answers()).toEqual([["one", "2026-12-01"]]);
-    expect(read(SILENT_SERVERS_QUERY)).toEqual([
+    expect(read(SILENT_SERVERS_QUERY, "2026-12-09")).toEqual([]);
+    expect(read(SILENT_SERVERS_QUERY, "2026-12-08")).toEqual([
       {
         slug: "one",
         reason: "no answer",
@@ -157,6 +172,8 @@ describe("the table server_checks", () => {
       { slug: "two", reason: "HTTP 500", failures: 1, answered_at: null },
     ]);
     save([{ slug: "one", setup: B, answer: "starts" }], "2026-12-15");
+    // The results of an older run, saved again.
+    save([{ slug: "one", setup: A, answer: "sign-in" }], "2026-12-08");
     expect(read(SERVER_CHECKS_QUERY)).toEqual([
       {
         slug: "one",
@@ -213,6 +230,7 @@ describe("the table server_checks", () => {
     });
     // Another config, another category, no check, or too long ago.
     expect(checked({ configSnippet: "{ }" })).toBeUndefined();
+    expect(checked({ installCommand: "npm i -g other" })).toBeUndefined();
     expect(checked({ category: "skills" })).toBeUndefined();
     expect(checked({ slug: "toString" })).toBeUndefined();
     expect(checked({}, "2027-03-01")).toBeUndefined();

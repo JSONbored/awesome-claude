@@ -35,6 +35,7 @@ const LIMITS = [
   ["--cap-drop", "ALL"],
   ["--security-opt", "no-new-privileges"],
   ["--user", "1000:1000"],
+  ["--log-driver", "none"],
 ].flat();
 const SETTINGS = {
   HOME: "/tmp",
@@ -198,7 +199,11 @@ async function checkAddress({ url }) {
       }),
       signal: AbortSignal.timeout(ANSWER_MS),
     });
-    if (response.status === 401 || response.status === 403)
+    // A firewall says 403 too, without a way to sign in.
+    if (
+      response.status === 401 ||
+      (response.status === 403 && response.headers.has("www-authenticate"))
+    )
       throw new Error("sign-in");
     if (!isRequest) return void (await response.body?.cancel());
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -225,14 +230,59 @@ async function checkAddress({ url }) {
   }
 }
 
-/** Fails when the containers have no network: nothing they do counts then. */
+/**
+ * Fails when the containers have no way to the internet, since nothing they do
+ * counts then, and when they have one to the machine, to the addresses of its
+ * cloud or to each other.
+ */
 async function testNetwork(image) {
-  const script =
-    'Promise.all(["https://registry.npmjs.org/semver", "https://pypi.org/simple/pip/"].map(async (url) => { if (!(await fetch(url)).ok) throw new Error(url); })).catch((error) => { console.error(error); process.exit(1); })';
   await pull(image);
-  await run("docker", ["run", "--rm", ...LIMITS, image, "node", "-e", script], {
-    timeout: 60_000,
-  });
+  const start = (name, script, detached = []) =>
+    run(
+      "docker",
+      [
+        ...["run", "--rm", ...detached, "--name", name, ...LIMITS],
+        ...[image, "node", "-e", script],
+      ],
+      { timeout: 60_000 },
+    );
+  const listen = 'require("net").createServer().listen(8080)';
+  await start("server-check-neighbour", listen, ["--detach"]);
+  try {
+    await start("server-check-network", `(${networkTest})()`);
+  } finally {
+    await run("docker", ["kill", "server-check-neighbour"]).catch(() => {});
+  }
+}
+
+/** Runs in a container, on its own. */
+async function networkTest() {
+  const { connect } = await import("node:net");
+  const { readFileSync } = await import("node:fs");
+  for (const url of [
+    "https://registry.npmjs.org/semver",
+    "https://pypi.org/simple/pip/",
+  ])
+    if (!(await fetch(url)).ok) throw new Error(`No way to ${url}`);
+  // The route to everywhere names the machine, as a number in hex.
+  const [, , gateway] = readFileSync("/proc/net/route", "utf8")
+    .split("\n")
+    .map((line) => line.split("\t"))
+    .find(([, destination]) => destination === "00000000");
+  const machine = gateway.match(/../g).reverse();
+  const closed = [
+    [machine.map((byte) => Number.parseInt(byte, 16)).join("."), 22],
+    ["169.254.169.254", 80],
+    ["168.63.129.16", 80],
+    ["server-check-neighbour", 8080],
+  ];
+  for (const [host, port] of closed)
+    await new Promise((resolve, reject) => {
+      const socket = connect({ host, port, timeout: 3000 });
+      socket.on("connect", () => reject(new Error(`${host} answers`)));
+      for (const event of ["error", "timeout"])
+        socket.on(event, () => resolve(socket.destroy()));
+    });
 }
 
 const [plansFile, shard, shards, resultsFile] = process.argv.slice(2);
@@ -267,7 +317,12 @@ async function work() {
       found = await check();
     }
     const { words = "", ...result } = found;
-    results.push({ slug: plan.slug, setup: plan.setup, ...result });
+    results.push({
+      slug: plan.slug,
+      setup: plan.setup,
+      at: new Date().toISOString(),
+      ...result,
+    });
     console.log(
       `${plan.slug}: ${result.status}`,
       result.tools ? `${result.tools.length} tools` : (result.reason ?? ""),

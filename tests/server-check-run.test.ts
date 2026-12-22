@@ -193,14 +193,27 @@ describe("askForTools", () => {
   });
 
   it("tells a server without tools and one that refuses", async () => {
+    for (const answer of [
+      { result: { tools: [] } },
+      { error: { code: -32601, message: "Method not found" } },
+    ])
+      expect(
+        await askForTools(
+          session({ initialize: [{ result: {} }], "tools/list": [answer] }),
+        ),
+      ).toEqual({ status: "starts" });
+    // Half a list is none.
     expect(
       await askForTools(
         session({
           initialize: [{ result: {} }],
-          "tools/list": [{ error: {} }],
+          "tools/list": [
+            { result: { tools: [{ name: "a" }], nextCursor: "2" } },
+            { error: { code: -32000, message: "Sign in" } },
+          ],
         }),
       ),
-    ).toEqual({ status: "starts" });
+    ).toEqual({ status: "failed", reason: "refused", words: "Sign in" });
     expect(
       await askForTools(session({ initialize: [{ error: { message: "x" } }] })),
     ).toEqual({ status: "failed", reason: "refused", words: "x" });
@@ -239,7 +252,7 @@ const { spawn } = require("node:child_process");
 const args = process.argv.slice(2);
 appendFileSync(process.env.CALLS, JSON.stringify(args) + "\\n");
 if (args[0] === "pull") process.exit(args.at(-1) === "acme/gone" ? 1 : 0);
-if (args[0] !== "run" || args.includes("-e")) process.exit(0);
+if (args[0] !== "run" || args.includes("-e")) { if (args.includes("server-check-network")) new Function(args.at(-1)); process.exit(0); }
 const image = args.findIndex((arg) => arg === "acme/mcp");
 const env = Object.fromEntries(args.flatMap((arg, at) => (args[at - 1] === "--env" ? [arg.split(/=(.*)/s).slice(0, 2)] : [])));
 if (env.VERSION === "none") { console.error("::error::set ACME_API_KEY\\n"); process.exit(1); }
@@ -255,6 +268,7 @@ describe("check.mjs", () => {
     const site = http
       .createServer((request, response) => {
         if (request.url === "/private") return response.writeHead(401).end();
+        if (request.url === "/blocked") return response.writeHead(403).end();
         let body = "";
         request.on("data", (part) => (body += part));
         request.on("end", () => {
@@ -289,6 +303,7 @@ describe("check.mjs", () => {
         { slug: "stops", setup: "b", ...program, env: { VERSION: "none" } },
         { slug: "open", setup: "c", url: `${web}/mcp` },
         { slug: "private", setup: "d", url: `${web}/private` },
+        { slug: "blocked", setup: "e", url: `${web}/blocked` },
       ]),
     );
     const { stdout } = await run(
@@ -304,7 +319,12 @@ describe("check.mjs", () => {
     );
     site.closeAllConnections();
     site.close();
-    const results = JSON.parse(fs.readFileSync(at("results.json"), "utf8"));
+    const results = JSON.parse(fs.readFileSync(at("results.json"), "utf8")).map(
+      ({ at, ...result }: { at: string; setup: string }) => {
+        expect(Date.now() - Date.parse(at)).toBeLessThan(60_000);
+        return result;
+      },
+    );
     expect(
       results.sort((a: { setup: string }, b: { setup: string }) =>
         a.setup.localeCompare(b.setup),
@@ -332,6 +352,7 @@ describe("check.mjs", () => {
         size: '[["web_x",null,null]]'.length,
       },
       { slug: "private", setup: "d", status: "sign-in" },
+      { slug: "blocked", setup: "e", status: "failed", reason: "HTTP 403" },
     ]);
     // What a program prints cannot give the job a command.
     expect(stdout).toContain("set ACME_API_KEY");
@@ -343,7 +364,8 @@ describe("check.mjs", () => {
       .split("\n")
       .map((line) => JSON.parse(line).join(" "))
       .filter((call) => call.startsWith("run "));
-    expect(starts).toHaveLength(3);
+    // Two test the network.
+    expect(starts).toHaveLength(4);
     for (const call of starts)
       for (const limit of [
         "--rm",

@@ -37,14 +37,12 @@ const rows = files.flatMap((name) => {
 if (!rows.length) throw new Error("There is no result to save.");
 
 rowsOf(
-  await querySiteDb(SAVE_SERVER_CHECKS, [
-    JSON.stringify(rows),
-    new Date().toISOString(),
-  ]),
+  await querySiteDb(SAVE_SERVER_CHECKS, [JSON.stringify(rows)]),
   "a confirmation",
 );
+const [first] = rows.map(({ at }) => at).sort();
 const silent = rowsOf(
-  await querySiteDb(SILENT_SERVERS_QUERY),
+  await querySiteDb(SILENT_SERVERS_QUERY, [first]),
   "the silent servers",
 );
 const report = checkReport(rows, silent);

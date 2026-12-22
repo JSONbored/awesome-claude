@@ -3,9 +3,10 @@
 // the answer with its id. The server is somebody else's program, so nothing
 // it says is taken over except for names and numbers of a fixed form.
 
-const TOOL_NAME = /^(?!.*\/\/)[\w.\-/:]{1,64}$/;
+const TOOL_NAME = /^[\w.-]{1,64}$/;
 const VERSION = /^v?\d[\w.+-]{0,30}$/;
-const MAX_TOOLS = 1000;
+const MAX_TOOLS = 500;
+const NO_SUCH_METHOD = -32601;
 const MAX_PAGES = 20;
 
 /** Why a server did not start, as far as its last words tell. */
@@ -40,7 +41,8 @@ export function reasonFor(output) {
 /**
  * Asks a server for its tools: `{ status: "ok", tools, size, version }`, where
  * `size` is the length of what an app tells the model about them, or
- * `{ status: "starts" }` for one that says hello and has none to show.
+ * `{ status: "starts" }` for one that says hello and has none to show. A list
+ * with an error on one of its pages is none.
  */
 export async function askForTools(send) {
   const hello = await send("initialize", {
@@ -60,8 +62,14 @@ export async function askForTools(send) {
   let cursor;
   for (let page = 0; page < MAX_PAGES; page++) {
     const answer = await send("tools/list", cursor ? { cursor } : {});
+    if (answer?.error?.code === NO_SUCH_METHOD) break;
     const found = answer?.result?.tools;
-    if (!Array.isArray(found)) break;
+    if (!Array.isArray(found))
+      return {
+        status: "failed",
+        reason: "refused",
+        words: String(answer?.error?.message ?? ""),
+      };
     size += JSON.stringify(
       found.map((tool) => [tool?.name, tool?.description, tool?.inputSchema]),
     ).length;

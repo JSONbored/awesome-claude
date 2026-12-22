@@ -8,21 +8,22 @@ import { rowsOf } from "./site-d1.mjs";
 const ANSWERS = { ok: "tools", starts: "starts", "sign-in": "sign-in" };
 const REASON =
   /^(?:HTTP \d{3}|bad certificate|broken package|docker|no (?:answer|MCP server|network|such host|such package)|refused|stopped|too much output|wants (?:a real key|an argument))$/;
-// A name can have a path in it, but no web address.
-const TOOL_NAME = /^(?!.*\/\/)[\w.\-/:]{1,64}$/;
+const TOOL_NAME = /^[\w.-]{1,64}$/;
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
 const VERSION = /^v?\d[\w.+-]{0,30}$/;
-const MAX_TOOLS = 1000;
+const MAX_TOOLS = 500;
 // A server that has not answered for this long gets no word on its page.
 const MAX_AGE_DAYS = 45;
 
 /**
- * Stands for a listing's config. A result counts only for the config that it
- * was made with, so a changed one waits for the next check.
+ * Stands for a listing's setup. A result counts only for the setup that it was
+ * made with, so a changed one waits for the next check. The install command
+ * says which package a bare program is from.
  */
 export const setupKey = (entry) =>
   crypto
     .createHash("sha256")
-    .update(String(entry.configSnippet ?? ""))
+    .update(JSON.stringify([entry.configSnippet, entry.installCommand]))
     .digest("hex")
     .slice(0, 12);
 
@@ -33,12 +34,13 @@ const isSize = (value) => Number.isInteger(value) && value > 0;
  * others, so everything is checked again: only listed servers, names of tools
  * and numbers of a fixed form.
  */
-export function rowsFromResults(results, slugs) {
+export function rowsFromResults(results, slugs, now = new Date()) {
   const rows = new Map();
   for (const result of Array.isArray(results) ? results : []) {
-    const { slug, setup, status, reason, version } = result ?? {};
+    const { slug, setup, at, status, reason, version } = result ?? {};
     if (!slugs.has(slug) || !/^[0-9a-f]{12}$/.test(setup)) continue;
-    const answer = ANSWERS[status];
+    if (!TIME.test(at) || Date.parse(at) > now.getTime()) continue;
+    const answer = Object.hasOwn(ANSWERS, status) ? ANSWERS[status] : undefined;
     if (!answer && !REASON.test(reason)) continue;
     const tools =
       answer === "tools" && Array.isArray(result.tools)
@@ -50,6 +52,7 @@ export function rowsFromResults(results, slugs) {
     rows.set(slug, {
       slug,
       setup,
+      at,
       ...(answer ? { answer } : { reason }),
       ...(tools.length ? { tools } : {}),
       ...(tools.length && isSize(result.size) ? { size: result.size } : {}),
@@ -60,14 +63,14 @@ export function rowsFromResults(results, slugs) {
 }
 
 /**
- * Writes the rows, given as one JSON array with the time of the check. A server
- * that gave no answer keeps the last one, if its config is the same.
+ * Writes the rows, given as one JSON array. A server that gave no answer keeps
+ * the last one, if its setup is the same. An older check changes nothing.
  */
 export const SAVE_SERVER_CHECKS = `INSERT INTO server_checks
   (slug, setup, answer, tools, size, version, answered_at, checked_at, reason, failures)
 SELECT
   value ->> 'slug', value ->> 'setup', value ->> 'answer', value ->> 'tools', value ->> 'size', value ->> 'version',
-  iif(value ->> 'answer' IS NULL, NULL, ?2), ?2, value ->> 'reason', value ->> 'answer' IS NULL
+  iif(value ->> 'answer' IS NULL, NULL, value ->> 'at'), value ->> 'at', value ->> 'reason', value ->> 'answer' IS NULL
 FROM json_each(?1)
 WHERE true
 ON CONFLICT (slug) DO UPDATE SET
@@ -79,14 +82,15 @@ ON CONFLICT (slug) DO UPDATE SET
   failures = iif(excluded.answer IS NULL, iif(setup = excluded.setup, failures, 0) + 1, 0),
   setup = excluded.setup,
   checked_at = excluded.checked_at,
-  reason = excluded.reason`;
+  reason = excluded.reason
+WHERE excluded.checked_at >= server_checks.checked_at`;
 
 export const SERVER_CHECKS_QUERY =
   "SELECT slug, setup, answer, tools, size, version, answered_at FROM server_checks WHERE answer IS NOT NULL";
 
-/** The servers without an answer. Those that used to give one come first. */
+/** The servers without an answer since a day. Those that used to give one come first. */
 export const SILENT_SERVERS_QUERY =
-  "SELECT slug, reason, failures, answered_at FROM server_checks WHERE failures > 0 ORDER BY answered_at IS NULL, failures DESC, slug";
+  "SELECT slug, reason, failures, answered_at FROM server_checks WHERE failures > 0 AND checked_at >= ?1 ORDER BY answered_at IS NULL, failures DESC, slug";
 
 /** The table's answers as the file that a deploy build reads. */
 export function serverChecksFile(payload, generatedAt) {

@@ -132,7 +132,7 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
       entryTrustSummary,
       entryCanonicalUrl,
     });
-    expect(row.serverCheck).toEqual(serverCheck);
+    expect(row.serverCheck).toEqual({ ...serverCheck, toolCount: 1 });
   });
   it("buildCompareEntryRow agents 0", () => {
     const row = buildCompareEntryRow(
