@@ -267,6 +267,52 @@ describe("PR change classifier", () => {
     ]);
   });
 
+  function commitFile(cwd: string, file: string, text = "Text.\n") {
+    fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    fs.writeFileSync(path.join(cwd, file), text);
+    git(cwd, ["add", "--all"]);
+    git(cwd, ["commit", "-m", `write ${path.basename(file)}`]);
+  }
+
+  it("checks packages for a file whose name git would quote", () => {
+    const { cwd, baseSha } = createFixtureRepo();
+    const file = "content/skills/example/references/é notes.md";
+    commitFile(cwd, file);
+
+    const outputs = runClassifier(cwd, baseSha);
+    expect(outputs.packages).toBe("true");
+    expect(JSON.parse(outputs.changed_files_json)).toEqual([
+      { filename: file, status: "added" },
+    ]);
+  });
+
+  it("checks packages when a file moves out of one", () => {
+    const { cwd } = createFixtureRepo();
+    commitFile(cwd, "content/skills/example/SKILL.md");
+    const baseSha = git(cwd, ["rev-parse", "HEAD"]);
+    fs.mkdirSync(path.join(cwd, "docs"));
+    git(cwd, ["mv", "content/skills/example/SKILL.md", "docs/example.md"]);
+    git(cwd, ["commit", "-m", "move the skill"]);
+
+    const outputs = runClassifier(cwd, baseSha);
+    expect(outputs.packages).toBe("true");
+    expect(JSON.parse(outputs.changed_files_json)).toEqual([
+      { filename: "content/skills/example/SKILL.md", status: "removed" },
+      { filename: "docs/example.md", status: "added" },
+    ]);
+  });
+
+  it("checks packages for a packaged skill's entry, not for other skills", () => {
+    const { cwd } = createFixtureRepo();
+    commitFile(cwd, "content/skills/packaged/SKILL.md");
+    const baseSha = git(cwd, ["rev-parse", "HEAD"]);
+    commitFile(cwd, "content/skills/linked.mdx");
+    expect(runClassifier(cwd, baseSha).packages).toBe("false");
+    fs.rmSync(path.join(cwd, "github-output.txt"));
+    commitFile(cwd, "content/skills/packaged.mdx");
+    expect(runClassifier(cwd, baseSha).packages).toBe("true");
+  });
+
   it("routes direct PR submission automation changes through full owned validation lanes", () => {
     const { cwd, baseSha } = createFixtureRepo();
     const scriptDir = path.join(cwd, "scripts");

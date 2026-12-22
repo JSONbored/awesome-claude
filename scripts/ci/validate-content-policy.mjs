@@ -457,20 +457,15 @@ function annotationText(value) {
     .replace(/\n/g, "%0A");
 }
 
-function statusFromNameStatus(value) {
-  return STATUS_BY_CODE[normalizeText(value)[0]] || "modified";
-}
-
+// Status and path take turns in `git diff --no-renames --name-status -z`.
 function parseNameStatus(output) {
+  const fields = output.split("\0");
   const files = [];
-  for (const line of output.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const parts = line.split("\t");
-    const code = parts[0] || "M";
-    const filename = parts[parts.length - 1];
-    if (filename) {
-      files.push({ filename, status: statusFromNameStatus(code) });
-    }
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    files.push({
+      filename: fields[i + 1],
+      status: STATUS_BY_CODE[fields[i][0]] || "modified",
+    });
   }
   return files;
 }
@@ -479,9 +474,11 @@ function changedFilesFromGit(baseSha) {
   if (!/^[0-9a-f]{40}$/i.test(baseSha)) {
     throw new Error("BASE_SHA must be a full Git commit SHA for PR validation");
   }
+  // -z prints each path as it is: otherwise git quotes and escapes an unusual
+  // one, and no rule below would match it.
   const output = execFileSync(
     "git",
-    ["diff", "--name-status", `${baseSha}...HEAD`],
+    ["diff", "--no-renames", "--name-status", "-z", `${baseSha}...HEAD`],
     { encoding: "utf8" },
   );
   return parseNameStatus(output);

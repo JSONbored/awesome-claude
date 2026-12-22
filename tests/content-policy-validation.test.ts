@@ -1376,6 +1376,56 @@ The hook runs \`grep -q "TODO\\|FIXME\\|XXX"\` against changed files.
     ).not.toContain("prohibited_content");
   });
 
+  it("reads the paths of a checkout as git stores them", () => {
+    const cwd = fs.mkdtempSync(
+      path.join(os.tmpdir(), "heyclaude-content-policy-"),
+    );
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+    git("init", "--initial-branch=main");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test User");
+    git("config", "commit.gpgsign", "false");
+    git("commit", "--allow-empty", "-m", "init");
+    const baseSha = git("rev-parse", "HEAD");
+    // Git prints this path quoted and escaped unless it is asked not to.
+    const file = "content/skills/example/references/é notes.md";
+    fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    fs.writeFileSync(path.join(cwd, file), "Text.\n");
+    git("add", "--all");
+    git("commit", "-m", "add a package file");
+
+    const outputJson = path.join(cwd, "policy-output.json");
+    try {
+      execFileSync(
+        process.execPath,
+        [
+          path.join(repoRoot, "scripts/ci/validate-content-policy.mjs"),
+          "--repo-root",
+          cwd,
+          "--base-sha",
+          baseSha,
+          "--output",
+          outputJson,
+          "--source-type",
+          "external_direct",
+        ],
+        { cwd, encoding: "utf8", stdio: "pipe" },
+      );
+    } catch {
+      // The report is what matters here, whatever the exit status.
+    }
+    const report = JSON.parse(fs.readFileSync(outputJson, "utf8"));
+    expect(report.classificationWarnings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "community_package_artifact_change",
+          detail: file,
+        }),
+      ]),
+    );
+  });
+
   it("allows (XXX) XXX-XXXX phone masks (prohibited_content false positive)", () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "heyclaude-content-policy-"),

@@ -13,7 +13,7 @@ const MAX_DESCRIPTION_LENGTH = 1024;
 // The name rule of the Agent Skills format: https://agentskills.io/specification
 const SKILL_NAME = /^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const PACKAGE_FILE =
-  /^(?:SKILL\.md|agents\/openai\.yaml|(?:scripts|references|assets)\/.+)$/;
+  /^(?:SKILL\.md|agents\/openai\.yaml|(?:scripts|references|assets)\/[\w./-]+)$/;
 
 const byPath = (left, right) =>
   left.path < right.path ? -1 : left.path > right.path ? 1 : 0;

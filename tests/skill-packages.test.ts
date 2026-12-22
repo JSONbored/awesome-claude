@@ -87,6 +87,11 @@ describe("skillPackageProblems", () => {
       "the package has no SKILL.md",
     ]);
     expect(
+      skillPackageProblems(
+        skill({ "SKILL.md": skillMd(), "references/é.md": "x" }),
+      ),
+    ).toEqual(["unexpected Agent Skill file (references/é.md)"]);
+    expect(
       skillPackageProblems(skill({ "SKILL.md": skillMd("other", "") })),
     ).toEqual([
       'SKILL.md is named "other", not example',
