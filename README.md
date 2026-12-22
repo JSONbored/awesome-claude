@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1564+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1622+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>612</code><br>
+          <code>614</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -33,12 +33,17 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
           <sub>Source-backed skill packs and reusable capabilities.</sub>
         </td>
 <td align="center" width="20%">
+          <a href="#plugins"><strong>🧩 Plugins</strong></a><br>
+          <code>56</code><br>
+          <sub>Claude Code plugins, with what each one adds and runs.</sub>
+        </td>
+</tr>
+<tr>
+<td align="center" width="20%">
           <a href="#rules"><strong>📏 Rules</strong></a><br>
           <code>91</code><br>
           <sub>Prompt guardrails, project rules, and operating constraints.</sub>
         </td>
-</tr>
-<tr>
 <td align="center" width="20%">
           <a href="#commands"><strong>⌨️ Commands</strong></a><br>
           <code>44</code><br>
@@ -59,6 +64,8 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
           <code>25</code><br>
           <sub>Curated bundles of related assets.</sub>
         </td>
+</tr>
+<tr>
 <td align="center" width="20%">
           <a href="#statuslines"><strong>📟 Statuslines</strong></a><br>
           <code>43</code><br>
@@ -283,7 +290,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (612)
+## 🔌 MCP Servers (614)
 
 - **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
@@ -411,6 +418,7 @@ packages use checksums and package trust metadata after review.
 - **[Central Bank Rates MCP Server](https://heyclau.de/entry/mcp/central-bank-rates-mcp-server)** - TypeScript MCP server that lets Claude look up the official exchange rates of central banks, tax authorities, and customs authorities, each with its publication date.
 - **[Chamber](https://heyclau.de/entry/mcp/chamber)** - Local-first MCP server for cited answers over your own markdown notes. Each claim is judged against its citations, and a scheduled re-check fails when a cited passage changes under a conclusion drawn from it.
 - **[CheapCarRent Search](https://heyclau.de/entry/mcp/cheapcarent-search)** - Official hosted MCP server for car rental search at 15,000 pickup points in 46 countries, 19 languages. Streamable HTTP, no account or API key, read-only.
+- **[Chroma Audio MCP Server for Claude](https://heyclau.de/entry/mcp/chroma-audio-mcp)** - Read-only remote MCP server for the 24-plugin Chroma Audio Windows VST3/VST2 suite over Streamable HTTP with zero authentication: search plugins, build mixing signal chains, calculate bundle quotes, and fetch R2 download links with Chroma Audio SHA-256 checksums.
 - **[Chroma MCP Server](https://heyclau.de/entry/mcp/chroma-mcp-server)** - Official Chroma MCP server for connecting Claude to Chroma collections, documents, semantic search, full-text search, metadata filtering, persistent storage, self-hosted Chroma, and Chroma Cloud.
 - **[Chrome DevTools MCP Server for Claude](https://heyclau.de/entry/mcp/chrome-devtools-mcp-server)** - Official Chrome DevTools MCP server that lets Claude inspect and debug a live Chrome browser, capturing performance traces, network activity, console messages, and DOM state through the Chrome DevTools Protocol.
 - **[Chrome MCP Server](https://heyclau.de/entry/mcp/chrome-mcp-server)** - Chrome extension-based MCP server that exposes an existing Chrome browser profile to AI assistants for tab management, page content, screenshots, interaction, history, bookmarks, and network inspection.
@@ -788,6 +796,7 @@ packages use checksums and package trust metadata after review.
 - **[Scrapewise MCP Server for Claude](https://heyclau.de/entry/mcp/scrapewise-mcp-server)** - Hosted remote MCP server that scrapes, cleans and matches product and price data from any website, with tools for Google search, Amazon, idealo, Google Trends, local businesses and page fetching.
 - **[ScrapingRabbit MCP Server](https://heyclau.de/entry/mcp/scrapingrabbit-mcp-server)** - Local stdio MCP server for the ScrapingRabbit web data API. It gives Claude one read-only tool per endpoint for public YouTube, TikTok, Instagram, X, Amazon, Walmart, Google, App Store and SEO data, returned as JSON.
 - **[Scrapling MCP Server](https://heyclau.de/entry/mcp/scrapling-mcp-server)** - MCP server for Scrapling web scraping workflows, including HTTP scraping, browser-backed dynamic fetching, stealth fetching, screenshots, persistent browser sessions, selectors, proxies, and prompt-injection sanitization.
+- **[SearchApi MCP Server](https://heyclau.de/entry/mcp/searchapi-mcp-server)** - Hosted MCP server for SearchApi, a real-time search results API. Claude runs live searches on Google (web, Maps, Shopping, Flights, Hotels, News, Scholar, Images, Jobs, Trends), Bing, YouTube, Amazon and other sites, and can swap Google redirect links for the publisher URLs.
 - **[Searchcode MCP Server](https://heyclau.de/entry/mcp/searchcode-mcp-server)** - Remote MCP server for analyzing, searching, retrieving, and auditing code from public Git repositories without cloning them into the local workspace.
 - **[Semble MCP Server](https://heyclau.de/entry/mcp/semble-mcp-server)** - Local code-search MCP server for agents, using CPU-only hybrid retrieval to index repositories and return focused snippets for natural-language queries.
 - **[Semgrep MCP Server for Claude](https://heyclau.de/entry/mcp/semgrep-mcp-server)** - Connect Claude to Semgrep — scan code for security vulnerabilities, run custom rules, inspect the AST, and pull AppSec Platform findings — with the official Semgrep Model Context Protocol server.
@@ -1256,6 +1265,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Nightjar lite morning brief](https://heyclau.de/entry/skills/nightjar-lite-morning-brief)** - Claude Code plugin skill that writes a short morning brief (Today, Open threads, Yesterday, One suggestion) into today's daily note from a local Markdown or Obsidian notes folder, with a dry-run mode. Free, MIT. Written and maintained by a Claude Code agent.
 - **[NVIDIA Agent Skills](https://heyclau.de/entry/skills/nvidia-agent-skills)** - Official NVIDIA-verified Agent Skills catalog for AI agents working with CUDA-X, RAG Blueprint, NemoClaw and OpenClaw, NeMo, TAO, cuOpt, Omniverse, Physical AI, vision AI, simulation, robotics, and GPU workflows.
 - **[Obsidian Agent Skills](https://heyclau.de/entry/skills/obsidian-agent-skills)** - Agent Skills for Obsidian by Steph Ango, teaching Claude Code, Codex, OpenCode, and skills-compatible agents to work with Obsidian Flavored Markdown, Bases, JSON Canvas, Obsidian CLI, vaults, plugins, themes, and Defuddle-powered web-to-markdown extraction.
+- **[OneFeedAPI Competitor Monitor](https://heyclau.de/entry/skills/onefeedapi-competitor-monitor)** - Plan separate public brand searches on Xiaohongshu and Douyin in Claude Code, review per-page costs and compare approved samples.
 - **[Open GovCon Recompete Audit](https://heyclau.de/entry/skills/open-govcon-recompete-audit)** - Agent skill that ranks the US federal prime contracts ending from December 2026 to December 2028 for recompete capture, by NAICS code, agency or incumbent, with contracts that have no option years left first.
 - **[OpenAI Docs Skill](https://heyclau.de/entry/skills/openai-docs-skill)** - Official OpenAI skill that tells agents to use the OpenAI developer documentation MCP server first for API, Codex, Apps SDK, model-selection, and migration questions.
 - **[OpenClaw Agent Ops Hardening Skill](https://heyclau.de/entry/skills/openclaw-agent-ops-hardening)** - Harden OpenClaw agent environments with secure defaults, policy boundaries, tool governance, and incident response playbooks.
@@ -1299,7 +1309,6 @@ Get a free API key on https://app.zyntra.app/
 - **[Subagent Transcript Cleanup Capability Pack Skill](https://heyclau.de/entry/skills/subagent-transcript-cleanup-capability-pack)** - Expert capability pack for reviewing Claude Code subagent transcript files, documented retention settings, compaction events, and summary handoff so verbose delegated work stays out of the main conversation.
 - **[Supabase Agent Skills](https://heyclau.de/entry/skills/supabase-agent-skills)** - Official Supabase Agent Skills for AI coding agents working with Supabase Database, Auth, Edge Functions, Realtime, Storage, Vectors, CLI, MCP, RLS, migrations, and Postgres performance.
 - **[Supabase Realtime Database Builder Skill](https://heyclau.de/entry/skills/supabase-realtime-database)** - Build full-stack apps on Supabase via @supabase/supabase-js: a hosted Postgres database with row-level security, realtime subscriptions over websockets, Auth, storage, Edge Functions for serverless logic, and pgvector for embeddings.
-- **[Superpowers Skills](https://heyclau.de/entry/skills/superpowers-skills)** - MIT-licensed skill and plugin framework by Jesse Vincent for Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and other AI coding agents, covering brainstorming, planning, TDD, systematic debugging, subagent-driven development, code review, git worktrees, and finish-the-branch workflows.
 - **[SurfaceLoom Agent Verification Skills](https://heyclau.de/entry/skills/surfaceloom)** - Two MIT-licensed Agent Skills for Claude Code, Cursor, and Codex: author deterministic three-way AI agent tool-approval tests and run registered verification Cases over local MCP.
 - **[Svelte SvelteKit Full-Stack Development Skill](https://heyclau.de/entry/skills/svelte-sveltekit-fullstack)** - Build full-stack web apps with Svelte and SvelteKit. Minimal runtime overhead, reactive components, and server-side rendering. The most admired frontend framework of 2025. Svelte compiles components to vanilla JavaScript at build time, resulting in zero runtime overhead and exceptional performance.
 - **[Swift Security Expert](https://heyclau.de/entry/skills/swift-security-expert)** - Agent Skill for Keychain Services, biometric authentication, CryptoKit, Secure Enclave and certificate trust on Apple platforms. It reviews, fixes or writes security code and cites Apple docs, WWDC sessions or OWASP for non-obvious claims.
@@ -1325,6 +1334,65 @@ Get a free API key on https://app.zyntra.app/
 - **[Zero-Budget SaaS Launch Capability Pack Skill](https://heyclau.de/entry/skills/zero-budget-saas-launch-capability-pack)** - Expert zero-budget launch capability pack for building and shipping SaaS using free-tier infrastructure and constrained execution plans.
 - **[Zod Schema Validation Skill](https://heyclau.de/entry/skills/zod-schema-validator)** - TypeScript-first validation skill using Zod — define schemas once, get runtime checks and inferred types for APIs, forms, and data pipelines.
 - **[AION Forecast Audit](https://heyclau.de/entry/skills/ztxtech-aion-forecast-audit)** - Standalone agent skill that checks whether a forecast comparison scores the same cases: verify forecast availability, pair predictions by series, origin, horizon and target time, exclude off-schedule rows, and recompute paired MAE alongside coverage.
+
+## 🧩 Plugins (56)
+
+- **[Agent SDK Dev Plugin](https://heyclau.de/entry/plugins/agent-sdk-dev)** - Adds /new-sdk-app, which asks a few questions and then sets up a working project for the Claude Agent SDK, in Python or TypeScript and with the current version. Two agents compare a project with the documentation before you ship it.
+- **[Atlassian Plugin](https://heyclau.de/entry/plugins/atlassian)** - Atlassian's official plugin: its hosted MCP server for Jira, Confluence and more, and skills for common work, such as sorting a new bug, turning a spec into a backlog, writing a status report and pulling tasks out of meeting notes.
+- **[Atomic Agents Plugin](https://heyclau.de/entry/plugins/atomic-agents)** - Helps to build applications with Atomic Agents, a Python framework for AI agents with clear inputs and outputs. Skills create a schema, an agent, a tool or a whole project, one helps with errors, and two agents explore and review a code base.
+- **[AWS Core Plugin](https://heyclau.de/entry/plugins/aws-core)** - The main plugin of the Agent Toolkit for AWS. About 30 skills cover infrastructure as code, Lambda, containers, databases, IAM, networking, costs and Bedrock. The AWS MCP server lets Claude read the docs and call AWS with your credentials.
+- **[Chrome DevTools Plugin](https://heyclau.de/entry/plugins/chrome-devtools-mcp)** - The Chrome team's server with skills on top. Claude opens a real Chrome, records a performance trace, reads the network and the console, looks for memory leaks and checks accessibility. The skills say in which order to look.
+- **[C and C++ Language Server Plugin](https://heyclau.de/entry/plugins/clangd-lsp)** - Connects Claude Code to clangd, the language server for C and C++. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Claude Code Setup Plugin](https://heyclau.de/entry/plugins/claude-code-setup)** - A skill from Anthropic that reads your project and suggests one or two things of each kind: an MCP server, a skill, a hook, a subagent and a command. For each it says why it fits this code base and how to add it.
+- **[CLAUDE.md Management Plugin](https://heyclau.de/entry/plugins/claude-md-management)** - Keeps CLAUDE.md files useful. A skill reads all of them, compares them with the code, grades them and proposes short additions. The command /revise-claude-md collects what you had to explain in this session, so that you do not have to explain it again.
+- **[Claude Security Plugin](https://heyclau.de/entry/plugins/claude-security)** - Anthropic's security scan for Claude Code. Agents map the code, look for holes in each part, and others then try to prove each finding wrong. You get a report, and if you want, patch files for the findings that remain. It also scans only the changes of a branch.
+- **[Cloudflare Plugin](https://heyclau.de/entry/plugins/cloudflare)** - Cloudflare's official plugin. More than 20 skills cover Workers, Durable Objects, the Agents SDK, Wrangler, Turnstile, email and web performance. The hosted MCP server gives access to the Cloudflare API of your account.
+- **[Code Review Plugin](https://heyclau.de/entry/plugins/code-review)** - Adds the command /code-review for GitHub pull requests. Two agents check the change against your CLAUDE.md rules, and two look for bugs. Other agents then check the findings, and those that are not confirmed are left out.
+- **[Code Simplifier Plugin](https://heyclau.de/entry/plugins/code-simplifier)** - Adds one agent that goes over the code you just changed and makes it easier to read: less nesting, clearer names, no needless layers. It keeps the behaviour as it is and follows the rules in your CLAUDE.md.
+- **[CodeRabbit Plugin](https://heyclau.de/entry/plugins/coderabbit)** - Connects Claude Code to the review service CodeRabbit. It reviews changes on your computer before you push, reads the comments on a pull request, and has a skill that fixes them one by one after you agree. Another skill helps with the settings file.
+- **[Commit Commands Plugin](https://heyclau.de/entry/plugins/commit-commands)** - Three commands for daily git work. One writes a commit in the style of your repository, one commits, pushes and opens the pull request, and one removes local branches whose remote branch is gone.
+- **[C# Language Server Plugin](https://heyclau.de/entry/plugins/csharp-lsp)** - Connects Claude Code to csharp-ls, the language server for C#. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Data Engineering Plugin](https://heyclau.de/entry/plugins/data-engineering)** - Astronomer's plugin for data teams. More than 30 skills cover writing and debugging Airflow DAGs, the move from Airflow 2 to 3, dbt with Cosmos, lineage, and questions to your data warehouse in plain words.
+- **[Datadog Plugin](https://heyclau.de/entry/plugins/datadog)** - Datadog's plugin, still a preview. It connects the MCP server of your Datadog site, so that Claude can search logs, metrics, traces, dashboards and monitors. Skills help with the setup, with choosing tools, and with charts.
+- **[Discord Channel Plugin](https://heyclau.de/entry/plugins/discord)** - Connects a Discord bot of your own to a running Claude Code session. Direct messages, and channels if you allow them, reach Claude, which can answer, react and edit its messages. An access list says who may write.
+- **[Explanatory Output Style Plugin](https://heyclau.de/entry/plugins/explanatory-output-style)** - Tells Claude at the start of each session to explain its choices while it works. Before and after it writes code you get short notes on why this solution fits here and which pattern of your project it follows.
+- **[Expo Plugin](https://heyclau.de/entry/plugins/expo)** - Expo's official plugin for React Native apps. Its skills cover navigation, native interfaces, animation, data, SDK upgrades and native modules, and a second group covers EAS: builds, updates, store submission and workflows. Expo's MCP server comes along.
+- **[Feature Dev Plugin](https://heyclau.de/entry/plugins/feature-dev)** - Adds /feature-dev, which takes a feature through seven phases. Agents first read how similar code works, Claude then asks what is still open, compares designs, builds after your yes and has the result reviewed.
+- **[Figma Plugin](https://heyclau.de/entry/plugins/figma)** - Figma's official plugin: its hosted MCP server and 17 skills. Claude can turn a frame into code with your components, connect both with Code Connect, and also draw into Figma: screens, diagrams, FigJam boards and slides.
+- **[Firecrawl Plugin](https://heyclau.de/entry/plugins/firecrawl)** - Firecrawl's official plugin. It connects the hosted server and adds three skills: one for searching and reading web pages, one for developer sources, and one for government publications and scientific papers.
+- **[Frontend Design Plugin](https://heyclau.de/entry/plugins/frontend-design)** - Adds Anthropic's frontend-design skill to Claude Code. When you ask for a page, a component or a dashboard, Claude first settles on a visual direction, with type, colour, layout and motion, and then writes the code for it.
+- **[Go Language Server Plugin](https://heyclau.de/entry/plugins/gopls-lsp)** - Connects Claude Code to gopls, the language server for Go. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Greptile Plugin](https://heyclau.de/entry/plugins/greptile)** - Connects Claude Code to Greptile, a review service for GitHub and GitLab. Claude can start a review of your branch before there is a pull request, read Greptile's comments on open ones and help to fix them.
+- **[Hookify Plugin](https://heyclau.de/entry/plugins/hookify)** - Makes hooks out of plain sentences. Say what should not happen again, or let the plugin look through the session for things that you had to correct. It writes a small Markdown file with a pattern, and from then on Claude is warned or stopped.
+- **[iMessage Channel Plugin](https://heyclau.de/entry/plugins/imessage)** - Lets a running Claude Code session on your Mac read and answer iMessages. It reads the local message database and sends through the Messages app, without a bot or a server in between. By default only messages from yourself reach Claude.
+- **[Java Language Server Plugin](https://heyclau.de/entry/plugins/jdtls-lsp)** - Connects Claude Code to Eclipse JDT Language Server, the language server for Java. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Kotlin Language Server Plugin](https://heyclau.de/entry/plugins/kotlin-lsp)** - Connects Claude Code to the Kotlin language server of JetBrains, the language server for Kotlin. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Learning Output Style Plugin](https://heyclau.de/entry/plugins/learning-output-style)** - Turns Claude Code into a pair partner that wants you to learn. At points where a decision matters, Claude stops, prepares the place in the file and asks you to write five to ten lines yourself. It also explains its own choices.
+- **[Lua Language Server Plugin](https://heyclau.de/entry/plugins/lua-lsp)** - Connects Claude Code to lua-language-server, the language server for Lua. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[MCP Server Dev Plugin](https://heyclau.de/entry/plugins/mcp-server-dev)** - Anthropic's skills for building an MCP server. The first asks what the server is for and helps to choose between a hosted server, a local one and a desktop extension. The other two cover an interface inside the chat and the packing as an extension.
+- **[Microsoft Docs Plugin](https://heyclau.de/entry/plugins/microsoft-docs)** - Microsoft's official plugin for its documentation. Claude searches Microsoft Learn, reads whole pages and finds code samples, instead of answering from memory. Three skills say when to look something up and how to check a method or a package.
+- **[PHP Language Server Plugin](https://heyclau.de/entry/plugins/php-lsp)** - Connects Claude Code to Intelephense, the language server for PHP. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Playground Plugin](https://heyclau.de/entry/plugins/playground)** - Some things are easier to show than to describe. Claude builds one HTML file with controls on one side and a live preview on the other. You move the controls until it looks right, copy the sentence at the bottom and give it back to Claude.
+- **[Plugin Dev Plugin](https://heyclau.de/entry/plugins/plugin-dev)** - Anthropic's toolkit for building your own plugin. Seven skills explain hooks, MCP servers, commands, agents, skills, settings and the folder layout. The command /create-plugin leads from the idea to a tested plugin, and agents check the result.
+- **[PostHog Plugin](https://heyclau.de/entry/plugins/posthog)** - PostHog's official plugin. Claude can build insights and dashboards, look at errors and replays, manage feature flags and experiments, and write queries, through PostHog's MCP server and a large set of skills.
+- **[PR Review Toolkit Plugin](https://heyclau.de/entry/plugins/pr-review-toolkit)** - Six agents that each look at one side of a change: whether comments are true, whether tests cover what matters, whether errors get lost, how types are designed, whether the code follows your rules, and what could be simpler. The command /review-pr runs those that fit.
+- **[Python Language Server Plugin](https://heyclau.de/entry/plugins/pyright-lsp)** - Connects Claude Code to Pyright, the language server for Python. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Ralph Loop Plugin](https://heyclau.de/entry/plugins/ralph-loop)** - Runs a task as a loop inside one session. Each time Claude wants to stop, a hook gives it the same prompt again, with the files and the git history of the last round, until it writes the words you agreed on or the limit is reached.
+- **[Remember Plugin](https://heyclau.de/entry/plugins/remember)** - Gives Claude Code a memory that lasts longer than a session. In the background it sums up what you did, first in detail, then as a day, then as a week, and puts the short version into the next session. So Claude knows where you stopped.
+- **[Ruby Language Server Plugin](https://heyclau.de/entry/plugins/ruby-lsp)** - Connects Claude Code to Ruby LSP, the language server for Ruby. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Rust Language Server Plugin](https://heyclau.de/entry/plugins/rust-analyzer-lsp)** - Connects Claude Code to rust-analyzer, the language server for Rust. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Security Guidance Plugin](https://heyclau.de/entry/plugins/security-guidance)** - Looks at the code that Claude writes in three steps: patterns such as pickle.load or innerHTML are pointed out at once, a model reads the changes when Claude finishes a turn, and an agent reviews each commit with the files around it. It also looks for live keys in a commit.
+- **[Semgrep Guardian Plugin](https://heyclau.de/entry/plugins/semgrep)** - Semgrep's plugin scans the files that Claude writes for security problems, risky dependencies and secrets. The findings go straight back to Claude, which fixes them before you push. You can also add rules of your own.
+- **[Sentry Plugin](https://heyclau.de/entry/plugins/sentry)** - Sentry's official plugin. With the hosted MCP server Claude reads an issue, its stack trace and events and looks for the cause in your code. Skills help to set up the SDK, alerts, releases and readable stack traces.
+- **[Session Report Plugin](https://heyclau.de/entry/plugins/session-report)** - Shows where your tokens go. The skill reads the session files on your computer and writes a web page with the use per day and project, how well the cache works, what subagents and skills cost, and which prompts were the most expensive.
+- **[Slack Plugin](https://heyclau.de/entry/plugins/slack)** - Slack's official plugin for two kinds of work. For daily use it searches channels, sums up a discussion, prepares a stand-up and drafts announcements. For developers it has skills on Block Kit, the Slack CLI and on creating, testing and deploying an app.
+- **[Stripe Plugin](https://heyclau.de/entry/plugins/stripe)** - Stripe's official plugin. Ten skills keep Claude on the current way to take payments, run subscriptions, upgrade the API version or use Connect. Two commands explain an error and list test cards, and Stripe's MCP server gives access to your account.
+- **[Supabase Plugin](https://heyclau.de/entry/plugins/supabase)** - Supabase's own plugin. It connects the hosted MCP server for your projects, with tables, SQL, migrations, edge functions and logs, and adds two skills: one on the platform and one on fast and safe Postgres.
+- **[Superpowers Plugin](https://heyclau.de/entry/plugins/superpowers)** - A way of working for coding agents, written by Jesse Vincent as a set of skills. Claude brainstorms before it plans, plans before it writes, works test first, looks for the cause of a bug before it fixes it, and has its work reviewed by subagents.
+- **[Swift Language Server Plugin](https://heyclau.de/entry/plugins/swift-lsp)** - Connects Claude Code to SourceKit-LSP, the language server for Swift. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Telegram Channel Plugin](https://heyclau.de/entry/plugins/telegram)** - Connects a Telegram bot of your own to a running Claude Code session. What you write to the bot reaches Claude, and Claude answers, reacts and sends files there. You decide who may write.
+- **[TypeScript Language Server Plugin](https://heyclau.de/entry/plugins/typescript-lsp)** - Connects Claude Code to typescript-language-server, the language server for TypeScript. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
+- **[Vercel Plugin](https://heyclau.de/entry/plugins/vercel)** - Vercel's official plugin. It brings about 40 skills on the AI SDK, caching, functions, domains and other parts of the platform, commands to deploy and to handle environment variables, three agents, and Vercel's MCP server.
 
 ## 📏 Rules (91)
 

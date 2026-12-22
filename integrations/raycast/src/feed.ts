@@ -357,6 +357,7 @@ export const categoryLabels: Record<string, string> = {
   mcp: "MCP Servers",
   tools: "Tools",
   skills: "Skills",
+  plugins: "Plugins",
   rules: "Rules",
   commands: "Commands",
   hooks: "Hooks",

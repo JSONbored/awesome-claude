@@ -93,8 +93,8 @@ function AboutPage() {
         The decision layer for AI workflows
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-muted">
-        HeyClaude is a curated, GitHub-native directory for Claude Code, MCP servers, skills, hooks,
-        slash commands, rules, guides, statuslines, and the tools that wrap them.
+        HeyClaude is a curated, GitHub-native directory for Claude Code, MCP servers, skills,
+        plugins, hooks, slash commands, rules, guides, statuslines, and the tools that wrap them.
       </p>
 
       <section className="mt-12">

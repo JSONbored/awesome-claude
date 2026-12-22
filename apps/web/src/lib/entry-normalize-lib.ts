@@ -152,6 +152,7 @@ const CATEGORIES = new Set<Category>([
   "mcp",
   "tools",
   "skills",
+  "plugins",
   "rules",
   "commands",
   "hooks",
@@ -263,7 +264,7 @@ export function inferPlatforms(entry: RegistryEntry): Platform[] {
     platforms.add("claude-desktop");
   }
   if (
-    ["skills", "commands", "hooks", "agents", "rules", "statuslines", "guides"].includes(
+    ["skills", "plugins", "commands", "hooks", "agents", "rules", "statuslines", "guides"].includes(
       entry.category,
     )
   ) {
@@ -314,7 +315,10 @@ export function inferTrust(entry: RegistryEntry, source: SourceStatus): TrustLev
   if (entry.packageVerified && entry.downloadSha256) return "trusted";
   if (entry.trustSignals?.firstPartyEditorial) return "trusted";
   if (source === "unverified") return "limited";
-  if (["mcp", "hooks", "skills", "commands", "statuslines"].includes(entry.category) && !hasNotes) {
+  if (
+    ["mcp", "hooks", "skills", "plugins", "commands", "statuslines"].includes(entry.category) &&
+    !hasNotes
+  ) {
     return "blocked";
   }
   return "review";

@@ -68,7 +68,13 @@ describe("old directory links", () => {
         expect(res?.status).toBe(301);
         expect(res?.headers.get("location")).toBe("/entry/" + target);
       }
+      const text = answer("/" + key + "/llms.txt");
+      expect(text?.status).toBe(301);
+      expect(text?.headers.get("location")).toBe(`/${target}/llms.txt`);
+      expect(answer("/entry/" + key + "/llms.txt")).toBeNull();
     }
+    const [retired] = RETIRED_ENTRIES;
+    expect(answer("/" + retired + "/llms.txt")).toBeNull();
   });
   it("gives users a category link and crawlers a 410 for retired URLs", async () => {
     for (const key of RETIRED_ENTRIES) {

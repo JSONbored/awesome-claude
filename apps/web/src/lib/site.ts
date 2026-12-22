@@ -35,7 +35,7 @@ export const siteConfig = {
   name: "HeyClaude",
   shortName: "heyclaude",
   description:
-    "An unofficial community-built awesome Claude directory for agents, MCP servers, tools, skills, rules, commands, hooks, guides, collections, and jobs.",
+    "An unofficial community-built awesome Claude directory for agents, MCP servers, tools, skills, plugins, rules, commands, hooks, guides, collections, and jobs.",
   url: "https://heyclau.de",
   githubUrl: "https://github.com/JSONbored/awesome-claude",
   contactEmail: mailbox("hello"),

@@ -266,7 +266,6 @@ describe("cleanup policy", () => {
       ["aider", "-recipes"].join(""),
       ["continue", "-configs"].join(""),
       ["zed", "-extensions"].join(""),
-      `"${["plugins"].join("")}"`,
       `"${["automations"].join("")}"`,
       ["PRIMARY", "CATEGORIES"].join("_"),
       [".", "legacy"].join(""),

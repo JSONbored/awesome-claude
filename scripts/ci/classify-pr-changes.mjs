@@ -29,6 +29,7 @@ const CONTENT_CATEGORIES = [
   "guides",
   "hooks",
   "mcp",
+  "plugins",
   "rules",
   "skills",
   "statuslines",

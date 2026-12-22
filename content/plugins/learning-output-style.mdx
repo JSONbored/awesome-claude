@@ -1,0 +1,70 @@
+---
+title: "Learning Output Style Plugin"
+slug: learning-output-style
+category: plugins
+description: >-
+  Turns Claude Code into a pair partner that wants you to learn. At points where a decision
+  matters, Claude stops, prepares the place in the file and asks you to write five to ten lines
+  yourself. It also explains its own choices.
+cardDescription: >-
+  Claude leaves the interesting five to ten lines to you, and explains the rest while it works.
+seoTitle: "Learning Output Style Plugin for Claude Code: What It Adds"
+seoDescription: "Claude leaves the interesting five to ten lines to you, and explains the rest while it works."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/learning-output-style"
+documentationUrl: "https://claude.com/marketplace/plugins/learning-output-style"
+installable: true
+installCommand: "claude plugin install learning-output-style@claude-plugins-official"
+usageSnippet: "Build a rate limiter with me. I want to understand it."
+prerequisites:
+  - "Claude Code and Bash."
+safetyNotes:
+  - "Work takes longer, because Claude waits for you. Turn the plugin off when you only want results."
+  - "Longer instructions and answers cost tokens in every session."
+privacyNotes:
+  - "The hook only adds a fixed text. It sends nothing."
+tags:
+  - learning
+  - output-style
+  - pair-programming
+keywords:
+  - learning output style plugin
+  - claude code plugin learning-output-style
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install learning-output-style@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/learning-output-style) and select **Add to Claude**.
+
+## Try it
+
+```text
+Build a rate limiter with me. I want to understand it.
+```
+
+When Claude asks for your part, write it in the file and say that you are done. It goes on from there.
+
+## What is in it
+
+- **Hooks:** `SessionStart`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/learning-output-style) on 22 December 2026.
+
+## What runs by itself
+
+A hook at session start adds the instructions.
+
+## Remove it
+
+```bash
+claude plugin uninstall learning-output-style@claude-plugins-official
+```

@@ -46,13 +46,15 @@ function installsRepo(entry) {
 
 /**
  * Whether the linked repository is the listed software, so that its license
- * says something about it. An MCP entry links its server's source. A skill
- * counts when its install command fetches the repository; a plain download can
- * be reference material. Any other entry can link a project it only refers to.
+ * says something about it. An MCP entry links its server's source, and a plugin
+ * entry the plugin's. A skill counts when its install command fetches the
+ * repository; a plain download can be reference material. Any other entry can
+ * link a project it only refers to.
  */
 export function listsRepoItself(entry) {
   return (
     entry.category === "mcp" ||
+    entry.category === "plugins" ||
     (entry.category === "skills" && installsRepo(entry))
   );
 }
@@ -63,7 +65,7 @@ export function listsRepoItself(entry) {
  * older local server is archived.
  */
 export function dependsOnRepo(entry) {
-  if (entry.category === "tools") return true;
+  if (["tools", "plugins"].includes(entry.category)) return true;
   if (entry.category === "mcp") return !hostedServiceOf(entry);
   return installsRepo(entry);
 }

@@ -27,8 +27,10 @@ export const GET = createApiHandler(
       return apiError("not_found", 404, { requestId });
     }
 
-    // A skill's plan is its command, unless that serves another client.
-    const target = category === "skills" ? forInstallPlatform(entry, client) : entry;
+    // The plan of a skill or a plugin is its command, unless that serves another client.
+    const target = ["skills", "plugins"].includes(category)
+      ? forInstallPlatform(entry, client)
+      : entry;
     return cachedJsonResponse(request, buildInstallPlan(target, client));
   },
 );

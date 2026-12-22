@@ -1,6 +1,13 @@
 import type { RegistryTrustReport, RegistryTrustReportEntry } from "@heyclaude/registry";
 
-const RISK_BEARING_CATEGORIES = ["mcp", "hooks", "skills", "statuslines", "commands"] as const;
+const RISK_BEARING_CATEGORIES = [
+  "mcp",
+  "hooks",
+  "skills",
+  "plugins",
+  "statuslines",
+  "commands",
+] as const;
 
 const RISK_BEARING_CATEGORY_SET: ReadonlySet<string> = new Set(RISK_BEARING_CATEGORIES);
 

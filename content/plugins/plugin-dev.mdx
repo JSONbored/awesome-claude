@@ -1,0 +1,68 @@
+---
+title: "Plugin Dev Plugin"
+slug: plugin-dev
+category: plugins
+description: >-
+  Anthropic's toolkit for building your own plugin. Seven skills explain hooks, MCP servers,
+  commands, agents, skills, settings and the folder layout. The command /create-plugin leads from
+  the idea to a tested plugin, and agents check the result.
+cardDescription: >-
+  Seven skills, three agents and a guided command for people who build Claude Code plugins.
+seoTitle: "Plugin Dev Plugin for Claude Code: What It Adds"
+seoDescription: "Seven skills, three agents and a guided command for people who build Claude Code plugins."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/plugin-dev"
+documentationUrl: "https://claude.com/marketplace/plugins/plugin-dev"
+installable: true
+installCommand: "claude plugin install plugin-dev@claude-plugins-official"
+usageSnippet: "/plugin-dev:create-plugin A plugin that checks our changelog before a release"
+prerequisites:
+  - "Claude Code. For a hook, whatever its script needs, such as Bash or Python."
+safetyNotes:
+  - "It writes files, and hooks that you create run by themselves with your rights. Read a hook before you turn it on. While `/create-plugin` runs, Claude may write files and use every shell command without asking."
+privacyNotes:
+  - "The plugin has no server and no hooks of its own, and sends nothing."
+tags:
+  - plugin-development
+  - hooks
+  - skills
+  - mcp
+keywords:
+  - plugin dev plugin
+  - claude code plugin plugin-dev
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install plugin-dev@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/plugin-dev) and select **Add to Claude**.
+
+## Try it
+
+```text
+/plugin-dev:create-plugin A plugin that checks our changelog before a release
+```
+
+Claude asks what the plugin should do, proposes its parts, writes them and has them checked by the plugin-validator agent.
+
+## What is in it
+
+- **Skills (7):** `agent-development`, `command-development`, `hook-development`, `mcp-integration`, `plugin-settings`, `plugin-structure`, `skill-development`
+- **Commands:** `create-plugin`
+- **Agents (3):** `agent-creator`, `plugin-validator`, `skill-reviewer`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/plugin-dev) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall plugin-dev@claude-plugins-official
+```

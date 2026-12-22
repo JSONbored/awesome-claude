@@ -53,7 +53,7 @@ import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
 import { licenseSummary } from "@/lib/entry-license-lib";
-import { repoLicenseLabel } from "@/lib/repo-license-lib";
+import { folderLicense, repoLicenseLabel } from "@/lib/repo-license-lib";
 import { buildEntryFaq } from "@/lib/entry-faq-lib";
 import { faqPageJsonLd } from "@/lib/faq-page-jsonld-lib";
 import { hasSchemaDetails } from "@/lib/entry-schema-details-lib";
@@ -1565,7 +1565,10 @@ function SchemaDetails({ entry }: { entry: Entry }) {
                 label="Status"
                 value={entry.repoStats.archived ? "Archived by its owner" : undefined}
               />
-              <FieldRow label="License" value={repoLicenseLabel(entry.repoStats)} />
+              <FieldRow
+                label="License"
+                value={folderLicense(entry.repoUrl)?.license ?? repoLicenseLabel(entry.repoStats)}
+              />
             </FieldGrid>
           </MetadataGroup>
         )}

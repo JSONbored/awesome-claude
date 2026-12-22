@@ -98,6 +98,7 @@ export const categoryAccentClasses: Record<string, string> = {
   mcp: "text-chart-2 border-border bg-secondary/30",
   tools: "text-primary border-border bg-secondary/30",
   skills: "text-chart-5 border-border bg-secondary/30",
+  plugins: "text-chart-1 border-border bg-secondary/30",
   rules: "text-destructive border-border bg-secondary/30",
   commands: "text-primary border-border bg-secondary/30",
   hooks: "text-chart-4 border-border bg-secondary/30",

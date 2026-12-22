@@ -43,6 +43,7 @@ const RISK_BEARING_SUBMISSION_CATEGORIES = new Set([
   "mcp",
   "hooks",
   "skills",
+  "plugins",
   "commands",
   "statuslines",
 ]);

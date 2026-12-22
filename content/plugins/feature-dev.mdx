@@ -1,0 +1,69 @@
+---
+title: "Feature Dev Plugin"
+slug: feature-dev
+category: plugins
+description: >-
+  Adds /feature-dev, which takes a feature through seven phases. Agents first read how similar
+  code works, Claude then asks what is still open, compares designs, builds after your yes and has
+  the result reviewed.
+cardDescription: >-
+  A guided path for a new feature: explore the code, ask, design, build and review, in seven
+  phases.
+seoTitle: "Feature Dev Plugin for Claude Code: What It Adds"
+seoDescription: "A guided path for a new feature: explore the code, ask, design, build and review, in seven phases."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/feature-dev"
+documentationUrl: "https://claude.com/marketplace/plugins/feature-dev"
+installable: true
+installCommand: "claude plugin install feature-dev@claude-plugins-official"
+usageSnippet: "/feature-dev:feature-dev Add sign-in with GitHub to the settings page"
+prerequisites:
+  - "Claude Code. The agents ask for the Sonnet model."
+safetyNotes:
+  - "Several agents explore the code in parallel. For a small change this costs more than it brings."
+  - "The command edits code only after you have picked a design. The explorer agents can search the web."
+privacyNotes:
+  - "The plugin has no server and no hooks. Web searches of its agents can contain words from your task."
+tags:
+  - workflow
+  - planning
+  - architecture
+  - subagents
+keywords:
+  - feature dev plugin
+  - claude code plugin feature-dev
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install feature-dev@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/feature-dev) and select **Add to Claude**.
+
+## Try it
+
+```text
+/feature-dev:feature-dev Add sign-in with GitHub to the settings page
+```
+
+Expect questions before any code. The command waits for your answers and for your choice between the designs.
+
+## What is in it
+
+- **Commands:** `feature-dev`
+- **Agents (3):** `code-architect`, `code-explorer`, `code-reviewer`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/feature-dev) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall feature-dev@claude-plugins-official
+```

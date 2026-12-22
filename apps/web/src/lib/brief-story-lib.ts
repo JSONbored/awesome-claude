@@ -68,6 +68,7 @@ export const STORY_CATEGORY_LABELS: Record<string, string> = {
   mcp: "MCP server",
   agents: "Agent",
   skills: "Skill",
+  plugins: "Plugin",
   commands: "Command",
   hooks: "Hook",
   rules: "Rule",
@@ -153,7 +154,16 @@ function collect(
 }
 
 /** Lead with an MCP server, skill or agent when one is new; guides and rules read better further down. */
-const LEAD_PRIORITY = ["mcp", "skills", "agents", "hooks", "commands", "tools", "statuslines"];
+const LEAD_PRIORITY = [
+  "mcp",
+  "skills",
+  "plugins",
+  "agents",
+  "hooks",
+  "commands",
+  "tools",
+  "statuslines",
+];
 
 function pickLead(fresh: BriefStoryItem[]): BriefStoryItem | null {
   if (fresh.length === 0) return null;

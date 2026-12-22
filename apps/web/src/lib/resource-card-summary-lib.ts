@@ -43,6 +43,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   mcp: "MCP server",
   agents: "Agent",
   skills: "Skill",
+  plugins: "Plugin",
   commands: "Command",
   hooks: "Hook",
   rules: "Rule",

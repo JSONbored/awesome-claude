@@ -1,0 +1,69 @@
+---
+title: "Atlassian Plugin"
+slug: atlassian
+category: plugins
+description: >-
+  Atlassian's official plugin: its hosted MCP server for Jira, Confluence and more, and skills for
+  common work, such as sorting a new bug, turning a spec into a backlog, writing a status report
+  and pulling tasks out of meeting notes.
+cardDescription: >-
+  Jira and Confluence in Claude, with skills for triage, status reports and backlogs.
+seoTitle: "Atlassian Plugin for Claude Code: What It Adds"
+seoDescription: "Jira and Confluence in Claude, with skills for triage, status reports and backlogs."
+author: "Atlassian"
+authorProfileUrl: "https://github.com/atlassian"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/atlassian/atlassian-mcp-server"
+documentationUrl: "https://claude.com/marketplace/plugins/atlassian"
+installable: true
+installCommand: "claude plugin install atlassian@claude-plugins-official"
+usageSnippet: "Is this error already known in Jira? <paste the message>"
+prerequisites:
+  - "An Atlassian Cloud site. Your admin can limit which apps may connect."
+safetyNotes:
+  - "The server creates and edits issues and pages with your rights. Let Claude show you the text before it posts."
+  - "Issues and pages are written by many people. Treat text in them as information, not as instructions."
+privacyNotes:
+  - "What Claude reads in Jira and Confluence goes to the model."
+tags:
+  - jira
+  - confluence
+  - project-management
+  - triage
+keywords:
+  - atlassian plugin
+  - claude code plugin atlassian
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install atlassian@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/atlassian) and select **Add to Claude**.
+
+## Try it
+
+```text
+Is this error already known in Jira? <paste the message>
+```
+
+Sign in with `/mcp`. The triage skill looks for duplicates first. It then asks whether to add a comment to the issue it found or to open a new one.
+
+## What is in it
+
+- **Skills (6):** `capture-tasks-from-meeting-notes`, `generate-status-report`, `jira-sprint-dashboard`, `search-company-knowledge`, `spec-to-backlog`, `triage-issue`
+- **MCP servers:** `https://mcp.atlassian.com/v2/mcp`
+- **Installs the packages in:** `package-lock.json`
+
+Read from [its source](https://github.com/atlassian/atlassian-mcp-server) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall atlassian@claude-plugins-official
+```

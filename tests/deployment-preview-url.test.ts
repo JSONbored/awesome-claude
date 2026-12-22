@@ -178,7 +178,7 @@ describe("PR preview artifact validation flow", () => {
       "needs.classify-pr.outputs.direct_submission == 'true'",
     );
     expect(sourceBlock).toContain(
-      'git archive "$BASE_SHA" scripts packages/registry',
+      "git archive HEAD^1 scripts packages/registry",
     );
     expect(sourceBlock).toContain('validate-content.mjs" --strict-recommended');
     expect(sourceBlock).toContain('audit-content.mjs" --category');

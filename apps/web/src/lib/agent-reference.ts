@@ -10,6 +10,8 @@ const tasks: Record<Category, string> = {
   commands: "Explain the arguments, expected output and side effects using a hypothetical input.",
   skills:
     "Decide when this skill should trigger. Give one realistic example and one case where it should stay inactive.",
+  plugins:
+    "List what this plugin adds, which hooks run without being asked, and what it sends elsewhere. Say which part my task needs and what else could do it.",
   hooks:
     "Explain the trigger, files affected, expected behavior and a reversible test using sample data.",
   rules:

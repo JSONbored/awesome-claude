@@ -1,0 +1,67 @@
+---
+title: "C# Language Server Plugin"
+slug: csharp-lsp
+category: plugins
+description: >-
+  Connects Claude Code to csharp-ls, the language server for C#. Claude sees errors right after an
+  edit, jumps to a definition and finds all places that use a function, instead of searching for
+  text.
+cardDescription: >-
+  Lets Claude Code see types, errors and references in C# code through csharp-ls.
+seoTitle: "C# Language Server Plugin for Claude Code: What It Adds"
+seoDescription: "Lets Claude Code see types, errors and references in C# code through csharp-ls."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/csharp-lsp"
+documentationUrl: "https://claude.com/marketplace/plugins/csharp-lsp"
+installable: true
+installCommand: "claude plugin install csharp-lsp@claude-plugins-official"
+usageSnippet: "Where is this function used? Rename it everywhere."
+prerequisites:
+  - "csharp-ls on your computer, which the plugin does not install: `dotnet tool install --global csharp-ls`."
+  - "The .NET SDK."
+safetyNotes:
+  - "The language server reads the project and runs as long as the session. In a large one it can take a lot of memory."
+privacyNotes:
+  - "The language server runs on your computer. The plugin sends nothing by itself."
+tags:
+  - lsp
+  - language-server
+  - code-intelligence
+  - csharp
+  - dotnet
+keywords:
+  - c# language server plugin
+  - claude code plugin csharp-lsp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install csharp-lsp@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Where is this function used? Rename it everywhere.
+```
+
+After each edit of a `.cs` file, Claude gets the errors of the language server and can fix them at once.
+
+## What is in it
+
+- **Language servers:** `csharp-ls`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/csharp-lsp) on 22 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall csharp-lsp@claude-plugins-official
+```

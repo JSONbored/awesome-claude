@@ -153,6 +153,7 @@ export function buildEntryJsonLd(entry, params = {}) {
     "commands",
     "hooks",
     "mcp",
+    "plugins",
     "statuslines",
   ]);
   const entryType =

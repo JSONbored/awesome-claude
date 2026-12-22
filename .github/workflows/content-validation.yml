@@ -399,13 +399,15 @@ jobs:
 
       - name: Validate submitted source content
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CONTENT_CATEGORIES_JSON: ${{ needs.classify-pr.outputs.content_categories_json }}
         run: |
           set -euo pipefail
           trusted="$RUNNER_TEMP/submission"
           mkdir -p "$trusted"
-          git archive "$BASE_SHA" scripts packages/registry | tar -xf - -C "$trusted"
+          # The first parent of the merge commit is main as it is now. BASE_SHA stays
+          # at the day the pull request was opened, and scripts from then no longer
+          # fit the steps below.
+          git archive HEAD^1 scripts packages/registry | tar -xf - -C "$trusted"
           cp "$trusted"/scripts/ci/content-policy-runtime/package*.json "$trusted/"
           (cd "$trusted" && npm ci --ignore-scripts --no-audit --no-fund)
           mkdir -p "$trusted/node_modules/@heyclaude"

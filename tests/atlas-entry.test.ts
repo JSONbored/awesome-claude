@@ -75,6 +75,17 @@ describe("pickAtlasEntry", () => {
     });
   });
 
+  it("names the repository, not the folder of it that an entry links", () => {
+    const repository = (repoUrl: string) =>
+      pickAtlasEntry({ slug: "x", repoUrl }).repoStats?.repository;
+    expect(
+      repository("https://github.com/owner/repo/tree/HEAD/plugins/x"),
+    ).toBe("owner/repo");
+    expect(repository("https://gitlab.com/owner/repo")).toBe(
+      "https://gitlab.com/owner/repo",
+    );
+  });
+
   it("builds repoStats from stats alone when there is no repoUrl", () => {
     const result = pickAtlasEntry({ slug: "x", githubStars: 5 });
     expect(result.repoStats).toEqual({

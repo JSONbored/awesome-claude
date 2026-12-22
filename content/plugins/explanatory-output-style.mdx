@@ -1,0 +1,70 @@
+---
+title: "Explanatory Output Style Plugin"
+slug: explanatory-output-style
+category: plugins
+description: >-
+  Tells Claude at the start of each session to explain its choices while it works. Before and
+  after it writes code you get short notes on why this solution fits here and which pattern of
+  your project it follows.
+cardDescription: >-
+  Claude explains why it builds something this way, with short notes on your code while it works.
+seoTitle: "Explanatory Output Style Plugin for Claude Code: What It Adds"
+seoDescription: "Claude explains why it builds something this way, with short notes on your code while it works."
+author: "Anthropic"
+authorProfileUrl: "https://github.com/anthropics"
+dateAdded: "2026-12-22"
+repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/explanatory-output-style"
+documentationUrl: "https://claude.com/marketplace/plugins/explanatory-output-style"
+installable: true
+installCommand: "claude plugin install explanatory-output-style@claude-plugins-official"
+usageSnippet: "Add caching to getUser and explain your choices."
+prerequisites:
+  - "Claude Code and Bash."
+safetyNotes:
+  - "Longer instructions and answers cost tokens in every session. Anthropic warns about this in the plugin's own text."
+  - "Turn it off again with `claude plugin disable explanatory-output-style@claude-plugins-official` when you only want results."
+privacyNotes:
+  - "The hook only adds a fixed text. It sends nothing."
+tags:
+  - learning
+  - output-style
+  - explanations
+keywords:
+  - explanatory output style plugin
+  - claude code plugin explanatory-output-style
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install explanatory-output-style@claude-plugins-official
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. In the Claude app, open
+[its page in Anthropic's marketplace](https://claude.com/marketplace/plugins/explanatory-output-style) and select **Add to Claude**.
+
+## Try it
+
+```text
+Add caching to getUser and explain your choices.
+```
+
+Look for the boxes with the title Insight in the answers. They are about your code, not about programming in general.
+
+## What is in it
+
+- **Hooks:** `SessionStart`
+
+Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/explanatory-output-style) on 22 December 2026.
+
+## What runs by itself
+
+A hook at session start adds the instructions.
+
+## Remove it
+
+```bash
+claude plugin uninstall explanatory-output-style@claude-plugins-official
+```
