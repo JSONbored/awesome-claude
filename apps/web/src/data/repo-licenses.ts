@@ -104,11 +104,14 @@ export const REPO_LICENSES: Record<string, string> = {
 };
 
 /**
- * A folder of a shared repository with a license of its own, where an entry links
- * that folder. Read from its LICENSE file on 2026-12-22.
+ * Entries that are one folder of a shared repository, where that folder has a
+ * license of its own. Read from its LICENSE file on 2026-12-22.
  */
-export const FOLDER_LICENSES: Record<string, string> = {
-  "anthropics/claude-plugins-official/plugins/claude-security": "proprietary, see its LICENSE file",
+export const FOLDER_LICENSES: Record<string, { folder: string; license: string }> = {
+  "plugins/claude-security": {
+    folder: "anthropics/claude-plugins-official/plugins/claude-security",
+    license: "proprietary, see its LICENSE file",
+  },
 };
 
 /**
