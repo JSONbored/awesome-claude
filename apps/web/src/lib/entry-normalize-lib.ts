@@ -80,6 +80,7 @@ export type RegistryEntry = Record<string, unknown> & {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
+  packageLicenses?: Entry["packageLicenses"];
   repoStats?: {
     repository?: string;
     url?: string;
@@ -498,6 +499,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     source,
     trustSignals: entry.trustSignals,
     repoStats: normalizeRepoStats(entry),
+    packageLicenses: entry.packageLicenses,
     relatedEntries: normalizeRelatedEntries(entry.relatedEntries),
     dateAdded: entry.dateAdded ?? entry.contentUpdatedAt?.slice(0, 10) ?? "2026-01-01",
     // Requires a named reviewer. `reviewedAt` falls back to the build-time

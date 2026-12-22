@@ -130,8 +130,7 @@ describe("cleanup policy", () => {
     expect(entryRoute).not.toContain("aggregateRating");
     expect(entryRoute).not.toContain("— stars");
     expect(entryRoute).toContain("source repo stars");
-    expect(entryRoute).toContain("listsRepoItself(entry)");
-    expect(entryRoute).toContain("source repo license: {repoLicense}");
+    expect(entryRoute).toContain("licenseSummary(entry)");
   });
 
   it("keeps Atlas fixture-era public signals and broken feed links out of production source", () => {

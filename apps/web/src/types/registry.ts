@@ -132,6 +132,13 @@ export interface SkillFields {
   testedPlatforms?: string[];
 }
 
+/** What npm or PyPI states as the license of a package an entry runs from. */
+export interface PackageLicense {
+  registry: "npm" | "pypi";
+  name: string;
+  license: string;
+}
+
 export interface RepoStats {
   repository?: string;
   url?: string;
@@ -215,6 +222,7 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   source: SourceStatus;
   trustSignals?: EntryTrustSignals;
   repoStats?: RepoStats;
+  packageLicenses?: PackageLicense[];
   relatedEntries?: EntryRelation[];
   /** @deprecated Repo stars are source metadata, not listing popularity. */
   stars?: number;

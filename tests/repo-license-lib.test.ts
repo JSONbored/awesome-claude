@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { REPO_LICENSES } from "@/data/repo-licenses";
+import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
 import { listsRepoItself, repoLicenseLabel } from "@/lib/repo-license-lib";
 
 describe("repoLicenseLabel", () => {
@@ -21,15 +21,24 @@ describe("repoLicenseLabel", () => {
     expect(label("NONE", "owner/repo")).toBe("none stated");
   });
 
+  it("adds what a named license leaves out", () => {
+    expect(label("Apache-2.0", "maxbaluev/accreted-intelligence")).toBe(
+      "Apache-2.0, the engine binary it installs is proprietary",
+    );
+  });
+
   it("says nothing before the license is known", () => {
     expect(label(undefined)).toBeUndefined();
     expect(repoLicenseLabel(undefined)).toBeUndefined();
   });
 
   it("keeps curated keys in the form the lookup uses", () => {
-    const keys = Object.keys(REPO_LICENSES);
-    expect(keys).toEqual([...keys].sort());
-    for (const key of keys) expect(key).toMatch(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/);
+    for (const list of [REPO_LICENSES, REPO_LICENSE_NOTES]) {
+      const keys = Object.keys(list);
+      expect(keys).toEqual([...keys].sort());
+      for (const key of keys)
+        expect(key).toMatch(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/);
+    }
   });
 });
 

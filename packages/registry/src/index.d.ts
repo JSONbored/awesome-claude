@@ -317,6 +317,11 @@ export type ContentEntry = {
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
+  packageLicenses?: {
+    registry: "npm" | "pypi";
+    name: string;
+    license: string;
+  }[];
   repoStats?: RepoStats;
   canonicalUrl?: string;
   llmsUrl?: string;

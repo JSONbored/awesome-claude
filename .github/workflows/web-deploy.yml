@@ -67,9 +67,15 @@ jobs:
         run: node scripts/fetch-source-repo-signals.mjs "$RUNNER_TEMP/source-repo-signals.json"
       - name: Install
         run: pnpm install --frozen-lockfile
+      # What npm and PyPI state as the license of each package an MCP entry runs from. Public data, so it needs no
+      # token. A package that cannot be read is left out, and its page then states only the repository's license.
+      - name: Fetch package licenses
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: node scripts/fetch-package-licenses.mjs "$RUNNER_TEMP/package-licenses.json"
       - name: Build
         env:
           DIRECTORY_STARS: ${{ github.event.repository.stargazers_count }}
+          PACKAGE_LICENSES_FILE: ${{ runner.temp }}/package-licenses.json
           SOURCE_REPO_SIGNALS_FILE: ${{ runner.temp }}/source-repo-signals.json
         run: pnpm --filter web build
       - name: Upload the build

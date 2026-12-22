@@ -1,11 +1,12 @@
 // Pure builder for the "Frequently asked" block on an entry page. Each answer
 // restates something the page already shows: the description, the listed
-// install command or command syntax, the author, and the Tools, Use Cases,
-// Features and Troubleshooting sections of the rendered body. head() hands the same
+// install command or command syntax, the author, the stated licenses, and the
+// Tools, Use Cases, Features and Troubleshooting sections of the rendered body. head() hands the same
 // pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
 // visible <dl> says (the contract the category hubs follow, #5594).
 
 import { replaceRawTags } from "@/lib/entry-html-tags-lib";
+import { licenseAnswer, type EntryLicenseSource } from "@/lib/entry-license-lib";
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
 import type { Entry } from "@/types/registry";
 
@@ -19,7 +20,8 @@ export type EntryFaqSource = Pick<
   | "commandSyntax"
   | "estimatedSetupTime"
   | "body"
->;
+> &
+  EntryLicenseSource;
 
 /**
  * One question and answer. When the answer ends with a command, `command`
@@ -411,6 +413,9 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
   if (author) {
     add({ q: `Who is the author of ${subject}?`, a: `The author of ${subject} is ${author}.` });
   }
+
+  const license = licenseAnswer(entry);
+  if (license) add({ q: `What license does ${subject} use?`, a: license });
 
   let troubleshooting = 0;
   for (const { problem, fix } of troubleshootingPairs(bodySection(body, "Troubleshooting"))) {

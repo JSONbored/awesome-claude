@@ -1,4 +1,4 @@
-import { REPO_LICENSES } from "@/data/repo-licenses";
+import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
 import { parseGitHubRepoUrl } from "@/lib/source-repo-signals-lib";
 import type { Entry, RepoStats } from "@/types/registry";
 
@@ -9,9 +9,12 @@ import type { Entry, RepoStats } from "@/types/registry";
 export function repoLicenseLabel(stats: RepoStats | undefined): string | undefined {
   const license = stats?.license;
   if (!license) return undefined;
-  if (license !== "NOASSERTION" && license !== "NONE") return license;
-  const stated = REPO_LICENSES[parseGitHubRepoUrl(stats.url)?.key ?? ""];
-  return stated ?? (license === "NONE" ? "none stated" : "custom, see the repository");
+  const repo = parseGitHubRepoUrl(stats.url)?.key ?? "";
+  if (license !== "NOASSERTION" && license !== "NONE") {
+    const note = REPO_LICENSE_NOTES[repo];
+    return note ? `${license}, ${note}` : license;
+  }
+  return REPO_LICENSES[repo] ?? (license === "NONE" ? "none stated" : "custom, see the repository");
 }
 
 /**

@@ -85,3 +85,11 @@ export const REPO_LICENSES: Record<string, string> = {
   "wordpress/agent-skills": "GPL-2.0-or-later",
   "zed-industries/zed": "GPL-3.0-or-later, with some Apache-2.0 components",
 };
+
+/**
+ * What a repository's license leaves out although GitHub names it, where the
+ * entry installs that part. Read from the repository on 2026-12-21.
+ */
+export const REPO_LICENSE_NOTES: Record<string, string> = {
+  "maxbaluev/accreted-intelligence": "the engine binary it installs is proprietary",
+};

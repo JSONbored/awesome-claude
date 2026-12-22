@@ -412,6 +412,23 @@ describe("buildEntryFaq", () => {
     expect(toolsAnswer(2, { category: "skills" })).toBeUndefined();
   });
 
+  it("states each license with what it covers, after the author", () => {
+    const pairs = buildEntryFaq({
+      ...mcp,
+      packageLicenses: [{ registry: "npm", name: "fs-server", license: "ISC" }],
+      repoStats: {
+        url: "https://github.com/acme/fs",
+        repository: "acme/fs",
+        license: "MIT",
+      },
+    });
+    const author = pairs.findIndex((pair) => pair.q.startsWith("Who is"));
+    expect(pairs[author + 1]).toEqual({
+      q: "What license does Filesystem MCP Server use?",
+      a: "npm package fs-server: ISC. Source repo acme/fs: MIT.",
+    });
+  });
+
   it("feeds faqPageJsonLd exactly the text the page renders", () => {
     const pairs = buildEntryFaq(mcp);
     const ld = faqPageJsonLd(pairs);
@@ -665,7 +682,7 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     // The share of entries with a section that get its answer, so a parser
     // regression on any common section shape fails here.
     const FIXED =
-      /^(?:What (?:is|does|tools|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
+      /^(?:What (?:is|does|tools|license|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
     const coverage = (heading: string, answers: (q: string) => boolean) => {
       const headed = faqs.filter(({ pageEntry }) =>
         new RegExp(`^##\\s+${heading}\\s*$`, "im").test(pageEntry.body ?? ""),
