@@ -206,7 +206,7 @@ function IntegrationDetail() {
             <Block title={INSTALL_TITLES[integration.slug] ?? "Install"}>
               <div className="space-y-3">
                 {integration.install.map(
-                  (i: { client: string; snippet: string }, installIndex: number) => (
+                  (i: { client: string; snippet: string; note?: string }, installIndex: number) => (
                     <div key={i.client} className="rounded-md border border-border bg-surface">
                       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
                         <span className="text-xs font-medium text-ink">{i.client}</span>
@@ -226,6 +226,7 @@ function IntegrationDetail() {
                       <pre className="overflow-auto p-3 font-mono text-[11px] text-ink">
                         <code>{i.snippet}</code>
                       </pre>
+                      {i.note && <p className="px-3 pb-3 text-xs text-ink-muted">{i.note}</p>}
                     </div>
                   ),
                 )}
@@ -278,7 +279,7 @@ const INSTALL_TITLES: Record<string, string> = {
 
 /** Only links that leave the site open in a new tab. */
 function newTabProps(href: string) {
-  return href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" };
+  return /^[/#]/.test(href) ? {} : { target: "_blank", rel: "noreferrer" };
 }
 
 const CONNECT_BUTTON =

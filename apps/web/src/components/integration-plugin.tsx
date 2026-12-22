@@ -54,7 +54,7 @@ export function PluginPrompts() {
 
 export function PluginApps() {
   return (
-    <IntegrationBlock title="Add it to an app">
+    <IntegrationBlock id="add" title="Add it to your app">
       <div className="grid gap-6 text-sm leading-relaxed text-ink-muted sm:grid-cols-2">
         <div>
           <h3 className="font-medium text-ink">Claude</h3>
@@ -118,8 +118,8 @@ export function PluginApps() {
             </li>
           </ol>
           <p className="mt-2">
-            ChatGPT keeps its own copy. For a newer version, download it again. The desktop app
-            takes the plugin from Codex, with the command below.
+            ChatGPT keeps its own copy, so download it again for a newer version. For the desktop
+            app, use the command below.
           </p>
         </div>
       </div>

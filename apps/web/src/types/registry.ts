@@ -474,7 +474,7 @@ export interface Integration {
   secondaryAction?: { label: string; href: string };
   version?: string;
   updatedAt?: string;
-  install?: { client: string; snippet: string }[];
+  install?: { client: string; snippet: string; note?: string }[];
   trustPosture?: string;
   /** Real npm package name for live version chip. */
   npmPackage?: string;
