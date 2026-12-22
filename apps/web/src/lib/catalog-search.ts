@@ -395,9 +395,11 @@ export function sourceRepoShares(entries: readonly Entry[]) {
 /**
  * Six points for each power of ten of source-repository stars, up to 30. A
  * repository several listings share (a monorepo of servers) splits its stars
- * between them. HeyClaude's own packages never take the directory's stars.
+ * between them. HeyClaude's own packages never take the directory's stars. An
+ * archived project gets none, however many it once had.
  */
 export function sourceStarPoints(entry: Entry, shares?: ReadonlyMap<string, number>) {
+  if (entry.repoStats?.archived) return 0;
   const key = sourceRepoKey(entry);
   const stars = entry.repoStats?.stars;
   if (

@@ -22,8 +22,9 @@ type Row = {
   repo: string;
   stars: number | null;
   forks: number | null;
-  repo_updated_at: string | null;
+  pushed_at: string | null;
   license: string | null;
+  archived: number | null;
   fetched_at: string;
   status: "ok" | "error";
   last_error: string | null;
@@ -54,23 +55,24 @@ class FakeD1 {
               repo: key,
               stars: existing?.stars ?? null,
               forks: existing?.forks ?? null,
-              repo_updated_at: existing?.repo_updated_at ?? null,
+              pushed_at: existing?.pushed_at ?? null,
               license: existing?.license ?? null,
+              archived: existing?.archived ?? null,
               fetched_at: String(fetchedAt),
               status: "error",
               last_error: String(lastError),
             });
           } else {
-            const [repo, stars, forks, repoUpdatedAt, license, fetchedAt] =
+            const [repo, stars, forks, pushedAt, license, archived, fetchedAt] =
               values;
             const key = String(repo);
             this.rows.set(key, {
               repo: key,
               stars: typeof stars === "number" ? stars : null,
               forks: typeof forks === "number" ? forks : null,
-              repo_updated_at:
-                typeof repoUpdatedAt === "string" ? repoUpdatedAt : null,
+              pushed_at: typeof pushedAt === "string" ? pushedAt : null,
               license: typeof license === "string" ? license : null,
+              archived: typeof archived === "number" ? archived : null,
               fetched_at: String(fetchedAt),
               status: "ok",
               last_error: null,
@@ -207,7 +209,7 @@ describe("source repo signals", () => {
             JSON.stringify({
               stargazers_count: 123,
               forks_count: 9,
-              updated_at: "2026-06-02T11:00:00Z",
+              pushed_at: "2026-06-02T11:00:00Z",
             }),
             { status: 200 },
           ),
@@ -236,7 +238,7 @@ describe("source repo signals", () => {
       repo: "example/tool",
       stars: 50,
       forks: 5,
-      repo_updated_at: "2026-06-01T00:00:00Z",
+      pushed_at: "2026-06-01T00:00:00Z",
       license: null,
       fetched_at: "2026-06-01T00:00:00Z",
       status: "ok",
@@ -256,7 +258,7 @@ describe("source repo signals", () => {
     expect(db.rows.get("example/tool")).toMatchObject({
       stars: 50,
       forks: 5,
-      repo_updated_at: "2026-06-01T00:00:00Z",
+      pushed_at: "2026-06-01T00:00:00Z",
       status: "error",
     });
   });
@@ -274,7 +276,7 @@ describe("source repo signals", () => {
             private: false,
             stargazers_count: 10,
             forks_count: 2,
-            updated_at: "2026-06-02T11:00:00Z",
+            pushed_at: "2026-06-02T11:00:00Z",
           }),
           { status: 200 },
         );
@@ -311,7 +313,7 @@ describe("source repo signals", () => {
               JSON.stringify({
                 stargazers_count: 10,
                 forks_count: 2,
-                updated_at: "2026-06-02T11:00:00Z",
+                pushed_at: "2026-06-02T11:00:00Z",
               }),
               { status: 200 },
             );
@@ -335,7 +337,7 @@ describe("source repo signals", () => {
       repo: "aaa/broken",
       stars: null,
       forks: null,
-      repo_updated_at: null,
+      pushed_at: null,
       license: null,
       fetched_at: "2026-06-02T00:00:00Z",
       status: "error",
@@ -345,7 +347,7 @@ describe("source repo signals", () => {
       repo: "zzz/stale",
       stars: 1,
       forks: 0,
-      repo_updated_at: "2026-05-01T00:00:00Z",
+      pushed_at: "2026-05-01T00:00:00Z",
       license: null,
       fetched_at: "2026-06-01T00:00:00Z",
       status: "ok",
@@ -371,7 +373,7 @@ describe("source repo signals", () => {
               JSON.stringify({
                 stargazers_count: 9,
                 forks_count: 1,
-                updated_at: "2026-06-03T00:00:00Z",
+                pushed_at: "2026-06-03T00:00:00Z",
               }),
               { status: 200 },
             );
@@ -399,7 +401,7 @@ describe("source repo signals", () => {
               private: true,
               stargazers_count: 123,
               forks_count: 9,
-              updated_at: "2026-06-02T11:00:00Z",
+              pushed_at: "2026-06-02T11:00:00Z",
             }),
             { status: 200 },
           ),
@@ -410,7 +412,7 @@ describe("source repo signals", () => {
     expect(db.rows.get("example/private-tool")).toMatchObject({
       stars: null,
       forks: null,
-      repo_updated_at: null,
+      pushed_at: null,
       status: "error",
       last_error: "github_api_private_repo",
     });
@@ -460,7 +462,7 @@ describe("source repo signals", () => {
       repo: "example/tool",
       stars: 50,
       forks: 5,
-      repo_updated_at: "2026-06-01T00:00:00Z",
+      pushed_at: "2026-06-01T00:00:00Z",
       license: null,
       fetched_at: "2026-06-03T00:00:00Z",
       status: "ok",
@@ -481,7 +483,7 @@ describe("source repo signals", () => {
               JSON.stringify({
                 stargazers_count: 7,
                 forks_count: 1,
-                updated_at: "2026-06-03T11:00:00Z",
+                pushed_at: "2026-06-03T11:00:00Z",
               }),
             ),
         },
@@ -545,11 +547,12 @@ describe("source repo signals", () => {
     });
   });
 
-  it("stores and clears the license through the migrated table", async () => {
+  it("stores what GitHub says through the migrated table, and keeps it when it is silent", async () => {
     const sqlite = new DatabaseSync(":memory:");
     for (const file of [
       "0009_source_repo_signals.sql",
       "0023_source_repo_license.sql",
+      "0024_source_repo_activity.sql",
     ]) {
       const sql = path.join(repoRoot, "apps/web/migrations", file);
       sqlite.exec(fs.readFileSync(sql, "utf8"));
@@ -567,16 +570,28 @@ describe("source repo signals", () => {
       const signals = await querySourceRepoSignals(db, ["example/tool"]);
       return signals.get("example/tool");
     };
-    const github = (license: unknown) => () =>
-      Response.json({ stargazers_count: 5, forks_count: 1, license });
+    const github = (license: unknown, archived: boolean) => () =>
+      Response.json({
+        stargazers_count: 5,
+        forks_count: 1,
+        pushed_at: "2026-01-02T00:00:00Z",
+        updated_at: "2026-05-31T00:00:00Z",
+        license,
+        archived,
+      });
 
-    expect(await refresh(1, github({ spdx_id: "Apache-2.0" }))).toMatchObject({
+    expect(
+      await refresh(1, github({ spdx_id: "Apache-2.0" }, true)),
+    ).toMatchObject({
       stars: 5,
+      // The last push, not the last star.
+      repoUpdatedAt: "2026-01-02T00:00:00Z",
+      archived: true,
       license: "Apache-2.0",
       fetchedAt: "2026-06-01T00:00:00.000Z",
       status: "ok",
     });
-    // The last license stays when GitHub fails, also when Shields still answers with stars.
+    // The rest stays when GitHub fails, also when Shields still answers with stars.
     const failed = () => new Response("nope", { status: 503 });
     expect(await refresh(3, failed)).toMatchObject({
       license: "Apache-2.0",
@@ -587,26 +602,35 @@ describe("source repo signals", () => {
       calls++ === 0 ? failed() : Response.json({ value: "1.2k" });
     expect(await refresh(12, shields)).toMatchObject({
       stars: 1200,
+      forks: 1,
+      repoUpdatedAt: "2026-01-02T00:00:00Z",
+      archived: true,
       license: "Apache-2.0",
       status: "ok",
     });
-    // A repository that drops its license loses it here too.
-    expect(await refresh(20, github(null))).toMatchObject({
+    // A repository that drops its license loses it here too, and one can come back.
+    expect(await refresh(20, github(null, false))).toMatchObject({
       stars: 5,
+      archived: false,
       license: "NONE",
       status: "ok",
     });
     sqlite.close();
   });
 
-  it("refreshes a fresh row again only while its license was never read", () => {
+  it("refreshes a fresh row again only while something was never read", () => {
     const now = Date.parse("2026-06-02T00:00:00Z");
-    const row = (license: string | null, status: "ok" | "error" = "ok") => ({
+    const row = (
+      license: string | null,
+      status: "ok" | "error" = "ok",
+      archived: boolean | null = false,
+    ) => ({
       repo: "example/tool",
       stars: 5,
       forks: 1,
       repoUpdatedAt: null,
       license,
+      archived,
       fetchedAt: "2026-06-01T23:00:00Z",
       status,
       lastError: null,
@@ -615,6 +639,9 @@ describe("source repo signals", () => {
     expect(shouldRefreshSourceRepoSignal(row("NONE"), now)).toBe(false);
     expect(shouldRefreshSourceRepoSignal(row("MIT"), now)).toBe(false);
     expect(shouldRefreshSourceRepoSignal(row(null, "error"), now)).toBe(false);
+    expect(shouldRefreshSourceRepoSignal(row("MIT", "ok", null), now)).toBe(
+      true,
+    );
   });
 
   it("reads the rows read longest ago first when more are due than fit", async () => {
@@ -625,7 +652,7 @@ describe("source repo signals", () => {
         repo,
         stars: 1,
         forks: 1,
-        repo_updated_at: null,
+        pushed_at: null,
         license: "MIT",
         fetched_at: `2026-06-0${day}T00:00:00.000Z`,
         status: "ok",

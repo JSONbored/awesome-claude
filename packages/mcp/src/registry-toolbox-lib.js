@@ -2,7 +2,11 @@ import { forInstallPlatform } from "./registry-platform-install-lib.js";
 import { categoryPrimaryAsset } from "./registry-asset-lib.js";
 import { unique } from "./registry-collection-lib.js";
 import { notes } from "./registry-response-lib.js";
-import { entryTrustSummary } from "./registry-trust-lib.js";
+import {
+  ARCHIVED_SOURCE,
+  entryTrustSummary,
+  sourceSummary,
+} from "./registry-trust-lib.js";
 import {
   entryPackageTrustValue,
   entrySourceStatusValue,
@@ -73,6 +77,7 @@ export function toolboxFitReasons(entry, ranking) {
 
 export function toolboxCaveats(entry) {
   const caveats = [];
+  if (sourceSummary(entry).repoArchived) caveats.push(ARCHIVED_SOURCE);
   const packageTrust = entryPackageTrustValue(entry);
   const safetyNotes = notes(entry.safetyNotes);
   const privacyNotes = notes(entry.privacyNotes);

@@ -70,9 +70,13 @@ export function sourceSummary(entry) {
     githubForks: repoSignal(entry, "githubForks", "forks", "number"),
     repoUpdatedAt:
       repoSignal(entry, "repoUpdatedAt", "updatedAt", "string") || null,
+    repoArchived: repoSignal(entry, "repoArchived", "archived", "boolean"),
     downloadTrust: entry.downloadTrust || null,
   };
 }
+
+export const ARCHIVED_SOURCE =
+  "The owner has archived the source repository, so bugs and security holes are no longer fixed there. Look for a successor first.";
 
 export function entryTrustRecommendations(entry) {
   const recommendations = [];
@@ -81,6 +85,7 @@ export function entryTrustRecommendations(entry) {
   const packageTrust = entryPackageTrustValue(entry);
   const source = sourceSummary(entry);
 
+  if (source.repoArchived) recommendations.push(ARCHIVED_SOURCE);
   if (!source.repoUrl && !source.documentationUrl) {
     recommendations.push(
       "Verify a canonical source before relying on this entry.",
@@ -124,6 +129,7 @@ export function entryTrustSummary(entry) {
       githubStars: source.githubStars,
       githubForks: source.githubForks,
       repoUpdatedAt: source.repoUpdatedAt,
+      ...(source.repoArchived ? { repoArchived: true } : {}),
     },
     package: {
       downloadUrl: source.downloadUrl,

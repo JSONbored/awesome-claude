@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
-import { listsRepoItself, repoLicenseLabel } from "@/lib/repo-license-lib";
+import { listsRepoItself } from "@heyclaude/registry/entry-source";
+
+import { repoLicenseLabel } from "@/lib/repo-license-lib";
 
 describe("repoLicenseLabel", () => {
   const label = (license: string | undefined, repo = "n8n-io/n8n") =>

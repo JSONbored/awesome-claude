@@ -36,6 +36,7 @@ export const COMMERCIAL_TOOLS: CommercialTool[] = lazyArray(() =>
     operatingSystem: entry.platforms,
     dateAdded: entry.dateAdded,
     featured: entry.trust === "trusted" || entry.source === "first-party",
+    archived: entry.repoStats?.archived,
   })),
 );
 

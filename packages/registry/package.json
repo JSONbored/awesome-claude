@@ -34,6 +34,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/seo.js"
     },
+    "./entry-source": {
+      "types": "./src/entry-source.d.ts",
+      "default": "./src/entry-source.js"
+    },
     "./source-repo": {
       "types": "./src/source-repo.d.ts",
       "default": "./src/source-repo.js"

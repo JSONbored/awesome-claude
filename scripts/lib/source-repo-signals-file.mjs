@@ -1,4 +1,4 @@
-// The source-repo signals file: stars, forks, last update and license per GitHub repo,
+// The source-repo signals file: stars, forks, last push, license and archive state per GitHub repo,
 // read from the site's D1 table `source_repo_signals` at deploy time and handed
 // to scripts/build-content-index.mjs. Committed artifacts never carry these
 // values (they change daily); only a deploy build does.
@@ -9,7 +9,7 @@
 // good fetch, and the Worker shows those too. `status` and `last_error` are
 // read only for the summary the fetch step prints.
 export const SOURCE_REPO_SIGNALS_QUERY =
-  "SELECT repo, stars, forks, repo_updated_at, license, status, last_error FROM source_repo_signals";
+  "SELECT repo, stars, forks, pushed_at, license, archived, status, last_error FROM source_repo_signals";
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const REPO_KEY = /^[a-z0-9_.-]+\/[a-z0-9_.-]+$/;
@@ -35,10 +35,13 @@ export function signalsFileFromD1Response(payload, generatedAt) {
     const signal = {
       ...(isCount(row.stars) ? { stars: row.stars } : {}),
       ...(isCount(row.forks) ? { forks: row.forks } : {}),
-      ...(typeof row.repo_updated_at === "string" && row.repo_updated_at
-        ? { updatedAt: row.repo_updated_at }
+      ...(typeof row.pushed_at === "string" && row.pushed_at
+        ? { updatedAt: row.pushed_at }
         : {}),
       ...(isSpdxId(row.license) ? { license: row.license } : {}),
+      ...(row.archived === null || row.archived === undefined
+        ? {}
+        : { archived: row.archived === 1 }),
     };
     if (Object.keys(signal).length) signals[repo] = signal;
   }
@@ -93,15 +96,24 @@ export function repoStatsFromSignalsFile(value) {
           ? signal.updatedAt
           : undefined,
       license: isSpdxId(signal.license) ? signal.license : undefined,
+      archived:
+        typeof signal.archived === "boolean" ? signal.archived : undefined,
     });
   }
   return stats;
 }
 
-/** Puts a repo's stats on an entry, in the fields the registry artifacts read. */
-export function applyRepoStats(entry, stats) {
+/**
+ * Puts a repo's stats on an entry, in the fields the registry artifacts read.
+ * That it is archived counts only for an entry that `depends` on it. For
+ * another one, and for a repository that was not asked yet, nothing is said.
+ */
+export function applyRepoStats(entry, stats, depends) {
   entry.githubStars = stats.stars ?? null;
   entry.githubForks = stats.forks ?? null;
   entry.repoUpdatedAt = stats.updatedAt ?? null;
   entry.repoLicense = stats.license ?? null;
+  entry.repoArchived = stats.archived
+    ? depends || null
+    : (stats.archived ?? null);
 }

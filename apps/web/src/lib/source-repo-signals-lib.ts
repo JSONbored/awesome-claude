@@ -20,6 +20,7 @@ type EntryWithRepoStats = {
     forks?: number | null;
     updatedAt?: string | null;
     license?: string | null;
+    archived?: boolean;
     appliesTo?: string;
     label?: string;
   };
@@ -29,8 +30,15 @@ export type SourceRepoSignal = {
   repo: string;
   stars: number | null;
   forks: number | null;
+  /** The last push. */
   repoUpdatedAt: string | null;
   license: string | null;
+  /**
+   * Whether the owner has archived it, or null when it was never asked. The
+   * deploy build decides which entries that matters to, so it is not put on an
+   * entry here.
+   */
+  archived: boolean | null;
   fetchedAt: string;
   status: "ok" | "error";
   lastError: string | null;
@@ -45,8 +53,9 @@ type SourceRepoSignalRow = {
   repo: string;
   stars: number | null;
   forks: number | null;
-  repo_updated_at: string | null;
+  pushed_at: string | null;
   license: string | null;
+  archived: number | null;
   fetched_at: string;
   status: "ok" | "error";
   last_error: string | null;
@@ -72,8 +81,9 @@ export function normalizeSourceRepoSignalRow(row: SourceRepoSignalRow): SourceRe
     repo: String(row.repo || "").toLowerCase(),
     stars: typeof row.stars === "number" ? row.stars : null,
     forks: typeof row.forks === "number" ? row.forks : null,
-    repoUpdatedAt: row.repo_updated_at || null,
+    repoUpdatedAt: row.pushed_at || null,
     license: row.license || null,
+    archived: typeof row.archived === "number" ? row.archived === 1 : null,
     fetchedAt: row.fetched_at,
     status: row.status === "error" ? "error" : "ok",
     lastError: row.last_error || null,
@@ -160,8 +170,9 @@ export function shouldRefreshSourceRepoSignal(signal: SourceRepoSignal | undefin
     // Permanently-broken / rate-limited repos must not consume every run's budget.
     return ageMs > ERROR_REFRESH_BACKOFF_MS;
   }
-  // GitHub always answers with a license, if only NONE. A row without one was stored before this was read.
-  return signal.license === null || ageMs > REFRESH_STALE_MS;
+  // GitHub always answers with a license, if only NONE, and with an archive state. A row without one was stored
+  // before this was read.
+  return signal.license === null || signal.archived === null || ageMs > REFRESH_STALE_MS;
 }
 
 /**

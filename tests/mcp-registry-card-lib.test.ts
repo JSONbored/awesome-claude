@@ -109,6 +109,12 @@ describe("toEntryCard", () => {
     expect(toEntryCard(undefined)).toMatchObject({ key: ":", title: "" });
   });
 
+  it("marks an archived source, and says nothing about any other", () => {
+    const card = (source: object) => toEntryCard({ trust: { source } });
+    expect(card({ repoArchived: true }).repoArchived).toBe(true);
+    expect(card({})).not.toHaveProperty("repoArchived");
+  });
+
   it("reads note flags from the notes when there is no trust summary", () => {
     expect(toEntryCard({ safetyNotes: ["a"], privacyNotes: [] })).toMatchObject(
       { hasSafetyNotes: true, hasPrivacyNotes: false },

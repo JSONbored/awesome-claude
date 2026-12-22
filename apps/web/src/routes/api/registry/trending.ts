@@ -31,6 +31,7 @@ function trendInput(entry: Entry) {
     stars: withRepo.githubStars ?? (own ? entry.repoStats?.stars : null) ?? null,
     firstPartyPackage: isFirstPartyPackage(entry),
     productionVerified: entry.verificationStatus === "production",
+    archived: own && entry.repoStats?.archived === true,
   };
 }
 

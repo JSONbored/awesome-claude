@@ -1,6 +1,7 @@
 name: scheduled-source-repo-signals
 
-# Refreshes the GitHub stars, forks and update dates cached in D1 for every entry's source repository.
+# Refreshes the GitHub stars, forks, last push, license and archive state cached in D1 for every entry's source
+# repository.
 # Runs .github/workflows/scheduled-jobs.yml (off the Worker, which Workers Free gives 10 ms of CPU per cron).
 on:
   schedule:

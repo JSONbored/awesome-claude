@@ -491,3 +491,26 @@ describe("search fast paths keep the same answers", () => {
     expect(prefixScore - midWordScore).toBe(2);
   });
 });
+
+describe("search-ranking-lib archived sources", () => {
+  const kept = makeEntry({ slug: "kept", title: "Kept" });
+  const archived = makeEntry({
+    slug: "archived",
+    title: "Attic",
+    repoStats: { archived: true },
+  });
+
+  it("puts a maintained project first when both fit", () => {
+    expect(
+      rankRegistrySearchEntries([archived, kept], "playwright automation").map(
+        (item) => item.entry.slug,
+      ),
+    ).toEqual(["kept", "archived"]);
+  });
+
+  it("still finds an archived one by its name", () => {
+    expect(
+      rankRegistrySearchEntries([kept, archived], "attic")[0].entry.slug,
+    ).toBe("archived");
+  });
+});

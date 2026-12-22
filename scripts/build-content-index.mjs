@@ -15,6 +15,7 @@ import {
   DEFAULT_DIRECTORY_REPO_URL,
   parseGitHubRepo,
 } from "@heyclaude/registry/content-builder";
+import { dependsOnRepo } from "@heyclaude/registry/entry-source";
 
 import {
   agentSkillFiles,
@@ -341,7 +342,7 @@ async function main() {
     const stats = sourceRepoSignals.get(githubRepo.key.toLowerCase());
     if (!stats) continue;
 
-    applyRepoStats(entry, stats);
+    applyRepoStats(entry, stats, dependsOnRepo(entry));
   }
 
   entries.sort((left, right) => left.title.localeCompare(right.title));

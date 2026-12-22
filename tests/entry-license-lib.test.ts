@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { hostedServiceOf } from "@heyclaude/registry/entry-source";
+
 import {
-  hostedServiceOf,
   licenseAnswer,
   licenseSummary,
   type EntryLicenseSource,

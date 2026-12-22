@@ -144,7 +144,10 @@ export interface RepoStats {
   url?: string;
   stars?: number;
   forks?: number;
+  /** The last push. */
   updatedAt?: string;
+  /** Set when the owner has archived the repository: nobody changes it any more. */
+  archived?: boolean;
   /** What GitHub reports: an SPDX ID, NOASSERTION (one it cannot name) or NONE. */
   license?: string;
   appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
@@ -418,6 +421,8 @@ export interface CommercialTool {
   operatingSystem?: string[];
   dateAdded: string;
   featured?: boolean;
+  /** Its owner has archived the project's repository. */
+  archived?: boolean;
 }
 
 /* -------- Integrations -------- */
