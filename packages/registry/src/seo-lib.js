@@ -195,10 +195,14 @@ export function buildEntryJsonLd(entry, params = {}) {
     description: entry.seoDescription || entry.description,
     url,
     datePublished: entry.dateAdded,
+    // Same order as the entry page's WebPage dateModified: a normalized
+    // client entry carries its review date in reviewedAt, and a stale
+    // dateAdded must not win over it.
     dateModified:
       entry.contentUpdatedAt ||
       entry.repoUpdatedAt ||
       entry.verifiedAt ||
+      entry.reviewedAt ||
       entry.dateAdded,
     keywords: uniqueValues([
       ...(entry.keywords || []),

@@ -130,6 +130,26 @@ describe("entry-detail-sidebar-lib", () => {
     expect(ids.indexOf("about")).toBeLessThan(ids.indexOf("citation-facts"));
   });
 
+  it("lists the FAQ after the notes and before the citation facts", () => {
+    const ids = buildEntryTocItems({
+      risk: "low",
+      hasSafetyNotes: false,
+      hasPrivacyNotes: false,
+      hasPrerequisites: true,
+      hasSchema: false,
+      hasFaq: true,
+      hasAlternatives: false,
+      hasRelated: false,
+      hasGuides: false,
+    }).map((item) => item.id);
+    expect(ids.slice(0, 4)).toEqual([
+      "about",
+      "prerequisites",
+      "faq",
+      "citation-facts",
+    ]);
+  });
+
   it("leaves a review verdict to the command center banner", () => {
     const items = buildEntryTocItems({
       risk: "review",

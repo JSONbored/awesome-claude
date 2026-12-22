@@ -19,6 +19,7 @@ import { buildEntryCitationFacts } from "@heyclaude/registry/llms";
 import { loadContentEntries, repoRoot } from "./helpers/registry-fixtures";
 import { ENTRIES } from "../apps/web/src/data/entries";
 import { COMMERCIAL_TOOLS } from "../apps/web/src/data/tools";
+import { entryWebPageDateModified } from "../apps/web/src/lib/entry-webpage-jsonld-lib";
 
 describe("SEO JSON-LD policy", () => {
   const entries = loadContentEntries();
@@ -470,6 +471,53 @@ describe("entry page JSON-LD unification (#3926)", () => {
         expect(json, `${category} must omit ${banned}`).not.toContain(banned);
       }
     }
+  });
+
+  it("builds the entry node from the fresh entry, as the WebPage node is", () => {
+    // The normalized entry drops the raw freshness dates; only freshEntry
+    // (entry plus context.dates) carries them, so passing the bare entry let
+    // dateModified fall back to a stale dateAdded beside a fresh WebPage node.
+    expect(entryRouteSource).toContain("entryJsonLd(freshEntry)");
+    expect(entryRouteSource).not.toContain("entryJsonLd(e)");
+    // One value for both nodes, so a freshness date the WebPage builder
+    // rejects as unparseable cannot leave the entry node with another date.
+    expect(entryRouteSource).toContain(
+      "const modifiedTime = entryWebPageDateModified(freshEntry);",
+    );
+    expect(entryRouteSource).toContain("dateModified: modifiedTime");
+  });
+
+  it.each([
+    {},
+    { reviewedAt: "2026-02-02" },
+    { reviewedAt: "2026-02-02", verifiedAt: "2026-02-10T08:00:00.000Z" },
+    {
+      verifiedAt: "2026-02-10T08:00:00.000Z",
+      repoUpdatedAt: "2026-03-15T12:00:00.000Z",
+    },
+    {
+      repoUpdatedAt: "2026-03-15T12:00:00.000Z",
+      contentUpdatedAt: "2026-04-01T00:00:00.000Z",
+    },
+  ])("gives the entry node the WebPage node's dateModified for %o", (dates) => {
+    const entry = {
+      category: "mcp",
+      slug: "example",
+      title: "Example",
+      description: "Example entry.",
+      author: "Ada",
+      dateAdded: "2025-09-15",
+      ...dates,
+    };
+    expect(
+      buildEntryJsonLd(entry as Parameters<typeof buildEntryJsonLd>[0], {
+        siteUrl: "https://heyclau.de",
+      }).dateModified,
+    ).toBe(
+      entryWebPageDateModified(
+        entry as Parameters<typeof entryWebPageDateModified>[0],
+      ),
+    );
   });
 });
 
