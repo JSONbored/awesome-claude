@@ -514,3 +514,76 @@ describe("search-ranking-lib archived sources", () => {
     ).toBe("archived");
   });
 });
+
+describe("search-ranking-lib packages and addresses", () => {
+  const linear = makeEntry({
+    slug: "linear",
+    title: "Linear",
+    identifiers: ["mcp.linear.app/mcp", "mcp.linear.app"],
+  });
+  const playwright = makeEntry({
+    slug: "playwright",
+    title: "Playwright",
+    identifiers: ["@playwright/mcp", "playwright-mcp"],
+    repoUrl: "https://github.com/microsoft/playwright-mcp",
+  });
+  const loud = makeEntry({
+    slug: "loud",
+    description: "Serves https://loud.example/mcp for @playwright fans.",
+  });
+  const entries = [loud, linear, playwright];
+  const found = (query: string) =>
+    rankRegistrySearchEntries(
+      entries.filter((entry) => matchesRegistryQuery(entry, query)),
+      query,
+    ).map((item) => item.entry.slug);
+
+  it("finds a server by what someone's settings call it", () => {
+    for (const query of [
+      "https://mcp.linear.app/mcp",
+      "https://mcp.linear.app/mcp/?team=1#x",
+      "mcp.linear.app",
+      // An older address of the same server.
+      "https://mcp.linear.app/sse",
+    ])
+      expect(found(query), query).toEqual(["linear"]);
+    for (const query of [
+      "@playwright/mcp",
+      "@playwright/mcp@latest",
+      "npx -y @playwright/mcp@0.0.41 --headless",
+      "npx playwright-mcp",
+      "https://github.com/microsoft/playwright-mcp.git",
+      "https://github.com/microsoft/playwright-mcp/tree/main/src",
+      "ghcr.io/microsoft/playwright-mcp:v1",
+    ])
+      expect(found(query)[0], query).toBe("playwright");
+  });
+
+  it("puts what is named above what only has the words", () => {
+    const words = makeEntry({
+      slug: "mcp-linear-app-mcp",
+      title: "https mcp.linear.app/mcp",
+      tags: ["mcp", "linear", "app"],
+    });
+    const query = "https://mcp.linear.app/mcp";
+    const [first, second] = rankRegistrySearchEntries([words, linear], query);
+    expect(first.entry).toBe(linear);
+    expect(first.reasons[0]).toBe("exact package or address");
+    expect(second.reasons).not.toContain("exact package or address");
+    // Another address of the same server counts, but less.
+    const other = rankRegistrySearchEntries(
+      [linear],
+      "https://mcp.linear.app/sse",
+    );
+    expect(other[0].reasons).toContain("same repository or server");
+    expect(other[0].score).toBeLessThan(first.score);
+  });
+
+  it("does not take a part of an address for a match", () => {
+    expect(found("https://mcp.other.dev/mcp")).toEqual([]);
+    expect(found("https://github.com/microsoft/other")).toEqual([]);
+    expect(
+      scoreRegistrySearchEntry(playwright, "github.com").reasons,
+    ).not.toContain("exact package or address");
+  });
+});

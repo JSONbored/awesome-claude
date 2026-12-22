@@ -321,6 +321,10 @@ export type ContentEntry = {
   repoUpdatedAt?: string | null;
   repoLicense?: string | null;
   repoArchived?: boolean | null;
+  /** The packages and addresses of an MCP server, as someone's settings name it. */
+  identifiers?: string[];
+  /** Whether other entries link the same repository, or folders of it. */
+  sharesRepo?: boolean;
   packageLicenses?: {
     registry: "npm" | "pypi";
     name: string;

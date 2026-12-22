@@ -31,6 +31,7 @@ import {
   entryPackageLicenses,
   packagesFromLicensesFile,
 } from "./lib/package-licenses.mjs";
+import { addIdentifiers } from "./lib/entry-identifiers.mjs";
 import {
   addPluginNames,
   buildFolderPlugin,
@@ -332,6 +333,7 @@ async function main() {
     ),
   );
 
+  addIdentifiers(entries);
   for (const entry of entries) {
     const licenses = entryPackageLicenses(entry, packageLicenses);
     if (licenses.length) entry.packageLicenses = licenses;

@@ -17,7 +17,7 @@ Tell the connector a short task in general words, such as "query a Postgres data
 ## 2. Search
 
 - `recommend` finds entries for a task. Set `platform` to the app the user works in: `claude-code`, `codex`, `cursor`, `windsurf`, `gemini` or `vscode`. Set `category` when the user asks for one kind, such as `mcp`. Make one call for each need.
-- `search` finds a product or package by its name. With `sort` set to `recent`, it lists what is new.
+- `search` finds a product by its name, and a server by its package or address. With `sort` set to `recent`, it lists what is new.
 
 ## 3. Read before you suggest
 
