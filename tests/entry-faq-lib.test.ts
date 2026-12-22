@@ -408,6 +408,21 @@ describe("buildEntryFaq", () => {
     expect(toolsAnswer(2, { category: "skills" })).toBeUndefined();
   });
 
+  it("answers the license from the source repository, for MCP entries only", () => {
+    const licenseAnswer = (over: Partial<EntryFaqSource>) =>
+      buildEntryFaq({ ...mcp, ...over }).find((pair) =>
+        pair.q.startsWith("What license"),
+      );
+    const repoStats = { license: "MIT" };
+    expect(licenseAnswer({ repoStats })).toEqual({
+      q: "What license does Filesystem MCP Server use?",
+      a: "The source repository of Filesystem MCP Server uses the MIT license, according to GitHub.",
+    });
+    expect(licenseAnswer({ repoStats: {} })).toBeUndefined();
+    // A hook or agent can link the project it works on instead of its own code.
+    expect(licenseAnswer({ repoStats, category: "hooks" })).toBeUndefined();
+  });
+
   it("feeds faqPageJsonLd exactly the text the page renders", () => {
     const pairs = buildEntryFaq(mcp);
     const ld = faqPageJsonLd(pairs);
@@ -661,7 +676,7 @@ describe("buildEntryFaq on the entries the page loaders build", () => {
     // The share of entries with a section that get its answer, so a parser
     // regression on any common section shape fails here.
     const FIXED =
-      /^(?:What (?:is|does|tools|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
+      /^(?:What (?:is|does|tools|license|can I use|are the main features)|How do I (?:install|run)|Who is the author)\b/;
     const coverage = (heading: string, answers: (q: string) => boolean) => {
       const headed = faqs.filter(({ pageEntry }) =>
         new RegExp(`^##\\s+${heading}\\s*$`, "im").test(pageEntry.body ?? ""),

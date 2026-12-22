@@ -28,6 +28,12 @@ export function buildShieldsStarsUrl(owner: string, repo: string) {
   return `https://img.shields.io/github/stars/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}.json`;
 }
 
+/** The SPDX ID GitHub detected, or null for no license or one it can't name. */
+function licenseId(value: unknown) {
+  const id = (value as { spdx_id?: unknown } | null | undefined)?.spdx_id;
+  return typeof id === "string" && id && id !== "NOASSERTION" ? id : null;
+}
+
 export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
   if (data.private === true) throw new Error("github_api_private_repo");
 
@@ -35,13 +41,14 @@ export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
     stars: typeof data.stargazers_count === "number" ? data.stargazers_count : null,
     forks: typeof data.forks_count === "number" ? data.forks_count : null,
     repoUpdatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
+    license: licenseId(data.license),
   };
 }
 
 export function parseShieldsStarsPayload(payload: { value?: string; message?: string }) {
   const stars = parseAbbreviatedCount(payload.value ?? payload.message);
   if (stars === null) return null;
-  return { stars, forks: null, repoUpdatedAt: null };
+  return { stars, forks: null, repoUpdatedAt: null, license: null };
 }
 
 async function fetchShieldsStars(repo: { owner: string; repo: string }, fetcher: Fetcher) {

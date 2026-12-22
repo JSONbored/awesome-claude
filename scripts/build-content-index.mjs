@@ -276,6 +276,7 @@ async function main() {
     entry.githubStars = stats.stars ?? null;
     entry.githubForks = stats.forks ?? null;
     entry.repoUpdatedAt = stats.updatedAt ?? null;
+    entry.repoLicense = stats.license ?? null;
   }
 
   entries.sort((left, right) => left.title.localeCompare(right.title));

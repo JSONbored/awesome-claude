@@ -217,6 +217,7 @@ export type RepoStats = {
   stars?: number | null;
   forks?: number | null;
   updatedAt?: string | null;
+  license?: string | null;
   source?: "github" | "unknown";
   appliesTo?: "listing_source_repo" | "none";
   label?: string;
@@ -315,6 +316,7 @@ export type ContentEntry = {
   githubStars?: number | null;
   githubForks?: number | null;
   repoUpdatedAt?: string | null;
+  repoLicense?: string | null;
   repoStats?: RepoStats;
   canonicalUrl?: string;
   llmsUrl?: string;

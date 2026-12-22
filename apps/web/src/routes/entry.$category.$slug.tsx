@@ -833,6 +833,14 @@ function Dossier() {
                 </span>
               </>
             )}
+            {entry.repoStats?.license && (
+              <>
+                <span>·</span>
+                <span title="As GitHub reports it">
+                  source repo license: {entry.repoStats.license}
+                </span>
+              </>
+            )}
             <span>·</span>
             <div className="flex flex-wrap gap-1">
               {entry.platforms.map((p) => (
@@ -1525,6 +1533,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
                 }
               />
               <FieldRow label="Updated" value={entry.repoStats.updatedAt} />
+              <FieldRow label="License" value={entry.repoStats.license} />
             </FieldGrid>
           </MetadataGroup>
         )}

@@ -651,6 +651,16 @@ describe("buildDirectoryEntries", () => {
     expect(directory).toHaveLength(ALL_FIXTURES.length);
   });
 
+  it("carries the source repository's license in its repo stats", () => {
+    const repoUrl = "https://github.com/owner/repo";
+    const [licensed, unknown] = buildDirectoryEntries([
+      syntheticEntry("mcp", "licensed", { repoUrl, repoLicense: "MIT" }),
+      syntheticEntry("mcp", "unknown", { repoUrl, repoLicense: null }),
+    ]);
+    expect(licensed.repoStats?.license).toBe("MIT");
+    expect(unknown.repoStats?.license).toBeUndefined();
+  });
+
   it("prefers cardDescription over description", () => {
     const [row] = buildDirectoryEntries([
       syntheticEntry("tools", "card", {

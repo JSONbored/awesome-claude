@@ -788,12 +788,19 @@ describe("source-repo-signals-fetch-lib parseGitHubRepoApiPayload", () => {
         stargazers_count: 42,
         forks_count: 7,
         updated_at: "2026-01-01",
+        license: { spdx_id: "MIT" },
       }),
     ).toEqual({
       stars: 42,
       forks: 7,
       repoUpdatedAt: "2026-01-01",
+      license: "MIT",
     });
+  });
+  it("keeps no license when GitHub finds none or cannot name it", () => {
+    for (const license of [undefined, null, {}, { spdx_id: "NOASSERTION" }]) {
+      expect(parseGitHubRepoApiPayload({ license }).license).toBeNull();
+    }
   });
   it("throws for private repos", () => {
     expect(() => parseGitHubRepoApiPayload({ private: true })).toThrow(
@@ -1708,6 +1715,7 @@ describe("source-repo-signals-fetch-lib parseShieldsStarsPayload", () => {
       stars: 1200,
       forks: null,
       repoUpdatedAt: null,
+      license: null,
     });
   });
   it("returns null for invalid payload", () => {

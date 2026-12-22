@@ -1,9 +1,10 @@
 // Pure builder for the "Frequently asked" block on an entry page. Each answer
 // restates something the page already shows: the description, the listed
-// install command or command syntax, the author, and the Tools, Use Cases,
-// Features and Troubleshooting sections of the rendered body. head() hands the same
-// pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
-// visible <dl> says (the contract the category hubs follow, #5594).
+// install command or command syntax, the author, the source repository's
+// license, and the Tools, Use Cases, Features and Troubleshooting sections of
+// the rendered body. head() hands the same pairs to faqPageJsonLd, so the
+// FAQPage markup can never claim more than the visible <dl> says (the contract
+// the category hubs follow, #5594).
 
 import { replaceRawTags } from "@/lib/entry-html-tags-lib";
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
@@ -19,6 +20,7 @@ export type EntryFaqSource = Pick<
   | "commandSyntax"
   | "estimatedSetupTime"
   | "body"
+  | "repoStats"
 >;
 
 /**
@@ -409,6 +411,15 @@ export function buildEntryFaq(entry: EntryFaqSource): EntryFaqPair[] {
   const author = entry.author?.trim().replace(/\.+$/, "");
   if (author) {
     add({ q: `Who is the author of ${subject}?`, a: `The author of ${subject} is ${author}.` });
+  }
+
+  // Only an MCP entry's repository is the listed software itself.
+  const license = entry.category === "mcp" ? entry.repoStats?.license : undefined;
+  if (license) {
+    add({
+      q: `What license does ${subject} use?`,
+      a: `The source repository of ${subject} uses the ${license} license, according to GitHub.`,
+    });
   }
 
   let troubleshooting = 0;

@@ -2475,10 +2475,10 @@ function sourceRepoSignalsLibTests() {
   lines.push(`  it("normalizes database row shape", () => {`);
   lines.push(`    expect(normalizeSourceRepoSignalRow({`);
   lines.push(
-    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, repo_updated_at: "2026-01-01", fetched_at: "2026-01-02", status: "ok", last_error: null,`,
+    `      repo: "OpenAI/Whisper", stars: 10, forks: 2, repo_updated_at: "2026-01-01", license: "MIT", fetched_at: "2026-01-02", status: "ok", last_error: null,`,
   );
   lines.push(
-    `    })).toEqual({ repo: "openai/whisper", stars: 10, forks: 2, repoUpdatedAt: "2026-01-01", fetchedAt: "2026-01-02", status: "ok", lastError: null });`,
+    `    })).toEqual({ repo: "openai/whisper", stars: 10, forks: 2, repoUpdatedAt: "2026-01-01", license: "MIT", fetchedAt: "2026-01-02", status: "ok", lastError: null });`,
   );
   lines.push(`  });`);
 
@@ -3768,10 +3768,23 @@ function sourceRepoSignalsFetchLibTests() {
   );
   lines.push(`  it("parses public repo stats", () => {`);
   lines.push(
-    `    expect(parseGitHubRepoApiPayload({ stargazers_count: 42, forks_count: 7, updated_at: "2026-01-01" })).toEqual({`,
+    `    expect(parseGitHubRepoApiPayload({ stargazers_count: 42, forks_count: 7, updated_at: "2026-01-01", license: { spdx_id: "MIT" } })).toEqual({`,
   );
-  lines.push(`      stars: 42, forks: 7, repoUpdatedAt: "2026-01-01",`);
+  lines.push(
+    `      stars: 42, forks: 7, repoUpdatedAt: "2026-01-01", license: "MIT",`,
+  );
   lines.push(`    });`);
+  lines.push(`  });`);
+  lines.push(
+    `  it("keeps no license when GitHub finds none or cannot name it", () => {`,
+  );
+  lines.push(
+    `    for (const license of [undefined, null, {}, { spdx_id: "NOASSERTION" }]) {`,
+  );
+  lines.push(
+    `      expect(parseGitHubRepoApiPayload({ license }).license).toBeNull();`,
+  );
+  lines.push(`    }`);
   lines.push(`  });`);
   lines.push(`  it("throws for private repos", () => {`);
   lines.push(
@@ -3796,7 +3809,7 @@ function sourceRepoSignalsFetchLibTests() {
   );
   lines.push(`  it("parses abbreviated star counts", () => {`);
   lines.push(
-    `    expect(parseShieldsStarsPayload({ value: "1.2k" })).toEqual({ stars: 1200, forks: null, repoUpdatedAt: null });`,
+    `    expect(parseShieldsStarsPayload({ value: "1.2k" })).toEqual({ stars: 1200, forks: null, repoUpdatedAt: null, license: null });`,
   );
   lines.push(`  });`);
   lines.push(`  it("returns null for invalid payload", () => {`);

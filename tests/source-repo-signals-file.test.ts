@@ -135,14 +135,28 @@ describe("repoStatsFromSignalsFile", () => {
   it("round-trips a written file into build stats", () => {
     const file = signalsFileFromD1Response(
       d1([
-        { repo: "a/b", stars: 5, forks: 2, repo_updated_at: "2026-01-01" },
-        { repo: "c/d", stars: 7 },
+        {
+          repo: "a/b",
+          stars: 5,
+          forks: 2,
+          repo_updated_at: "2026-01-01",
+          license: "Apache-2.0",
+        },
+        { repo: "c/d", stars: 7, license: "not an SPDX id" },
       ]),
       "now",
     );
     const stats = repoStatsFromSignalsFile(JSON.parse(JSON.stringify(file)));
     expect([...stats]).toEqual([
-      ["a/b", { stars: 5, forks: 2, updatedAt: "2026-01-01" }],
+      [
+        "a/b",
+        {
+          stars: 5,
+          forks: 2,
+          updatedAt: "2026-01-01",
+          license: "Apache-2.0",
+        },
+      ],
       ["c/d", { stars: 7, forks: undefined, updatedAt: undefined }],
     ]);
   });
@@ -160,7 +174,7 @@ describe("repoStatsFromSignalsFile", () => {
       signals: {
         "A/B": { stars: 1 },
         "x/y": null,
-        "ok/repo": { stars: "12", forks: -3, updatedAt: 5 },
+        "ok/repo": { stars: "12", forks: -3, updatedAt: 5, license: "<b>" },
       },
     });
     expect([...stats]).toEqual([
