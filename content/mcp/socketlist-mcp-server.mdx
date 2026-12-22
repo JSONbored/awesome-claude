@@ -76,4 +76,10 @@ keywords:
 
 Socketlist MCP Server is a free, read-only MCP server for finding MCP servers worth installing. It searches servers from the official MCP Registry that Socketlist scores on public signals: maintenance (40 points), security hygiene (35) and adoption (25). The hosted endpoint is `https://socketlist.com/mcp` (Streamable HTTP, no sign-in, no API key). The source is MIT licensed at [socketlist/socketlist-mcp](https://github.com/socketlist/socketlist-mcp).
 
+## Example
+
+Ask Claude: "Find a well maintained Postgres server on Socketlist, show why it got its score, and give me
+the setup for Claude Code." Claude calls `search_servers` and then `get_server`, which returns the parts
+of the score, the signals behind it, install commands and an entry for an allowlist.
+
 Disclosure: this entry was submitted by the Socketlist team.

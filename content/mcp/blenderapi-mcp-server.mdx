@@ -23,7 +23,7 @@ brandDomain: blenderapi.com
 websiteUrl: "https://blenderapi.com"
 documentationUrl: "https://blenderapi.com/mcp"
 pricingModel: usage-based
-disclosure: editorial
+disclosure: "Submitted by BlenderAPI, which runs this paid service."
 installable: true
 installCommand: >-
   claude mcp add --transport http blenderapi https://blenderapi.com/mcp --header "Authorization: Bearer YOUR_BAPI_KEY"
@@ -93,10 +93,11 @@ robotsFollow: true
 ## Overview
 
 BlenderAPI renders finished Blender scenes in the cloud. Its hosted MCP endpoint at
-`https://blenderapi.com/mcp` (Streamable HTTP, bearer API key) exposes 11 tools:
+`https://blenderapi.com/mcp` (Streamable HTTP, bearer API key) exposes 12 tools:
 
 - **blenderapi_describe**: workflow, price formula, supported Blender versions and, when authenticated, the project's credit balance.
 - **blenderapi_upload_url**: a short-lived signed PUT URL for a local .blend, checked by SHA-256.
+- **blenderapi_multipart_upload**: the same for a large file, in parts.
 - **blenderapi_preflight**: checks the render spec, scene input and deposit gate before any spend.
 - **blenderapi_estimate**: an integer-cent quote and hard spend cap, without reserving funds.
 - **blenderapi_checkout**: a Stripe Checkout URL to add $5 or more of prepaid credit.
@@ -144,9 +145,9 @@ With a key, the agent goes on to upload, preflight and estimate for free, and on
 
 ## Source Verification Notes
 
-- **https://blenderapi.com/mcp** documents the endpoint, the bearer header, all 11 tools and the confirm and idempotency rules for paid calls.
+- **https://blenderapi.com/mcp** documents the endpoint, the bearer header, the tools and the confirm and idempotency rules for paid calls.
 - **https://blenderapi.com/pricing** lists the $5 prepaid start, the per-frame rate, Batch mode, the hard cap, $0 failed runs and the 7 day free storage window.
-- An unauthenticated `initialize` to the endpoint returns server `blenderapi-mcp` 1.0.0 on protocol `2025-06-18`, and `tools/list` returns the 11 tools above.
+- An unauthenticated `initialize` to the endpoint returns server `blenderapi-mcp` 1.0.0 on protocol `2025-06-18`, and `tools/list` returned 11 tools. On 2026-12-22 it returned 12.
 
 ## Duplicate Check
 

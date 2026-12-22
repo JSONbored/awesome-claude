@@ -22,7 +22,11 @@ copySnippet: |-
     "mcpServers": {
       "quantdinger": {
         "command": "uvx",
-        "args": ["quantdinger-mcp"]
+        "args": ["quantdinger-mcp"],
+        "env": {
+          "QUANTDINGER_BASE_URL": "https://your-quantdinger-host",
+          "QUANTDINGER_AGENT_TOKEN": "YOUR_READ_ONLY_AGENT_TOKEN"
+        }
       }
     }
   }
@@ -31,7 +35,11 @@ configSnippet: |-
     "mcpServers": {
       "quantdinger": {
         "command": "uvx",
-        "args": ["quantdinger-mcp"]
+        "args": ["quantdinger-mcp"],
+        "env": {
+          "QUANTDINGER_BASE_URL": "https://your-quantdinger-host",
+          "QUANTDINGER_AGENT_TOKEN": "YOUR_READ_ONLY_AGENT_TOKEN"
+        }
       }
     }
   }

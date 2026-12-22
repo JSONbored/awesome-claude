@@ -47,12 +47,14 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "MCP client with Streamable HTTP transport support."
-  - "A Vidmoat account. Test API keys are free on every plan; live MCP access needs the Studio plan ($49/month)."
+  - "A Vidmoat account. Every plan, also the free one, can connect with the sign-in in the browser. A personal or live API key needs the Studio plan."
 safetyNotes:
-  - "Tools can create, edit and delete projects and start renders in your Vidmoat account: use a scoped API key."
+  - "`edit_project` changes a project, and `delete_project` deletes one for good, without a trash. It asks for the name of the project first."
+  - "`generate_video`, `generate_image`, `generate_speech` and `remove_object` use AI credits. `render_project` counts against the export limit of your plan."
   - "Treat API keys as secrets; never commit them to repositories."
 privacyNotes:
   - "Footage you import and the tool payloads are processed by the hosted Vidmoat service."
+  - "The tools for generated pictures, video and speech pass your prompt, and pictures you refer to, to model providers such as xAI, OpenAI and Alibaba."
 tags:
   - mcp
   - video
@@ -76,7 +78,14 @@ Vidmoat is a hosted AI video editor. Over MCP, an agent can import footage, edit
 claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp
 ```
 
-Auth is OAuth, or a Bearer API key minted at https://www.vidmoat.com/dashboard/api.
+Then run `/mcp`, choose `vidmoat` and sign in. A script can send an API key from
+https://www.vidmoat.com/dashboard/api as a bearer token instead, which needs the Studio plan.
+
+## First steps
+
+With a free account, ask: "List my Vidmoat projects, open the newest one and show me a preview frame at
+second 3." Claude calls `list_projects`, `get_project` and `preview_frame`. The docs list
+[every tool](https://developer.vidmoat.com/developer/docs/mcp/tools).
 
 ## Source Verification Notes
 
@@ -88,4 +97,4 @@ Verified on **2026-12-10**:
 
 ## Editorial Disclosure
 
-Submitted by the Vidmoat founder (Frederick Abila). Vidmoat is a commercial hosted service with a free plan; live MCP access is part of the paid Studio plan.
+Submitted by the Vidmoat founder (Frederick Abila). Vidmoat is a commercial hosted service with a free plan.

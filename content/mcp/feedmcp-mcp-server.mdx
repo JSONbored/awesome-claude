@@ -42,17 +42,19 @@ configSnippet: |-
   }
 copySnippet: |-
   {
-    "feedmcp": {
-      "type": "http",
-      "url": "https://api.feedmcp.com/mcp"
+    "mcpServers": {
+      "feedmcp": {
+        "type": "http",
+        "url": "https://api.feedmcp.com/mcp"
+      }
     }
   }
 prerequisites:
   - "An MCP client supporting remote Streamable HTTP (Claude Desktop, Claude.ai, Claude Code, Cursor, ChatGPT or Codex), or Node.js / uvx if using the local stdio bridge."
-  - "No account is needed for `find` and `describe`. Calling paid data endpoints requires signing in via OAuth 2.1 or setting a `FEEDMCP_API_KEY` (new accounts include $0.10 trial credit without a card)."
+  - "No account is needed for `find` and `describe`. Calling paid data endpoints requires signing in via OAuth 2.1 or setting a `FEEDMCP_API_KEY`."
 safetyNotes:
   - "Read-only public web data only; FeedMCP does not publish posts, modify accounts or access content behind personal platform logins."
-  - "`find`, `describe` and `account` are free; `call` charges per successful request ($0.0003–$0.04, failed calls cost $0.00). Pass `max_price` or configure a per-key spend cap to prevent runaway agent loops."
+  - "`find`, `describe` and `account` are free; `call` charges per successful request, and failed calls cost nothing. Pass `max_price` or configure a per-key spend cap to prevent runaway agent loops."
 privacyNotes:
   - "Requests, OAuth tokens or API keys, search queries, and endpoint parameters are sent to `api.feedmcp.com`, operated by Hairui Fu (sole proprietor / independent developer based in China; see `feedmcp.com/terms/`). Returned public posts, comments and transcripts enter the AI client and model provider context."
   - "Avoid sending confidential internal notes or personally identifiable customer data inside search queries."
@@ -128,7 +130,7 @@ discussions about "MCP OAuth 2.1" with max_price set to 0.01.
 
 - FeedMCP is read-only and never requires personal social media logins or browser cookies.
 - `find`, `describe` and `account` are always free.
-- `call` is pay-per-call ($0.0003–$0.04/call) with no monthly subscription; failed calls, 404s and timeouts are not charged.
+- `call` is paid per call, without a monthly subscription; failed calls, 404s and timeouts are not charged.
 - Use a dedicated API key with a hard spend cap (or pass `max_price` per call) when running autonomous loops.
 
 ## Troubleshooting

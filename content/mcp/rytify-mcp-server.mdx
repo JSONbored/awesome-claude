@@ -46,7 +46,7 @@ difficulty: beginner
 prerequisites:
   - MCP client that supports remote Streamable HTTP servers, such as Claude Code, Claude Desktop, Cursor or VS Code.
 safetyNotes:
-  - Lookup tools (get_profile, ask, get_topic, get_fact, list_topics) are read-only.
+  - Lookup tools (get_profile, ask, get_topic, get_fact, list_topics, mica_check) are read-only.
   - submit_knowledge sends a proposed fact with a source into a public review queue; it never changes published facts directly.
   - Facts carry a trust level (confirmed, likely, disputed, unsourced, warning); treat only confirmed values as established facts.
   - No investment, medical or legal advice; rytify has no prices or ratings.
@@ -79,6 +79,7 @@ rytify is a free knowledge base for AI agents. Each fact comes with its source, 
 - `get_profile`: identity and key facts of a company, university, species, gene, airport, country or official code in one call.
 - `ask`: search facts by question or keywords.
 - `get_topic`, `get_fact`, `list_topics`: all facts on a subject, one fact with its versions and reviews, and the list of subjects.
+- `mica_check`: look a company up in the MiCA register of ESMA, the EU regulator for crypto services.
 - `submit_knowledge`: propose a fact with a source for review.
 
 ## Example

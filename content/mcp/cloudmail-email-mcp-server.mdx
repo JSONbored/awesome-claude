@@ -5,10 +5,10 @@ category: mcp
 description: >-
   Email MCP server for cloudmail, a mailbox on your own domain. Claude can read,
   search, draft, send, reply, forward and schedule email, manage labels, rules,
-  templates and agent inboxes, and every send waits for your approval.
+  templates and agent inboxes. By default a send waits for your approval.
 cardDescription: >-
-  Read, search, draft and send email on your own domain from Claude, with every
-  send held for your approval.
+  Read, search, draft and send email on your own domain from Claude, with sends
+  held for your approval by default.
 seoTitle: cloudmail Email MCP Server for Claude
 seoDescription: >-
   Connect Claude to a cloudmail mailbox on your own domain: 73 email tools for
@@ -63,8 +63,10 @@ prerequisites:
   - "A cloudmail deployment on your own Cloudflare account and an API token from Settings, Account & security, API tokens. The MCP server is MIT; cloudmail itself is free for 7 days, then a one-time licence."
 safetyNotes:
   - "Send tools (send_email, send_reply, forward_email, schedule_send, send_template, enroll_in_sequence) return pending_approval by default; a person approves each message in cloudmail before it goes out."
+  - "The mailbox setting can change that. In `draft_only` mode sends are refused. In `auto` mode a send goes out without a person if the token has the scope `mail:send:auto` or the recipient is on the allowlist."
+  - "To let Claude only read, use the token of a user with the role `viewer`."
   - "Write tools can trash, archive, label and move mail and create rules, templates and agent inboxes. Every tool carries readOnlyHint and destructiveHint annotations so the client can ask first."
-  - "Send tools accept an idempotency_key, so a retried call never sends twice."
+  - "Send tools accept an `idempotency_key`. Use the same key when you repeat a call after an error, so that the message is not sent twice."
 privacyNotes:
   - "Message contents, addresses and attachments pass between the MCP client and your own cloudmail deployment; the server sends nothing anywhere else and has no telemetry."
   - "The API token is read from the CLOUDMAIL_TOKEN environment variable. Token scopes and the mailbox role of its owner limit what it can reach."

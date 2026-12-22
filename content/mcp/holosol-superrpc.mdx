@@ -51,6 +51,7 @@ prerequisites:
   - "No account, credit card, or API key is required for discovery, pricing, quoting, or free RPC probes (getHealth, getVersion, eth_chainId)."
   - "Paid RPC calls beyond free probes use standard x402 v2 micropayments or a prepaid session header (X-Holosol-Session)."
 safetyNotes:
+  - "`holosol_evm_ev_plays` and the arena tools are about on-chain games with real money. The rankings are the operator's own and no advice."
   - "Holosol SuperRPC is non-custodial and never requests private keys or seed phrases; read-only tools only query public blockchain RPC state and pricing metadata."
   - "`holosol_claim_session` verifies a previously confirmed on-chain transaction hash to mint a session token; never paste private keys or secrets into tool arguments."
   - "Paid RPC calls beyond free probe methods require either an x402 v2 payment authorization for that request or a user-supplied prepaid key or session token (`X-Holosol-Session` header or `/s/<token>` URL)."
@@ -107,6 +108,9 @@ No local Node.js or Python runtime is needed.
 | `holosol_funnel`          | Read live x402 discovery and conversion funnel statistics                                 |
 | `holosol_arena_games`     | List live on-chain verifiable games and state snapshots                                   |
 | `holosol_arena_allocate`  | Compute deterministic fractional-Kelly allocation quotes                                  |
+| `holosol_evm_prices`, `holosol_evm_liquidity`, `holosol_evm_quote` | Read prices, liquidity and Uniswap v4 quotes on EVM chains |
+| `holosol_evm_ev_plays`    | List on-chain games that the operator ranks by expected value                             |
+| `holosol_arrow_frontier`, `holosol_arrow_price` | List the language models of the chat API beside this server, and their prices |
 
 ## Source Verification Notes
 
@@ -114,8 +118,8 @@ No local Node.js or Python runtime is needed.
   documentation.
 - Listed in the official MCP Registry as `xyz.holosol/superrpc` (`1.0.0`) with the same remote URL
   `https://holosol.xyz/mcp`.
-- Verified live `POST https://holosol.xyz/mcp` (`tools/list`) on 2026-12-17 UTC returning the same 12 tool names listed
-  above. The published manifest at https://holosol.xyz/.well-known/mcp.json lists the same 12 live tool names and the
+- Verified live `POST https://holosol.xyz/mcp` (`tools/list`) on 2026-12-17 UTC returning the first 12 tool names listed
+  above. On 2026-12-22 the server listed 18. The published manifest at https://holosol.xyz/.well-known/mcp.json lists the same 12 live tool names and the
   remote endpoint. `GET https://holosol.xyz/llms.txt` returns HTTP 200.
 - The 13 EVM chains match the chain slugs in the repository README (`ethereum`, `base`, `arbitrum`, `optimism`,
   `polygon`, `avalanche`, `bnb`, `monad`, `sei`, `xlayer`, `hyperevm`, `elysium`, `robinhood`) and the 13 EVM

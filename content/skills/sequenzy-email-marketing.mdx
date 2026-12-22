@@ -37,7 +37,8 @@ retrievalSources:
 prerequisites:
   - A client that supports SKILL.md and a Sequenzy account for live workspace access.
 safetyNotes:
-  - The agent can change subscriber records, activate sequences, and send real email. Review recipients and schedules before approving writes.
+  - "The agent can send live and transactional email, reply to inbox conversations, delete campaigns, sequences, segments and subscribers, invite team members and manage webhooks. Use a key with the `agent_safe` preset, and approve every send and every deletion."
+  - "The install command and the download follow the `main` branch, so the skill can change between two installations."
 privacyNotes:
   - Authenticated calls send workspace queries to api.sequenzy.com using an API key or OAuth. Subscriber details and message content returned to the agent may be processed by its model provider.
 tags:

@@ -56,6 +56,7 @@ prerequisites:
   - Claude Code with remote MCP support, or Node 20 or later for the local server
   - A Fax for Agents API key. A test key starts with ffa_test_ and is free
 safetyNotes:
+  - "`request_card_payment` creates a link where a person pays for one fax by card. `request_human_review` asks a person to look at it."
   - send_approved_fax sends a fax, and with a live key it spends money from the prepaid wallet. Quote first and check the number.
   - With a live key, each fax waits for a person's approval in the dashboard unless the account owner set a policy that allows it.
   - cancel_fax stops a fax that has not gone out. No tool deletes received faxes or documents.
@@ -113,9 +114,8 @@ returns the delivery evidence.
 ## Access and privacy
 
 The Fax for Agents team submitted this entry. Test mode is free. Live faxes
-are paid from a prepaid wallet. In the United States and Canada a page sent
-is $0.039 and a page received is $0.019. Those are the prices on the
-[pricing page](https://faxforagents.com/pricing/) on 19 December 2026.
+are paid per page from a prepaid wallet. The prices are on the
+[pricing page](https://faxforagents.com/pricing/).
 
 The document and the fax number go to Fax for Agents and on to its carrier.
 With a live key a person approves each fax in the dashboard, unless the

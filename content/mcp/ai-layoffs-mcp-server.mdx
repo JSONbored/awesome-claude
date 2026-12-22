@@ -50,6 +50,7 @@ prerequisites:
   - "An MCP client such as Claude Code or Claude Desktop."
   - "No API key is required for the remote MCP server."
 safetyNotes:
+  - "Answers also carry links to the operator's own paid products, such as data passes and a severance check. The tools themselves are free."
   - "Read-only public labor-market and US WARN Act government filing data; no write or destructive actions are exposed."
   - "All layoff attribution entries cite their primary public source and evidence tier."
 privacyNotes:
@@ -89,7 +90,16 @@ source-cited AI Layoffs Register and live 0-100 AI job-loss index.
 - **AI Job-Loss Index**: pull the live 0-100 index reading and component breakdown.
 - **Full bulk CSV & REST API**: for teams needing full 2025+ all-employer CSV exports
   (`/api/licensed/warn-notices.csv`), 2019+ stock-ticker-keyed WARN history, and 1,000-row REST
-  API pulls, the self-serve CSV & API Data Pass ($99/month individual, $249/month 5-seat team pass) is at `https://ailayoffs.org/pricing#pro-plans`, with a dataset comparison at `https://ailayoffs.org/data/compare`. A zero-dependency stdio bridge (`npx -y @ailayoffs/mcp-server`) is also published on npm.
+  API pulls, there is a paid CSV and API pass at `https://ailayoffs.org/pricing#pro-plans`, with a dataset comparison at `https://ailayoffs.org/data/compare`. A zero-dependency stdio bridge (`npx -y @ailayoffs/mcp-server`) is also published on npm.
+
+## Tools
+
+- `get_ai_layoffs_index`, `count_ai_job_losses`, `search_ai_layoff_events` and `get_company_ai_layoffs`:
+  the register of layoffs that are linked to AI.
+- `search_warn_notices`, `get_upcoming_layoffs`, `match_hiring_map` and `check_company_list`: the
+  notices under the US WARN Act.
+- `calculate_severance_runway`, `get_layoff_recovery_guide` and `get_2027_workforce_impact`: a
+  calculator and guides for people who were laid off.
 
 ## Installation
 

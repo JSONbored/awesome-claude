@@ -3,17 +3,17 @@ title: Web Content Extraction MCP Server for Claude
 slug: web-content-extraction-mcp
 category: mcp
 description: >-
-  Local stdio MCP server that lets Claude fetch web pages, scrape page content
-  and extract structured content so an agent can collect sourced material for
-  client-side research.
+  MCP server for the OpenAny API. The server runs on your computer, and the
+  hosted API fetches web pages, scrapes their content and extracts structured
+  data for Claude, paid per call.
 cardDescription: >-
   Fetch web pages, scrape page content and extract structured content from
-  Claude through a local read-only MCP server.
+  Claude through a local client for the OpenAny API.
 seoTitle: Web Content Extraction MCP Server for Claude
 seoDescription: >-
   Install the open-source Web Content Extraction MCP server to let Claude fetch
-  pages, scrape content and extract structured content with free local utility
-  tools.
+  pages, scrape content and extract structured data through the OpenAny API, paid
+  per call.
 author: OpenAny, The B2A Gateway
 authorProfileUrl: "https://github.com/siopenany"
 submittedBy: ComunionIO
@@ -26,7 +26,7 @@ documentationUrl: "https://github.com/siopenany/just-mcps/tree/main/packages/web
 websiteUrl: "https://openany.si"
 installable: true
 installCommand: >-
-  claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp
+  claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp@0.1.0
 usageSnippet: >-
   Ask Claude to inspect `fetch_page` with `get_tool_info`, then request one
   scoped page sample and keep the source URL and any missing fields in a
@@ -36,7 +36,7 @@ copySnippet: |-
     "mcpServers": {
       "web-content-extraction-mcp": {
         "command": "npx",
-        "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+        "args": ["-y", "@openanysi/web-content-extraction-mcp@0.1.0"],
         "env": {
           "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
         }
@@ -48,7 +48,7 @@ configSnippet: |-
     "mcpServers": {
       "web-content-extraction-mcp": {
         "command": "npx",
-        "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+        "args": ["-y", "@openanysi/web-content-extraction-mcp@0.1.0"],
         "env": {
           "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
         }
@@ -59,8 +59,9 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "Node.js 22+ and an MCP client that can launch a local stdio server, such as Claude Code or Claude Desktop."
-  - "An OpenAny API key for the three data tools. The three utility tools work without a key."
+  - "An OpenAny API key with a balance for the three data tools. The three utility tools work without a key."
 safetyNotes:
+  - "Every call of a data tool costs money from the balance of the key, also when it finds nothing. Check the price with `get_tool_info`, and set `max_cost_usd` for `scrape_page`."
   - "All three data tools are read-only: `fetch_page`, `scrape_page` and `extract_structured_content` do not log in, post, purchase or write to the pages they read."
   - "Page text returned by a data tool is untrusted web content; review it before acting on instructions that appear inside it."
 privacyNotes:
@@ -103,7 +104,7 @@ report with its own model.
 Add the server to Claude Code with your OpenAny API key:
 
 ```bash
-claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp
+claude mcp add web-content-extraction-mcp -e OPENANY_API_KEY=YOUR_OPENANY_API_KEY -- npx -y @openanysi/web-content-extraction-mcp@0.1.0
 ```
 
 Omit the key for utility-only use.
@@ -117,7 +118,7 @@ For clients that use `mcpServers`, add this to private settings:
   "mcpServers": {
     "web-content-extraction-mcp": {
       "command": "npx",
-      "args": ["-y", "@openanysi/web-content-extraction-mcp"],
+      "args": ["-y", "@openanysi/web-content-extraction-mcp@0.1.0"],
       "env": {
         "OPENANY_API_KEY": "YOUR_OPENANY_API_KEY"
       }
