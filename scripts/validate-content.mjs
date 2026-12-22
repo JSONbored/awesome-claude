@@ -225,6 +225,14 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
           `${entry}: local /downloads package must set packageVerified: true`,
         );
       }
+      if (category === "skills" && localDownload) {
+        const skillMd = `${path.basename(downloadUrl, ".zip")}/SKILL.md`;
+        if (!fs.existsSync(path.join(categoryDir, skillMd))) {
+          failures.push(
+            `${entry}: the package it offers is missing (content/skills/${skillMd})`,
+          );
+        }
+      }
     }
 
     const retrievalSources = Array.isArray(parsed.data.retrievalSources)

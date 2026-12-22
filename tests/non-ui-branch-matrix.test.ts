@@ -1359,7 +1359,7 @@ describe("non-UI branch matrix", () => {
           content: "",
         },
         {
-          filename: "content/skills/community.zip",
+          filename: "content/skills/community/SKILL.md",
           status: "added",
           content: "",
         },

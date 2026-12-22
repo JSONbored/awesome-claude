@@ -457,20 +457,15 @@ function annotationText(value) {
     .replace(/\n/g, "%0A");
 }
 
-function statusFromNameStatus(value) {
-  return STATUS_BY_CODE[normalizeText(value)[0]] || "modified";
-}
-
+// Status and path take turns in `git diff --no-renames --name-status -z`.
 function parseNameStatus(output) {
+  const fields = output.split("\0");
   const files = [];
-  for (const line of output.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const parts = line.split("\t");
-    const code = parts[0] || "M";
-    const filename = parts[parts.length - 1];
-    if (filename) {
-      files.push({ filename, status: statusFromNameStatus(code) });
-    }
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    files.push({
+      filename: fields[i + 1],
+      status: STATUS_BY_CODE[fields[i][0]] || "modified",
+    });
   }
   return files;
 }
@@ -479,9 +474,11 @@ function changedFilesFromGit(baseSha) {
   if (!/^[0-9a-f]{40}$/i.test(baseSha)) {
     throw new Error("BASE_SHA must be a full Git commit SHA for PR validation");
   }
+  // -z prints each path as it is: otherwise git quotes and escapes an unusual
+  // one, and no rule below would match it.
   const output = execFileSync(
     "git",
-    ["diff", "--name-status", `${baseSha}...HEAD`],
+    ["diff", "--no-renames", "--name-status", "-z", `${baseSha}...HEAD`],
     { encoding: "utf8" },
   );
   return parseNameStatus(output);
@@ -1108,7 +1105,7 @@ function addGeneratedArtifactSignals(report, files, sourceType) {
     .map((file) => normalizeText(file.filename))
     .filter(
       (filename) =>
-        /^content\/skills\/.+\.zip$/i.test(filename) ||
+        /^content\/skills\/(?:[^/]+\/|.+\.zip$)/i.test(filename) ||
         /^content\/mcp\/.+\.mcpb$/i.test(filename),
     );
 
@@ -1134,7 +1131,7 @@ function addGeneratedArtifactSignals(report, files, sourceType) {
     addClassificationWarning(
       report,
       "community_package_artifact_change",
-      "Community PRs cannot add or modify HeyClaude-hosted ZIP/MCPB package artifacts",
+      "Community PRs cannot add or modify HeyClaude-hosted packages",
       packageArtifactFiles.slice(0, 10).join(", "),
     );
   }
@@ -1727,7 +1724,7 @@ function directContentRequestChangesReasons(report = {}) {
     generated_registry_artifact_change:
       "Direct contributor PRs should not edit generated registry/data/download artifacts.",
     community_package_artifact_change:
-      "Community PRs cannot add HeyClaude-hosted ZIP/MCPB package artifacts.",
+      "Community PRs cannot add HeyClaude-hosted packages.",
     unsafe_package_verified_true:
       "External contributor PRs cannot mark packages as packageVerified: true.",
     missing_safety_notes:
@@ -1769,7 +1766,8 @@ function buildReport({ args, files, headRepo, baseRepo, headRef, sourceType }) {
       head: { ref: headRef, repo: { full_name: headRepo } },
       base: { repo: { full_name: baseRepo } },
     },
-    changedFileCount: files.length,
+    // A file moved into an entry's path is one changed file, not two.
+    changedFileCount: files.filter((file) => file.status !== "removed").length,
   };
   const contentFiles = files.filter(
     (file) =>

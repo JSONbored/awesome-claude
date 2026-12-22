@@ -9,6 +9,10 @@ import {
   isLocalDownloadUrl,
   normalizeDownloadUrl,
 } from "./lib/download-package-url.mjs";
+import {
+  readSkillPackages,
+  skillPackageProblems,
+} from "./lib/skill-packages.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -29,71 +33,6 @@ function unzipList(archivePath) {
       `Could not inspect archive contents with unzip: ${path.relative(repoRoot, archivePath)}`,
     );
     return [];
-  }
-}
-
-function unzipText(archivePath, fileName) {
-  try {
-    return execFileSync("unzip", ["-p", archivePath, fileName], {
-      encoding: "utf8",
-    });
-  } catch {
-    failures.push(
-      `Could not read ${fileName} from ${path.relative(repoRoot, archivePath)}`,
-    );
-    return "";
-  }
-}
-
-function validateSkillArchive(filePath, entry) {
-  const names = unzipList(filePath);
-  if (!names.length) return;
-
-  const invalidPath = names.find(
-    (name) =>
-      name.startsWith("/") || name.includes("..") || name.includes("\\"),
-  );
-  if (invalidPath) {
-    failures.push(`${entry}: unsafe archive path detected (${invalidPath})`);
-  }
-
-  const rootFolders = new Set(
-    names.map((name) => name.split("/").filter(Boolean)[0]).filter(Boolean),
-  );
-  if (rootFolders.size !== 1) {
-    failures.push(`${entry}: skills archive must contain one root folder`);
-    return;
-  }
-
-  const root = [...rootFolders][0];
-  const skillPath = `${root}/SKILL.md`;
-  if (!names.includes(skillPath)) {
-    failures.push(`${entry}: skills archive must include ${skillPath}`);
-    return;
-  }
-
-  const disallowed = names.find((name) => {
-    if (name.endsWith("/")) return false;
-    if (name === skillPath) return false;
-    if (name.startsWith(`${root}/scripts/`)) return false;
-    if (name.startsWith(`${root}/references/`)) return false;
-    if (name.startsWith(`${root}/assets/`)) return false;
-    if (name === `${root}/agents/openai.yaml`) return false;
-    return true;
-  });
-  if (disallowed) {
-    failures.push(`${entry}: unexpected Agent Skill file (${disallowed})`);
-  }
-
-  const skill = parseSafeFrontmatter(unzipText(filePath, skillPath));
-  const name = String(skill.data?.name || "").trim();
-  const description = String(skill.data?.description || "").trim();
-  if (!name) failures.push(`${entry}: SKILL.md frontmatter missing name`);
-  if (!description) {
-    failures.push(`${entry}: SKILL.md frontmatter missing description`);
-  }
-  if (description.length > 1024) {
-    failures.push(`${entry}: SKILL.md description exceeds 1024 characters`);
   }
 }
 
@@ -132,6 +71,19 @@ function validateMcpArchive(filePath, entry) {
   }
 }
 
+let skillPackages = new Map();
+try {
+  skillPackages = new Map(
+    readSkillPackages(path.join(contentRoot, "skills")).map((skillPackage) => [
+      skillPackage.slug,
+      skillPackage,
+    ]),
+  );
+} catch (error) {
+  failures.push(`skills: ${error.message}`);
+}
+const offeredSkills = new Set();
+
 for (const category of ["skills", "mcp"]) {
   const categoryDir = path.join(contentRoot, category);
   if (!fs.existsSync(categoryDir)) continue;
@@ -165,17 +117,22 @@ for (const category of ["skills", "mcp"]) {
       continue;
     }
 
-    if (
-      category === "skills" &&
-      !downloadUrl.startsWith("/downloads/skills/")
-    ) {
-      failures.push(
-        `${entry}: skills local downloadUrl must use /downloads/skills/...`,
-      );
+    if (category === "skills") {
+      const slug = path.basename(fileName, ".mdx");
+      if (downloadUrl !== `/downloads/skills/${slug}.zip`) {
+        failures.push(
+          `${entry}: skills local downloadUrl must be /downloads/skills/${slug}.zip`,
+        );
+      } else if (!skillPackages.has(slug)) {
+        failures.push(
+          `${entry}: package folder is missing (content/skills/${slug}/)`,
+        );
+      }
+      offeredSkills.add(slug);
       continue;
     }
 
-    if (category === "mcp" && !downloadUrl.startsWith("/downloads/mcp/")) {
+    if (!downloadUrl.startsWith("/downloads/mcp/")) {
       failures.push(
         `${entry}: mcp local downloadUrl must use /downloads/mcp/...`,
       );
@@ -202,12 +159,14 @@ for (const category of ["skills", "mcp"]) {
       continue;
     }
 
-    if (category === "skills") {
-      validateSkillArchive(sourceArchive, entry);
-    } else if (category === "mcp") {
-      validateMcpArchive(sourceArchive, entry);
-    }
+    validateMcpArchive(sourceArchive, entry);
   }
+}
+
+for (const [slug, skillPackage] of skillPackages) {
+  const problems = skillPackageProblems(skillPackage);
+  if (!offeredSkills.has(slug)) problems.push("no entry offers this package");
+  for (const problem of problems) failures.push(`skills/${slug}/: ${problem}`);
 }
 
 if (warnings.length > 0) {

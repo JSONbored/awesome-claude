@@ -43,13 +43,13 @@ Example hook body.
   );
 }
 
-function runContentValidation(tmpDir: string) {
+function runContentValidation(tmpDir: string, category = "hooks") {
   return execFileSync(
     process.execPath,
     [
       path.join(repoRoot, "scripts/validate-content.mjs"),
       "--category",
-      "hooks",
+      category,
     ],
     {
       cwd: tmpDir,
@@ -60,6 +60,41 @@ function runContentValidation(tmpDir: string) {
 }
 
 describe("content validation", () => {
+  it("refuses a skill whose hosted package is missing", () => {
+    const tmpDir = makeTempContentRoot();
+    const skillsDir = path.join(tmpDir, "content", "skills");
+    fs.mkdirSync(skillsDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(skillsDir, "example-skill.mdx"),
+      `---
+title: Example Skill
+slug: example-skill
+category: skills
+description: Example skill used by validation tests.
+cardDescription: Example skill used by validation tests.
+downloadUrl: /downloads/skills/example-skill.zip
+packageVerified: true
+---
+
+Example skill body.
+`,
+      "utf8",
+    );
+    expect(() => runContentValidation(tmpDir, "skills")).toThrow(
+      "the package it offers is missing (content/skills/example-skill/SKILL.md)",
+    );
+
+    fs.mkdirSync(path.join(skillsDir, "example-skill"));
+    fs.writeFileSync(
+      path.join(skillsDir, "example-skill/SKILL.md"),
+      "---\nname: example-skill\ndescription: Example.\n---\n",
+      "utf8",
+    );
+    expect(runContentValidation(tmpDir, "skills")).toContain(
+      "Content validation passed.",
+    );
+  });
+
   it("rejects extension-like slugs and unsafe contributor URL schemes", () => {
     const result = validateEntry("agents", {
       title: "Unsafe Agent",

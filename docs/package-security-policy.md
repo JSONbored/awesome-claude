@@ -16,15 +16,14 @@ This project distinguishes between:
 ## Skills packages (`.zip`)
 
 - First-party skills packages may be hosted locally at `/downloads/skills/<slug>.zip`.
-- Source archives must exist in `content/skills/<slug>.zip`.
+- The package source is the folder `content/skills/<slug>/`: `SKILL.md`, plus any `references/`, `scripts/` or `assets/` it uses. The build zips it, with the same bytes and checksum until a file changes.
 - Entry frontmatter must include `packageVerified: true`.
 - External/community skill submissions can use `installCommand`, canonical source URLs, retrieval sources, or full copyable source content instead of a downloadable ZIP.
 - Validation enforces:
-  - `.zip` extension
   - maintainer-only local hosting
   - size limits
-  - archive-path safety checks
-  - expected skills archive shape
+  - expected package files, with no links
+  - a `SKILL.md` name that matches the folder, and a description
 
 ## MCP packages (`.mcpb`)
 

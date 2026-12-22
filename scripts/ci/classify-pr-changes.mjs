@@ -81,34 +81,27 @@ function pullRequestDiffRange() {
 // scanner consumes (added / modified / removed). Deletions (D) MUST surface as
 // `removed` so delete-only PRs are exempted from content scanning downstream
 // instead of tripping missing_pr_file_content. (#content-deletion)
-const STATUS_BY_CODE = { A: "added", C: "added", D: "removed" };
+const STATUS_BY_CODE = { A: "added", D: "removed" };
 
 function changedFiles() {
   if (forceFullFromEvent) return [];
   if (eventName !== "pull_request" && !workflowDispatchDiff) return [];
-  const output = execFileSync(
+  // -z prints each path as it is: otherwise git quotes and escapes an unusual
+  // one, and no lane or rule below would match it. Without rename detection a
+  // moved file is a removal and an addition, so its old path counts too.
+  const fields = execFileSync(
     "git",
-    ["diff", "--name-status", ...pullRequestDiffRange()],
-    {
-      encoding: "utf8",
-    },
-  );
-  return output
-    .split(/\r?\n/)
-    .map((line) => {
-      const parts = line.split("\t").map((part) => part.trim());
-      // Rename/copy lines are `R100\told\tnew` — take the destination path, as
-      // `--name-only` did; a normal line is `CODE\tpath`.
-      const code = parts[0] || "";
-      const filename = parts[parts.length - 1] || "";
-      if (parts.length < 2 || !code || !filename) return null;
-      return {
-        filename,
-        status: STATUS_BY_CODE[code[0].toUpperCase()] || "modified",
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.filename.localeCompare(b.filename));
+    ["diff", "--no-renames", "--name-status", "-z", ...pullRequestDiffRange()],
+    { encoding: "utf8" },
+  ).split("\0");
+  const entries = [];
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    entries.push({
+      filename: fields[i + 1],
+      status: STATUS_BY_CODE[fields[i][0]] || "modified",
+    });
+  }
+  return entries.sort((a, b) => a.filename.localeCompare(b.filename));
 }
 
 // Include the old path of a rename. Read committed JSON as data, never import PR code.
@@ -220,6 +213,12 @@ const submissionAutomationInfra = touches(
   /^scripts\/analyze-submission-risk\.mjs$/,
 );
 const scriptOrTestInfra = touches(/^scripts\//, /^tests\/.*\.test\.ts$/);
+// A packaged skill's entry and its folder must agree, so a change to the entry
+// alone checks the package too.
+const packagedSkillEntry = files.some((file) => {
+  const slug = /^content\/skills\/([a-z0-9-]+)\.mdx$/.exec(file)?.[1];
+  return Boolean(slug) && fs.existsSync(`content/skills/${slug}`);
+});
 
 const flags = {
   direct_submission: directSubmission,
@@ -267,14 +266,17 @@ const flags = {
         "package.json",
         "pnpm-lock.yaml",
       )),
-  packages: touches(
-    /^apps\/web\/public\/downloads\//,
-    /^content\/skills\/.*\.zip$/,
-    /^content\/mcp\/.*\.mcpb$/,
-    /^scripts\/(scan-download-packages|validate-download-packages)\.mjs$/,
-    "package.json",
-    "pnpm-lock.yaml",
-  ),
+  packages:
+    packagedSkillEntry ||
+    touches(
+      /^apps\/web\/public\/downloads\//,
+      /^content\/skills\/(?:[^/]+\/|.*\.zip$)/,
+      /^content\/mcp\/.*\.mcpb$/,
+      /^scripts\/(scan-download-packages|validate-download-packages)\.mjs$/,
+      /^scripts\/lib\/(download-package-[a-z]+|skill-packages)\.mjs$/,
+      "package.json",
+      "pnpm-lock.yaml",
+    ),
   ci:
     submissionAutomationInfra ||
     scriptOrTestInfra ||
