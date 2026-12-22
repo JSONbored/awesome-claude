@@ -1,6 +1,6 @@
 # Awesome Claude
 
-HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1619+ file-backed entries** with source links, setup instructions, and safety notes.
+HeyClaude is a curated directory of MCP servers, skills, hooks, and other resources for building with Claude. Explore **1621+ file-backed entries** with source links, setup instructions, and safety notes.
 
 [Browse MCP servers](https://heyclau.de/mcp) · [Search HeyClaude](https://heyclau.de/browse) · [Submit a resource](https://heyclau.de/submit) · [Jobs](https://heyclau.de/jobs) · [Sponsor](https://heyclau.de/sponsor)
 
@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>612</code><br>
+          <code>614</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -290,7 +290,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (612)
+## 🔌 MCP Servers (614)
 
 - **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
@@ -418,6 +418,7 @@ packages use checksums and package trust metadata after review.
 - **[Central Bank Rates MCP Server](https://heyclau.de/entry/mcp/central-bank-rates-mcp-server)** - TypeScript MCP server that lets Claude look up the official exchange rates of central banks, tax authorities, and customs authorities, each with its publication date.
 - **[Chamber](https://heyclau.de/entry/mcp/chamber)** - Local-first MCP server for cited answers over your own markdown notes. Each claim is judged against its citations, and a scheduled re-check fails when a cited passage changes under a conclusion drawn from it.
 - **[CheapCarRent Search](https://heyclau.de/entry/mcp/cheapcarent-search)** - Official hosted MCP server for car rental search at 15,000 pickup points in 46 countries, 19 languages. Streamable HTTP, no account or API key, read-only.
+- **[Chroma Audio MCP Server for Claude](https://heyclau.de/entry/mcp/chroma-audio-mcp)** - Read-only remote MCP server for the 24-plugin Chroma Audio Windows VST3/VST2 suite over Streamable HTTP with zero authentication: search plugins, build mixing signal chains, calculate bundle quotes, and fetch R2 download links with Chroma Audio SHA-256 checksums.
 - **[Chroma MCP Server](https://heyclau.de/entry/mcp/chroma-mcp-server)** - Official Chroma MCP server for connecting Claude to Chroma collections, documents, semantic search, full-text search, metadata filtering, persistent storage, self-hosted Chroma, and Chroma Cloud.
 - **[Chrome DevTools MCP Server for Claude](https://heyclau.de/entry/mcp/chrome-devtools-mcp-server)** - Official Chrome DevTools MCP server that lets Claude inspect and debug a live Chrome browser, capturing performance traces, network activity, console messages, and DOM state through the Chrome DevTools Protocol.
 - **[Chrome MCP Server](https://heyclau.de/entry/mcp/chrome-mcp-server)** - Chrome extension-based MCP server that exposes an existing Chrome browser profile to AI assistants for tab management, page content, screenshots, interaction, history, bookmarks, and network inspection.
@@ -795,6 +796,7 @@ packages use checksums and package trust metadata after review.
 - **[Scrapewise MCP Server for Claude](https://heyclau.de/entry/mcp/scrapewise-mcp-server)** - Hosted remote MCP server that scrapes, cleans and matches product and price data from any website, with tools for Google search, Amazon, idealo, Google Trends, local businesses and page fetching.
 - **[ScrapingRabbit MCP Server](https://heyclau.de/entry/mcp/scrapingrabbit-mcp-server)** - Local stdio MCP server for the ScrapingRabbit web data API. It gives Claude one read-only tool per endpoint for public YouTube, TikTok, Instagram, X, Amazon, Walmart, Google, App Store and SEO data, returned as JSON.
 - **[Scrapling MCP Server](https://heyclau.de/entry/mcp/scrapling-mcp-server)** - MCP server for Scrapling web scraping workflows, including HTTP scraping, browser-backed dynamic fetching, stealth fetching, screenshots, persistent browser sessions, selectors, proxies, and prompt-injection sanitization.
+- **[SearchApi MCP Server](https://heyclau.de/entry/mcp/searchapi-mcp-server)** - Hosted MCP server for SearchApi, a real-time search results API. Claude runs live searches on Google (web, Maps, Shopping, Flights, Hotels, News, Scholar, Images, Jobs, Trends), Bing, YouTube, Amazon and other sites, and can swap Google redirect links for the publisher URLs.
 - **[Searchcode MCP Server](https://heyclau.de/entry/mcp/searchcode-mcp-server)** - Remote MCP server for analyzing, searching, retrieving, and auditing code from public Git repositories without cloning them into the local workspace.
 - **[Semble MCP Server](https://heyclau.de/entry/mcp/semble-mcp-server)** - Local code-search MCP server for agents, using CPU-only hybrid retrieval to index repositories and return focused snippets for natural-language queries.
 - **[Semgrep MCP Server for Claude](https://heyclau.de/entry/mcp/semgrep-mcp-server)** - Connect Claude to Semgrep — scan code for security vulnerabilities, run custom rules, inspect the AST, and pull AppSec Platform findings — with the official Semgrep Model Context Protocol server.
