@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import {
   CLAUDE_CONNECTOR_URL,
+  CURSOR_CONNECTOR_URL,
   getIntegration,
   INTEGRATIONS,
   PUBLIC_MCP_URL,
@@ -12,11 +13,7 @@ import { IntegrationCard, IntegrationStatusDot } from "@/components/integration-
 import { PluginApps, PluginContents, PluginPrompts } from "@/components/integration-plugin";
 import { LiveVersionBadge } from "@/components/live-version-badge";
 import { CopyButton } from "@/components/copy-button";
-import {
-  cursorMcpInstallLink,
-  MCP_TOOL_FAMILIES,
-  vscodeMcpInstallLink,
-} from "@/lib/mcp-connect-lib";
+import { MCP_TOOL_FAMILIES, vscodeMcpInstallLink } from "@/lib/mcp-connect-lib";
 import { integrationDateLabel, integrationKindLabel } from "@/lib/integration-labels-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { stringifyJsonLd } from "@/lib/json-ld";
@@ -307,7 +304,7 @@ function McpConnect() {
           >
             Add to Claude <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
           </a>
-          <a href={cursorMcpInstallLink(PUBLIC_MCP_URL)} className={CONNECT_BUTTON}>
+          <a href={CURSOR_CONNECTOR_URL} className={CONNECT_BUTTON}>
             Add to Cursor
           </a>
           <a href={vscodeMcpInstallLink(PUBLIC_MCP_URL)} className={CONNECT_BUTTON}>

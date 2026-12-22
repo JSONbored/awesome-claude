@@ -13,7 +13,11 @@ import {
 } from "@/data/entries";
 import briefPreview from "@/generated/brief-preview.json";
 import claimIndex from "../apps/web/public/data/claim-index.json";
-import { CLAUDE_CONNECTOR_URL, getIntegration } from "@/data/integrations";
+import {
+  CLAUDE_CONNECTOR_URL,
+  CURSOR_CONNECTOR_URL,
+  getIntegration,
+} from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
 import { REVIEW_COVERAGE, REVIEW_SUMMARY } from "@/data/validators";
@@ -141,6 +145,12 @@ describe("Atlas production data wiring", () => {
       ["connectorName", "HeyClaude"],
       ["connectorUrl", endpoint],
     ]);
+    const cursor = new URL(CURSOR_CONNECTOR_URL);
+    expect(cursor.protocol).toBe("cursor:");
+    expect(cursor.searchParams.get("name")).toBe("heyclaude");
+    expect(JSON.parse(atob(cursor.searchParams.get("config")!))).toEqual({
+      url: endpoint,
+    });
   });
 
   it("does not treat source-backed body copy as install trust", () => {

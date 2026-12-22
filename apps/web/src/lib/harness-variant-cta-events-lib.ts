@@ -11,6 +11,11 @@ export function harnessVariantSelectAnalyticsEvent(): string {
   return "harness_variant_select";
 }
 
+/** The link that opens an app with the setup filled in. */
+export function harnessSetupLinkAnalyticsEvent(): string {
+  return "harness_setup_link_open";
+}
+
 export function harnessVariantSelectAnalyticsData(
   category: string,
   slug: string,

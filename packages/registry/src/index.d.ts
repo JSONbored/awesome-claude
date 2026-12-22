@@ -992,6 +992,11 @@ export function buildRuleHarnessVariants(
 export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
 }): Record<string, HarnessVariant> | undefined;
+export function setupLink(
+  harness: string,
+  snippet: string,
+  title: string,
+): string | undefined;
 export type InstallPlanStep =
   | {
       action: "write";

@@ -42,8 +42,15 @@ export function buildInstallPlanFromEntries(entries) {
       ];
     }
     if (install.configSnippet) {
+      const { configSnippet, setupNote, setupLink } = install;
       return [
-        { ...base, step: "config", configSnippet: install.configSnippet },
+        {
+          ...base,
+          step: "config",
+          configSnippet,
+          ...(setupNote ? { setupNote } : {}),
+          ...(setupLink ? { setupLink } : {}),
+        },
       ];
     }
     if (install.configHint) {
@@ -432,6 +439,7 @@ export function buildInstallGuidanceResponse({
     installCommand: entry.installCommand || entry.commandSyntax || "",
     configSnippet: entry.configSnippet || "",
     ...(entry.setupNote ? { setupNote: entry.setupNote } : {}),
+    ...(entry.setupLink ? { setupLink: entry.setupLink } : {}),
     usageSnippet: entry.usageSnippet || "",
     downloadUrl: entry.downloadUrl || "",
     documentationUrl: entry.documentationUrl || "",
