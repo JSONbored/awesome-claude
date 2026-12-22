@@ -109,7 +109,7 @@ describe("readPlugin", () => {
   const none = {
     skills: [],
     commands: [],
-    commandsNamedOneByOne: 0,
+    commandsInFolders: 0,
     agents: [],
     workflows: [],
     hooks: [],
@@ -155,7 +155,7 @@ describe("readPlugin", () => {
       folder: "plugins/lint",
       skills: ["lint"],
       commands: ["db:migrate", "run"],
-      commandsNamedOneByOne: 0,
+      commandsInFolders: 2,
       agents: ["fixer"],
       workflows: ["scan"],
       hooks: ["PostToolUse", "Stop"],
@@ -236,7 +236,7 @@ describe("readPlugin", () => {
       folder: "",
       skills: ["extra", "one", "usual"],
       commands: ["go"],
-      commandsNamedOneByOne: 1,
+      commandsInFolders: 0,
       agents: ["ann"],
       hooks: ["PreToolUse", "SessionStart", "Stop"],
       monitors: ["deploys"],
@@ -258,7 +258,7 @@ describe("readPlugin", () => {
     expect(await pack(null, entry, all)).toMatchObject({
       skills: ["pdf"],
       commands: ["status"],
-      commandsNamedOneByOne: 1,
+      commandsInFolders: 0,
       hooks: ["SessionStart"],
       mcpServers: ["https://a.examplex"],
     });
@@ -368,6 +368,7 @@ describe("the list on the page", () => {
     folder: "plugins/lint",
     skills: ["lint", "types"],
     commands: [],
+    commandsInFolders: 0,
     agents: [],
     workflows: [],
     hooks: ["Stop"],
@@ -433,18 +434,35 @@ bye
 
   it("says that Claude Code limits a long list of skills", () => {
     expect(cost(withContents(page, contents, "1 May 2026", 21_589))).toBe(
-      "The names and descriptions of its skills take up to about 22,000 tokens in every session, by Claude Code's own estimate. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least. Its hooks can add more.",
+      "The names and descriptions of its skills take up to about 22,000 tokens in every session, by Claude Code's own estimate. Its hooks can add more. Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
     );
+    // The number on the page decides, so that the next run agrees.
+    const near = withContents(page, contents, "1 May 2026", 1_960);
+    expect(near).toContain("up to about 2,000");
+    expect(withContents(near, contents, "8 May 2026")).toBe(near);
+    // It does not limit agents.
+    const agents = ["a", "b", "c"];
+    expect(
+      withContents(page, { ...contents, agents }, "1 May 2026", 2_500),
+    ).toContain("take about 2,500 tokens");
   });
 
   it("names the parts that count, and those that do not", () => {
     const said = (parts: object) =>
       cost(withContents(page, { ...contents, ...parts }, "1 May 2026", 200));
+    const commands = { commands: ["run"], commandsInFolders: 1 };
     expect(
-      said({ commands: ["run"], agents: ["fixer"], mcpServers: ["npx -y x"] }),
+      said({ ...commands, agents: ["fixer"], mcpServers: ["npx -y x"] }),
     ).toMatch(
       /of its skills, commands and agents take .* hooks and servers can/,
     );
+    expect(said({ ...commands, commandsInFolders: 0 })).toContain(
+      "of its skills take",
+    );
+    expect(said({ workflows: ["scan"] })).toContain(
+      "Its workflows and hooks can add more.",
+    );
+    expect(said({ skills: [] })).toBeUndefined();
     expect(said({ skills: [], agents: ["fixer"] })).toContain(
       "of its agents take",
     );
@@ -507,7 +525,7 @@ Projected token cost
   const contents = {
     skills: ["lint", "types"],
     commands: ["run"],
-    commandsNamedOneByOne: 0,
+    commandsInFolders: 1,
     agents: ["fixer"],
     hooks: ["Stop"],
     mcpServers: [],
@@ -527,14 +545,10 @@ Projected token cost
 
   it("agrees with ours, or says where it does not", () => {
     expect(differences(contents, inventoryOf(details))).toBe("");
-    // It does not list commands that a manifest names one by one.
-    const named = { ...contents, commands: ["run", "stop"] };
+    const named = { ...contents, commandsInFolders: 0 };
     expect(differences(named, inventoryOf(details))).toBe(
-      "Claude Code finds 3 skills, not 4",
+      "Claude Code finds 3 skills, not 2",
     );
-    expect(
-      differences({ ...named, commandsNamedOneByOne: 1 }, inventoryOf(details)),
-    ).toBe("");
     expect(differences({ ...contents, agents: [] }, inventoryOf(details))).toBe(
       "Claude Code finds 1 agents, not 0",
     );

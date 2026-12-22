@@ -135,8 +135,8 @@ export async function readPlugin({ name, marketplace }, github) {
       return [at, inFolder === "." ? name : inFolder];
     });
   });
-  const filesOf = (field, ending) =>
-    places(field)
+  const filesOf = (field, ending, from = places(field)) =>
+    from
       .flatMap((place) =>
         files.includes(place)
           ? [[place, path.posix.basename(place)]]
@@ -222,10 +222,14 @@ export async function readPlugin({ name, marketplace }, github) {
       ...keysOf("commands"),
       ...filesOf("commands", ".md").map(([, name]) => name),
     ]),
-    // Claude Code runs these, but does not list them.
-    commandsNamedOneByOne:
-      keysOf("commands").length +
-      places("commands").filter((place) => files.includes(place)).length,
+    // Claude Code does not list those that a manifest names one by one.
+    commandsInFolders: new Set(
+      filesOf(
+        "commands",
+        ".md",
+        places("commands").filter((place) => !files.includes(place)),
+      ).map(([file]) => file),
+    ).size,
     agents: names(await named(filesOf("agents", ".md"))),
     workflows: names(filesOf("workflows", ".js").map(([, name]) => name)),
     hooks: names(
@@ -301,10 +305,7 @@ export function inventoryOf(details) {
 export function differences(contents, inventory) {
   const ours = {
     // It counts commands as skills.
-    skills:
-      contents.skills.length +
-      contents.commands.length -
-      contents.commandsNamedOneByOne,
+    skills: contents.skills.length + contents.commandsInFolders,
     agents: contents.agents.length,
     hooks: contents.hooks.length,
     mcpServers: contents.mcpServers.length,
@@ -320,35 +321,33 @@ export function differences(contents, inventory) {
   return found.join(", ");
 }
 
-// To two digits, because the count is an estimate.
-function rounded(tokens) {
-  const step = 10 ** Math.max(1, Math.floor(Math.log10(tokens)) - 1);
-  return (Math.round(tokens / step) * step).toLocaleString("en-US");
-}
-
 const kindsOf = (parts) =>
   new Intl.ListFormat("en-GB").format(
     Object.keys(parts).filter((kind) => parts[kind].length),
   );
 
 /** What the parts cost before anyone uses them. */
-function costLine(
-  { skills, commands, agents, hooks, mcpServers: servers },
-  tokens,
-) {
-  if (!tokens) return "";
-  // 1% of the usual window of 200,000 tokens.
-  const many = tokens >= 2_000;
+function costLine(contents, tokens) {
+  const { skills, agents, workflows, hooks, mcpServers: servers } = contents;
+  const commands = contents.commands.slice(0, contents.commandsInFolders);
+  const counted = kindsOf({ skills, commands, agents });
+  if (!tokens || !counted) return "";
+  // To two digits, because the count is an estimate.
+  const step = 10 ** Math.max(1, Math.floor(Math.log10(tokens)) - 1);
+  const about = Math.round(tokens / step) * step;
+  // 1% of a window of 200,000 tokens. It limits skills and commands, not agents.
+  const limited =
+    about >= 2_000 && skills.length + commands.length > agents.length;
   const amount =
     tokens < 100
       ? "fewer than 100"
-      : `${many ? "up to " : ""}about ${rounded(tokens)}`;
-  const more = kindsOf({ hooks, servers });
+      : `${limited ? "up to " : ""}about ${about.toLocaleString("en-US")}`;
+  const more = kindsOf({ workflows, hooks, servers });
   return [
-    `The names and descriptions of its ${kindsOf({ skills, commands, agents })} take ${amount} tokens in every session, by Claude Code's own estimate.`,
-    many &&
-      "Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
+    `The names and descriptions of its ${counted} take ${amount} tokens in every session, by Claude Code's own estimate.`,
     more && `Its ${more} can add more.`,
+    limited &&
+      "Claude Code keeps 1% of the context window for the list of all skills. Beyond that, it drops the descriptions of the skills that you use least.",
   ]
     .filter(Boolean)
     .join(" ");
