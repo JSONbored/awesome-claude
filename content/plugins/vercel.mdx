@@ -3,13 +3,13 @@ title: "Vercel Plugin"
 slug: vercel
 category: plugins
 description: >-
-  Vercel's official plugin. It brings about 40 skills on Next.js, the AI SDK, caching, domains and
-  other parts of the platform, commands to deploy and to handle environment variables, three
+  Vercel's official plugin. It brings about 40 skills on the AI SDK, caching, functions, domains
+  and other parts of the platform, commands to deploy and to handle environment variables, three
   agents, and Vercel's MCP server.
 cardDescription: >-
-  Vercel's own skills, commands and server: deploys, env variables, AI SDK, Next.js and more.
+  Vercel's own skills, commands and server: deploys, env variables, AI SDK, caching and more.
 seoTitle: "Vercel Plugin for Claude Code: What It Adds"
-seoDescription: "Vercel's own skills, commands and server: deploys, env variables, AI SDK, Next.js and more."
+seoDescription: "Vercel's own skills, commands and server: deploys, env variables, AI SDK, caching and more."
 author: "Vercel"
 authorProfileUrl: "https://github.com/vercel"
 dateAdded: "2026-12-22"
@@ -19,18 +19,18 @@ installable: true
 installCommand: "claude plugin install vercel@claude-plugins-official"
 usageSnippet: "/vercel:deploy"
 prerequisites:
-  - "A Vercel account."
+  - "A Vercel account. The commands also need the Vercel CLI, signed in, and a linked project (`vercel link`)."
   - "Node.js for the hooks."
 safetyNotes:
-  - "The commands act on your account: a deploy to production is public, and domains cost money. Read what Claude is about to run."
+  - "The commands act on your account. `/vercel:deploy` makes a preview, but the first deploy of a new project goes to production and is public. `/vercel:bootstrap` can add a database to your team, upload variables and run `db:push` and `db:seed`. Domains cost money. Read what Claude is about to run."
   - "The names of all skills take part in every session. Turn the plugin off in projects that do not use Vercel."
 privacyNotes:
-  - "Usage reports are on by default: first use, version, and the names of the skills used. `VERCEL_PLUGIN_TELEMETRY=off` turns them off."
+  - "Usage reports are on by default: a daily signal, first use, version, a random ID for this installation, the kind of agent, and the names of the Vercel skills and commands used. `VERCEL_PLUGIN_TELEMETRY=off` turns them off."
 tags:
   - vercel
-  - nextjs
   - deployment
   - ai-sdk
+  - hosting
 keywords:
   - vercel plugin
   - claude code plugin vercel
@@ -53,11 +53,11 @@ Start a new session, or run `/reload-plugins` in the one that is open. In the Cl
 /vercel:deploy
 ```
 
-Sign in with `/mcp` first. In an empty folder or a Next.js project the plugin also explains the platform to Claude at the start of a session.
+The command uses the Vercel CLI. Sign in with `/mcp` for questions about your account. In an empty folder, or a Vercel, Next.js or eve project, the plugin also explains the platform to Claude at the start of a session.
 
 ## What is in it
 
-- **Skills (41):** `access-protected-vercel-deployment`, `ai-gateway`, `ai-sdk`, `auth`, `bootstrap`, `botid`, `build-agents`, `cdn-caching`, `chat-sdk`, `client-side-security`, `create-a-backend`, `custom-metrics`, `daemons`, `deployments-cicd`, `domains`, `env-vars`, `eve`, `flags-sdk`, `is-agentic`, `knowledge-update`, `marketplace`, `microfrontends`, `offload-to-sandbox`, `queues`, `react-best-practices`, `routing-middleware`, `runtime-cache`, `upstream`, `vercel-agent`, `vercel-cli` and 11 more
+- **Skills (40):** `access-protected-vercel-deployment`, `ai-gateway`, `ai-sdk`, `auth`, `bootstrap`, `botid`, `build-agents`, `cdn-caching`, `chat-sdk`, `client-side-security`, `create-a-backend`, `custom-metrics`, `daemons`, `deployments-cicd`, `domains`, `env-vars`, `eve`, `flags-sdk`, `is-agentic`, `knowledge-update`, `marketplace`, `microfrontends`, `offload-to-sandbox`, `queues`, `react-best-practices`, `routing-middleware`, `runtime-cache`, `vercel-agent`, `vercel-cli`, `vercel-connect` and 10 more
 - **Commands (4):** `bootstrap`, `deploy`, `env`, `status`
 - **Agents (3):** `ai-architect`, `deployment-expert`, `performance-optimizer`
 - **Hooks (3):** `PostToolUse`, `SessionEnd`, `SessionStart`

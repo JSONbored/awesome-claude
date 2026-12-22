@@ -17,11 +17,11 @@ repoUrl: "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugin
 documentationUrl: "https://claude.com/marketplace/plugins/ralph-loop"
 installable: true
 installCommand: "claude plugin install ralph-loop@claude-plugins-official"
-usageSnippet: "/ralph-loop:ralph-loop \"Make all tests in tests/api pass. Write <promise>DONE</promise> when they do.\" --completion-promise \"DONE\" --max-iterations 15"
+usageSnippet: '/ralph-loop:ralph-loop "Make all tests in tests/api pass. Write <promise>DONE</promise> when they do." --completion-promise "DONE" --max-iterations 15'
 prerequisites:
-  - "Bash and `jq`. On Windows, Git for Windows."
+  - "Bash, `jq` and Perl. On Windows, Git for Windows."
 safetyNotes:
-  - "Without `--max-iterations` the loop has no end. Always set a limit: every round costs tokens."
+  - "Without `--max-iterations` the loop ends only when Claude writes the agreed words, and never if you set none. Always set a limit: every round costs tokens."
   - "The loop runs with the permissions of your session. Use a branch or a container, and do not skip the permission prompts on your own computer."
 privacyNotes:
   - "The plugin keeps the state of the loop in a file in `.claude/` and sends nothing elsewhere."

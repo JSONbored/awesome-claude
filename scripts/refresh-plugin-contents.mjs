@@ -2,6 +2,7 @@
 // Reads what each listed plugin has in it, and updates the list on its page:
 // refresh-plugin-contents.mjs [slug…]. It reads public files only, runs nothing
 // from them and needs no packages. GITHUB_TOKEN raises GitHub's limit of requests.
+// It ends with an error when it could not read a plugin, after all the others.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,8 +41,9 @@ const github = {
         `https://api.github.com/repos/${repo}/git/trees/${ref}?recursive=1`,
         token ? { authorization: `Bearer ${token}` } : {},
       );
-      const tree = (await response?.json())?.tree ?? [];
-      return tree.map((item) => item.path);
+      const { tree = [], truncated } = (await response?.json()) ?? {};
+      if (truncated) throw new Error(`${repo} has too many files to list`);
+      return tree.flatMap(({ type, path }) => (type === "blob" ? [path] : []));
     }),
   file: (repo, ref, file) =>
     once(`${repo}@${ref}:${file}`, async () => {
@@ -62,7 +64,7 @@ const date = new Date().toLocaleDateString("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-let failed = 0;
+const failed = [];
 for (const name of fs.readdirSync(folder).sort()) {
   const slug = path.basename(name, ".mdx");
   if (!name.endsWith(".mdx") || (wanted.length && !wanted.includes(slug)))
@@ -77,8 +79,11 @@ for (const name of fs.readdirSync(folder).sort()) {
     fs.writeFileSync(file, updated);
     console.log(`${slug}: updated`);
   } catch (error) {
-    failed += 1;
+    failed.push(slug);
     console.log(`${slug}: ${error.message}`);
   }
 }
-console.log(failed ? `${failed} could not be read.` : "All were read.");
+if (failed.length) {
+  console.log(`Could not read ${failed.join(", ")}.`);
+  process.exitCode = 1;
+} else console.log("All were read.");

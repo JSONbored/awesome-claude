@@ -1,4 +1,4 @@
-import { REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
+import { FOLDER_LICENSES, REPO_LICENSE_NOTES, REPO_LICENSES } from "@/data/repo-licenses";
 import { parseGitHubRepoUrl } from "@/lib/source-repo-signals-lib";
 import type { RepoStats } from "@/types/registry";
 
@@ -17,4 +17,13 @@ export function repoLicenseLabel(stats: RepoStats | undefined): string | undefin
   return (
     REPO_LICENSES[repo] ?? (license === "NONE" ? "no license file" : "custom, see the repository")
   );
+}
+
+/** The linked folder of a shared repository and its license, if it has its own. */
+export function folderLicense(repoUrl: string | undefined) {
+  const [, repo, folder] =
+    /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/tree\/[^/]+\/(.+?)\/?$/.exec(repoUrl ?? "") ?? [];
+  const name = `${repo}/${folder}`;
+  const license = FOLDER_LICENSES[name.toLowerCase()];
+  return license ? { name, license } : undefined;
 }

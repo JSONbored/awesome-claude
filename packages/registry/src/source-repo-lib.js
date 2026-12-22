@@ -150,3 +150,9 @@ export function parseGitHubRepoUrl(value) {
 
   return { host, owner, repo, url: `https://github.com/${owner}/${repo}` };
 }
+
+/** "owner/repo" of a GitHub address, also of a folder in it. Any other as it is. */
+export function repositoryName(url) {
+  const parsed = parseGitHubRepoUrl(url);
+  return parsed ? `${parsed.owner}/${parsed.repo}` : url;
+}

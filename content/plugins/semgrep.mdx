@@ -23,9 +23,11 @@ prerequisites:
 safetyNotes:
   - "The plugin downloads a program from Semgrep and keeps it up to date by itself. `SEMGREP_GUARDIAN_AUTO_UPDATE=0` turns the updates off."
   - "A finished scan can wake an idle session, so that Claude fixes a finding without a new prompt from you."
+  - "The skill `install-mfw` sets up a firewall for package managers. It adds a certificate to your system's trust store (with sudo on Linux), changes your shell profile and installs a background service that updates itself. `mfw uninstall` removes it."
 privacyNotes:
   - "The contents of changed files, lock files and manifests go to `scanner.semgrep.ai`, which deletes them after the scan, as Semgrep says."
   - "Usage data goes to Semgrep too, with the repository name and a hash of your git email. `DO_NOT_TRACK=1` turns it off."
+  - "If Semgrep has turned AI Detection on for your organization, changes, files and sometimes your prompts also go to a review service, and parts can reach a model provider. `ai_detection_opt_out: true` in `~/.semgrep/guardian.yml` turns that off."
 tags:
   - security
   - static-analysis

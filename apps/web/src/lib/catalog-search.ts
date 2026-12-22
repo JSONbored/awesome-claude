@@ -396,6 +396,11 @@ export function sourceRepoShares(entries: readonly Entry[]) {
   return shares;
 }
 
+/** How many listings this one shares its source repository's stars with. */
+export function sourceRepoShare(entry: Entry, shares?: ReadonlyMap<string, number>) {
+  return Math.max(1, shares?.get(sourceRepoKey(entry)) ?? 1);
+}
+
 /**
  * Six points for each power of ten of source-repository stars, up to 30. A
  * repository several listings share (a monorepo of servers) splits its stars
@@ -415,7 +420,7 @@ export function sourceStarPoints(entry: Entry, shares?: ReadonlyMap<string, numb
   ) {
     return NEUTRAL_STAR_POINTS;
   }
-  const share = stars / Math.max(1, shares?.get(key) ?? 1);
+  const share = stars / sourceRepoShare(entry, shares);
   return Math.min(MAX_STAR_POINTS, 6 * Math.log10(share + 1));
 }
 

@@ -265,6 +265,20 @@ function relationProfile(entry) {
   };
 }
 
+// A repository with more entries than this is a marketplace or a large pack, and
+// being in it does not make two entries one project.
+const MAX_PROJECT_ENTRIES = 5;
+
+function relationProfiles(entries) {
+  const profiles = entries.map(relationProfile);
+  const counts = new Map();
+  for (const { repo } of profiles)
+    counts.set(repo, (counts.get(repo) ?? 0) + 1);
+  for (const profile of profiles)
+    if (counts.get(profile.repo) > MAX_PROJECT_ENTRIES) profile.repo = "";
+  return profiles;
+}
+
 function shared(left, right) {
   const result = [];
   for (const item of left) if (right.has(item)) result.push(item);
@@ -331,9 +345,11 @@ export function intersection(left = [], right = []) {
 }
 
 export function buildEntryRelations(target, entries, params = {}) {
+  const profiles = relationProfiles(entries);
+  const key = entryKey(target);
   return rankedRelations(
-    relationProfile(target),
-    entries.map(relationProfile),
+    profiles.find((profile) => profile.key === key) ?? relationProfile(target),
+    profiles,
     params.limit ?? DEFAULT_RELATION_LIMIT,
   );
 }
@@ -375,7 +391,7 @@ export function buildRegistryRelationGraph(entries, params = {}) {
   // Category overlap alone scores at most 16. All qualifying pairs share at
   // least one indexed value. Keep the input order for equal-score results.
   // Profiles live only for this build so edits are visible on the next call.
-  const profiles = entries.map(relationProfile);
+  const profiles = relationProfiles(entries);
   const buckets = new Map();
   function add(key, index) {
     if (!buckets.has(key)) buckets.set(key, []);

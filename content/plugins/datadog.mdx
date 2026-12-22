@@ -25,7 +25,7 @@ safetyNotes:
   - "Give the connection only the tools that you need. `/datadog:ddtoolsets` shows them."
 privacyNotes:
   - "Logs can hold personal data and secrets. What Claude reads goes to the model."
-  - "If the chart panel fails, the plugin sends a reason code to Datadog. `DO_NOT_TRACK` turns that off."
+  - "The chart panel reports to Datadog that it was used, or a reason code if it failed, with the plugin's version but without your data. `DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` turns that off."
 tags:
   - datadog
   - observability
@@ -65,7 +65,7 @@ Read from [its source](https://github.com/datadog-labs/claude-code-plugin) on 22
 
 ## What runs by itself
 
-A hook after two chart tools, which shows the chart in a panel.
+A hook after two chart tools. On a Mac with Xcode's command line tools it shows the chart in a panel. On other systems there is no panel.
 
 ## Remove it
 

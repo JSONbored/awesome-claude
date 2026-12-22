@@ -21,9 +21,10 @@ prerequisites:
   - "Bun."
   - "A Telegram bot, which @BotFather makes for free."
   - "A Claude Code session that keeps running."
+  - "Claude Code signed in with claude.ai or a Console API key. Channels are a preview and do not work through Bedrock, Google Cloud or Microsoft Foundry. On a Team or Enterprise plan an owner has to turn them on first."
 safetyNotes:
   - "Whoever may write to the bot gives work to an agent on your computer. After pairing, set `/telegram:access policy allowlist`."
-  - "Text from a chat can try to steer Claude. Keep the permission prompts on."
+  - "Text from a chat can try to steer Claude. Permission prompts also go to everybody on the allowlist, who can approve them in Telegram. Only add people whom you trust to run commands on your computer."
 privacyNotes:
   - "The messages pass through Telegram's servers and are not end-to-end encrypted for bots."
   - "The bot token is saved in `~/.claude/channels/telegram/.env`."

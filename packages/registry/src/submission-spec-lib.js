@@ -274,11 +274,18 @@ export function fieldFor(id, required = false) {
   };
 }
 
-// examples/content/SCHEMA.md, "How a skill installs".
-const SKILL_INSTALL_COMMAND = {
-  placeholder: "npx skills add owner/repo --skill name",
-  helpText:
-    "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it. For a skill that cannot be installed, open a pull request with installable: false instead.",
+const INSTALL_COMMANDS = {
+  // examples/content/SCHEMA.md, "How a skill installs".
+  skills: {
+    placeholder: "npx skills add owner/repo --skill name",
+    helpText:
+      "The command that installs the skill from its own source. If the full copyable content below is the skill itself, use npx skills add https://heyclau.de/entry/skills/<slug>, and its page here installs it. For a skill that cannot be installed, open a pull request with installable: false instead.",
+  },
+  plugins: {
+    placeholder: "claude plugin install name --marketplace owner/repo",
+    helpText:
+      "The command that installs the plugin from its marketplace. For a plugin in Anthropic's marketplace, use claude plugin install name@claude-plugins-official.",
+  },
 };
 
 export function buildSubmissionFieldModel(category) {
@@ -323,9 +330,7 @@ export function buildSubmissionFieldModel(category) {
       const baseField = BASE_FIELDS.find((field) => field.id === id);
       return {
         ...(baseField ?? fieldFor(id)),
-        ...(category === "skills" && id === "install_command"
-          ? SKILL_INSTALL_COMMAND
-          : {}),
+        ...(id === "install_command" ? INSTALL_COMMANDS[category] : {}),
         required: required.has(id),
       };
     });

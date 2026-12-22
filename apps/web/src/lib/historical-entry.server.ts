@@ -22,16 +22,17 @@ export function historicalEntryResponse(request: Request): Response | null {
   if (/^\/(?:advertise|sponsors)\/?$/.test(pathname)) {
     return new Response(null, { status: 301, headers: { location: "/sponsor" + search } });
   }
-  const match = /^\/(?:entry\/)?([a-z]+)\/([a-z0-9-]+)\/?$/.exec(pathname);
+  const match = /^(\/entry)?\/([a-z]+)\/([a-z0-9-]+)(?:\/|(\/llms\.txt))?$/.exec(pathname);
   if (!match) return null;
-  const [, category, slug] = match;
+  const [, prefix, category, slug, text] = match;
+  if (prefix && text) return null;
   const to = getEntryRedirectTarget(category, slug);
   if (to)
     return new Response(null, {
       status: 301,
-      headers: { location: `/entry/${to.category}/${to.slug}` },
+      headers: { location: `${text ? "" : "/entry"}/${to.category}/${to.slug}${text ?? ""}` },
     });
-  if (!isRetiredEntry(category, slug)) return null;
+  if (text || !isRetiredEntry(category, slug)) return null;
   return new Response(request.method === "HEAD" ? null : retiredPage(category), {
     status: 410,
     headers: {

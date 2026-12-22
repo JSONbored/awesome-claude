@@ -24,6 +24,7 @@ import { SAFE_CONTENT_SLUG_PATTERN } from "./content-schema.js";
 import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config.js";
 import { normalizePlatforms } from "./platforms.js";
+import { repositoryName } from "./source-repo.js";
 import {
   buildRegistryRelationGraph,
   relationLookupFromGraph,
@@ -302,9 +303,7 @@ function buildRepoStats(entry) {
     typeof entry.repoUpdatedAt === "string";
   if (!entry.repoUrl && !hasStats) return undefined;
   return {
-    repository: entry.repoUrl
-      ? String(entry.repoUrl).replace(/^https:\/\/github\.com\//, "")
-      : undefined,
+    repository: entry.repoUrl ? repositoryName(entry.repoUrl) : undefined,
     url: entry.repoUrl || undefined,
     stars:
       typeof entry.githubStars === "number" ? entry.githubStars : undefined,

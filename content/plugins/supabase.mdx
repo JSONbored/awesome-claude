@@ -52,7 +52,7 @@ Start a new session, or run `/reload-plugins` in the one that is open. In the Cl
 Look at the slow queries of my project and suggest indexes.
 ```
 
-Sign in with `/mcp`. Claude reads the schema first and proposes a migration instead of changing the table directly, if you ask it to.
+Sign in with `/mcp`. In a project without declarative schemas the skill tells Claude to change the tables directly with SQL and to write the migration afterwards. Say so first if you want to see a migration before anything changes.
 
 ## What is in it
 

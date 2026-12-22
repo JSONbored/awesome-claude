@@ -261,15 +261,21 @@ describe("buildInstallPlan", () => {
   });
 
   it.each([
-    ["skills", "skill", "npx skills add owner/repo --skill lint"],
+    [
+      "skills",
+      "skill",
+      "npx skills add owner/repo --skill lint",
+      "This entry has no install for codex here. Follow the steps on the entry page.",
+    ],
     [
       "plugins",
       "plugin",
       "claude plugin install lint --marketplace owner/repo",
+      "This is a plugin for Claude Code. It does not install in codex.",
     ],
   ])(
     "names the command of %s, which have no steps",
-    (category, kind, installCommand) => {
+    (category, kind, installCommand, elsewhere) => {
       const skill = {
         category,
         slug: "lint",
@@ -285,9 +291,7 @@ describe("buildInstallPlan", () => {
       });
       // forInstallPlatform empties a command that serves another client.
       const other = buildInstallPlan({ ...skill, installCommand: "" }, "codex");
-      expect(other.reason).toBe(
-        "This entry has no install for codex here. Follow the steps on the entry page.",
-      );
+      expect(other.reason).toBe(elsewhere);
       expect(other).not.toHaveProperty("installCommand");
     },
   );

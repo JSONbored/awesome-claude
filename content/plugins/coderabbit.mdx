@@ -4,8 +4,8 @@ slug: coderabbit
 category: plugins
 description: >-
   Connects Claude Code to the review service CodeRabbit. It reviews changes on your computer
-  before you push, reads the comments on a pull request, and has an agent that fixes them one by
-  one. A skill helps with the settings file.
+  before you push, reads the comments on a pull request, and has a skill that fixes them one by
+  one after you agree. Another skill helps with the settings file.
 cardDescription: >-
   Have CodeRabbit review local changes, and let Claude work through its comments.
 seoTitle: "CodeRabbit Plugin for Claude Code: What It Adds"
@@ -20,9 +20,9 @@ installCommand: "claude plugin install coderabbit@claude-plugins-official"
 usageSnippet: "/coderabbit:setup"
 prerequisites:
   - "A CodeRabbit account."
-  - "The CodeRabbit CLI for reviews of local changes."
+  - "The CodeRabbit CLI for reviews of local changes, and the GitHub CLI `gh` for `autofix`."
 safetyNotes:
-  - "The autofix agent changes files. Commit first and read its changes."
+  - "The skill `autofix` changes files after you approve each fix, makes one commit, asks before it pushes, and posts a summary comment on the pull request in your name. The agent of the same name only proposes a plan."
 privacyNotes:
   - "A review sends your changes to CodeRabbit."
 tags:

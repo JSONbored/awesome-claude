@@ -66,7 +66,7 @@ Read from [its source](https://github.com/PostHog/ai-plugin) on 22 December 2026
 
 ## What runs by itself
 
-A hook that asks before a write, and one at the end of a session that does nothing unless you turn session capture on.
+A hook that asks before a flag changes, before a delete, and before an experiment, survey or workflow starts. Other writes, such as a new dashboard or a changed cohort, pass without that question. A second hook at the end of a session does nothing unless you turn session capture on.
 
 ## Remove it
 

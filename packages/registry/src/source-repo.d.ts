@@ -6,3 +6,5 @@ export function parseGitHubRepoUrl(value: unknown): {
   repo: string;
   url: string;
 } | null;
+
+export function repositoryName(url: string): string;

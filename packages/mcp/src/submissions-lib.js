@@ -596,9 +596,11 @@ function exampleValueForField(fieldId, category, label) {
     case "full_copyable_content":
       return `# Example ${singularLabel(label)}\n\nUse this complete content as the copyable public artifact.`;
     case "install_command":
-      return category === "skills"
-        ? "npx skills add example/example-skills --skill example-skills"
-        : `npx -y example-${category || "entry"}`;
+      if (category === "skills")
+        return "npx skills add example/example-skills --skill example-skills";
+      if (category === "plugins")
+        return "claude plugin install example-plugins --marketplace example/example-plugins";
+      return `npx -y example-${category || "entry"}`;
     case "usage_snippet":
       return `Use this ${singularLabel(label).toLowerCase()} to speed up a Claude workflow.`;
     case "command_syntax":
@@ -874,6 +876,13 @@ function normalizeSubmissionUrlForMatch(value) {
   if (url.pathname !== "/" && url.pathname.endsWith("/")) {
     url.pathname = url.pathname.slice(0, -1);
   }
+  // A folder of a repository is the same one on each of its branches.
+  if (url.hostname === "github.com") {
+    url.pathname = url.pathname.replace(
+      /^(\/[^/]+\/[^/]+\/(?:tree|blob))\/[^/]+/,
+      "$1/HEAD",
+    );
+  }
   return url.toString();
 }
 
@@ -1059,6 +1068,17 @@ function findOverlappingSourceUrl(entryUrls, candidateUrls) {
   return "";
 }
 
+// Why an entry can be the same as a draft, the strongest reason first.
+const DUPLICATE_REASONS = [
+  "source_url",
+  "slug",
+  "title",
+  "similar_title",
+  "brand_domain",
+  "same_repo",
+  "same_host",
+];
+
 export function searchDuplicateEntries(entries = [], args = {}) {
   const limit = Math.max(1, Math.min(10, Math.trunc(Number(args.limit) || 5)));
   const category = normalizeLower(args.category);
@@ -1120,8 +1140,12 @@ export function searchDuplicateEntries(entries = [], args = {}) {
       brandDomain: entry.brandDomain || "",
       reasons,
     });
-    if (matches.length >= limit) break;
   }
+  // The strongest match first: a marketplace can have many others in one repository.
+  const strength = ({ reasons }) =>
+    Math.min(...reasons.map((reason) => DUPLICATE_REASONS.indexOf(reason)));
+  matches.sort((left, right) => strength(left) - strength(right));
+  matches.splice(limit);
 
   return {
     ok: true,

@@ -20,7 +20,14 @@ const parse = (text) => {
   }
 };
 /** A path of a manifest without its leading "./" and trailing "/". */
-const clean = (value) => value.replace(/^\.\/?/, "").replace(/\/$/, "");
+const clean = (value) => value.replace(/^\.(?:\/|$)/, "").replace(/\/$/, "");
+/** The files in a folder, with their paths from there. */
+const under = (files, folder) =>
+  folder
+    ? files.flatMap((file) =>
+        file.startsWith(`${folder}/`) ? [file.slice(folder.length + 1)] : [],
+      )
+    : files;
 
 /** The plugin that an install command names, and the repository of its marketplace. */
 export function pluginOf(installCommand) {
@@ -36,24 +43,30 @@ export function pluginOf(installCommand) {
 
 /** Where the files of a plugin are, from its entry in the marketplace. */
 export function sourceOf({ source }, marketplace) {
-  if (typeof source === "string")
-    return { repo: marketplace, folder: clean(source), ref: "HEAD" };
-  const repo =
-    source?.repo ??
-    /^(?:https:\/\/github\.com\/|git@github\.com:)(.+?)(?:\.git)?$/.exec(
-      source?.url ?? "",
-    )?.[1];
-  if (!repo || !REPO.test(repo)) return null;
+  const inside = typeof source === "string";
+  const repo = inside
+    ? marketplace
+    : (source?.repo ??
+      /^(?:https:\/\/github\.com\/|git@github\.com:)(.+?)(?:\.git)?$/.exec(
+        source?.url ?? "",
+      )?.[1]);
+  const folder = clean((inside ? source : source?.path) ?? "");
+  // The page links the folder, so a name with other characters does not pass.
+  if (!repo || !REPO.test(repo) || !/^[\w./-]*$/.test(folder)) return null;
   return {
     repo,
-    folder: clean(source.path ?? ""),
-    ref: source.sha ?? source.ref ?? "HEAD",
+    folder,
+    ref: inside ? "HEAD" : (source.sha ?? source.ref ?? "HEAD"),
   };
 }
 
+// The version in a command: name@1.2.3, a commit hash, or name==1.2.3.
+const VERSION =
+  /(?<=[^\s@])(?:@v?\d[\w.+-]*|@[\da-f]{7,40}|==[\w.+-]+)(?=[\s#]|$)/g;
+
 /**
- * The parts of a plugin. `github` reads the paths of a repository with
- * `tree(repo, ref)` and a file with `file(repo, ref, path)`, or null.
+ * The parts of a plugin. `github` reads the paths of the files in a repository
+ * with `tree(repo, ref)`, and one of them with `file(repo, ref, path)`, or null.
  */
 export async function readPlugin({ name, marketplace }, github) {
   const market = parse(
@@ -64,79 +77,113 @@ export async function readPlugin({ name, marketplace }, github) {
   const source = sourceOf(entry, marketplace);
   if (!source) throw new Error(`${name} has a source that is not on GitHub`);
   const { repo, folder, ref } = source;
-  const files = (await github.tree(repo, ref)).flatMap((file) =>
-    !folder
-      ? [file]
-      : file.startsWith(`${folder}/`)
-        ? [file.slice(folder.length + 1)]
-        : [],
-  );
+  const files = under(await github.tree(repo, ref), folder);
   if (!files.length) throw new Error(`${name} has no files in ${repo}`);
   const read = async (file) =>
     files.includes(file)
       ? parse(await github.file(repo, ref, path.posix.join(folder, file)))
       : null;
-  const manifest = {
-    ...entry,
-    ...((await read(".claude-plugin/plugin.json")) ?? {}),
+
+  // Next to a plugin.json, the entry only adds skills, commands, agents and hooks.
+  const own = await read(".claude-plugin/plugin.json");
+  const manifest = own ?? entry;
+  const added = own ? entry : {};
+  const paths = (value) =>
+    list(value ?? [])
+      .filter((item) => typeof item === "string")
+      .map(clean);
+
+  // A manifest that names places replaces the usual folder, but for skills it
+  // adds to it. A plugin that is the whole marketplace has only the skills that
+  // its entry names.
+  const places = (field) => [
+    ...(field === "skills" || manifest[field] === undefined ? [field] : []),
+    ...paths(manifest[field]),
+    ...paths(added[field]),
+  ];
+  const wholeMarketplace = typeof entry.source === "string" && !folder;
+  const skills = new Set(
+    wholeMarketplace && entry.skills ? paths(entry.skills) : places("skills"),
+  );
+  const skillsAt = (place) => {
+    const inside = under(files, place);
+    return inside.includes("SKILL.md")
+      ? [path.posix.basename(place) || name]
+      : inside.flatMap((file) => /^([^/]+)\/SKILL\.md$/.exec(file)?.[1] ?? []);
   };
-  // A field of the manifest holds the object itself, a file with it, or nothing.
-  const object = async (field, file) => {
-    const value = manifest[field];
-    if (isRecord(value)) return value;
-    return (await read(typeof value === "string" ? clean(value) : file)) ?? {};
-  };
-  const folders = (field, fallback) => {
-    const named = list(manifest[field] ?? []).filter(
-      (value) => typeof value === "string",
+  const named = (field, ending) =>
+    isRecord(manifest[field])
+      ? Object.keys(manifest[field])
+      : places(field)
+          .flatMap((place) =>
+            files.includes(place)
+              ? [path.posix.basename(place)]
+              : under(files, place),
+          )
+          .filter((file) => file.endsWith(ending) && file !== "README.md")
+          .map((file) => file.slice(0, -ending.length).replaceAll("/", ":"));
+
+  // Of these the usual file counts too, and each file or object that is named.
+  const configs = async (field, file) => {
+    const all = [file, ...list(manifest[field] ?? [])].map((item) =>
+      isRecord(item)
+        ? item
+        : /\.(?:mcpb|dxt)$/.test(item)
+          ? { [item]: { url: item } }
+          : read(clean(item)),
     );
-    return named.length ? named.map(clean) : [fallback];
+    return (await Promise.all(all)).filter(isRecord);
   };
-  const markdown = (field) =>
-    folders(field, field).flatMap((place) =>
-      place.endsWith(".md")
-        ? [place]
-        : files.filter(
-            (file) =>
-              file.startsWith(`${place}/`) && /(?<!README)\.md$/i.test(file),
-          ),
-    );
-  // The default folder is read too when the manifest names more folders.
-  const skills = [...new Set(["skills", ...folders("skills", "skills")])]
-    .flatMap((place) =>
-      files.filter(
-        (file) =>
-          (!place || file.startsWith(`${place}/`)) &&
-          /(?:^|\/)SKILL\.md$/.test(file),
+  const servers = async (field, file) =>
+    Object.values(
+      Object.assign(
+        {},
+        ...(await configs(field, file)).map(
+          (config) => config.mcpServers ?? config,
+        ),
       ),
     )
-    .map((file) => path.posix.basename(path.posix.dirname(file)));
-  const hooks = await object("hooks", "hooks/hooks.json");
-  const mcp = await object("mcpServers", ".mcp.json");
-  const lsp = await object("lspServers", ".lsp.json");
-  const names = (values) =>
-    [...new Set(values)].filter((value) => /^[\w.:-]+$/.test(value)).sort();
-  const base = (file) => path.posix.basename(file, ".md");
-  const command = ({ url, command, args = [] }) =>
-    String(url ?? [command, ...list(args)].join(" "))
-      .replace(/\$\{?CLAUDE_PLUGIN_ROOT\}?/g, "<plugin>")
-      .replace(/[`\r\n]/g, "")
-      .replace(/^(.{200}).+$/, "$1…");
-  const servers = (value) =>
-    Object.values(value.mcpServers ?? value)
       .filter((server) => isRecord(server) && (server.url || server.command))
-      .map(command);
+      .map(({ url, command, args = [] }) =>
+        String(url ?? [command, ...list(args)].join(" "))
+          .replace(/\$\{?CLAUDE_PLUGIN_ROOT\}?/g, "<plugin>")
+          .replace(VERSION, "")
+          .replace(/[`\r\n]/g, "")
+          .replace(/^(.{200}).+$/, "$1…"),
+      );
+  const hooks = [
+    ...(await configs("hooks", "hooks/hooks.json")),
+    ...(isRecord(added.hooks) ? [added.hooks] : []),
+  ];
+  const monitors =
+    manifest.experimental?.monitors ??
+    manifest.monitors ??
+    "monitors/monitors.json";
+  const names = (values) =>
+    [...new Set(values)]
+      .filter((value) => /^[\w.:/-]+$/.test(value ?? ""))
+      .sort();
   return {
     repo,
     folder,
-    skills: names(skills),
-    commands: names(markdown("commands").map(base)),
-    agents: names(markdown("agents").map(base)),
-    hooks: names(Object.keys(hooks.hooks ?? hooks)).filter((event) =>
-      /^[A-Z]\w+$/.test(event),
+    skills: names([...skills].flatMap(skillsAt)),
+    commands: names(named("commands", ".md")),
+    agents: names(named("agents", ".md")),
+    workflows: names(named("workflows", ".js")),
+    hooks: names(
+      hooks.flatMap((config) => Object.keys(config.hooks ?? config)),
+    ).filter((event) => /^[A-Z]\w+$/.test(event)),
+    mods: names(hooks.flatMap(({ modules }) => paths(modules))),
+    monitors: names(
+      list(
+        (typeof monitors === "string"
+          ? await read(clean(monitors))
+          : monitors) ?? [],
+      ).map((monitor) => monitor?.name),
     ),
-    mcpServers: servers(mcp),
-    languageServers: servers(lsp),
+    programs: names(under(files, "bin").filter((file) => !file.includes("/"))),
+    mcpServers: await servers("mcpServers", ".mcp.json"),
+    languageServers: await servers("lspServers", ".lsp.json"),
   };
 }
 
@@ -154,7 +201,11 @@ export function contentsList(contents) {
     ["Skills", contents.skills],
     ["Commands", contents.commands],
     ["Agents", contents.agents],
+    ["Workflows", contents.workflows],
     ["Hooks", contents.hooks],
+    ["Code that runs inside Claude Code", contents.mods],
+    ["Background monitors", contents.monitors],
+    ["Programs", contents.programs],
     ["MCP servers", contents.mcpServers],
     ["Language servers", contents.languageServers],
   ];
@@ -178,7 +229,7 @@ export function withContents(page, contents, date) {
   const from = start + HEADING.length + 2;
   const next = page.slice(from).search(/^## /m);
   const end = next < 0 ? page.length : from + next;
-  if (page.slice(from, end).includes(`\n${found}\n`)) return page;
+  if (page.startsWith(`\n${found}\n\n`, from)) return page;
   const source = `https://github.com/${contents.repo}${contents.folder ? `/tree/HEAD/${contents.folder}` : ""}`;
   return `${page.slice(0, from)}
 ${found}

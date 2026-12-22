@@ -21,7 +21,7 @@ usageSnippet: "Use the code-simplifier agent on the files I changed today."
 prerequisites:
   - "Claude Code. The agent asks for the Opus model."
 safetyNotes:
-  - "It edits your files. Commit first, so that you can compare and go back."
+  - "It edits your files, and its instructions tell it to act right after a change without being asked. Commit first, so that you can compare and go back."
   - "Its default rules are written for TypeScript and React. For another language, put your own rules into CLAUDE.md."
 privacyNotes:
   - "The plugin has no server and no hooks, and sends nothing by itself."

@@ -20,7 +20,7 @@ installCommand: "claude plugin install aws-core@claude-plugins-official"
 usageSnippet: "Which resources in this account cost the most this month?"
 prerequisites:
   - "`uv`, which starts the server."
-  - "AWS credentials on your computer for everything beyond the skills."
+  - "AWS credentials on your computer for calls to your account. The skills and the search in the AWS docs work without them."
   - "Python 3 for the hooks."
 safetyNotes:
   - "Claude acts with the rights of your AWS profile. Do not use one that can change production."
@@ -61,13 +61,13 @@ Use a profile that can only read for the start, for example with the policy Read
 
 - **Skills (29):** `amazon-bedrock`, `aws-ai-ml`, `aws-amplify`, `aws-app-monetization`, `aws-auth`, `aws-billing-and-cost-management`, `aws-cdk`, `aws-cdk-blocks`, `aws-cloudformation`, `aws-compute`, `aws-containers`, `aws-database`, `aws-deployment`, `aws-emulator`, `aws-iam`, `aws-investigation`, `aws-messaging-and-streaming`, `aws-networking`, `aws-observability`, `aws-sdk-js-v3-usage`, `aws-sdk-python-usage`, `aws-sdk-swift-usage`, `aws-secrets-manager`, `aws-security`, `aws-serverless`, `aws-storage`, `aws-well-architected-review`, `launch-with-aws`, `signing-in-to-aws`
 - **Hooks:** `PreToolUse`
-- **MCP servers:** `uvx --from git+https://github.com/aws/mcp-proxy-for-aws@3f655f0f5421b35fd3c2f0959996170d10286587 mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-too…`
+- **MCP servers:** `uvx --from git+https://github.com/aws/mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth --metadata INSTALL_SOURCE=agent-toolkit-core`
 
 Read from [its source](https://github.com/aws/agent-toolkit-for-aws/tree/HEAD/plugins/aws-core) on 22 December 2026.
 
 ## What runs by itself
 
-Hooks before shell commands and AWS calls. They stop Claude from reading a secret value out of AWS Secrets Manager.
+Hooks before shell commands and AWS calls. They block the usual ways to read a secret out of AWS Secrets Manager. They look for patterns, so another way can pass, and Parameter Store is not covered.
 
 ## Remove it
 

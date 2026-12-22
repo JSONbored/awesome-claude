@@ -22,11 +22,11 @@ prerequisites:
   - "Python 3.8 or newer."
   - "A sign-in or an API key that the reviews can use. Without one only the pattern warnings and the search for keys run."
 safetyNotes:
-  - "The reviews call the newest Opus model for each turn and each commit, which costs tokens or money. `SECURITY_REVIEW_MODEL` picks a cheaper one."
+  - "The reviews call the newest Opus model for each turn and each commit, which costs tokens or money. `SECURITY_REVIEW_MODEL` picks a cheaper model for the turns, and `SG_AGENTIC_MODEL` for commits and pushes."
   - "On first use the plugin installs the Agent SDK with pip into its own folder."
   - "A review can miss things. It does not replace a scan or a person."
 privacyNotes:
-  - "The changes go to the Claude API, or to the provider that your Claude Code uses. The search for keys runs on your computer and also covers files such as `.env` that are never sent."
+  - "The changes go to the Claude API, or to the provider that your Claude Code uses. Files such as `.env` are left out of them, but the commit review can open any file in the repository. The search for keys runs on your computer and covers `.env` too."
 tags:
   - security
   - code-review
@@ -53,7 +53,7 @@ Start a new session, or run `/reload-plugins` in the one that is open.
 Add an endpoint that reads a YAML file that a user uploads.
 ```
 
-If Claude writes `yaml.load`, the plugin points it out at once. At the end of the turn the review looks at the whole change, and Claude gets the findings to fix before you see its answer.
+If Claude writes `yaml.load`, the plugin points it out at once. After the turn a review of the whole change runs in the background. If it finds something, it wakes the session, and Claude goes on to fix it without a new prompt from you.
 
 ## What is in it
 

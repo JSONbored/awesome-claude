@@ -22,7 +22,7 @@ prerequisites:
   - "`uv`, which runs the tools."
   - "An Airflow instance or a data warehouse to work with."
 safetyNotes:
-  - "Claude runs SQL in your warehouse with the rights of the account you set up. Use one that can only read."
+  - "Claude runs SQL in your warehouse and uses `af` on your Airflow, with the rights of the accounts you set up. `af` can start, clear and delete runs, pause DAGs and change variables, and the skill does not tell Claude to ask first. Use accounts that can only read."
 privacyNotes:
   - "The `af` tool sends the name of each command to Astronomer, without arguments. `af telemetry disable` turns that off."
   - "Rows that Claude reads go to the model."

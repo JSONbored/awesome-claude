@@ -25,7 +25,7 @@ prerequisites:
 safetyNotes:
   - "A scan of a whole code base starts many agents and uses a lot of tokens. Start with a branch or a folder."
   - "The licence is Anthropic's own, not an open one."
-  - "Scan only code that you trust: the plugin reads the repository with your rights and adds no isolation of its own."
+  - "Scan only code that you trust. The plugin works with your rights and adds no isolation of its own, and when you ask for patches, its agents can run the tests of the project on your computer."
 privacyNotes:
   - "The code goes to the model. The plugin reports counts, such as scans and findings by severity, through Claude Code's own telemetry. `DISABLE_TELEMETRY=1` turns that off."
 tags:
@@ -61,13 +61,17 @@ Before it starts, the scan says how much time and how many tokens it needs, and 
 
 - **Skills (6):** `attack-surface-analysis`, `ci-review`, `claude-security`, `hosted`, `install-cli`, `threat-model`
 - **Agents (17):** `attack-surface-redactor`, `attack-surface-stage`, `attack-surface-verifier`, `claude-security`, `explore`, `finding-explainer`, `patch-generator`, `patch-verifier`, `scan-component-researcher`, `scan-context`, `scan-inventory`, `scan-loader`, `scan-path-checker`, `scan-redactor`, `scan-researcher`, `scan-sheet-researcher`, `scan-verifier`
+- **Workflows (2):** `scan`, `triage`
 - **Hooks (5):** `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `PreToolUse`, `UserPromptExpansion`
+- **Code that runs inside Claude Code:** `live/register.js`
 
 Read from [its source](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-security) on 22 December 2026.
 
 ## What runs by itself
 
-Hooks around shell commands and questions. They count what the plugin does, and after a push or a new pull request one of them at times suggests a scan. `CLAUDE_SECURITY_SCAN_TIP=off` stops that.
+Hooks around shell commands and questions. They count what the plugin does, refuse some commands of its own agents, and after a push or a new pull request one of them at times suggests a scan. `CLAUDE_SECURITY_SCAN_TIP=off` stops that.
+
+The plugin is also a [mod](https://code.claude.com/docs/en/plugins/mods/overview): JavaScript that runs inside Claude Code 2.1.292 and newer. It follows what the agents of a scan read and draws a live map of it in the terminal. To turn the map off, type `/plugin configure claude-security` and change **Live scan view**.
 
 ## Remove it
 

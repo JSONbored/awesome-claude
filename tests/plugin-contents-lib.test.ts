@@ -68,6 +68,11 @@ describe("sourceOf", () => {
       },
       { repo: "acme/lint", folder: "claude", ref: "abc" },
     ],
+    [
+      "./.github/plugins/lint",
+      { repo: "acme/all", folder: ".github/plugins/lint", ref: "HEAD" },
+    ],
+    ["./plugins/lint) www.example.com", null],
     [{ source: "url", url: "https://gitlab.com/acme/lint.git" }, null],
     [{ source: "command", command: "make" }, null],
   ])("finds the files of %j", (source, expected) => {
@@ -78,17 +83,37 @@ describe("sourceOf", () => {
 describe("readPlugin", () => {
   const market = "acme/all@HEAD:.claude-plugin/marketplace.json";
 
+  const none = {
+    skills: [],
+    commands: [],
+    agents: [],
+    workflows: [],
+    hooks: [],
+    mods: [],
+    monitors: [],
+    programs: [],
+    mcpServers: [],
+    languageServers: [],
+  };
+
   it("reads the parts from the usual places", async () => {
     const github = files({
       [market]: { plugins: [{ name: "lint", source: "./plugins/lint" }] },
       "acme/all@HEAD:plugins/lint/skills/lint/SKILL.md": "",
       "acme/all@HEAD:plugins/lint/skills/lint/notes.md": "",
+      "acme/all@HEAD:plugins/lint/skills/lint/copy/SKILL.md": "",
       "acme/all@HEAD:plugins/lint/commands/run.md": "",
+      "acme/all@HEAD:plugins/lint/commands/db/migrate.md": "",
       "acme/all@HEAD:plugins/lint/commands/README.md": "",
       "acme/all@HEAD:plugins/lint/agents/fixer.md": "",
+      "acme/all@HEAD:plugins/lint/workflows/scan.js": "",
+      "acme/all@HEAD:plugins/lint/bin/lint": "",
+      "acme/all@HEAD:plugins/lint/bin/lib/rules": "",
       "acme/all@HEAD:plugins/lint/hooks/hooks.json": {
+        modules: ["./live/register.js"],
         hooks: { Stop: [], PostToolUse: [] },
       },
+      "acme/all@HEAD:plugins/lint/monitors/monitors.json": [{ name: "watch" }],
       "acme/all@HEAD:plugins/lint/.mcp.json": {
         mcpServers: {
           web: { type: "http", url: "https://lint.example/mcp" },
@@ -104,45 +129,149 @@ describe("readPlugin", () => {
       repo: "acme/all",
       folder: "plugins/lint",
       skills: ["lint"],
-      commands: ["run"],
+      commands: ["db:migrate", "run"],
       agents: ["fixer"],
+      workflows: ["scan"],
       hooks: ["PostToolUse", "Stop"],
+      mods: ["live/register.js"],
+      monitors: ["watch"],
+      programs: ["lint"],
       mcpServers: ["https://lint.example/mcp", "node <plugin>/server.js"],
       languageServers: ["gopls"],
     });
   });
 
-  it("follows the manifest, and leaves out names that are no names", async () => {
-    const github = files({
-      [market]: {
-        plugins: [
-          {
-            name: "pack",
-            source: { source: "github", repo: "acme/pack" },
-            skills: ["./docs/pdf"],
-            hooks: { SessionStart: [], "<script>": [] },
-          },
-        ],
-      },
-      "acme/pack@HEAD:.claude-plugin/plugin.json": {
+  const pack = (
+    manifest: object | null,
+    entry: object = {},
+    all: Record<string, unknown> = {},
+  ) =>
+    readPlugin(
+      { name: "pack", marketplace: "acme/all" },
+      files({
+        [market]: {
+          plugins: [
+            {
+              name: "pack",
+              source: { source: "github", repo: "acme/pack" },
+              ...entry,
+            },
+          ],
+        },
+        "acme/pack@HEAD:README.md": "",
+        ...(manifest && {
+          "acme/pack@HEAD:.claude-plugin/plugin.json": manifest,
+        }),
+        ...Object.fromEntries(
+          Object.entries(all).map(([file, text]) => [
+            `acme/pack@HEAD:${file}`,
+            text,
+          ]),
+        ),
+      }),
+    );
+
+  it("adds to the usual places or replaces them, as Claude Code does", async () => {
+    const contents = await pack(
+      {
+        skills: ["./more/", "./one"],
         commands: "./tasks/go.md",
-        mcpServers: "./servers.json",
+        agents: ["./people/ann.md"],
+        hooks: ["./events.json", { Stop: [] }],
+        mcpServers: [
+          "./servers.json",
+          { web: { url: "https://new.example/mcp" } },
+          "./files.mcpb",
+        ],
+        experimental: { monitors: [{ name: "deploys" }] },
       },
-      "acme/pack@HEAD:docs/pdf/SKILL.md": "",
-      "acme/pack@HEAD:skills/xlsx/SKILL.md": "",
-      "acme/pack@HEAD:skills/[bad](x)/SKILL.md": "",
-      "acme/pack@HEAD:tasks/go.md": "",
-      "acme/pack@HEAD:servers.json": { a: { url: "https://a.example`x" } },
-    });
-    expect(
-      await readPlugin({ name: "pack", marketplace: "acme/all" }, github),
-    ).toMatchObject({
-      skills: ["pdf", "xlsx"],
+      {},
+      {
+        "skills/usual/SKILL.md": "",
+        "more/extra/SKILL.md": "",
+        "one/SKILL.md": "",
+        "one/deeper/SKILL.md": "",
+        "commands/ignored.md": "",
+        "tasks/go.md": "",
+        "agents/ignored.md": "",
+        "people/ann.md": "",
+        "hooks/hooks.json": { hooks: { SessionStart: [] } },
+        "events.json": { hooks: { PreToolUse: [] } },
+        ".mcp.json": { web: { url: "https://old.example/mcp" } },
+        "servers.json": {
+          mcpServers: { run: { command: "npx", args: ["-y", "pack@1.2.3"] } },
+        },
+      },
+    );
+    expect(contents).toEqual({
+      ...none,
+      repo: "acme/pack",
+      folder: "",
+      skills: ["extra", "one", "usual"],
       commands: ["go"],
-      agents: [],
+      agents: ["ann"],
+      hooks: ["PreToolUse", "SessionStart", "Stop"],
+      monitors: ["deploys"],
+      mcpServers: ["https://new.example/mcp", "npx -y pack", "./files.mcpb"],
+    });
+  });
+
+  it("takes the entry for the manifest when there is none", async () => {
+    const entry = {
+      skills: ["./docs/pdf"],
+      commands: { status: { content: "Say how it goes." } },
+      hooks: { SessionStart: [], "<script>": [] },
+      mcpServers: { a: { url: "https://a.example`x" } },
+    };
+    const all = {
+      "docs/pdf/SKILL.md": "",
+      "skills/[bad](x)/SKILL.md": "",
+    };
+    expect(await pack(null, entry, all)).toMatchObject({
+      skills: ["pdf"],
+      commands: ["status"],
       hooks: ["SessionStart"],
       mcpServers: ["https://a.examplex"],
     });
+    // Next to a plugin.json it only adds some of its parts.
+    expect(await pack({ name: "pack" }, entry, all)).toMatchObject({
+      skills: ["pdf"],
+      hooks: ["SessionStart"],
+      mcpServers: [],
+    });
+  });
+
+  it("lists only the named skills of a plugin that is the whole marketplace", async () => {
+    const github = files({
+      [market]: {
+        plugins: [{ name: "docs", source: "./", skills: ["./skills/pdf"] }],
+      },
+      "acme/all@HEAD:skills/pdf/SKILL.md": "",
+      "acme/all@HEAD:skills/art/SKILL.md": "",
+    });
+    expect(
+      await readPlugin({ name: "docs", marketplace: "acme/all" }, github),
+    ).toMatchObject({ skills: ["pdf"] });
+  });
+
+  it("leaves out the version of a server", async () => {
+    const servers = [
+      "npx -y @acme/pack@1.2.3 --flag",
+      "npx -y pack@latest",
+      "uvx pack==0.4.1",
+      "uvx --from git+https://github.com/acme/pack@0a1b2c3d#subdirectory=x pack",
+    ];
+    const { mcpServers } = await pack({
+      mcpServers: Object.fromEntries(
+        servers.map((command, index) => [`s${index}`, { command }]),
+      ),
+    });
+    expect(mcpServers).toEqual([
+      "npx -y @acme/pack --flag",
+      "npx -y pack@latest",
+      "uvx pack",
+      "uvx --from git+https://github.com/acme/pack#subdirectory=x pack",
+    ]);
   });
 
   it("says what is missing", async () => {
@@ -169,7 +298,11 @@ describe("the list on the page", () => {
     skills: ["lint", "types"],
     commands: [],
     agents: [],
+    workflows: [],
     hooks: ["Stop"],
+    mods: [],
+    monitors: [],
+    programs: [],
     mcpServers: [],
     languageServers: [],
   };
@@ -196,6 +329,18 @@ bye
     expect(updated).toContain("**Hooks (2):** `Stop`, `SessionStart`");
     expect(updated).toContain("on 8 May 2026.");
     expect(updated.match(/^## /gm)).toHaveLength(2);
+  });
+
+  it("notices a part that is gone, also the first or the last one", () => {
+    for (const gone of [{ skills: [] }, { hooks: [] }]) {
+      const updated = withContents(
+        filled,
+        { ...contents, ...gone },
+        "8 May 2026",
+      );
+      expect(updated).toContain("on 8 May 2026.");
+      expect(updated.match(/^- \*\*/gm)).toHaveLength(1);
+    }
   });
 
   it("shortens a long list", () => {

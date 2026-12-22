@@ -22,9 +22,10 @@ prerequisites:
   - "A Stripe account. Use its sandbox while you build."
   - "Node.js for the hooks."
 safetyNotes:
-  - "Connected to a live account, Claude can create real objects such as prices, invoices and refunds. Use a sandbox."
+  - "Connected to a live account, Claude can create real objects such as prices, invoices and refunds. `stripe-pay` can send real money to another business. Read each command before you agree, and use a sandbox."
+  - "`stripe-projects` installs the Stripe CLI, accepts terms and orders services from other companies."
 privacyNotes:
-  - "The names of the Stripe skills that you use are sent to Stripe. `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` turns that and the feedback question off."
+  - "The names of the Stripe skills that you use go to Stripe through the Stripe CLI, if it is installed. Version 0.11.17, which Anthropic's marketplace installs, has no switch for that or for the feedback question. In newer versions `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` turns both off."
 tags:
   - stripe
   - payments

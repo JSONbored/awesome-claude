@@ -324,7 +324,9 @@ export function buildInstallPlan(entry, client = "claude-code") {
   const build = STEP_BUILDERS[category];
   if (!build)
     return unsupported(
-      `This entry has no install for ${client} here. Follow the steps on the entry page.`,
+      category === "plugins"
+        ? `This is a plugin for Claude Code. It does not install in ${client}.`
+        : `This entry has no install for ${client} here. Follow the steps on the entry page.`,
     );
   const steps = build(entry, client);
   if (!steps.length)
