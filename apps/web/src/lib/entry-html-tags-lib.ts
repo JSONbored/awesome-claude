@@ -29,7 +29,7 @@ export const RENDERED_TAGS = [
   "ul",
 ];
 
-/** Formatting the page leaves out while it keeps the text inside. */
+/** Formatting the page leaves out while it keeps the text inside, and h1, which it renders one level down. */
 const UNWRAPPED_TAGS = [
   "abbr",
   "article",
@@ -67,17 +67,30 @@ const UNWRAPPED_TAGS = [
 
 const MARKUP_TAGS = new Set([...RENDERED_TAGS, ...UNWRAPPED_TAGS]);
 
-const RAW_TAG = /<\/?([A-Za-z][A-Za-z0-9-]*)(?:\s[^<>]*)?\/?>/g;
-
 /**
- * Splits raw tags into markup and text. Any tag outside the lists is text the
- * author meant to show, such as `<server-url>` or `<script setup>`.
+ * Whether a raw tag is markup. Any other tag, such as `<server-url>` or
+ * `<script setup>`, is text the author meant to show.
  */
+export const isMarkupTag = (name: string) => MARKUP_TAGS.has(name.toLowerCase());
+
+// A quoted attribute can hold ">" and a comment can hold a tag, so each counts
+// as one unit.
+const TAG = /<\/?([A-Za-z][A-Za-z0-9-]*)(?:\s(?:"[^"]*"|'[^']*'|[^<>"'])*)?\/?>/;
+const RAW_TAG = new RegExp(`<!--[\\s\\S]*?-->|${TAG.source}`, "g");
+const LEADING_TAG = new RegExp(`^${TAG.source}`);
+
+/** The tag `source` opens with when it is text, not markup. */
+export function leadingTextTag(source: string): string | undefined {
+  const tag = LEADING_TAG.exec(source);
+  return tag && !isMarkupTag(tag[1]) ? tag[0] : undefined;
+}
+
+/** Splits raw tags into markup, which includes comments, and text. */
 export function replaceRawTags(
   source: string,
   replace: { markup: (tag: string) => string; text: (tag: string) => string },
 ): string {
-  return source.replace(RAW_TAG, (tag: string, name: string) =>
-    MARKUP_TAGS.has(name.toLowerCase()) ? replace.markup(tag) : replace.text(tag),
+  return source.replace(RAW_TAG, (tag: string, name?: string) =>
+    name === undefined || isMarkupTag(name) ? replace.markup(tag) : replace.text(tag),
   );
 }

@@ -47,6 +47,8 @@ export function faqPlainText(markdown: string): string {
       restore(parked[Number(index)] ?? ""),
     );
   const text = String(markdown || "")
+    // The marks used below cannot come from the entry.
+    .replace(/[\uE000-\uE002]/g, "")
     .replace(/```[\s\S]*?```/g, " ")
     // Park code spans and escaped characters (any ASCII punctuation, as in
     // CommonMark) first, so the rules below cannot eat the underscores in

@@ -1,7 +1,7 @@
 import { Marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
-import { RENDERED_TAGS, replaceRawTags } from "@/lib/entry-html-tags-lib";
+import { leadingTextTag, RENDERED_TAGS, replaceRawTags } from "@/lib/entry-html-tags-lib";
 import { sameEntry } from "@/lib/entry-identity";
 import type { ContentEntry, DirectoryEntry } from "@/lib/content.server";
 
@@ -31,10 +31,19 @@ export function stripCodeBlocks(markdown: string) {
   return output.join("\n").trim();
 }
 
-// The sanitizer drops a tag it does not know, and a lone <script> takes the rest of the page with it. Escape such
-// tags first, so "Detects <script setup>" keeps its words.
+// The sanitizer drops a tag it does not know, and a lone <script> takes the rest of the page with it. Read such a tag
+// as text instead, so "Detects <script setup>" keeps its words. In a tokenizer, `undefined` means "not HTML" and
+// `false` hands over to marked's own rule.
 const entryMarkdown = new Marked({
+  tokenizer: {
+    html: (source) => (leadingTextTag(source.trimStart()) ? undefined : false),
+    tag: (source) => {
+      const tag = leadingTextTag(source);
+      return tag ? { type: "text", raw: tag, text: tag, escaped: false } : false;
+    },
+  },
   renderer: {
+    // Tags inside a block that starts with markup, such as <div>.
     html: ({ text }) => replaceRawTags(text, { markup: (tag) => tag, text: escapeHtml }),
   },
 });

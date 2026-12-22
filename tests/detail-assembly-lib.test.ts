@@ -124,6 +124,36 @@ describe("detail-assembly-lib renderMarkdown", () => {
     expect(block).toContain('&lt;ParamField path="id" required&gt;');
   });
 
+  it("does not let a mentioned script tag change what follows it", async () => {
+    // Marked reads on without escaping after a complete <script ...>, so the
+    // second, incomplete one used to reach the sanitizer as a tag.
+    const inline = await renderMarkdown(
+      "Misses <script setup lang=\"ts\">. Use '<script setup( lang=' instead.\n\nLast.",
+    );
+    expect(inline).toContain("&lt;script setup( lang=' instead.</p>");
+    expect(inline).toContain("<p>Last.</p>");
+    // At the start of a line it used to open a block that ran to the end.
+    const block = await renderMarkdown(
+      "<script setup> is newer.\n\n## After\n\n- item",
+    );
+    expect(block).toContain("<p>&lt;script setup&gt; is newer.</p>");
+    expect(block).toContain("<h2>After</h2>");
+    expect(block).toContain("<li>item</li>");
+  });
+
+  it("reads comments and quoted attributes as one unit", async () => {
+    const comment = await renderMarkdown(
+      "<!-- handle <foo -->\n\nAfter the comment.",
+    );
+    expect(comment).toContain("<p>After the comment.</p>");
+    expect(comment).not.toContain("handle");
+    const image = await renderMarkdown(
+      '<img alt="a <b> tag" src="https://example.com/a.png"> after',
+    );
+    expect(image).toContain('src="https://example.com/a.png"');
+    expect(image).toContain("after");
+  });
+
   it("still drops formatting wrappers and comments, and never emits a script", async () => {
     const html = await renderMarkdown(
       '<div align="center" onclick="x()">Press <kbd>Esc</kbd><br>now</div>\n\n<!-- note -->\n\n<script>alert(1)</script>',

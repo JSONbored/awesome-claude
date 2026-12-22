@@ -90,6 +90,10 @@ describe("faqPlainText", () => {
     expect(faqPlainText('Match <script lang=\\"ts\\"> too.')).toBe(
       'Match <script lang="ts"> too.',
     );
+    // Comments are not on the page, and marks this code uses cannot be input.
+    expect(
+      faqPlainText("`\uE0000\uE000` ok <!-- not <shown --> here\uE002."),
+    ).toBe("0 ok here.");
     expect(faqPlainText("See <https://example.com/docs> first.")).toBe(
       "See https://example.com/docs first.",
     );
