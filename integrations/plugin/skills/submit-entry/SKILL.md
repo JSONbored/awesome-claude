@@ -31,4 +31,4 @@ Call `submission_draft` with the fields:
 
 ## 4. Hand it over
 
-Show the user the whole draft and wait for a yes. Then call `submission_draft` with `links` and give them the `submitUrl`. It opens the form with everything filled in. The user checks it and sends it.
+Show the user the whole draft and wait for a yes. Then call `submission_draft` with `links` and give them the `submitUrl`. It opens the form with the draft filled in. The user checks it, and the last step makes a pull request on GitHub, which is public.

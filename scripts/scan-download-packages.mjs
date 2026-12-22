@@ -7,7 +7,12 @@ import {
   hasDependencyManifest,
   parseUnzipSummary,
 } from "./lib/download-package-scan.mjs";
-import { readSkillPackages, skillPackageZip } from "./lib/skill-packages.mjs";
+import { buildFolderPlugin, pluginZip } from "./lib/plugin-marketplace.mjs";
+import {
+  readFiles,
+  readSkillPackages,
+  skillPackageZip,
+} from "./lib/skill-packages.mjs";
 
 const repoRoot = process.cwd();
 const contentRoot = path.join(repoRoot, "content");
@@ -113,6 +118,14 @@ function buildSkillArchives(outDir) {
     fs.writeFileSync(archivePath, skillPackageZip(skillPackage));
     return { archivePath, name: path.join(skillsDir, skillPackage.slug) };
   });
+}
+
+/** The same for our own plugin, which the site offers as a ZIP too. */
+function buildPluginArchive(outDir) {
+  const name = path.join(repoRoot, "integrations/plugin");
+  const archivePath = path.join(outDir, "heyclaude-plugin.zip");
+  fs.writeFileSync(archivePath, pluginZip(buildFolderPlugin(readFiles(name))));
+  return { archivePath, name };
 }
 
 function runScanner(command, args, label, archivePath) {
@@ -255,7 +268,7 @@ if (!commandExists("unzip")) {
 const archives = archivePaths().map((archivePath) => ({ archivePath }));
 const builtDir = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-skills-"));
 try {
-  archives.push(...buildSkillArchives(builtDir));
+  archives.push(...buildSkillArchives(builtDir), buildPluginArchive(builtDir));
   for (const { archivePath, name } of archives) scanArchive(archivePath, name);
 } catch (error) {
   failures.push(error.message);

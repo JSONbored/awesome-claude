@@ -328,6 +328,12 @@ describe("PR change classifier", () => {
     }
   });
 
+  it("scans the ZIP of the plugin when the plugin changes", () => {
+    const { cwd, baseSha } = createFixtureRepo();
+    commitFile(cwd, "integrations/plugin/README.md");
+    expect(runClassifier(cwd, baseSha).packages).toBe("true");
+  });
+
   it("checks the plugin list when it or its builder changes", () => {
     for (const file of [
       ".claude-plugin/marketplace.json",

@@ -3,18 +3,20 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const mcpServers = (settings) => settings.mcpServers;
-
 /** The files and folders to look at, for one computer and one project. */
 export function places({ home, cwd, env, platform }) {
   const root = projectRoot(cwd);
-  const claude = env.CLAUDE_CONFIG_DIR || path.join(home, ".claude");
-  const codex = env.CODEX_HOME || path.join(home, ".codex");
-  const config = env.XDG_CONFIG_HOME || path.join(home, ".config");
-  const appData = {
-    darwin: path.join(home, "Library", "Application Support"),
-    win32: env.APPDATA || path.join(home, "AppData", "Roaming"),
-  };
+  const inHome = (...parts) => path.join(home, ...parts);
+  const claude = env.CLAUDE_CONFIG_DIR || inHome(".claude");
+  const codex = env.CODEX_HOME || inHome(".codex");
+  const config = env.XDG_CONFIG_HOME || inHome(".config");
+  const appData =
+    platform === "win32"
+      ? env.APPDATA || inHome("AppData", "Roaming")
+      : platform === "darwin"
+        ? inHome("Library", "Application Support")
+        : config;
+
   const user = (app, file, rest) => ({ app, scope: "user", file, ...rest });
   const project = (app, file, rest) => ({
     app,
@@ -22,90 +24,96 @@ export function places({ home, cwd, env, platform }) {
     file: path.join(root, file),
     ...rest,
   });
+  // These apps refuse a comment, or a comma at the end of a list.
+  const strict = true;
 
-  // One file holds Claude Code's servers for every project and for one of them.
+  // One file holds Claude Code's servers for every project and for each one.
   const claudeJson = path.join(
     env.CLAUDE_CONFIG_DIR ? claude : home,
     ".claude.json",
   );
-  const ofThisProject = ({ projects }) =>
-    Object.entries(projects ?? {}).find(([folder]) =>
-      [root, cwd].some((own) => sameFolder(folder, own)),
-    )?.[1]?.mcpServers;
+  const isHere = (folder) => [root, cwd].some((own) => sameFolder(folder, own));
+  const thisProject = ({ projects }) =>
+    Object.entries(projects ?? {}).find(([folder]) => isHere(folder))?.[1];
+  const claudeSettings = [
+    user("Claude Code", path.join(claude, "settings.json"), { strict }),
+    project("Claude Code", ".claude/settings.json", { strict }),
+    project("Claude Code", ".claude/settings.local.json", { strict }),
+  ];
 
   const found = {
-    // `servers` picks the servers out of the file. `strict` marks an app that
-    // refuses comments.
+    // `list` is the name that the app has for its list of servers.
     mcp: [
-      user("Claude Code", claudeJson, { servers: mcpServers, strict: true }),
+      user("Claude Code", claudeJson, { list: "mcpServers", strict }),
       {
-        ...user("Claude Code", claudeJson, { servers: ofThisProject }),
+        ...user("Claude Code", claudeJson, { list: "mcpServers", strict }),
         scope: "local",
-        strict: true,
+        within: thisProject,
       },
-      project("Claude Code", ".mcp.json", {
-        servers: mcpServers,
-        strict: true,
-      }),
+      project("Claude Code", ".mcp.json", { list: "mcpServers", strict }),
       user(
         "Claude app",
-        path.join(
-          appData[platform] ?? config,
-          "Claude",
-          "claude_desktop_config.json",
-        ),
-        { servers: mcpServers },
+        path.join(appData, "Claude", "claude_desktop_config.json"),
+        { list: "mcpServers", strict },
       ),
-      user("Codex", path.join(codex, "config.toml"), {
-        servers: (settings) => settings.mcp_servers,
+      user("Codex", path.join(codex, "config.toml"), { list: "mcp_servers" }),
+      project("Codex", ".codex/config.toml", { list: "mcp_servers" }),
+      user("Cursor", inHome(".cursor", "mcp.json"), { list: "mcpServers" }),
+      project("Cursor", ".cursor/mcp.json", { list: "mcpServers" }),
+      user("VS Code", path.join(appData, "Code", "User", "mcp.json"), {
+        list: "servers",
       }),
-      project("Codex", ".codex/config.toml", {
-        servers: (settings) => settings.mcp_servers,
+      project("VS Code", ".vscode/mcp.json", { list: "servers" }),
+      user("Copilot", inHome(".copilot", "mcp-config.json"), {
+        list: "mcpServers",
       }),
-      user("Cursor", path.join(home, ".cursor", "mcp.json"), {
-        servers: mcpServers,
-      }),
-      project("Cursor", ".cursor/mcp.json", { servers: mcpServers }),
-      project("VS Code", ".vscode/mcp.json", {
-        servers: (settings) => settings.servers,
-      }),
-      user("Copilot", path.join(home, ".copilot", "mcp-config.json"), {
-        servers: mcpServers,
+      user("Windsurf", inHome(".codeium", "windsurf", "mcp_config.json"), {
+        list: "mcpServers",
       }),
       user(
-        "Windsurf",
-        path.join(home, ".codeium", "windsurf", "mcp_config.json"),
-        { servers: mcpServers },
+        "Devin",
+        path.join(
+          platform === "win32" ? appData : config,
+          "devin",
+          "mcp_config.json",
+        ),
+        { list: "mcpServers" },
       ),
-      user("Devin", path.join(config, "devin", "mcp_config.json"), {
-        servers: mcpServers,
+      project("Devin", ".devin/mcp_config.json", { list: "mcpServers" }),
+      user("Gemini CLI", inHome(".gemini", "settings.json"), {
+        list: "mcpServers",
       }),
-      project("Devin", ".devin/mcp_config.json", { servers: mcpServers }),
-      user("Gemini CLI", path.join(home, ".gemini", "settings.json"), {
-        servers: mcpServers,
-      }),
-      project("Gemini CLI", ".gemini/settings.json", { servers: mcpServers }),
+      project("Gemini CLI", ".gemini/settings.json", { list: "mcpServers" }),
+    ],
+    // Claude Code does not read servers from these files, though many people
+    // and some tools write them there.
+    notRead: [
+      ...claudeSettings,
+      ...["mcp.json", ".mcp.json"].flatMap((name) => [
+        user("Claude Code", path.join(claude, name)),
+        project("Claude Code", `.claude/${name}`),
+      ]),
     ],
     // Codex, Cursor, Gemini CLI and others share the folder `.agents/skills`.
     skills: [
       user("Claude Code", path.join(claude, "skills")),
       project("Claude Code", ".claude/skills"),
-      user("Codex and others", path.join(home, ".agents", "skills")),
+      user("Codex and others", inHome(".agents", "skills")),
       project("Codex and others", ".agents/skills"),
       user("Codex and others", path.join(codex, "skills")),
-      user("Cursor", path.join(home, ".cursor", "skills")),
+      user("Cursor", inHome(".cursor", "skills")),
       project("Cursor", ".cursor/skills"),
     ],
     hooks: [
-      user("Claude Code", path.join(claude, "settings.json")),
-      project("Claude Code", ".claude/settings.json"),
-      project("Claude Code", ".claude/settings.local.json"),
-      user("Codex", path.join(codex, "hooks.json")),
-      project("Codex", ".codex/hooks.json"),
+      ...claudeSettings,
+      user("Codex", path.join(codex, "hooks.json"), { strict }),
+      project("Codex", ".codex/hooks.json", { strict }),
     ],
     instructions: [
       user("Claude Code", path.join(claude, "CLAUDE.md")),
       project("Claude Code", "CLAUDE.md"),
+      project("Claude Code", ".claude/CLAUDE.md"),
+      project("Claude Code", "CLAUDE.local.md"),
       user("Codex", path.join(codex, "AGENTS.md")),
       project("Codex", "AGENTS.md"),
     ],
@@ -118,6 +126,10 @@ export function places({ home, cwd, env, platform }) {
   return {
     root,
     ...found,
+    claudeJson,
+    claudeSettings,
+    isHere,
+    thisProject,
     codexConfig: path.join(codex, "config.toml"),
     claudePlugins: path.join(claude, "plugins", "installed_plugins.json"),
   };

@@ -283,6 +283,7 @@ const flags = {
     pageSkillInfra ||
     touches(
       /^apps\/web\/public\/downloads\//,
+      /^integrations\/plugin\//,
       /^content\/skills\/(?:[^/]+\/|.*\.zip$)/,
       /^content\/mcp\/.*\.mcpb$/,
       /^scripts\/(scan-download-packages|validate-download-packages)\.mjs$/,

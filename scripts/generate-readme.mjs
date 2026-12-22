@@ -173,7 +173,7 @@ ${categoryGrid}
 
 ## Use It In Your Agent
 
-The [HeyClaude plugin](integrations/plugin) finds tools for your project, sets them up with your approval, and checks the setup you already have. It works in the Claude app, Claude Code, ChatGPT and Codex. [See how to add it to each app](https://heyclau.de/integrations/plugin), or run this in a terminal:
+The [HeyClaude plugin](integrations/plugin) finds tools for your project, sets them up with your approval, and checks the setup you already have. It works in the Claude app, Claude Code, ChatGPT and Codex. [See how to add it to each app](https://heyclau.de/integrations/plugin). For Claude Code 2.1.292 or later, run this in a terminal:
 
 \`\`\`sh
 claude plugin install heyclaude --marketplace ${MARKETPLACE_SOURCE}

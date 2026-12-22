@@ -22,7 +22,7 @@ const PROMPTS = [
   },
   {
     ask: "Check my agent setup.",
-    get: "Keys in plain text, servers that cannot start, files an app cannot read, and duplicates. Covers Claude Code, the Claude app, Codex, Cursor, VS Code, Gemini CLI and others.",
+    get: "Keys in plain text, servers that cannot start or that the app skips, skills it does not see, and duplicates. Covers Claude Code, the Claude app, Codex, Cursor, VS Code, Gemini CLI and others.",
   },
   {
     ask: "List my server on HeyClaude.",
@@ -159,8 +159,9 @@ export function PluginContents() {
         </li>
       </ul>
       <p className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-ink-muted">
-        The connector gets what your agent searches for, such as “query a Postgres database”. We
-        keep no searches, only how often each tool is used.{" "}
+        The connector gets what your agent searches for, such as “query a Postgres database”. We do
+        not store what was searched for. We record which tool was used, how long it took, the app
+        and the model.{" "}
         <Link to="/legal" hash="privacy" className={TEXT_LINK}>
           How HeyClaude handles tool inputs
         </Link>

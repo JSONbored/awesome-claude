@@ -56,7 +56,8 @@ jobs:
               normalized === "README.md" ||
               normalized.startsWith("content/") ||
               normalized.startsWith("docs/") ||
-              normalized.endsWith(".md")
+              // The plugin is made of Markdown files, and tests read them.
+              (normalized.endsWith(".md") && !normalized.startsWith("integrations/plugin/"))
             );
           }
 

@@ -9,6 +9,7 @@ export {
   SUBMISSION_SPEC,
   REVIEW_FIELDS,
   buildSubmissionPacket,
+  linkedDraft,
   noteLimits,
   preflight,
   slugify,

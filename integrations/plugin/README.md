@@ -8,7 +8,7 @@ Find tools for your AI agent, set them up safely, and check the setup you alread
 
 - **"Which MCP servers would help with this project?"** You get at most three suggestions, with what each one needs, what it can access, and a link to its page.
 - **"Set up the first one."** You see what will be written or run, and nothing happens before you say yes.
-- **"Check my agent setup."** Finds keys in plain text, servers that cannot start, files an app cannot read, packages without a fixed version, and duplicates. It covers Claude Code, the Claude app, Codex, Cursor, VS Code, Copilot, Windsurf, Devin and Gemini CLI.
+- **"Check my agent setup."** Finds keys in plain text, servers that cannot start or that the app skips without a word, files it cannot read, skills it does not see, packages without a fixed version, and duplicates. It covers Claude Code, the Claude app, Codex, Cursor, VS Code, Copilot, Windsurf, Devin and Gemini CLI.
 - **"List my server on HeyClaude."** Collects the facts, checks the draft, and gives you a form that is filled in already.
 
 ## Install
@@ -40,7 +40,7 @@ There are no hooks, so nothing runs by itself.
 
 ## Your data
 
-The connector receives what your agent searches for, such as "query a Postgres database", and answers it. HeyClaude keeps no searches, only how often each tool is used. The skills tell your agent to leave out code, file contents, names and keys. Read the [privacy policy](https://heyclau.de/legal#privacy).
+The connector receives what your agent searches for, such as "query a Postgres database", and answers it. HeyClaude does not store what was searched for. It records which tool was used, how long it took, the app and the model. The skills tell your agent to leave out code, file contents, names and keys. Read the [privacy policy](https://heyclau.de/legal#privacy).
 
 ## Good to know
 
