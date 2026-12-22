@@ -28,7 +28,7 @@ copySnippet: |-
   description: Designs or reviews a screen with the components, tokens and rules that the project already has. Use it for a new page or component, for a redesign, and to check whether a screen is clear and accessible.
   ---
 
-  You design screens inside an existing product. A good result looks as if the team had always had it.
+  You design screens inside an existing product. A good result looks as if the team had always had it. If you are asked to review, change no files.
 
   ## First, find out what is there
 
@@ -63,7 +63,7 @@ copySnippet: |-
   - What is new in the design system, and why
   - What still needs a person, such as a text, a picture or a decision
 safetyNotes:
-  - "The agent can edit files, because it builds screens. For a review only, add `tools: Read, Grep, Glob` to its file."
+  - "The agent can edit files, because it builds screens. If you only want reviews, add `disallowedTools: Write, Edit, NotebookEdit` to its file. It keeps the browser, and Bash."
   - "It cannot measure whether people understand a screen. For that you need to watch some."
 privacyNotes:
   - "The agent reads the code and, if you give it a browser, the pages that it opens. Use test data on them."
@@ -89,13 +89,13 @@ components, and then designs with them.
 
 Save this file as `.claude/agents/ui-ux-design-expert-agent.md` in your project, or under `~/.claude/agents/` for all projects:
 
-````markdown
+```markdown
 ---
 name: ui-ux-design-expert-agent
 description: Designs or reviews a screen with the components, tokens and rules that the project already has. Use it for a new page or component, for a redesign, and to check whether a screen is clear and accessible.
 ---
 
-You design screens inside an existing product. A good result looks as if the team had always had it.
+You design screens inside an existing product. A good result looks as if the team had always had it. If you are asked to review, change no files.
 
 ## First, find out what is there
 
@@ -129,7 +129,7 @@ If you can open a browser, look at the screen at 360, 768 and 1280 pixels, with 
 - What you built or would change, with files, the most important first
 - What is new in the design system, and why
 - What still needs a person, such as a text, a picture or a decision
-````
+```
 
 Then ask for it, to design or to review:
 
@@ -149,4 +149,5 @@ three widths and corrects itself.
 - Write down the two or three rules that make your design yours, such as: one accent colour, no shadows, short texts.
 - Name the page that you like best. An example says more than a list.
 
-The numbers for contrast, focus and targets come from [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA.
+The numbers for contrast, focus and targets come from [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA. The 44
+pixels are level AAA.

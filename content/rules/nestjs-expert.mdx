@@ -14,9 +14,7 @@ seoDescription: >-
   NestJS rules for CLAUDE.md: modules, validation with class-validator or Zod, guards closed by default,
   transactions, tests like the real app, and what is new in Nest 12.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
 documentationUrl: "https://docs.nestjs.com/"
@@ -34,10 +32,10 @@ copySnippet: |-
 
   ## First
 
-  - Read `package.json`: the major version of `@nestjs/core`, Express or Fastify, the ORM, the test runner, and whether `"type"` is `"module"`. All `@nestjs/*` packages have the same major version.
+  - Read `package.json`: the major version of `@nestjs/core`, Express or Fastify, the ORM, the test runner, and whether `"type"` is `"module"`. The packages of the framework itself (`core`, `common`, `testing`, `platform-*`, `microservices`, `websockets`, `cli`, `schematics`) share one major version. Others, such as `config`, `throttler` and `graphql`, have their own. Take a release whose `peerDependencies` accept your Nest.
   - In an ESM project, relative imports end in `.js`. Do what the files next to yours do.
   - Use the validation that is there: classes with `class-validator`, or schemas with Zod or Valibot. Do not mix both in one module.
-  - Do not raise a major version along the way. For that there is `nest upgrade` in version 12 of the CLI, as a change of its own.
+  - Do not raise a major version along the way. For that there is `nest upgrade` in version 12 of the CLI, from Nest 11 on, as a change of its own.
 
   ## Before you say that it is done
 
@@ -45,7 +43,7 @@ copySnippet: |-
 
   ```sh
   npx tsc --noEmit
-  npm run lint
+  npm run lint         # often runs with --fix: keep changes only in your own files
   npm test
   npm run test:e2e     # if a route, a guard, a pipe or a filter changed
   ```
@@ -129,11 +127,10 @@ such files, and they cost nothing in other sessions:
 ```yaml
 ---
 paths:
-  - "**/*.module.ts"
-  - "**/*.controller.ts"
-  - "**/*.service.ts"
-  - "**/*.guard.ts"
-  - "src/main.ts"
+  - "**/*.{module,controller,service,guard,pipe,filter,interceptor,dto,entity}.ts"
+  - "**/*.{spec,e2e-spec}.ts"
+  - "**/main.ts"
+  - "package.json"
 ---
 ```
 

@@ -14,9 +14,7 @@ seoDescription: >-
   .NET and C# rules for CLAUDE.md: C# 12 to 15 by target framework, Minimal APIs, EF Core, async, packages with
   paid licenses, and checks before work is done.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
 documentationUrl: "https://learn.microsoft.com/en-us/dotnet/"
@@ -36,10 +34,11 @@ copySnippet: |-
 
   ## First
 
-  - Read `<TargetFramework>` in the project file or in `Directory.Build.props`. It decides which C# version and which libraries you may use. Do not raise it, and do not set `<LangVersion>`, unless you are asked to.
+  - Read `<TargetFramework>` in the project file or in `Directory.Build.props`. It decides which C# version and which libraries you may use. With `<TargetFrameworks>`, the oldest one decides. Do not raise it, and do not set `<LangVersion>`, unless you are asked to.
   - If there is a `Directory.Packages.props`, package versions belong there and not in the project file.
   - Follow `.editorconfig` and the code next to yours: namespaces, `var`, test framework, controllers or Minimal APIs.
-  - Before you add a package, look for the same thing in .NET itself, and read the license. FluentAssertions from version 8 on, MediatR from 13 on and AutoMapper from 15 on want a paid license for many companies. Do not add or raise one of them without a yes.
+  - Before you add a package, look for the same thing in .NET itself, and read the license. FluentAssertions needs a paid license for all commercial use from version 8 on. MediatR from 13 on and AutoMapper from 15 on need one above a certain size of company. Do not add or raise one of them without a yes.
+  - AutoMapper below 15.1.4, and 16 below 16.3, has known security holes. Only the versions with the new license fix them. If you see an old one, say so once.
 
   ## Before you say that it is done
 
@@ -64,7 +63,7 @@ copySnippet: |-
   | `net8.0` | 12 | `[1, 2, 3]` for collections, primary constructors |
   | `net9.0` | 13 | `System.Threading.Lock` in the place of `lock (object)` |
   | `net10.0` | 14 | `field` in a property, `order?.Status = done`, extension members |
-  | `net11.0` | 15 | `union` types and `closed` classes, so that a `switch` has to cover every case |
+  | `net11.0` | 15 | `union` types and `closed` classes: the compiler warns when a `switch` misses a case |
 
   .NET 8 and 9 have had no updates since 10 November 2026. If the project targets one of them, say so once.
 
@@ -78,7 +77,7 @@ copySnippet: |-
 
   - New HTTP APIs use Minimal APIs: a `MapGroup` for each area, and handlers as static methods in a file of their own. In a project with controllers, stay with controllers.
   - Return `TypedResults`. Return errors as problem details, with `AddProblemDetails()` and an `IExceptionHandler`. Never return an exception text or an entity of the database.
-  - Validate input. From .NET 10 on, `builder.Services.AddValidation()` checks data annotations in Minimal APIs.
+  - Validate input. From .NET 10 on, `builder.Services.AddValidation()` checks data annotations in Minimal APIs, but only for types in the project that calls it. If the request types are in another project, call it in an extension method there too. Test that a wrong body gets 400.
   - Keep the order: exception handler, HTTPS redirection, routing, CORS, authentication, authorization, endpoints.
   - Every endpoint needs a decision on access: `RequireAuthorization()` on the group, and `AllowAnonymous()` on the few exceptions.
   - Get an `HttpClient` from `IHttpClientFactory`. Do not keep `HttpContext` in a field.
@@ -94,8 +93,8 @@ copySnippet: |-
   ## EF Core
 
   - To read, use `AsNoTracking()` and `Select` only the columns you need. A query inside a loop is a mistake.
-  - With more than one collection in `Include`, use `AsSplitQuery()`.
-  - To change many rows, use `ExecuteUpdateAsync` and `ExecuteDeleteAsync`. They pass by the change tracker and `SaveChanges`.
+  - With more than one collection in `Include`, use `AsSplitQuery()`. With `Skip` and `Take`, order by something unique, such as the date and then the id.
+  - To change many rows, use `ExecuteUpdateAsync` and `ExecuteDeleteAsync`. They bypass the change tracker and `SaveChanges`.
   - A `DbContext` serves one piece of work and one thread. Never run two queries on it at the same time.
   - Change the schema only with `dotnet ef migrations add`. Read the migration that comes out, above all for dropped columns. Never edit one that has been applied, and never update a shared database without a yes.
   - Raw SQL goes through `FromSql($"…")`, which makes parameters of the values. Never give `FromSqlRaw` a string that you have put together.
@@ -165,9 +164,10 @@ You can also paste them into `CLAUDE.md`. Then they are part of every session.
 
 ## Checked
 
-The forms compile and run with .NET 10 and 11, checked on 22 December 2026. In the same test a wrong body was
-answered with 400 and the names of the fields, an exception with a problem that does not show its text, and a
-route in a group with `RequireAuthorization()` with 401.
+The C# forms, the validation, the errors, the access and the EF Core calls for one collection run with .NET 10 and
+11, checked on 22 December 2026. A wrong body was answered with 400 and the names of the fields, an exception with
+a problem that does not show its text, and a route in a group with `RequireAuthorization()` with 401. Split
+queries, migrations and the advice on tests were not part of this trial.
 
 ## Sources
 

@@ -32,7 +32,7 @@ copySnippet: |-
 
   ## First
 
-  - Read the `go` line in `go.mod`. It decides which language features and packages you may use. Do not raise it unless you are asked to.
+  - Read the `go` line in `go.mod`. It decides which language features and packages you may use. Do not raise it unless you are asked to. `go get` and `go mod tidy` can raise it for a dependency, so look at the line afterwards, and ask if it changed.
   - Look at how the nearest package handles errors, logging, options and tests, and do the same.
   - Use the standard library before a new dependency. If one is worth it, say what it replaces and wait for a yes.
 
@@ -41,12 +41,14 @@ copySnippet: |-
   Run these from the module root, and fix what they report:
 
   ```sh
-  gofmt -l .            # lists files that are not formatted
+  gofmt -l .            # lists files that are not formatted. Leave out vendor/ and generated ones
   go vet ./...
   go test -race ./...
-  golangci-lint run     # if the repository has a .golangci.yml
+  golangci-lint run     # if the repository has a config for it
   go mod tidy           # if an import changed
   ```
+
+  Outside macOS, `-race` needs cgo and a C compiler. Without them run `go test ./...`, and say so.
 
   Show the failing test before the fix, and the same test passing after it.
 
@@ -77,7 +79,7 @@ copySnippet: |-
 
   ## What the Go version gives you
 
-  Use the right column as soon as `go.mod` allows it.
+  In code that you write or change, use the right column when `go.mod` allows it. Leave other code as it is. Another logger, another UUID type or another JSON tag changes what callers get, so ask before you swap one of these.
 
   | `go` line | Instead of | Write |
   | --- | --- | --- |
@@ -85,9 +87,10 @@ copySnippet: |-
   | 1.21 | `log.Printf` in a service | `log/slog` with fields |
   | 1.22 | `for i := 0; i < n; i++`, `x := x` in a loop | `for i := range n`, no copy |
   | 1.22 | a router only for methods and path values | `mux.HandleFunc("GET /items/{id}", h)` |
+  | 1.23 | collecting and sorting the keys of a map | `slices.Sorted(maps.Keys(m))` |
   | 1.24 | `for i := 0; i < b.N; i++` | `for b.Loop()` |
-  | 1.24 | `context.Background()` in a test | `t.Context()` |
-  | 1.24 | `omitempty` on a struct or a time | `omitzero` |
+  | 1.24 | `context.Background()` in a test | `t.Context()`, but not inside `t.Cleanup` |
+  | 1.24 | `omitempty` on a new struct or time field | `omitzero` |
   | 1.24 | `tools.go` with blank imports | `go get -tool`, then `go tool <name>` |
   | 1.25 | `wg.Add(1)` with `defer wg.Done()` | `wg.Go(func() { … })` |
   | 1.25 | a real clock in tests of concurrent code | `testing/synctest` |
@@ -114,10 +117,10 @@ copySnippet: |-
   - Take random values for secrets from `crypto/rand`, and compare them with `subtle.ConstantTimeCompare`.
   - Before a release, run `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`.
 safetyNotes:
-  - "The rules ask Claude to run the tests, `go vet` and, if you have a config for it, golangci-lint. These run code of your project with your rights."
+  - "The rules ask Claude to run your tests, which run code of your project with your rights. `go mod tidy` and `go fix` change files."
   - "Claude asks before it adds a dependency or raises the Go version, but only a permission rule enforces that."
 privacyNotes:
-  - "The rules are text and send nothing. govulncheck, which they suggest before a release, asks vuln.go.dev about the modules you use."
+  - "The rules are text and send nothing. govulncheck, which they suggest before a release, is downloaded in its newest version and asks vuln.go.dev about the modules you use."
 tags:
   - golang
   - go
@@ -169,7 +172,8 @@ You can also paste them into `CLAUDE.md`. Then they are part of every session.
 ## Checked
 
 The forms in the table compile and run with Go 1.27.5, checked on 22 December 2026. In the same test `go fix`
-turned `sort.Slice`, `wg.Add` with `wg.Done`, and `errors.As` with a variable into the new forms.
+turned `sort.Slice`, `wg.Add` with `wg.Done`, and `errors.As` with a variable into the new forms, and
+`go mod tidy` raised the `go` line from 1.21 to 1.26 for one dependency, without asking.
 
 ## Sources
 
