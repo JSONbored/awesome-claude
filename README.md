@@ -1,8 +1,10 @@
 # HeyClaude plugin marketplace
 
-Skills, agents and commands from the [HeyClaude directory](https://heyclau.de), packaged as plugins. A plugin holds Markdown files only: no hooks, servers or scripts.
+**`heyclaude`** brings the [HeyClaude directory](https://heyclau.de) into your agent. It finds tools for your task, sets them up with your approval, and checks the setup you already have. [Read what it does](plugins/heyclaude/README.md).
 
-This branch is generated from the directory's content. Do not edit it; change the entry under `content/` on `main` instead.
+The other plugins are one skill, agent or command each. They hold Markdown files only: no hooks, servers or scripts.
+
+This branch is generated. Do not edit it. On `main`, change `integrations/plugin/` or the entry under `content/`.
 
 ## Install
 

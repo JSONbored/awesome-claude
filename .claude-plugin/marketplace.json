@@ -1,11 +1,17 @@
 {
   "name": "heyclaude",
-  "description": "Skills, agents and commands from the HeyClaude directory, packaged as plugins.",
+  "description": "The HeyClaude plugin, and skills, agents and commands from the HeyClaude directory as plugins of their own.",
   "owner": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
   },
   "plugins": [
+    {
+      "name": "heyclaude",
+      "source": "./plugins/heyclaude",
+      "description": "Find MCP servers, skills and other tools that fit your task, set them up with your approval, and check the setup you already have.",
+      "homepage": "https://heyclau.de/integrations/plugin"
+    },
     {
       "name": "agent-evals-regression-gate",
       "source": "./plugins/agent-evals-regression-gate",
