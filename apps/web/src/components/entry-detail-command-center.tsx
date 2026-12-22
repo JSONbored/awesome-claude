@@ -218,7 +218,7 @@ export function EntryDetailCommandCenter({
   };
 
   return (
-    <aside className="contents lg:sticky lg:top-20 lg:block lg:min-w-0 lg:self-start">
+    <aside className="contents lg:block lg:min-w-0">
       {/*
         Two cards that read as one on a wide screen. Below lg the aside dissolves into the page
         grid, so the install card sits under the header and the secondary panels after the
