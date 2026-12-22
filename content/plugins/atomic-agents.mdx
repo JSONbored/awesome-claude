@@ -13,10 +13,10 @@ seoDescription: "Skills and two agents for building AI agents in Python with the
 author: "Eigenwise"
 authorProfileUrl: "https://github.com/eigenwise"
 dateAdded: "2026-12-22"
-repoUrl: "https://github.com/BrainBlend-AI/atomic-agents/tree/HEAD/claude-plugin/atomic-agents"
-documentationUrl: "https://claude.com/marketplace/plugins/atomic-agents"
+repoUrl: "https://github.com/Eigenwise/atomic-agents/tree/HEAD/claude-plugin/atomic-agents"
+documentationUrl: "https://github.com/Eigenwise/atomic-agents"
 installable: true
-installCommand: "claude plugin install atomic-agents@claude-plugins-official"
+installCommand: "claude plugin install atomic-agents --marketplace Eigenwise/atomic-agents"
 usageSnippet: "/atomic-agents:new-app"
 prerequisites:
   - "Python 3.12 or newer and `uv`."
@@ -40,10 +40,12 @@ robotsFollow: true
 ## Install
 
 ```bash
-claude plugin install atomic-agents@claude-plugins-official
+claude plugin install atomic-agents --marketplace Eigenwise/atomic-agents
 ```
 
 Start a new session, or run `/reload-plugins` in the one that is open.
+
+Take it from the marketplace of the project, as above. The entry in Anthropic's marketplace installed no skills and no agents when we tried it on 22 December 2026.
 
 ## Try it
 
@@ -58,10 +60,10 @@ Four short questions, then you have a project that runs, with a first agent.
 - **Skills (7):** `create-atomic-agent`, `create-atomic-context-provider`, `create-atomic-schema`, `create-atomic-tool`, `framework`, `new-app`, `troubleshoot`
 - **Agents (2):** `atomic-explorer`, `atomic-reviewer`
 
-Read from [its source](https://github.com/BrainBlend-AI/atomic-agents/tree/HEAD/claude-plugin/atomic-agents) on 22 December 2026.
+Read from [its source](https://github.com/Eigenwise/atomic-agents/tree/HEAD/claude-plugin/atomic-agents) on 22 December 2026.
 
 ## Remove it
 
 ```bash
-claude plugin uninstall atomic-agents@claude-plugins-official
+claude plugin uninstall atomic-agents@eigenwise
 ```

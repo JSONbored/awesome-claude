@@ -146,6 +146,24 @@ describe("entry licenses", () => {
     expect(licenseAnswer(nested)).toBe("Source repo Acme/Server: MIT.");
   });
 
+  it("states the license of a folder that has its own", () => {
+    const repoUrl =
+      "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-security";
+    const security = entry({
+      category: "plugins",
+      configSnippet: undefined,
+      packageLicenses: undefined,
+      repoUrl,
+      repoStats: { url: repoUrl, license: "Apache-2.0" },
+    });
+    expect(licenseSummary(security)).toBe(
+      "source repo license: proprietary, see its LICENSE file",
+    );
+    expect(licenseAnswer(security)).toBe(
+      "Source repo anthropics/claude-plugins-official/plugins/claude-security: proprietary, see its LICENSE file.",
+    );
+  });
+
   it("never assumes a license", () => {
     const unknown = entry({
       packageLicenses: undefined,

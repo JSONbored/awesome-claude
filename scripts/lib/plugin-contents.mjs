@@ -41,16 +41,28 @@ export function pluginOf(installCommand) {
   return name && marketplace ? { name, marketplace } : null;
 }
 
-/** Where the files of a plugin are, from its entry in the marketplace. */
-export function sourceOf({ source }, marketplace) {
+/**
+ * Where the files of a plugin are, from its entry in the marketplace. `root` is
+ * the folder for sources that are a bare name.
+ */
+export function sourceOf({ source }, marketplace, root = "") {
   const inside = typeof source === "string";
   const repo = inside
     ? marketplace
     : (source?.repo ??
-      /^(?:https:\/\/github\.com\/|git@github\.com:)(.+?)(?:\.git)?$/.exec(
+      /^(?:https:\/\/github\.com\/|git@github\.com:)?([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(
         source?.url ?? "",
       )?.[1]);
-  const folder = clean((inside ? source : source?.path) ?? "");
+  // Claude Code reads a path for this kind only. With another it takes the
+  // whole repository, whatever the entry says.
+  const inFolder = source?.source === "git-subdir" ? source.path : "";
+  const folder = clean(
+    inside
+      ? /^[\w-]+$/.test(source)
+        ? `${root}/${source}`
+        : source
+      : inFolder,
+  );
   // The page links the folder, so a name with other characters does not pass.
   if (!repo || !REPO.test(repo) || !/^[\w./-]*$/.test(folder)) return null;
   return {
@@ -74,15 +86,14 @@ export async function readPlugin({ name, marketplace }, github) {
   );
   const entry = market?.plugins?.find((plugin) => plugin.name === name);
   if (!entry) throw new Error(`${marketplace} has no plugin ${name}`);
-  const source = sourceOf(entry, marketplace);
+  const source = sourceOf(entry, marketplace, market.metadata?.pluginRoot);
   if (!source) throw new Error(`${name} has a source that is not on GitHub`);
   const { repo, folder, ref } = source;
   const files = under(await github.tree(repo, ref), folder);
   if (!files.length) throw new Error(`${name} has no files in ${repo}`);
+  const text = (file) => github.file(repo, ref, path.posix.join(folder, file));
   const read = async (file) =>
-    files.includes(file)
-      ? parse(await github.file(repo, ref, path.posix.join(folder, file)))
-      : null;
+    files.includes(file) ? parse(await text(file)) : null;
 
   // Next to a plugin.json, the entry only adds skills, commands, agents and hooks.
   const own = await read(".claude-plugin/plugin.json");
@@ -102,26 +113,60 @@ export async function readPlugin({ name, marketplace }, github) {
     ...paths(added[field]),
   ];
   const wholeMarketplace = typeof entry.source === "string" && !folder;
-  const skills = new Set(
+  const skillPlaces = new Set(
     wholeMarketplace && entry.skills ? paths(entry.skills) : places("skills"),
   );
-  const skillsAt = (place) => {
+  // A SKILL.md at the root is one too, if the plugin has no other place for them.
+  if (
+    files.includes("SKILL.md") &&
+    !manifest.skills &&
+    !entry.skills &&
+    !under(files, "skills").length
+  )
+    skillPlaces.add("");
+  const skills = [...skillPlaces].flatMap((place) => {
     const inside = under(files, place);
-    return inside.includes("SKILL.md")
-      ? [path.posix.basename(place) || name]
-      : inside.flatMap((file) => /^([^/]+)\/SKILL\.md$/.exec(file)?.[1] ?? []);
-  };
-  const named = (field, ending) =>
-    isRecord(manifest[field])
-      ? Object.keys(manifest[field])
-      : places(field)
-          .flatMap((place) =>
-            files.includes(place)
-              ? [path.posix.basename(place)]
-              : under(files, place),
-          )
-          .filter((file) => file.endsWith(ending) && file !== "README.md")
-          .map((file) => file.slice(0, -ending.length).replaceAll("/", ":"));
+    const found = inside.includes("SKILL.md")
+      ? ["SKILL.md"]
+      : inside.filter((file) => /^[^/]+\/SKILL\.md$/.test(file));
+    return found.map((file) => {
+      const at = path.posix.join(place, file);
+      const inFolder = path.posix.basename(path.posix.dirname(at));
+      return [at, inFolder === "." ? name : inFolder];
+    });
+  });
+  const filesOf = (field, ending) =>
+    places(field)
+      .flatMap((place) =>
+        files.includes(place)
+          ? [[place, path.posix.basename(place)]]
+          : under(files, place).map((file) => [
+              path.posix.join(place, file),
+              file,
+            ]),
+      )
+      .filter(([, file]) => file.endsWith(ending) && file !== "README.md")
+      .map(([file, name]) => [
+        file,
+        name.slice(0, -ending.length).replaceAll("/", ":"),
+      ]);
+  const keysOf = (field) =>
+    [manifest[field], added[field]].flatMap((value) =>
+      isRecord(value) ? Object.keys(value) : [],
+    );
+  // A name in a skill or an agent replaces that of its folder or file.
+  const named = (found) =>
+    Promise.all(
+      found.map(async ([file, name]) => {
+        const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(
+          (await text(file)) ?? "",
+        )?.[1];
+        const own = /^name:[ \t]*(["']?)(.+?)\1[ \t]*\r?$/m.exec(
+          front ?? "",
+        )?.[2];
+        return own ? name.replace(/[^:]*$/, () => own) : name;
+      }),
+    );
 
   // Of these the usual file counts too, and each file or object that is named.
   const configs = async (field, file) => {
@@ -161,15 +206,24 @@ export async function readPlugin({ name, marketplace }, github) {
     "monitors/monitors.json";
   const names = (values) =>
     [...new Set(values)]
-      .filter((value) => /^[\w.:/-]+$/.test(value ?? ""))
+      .filter((value) => /^[\w.:/ -]{1,100}$/.test(value ?? ""))
       .sort();
+  // Claude Code installs the packages of the first one that it finds.
+  const lockfile =
+    files.includes("package.json") &&
+    ["bun.lock", "npm-shrinkwrap.json", "package-lock.json"].find((file) =>
+      files.includes(file),
+    );
   return {
     repo,
     folder,
-    skills: names([...skills].flatMap(skillsAt)),
-    commands: names(named("commands", ".md")),
-    agents: names(named("agents", ".md")),
-    workflows: names(named("workflows", ".js")),
+    skills: names(await named(skills)),
+    commands: names([
+      ...keysOf("commands"),
+      ...filesOf("commands", ".md").map(([, name]) => name),
+    ]),
+    agents: names(await named(filesOf("agents", ".md"))),
+    workflows: names(filesOf("workflows", ".js").map(([, name]) => name)),
     hooks: names(
       hooks.flatMap((config) => Object.keys(config.hooks ?? config)),
     ).filter((event) => /^[A-Z]\w+$/.test(event)),
@@ -184,6 +238,7 @@ export async function readPlugin({ name, marketplace }, github) {
     programs: names(under(files, "bin").filter((file) => !file.includes("/"))),
     mcpServers: await servers("mcpServers", ".mcp.json"),
     languageServers: await servers("lspServers", ".lsp.json"),
+    lockfiles: lockfile ? [lockfile] : [],
   };
 }
 
@@ -208,6 +263,7 @@ export function contentsList(contents) {
     ["Programs", contents.programs],
     ["MCP servers", contents.mcpServers],
     ["Language servers", contents.languageServers],
+    ["Installs the packages in", contents.lockfiles],
   ];
   return parts
     .filter(([, values]) => values.length)

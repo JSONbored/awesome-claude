@@ -764,6 +764,12 @@ describe("buildRegistryRelationGraph", () => {
     expect(related(five)).toContain("one same-project");
     const six = [...five, plugin("five", ["five"])];
     expect(related(six)).toEqual(["outside-review alternative"]);
+    // One that has much in common is a neighbor, not an alternative.
+    const close = plugin("inside-checks", ["code-review", "pull-requests"]);
+    expect(related([...six, close])).toEqual([
+      "inside-checks same-ecosystem",
+      "outside-review alternative",
+    ]);
     expect(buildEntryRelations(review, six).map((row) => row.slug)).toEqual([
       "outside-review",
     ]);

@@ -73,10 +73,31 @@ describe("sourceOf", () => {
       { repo: "acme/all", folder: ".github/plugins/lint", ref: "HEAD" },
     ],
     ["./plugins/lint) www.example.com", null],
+    [
+      { source: "git-subdir", url: "acme/lint", path: "claude" },
+      { repo: "acme/lint", folder: "claude", ref: "HEAD" },
+    ],
+    // Claude Code takes the whole repository here, whatever the path says.
+    [
+      {
+        source: "url",
+        url: "https://github.com/acme/lint.git",
+        path: "claude",
+      },
+      { repo: "acme/lint", folder: "", ref: "HEAD" },
+    ],
     [{ source: "url", url: "https://gitlab.com/acme/lint.git" }, null],
     [{ source: "command", command: "make" }, null],
   ])("finds the files of %j", (source, expected) => {
     expect(sourceOf({ source }, "acme/all")).toEqual(expected);
+  });
+
+  it("looks for a bare name in the folder that the marketplace names", () => {
+    expect(sourceOf({ source: "lint" }, "acme/all", "./plugins")).toEqual({
+      repo: "acme/all",
+      folder: "plugins/lint",
+      ref: "HEAD",
+    });
   });
 });
 
@@ -94,6 +115,7 @@ describe("readPlugin", () => {
     programs: [],
     mcpServers: [],
     languageServers: [],
+    lockfiles: [],
   };
 
   it("reads the parts from the usual places", async () => {
@@ -138,6 +160,7 @@ describe("readPlugin", () => {
       programs: ["lint"],
       mcpServers: ["https://lint.example/mcp", "node <plugin>/server.js"],
       languageServers: ["gopls"],
+      lockfiles: [],
     });
   });
 
@@ -236,8 +259,50 @@ describe("readPlugin", () => {
     // Next to a plugin.json it only adds some of its parts.
     expect(await pack({ name: "pack" }, entry, all)).toMatchObject({
       skills: ["pdf"],
+      commands: ["status"],
       hooks: ["SessionStart"],
       mcpServers: [],
+    });
+  });
+
+  it("uses the name that a skill or an agent gives itself", async () => {
+    const front = (name: string) =>
+      `---\ndescription: "name: no"\nname: ${name}\n---\n\nname: no\n`;
+    expect(
+      await pack(
+        {},
+        {},
+        {
+          "skills/rules/SKILL.md": front("writing-rules"),
+          "skills/plain/SKILL.md": "# Plain\n",
+          "agents/research/ann.md": front('"Company Researcher"'),
+          "agents/odd.md": front("[x](https://x.example)"),
+          "commands/run.md": front("other"),
+        },
+      ),
+    ).toMatchObject({
+      skills: ["plain", "writing-rules"],
+      agents: ["research:Company Researcher"],
+      commands: ["run"],
+    });
+  });
+
+  it("reads one skill at the root when there is no other place for skills", async () => {
+    const all = { "SKILL.md": "", "docs/SKILL.md": "" };
+    expect(await pack({}, {}, all)).toMatchObject({ skills: ["pack"] });
+    expect(
+      await pack({}, {}, { ...all, "skills/more/SKILL.md": "" }),
+    ).toMatchObject({ skills: ["more"] });
+    expect(
+      await pack({ skills: "." }, {}, { "docs/SKILL.md": "" }),
+    ).toMatchObject({ skills: ["docs"] });
+  });
+
+  it("names the lockfile whose packages Claude Code installs", async () => {
+    const all = { "package-lock.json": {}, "bun.lock": "" };
+    expect(await pack({}, {}, all)).toMatchObject({ lockfiles: [] });
+    expect(await pack({}, {}, { ...all, "package.json": {} })).toMatchObject({
+      lockfiles: ["bun.lock"],
     });
   });
 
@@ -305,6 +370,7 @@ describe("the list on the page", () => {
     programs: [],
     mcpServers: [],
     languageServers: [],
+    lockfiles: [],
   };
   const page = "# Lint\n\n## What is in it\n\n## Remove it\n\nbye\n";
   const filled = `# Lint

@@ -227,6 +227,8 @@ export function relationTypeFor(target, candidate, evidence) {
   if (evidence.sameProject) {
     return "same-project";
   }
+  // Two entries of one marketplace add to each other more than they compete.
+  if (evidence.sameCollection) return "same-ecosystem";
   if (
     target.category === candidate.category &&
     (evidence.sharedTokens.length > 0 || evidence.sharedDomains.length > 0)
@@ -275,7 +277,10 @@ function relationProfiles(entries) {
   for (const { repo } of profiles)
     counts.set(repo, (counts.get(repo) ?? 0) + 1);
   for (const profile of profiles)
-    if (counts.get(profile.repo) > MAX_PROJECT_ENTRIES) profile.repo = "";
+    if (counts.get(profile.repo) > MAX_PROJECT_ENTRIES) {
+      profile.collectionRepo = profile.repo;
+      profile.repo = "";
+    }
   return profiles;
 }
 
@@ -314,6 +319,9 @@ function scoreProfiles(left, right) {
   const evidence = {
     collectionMember,
     sameProject,
+    sameCollection:
+      Boolean(left.collectionRepo) &&
+      left.collectionRepo === right.collectionRepo,
     sharedUrls,
     sharedDomains,
     sharedTokens,

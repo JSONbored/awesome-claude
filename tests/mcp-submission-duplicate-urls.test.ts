@@ -135,6 +135,24 @@ describe("searchDuplicateEntries source-URL matching", () => {
     expect(slugs).toEqual(["zebra", "alpha", "bravo", "charlie", "delta"]);
   });
 
+  it("puts the entry that agrees in most first", () => {
+    const servers = ["alpha", "bravo", "charlie", "delta", "echo", "zebra"].map(
+      (slug) =>
+        entry({
+          slug,
+          title: `${slug} Server`,
+          documentationUrl: "",
+          repoUrl: "https://github.com/acme/servers",
+        }),
+    );
+    const result = searchDuplicateEntries(servers, {
+      slug: "zebra",
+      title: "zebra Server",
+      githubUrl: "https://github.com/acme/servers",
+    });
+    expect((result.matches as Array<{ slug: string }>)[0].slug).toBe("zebra");
+  });
+
   it("matches a trailing-slash variant against an indexed entry's repoUrl", () => {
     const result = searchDuplicateEntries([entry()], {
       sourceUrl: "https://github.com/domdomegg/airtable-mcp-server/",

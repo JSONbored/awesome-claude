@@ -1144,7 +1144,11 @@ export function searchDuplicateEntries(entries = [], args = {}) {
   // The strongest match first: a marketplace can have many others in one repository.
   const strength = ({ reasons }) =>
     Math.min(...reasons.map((reason) => DUPLICATE_REASONS.indexOf(reason)));
-  matches.sort((left, right) => strength(left) - strength(right));
+  matches.sort(
+    (left, right) =>
+      strength(left) - strength(right) ||
+      right.reasons.length - left.reasons.length,
+  );
   matches.splice(limit);
 
   return {
