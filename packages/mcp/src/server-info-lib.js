@@ -31,7 +31,7 @@ export const SERVER_INSTRUCTIONS = `HeyClaude is a curated directory of resource
 Every tool is read-only. Nothing here installs software, writes files, opens issues or pull requests, or needs an API key.
 
 Finding entries
-- recommend: start here when the user describes a task ("review pull requests", "query Postgres"). Mode 'toolbox' plans a small set for a multi-step goal.
+- recommend: ranks entries for a task the user wants a tool for ("review pull requests", "query Postgres"). Mode 'toolbox' plans a small set for a multi-step goal.
 - search: keyword search. Without a query it pages through a category; with sort 'recent' it lists what is new.
 - Entries are identified by a category and a slug, for example mcp/github-mcp-server. Pass both to the entry, trust, compare and install tools.
 - List answers are short cards: title, description, platforms, stars and trust flags. Call entry for the full entry before recommending it.

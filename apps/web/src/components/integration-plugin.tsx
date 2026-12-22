@@ -160,8 +160,9 @@ export function PluginContents() {
       </ul>
       <p className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-ink-muted">
         The connector gets what your agent searches for, such as “query a Postgres database”. We do
-        not store what was searched for. We record which tool was used, how long it took, the app
-        and the model.{" "}
+        not store what was searched for. For our statistics we record the tool, which fields were
+        filled in, the number of results, the time, errors, the app, and the model if the app names
+        it.{" "}
         <Link to="/legal" hash="privacy" className={TEXT_LINK}>
           How HeyClaude handles tool inputs
         </Link>
