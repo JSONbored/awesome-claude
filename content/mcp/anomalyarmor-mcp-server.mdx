@@ -22,15 +22,15 @@ documentationUrl: "https://docs.anomalyarmor.ai"
 websiteUrl: "https://anomalyarmor.ai"
 installable: true
 installCommand: >-
-  claude mcp add armor -- uvx armor-mcp
+  claude mcp add armor -- uvx --with 'fastmcp<4' armor-mcp
 usageSnippet: >-
-  Run `uvx armor-mcp` with ARMOR_API_KEY set, or configure `~/.armor/config.yaml` after signing up at anomalyarmor.ai.
+  Run `uvx --with 'fastmcp<4' armor-mcp` with ARMOR_API_KEY set, or configure `~/.armor/config.yaml` after signing up at anomalyarmor.ai.
 copySnippet: |-
   {
     "mcpServers": {
       "armor": {
         "command": "uvx",
-        "args": ["armor-mcp"]
+        "args": ["--with", "fastmcp<4", "armor-mcp"]
       }
     }
   }
@@ -39,7 +39,7 @@ configSnippet: |-
     "mcpServers": {
       "armor": {
         "command": "uvx",
-        "args": ["armor-mcp"],
+        "args": ["--with", "fastmcp<4", "armor-mcp"],
         "env": {
           "ARMOR_API_KEY": "aa_live_your_key_here"
         }
@@ -49,6 +49,7 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
+  - Version 3 of FastMCP, which the commands here ask for with `--with 'fastmcp<4'`. The package does not start with a newer one yet.
   - "AnomalyArmor account with an API key from Settings → API Keys."
   - "Python uv/uvx available on the host running the MCP client."
   - "Connected data sources already onboarded in AnomalyArmor."
@@ -110,13 +111,13 @@ Source lives in [anomalyarmor/agents](https://github.com/anomalyarmor/agents). D
 
 1. Generate an `aa_live_` API key in AnomalyArmor.
 2. Set ARMOR_API_KEY or create `~/.armor/config.yaml`.
-3. Add `uvx armor-mcp` to MCP client stdio configuration.
+3. Add `uvx --with 'fastmcp<4' armor-mcp` to MCP client stdio configuration.
 4. Invoke health_summary or get_todays_briefing to verify connectivity.
 
 ### Claude Code
 
 ```bash
-claude mcp add armor -- uvx armor-mcp
+claude mcp add armor -- uvx --with 'fastmcp<4' armor-mcp
 claude mcp list
 ```
 
@@ -131,7 +132,7 @@ Add the connector using the JSON configuration below in your MCP client settings
   "mcpServers": {
     "armor": {
       "command": "uvx",
-      "args": ["armor-mcp"]
+      "args": ["--with", "fastmcp<4", "armor-mcp"]
     }
   }
 }
@@ -144,7 +145,7 @@ For authenticated setups:
   "mcpServers": {
     "armor": {
       "command": "uvx",
-      "args": ["armor-mcp"],
+      "args": ["--with", "fastmcp<4", "armor-mcp"],
       "env": {
         "ARMOR_API_KEY": "aa_live_your_key_here"
       }

@@ -27,37 +27,21 @@ installCommand: "claude mcp add azure-devops -- npx -y @azure-devops/mcp YOUR_AZ
 usageSnippet: "claude mcp add azure-devops -- npx -y @azure-devops/mcp YOUR_AZURE_DEVOPS_ORG"
 copySnippet: |-
   {
-    "azure-devops": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@azure-devops/mcp",
-        "YOUR_AZURE_DEVOPS_ORG",
-        "-d",
-        "core",
-        "work",
-        "work-items",
-        "repositories"
-      ],
-      "env": {
-        "ado_mcp_project": "YOUR_PROJECT"
+    "mcpServers": {
+      "azure-devops": {
+        "command": "npx",
+        "args": ["-y", "@azure-devops/mcp", "YOUR_AZURE_DEVOPS_ORG"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "servers": {
-      "ado-remote-mcp": {
-        "url": "https://mcp.dev.azure.com/YOUR_AZURE_DEVOPS_ORG",
-        "type": "http",
-        "headers": {
-          "X-MCP-Toolsets": "repos,wiki,wit",
-          "X-MCP-Readonly": "true"
-        }
+    "mcpServers": {
+      "azure-devops": {
+        "command": "npx",
+        "args": ["-y", "@azure-devops/mcp", "YOUR_AZURE_DEVOPS_ORG"]
       }
-    },
-    "inputs": []
+    }
   }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate

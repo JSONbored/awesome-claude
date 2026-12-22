@@ -1,293 +1,166 @@
 ---
-title: AWS Services MCP Server - MCP Servers
+title: AWS MCP Server
 slug: aws-services-mcp-server
-safetyNotes:
-  - Scope AWS credentials to the intended accounts, regions, and services because infrastructure actions can affect production resources.
-privacyNotes:
-  - AWS resource names, configuration, metrics, logs, ARNs, and account metadata may be exposed through tool calls and responses.
 category: mcp
 description: >-
-  Comprehensive AWS cloud services integration for infrastructure management,
-  deployment, and monitoring
+  The MCP server that AWS runs itself. Claude searches the AWS documentation,
+  checks what a region offers, and runs AWS API calls and scripts with the
+  permissions of your IAM identity.
 cardDescription: >-
-  Comprehensive AWS cloud services integration for infrastructure management,
-  deployment, and monitoring
-seoTitle: "AWS MCP Server for Claude — Cloud Infrastructure & Ops"
-seoDescription: "Connect Claude to AWS with the AWS Labs MCP servers: manage cloud infrastructure, deployments, and monitoring across AWS services from your AI agent."
-author: AWS Labs
-authorProfileUrl: "https://github.com/awslabs"
+  AWS's own hosted MCP server: documentation, regional availability and AWS API
+  calls, with your IAM permissions.
+seoTitle: "AWS MCP Server for Claude: Setup, Tools and Sign-in"
+seoDescription: "Connect Claude to the official AWS MCP Server. One command, sign-in in the browser, no access key in a file. Covers tools, regions, IAM policy and the setup without a browser."
+author: Amazon Web Services
+authorProfileUrl: "https://github.com/aws"
 dateAdded: "2025-09-16"
-repoUrl: "https://github.com/awslabs/mcp"
-documentationUrl: "https://github.com/awslabs/mcp"
+repoUrl: "https://github.com/aws/agent-toolkit-for-aws"
+documentationUrl: "https://docs.aws.amazon.com/aws-mcp/latest/userguide/getting-started-aws-mcp-server.html"
 retrievalSources:
-  - "https://github.com/awslabs/mcp"
+  - "https://docs.aws.amazon.com/aws-mcp/latest/userguide/getting-started-aws-mcp-server.html"
+  - "https://docs.aws.amazon.com/aws-mcp/latest/userguide/understanding-mcp-server-tools.html"
+  - "https://docs.aws.amazon.com/aws-mcp/latest/userguide/oauth-authentication.html"
+  - "https://github.com/aws/agent-toolkit-for-aws"
 installable: true
-installCommand: uvx awslabs.core-mcp-server@latest && claude mcp list
-usageSnippet: uvx awslabs.core-mcp-server@latest && claude mcp list
+installCommand: "claude mcp add --transport http aws-mcp https://aws-mcp.us-east-1.api.aws/mcp"
+usageSnippet: "Ask Claude which of your S3 buckets in eu-west-1 have no lifecycle rule, and to show the calls it wants to make first."
 copySnippet: |-
   {
-    "aws": {
-      "env": {
-        "AWS_REGION": "${AWS_REGION:-us-east-1}",
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "FASTMCP_LOG_LEVEL": "${FASTMCP_LOG_LEVEL:-ERROR}"
-      },
-      "args": [
-        "awslabs.core-mcp-server@latest"
-      ],
-      "command": "uvx"
+    "mcpServers": {
+      "aws-mcp": {
+        "type": "http",
+        "url": "https://aws-mcp.us-east-1.api.aws/mcp"
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "aws": {
-        "env": {
-          "AWS_REGION": "${AWS_REGION:-us-east-1}",
-          "AWS_PROFILE": "${AWS_PROFILE}",
-          "FASTMCP_LOG_LEVEL": "${FASTMCP_LOG_LEVEL:-ERROR}"
-        },
-        "args": [
-          "awslabs.core-mcp-server@latest"
-        ],
-        "command": "uvx",
-        "type": "stdio"
+      "aws-mcp": {
+        "type": "http",
+        "url": "https://aws-mcp.us-east-1.api.aws/mcp"
       }
     }
   }
-estimatedSetupTime: 2 minutes
+estimatedSetupTime: 5 minutes
 difficulty: intermediate
 prerequisites:
-  - Python 3.8+ installed for running uvx commands
-  - >-
-    uv package manager installed (provides uvx command for running Python
-    packages)
-  - AWS account with active credentials and appropriate IAM permissions
-  - >-
-    AWS credentials configured via one of: IAM access keys (AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY), AWS profile (~/.aws/credentials), or IAM role (for
-    EC2/ECS)
-  - >-
-    AWS CLI installed and configured (optional but recommended for testing
-    authentication with `aws sts get-caller-identity`)
-  - >-
-    AWS region configured (default: us-east-1, configurable via AWS_REGION
-    environment variable)
-  - >-
-    IAM permissions for target AWS services (e.g., AmazonEC2FullAccess,
-    AmazonS3FullAccess, AWSLambda_FullAccess, AmazonRDSFullAccess,
-    CloudWatchFullAccess, etc.)
-  - >-
-    Internet connection for accessing AWS APIs (https://*.amazonaws.com
-    endpoints)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
-  - >-
-    Understanding of AWS service concepts (regions, IAM policies, resource IDs,
-    CloudFormation templates)
+  - "An AWS account, and an IAM user, role or IAM Identity Center login that you can sign in with."
+  - "The managed policy `AWSMCPSignInOAuthAccessPolicy` on that identity, for the sign-in in the browser."
+  - "A client that connects over HTTP. For one that cannot sign in, uv and local AWS credentials."
+safetyNotes:
+  - "The server can run AWS API calls and scripts. It may do whatever your identity may do, so sign in with a role that has only the permissions the task needs, and start with a read-only one."
+  - "Calls can create resources that cost money, and change or delete existing ones. Let Claude show a call that changes something before it runs it."
+privacyNotes:
+  - "Resource names, ARNs, configuration, logs and account metadata that the tools return enter the client's context and go to the model provider."
+  - "The client gets a short-lived token, not your IAM credentials. AWS CloudTrail records the sign-in events."
 tags:
   - aws
   - cloud
   - infrastructure
   - deployment
-  - monitoring
+  - official
 keywords:
-  - aws
   - aws mcp server
-  - aws mcp claude
-  - claude aws integration
-  - aws labs mcp
-  - mcp server
-readingTime: 1
-difficultyScore: 0
-hasTroubleshooting: true
-hasPrerequisites: false
-hasBreakingChanges: false
+  - official aws mcp server
+  - aws mcp claude code
+  - connect claude to aws
+  - agent toolkit for aws
 robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-Comprehensive AWS cloud services integration for infrastructure management, deployment, and monitoring.
+The **AWS MCP Server** is run by AWS and part of the
+[Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws). There is nothing to install:
+Claude connects to its address, you sign in with your AWS identity in the browser, and every call
+runs with the permissions of that identity.
 
-## Features
+It replaces the older servers from AWS Labs that covered all of AWS. This page used to describe one
+of them, `awslabs.core-mcp-server`. AWS has withdrawn all versions of that package, so it no longer
+installs. AWS also recommends the change to everyone who uses its AWS API or AWS Knowledge server.
 
-- EC2 instance management and monitoring
-- S3 bucket and object operations
-- Lambda function deployment and invocation
-- RDS database management
-- CloudWatch metrics and alarms
-- VPC and networking configuration
-- IAM user and role management
-- CloudFormation stack deployment
-- Auto Scaling group management
-- Load balancer configuration
+## Tools
 
-## Use Cases
-
-- Deploy and manage EC2 instances for web applications
-- Automate S3 bucket creation and file operations
-- Deploy Lambda functions for serverless computing
-- Monitor application performance with CloudWatch
-- Manage RDS databases and create read replicas
-- Configure VPC networking and security groups
-- Deploy infrastructure using CloudFormation templates
-- Set up auto-scaling for high availability
-- Implement cost optimization strategies
-- Manage IAM roles and policies for security
+| Tool | What it does |
+| --- | --- |
+| `aws___search_documentation` | Searches the AWS documentation |
+| `aws___read_documentation` | Reads a page of it |
+| `aws___retrieve_skill` | Gets a tested procedure for a common task |
+| `aws___list_regions` | Lists the AWS regions |
+| `aws___get_regional_availability` | Checks what a region offers |
+| `aws___run_script` | Runs a script that calls AWS APIs |
+| `aws___get_presigned_url` | Gives a link for an upload to or a download from S3 |
+| `aws___get_tasks` | Checks a script that takes longer |
 
 ## Installation
 
-### Claude Code
+### 1. Allow the sign-in
 
-1. Run: uvx awslabs.core-mcp-server@latest
-2. Verify installation: claude mcp list
-3. Test connection: claude mcp get aws-services
+Attach the managed policy to the role or user that you sign in with:
 
-### Claude Desktop
-
-1. Install the AWS MCP server: uvx awslabs.core-mcp-server@latest
-2. Open your Claude Desktop configuration file
-3. Add the AWS MCP server configuration with your credentials
-4. Configure AWS authentication (IAM keys, profile, or roles)
-5. Restart Claude Desktop
-
-## Requirements
-
-- Python 3.8+ installed for running uvx commands
-- uv package manager installed (provides uvx command for running Python packages)
-- AWS account with active credentials and appropriate IAM permissions
-- AWS credentials configured via one of: IAM access keys (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), AWS profile (~/.aws/credentials), or IAM role (for EC2/ECS)
-- AWS CLI installed and configured (optional but recommended for testing authentication with `aws sts get-caller-identity`)
-- AWS region configured (default: us-east-1, configurable via AWS_REGION environment variable)
-- IAM permissions for target AWS services (e.g., AmazonEC2FullAccess, AmazonS3FullAccess, AWSLambda_FullAccess, AmazonRDSFullAccess, CloudWatchFullAccess, etc.)
-- Internet connection for accessing AWS APIs (https://\*.amazonaws.com endpoints)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
-- Understanding of AWS service concepts (regions, IAM policies, resource IDs, CloudFormation templates)
-
-## Configuration
-
-```json
-{
-  "aws": {
-    "env": {
-      "AWS_REGION": "${AWS_REGION:-us-east-1}",
-      "AWS_PROFILE": "${AWS_PROFILE}",
-      "FASTMCP_LOG_LEVEL": "${FASTMCP_LOG_LEVEL:-ERROR}"
-    },
-    "args": ["awslabs.core-mcp-server@latest"],
-    "command": "uvx"
-  }
-}
+```bash
+aws iam attach-role-policy \
+  --role-name YOUR_ROLE \
+  --policy-arn arn:aws:iam::aws:policy/AWSMCPSignInOAuthAccessPolicy
 ```
 
-## Examples
+### 2. Connect your app
 
-### Launch a new EC2 instance with custom tags
+**Claude Code**
 
-Common usage pattern for this MCP server
-
-```plaintext
-Ask Claude: "Launch a new EC2 instance with custom tags"
+```bash
+claude mcp add --transport http aws-mcp https://aws-mcp.us-east-1.api.aws/mcp
 ```
 
-### Create an S3 bucket with versioning enabled
+Then run `/mcp`, choose `aws-mcp` and sign in.
 
-Common usage pattern for this MCP server
+**Claude app**: under Connectors, add a custom connector with the address
+`https://aws-mcp.us-east-1.api.aws/mcp?oauth=initialize`.
 
-```plaintext
-Ask Claude: "Create an S3 bucket with versioning enabled"
+**Codex**
+
+```bash
+codex mcp add aws-mcp --url "https://aws-mcp.us-east-1.api.aws/mcp?oauth=initialize"
 ```
 
-### Deploy a Lambda function with environment variable...
+The server also runs in `us-west-2`, `eu-central-1`, `eu-west-1`, `eu-west-2`, `ap-southeast-1`,
+`ap-southeast-2` and `ap-northeast-1`. Put another region in the address to use it there. The region
+in the address is where the server runs, not where your resources are.
 
-Common usage pattern for this MCP server
+### Without a browser
 
-```plaintext
-Ask Claude: "Deploy a Lambda function with environment variables"
+For a job without a user, or for several accounts, AWS signs the requests with your local
+credentials through its [MCP Proxy for AWS](https://heyclau.de/entry/mcp/aws-mcp-proxy-for-aws):
+
+```bash
+claude mcp add aws-mcp -- uvx mcp-proxy-for-aws@latest https://aws-mcp.us-east-1.api.aws/mcp
 ```
 
-### Set up CloudWatch alarms for application monitorin...
+### As a plugin
 
-Common usage pattern for this MCP server
-
-```plaintext
-Ask Claude: "Set up CloudWatch alarms for application monitoring"
-```
-
-### Create an RDS instance with automated backups
-
-Common usage pattern for this MCP server
-
-```plaintext
-Ask Claude: "Create an RDS instance with automated backups"
-```
-
-### Deploy a complete web application stack via CloudF...
-
-Common usage pattern for this MCP server
-
-```plaintext
-Ask Claude: "Deploy a complete web application stack via CloudFormation"
-```
-
-## Security
-
-- Support for IAM user credentials and roles
-- AWS Profile-based authentication
-- Least privilege access with specific permissions
-- CloudTrail integration for audit logging
-- Secrets Manager for credential management
-- VPC security groups and network ACLs
-- AWS IAM credentials and access keys must be securely stored and never exposed in client-side code or public repositories - use AWS IAM roles, environment variables, and AWS Secrets Manager for credential management
-- AWS service configurations and resource ARNs may expose infrastructure architecture and resource identifiers - ensure AWS resource identifiers are kept private and not shared in public configurations
-- AWS CloudTrail logging and audit trail management are critical for AWS MCP servers - implement proper CloudTrail integration and log retention policies for security compliance and audit requirements
-- AWS credentials (access keys, secret keys, session tokens) must be securely stored using AWS IAM roles, environment variables, or secure credential stores - never hardcode credentials or expose them in client-side code
-- AWS IAM policies should follow the principle of least privilege with minimal required permissions for MCP server operations - regularly audit IAM policies and remove unused permissions
-- AWS CloudTrail logging should be enabled to monitor all API calls made through the MCP server for security auditing and compliance requirements
+`/plugin install aws-core@claude-plugins-official` installs the server together with skills from AWS
+for choosing services, infrastructure as code, serverless, containers and cost.
 
 ## Troubleshooting
 
-### AWS credentials not found or authentication failure
+### The sign-in ends with "access denied"
 
-Run `aws configure` to set access keys. Verify AWS_PROFILE matches profile in ~/.aws/credentials. Test with `aws sts get-caller-identity` command to confirm authentication.
+The identity lacks `signin:AuthorizeOAuth2Access` and `signin:CreateOAuth2Token`. The managed policy
+above has both. A policy of your organization can still deny them.
 
-### IAM permissions denied for specific AWS service operations
+### A tool answers, but an AWS call is refused
 
-Attach required IAM policy (AmazonEC2FullAccess, AmazonS3FullAccess, etc). Use AWS Policy Simulator to test permissions. Verify principal has necessary actions in IAM policy document.
+The server adds no permissions. Check what your identity may do with the IAM policy simulator, and
+grant the single action that is missing.
 
-### Resources not found - wrong AWS region configured
+### The app never opens the browser
 
-Verify AWS_REGION environment variable matches resource location (us-east-1, eu-west-1, etc). Update with `aws configure set region REGION_NAME`. Check region in AWS Console matches CLI.
+Add `?oauth=initialize` to the address. Claude Code does without it, the Claude app and Codex need it.
 
-### CloudFormation template validation errors or syntax issues
+## Source notes
 
-Validate with `aws cloudformation validate-template --template-body file://template.yaml`. Check resource types match AWS documentation exactly. Verify parameter types and AllowedValues constraints.
-
-### API throttling or RequestLimitExceeded errors
-
-Implement exponential backoff for retries (wait 2^n seconds). Reduce concurrent requests to max 10. Request service quota increase at AWS Service Quotas console for sustained high usage.
-
-### AWS MCP server authentication errors with IAM credentials
-
-Verify IAM credentials are valid and not expired. Check IAM policy permissions match required AWS service access. Ensure credential format is correct (access key ID and secret access key). For IAM roles, verify role trust relationships and assume role permissions.
-
-### AWS service rate limiting or throttling errors
-
-Implement exponential backoff retry logic with jitter. Use AWS SDK built-in retry mechanisms. Monitor AWS service quotas and request rate limits. Implement request queuing and throttling to stay within service limits.
-
-### AWS MCP server connection timeouts or network errors
-
-Check network connectivity and firewall settings. Verify AWS service endpoints are accessible. Increase request timeout values. Implement connection pooling and retry mechanisms with exponential backoff. Check VPC and security group configurations if using private endpoints.
-
-### AWS MCP server authentication errors with IAM credentials
-
-Verify AWS credentials are valid and not expired. Check IAM user/role has required permissions. Ensure credentials are properly configured in environment variables or AWS credential files. For temporary credentials, verify session token hasn't expired.
-
-### AWS service access denied errors despite valid credentials
-
-Verify IAM policy includes required service permissions and resource ARNs. Check service-specific permissions (e.g., S3 bucket access, EC2 instance permissions). Review IAM policy conditions and resource restrictions. Use AWS IAM Policy Simulator to test permissions.
-
-### AWS MCP server rate limiting or throttling errors
-
-Implement exponential backoff retry logic with jitter. Use AWS SDK built-in retry mechanisms. Monitor service quotas and request rate limits. Consider using AWS service quotas API to check current usage and request increases if needed.
+Checked on **2026-12-22** against the AWS user guide (setup, tools and OAuth pages) and the README of
+`aws/agent-toolkit-for-aws` (Apache-2.0). PyPI marks every version of `awslabs.core-mcp-server` as
+withdrawn, with the note to load the single servers instead.

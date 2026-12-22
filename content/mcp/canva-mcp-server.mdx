@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get canva
 copySnippet: |-
   {
-    "canva": {
-      "url": "https://mcp.canva.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "canva": {
+        "type": "http",
+        "url": "https://mcp.canva.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -137,9 +139,11 @@ Create and manage Canva designs through Claude for automated design generation.
 
 ```json
 {
-  "canva": {
-    "url": "https://mcp.canva.com/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "canva": {
+      "type": "http",
+      "url": "https://mcp.canva.com/mcp"
+    }
   }
 }
 ```

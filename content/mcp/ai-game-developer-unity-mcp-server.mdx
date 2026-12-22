@@ -29,22 +29,26 @@ copySnippet: |-
   {
     "mcpServers": {
       "ai-game-developer": {
-        "type": "streamableHttp",
-        "url": "LOCAL_UNITY_MCP_ENDPOINT"
+        "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+        "args": ["port=<port>", "client-transport=stdio"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  npm install -g unity-mcp-cli
-  unity-mcp-cli install-plugin ./MyUnityProject
-  unity-mcp-cli open ./MyUnityProject
+  {
+    "mcpServers": {
+      "ai-game-developer": {
+        "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+        "args": ["port=<port>", "client-transport=stdio"]
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
   - Unity project using Unity 2022.3 or newer for the current package metadata.
   - Unity Hub or a local Unity Editor installation.
-  - Node.js 20.19 or newer, or Node.js 22.12 or newer, for `unity-mcp-cli`.
+  - Node.js 22.14 or newer for `unity-mcp-cli`.
   - An MCP client such as Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI, GitHub Copilot, Cline, or another supported client.
   - Project backup, version control, and a reviewed tool allowlist before granting an AI agent write access to a Unity project.
 safetyNotes:
@@ -147,17 +151,24 @@ unity-mcp-cli open ./MyUnityProject
 The repository also documents Unity Editor UI setup through `Window/AI Game
 Developer`, OpenUPM installation, Docker, and release-binary deployments.
 
-For streamable HTTP, use the default local endpoint:
+The CLI writes the config of your app:
+
+```bash
+unity-mcp-cli setup-mcp claude-code ./MyUnityProject --transport stdio
+```
+
+By hand it looks like this. The window of AI Game Developer in Unity shows the port, and the folder
+`Library/mcp-server` has the program for your platform:
 
 ```json
 {
-    "mcpServers": {
-      "ai-game-developer": {
-        "type": "streamableHttp",
-      "url": "LOCAL_UNITY_MCP_ENDPOINT"
-      }
+  "mcpServers": {
+    "ai-game-developer": {
+      "command": "<project>/Library/mcp-server/<platform>/gamedev-mcp-server",
+      "args": ["port=<port>", "client-transport=stdio"]
     }
   }
+}
 ```
 
 For stdio or Docker, follow the server docs for the exact binary or Docker

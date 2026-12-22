@@ -20,16 +20,16 @@ brandDomain: github.com/mozilla/firefox-devtools-mcp
 websiteUrl: "https://github.com/mozilla/firefox-devtools-mcp"
 repoUrl: "https://github.com/mozilla/firefox-devtools-mcp"
 documentationUrl: "https://github.com/mozilla/firefox-devtools-mcp/blob/main/README.md"
-packageUrl: "https://registry.npmjs.org/firefox-devtools-mcp"
+packageUrl: "https://registry.npmjs.org/@mozilla%2ffirefox-devtools-mcp"
 installable: true
-installCommand: "npx -y firefox-devtools-mcp@latest"
+installCommand: "npx -y @mozilla/firefox-devtools-mcp@latest"
 usageSnippet: "Run Firefox DevTools MCP against a dedicated Firefox profile, start with snapshots and screenshots, and enable script or privileged-context tools only for isolated trusted work."
 copySnippet: |-
   {
     "mcpServers": {
       "firefox-devtools": {
         "command": "npx",
-        "args": ["-y", "firefox-devtools-mcp@latest"]
+        "args": ["-y", "@mozilla/firefox-devtools-mcp@latest"]
       }
     }
   }
@@ -40,7 +40,7 @@ configSnippet: |-
         "command": "npx",
         "args": [
           "-y",
-          "firefox-devtools-mcp@latest",
+          "@mozilla/firefox-devtools-mcp@latest",
           "--headless",
           "--viewport",
           "1280x720"
@@ -113,7 +113,6 @@ automation rather than cloud-hosted MCP execution.
 
 - https://github.com/mozilla/firefox-devtools-mcp
 - https://github.com/mozilla/firefox-devtools-mcp/blob/main/README.md
-- https://registry.npmjs.org/firefox-devtools-mcp
 - https://registry.npmjs.org/%40mozilla%2Ffirefox-devtools-mcp
 - https://github.com/mozilla/firefox-devtools-mcp/blob/main/package.json
 - https://github.com/mozilla/firefox-devtools-mcp/blob/main/src/index.ts
@@ -129,7 +128,7 @@ tool behavior, risky flags, package naming, and licensing.
 
 ## Features
 
-- Local stdio MCP server launched with `npx -y firefox-devtools-mcp@latest`.
+- Local stdio MCP server launched with `npx -y @mozilla/firefox-devtools-mcp@latest`.
 - Firefox automation through WebDriver BiDi and Selenium WebDriver.
 - Page tools for listing, creating, navigating, selecting, and closing pages.
 - Snapshot and UID workflows for element discovery and stable element actions.
@@ -146,7 +145,7 @@ tool behavior, risky flags, package naming, and licensing.
 Install and launch through npx:
 
 ```sh
-npx -y firefox-devtools-mcp@latest
+npx -y @mozilla/firefox-devtools-mcp@latest
 ```
 
 Configure your MCP client:
@@ -156,7 +155,7 @@ Configure your MCP client:
   "mcpServers": {
     "firefox-devtools": {
       "command": "npx",
-      "args": ["-y", "firefox-devtools-mcp@latest"]
+      "args": ["-y", "@mozilla/firefox-devtools-mcp@latest"]
     }
   }
 }

@@ -43,13 +43,15 @@ usageSnippet: >-
   options, or calculate a route between locations.
 copySnippet: |-
   {
-    "awslabs.aws-location-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.aws-location-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.aws-location-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.aws-location-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

@@ -43,12 +43,14 @@ usageSnippet: >-
   guidance, or deploy; add the write flag only when you intend deployments.
 copySnippet: |-
   {
-    "awslabs.aws-serverless-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.aws-serverless-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1"
+    "mcpServers": {
+      "awslabs.aws-serverless-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.aws-serverless-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1"
+        }
       }
     }
   }

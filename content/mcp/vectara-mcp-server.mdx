@@ -20,7 +20,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/vectara/vectara-mcp/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add vectara -e VECTARA_API_KEY=<your-api-key> -- uvx vectara-mcp --stdio"
+installCommand: "claude mcp add vectara -e VECTARA_API_KEY=<your-api-key> -- uvx --with 'mcp<2' vectara-mcp --transport stdio"
 usageSnippet: >-
   Ask Claude to answer questions about your document corpus with grounded citations, retrieve
   the top-ranked document chunks for a query, evaluate whether a generated claim is factually
@@ -31,7 +31,7 @@ copySnippet: |-
     "mcpServers": {
       "vectara": {
         "command": "uvx",
-        "args": ["vectara-mcp", "--stdio"],
+        "args": ["--with", "mcp<2", "vectara-mcp", "--transport", "stdio"],
         "env": {
           "VECTARA_API_KEY": "<your-api-key>"
         }
@@ -43,7 +43,7 @@ configSnippet: |-
     "mcpServers": {
       "vectara": {
         "command": "uvx",
-        "args": ["vectara-mcp", "--stdio"],
+        "args": ["--with", "mcp<2", "vectara-mcp", "--transport", "stdio"],
         "env": {
           "VECTARA_API_KEY": "<your-api-key>"
         }
@@ -53,6 +53,7 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
+  - Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet.
   - "A Vectara account — sign up at vectara.com."
   - "A Vectara API key with query permissions on your target corpus."
   - "A Vectara corpus created and populated with documents."
@@ -131,7 +132,7 @@ offers an integrated hallucination detection and correction tool.
 ```bash
 claude mcp add vectara \
   -e VECTARA_API_KEY=<your-api-key> \
-  -- uvx vectara-mcp --stdio
+  -- uvx --with 'mcp<2' vectara-mcp --transport stdio
 ```
 
 ### Claude Desktop
@@ -141,7 +142,7 @@ claude mcp add vectara \
   "mcpServers": {
     "vectara": {
       "command": "uvx",
-      "args": ["vectara-mcp", "--stdio"],
+      "args": ["--with", "mcp<2", "vectara-mcp", "--transport", "stdio"],
       "env": {
         "VECTARA_API_KEY": "<your-api-key>"
       }
@@ -169,10 +170,11 @@ to query a specific corpus by name or key rather than setting it as a static env
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-22**:
 
 - Official repository `vectara/vectara-mcp` (Apache-2.0) on PyPI as `vectara-mcp` documents
-  the `uvx vectara-mcp --stdio` install, `VECTARA_API_KEY` environment variable, corpus key as
+  the `uvx vectara-mcp` install (its README writes `--stdio`, the published version 0.2.1 takes
+  `--transport stdio`), the `VECTARA_API_KEY` environment variable, corpus key as
   a tool argument (not an env var), all six tools (ask_vectara, search_vectara,
   correct_hallucinations, eval_factual_consistency, setup_vectara_api_key, clear_vectara_api_key),
   and the hallucination correction via Vectara's VHC API.

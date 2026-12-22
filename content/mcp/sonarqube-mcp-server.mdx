@@ -23,10 +23,10 @@ brandName: SonarQube MCP Server
 brandDomain: sonarsource.com
 repoUrl: "https://github.com/SonarSource/sonarqube-mcp-server"
 documentationUrl: "https://github.com/SonarSource/sonarqube-mcp-server/blob/master/README.md"
-packageUrl: "https://hub.docker.com/r/mcp/sonarqube"
+packageUrl: "https://hub.docker.com/r/sonarsource/sonarqube-mcp"
 installable: true
-installCommand: "docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_ORG mcp/sonarqube"
-usageSnippet: "Provide a SonarQube token and either SONARQUBE_ORG for SonarQube Cloud or SONARQUBE_URL for SonarQube Server, then run the mcp/sonarqube container from your MCP client."
+installCommand: "docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_ORG sonarsource/sonarqube-mcp"
+usageSnippet: "Provide a SonarQube token and either SONARQUBE_ORG for SonarQube Cloud or SONARQUBE_URL for SonarQube Server, then run the sonarsource/sonarqube-mcp container from your MCP client."
 copySnippet: |-
   {
     "mcpServers": {
@@ -42,21 +42,39 @@ copySnippet: |-
           "SONARQUBE_TOKEN",
           "-e",
           "SONARQUBE_ORG",
-          "mcp/sonarqube"
+          "sonarsource/sonarqube-mcp"
         ],
         "env": {
-          "SONARQUBE_TOKEN": "YOUR_TOKEN",
-          "SONARQUBE_ORG": "YOUR_ORG"
+          "SONARQUBE_TOKEN": "YOUR_SONARQUBE_TOKEN",
+          "SONARQUBE_ORG": "YOUR_SONARQUBE_ORG"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add sonarqube \
-    --env SONARQUBE_TOKEN=$SONAR_TOKEN \
-    --env SONARQUBE_ORG=$SONAR_ORG \
-    -- docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_ORG mcp/sonarqube
+  {
+    "mcpServers": {
+      "sonarqube": {
+        "command": "docker",
+        "args": [
+          "run",
+          "--init",
+          "--pull=always",
+          "-i",
+          "--rm",
+          "-e",
+          "SONARQUBE_TOKEN",
+          "-e",
+          "SONARQUBE_ORG",
+          "sonarsource/sonarqube-mcp"
+        ],
+        "env": {
+          "SONARQUBE_TOKEN": "YOUR_SONARQUBE_TOKEN",
+          "SONARQUBE_ORG": "YOUR_SONARQUBE_ORG"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
@@ -70,7 +88,7 @@ safetyNotes:
   - Source code snippets, raw source, SCM details, coverage information, security findings, dependency risks, duplicated files, system logs, and health data can be sensitive.
   - The source tree includes tools for changing issue status, changing security hotspot status, toggling automatic analysis, and creating webhooks; require human approval for actions that mutate SonarQube state.
   - Use least-privilege tokens and separate development, staging, and production SonarQube contexts where possible.
-  - Container execution pulls and runs `mcp/sonarqube`; pin image versions or use reviewed container controls if your environment requires reproducible artifacts.
+  - Container execution pulls and runs `sonarsource/sonarqube-mcp`; pin image versions or use reviewed container controls if your environment requires reproducible artifacts.
 privacyNotes:
   - SonarQube tokens, organization keys, server URLs, project keys, branch names, pull request identifiers, source snippets, issue messages, hotspot details, logs, and system metadata may appear in MCP client logs, model transcripts, and tool outputs.
   - The repository includes telemetry sample documentation; review SonarSource telemetry, product, and data-processing policies before enabling the server in regulated environments.
@@ -124,7 +142,7 @@ least-privilege tokens and human approval for write actions.
 
 - https://github.com/SonarSource/sonarqube-mcp-server
 - https://github.com/SonarSource/sonarqube-mcp-server/blob/master/README.md
-- https://hub.docker.com/r/mcp/sonarqube
+- https://hub.docker.com/r/sonarsource/sonarqube-mcp
 - https://github.com/SonarSource/sonarqube-mcp-server/blob/master/LICENSE
 - https://github.com/SonarSource/sonarqube-mcp-server/blob/master/build.gradle.kts
 - https://github.com/SonarSource/sonarqube-mcp-server/blob/master/server.json
@@ -150,7 +168,7 @@ mutation tools for current installation and behavior details.
   permission.
 - Change issue status and security hotspot status when allowed by the token.
 - Toggle automatic analysis and create webhooks in supported configurations.
-- Run as the `mcp/sonarqube` container over stdio for local MCP clients.
+- Run as the `sonarsource/sonarqube-mcp` container over stdio for local MCP clients.
 
 ## Installation
 
@@ -160,7 +178,7 @@ For SonarQube Cloud, provide a token and organization key:
 claude mcp add sonarqube \
   --env SONARQUBE_TOKEN=$SONAR_TOKEN \
   --env SONARQUBE_ORG=$SONAR_ORG \
-  -- docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_ORG mcp/sonarqube
+  -- docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_ORG sonarsource/sonarqube-mcp
 ```
 
 For SonarQube Server, provide a token and server URL:
@@ -169,7 +187,7 @@ For SonarQube Server, provide a token and server URL:
 claude mcp add sonarqube \
   --env SONARQUBE_TOKEN=$SONAR_USER_TOKEN \
   --env SONARQUBE_URL=$SONAR_URL \
-  -- docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_URL mcp/sonarqube
+  -- docker run --init --pull=always -i --rm -e SONARQUBE_TOKEN -e SONARQUBE_URL sonarsource/sonarqube-mcp
 ```
 
 Use SonarQube Cloud US by also setting `SONARQUBE_URL` to
@@ -207,5 +225,5 @@ or secret stores, not prompts or repository files.
 
 Existing entries cover other code quality, security, DevOps, and repository
 analysis tools, but no SonarQube MCP Server entry,
-`SonarSource/sonarqube-mcp-server`, `mcp/sonarqube` container entry, or matching
+`SonarSource/sonarqube-mcp-server`, `sonarsource/sonarqube-mcp` container entry, or matching
 source URL was found in `content/mcp`.

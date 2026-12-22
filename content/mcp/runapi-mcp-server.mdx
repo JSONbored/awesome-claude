@@ -23,7 +23,7 @@ documentationUrl: "https://runapi.ai/mcp"
 packageUrl: "https://www.npmjs.com/package/@runapi.ai/mcp"
 installable: true
 installCommand: "claude mcp add runapi -s user -- npx -y @runapi.ai/mcp"
-usageSnippet: "Use the discovery tools without signing in, then use login or RUNAPI_API_KEY before creating tasks or checking account data."
+usageSnippet: "Ask Claude which RunAPI models fit your task and what they cost, before you start a task that costs credit."
 copySnippet: |-
   {
     "mcpServers": {
@@ -50,7 +50,7 @@ prerequisites:
   - A RunAPI account or API key for authenticated task and balance operations.
   - Review the selected model, input constraints, current pricing, and task scope before submitting work.
 safetyNotes:
-  - Discovery, model information, prompt search, and pricing tools do not require authentication; task creation and balance checks use the RunAPI account.
+  - The hosted server asks you to sign in in the browser before it lists its tools. The local package shows models and prices without an account and has a `login` tool for the rest. Tasks use the credit of the RunAPI account.
   - Creating a task can start paid image, video, audio, music, or other model work and may take time to finish; confirm model, parameters, and expected cost first.
   - Use an idempotency key for each logical task and reuse it only when retrying the same request after an uncertain connection result.
   - The hosted endpoint and local package send authenticated requests to RunAPI; protect the MCP client configuration and review remote-server authorization before enabling it.

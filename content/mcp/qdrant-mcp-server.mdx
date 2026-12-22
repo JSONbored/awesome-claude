@@ -31,14 +31,16 @@ usageSnippet: >-
   --env QDRANT_READ_ONLY=true -- uvx mcp-server-qdrant
 copySnippet: |-
   {
-    "qdrant": {
-      "command": "uvx",
-      "args": ["mcp-server-qdrant"],
-      "env": {
-        "QDRANT_URL": "https://YOUR_QDRANT_HOST:6333",
-        "QDRANT_API_KEY": "<api key>",
-        "COLLECTION_NAME": "<collection>",
-        "QDRANT_READ_ONLY": "true"
+    "mcpServers": {
+      "qdrant": {
+        "command": "uvx",
+        "args": ["mcp-server-qdrant"],
+        "env": {
+          "QDRANT_URL": "https://YOUR_QDRANT_HOST:6333",
+          "QDRANT_API_KEY": "<api key>",
+          "COLLECTION_NAME": "<collection>",
+          "QDRANT_READ_ONLY": "true"
+        }
       }
     }
   }

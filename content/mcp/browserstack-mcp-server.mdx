@@ -31,24 +31,27 @@ usageSnippet: >-
   @browserstack/mcp-server@latest
 copySnippet: |-
   {
-    "browserstack": {
-      "command": "npx",
-      "args": ["-y", "@browserstack/mcp-server@latest"],
-      "env": {
-        "BROWSERSTACK_USERNAME": "<username>",
-        "BROWSERSTACK_ACCESS_KEY": "<access key>"
+    "mcpServers": {
+      "browserstack": {
+        "command": "npx",
+        "args": ["-y", "@browserstack/mcp-server@latest"],
+        "env": {
+          "BROWSERSTACK_USERNAME": "YOUR_USERNAME",
+          "BROWSERSTACK_ACCESS_KEY": "YOUR_ACCESS_KEY"
+        }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "browserstack": {
-      "command": "npx",
-      "args": ["-y", "@browserstack/mcp-server@latest"],
-      "env": {
-        "BROWSERSTACK_USERNAME": "<username>",
-        "BROWSERSTACK_ACCESS_KEY": "<access key>"
+    "mcpServers": {
+      "browserstack": {
+        "command": "npx",
+        "args": ["-y", "@browserstack/mcp-server@latest"],
+        "env": {
+          "BROWSERSTACK_USERNAME": "YOUR_USERNAME",
+          "BROWSERSTACK_ACCESS_KEY": "YOUR_ACCESS_KEY"
+        }
       }
     }
   }
@@ -200,12 +203,14 @@ claude mcp add browserstack --env BROWSERSTACK_USERNAME=YOUR_USERNAME --env BROW
 
 ```json
 {
-  "browserstack": {
-    "command": "npx",
-    "args": ["-y", "@browserstack/mcp-server@latest"],
-    "env": {
-      "BROWSERSTACK_USERNAME": "<username>",
-      "BROWSERSTACK_ACCESS_KEY": "<access key>"
+  "mcpServers": {
+    "browserstack": {
+      "command": "npx",
+      "args": ["-y", "@browserstack/mcp-server@latest"],
+      "env": {
+        "BROWSERSTACK_USERNAME": "<username>",
+        "BROWSERSTACK_ACCESS_KEY": "<access key>"
+      }
     }
   }
 }

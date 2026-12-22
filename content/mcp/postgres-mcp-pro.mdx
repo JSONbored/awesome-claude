@@ -25,14 +25,22 @@ repoUrl: "https://github.com/crystaldba/postgres-mcp"
 documentationUrl: "https://github.com/crystaldba/postgres-mcp/blob/main/README.md"
 packageUrl: "https://pypi.org/project/postgres-mcp/"
 installable: true
-installCommand: "uvx postgres-mcp --access-mode=restricted"
-usageSnippet: "Set DATABASE_URI to a scoped PostgreSQL connection string, start postgres-mcp in restricted mode, then ask Claude to inspect schemas, explain queries, or analyze database health."
+installCommand: "docker pull crystaldba/postgres-mcp"
+usageSnippet: "Set DATABASE_URI to a scoped PostgreSQL connection string, start the Docker image in restricted mode, then ask Claude to inspect schemas, explain queries, or analyze database health."
 copySnippet: |-
   {
     "mcpServers": {
       "postgres-pro": {
-        "command": "uvx",
-        "args": ["postgres-mcp", "--access-mode=restricted"],
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "DATABASE_URI",
+          "crystaldba/postgres-mcp",
+          "--access-mode=restricted"
+        ],
         "env": {
           "DATABASE_URI": "postgresql://username:password@localhost:5432/dbname"
         }
@@ -40,16 +48,31 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add postgres-pro \
-    --env DATABASE_URI=postgresql://username:password@localhost:5432/dbname \
-    -- uvx postgres-mcp --access-mode=restricted
+  {
+    "mcpServers": {
+      "postgres-pro": {
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "DATABASE_URI",
+          "crystaldba/postgres-mcp",
+          "--access-mode=restricted"
+        ],
+        "env": {
+          "DATABASE_URI": "postgresql://username:password@localhost:5432/dbname"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
+  - "Docker. The package on PyPI cannot be installed now: its versions need `pglast` 7.2.0, which PyPI no longer has."
   - PostgreSQL database connection URI for the database Claude should inspect.
   - A database role scoped to the minimum permissions needed for the intended environment.
-  - Python 3.12 or higher with uvx, uv, pipx, or Docker available to run the server.
   - Optional pg_stat_statements extension for workload and top-query analysis.
   - Optional hypopg extension for hypothetical index simulation.
   - Backup, restore, and human-approval process before allowing write-capable database access.
@@ -135,14 +158,23 @@ and index tuning implementation for current installation and behavior details.
 
 ## Installation
 
-Run with `uvx` and a scoped PostgreSQL connection string:
+Run the project's Docker image with a scoped PostgreSQL connection string. The image replaces
+`localhost` in it by the address of your computer:
 
 ```json
 {
   "mcpServers": {
     "postgres-pro": {
-      "command": "uvx",
-      "args": ["postgres-mcp", "--access-mode=restricted"],
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "DATABASE_URI",
+        "crystaldba/postgres-mcp",
+        "--access-mode=restricted"
+      ],
       "env": {
         "DATABASE_URI": "postgresql://username:password@localhost:5432/dbname"
       }
@@ -151,8 +183,9 @@ Run with `uvx` and a scoped PostgreSQL connection string:
 }
 ```
 
-The upstream README also documents Docker, pipx, uv, SSE, and Streamable HTTP
-setups. Use restricted mode for production-like databases and reserve
+The upstream README also documents `uvx`, pipx, SSE, and Streamable HTTP. On
+2026-12-22 the package on PyPI could not be installed, because its versions need
+`pglast` 7.2.0, which is gone from there. Use restricted mode for production-like databases and reserve
 unrestricted mode for approved development databases where write access is
 acceptable.
 

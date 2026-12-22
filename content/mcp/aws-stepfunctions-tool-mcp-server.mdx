@@ -43,16 +43,18 @@ usageSnippet: >-
   Claude to run one of those workflows as a tool with the required input.
 copySnippet: |-
   {
-    "awslabs.stepfunctions-tool-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.stepfunctions-tool-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "STATE_MACHINE_PREFIX": "your-state-machine-prefix",
-        "STATE_MACHINE_LIST": "your-first-state-machine,your-second-state-machine",
-        "STATE_MACHINE_TAG_KEY": "your-tag-key",
-        "STATE_MACHINE_TAG_VALUE": "your-tag-value"
+    "mcpServers": {
+      "awslabs.stepfunctions-tool-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.stepfunctions-tool-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "STATE_MACHINE_PREFIX": "your-state-machine-prefix",
+          "STATE_MACHINE_LIST": "your-first-state-machine,your-second-state-machine",
+          "STATE_MACHINE_TAG_KEY": "your-tag-key",
+          "STATE_MACHINE_TAG_VALUE": "your-tag-value"
+        }
       }
     }
   }

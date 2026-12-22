@@ -22,9 +22,11 @@ installCommand: >-
 usageSnippet: claude mcp get monday
 copySnippet: |-
   {
-    "monday": {
-      "url": "https://mcp.monday.com/mcp",
-      "type": "http"
+    "mcpServers": {
+      "monday": {
+        "type": "http",
+        "url": "https://mcp.monday.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -150,9 +152,11 @@ Streamline your project management and CRM workflows by connecting Claude to mon
 
 ```json
 {
-  "monday": {
-    "url": "https://mcp.monday.com/mcp",
-    "type": "http"
+  "mcpServers": {
+    "monday": {
+      "type": "http",
+      "url": "https://mcp.monday.com/mcp"
+    }
   }
 }
 ```

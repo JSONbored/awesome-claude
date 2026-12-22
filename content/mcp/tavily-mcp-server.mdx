@@ -26,11 +26,13 @@ installCommand: "claude mcp add tavily --env TAVILY_API_KEY=YOUR_KEY -- npx -y t
 usageSnippet: "claude mcp add tavily --env TAVILY_API_KEY=YOUR_KEY -- npx -y tavily-mcp@latest"
 copySnippet: |-
   {
-    "tavily": {
-      "command": "npx",
-      "args": ["-y", "tavily-mcp@latest"],
-      "env": {
-        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+    "mcpServers": {
+      "tavily": {
+        "command": "npx",
+        "args": ["-y", "tavily-mcp@latest"],
+        "env": {
+          "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+        }
       }
     }
   }
@@ -128,11 +130,13 @@ Tavily gives Claude real-time access to the web through a search API built for A
 
 ```json
 {
-  "tavily": {
-    "command": "npx",
-    "args": ["-y", "tavily-mcp@latest"],
-    "env": {
-      "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+  "mcpServers": {
+    "tavily": {
+      "command": "npx",
+      "args": ["-y", "tavily-mcp@latest"],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      }
     }
   }
 }

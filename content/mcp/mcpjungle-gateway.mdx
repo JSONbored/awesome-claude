@@ -22,7 +22,7 @@ brandDomain: mcpjungle.com
 repoUrl: "https://github.com/mcpjungle/MCPJungle"
 documentationUrl: "https://raw.githubusercontent.com/mcpjungle/MCPJungle/main/docs/quickstart.mdx"
 installable: true
-installCommand: "Run MCPJungle with Docker Compose or the `mcpjungle` binary, register upstream MCP servers, and point Claude at the gateway `/mcp` endpoint."
+installCommand: "brew install mcpjungle/mcpjungle/mcpjungle"
 usageSnippet: "Register upstream MCP servers once, inspect canonical tool names, then use tool groups or enterprise client allow-lists before connecting production agents."
 copySnippet: |-
   {
@@ -39,11 +39,12 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "mcpjungle-gateway": {
-        "name": "context7",
-        "description": "Context7 MCP Server",
-        "url": "https://mcp.context7.com/mcp",
-        "type": "http"
+      "mcpjungle": {
+        "type": "http",
+        "url": "https://<mcpjungle-host>/mcp",
+        "headers": {
+          "Authorization": "Bearer <mcpjungle-client-token>"
+        }
       }
     }
   }

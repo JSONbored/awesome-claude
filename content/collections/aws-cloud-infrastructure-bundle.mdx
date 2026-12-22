@@ -139,9 +139,11 @@ Browse the collection items below to find the specific AWS resources you need. E
 
 ## Troubleshooting
 
-### AWS MCP server fails: 'Credentials not configured' error
+### The AWS MCP server does not connect
 
-Run aws configure to set credentials. Ensure AWS_REGION, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY are in environment or ~/.aws/credentials file.
+The server runs at AWS and asks you to sign in with your AWS account in the browser, so it reads no
+access keys from your computer. The role or user you sign in with needs the managed policy
+`AWSMCPSignInOAuthAccessPolicy`. In Claude Code, run `/mcp`, choose `aws-mcp` and sign in.
 
 ### CloudFormation validator conflicts with AWS services MCP
 
@@ -150,10 +152,6 @@ Install validator hook after AWS MCP server. Update config order: MCP servers fi
 ### Backend architect agent and AWS rules give contradictory advice
 
 Prioritize AWS cloud architect rule for AWS-specific patterns. Use backend architect for general design. Set rule precedence in config hierarchy.
-
-### AWS CLI version 1.x incompatible with MCP server features
-
-Upgrade to AWS CLI v2 using the official installer: download `https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip`, unzip it, and run `sudo ./aws/install`. Verify with `aws --version`. MCP server requires CLI v2.0+ for SSO support.
 
 ### Permission errors when validator checks CloudFormation templates
 

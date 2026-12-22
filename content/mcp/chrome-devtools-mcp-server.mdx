@@ -25,9 +25,11 @@ installCommand: "claude mcp add chrome-devtools -- npx chrome-devtools-mcp@lates
 usageSnippet: "claude mcp add chrome-devtools -- npx chrome-devtools-mcp@latest"
 copySnippet: |-
   {
-    "chrome-devtools": {
-      "command": "npx",
-      "args": ["chrome-devtools-mcp@latest"]
+    "mcpServers": {
+      "chrome-devtools": {
+        "command": "npx",
+        "args": ["chrome-devtools-mcp@latest"]
+      }
     }
   }
 configSnippet: |-
@@ -123,9 +125,11 @@ Chrome DevTools MCP gives Claude direct, structured access to the same signals a
 
 ```json
 {
-  "chrome-devtools": {
-    "command": "npx",
-    "args": ["chrome-devtools-mcp@latest"]
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["chrome-devtools-mcp@latest"]
+    }
   }
 }
 ```

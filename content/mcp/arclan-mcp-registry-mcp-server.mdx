@@ -24,16 +24,14 @@ retrievalSources:
   - "https://code.claude.com/docs/en/mcp"
   - "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
 installable: true
-installCommand: "claude mcp add --transport http arclan YOUR_ARCLAN_MCP_REMOTE"
-usageSnippet: >-
-  Add the documented remote MCP endpoint after reviewing registry auth requirements and tool scope.
+installCommand: "claude mcp add --transport http arclan https://arclan.ai/mcp"
+usageSnippet: "Ask Claude which tools https://arclan.ai/mcp offers after you added it, and start with one that only reads."
 copySnippet: |-
   {
     "mcpServers": {
       "arclan": {
-        "url": "https://YOUR_ARCLAN_MCP_REMOTE",
-        "type": "http"
-
+        "type": "http",
+        "url": "https://arclan.ai/mcp"
       }
     }
   }
@@ -41,9 +39,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "arclan": {
-        "url": "https://YOUR_ARCLAN_MCP_REMOTE",
-        "type": "http"
-
+        "type": "http",
+        "url": "https://arclan.ai/mcp"
       }
     }
   }
@@ -77,7 +74,7 @@ Arclan MCP Registry scores and monitors MCP servers with live handshake validati
 ## Installation
 
 ```bash
-claude mcp add --transport http arclan YOUR_ARCLAN_MCP_REMOTE
+claude mcp add --transport http arclan https://arclan.ai/mcp
 ```
 
 ## Source Verification Notes

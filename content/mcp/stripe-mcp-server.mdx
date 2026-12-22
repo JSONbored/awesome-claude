@@ -27,9 +27,11 @@ usageSnippet: >-
   list
 copySnippet: |-
   {
-    "stripe": {
-      "url": "https://mcp.stripe.com",
-      "transport": "http"
+    "mcpServers": {
+      "stripe": {
+        "type": "http",
+        "url": "https://mcp.stripe.com"
+      }
     }
   }
 configSnippet: |-
@@ -143,9 +145,11 @@ Integrate Stripe payment capabilities directly into Claude for payment processin
 
 ```json
 {
-  "stripe": {
-    "url": "https://mcp.stripe.com",
-    "transport": "http"
+  "mcpServers": {
+    "stripe": {
+      "type": "http",
+      "url": "https://mcp.stripe.com"
+    }
   }
 }
 ```

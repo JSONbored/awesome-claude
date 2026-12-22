@@ -25,22 +25,26 @@ repoUrl: "https://github.com/0xMassi/webclaw"
 documentationUrl: "https://raw.githubusercontent.com/0xMassi/webclaw/main/README.md"
 packageUrl: "https://registry.npmjs.org/create-webclaw"
 installable: true
-installCommand: "npx create-webclaw"
+installCommand: "claude mcp add webclaw -- npx -y @webclaw/mcp"
 usageSnippet: "Run `npx create-webclaw` to configure the WebClaw MCP server for supported MCP clients, or point your client at the trusted `webclaw-mcp` binary installed by the setup flow."
 copySnippet: |-
   {
     "mcpServers": {
       "webclaw": {
-        "command": "PATH_TO_WEBCLAW_MCP_BINARY",
-        "env": {
-          "WEBCLAW_API_KEY": "OPTIONAL_WEBCLAW_API_KEY"
-        }
+        "command": "npx",
+        "args": ["-y", "@webclaw/mcp"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  npx create-webclaw
+  {
+    "mcpServers": {
+      "webclaw": {
+        "command": "npx",
+        "args": ["-y", "@webclaw/mcp"]
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
@@ -143,17 +147,14 @@ Run the installer from a trusted terminal:
 npx create-webclaw
 ```
 
-If configuring manually after installation, point the MCP client at the trusted
-`webclaw-mcp` binary installed by that setup flow:
+Or add the package to your MCP client yourself. It needs no installation:
 
 ```json
 {
   "mcpServers": {
     "webclaw": {
-      "command": "PATH_TO_WEBCLAW_MCP_BINARY",
-      "env": {
-        "WEBCLAW_API_KEY": "OPTIONAL_WEBCLAW_API_KEY"
-      }
+      "command": "npx",
+      "args": ["-y", "@webclaw/mcp"]
     }
   }
 }

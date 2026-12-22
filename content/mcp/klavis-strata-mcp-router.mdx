@@ -22,13 +22,14 @@ repoUrl: "https://github.com/Klavis-AI/klavis"
 documentationUrl: "https://www.klavis.ai/docs/concepts/strata"
 packageUrl: "https://pypi.org/pypi/strata-mcp/json"
 installable: true
-installCommand: "pipx install strata-mcp"
+installCommand: "uv tool install --with 'mcp<2' strata-mcp"
 usageSnippet: "Install `strata-mcp`, add one or more MCP servers with `strata add`, then run `strata` as the MCP server Claude connects to."
 copySnippet: |-
   {
     "mcpServers": {
       "strata": {
-        "command": "strata"
+        "command": "uvx",
+        "args": ["--with", "mcp<2", "--from", "strata-mcp", "strata"]
       }
     }
   }
@@ -36,19 +37,22 @@ configSnippet: |-
   {
     "mcpServers": {
       "strata": {
-        "command": "strata"
+        "command": "uvx",
+        "args": ["--with", "mcp<2", "--from", "strata-mcp", "strata"]
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
+  - "Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet."
   - Python 3.10 or newer, matching the open-strata package metadata.
-  - pipx or pip available on the machine that will run the router.
+  - uv available on the machine that will run the router.
   - One or more MCP servers you already trust and are authorized to connect.
   - Any API keys, OAuth credentials, headers, or environment variables required by the downstream MCP servers.
   - A plan for where Strata should store its MCP server configuration file.
 safetyNotes:
+  - "Klavis AI marked the repository as deprecated and archived it on 2026-11-05. Expect no more fixes, also for security problems."
   - Strata can execute tools on every enabled downstream MCP server; treat it as a privileged router, not a harmless discovery layer.
   - Review each downstream server before adding it, because Strata can route file, browser, database, SaaS, shell, or write-capable actions through one interface.
   - The HTTP/SSE mode starts an ASGI server and the source currently binds uvicorn to all interfaces; restrict network exposure with firewall rules, reverse proxies, or local-only deployment.
@@ -142,7 +146,7 @@ transports, and hosted-service boundaries.
 Install the open-source router package:
 
 ```bash
-pipx install strata-mcp
+uv tool install --with 'mcp<2' strata-mcp
 ```
 
 Add trusted downstream MCP servers with the Strata CLI. For example, a stdio
@@ -158,7 +162,8 @@ Then configure Claude to launch Strata:
 {
   "mcpServers": {
     "strata": {
-      "command": "strata"
+      "command": "uvx",
+      "args": ["--with", "mcp<2", "--from", "strata-mcp", "strata"]
     }
   }
 }

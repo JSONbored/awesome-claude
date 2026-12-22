@@ -24,9 +24,11 @@ installCommand: "claude mcp add --transport http gitbook https://gitbook.com/doc
 usageSnippet: "claude mcp add --transport http gitbook https://gitbook.com/docs/~gitbook/mcp"
 copySnippet: |-
   {
-    "gitbook": {
-      "url": "https://gitbook.com/docs/~gitbook/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "gitbook": {
+        "type": "http",
+        "url": "https://gitbook.com/docs/~gitbook/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -167,9 +169,11 @@ claude mcp add --transport http gitbook https://gitbook.com/docs/~gitbook/mcp
 
 ```json
 {
-  "gitbook": {
-    "url": "https://gitbook.com/docs/~gitbook/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "gitbook": {
+      "type": "http",
+      "url": "https://gitbook.com/docs/~gitbook/mcp"
+    }
   }
 }
 ```

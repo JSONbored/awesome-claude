@@ -22,21 +22,25 @@ brandDomain: aka.ms
 repoUrl: "https://github.com/Azure/data-api-builder"
 documentationUrl: "https://raw.githubusercontent.com/Azure/data-api-builder/main/docs/testing-guide/mcp-inspector-testing.md"
 installable: true
-installCommand: "Enable the DAB runtime MCP section, start Data API Builder with the reviewed configuration, and connect an MCP client to the configured MCP path."
+installCommand: "claude mcp add --transport http data-api-builder http://localhost:5000/mcp"
 usageSnippet: "Start with `describe_entities`, confirm entity permissions and keys, then require approval before any create, update, delete, or execute operation."
 copySnippet: |-
   {
     "mcpServers": {
       "data-api-builder": {
-        "url": "https://<dab-host>/mcp"
+        "type": "http",
+        "url": "http://localhost:5000/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  "mcp": {
-    "enabled": true,
-    "path": "/mcp"
+  {
+    "mcpServers": {
+      "data-api-builder": {
+        "type": "http",
+        "url": "http://localhost:5000/mcp"
+      }
+    }
   }
 estimatedSetupTime: 30 minutes
 difficulty: advanced
@@ -148,6 +152,7 @@ configured MCP path:
 {
   "mcpServers": {
     "data-api-builder": {
+      "type": "http",
       "url": "https://<dab-host>/mcp"
     }
   }

@@ -43,12 +43,14 @@ usageSnippet: >-
   query to investigate an incident.
 copySnippet: |-
   {
-    "awslabs.cloudwatch-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.cloudwatch-mcp-server@latest"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.cloudwatch-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.cloudwatch-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }

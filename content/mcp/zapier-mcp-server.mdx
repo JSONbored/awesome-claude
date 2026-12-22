@@ -21,17 +21,20 @@ installCommand: claude mcp add --transport http zapier YOUR_GENERATED_URL && cla
 usageSnippet: claude mcp add --transport http zapier YOUR_GENERATED_URL && claude mcp list
 copySnippet: |-
   {
-    "zapier": {
-      "url": "https://mcp.zapier.com/YOUR_GENERATED_URL",
-      "transport": "http"
+    "mcpServers": {
+      "zapier": {
+        "type": "http",
+        "url": "https://mcp.zapier.com/YOUR_GENERATED_URL"
+      }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "zapier": {
-      "url": "https://mcp.zapier.com/YOUR_GENERATED_URL",
-      "transport": "http"
+    "mcpServers": {
+      "zapier": {
+        "type": "http",
+        "url": "https://mcp.zapier.com/YOUR_GENERATED_URL"
+      }
     }
   }
 estimatedSetupTime: 1 minute
@@ -136,9 +139,11 @@ Access thousands of app integrations through Zapier's no-code automation platfor
 
 ```json
 {
-  "zapier": {
-    "url": "https://mcp.zapier.com/YOUR_GENERATED_URL",
-    "transport": "http"
+  "mcpServers": {
+    "zapier": {
+      "type": "http",
+      "url": "https://mcp.zapier.com/YOUR_GENERATED_URL"
+    }
   }
 }
 ```

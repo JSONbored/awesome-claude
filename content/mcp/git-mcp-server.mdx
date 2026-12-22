@@ -27,13 +27,15 @@ installCommand: >-
 usageSnippet: claude mcp get git
 copySnippet: |-
   {
-    "git": {
-      "args": [
-        "mcp-server-git",
-        "--repository",
-        "/absolute/path/to/repository"
-      ],
-      "command": "uvx"
+    "mcpServers": {
+      "git": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-git",
+          "--repository",
+          "/absolute/path/to/repository"
+        ]
+      }
     }
   }
 configSnippet: |-

@@ -42,7 +42,8 @@ describe("task guidance", () => {
   }
   it.each([
     ["look up current library documentation", "context7-mcp-server"],
-    ["search code locally in Claude Code", "jcodemunch-mcp-server"],
+    ["search code locally in Claude Code", "code-index-mcp-server"],
+    ["look up a symbol in a tree-sitter index", "jcodemunch-mcp-server"],
     ["trace the call graph", "codegraphcontext-mcp-server"],
     ["semantic code search", "chunkhound-mcp-server"],
     ["check a browser on my machine", "playwright-mcp-server"],

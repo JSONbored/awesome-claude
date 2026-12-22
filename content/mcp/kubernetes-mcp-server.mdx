@@ -24,40 +24,38 @@ retrievalSources:
 installable: true
 installCommand: >-
   claude mcp add kubernetes --env KUBECONFIG=/path/to/your/kubeconfig -- uvx
-  mcp-kubernetes-server && claude mcp list
+  --with 'fastmcp<3' mcp-kubernetes-server && claude mcp list
 usageSnippet: >-
   claude mcp add kubernetes --env KUBECONFIG=/path/to/your/kubeconfig -- uvx
-  mcp-kubernetes-server && claude mcp list
+  --with 'fastmcp<3' mcp-kubernetes-server && claude mcp list
 copySnippet: |-
   {
-    "kubernetes": {
-      "env": {
-        "KUBECONFIG": "${KUBECONFIG:-~/.kube/config}"
-      },
-      "args": [
-        "mcp-kubernetes-server"
-      ],
-      "command": "uvx"
+    "mcpServers": {
+      "kubernetes": {
+        "command": "uvx",
+        "args": ["--with", "fastmcp<3", "mcp-kubernetes-server"],
+        "env": {
+          "KUBECONFIG": "/path/to/your/kubeconfig"
+        }
+      }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
       "kubernetes": {
-        "env": {
-          "KUBECONFIG": "${KUBECONFIG:-~/.kube/config}"
-        },
-        "args": [
-          "mcp-kubernetes-server"
-        ],
         "command": "uvx",
-        "type": "stdio"
+        "args": ["--with", "fastmcp<3", "mcp-kubernetes-server"],
+        "env": {
+          "KUBECONFIG": "/path/to/your/kubeconfig"
+        }
       }
     }
   }
 estimatedSetupTime: 3 minutes
 difficulty: intermediate
 prerequisites:
+  - "Version 2 of FastMCP, which the commands here ask for with `--with 'fastmcp<3'`. The package does not start with a newer one yet."
   - "Kubernetes cluster access (local, cloud, or remote cluster)"
   - >-
     kubectl installed and configured (version within ±1 minor version of
@@ -136,7 +134,7 @@ Streamline your Kubernetes cluster management by connecting Claude to your Kuber
 ### Claude Code
 
 1. Ensure kubectl is installed and kubeconfig is configured at ~/.kube/config
-2. claude mcp add kubernetes --env KUBECONFIG=/path/to/your/kubeconfig -- uvx mcp-kubernetes-server
+2. claude mcp add kubernetes --env KUBECONFIG=/path/to/your/kubeconfig -- uvx --with 'fastmcp<3' mcp-kubernetes-server
 3. Verify installation: claude mcp list
 4. Test connection: claude mcp get kubernetes
 5. Verify cluster access: Ask Claude to list pods in default namespace
@@ -144,7 +142,7 @@ Streamline your Kubernetes cluster management by connecting Claude to your Kuber
 ### Claude Desktop
 
 1. Ensure kubectl is installed and kubeconfig is configured at ~/.kube/config
-2. Install via uvx: uvx mcp-kubernetes-server
+2. Install via uvx: uvx --with 'fastmcp<3' mcp-kubernetes-server
 3. Set KUBECONFIG environment variable to your kubeconfig path
 4. Open your Claude Desktop configuration file (see configPath below)
 5. Add server configuration with KUBECONFIG environment variable
@@ -168,12 +166,14 @@ Streamline your Kubernetes cluster management by connecting Claude to your Kuber
 
 ```json
 {
-  "kubernetes": {
-    "env": {
-      "KUBECONFIG": "${KUBECONFIG:-~/.kube/config}"
-    },
-    "args": ["mcp-kubernetes-server"],
-    "command": "uvx"
+  "mcpServers": {
+    "kubernetes": {
+      "command": "uvx",
+      "args": ["--with", "fastmcp<3", "mcp-kubernetes-server"],
+      "env": {
+        "KUBECONFIG": "/path/to/your/kubeconfig"
+      }
+    }
   }
 }
 ```

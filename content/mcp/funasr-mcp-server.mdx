@@ -30,7 +30,7 @@ copySnippet: |-
     "mcpServers": {
       "funasr": {
         "command": "python",
-        "args": ["<path-to-FunASR>/examples/mcp_server/funasr_mcp.py"],
+        "args": ["/path/to/FunASR/examples/mcp_server/funasr_mcp.py"],
         "env": {
           "FUNASR_DEVICE": "cpu"
         }
@@ -38,8 +38,17 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  pip install funasr
+  {
+    "mcpServers": {
+      "funasr": {
+        "command": "python",
+        "args": ["/path/to/FunASR/examples/mcp_server/funasr_mcp.py"],
+        "env": {
+          "FUNASR_DEVICE": "cpu"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: intermediate
 prerequisites:

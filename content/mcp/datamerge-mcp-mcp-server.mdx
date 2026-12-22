@@ -4,16 +4,15 @@ slug: datamerge-mcp-mcp-server
 category: mcp
 description: >-
   DataMerge native MCP server for B2B company enrichment, corporate hierarchies,
-  contact search, and lookalike discovery across 375M+ companies via remote HTTP
-  or local @datamerge/mcp stdio.
+  contact search, and lookalike discovery across 375M+ companies via the local
+  @datamerge/mcp package.
 cardDescription: >-
   Connect Claude to DataMerge to enrich domains, traverse corporate trees, search
-  contacts, and discover lookalikes through mcp.datamerge.ai.
+  contacts, and discover lookalikes.
 seoTitle: DataMerge MCP MCP Server for Claude
 seoDescription: >-
   Use the DataMerge MCP server with Claude for company enrichment, hierarchy
-  lookup, contact search, and lookalike discovery via mcp.datamerge.ai or
-  @datamerge/mcp.
+  lookup, contact search, and lookalike discovery via @datamerge/mcp.
 author: DataMerge
 authorProfileUrl: "https://github.com/poolside-ventures"
 submittedBy: kiannidev
@@ -26,17 +25,17 @@ repoUrl: "https://github.com/poolside-ventures/datamerge-mcp"
 documentationUrl: "https://www.datamerge.ai/docs/mcp.md"
 websiteUrl: "https://www.datamerge.ai"
 installable: true
-installCommand: >-
-  claude mcp add --transport http datamerge https://mcp.datamerge.ai
-usageSnippet: >-
-  Connect to https://mcp.datamerge.ai with Authorization Token headers, or run
-  npx -y @datamerge/mcp locally with DATAMERGE_API_KEY in the MCP environment.
+installCommand: "claude mcp add datamerge --env DATAMERGE_API_KEY=YOUR_DATAMERGE_API_KEY -- npx -y -p @datamerge/mcp datamerge-mcp"
+usageSnippet: "Run `npx -y -p @datamerge/mcp datamerge-mcp` with DATAMERGE_API_KEY in the environment. The hosted address https://mcp.datamerge.ai had a certificate for another name on 2026-12-22, so clients refused it."
 copySnippet: |-
   {
     "mcpServers": {
       "datamerge": {
-        "url": "https://mcp.datamerge.ai",
-        "type": "http"
+        "command": "npx",
+        "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+        "env": {
+          "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
+        }
       }
     }
   }
@@ -44,10 +43,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "datamerge": {
-        "url": "https://mcp.datamerge.ai",
-        "type": "http",
-        "headers": {
-          "Authorization": "Token YOUR_DATAMERGE_API_KEY"
+        "command": "npx",
+        "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+        "env": {
+          "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
         }
       }
     }
@@ -56,30 +55,28 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - "DataMerge API key from https://app.datamerge.ai with available credits."
-  - "Claude with remote HTTP connectors or stdio MCP support for @datamerge/mcp."
+  - "Node.js 18 or newer, and a client that can start a local server."
   - "Understanding that enrichment and contact lookups consume credits per successful record."
   - "Patience for async jobs; many tools use start-and-poll or start_and_wait patterns."
 safetyNotes:
   - "Contact search and enrichment can return personal emails and phone numbers; handle under privacy policy."
   - "List create/delete tools mutate saved DataMerge collections in your account."
-  - "API keys in Authorization headers are billable credentials; never commit them to git."
+  - "The API key is a billable credential. Never commit it to git."
   - "Verify enrichment results before using them in automated CRM updates."
 privacyNotes:
   - "Domains, executive names, and LinkedIn URLs sent to tools are processed by DataMerge APIs."
-  - "Store DATAMERGE_API_KEY in MCP headers or env vars, not in chat or public issues."
+  - "Store DATAMERGE_API_KEY in an environment variable, not in chat or public issues."
   - "Mobile phone enrichment costs more credits and reveals sensitive contact data."
 tags:
   - b2b-data
   - enrichment
   - companies
   - contacts
-  - remote-mcp
 keywords:
   - datamerge mcp
   - company enrichment claude
   - corporate hierarchy mcp
   - poolside ventures datamerge
-  - mcp.datamerge.ai
 readingTime: 4
 difficultyScore: 35
 hasTroubleshooting: true
@@ -93,7 +90,7 @@ robotsFollow: true
 
 DataMerge provides a native Model Context Protocol server for company and contact intelligence. AI agents can enrich domains, poll async jobs, fetch corporate hierarchies, search decision-makers, and discover lookalike companies without bespoke integration code.
 
-Documentation is at [datamerge.ai/docs/mcp.md](https://www.datamerge.ai/docs/mcp.md). The remote endpoint is `https://mcp.datamerge.ai`; local stdio mode uses the [@datamerge/mcp](https://github.com/poolside-ventures/datamerge-mcp) npm package.
+Documentation is at [datamerge.ai/docs/mcp.md](https://www.datamerge.ai/docs/mcp.md). The server runs locally from the [@datamerge/mcp](https://github.com/poolside-ventures/datamerge-mcp) npm package.
 
 ## Features
 
@@ -114,34 +111,15 @@ Documentation is at [datamerge.ai/docs/mcp.md](https://www.datamerge.ai/docs/mcp
 
 ## Installation
 
-### Remote HTTP (Cursor, Claude, Windsurf)
-
-```json
-{
-  "mcpServers": {
-    "datamerge": {
-      "url": "https://mcp.datamerge.ai",
-      "headers": {
-        "Authorization": "Token your-api-key"
-      }
-    }
-  }
-}
-```
-
 ### Local stdio
 
 ```bash
-claude mcp add datamerge --env DATAMERGE_API_KEY=your-api-key -- npx -y @datamerge/mcp
+claude mcp add datamerge --env DATAMERGE_API_KEY=your-api-key -- npx -y -p @datamerge/mcp datamerge-mcp
 ```
 
-### Claude Code remote shortcut
+### Hosted address
 
-```bash
-claude mcp add --transport http datamerge https://mcp.datamerge.ai
-```
-
-Add the `Authorization: Token` header in your client auth settings.
+DataMerge also has a hosted server at `https://mcp.datamerge.ai`, with `Authorization: Token` and your key. On 2026-12-22 its certificate was for another name, so clients refused it. Use the local package until that is fixed.
 
 ## Configuration
 
@@ -149,10 +127,10 @@ Add the `Authorization: Token` header in your client auth settings.
 {
   "mcpServers": {
     "datamerge": {
-      "url": "https://mcp.datamerge.ai",
-      "type": "http",
-      "headers": {
-        "Authorization": "Token YOUR_DATAMERGE_API_KEY"
+      "command": "npx",
+      "args": ["-y", "-p", "@datamerge/mcp", "datamerge-mcp"],
+      "env": {
+        "DATAMERGE_API_KEY": "YOUR_DATAMERGE_API_KEY"
       }
     }
   }

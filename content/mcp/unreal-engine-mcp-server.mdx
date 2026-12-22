@@ -32,7 +32,7 @@ copySnippet: |-
     "mcpServers": {
       "unreal-engine": {
         "command": "npx",
-        "args": ["unreal-engine-mcp-server"],
+        "args": ["-y", "unreal-engine-mcp-server"],
         "env": {
           "UE_PROJECT_PATH": "C:/Path/To/YourProject"
         }
@@ -40,13 +40,22 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add unreal-engine -- npx unreal-engine-mcp-server
+  {
+    "mcpServers": {
+      "unreal-engine": {
+        "command": "npx",
+        "args": ["-y", "unreal-engine-mcp-server"],
+        "env": {
+          "UE_PROJECT_PATH": "C:/Path/To/YourProject"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 30 minutes
 difficulty: advanced
 prerequisites:
   - Unreal Engine 5.0 through 5.8 with a project that can load the included McpAutomationBridge plugin.
-  - Node.js 18 or newer when using the TypeScript stdio bridge; native MCP transport can run inside the plugin without Node.js.
+  - Node.js 20.19 or newer when using the TypeScript stdio bridge; native MCP transport can run inside the plugin without Node.js.
   - A code-enabled Unreal project or a prebuilt plugin package that matches the target Unreal Engine version.
   - Required Unreal plugins such as MCP Automation Bridge, Editor Scripting Utilities, and Niagara enabled before automation starts.
   - A reviewed `.uproject` path, screenshot directory, bridge host, bridge port, and client configuration for the workstation running the editor.

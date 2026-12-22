@@ -24,14 +24,17 @@ repoUrl: "https://github.com/zcaceres/markdownify-mcp"
 documentationUrl: "https://github.com/zcaceres/markdownify-mcp/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/mcp-markdownify-server"
 installable: true
-installCommand: "npx mcp-markdownify-server"
-usageSnippet: "Run `npx mcp-markdownify-server` from an MCP client to let Claude convert files, webpages, transcripts, and search results into Markdown."
+installCommand: "npx -y mcp-markdownify-server"
+usageSnippet: "Run `npx -y mcp-markdownify-server` from an MCP client to let Claude convert files, webpages, transcripts, and search results into Markdown."
 copySnippet: |-
   {
     "mcpServers": {
       "markdownify": {
         "command": "npx",
-        "args": ["mcp-markdownify-server"]
+        "args": ["-y", "mcp-markdownify-server"],
+        "env": {
+          "MD_ALLOWED_PATHS": "/path/to/allowed/docs"
+        }
       }
     }
   }
@@ -40,17 +43,20 @@ configSnippet: |-
     "mcpServers": {
       "markdownify": {
         "command": "npx",
-        "args": ["mcp-markdownify-server"]
+        "args": ["-y", "mcp-markdownify-server"],
+        "env": {
+          "MD_ALLOWED_PATHS": "/path/to/allowed/docs"
+        }
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - Node.js and npx available to the MCP client runtime.
-  - Python and markitdown dependencies available for file conversion features.
+  - Node.js 22 or newer with npx.
+  - "The `uv` tool on the PATH. The package uses it to install its Python part, so the first start takes a while."
   - Optional Docker setup if you want mounted read-only directories and explicit allowed paths.
-  - MD_ALLOWED_PATHS configured when the server should be restricted to specific file directories.
+  - "`MD_ALLOWED_PATHS` set to the folders that the server may read. Without it, it can read every file that you can."
   - Network policy reviewed before enabling webpage, YouTube, or Bing conversion tools.
 safetyNotes:
   - Markdownify MCP Server can read local files and convert documents, spreadsheets, presentations, images, audio files, and Markdown files.
@@ -125,13 +131,20 @@ For MCP clients that launch stdio servers:
   "mcpServers": {
     "markdownify": {
       "command": "npx",
-      "args": ["mcp-markdownify-server"]
+      "args": ["-y", "mcp-markdownify-server"],
+      "env": {
+        "MD_ALLOWED_PATHS": "/path/to/allowed/docs"
+      }
     }
   }
 }
 ```
 
 Restart the MCP client after adding the server.
+
+Version 2 shows four tools: `convert-web-url`, `convert-local-file`, `convert-git-repo` and
+`get-markdown-file`. Add `--toolset=classic` for the eleven tools of version 1. Paths have to be
+absolute or start with `~/`.
 
 ## Use Cases
 

@@ -22,31 +22,32 @@ brandDomain: keeper.sh
 repoUrl: "https://github.com/ridafkih/keeper.sh"
 documentationUrl: "https://raw.githubusercontent.com/ridafkih/keeper.sh/main/README.md"
 installable: true
-installCommand: "Deploy Keeper.sh with the MCP service enabled, configure `MCP_PUBLIC_URL`, and connect an MCP client to the Keeper MCP endpoint with an authorized bearer token."
+installCommand: "claude mcp add --transport http keeper https://<keeper-host>/mcp"
 usageSnippet: "Use `list_calendars` first, read events with explicit date ranges, and require approval before `create_event`, `update_event`, `delete_event`, or `rsvp_event`."
 copySnippet: |-
   {
     "mcpServers": {
       "keeper": {
         "type": "http",
-        "url": "https://<keeper-host>/mcp",
-        "headers": {
-          "Authorization": "Bearer <keeper-mcp-token>"
-        }
+        "url": "https://<keeper-host>/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  BETTER_AUTH_URL=https://<keeper-host>
-  MCP_PUBLIC_URL=https://<keeper-host>/mcp
-  MCP_PORT=3002
+  {
+    "mcpServers": {
+      "keeper": {
+        "type": "http",
+        "url": "https://<keeper-host>/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 45 minutes
 difficulty: advanced
 prerequisites:
   - Self-hosted or hosted Keeper.sh deployment with the MCP service available.
   - Keeper API, database, auth secret, and MCP public URL configured.
-  - Authorized Keeper bearer token with the required MCP read scope.
+  - A Keeper account for the browser sign-in, which gives the client a token with the MCP read scope.
   - Connected calendar accounts and calendars reviewed for read and write access.
   - Clear approval policy for calendar creation, updates, deletes, RSVP changes, and invite handling.
 safetyNotes:
@@ -144,18 +145,15 @@ MCP_PUBLIC_URL=https://<keeper-host>/mcp
 MCP_PORT=3002
 ```
 
-Then configure an MCP client with the Keeper MCP endpoint and an authorized
-bearer token:
+Then configure an MCP client with the Keeper MCP endpoint and sign in in the
+browser. In Claude Code, run `/mcp` and choose `keeper`:
 
 ```json
 {
   "mcpServers": {
     "keeper": {
       "type": "http",
-      "url": "https://<keeper-host>/mcp",
-      "headers": {
-        "Authorization": "Bearer <keeper-mcp-token>"
-      }
+      "url": "https://<keeper-host>/mcp"
     }
   }
 }

@@ -24,16 +24,14 @@ retrievalSources:
   - "https://code.claude.com/docs/en/mcp"
   - "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
 installable: true
-installCommand: "claude mcp add --transport http abmeter YOUR_ABMETER_MCP_REMOTE"
-usageSnippet: >-
-  Add the documented remote MCP endpoint after reviewing registry auth requirements and tool scope.
+installCommand: "claude mcp add --transport http abmeter https://mcp.abmeter.ai"
+usageSnippet: "Ask Claude which tools https://mcp.abmeter.ai offers after you added it, and start with one that only reads."
 copySnippet: |-
   {
     "mcpServers": {
       "abmeter": {
-        "url": "https://YOUR_ABMETER_MCP_REMOTE",
-        "type": "http"
-
+        "type": "http",
+        "url": "https://mcp.abmeter.ai"
       }
     }
   }
@@ -41,9 +39,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "abmeter": {
-        "url": "https://YOUR_ABMETER_MCP_REMOTE",
-        "type": "http"
-
+        "type": "http",
+        "url": "https://mcp.abmeter.ai"
       }
     }
   }
@@ -77,7 +74,7 @@ ABMeter MCP exposes experimentation and analytics tooling over streamable HTTP f
 ## Installation
 
 ```bash
-claude mcp add --transport http abmeter YOUR_ABMETER_MCP_REMOTE
+claude mcp add --transport http abmeter https://mcp.abmeter.ai
 ```
 
 ## Source Verification Notes

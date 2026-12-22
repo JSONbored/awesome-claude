@@ -30,9 +30,11 @@ usageSnippet: >-
   mcp list
 copySnippet: |-
   {
-    "agentage-memory": {
-      "url": "https://memory.agentage.io/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "agentage-memory": {
+        "type": "http",
+        "url": "https://memory.agentage.io/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -109,9 +111,11 @@ Connect Claude to Agentage Memory, the shared memory layer for every AI. One Mar
 
 ```json
 {
-  "agentage-memory": {
-    "url": "https://memory.agentage.io/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "agentage-memory": {
+      "type": "http",
+      "url": "https://memory.agentage.io/mcp"
+    }
   }
 }
 ```

@@ -22,7 +22,7 @@ websiteUrl: 'https://klinepic.com/guides/trade-review-chart-api/'
 repoUrl: 'https://github.com/sher1096/klinepic-agent-api-examples'
 documentationUrl: 'https://github.com/sher1096/klinepic-agent-api-examples/blob/master/README.md'
 installable: true
-installCommand: 'npx -y github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef'
+installCommand: 'docker pull ghcr.io/sher1096/klinepic-mcp-server:0.1.0'
 usageSnippet: >-
   Call klinepic_get_capabilities, validate the request with
   klinepic_preflight_review_chart, then ask for confirmation before calling the
@@ -31,8 +31,15 @@ copySnippet: |-
   {
     "mcpServers": {
       "klinepic": {
-        "command": "npx",
-        "args": ["-y", "github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef"],
+        "command": "docker",
+        "args": [
+          "run",
+          "--rm",
+          "-i",
+          "-e",
+          "KLINE_AGENT_API_KEY",
+          "ghcr.io/sher1096/klinepic-mcp-server:0.1.0"
+        ],
         "env": {
           "KLINE_AGENT_API_KEY": "YOUR_KLINEPIC_AGENT_API_KEY"
         }
@@ -43,8 +50,15 @@ configSnippet: |-
   {
     "mcpServers": {
       "klinepic": {
-        "command": "npx",
-        "args": ["-y", "github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef"],
+        "command": "docker",
+        "args": [
+          "run",
+          "--rm",
+          "-i",
+          "-e",
+          "KLINE_AGENT_API_KEY",
+          "ghcr.io/sher1096/klinepic-mcp-server:0.1.0"
+        ],
         "env": {
           "KLINE_AGENT_API_KEY": "YOUR_KLINEPIC_AGENT_API_KEY"
         }
@@ -60,12 +74,12 @@ retrievalSources:
   - 'https://github.com/sher1096/klinepic-agent-api-examples/blob/master/SECURITY.md'
   - 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sher1096%2Fklinepic/versions/latest'
 prerequisites:
-  - Node.js 20 or newer with npx available.
+  - Docker, or Node.js 20 or newer with a clone of the repository.
   - A KLinePic Agent API key stored in the KLINE_AGENT_API_KEY environment variable.
   - Claude Code, Claude Desktop, Cline, Cursor, or another MCP host with stdio support.
   - Broker or exchange fills and matching K-line data that you are permitted to process.
 safetyNotes:
-  - The GitHub npx command downloads and executes the reviewed commit c48f3dc; review the source before changing this pin in controlled production environments.
+  - The Docker command downloads and runs the image 0.1.0 that the author built from the public repository; review the source before changing this version in controlled production environments.
   - klinepic_create_review_chart consumes chart-render quota; call capabilities and the no-charge preflight tool first, then require human confirmation before rendering.
   - KLinePic creates post-trade review charts only and does not provide trading signals, price forecasts, investment advice, or order execution.
 privacyNotes:
@@ -126,18 +140,13 @@ They do not turn KLinePic into a trading signal or order-execution system.
 
 ## Installation
 
-Run the server directly from its public GitHub repository:
-
-```sh
-npx -y github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef
-```
-
-For Claude Code on macOS or Linux:
+The author publishes a Docker image, which starts the same way on macOS, Linux
+and Windows:
 
 ```sh
 claude mcp add klinepic \
   --env KLINE_AGENT_API_KEY=YOUR_KLINEPIC_AGENT_API_KEY \
-  -- npx -y github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef
+  -- docker run --rm -i -e KLINE_AGENT_API_KEY ghcr.io/sher1096/klinepic-mcp-server:0.1.0
 ```
 
 For JSON-based MCP clients:
@@ -146,10 +155,14 @@ For JSON-based MCP clients:
 {
   "mcpServers": {
     "klinepic": {
-      "command": "npx",
+      "command": "docker",
       "args": [
-        "-y",
-        "github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef"
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "KLINE_AGENT_API_KEY",
+        "ghcr.io/sher1096/klinepic-mcp-server:0.1.0"
       ],
       "env": {
         "KLINE_AGENT_API_KEY": "YOUR_KLINEPIC_AGENT_API_KEY"
@@ -159,10 +172,15 @@ For JSON-based MCP clients:
 }
 ```
 
-On Windows clients that do not resolve `npx` directly, use `cmd` as the command
-and
+Without Docker, clone the repository, run `npm ci` in it and start
+`node /path/to/klinepic-agent-api-examples/src/server.mjs`. For a desktop app
+that opens `.mcpb` files, the repository also has a bundle under its releases.
+
+On Windows, `cmd` with
 `["/c", "npx", "-y", "github:sher1096/klinepic-agent-api-examples#c48f3dc12a21834a2af165c223230f0cf9500fef"]`
-as the argument list. Keep the API key in the same environment block.
+works as well. On macOS and Linux the same `npx` command ends at once without a
+message: npx starts the program through a link, and this version only runs when
+it is called by its own path.
 
 ## Recommended Workflow
 

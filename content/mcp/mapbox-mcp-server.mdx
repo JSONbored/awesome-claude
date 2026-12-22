@@ -39,8 +39,17 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  npx -y @mapbox/mcp-server --disable-tools static_map_image_tool
+  {
+    "mcpServers": {
+      "mapbox": {
+        "command": "npx",
+        "args": ["-y", "@mapbox/mcp-server"],
+        "env": {
+          "MAPBOX_ACCESS_TOKEN": "YOUR_MAPBOX_ACCESS_TOKEN"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:

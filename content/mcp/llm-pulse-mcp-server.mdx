@@ -35,14 +35,20 @@ copySnippet: |-
   {
     "mcpServers": {
       "llm-pulse": {
-        "url": "https://api.llmpulse.ai/api/v1/mcp",
-        "type": "http"
+        "type": "http",
+        "url": "https://api.llmpulse.ai/api/v1/mcp"
       }
     }
   }
 configSnippet: |-
-  Headless API-key fallback for Scale and Enterprise:
-  npx mcp-remote https://api.llmpulse.ai/api/v1/mcp --header "Authorization: Bearer YOUR_API_KEY"
+  {
+    "mcpServers": {
+      "llm-pulse": {
+        "type": "http",
+        "url": "https://api.llmpulse.ai/api/v1/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:

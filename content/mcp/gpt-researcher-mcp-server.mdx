@@ -31,17 +31,27 @@ copySnippet: |-
     "mcpServers": {
       "gptr-mcp": {
         "command": "python",
-        "args": ["REPLACE_WITH_GPTR_MCP/server.py"],
+        "args": ["/path/to/gptr-mcp/server.py"],
         "env": {
-          "OPENAI_API_KEY": "REPLACE_WITH_OPENAI_API_KEY",
-          "TAVILY_API_KEY": "REPLACE_WITH_TAVILY_API_KEY"
+          "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY",
+          "TAVILY_API_KEY": "YOUR_TAVILY_API_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  python server.py
+  {
+    "mcpServers": {
+      "gptr-mcp": {
+        "command": "python",
+        "args": ["/path/to/gptr-mcp/server.py"],
+        "env": {
+          "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY",
+          "TAVILY_API_KEY": "YOUR_TAVILY_API_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:

@@ -5,10 +5,10 @@ category: mcp
 description: >-
   Official AWS Labs MCP server for AWS Identity and Access Management that lets
   AI assistants inspect and manage IAM users, roles, groups, policies, and
-  access keys, with policy simulation and an opt-in read-only mode.
+  access keys, with policy simulation. It only reads unless you allow writes.
 cardDescription: >-
   Connect Claude to AWS IAM to inspect users, roles, groups, and policies,
-  simulate permissions, and (opt-in) manage IAM — read-only mode supported.
+  simulate permissions, and manage IAM if you allow writes.
 seoTitle: "AWS IAM MCP Server for Claude — Inspect & Manage IAM"
 seoDescription: >-
   Connect Claude to the official AWS Labs IAM MCP server to inspect IAM users,
@@ -36,20 +36,22 @@ sourceUrls:
   - "https://pypi.org/project/awslabs.iam-mcp-server/"
   - "https://github.com/awslabs/mcp/blob/main/LICENSE"
 installable: true
-installCommand: uvx awslabs.iam-mcp-server@latest --readonly
+installCommand: uvx awslabs.iam-mcp-server@latest
 usageSnippet: >-
-  Configure the server with uvx, a scoped AWS profile, and the `--readonly` flag,
-  then ask Claude to list IAM users/roles/groups, review attached policies, or
+  Configure the server with uvx and a scoped AWS profile. It is read-only until
+  it starts with `--allow-write`. Then ask Claude to list IAM users/roles/groups, review attached policies, or
   simulate whether a policy allows an action before any change is made.
 copySnippet: |-
   {
-    "awslabs.iam-mcp-server": {
-      "command": "uvx",
-      "args": ["awslabs.iam-mcp-server@latest", "--readonly"],
-      "env": {
-        "AWS_PROFILE": "${AWS_PROFILE}",
-        "AWS_REGION": "us-east-1",
-        "FASTMCP_LOG_LEVEL": "ERROR"
+    "mcpServers": {
+      "awslabs.iam-mcp-server": {
+        "command": "uvx",
+        "args": ["awslabs.iam-mcp-server@latest"],
+        "env": {
+          "AWS_PROFILE": "${AWS_PROFILE}",
+          "AWS_REGION": "us-east-1",
+          "FASTMCP_LOG_LEVEL": "ERROR"
+        }
       }
     }
   }
@@ -58,7 +60,7 @@ configSnippet: |-
     "mcpServers": {
       "awslabs.iam-mcp-server": {
         "command": "uvx",
-        "args": ["awslabs.iam-mcp-server@latest", "--readonly"],
+        "args": ["awslabs.iam-mcp-server@latest"],
         "env": {
           "AWS_PROFILE": "${AWS_PROFILE}",
           "AWS_REGION": "us-east-1",
@@ -73,10 +75,11 @@ difficulty: advanced
 prerequisites:
   - An AWS account with IAM access and permissions for the IAM read (and, if write is enabled, manage) operations you intend to use.
   - Python 3.10 or newer and `uv` / `uvx` installed (Astral) to run the package.
-  - "AWS credentials configured locally (for example via `aws configure` or `AWS_PROFILE`) scoped least-privilege; read-only IAM permissions are enough for the recommended `--readonly` mode."
+  - "AWS credentials configured locally (for example via `aws configure` or `AWS_PROFILE`) scoped least-privilege; read-only IAM permissions are enough without `--allow-write`."
   - An MCP client that supports stdio servers; the server runs locally on the same host as the client.
 safetyNotes:
-  - "Run with the `--readonly` flag (shown above) to block all mutating operations. Without it the server can create and delete IAM users, roles, groups, policies, and access keys — high-impact identity changes — so enable write access only deliberately and with scoped permissions."
+  - "AWS Labs marks this server as deprecated and recommends the AWS MCP Server instead."
+  - "Leave out `--allow-write`, as shown above, and the server blocks all mutating operations. With it the server can create and delete IAM users, roles, groups, policies, and access keys — high-impact identity changes — so enable write access only deliberately and with scoped permissions."
   - IAM controls account-wide access; a misused write operation can grant or revoke permissions broadly. Prefer non-production accounts while evaluating, and use policy simulation to test changes before applying them.
   - This server acts on real IAM with your AWS credentials; scope the profile tightly and run it only on a trusted host.
 privacyNotes:
@@ -101,6 +104,9 @@ robotsFollow: true
 
 ## Overview
 
+> AWS Labs marks this server as deprecated and points to the
+> [AWS MCP Server](https://heyclau.de/entry/mcp/aws-services-mcp-server), which covers IAM too.
+
 AWS IAM MCP Server is an official [AWS Labs](https://github.com/awslabs/mcp)
 Model Context Protocol server for AWS Identity and Access Management. It lets AI
 assistants inspect and manage IAM users, roles, groups, policies, and access
@@ -108,8 +114,8 @@ keys while following security best practices, and includes policy simulation to
 test permissions before applying changes.
 
 It runs locally over stdio via `uvx` from the published `awslabs.iam-mcp-server`
-Python package and uses your local AWS credentials. The recommended
-configuration enables `--readonly` mode; write access is opt-in.
+Python package and uses your local AWS credentials. It is read-only; write
+access is opt-in with `--allow-write`.
 
 ## Features
 
@@ -121,8 +127,8 @@ configuration enables `--readonly` mode; write access is opt-in.
   (write mode).
 - **Policy simulation** — test whether a policy allows an action without making
   any change.
-- **Read-only mode** — the `--readonly` flag blocks all mutating operations
-  while still allowing inspection and simulation.
+- **Read-only by default** — without `--allow-write` it blocks all mutating
+  operations while still allowing inspection and simulation.
 
 ## Use Cases
 
@@ -137,21 +143,20 @@ configuration enables `--readonly` mode; write access is opt-in.
 
 1. Install Python 3.10+ and `uv`.
 2. Configure an AWS profile with (at minimum) read-only IAM permissions.
-3. Add the server with the `--readonly` stdio configuration above. To allow
-   changes, remove `--readonly` and grant the matching IAM write permissions —
-   only when you intend those operations.
+3. Add the server with the stdio configuration above. To allow changes, add
+   `--allow-write` and grant the matching IAM write permissions — only when you
+   intend those operations.
 4. Verify it is connected with `claude mcp list`.
 
 ### Claude Desktop / Cursor / Kiro / VS Code
 
-Add the `configSnippet` above (which includes `--readonly`) to your client's MCP
-configuration and set `AWS_PROFILE`/`AWS_REGION`. The first run downloads the
+Add the configuration above to your client's MCP configuration and set `AWS_PROFILE`/`AWS_REGION`. The first run downloads the
 package via `uvx`.
 
 ## Source And Trust
 
 This entry is based on the official AWS Labs `awslabs/mcp` repository and the
 published PyPI package (Apache-2.0). The server can make account-wide IAM changes
-when write access is enabled, so keep `--readonly` on by default, use
+when write access is enabled, so leave `--allow-write` out by default, use
 least-privilege credentials, simulate before applying, and verify the
 configuration against the linked source before using it in automated workflows.

@@ -22,27 +22,34 @@ brandDomain: github.com
 repoUrl: "https://github.com/AminForou/mcp-gsc"
 documentationUrl: "https://raw.githubusercontent.com/AminForou/mcp-gsc/main/README.md"
 installable: true
-installCommand: "Run `uvx mcp-search-console` with either `GSC_OAUTH_CLIENT_SECRETS_FILE` for OAuth or `GSC_CREDENTIALS_PATH` plus `GSC_SKIP_OAUTH=true` for a service account."
+installCommand: "claude mcp add google-search-console -e GSC_OAUTH_CLIENT_SECRETS_FILE=/path/to/client_secrets.json -- uvx mcp-search-console"
 usageSnippet: "Call `get_capabilities`, then `list_properties`, then run analytics or inspection tools with the exact `site_url` returned by Search Console."
 copySnippet: |-
   {
     "mcpServers": {
-      "gscServer": {
+      "google-search-console": {
         "command": "uvx",
         "args": ["mcp-search-console"],
         "env": {
-          "GSC_OAUTH_CLIENT_SECRETS_FILE": "<absolute-path-to-client-secrets-json>",
-          "GSC_DATA_STATE": "all"
+          "GSC_OAUTH_CLIENT_SECRETS_FILE": "/path/to/client_secrets.json",
+          "GSC_ALLOW_DESTRUCTIVE": "false"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  GSC_OAUTH_CLIENT_SECRETS_FILE=<absolute-path-to-client-secrets-json>
-  GSC_CREDENTIALS_PATH=<absolute-path-to-service-account-json>
-  GSC_SKIP_OAUTH=true
-  GSC_ALLOW_DESTRUCTIVE=false
+  {
+    "mcpServers": {
+      "google-search-console": {
+        "command": "uvx",
+        "args": ["mcp-search-console"],
+        "env": {
+          "GSC_OAUTH_CLIENT_SECRETS_FILE": "/path/to/client_secrets.json",
+          "GSC_ALLOW_DESTRUCTIVE": "false"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 25 minutes
 difficulty: intermediate
 prerequisites:

@@ -25,9 +25,11 @@ installCommand: "claude mcp add playwright -- npx @playwright/mcp@latest"
 usageSnippet: "claude mcp add playwright -- npx @playwright/mcp@latest"
 copySnippet: |-
   {
-    "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+    "mcpServers": {
+      "playwright": {
+        "command": "npx",
+        "args": ["@playwright/mcp@latest"]
+      }
     }
   }
 configSnippet: |-
@@ -124,9 +126,11 @@ Playwright MCP connects Claude to a real browser through the official Microsoft 
 
 ```json
 {
-  "playwright": {
-    "command": "npx",
-    "args": ["@playwright/mcp@latest"]
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    }
   }
 }
 ```

@@ -23,7 +23,7 @@ repoUrl: "https://github.com/D4Vinci/Scrapling"
 documentationUrl: "https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html"
 packageUrl: "https://pypi.org/project/scrapling/"
 installable: true
-installCommand: "claude mcp add ScraplingServer scrapling mcp"
+installCommand: "claude mcp add ScraplingServer -- uvx --from 'scrapling[ai]' scrapling mcp"
 usageSnippet: "Ask Claude to use Scrapling's selector-targeted fetch tools on an allowed page, then review extracted content before using it downstream."
 copySnippet: |-
   {
@@ -39,7 +39,7 @@ configSnippet: |-
     "mcpServers": {
       "ScraplingServer": {
         "command": "uvx",
-        "args": ["scrapling", "mcp"]
+        "args": ["--from", "scrapling[ai]", "scrapling", "mcp"]
       }
     }
   }
@@ -52,9 +52,9 @@ prerequisites:
   - Optional proxy configuration only when proxy use is allowed by policy and the target site's terms.
   - Review process for model-visible web content because scraped pages may contain prompt-injection text or sensitive data.
 safetyNotes:
-  - Scrapling MCP can issue HTTP requests, launch browser-backed fetches, run stealth fetches, reuse persistent browser sessions, capture screenshots, and scrape multiple URLs concurrently.
+  - Scrapling MCP can issue HTTP requests, launch browser-backed fetches, run stealth fetches, reuse persistent browser sessions, and capture screenshots.
   - Stealth and anti-bot features can interact with Cloudflare Turnstile, interstitial pages, and other protection systems; use them only where scraping is permitted.
-  - Bulk tools, persistent sessions, proxies, browser impersonation, and ad/tracker blocking can create high-volume automated traffic if an agent loops or broadens scope.
+  - Persistent sessions, proxies, browser impersonation, and ad/tracker blocking can create high-volume automated traffic if an agent loops or broadens scope.
   - Persistent browser sessions stay open until closed; use `list_sessions` and `close_session` to avoid leaked browser processes.
   - Selector-targeted extraction reduces irrelevant content, but model decisions based on scraped data still need review before filing reports, publishing datasets, or making operational changes.
 privacyNotes:
@@ -124,11 +124,11 @@ names, transport options, and scraping guidance.
 - Stdio MCP server through `scrapling mcp`.
 - PyPI package metadata and MCP `server.json` package metadata for `uvx` usage.
 - Optional Streamable HTTP mode through the Scrapling CLI.
-- Basic HTTP scraping with `get` and `bulk_get`.
-- Browser-backed dynamic fetching with `fetch` and `bulk_fetch`.
-- Stealth browser fetching with `stealthy_fetch` and `bulk_stealthy_fetch`.
-- Screenshot capture from an existing dynamic or stealth browser session.
-- Persistent session management with `open_session`, `close_session`, and `list_sessions`.
+- Plain HTTP requests with `make_request`, or `session_make_request` in a session.
+- Pages in a real browser with `browser_fetch_once`, `browser_open` and `browser_fetch`.
+- Actions, extraction and scripts in an open page with `browser_actions`, `browser_extract` and `browser_evaluate`.
+- Screenshots with `browser_screenshot`, and what a page loads with `browser_network_requests`.
+- Sessions with `open_request_session`, `list_sessions` and `close_session`.
 - CSS selector targeting before content is handed to the model.
 - Proxy support, browser impersonation, parallel processing, and session reuse.
 - Automatic hidden-content sanitization when `main_content_only` is enabled.
@@ -163,15 +163,14 @@ For MCP clients that use JSON configuration:
 }
 ```
 
-The project's MCP metadata also documents `uvx` with the fixed `mcp` package
-argument:
+Or without an installation, with `uvx`:
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "uvx",
-      "args": ["scrapling", "mcp"]
+      "args": ["--from", "scrapling[ai]", "scrapling", "mcp"]
     }
   }
 }
@@ -187,7 +186,6 @@ Restart the MCP client after adding the server.
 - Use stealth fetching only for allowed workflows where normal fetching fails on protection pages.
 - Capture screenshots from an existing session so Claude can inspect visual page state.
 - Reuse a persistent session while scraping multiple pages from the same allowed site.
-- Use bulk tools to scrape a small reviewed list of URLs more efficiently than repeated single requests.
 - Keep hidden-content sanitization enabled to reduce prompt-injection exposure from scraped pages.
 
 ## Safety and Privacy
@@ -197,9 +195,9 @@ scope, rate limits, and legal basis before letting an agent scrape or screenshot
 a site. Its own documentation advises checking robots guidance, respecting rate
 limits, complying with site terms, and respecting copyright.
 
-Use the least invasive tool that works. Prefer selector-targeted `get` requests
-for simple public pages, and reserve browser, stealth, proxy, screenshot, and
-bulk workflows for cases where they are allowed and necessary. Close persistent
+Use the least invasive tool that works. Prefer `make_request` with a selector
+for simple public pages, and reserve browser, stealth, proxy, and screenshot
+workflows for cases where they are allowed and necessary. Close persistent
 sessions when finished, and review scraped content for prompt injection,
 personal data, secrets, and copyrighted material before forwarding it into
 reports, datasets, or other tools.

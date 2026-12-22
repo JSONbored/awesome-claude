@@ -25,17 +25,20 @@ usageSnippet: >-
   list
 copySnippet: |-
   {
-    "workato": {
-      "url": "https://your-workspace.workato.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "workato": {
+        "type": "http",
+        "url": "YOUR_WORKATO_MCP_URL"
+      }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "workato": {
-      "url": "https://your-workspace.workato.com/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "workato": {
+        "type": "http",
+        "url": "YOUR_WORKATO_MCP_URL"
+      }
     }
   }
 estimatedSetupTime: 1 minute
@@ -145,9 +148,11 @@ Connect to hundreds of applications through Workato's enterprise automation and 
 
 ```json
 {
-  "workato": {
-    "url": "https://your-workspace.workato.com/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "workato": {
+      "type": "http",
+      "url": "YOUR_WORKATO_MCP_URL"
+    }
   }
 }
 ```

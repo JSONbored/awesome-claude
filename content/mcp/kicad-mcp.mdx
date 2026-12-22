@@ -21,15 +21,16 @@ brandName: KiCad MCP Server
 brandDomain: github.com
 repoUrl: "https://github.com/lamaalrajih/kicad-mcp"
 documentationUrl: "https://github.com/lamaalrajih/kicad-mcp/blob/main/README.md"
-packageUrl: "https://pypi.org/pypi/kicad-mcp/json"
+packageUrl: "https://github.com/lamaalrajih/kicad-mcp"
 installable: true
-installCommand: "pip install kicad-mcp"
+installCommand: "git clone https://github.com/lamaalrajih/kicad-mcp.git && cd kicad-mcp && make install"
 usageSnippet: "Ask Claude to inspect an approved KiCad project, summarize its schematic or PCB structure, and flag DRC or BOM items for review."
 copySnippet: |-
   {
     "mcpServers": {
       "kicad": {
-        "command": "kicad-mcp",
+        "command": "/path/to/kicad-mcp/.venv/bin/python",
+        "args": ["/path/to/kicad-mcp/main.py"],
         "env": {
           "KICAD_SEARCH_PATHS": ""
         }
@@ -40,7 +41,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "kicad": {
-        "command": "kicad-mcp",
+        "command": "/path/to/kicad-mcp/.venv/bin/python",
+        "args": ["/path/to/kicad-mcp/main.py"],
         "env": {
           "KICAD_SEARCH_PATHS": "",
           "KICAD_USER_DIR": "",
@@ -53,10 +55,11 @@ estimatedSetupTime: 25 minutes
 difficulty: intermediate
 prerequisites:
   - KiCad 9.0 or newer with `kicad-cli` available for CLI-backed operations.
-  - Python 3.11 or newer for the current PyPI package, or a compatible source checkout following the README.
+  - Python 3.10 or newer, uv, and a copy of the repository.
   - A configured set of approved KiCad project search paths.
   - Permission for the MCP client to read project files and run local KiCad CLI operations.
 safetyNotes:
+  - "`pip install kicad-mcp` installs another project with the same name, from Huaqiu Electronics. Install this one from its repository."
   - KiCad MCP can discover local projects, inspect design files, launch KiCad, run `kicad-cli`, and generate files such as PCB thumbnails.
   - Design-rule checks, netlists, BOMs, and pattern analysis are advisory and should be verified in KiCad and by qualified hardware reviewers.
   - Generated thumbnails and exports can write files into the project directory.
@@ -108,7 +111,6 @@ checks, or formal sign-off.
 
 - https://github.com/lamaalrajih/kicad-mcp
 - https://github.com/lamaalrajih/kicad-mcp/blob/main/README.md
-- https://pypi.org/pypi/kicad-mcp/json
 - https://github.com/lamaalrajih/kicad-mcp/blob/main/pyproject.toml
 - https://github.com/lamaalrajih/kicad-mcp/blob/main/kicad_mcp/server.py
 - https://github.com/lamaalrajih/kicad-mcp/blob/main/kicad_mcp/config.py
@@ -116,14 +118,13 @@ checks, or formal sign-off.
 - https://github.com/lamaalrajih/kicad-mcp/blob/main/LICENSE
 
 These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, PyPI metadata, package metadata, server implementation, configuration
+README, package metadata, server implementation, configuration
 module, export tool implementation, and license file for current setup,
 supported KiCad versions, tool behavior, file outputs, and licensing.
 
 ## Features
 
-- Python package `kicad-mcp`.
-- FastMCP server launched with the `kicad-mcp` console command or from source.
+- FastMCP server that runs from a copy of the repository.
 - Project discovery through configured KiCad search paths.
 - Resources for projects, files, DRC data, BOM data, netlists, and circuit patterns.
 - Tools for project management, PCB analysis, exports, DRC workflows, BOM review,
@@ -134,18 +135,21 @@ supported KiCad versions, tool behavior, file outputs, and licensing.
 
 ## Installation
 
-Install the package, configure approved KiCad search paths, then add the server
-to your MCP client:
+Install it from its repository (`make install` needs uv), configure approved KiCad
+search paths, then add the server to your MCP client:
 
 ```sh
-pip install kicad-mcp
+git clone https://github.com/lamaalrajih/kicad-mcp.git
+cd kicad-mcp
+make install
 ```
 
 ```json
 {
   "mcpServers": {
     "kicad": {
-      "command": "kicad-mcp",
+      "command": "/path/to/kicad-mcp/.venv/bin/python",
+      "args": ["/path/to/kicad-mcp/main.py"],
       "env": {
         "KICAD_SEARCH_PATHS": ""
       }
@@ -184,7 +188,6 @@ unless the environment and model workflow are approved for that use.
 ## Duplicate Check
 
 Existing MCP content includes CAD, browser, and developer-tool integrations, but
-no dedicated entry for `lamaalrajih/kicad-mcp` or the `kicad-mcp` PyPI package
-was found in `content/mcp`. This entry is distinct because it covers local
+no dedicated entry for `lamaalrajih/kicad-mcp` was found in `content/mcp`. This entry is distinct because it covers local
 KiCad project discovery, PCB analysis, DRC, BOM, netlist, export, and circuit
 pattern workflows.

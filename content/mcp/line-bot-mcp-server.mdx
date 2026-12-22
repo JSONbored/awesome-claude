@@ -36,14 +36,25 @@ copySnippet: |-
         "env": {
           "NPM_CONFIG_IGNORE_SCRIPTS": "true",
           "CHANNEL_ACCESS_TOKEN": "YOUR_CHANNEL_ACCESS_TOKEN",
-          "DESTINATION_USER_ID": "OPTIONAL_DEFAULT_USER_ID"
+          "DESTINATION_USER_ID": "YOUR_USER_ID"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add line-bot --env CHANNEL_ACCESS_TOKEN=YOUR_CHANNEL_ACCESS_TOKEN -- npx -y @line/line-bot-mcp-server
+  {
+    "mcpServers": {
+      "line-bot": {
+        "command": "npx",
+        "args": ["-y", "@line/line-bot-mcp-server"],
+        "env": {
+          "NPM_CONFIG_IGNORE_SCRIPTS": "true",
+          "CHANNEL_ACCESS_TOKEN": "YOUR_CHANNEL_ACCESS_TOKEN",
+          "DESTINATION_USER_ID": "YOUR_USER_ID"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:

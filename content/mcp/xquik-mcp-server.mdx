@@ -23,53 +23,32 @@ brandAssetSource: manual
 repoUrl: https://github.com/Xquik-dev/x-twitter-scraper
 documentationUrl: https://docs.xquik.com/mcp/overview
 installable: true
-installCommand: "XQUIK_API_KEY=xq_YOUR_KEY_HERE npx -y mcp-remote@0.18.3 https://xquik.com/mcp --header 'x-api-key:${XQUIK_API_KEY}'"
-usageSnippet: |-
-  export XQUIK_API_KEY=xq_YOUR_KEY_HERE
-  npx -y mcp-remote@0.18.3 https://xquik.com/mcp --header 'x-api-key:${XQUIK_API_KEY}'
+installCommand: "claude mcp add --transport http xquik https://xquik.com/mcp"
+usageSnippet: "Run `/mcp` after you added the server and sign in, then ask Claude to search recent posts about a topic."
 copySnippet: |-
   {
     "mcpServers": {
       "xquik": {
-        "command": "npx",
-        "args": [
-          "-y",
-          "mcp-remote@0.18.3",
-          "https://xquik.com/mcp",
-          "--header",
-          "x-api-key:${XQUIK_API_KEY}"
-        ],
-        "env": {
-          "XQUIK_API_KEY": "xq_YOUR_KEY_HERE"
-        }
+        "type": "http",
+        "url": "https://xquik.com/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
     "mcpServers": {
       "xquik": {
-        "command": "npx",
-        "args": [
-          "-y",
-          "mcp-remote@0.18.3",
-          "https://xquik.com/mcp",
-          "--header",
-          "x-api-key:${XQUIK_API_KEY}"
-        ],
-        "env": {
-          "XQUIK_API_KEY": "xq_YOUR_KEY_HERE"
-        }
+        "type": "http",
+        "url": "https://xquik.com/mcp"
       }
     }
   }
 estimatedSetupTime: 3 minutes
 difficulty: beginner
 prerequisites:
-  - Xquik account and API key from https://dashboard.xquik.com/account
+  - Xquik account. An API key only for a client that cannot sign in.
   - Connected X account before using write actions such as posts, DMs, profile updates, or follows
-  - MCP client with stdio support through mcp-remote or direct Streamable HTTP support
+  - MCP client that connects over Streamable HTTP
   - Network access to https://xquik.com/mcp
 tags:
   - x
@@ -101,18 +80,26 @@ robotsFollow: true
 
 Xquik MCP Server connects Claude and other MCP clients to Xquik's X and Twitter automation platform. Agents can search tweets, fetch profile timelines, export followers, retrieve media metadata, manage monitors, configure webhooks, and run confirmation-gated X write workflows through a remote MCP endpoint.
 
-The server exposes `explore` for searching the API catalog and `xquik` for authenticated API calls. This makes it useful for social listening workflows, analytics pipelines, media collection, campaign monitoring, and controlled write flows that need human confirmation before account actions.
+The server exposes four tools: `docs` and `search` to find an API call, `execute` to make it, and `whoami` for the account. This makes it useful for social listening workflows, analytics pipelines, media collection, campaign monitoring, and controlled write flows that need human confirmation before account actions.
 
 ## Usage
 
 ```bash
+claude mcp add --transport http xquik https://xquik.com/mcp
+claude mcp login xquik
+```
+
+The Claude app takes `https://xquik.com/mcp?app=claude` under Connectors. A client that cannot sign in
+sends an API key instead, for example Codex:
+
+```bash
 export XQUIK_API_KEY=xq_YOUR_KEY_HERE
-npx -y mcp-remote@0.18.3 https://xquik.com/mcp --header 'x-api-key:${XQUIK_API_KEY}'
+codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
 ```
 
 ## Auth Requirements
 
-Xquik supports API-key authentication through the `x-api-key` header and OAuth 2.1 for clients that support browser-based MCP connectors. Create an API key from the Xquik dashboard, keep it out of prompts, logs, and shell-expanded command arguments, and connect an X account only when you need write workflows. The `mcp-remote` command examples quote the header placeholder with single quotes so the client can resolve `XQUIK_API_KEY` from the environment without placing the expanded secret in shell argv.
+Xquik recommends the sign-in in the browser (OAuth 2.1), and also takes an API key in the header `x-api-key` or as a bearer token. Create an API key from the Xquik dashboard, keep it out of prompts, logs, and shell-expanded command arguments, and connect an X account only when you need write workflows.
 
 ## Capabilities
 
@@ -124,7 +111,7 @@ Xquik supports API-key authentication through the `x-api-key` header and OAuth 2
 
 ## Verification
 
-1. Add the MCP configuration with your Xquik API key.
+1. Add the server and sign in.
 2. Restart your MCP client.
 3. Ask Claude to explore available Xquik endpoints.
 4. Run a read-only tweet or profile lookup before using write workflows.

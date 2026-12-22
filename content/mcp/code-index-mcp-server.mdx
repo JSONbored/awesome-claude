@@ -31,17 +31,19 @@ copySnippet: |-
     "mcpServers": {
       "code-index": {
         "command": "uvx",
-        "args": [
-          "code-index-mcp",
-          "--project-path",
-          "ABSOLUTE_PATH_TO_REPOSITORY"
-        ]
+        "args": ["code-index-mcp", "--project-path", "/path/to/your/repository"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  uvx code-index-mcp --project-path ABSOLUTE_PATH_TO_REPOSITORY
+  {
+    "mcpServers": {
+      "code-index": {
+        "command": "uvx",
+        "args": ["code-index-mcp", "--project-path", "/path/to/your/repository"]
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:

@@ -22,19 +22,26 @@ brandDomain: open-metadata.org
 repoUrl: "https://github.com/open-metadata/OpenMetadata"
 documentationUrl: "https://raw.githubusercontent.com/open-metadata/OpenMetadata/main/openmetadata-mcp/README.md"
 installable: true
-installCommand: "Enable OpenMetadata MCP configuration, then connect an OAuth-capable MCP client to the OpenMetadata MCP endpoint."
+installCommand: "claude mcp add --transport http openmetadata https://<openmetadata-host>/mcp"
 usageSnippet: "Authenticate with your OpenMetadata user account, then ask Claude to search metadata, inspect lineage, or draft catalog changes within that user's permissions."
 copySnippet: |-
   {
     "mcpServers": {
       "openmetadata": {
+        "type": "http",
         "url": "https://<openmetadata-host>/mcp"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  Configure OpenMetadata MCP settings with a production baseUrl, explicit allowedOrigins, and enabled=true before connecting clients.
+  {
+    "mcpServers": {
+      "openmetadata": {
+        "type": "http",
+        "url": "https://<openmetadata-host>/mcp"
+      }
+    }
+  }
 estimatedSetupTime: 45 minutes
 difficulty: advanced
 prerequisites:
@@ -136,6 +143,7 @@ capable MCP client to the deployment's MCP endpoint:
 {
   "mcpServers": {
     "openmetadata": {
+      "type": "http",
       "url": "https://<openmetadata-host>/mcp"
     }
   }

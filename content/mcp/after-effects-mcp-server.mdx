@@ -31,13 +31,19 @@ copySnippet: |-
     "mcpServers": {
       "AfterEffectsMCP": {
         "command": "node",
-        "args": ["ABSOLUTE_PATH_TO_AFTER_EFFECTS_MCP/build/index.js"]
+        "args": ["/path/to/after-effects-mcp/build/index.js"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  npm run build && npm run install-bridge
+  {
+    "mcpServers": {
+      "AfterEffectsMCP": {
+        "command": "node",
+        "args": ["/path/to/after-effects-mcp/build/index.js"]
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:

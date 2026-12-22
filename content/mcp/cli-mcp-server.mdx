@@ -25,14 +25,14 @@ repoUrl: "https://github.com/MladenSU/cli-mcp-server"
 documentationUrl: "https://github.com/MladenSU/cli-mcp-server/blob/main/README.md"
 packageUrl: "https://pypi.org/pypi/cli-mcp-server/json"
 installable: true
-installCommand: "uvx cli-mcp-server"
+installCommand: "uvx --with 'mcp<2' cli-mcp-server"
 usageSnippet: "Set ALLOWED_DIR to a disposable workspace, allow only the exact commands and flags needed, keep shell operators disabled, and ask Claude to show the active security rules first."
 copySnippet: |-
   {
     "mcpServers": {
       "cli-mcp-server": {
         "command": "uvx",
-        "args": ["cli-mcp-server"],
+        "args": ["--with", "mcp<2", "cli-mcp-server"],
         "env": {
           "ALLOWED_DIR": "<approved-working-directory>",
           "ALLOWED_COMMANDS": "ls,cat,pwd",
@@ -47,7 +47,7 @@ configSnippet: |-
     "mcpServers": {
       "cli-mcp-server": {
         "command": "uvx",
-        "args": ["cli-mcp-server"],
+        "args": ["--with", "mcp<2", "cli-mcp-server"],
         "env": {
           "ALLOWED_DIR": "<approved-working-directory>",
           "ALLOWED_COMMANDS": "ls,cat,pwd,echo",
@@ -62,6 +62,7 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: advanced
 prerequisites:
+  - Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet.
   - Python 3.10 or newer and uvx, uv, pipx, or another supported Python runner.
   - A dedicated ALLOWED_DIR that contains only files Claude is approved to inspect or modify.
   - A minimal command allowlist and flag allowlist for the intended workflow.
@@ -144,7 +145,7 @@ environment variables, tool behavior, security controls, and licensing.
 Run the package with uvx:
 
 ```sh
-uvx cli-mcp-server
+uvx --with 'mcp<2' cli-mcp-server
 ```
 
 Configure a narrow command policy:
@@ -154,7 +155,7 @@ Configure a narrow command policy:
   "mcpServers": {
     "cli-mcp-server": {
       "command": "uvx",
-      "args": ["cli-mcp-server"],
+      "args": ["--with", "mcp<2", "cli-mcp-server"],
       "env": {
         "ALLOWED_DIR": "<approved-working-directory>",
         "ALLOWED_COMMANDS": "ls,cat,pwd",

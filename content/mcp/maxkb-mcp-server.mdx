@@ -22,27 +22,32 @@ brandDomain: maxkb.cn
 repoUrl: "https://github.com/1Panel-dev/MaxKB"
 documentationUrl: "https://raw.githubusercontent.com/1Panel-dev/MaxKB/v2/README.md"
 installable: true
-installCommand: "Publish a reviewed MaxKB application, create an active application API key, and configure an MCP client for the MaxKB chat MCP endpoint with the key as a bearer token."
+installCommand: "claude mcp add --transport http maxkb https://<maxkb-host>/chat/api/mcp --header 'Authorization: Bearer YOUR_MAXKB_APPLICATION_KEY'"
 usageSnippet: "Ask Claude to call the generated `agent_<application-prefix>` tool only for the published MaxKB application that should answer the request."
 copySnippet: |-
   {
     "mcpServers": {
       "maxkb": {
+        "type": "http",
         "url": "https://<maxkb-host>/chat/api/mcp",
         "headers": {
-          "Authorization": "Bearer <maxkb-application-api-key>"
+          "Authorization": "Bearer YOUR_MAXKB_APPLICATION_KEY"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  Default route:
-  - chat path: /chat
-  - chat API prefix: /chat/api/
-  - MCP route: /chat/api/mcp
-
-  If MaxKB is deployed with a custom CHAT_PATH, use that configured chat path instead.
+  {
+    "mcpServers": {
+      "maxkb": {
+        "type": "http",
+        "url": "https://<maxkb-host>/chat/api/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_MAXKB_APPLICATION_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
@@ -144,6 +149,7 @@ the MCP client with the MaxKB MCP endpoint and bearer token:
 {
   "mcpServers": {
     "maxkb": {
+      "type": "http",
       "url": "https://<maxkb-host>/chat/api/mcp",
       "headers": {
         "Authorization": "Bearer <maxkb-application-api-key>"

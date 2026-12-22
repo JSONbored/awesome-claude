@@ -25,14 +25,14 @@ repoUrl: "https://github.com/ravikiranvm/aws-finops-mcp-server"
 documentationUrl: "https://github.com/ravikiranvm/aws-finops-mcp-server/blob/main/README.md"
 packageUrl: "https://pypi.org/pypi/aws-finops-mcp-server/json"
 installable: true
-installCommand: "pipx install aws-finops-mcp-server"
+installCommand: "uvx --with 'mcp<2' aws-finops-mcp-server"
 usageSnippet: "Configure a read-only AWS profile, then ask Claude for approved cost, budget, or waste-audit questions against explicit profiles and regions."
 copySnippet: |-
   {
     "mcpServers": {
       "aws_finops": {
-        "command": "aws-finops-mcp-server",
-        "args": []
+        "command": "uvx",
+        "args": ["--with", "mcp<2", "aws-finops-mcp-server"]
       }
     }
   }
@@ -40,8 +40,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "aws_finops": {
-        "command": "aws-finops-mcp-server",
-        "args": [],
+        "command": "uvx",
+        "args": ["--with", "mcp<2", "aws-finops-mcp-server"],
         "env": {
           "AWS_PROFILE": "<least-privilege-profile>",
           "AWS_REGION": "<default-region>"
@@ -52,7 +52,8 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - Python 3.10 or newer and pipx, pip, or uv.
+  - "Version 1 of the MCP SDK for Python, which the commands here ask for with `--with 'mcp<2'`. The package does not start with a newer one yet."
+  - Python 3.10 or newer and uv.
   - AWS CLI installed with one or more approved profiles.
   - IAM permissions for ce:GetCostAndUsage, budgets:ViewBudget, ec2:DescribeInstances, ec2:DescribeVolumes, ec2:DescribeAddresses, and sts:GetCallerIdentity.
   - Cost allocation tags activated in AWS when tag-based cost filtering is required.
@@ -135,10 +136,10 @@ commands, AWS permissions, tool behavior, API scope, and licensing.
 
 ## Installation
 
-Install the package with pipx:
+Run the package with uv:
 
 ```sh
-pipx install aws-finops-mcp-server
+uvx --with 'mcp<2' aws-finops-mcp-server
 ```
 
 Configure a least-privilege AWS CLI profile, then add the MCP server:
@@ -147,8 +148,8 @@ Configure a least-privilege AWS CLI profile, then add the MCP server:
 {
   "mcpServers": {
     "aws_finops": {
-      "command": "aws-finops-mcp-server",
-      "args": []
+      "command": "uvx",
+      "args": ["--with", "mcp<2", "aws-finops-mcp-server"]
     }
   }
 }

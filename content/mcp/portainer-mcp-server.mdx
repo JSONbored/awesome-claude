@@ -45,8 +45,7 @@ configSnippet: |-
         "args": ["--from", "mcp-portainer~=2.42.0", "mcp-portainer"],
         "env": {
           "PORTAINER_URL": "https://portainer.example.com",
-          "PORTAINER_API_KEY": "ptr_xxxxx",
-          "PORTAINER_TLS_VERIFY": "0"
+          "PORTAINER_API_KEY": "ptr_xxxxx"
         }
       }
     }
@@ -60,6 +59,7 @@ prerequisites:
   - "Match the MCP server minor version to your Portainer instance minor version (e.g., `mcp-portainer~=2.42.0` for Portainer 2.42.x)."
   - "Set `PORTAINER_TLS_VERIFY=0` if your Portainer instance uses self-signed TLS certificates."
 safetyNotes:
+  - "Portainer offers this server without support, warranty or SLA and does not recommend it for production."
   - "The server exposes the full Portainer REST API — including container start/stop/delete, stack deployment, and Kubernetes resource management."
   - "The API proxy tools forward requests directly to your Docker/Kubernetes API — review before executing any destructive operations."
   - "For team deployments over HTTP, the container requires TLS (either BYO certificates or a TLS-terminated reverse proxy) — do not expose plaintext on the public internet."
@@ -96,6 +96,9 @@ deployment. Licensed under MIT.
 
 Match the MCP server minor version to your Portainer instance (e.g., `mcp-portainer~=2.42.0`
 for Portainer 2.42.x).
+
+Portainer keeps the server available without support and does not recommend it for production.
+Its supported way to use a model is Portainer Command, in the Business Edition.
 
 ## Key capabilities
 

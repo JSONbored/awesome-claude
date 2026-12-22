@@ -23,9 +23,11 @@ installCommand: >-
 usageSnippet: claude mcp get fireflies
 copySnippet: |-
   {
-    "fireflies": {
-      "url": "https://api.fireflies.ai/mcp",
-      "transport": "http"
+    "mcpServers": {
+      "fireflies": {
+        "type": "http",
+        "url": "https://api.fireflies.ai/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -131,9 +133,11 @@ Unlock the power of your meeting data by connecting Claude to Fireflies.ai's mee
 
 ```json
 {
-  "fireflies": {
-    "url": "https://api.fireflies.ai/mcp",
-    "transport": "http"
+  "mcpServers": {
+    "fireflies": {
+      "type": "http",
+      "url": "https://api.fireflies.ai/mcp"
+    }
   }
 }
 ```

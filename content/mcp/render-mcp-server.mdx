@@ -21,68 +21,28 @@ websiteUrl: https://render.com
 repoUrl: https://github.com/render-oss/render-mcp-server
 documentationUrl: https://render.com/docs/mcp-server
 installable: true
-installCommand: |
-  # Recommended: use Render's hosted MCP server (no local install required).
-  # Optional local binary — download from GitHub Releases, then point your
-  # MCP client at the unzipped executable:
-  #   https://github.com/render-oss/render-mcp-server/releases
-usageSnippet: |
-  # Run the local binary over stdio (default transport):
-  ./render-mcp-server --transport stdio
-  # Or http transport:
-  ./render-mcp-server --transport http
-  # Print version:
-  ./render-mcp-server --version
-copySnippet: |
+installCommand: "claude mcp add --transport http render https://mcp.render.com/mcp --header 'Authorization: Bearer YOUR_RENDER_API_KEY'"
+usageSnippet: "Ask Claude to list the services of a Render workspace, then to read the last logs of one of them."
+copySnippet: |-
   {
     "mcpServers": {
       "render": {
+        "type": "http",
         "url": "https://mcp.render.com/mcp",
         "headers": {
-          "Authorization": "Bearer <YOUR_API_KEY>"
+          "Authorization": "Bearer YOUR_RENDER_API_KEY"
         }
       }
     }
   }
-configSnippet: |
-  // Hosted server (recommended) — HTTP clients such as Cursor / Windsurf:
+configSnippet: |-
   {
     "mcpServers": {
       "render": {
+        "type": "http",
         "url": "https://mcp.render.com/mcp",
         "headers": {
-          "Authorization": "Bearer <YOUR_API_KEY>"
-        }
-      }
-    }
-  }
-
-  // Hosted server for Claude Desktop via mcp-remote; env is scoped to render only:
-  {
-    "mcpServers": {
-      "render": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "https://mcp.render.com/mcp",
-          "--header",
-          "Authorization: Bearer ${RENDER_API_KEY}"
-        ],
-        "env": {
-          "RENDER_API_KEY": "<YOUR_API_KEY>"
-        }
-      }
-    }
-  }
-
-  // Local binary alternative (stdio transport); env is scoped to render only:
-  {
-    "mcpServers": {
-      "render": {
-        "command": "/path/to/render-mcp-server",
-        "args": ["--transport", "stdio"],
-        "env": {
-          "RENDER_API_KEY": "<YOUR_API_KEY>"
+          "Authorization": "Bearer YOUR_RENDER_API_KEY"
         }
       }
     }
@@ -206,6 +166,7 @@ pass the API key as a Render server-scoped authorization header:
 {
   "mcpServers": {
     "render": {
+      "type": "http",
       "url": "https://mcp.render.com/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_API_KEY>"

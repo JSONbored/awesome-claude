@@ -24,29 +24,39 @@ repoUrl: "https://github.com/datalayer/jupyter-mcp-server"
 documentationUrl: "https://raw.githubusercontent.com/datalayer/jupyter-mcp-server/main/README.md"
 packageUrl: "https://pypi.org/pypi/jupyter-mcp-server/json"
 installable: true
-installCommand: "uvx jupyter-mcp-server@latest"
-usageSnippet: "Run `uvx jupyter-mcp-server@latest` with `JUPYTER_URL` and `JUPYTER_TOKEN` set for the target Jupyter server."
+installCommand: "uvx --with httpx jupyter-mcp-server@latest"
+usageSnippet: "Run `uvx --with httpx jupyter-mcp-server@latest` with `JUPYTER_URL` and `JUPYTER_TOKEN` set for the target Jupyter server."
 copySnippet: |-
   {
     "mcpServers": {
       "jupyter": {
         "command": "uvx",
-        "args": ["jupyter-mcp-server@latest"],
+        "args": ["--with", "httpx", "jupyter-mcp-server@latest"],
         "env": {
-          "JUPYTER_URL": "YOUR_JUPYTER_SERVER_URL",
-          "JUPYTER_TOKEN": "YOUR_JUPYTER_TOKEN",
-          "ALLOW_IMG_OUTPUT": "true"
+          "JUPYTER_URL": "http://localhost:8888",
+          "JUPYTER_TOKEN": "YOUR_JUPYTER_TOKEN"
         }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add jupyter --env JUPYTER_URL=YOUR_JUPYTER_SERVER_URL --env JUPYTER_TOKEN=YOUR_JUPYTER_TOKEN -- uvx jupyter-mcp-server@latest
+  {
+    "mcpServers": {
+      "jupyter": {
+        "command": "uvx",
+        "args": ["--with", "httpx", "jupyter-mcp-server@latest"],
+        "env": {
+          "JUPYTER_URL": "http://localhost:8888",
+          "JUPYTER_TOKEN": "YOUR_JUPYTER_TOKEN"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
-  - Python 3.10 or newer with `uvx` available.
+  - "The package `httpx`, which the commands here add with `--with httpx`. Version 2.2.7 of the server uses it and does not install it."
+  - Python 3.11 or newer with `uvx` available.
   - A running JupyterLab, Jupyter Server, JupyterHub, or compatible notebook deployment.
   - A Jupyter access token for the notebook server Claude is allowed to control.
   - Review of notebook trust, kernel permissions, filesystem scope, and network access before enabling code-execution tools.
@@ -144,7 +154,7 @@ the MCP client with the published package:
   "mcpServers": {
     "jupyter": {
       "command": "uvx",
-      "args": ["jupyter-mcp-server@latest"],
+      "args": ["--with", "httpx", "jupyter-mcp-server@latest"],
       "env": {
         "JUPYTER_URL": "YOUR_JUPYTER_SERVER_URL",
         "JUPYTER_TOKEN": "YOUR_JUPYTER_TOKEN",
@@ -158,7 +168,7 @@ the MCP client with the published package:
 Claude Code users can add it with:
 
 ```bash
-claude mcp add jupyter --env JUPYTER_URL=YOUR_JUPYTER_SERVER_URL --env JUPYTER_TOKEN=YOUR_JUPYTER_TOKEN -- uvx jupyter-mcp-server@latest
+claude mcp add jupyter --env JUPYTER_URL=YOUR_JUPYTER_SERVER_URL --env JUPYTER_TOKEN=YOUR_JUPYTER_TOKEN -- uvx --with httpx jupyter-mcp-server@latest
 ```
 
 For Streamable HTTP deployments, configure an `MCP_TOKEN` for bearer-token

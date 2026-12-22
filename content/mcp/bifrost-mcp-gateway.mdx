@@ -32,6 +32,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "bifrost": {
+        "type": "http",
         "url": "BIFROST_MCP_URL",
         "headers": {
           "Authorization": "Bearer ${BIFROST_VIRTUAL_KEY}"
@@ -157,6 +158,7 @@ gateway endpoint and include any required virtual-key auth header:
 {
   "mcpServers": {
     "bifrost": {
+      "type": "http",
       "url": "BIFROST_MCP_URL",
       "headers": {
         "Authorization": "Bearer ${BIFROST_VIRTUAL_KEY}"

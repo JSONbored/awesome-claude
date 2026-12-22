@@ -21,24 +21,25 @@ brandDomain: misaligned.top
 repoUrl: "https://github.com/Dataojitori/nocturne_memory"
 documentationUrl: "https://raw.githubusercontent.com/Dataojitori/nocturne_memory/main/README.md"
 installable: true
-installCommand: "Clone the repository, install `backend/requirements.txt`, and configure an MCP client to run `backend/mcp_server.py` with Python."
+installCommand: "claude mcp add nocturne-memory -- python /path/to/nocturne_memory/backend/mcp_server.py"
 usageSnippet: "Start with `read_memory(\"system://boot\")`, use `search_memory` for recall, and require review before memory writes or cleanup."
 copySnippet: |-
   {
     "mcpServers": {
-      "nocturne_memory": {
+      "nocturne-memory": {
         "command": "python",
-        "args": ["<repo>/backend/mcp_server.py"]
+        "args": ["/path/to/nocturne_memory/backend/mcp_server.py"]
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
   {
-    "host": "127.0.0.1",
-    "web_port": 8233,
-    "api_token": "<long-random-token>",
-    "public_readonly_mcp": false
+    "mcpServers": {
+      "nocturne-memory": {
+        "command": "python",
+        "args": ["/path/to/nocturne_memory/backend/mcp_server.py"]
+      }
+    }
   }
 estimatedSetupTime: 20 minutes
 difficulty: intermediate

@@ -24,9 +24,11 @@ installCommand: >-
 usageSnippet: claude mcp get paypal
 copySnippet: |-
   {
-    "paypal": {
-      "url": "https://mcp.paypal.com/mcp",
-      "type": "http"
+    "mcpServers": {
+      "paypal": {
+        "type": "http",
+        "url": "https://mcp.paypal.com/mcp"
+      }
     }
   }
 configSnippet: |-
@@ -157,9 +159,11 @@ Streamline your payment processing and financial operations by connecting Claude
 
 ```json
 {
-  "paypal": {
-    "url": "https://mcp.paypal.com/mcp",
-    "type": "http"
+  "mcpServers": {
+    "paypal": {
+      "type": "http",
+      "url": "https://mcp.paypal.com/mcp"
+    }
   }
 }
 ```

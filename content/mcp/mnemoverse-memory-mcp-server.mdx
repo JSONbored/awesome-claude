@@ -34,12 +34,14 @@ usageSnippet: >-
   recall is ranked accordingly.
 copySnippet: |-
   {
-    "mnemoverse": {
-      "command": "npx",
-      "args": ["-y", "@mnemoverse/mcp-memory-server@0.18.1"],
-      "env": {
-        "MNEMOVERSE_API_KEY": "mk_live_YOUR_KEY",
-        "MNEMOVERSE_API_URL": "https://core.mnemoverse.com/api/v1"
+    "mcpServers": {
+      "mnemoverse": {
+        "command": "npx",
+        "args": ["-y", "@mnemoverse/mcp-memory-server@0.18.1"],
+        "env": {
+          "MNEMOVERSE_API_KEY": "mk_live_YOUR_KEY",
+          "MNEMOVERSE_API_URL": "https://core.mnemoverse.com/api/v1"
+        }
       }
     }
   }

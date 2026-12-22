@@ -25,7 +25,7 @@ documentationUrl: "https://conveo.ai/docs/api-reference/mcp"
 websiteUrl: "https://conveo.ai"
 installable: true
 installCommand: >-
-  claude mcp add --transport http conveo https://app.conveo.ai/api/mcp
+  claude mcp add --transport http --client-id 7326f7bf-48d6-4b75-a418-0c9c0d8eb901 conveo https://app.conveo.ai/api/mcp
 usageSnippet: >-
   Add https://app.conveo.ai/api/mcp with OAuth client ID
   7326f7bf-48d6-4b75-a418-0c9c0d8eb901, then authenticate with your Conveo account
@@ -34,8 +34,11 @@ copySnippet: |-
   {
     "mcpServers": {
       "conveo": {
+        "type": "http",
         "url": "https://app.conveo.ai/api/mcp",
-        "type": "http"
+        "oauth": {
+          "clientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+        }
       }
     }
   }
@@ -43,9 +46,11 @@ configSnippet: |-
   {
     "mcpServers": {
       "conveo": {
-        "url": "https://app.conveo.ai/api/mcp",
         "type": "http",
-        "oauthClientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+        "url": "https://app.conveo.ai/api/mcp",
+        "oauth": {
+          "clientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+        }
       }
     }
   }
@@ -113,15 +118,17 @@ Documentation lives at [conveo.ai/docs/api-reference/mcp](https://conveo.ai/docs
 
 ### Claude Code
 
-Add to `.claude/settings.json`:
+Add to `.mcp.json` in your project:
 
 ```json
 {
   "mcpServers": {
-    "Conveo": {
-      "type": "url",
+    "conveo": {
+      "type": "http",
       "url": "https://app.conveo.ai/api/mcp",
-      "oauthClientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+      "oauth": {
+        "clientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+      }
     }
   }
 }
@@ -131,15 +138,16 @@ Authenticate when Conveo tools are first invoked.
 
 ### Claude Desktop
 
-Open **Settings → Developer → Edit Config** and add the same `Conveo` entry, then restart Claude Desktop.
+Open **Settings → Connectors → Add custom connector**, paste `https://app.conveo.ai/api/mcp` and enter the client ID
+`7326f7bf-48d6-4b75-a418-0c9c0d8eb901` under the advanced settings.
 
 ### CLI shortcut
 
 ```bash
-claude mcp add --transport http conveo https://app.conveo.ai/api/mcp
+claude mcp add --transport http --client-id 7326f7bf-48d6-4b75-a418-0c9c0d8eb901 conveo https://app.conveo.ai/api/mcp
 ```
 
-Confirm OAuth client settings match Conveo docs if your client requires them explicitly.
+Then run `/mcp`, choose `conveo` and sign in.
 
 ## Configuration
 
@@ -147,9 +155,11 @@ Confirm OAuth client settings match Conveo docs if your client requires them exp
 {
   "mcpServers": {
     "conveo": {
-      "url": "https://app.conveo.ai/api/mcp",
       "type": "http",
-      "oauthClientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+      "url": "https://app.conveo.ai/api/mcp",
+      "oauth": {
+        "clientId": "7326f7bf-48d6-4b75-a418-0c9c0d8eb901"
+      }
     }
   }
 }

@@ -32,7 +32,14 @@ copySnippet: |-
     "mcpServers": {
       "toolbox-postgres": {
         "command": "npx",
-        "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"]
+        "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"],
+        "env": {
+          "POSTGRES_HOST": "localhost",
+          "POSTGRES_PORT": "5432",
+          "POSTGRES_DATABASE": "YOUR_DATABASE",
+          "POSTGRES_USER": "YOUR_READ_ONLY_USER",
+          "POSTGRES_PASSWORD": "YOUR_POSTGRES_PASSWORD"
+        }
       }
     }
   }
@@ -41,7 +48,14 @@ configSnippet: |-
     "mcpServers": {
       "toolbox-postgres": {
         "command": "npx",
-        "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"]
+        "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"],
+        "env": {
+          "POSTGRES_HOST": "localhost",
+          "POSTGRES_PORT": "5432",
+          "POSTGRES_DATABASE": "YOUR_DATABASE",
+          "POSTGRES_USER": "YOUR_READ_ONLY_USER",
+          "POSTGRES_PASSWORD": "YOUR_POSTGRES_PASSWORD"
+        }
       }
     }
   }
@@ -125,7 +139,8 @@ support, and configuration schema.
 
 ## Installation
 
-For a basic prebuilt PostgreSQL setup:
+For a basic prebuilt PostgreSQL setup, with `POSTGRES_HOST`, `POSTGRES_PORT`,
+`POSTGRES_DATABASE`, `POSTGRES_USER` and `POSTGRES_PASSWORD` set in your shell:
 
 ```sh
 claude mcp add toolbox-postgres -- npx -y @toolbox-sdk/server --prebuilt=postgres --stdio
@@ -138,7 +153,14 @@ For JSON-based MCP clients:
   "mcpServers": {
     "toolbox-postgres": {
       "command": "npx",
-      "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"]
+      "args": ["-y", "@toolbox-sdk/server", "--prebuilt=postgres", "--stdio"],
+      "env": {
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5432",
+        "POSTGRES_DATABASE": "YOUR_DATABASE",
+        "POSTGRES_USER": "YOUR_READ_ONLY_USER",
+        "POSTGRES_PASSWORD": "YOUR_POSTGRES_PASSWORD"
+      }
     }
   }
 }

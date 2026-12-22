@@ -28,7 +28,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "algolia": {
-        "transport": "http",
+        "type": "http",
         "url": "https://mcp.algolia.com/mcp"
       }
     }
@@ -176,7 +176,7 @@ configuration:
 {
   "mcpServers": {
     "algolia": {
-      "transport": "http",
+      "type": "http",
       "url": "https://mcp.algolia.com/mcp"
     }
   }
@@ -195,6 +195,7 @@ to your MCP client:
 {
   "mcpServers": {
     "Algolia": {
+      "type": "http",
       "url": "https://{APP_ID}.algolia.net/mcp/1/{UNIQ_ID}/mcp"
     }
   }

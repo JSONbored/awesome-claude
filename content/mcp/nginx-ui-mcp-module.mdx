@@ -5,7 +5,7 @@ category: mcp
 description: >-
   Built-in MCP interface for Nginx UI that lets Claude-compatible agents manage
   Nginx configuration files, inspect Nginx status, reload Nginx, and restart the
-  Nginx service through an authenticated SSE endpoint.
+  Nginx service over HTTP with a service token.
 cardDescription: Manage Nginx UI configuration files and service operations through its built-in authenticated MCP module.
 seoTitle: Nginx UI MCP Module for Claude
 seoDescription: >-
@@ -22,38 +22,51 @@ brandDomain: nginxui.com
 repoUrl: "https://github.com/0xJacky/nginx-ui"
 documentationUrl: "https://raw.githubusercontent.com/0xJacky/nginx-ui/main/docs/guide/mcp.md"
 installable: true
-installCommand: "Install Nginx UI, then connect an MCP client to the authenticated /mcp endpoint with a node_secret."
+installCommand: "claude mcp add --transport http nginx-ui https://<nginx-ui-host>/mcp --header 'Authorization: Bearer YOUR_NGINX_UI_TOKEN'"
 usageSnippet: "Connect to the Nginx UI MCP endpoint only from approved clients, then require review before modifying configuration files, enabling sites, reloading, or restarting Nginx."
 copySnippet: |-
   {
     "mcpServers": {
       "nginx-ui": {
-        "url": "https://<nginx-ui-host>/mcp?node_secret=<node-secret>"
+        "type": "http",
+        "url": "https://<nginx-ui-host>/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_NGINX_UI_TOKEN"
+        }
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  Use the Nginx UI /mcp endpoint with the node_secret query parameter from the target Nginx UI node.
+  {
+    "mcpServers": {
+      "nginx-ui": {
+        "type": "http",
+        "url": "https://<nginx-ui-host>/mcp",
+        "headers": {
+          "Authorization": "Bearer YOUR_NGINX_UI_TOKEN"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 20 minutes
 difficulty: intermediate
 prerequisites:
   - Running Nginx UI deployment with the MCP module available.
-  - MCP client support for SSE or URL-based remote MCP server configuration.
-  - Valid `node_secret` for the target Nginx UI node.
+  - MCP client that connects over HTTP.
+  - Service token from Preferences, Access Tokens in Nginx UI, with the scope `mcp:read`, or `mcp:write` for changes.
   - Review of which Nginx configuration base path, virtual hosts, enabled sites, and service controls the agent may access.
   - Change-management policy for AI-assisted Nginx edits, reloads, restarts, and production traffic impact.
 safetyNotes:
   - Nginx UI MCP exposes executable tools for listing, reading, creating, modifying, renaming, enabling, and organizing Nginx configuration files.
   - Service tools can inspect status, reload Nginx, and restart the Nginx service, which can interrupt traffic or apply broken configuration.
-  - The MCP endpoint is authenticated through a `node_secret` query parameter; treat it as a secret and rotate it if exposed.
+  - The MCP endpoint takes a service token in the Authorization header. A token with `mcp:read` cannot change anything; treat each as a secret and revoke it if exposed.
   - Require human review, syntax validation, backups, and deployment windows before enabling configs, reloading, or restarting production Nginx.
   - Limit MCP access to trusted networks and approved clients; do not expose the endpoint publicly without strong transport security and access controls.
 privacyNotes:
   - Nginx configuration files can reveal domains, upstream services, internal IPs, ports, TLS paths, certificate references, proxy headers, auth settings, rewrite rules, and deployment topology.
-  - MCP requests, responses, logs, screenshots, and chat transcripts can retain configuration contents, node secrets, hostnames, service status, and change history.
+  - MCP requests, responses, logs, screenshots, and chat transcripts can retain configuration contents, tokens, hostnames, service status, and change history.
   - Restart and reload operations can create operational logs that identify users, timestamps, affected sites, and infrastructure state.
-  - Redact `node_secret`, private domains, internal addresses, certificate paths, and customer routing details before sharing prompts or PR notes.
+  - Redact tokens, private domains, internal addresses, certificate paths, and customer routing details before sharing prompts or PR notes.
 disclosure: >-
   AGPL-3.0-licensed Nginx UI project with a built-in MCP module. Use it only on
   Nginx deployments where AI-assisted configuration management and service
@@ -72,7 +85,6 @@ tags:
   - devops
   - configuration
   - server-management
-  - sse
 keywords:
   - Nginx UI MCP
   - Nginx MCP Module
@@ -115,7 +127,7 @@ tool source for current setup and behavior details.
 ## Features
 
 - Provide an authenticated MCP endpoint at the Nginx UI `/mcp` path.
-- Authenticate MCP access with the `node_secret` query parameter.
+- Authenticate with a service token, for reading only or for changes too.
 - List, read, create, modify, rename, and organize Nginx configuration files.
 - Create configuration directories and inspect configuration history.
 - Enable previously created Nginx configurations.
@@ -125,23 +137,26 @@ tool source for current setup and behavior details.
 
 ## Installation
 
-Deploy Nginx UI and identify the target node secret for the Nginx UI instance
-you want Claude to access. Then configure an MCP client with the authenticated
+Deploy Nginx UI and create a service token under Preferences, Access Tokens. Give
+it the scope `mcp:read` unless Claude should make changes. Then configure an MCP client with the authenticated
 MCP endpoint for that deployment:
 
 ```json
 {
   "mcpServers": {
     "nginx-ui": {
-      "url": "https://<nginx-ui-host>/mcp?node_secret=<node-secret>"
+      "type": "http",
+      "url": "https://<nginx-ui-host>/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_NGINX_UI_TOKEN"
+      }
     }
   }
 }
 ```
 
-Use the actual scheme, host, path, and secret from the approved Nginx UI
-deployment. Store `node_secret` in a secret manager or local MCP config that is
-not committed to a repository.
+Use the actual scheme, host and path of the approved Nginx UI deployment. Keep
+the token in a secret manager. Nginx UI refuses one in the address.
 
 ## Use Cases
 
@@ -161,7 +176,7 @@ enable, reload, and restart operation as production-impacting unless you know th
 target node is a sandbox. Require human approval, config validation, backups, and
 a rollback plan before using the write or service-control tools.
 
-Treat `node_secret`, Nginx configuration contents, hostnames, internal upstreams,
+Treat the service token, Nginx configuration contents, hostnames, internal upstreams,
 TLS paths, status output, change history, logs, and MCP transcripts as sensitive.
 Limit endpoint exposure to trusted networks and redact operational details before
 sharing prompts, screenshots, or validation notes.

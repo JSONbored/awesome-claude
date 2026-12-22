@@ -38,8 +38,17 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  uvx kagimcp
+  {
+    "mcpServers": {
+      "kagi": {
+        "command": "uvx",
+        "args": ["kagimcp"],
+        "env": {
+          "KAGI_API_KEY": "YOUR_KAGI_API_KEY"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: beginner
 prerequisites:

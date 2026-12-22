@@ -28,16 +28,15 @@ usageSnippet: >-
   mcp list
 copySnippet: |-
   {
-    "clickup": {
-      "env": {
-        "CLICKUP_API_KEY": "${CLICKUP_API_KEY}",
-        "CLICKUP_TEAM_ID": "${CLICKUP_TEAM_ID}"
-      },
-      "args": [
-        "-y",
-        "@hauptsache.net/clickup-mcp"
-      ],
-      "command": "npx"
+    "mcpServers": {
+      "clickup": {
+        "command": "npx",
+        "args": ["-y", "@hauptsache.net/clickup-mcp"],
+        "env": {
+          "CLICKUP_API_KEY": "${CLICKUP_API_KEY}",
+          "CLICKUP_TEAM_ID": "${CLICKUP_TEAM_ID}"
+        }
+      }
     }
   }
 configSnippet: |-
@@ -155,13 +154,15 @@ Manage ClickUp tasks and projects directly through Claude for comprehensive proj
 
 ```json
 {
-  "clickup": {
-    "env": {
-      "CLICKUP_API_KEY": "${CLICKUP_API_KEY}",
-      "CLICKUP_TEAM_ID": "${CLICKUP_TEAM_ID}"
-    },
-    "args": ["-y", "@hauptsache.net/clickup-mcp"],
-    "command": "npx"
+  "mcpServers": {
+    "clickup": {
+      "command": "npx",
+      "args": ["-y", "@hauptsache.net/clickup-mcp"],
+      "env": {
+        "CLICKUP_API_KEY": "${CLICKUP_API_KEY}",
+        "CLICKUP_TEAM_ID": "${CLICKUP_TEAM_ID}"
+      }
+    }
   }
 }
 ```

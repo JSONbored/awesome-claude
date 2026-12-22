@@ -19,14 +19,17 @@ submittedBy: glorydavid03023
 submittedByUrl: "https://github.com/glorydavid03023"
 dateAdded: "2026-06-03"
 documentationUrl: "https://www.npmjs.com/package/@modelcontextprotocol/server-memory"
+repoUrl: "https://github.com/modelcontextprotocol/servers/tree/main/src/memory"
 installable: true
 installCommand: "claude mcp add memory -- npx -y @modelcontextprotocol/server-memory"
 usageSnippet: "claude mcp add memory -- npx -y @modelcontextprotocol/server-memory"
 copySnippet: |-
   {
-    "memory": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    "mcpServers": {
+      "memory": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-memory"]
+      }
     }
   }
 configSnippet: |-
@@ -123,9 +126,11 @@ Memory is one of the official Model Context Protocol reference servers. It gives
 
 ```json
 {
-  "memory": {
-    "command": "npx",
-    "args": ["-y", "@modelcontextprotocol/server-memory"]
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    }
   }
 }
 ```

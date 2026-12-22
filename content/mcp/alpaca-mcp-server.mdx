@@ -43,8 +43,20 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  claude mcp add alpaca --scope user --transport stdio uvx alpaca-mcp-server --env ALPACA_API_KEY=YOUR_ALPACA_API_KEY --env ALPACA_SECRET_KEY=YOUR_ALPACA_SECRET_KEY
+  {
+    "mcpServers": {
+      "alpaca": {
+        "command": "uvx",
+        "args": ["alpaca-mcp-server"],
+        "env": {
+          "ALPACA_API_KEY": "YOUR_ALPACA_API_KEY",
+          "ALPACA_SECRET_KEY": "YOUR_ALPACA_SECRET_KEY",
+          "ALPACA_PAPER_TRADE": "true",
+          "ALPACA_TOOLSETS": "account,stock-data,crypto-data"
+        }
+      }
+    }
+  }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
@@ -163,7 +175,7 @@ unless a live-trading workflow is explicitly approved:
 Claude Code users can add it with:
 
 ```bash
-claude mcp add alpaca --scope user --transport stdio uvx alpaca-mcp-server --env ALPACA_API_KEY=YOUR_ALPACA_API_KEY --env ALPACA_SECRET_KEY=YOUR_ALPACA_SECRET_KEY
+claude mcp add alpaca --scope user --env ALPACA_API_KEY=YOUR_ALPACA_API_KEY --env ALPACA_SECRET_KEY=YOUR_ALPACA_SECRET_KEY --env ALPACA_TOOLSETS=account,stock-data,crypto-data -- uvx alpaca-mcp-server
 ```
 
 Set `ALPACA_TOOLSETS` to the smallest set needed. For data-only use, omit the

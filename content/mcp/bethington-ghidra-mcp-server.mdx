@@ -26,27 +26,28 @@ documentationUrl: "https://github.com/bethington/ghidra-mcp/blob/main/README.md"
 packageUrl: "https://github.com/bethington/ghidra-mcp/releases"
 installable: true
 installCommand: "git clone https://github.com/bethington/ghidra-mcp.git && cd ghidra-mcp && python -m tools.setup preflight --ghidra-path GHIDRA_INSTALL_DIR"
-usageSnippet: "Build and deploy the Ghidra extension with `python -m tools.setup`, enable the plugin in Ghidra, then run `python bridge_mcp_ghidra.py` from an MCP client config."
+usageSnippet: "Build and deploy the Ghidra extension with `python -m tools.setup`, enable the plugin in Ghidra, then run `bridge-mcp-ghidra` from an MCP client config."
 copySnippet: |-
   {
     "mcpServers": {
-      "ghidra-bethington": {
-        "command": "python",
-        "args": ["GHIDRA_MCP_REPO/bridge_mcp_ghidra.py"]
+      "ghidra-mcp": {
+        "command": "/path/to/bridge-mcp-ghidra"
       }
     }
   }
 configSnippet: |-
-  Manual-only setup:
-  python -m tools.setup preflight --ghidra-path GHIDRA_INSTALL_DIR
-  python -m tools.setup ensure-prereqs --ghidra-path GHIDRA_INSTALL_DIR
-  python -m tools.setup build
-  python -m tools.setup deploy --ghidra-path GHIDRA_INSTALL_DIR
+  {
+    "mcpServers": {
+      "ghidra-mcp": {
+        "command": "/path/to/bridge-mcp-ghidra"
+      }
+    }
+  }
 estimatedSetupTime: 35 minutes
 difficulty: advanced
 prerequisites:
-  - Ghidra 12.1 or a compatible version installed and available on the local machine or analysis host.
-  - Java 21, Maven 3.9 or newer, Python 3.10 or newer, and Python package installation available.
+  - "The Ghidra version that the release was built for. Version 7.2.0 needs exactly Ghidra 12.2."
+  - Java 25 and uv. A build from source also needs Maven or Gradle and Python 3.10 or newer.
   - Ghidra extension deployment permissions for the user profile or headless environment.
   - Authorization to analyze the binaries, firmware, traces, symbols, and shared Ghidra projects loaded into the tool.
   - Review of script execution, debugger, Ghidra Server, Docker, and headless-analysis settings before use.
@@ -150,8 +151,22 @@ python -m tools.setup build
 python -m tools.setup deploy --ghidra-path GHIDRA_INSTALL_DIR
 ```
 
-Enable the Ghidra plugin, open an authorized project, and configure your MCP
-client to run `bridge_mcp_ghidra.py`.
+Or install a release without a build: the extension through **File > Install
+Extensions** in Ghidra, and the bridge as a uv tool from the wheel on the same
+release page, for example:
+
+```bash
+uv tool install https://github.com/bethington/ghidra-mcp/releases/download/v7.2.0/ghidra_mcp_bridge-7.2.0-py3-none-any.whl
+```
+
+Enable the Ghidra plugin, open an authorized project, and point your MCP client
+at the bridge with its absolute path. After an installation with uv,
+`which bridge-mcp-ghidra` shows it. After a build from source it is
+`.venv/bin/bridge-mcp-ghidra` in the repository:
+
+```bash
+claude mcp add ghidra-mcp -- /path/to/bridge-mcp-ghidra
+```
 
 ## Use Cases
 
