@@ -58,9 +58,38 @@ function jsonSetup(entry, platform) {
   return buildMcpHarnessVariants(entry)?.[platform] ?? null;
 }
 
-// `npx skills add` installs a skill into whichever coding agent runs it. The
-// Claude desktop app is not one of them: it takes a skill as an upload.
 const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
+
+// What the skills CLI calls each client it installs into
+// (https://github.com/vercel-labs/skills/blob/main/docs/agents.md). "universal"
+// is the shared .agents/skills folder, which Claude Code does not read. A chat
+// app such as Claude Desktop is not listed: it takes a skill as an upload.
+const SKILLS_CLI_AGENTS = {
+  "claude-code": ["claude-code"],
+  codex: ["codex", "universal"],
+  cursor: ["cursor", "universal"],
+  gemini: ["gemini-cli", "universal"],
+  windsurf: ["windsurf", "universal"],
+  vscode: ["github-copilot", "universal"],
+  zed: ["zed", "universal"],
+  antigravity: ["antigravity", "universal"],
+  continue: ["continue"],
+  cli: ["universal"],
+};
+
+/** True when an `npx skills add` command installs into `platform`. */
+function skillsCliInstalls(command, platform) {
+  const agents = SKILLS_CLI_AGENTS[platform];
+  if (!agents || !SKILLS_CLI.test(command)) return false;
+  // A command that names its agents installs into those alone. Otherwise the
+  // CLI asks, or uses the agent that runs it.
+  const named = [
+    ...command.matchAll(/\s(?:-a|--agent)((?:\s+[^\s-]\S*)+)/g),
+  ].flatMap((match) => match[1].replace(/['"]/g, "").trim().split(/\s+/));
+  return (
+    !named.length || named.some((name) => name === "*" || agents.includes(name))
+  );
+}
 
 // Entry-level platform tags describe a resource, not every published command.
 // Keep original assets available on entry.detail for manual review.
@@ -71,7 +100,7 @@ export function forInstallPlatform(entry, requested) {
     entry.installCommand || entry.commandSyntax || "",
   ).trim();
   const native =
-    (platform !== "claude-desktop" && SKILLS_CLI.test(command)) ||
+    skillsCliInstalls(command, platform) ||
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));

@@ -31,11 +31,12 @@ const indexFile = (path, skills) => ({
  */
 export function agentSkillFiles(packages) {
   const published = packages.map(({ slug, files }) => {
-    const skillMd = files.find((file) => file.path === "SKILL.md").data;
+    const skillMd = files.find((file) => file.path === "SKILL.md")?.data;
+    if (!skillMd) throw new Error(`content/skills/${slug}/ has no SKILL.md`);
     // SKILL.md is served as it is. A package that holds more is an archive with
     // SKILL.md at its root, as the format asks.
     const single = files.length === 1;
-    const path = `downloads/skills/${slug}/${single ? "SKILL.md" : "skill.zip"}`;
+    const path = `entry/skills/${slug}/${single ? "SKILL.md" : "skill.zip"}`;
     const data = single ? skillMd : zipFiles(files);
     const digest = crypto.createHash("sha256").update(data).digest("hex");
     const { description } = parseSafeFrontmatter(skillMd.toString("utf8")).data;

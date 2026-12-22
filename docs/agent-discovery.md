@@ -6,14 +6,14 @@ classic SEO surface (`sitemap.xml`, `robots.txt`, JSON-LD).
 
 ## Implemented in this repo
 
-| Feature                                   | Where                                                            | Endpoint                                                          |
-| ----------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| RFC 8288 `Link` headers (HTML responses)  | `apps/web/src/lib/security-headers.ts`                           | advertises `api-catalog`, `service-desc`, `service-doc`, MCP card |
-| Content-Signal AI preferences             | `apps/web/src/lib/robots-policy.ts`                              | `robots.txt` (`ai-train=yes, search=yes, ai-input=yes`)           |
-| RFC 9727 API catalog                      | `apps/web/src/routes/[.]well-known.api-catalog.ts`               | `/.well-known/api-catalog` (`application/linkset+json`)           |
-| MCP Server Card (SEP-1649)                | `apps/web/src/routes/[.]well-known.mcp.server-card[.]json.ts`    | `/.well-known/mcp/server-card.json`                               |
-| Agent Skills index (Discovery RFC v0.2.0) | `apps/web/src/routes/[.]well-known.agent-skills.index[.]json.ts` | `/.well-known/agent-skills/index.json`                            |
-| WebMCP in-page tool                       | `apps/web/src/components/webmcp-provider.tsx`                    | `navigator.modelContext` → `search_heyclaude`                     |
+| Feature                                   | Where                                                         | Endpoint                                                          |
+| ----------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| RFC 8288 `Link` headers (HTML responses)  | `apps/web/src/lib/security-headers.ts`                        | advertises `api-catalog`, `service-desc`, `service-doc`, MCP card |
+| Content-Signal AI preferences             | `apps/web/src/lib/robots-policy.ts`                           | `robots.txt` (`ai-train=yes, search=yes, ai-input=yes`)           |
+| RFC 9727 API catalog                      | `apps/web/src/routes/[.]well-known.api-catalog.ts`            | `/.well-known/api-catalog` (`application/linkset+json`)           |
+| MCP Server Card (SEP-1649)                | `apps/web/src/routes/[.]well-known.mcp.server-card[.]json.ts` | `/.well-known/mcp/server-card.json`                               |
+| Agent Skills index (Discovery RFC v0.2.0) | `scripts/lib/agent-skills-index.mjs`                          | `/.well-known/agent-skills/index.json`, and one under each skill  |
+| WebMCP in-page tool                       | `apps/web/src/components/webmcp-provider.tsx`                 | `navigator.modelContext` → `search_heyclaude`                     |
 
 Notes:
 
@@ -23,8 +23,10 @@ Notes:
   tool/resource lists come from `@heyclaude/mcp/registry`
   (`TOOL_DEFINITIONS` / `RESOURCE_TEMPLATES` in `packages/mcp/src/registry.js`).
   The server-card route imports both, so neither can drift from the real server.
-- The agent-skills index is generated from the registry: only `skills` entries that have a
-  built package (`downloadUrl` + `downloadSha256`) are listed.
+- The build writes the agent-skills indexes as static files from the packages in
+  `content/skills/<slug>/`. The site-wide one lists them all. Each packaged skill's page has its
+  own at `/entry/skills/<slug>/.well-known/agent-skills/index.json`, so
+  `npx skills add https://heyclau.de/entry/skills/<slug>` installs that skill.
 - OAuth/OIDC discovery (`/.well-known/openid-configuration`,
   `/.well-known/oauth-protected-resource`, `auth.md`) is intentionally **not** published: the
   registry API is public and unauthenticated, so there is nothing to describe. Revisit if/when

@@ -16,10 +16,13 @@ import { promisify } from "node:util";
 
 const CLI = "skills@1.12.1";
 // One skill that is a single SKILL.md, and one that ships a reference file.
-const SAMPLES = [
-  "audio-transcription-summarization",
-  "heyclaude-content-submission-factory",
-];
+const SAMPLES = {
+  "audio-transcription-summarization": ["SKILL.md"],
+  "heyclaude-content-submission-factory": [
+    "SKILL.md",
+    "references/category-fields.md",
+  ],
+};
 const run = promisify(execFile);
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -40,6 +43,7 @@ async function serve(packages) {
   return server;
 }
 
+/** Install one skill and return the folder the CLI wrote for Claude Code. */
 async function install(origin, slug, cwd) {
   const page = `${origin}/entry/skills/${slug}`;
   const { stdout, stderr } = await run(
@@ -52,10 +56,12 @@ async function install(origin, slug, cwd) {
     },
   );
   const folder = path.join(cwd, ".claude/skills", slug);
-  assert.ok(
-    fs.existsSync(path.join(folder, "SKILL.md")),
-    `${page} installed no SKILL.md\n${stdout}${stderr}`,
-  );
+  for (const file of SAMPLES[slug]) {
+    assert.ok(
+      fs.existsSync(path.join(folder, file)),
+      `${page} installed no ${file}\n${stdout}${stderr}`,
+    );
+  }
   return folder;
 }
 
@@ -70,7 +76,7 @@ const server = liveOrigin ? null : await serve(packages);
 const origin = liveOrigin ?? `http://127.0.0.1:${server.address().port}`;
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "heyclaude-install-"));
 try {
-  for (const slug of SAMPLES) {
+  for (const slug of Object.keys(SAMPLES)) {
     const folder = await install(origin, slug, cwd);
     const skillMd = fs.readFileSync(path.join(folder, "SKILL.md"), "utf8");
     assert.match(skillMd, new RegExp(`^name: "?${slug}"?$`, "m"));

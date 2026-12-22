@@ -43,9 +43,9 @@ describe("agentSkillFiles", () => {
   it("publishes one index per skill page and one for the site", () => {
     expect([...published.keys()]).toEqual([
       ".well-known/agent-skills/index.json",
-      "downloads/skills/alpha/SKILL.md",
+      "entry/skills/alpha/SKILL.md",
       "entry/skills/alpha/.well-known/agent-skills/index.json",
-      "downloads/skills/beta/skill.zip",
+      "entry/skills/beta/skill.zip",
       "entry/skills/beta/.well-known/agent-skills/index.json",
     ]);
   });
@@ -61,12 +61,12 @@ describe("agentSkillFiles", () => {
           name: "alpha",
           type: "skill-md",
           description: "Does alpha.",
-          url: "/downloads/skills/alpha/SKILL.md",
+          url: "/entry/skills/alpha/SKILL.md",
           digest: sha256(alpha.files[0].data),
         },
       ],
     });
-    expect(published.get("downloads/skills/alpha/SKILL.md")).toEqual(
+    expect(published.get("entry/skills/alpha/SKILL.md")).toEqual(
       alpha.files[0].data,
     );
   });
@@ -75,11 +75,11 @@ describe("agentSkillFiles", () => {
     const [skill] = index(
       "entry/skills/beta/.well-known/agent-skills/index.json",
     ).skills;
-    const archive = published.get("downloads/skills/beta/skill.zip")!;
+    const archive = published.get("entry/skills/beta/skill.zip")!;
     expect(skill).toMatchObject({
       name: "beta",
       type: "archive",
-      url: "/downloads/skills/beta/skill.zip",
+      url: "/entry/skills/beta/skill.zip",
       digest: sha256(archive),
     });
     // The first local file header: its name follows the 30-byte header.

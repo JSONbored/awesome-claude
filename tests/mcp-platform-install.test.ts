@@ -163,38 +163,62 @@ describe("client-specific setup", () => {
       "/plugin marketplace add org/repo",
     );
   });
-  it("offers the skills CLI to every coding agent, and not to the desktop app", async () => {
+  it("offers the skills CLI to the clients it installs into", async () => {
     const skill = { ...demo, category: "skills", configSnippet: "" };
+    const offered = (installCommand: string, platform: string) =>
+      forInstallPlatform({ ...skill, installCommand }, platform)
+        .installCommand === installCommand;
     const command = "npx skills add https://heyclau.de/entry/skills/demo";
-    for (const platform of ["claude-code", "codex", "cursor", "gemini"]) {
-      for (const installCommand of [
-        command,
-        "npx -y skills@1.12.1 add owner/repo --skill demo",
-      ]) {
-        expect(
-          forInstallPlatform({ ...skill, installCommand }, platform)
-            .installCommand,
-        ).toBe(installCommand);
-      }
+    const agents = ["claude", "codex", "cursor", "gemini", "windsurf", "zed"];
+    for (const platform of agents) {
+      expect(offered(command, platform)).toBe(true);
+      expect(offered("npx -y skills@1.12.1 add owner/repo", platform)).toBe(
+        true,
+      );
+      expect(offered("npx skills-server add demo", platform)).toBe(false);
     }
-    expect(
-      forInstallPlatform(
-        { ...skill, installCommand: command },
-        "claude-desktop",
-      ).installCommand,
-    ).toBe("");
-    expect(
-      forInstallPlatform(
-        { ...skill, installCommand: "npx skills-server add demo" },
-        "codex",
-      ).installCommand,
-    ).toBe("");
-
+    // Not coding agents, or not ones the CLI installs into.
+    for (const platform of [
+      "claude-desktop",
+      "claude.ai",
+      "raycast",
+      "aider",
+      "api",
+    ]) {
+      expect(offered(command, platform)).toBe(false);
+    }
     const plan = await planWorkflowToolbox(
       { goal: "demo", platform: "codex" },
       options({ ...skill, installCommand: command }),
     );
     expect(plan.installPlan[0].installCommand).toBe(command);
+  });
+  it("keeps a skills CLI command to the agents it names", () => {
+    const offeredTo = (installCommand: string) =>
+      ["claude", "codex", "cursor", "gemini"].filter(
+        (platform) =>
+          forInstallPlatform(
+            { ...demo, category: "skills", configSnippet: "", installCommand },
+            platform,
+          ).installCommand,
+      );
+    const add = "npx skills add owner/repo --skill demo";
+    expect(offeredTo(`${add} --agent codex claude-code cursor -g -y`)).toEqual([
+      "claude",
+      "codex",
+      "cursor",
+    ]);
+    // The shared folder, which Claude Code does not read.
+    expect(offeredTo(`${add} --agent universal --yes`)).toEqual([
+      "codex",
+      "cursor",
+      "gemini",
+    ]);
+    expect(offeredTo(`${add} -a claude-code -a gemini-cli`)).toEqual([
+      "claude",
+      "gemini",
+    ]);
+    expect(offeredTo(`${add} --agent '*'`)).toHaveLength(4);
   });
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);
