@@ -165,6 +165,14 @@ describe("client-specific setup", () => {
     );
     for (const platform of ["cursor", "claude-desktop"])
       expect(setup(special, platform).configSnippet, platform).toBe("");
+    // A text around a config says itself what it is for.
+    const text =
+      'For Cursor:\n{ "mcpServers": { "demo": { "url": "https://a" } } }';
+    for (const platform of ["cursor", "claude-desktop"])
+      expect(
+        forInstallPlatform({ ...demo, configSnippet: text }, platform)
+          .configSnippet,
+      ).toBe(text);
     // The Claude app's file does not load a web address.
     const web = { type: "http", url: "http://localhost:3000/mcp" };
     expect(setup(web, "claude-desktop").configSnippet).toBe("");

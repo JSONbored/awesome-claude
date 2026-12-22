@@ -454,9 +454,11 @@ export function renderInstallReport(
   const namesOf = (test) =>
     [...new Set(needed.filter(test).map(({ name }) => name))].join(", ");
   const variables = namesOf(({ kind }) => kind === "env");
-  const examples = namesOf(({ kind }) => kind !== "env");
+  const options = namesOf(({ kind }) => kind === "option");
+  const examples = namesOf(({ kind }) => !["env", "option"].includes(kind));
   if (variables) lines.push(`  set these variables: ${variables}`);
   if (examples) lines.push(`  replace the examples in the file: ${examples}`);
+  if (options) lines.push(`  fill in the ones that you need: ${options}`);
   for (const note of plan.notes ?? [])
     lines.push(`  ${note.kind}: ${note.text}`);
   lines.push(`  ${plan.url}`);

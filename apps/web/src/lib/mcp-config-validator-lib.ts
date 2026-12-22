@@ -6,12 +6,12 @@ import { SECRET_VALUE_PATTERN } from "./mcp-config-validator-constants";
 const SENSITIVE_ENV_PATTERN =
   /(api[_-]?key|auth|authorization|bearer|client[_-]?secret|credential|env|password|private[_-]?key|secret|token|x-api-key)/i;
 // The name of a variable, as an app replaces it: ${NAME}, or ${env:NAME} in Cursor.
-const VARIABLE_PATTERN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*(?::-[^}]*)?\}/i;
+// One with a default, ${NAME:-value}, can hold a key.
+const VARIABLE_PATTERN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*\}/i;
 const PLACEHOLDER_PATTERN = /(YOUR_|REPLACE_|INSERT_|<[^>]+>|\bxxx+\b|\bTODO\b)/i;
-// A variable can have a default, ${NAME:-value}, and that can be a key.
 const holdsNoKey = (value: string) =>
-  !SECRET_VALUE_PATTERN.test(value) &&
-  (VARIABLE_PATTERN.test(value) || PLACEHOLDER_PATTERN.test(value));
+  PLACEHOLDER_PATTERN.test(value) ||
+  (VARIABLE_PATTERN.test(value) && !SECRET_VALUE_PATTERN.test(value));
 const SHELL_OPERATOR_PATTERN = /(?:&&|\|\||[;|`<>]|\$\()/;
 const SENSITIVE_SPLIT_ARG_KEYS = new Set([
   "api_key",

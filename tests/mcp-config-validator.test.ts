@@ -536,6 +536,19 @@ describe("MCP config validator", () => {
         },
       }),
     );
+    for (const [value, fixed] of [
+      ["${ACME_API_KEY:-9f8e7d6c5b4a3928}", "${ACME_API_KEY}"],
+      ["Bearer YOUR_LOGFIRE_API_KEY", "Bearer YOUR_LOGFIRE_API_KEY"],
+    ]) {
+      const { fixedConfigText } = validateMcpConfigText(
+        JSON.stringify({
+          mcpServers: { a: { command: "npx", env: { ACME_API_KEY: value } } },
+        }),
+      );
+      expect(JSON.parse(fixedConfigText).mcpServers.a.env.ACME_API_KEY).toBe(
+        fixed,
+      );
+    }
     expect(result.fixedConfigText).not.toContain(key);
     expect(result.warnings.join("\n")).toContain("OPENAI_API_KEY looks");
     expect(JSON.parse(result.fixedConfigText).mcpServers.a.args).toEqual([

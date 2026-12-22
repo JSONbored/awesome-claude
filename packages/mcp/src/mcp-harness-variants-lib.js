@@ -273,6 +273,12 @@ function jsonServers(servers, remote, expand = (value) => value) {
 /** A sentence on the variables that a config names, for its note. */
 function variablesNote(servers, where) {
   const names = servers
+    .map((server) => ({
+      ...server,
+      args: server.args?.filter(
+        (_, index) => !isFilledByProgram(server.args, index, server.env),
+      ),
+    }))
     .flatMap(serverStrings)
     .flatMap((value) => [...value.matchAll(VARIABLE)].map(([, name]) => name));
   if (!names.length) return "";

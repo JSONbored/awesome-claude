@@ -102,7 +102,7 @@ export const TOOL_OUTPUT_PROPERTIES = {
     files: any("View 'plan': each file path with its content or config."),
     steps: any("View 'plan': the steps in order."),
     requiredSecrets: any(
-      "View 'plan': what the user must supply. Kind env is a variable to set, setting and header are examples to replace in the file.",
+      "View 'plan': what the user must supply. Kind env is a variable to set, setting and header are examples to replace in the file, option is an empty key that the server may need.",
     ),
     restartRequired: any("View 'plan': whether to restart the client."),
     runsCode: any("View 'plan': true for a script the client runs itself."),

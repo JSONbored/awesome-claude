@@ -139,14 +139,18 @@ export function forInstallPlatform(entry, requested) {
     (platform === "gemini" && /^gemini\s/.test(command));
   const setup =
     platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
-  // Neither of the two replaces ${NAME}, and only one reads a web address.
+  // Neither of the two replaces ${NAME}, and only one reads a web address. A
+  // text with a config in it says itself what it is for.
   const original = String(entry.configSnippet ?? "");
   const readsOriginal =
     platform === "claude-code" ||
     (entry.category === "mcp" &&
       ["claude-desktop", "cursor"].includes(platform) &&
-      !original.includes("${") &&
-      !(platform === "claude-desktop" && /"url"\s*:/.test(original)));
+      !(
+        original.startsWith("{") &&
+        (original.includes("${") ||
+          (platform === "claude-desktop" && /"url"\s*:/.test(original)))
+      ));
   return {
     ...entry,
     installCommand: native ? command : setup?.installCommand || "",

@@ -309,6 +309,25 @@ function sourceUrlFor(entry: RaycastEntry, detail: RaycastDetail) {
   );
 }
 
+/**
+ * The arguments of a server, and whether it replaces the variables in each one
+ * itself. mcp-remote does that behind `--header`, with what its `env` holds.
+ */
+function serverArgs(config: McpServerConfig) {
+  const args = Array.isArray(config.args) ? config.args.map(String) : [];
+  const env = config.env && typeof config.env === "object" ? config.env : {};
+  return args.map((arg, index) => {
+    const names = [...arg.matchAll(ENV_EXPANSION_PATTERN)].map(
+      (match) => match[1],
+    );
+    const isFilled =
+      args[index - 1] === "--header" &&
+      names.length > 0 &&
+      names.every((name) => name in env);
+    return { arg, isFilled };
+  });
+}
+
 function normalizeConfigForTarget(
   target: McpInstallTargetId,
   config: McpServerConfig,
@@ -323,9 +342,15 @@ function normalizeConfigForTarget(
   }
   if (target !== "cursor") return next;
   // Cursor replaces a variable only in this form.
-  return JSON.parse(
-    JSON.stringify(next).replace(/\$\{([A-Za-z_]\w*)\}/g, "${env:$1}"),
-  ) as McpServerConfig;
+  const forCursor = (text: string) =>
+    text.replace(/\$\{([A-Za-z_]\w*)\}/g, "${env:$1}");
+  const cursor = JSON.parse(forCursor(JSON.stringify(next))) as McpServerConfig;
+  if (Array.isArray(next.args)) {
+    cursor.args = serverArgs(next).map(({ arg, isFilled }) =>
+      isFilled ? arg : forCursor(arg),
+    );
+  }
+  return cursor;
 }
 
 function normalizedConfigType(config: McpServerConfig) {
@@ -451,7 +476,10 @@ export function mcpConfigSupportsTarget(
   // These two take a config as it stands and replace no ${NAME} in it.
   if (
     (target === "codex" || target === "antigravity") &&
-    JSON.stringify(config).includes("${")
+    JSON.stringify({
+      ...config,
+      args: serverArgs(config).filter(({ isFilled }) => !isFilled),
+    }).includes("${")
   ) {
     return false;
   }

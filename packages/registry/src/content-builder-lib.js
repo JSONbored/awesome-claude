@@ -263,15 +263,15 @@ export function buildContentEntryFromMdx(params) {
     },
   );
   // A server's settings name the variable that holds a key. The note that says
-  // so goes by the config, so the other snippet names one only if that does.
-  const configSnippet =
+  // so goes by the config, so the other snippet names no others.
+  const [configSnippet, named] =
     category === "mcp"
-      ? nameSecretVariables(inferred.configSnippet)
-      : inferred.configSnippet;
-  const copySnippet =
-    configSnippet === inferred.configSnippet
-      ? inferred.copySnippet
-      : nameSecretVariables(inferred.copySnippet);
+      ? [inferred.configSnippet, inferred.copySnippet].map(nameSecretVariables)
+      : [inferred.configSnippet, inferred.copySnippet];
+  const variables = String(named ?? "").match(/\$\{\w+\}/g) ?? [];
+  const copySnippet = variables.every((name) => configSnippet?.includes(name))
+    ? named
+    : inferred.copySnippet;
   const prerequisites = normalizeStringList(data.prerequisites);
   const safetyNotes = normalizeStringList(data.safetyNotes);
   const privacyNotes = normalizeStringList(data.privacyNotes);

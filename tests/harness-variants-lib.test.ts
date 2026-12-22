@@ -172,6 +172,8 @@ describe("buildMcpHarnessVariants", () => {
         },
       }),
     });
+    // The key stands in the file, so only the team comes from outside.
+    expect(variants?.cursor?.note).toContain("takes TEAM from");
     const argsOf = (harness: "cursor" | "claude-desktop") =>
       JSON.parse(variants?.[harness]?.configSnippet ?? "").mcpServers.docs.args;
     expect(argsOf("cursor").slice(1)).toEqual([

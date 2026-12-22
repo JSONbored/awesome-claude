@@ -69,10 +69,8 @@ const PLACEHOLDER =
 const CREDENTIAL_NAME =
   /(?:key|token|secret|password|passwd|credential|authorization)$/i;
 
-// An empty value is an option that the server does without.
 const userSupplied = (name, value) =>
-  value !== "" &&
-  (CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? "")));
+  CREDENTIAL_NAME.test(name) || PLACEHOLDER.test(String(value ?? ""));
 
 // ${NAME} in Claude Code and Gemini CLI, ${env:NAME} in Cursor.
 const VARIABLE = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
@@ -87,7 +85,11 @@ function secretsFromServers(servers) {
       for (const [, variable] of variables)
         secrets.push({ server, name: variable, kind: "env" });
       if (!variables.length && userSupplied(name, value))
-        secrets.push({ server, name: name || String(value), kind });
+        secrets.push({
+          server,
+          name: name || String(value),
+          kind: value === "" ? "option" : kind,
+        });
     };
     const settings = plainObject(config) || {};
     const env = plainObject(settings.env) || {};
@@ -159,7 +161,7 @@ function secretsFromToml(content) {
       );
       const name = key?.[1] ?? key?.[2];
       if (name && userSupplied(name, key[3]))
-        secrets.push({ server, name, kind: "setting" });
+        secrets.push({ server, name, kind: key[3] ? "setting" : "option" });
       continue;
     }
     const assignment = line.match(/^([a-z_]+)\s*=\s*(.*)$/);
@@ -196,6 +198,7 @@ function secretsFromToml(content) {
  * What the steps of a plan expect from the user: variables that a config names
  * (kind `env`), and settings and headers with an example or a credential (kind
  * `setting` and `header`), which stand in the file and have to be edited there.
+ * A key that is empty there (kind `option`) is one that the server may need.
  * A fixed setting such as `NODE_ENV=production` is not listed.
  */
 export function requiredSecretsFromSteps(steps) {
@@ -302,7 +305,7 @@ export function buildEntryInstallPlanResponse({ plan, key }) {
     steps,
     requiredSecrets: requiredSecretsFromSteps(steps),
     secretsNote:
-      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A setting or header holds an example, which the user replaces in the file before the first start. Keep a key out of committed files.",
+      "The user sets each name of kind env as an environment variable, where the app starts. Claude Code also takes it from env in ~/.claude/settings.json. The files hold only the name. A setting or header holds an example, which the user replaces in the file before the first start. An option is empty: the entry says whether the server needs it. Keep a key out of committed files.",
     restartRequired: activation.restartRequired,
     activation:
       activation.mcpActivation &&

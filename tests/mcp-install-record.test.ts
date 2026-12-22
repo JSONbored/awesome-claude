@@ -786,7 +786,7 @@ describe("runInstall, runList and runUpdate", () => {
     plans["mcp/docs"] = codexPlan(
       "mcp/docs",
       ".codex/config.toml",
-      '[mcp_servers.docs]\ncommand = "npx"\nenv_vars = ["DOCS_KEY"]\n\n[mcp_servers.docs.env]\nDOCS_HOST = "yourspace.example.com"\nMODE = "fast"\n',
+      '[mcp_servers.docs]\ncommand = "npx"\nenv_vars = ["DOCS_KEY"]\n\n[mcp_servers.docs.env]\nDOCS_HOST = "yourspace.example.com"\nOTHER_KEY = ""\nMODE = "fast"\n',
     );
     expect(await install(["mcp/docs", "--client", "codex"])).toBe(0);
     expect(output()).toContain("  set these variables: DOCS_KEY\n");
@@ -794,6 +794,7 @@ describe("runInstall, runList and runUpdate", () => {
     expect(output()).toContain(
       "  replace the examples in the file: DOCS_HOST\n",
     );
+    expect(output()).toContain("  fill in the ones that you need: OTHER_KEY\n");
   });
 
   it("refuses the plan of another entry", async () => {

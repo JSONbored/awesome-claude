@@ -159,13 +159,17 @@ describe("requiredSecretsFromSteps", () => {
       "setting KEY",
     ]);
     expect(needed({ command: "npx", args })).toEqual(["env KEY"]);
-    // An empty setting is an option, and a program can be an example too.
+    // An empty key may be needed or not, and a program can be an example too.
     expect(
       needed({
         command: "<path-to-the-server>",
-        env: { SHODAN_API_KEY: "", DB_USER: "username" },
+        env: { SHODAN_API_KEY: "", MODE: "", DB_USER: "username" },
       }),
-    ).toEqual(["setting DB_USER", "setting <path-to-the-server>"]);
+    ).toEqual([
+      "option SHODAN_API_KEY",
+      "setting DB_USER",
+      "setting <path-to-the-server>",
+    ]);
   });
 
   it("reads every form of a Codex config.toml block", () => {
@@ -178,6 +182,7 @@ describe("requiredSecretsFromSteps", () => {
       "[mcp_servers.local.env]",
       'NODE_ENV = "production"',
       'API_TOKEN = "abc"',
+      'OTHER_TOKEN = ""',
       '"quoted name" = "<value>"',
       "",
       '[mcp_servers."two words"]',
@@ -197,6 +202,7 @@ describe("requiredSecretsFromSteps", () => {
       { server: "local", name: "YOUR_OWNER_ID", kind: "setting" },
       { server: "local", name: "FORWARDED", kind: "env" },
       { server: "local", name: "API_TOKEN", kind: "setting" },
+      { server: "local", name: "OTHER_TOKEN", kind: "option" },
       { server: "local", name: "quoted name", kind: "setting" },
       { server: "two words", name: "https://mcp.example.com", kind: "setting" },
       { server: "two words", name: "TOKEN", kind: "env" },

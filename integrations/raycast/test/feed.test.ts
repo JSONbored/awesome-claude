@@ -763,6 +763,27 @@ describe("Raycast feed helpers", () => {
       );
   });
 
+  it("leaves a header alone that mcp-remote fills in itself", () => {
+    const args = ["mcp-remote", "https://mcp.a.dev/mcp", "--header"];
+    const header = "Authorization:${A_HEADER}";
+    const detail = {
+      detailMarkdown: "# A",
+      configSnippet: JSON.stringify({
+        mcpServers: {
+          a: {
+            command: "npx",
+            args: [...args, header],
+            env: { A_HEADER: "Bearer your-key" },
+          },
+        },
+      }),
+    };
+    for (const { id } of MCP_INSTALL_TARGETS) {
+      const plan = buildMcpInstallPlan(id, sampleEntry, detail);
+      assert.deepEqual(plan.config.args, [...args, header], id);
+    }
+  });
+
   it("builds MCP install plans for Claude Code, Codex, Cursor, and Antigravity", () => {
     const detail = {
       detailMarkdown: "# Context7",
