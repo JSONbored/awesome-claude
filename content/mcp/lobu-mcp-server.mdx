@@ -1,0 +1,93 @@
+---
+title: Lobu MCP Server for Claude
+slug: lobu-mcp-server
+category: mcp
+description: >-
+  Remote MCP server that gives Claude shared, permission-aware workspace
+  memory, live tools, and an ontology of structured entities and relationships
+  across connected sources, with durable Automations.
+cardDescription: >-
+  Give Claude shared workspace memory, an ontology of entities and
+  relationships, connected tools, and durable Automations across agents.
+seoTitle: Lobu MCP Server for Claude - Shared Memory & Ontology
+seoDescription: >-
+  Connect Claude to Lobu's hosted MCP server at https://lobu.ai/mcp for shared
+  permission-aware memory, live workspace tools, ontology-backed context, and
+  durable Automations.
+author: Lobu
+authorProfileUrl: "https://github.com/lobu-ai"
+submittedBy: buremba
+submittedByUrl: "https://github.com/buremba"
+dateAdded: "2026-12-20"
+brandName: Lobu
+brandDomain: lobu.ai
+repoUrl: "https://github.com/lobu-ai/lobu"
+documentationUrl: "https://lobu.ai/mcp/"
+websiteUrl: "https://lobu.ai"
+sourceUrls:
+  - "https://github.com/lobu-ai/lobu"
+  - "https://lobu.ai/mcp/"
+  - "https://github.com/lobu-ai/lobu/blob/main/README.md"
+installable: true
+installCommand: "claude mcp add --transport http lobu https://lobu.ai/mcp"
+usageSnippet: "claude mcp add --transport http lobu https://lobu.ai/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "lobu": {
+        "type": "http",
+        "url": "https://lobu.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "A Lobu workspace: Lobu Cloud, or a self-hosted server URL such as http://localhost:8787/mcp"
+  - "Claude Code, Claude Desktop, or another MCP client that supports remote HTTP servers and OAuth"
+safetyNotes:
+  - "Lobu tools can read workspace memory and invoke connected operations; writes and external side effects follow the workspace's permissions, tool policies, and approval rules."
+  - "Review connected sources, enabled tools, and Automation policies before giving an agent access."
+privacyNotes:
+  - "Workspace memory, prompts, tool calls, and connected-source data are processed by Lobu and any connected services; self-hosting keeps data on your own infrastructure."
+  - "Use workspace-scoped endpoints and review retention, access, and connector permissions before connecting sensitive data."
+tags:
+  - memory
+  - context
+  - knowledge-graph
+  - ontology
+  - mcp
+  - automation
+keywords:
+  - shared memory mcp
+  - context layer for claude
+  - company memory for agents
+  - permission-aware memory
+  - ontology mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Lobu gives Claude a shared, permission-aware workspace context layer. Connect your tools and data once, and ChatGPT, Claude, Codex, and custom agents can read and contribute to the same live organizational memory. Its ontology lets you define entities, relationships, segments, and metrics once, so every agent reads them the same way. Tool calls, data changes, and conversations become durable events with governance policies, approvals, and Automations on top.
+
+Corrections supersede stale facts without erasing history, so connected agents and future Automations can use the updated facts. Recorded runs, approvals, corrections, and outcomes also provide eval evidence for comparing prompt, skill, or model changes before updating an agent.
+
+## Installation
+
+Run `claude mcp add --transport http lobu https://lobu.ai/mcp`, complete the OAuth prompt when Claude Code asks, and ask Claude to search the workspace or load the Lobu skill. For a self-hosted instance, replace `https://lobu.ai/mcp` with your server's URL, such as `http://localhost:8787/mcp`.
+
+## Optional device connections
+
+Optional Mac and Chrome connections let authorized agents work with local files, shell and Mac apps, and with websites you explicitly allow. The Chrome extension uses your existing browser login; site access is off by default, granted per site, and passwords are never read or sent.
+
+## Pricing and open source
+
+Lobu has a free hosted Cloud plan ($0 forever, 1 GB storage, 1 runtime hour/month, 30-day history) and a $20/workspace/month Pro plan (10 GB storage, 10 runtime hours/month, unlimited history, optional overage). Enterprise runs BYOC in your own cloud. Self-hosting the Apache-2.0 engine is also free. Pricing is a preview: allowances, rates, retention, and billing rules are proposed; metering, cap enforcement, and automatic history expiry are not yet implemented, and these plans are not billed yet. The web app, Mac app, and Chrome extension are free to use, with source not public.
+
+## Example prompts
+
+- "Search Lobu for what we know about Acme and save this correction."
+- "Inspect which connected tools this workspace exposes and what actions need approval."
+- "Create a view of open items from the workspace context."
