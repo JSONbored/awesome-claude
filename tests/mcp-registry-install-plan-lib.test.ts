@@ -41,7 +41,10 @@ function plan(overrides: Record<string, unknown> = {}) {
         path: ".mcp.json",
         key: "mcpServers",
         value: {
-          github: { command: "github-mcp-server", env: { GITHUB_TOKEN: "x" } },
+          github: {
+            command: "github-mcp-server",
+            env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" },
+          },
         },
       },
     ],
