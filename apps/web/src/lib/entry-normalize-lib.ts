@@ -84,6 +84,9 @@ export type RegistryEntry = Record<string, unknown> & {
   repoArchived?: boolean | null;
   packageLicenses?: Entry["packageLicenses"];
   serverCheck?: Entry["serverCheck"];
+||||||| 9a913437
+  identifiers?: string[];
+  sharesRepo?: boolean;
   repoStats?: {
     repository?: string;
     url?: string;
@@ -506,6 +509,9 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     repoStats: normalizeRepoStats(entry),
     packageLicenses: entry.packageLicenses,
     serverCheck: entry.serverCheck,
+||||||| 9a913437
+    identifiers: entry.identifiers,
+    sharesRepo: entry.sharesRepo,
     relatedEntries: normalizeRelatedEntries(entry.relatedEntries),
     dateAdded: entry.dateAdded ?? entry.contentUpdatedAt?.slice(0, 10) ?? "2026-01-01",
     // Requires a named reviewer. `reviewedAt` falls back to the build-time

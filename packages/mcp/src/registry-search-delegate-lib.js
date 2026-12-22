@@ -5,6 +5,12 @@
  * the same function names for in-module use.
  */
 import {
+  isCommandQuery,
+  isIdentifierQuery,
+  namesEntry,
+  queryIdentifiers,
+} from "./search-identifiers.js";
+import {
   matchesRegistryPlatform,
   matchesRegistryQuery,
   rankRegistrySearchEntries,
@@ -47,13 +53,33 @@ const genericTerms = new Set(
 
 export function filterEntriesByQuery(entries, query) {
   const matched = entries.filter((entry) => entryMatchesQuery(entry, query));
-  if (matched.length) return matched;
-  const tokens = searchTokens(query).filter(
+  const isNamedBy = (text) => {
+    const names = queryIdentifiers(text);
+    return (entry) => namesEntry(names, entry) > 0;
+  };
+  const named = entries.filter(isNamedBy(query));
+  // An address or a package that is not listed has no close match: say so. A
+  // command that starts a listed one asks for nothing else.
+  if (named.length && isCommandQuery(query)) return named;
+  if (isIdentifierQuery(query)) return matched;
+  // With other words around a name, the query asks for more than its entry.
+  if (matched.length && !named.length) return matched;
+  // An address or a scoped package is a name, listed or not, and no words.
+  const others = String(query)
+    .split(/\s+/)
+    .filter(
+      (word) =>
+        !/^(?:[a-z][\w+.-]*:\/\/|@[\w.~-]+\/)/i.test(word) &&
+        !named.some(isNamedBy(word)),
+    );
+  const tokens = searchTokens(others.join(" ")).filter(
     (token) => !genericTerms.has(token),
   );
-  if (!tokens.length) return [];
+  const found = new Set(matched);
   // Reuse the normal alias and short-token boundaries for partial matches.
-  return entries.filter((entry) =>
-    tokens.some((token) => entryMatchesQuery(entry, token)),
+  return entries.filter(
+    (entry) =>
+      found.has(entry) ||
+      tokens.some((token) => entryMatchesQuery(entry, token)),
   );
 }

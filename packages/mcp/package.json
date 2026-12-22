@@ -58,6 +58,10 @@
       "types": "./src/search-ranking.d.ts",
       "default": "./src/search-ranking.js"
     },
+    "./search-identifiers": {
+      "types": "./src/search-identifiers.d.ts",
+      "default": "./src/search-identifiers.js"
+    },
     "./platforms": {
       "types": "./src/platforms.d.ts",
       "default": "./src/platforms.js"

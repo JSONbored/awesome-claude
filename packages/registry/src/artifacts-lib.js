@@ -375,6 +375,8 @@ export function buildSearchEntries(entries) {
       description: entry.cardDescription || entry.description,
       tags: entry.tags ?? [],
       keywords: entry.keywords ?? [],
+      identifiers: entry.identifiers,
+      sharesRepo: entry.sharesRepo,
       author: entry.author || "",
       ...buildEntryProvenanceFields(entry),
       ...buildEntryBrandFields(entry),

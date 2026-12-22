@@ -1,3 +1,4 @@
+import { namesEntry, queryIdentifiers } from "@heyclaude/mcp/search-identifiers";
 import { accessFacets, splitAccessQuery } from "@/lib/access-facets";
 import type { TrustSignalFilter } from "@/lib/trust-signal-filters";
 import { expandedTokenCandidates } from "@/lib/search-query-aliases";
@@ -38,6 +39,8 @@ interface QuerySearchProfile {
   normalizedQuery: string;
   tokens: string[];
   selected: string[];
+  /** The packages and addresses that the query names. */
+  identifiers: string[];
 }
 
 interface PreparedSearchFilters extends SearchFilters {
@@ -50,7 +53,8 @@ export { normalizeSearchQuery } from "@/lib/search-query-tokenization";
 
 function querySearchProfile(query: string): QuerySearchProfile | null {
   const { selected, text: normalizedQuery } = splitAccessQuery(normalizeSearchQuery(query));
-  const terms = tokenizeSearchQuery(normalizedQuery);
+  // "https" is not a word to search for.
+  const terms = tokenizeSearchQuery(normalizedQuery.replace(/\bhttps?:\/\//g, ""));
   const meaningful = terms.filter(
     (word) =>
       ![
@@ -71,7 +75,7 @@ function querySearchProfile(query: string): QuerySearchProfile | null {
   );
   const tokens = terms.length >= 3 && meaningful.length ? meaningful : terms;
   if (!tokens.length && !selected.length) return null;
-  return { normalizedQuery, tokens, selected };
+  return { normalizedQuery, tokens, selected, identifiers: queryIdentifiers(normalizedQuery) };
 }
 
 function normalizedSearchText(entry: Entry) {
@@ -146,9 +150,9 @@ function candidateMatchesText(candidate: string, profile: EntrySearchProfile) {
 }
 
 function matchesEntryQueryProfile(entry: Entry, queryProfile: QuerySearchProfile) {
-  const { normalizedQuery, tokens, selected } = queryProfile;
+  const { normalizedQuery, tokens, selected, identifiers } = queryProfile;
   if (selected.length && !selected.every((item) => accessFacets(entry).has(item))) return false;
-  if (!tokens.length) return true;
+  if (!tokens.length || namesEntry(identifiers, entry) > 0) return true;
   const profile = entrySearchProfile(entry);
   if (
     normalizedQuery.length > 2
@@ -200,8 +204,8 @@ function bestCandidateTokenScore(candidate: string, profile: EntrySearchProfile)
 
 function queryRelevanceScore(entry: Entry, queryProfile: QuerySearchProfile) {
   const profile = entrySearchProfile(entry);
-  const { normalizedQuery, tokens } = queryProfile;
-  let score = 0;
+  const { normalizedQuery, tokens, identifiers } = queryProfile;
+  let score = 200 * namesEntry(identifiers, entry);
 
   // A requested resource type should outrank an incidental mention in another category.
   // Keep the other categories available, particularly for sparse queries.
