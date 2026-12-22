@@ -115,12 +115,11 @@ const recordFile = (scope) =>
 /** Fetches a plan, or returns the reason it could not be fetched. */
 async function planOrError(options, entryKey, client, fetchImpl) {
   try {
-    return {
-      plan: await fetchPlan(
-        installPlanUrl(options.siteUrl, entryKey, client),
-        fetchImpl,
-      ),
-    };
+    const url = installPlanUrl(options.siteUrl, entryKey, client);
+    const plan = await fetchPlan(url, fetchImpl);
+    if (plan.entry !== entryKey)
+      throw new Error("The site answered with the plan of another entry.");
+    return { plan };
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
@@ -249,9 +248,9 @@ export async function runInstall(argv, context = {}) {
   const scope = scopeOf(options, { cwd, home });
   const report = [];
   let failed = false;
-  // The record is only read when something may be written. A record that
-  // cannot be read is left as it is: the install goes ahead, unrecorded.
-  const stored = options.write ? await readRecord(scope) : {};
+  // A record that cannot be read is left as it is: the install goes ahead,
+  // unrecorded.
+  const stored = await readRecord(scope);
   let record = stored.record;
   let recorded = false;
 
@@ -289,7 +288,7 @@ export async function runInstall(argv, context = {}) {
   if (recorded) await writeRecord(scope, record);
   if (options.json) print(JSON.stringify({ entries: report }, null, 2));
   else {
-    if (stored.error)
+    if (stored.error && options.write)
       print(`\nNot recorded for list and update: ${stored.error}`);
     if (!options.write && !failed)
       print("\nNothing was written. Run again with --write to install.");

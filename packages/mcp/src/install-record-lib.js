@@ -15,6 +15,7 @@
  */
 import { createHash } from "node:crypto";
 
+import { isServerBlock, tableEnds } from "./append-block-lib.js";
 import { INSTALL_CLIENTS, resolveStepTarget } from "./install-lib.js";
 
 export const INSTALL_RECORD_PATH = ".heyclaude/installed.json";
@@ -239,21 +240,28 @@ export function unchangedSinceInstall(install, step, relative, existing) {
 }
 
 /**
- * The block that an earlier install appended for a step, when it is still in
- * the file as it was. An older record does not say which text that is.
+ * What an earlier install appended for a step: the text while the file still
+ * has it as it was, "" when it does not, undefined when nothing is recorded.
  */
 export function installedBlock(install, step, relative, existing) {
-  const { sha256, length } =
-    recordedFile(install, relative, step?.action) ?? {};
-  if (step?.action !== "append" || !existing || !length) return "";
-  // A block starts at the start of a line.
-  for (let at = 0; ;) {
-    const block = existing.slice(at, at + length);
-    if (contentHash(block) === sha256) return block;
-    const next = existing.indexOf("\n", at);
-    if (next < 0 || next + 1 + length > existing.length) return "";
-    at = next + 1;
+  const file = recordedFile(install, relative, "append");
+  if (step?.action !== "append" || !file || existing === null) return undefined;
+  const { sha256, length } = file;
+  const text = existing.replaceAll("\r\n", "\n");
+  // An older record does not say which text it was.
+  for (let at = 0; length && at + length <= text.length;) {
+    const block = text.slice(at, at + length);
+    const after = text.slice(at + length);
+    if (/^(?:\n|$)/.test(after) && contentHash(block) === sha256)
+      return !relative.endsWith(".toml") ||
+        (isServerBlock(block) && tableEnds(after))
+        ? block
+        : "";
+    // A block starts at the start of a line.
+    at = text.indexOf("\n", at) + 1;
+    if (!at) break;
   }
+  return "";
 }
 
 /**

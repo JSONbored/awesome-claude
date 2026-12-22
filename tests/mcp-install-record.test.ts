@@ -625,50 +625,96 @@ describe("runInstall, runList and runUpdate", () => {
     ]);
   });
 
-  it("replaces the block it appended, unless somebody changed it", async () => {
-    const server = (version: string) =>
-      `[mcp_servers.docs]\ncommand = "npx"\nargs = ["docs@${version}"]\n`;
-    const publish = (version: string) => {
-      plans["rules/r"] = codexPlan(
-        "rules/r",
-        "AGENTS.md",
-        `Rule ${version}.\n`,
-      );
-      plans["mcp/docs"] = codexPlan(
-        "mcp/docs",
-        ".codex/config.toml",
-        server(version),
-      );
+  describe("with Codex's files", () => {
+    const CONFIG = ".codex/config.toml";
+    const server = (version: string, more = "") =>
+      `[mcp_servers.docs]\ncommand = "npx"\nargs = ["docs@${version}"]\n${more}`;
+    const publish = (rule: string, config: string) => {
+      plans["rules/r"] = codexPlan("rules/r", "AGENTS.md", `${rule}\n`);
+      plans["mcp/docs"] = codexPlan("mcp/docs", CONFIG, config);
     };
-    fs.mkdirSync(file(".codex"));
-    fs.writeFileSync(file("AGENTS.md"), "# Mine\n");
-    fs.writeFileSync(file(".codex/config.toml"), 'model = "a"\n');
-    publish("1");
-    const both = ["rules/r", "mcp/docs", "--client", "codex", "--write"];
-    expect(await install(both)).toBe(0);
+    const installBoth = async () => {
+      fs.mkdirSync(file(".codex"));
+      fs.writeFileSync(file("AGENTS.md"), "# Mine\n");
+      fs.writeFileSync(file(CONFIG), 'model = "a"\n');
+      publish("Rule 1.", server("1", 'cwd = "/a"\n'));
+      const both = ["rules/r", "mcp/docs", "--client", "codex", "--write"];
+      expect(await install(both)).toBe(0);
+      lines = [];
+    };
 
-    fs.appendFileSync(file("AGENTS.md"), "\nMore.\n");
-    publish("2");
-    expect(await update(["--write"])).toBe(0);
-    expect(read("AGENTS.md")).toBe("# Mine\n\nRule 2.\n\nMore.\n");
-    expect(read(".codex/config.toml")).toBe(`model = "a"\n\n${server("2")}`);
+    it("puts the new version in the place of the old one", async () => {
+      await installBoth();
+      fs.appendFileSync(file("AGENTS.md"), "\nMore.\n");
+      const more = '\n[mcp_servers.docs.tools.a]\napproval_mode = "approve"\n';
+      fs.appendFileSync(file(CONFIG), more);
+      // One line less, so the old text contains the new one.
+      publish("Rule 2.", server("1"));
+      expect(await update(["--write"])).toBe(0);
+      expect(read("AGENTS.md")).toBe("# Mine\n\nRule 2.\n\nMore.\n");
+      expect(read(CONFIG)).toBe(`model = "a"\n\n${server("1")}${more}`);
+      publish("Rule 3.", server("2"));
+      expect(await update(["--write"])).toBe(0);
+      expect(read(CONFIG)).toBe(`model = "a"\n\n${server("2")}${more}`);
+      lines = [];
+      expect(await update(["--write"])).toBe(0);
+      expect(output()).toContain("Everything is up to date.");
+    });
 
-    const edited = read(".codex/config.toml").replace("npx", "bunx");
-    fs.writeFileSync(file(".codex/config.toml"), edited);
-    publish("3");
-    expect(await update(["--write"])).toBe(1);
-    expect(output()).toContain("Already in the file: docs.");
-    expect(read(".codex/config.toml")).toBe(edited);
-    expect(read("AGENTS.md")).toBe("# Mine\n\nRule 3.\n\nMore.\n");
+    it("says before it writes what it will do", async () => {
+      await installBoth();
+      publish("Rule 2.", server("2"));
+      const both = ["rules/r", "mcp/docs", "--client", "codex"];
+      expect(await install(both)).toBe(0);
+      expect(output()).toContain("would update: AGENTS.md");
+      expect(output()).toContain(`would update: ${CONFIG}`);
+    });
+
+    it("leaves a text alone that somebody changed", async () => {
+      await installBoth();
+      const rule = read("AGENTS.md").replace("Rule", "My rule");
+      fs.writeFileSync(file("AGENTS.md"), rule);
+      // A line below the block belongs to the same server.
+      fs.appendFileSync(file(CONFIG), "enabled = false\n");
+      const config = read(CONFIG);
+      publish("Rule 2.", server("2"));
+      expect(await update(["--write"])).toBe(1);
+      expect(output()).toContain("The text of the earlier install has changed");
+      expect(output()).toContain("The file already defines docs.");
+      expect(read("AGENTS.md")).toBe(rule);
+      expect(read(CONFIG)).toBe(config);
+      expect(await update(["--write", "--force"])).toBe(1);
+      expect(read("AGENTS.md")).toBe(`${rule}\nRule 2.\n`);
+      expect(read(CONFIG)).toBe(config);
+    });
+
+    it("replaces only servers in the config, whatever a record says", () => {
+      const text = 'sandbox_mode = "read-only"';
+      const step = { action: "append", path: CONFIG, content: server("1") };
+      const install = {
+        files: [
+          {
+            path: CONFIG,
+            action: "append",
+            sha256: contentHash(text),
+            length: text.length,
+          },
+        ],
+      } as unknown as Parameters<typeof installedBlock>[0];
+      expect(installedBlock(install, step, CONFIG, `${text}\n`)).toBe("");
+      const older = {
+        files: [{ path: CONFIG, action: "append" }],
+      } as unknown as Parameters<typeof installedBlock>[0];
+      expect(installedBlock(older, step, CONFIG, server("1"))).toBe("");
+      expect(installedBlock(undefined, step, CONFIG, "")).toBeUndefined();
+    });
   });
 
-  it("finds no block that an older record does not describe", () => {
-    const step = { action: "append", path: "AGENTS.md", content: "New." };
-    const install = {
-      files: [{ path: "AGENTS.md", action: "append" }],
-    } as Parameters<typeof installedBlock>[0];
-    expect(installedBlock(install, step, "AGENTS.md", "Old.")).toBe("");
-    expect(installedBlock(undefined, step, "AGENTS.md", "Old.")).toBe("");
+  it("refuses the plan of another entry", async () => {
+    plans["agents/b"] = agentPlan();
+    expect(await install(["agents/b", "--write"])).toBe(1);
+    expect(output()).toContain("the plan of another entry");
+    expect(fs.existsSync(file(".claude"))).toBe(false);
   });
 
   it("never reads a recorded file outside agent folders", async () => {
