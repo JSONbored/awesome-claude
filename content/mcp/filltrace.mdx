@@ -12,14 +12,13 @@ submittedBy: edtool79-collab
 submittedByUrl: "https://github.com/edtool79-collab"
 dateAdded: "2026-12-21"
 submittedAt: "2026-12-21"
-documentationUrl: "https://edtool79-collab.github.io/freight-train/agents.html?src=github"
-websiteUrl: "https://filltrace.citedcart.com"
+documentationUrl: "https://github.com/edtool79-collab/filltrace-mcp/blob/main/README.md"
+websiteUrl: "https://github.com/edtool79-collab/filltrace-mcp"
 repoUrl: "https://github.com/edtool79-collab/filltrace-mcp"
 githubUrl: "https://github.com/edtool79-collab/filltrace-mcp"
 retrievalSources:
   - "https://github.com/edtool79-collab/filltrace-mcp"
-  - "https://filltrace.citedcart.com"
-  - "https://edtool79-collab.github.io/freight-train/agents.html?src=github"
+  - "https://github.com/edtool79-collab/filltrace-mcp/blob/main/README.md"
 installable: true
 installCommand: "claude mcp add --transport http filltrace https://filltrace.citedcart.com/mcp"
 usageSnippet: "Connect the remote MCP, then ask: Using Filltrace, check the resolution rules for this Polymarket market and quote order-book depth, fees, slippage and break-even for a 100-share hypothetical size before proposing any trade. Do not place any order."
@@ -57,7 +56,17 @@ robotsFollow: true
 
 Filltrace is a read-only Polymarket MCP server for resolution rules, order-book depth, liquidity, execution cost and fee estimates. It has no wallet, no signing, and no trade execution. Built by Eden (edtool79-collab), who owns it.
 
-Companion: Freight Train, a paper-only Polymarket BTC 5-minute terminal at https://github.com/edtool79-collab/freight-train.
+## Tools
+
+All seven tools only read public market data:
+
+- `search_markets`: find active markets by topic.
+- `market_rules`: get the resolution text and its source.
+- `inspect_depth`: read bids and asks for one outcome, up to 50 levels a side.
+- `audit_execution_cost`: estimate the fill, slippage and fees of an immediate order.
+- `compare_execution`: compare several order sizes on one book.
+- `create_share_link`: build a public link to one market and outcome. The link has no referral code.
+- `review_price_limit`: check whether a full purchase stays under a maximum total cost per share.
 
 ## Installation
 
@@ -88,4 +97,4 @@ Read-only research/analysis: reads market data, does not sign transactions, move
 
 ## Editorial disclosure
 
-Submitted by Eden (edtool79-collab), who built and owns Filltrace. No paid placement, no affiliate links.
+Submitted by Eden (edtool79-collab), who built and owns Filltrace. No paid placement. Successful tool results include a separate field, `human_referral`, with a labelled Polymarket referral link. Eden may earn a commission if a person signs up through it.
