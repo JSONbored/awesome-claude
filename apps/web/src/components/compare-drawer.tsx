@@ -103,6 +103,7 @@ import {
   type MitigationPriorityPresetId,
 } from "@/lib/compare-mitigation-priority";
 import { CompareMitigationPriorityPanel } from "@/components/compare-mitigation-priority-panel";
+import { sourceLink } from "@/lib/source-citations-lib";
 import {
   compareDrawerDecisionRows,
   compareSignalToneClass,
@@ -118,6 +119,8 @@ function CompareDrawerSourceCell({ entry }: { entry: Entry }) {
   if (!entry.sourceUrl) {
     return <span className="text-xs text-ink-subtle">—</span>;
   }
+  // The fallback that sourceLink leaves out, because this row links nothing else.
+  const label = sourceLink(entry)?.label ?? "Documentation";
 
   return (
     <a
@@ -137,7 +140,7 @@ function CompareDrawerSourceCell({ entry }: { entry: Entry }) {
       }}
       className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink"
     >
-      Repository <ExternalLink className="h-3 w-3" />
+      {label === "Source repository" ? "Repository" : label} <ExternalLink className="h-3 w-3" />
     </a>
   );
 }

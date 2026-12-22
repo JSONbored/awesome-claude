@@ -1,6 +1,7 @@
 import { TRUST_LABEL, type Entry } from "@/types/registry";
 import type { InstallRisk } from "@/lib/trust";
 import type { EntryReadinessRowId } from "@/lib/entry-readiness-cta-events-lib";
+import { sourceLink } from "@/lib/source-citations-lib";
 
 export type EntryReadinessRow = {
   id: EntryReadinessRowId;
@@ -74,14 +75,8 @@ export function entryQuickLinks(entry: Entry): EntryQuickLink[] {
       external: true,
     });
   }
-  if (entry.sourceUrl) {
-    links.push({
-      id: "source",
-      label: "Source repository",
-      href: entry.sourceUrl,
-      external: true,
-    });
-  }
+  const source = sourceLink(entry);
+  if (source) links.push({ id: "source", ...source, external: true });
   links.push({
     id: "registry-json",
     label: "Registry JSON · LLM text",
