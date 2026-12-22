@@ -110,6 +110,29 @@ describe("detail-assembly-lib renderMarkdown", () => {
     expect(blocked).not.toContain('src="http://cdn.example.com/a.png"');
   });
 
+  it("shows a tag that is not markup as text and keeps what follows it", async () => {
+    const html = await renderMarkdown(
+      "Detects <script setup> and <style>.\n\nRun login <server-url>.\n\n## After",
+    );
+    expect(html).toContain("Detects &lt;script setup&gt; and &lt;style&gt;.");
+    expect(html).toContain("Run login &lt;server-url&gt;.");
+    expect(html).toContain("<h2>After</h2>");
+    const block = await renderMarkdown(
+      '<ParamField path="id" required>\n  The id.\n</ParamField>',
+    );
+    expect(htmlToPlainText(block)).toContain("The id.");
+    expect(block).toContain('&lt;ParamField path="id" required&gt;');
+  });
+
+  it("still drops formatting wrappers and comments, and never emits a script", async () => {
+    const html = await renderMarkdown(
+      '<div align="center" onclick="x()">Press <kbd>Esc</kbd><br>now</div>\n\n<!-- note -->\n\n<script>alert(1)</script>',
+    );
+    expect(html).toContain("Press Esc<br />now");
+    expect(html).not.toMatch(/<div|<kbd|onclick|note|<script/);
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
   it("nests an entry's own headings below the dossier title", async () => {
     const html = await renderMarkdown(
       "# Title\n\n## Setup\n\n- one\n- two\n\nUse `npm test`.",

@@ -5,6 +5,7 @@
 // pairs to faqPageJsonLd, so the FAQPage markup can never claim more than the
 // visible <dl> says (the contract the category hubs follow, #5594).
 
+import { replaceRawTags } from "@/lib/entry-html-tags-lib";
 import type { FaqPair } from "@/lib/faq-page-jsonld-lib";
 import type { Entry } from "@/types/registry";
 
@@ -40,23 +41,27 @@ const SKILL_INSTALL = /\bskills?\b|\bplugin\s+(?:marketplace\s+add|install)\b|\b
 export function faqPlainText(markdown: string): string {
   const parked: string[] = [];
   const park = (text: string) => `\uE000${parked.push(text) - 1}\uE000`;
-  return (
-    String(markdown || "")
-      .replace(/```[\s\S]*?```/g, " ")
-      // Park code spans and escaped characters (any ASCII punctuation, as in
-      // CommonMark) first, so the rules below cannot eat the underscores in
-      // read_file, an escaped \* or an escaped \".
-      .replace(/`([^`\n]+)`/g, (_match, code: string) => park(code))
-      .replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/g, (_match, char: string) => park(char))
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-      .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, "$1")
-      // Only what the renderer treats as a tag: a name, then whitespace and
-      // attributes or the end of the tag. `grep "<script"` stays text. The
-      // page drops a tag and keeps its text; a line break still reads as a
-      // space.
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/g, "")
+  // A parked tag can hold a parked escape: <script lang=\"ts\">.
+  const restore = (text: string): string =>
+    text.replace(/\uE000(\d+)\uE000/g, (_match, index: string) =>
+      restore(parked[Number(index)] ?? ""),
+    );
+  const text = String(markdown || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    // Park code spans and escaped characters (any ASCII punctuation, as in
+    // CommonMark) first, so the rules below cannot eat the underscores in
+    // read_file, an escaped \* or an escaped \".
+    .replace(/`([^`\n]+)`/g, (_match, code: string) => park(code))
+    .replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/g, (_match, char: string) => park(char))
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, "$1")
+    // A line break reads as a space.
+    .replace(/<br\s*\/?>/gi, " ");
+  return restore(
+    // As on the page: markup goes and its text stays, and any other tag, such
+    // as <server-url>, is text.
+    replaceRawTags(text, { markup: () => "", text: park })
       // List markers and headings become a separator mark, so list steps
       // still read apart once the lines are joined.
       .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "\uE002")
@@ -70,8 +75,7 @@ export function faqPlainText(markdown: string): string {
       .replace(/ ?\uE002 ?/g, (_match: string, offset: number, text: string) =>
         offset === 0 ? "" : /[.!?:;,]/.test(text[offset - 1] ?? "") ? " " : "; ",
       )
-      .replace(/\uE000(\d+)\uE000/g, (_match, index: string) => parked[Number(index)] ?? "")
-      .trim()
+      .trim(),
   );
 }
 
