@@ -395,7 +395,6 @@ export type RegistryCategorySpec = {
   skillTypeValues: SkillType[];
   skillLevelValues: SkillLevel[];
   verificationStatusValues: VerificationStatus[];
-  defaultTestedPlatforms: string[];
   aliases: Record<string, string>;
   categories: Record<string, RegistryCategorySpecEntry>;
 };

@@ -43,7 +43,6 @@ export const SKILL_TYPE_VALUES = categorySpec.skillTypeValues;
 export const SKILL_LEVEL_VALUES = categorySpec.skillLevelValues;
 export const VERIFICATION_STATUS_VALUES = categorySpec.verificationStatusValues;
 export const CLAIM_STATUS_VALUES = ["unclaimed", "pending", "verified"];
-const DEFAULT_TESTED_PLATFORMS = categorySpec.defaultTestedPlatforms;
 const NOTE_LIST_FIELDS = new Set(["safetyNotes", "privacyNotes"]);
 const MAX_NOTE_ITEMS = 8;
 const MAX_NOTE_LENGTH = 320;
@@ -817,13 +816,11 @@ export function inferStructuredFields(data, body, category) {
       ? [String(data.documentationUrl).trim()]
       : [];
   const testedPlatforms =
-    category === "skills"
-      ? Array.isArray(data.testedPlatforms)
-        ? data.testedPlatforms
-            .map(String)
-            .map((value) => value.trim())
-            .filter(Boolean)
-        : [...DEFAULT_TESTED_PLATFORMS]
+    category === "skills" && Array.isArray(data.testedPlatforms)
+      ? data.testedPlatforms
+          .map(String)
+          .map((value) => value.trim())
+          .filter(Boolean)
       : [];
 
   return {
@@ -1037,11 +1034,6 @@ export function validateEntry(category, data, inferred = {}) {
           .map((value) => String(value).trim())
           .filter(Boolean)
       : [];
-    const testedPlatforms = Array.isArray(merged.testedPlatforms)
-      ? merged.testedPlatforms
-          .map((value) => String(value).trim())
-          .filter(Boolean)
-      : [];
 
     if (skillType && !SKILL_TYPE_VALUES.includes(skillType)) {
       enumErrors.push(`Invalid skillType: ${skillType}`);
@@ -1073,10 +1065,6 @@ export function validateEntry(category, data, inferred = {}) {
           "capability-pack skills must use skillLevel: expert",
         );
       }
-    }
-
-    if (!testedPlatforms.length) {
-      semanticErrors.push("skills must define testedPlatforms");
     }
   }
 

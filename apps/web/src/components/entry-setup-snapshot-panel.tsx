@@ -156,7 +156,7 @@ export function EntrySetupSnapshotPanel({
         )}
         {entry.testedPlatforms?.length ? (
           <div>
-            <dt className="text-ink-muted">Reported testing</dt>
+            <dt className="text-ink-muted">Made for</dt>
             <dd>{entry.testedPlatforms.join(", ")}</dd>
           </div>
         ) : null}
