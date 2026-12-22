@@ -15,9 +15,7 @@ seoDescription: >-
   Configure Claude to enforce IOptions binding, CancellationToken propagation,
   policy-based authorization, and xUnit WebApplicationFactory tests for .NET.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
 documentationUrl: "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-9/overview"
@@ -132,14 +130,14 @@ Add this rule set to your project's `CLAUDE.md` to configure Claude as a .NET an
 
 C# 13 ships with the .NET 9 SDK. Selected features and what each enables, per the official Microsoft docs:
 
-| C# 13 feature | What it does |
-| --- | --- |
-| `params` collections | The `params` modifier isn't limited to array types; you can now use `params` with `System.Span<T>`, `System.ReadOnlySpan<T>`, and types that implement `IEnumerable<T>` and have an `Add` method |
-| New `lock` type and semantics | The `lock` statement recognizes the new `System.Threading.Lock` type and uses its `Lock.EnterScope()` API rather than `System.Threading.Monitor` |
-| New escape sequence `\e` | Character literal escape for the `ESCAPE` character, Unicode `U+001B` (previously `\u001b` or `\x1b`) |
-| `ref struct` interfaces | A `ref struct` can implement interfaces, but cannot be converted to an interface type because that boxing conversion could violate ref safety |
-| `allows ref struct` | Generic declarations can add the anti-constraint `where T : allows ref struct`, allowing a `ref struct` as a type argument |
-| Overload resolution priority | The compiler recognizes `OverloadResolutionPriorityAttribute` so library authors can prefer one overload over another |
+| C# 13 feature                 | What it does                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `params` collections          | The `params` modifier isn't limited to array types; you can now use `params` with `System.Span<T>`, `System.ReadOnlySpan<T>`, and types that implement `IEnumerable<T>` and have an `Add` method |
+| New `lock` type and semantics | The `lock` statement recognizes the new `System.Threading.Lock` type and uses its `Lock.EnterScope()` API rather than `System.Threading.Monitor`                                                 |
+| New escape sequence `\e`      | Character literal escape for the `ESCAPE` character, Unicode `U+001B` (previously `\u001b` or `\x1b`)                                                                                            |
+| `ref struct` interfaces       | A `ref struct` can implement interfaces, but cannot be converted to an interface type because that boxing conversion could violate ref safety                                                    |
+| `allows ref struct`           | Generic declarations can add the anti-constraint `where T : allows ref struct`, allowing a `ref struct` as a type argument                                                                       |
+| Overload resolution priority  | The compiler recognizes `OverloadResolutionPriorityAttribute` so library authors can prefer one overload over another                                                                            |
 
 With `params` collections, method declarations can declare spans as `params` parameters:
 

@@ -12,7 +12,7 @@ submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-04"
 websiteUrl: "https://www.getdbt.com/"
 documentationUrl: "https://docs.getdbt.com/docs/introduction"
-repoUrl: "https://github.com/dbt-labs/dbt-core"
+repoUrl: "https://github.com/dbt-labs/dbt"
 pricingModel: open-source
 disclosure: editorial
 applicationCategory: DeveloperApplication
@@ -35,7 +35,7 @@ prerequisites:
   - Governance plan for generated artifacts, logs, usage stats, environment variables, manifests, run results, catalog output, source freshness, docs hosting, and project metadata.
 safetyNotes:
   - dbt runs transformation SQL against a data platform and can create, replace, or mutate warehouse objects, so development and production targets should be separated and permissioned carefully.
-  - The current `dbt-labs/dbt-core` README warns that `main` hosts dbt Core v2.0 alpha, that behavior, APIs, and on-disk formats may change, and that dbt Core v1 development has moved to `1.latest`.
+  - The current `dbt-labs/dbt` README warns that `main` hosts dbt Core v2.0 alpha, that behavior, APIs, and on-disk formats may change, and that dbt Core v1 development has moved to `1.latest`.
   - Version, adapter, package, and artifact compatibility should be pinned and tested before upgrading shared projects or production jobs.
   - Model tests, contracts, lineage, and documentation improve confidence, but they do not replace data review, access controls, warehouse governance, freshness checks, or incident response.
   - Threads, full refreshes, incremental logic, and CI jobs can consume warehouse budget or lock shared resources; teams should set concurrency, timeout, and rollback expectations before broad automation.
@@ -69,11 +69,11 @@ This is distinct from Apache Airflow and Dagster. Airflow schedules and monitors
 - The artifact docs describe manifests, run results, catalogs, source freshness, semantic manifests, target-directory output, invocation metadata, adapter type, and environment metadata.
 - The events and logs docs describe command-line output and `logs/dbt.log` debug logs with runtime context.
 - The usage-stats docs describe default telemetry, stated exclusions for credentials, raw model contents, and model names, and dbt Core opt-out paths.
-- The repository is `dbt-labs/dbt-core`, is Apache-2.0 licensed, and is active.
+- The repository is `dbt-labs/dbt`, is Apache-2.0 licensed, and is active.
 
 ## Duplicate check
 
-Checked current `content/tools/`, `content/mcp/`, agents, hooks, rules, skills, commands, guides, collections, open pull requests, live issue state, and repository-wide content for `dbt Core`, `dbt`, `dbt-labs/dbt-core`, `github.com/dbt-labs/dbt-core`, `docs.getdbt.com`, `analytics engineering`, and `SQL models`. No dedicated dbt Core tools entry, source URL duplicate, target file, issue duplicate, or open duplicate PR was found.
+Checked current `content/tools/`, `content/mcp/`, agents, hooks, rules, skills, commands, guides, collections, open pull requests, live issue state, and repository-wide content for `dbt Core`, `dbt`, `dbt-labs/dbt`, `github.com/dbt-labs/dbt`, `docs.getdbt.com`, `analytics engineering`, and `SQL models`. No dedicated dbt Core tools entry, source URL duplicate, target file, issue duplicate, or open duplicate PR was found.
 
 ## Disclosure
 

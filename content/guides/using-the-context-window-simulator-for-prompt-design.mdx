@@ -16,9 +16,7 @@ seoDescription: >-
   CLAUDE.md, MCP tools, skills, file reads, history — and design leaner prompts
   and setups.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/context-window"
@@ -91,15 +89,15 @@ MCP tools (deferred)         120 tokens
 
 When a long session compacts, what happens to each instruction depends on how it loaded:
 
-| Mechanism | After compaction |
-| --- | --- |
-| System prompt and output style | Unchanged; not part of message history |
-| Project-root CLAUDE.md and unscoped rules | Re-injected from disk |
-| Auto memory | Re-injected from disk |
-| Rules with `paths:` frontmatter | Lost until a matching file is read again |
-| Nested CLAUDE.md in subdirectories | Lost until a file in that subdirectory is read again |
-| Invoked skill bodies | Re-injected, capped at 5,000 tokens per skill and 25,000 tokens total; oldest dropped first |
-| Hooks | Not applicable; hooks run as code, not context |
+| Mechanism                                 | After compaction                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| System prompt and output style            | Unchanged; not part of message history                                                      |
+| Project-root CLAUDE.md and unscoped rules | Re-injected from disk                                                                       |
+| Auto memory                               | Re-injected from disk                                                                       |
+| Rules with `paths:` frontmatter           | Lost until a matching file is read again                                                    |
+| Nested CLAUDE.md in subdirectories        | Lost until a file in that subdirectory is read again                                        |
+| Invoked skill bodies                      | Re-injected, capped at 5,000 tokens per skill and 25,000 tokens total; oldest dropped first |
+| Hooks                                     | Not applicable; hooks run as code, not context                                              |
 
 ## Use the explorer and /context
 

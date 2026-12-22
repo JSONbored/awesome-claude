@@ -16,20 +16,20 @@ submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
 brandName: Firefox DevTools MCP
-brandDomain: github.com/mozilla/firefox-devtools-mcp
-websiteUrl: "https://github.com/mozilla/firefox-devtools-mcp"
-repoUrl: "https://github.com/mozilla/firefox-devtools-mcp"
-documentationUrl: "https://github.com/mozilla/firefox-devtools-mcp/blob/main/README.md"
+brandDomain: github.com/mozilla/firefox-mcp
+websiteUrl: "https://github.com/mozilla/firefox-mcp"
+repoUrl: "https://github.com/mozilla/firefox-mcp"
+documentationUrl: "https://github.com/mozilla/firefox-mcp/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/@mozilla%2ffirefox-devtools-mcp"
 installable: true
-installCommand: "npx -y @mozilla/firefox-devtools-mcp@latest"
+installCommand: "npx -y @mozilla/firefox-mcp@latest"
 usageSnippet: "Run Firefox DevTools MCP against a dedicated Firefox profile, start with snapshots and screenshots, and enable script or privileged-context tools only for isolated trusted work."
 copySnippet: |-
   {
     "mcpServers": {
       "firefox-devtools": {
         "command": "npx",
-        "args": ["-y", "@mozilla/firefox-devtools-mcp@latest"]
+        "args": ["-y", "@mozilla/firefox-mcp@latest"]
       }
     }
   }
@@ -40,7 +40,7 @@ configSnippet: |-
         "command": "npx",
         "args": [
           "-y",
-          "@mozilla/firefox-devtools-mcp@latest",
+          "@mozilla/firefox-mcp@latest",
           "--headless",
           "--viewport",
           "1280x720"
@@ -73,12 +73,12 @@ privacyNotes:
   - Screenshot save paths, uploaded files, downloaded artifacts, and model transcripts can reveal local project names, test data, credentials shown on pages, or customer information.
   - Use a separate profile, minimize enabled capabilities, avoid sensitive sites, and review provider/browser data handling before automating logged-in sessions.
 sourceUrls:
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/package.json"
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/src/index.ts"
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/src/tools/index.ts"
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/SECURITY.md"
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/LICENSE-MIT"
-  - "https://github.com/mozilla/firefox-devtools-mcp/blob/main/LICENSE-APACHE"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/package.json"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/src/index.ts"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/src/tools/index.ts"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/SECURITY.md"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-MIT"
+  - "https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-APACHE"
 tags:
   - firefox
   - browser-automation
@@ -111,15 +111,15 @@ automation rather than cloud-hosted MCP execution.
 
 ## Source Review
 
-- https://github.com/mozilla/firefox-devtools-mcp
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/README.md
+- https://github.com/mozilla/firefox-mcp
+- https://github.com/mozilla/firefox-mcp/blob/main/README.md
 - https://registry.npmjs.org/%40mozilla%2Ffirefox-devtools-mcp
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/package.json
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/src/index.ts
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/src/tools/index.ts
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/SECURITY.md
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/LICENSE-MIT
-- https://github.com/mozilla/firefox-devtools-mcp/blob/main/LICENSE-APACHE
+- https://github.com/mozilla/firefox-mcp/blob/main/package.json
+- https://github.com/mozilla/firefox-mcp/blob/main/src/index.ts
+- https://github.com/mozilla/firefox-mcp/blob/main/src/tools/index.ts
+- https://github.com/mozilla/firefox-mcp/blob/main/SECURITY.md
+- https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-MIT
+- https://github.com/mozilla/firefox-mcp/blob/main/LICENSE-APACHE
 
 These sources were reviewed on **2026-06-06**. Prefer the live repository,
 README, npm metadata, package metadata, server entrypoint, tool exports, security
@@ -128,7 +128,7 @@ tool behavior, risky flags, package naming, and licensing.
 
 ## Features
 
-- Local stdio MCP server launched with `npx -y @mozilla/firefox-devtools-mcp@latest`.
+- Local stdio MCP server launched with `npx -y @mozilla/firefox-mcp@latest`.
 - Firefox automation through WebDriver BiDi and Selenium WebDriver.
 - Page tools for listing, creating, navigating, selecting, and closing pages.
 - Snapshot and UID workflows for element discovery and stable element actions.
@@ -145,7 +145,7 @@ tool behavior, risky flags, package naming, and licensing.
 Install and launch through npx:
 
 ```sh
-npx -y @mozilla/firefox-devtools-mcp@latest
+npx -y @mozilla/firefox-mcp@latest
 ```
 
 Configure your MCP client:
@@ -155,7 +155,7 @@ Configure your MCP client:
   "mcpServers": {
     "firefox-devtools": {
       "command": "npx",
-      "args": ["-y", "@mozilla/firefox-devtools-mcp@latest"]
+      "args": ["-y", "@mozilla/firefox-mcp@latest"]
     }
   }
 }
@@ -205,7 +205,7 @@ after sensitive test runs.
 
 Existing content includes browser automation entries such as Playwright, Chrome
 DevTools, Browser MCP, and Browserbase. Firefox DevTools MCP is distinct because
-it covers `mozilla/firefox-devtools-mcp`, a Mozilla-maintained server for local
+it covers `mozilla/firefox-mcp`, a Mozilla-maintained server for local
 Firefox automation through WebDriver BiDi with Firefox-specific profile,
 preference, privileged-context, extension, Android, and browser-management
 workflows. No dedicated Firefox DevTools MCP or Mozilla Firefox MCP entry was

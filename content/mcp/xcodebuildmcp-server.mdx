@@ -1,17 +1,17 @@
 ---
-title: XcodeBuildMCP Server
+title: MobileBuildMCP Server
 slug: xcodebuildmcp-server
 category: mcp
 description: >-
-  MCP server and CLI for AI-assisted iOS and macOS development with Xcode
-  project discovery, simulator management, builds, tests, app utilities, and
-  device workflows.
+  MCP server and CLI for iOS and macOS development, formerly called
+  XcodeBuildMCP. It finds Xcode projects, manages simulators, builds, tests and
+  runs apps, also on a device.
 cardDescription: >-
   Give Claude, Codex, Cursor, and other MCP clients Xcode build, test,
-  simulator, and device tools through XcodeBuildMCP.
-seoTitle: XcodeBuildMCP Server for Claude
+  simulator, and device tools through MobileBuildMCP, formerly XcodeBuildMCP.
+seoTitle: MobileBuildMCP (formerly XcodeBuildMCP) for Claude
 seoDescription: >-
-  Configure XcodeBuildMCP with Claude Code, Codex, Cursor, Claude Desktop, VS
+  Configure MobileBuildMCP, formerly XcodeBuildMCP, with Claude Code, Codex, Cursor, Claude Desktop, VS
   Code, Windsurf, and other MCP clients for iOS and macOS builds, tests,
   simulator management, app utilities, and Xcode project workflows.
 author: Sentry
@@ -19,30 +19,30 @@ authorProfileUrl: "https://github.com/getsentry"
 submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-05"
-brandName: XcodeBuildMCP
+brandName: MobileBuildMCP
 brandDomain: xcodebuildmcp.com
-repoUrl: "https://github.com/getsentry/XcodeBuildMCP"
+repoUrl: "https://github.com/getsentry/MobileBuildMCP"
 documentationUrl: "https://xcodebuildmcp.com/docs"
 websiteUrl: "https://www.xcodebuildmcp.com"
-packageUrl: "https://www.npmjs.com/package/xcodebuildmcp"
+packageUrl: "https://www.npmjs.com/package/mobilebuildmcp"
 installable: true
-installCommand: "npm install -g xcodebuildmcp@latest"
-usageSnippet: "Run `xcodebuildmcp mcp` after a global install, or configure clients to launch `npx -y xcodebuildmcp@latest mcp` on demand."
+installCommand: "npm install -g mobilebuildmcp@latest"
+usageSnippet: "Run `mobilebuildmcp mcp` after a global install, or configure clients to launch `npx -y mobilebuildmcp@latest mcp` on demand."
 copySnippet: |-
   {
     "mcpServers": {
-      "XcodeBuildMCP": {
+      "MobileBuildMCP": {
         "command": "npx",
-        "args": ["-y", "xcodebuildmcp@latest", "mcp"]
+        "args": ["-y", "mobilebuildmcp@latest", "mcp"]
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "XcodeBuildMCP": {
+      "MobileBuildMCP": {
         "command": "npx",
-        "args": ["-y", "xcodebuildmcp@latest", "mcp"]
+        "args": ["-y", "mobilebuildmcp@latest", "mcp"]
       }
     }
   }
@@ -55,21 +55,21 @@ prerequisites:
   - Xcode project, workspace, simulator, or device target the agent is authorized to build and test.
   - Code signing configured in Xcode for physical-device workflows.
 safetyNotes:
-  - XcodeBuildMCP can build, test, launch, inspect, and manage simulator or device app workflows.
+  - MobileBuildMCP can build, test, launch, inspect, and manage simulator or device app workflows.
   - Device operations may depend on code signing, provisioning profiles, bundle identifiers, and Apple developer account configuration.
   - Build and test logs can reveal secrets, internal endpoints, customer fixtures, signing errors, and unreleased product details.
   - Require human review before allowing an agent to change signing settings, delete derived data, run device workflows, or modify project configuration.
 privacyNotes:
   - Project paths, scheme names, bundle identifiers, build logs, simulator logs, test output, screenshots, crash data, and device details may be sent to the MCP client and model.
-  - The README says XcodeBuildMCP uses Sentry for internal runtime error telemetry and links to opt-out instructions.
+  - The README says MobileBuildMCP uses Sentry for internal runtime error telemetry and links to opt-out instructions.
   - Review telemetry settings and model-provider retention before using the tool on proprietary or regulated apps.
 sourceUrls:
-  - "https://github.com/getsentry/XcodeBuildMCP"
+  - "https://github.com/getsentry/MobileBuildMCP"
   - "https://xcodebuildmcp.com/docs"
   - "https://xcodebuildmcp.com/docs/clients"
   - "https://xcodebuildmcp.com/docs/tools"
   - "https://xcodebuildmcp.com/docs/privacy"
-  - "https://www.npmjs.com/package/xcodebuildmcp"
+  - "https://www.npmjs.com/package/mobilebuildmcp"
 tags:
   - xcode
   - ios
@@ -88,8 +88,9 @@ robotsFollow: true
 
 ## Content
 
-XcodeBuildMCP is a Model Context Protocol server and CLI for iOS and macOS
-projects. It gives AI coding agents a structured way to discover Xcode projects,
+MobileBuildMCP is a Model Context Protocol server and CLI for iOS and macOS
+projects. Until September 2026 it was called XcodeBuildMCP. The old npm package
+has had no update since July 2026. It gives AI coding agents a structured way to discover Xcode projects,
 build and test schemes, manage simulators, launch apps, inspect logs, and work
 with device-oriented app utilities.
 
@@ -100,12 +101,12 @@ other clients.
 
 ## Source Review
 
-- https://github.com/getsentry/XcodeBuildMCP
+- https://github.com/getsentry/MobileBuildMCP
 - https://xcodebuildmcp.com/docs
 - https://xcodebuildmcp.com/docs/clients
 - https://xcodebuildmcp.com/docs/tools
 - https://xcodebuildmcp.com/docs/privacy
-- https://www.npmjs.com/package/xcodebuildmcp
+- https://www.npmjs.com/package/mobilebuildmcp
 
 These sources were reviewed on **2026-06-05**. Prefer the live documentation for
 current client snippets, tool names, Xcode requirements, telemetry settings,
@@ -126,8 +127,8 @@ device signing guidance, and CLI behavior.
 Install globally with npm:
 
 ```sh
-npm install -g xcodebuildmcp@latest
-xcodebuildmcp mcp
+npm install -g mobilebuildmcp@latest
+mobilebuildmcp mcp
 ```
 
 Or configure an MCP client to launch the server on demand:
@@ -135,15 +136,15 @@ Or configure an MCP client to launch the server on demand:
 ```json
 {
   "mcpServers": {
-    "XcodeBuildMCP": {
+    "MobileBuildMCP": {
       "command": "npx",
-      "args": ["-y", "xcodebuildmcp@latest", "mcp"]
+      "args": ["-y", "mobilebuildmcp@latest", "mcp"]
     }
   }
 }
 ```
 
-Homebrew users can install from the documented tap and run `xcodebuildmcp mcp`
+Homebrew users can install from the documented tap and run `mobilebuildmcp mcp`
 directly. Follow the client docs for Claude Code, Codex, Cursor, Claude Desktop,
 VS Code, Windsurf, Kiro, Trae, and Xcode agent setup.
 
@@ -163,12 +164,12 @@ before sharing them outside approved systems. Keep signing and provisioning
 changes under human control.
 
 The project documents Sentry runtime error telemetry. Review the privacy docs
-and opt-out settings before using XcodeBuildMCP on confidential applications or
+and opt-out settings before using MobileBuildMCP on confidential applications or
 regulated projects.
 
 ## Duplicate Check
 
-No `getsentry/XcodeBuildMCP` entry or source URL was found in `content/mcp`.
+No `getsentry/MobileBuildMCP` entry or source URL was found in `content/mcp`.
 This entry is separate from generic terminal, filesystem, and browser automation
 MCP servers because it focuses on Xcode, iOS, macOS, simulator, and device app
 workflows.

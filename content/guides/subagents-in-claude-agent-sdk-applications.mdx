@@ -15,9 +15,7 @@ seoDescription: >-
   option and AgentDefinition (description, prompt, tools, model), with context
   isolation, parallelization, tool restrictions, and resuming.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/subagents"
@@ -68,7 +66,8 @@ for await (const message of query({
     allowedTools: ["Read", "Grep", "Glob", "Agent"],
     agents: {
       "code-reviewer": {
-        description: "Expert code review specialist. Use for quality and security reviews.",
+        description:
+          "Expert code review specialist. Use for quality and security reviews.",
         prompt: "You are a code review specialist...",
         tools: ["Read", "Grep", "Glob"],
         model: "sonnet",

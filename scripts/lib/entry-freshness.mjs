@@ -8,7 +8,15 @@ const LINK_FIELDS = [
   "websiteUrl",
   "packageUrl",
   "downloadUrl",
+  "authorProfileUrl",
+  "submittedByUrl",
 ];
+
+const GITHUB_REPO =
+  /^https:\/\/(?:www\.)?github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/?#]|$)/i;
+// A repository in a command: a clone, a script, a plugin marketplace or a skill.
+const REPO_IN_COMMAND =
+  /(?:github\.com[/:]|raw\.githubusercontent\.com\/|(?:\b(?:skills|marketplace) add|--marketplace)\s+|\bgithub:)([\w-]+\/[\w.-]+?)(?=\.git\b|[\s"'/@#]|$)/g;
 
 const NPM_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const PYPI_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
@@ -74,6 +82,14 @@ function linkTargets(entry) {
   const targets = LINK_FIELDS.filter((field) =>
     isCheckableUrl(entry[field]),
   ).map((field) => ({ kind: "link", field, url: String(entry[field]).trim() }));
+  for (const field of ["installCommand", "copySnippet", "configSnippet"])
+    for (const [, repo] of String(entry[field] ?? "").matchAll(REPO_IN_COMMAND))
+      if (isCheckableUrl(`https://github.com/${repo}`))
+        targets.push({
+          kind: "link",
+          field,
+          url: `https://github.com/${repo}`,
+        });
   for (const value of Array.isArray(entry.retrievalSources)
     ? entry.retrievalSources
     : []) {
@@ -266,13 +282,31 @@ export const ENDPOINT_PROBE = Object.freeze({
 });
 
 /**
+ * The repository that a GitHub link ends at, if it has another owner by now.
+ * GitHub forwards the old address only until somebody takes the name. What that
+ * person puts there is what a command of ours would then install.
+ */
+function newOwner(from, to) {
+  const before = GITHUB_REPO.exec(from ?? "")?.[1];
+  const after = GITHUB_REPO.exec(to ?? "")?.[1];
+  const owner = (repo) => repo.split("/", 1)[0].toLowerCase();
+  return before && after && owner(before) !== owner(after) ? after : "";
+}
+
+/**
  * Read one HTTP answer. `broken` is reserved for answers that mean the thing
  * is gone (404, 410, a host that no longer resolves). Blocks, rate limits,
  * timeouts and server errors are `unknown`: they say nothing about the entry.
  * An endpoint that answers anything else below 500 is there: it replied,
  * asked for sign-in or refused the method.
  */
-export function classifyResponse(target, { status, errorCode } = {}) {
+export function classifyResponse(target, { status, errorCode, url } = {}) {
+  const moved = status === 200 && newOwner(target.url, url);
+  if (moved)
+    return {
+      state: "broken",
+      detail: `moved to ${moved}, and the old owner's name can go to somebody else`,
+    };
   if (errorCode === "ENOTFOUND")
     return { state: "broken", detail: "host does not resolve" };
   if (!status) return { state: "unknown", detail: errorCode || "no response" };
@@ -386,7 +420,7 @@ export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
       "",
       "## Broken",
       "",
-      "The link returns 404 or 410, the host no longer resolves, or the pinned package version is not published.",
+      "The link returns 404 or 410, the host no longer resolves, the repository has moved to another owner, or the pinned package version is not published.",
       "",
       ...table(summary.broken, limit),
     );

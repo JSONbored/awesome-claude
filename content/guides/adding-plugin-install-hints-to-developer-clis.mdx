@@ -15,9 +15,7 @@ seoDescription: >-
   Emit a claude-code-hint tag to stderr under CLAUDECODE so Claude Code shows a
   one-time prompt to install your plugin from the official Anthropic marketplace.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/plugin-hints"
@@ -77,7 +75,7 @@ Gate on `CLAUDECODE` and write the tag on its own line:
 if (process.env.CLAUDECODE) {
   process.stderr.write(
     '<claude-code-hint v="1" type="plugin" value="example-cli@claude-plugins-official" />\n',
-  )
+  );
 }
 ```
 
@@ -99,11 +97,11 @@ Replace `example-cli` with your plugin's name in the official marketplace.
 <claude-code-hint v="1" type="plugin" value="name@marketplace" />
 ```
 
-| Attribute | Required | Description |
-| --- | --- | --- |
-| `v` | Yes | Protocol version; `1` is the only supported value. |
-| `type` | Yes | Hint kind; `plugin` is the only supported value. |
-| `value` | Yes | Plugin identifier in `name@marketplace` form. |
+| Attribute | Required | Description                                        |
+| --------- | -------- | -------------------------------------------------- |
+| `v`       | Yes      | Protocol version; `1` is the only supported value. |
+| `type`    | Yes      | Hint kind; `plugin` is the only supported value.   |
+| `value`   | Yes      | Plugin identifier in `name@marketplace` form.      |
 
 ## Where to emit
 

@@ -16,9 +16,7 @@ seoDescription: >-
   vs disallowedTools, permission modes, canUseTool callback, and dontAsk
   lockdown.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/permissions"
@@ -83,14 +81,14 @@ specific tools there, use `disallowedTools`.
 
 ## Permission modes
 
-| Mode | Behavior |
-| --- | --- |
-| `default` | No auto-approvals; unmatched tools hit canUseTool. |
-| `dontAsk` | Anything not pre-approved is denied; canUseTool never called. |
-| `acceptEdits` | Auto-approves file edits and filesystem commands in scope. |
+| Mode                | Behavior                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| `default`           | No auto-approvals; unmatched tools hit canUseTool.              |
+| `dontAsk`           | Anything not pre-approved is denied; canUseTool never called.   |
+| `acceptEdits`       | Auto-approves file edits and filesystem commands in scope.      |
 | `bypassPermissions` | Approves everything (hooks/deny still apply); use with caution. |
-| `plan` | Read-only; Claude plans without editing. |
-| `auto` (TS) | A model classifier approves or denies each call. |
+| `plan`              | Read-only; Claude plans without editing.                        |
+| `auto` (TS)         | A model classifier approves or denies each call.                |
 
 Set it with `permissionMode` at query time, or change it mid-session with
 `setPermissionMode()` / `set_permission_mode()`.
@@ -100,7 +98,10 @@ Set it with `permissionMode` at query time, or change it mid-session with
 For a headless, fixed tool surface, pair an allow list with `dontAsk`:
 
 ```typescript
-const options = { allowedTools: ["Read", "Glob", "Grep"], permissionMode: "dontAsk" };
+const options = {
+  allowedTools: ["Read", "Glob", "Grep"],
+  permissionMode: "dontAsk",
+};
 ```
 
 Listed tools are approved; anything else is denied outright rather than prompting.

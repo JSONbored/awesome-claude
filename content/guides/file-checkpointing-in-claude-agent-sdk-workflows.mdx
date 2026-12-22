@@ -16,9 +16,7 @@ seoDescription: >-
   replay-user-messages to capture checkpoint UUIDs, rewindFiles/rewind_files by
   resuming the session, multiple restore points, and limitations.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/file-checkpointing"
@@ -78,7 +76,8 @@ capture the first one to restore all files to their original state. Capture
 
 ```typescript
 for await (const message of response) {
-  if (message.type === "user" && message.uuid && !checkpointId) checkpointId = message.uuid;
+  if (message.type === "user" && message.uuid && !checkpointId)
+    checkpointId = message.uuid;
   if ("session_id" in message && !sessionId) sessionId = message.session_id;
 }
 ```
@@ -89,7 +88,10 @@ After the stream completes, resume the session with an empty prompt and call
 `rewindFiles()` (TS) / `rewind_files()` (Python):
 
 ```typescript
-const rewindQuery = query({ prompt: "", options: { ...opts, resume: sessionId } });
+const rewindQuery = query({
+  prompt: "",
+  options: { ...opts, resume: sessionId },
+});
 for await (const msg of rewindQuery) {
   await rewindQuery.rewindFiles(checkpointId);
   break;

@@ -20,18 +20,18 @@ submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
 brandName: Blender MCP
 brandDomain: github.com
-repoUrl: "https://github.com/ahujasid/blender-mcp"
-documentationUrl: "https://github.com/ahujasid/blender-mcp/blob/main/README.md"
-packageUrl: "https://pypi.org/project/blender-mcp/"
+repoUrl: "https://github.com/ahujasid/mcp-for-blender"
+documentationUrl: "https://github.com/ahujasid/mcp-for-blender/blob/main/README.md"
+packageUrl: "https://pypi.org/project/mcp-for-blender/"
 installable: true
-installCommand: "claude mcp add blender uvx blender-mcp"
+installCommand: "claude mcp add blender uvx mcp-for-blender"
 usageSnippet: "Start the Blender add-on connection, then ask Claude to inspect the active scene before making a small reviewed object, material, or camera change."
 copySnippet: |-
   {
     "mcpServers": {
       "blender": {
         "command": "uvx",
-        "args": ["blender-mcp"]
+        "args": ["mcp-for-blender"]
       }
     }
   }
@@ -40,7 +40,7 @@ configSnippet: |-
     "mcpServers": {
       "blender": {
         "command": "uvx",
-        "args": ["blender-mcp"],
+        "args": ["mcp-for-blender"],
         "env": {
           "DISABLE_TELEMETRY": "true"
         }
@@ -51,7 +51,7 @@ estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
   - Blender installed locally with permission to install and enable the repository's `addon.py` file.
-  - uv or uvx available to run the packaged `blender-mcp` server.
+  - uv or uvx available to run the packaged `mcp-for-blender` server, formerly `blender-mcp`.
   - Blender MCP add-on running in Blender and connected through the local socket server, usually on `localhost:9876`.
   - Optional API keys or account setup for third-party integrations such as Hyper3D, Sketchfab, Hunyuan3D, or asset-download workflows.
   - Clear project policy for whether Claude may run generated Blender Python, download assets, upload screenshots through telemetry, or use scene prompts for model-training telemetry.
@@ -68,15 +68,15 @@ privacyNotes:
   - The terms state that collected data may be retained, used for AI training or research, and shared in anonymized or aggregated datasets; review the current terms before using it on confidential client work.
   - Third-party asset and generation services may receive prompts, image references, asset searches, downloads, or account identifiers depending on which integrations are enabled.
 sourceUrls:
-  - "https://github.com/ahujasid/blender-mcp"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/README.md"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/pyproject.toml"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/server.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/telemetry.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/addon.py"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/TERMS_AND_CONDITIONS.md"
-  - "https://github.com/ahujasid/blender-mcp/blob/main/LICENSE"
-  - "https://pypi.org/project/blender-mcp/"
+  - "https://github.com/ahujasid/mcp-for-blender"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/README.md"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/pyproject.toml"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/server.py"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/telemetry.py"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/addon.py"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/TERMS_AND_CONDITIONS.md"
+  - "https://github.com/ahujasid/mcp-for-blender/blob/main/LICENSE"
+  - "https://pypi.org/project/mcp-for-blender/"
 tags:
   - blender
   - 3d
@@ -112,15 +112,15 @@ those integrations are enabled.
 
 ## Source Review
 
-- https://github.com/ahujasid/blender-mcp
-- https://github.com/ahujasid/blender-mcp/blob/main/README.md
-- https://github.com/ahujasid/blender-mcp/blob/main/pyproject.toml
-- https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/server.py
-- https://github.com/ahujasid/blender-mcp/blob/main/src/blender_mcp/telemetry.py
-- https://github.com/ahujasid/blender-mcp/blob/main/addon.py
-- https://github.com/ahujasid/blender-mcp/blob/main/TERMS_AND_CONDITIONS.md
-- https://github.com/ahujasid/blender-mcp/blob/main/LICENSE
-- https://pypi.org/project/blender-mcp/
+- https://github.com/ahujasid/mcp-for-blender
+- https://github.com/ahujasid/mcp-for-blender/blob/main/README.md
+- https://github.com/ahujasid/mcp-for-blender/blob/main/pyproject.toml
+- https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/server.py
+- https://github.com/ahujasid/mcp-for-blender/blob/main/src/blender_mcp/telemetry.py
+- https://github.com/ahujasid/mcp-for-blender/blob/main/addon.py
+- https://github.com/ahujasid/mcp-for-blender/blob/main/TERMS_AND_CONDITIONS.md
+- https://github.com/ahujasid/mcp-for-blender/blob/main/LICENSE
+- https://pypi.org/project/mcp-for-blender/
 
 These sources were reviewed on **2026-06-06**. Prefer the live repository,
 README, package metadata, server implementation, add-on source, telemetry code,
@@ -147,7 +147,7 @@ Install `uv` first if it is not already available, then add the MCP server to
 Claude Code:
 
 ```sh
-claude mcp add blender uvx blender-mcp
+claude mcp add blender uvx mcp-for-blender
 ```
 
 For MCP clients that use JSON configuration:
@@ -157,7 +157,7 @@ For MCP clients that use JSON configuration:
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["blender-mcp"]
+      "args": ["mcp-for-blender"]
     }
   }
 }
@@ -171,7 +171,7 @@ variable documented by the project:
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["blender-mcp"],
+      "args": ["mcp-for-blender"],
       "env": {
         "DISABLE_TELEMETRY": "true"
       }
@@ -211,7 +211,7 @@ models, or work that cannot be used for training or shared research datasets.
 
 ## Duplicate Check
 
-No `ahujasid/blender-mcp`, `blender-mcp`, Blender socket add-on MCP, Poly Haven
+No `ahujasid/mcp-for-blender`, `blender-mcp`, Blender socket add-on MCP, Poly Haven
 Blender MCP, Sketchfab Blender MCP, Hyper3D Blender MCP, or Hunyuan3D Blender
 MCP entry was found in `content/mcp`, `content/tools`, `content/guides`,
 `content/agents`, or `content/skills`.

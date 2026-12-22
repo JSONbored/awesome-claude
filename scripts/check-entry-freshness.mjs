@@ -101,7 +101,7 @@ async function request(url, wantsJson, probe) {
       !wantsJson && !probe ? await inspectPage(response) : undefined;
     if (!record && !response.bodyUsed)
       await response.body?.cancel().catch(() => {});
-    return { status: response.status, record, signals };
+    return { status: response.status, url: response.url, record, signals };
   } catch (error) {
     return { errorCode: error?.cause?.code || error?.name || "error" };
   }

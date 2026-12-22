@@ -15,9 +15,7 @@ seoDescription: >-
   auto, dontAsk, and bypassPermissions, how to set defaults, protected paths,
   and how admins enforce or disable modes with managed settings.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/permission-modes"
@@ -60,14 +58,14 @@ guarantee, and how administrators enforce policy.
 
 ## The modes
 
-| Mode | Runs without asking | Best for |
-| --- | --- | --- |
-| `default` | Reads only | Getting started, sensitive work |
-| `acceptEdits` | Reads, file edits, common filesystem commands | Iterating on code you review afterward |
-| `plan` | Reads only (proposes changes) | Exploring before changing |
-| `auto` | Everything, with background safety checks | Long tasks, fewer prompts |
-| `dontAsk` | Only pre-approved tools | Locked-down CI and scripts |
-| `bypassPermissions` | Everything | Isolated containers and VMs only |
+| Mode                | Runs without asking                           | Best for                               |
+| ------------------- | --------------------------------------------- | -------------------------------------- |
+| `default`           | Reads only                                    | Getting started, sensitive work        |
+| `acceptEdits`       | Reads, file edits, common filesystem commands | Iterating on code you review afterward |
+| `plan`              | Reads only (proposes changes)                 | Exploring before changing              |
+| `auto`              | Everything, with background safety checks     | Long tasks, fewer prompts              |
+| `dontAsk`           | Only pre-approved tools                       | Locked-down CI and scripts             |
+| `bypassPermissions` | Everything                                    | Isolated containers and VMs only       |
 
 In every mode except `bypassPermissions`, writes to protected paths are never
 auto-approved.

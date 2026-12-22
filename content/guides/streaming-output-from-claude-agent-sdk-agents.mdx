@@ -15,9 +15,7 @@ seoDescription: >-
   includePartialMessages, read StreamEvent content_block_delta text_delta and
   input_json_delta, the message flow, and a streaming UI pattern.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/streaming-output"
@@ -67,7 +65,10 @@ for await (const message of query({
 })) {
   if (message.type === "stream_event") {
     const event = message.event;
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+    if (
+      event.type === "content_block_delta" &&
+      event.delta.type === "text_delta"
+    ) {
       process.stdout.write(event.delta.text);
     }
   }

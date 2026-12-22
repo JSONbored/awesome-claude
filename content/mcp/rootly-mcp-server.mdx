@@ -18,7 +18,7 @@ repoUrl: "https://github.com/rootlyhq/rootly-mcp-server"
 retrievalSources:
   - "https://docs.rootly.com/integrations/mcp-server"
   - "https://rootly.com/blog/introducing-the-rootly-mcp-server"
-  - "https://github.com/Rootly-AI-Labs/Rootly-MCP-server"
+  - "https://github.com/rootlyhq/rootly-mcp-server"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
 installCommand: "claude mcp add --transport http rootly https://mcp.rootly.com/mcp"
@@ -100,12 +100,12 @@ Authentication uses OAuth (recommended) or a Rootly API token for programmatic a
 
 ## How it compares
 
-| Server | Incident lifecycle | On-call analytics | AI matching | Post-mortems | Auth |
-| --- | --- | --- | --- | --- | --- |
-| **Rootly MCP** | Yes | Yes | Yes | Yes | OAuth / API key |
-| PagerDuty MCP | Yes | Yes | No | Limited | API key |
-| Opsgenie MCP | Yes | Limited | No | No | API key |
-| FireHydrant MCP | Yes | Limited | No | Yes | API key |
+| Server          | Incident lifecycle | On-call analytics | AI matching | Post-mortems | Auth            |
+| --------------- | ------------------ | ----------------- | ----------- | ------------ | --------------- |
+| **Rootly MCP**  | Yes                | Yes               | Yes         | Yes          | OAuth / API key |
+| PagerDuty MCP   | Yes                | Yes               | No          | Limited      | API key         |
+| Opsgenie MCP    | Yes                | Limited           | No          | No           | API key         |
+| FireHydrant MCP | Yes                | Limited           | No          | Yes          | API key         |
 
 Rootly's MCP is notable for the AI-powered `find_related_incidents` and `suggest_solutions` tools,
 which use semantic matching against incident history — not just keyword search.
@@ -137,11 +137,11 @@ On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Alternative endpoints
 
-| Endpoint | URL |
-| --- | --- |
-| Streamable HTTP (recommended) | `https://mcp.rootly.com/mcp` |
-| SSE (stable fallback) | `https://mcp.rootly.com/sse` |
-| Code mode | `https://mcp.rootly.com/mcp-codemode` |
+| Endpoint                      | URL                                   |
+| ----------------------------- | ------------------------------------- |
+| Streamable HTTP (recommended) | `https://mcp.rootly.com/mcp`          |
+| SSE (stable fallback)         | `https://mcp.rootly.com/sse`          |
+| Code mode                     | `https://mcp.rootly.com/mcp-codemode` |
 
 ## Requirements
 
@@ -162,5 +162,5 @@ Verified on **2026-06-18**:
   endpoint, OAuth + API token auth, 200+ tools, and the slim profile (~70 tools).
 - Rootly's launch blog at `rootly.com/blog/introducing-the-rootly-mcp-server` documents the
   AI-matching tools (`find_related_incidents`, `suggest_solutions`) and the incident lifecycle scope.
-- GitHub repo `Rootly-AI-Labs/Rootly-MCP-server` (Apache-2.0) is the open-source reference
+- GitHub repo `rootlyhq/rootly-mcp-server` (Apache-2.0) is the open-source reference
   implementation.

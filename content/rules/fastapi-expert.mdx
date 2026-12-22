@@ -13,9 +13,7 @@ seoDescription: >-
   Rules to transform Claude into a FastAPI expert covering async endpoints, Pydantic
   validation, dependency injection, testing, and production deployment.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-16"
 submittedAt: "2026-06-16"
 documentationUrl: "https://fastapi.tiangolo.com/"
@@ -114,13 +112,13 @@ FastAPI declares each request parameter source with a dedicated function importe
 from `fastapi`. They are "sister" classes that share the same `Param` base and the
 same `Annotated[...]` declaration pattern.
 
-| Function | Import | Parameter source |
-| --- | --- | --- |
-| `Path` | `from fastapi import Path` | Path parameters (declared with `{name}` in the route path) |
-| `Query` | `from fastapi import Query` | Query parameters |
-| `Body` | `from fastapi import Body` | Request body |
-| `Header` | `from fastapi import Header` | HTTP headers |
-| `Cookie` | `from fastapi import Cookie` | Cookie parameters |
+| Function | Import                       | Parameter source                                           |
+| -------- | ---------------------------- | ---------------------------------------------------------- |
+| `Path`   | `from fastapi import Path`   | Path parameters (declared with `{name}` in the route path) |
+| `Query`  | `from fastapi import Query`  | Query parameters                                           |
+| `Body`   | `from fastapi import Body`   | Request body                                               |
+| `Header` | `from fastapi import Header` | HTTP headers                                               |
+| `Cookie` | `from fastapi import Cookie` | Cookie parameters                                          |
 
 ## Sources
 

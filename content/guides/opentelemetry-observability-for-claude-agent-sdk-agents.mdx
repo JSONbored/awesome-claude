@@ -15,9 +15,7 @@ seoDescription: >-
   SDK: CLAUDE_CODE_ENABLE_TELEMETRY, OTEL exporters and endpoint, agent spans,
   trace-context linking, and controlling sensitive data in exports.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/observability"
@@ -60,11 +58,11 @@ passes configuration through as environment variables.
 Telemetry is off until you set `CLAUDE_CODE_ENABLE_TELEMETRY=1` and choose at
 least one exporter. The three signals are independent:
 
-| Signal | Enable with |
-| --- | --- |
-| Metrics | `OTEL_METRICS_EXPORTER` |
-| Log events | `OTEL_LOGS_EXPORTER` |
-| Traces | `OTEL_TRACES_EXPORTER` plus `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
+| Signal     | Enable with                                                         |
+| ---------- | ------------------------------------------------------------------- |
+| Metrics    | `OTEL_METRICS_EXPORTER`                                             |
+| Log events | `OTEL_LOGS_EXPORTER`                                                |
+| Traces     | `OTEL_TRACES_EXPORTER` plus `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
 
 ```typescript
 const otelEnv = {

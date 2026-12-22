@@ -15,9 +15,7 @@ seoDescription: >-
   dependency injection, guards, interceptors, pipes, exception filters, and
   microservice transport layers.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
 documentationUrl: "https://docs.nestjs.com/"
@@ -146,12 +144,12 @@ Add this rule set to your project's `CLAUDE.md` to configure Claude as a NestJS 
 export class UsersModule {}
 
 // users.controller.ts — thin controller, constructor injection, pipe-validated param
-@Controller('users')
+@Controller("users")
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  @Get(":id")
+  findOne(@Param("id", ParseIntPipe) id: number) {
     return this.users.findOne(id);
   }
 }
@@ -161,12 +159,12 @@ export class UsersController {
 
 Guards, pipes, interceptors, and exception filters each own one stage of the request lifecycle. Knowing which to reach for keeps logic in the right layer:
 
-| Building block | Responsibility | Where it runs | Interface |
-| --- | --- | --- | --- |
-| Guard | Decide whether a request may proceed (authorization) | After middleware, before interceptors and pipes | `CanActivate` |
-| Interceptor | Cross-cutting logic that wraps the handler (logging, transforms, caching) | Around the handler, before and after | `NestInterceptor` |
-| Pipe | Validate and transform inputs | Just before the route handler runs | `PipeTransform` |
-| Exception filter | Catch thrown errors and format the response | When an exception is thrown | `ExceptionFilter` |
+| Building block   | Responsibility                                                            | Where it runs                                   | Interface         |
+| ---------------- | ------------------------------------------------------------------------- | ----------------------------------------------- | ----------------- |
+| Guard            | Decide whether a request may proceed (authorization)                      | After middleware, before interceptors and pipes | `CanActivate`     |
+| Interceptor      | Cross-cutting logic that wraps the handler (logging, transforms, caching) | Around the handler, before and after            | `NestInterceptor` |
+| Pipe             | Validate and transform inputs                                             | Just before the route handler runs              | `PipeTransform`   |
+| Exception filter | Catch thrown errors and format the response                               | When an exception is thrown                     | `ExceptionFilter` |
 
 ## Sources
 

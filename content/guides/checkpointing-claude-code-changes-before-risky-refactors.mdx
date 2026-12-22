@@ -16,9 +16,7 @@ seoDescription: >-
   to restore code or conversation, summarize options, and key limitations such
   as bash-command changes not being tracked, before risky refactors.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/checkpointing"
@@ -78,13 +76,13 @@ claude --continue --fork-session
 
 Each menu action affects code, conversation, or both differently:
 
-| Action | Reverts code | Reverts conversation | Use when |
-| --- | --- | --- | --- |
-| Restore code and conversation | Yes | Yes | A change went wrong and you want a clean slate at that prompt |
-| Restore conversation | No | Yes | The code is fine but the discussion went off track |
-| Restore code | Yes | No | Keep the discussion, undo only the file changes |
-| Summarize from here | No | Compresses forward | Free context while keeping earlier history intact |
-| Summarize up to here | No | Compresses earlier | Free context while keeping recent messages in full |
+| Action                        | Reverts code | Reverts conversation | Use when                                                      |
+| ----------------------------- | ------------ | -------------------- | ------------------------------------------------------------- |
+| Restore code and conversation | Yes          | Yes                  | A change went wrong and you want a clean slate at that prompt |
+| Restore conversation          | No           | Yes                  | The code is fine but the discussion went off track            |
+| Restore code                  | Yes          | No                   | Keep the discussion, undo only the file changes               |
+| Summarize from here           | No           | Compresses forward   | Free context while keeping earlier history intact             |
+| Summarize up to here          | No           | Compresses earlier   | Free context while keeping recent messages in full            |
 
 Restore options revert state; summarize options only compress conversation. In
 both summarize cases the original messages stay in the transcript.

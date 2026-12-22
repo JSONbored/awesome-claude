@@ -15,9 +15,7 @@ seoDescription: >-
   SessionStore adapter (append/load), the SessionKey shape, resuming across
   hosts, S3/Redis/Postgres reference adapters, and dual-write behavior.
 author: JPette1783
-authorProfileUrl: "https://github.com/JPette1783"
 submittedBy: JPette1783
-submittedByUrl: "https://github.com/JPette1783"
 dateAdded: "2026-06-05"
 submittedAt: "2026-06-05"
 documentationUrl: "https://code.claude.com/docs/en/agent-sdk/session-storage"
@@ -80,10 +78,16 @@ The SDK ships `InMemorySessionStore` for development. Pass a store via
 import { query, InMemorySessionStore } from "@anthropic-ai/claude-agent-sdk";
 const store = new InMemorySessionStore();
 let sessionId;
-for await (const m of query({ prompt: "...", options: { sessionStore: store } })) {
+for await (const m of query({
+  prompt: "...",
+  options: { sessionStore: store },
+})) {
   if (m.type === "result") sessionId = m.session_id;
 }
-for await (const m of query({ prompt: "...", options: { sessionStore: store, resume: sessionId } })) {
+for await (const m of query({
+  prompt: "...",
+  options: { sessionStore: store, resume: sessionId },
+})) {
   /* full context from the first call */
 }
 ```

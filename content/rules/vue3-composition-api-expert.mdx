@@ -14,9 +14,7 @@ seoDescription: >-
   Rules to transform Claude into a Vue 3 expert covering Composition API,
   script setup, composables, Pinia, Vue Router, and performance optimization.
 author: jaso0n0818
-authorProfileUrl: "https://github.com/jaso0n0818"
 submittedBy: jaso0n0818
-submittedByUrl: "https://github.com/jaso0n0818"
 dateAdded: "2026-06-13"
 submittedAt: "2026-06-13"
 documentationUrl: "https://vuejs.org/guide/introduction"
@@ -126,20 +124,20 @@ A minimal `<script setup>` component using `ref()` and the `onMounted` lifecycle
 
 ```vue
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted } from "vue";
 
 // reactive state
-const count = ref(0)
+const count = ref(0);
 
 // functions that mutate state and trigger updates
 function increment() {
-  count.value++
+  count.value++;
 }
 
 // lifecycle hooks
 onMounted(() => {
-  console.log(`The initial count is ${count.value}.`)
-})
+  console.log(`The initial count is ${count.value}.`);
+});
 </script>
 
 <template>
@@ -149,12 +147,12 @@ onMounted(() => {
 
 `ref()` and `reactive()` differ in the value types they accept and how they behave when reassigned or destructured. Vue recommends `ref()` as the primary API for declaring reactive state:
 
-| Aspect | `ref()` | `reactive()` |
-| --- | --- | --- |
-| Value types | Any value type | Only object types (objects, arrays, and collection types such as `Map` and `Set`); cannot hold primitives such as `string`, `number`, `boolean` |
-| Access in JavaScript | `.value` is needed | Property access directly on the proxy |
-| Reassigning the whole value | Reassign `.value` | Cannot "replace" a reactive object — the reactivity connection is lost |
-| Destructuring | — | Destructuring a primitive property loses the reactivity connection |
+| Aspect                      | `ref()`            | `reactive()`                                                                                                                                    |
+| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Value types                 | Any value type     | Only object types (objects, arrays, and collection types such as `Map` and `Set`); cannot hold primitives such as `string`, `number`, `boolean` |
+| Access in JavaScript        | `.value` is needed | Property access directly on the proxy                                                                                                           |
+| Reassigning the whole value | Reassign `.value`  | Cannot "replace" a reactive object — the reactivity connection is lost                                                                          |
+| Destructuring               | —                  | Destructuring a primitive property loses the reactivity connection                                                                              |
 
 ## Sources
 
