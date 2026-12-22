@@ -1,0 +1,109 @@
+---
+title: Agnost AI MCP Server
+slug: agnost-ai-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for Agnost AI, the self-maintaining evals platform for AI agents in production.
+  Claude queries your agent's production conversations, tool calls and patterns, and sets up and
+  runs evals from the chat.
+cardDescription: >-
+  Ask Claude about your AI agent's production conversations, failures and evals in Agnost AI.
+seoTitle: Agnost AI MCP Server for Claude - Agent Conversations, Patterns and Evals
+seoDescription: >-
+  Connect Claude to Agnost AI's hosted MCP server to query AI agent conversations, failing tool
+  calls and patterns, and to build and run evals. OAuth sign-in, no API key.
+author: Agnost AI
+authorProfileUrl: "https://agnost.ai"
+submittedBy: ShubhamPalriwala
+submittedByUrl: "https://github.com/ShubhamPalriwala"
+dateAdded: "2026-12-20"
+submittedAt: "2026-12-20"
+documentationUrl: "https://docs.agnost.ai/agnost-mcp-server"
+websiteUrl: "https://agnost.ai"
+retrievalSources:
+  - "https://docs.agnost.ai/agnost-mcp-server"
+  - "https://agnost.ai/pricing/"
+installable: true
+installCommand: "claude mcp add --transport http agnost-ai https://mcp.agnost.ai/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code to sign in to Agnost AI, then ask about your agent, for
+  example "Which tools are failing most often this week?" or "Show me recent conversations where
+  users had to repeat their request."
+copySnippet: |-
+  claude mcp add --transport http agnost-ai https://mcp.agnost.ai/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "agnost-ai": {
+        "type": "http",
+        "url": "https://mcp.agnost.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An Agnost AI account. Signing in through the MCP server creates a free project for first-time users. The Free plan includes 100,000 events a month; Pro is $499 a month (https://agnost.ai/pricing/)."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth 2.1 dynamic client registration, such as Claude Code, Claude Desktop, Codex or Cursor."
+  - "Conversation data in Agnost AI comes from your own agent, sent through the Agnost SDK or OpenTelemetry (https://docs.agnost.ai)."
+safetyNotes:
+  - "Most tools read data. Write tools create and edit patterns, evaluators, datasets and projects, start eval runs and submit their outputs; ask Claude to confirm before it creates or activates anything."
+  - "Claude can only reach the projects your signed-in Agnost AI account belongs to, with that account's permissions."
+  - "The hosted server cannot read local files or run your agent. Credential, billing and general alert configuration changes are not available through MCP."
+privacyNotes:
+  - "Conversation text, tool call inputs and outputs, user and event metadata, and eval results that Claude reads enter the model's context."
+  - "Sign-in uses OAuth with PKCE, so no API key or token is pasted into the client."
+tags:
+  - observability
+  - evals
+  - ai-agents
+  - analytics
+  - remote-mcp
+keywords:
+  - agnost ai mcp server
+  - ai agent observability mcp
+  - llm evals mcp
+  - agent conversation analytics claude
+robotsIndex: true
+robotsFollow: true
+---
+
+Agnost AI is the self-maintaining evals platform for AI agents in production. It reads production
+conversations and OpenTelemetry traces, judges every conversation against plain-English patterns,
+turns failures into eval datasets and experiments, and runs evals as a CI check on pull requests.
+Its hosted MCP server at `https://mcp.agnost.ai/mcp` lets Claude work with that data from the chat.
+
+## What Claude can do
+
+- Answer questions about conversations, events, tool calls and users, for example which tools fail
+  most often this week
+- Find conversations where users repeated a request, got stuck or found a workaround
+- List, create and update patterns (plain-English checks an LLM judge runs on every conversation)
+  and read their matches and trends
+- Create, test and activate evaluators, an LLM judge or a Python check, on live traffic
+- Build datasets from failed conversations, start experiment runs and read the results
+- Read alert state and history
+
+## Installation
+
+```bash
+claude mcp add --transport http agnost-ai https://mcp.agnost.ai/mcp
+```
+
+Then run `/mcp` in Claude Code and choose agnost-ai. The client opens a browser tab, you sign in
+with Google through the Agnost AI dashboard, and the tab closes. The server uses OAuth 2.1 with
+dynamic client registration and PKCE, so there is no key to copy.
+
+## Source Verification Notes
+
+Verified on **2026-12-20**:
+
+- https://docs.agnost.ai/agnost-mcp-server names the endpoint, the sign-in, the example questions
+  and what the server can and can't do.
+- An `initialize` with no token returns 401 with a `WWW-Authenticate` header pointing at
+  `https://mcp.agnost.ai/.well-known/oauth-protected-resource`.
+- https://agnost.ai/pricing/ lists the Free plan (100,000 events a month) and Pro ($499 a month).
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers Agnost AI.
