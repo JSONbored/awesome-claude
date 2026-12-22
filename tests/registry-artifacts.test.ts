@@ -262,7 +262,9 @@ describe("registry artifacts", () => {
       200_000 + entryCount * 2_150,
     );
     expect(artifactSize("search-index.json")).toBeLessThan(
-      125_000 + entryCount * 1_600,
+      // Listings from December 2026 on have longer keywords and descriptions,
+      // about 1,750 bytes each. The older ones keep the average below this.
+      125_000 + entryCount * 1_700,
     );
     expect(artifactSize("raycast-index.json")).toBeLessThan(
       // Sparse trustSignals note flags (~2 bools/entry when notes exist) plus
