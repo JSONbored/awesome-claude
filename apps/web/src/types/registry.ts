@@ -228,6 +228,8 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   packageLicenses?: PackageLicense[];
   /** The packages and addresses of an MCP server, as somebody's settings name it. */
   identifiers?: string[];
+  /** Whether other entries link the same repository, or folders of it. */
+  sharesRepo?: boolean;
   relatedEntries?: EntryRelation[];
   /** @deprecated Repo stars are source metadata, not listing popularity. */
   stars?: number;

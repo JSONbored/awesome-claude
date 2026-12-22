@@ -117,27 +117,62 @@ describe("addIdentifiers", () => {
   });
 
   it("takes the page's word only for the same server", () => {
-    const body =
-      "Also https://mcp.a.dev/code. The other server is https://cloud.a.dev/mcp.";
+    const configSnippet = config({ url: "https://mcp.acme.dev/mcp" });
+    const body = [
+      "Also https://mcp.acme.dev/code, and [Europe](https://mcp.eu.acme.dev/mcp).",
+      "Another server is https://cloud.acme.dev/api/public/mcp.",
+      "It works with https://mcp.other.dev/mcp too.",
+    ].join("\n");
+    expect(identify(mcp("acme", { configSnippet, body }))).toEqual([
+      ["mcp.acme.dev/mcp", "mcp.acme.dev/code", "mcp.eu.acme.dev/mcp"],
+    ]);
+  });
+
+  it("takes an address in a setting for no server", () => {
+    const configSnippet = config({
+      command: "npx",
+      args: ["acme-mcp"],
+      env: { ACME_URL: "https://api.acme.dev/v1" },
+      headers: { origin: "https://acme.dev" },
+    });
+    const installCommand =
+      "claude mcp add acme -e ACME_URL=https://api.acme.dev/v1 -- npx acme-mcp";
+    const body = "Or https://mcp.acme.dev/mcp. See https://api.acme.dev/docs.";
+    expect(
+      identify(mcp("acme", { configSnippet, installCommand, body })),
+    ).toEqual([["acme-mcp", "mcp.acme.dev/mcp"]]);
+  });
+
+  it("names a tool by what its install command gets, and no other entry", () => {
+    const tool = (category: string, installCommand: string) => ({
+      category,
+      slug: "a",
+      installCommand,
+    });
     expect(
       identify(
-        mcp("a", {
-          configSnippet: config({ url: "https://mcp.a.dev/mcp" }),
-          body,
-        }),
+        tool("tools", "pip install 'ag2[openai]'"),
+        tool("tools", "docker run -p 127.0.0.1:1:1 -v ./a:/b casbin/casdoor"),
+        // A skill often installs a package that it only uses.
+        tool("skills", "pip install pandas"),
       ),
-    ).toEqual([["mcp.a.dev/mcp", "mcp.a.dev/code"]]);
+    ).toEqual([["ag2"], ["casbin/casdoor"], undefined]);
   });
 
   it("marks a repository that several entries link", () => {
     const repoUrl = "https://github.com/a/servers";
-    expect(
-      identify(
-        mcp("one", { repoUrl }),
-        mcp("two", { repoUrl: `${repoUrl}/tree/main/src/two` }),
-        mcp("three", { repoUrl: "https://github.com/a/three" }),
-      ),
-    ).toEqual([["=github.com/a/servers"], undefined, undefined]);
+    const entries: Record<string, unknown>[] = [
+      mcp("one", { repoUrl }),
+      mcp("two", { repoUrl: `${repoUrl}/tree/main/src/two` }),
+      mcp("three", { repoUrl: "https://github.com/a/three" }),
+    ];
+    addIdentifiers(entries);
+    expect(entries.map((entry) => entry.sharesRepo)).toEqual([
+      true,
+      undefined,
+      undefined,
+    ]);
+    expect(entries[0]).not.toHaveProperty("identifiers");
   });
 
   it("gives an example that several entries show to the one it belongs to", () => {
@@ -188,5 +223,13 @@ describe("filterEntriesByQuery", () => {
     expect(
       slugs("compare https://mcp.linear.app/mcp with browserbase"),
     ).toEqual(["linear", "browserbase"]);
+    // An address is a name, listed or not. Its parts are no words.
+    expect(
+      slugs("compare https://mcp.unknown.dev/mcp with browserbase"),
+    ).toEqual(["browserbase"]);
+    // A command asks for what it starts, and for nothing else.
+    expect(
+      slugs("claude mcp add linear https://mcp.linear.app/mcp browserbase"),
+    ).toEqual(["linear"]);
   });
 });

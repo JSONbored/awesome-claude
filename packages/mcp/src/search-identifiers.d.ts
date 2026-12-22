@@ -5,7 +5,10 @@ export function queryIdentifiers(query: unknown): string[];
 export function namesEntry(
   asked: readonly string[],
   entry: {
+    category?: string;
+    slug?: string;
     identifiers?: string[];
+    sharesRepo?: boolean;
     repoUrl?: string | null;
     documentationUrl?: string | null;
     docsUrl?: string | null;

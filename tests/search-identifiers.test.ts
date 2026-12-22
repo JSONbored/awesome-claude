@@ -17,7 +17,8 @@ describe("registryIdentifier", () => {
       ["https://www.Example.com", "example.com"],
       ["@Playwright/mcp@latest", "@playwright/mcp"],
       ["mcp-server-git==1.0", "mcp-server-git"],
-      ["ghcr.io/a/b:v1", "ghcr.io/a/b"],
+      ["ghcr.io/a/b:v1", "github.com/a/b"],
+      ["github:a/b#main", "github.com/a/b"],
       ["https://github.com/a/b.git", "github.com/a/b"],
       ["https://github.com/a/b/tree/main/src/c", "github.com/a/b/src/c"],
       ["https://github.com/a/b/blob/v2/c/README.md", "github.com/a/b/c"],
@@ -34,10 +35,20 @@ describe("queryIdentifiers", () => {
     for (const [query, identifiers] of [
       ["firecrawl-mcp", ["firecrawl-mcp"]],
       ["npx -y firecrawl-mcp@latest --port 3000", ["firecrawl-mcp"]],
+      ["npx firecrawl-mcp not working", ["firecrawl-mcp"]],
+      ["pip install 'acme[mcp]>=1'", ["acme"]],
       ["uvx mcp-server-git", ["mcp-server-git"]],
       ["docker run -i --rm -e TOKEN ghcr.io/a/b", ["github.com/a/b"]],
       ["uvx --from git+https://github.com/a/b c", ["github.com/a/b"]],
       ["npx -y skills add a/b --skill c", ["github.com/a/b"]],
+      ["npx add-mcp https://mcp.a.dev/mcp", ["mcp.a.dev/mcp"]],
+      ["uvx --python 3.13 --from git+https://a.dev/b.git c", ["a.dev/b"]],
+      [
+        "docker run -e A_URL=https://a.example.com ghcr.io/a/b",
+        ["github.com/a/b"],
+      ],
+      ['{"command":"npx","args":["-y","@a/b"]}', ["@a/b"]],
+      ['{"command": "uvx", "args": ["a-mcp"]}', ["a-mcp"]],
       ["is https://mcp.linear.app/mcp listed", ["mcp.linear.app/mcp"]],
       ["postgres database", []],
       ["docker mcp", []],
@@ -46,7 +57,9 @@ describe("queryIdentifiers", () => {
       ["code-review agent", []],
     ] as [string, string[]][])
       expect(queryIdentifiers(query), query).toEqual(identifiers);
-    expect(queryIdentifiers("https://a.dev/mcp ".repeat(50))).toHaveLength(5);
+    const many = Array.from({ length: 50 }, (_, i) => `https://a${i}.dev/mcp`);
+    expect(queryIdentifiers(many.join(" "))).toHaveLength(5);
+    expect(queryIdentifiers("https://a.dev/mcp ".repeat(9))).toHaveLength(1);
   });
 
   it("tells one address, package or command from words", () => {
@@ -56,13 +69,9 @@ describe("queryIdentifiers", () => {
       "@playwright/mcp@latest",
     ])
       expect(isIdentifierQuery(query), query).toBe(true);
-    for (const query of [
-      "npx -y firecrawl-mcp",
-      "pnpm dlx a",
-      "docker run a/b",
-    ])
+    for (const query of ["npx -y firecrawl-mcp", "claude mcp add a -- npx b"])
       expect(isCommandQuery(query), query).toBe(true);
-    for (const query of ["npx", "docker swarm", "npm audit", "uv python"])
+    for (const query of ["npx", "a guide to npx", "postgres database"])
       expect(isCommandQuery(query), query).toBe(false);
     for (const query of [
       "ci/cd",
@@ -124,12 +133,22 @@ describe("namesEntry", () => {
     expect(fit(servers, fetch)).toBe(1);
     expect(fit(`${servers}/tree/main/src/memory`, fetch)).toBe(0);
     // Other listings link this repository too, so a folder can be theirs.
-    const whole = {
-      repoUrl: servers,
-      identifiers: ["=github.com/modelcontextprotocol/servers"],
-    };
+    const whole = { repoUrl: servers, sharesRepo: true };
     expect(fit(servers, whole)).toBe(2);
     expect(fit(`${servers}/tree/main/src/memory`, whole)).toBe(0);
+    // The page of an owner stands for none of its repositories.
+    const owner = { repoUrl: "https://github.com/cockroachdb" };
+    expect(fit("https://github.com/cockroachdb", owner)).toBe(2);
+    expect(fit("https://github.com/cockroachdb/pebble", owner)).toBe(0);
+  });
+
+  it("knows every entry by its own page here", () => {
+    const page = "https://heyclau.de/entry/skills/drizzle";
+    const skill = { category: "skills", slug: "drizzle" };
+    expect(fit(`npx skills add ${page}`, skill)).toBe(2);
+    expect(fit(`${page}?utm=x`, skill)).toBe(2);
+    expect(fit(`${page}-orm`, skill)).toBe(0);
+    expect(fit("https://heyclau.de", skill)).toBe(0);
   });
 
   it("knows a package by its page", () => {

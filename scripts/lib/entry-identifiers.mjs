@@ -1,12 +1,20 @@
-// What an MCP server is called in someone's settings: its package, or the
-// address it runs at. The search index carries both, so that a reader or an
-// agent finds the entry of a server that is already set up. Pure, so it can be
-// unit-tested.
+// What a server or a tool is called in someone's settings and commands: its
+// package or image, or the address it runs at. The search index carries them,
+// so that a reader or an agent finds the entry of something that is already
+// set up. Pure, so it can be unit-tested.
+import {
+  imageOfCommand,
+  packageOfCommand,
+} from "../../packages/mcp/src/command-package-lib.js";
 import { registryIdentifier } from "../../packages/mcp/src/search-identifiers.js";
-import { entryPackages } from "./entry-packages.mjs";
+import {
+  configCommands,
+  installCommands,
+  parseConfig,
+} from "./entry-packages.mjs";
 
 // Up to the end of the address: a sentence goes on behind it with "." or ":".
-const ADDRESS = /https?:\/\/[^\s"'`<>\\),;]*[^\s"'`<>\\),;.:*]/g;
+const ADDRESS = /https?:\/\/[^\s"'`<>\\),;[\]]*[^\s"'`<>\\),;[\].:*]/g;
 // The reader's own machine or network, and stand-ins for it.
 const OWN_HOST =
   /^(?:(?:[\w-]+\.)*example\.(?:com|org|net)|localhost|127\..*|0\.0\.0\.0|10\..*|192\.168\..*)$|[{}$]|^your\b|\byour[-_]/;
@@ -18,6 +26,7 @@ const ENDPOINT = /\/(?:mcp|sse)$/;
 const FOR_OTHERS = /\b(?:gateway|proxy|proxies|aggregator|hub|manager)\b/;
 
 const hostOf = (address) => address.split(/[/:]/)[0];
+const pathOf = (address) => address.slice(hostOf(address).length);
 
 /**
  * The addresses in a text. One with a part that the reader fills in, such as
@@ -44,45 +53,70 @@ const words = (text) =>
     .split(/[^a-z0-9]+/)
     .filter((word) => word && !/^(?:mcp|servers?)$/.test(word));
 
-/** The packages and addresses in an entry's setup, and on its page. */
+/** The text of a config without the settings and headers of its servers. */
+function withoutSettings(snippet) {
+  const config = parseConfig(snippet);
+  return config
+    ? JSON.stringify(config, (key, value) =>
+        /^(?:env|headers)$/.test(key) ? undefined : value,
+      )
+    : snippet;
+}
+
+/** The packages, images and addresses in an entry's setup, and on its page. */
 function setupOf(entry) {
-  const install = { ...entry, configSnippet: "" };
-  const config = { ...entry, installCommand: "" };
   const own = !FOR_OTHERS.test([entry.slug, ...(entry.tags ?? [])].join(" "));
-  const packages = [install, ...(own ? [config] : [])]
-    .flatMap(entryPackages)
-    .map((key) => key.replace(/^\w+:/, "").toLowerCase());
-  const setup = [
-    ...addressesIn(entry.installCommand).filter(
-      (address) => !PAGE.test(hostOf(address)),
-    ),
+  const commands = [
+    ...installCommands(entry),
+    ...(own ? configCommands(parseConfig(entry.configSnippet)) : []),
+  ];
+  const programs = commands
+    .flatMap((words) => [
+      packageOfCommand(words)?.replace(/^\w+:/, ""),
+      imageOfCommand(words),
+    ])
+    .filter(Boolean)
+    .map(registryIdentifier);
+  if (entry.category !== "mcp") return programs;
+  const servers = [
+    // NAME=https://... is a setting, not the server.
+    ...addressesIn(
+      String(entry.installCommand ?? "").replace(/\b[A-Z][A-Z\d_]*=\S+/g, ""),
+    ).filter((address) => !PAGE.test(hostOf(address))),
     // Some servers answer at the address of the documentation.
-    ...addressesIn(own ? entry.configSnippet : "").filter(
+    ...addressesIn(own ? withoutSettings(entry.configSnippet) : "").filter(
       (address) => !PAGE.test(hostOf(address)) || ENDPOINT.test(address),
     ),
   ];
-  // The page can name other addresses of the server, and the one of a server
-  // that the setup starts locally. Another host is another server.
-  const hosts = setup.map(hostOf);
+  // The page can name other addresses of the server, such as one for each
+  // region, and the one of a server that the setup starts locally. An address
+  // that only looks like it belongs to somebody else.
+  const hosts = servers.map(hostOf);
+  const paths = servers.map(pathOf).filter((path) => path.length > 1);
+  const settings = addressesIn(own ? entry.configSnippet : "").map(hostOf);
   const named = words(entry.slug);
-  const page = addressesIn(entry.body).filter((address) =>
-    hosts.length
-      ? hosts.includes(hostOf(address))
-      : ENDPOINT.test(address) &&
-        words(hostOf(address)).some((word) => named.includes(word)),
+  const page = addressesIn(entry.body).filter(
+    (address) =>
+      hosts.includes(hostOf(address)) ||
+      (ENDPOINT.test(address) && settings.includes(hostOf(address))) ||
+      ((hosts.length
+        ? paths.includes(pathOf(address))
+        : ENDPOINT.test(address)) &&
+        words(hostOf(address)).some((word) => named.includes(word))),
   );
-  return [...packages, ...setup, ...page];
+  return [...programs, ...servers, ...page];
 }
 
 /**
- * Gives each MCP entry its `identifiers`. A config can show the server of
+ * Gives each server and tool its `identifiers`. A config can show the server of
  * somebody else as an example, so when several entries name one identifier, it
  * goes to those that share a word with it.
  */
 export function addIdentifiers(entries) {
   const claims = new Map();
   for (const entry of entries) {
-    if (entry.category !== "mcp") continue;
+    // What another entry installs is often a package that it only uses.
+    if (!["mcp", "tools"].includes(entry.category)) continue;
     for (const identifier of new Set(setupOf(entry)))
       if (!/^your[-_]/.test(identifier))
         claims.set(identifier, [...(claims.get(identifier) ?? []), entry]);
@@ -99,7 +133,7 @@ export function addIdentifiers(entries) {
       entry.identifiers = [...(entry.identifiers ?? []), identifier];
   }
   // Several entries can link one repository without their folder in it. Then
-  // another folder there is not theirs, which "=" in front of its name says.
+  // another folder there is not theirs.
   const linked = entries
     .filter((entry) => entry.category === "mcp" && entry.repoUrl)
     .map((entry) => ({ entry, name: registryIdentifier(entry.repoUrl) }));
@@ -111,5 +145,5 @@ export function addIdentifiers(entries) {
           (other.name === name || other.name.startsWith(`${name}/`)),
       )
     )
-      entry.identifiers = [...(entry.identifiers ?? []), `=${name}`];
+      entry.sharesRepo = true;
 }

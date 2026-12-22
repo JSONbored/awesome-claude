@@ -110,6 +110,7 @@ export function pickAtlasEntry(entry) {
     githubUrl: entry.githubUrl,
     repoUrl: entry.repoUrl,
     identifiers: entry.identifiers,
+    sharesRepo: entry.sharesRepo,
     brandName: entry.brandName,
     brandDomain: entry.brandDomain,
     brandIconUrl: entry.brandIconUrl,

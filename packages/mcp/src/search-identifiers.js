@@ -4,6 +4,11 @@
  * `https://mcp.linear.app/mcp`. The connector, the API and the website's own
  * search share this.
  */
+import {
+  imageOfCommand,
+  packageOfCommand,
+  skillSourceOfCommand,
+} from "./command-package-lib.js";
 
 /**
  * A package or an address in the form in which two of them are compared:
@@ -16,12 +21,15 @@ export function registryIdentifier(value) {
       .trim()
       .toLowerCase()
       .replace(/^[a-z][\w+.-]*:\/\//, "")
+      .replace(/^github:/, "github.com/")
       .replace(/^www\./, "")
       .replace(/[?#].*$/, "")
       .replace(/\/+$/, "")
       .replace(/\.git$/, "")
       // The page of a package has the name of the package.
       .replace(/^npmjs\.com\/package\/|^pypi\.org\/project\//, "")
+      // An image has the name of its repository.
+      .replace(/^ghcr\.io\//, "github.com/")
       // A folder of a repository, whatever its branch is called.
       .replace(/^(github\.com\/[^/]+\/[^/]+)\/(?:tree|blob)\/[^/]+/, "$1")
       .replace(/\/readme\.md$/, "")
@@ -31,61 +39,42 @@ export function registryIdentifier(value) {
 
 // A word that can only be an address or a scoped package. "ci/cd" is neither.
 const NAMES_ONE_THING =
-  /^(?:[a-z][\w+.-]*:\/\/\S+|@[\w.~-]+\/[\w.~@:^*-]+|[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:\/\S*)?)$/i;
-// What starts a package, with the package right behind it.
+  /^(?:[a-z][\w+.-]*:\/\/\S+|github:[\w.-]+\/\S+|@[\w.~-]+\/[\w.~@:^*-]+|(?:[\w-]+\.)+[a-z][\w-]*(?::\d+)?(?:\/\S*)?)$/i;
 const COMMAND =
-  /^(?:npx|bunx|pnpx|uvx|(?:npm (?:exec|x)|(?:pnpm|yarn) dlx|pipx run|uv tool run|(?:docker|podman) run))(?= )/;
+  /^(?:npx|bunx|pnpx|npm|pnpm|yarn|bun|uvx|uv|pipx|pip3?|docker|podman|claude|codex|gemini) /;
 const MAX_NAMES = 5;
 
+// A config can be pasted as JSON: its keys are no words, and its signs and the
+// quotes of a command stand around a word, not in it.
 const wordsOf = (query) =>
   String(query ?? "")
-    .trim()
     .toLowerCase()
-    .split(/\s+/);
+    .replace(/"\w+"\s*:/g, " ")
+    .split(/[\s"'`,;(){}[\]]+/)
+    .filter(Boolean);
 
 /** Whether a query is one address or one scoped package, and nothing else. */
 export function isIdentifierQuery(query) {
   return NAMES_ONE_THING.test(String(query ?? "").trim());
 }
 
-/** Whether a query is a command that starts a package. */
+/** Whether a query begins like a command that starts or adds something. */
 export function isCommandQuery(query) {
   return COMMAND.test(wordsOf(query).join(" "));
-}
-
-/** The package that a command starts, or the source of a skill that it adds. */
-function nameInCommand(words) {
-  const start = COMMAND.exec(words.join(" "))?.[0];
-  if (!start) return undefined;
-  const rest = words
-    .slice(start.split(" ").length)
-    .filter((word) => !word.startsWith("-"));
-  if (/^skills(?:@|$)/.test(rest[0]) && rest[1] === "add")
-    return /^[\w.-]+\/[\w.-]+$/.test(rest[2] ?? "")
-      ? `github.com/${rest[2]}`
-      : rest[2];
-  // An option can have a value: docker run -e TOKEN ghcr.io/a/b
-  return /run$/.test(start) ? rest.find((word) => word.includes("/")) : rest[0];
 }
 
 /** The packages and addresses that a query names. */
 export function queryIdentifiers(query) {
   const words = wordsOf(query);
-  const command = nameInCommand(words);
-  return (
-    (
-      command
-        ? [command]
-        : words.filter(
-            (word) => words.length === 1 || NAMES_ONE_THING.test(word),
-          )
-    )
-      .map(registryIdentifier)
-      // An image has the name of its repository.
-      .map((identifier) => identifier.replace(/^ghcr\.io\//, "github.com/"))
-      .filter((identifier) => identifier.length > 2)
-      .slice(0, MAX_NAMES)
-  );
+  const names = [
+    packageOfCommand(words)?.replace(/^\w+:/, ""),
+    imageOfCommand(words),
+    skillSourceOfCommand(words),
+    ...words.filter((word) => words.length === 1 || NAMES_ONE_THING.test(word)),
+  ].map(registryIdentifier);
+  return [...new Set(names)]
+    .filter((name) => name.length > 2)
+    .slice(0, MAX_NAMES);
 }
 
 const CODE_HOST = /^(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/;
@@ -120,15 +109,19 @@ function parts(identifier) {
 function fit(asked, known) {
   if (asked.name === known.name) return 2;
   if (!asked.host || asked.host !== known.host || known.exact) return 0;
+  if (CODE_HOST.test(asked.host)) {
+    // A page in the repository, or the repository of an entry that is one
+    // folder in it. The page of an owner is neither.
+    const [outer, inner] =
+      asked.path.length > known.path.length ? [known, asked] : [asked, known];
+    return outer.path.includes("/") && inner.path.startsWith(`${outer.path}/`)
+      ? 1
+      : 0;
+  }
   const isBelow = known.path
     ? asked.path.startsWith(`${known.path}/`)
     : known.open;
   if (isBelow) return 1;
-  if (CODE_HOST.test(asked.host))
-    // The repository of an entry that is one folder in it.
-    return asked.path.includes("/") && known.path.startsWith(`${asked.path}/`)
-      ? 1
-      : 0;
   return !SHARED_HOST.test(asked.host) &&
     (!asked.path || ENDPOINT.test(asked.path))
     ? 1
@@ -144,22 +137,25 @@ const cached = (cache, key, make) => {
 
 /** What an entry is called elsewhere: its packages, addresses and pages. */
 function identifiersOf(entry) {
-  const identifiers = entry.identifiers ?? [];
-  const pages = [entry.repoUrl, entry.documentationUrl, entry.docsUrl]
-    .map(registryIdentifier)
-    .filter(Boolean)
-    .map(parts)
-    .map((page) => ({
-      ...page,
-      exact:
-        // Another page of the documentation is about something else, and so is
-        // another folder of a repository that several entries share.
-        !CODE_HOST.test(page.host) || identifiers.includes(`=${page.name}`),
-    }));
+  const page = (address, exact) => ({
+    ...parts(registryIdentifier(address)),
+    exact,
+  });
   return [
-    ...identifiers.filter((name) => !name.startsWith("=")).map(parts),
-    ...pages,
-  ];
+    ...(entry.identifiers ?? []).map(parts),
+    // Another folder of a repository that several entries link is not theirs.
+    page(entry.repoUrl, entry.sharesRepo === true),
+    // Another page of the documentation is about something else, except in the
+    // entry's repository.
+    ...[entry.documentationUrl, entry.docsUrl].map((address) =>
+      page(
+        address,
+        entry.sharesRepo === true ||
+          !/^https:\/\/(?:github|gitlab)\.com\//.test(address ?? ""),
+      ),
+    ),
+    page(`heyclau.de/entry/${entry.category}/${entry.slug}`, true),
+  ].filter(({ name }) => name);
 }
 
 /**
