@@ -1,7 +1,7 @@
 {
   "name": "proxmox-ve-api-orchestrator",
-  "version": "1.0.0-r2b172c68937c",
-  "description": "Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows.",
+  "version": "1.0.0-r2b00c75871e5",
+  "description": "Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone.",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"

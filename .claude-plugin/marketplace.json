@@ -49,7 +49,7 @@
     {
       "name": "audio-transcription-summarization",
       "source": "./plugins/audio-transcription-summarization",
-      "description": "Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with autom..."
+      "description": "Turns a recording into a checked transcript on your own machine, then into notes, action items or subtitles with timestamps. Can label speakers."
     },
     {
       "name": "autogen-conversation-agent-builder",
@@ -409,7 +409,7 @@
     {
       "name": "pagespeed-insights-optimizer",
       "source": "./plugins/pagespeed-insights-optimizer",
-      "description": "Improve PSI/Lighthouse scores with a strict workflow for LCP, render-blocking resources, and unused JS/CSS while preserving design and behavior."
+      "description": "Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs."
     },
     {
       "name": "parallel-subagent-distributor",
@@ -472,14 +472,9 @@
       "description": "Optimize agent prompts and system instructions with meta-prompting techniques."
     },
     {
-      "name": "proxmox-ve-api-capability-pack",
-      "source": "./plugins/proxmox-ve-api-capability-pack",
-      "description": "Deep Proxmox API skill for reliable infrastructure automation with safe sequencing and operational guardrails."
-    },
-    {
       "name": "proxmox-ve-api-orchestrator",
       "source": "./plugins/proxmox-ve-api-orchestrator",
-      "description": "Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows."
+      "description": "Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone."
     },
     {
       "name": "raycast-extension-dev-publish-capability-pack",

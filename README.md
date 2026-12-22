@@ -27,7 +27,7 @@ codex plugin add <name>@heyclaude
 
 The skills also follow the [open plugin format](https://agent-plugins.org) for other agents that load it.
 
-## Skills (69)
+## Skills (68)
 
 | Name | Description |
 | --- | --- |
@@ -35,7 +35,7 @@ The skills also follow the [open plugin format](https://agent-plugins.org) for o
 | `ai-agent-observability-incident-response` | Add actionable observability for prompts, tools, latency, failures, and safety events with incident response runbooks. |
 | `ai-business-idea-validation-capability-pack` | Validate AI business ideas with evidence-driven demand checks, positioning tests, and practical go/no-go decisions. |
 | `ai-search-ranking-content-cluster-strategy` | Content strategy skill for intent mapping, pillar/cluster architecture, internal linking, and structured publishing workflows. |
-| `audio-transcription-summarization` | Transcribe audio files (MP3, WAV, M4A, etc.) using OpenAI Whisper AI and ffmpeg to produce structured, timestamped transcripts with autom... |
+| `audio-transcription-summarization` | Turns a recording into a checked transcript on your own machine, then into notes, action items or subtitles with timestamps. Can label speakers. |
 | `base-l2-smart-contract-launchpad` | Practical launch workflow for Base contracts from local build to verified deployment and post-launch operations. |
 | `browser-agent-workflow-automation` | Design production-ready browser agent workflows with reliable selectors, guardrails, and replayable runbooks. |
 | `bun-runtime-modern-javascript` | One binary in place of Node.js, npm, a bundler, and a test runner — plus built-in SQLite and an HTTP server API. |
@@ -76,14 +76,13 @@ The skills also follow the [open plugin format](https://agent-plugins.org) for o
 | `openclaw-operator-capability-pack` | Deep operational OpenClaw skill for maintaining secure, reliable, and cost-aware multi-agent systems. |
 | `openclaw-skill-authoring-factory-capability-pack` | Build high-quality OpenClaw-compatible skills with deterministic structure, freshness controls, and packaging standards. |
 | `opennext-cloudflare-capability-pack` | Deep operational skill for running Next.js via OpenNext on Cloudflare Workers with correct caching, bindings, and reliability controls. |
-| `pagespeed-insights-optimizer` | Improve PSI/Lighthouse scores with a strict workflow for LCP, render-blocking resources, and unused JS/CSS while preserving design and behavior. |
+| `pagespeed-insights-optimizer` | Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs. |
 | `playwright-e2e-testing` | Playwright auto-waits for elements before acting, isolates every test context, and targets Chromium, Firefox, and WebKit from a single cross-platform API... |
 | `playwright-mcp-browser-automation-engineer` | Cross-platform browser task automation for AI agents using Playwright MCP with stability and observability built in. |
 | `playwright-trace-failure-triage-capability-pack` | Triage Playwright failures from traces, action timelines, screenshots, network events, and CI context. |
 | `postgresql-query-optimization` | Analyze and optimize PostgreSQL queries for OLTP and OLAP workloads with AI-assisted performance tuning, indexing strategies, and executi... |
 | `prompt-injection-defense-guardrails` | Implement practical prompt injection defenses with policy gates, tool constraints, and adversarial test cases. |
-| `proxmox-ve-api-capability-pack` | Deep Proxmox API skill for reliable infrastructure automation with safe sequencing and operational guardrails. |
-| `proxmox-ve-api-orchestrator` | Proxmox automation skill for repeatable VM/LXC operations, backups, and cluster-safe workflows. |
+| `proxmox-ve-api-orchestrator` | Lets an AI agent run Proxmox VMs and containers through the API: clone, snapshot, back up, restore, migrate. Asks before anything that cannot be undone. |
 | `raycast-extension-dev-publish-capability-pack` | Deep Raycast builder skill for creating, validating, and shipping high-quality extensions to the Raycast ecosystem. |
 | `rest-api-client-harness` | Explore and script against REST APIs with comprehensive authentication support (API keys, OAuth 2.0, JWT Bearer tokens, Basic Auth), pagi... |
 | `saas-pricing-experimentation-engine` | Revenue optimization skill for designing and evaluating pricing experiments without corrupting core business metrics. |

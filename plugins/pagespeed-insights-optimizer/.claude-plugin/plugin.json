@@ -1,7 +1,7 @@
 {
   "name": "pagespeed-insights-optimizer",
-  "version": "1.0.0-r3681be5670bb",
-  "description": "Improve PSI/Lighthouse scores with a strict workflow for LCP, render-blocking resources, and unused JS/CSS while preserving design and behavior.",
+  "version": "1.0.0-rfa5ae23c2b3c",
+  "description": "Measures a page with Lighthouse, fixes what holds back LCP, CLS and blocking time without changing the design, and proves each gain with repeated runs.",
   "author": {
     "name": "HeyClaude",
     "url": "https://heyclau.de"
