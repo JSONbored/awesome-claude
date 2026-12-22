@@ -1,0 +1,122 @@
+---
+title: Fax for Agents
+slug: fax-for-agents
+category: mcp
+description: >-
+  Ask Claude to turn a short note into a one page fax, get the exact price to
+  a fax number and send it only after a person approves it in the dashboard.
+cardDescription: Prepare, quote and send faxes from Claude, with approval before each send.
+seoTitle: Fax for Agents MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Fax for Agents over Streamable HTTP with OAuth or an API
+  key to prepare documents, quote and send faxes and read received faxes.
+author: Fax for Agents
+authorProfileUrl: "https://faxforagents.com"
+submittedBy: bensynapse
+submittedByUrl: "https://github.com/bensynapse"
+dateAdded: "2026-12-19"
+repoUrl: "https://github.com/faxforagents/mcp"
+documentationUrl: "https://faxforagents.com/mcp/"
+pricingModel: usage-based
+disclosure: "Official submission from the Fax for Agents team. Test mode is free. Live faxes are paid per page from a prepaid wallet."
+installable: true
+installCommand: "claude mcp add --transport http faxforagents https://mcp.faxforagents.com/mcp/ --header \"Authorization: Bearer ffa_test_...\""
+usageSnippet: >-
+  Use Fax for Agents to turn "# Purchase order 4411. Please confirm by return
+  fax." into a fax document and quote it to +15550000001. Tell me the page
+  count, the test price and the live price. Do not send it.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "faxforagents": {
+        "type": "http",
+        "url": "https://mcp.faxforagents.com/mcp/",
+        "headers": { "Authorization": "Bearer ffa_test_..." }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "faxforagents": {
+        "command": "npx",
+        "args": ["-y", "faxforagents-mcp"],
+        "env": { "FAXFORAGENTS_API_KEY": "ffa_test_..." }
+      }
+    }
+  }
+difficulty: beginner
+estimatedSetupTime: 5 minutes
+retrievalSources:
+  - "https://faxforagents.com/mcp/"
+  - "https://faxforagents.com/docs/quickstart/"
+  - "https://faxforagents.com/pricing/"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=faxforagents"
+prerequisites:
+  - Claude Code with remote MCP support, or Node 20 or later for the local server
+  - A Fax for Agents API key. A test key starts with ffa_test_ and is free
+safetyNotes:
+  - send_approved_fax sends a fax, and with a live key it spends money from the prepaid wallet. Quote first and check the number.
+  - With a live key, each fax waits for a person's approval in the dashboard unless the account owner set a policy that allows it.
+  - cancel_fax stops a fax that has not gone out. No tool deletes received faxes or documents.
+privacyNotes:
+  - Claude sends the document and the fax number to Fax for Agents over HTTPS, and Fax for Agents hands the fax to its carrier.
+  - Received faxes and their extracted text come back into Claude's context when you read them.
+tags:
+  - fax
+  - documents
+  - communication
+  - claude-code
+keywords:
+  - Fax for Agents MCP server
+  - send a fax from Claude
+  - fax API for AI agents
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Use Claude to send a document by fax without leaving the chat. Claude
+renders text, Markdown, HTML or an uploaded PDF into a fax document, gets an
+exact quote for the destination and sends it. It can also list faxes
+received on your fax number and pull the data out of them.
+
+## Installation
+
+1. Sign in at [app.faxforagents.com](https://app.faxforagents.com/sign-in)
+   and create an API key. Test keys begin with `ffa_test_` and send
+   nothing.
+2. Run this command in the project where you use Claude Code.
+
+```sh
+claude mcp add --transport http faxforagents https://mcp.faxforagents.com/mcp/ --header "Authorization: Bearer ffa_test_..."
+```
+
+To sign in with OAuth instead of a key, add
+`https://mcp.faxforagents.com/mcp/?auth=required` and authenticate from
+`/mcp`. The local server runs with `npx -y faxforagents-mcp` and reads
+`FAXFORAGENTS_API_KEY`.
+
+## Usage
+
+With a test key, ask Claude to turn "# Purchase order 4411. Please confirm
+by return fax." into a fax document and quote it to `+15550000001`, the
+sandbox number. Ask it not to send.
+
+Claude calls `prepare_fax` and then `quote_fax`. On 19 December 2026 the
+result was a one page document and a quote of $0.00 in test mode. The quote
+also said the same fax would cost $0.039 with a live key. A quote holds its
+price for ten minutes. `send_approved_fax` sends it, and `get_fax_receipt`
+returns the delivery evidence.
+
+## Access and privacy
+
+The Fax for Agents team submitted this entry. Test mode is free. Live faxes
+are paid from a prepaid wallet. In the United States and Canada a page sent
+is $0.039 and a page received is $0.019. Those are the prices on the
+[pricing page](https://faxforagents.com/pricing/) on 19 December 2026.
+
+The document and the fax number go to Fax for Agents and on to its carrier.
+With a live key a person approves each fax in the dashboard, unless the
+account owner set a policy that allows it.
