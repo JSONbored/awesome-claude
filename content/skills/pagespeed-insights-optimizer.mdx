@@ -12,7 +12,6 @@ dateAdded: "2026-04-10"
 documentationUrl: "https://web.dev/articles/vitals"
 downloadUrl: /downloads/skills/pagespeed-insights-optimizer.zip
 installable: true
-installCommand: "curl -L https://heyclau.de/downloads/skills/pagespeed-insights-optimizer.zip -o pagespeed-insights-optimizer.zip && unzip -o pagespeed-insights-optimizer.zip -d ./pagespeed-insights-optimizer"
 usageSnippet: Use this skill whenever you need measurable PSI/Lighthouse improvements while keeping UI/UX unchanged.
 copySnippet: |-
   # Trigger
@@ -36,7 +35,7 @@ verifiedAt: "2026-04-10"
 retrievalSources:
   - "https://web.dev/articles/vitals"
 safetyNotes:
-  - "The install command downloads a zip from heyclau.de and unzips it into the working directory, and the skill runs local build/type-check commands and can patch frontend code for verification; review the package and any proposed code changes before applying."
+  - "The skill runs local build/type-check commands and can patch frontend code for verification; review any proposed code changes before applying them."
 privacyNotes:
   - "Running PageSpeed Insights / Lighthouse submits the target URL to Google's PSI service (and field data may be drawn from the public CrUX dataset); only test URLs you are authorized to assess and avoid authenticated or preview URLs that would expose private content."
 testedPlatforms:

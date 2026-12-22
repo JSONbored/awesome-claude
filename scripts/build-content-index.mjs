@@ -16,6 +16,7 @@ import {
   parseGitHubRepo,
 } from "@heyclaude/registry/content-builder";
 
+import { agentSkillFiles } from "./lib/agent-skills-index.mjs";
 import { pickAtlasEntry } from "./lib/atlas-entry.mjs";
 import { artifactOutputPath } from "./lib/artifact-output-path.mjs";
 import {
@@ -36,7 +37,8 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
 const contentRoot = path.join(repoRoot, "content");
 const generatedDir = path.join(repoRoot, "apps/web/src/generated");
-const publicDataDir = path.join(repoRoot, "apps/web/public/data");
+const publicDir = path.join(repoRoot, "apps/web/public");
+const publicDataDir = path.join(publicDir, "data");
 const entryDataDir = path.join(publicDataDir, "entries");
 const raycastDetailDir = path.join(publicDataDir, "raycast");
 const siteStatsFile = path.join(generatedDir, "site-stats.json");
@@ -45,7 +47,6 @@ const atlasRegistryMetadataFile = path.join(
   generatedDir,
   "atlas-registry.meta.json",
 );
-const downloadsDir = path.join(repoRoot, "apps/web/public/downloads");
 // A deploy build names the file scripts/fetch-source-repo-signals.mjs wrote
 // from the site's D1 signals. Without it (every local and pull request build,
 // and the committed artifacts) entries carry no stars.
@@ -209,57 +210,42 @@ function loadPackageLicenses() {
   }
 }
 
-function writeBytesIfChanged(filePath, bytes) {
-  if (fs.existsSync(filePath) && fs.readFileSync(filePath).equals(bytes))
-    return;
-  fs.writeFileSync(filePath, bytes);
-}
-
-/** Publish `packages` (file name -> bytes) as the only `extension` files in `downloadsDir`. */
-function syncDownloads(downloadsDir, extension, packages) {
-  ensureDir(downloadsDir);
-  for (const [fileName, bytes] of packages) {
-    writeBytesIfChanged(path.join(downloadsDir, fileName), bytes);
-  }
-  for (const file of fs.readdirSync(downloadsDir, { withFileTypes: true })) {
-    if (
-      file.isFile() &&
-      file.name.endsWith(extension) &&
-      !packages.has(file.name)
-    ) {
-      fs.unlinkSync(path.join(downloadsDir, file.name));
-    }
-  }
-}
-
-function syncDownloadPackages() {
+/**
+ * Write the packages the site hosts: the ZIP of each skill, the files that let
+ * `npx skills add <page address>` install it, and the MCP packages.
+ */
+function publishPackages() {
   const skills = readSkillPackages(path.join(contentRoot, "skills"));
-  syncDownloads(
-    path.join(downloadsDir, "skills"),
-    ".zip",
-    new Map(skills.map((pkg) => [`${pkg.slug}.zip`, skillPackageZip(pkg)])),
-  );
-
   const mcpDir = path.join(contentRoot, "mcp");
-  const mcp = fs
-    .readdirSync(mcpDir)
-    .filter((fileName) => fileName.endsWith(".mcpb"));
-  syncDownloads(
-    path.join(downloadsDir, "mcp"),
-    ".mcpb",
-    new Map(
-      mcp.map((fileName) => [
-        fileName,
-        fs.readFileSync(path.join(mcpDir, fileName)),
-      ]),
-    ),
-  );
+  const files = [
+    ...skills.map((skill) => ({
+      path: `downloads/skills/${skill.slug}.zip`,
+      data: skillPackageZip(skill),
+    })),
+    ...agentSkillFiles(skills),
+    ...fs
+      .readdirSync(mcpDir)
+      .filter((fileName) => fileName.endsWith(".mcpb"))
+      .map((fileName) => ({
+        path: `downloads/mcp/${fileName}`,
+        data: fs.readFileSync(path.join(mcpDir, fileName)),
+      })),
+  ];
+  // Generated in full, so a package that is gone leaves nothing behind.
+  for (const dir of ["downloads", "entry", ".well-known/agent-skills"]) {
+    fs.rmSync(path.join(publicDir, dir), { recursive: true, force: true });
+  }
+  for (const file of files) {
+    const target = path.join(publicDir, file.path);
+    ensureDir(path.dirname(target));
+    fs.writeFileSync(target, file.data);
+  }
 }
 
 async function main() {
   ensureDir(generatedDir);
   ensureDir(publicDataDir);
-  syncDownloadPackages();
+  publishPackages();
 
   const entries = [];
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
@@ -283,10 +269,11 @@ async function main() {
         source,
         repoRoot,
         contentRoot,
-        // The checksum of the package syncDownloadPackages published.
+        // The checksum of the package publishPackages wrote.
         getLocalDownloadSha256(localDownloadPath) {
           const published = path.join(
-            downloadsDir,
+            publicDir,
+            "downloads",
             path.relative(contentRoot, localDownloadPath),
           );
           return fs.existsSync(published) ? sha256File(published) : null;

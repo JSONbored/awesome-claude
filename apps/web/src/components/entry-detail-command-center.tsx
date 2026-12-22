@@ -25,6 +25,7 @@ import {
   ENTRY_COMMAND_CENTER_ID,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
+  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailQuickLinks,
   resolveDetailReadinessItems,
@@ -179,6 +180,7 @@ export function EntryDetailCommandCenter({
 }: EntryDetailCommandCenterProps) {
   const readiness = resolveDetailReadinessItems(entry);
   const quickLinks = resolveDetailQuickLinks(entry);
+  const skillZip = tab === "install" ? packagedSkillZip(entry) : undefined;
   const integrationLinks = resolveDetailIntegrationLinks(entry);
   const communityAnchors = resolveDetailCommunityAnchors(relatedCount, guideCount, true);
   const compareState = entryDetailCompareCtaState(
@@ -394,6 +396,30 @@ export function EntryDetailCommandCenter({
                     }}
                   />
                 </div>
+                {skillZip && (
+                  <p className="mt-3 text-xs leading-5 text-ink-muted">
+                    Adds the skill to Claude Code, Codex, Cursor or another coding agent. In the
+                    Claude app,{" "}
+                    <a
+                      href={skillZip}
+                      download
+                      onClick={() => void recordIntentEvent("download", entry)}
+                      className="font-medium text-ink underline underline-offset-2"
+                    >
+                      download the ZIP
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="https://claude.ai/customize/skills/yours"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-ink underline underline-offset-2"
+                    >
+                      upload it to your skills
+                    </a>
+                    .
+                  </p>
+                )}
               </>
             ) : (
               <div className="rounded-md bg-surface-2 p-4 text-xs text-ink-muted">

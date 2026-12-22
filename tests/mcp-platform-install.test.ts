@@ -163,6 +163,39 @@ describe("client-specific setup", () => {
       "/plugin marketplace add org/repo",
     );
   });
+  it("offers the skills CLI to every coding agent, and not to the desktop app", async () => {
+    const skill = { ...demo, category: "skills", configSnippet: "" };
+    const command = "npx skills add https://heyclau.de/entry/skills/demo";
+    for (const platform of ["claude-code", "codex", "cursor", "gemini"]) {
+      for (const installCommand of [
+        command,
+        "npx -y skills@1.12.1 add owner/repo --skill demo",
+      ]) {
+        expect(
+          forInstallPlatform({ ...skill, installCommand }, platform)
+            .installCommand,
+        ).toBe(installCommand);
+      }
+    }
+    expect(
+      forInstallPlatform(
+        { ...skill, installCommand: command },
+        "claude-desktop",
+      ).installCommand,
+    ).toBe("");
+    expect(
+      forInstallPlatform(
+        { ...skill, installCommand: "npx skills-server add demo" },
+        "codex",
+      ).installCommand,
+    ).toBe("");
+
+    const plan = await planWorkflowToolbox(
+      { goal: "demo", platform: "codex" },
+      options({ ...skill, installCommand: command }),
+    );
+    expect(plan.installPlan[0].installCommand).toBe(command);
+  });
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);
     expect(forInstallPlatform(demo, "claude")).toMatchObject(demo);

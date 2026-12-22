@@ -4,6 +4,7 @@ import {
   detailMobileActionIds,
   detailSafetyGateMessage,
   entryDetailSuggestChangeUrl,
+  packagedSkillZip,
   resolveDetailCommunityAnchors,
   resolveDetailMobileActions,
   resolveDetailQuickLinks,
@@ -29,6 +30,18 @@ function entry(overrides: Partial<Entry> = {}): Entry {
 }
 
 describe("entry detail command center lib", () => {
+  it("offers the ZIP only for a skill this site packages", () => {
+    const downloadUrl = "/downloads/skills/fixture.zip";
+    expect(packagedSkillZip(entry({ downloadUrl }))).toBe(downloadUrl);
+    expect(packagedSkillZip(entry())).toBeUndefined();
+    expect(
+      packagedSkillZip(entry({ downloadUrl: "https://example.com/skill.zip" })),
+    ).toBeUndefined();
+    expect(
+      packagedSkillZip(entry({ category: "mcp", downloadUrl })),
+    ).toBeUndefined();
+  });
+
   it("builds readiness rows from trust metadata", () => {
     expect(
       resolveDetailReadinessItems(entry({ trust: "trusted", reviewed: true })),

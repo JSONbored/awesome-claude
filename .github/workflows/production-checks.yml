@@ -23,6 +23,7 @@ jobs:
           node-version: 24.24.0
       - run: node --test scripts/ci/production/directory.test.mjs
       - run: node scripts/ci/production/directory.mjs
+      - run: node scripts/ci/check-skill-install.mjs https://heyclau.de
   analytics:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

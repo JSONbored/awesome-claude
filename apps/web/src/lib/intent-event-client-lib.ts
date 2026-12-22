@@ -7,7 +7,7 @@
 
 export const INTENT_EVENTS_API_PATH = "/api/intent-events";
 
-export const INTENT_EVENT_CLIENT_TYPES = ["copy", "open", "install"] as const;
+export const INTENT_EVENT_CLIENT_TYPES = ["copy", "open", "install", "download"] as const;
 
 export type IntentEventClientType = (typeof INTENT_EVENT_CLIENT_TYPES)[number];
 

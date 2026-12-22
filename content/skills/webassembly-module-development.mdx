@@ -16,10 +16,9 @@ retrievalSources:
   - "https://component-model.bytecodealliance.org/"
 downloadUrl: /downloads/skills/webassembly-module-development.zip
 installable: true
-installCommand: cargo install wasm-pack
 usageSnippet: "Set up a wasm-pack or WASI project, compile your code to a .wasm module, generate bindings, and test it across browser and Node.js runtimes."
 safetyNotes:
-  - "The install step downloads and unzips a package, and building modules runs compiler toolchains (wasm-pack, Emscripten, or the WASI SDK); run them in a trusted project directory and review generated build files."
+  - "Building modules runs compiler toolchains (wasm-pack, Emscripten, or the WASI SDK); run them in a trusted project directory and review generated build files."
   - "WASI grants modules system access (files, env, sockets); grant only the capabilities a module needs and review WASI imports before running untrusted modules."
 privacyNotes:
   - "Compiling and running modules is local, but a module that fetches remote models or data (for example ONNX inference) sends and receives data over the network; review what it downloads and where results go."

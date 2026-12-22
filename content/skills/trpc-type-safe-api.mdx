@@ -16,8 +16,7 @@ safetyNotes:
   - "Installs server/client packages (@trpc/server, @trpc/client, zod) and runs an API server; review procedures, auth middleware, and exposed routers before deploying."
 privacyNotes:
   - "tRPC procedures read and persist user-supplied input and use auth context/tokens; validate inputs with zod, keep secrets in environment variables, and review what each procedure stores or logs."
-installCommand: npm install @trpc/server @trpc/client @trpc/react-query zod
-usageSnippet: npm install @trpc/server @trpc/client @trpc/react-query zod
+usageSnippet: "Set up a tRPC API with Next.js 15 that has procedures for creating, reading, updating, and deleting todos. Include Zod validation and automatic React Query hooks."
 copySnippet: |-
   import { initTRPC, TRPCError } from '@trpc/server';
   import { z } from 'zod';

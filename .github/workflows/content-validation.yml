@@ -1001,6 +1001,11 @@ jobs:
         if: ${{ needs.classify-pr.outputs.packages == 'true' }}
         run: pnpm scan:packages
 
+      # The install command on a skill's page, run for real. This job holds no secrets and publishes nothing.
+      - name: Install skills with the skills CLI
+        if: ${{ needs.classify-pr.outputs.packages == 'true' }}
+        run: node scripts/ci/check-skill-install.mjs
+
   validate-pr-preview:
     name: validate-pr-preview
     # web-deploy tests the built Worker. Also check a hosted preview if one already exists.

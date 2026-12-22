@@ -58,6 +58,10 @@ function jsonSetup(entry, platform) {
   return buildMcpHarnessVariants(entry)?.[platform] ?? null;
 }
 
+// `npx skills add` installs a skill into whichever coding agent runs it. The
+// Claude desktop app is not one of them: it takes a skill as an upload.
+const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
+
 // Entry-level platform tags describe a resource, not every published command.
 // Keep original assets available on entry.detail for manual review.
 export function forInstallPlatform(entry, requested) {
@@ -67,6 +71,7 @@ export function forInstallPlatform(entry, requested) {
     entry.installCommand || entry.commandSyntax || "",
   ).trim();
   const native =
+    (platform !== "claude-desktop" && SKILLS_CLI.test(command)) ||
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
