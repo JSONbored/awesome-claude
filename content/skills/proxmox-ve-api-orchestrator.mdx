@@ -89,7 +89,7 @@ The Proxmox API has traps that agents fall into:
 - **Tokens have two sets of rights.** A token can only do what both it and its user may do. A right that is given to one of them alone changes nothing.
 - **A backup can leave data out.** Extra volumes of a container are only in it if they are marked for backup. The skill has the agent check before it deletes anything.
 - **SSH keys need encoding twice** when a machine is set up with cloud-init.
-- **A shutdown can fail quietly.** If the system inside does not answer, the guest keeps running.
+- **A shutdown can go wrong.** If the system inside does not answer, the guest keeps running. A virtual machine under high availability loses its power instead.
 
 ## How it was checked
 

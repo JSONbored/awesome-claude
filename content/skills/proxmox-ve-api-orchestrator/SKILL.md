@@ -48,7 +48,7 @@ pve_wait() {
   case $upid in
     UPID:*) node=$(cut -d: -f2 <<<"$upid"); echo "$upid" >&2 ;;
     null) echo "done, without a task"; return 0 ;;
-    *) echo "no task was started" >&2; return 1 ;;
+    *) echo "no task number came back. Unless the server refused the call, look at /cluster/tasks before you try again" >&2; return 1 ;;
   esac
   while task=$(pve GET "/nodes/$node/tasks/$upid/status") || return 1; do
     [ "$(jq -r .status <<<"$task")" = stopped ] && break
@@ -117,7 +117,7 @@ Show the guest's name, number and node, the action, and how to undo it. Then wai
 - restore over an existing guest
 - stop, shut down, restart or move a running guest
 - grow a disk: it cannot shrink again
-- cut the power with `status/stop`, `status/reset` or `forceStop=1`: this can damage data
+- cut the power, which can damage data: `status/stop`, `status/reset`, `forceStop=1`, or a shutdown of a virtual machine under high availability, where the cluster cuts it when the timeout is over
 - change more than one guest
 
 When the user says stop, use `status/shutdown`.
@@ -161,7 +161,7 @@ pve_wait "$(pve PUT /nodes/pve1/qemu/101/resize --data disk=scsi0 --data-urlenco
 pve_wait "$(pve POST /nodes/pve1/qemu/101/status/start | jq -r .)"
 ```
 
-**Shut down.** This asks the system inside. Without an answer it fails after the timeout, and the guest keeps running:
+**Shut down.** This asks the system inside. Without an answer it fails after the timeout, and the guest keeps running. A virtual machine under high availability loses its power instead, so give it a timeout that is long enough:
 
 ```bash
 pve_wait "$(pve POST /nodes/pve1/qemu/101/status/shutdown --data timeout=120 | jq -r .)"
@@ -193,7 +193,15 @@ id=$(pve GET /cluster/nextid | jq -r .) &&
   pve_wait "$(pve POST /nodes/pve1/qemu --data vmid="$id" --data-urlencode archive=backup:backup/vzdump-qemu-101-2026_12_20-02_00_00.vma.zst --data storage=local-zfs --data unique=1 | jq -r .)"
 ```
 
-For a container, post to `/nodes/pve1/lxc` with the archive as `ostemplate`, `restore=1` and `unique=1`. `unique=1` changes the network card's address, not the IP address. If the old guest has a fixed one, the two must not run on one network. Set a new one with `ipconfig0` if cloud-init manages it. Otherwise start the copy with `link_down=1` on its network card, and ask the user to change the address on its console.
+For a container, post to `/nodes/pve1/lxc` with the archive as `ostemplate`, `restore=1` and `unique=1`.
+
+`unique=1` changes the network card's address, not the IP address. If the old guest has a fixed one, the two must not run on one network. Before you start the copy:
+
+- If cloud-init manages the address, set a new one with `ipconfig0`.
+- If a container has the address in its `net0`, change `ip=` there. Proxmox sets it again at every start.
+- Otherwise add `link_down=1` to `net0`, start the copy, and ask the user to change the address on its console.
+
+`net0` is one value: read it, change that part, and send all of it back.
 
 **Migrate.** Ask for the obstacles first:
 
@@ -223,13 +231,13 @@ The second needs the guest agent inside the machine. A container shows its addre
 
 ## If it fails
 
-| You see                                   | What it means                                                                                                                                                                                                                 |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HTTP 401`                                | The token is wrong, expired or deleted. Ask the user to check the file                                                                                                                                                        |
-| `HTTP 403` with `Permission check failed` | The message names the path and the right. Give the user `pveum role modify AgentVM --append 1 --privs <right>`. Never ask for a console, a guest command or a `VM.Monitor` right                                              |
-| `HTTP 400` with `errors`                  | A parameter is wrong. `errors` names it                                                                                                                                                                                       |
-| `HTTP 595`                                | The node does not answer. Check `pve GET /cluster/status`                                                                                                                                                                     |
-| `VM is locked (backup)` or similar        | Another task holds it. Wait for that task. Never unlock it without the user                                                                                                                                                   |
-| `can't lock file ... got timeout`         | Two tasks on one guest. Run them one after the other                                                                                                                                                                          |
-| `max backup limit`                        | The storage is full by its own rule. `pve GET /nodes/<node>/storage/<storage>/prunebackups --data vmid=<vmid>` shows which backups its rule would delete. Ask whether they may go (`remove=1`), or which other storage to use |
-| A certificate error                       | `PVE_CA` is missing or from another cluster, or the certificate does not cover the name in `PVE_URL`                                                                                                                          |
+| You see                                   | What it means                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HTTP 401`                                | The token is wrong, expired or deleted. Ask the user to check the file                                                                                                                                                                                                                                      |
+| `HTTP 403` with `Permission check failed` | The message names the path and the right. If the path is under `/vms` and the token has the role `AgentVM`, give the user `pveum role modify AgentVM --append 1 --privs <right>`. Otherwise tell them the path and the right. Never ask for a console, a guest command or a `VM.Monitor` right              |
+| `HTTP 400` with `errors`                  | A parameter is wrong. `errors` names it                                                                                                                                                                                                                                                                     |
+| `HTTP 595`                                | The node does not answer. Check `pve GET /cluster/status`                                                                                                                                                                                                                                                   |
+| `VM is locked (backup)` or similar        | Another task holds it. Wait for that task. Never unlock it without the user                                                                                                                                                                                                                                 |
+| `can't lock file ... got timeout`         | Two tasks on one guest. Run them one after the other                                                                                                                                                                                                                                                        |
+| `max backup limit`                        | The storage is full by its own rule. `pve GET /nodes/<node>/storage/<storage>/prunebackups --data vmid=<vmid>` shows which backups its rule would delete now. The new backup is not counted and can push out one more, so say that too. Ask whether they may go (`remove=1`), or which other storage to use |
+| A certificate error                       | `PVE_CA` is missing or from another cluster, or the certificate does not cover the name in `PVE_URL`                                                                                                                                                                                                        |
