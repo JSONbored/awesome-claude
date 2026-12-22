@@ -1,0 +1,123 @@
+name: scheduled-server-checks
+
+# Starts the listed MCP servers once a week and asks each for its tools. The pages and the connector show the answer.
+#
+# The second job runs programs that this repository does not control, so it holds no permission and no secret, and
+# every server gets a container of its own:
+#   plan   reads the listings and writes down what to start, with stand-ins for keys and paths
+#   check  starts that, or calls the web address
+#   save   reads the results as data, checks their form and writes them to the site's D1
+# The next deploy puts them on the pages (scripts/fetch-server-checks.mjs).
+on:
+  schedule:
+    - cron: "41 2 * * 2"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-server-checks
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@4f4305e1fe60ad818b8ae6fc4a697cc47eab0b2d
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.24.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Write down what to start
+        run: node scripts/server-check/plan.mjs plans.json
+      - name: Upload the plans
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plans
+          path: plans.json
+          retention-days: 1
+
+  check:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # A public repository can be read without a permission.
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/server-check
+      # Without a cache: what runs here must leave nothing behind for another job.
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Download the plans
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plans
+      - name: Make a network that leads to the internet and nowhere else
+        run: |
+          docker network create --subnet 172.30.0.0/24 server-check
+          # Not to the machines around this one, not to its cloud's own addresses, and not to this one.
+          for range in 10.0.0.0/8 100.64.0.0/10 168.63.129.16/32 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16; do
+            sudo iptables -I DOCKER-USER -s 172.30.0.0/24 -d "$range" -j DROP
+          done
+          sudo iptables -I INPUT -s 172.30.0.0/24 -j DROP
+      - name: Start the servers
+        env:
+          CHECK_NETWORK: server-check
+          SHARD: ${{ matrix.shard }}
+        run: node scripts/server-check/check.mjs plans.json "$SHARD" 8 results.json
+      - name: Upload the results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ matrix.shard }}
+          path: results.json
+          retention-days: 14
+
+  save:
+    needs: check
+    # Also when one part failed. The others count.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Download the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: results-*
+          path: results
+      - name: Save the results
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/server-check/store.mjs results

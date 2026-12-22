@@ -41,6 +41,7 @@ import {
   readSkillPackages,
   skillPackageZip,
 } from "./lib/skill-packages.mjs";
+import { applyServerCheck } from "./lib/server-checks.mjs";
 import {
   applyRepoStats,
   repoStatsFromSignalsFile,
@@ -66,6 +67,9 @@ const atlasRegistryMetadataFile = path.join(
 const SOURCE_REPO_SIGNALS_FILE = process.env.SOURCE_REPO_SIGNALS_FILE || "";
 // Likewise the file scripts/fetch-package-licenses.mjs wrote from npm and PyPI.
 const PACKAGE_LICENSES_FILE = process.env.PACKAGE_LICENSES_FILE || "";
+// What the listed MCP servers answered when they were last started, from
+// scripts/fetch-server-checks.mjs. Only a deploy build has it, too.
+const SERVER_CHECKS_FILE = process.env.SERVER_CHECKS_FILE || "";
 const buildLockDir = path.join(repoRoot, ".build-content-index.lock");
 const categories = categorySpec.categoryOrder.filter((category) =>
   fs.existsSync(path.join(contentRoot, category)),
@@ -223,6 +227,18 @@ function loadPackageLicenses() {
   }
 }
 
+function loadServerChecks() {
+  if (!SERVER_CHECKS_FILE) return undefined;
+  try {
+    const file = JSON.parse(fs.readFileSync(SERVER_CHECKS_FILE, "utf8"));
+    console.log(`Server checks: ${Object.keys(file.checks).length} servers`);
+    return file;
+  } catch (error) {
+    console.warn(`Server checks unavailable: ${error.message}`);
+    return undefined;
+  }
+}
+
 /** Replace `dirs` of the public folder with `files`, so nothing stale stays. */
 function publishFiles(dirs, files) {
   for (const dir of dirs) {
@@ -285,6 +301,7 @@ async function main() {
   const gitContentUpdatedAt = loadGitContentUpdatedAt();
   const sourceRepoSignals = loadSourceRepoSignals();
   const packageLicenses = loadPackageLicenses();
+  const serverChecks = loadServerChecks();
 
   for (const category of categories) {
     const categoryDir = path.join(contentRoot, category);
@@ -335,6 +352,7 @@ async function main() {
   for (const entry of entries) {
     const licenses = entryPackageLicenses(entry, packageLicenses);
     if (licenses.length) entry.packageLicenses = licenses;
+    applyServerCheck(entry, serverChecks);
 
     const githubRepo = parseGitHubRepo(entry.repoUrl);
     if (!githubRepo) continue;

@@ -58,15 +58,18 @@ jobs:
         with:
           node-version: 24.24.0
           cache: pnpm
-      # Stars, forks, last update and license per source repo, read from the site's D1 with one SELECT. Only main's
-      # build gets them, so committed artifacts and pull request builds stay free of values that change daily. The
-      # script imports no dependency and runs before the install, so the token never meets dependency code; without
-      # the token or on any error it warns and the build ships without these values.
-      - name: Fetch source repo signals
+      # Stars, forks, last update and license per source repo, and what the listed MCP servers answered in the weekly
+      # check (scheduled-server-checks.yml), read from the site's D1 with one SELECT each. Only main's build gets them,
+      # so committed artifacts and pull request builds stay free of values that change daily. The
+      # scripts import no dependency and run before the install, so the token never meets dependency code; without
+      # the token or on any error they warn and the build ships without these values.
+      - name: Fetch source repo signals and server checks
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/fetch-source-repo-signals.mjs "$RUNNER_TEMP/source-repo-signals.json"
+        run: |
+          node scripts/fetch-source-repo-signals.mjs "$RUNNER_TEMP/source-repo-signals.json"
+          node scripts/fetch-server-checks.mjs "$RUNNER_TEMP/server-checks.json"
       - name: Install
         run: pnpm install --frozen-lockfile
       # What npm and PyPI state as the license of each package an MCP entry runs from. Public data, so it needs no
@@ -80,6 +83,7 @@ jobs:
         env:
           DIRECTORY_STARS: ${{ github.event.repository.stargazers_count }}
           PACKAGE_LICENSES_FILE: ${{ runner.temp }}/package-licenses.json
+          SERVER_CHECKS_FILE: ${{ runner.temp }}/server-checks.json
           SOURCE_REPO_SIGNALS_FILE: ${{ runner.temp }}/source-repo-signals.json
         run: pnpm --filter web build
       - name: Upload the build

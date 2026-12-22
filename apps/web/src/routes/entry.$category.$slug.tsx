@@ -18,6 +18,7 @@ import {
   BadgeCheck,
   Globe2,
   ArrowLeft,
+  Wrench,
 } from "lucide-react";
 import { readEntryPage } from "@/lib/directory-navigation";
 import type { EntryPageContext } from "@/data/entry-page-context";
@@ -46,6 +47,7 @@ import { buildEntryJsonLd } from "@heyclaude/registry";
 import { commandFilePath } from "@heyclaude/registry/presentation";
 import { EntryInstallCli } from "@/components/entry-install-cli";
 import { ArchivedNotice } from "@/components/archived-notice";
+import { ServerCheckLabel, ServerTools } from "@/components/server-tools";
 import { EntryPluginInstall } from "@/components/entry-plugin-install";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
@@ -637,6 +639,7 @@ function Dossier() {
     () =>
       buildEntryTocItems({
         risk,
+        hasTools: Boolean(entry.serverCheck?.tools),
         hasSafetyNotes: Boolean(entry.safetyNotes),
         hasPrivacyNotes: Boolean(entry.privacyNotes),
         hasPrerequisites: Boolean(entry.prerequisites?.length),
@@ -648,6 +651,7 @@ function Dossier() {
       }),
     [
       risk,
+      entry.serverCheck,
       entry.safetyNotes,
       entry.privacyNotes,
       entry.prerequisites,
@@ -844,6 +848,12 @@ function Dossier() {
                 <a href="#archived" className="text-ink underline underline-offset-4">
                   source repo archived
                 </a>
+              </>
+            )}
+            {entry.serverCheck && (
+              <>
+                <span>·</span>
+                <ServerCheckLabel check={entry.serverCheck} />
               </>
             )}
             {licenses && (
@@ -1047,6 +1057,11 @@ function Dossier() {
             </div>
           </DossierSection>
 
+          {entry.serverCheck?.tools && (
+            <DossierSection id="tools" icon={Wrench} title="Tools">
+              <ServerTools check={entry.serverCheck} tools={entry.serverCheck.tools} />
+            </DossierSection>
+          )}
           <EntrySetupSnapshotPanel entry={entry} />
           {entry.safetyNotes && (
             <DossierSection id="safety" icon={ShieldCheck} title="Safety notes" tone="trust">

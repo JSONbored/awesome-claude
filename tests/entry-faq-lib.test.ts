@@ -390,6 +390,25 @@ describe("buildEntryFaq", () => {
     ]);
   });
 
+  it("prefers the tools that the server listed to those on its page", () => {
+    const pairs = buildEntryFaq({
+      category: "mcp",
+      title: "Acme",
+      description: "Reads files.",
+      author: "",
+      body: "## Tools\n\n- `old_name`: Reads a file.",
+      serverCheck: {
+        answer: "tools",
+        checkedAt: "2026-12-22",
+        tools: ["read_file", "write_file"],
+      },
+    });
+    expect(pairs).toContainEqual({
+      q: "What tools does Acme provide?",
+      a: "Tools include: read_file, write_file.",
+    });
+  });
+
   it("names the tools an MCP entry lists, as many as fit the answer", () => {
     const question = "What tools does Filesystem MCP Server provide?";
     const toolsAnswer = (count: number, over: Partial<EntryFaqSource> = {}) => {

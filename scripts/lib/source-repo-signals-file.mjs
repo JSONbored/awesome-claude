@@ -4,6 +4,7 @@
 // values (they change daily); only a deploy build does.
 //
 // Pure shaping, so both ends of the file can be unit-tested.
+import { rowsOf } from "./site-d1.mjs";
 
 // Every row: a repo whose latest fetch failed keeps the values of its last
 // good fetch, and the Worker shows those too. `status` and `last_error` are
@@ -21,13 +22,7 @@ const isSpdxId = (value) =>
  * is not a successful result, so a caller never writes a file from an error.
  */
 export function signalsFileFromD1Response(payload, generatedAt) {
-  const rows = payload?.result?.[0]?.results;
-  if (payload?.success !== true || !Array.isArray(rows)) {
-    const message = payload?.errors?.[0]?.message;
-    throw new Error(
-      `D1 did not return source repo signals${message ? `: ${message}` : "."}`,
-    );
-  }
+  const rows = rowsOf(payload, "source repo signals");
   const signals = {};
   for (const row of rows) {
     const repo = String(row?.repo ?? "").toLowerCase();
