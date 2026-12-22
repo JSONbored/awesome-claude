@@ -19,10 +19,8 @@ export interface StatRow {
 /** The MCP transport an entry's declared config/install uses. */
 export type McpTransport = "HTTP" | "SSE" | "stdio (local)" | "Unspecified";
 
-type McpConfig = Pick<Entry, "configSnippet" | "copySnippet" | "installCommand">;
-
 /** Join the structured config + install fields we classify transport from. */
-function configHaystack(entry: McpConfig): string {
+function configHaystack(entry: Entry): string {
   return [entry.configSnippet, entry.copySnippet, entry.installCommand]
     .filter(Boolean)
     .join("\n")
@@ -34,7 +32,7 @@ function configHaystack(entry: McpConfig): string {
  * Precedence: an explicit SSE marker, then HTTP (explicit type/transport, a remote
  * `url`, or `--transport http`), then a local `command` (stdio), else Unspecified.
  */
-export function classifyTransport(entry: McpConfig): McpTransport {
+export function classifyTransport(entry: Entry): McpTransport {
   const hay = configHaystack(entry);
   if (!hay) return "Unspecified";
   if (/"(?:type|transport)":\s*"sse"|--transport[= ]sse|\bsse\b.*endpoint/.test(hay)) {

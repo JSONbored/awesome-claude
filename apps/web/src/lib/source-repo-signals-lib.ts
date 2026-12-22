@@ -165,17 +165,13 @@ export function shouldRefreshSourceRepoSignal(signal: SourceRepoSignal | undefin
 }
 
 /**
- * Prefer missing, then stale-ok, then error-backoff-due repos so broken repos
- * cannot starve healthy refreshes within the per-run limit.
+ * Never-read repos first, then the rows read longest ago. More fall due in a
+ * day than the job reads, so any other order leaves some without a turn. A
+ * broken repo is due once per backoff, so it cannot crowd out the rest.
  */
 export function compareSourceRepoRefreshPriority(
   a: SourceRepoSignal | undefined,
   b: SourceRepoSignal | undefined,
 ) {
-  const rank = (signal: SourceRepoSignal | undefined) => {
-    if (!signal) return 0;
-    if (signal.status !== "error") return 1;
-    return 2;
-  };
-  return rank(a) - rank(b);
+  return (a?.fetchedAt ?? "").localeCompare(b?.fetchedAt ?? "");
 }

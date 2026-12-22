@@ -37,38 +37,50 @@ const TEXTS = [
 
 /** An SPDX expression in words: "(MIT OR Apache-2.0)" reads "MIT or Apache-2.0". */
 function expression(value) {
-  const text = value.trim().replace(/^\((.*)\)$/, "$1");
+  const text = value.trim().replace(/^\(([^()]*)\)$/, "$1");
   const custom = /^LicenseRef-(\S+)$/.exec(text);
   if (custom) return `custom license (${custom[1]})`;
   return text.replace(/\b(?:OR|AND|WITH)\b/g, (word) => word.toLowerCase());
 }
 
-/** The license in an npm manifest, or "none stated". */
+/**
+ * The license an npm manifest names, or undefined. A package can ship a license
+ * file its manifest does not mention, so no name does not mean no license.
+ */
 export function npmLicense(manifest) {
+  const older = Array.isArray(manifest?.licenses) ? manifest.licenses : [];
   const stated =
     manifest?.license?.type ??
     manifest?.license ??
-    manifest?.licenses?.[0]?.type;
-  if (typeof stated !== "string" || !stated.trim()) return "none stated";
+    older.map((item) => item?.type ?? item).join(", ");
+  if (typeof stated !== "string" || !stated.trim()) return undefined;
   // npm's word for "no rights granted". "Unlicense" is a public-domain license.
   if (stated.trim() === "UNLICENSED") return "proprietary";
   if (/^SEE LICENSE IN /i.test(stated)) return SEE_FILE;
   return expression(stated);
 }
 
-/** The license in a PyPI project's `info`, or "none stated". */
+/** The license PyPI names in a project's `info`, or undefined. */
 export function pypiLicense(info) {
   if (info?.license_expression) return expression(info.license_expression);
   const text = String(info?.license ?? "").trim();
+  // An SPDX ID or expression, such as "MIT OR Apache-2.0".
+  if (/^[\w.+-]{1,40}(?: (?:OR|AND|WITH) [\w.+-]{1,40})*$/.test(text))
+    return expression(text);
   const known = TEXTS.find(([pattern]) => pattern.test(text));
-  if (known) return known[1];
-  if (/^[A-Za-z0-9][A-Za-z0-9.+-]{0,40}$/.test(text)) return text;
-  const classifier = (info?.classifiers ?? [])
+  if (known) {
+    // A pasted text can open like a known license and then add its own limits.
+    return /commercial|commons clause/i.test(text.slice(0, 1500))
+      ? "custom, see the license text in the package"
+      : known[1];
+  }
+  const classifiers = (info?.classifiers ?? [])
     .filter((item) => item.startsWith("License :: "))
     .map((item) => item.split(" :: ").at(-1))
-    .find((item) => item !== "OSI Approved");
-  if (classifier) return CLASSIFIERS[classifier] ?? classifier;
-  return text && text.length <= 60 ? text : "none stated";
+    .filter((item) => item !== "OSI Approved")
+    .map((item) => CLASSIFIERS[item] ?? item);
+  if (classifiers.length) return [...new Set(classifiers)].join(", ");
+  return text.length <= 60 ? text || undefined : undefined;
 }
 
 /** `owner/repo` in lowercase from any GitHub URL form, or undefined. */
@@ -92,29 +104,50 @@ export function packagesFromLicensesFile(value) {
   );
 }
 
+/** Words of a name that can tell one project from another. */
+const nameWords = (text) =>
+  String(text ?? "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(
+      (word) =>
+        word && !/^(?:mcp|servers?|cli|the|ai|api|app|tools?)$/.test(word),
+    );
+
+/** Whether two words match: short ones exactly, longer ones also as a part of the other. */
+const sameWord = (a, b) =>
+  a === b || (a.length > 3 && b.includes(a)) || (b.length > 3 && a.includes(b));
+
 /**
- * Whether a package belongs to the project an entry links. A config can show an
+ * Whether a package belongs to the project an entry lists. A config can show an
  * example server of someone else, or a framework that runs the entry's own
  * code. Projects do move, so the owner or the repository name has to match.
+ * When either side names no repository, the names have to share a word.
  */
-function sameProject(packageRepo, entryRepo) {
-  if (!packageRepo || !entryRepo) return true;
-  const [owner, name] = packageRepo.split("/");
-  const [entryOwner, entryName] = entryRepo.split("/");
-  return owner === entryOwner || name === entryName;
+function sameProject(packageName, packageRepo, entry) {
+  const entryRepo = githubRepoOf(entry.repoUrl);
+  if (packageRepo && entryRepo) {
+    const [owner, name] = packageRepo.split("/");
+    const [entryOwner, entryName] = entryRepo.split("/");
+    return owner === entryOwner || name === entryName;
+  }
+  const listed = nameWords(`${entry.slug} ${entry.title} ${entryRepo ?? ""}`);
+  return nameWords(packageName).some((word) =>
+    listed.some((other) => sameWord(word, other)),
+  );
 }
 
 /** The licenses of the packages an entry's own server runs from. */
 export function entryPackageLicenses(entry, packages) {
   return entryPackages(entry).flatMap((key) => {
     const found = packages.get(key);
-    if (!found || !sameProject(found.repo, githubRepoOf(entry.repoUrl)))
-      return [];
     const colon = key.indexOf(":");
+    const name = key.slice(colon + 1);
+    if (!found || !sameProject(name, found.repo, entry)) return [];
     return [
       {
         registry: key.slice(0, colon),
-        name: key.slice(colon + 1),
+        name,
         license:
           (found.license === SEE_FILE && FROM_FILE[key]) || found.license,
       },

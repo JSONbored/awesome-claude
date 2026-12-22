@@ -5,13 +5,13 @@
 //
 // It asks npm and PyPI for the license of every package an MCP entry runs from.
 // Both are public, so it needs no token. Licenses are optional: a package that
-// cannot be read is left out, any other failure prints a warning, and the exit
-// code is 0 so the build goes on without them.
+// cannot be read, or not within the deadline, is left out, any other failure
+// prints a warning, and the exit code is 0 so the build goes on without them.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import matter from "gray-matter";
+import { parseSafeFrontmatter } from "@heyclaude/registry/frontmatter";
 
 import { entryPackages } from "./lib/entry-packages.mjs";
 import {
@@ -25,18 +25,23 @@ const CONTENT = path.join(
   "../content/mcp",
 );
 
+// All reads together take about four seconds. A registry that hangs must not
+// hold up a deploy.
+const deadline = AbortSignal.timeout(90_000);
+
 async function read(url) {
   for (let attempt = 1; ; attempt++) {
+    deadline.throwIfAborted();
     try {
       const response = await fetch(url, {
         headers: { "user-agent": "heyclau.de-package-licenses" },
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(10_000)]),
       });
       if (response.status === 404) return null;
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
-      if (attempt === 3) throw error;
+      if (attempt === 3 || deadline.aborted) throw error;
       await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
     }
   }
@@ -79,7 +84,8 @@ async function main() {
       .filter((file) => file.endsWith(".mdx"))
       .flatMap((file) => {
         const source = fs.readFileSync(path.join(CONTENT, file), "utf8");
-        return entryPackages({ ...matter(source).data, category: "mcp" });
+        const { data } = parseSafeFrontmatter(source);
+        return entryPackages({ ...data, category: "mcp" });
       }),
   );
   const packages = {};
@@ -89,7 +95,7 @@ async function main() {
     for (let key = queue.shift(); key; key = queue.shift()) {
       try {
         const found = await lookUp(key);
-        if (found) packages[key] = found;
+        if (found?.license) packages[key] = found;
       } catch {
         failed.push(key);
       }

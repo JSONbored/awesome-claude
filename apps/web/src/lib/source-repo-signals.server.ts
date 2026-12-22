@@ -176,15 +176,11 @@ export async function refreshSourceRepoSignalsForEntries(
   const existing = await querySourceRepoSignals(db, repos);
   const now = options.now ?? new Date();
   const fetchedAt = now.toISOString();
-  const fetchedAtOf = (repo: string) => existing.get(repo)?.fetchedAt ?? "";
   const work = repos
     .filter((repo) => shouldRefreshSourceRepoSignal(existing.get(repo), now.getTime()))
     .sort(
       (a, b) =>
-        compareSourceRepoRefreshPriority(existing.get(a), existing.get(b)) ||
-        // More repos fall due in a day than the job reads, so by name the last ones would never get their turn.
-        fetchedAtOf(a).localeCompare(fetchedAtOf(b)) ||
-        a.localeCompare(b),
+        compareSourceRepoRefreshPriority(existing.get(a), existing.get(b)) || a.localeCompare(b),
     )
     .slice(0, refreshLimit(options.limit ?? getEnvString("SOURCE_REPO_SIGNAL_REFRESH_LIMIT")));
 

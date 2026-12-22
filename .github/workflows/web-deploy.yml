@@ -71,6 +71,8 @@ jobs:
       # token. A package that cannot be read is left out, and its page then states only the repository's license.
       - name: Fetch package licenses
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        timeout-minutes: 3
+        continue-on-error: true
         run: node scripts/fetch-package-licenses.mjs "$RUNNER_TEMP/package-licenses.json"
       - name: Build
         env:
