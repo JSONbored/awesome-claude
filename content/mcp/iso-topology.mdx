@@ -22,14 +22,14 @@ repoUrl: "https://github.com/NexusFox88/iso-topology"
 documentationUrl: "https://iso-topology.beauty/agent/MCP"
 packageUrl: "https://www.npmjs.com/package/@nexusfox88/iso-topology"
 installable: true
-installCommand: "npx --yes @nexusfox88/iso-topology@0.25.1"
+installCommand: "npx --yes @nexusfox88/iso-topology@0.26.0"
 usageSnippet: "Ask Claude to run iso_design on a YAML diagram, then pass the returned layout_state as previous when revising a connection."
 configSnippet: |-
   {
     "mcpServers": {
       "isotopo": {
         "command": "npx",
-        "args": ["--yes", "@nexusfox88/iso-topology@0.25.1"]
+        "args": ["--yes", "@nexusfox88/iso-topology@0.26.0"]
       }
     }
   }
@@ -77,7 +77,7 @@ arrow endpoints reveals whether the right connection moved.
 Run this in a disposable project directory with Claude Code installed.
 
 ```bash
-claude mcp add --scope project isotopo -- npx --yes @nexusfox88/iso-topology@0.25.1
+claude mcp add --scope project isotopo -- npx --yes @nexusfox88/iso-topology@0.26.0
 ```
 
 Review the project configuration, start a new Claude Code session and check
