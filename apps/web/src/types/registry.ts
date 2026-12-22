@@ -423,7 +423,15 @@ export interface CommercialTool {
 /* -------- Integrations -------- */
 
 export type IntegrationKind =
-  "web" | "extension" | "mcp-server" | "feed" | "adapter" | "api" | "automation" | "package";
+  | "web"
+  | "extension"
+  | "plugin"
+  | "mcp-server"
+  | "feed"
+  | "adapter"
+  | "api"
+  | "automation"
+  | "package";
 export type IntegrationStatus = "live" | "beta" | "read-only";
 
 export interface Integration {
@@ -435,6 +443,7 @@ export interface Integration {
     | "Website"
     | "Automation"
     | "Official extension"
+    | "Official plugin"
     | "First-party server"
     | "Public feed"
     | "Adapter"

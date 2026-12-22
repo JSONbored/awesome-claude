@@ -1,6 +1,7 @@
 import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
 import mcpPackage from "../../../../packages/mcp/package.json";
+import { pluginInstalls } from "@/lib/entry-plugin-lib";
 import { mcpConnectSnippets } from "@/lib/mcp-connect-lib";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
@@ -13,6 +14,9 @@ export const CLAUDE_CONNECTOR_URL = `https://claude.ai/customize/connectors?${ne
 export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
 export const MCP_CONNECT_SNIPPETS = mcpConnectSnippets(PUBLIC_MCP_URL);
 export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
+
+/** The commands that install our own plugin, for Claude Code and for Codex. */
+export const PLUGIN_COMMANDS = pluginInstalls({ category: "skills", pluginName: "heyclaude" });
 
 export const INTEGRATIONS: Integration[] = [
   {
@@ -34,6 +38,28 @@ export const INTEGRATIONS: Integration[] = [
     surface: { kind: "web", label: "Web", snippet: "https://heyclau.de" },
     trustPosture:
       "Read-only static + cached responses. No personal data persisted without consent.",
+  },
+  {
+    slug: "plugin",
+    name: "HeyClaude plugin",
+    tagline:
+      "Find tools for your AI agent, set them up with your approval, and check the setup you already have",
+    kind: "plugin",
+    tier: "Official plugin",
+    status: "live",
+    mark: "heyclaude",
+    bullets: [
+      "Suggests tools that fit your task or project, with what each one needs and can access",
+      "Sets one up after you have seen what changes and said yes",
+      "Checks your setup for keys in plain text, servers that cannot start and duplicates",
+    ],
+    primaryAction: {
+      label: "Read the source",
+      href: "https://github.com/JSONbored/awesome-claude/tree/main/integrations/plugin",
+    },
+    install: PLUGIN_COMMANDS.map(({ label, command }) => ({ client: label, snippet: command })),
+    trustPosture:
+      "Nothing is written or installed before you say yes. The plugin has no hooks, so nothing runs by itself. Its connector only reads the directory and needs no account.",
   },
   {
     slug: "raycast",

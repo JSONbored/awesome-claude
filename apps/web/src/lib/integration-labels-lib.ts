@@ -3,6 +3,7 @@ import type { IntegrationKind, IntegrationStatus } from "@/types/registry";
 const KIND_LABELS: Record<IntegrationKind, string> = {
   web: "Web",
   extension: "Extension",
+  plugin: "Plugin",
   "mcp-server": "MCP",
   feed: "Feed",
   adapter: "Adapter",
