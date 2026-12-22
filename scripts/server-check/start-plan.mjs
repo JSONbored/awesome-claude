@@ -6,10 +6,10 @@ import { entryPackages } from "../lib/entry-packages.mjs";
 const NODE_IMAGE = "node:24-bookworm";
 const PYTHON_IMAGE = "ghcr.io/astral-sh/uv:python3.13-bookworm";
 
-// Values that the reader replaces: ${KEY}, <key>, {org}, YOUR_KEY, /path/to/x
-// and names in capitals that stand for a value.
+// Values that the reader replaces: ${KEY}, <key>, {org}, YOUR_KEY, /path/to/x,
+// /Users/you/x and names in capitals that stand for a value.
 const EXAMPLE =
-  /\$\{|<[^>]+>|\{[a-z][\w-]*\}|\byour\b|your[_-]|xxx|\.\.\.|…|\bpath[/_]to[/_]/i;
+  /\$\{|<[^>]+>|\{[a-z][\w-]*\}|\byour\b|your[_-]|xxx|\.\.\.|…|\bpath[/_]to[/_]|\/(?:Users|home)\/(?:you|me|user(?:name)?)\b/i;
 const NAME_AS_VALUE = /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)+$/;
 const EXAMPLE_PATH = /^(?:\/|~|\.{1,2}\/|[A-Z]:\\)|\bpath[/_]|_(?:PATH|DIR)$/i;
 
@@ -117,9 +117,16 @@ function programPlan(entry, { command, args, env }) {
       : undefined;
   if (program === "docker" && args[0] === "run")
     return dockerPlan(args, values);
-  // A program that the install command puts there first.
+  // A program that the install command puts there first. One with a path is
+  // elsewhere on the reader's computer, and so is a script for Python.
   const [installed, another] = entryPackages(entry);
-  if (!installed || another || !/^[\w.-]+$/.test(program)) return undefined;
+  if (
+    !installed ||
+    another ||
+    !/^[\w.-]+$/.test(command) ||
+    (/^python[\d.]*$/.test(program) && args[0] !== "-m")
+  )
+    return undefined;
   const name = installed.replace(/^\w+:/, "");
   // As the command has it, name[extra]==1.0: a server can need the extra.
   const spec =

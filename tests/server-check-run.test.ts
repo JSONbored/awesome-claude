@@ -56,14 +56,15 @@ describe("startPlan", () => {
     expect(
       plan({
         command: "uvx",
-        args: ["--from", "acme[mcp]", "acme_mcp_server", "--key=<api-key>"],
+        args: [
+          ...["--with", "mcp<2", "--from", "acme[mcp]", "acme_mcp_server"],
+          ...["--key=<api-key>", "--allow-dir=/Users/you/Documents"],
+        ],
       })?.command,
     ).toEqual([
-      "uvx",
-      "--from",
-      "acme[mcp]",
-      "acme_mcp_server",
+      ...["uvx", "--with", "mcp<2", "--from", "acme[mcp]", "acme_mcp_server"],
       "--key=not-a-real-value-0123456789abcdef",
+      "--allow-dir=/tmp",
     ]);
   });
 
@@ -112,6 +113,12 @@ describe("startPlan", () => {
     expect(
       plan(acme, { installCommand: 'pip install "acme[mcp]==1.0"' })?.command,
     ).toEqual(["uvx", "--from", "acme[mcp]==1.0", "acme-mcp", "serve"]);
+    expect(
+      plan(
+        { command: "python", args: ["-m", "acme"] },
+        { installCommand: "pip install acme" },
+      )?.command,
+    ).toEqual(["uvx", "--from", "acme", "python", "-m", "acme"]);
     expect(plan(acme)).toBeUndefined();
   });
 
@@ -140,8 +147,13 @@ describe("startPlan", () => {
       { command: "uv", args: ["--directory", "/path/to/acme", "run", "x.py"] },
       { command: "python", args: ["server.py"] },
       { command: "/Applications/Acme.app/mcp" },
+      { command: "<project>/Library/acme-server" },
     ])
-      expect(plan(server), JSON.stringify(server)).toBeUndefined();
+      for (const installCommand of [undefined, "pip install acme"])
+        expect(
+          plan(server, { installCommand }),
+          JSON.stringify(server),
+        ).toBeUndefined();
     expect(startPlan({ configSnippet: "Manual setup: ..." })).toBeUndefined();
   });
 
@@ -155,7 +167,8 @@ describe("startPlan", () => {
     for (const { slug, setup, url, image, command } of plans) {
       expect(setup, slug).toMatch(/^[0-9a-f]{12}$/);
       expect(Boolean(url), slug).toBe(!image);
-      if (!url) expect(command.join(" "), slug).not.toMatch(/\$\{|<|YOUR_/);
+      if (!url)
+        expect(command.join(" "), slug).not.toMatch(/\$\{|<[^>]+>|YOUR_/);
     }
     fs.rmSync(folder, { recursive: true });
   });
@@ -228,6 +241,7 @@ describe("askForTools", () => {
         "wants a real key",
       ],
       ["usage: acme [-h] --path PATH", "wants an argument"],
+      ["npm warn deprecated @secretlint/rule: old\nKilled", "stopped"],
       ["ModuleNotFoundError: No module named 'mcp.token'", "broken package"],
       [`Downloaded tokenizers${"\n".repeat(700)}Killed`, "stopped"],
       ["Segmentation fault", "stopped"],

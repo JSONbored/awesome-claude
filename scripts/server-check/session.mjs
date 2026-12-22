@@ -18,7 +18,10 @@ export function reasonFor(output) {
   )
     return "no such package";
   // Before that it prints what it installs, and what calls what.
-  const words = output.trim().slice(-600);
+  const words = output
+    .replace(/^npm warn .*$/gm, "")
+    .trim()
+    .slice(-600);
   if (
     /\b(?:ENOTFOUND|EAI_AGAIN|ECONNRESET)\b|Temporary failure in name/.test(
       words,
