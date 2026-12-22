@@ -38,8 +38,11 @@ const entryMarkdown = new Marked({
   tokenizer: {
     html: (source) => (leadingTextTag(source.trimStart()) ? undefined : false),
     tag: (source) => {
-      const tag = leadingTextTag(source);
-      return tag ? { type: "text", raw: tag, text: tag, escaped: false } : false;
+      const raw = leadingTextTag(source);
+      if (!raw) return false;
+      // Already escaped, so the renderer below passes it on as it is.
+      const text = escapeHtml(raw);
+      return { type: "html", raw, text, block: false, inLink: false, inRawBlock: false };
     },
   },
   renderer: {
