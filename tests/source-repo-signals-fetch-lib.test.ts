@@ -797,10 +797,13 @@ describe("source-repo-signals-fetch-lib parseGitHubRepoApiPayload", () => {
       license: "MIT",
     });
   });
-  it("keeps no license when GitHub finds none or cannot name it", () => {
-    for (const license of [undefined, null, {}, { spdx_id: "NOASSERTION" }]) {
-      expect(parseGitHubRepoApiPayload({ license }).license).toBeNull();
-    }
+  it("tells no license from one GitHub cannot name", () => {
+    const license = (value: unknown) =>
+      parseGitHubRepoApiPayload({ license: value }).license;
+    expect(license(null)).toBe("NONE");
+    expect(license({ spdx_id: "NOASSERTION" })).toBe("NOASSERTION");
+    expect(license({ key: "other" })).toBe("NOASSERTION");
+    expect(parseGitHubRepoApiPayload({}).license).toBeUndefined();
   });
   it("throws for private repos", () => {
     expect(() => parseGitHubRepoApiPayload({ private: true })).toThrow(

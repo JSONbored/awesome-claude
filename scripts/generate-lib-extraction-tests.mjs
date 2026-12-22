@@ -3775,16 +3775,17 @@ function sourceRepoSignalsFetchLibTests() {
   );
   lines.push(`    });`);
   lines.push(`  });`);
+  lines.push(`  it("tells no license from one GitHub cannot name", () => {`);
+  lines.push(`    const license = (value: unknown) =>`);
+  lines.push(`      parseGitHubRepoApiPayload({ license: value }).license;`);
+  lines.push(`    expect(license(null)).toBe("NONE");`);
   lines.push(
-    `  it("keeps no license when GitHub finds none or cannot name it", () => {`,
+    `    expect(license({ spdx_id: "NOASSERTION" })).toBe("NOASSERTION");`,
   );
+  lines.push(`    expect(license({ key: "other" })).toBe("NOASSERTION");`);
   lines.push(
-    `    for (const license of [undefined, null, {}, { spdx_id: "NOASSERTION" }]) {`,
+    `    expect(parseGitHubRepoApiPayload({}).license).toBeUndefined();`,
   );
-  lines.push(
-    `      expect(parseGitHubRepoApiPayload({ license }).license).toBeNull();`,
-  );
-  lines.push(`    }`);
   lines.push(`  });`);
   lines.push(`  it("throws for private repos", () => {`);
   lines.push(

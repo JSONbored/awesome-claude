@@ -14,6 +14,7 @@ import {
   refreshSourceRepoSignalsForEntries,
   type SourceRepoSignalState,
 } from "../apps/web/src/lib/source-repo-signals.server";
+import { shouldRefreshSourceRepoSignal } from "../apps/web/src/lib/source-repo-signals-lib";
 import { repoRoot } from "./helpers/registry-fixtures";
 import { sqliteSiteDb } from "./helpers/sqlite-site-db";
 
@@ -541,7 +542,6 @@ describe("source repo signals", () => {
       stars: null,
       forks: null,
       repoUpdatedAt: null,
-      license: null,
     });
   });
 
@@ -593,10 +593,28 @@ describe("source repo signals", () => {
     // A repository that drops its license loses it here too.
     expect(await refresh(20, github(null))).toMatchObject({
       stars: 5,
-      license: null,
+      license: "NONE",
       status: "ok",
     });
     sqlite.close();
+  });
+
+  it("refreshes a fresh row again only while its license was never read", () => {
+    const now = Date.parse("2026-06-02T00:00:00Z");
+    const row = (license: string | null, status: "ok" | "error" = "ok") => ({
+      repo: "example/tool",
+      stars: 5,
+      forks: 1,
+      repoUpdatedAt: null,
+      license,
+      fetchedAt: "2026-06-01T23:00:00Z",
+      status,
+      lastError: null,
+    });
+    expect(shouldRefreshSourceRepoSignal(row(null), now)).toBe(true);
+    expect(shouldRefreshSourceRepoSignal(row("NONE"), now)).toBe(false);
+    expect(shouldRefreshSourceRepoSignal(row("MIT"), now)).toBe(false);
+    expect(shouldRefreshSourceRepoSignal(row(null, "error"), now)).toBe(false);
   });
 
   it("puts the license on the entry and strips it with the other stats", () => {

@@ -160,7 +160,8 @@ export function shouldRefreshSourceRepoSignal(signal: SourceRepoSignal | undefin
     // Permanently-broken / rate-limited repos must not consume every run's budget.
     return ageMs > ERROR_REFRESH_BACKOFF_MS;
   }
-  return ageMs > REFRESH_STALE_MS;
+  // GitHub always answers with a license, if only NONE. A row without one was stored before this was read.
+  return signal.license === null || ageMs > REFRESH_STALE_MS;
 }
 
 /**

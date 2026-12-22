@@ -28,10 +28,16 @@ export function buildShieldsStarsUrl(owner: string, repo: string) {
   return `https://img.shields.io/github/stars/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}.json`;
 }
 
-/** The SPDX ID GitHub detected, or null for no license or one it can't name. */
-function licenseId(value: unknown) {
-  const id = (value as { spdx_id?: unknown } | null | undefined)?.spdx_id;
-  return typeof id === "string" && id && id !== "NOASSERTION" ? id : null;
+/**
+ * The license as SPDX writes it: an ID, NOASSERTION for one GitHub found but
+ * cannot name, or NONE for a repository without one. Undefined when the answer
+ * does not say.
+ */
+function licenseId(license: unknown) {
+  if (license === undefined) return undefined;
+  if (license === null) return "NONE";
+  const id = (license as { spdx_id?: unknown }).spdx_id;
+  return typeof id === "string" && id ? id : "NOASSERTION";
 }
 
 export function parseGitHubRepoApiPayload(data: Record<string, unknown>) {
@@ -68,7 +74,7 @@ export type FetchedSourceSignal = {
   stars: number | null;
   forks: number | null;
   repoUpdatedAt: string | null;
-  /** Missing when only Shields answered, which knows no licenses. */
+  /** Missing when the answer does not say, as when only Shields answered. */
   license?: string | null;
 };
 

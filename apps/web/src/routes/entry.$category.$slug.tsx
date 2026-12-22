@@ -48,6 +48,7 @@ import { EntryInstallCli } from "@/components/entry-install-cli";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { entryBreadcrumbJsonLd } from "@/lib/entry-breadcrumb-jsonld-lib";
 import { entryWebPageDateModified, entryWebPageJsonLd } from "@/lib/entry-webpage-jsonld-lib";
+import { listsRepoItself, repoLicenseLabel } from "@/lib/repo-license-lib";
 import { buildEntryFaq } from "@/lib/entry-faq-lib";
 import { faqPageJsonLd } from "@/lib/faq-page-jsonld-lib";
 import { hasSchemaDetails } from "@/lib/entry-schema-details-lib";
@@ -677,6 +678,8 @@ function Dossier() {
     [entry, benchmarkPreset, compare.items],
   );
   const entryUrl = `/entry/${entry.category}/${entry.slug}`;
+  // Elsewhere the stats section still lists the license, next to that repository's stars.
+  const repoLicense = listsRepoItself(entry) ? repoLicenseLabel(entry.repoStats) : undefined;
   // The date the page's JSON-LD carries as dateModified.
   const updated = entryWebPageDateModified({ ...entry, ...context.dates }).slice(0, 10);
   const headerSummary = resourceCardSummaryParts(entry, { showCategory: false });
@@ -833,12 +836,10 @@ function Dossier() {
                 </span>
               </>
             )}
-            {entry.repoStats?.license && (
+            {repoLicense && (
               <>
                 <span>·</span>
-                <span title="As GitHub reports it">
-                  source repo license: {entry.repoStats.license}
-                </span>
+                <span>source repo license: {repoLicense}</span>
               </>
             )}
             <span>·</span>
@@ -1533,7 +1534,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
                 }
               />
               <FieldRow label="Updated" value={entry.repoStats.updatedAt} />
-              <FieldRow label="License" value={entry.repoStats.license} />
+              <FieldRow label="License" value={repoLicenseLabel(entry.repoStats)} />
             </FieldGrid>
           </MetadataGroup>
         )}

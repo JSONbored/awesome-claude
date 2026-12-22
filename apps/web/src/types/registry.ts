@@ -138,7 +138,7 @@ export interface RepoStats {
   stars?: number;
   forks?: number;
   updatedAt?: string;
-  /** SPDX ID of the repository's license, as GitHub reports it. */
+  /** What GitHub reports: an SPDX ID, NOASSERTION (one it cannot name) or NONE. */
   license?: string;
   appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
   label?: string;
