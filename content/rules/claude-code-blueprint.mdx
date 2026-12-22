@@ -249,7 +249,7 @@ robotsFollow: true
 
 Claude Code Blueprint is a public repository of files you copy out of it and into your own setup. Its `CLAUDE.md` is a global instruction file. It asks Claude Code to plan before non-trivial changes, to run a verification step before reporting work as done, and to investigate before proposing a fix. It also carries guidance for keeping the context window manageable.
 
-The repository also contains optional hooks, agents, skills and path-scoped rules. According to its README it ships 12 agents, 21 skills, 19 hooks and 6 rules, and offers minimal, standard, core and full presets. You can use the single `CLAUDE.md` on its own and ignore the rest.
+The repository also contains optional hooks, agents, skills and path-scoped rules. According to its README it ships 12 agents, 21 skills, 19 hooks and 6 rules, and offers minimal, standard, core and full presets. You can use the single `CLAUDE.md` without the rest if you remove the lines that ask for a skill or an agent.
 
 ## What the CLAUDE.md Covers
 
@@ -263,14 +263,14 @@ The repository also contains optional hooks, agents, skills and path-scoped rule
 These commands create `~/.claude` if needed and download the file. In `~/.claude/CLAUDE.md` it applies to every project.
 
 ```bash
-mkdir -p ~/.claude
-curl -f -o ~/.claude/CLAUDE.md.new https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+mkdir -p ~/.claude &&
+curl -f -o ~/.claude/CLAUDE.md.new https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md &&
 mv -n ~/.claude/CLAUDE.md.new ~/.claude/CLAUDE.md
 ```
 
 If you already have a `~/.claude/CLAUDE.md`, `mv -n` leaves it as it is and the download stays next to it as `CLAUDE.md.new`. Copy the sections that you want by hand. Start Claude Code in any project folder and it reads the file automatically.
 
-The file names a skill, `diagnose-before-finding`, and an agent, `verify-plan`. Both come with the repository and not with this one file. Copy them too, or remove the lines that ask for them.
+The file names a skill, `diagnose-before-finding`, and two agents, `code-reviewer` and `verify-plan`. They come with the repository and not with this one file. Copy them to `~/.claude/skills/` and `~/.claude/agents/`, or remove the lines that ask for them.
 
 ## What to Add Next
 

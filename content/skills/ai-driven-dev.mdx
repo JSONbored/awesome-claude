@@ -38,6 +38,11 @@ copySnippet: |-
 
   # Or, in Claude Code, through the plugin marketplace
   /plugin marketplace add ai-driven-dev/framework
+  /plugin install aidd-context@aidd-framework
+  /plugin install aidd-refine@aidd-framework
+  /plugin install aidd-dev@aidd-framework
+  /plugin install aidd-vcs@aidd-framework
+  /plugin install aidd-pm@aidd-framework
   /plugin install aidd-orchestrator@aidd-framework
 skillType: capability-pack
 skillLevel: expert
@@ -62,14 +67,16 @@ prerequisites:
   - "One of the supported coding tools, installed and signed in."
   - "A Git repository where the framework can add skills, hooks, and its `aidd_docs/` project documentation."
 safetyNotes:
-  - "The plugins ship hooks that run local Node.js scripts at session start, after file writes or shell commands, and at turn end. Review each plugin's `hooks/hooks.json` before enabling it."
-  - "The orchestrator can drive agents to write specs and plans, edit code, run commands, create branches and commits, and open a draft pull request. Keep human approval on the steps that matter for your project."
-  - "A `spec-lock` hook refuses file-tool writes to a spec marked `status: locked`; only a person unlocks it by hand."
+  - "The plugins ship hooks that run local Node.js scripts at session start, before each tool call, after file writes or shell commands, and at turn end. Review each plugin's `hooks/hooks.json` before enabling it."
+  - "By default the orchestrator asks only before it spends money or takes a step that cannot be undone. It edits code, runs commands, creates a branch, commits, pushes and opens a draft pull request. Start the request with `interactive` to approve the spec, the plan and the result."
+  - "The same plugin has the skill `00-async-dev`, which turns labelled issues into pull requests without a person. Its setup adds a GitHub Actions workflow with write access and stores tokens as repository secrets, or writes scripts for your computer. Both start Claude with its permission prompts turned off."
+  - "A `spec-lock` hook refuses file-tool writes to a spec marked `status: locked`; only a person unlocks it by hand. In Cursor and Kimi Code CLI it cannot refuse the write."
   - "`npx @ai-driven-dev/cli@5.9.0 clean` previews what it would delete; `--force` deletes it."
 privacyNotes:
   - "Skills run inside your coding tool, so prompts, code, and project context go to that tool's model provider under its own terms."
   - "The optional aidd-telemetry plugin is off until you run `aidd telemetry on`; it keeps a local token ledger and, per its README, nothing leaves your machine."
-  - "Project memory and task artifacts are written as files in your repository; keep secrets and customer data out of them."
+  - "Setup writes `.aidd/` and the folder of your tool, such as `.claude/`, into the project. Memory and task files go to `aidd_docs/`, and a hook changes a marked block in `CLAUDE.md` and `AGENTS.md`. Keep secrets and customer data out of these files."
+disclosure: "Submitted by the founder of AI-Driven Dev, which also sells training. The framework is free, and the agents use your own plan or API balance."
 tags:
   - ai-driven-development
   - agent-skills
@@ -128,15 +135,16 @@ the public `ai-driven-dev/framework` repository on **2026-12-09**:
    plugins, or install them from the tool's plugin marketplace.
 2. Build the project memory so agents start from a written picture of the
    codebase, new or legacy.
-3. Frame the request as a spec and a phased plan, and approve them.
+3. Frame the request as a spec and a phased plan. Start the request with
+   `interactive` if you want to approve them.
 4. The orchestrator runs implementation in isolation, then an independent
    review that names each defect with its fix.
 5. The result lands as a draft pull request for a human to review and merge.
 
 ## Production Rules
 
-- Keep a person approving the spec, the plan, and the pull request; the
-  orchestrator can also run supervised step by step.
+- Keep a person approving the spec, the plan, and the pull request: start the
+  request with `interactive`, or run the skills one by one.
 - Review each plugin's hooks before enabling them in a shared repository.
 - Install the same plugins for the whole team so everyone follows one workflow.
 - Keep secrets and customer data out of specs, plans, and project memory files.
@@ -155,7 +163,9 @@ own model and permissions.
   independent review, and a final challenge of the outcome.
 - A review skill that says whether work is ready and names each defect with
   its fix.
-- Project memory for existing codebases, kept in sync by a session hook.
+- Project memory for new and existing codebases. A hook keeps the links to it in
+  `CLAUDE.md` or `AGENTS.md` up to date. Run the project-memory skill again when
+  the code changes.
 - Product skills for briefs, epics, user stories, PRDs, specs, and spikes.
 - Git skills for atomic conventional commits, draft pull requests, review
   comments, and releases.

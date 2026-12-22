@@ -51,7 +51,7 @@ prerequisites:
   - "CloudGPU account connected via browser OAuth approval for live GPU rental actions."
 safetyNotes:
   - "Renting costs money until the instance is destroyed. Some offers bill by the minute, others by the started hour. The quote names the minimum and the billing step, so read it before you approve."
-  - "Configure spending limits and review quotes before approving instance creation; always download outputs before destroying an instance."
+  - "Configure spending limits and review quotes before approving instance creation. CloudGPU destroys the instance, and its disk with it, as soon as the spending limit, the hour limit or the idle limit is reached. The idle limit is 60 minutes by default. Save the outputs while the job runs."
   - "Remote MCP uses browser-based OAuth approval so API keys do not need to be pasted into chat."
 privacyNotes:
   - "The hosted server does not read your files. The local server has tools such as `save_workspace` and `upload_artifact` that upload project files from your computer."
