@@ -31,6 +31,7 @@ import { entryDomId } from "@/lib/entry-identity";
 import { cn } from "@/lib/utils";
 import { setHotPeek, clearHotPeek, installPeekShortcut } from "@/lib/peek-hotkey";
 import { LazyEntryAuthorAttribution, LazyLinkedSourceCitations } from "./lazy-linked-attribution";
+import { SetupNote } from "./setup-note";
 import { trackEvent } from "@/lib/analytics";
 import {
   peekCopyAnalyticsData,
@@ -310,6 +311,7 @@ function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
         {variants.find((v) => v.id === variants.find((x) => x.value)?.id)?.value && (
           <SnippetPreview variants={variants} />
         )}
+        <SetupNote entry={entry} harness={harness} />
       </div>
 
       <div className="mt-5">

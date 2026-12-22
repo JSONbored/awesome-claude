@@ -13,37 +13,39 @@ const TRANSLATED_KEYS = new Set([
   "headers",
 ]);
 
-// The entry's servers, when the snippet is a plain `mcpServers` map that
-// passes the install gate and uses only settings the translator carries.
-function translatableServers(entry) {
-  if (typeof entry.configSnippet !== "string") return null;
-  const resolved = resolveMcpInstallConfig(entry);
-  if (!resolved) return null;
-  const raw = JSON.parse(entry.configSnippet);
-  const servers = Object.values(raw.mcpServers);
-  if (
-    Object.keys(raw).length !== 1 ||
-    !servers.every(
+// Whether the snippet is a plain `mcpServers` map that uses only settings the
+// translator carries.
+function isTranslatable(entry) {
+  let raw;
+  try {
+    raw = JSON.parse(entry.configSnippet);
+  } catch {
+    return false;
+  }
+  return (
+    raw !== null &&
+    typeof raw === "object" &&
+    Object.keys(raw).length === 1 &&
+    Object.values(raw.mcpServers ?? {}).every(
       (server) =>
         server &&
         typeof server === "object" &&
         Object.keys(server).every((key) => TRANSLATED_KEYS.has(key)),
     )
-  )
-    return null;
-  return { resolved, names: Object.keys(raw.mcpServers) };
+  );
 }
 
 // The registry's mcpServers JSON is not Codex TOML. Translate one server that
 // the one-click gate accepts for Codex: a managed package runner or a public
 // HTTPS endpoint, with no headers. Never drop a setting.
 function codexSetup(entry) {
-  const servers = translatableServers(entry);
-  if (!servers?.resolved.targets.includes("codex")) return null;
-  const { name, config } = servers.resolved;
+  const resolved = isTranslatable(entry) && resolveMcpInstallConfig(entry);
+  if (!resolved || !resolved.targets.includes("codex")) return null;
+  const { name, config } = resolved;
+  const names = Object.keys(JSON.parse(entry.configSnippet).mcpServers);
   if (
-    servers.names.length !== 1 ||
-    servers.names[0] !== name ||
+    names.length !== 1 ||
+    names[0] !== name ||
     !/^[a-zA-Z0-9_-]+$/.test(name) ||
     (config.type !== "stdio" && !config.url.startsWith("https://"))
   )
@@ -51,10 +53,10 @@ function codexSetup(entry) {
   return buildMcpHarnessVariants(entry)?.codex ?? null;
 }
 
-// Cursor and Gemini CLI read `mcpServers` JSON with their own variable syntax
-// and transport keys.
+// Cursor, Gemini CLI and the Claude app read `mcpServers` JSON with their own
+// form of a variable and their own transport keys.
 function jsonSetup(entry, platform) {
-  if (!translatableServers(entry)) return null;
+  if (!isTranslatable(entry)) return null;
   return buildMcpHarnessVariants(entry)?.[platform] ?? null;
 }
 
@@ -135,28 +137,27 @@ export function forInstallPlatform(entry, requested) {
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
-  let configSnippet = "";
-  let translatedCommand = "";
-  if (platform === "codex") {
-    const setup = codexSetup(entry);
-    configSnippet = setup?.configSnippet || "";
-    translatedCommand = setup?.installCommand || "";
-  } else if (platform === "gemini") {
-    configSnippet = jsonSetup(entry, platform)?.configSnippet || "";
-  } else if (
+  const setup =
+    platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
+  // Neither of the two replaces ${NAME}, and only one reads a web address. A
+  // text with a config in it says itself what it is for.
+  const original = String(entry.configSnippet ?? "");
+  const readsOriginal =
     platform === "claude-code" ||
     (entry.category === "mcp" &&
-      ["claude-desktop", "cursor"].includes(platform))
-  ) {
-    configSnippet =
-      (platform === "cursor" && jsonSetup(entry, platform)?.configSnippet) ||
-      entry.configSnippet ||
-      "";
-  }
+      ["claude-desktop", "cursor"].includes(platform) &&
+      !(
+        original.startsWith("{") &&
+        (original.includes("${") ||
+          (platform === "claude-desktop" && /"url"\s*:/.test(original)))
+      ));
   return {
     ...entry,
-    installCommand: native ? command : translatedCommand,
+    installCommand: native ? command : setup?.installCommand || "",
     commandSyntax: "",
-    configSnippet,
+    configSnippet:
+      setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",
+    // How the config gets into this client, and what to set first.
+    ...(setup?.note ? { setupNote: setup.note } : {}),
   };
 }

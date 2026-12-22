@@ -775,6 +775,19 @@ describe("registry artifacts", () => {
         },
       }),
     };
+    const variableEntry = {
+      ...baseEntry,
+      slug: "variable-fixture",
+      configSnippet: JSON.stringify({
+        mcpServers: {
+          fixture: {
+            command: "npx",
+            args: ["-y", "fixture-mcp"],
+            env: { FIXTURE_KEY: "${FIXTURE_KEY}" },
+          },
+        },
+      }),
+    };
     const arbitraryStdioEntry = {
       ...baseEntry,
       slug: "arbitrary-stdio-fixture",
@@ -821,6 +834,7 @@ describe("registry artifacts", () => {
     const raycastEntries = buildRaycastEnvelope([
       stdioEntry,
       sseEntry,
+      variableEntry,
       arbitraryStdioEntry,
       pathQualifiedStdioEntry,
       windowsPathQualifiedStdioEntry,
@@ -861,6 +875,11 @@ describe("registry artifacts", () => {
     expect(extractMcpServerConfig(stdioDetail.configSnippet)?.name).toBe(
       "fixture",
     );
+    // Codex and Antigravity would keep the text "${FIXTURE_KEY}" as the key.
+    expect(
+      raycastEntries.find((entry) => entry.slug === "variable-fixture")
+        ?.mcpInstallTargets,
+    ).toEqual(["claude-code", "cursor"]);
     expect(sseFeedEntry?.mcpInstallTargets).toEqual([
       "claude-code",
       "cursor",

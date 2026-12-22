@@ -92,6 +92,26 @@ describe("client-specific setup", () => {
       JSON.parse(forInstallPlatform(input, "gemini").configSnippet).mcpServers
         .demo.env.API_KEY,
     ).toBe("${API_KEY}");
+    expect(forInstallPlatform(input, "claude-code")).toMatchObject({
+      configSnippet: input.configSnippet,
+      setupNote: expect.stringContaining(
+        "under env in ~/.claude/settings.json",
+      ),
+    });
+  });
+  it("tells an agent how the config gets into the client", async () => {
+    const guide = (platform: string) =>
+      getInstallGuidance({ ...demo, platform }, options(demo));
+    expect(await guide("claude-desktop")).toMatchObject({
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("open Connectors"),
+    });
+    expect(await guide("claude-code")).not.toHaveProperty("setupNote");
+    const plan = await planWorkflowToolbox(
+      { goal: "demo", platform: "claude-desktop" },
+      options({ ...demo, platforms: ["claude-desktop"] }),
+    );
+    expect(plan.entries[0].install.setupNote).toContain("open Connectors");
   });
   it("writes each client's own keys for a remote server", () => {
     const headers = { Authorization: "Bearer ${TOKEN}" };
@@ -114,6 +134,49 @@ describe("client-specific setup", () => {
         },
       },
     });
+  });
+  it("gives no app a variable in a form that it does not replace", () => {
+    const docker = { command: "docker", args: ["run", "-i", "a/b"] };
+    const setup = (server: object, platform: string) =>
+      forInstallPlatform(
+        {
+          ...demo,
+          configSnippet: JSON.stringify({ mcpServers: { demo: server } }),
+        },
+        platform,
+      );
+    // Also for a server that no one-click button installs.
+    const program = { ...docker, env: { DEMO_KEY: "${DEMO_KEY}" } };
+    for (const [platform, value] of [
+      ["claude-code", "${DEMO_KEY}"],
+      ["cursor", "${env:DEMO_KEY}"],
+      ["claude-desktop", "<DEMO_KEY>"],
+    ]) {
+      const { configSnippet, setupNote } = setup(program, platform);
+      expect(JSON.parse(configSnippet).mcpServers.demo.env).toEqual({
+        DEMO_KEY: value,
+      });
+      expect(setupNote, platform).toMatch(/DEMO_KEY|<NAME>/);
+    }
+    // With a setting that no translation carries, there is none to give.
+    const special = { ...program, autoApprove: ["read"] };
+    expect(setup(special, "claude-code").configSnippet).toContain(
+      "autoApprove",
+    );
+    for (const platform of ["cursor", "claude-desktop"])
+      expect(setup(special, platform).configSnippet, platform).toBe("");
+    // A text around a config says itself what it is for.
+    const text =
+      'For Cursor:\n{ "mcpServers": { "demo": { "url": "https://a" } } }';
+    for (const platform of ["cursor", "claude-desktop"])
+      expect(
+        forInstallPlatform({ ...demo, configSnippet: text }, platform)
+          .configSnippet,
+      ).toBe(text);
+    // The Claude app's file does not load a web address.
+    const web = { type: "http", url: "http://localhost:3000/mcp" };
+    expect(setup(web, "claude-desktop").configSnippet).toBe("");
+    expect(setup(web, "cursor").configSnippet).toContain("localhost");
   });
   it("leaves a server with settings it cannot carry untranslated", () => {
     const configSnippet = JSON.stringify({
@@ -258,9 +321,11 @@ describe("client-specific setup", () => {
   it("preserves original assets and matches CLI aliases", () => {
     expect(forInstallPlatform(demo, "")).toBe(demo);
     expect(forInstallPlatform(demo, "claude")).toMatchObject(demo);
+    // The Claude app takes the address of a server, not a config.
     expect(forInstallPlatform(demo, "claude-desktop")).toMatchObject({
       installCommand: "",
-      configSnippet: demo.configSnippet,
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("open Connectors"),
     });
     expect(forInstallPlatform(demo, "unknown")).toMatchObject({
       installCommand: "",

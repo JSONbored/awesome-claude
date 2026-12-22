@@ -426,7 +426,8 @@ describe("MCP config validator lib", () => {
         args: ["-y", "@example/mcp", "value;with-shell"],
         env: {
           API_KEY: sensitiveValue,
-          PLACEHOLDER_KEY: "${PLACEHOLDER_KEY}",
+          PLACEHOLDER_KEY: "YOUR_KEY",
+          VARIABLE_KEY: "${VARIABLE_KEY}",
           EMPTY_SECRET: null,
         },
       });
@@ -437,6 +438,7 @@ describe("MCP config validator lib", () => {
           expect.stringContaining("Argument contains shell-like syntax:"),
         ]),
       );
+      expect(report.warnings.join()).not.toContain("VARIABLE_KEY");
     });
 
     it("warns on unpinned docker image operands", () => {

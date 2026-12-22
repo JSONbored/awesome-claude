@@ -101,12 +101,17 @@ export const TOOL_OUTPUT_PROPERTIES = {
     supported: any("View 'plan': false when the client loads no single file."),
     files: any("View 'plan': each file path with its content or config."),
     steps: any("View 'plan': the steps in order."),
-    requiredSecrets: any("View 'plan': values the user must supply."),
+    requiredSecrets: any(
+      "View 'plan': what the user must supply. Kind env is a variable to set, setting and header are examples to replace in the file, option is an empty key that the server may need.",
+    ),
     restartRequired: any("View 'plan': whether to restart the client."),
     runsCode: any("View 'plan': true for a script the client runs itself."),
     cli: any("View 'plan': the matching heyclaude-mcp install command."),
     installCommand: any("View 'guidance', or 'plan' for a skill."),
     configSnippet: any("View 'guidance'."),
+    setupNote: any(
+      "View 'guidance': where the config goes in this client, and what to set first.",
+    ),
     safetyNotes: any("View 'guidance'."),
     privacyNotes: any("View 'guidance'."),
     platformCompatibility: any("A skill's support per client."),
