@@ -35,14 +35,6 @@
   "skillTypeValues": ["general", "capability-pack"],
   "skillLevelValues": ["foundational", "advanced", "expert"],
   "verificationStatusValues": ["draft", "validated", "production"],
-  "defaultTestedPlatforms": [
-    "Claude",
-    "Codex",
-    "Windsurf",
-    "Gemini",
-    "Cursor",
-    "Generic AGENTS"
-  ],
   "aliases": {
     "agent": "agents",
     "agents": "agents",
@@ -152,8 +144,7 @@
         "skillLevel",
         "verificationStatus",
         "verifiedAt",
-        "retrievalSources",
-        "testedPlatforms"
+        "retrievalSources"
       ],
       "submissionRequired": [
         "install_command",

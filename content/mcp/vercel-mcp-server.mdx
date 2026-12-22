@@ -52,7 +52,7 @@ prerequisites:
     Understanding of Vercel deployment concepts (projects, deployments, builds,
     domains)
   - Vercel Dashboard access (for token management and project configuration)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of Vercel rate limits (varies by endpoint, check X-RateLimit
     headers)
@@ -120,12 +120,9 @@ Control Vercel deployments and infrastructure through Claude for seamless deploy
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Vercel server configuration with HTTP transport and URL
-3. Restart Claude Desktop
-4. Authenticate with your Vercel account (OAuth flow)
-5. Grant required permissions (project access, deployment permissions)
-6. Verify connection in Claude Desktop
+Open **Connectors** in the Claude app and look for Vercel in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.vercel.com`. Then sign in to Vercel.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -135,7 +132,7 @@ Control Vercel deployments and infrastructure through Claude for seamless deploy
 - Network access to mcp.vercel.com (HTTPS required, HTTP transport)
 - Understanding of Vercel deployment concepts (projects, deployments, builds, domains)
 - Vercel Dashboard access (for token management and project configuration)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of Vercel rate limits (varies by endpoint, check X-RateLimit headers)
 - Understanding of build quotas (plan-specific build time/memory limits)
 - Optional: Team membership (for team projects and shared resources)

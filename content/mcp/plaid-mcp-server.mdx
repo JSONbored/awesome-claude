@@ -61,7 +61,7 @@ prerequisites:
   - >-
     Understanding of Plaid webhook verification (JWT verification with
     Plaid-Verification header)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of financial data concepts (banking, transactions, account
     linking, ACH)
@@ -130,14 +130,9 @@ Streamline your banking data integration and financial services by connecting Cl
 
 ### Claude Desktop
 
-1. Create Plaid account on Plaid Dashboard (https://dashboard.plaid.com/)
-2. Navigate to Team Settings > Keys to get your client_id and secret
-3. Copy your API credentials (client_id and secret)
-4. Open Claude Desktop configuration file (see configPath below)
-5. Add the Plaid server configuration with Streamable HTTP transport pointing to https://api.dashboard.plaid.com/mcp/
-6. Add API credentials (client_id and secret) to environment variables or configuration
-7. Restart Claude Desktop
-8. Authenticate with Plaid Dashboard when prompted
+Open **Connectors** in the Claude app and look for Plaid in the directory. If it is not there, choose
+**Add custom connector** and enter `https://api.dashboard.plaid.com/mcp/`. Then sign in to Plaid.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -148,7 +143,7 @@ Streamline your banking data integration and financial services by connecting Cl
 - Understanding of Plaid API rate limits (per endpoint, not published but enforced)
 - Understanding of Plaid Item lifecycle (Items can expire, require re-authentication)
 - Understanding of Plaid webhook verification (JWT verification with Plaid-Verification header)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of financial data concepts (banking, transactions, account linking, ACH)
 - Understanding of Plaid products (Auth, Transactions, Identity, Assets, etc.)
 

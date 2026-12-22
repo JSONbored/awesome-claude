@@ -56,7 +56,7 @@ prerequisites:
     Understanding of OAuth scopes (contacts access for contacts, content access
     for deals)
   - "Understanding of CRM concepts (contacts, companies, deals, pipeline stages)"
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of data privacy regulations (GDPR, CCPA compliance when
     handling customer data)
@@ -118,10 +118,9 @@ Seamlessly connect Claude to your HubSpot CRM to manage contacts, companies, and
 
 ### Claude Desktop
 
-1. Open your Claude Desktop configuration file (see configPath below)
-2. Add the HubSpot server configuration with HTTP transport pointing to https://mcp.hubspot.com/anthropic
-3. Restart Claude Desktop
-4. Authenticate with your HubSpot account when prompted (OAuth flow will open in browser)
+Open **Connectors** in the Claude app and look for HubSpot in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.hubspot.com/anthropic`. Then sign in to HubSpot.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -132,7 +131,7 @@ Seamlessly connect Claude to your HubSpot CRM to manage contacts, companies, and
 - Understanding of HubSpot API rate limits (110 requests per 10 seconds for OAuth apps, 4 requests per second for Search API)
 - Understanding of OAuth scopes (contacts access for contacts, content access for deals)
 - Understanding of CRM concepts (contacts, companies, deals, pipeline stages)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of data privacy regulations (GDPR, CCPA compliance when handling customer data)
 - Understanding of error rate management (keep error rate below 5% for marketplace compliance)
 

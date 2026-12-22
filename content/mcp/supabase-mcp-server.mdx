@@ -186,10 +186,15 @@ claude mcp add --scope project --transport http supabase "https://mcp.supabase.c
 
 ### Claude Desktop
 
-1. Open the Claude Desktop MCP configuration file.
-2. Add the `supabase` HTTP server configuration shown below.
-3. Replace `YOUR_PROJECT_REF` with the target project reference.
-4. Restart Claude Desktop and authenticate when prompted by the client.
+Open **Connectors** in the Claude app and look for Supabase in the directory, or choose **Add custom
+connector** and enter this address, with the reference of your project in the place of `YOUR_PROJECT_REF`:
+
+```text
+https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database,docs
+```
+
+The address limits Claude to reading one project. Then sign in to Supabase.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Configuration
 

@@ -51,7 +51,7 @@ prerequisites:
   - >-
     Internet connection for accessing Canva API (https://api.canva.com
     endpoints)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Rate limit awareness: Design Export API (10 requests per 10 seconds), Native
     Element API (20 requests per 10 seconds)
@@ -117,10 +117,9 @@ Create and manage Canva designs through Claude for automated design generation.
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file
-2. Add the Canva server configuration with HTTP transport
-3. Restart Claude Desktop
-4. Authenticate with your Canva account
+Open **Connectors** in the Claude app and look for Canva in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.canva.com/mcp`. Then sign in to Canva.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -128,7 +127,7 @@ Create and manage Canva designs through Claude for automated design generation.
 - OAuth 2.0 authentication configured via Canva Developer Console (https://www.canva.dev/)
 - HTTP transport support in MCP client (required for Canva MCP server)
 - Internet connection for accessing Canva API (https://api.canva.com endpoints)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Rate limit awareness: Design Export API (10 requests per 10 seconds), Native Element API (20 requests per 10 seconds)
 - Understanding of Canva design structure, templates, pages, and brand kits
 - Appropriate team permissions for design operations (read, write, create, export as needed)

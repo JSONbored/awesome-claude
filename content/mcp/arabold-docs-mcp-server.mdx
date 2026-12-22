@@ -136,12 +136,16 @@ claude mcp add --transport http docs-mcp http://localhost:6280/mcp
 
 ### Step 2 (alternative): Claude Desktop
 
+The Claude app opens web addresses from Anthropic's servers, which cannot reach your computer. The
+bridge [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) passes the calls on. Add it to
+`claude_desktop_config.json`, under **Settings → Developer → Edit Config**:
+
 ```json
 {
   "mcpServers": {
     "docs-mcp-server": {
-      "type": "http",
-      "url": "http://localhost:6280/mcp"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:6280/mcp"]
     }
   }
 }

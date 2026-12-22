@@ -160,10 +160,12 @@ claude mcp add --transport http gitbook https://gitbook.com/docs/~gitbook/mcp
 
 ### Claude Desktop
 
-1. Open the Claude Desktop MCP configuration file.
-2. Add the `gitbook` server configuration shown below.
-3. Replace the example URL with the target GitBook site's MCP endpoint.
-4. Restart Claude Desktop and ask a narrow question from the docs.
+Open **Connectors** in the Claude app, choose **Add custom connector** and enter the address of the docs site
+with `/~gitbook/mcp` at the end, such as `https://gitbook.com/docs/~gitbook/mcp`. Published docs need no
+sign-in.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+Then ask a narrow question from the docs.
 
 ## Configuration
 

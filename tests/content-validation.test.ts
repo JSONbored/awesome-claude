@@ -99,6 +99,41 @@ ${body}
     );
   });
 
+  it("reads the configs in the text of an MCP listing", () => {
+    const tmpDir = makeTempContentRoot();
+    const mcpDir = path.join(tmpDir, "content", "mcp");
+    fs.mkdirSync(mcpDir, { recursive: true });
+    const validate = (config: unknown) => {
+      fs.writeFileSync(
+        path.join(mcpDir, "example-server.mdx"),
+        `---
+title: Example Server
+slug: example-server
+category: mcp
+description: Example server used by validation tests.
+cardDescription: Example server used by validation tests.
+installCommand: claude mcp add --transport http example https://example.com/mcp
+---
+
+## Installation
+
+\`\`\`json
+${JSON.stringify(config, null, 2)}
+\`\`\`
+`,
+        "utf8",
+      );
+      return runContentValidation(tmpDir, "mcp");
+    };
+    const url = "https://example.com/mcp";
+    expect(() => validate({ mcpServers: { example: { url } } })).toThrow(
+      'mcp/example-server.mdx: a JSON block of the page: server "example" has a url but no type',
+    );
+    expect(
+      validate({ mcpServers: { example: { type: "http", url } } }),
+    ).toContain("Content validation passed.");
+  });
+
   it("refuses a slug that differs from the file name", () => {
     const tmpDir = makeTempContentRoot();
     writeHookFixture(tmpDir, "echo ok", "other-hook");

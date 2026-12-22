@@ -120,23 +120,10 @@ Source, docs, and releases are in [fizzious1/TVWizard-mcp](https://github.com/fi
 
 ### Claude Desktop
 
-Add to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "tvwizard": {
-      "type": "http",
-      "url": "https://tv.djwizard.ai/mcp/",
-      "headers": {
-        "Authorization": "Bearer YOUR_TOKEN_HERE"
-      }
-    }
-  }
-}
-```
-
-Fully quit and relaunch Claude Desktop after saving.
+Open **Connectors** in the Claude app, choose **Add custom connector** and enter
+`https://tv.djwizard.ai/mcp/`. Pick **API key** as the sign-in method, send it as
+`Authorization: Bearer`, and paste your bearer token.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ### Claude Code
 
@@ -192,7 +179,8 @@ Send POWER to the bedroom TV.
 
 ### Tools do not appear
 
-Confirm the Claude config path, merge into existing `mcpServers`, and restart fully.
+In the Claude app, check that the connector is on for this chat. In Claude Code, check the server and its
+header with `/mcp`.
 
 ### authentication required
 

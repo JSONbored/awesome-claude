@@ -53,7 +53,7 @@ prerequisites:
     Understanding of Square commerce concepts (payments, orders, inventory,
     customers)
   - Square location ID (active location required for API operations)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of OAuth scopes (ORDERS_READ, PAYMENTS_WRITE, CUSTOMERS_READ,
     etc.)
@@ -124,12 +124,11 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Square server configuration with Streamable HTTP transport and URL
-3. Restart Claude Desktop
-4. Authenticate with your Square account (OAuth flow)
-5. Grant required permissions (ORDERS_READ, PAYMENTS_WRITE, etc.)
-6. Verify connection in Claude Desktop
+Open **Connectors** in the Claude app and look for Square in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.squareup.com/mcp`. Then sign in to Square.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+At the sign-in you choose what Claude may do, such as reading orders or taking payments.
 
 ## Requirements
 
@@ -139,7 +138,7 @@ Integrate Square's commerce platform with Claude for payment processing and busi
 - Network access to mcp.squareup.com (HTTPS required, Streamable HTTP transport)
 - Understanding of Square commerce concepts (payments, orders, inventory, customers)
 - Square location ID (active location required for API operations)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of OAuth scopes (ORDERS_READ, PAYMENTS_WRITE, CUSTOMERS_READ, etc.)
 - Understanding of Square rate limits (REST API throttling, GraphQL: 10 QPS, complexity limits)
 - Optional: PCI compliance knowledge (for payment processing operations)

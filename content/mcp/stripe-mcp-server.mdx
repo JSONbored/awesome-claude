@@ -54,7 +54,7 @@ prerequisites:
     Understanding of Stripe payment concepts (payments, subscriptions, invoices,
     customers)
   - Stripe Dashboard access (for API key management and webhook configuration)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - Understanding of test mode vs live mode (completely separate object sets)
   - "Understanding of Stripe rate limits (100 req/sec live, 25 req/sec test)"
   - "Optional: Webhook endpoint setup (for real-time event processing)"
@@ -121,12 +121,11 @@ Integrate Stripe payment capabilities directly into Claude for payment processin
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Stripe server configuration with HTTP transport and URL
-3. Restart Claude Desktop
-4. Configure your Stripe API key (sk*test* for test mode, sk*live* for live mode)
-5. Authenticate with your Stripe account
-6. Verify connection in Claude Desktop
+Open **Connectors** in the Claude app and look for Stripe in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.stripe.com`. Then sign in to Stripe.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+At the sign-in you choose the accounts and sandboxes, and what Claude may do in each. Start with a sandbox.
 
 ## Requirements
 
@@ -136,7 +135,7 @@ Integrate Stripe payment capabilities directly into Claude for payment processin
 - Network access to mcp.stripe.com (HTTPS required, HTTP transport)
 - Understanding of Stripe payment concepts (payments, subscriptions, invoices, customers)
 - Stripe Dashboard access (for API key management and webhook configuration)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of test mode vs live mode (completely separate object sets)
 - Understanding of Stripe rate limits (100 req/sec live, 25 req/sec test)
 - Optional: Webhook endpoint setup (for real-time event processing)

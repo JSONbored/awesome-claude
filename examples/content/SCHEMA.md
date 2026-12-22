@@ -21,7 +21,7 @@ Every entry should include:
 - `mcp`: `installCommand`, `usageSnippet`, `copySnippet`, `configSnippet`
 - `plugins`: `installCommand`, `usageSnippet`, `repoUrl`, `safetyNotes`, `privacyNotes`
 - `rules`: `copySnippet`
-- `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`, `testedPlatforms`
+- `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`
 - `statuslines`: `scriptLanguage`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`
 - `tools`: `pricingModel`, `websiteUrl`, `disclosure`
 
@@ -65,7 +65,7 @@ Capability packs are deep, version-aware skills and must include:
 - `verificationStatus` (`validated` or `production`)
 - `verifiedAt` (ISO date `YYYY-MM-DD`)
 - `retrievalSources` (array of official docs/reference URLs)
-- `testedPlatforms` (array, e.g. Claude, Codex, OpenClaw, Cursor, Windsurf, Gemini)
+- `testedPlatforms` (optional array: only the apps you ran it in, such as Claude Code)
 - Required sections in markdown body:
   - `## Knowledge Freshness`
   - `## Retrieval Sources`

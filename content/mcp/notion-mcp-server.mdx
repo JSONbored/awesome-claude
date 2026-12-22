@@ -58,7 +58,7 @@ prerequisites:
   - >-
     Understanding of Notion API versioning (Notion-Version header required,
     e.g., 2022-06-28)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of Notion concepts (pages, databases, blocks, properties,
     relations, rollups)
@@ -129,14 +129,9 @@ Streamline your documentation and knowledge management by connecting Claude to N
 
 ### Claude Desktop
 
-1. Create a public integration in Notion (Settings & members > Connections > Develop or manage integrations > New integration)
-2. Get your OAuth client ID and client secret from integration settings
-3. Open Claude Desktop configuration file (see configPath below)
-4. Add the Notion server configuration with HTTP transport pointing to https://mcp.notion.com/mcp
-5. Add OAuth credentials to environment variables or configuration
-6. Restart Claude Desktop
-7. Authenticate via OAuth when prompted (authorize integration in Notion)
-8. Share a page/database with your integration in Notion to verify access
+Open **Connectors** in the Claude app and look for Notion in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.notion.com/mcp`. Then sign in to Notion.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -147,7 +142,7 @@ Streamline your documentation and knowledge management by connecting Claude to N
 - Understanding of Notion API rate limits (3 requests/second average per integration, bursts allowed)
 - Understanding of Notion integration permissions (pages/databases must be explicitly shared with integration)
 - Understanding of Notion API versioning (Notion-Version header required, e.g., 2022-06-28)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of Notion concepts (pages, databases, blocks, properties, relations, rollups)
 - Integration capabilities configured (Read content, Update content, Insert content - any combination)
 

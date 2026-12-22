@@ -123,21 +123,10 @@ claude mcp add --transport http courier https://mcp.courier.com \
 
 ### Claude Desktop
 
-```json
-{
-  "mcpServers": {
-    "courier": {
-      "type": "http",
-      "url": "https://mcp.courier.com",
-      "headers": {
-        "api_key": "YOUR_COURIER_API_KEY"
-      }
-    }
-  }
-}
-```
-
-Replace `YOUR_COURIER_API_KEY` with your key from app.courier.com/settings/api-keys.
+Open **Connectors** in the Claude app, choose **Add custom connector** and enter
+`https://mcp.courier.com`. Pick **API key** as the sign-in method, send it as
+`Authorization: Bearer`, and paste your key from app.courier.com/settings/api-keys.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
