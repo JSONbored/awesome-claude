@@ -55,6 +55,7 @@ export function toEntryCard(entry) {
   put(card, "platforms", list(entry?.platforms));
   if (typeof source.githubStars === "number") card.stars = source.githubStars;
   put(card, "repoUpdatedAt", source.repoUpdatedAt || entry?.repoUpdatedAt);
+  if (source.repoArchived) card.repoArchived = true;
   put(card, "dateAdded", entry?.dateAdded);
   put(card, "updatedAt", entry?.updatedAt);
   put(card, "updateKind", entry?.updateKind);

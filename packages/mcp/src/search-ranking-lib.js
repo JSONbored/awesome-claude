@@ -667,6 +667,8 @@ function scoreRegistrySearchEntrySignals(entry, query) {
     score += 8;
     reasons.add("source-backed");
   }
+  // With an equal fit, a project that is still maintained comes first.
+  if (entry?.repoStats?.archived) score -= 20;
   if (
     entryPackageTrustValue(entry) === "first-party" ||
     entry?.trustSignals?.packageVerified

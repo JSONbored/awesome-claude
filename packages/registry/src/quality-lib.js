@@ -93,6 +93,8 @@ export function buildSourceProvenance(entry) {
 }
 
 export function scoreFreshness(entry, referenceDate = new Date()) {
+  // Nobody changes an archived repository any more, however recent the last push.
+  if (entry.repoArchived) return 20;
   const date = clean(entry.repoUpdatedAt || entry.dateAdded);
   if (!date) return 35;
   const parsed = new Date(date);
@@ -374,7 +376,9 @@ export function deriveSourceFreshness(entry, referenceDate = new Date()) {
     Math.floor((referenceTime - parsedTime) / 86_400_000),
   );
   let freshness = "dormant";
-  if (ageDays <= SOURCE_FRESHNESS_THRESHOLDS.freshMaxDays) {
+  if (entry.repoArchived) {
+    // Its owner has stopped changing it, however recent the last push.
+  } else if (ageDays <= SOURCE_FRESHNESS_THRESHOLDS.freshMaxDays) {
     freshness = "fresh";
   } else if (ageDays <= SOURCE_FRESHNESS_THRESHOLDS.agingMaxDays) {
     freshness = "aging";

@@ -11,15 +11,16 @@ seoDescription: "Connect Claude to Webflow with the official MCP server: list si
 author: Webflow
 authorProfileUrl: "https://github.com/webflow"
 dateAdded: "2026-06-18"
-documentationUrl: "https://github.com/webflow/mcp-server"
+documentationUrl: "https://developers.webflow.com/mcp"
 websiteUrl: "https://webflow.com"
 repoUrl: "https://github.com/webflow/mcp-server"
 retrievalSources:
+  - "https://developers.webflow.com/mcp/reference/getting-started"
   - "https://raw.githubusercontent.com/webflow/mcp-server/main/README.md"
   - "https://feluda.ai/mcp-servers/webflow"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add --transport http webflow https://mcp.webflow.com/sse"
+installCommand: "claude mcp add --transport http webflow https://mcp.webflow.com/mcp"
 usageSnippet: >-
   Ask Claude to list your Webflow sites, fetch all pages in a site, create a new CMS collection
   item, update page content, or retrieve form submissions — using natural language through the
@@ -28,7 +29,7 @@ copySnippet: |-
   {
     "mcpServers": {
       "webflow": {
-        "url": "https://mcp.webflow.com/sse",
+        "url": "https://mcp.webflow.com/mcp",
         "type": "http"
       }
     }
@@ -37,19 +38,15 @@ configSnippet: |-
   {
     "mcpServers": {
       "webflow": {
-        "command": "npx",
-        "args": ["webflow-mcp-server"],
-        "env": {
-          "WEBFLOW_TOKEN": "your-webflow-api-token"
-        }
+        "url": "https://mcp.webflow.com/mcp",
+        "type": "http"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Webflow account — authenticate via OAuth on first use when using the remote server."
-  - "For the local server: Node.js 22.3.0+ and a Webflow API token from Account Settings → Integrations → API Access."
+  - "A Webflow account with at least one site. You sign in with OAuth on first use."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "CMS collection item create, update, and delete operations write directly to your Webflow project — confirm before applying changes to live sites."
@@ -81,8 +78,10 @@ robotsFollow: true
 
 The **Webflow MCP Server** is the official Model Context Protocol server from Webflow. It gives
 Claude access to the Webflow Data API — sites, pages, CMS collections, collection items, assets,
-forms, and more. Authenticate via OAuth (no API tokens required) using the hosted remote server at
-`https://mcp.webflow.com/sse`, or run locally with a Webflow API token. Licensed under MIT.
+forms, and more. Webflow runs the server at `https://mcp.webflow.com/mcp`, and you sign in with
+OAuth, so no API token is needed. Workspaces hosted in the EU use `https://mcp.eu.webflow.com/mcp`.
+
+Webflow has archived the repository of its older local server and develops only the hosted one.
 
 The remote server includes a Webflow Designer companion app that syncs changes to your live canvas
 in real time.
@@ -115,62 +114,35 @@ by Claude appear in the Webflow canvas in real time.
 ### Claude Code (remote, OAuth)
 
 ```bash
-claude mcp add --transport http webflow https://mcp.webflow.com/sse
+claude mcp add --transport http webflow https://mcp.webflow.com/mcp
 ```
 
 On first use, Claude Code will open a browser window for Webflow OAuth — select which sites
 to authorize.
 
-### Claude Desktop (remote)
+### Claude Desktop
 
-```json
-{
-  "mcpServers": {
-    "webflow": {
-      "url": "https://mcp.webflow.com/sse",
-      "type": "http"
-    }
-  }
-}
-```
-
-### Claude Desktop (local, API key)
-
-```json
-{
-  "mcpServers": {
-    "webflow": {
-      "command": "npx",
-      "args": ["webflow-mcp-server"],
-      "env": {
-        "WEBFLOW_TOKEN": "your-webflow-api-token"
-      }
-    }
-  }
-}
-```
-
-Get your API token from **Account Settings → Integrations → API Access** in Webflow.
+Add the Webflow connector from Claude's connector directory, or add a custom connector with the
+address above.
 
 ## Requirements
 
 - A Webflow account and at least one site.
-- For local server: Node.js 22.3.0+ (npm is included).
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security
 
 - Remote server uses OAuth — access is limited to sites you authorize during sign-in.
 - Publishing operations immediately affect live content; review before confirming.
-- For local server, store your API token in MCP config rather than shell history.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-22**:
 
-- Official GitHub repository `webflow/mcp-server` (MIT, 132+ stars) documents the `webflow-mcp-server`
-  npm package, hosted endpoint at `https://mcp.webflow.com/sse`, OAuth flow, local API-token
-  config, and Webflow Designer integration.
+- Webflow's developer documentation names the server address `https://mcp.webflow.com/mcp`, the one
+  for the EU, and the sign-in with OAuth.
+- The README of `webflow/mcp-server` says that Webflow archived this repository of its local server
+  and develops the hosted one.
 - MCP server listing at `feluda.ai/mcp-servers/webflow` independently confirms the remote
   OAuth endpoint and CMS/page management capabilities.
 - Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the

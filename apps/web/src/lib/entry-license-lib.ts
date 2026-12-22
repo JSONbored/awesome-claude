@@ -1,4 +1,6 @@
-import { listsRepoItself, repoLicenseLabel } from "@/lib/repo-license-lib";
+import { hostedServiceOf, listsRepoItself } from "@heyclaude/registry/entry-source";
+
+import { repoLicenseLabel } from "@/lib/repo-license-lib";
 import { parseGitHubRepoUrl } from "@/lib/source-repo-signals-lib";
 import type { Entry } from "@/types/registry";
 
@@ -13,32 +15,6 @@ export type EntryLicense = {
   name: string;
   license: string;
 };
-
-// Where a config or install command points the client: a "url" field, the address after `--transport http`, or the
-// one mcp-remote bridges to.
-const SERVER_HOST = [
-  /"(?:url|serverUrl|httpUrl)":\s*"https?:\/\/([^"/:?]+)/gi,
-  /(?:--transport|-t)[= ](?:http|sse)\b[^\n]*?\s["']?https?:\/\/([^\s"'/:?]+)/gi,
-  /\bmcp-remote(?:@[\w.-]+)?["',\s[\]]+https?:\/\/([^\s"'/:?]+)/gi,
-];
-// The reader's own machine or network, or a placeholder for it.
-const OWN_HOST =
-  /^(?:localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)|\.(?:local|localhost|internal)$|[<>{}$[\]]|^your\b|\byour-|\bexample\b/i;
-
-// A gateway's config can register another project's server as an example.
-const EXAMPLE_HOSTS: Record<string, string> = { "mcpjungle/mcpjungle": "mcp.context7.com" };
-
-/** The public host of the service an MCP entry connects to, if it does. */
-export function hostedServiceOf(entry: EntryLicenseSource): string | undefined {
-  if (entry.category !== "mcp") return undefined;
-  const example = EXAMPLE_HOSTS[parseGitHubRepoUrl(entry.repoStats?.url)?.key ?? ""];
-  const text = [entry.configSnippet, entry.copySnippet, entry.installCommand]
-    .filter(Boolean)
-    .join("\n");
-  return SERVER_HOST.flatMap((pattern) => [...text.matchAll(pattern)])
-    .map(([, host]) => host.replace(/^[A-Z][A-Z_]*\./, "")) // ACCOUNT.example.com
-    .find((host) => host.includes(".") && !OWN_HOST.test(host) && host !== example);
-}
 
 /**
  * Every license an entry's own software states, each with the package or

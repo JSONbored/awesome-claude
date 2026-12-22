@@ -129,6 +129,13 @@ describe("recommended order", () => {
       expect(sourceStarPoints(hosted)).toBe(12);
       expect(sourceStarPoints(unread)).toBe(12);
       expect(
+        sourceStarPoints(
+          listed("gone", {
+            repoStats: { ...repo("acme/gone", 71_000), archived: true },
+          }),
+        ),
+      ).toBe(0);
+      expect(
         sourceStarPoints(listed("small", { repoStats: repo("acme/small", 5) })),
       ).toBeLessThan(12);
       expect(

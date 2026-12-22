@@ -29,6 +29,20 @@ describe("trendingMomentum", () => {
     expect(busy.score).toBeGreaterThan(quiet.score);
   });
 
+  it("leaves out a project that its owner has archived", () => {
+    expect(
+      trendingMomentum(
+        {
+          dateAdded: "2026-12-08",
+          repoUpdatedAt: "2026-12-09",
+          stars: 71_000,
+          archived: true,
+        },
+        NOW,
+      ),
+    ).toEqual({ score: 0, reasons: [] });
+  });
+
   it("decays freshness by week, month and quarter", () => {
     expect(trendingMomentum({ dateAdded: "2026-11-20" }, NOW).reasons).toEqual([
       "added_this_month",

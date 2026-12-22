@@ -5,7 +5,7 @@
 // remains is what no visitor can move: when the entry joined the directory,
 // when its source repository last changed on GitHub, and how many developers star
 // that repository. HeyClaude's own packages are left out so the board never
-// promotes itself.
+// promotes itself, and so is a project that its owner has archived.
 
 export type TrendingMomentumInput = {
   dateAdded?: string | null;
@@ -13,6 +13,8 @@ export type TrendingMomentumInput = {
   stars?: number | null;
   productionVerified?: boolean;
   firstPartyPackage?: boolean;
+  /** Its owner has archived the source repository. */
+  archived?: boolean;
 };
 
 export type TrendingMomentumReason =
@@ -65,7 +67,7 @@ export function trendingMomentum(
   input: TrendingMomentumInput,
   nowMs: number = Date.now(),
 ): TrendingMomentum {
-  if (input.firstPartyPackage) return { score: 0, reasons: [] };
+  if (input.firstPartyPackage || input.archived) return { score: 0, reasons: [] };
   const reasons: TrendingMomentumReason[] = [];
   let momentum = 0;
 

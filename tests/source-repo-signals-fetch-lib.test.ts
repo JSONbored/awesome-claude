@@ -787,14 +787,18 @@ describe("source-repo-signals-fetch-lib parseGitHubRepoApiPayload", () => {
       parseGitHubRepoApiPayload({
         stargazers_count: 42,
         forks_count: 7,
-        updated_at: "2026-01-01",
+        pushed_at: "2026-01-01",
+        updated_at: "2026-06-01",
         license: { spdx_id: "MIT" },
+        archived: true,
       }),
     ).toEqual({
       stars: 42,
       forks: 7,
+      // The last push. `updated_at` moves with every new star.
       repoUpdatedAt: "2026-01-01",
       license: "MIT",
+      archived: true,
     });
   });
   it("tells no license from one GitHub cannot name", () => {

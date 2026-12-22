@@ -298,6 +298,7 @@ function buildRepoStats(entry) {
       typeof entry.githubForks === "number" ? entry.githubForks : undefined,
     updatedAt: entry.repoUpdatedAt || undefined,
     license: entry.repoLicense || undefined,
+    archived: entry.repoArchived || undefined,
     appliesTo: entry.repoUrl ? "listing_source_repo" : "none",
     label: "Source repo",
   };

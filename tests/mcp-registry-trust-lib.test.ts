@@ -498,6 +498,23 @@ describe("registry-trust-lib sourceSummary", () => {
     expect(sourceSummary(entry).sourceHosts.length).toBeGreaterThan(0);
   });
 
+  it("warns about an archived source, from an entry or the search index", () => {
+    for (const archived of [
+      { repoArchived: true },
+      { repoStats: { archived: true } },
+    ]) {
+      const entry = makeEntry(archived);
+      expect(sourceSummary(entry).repoArchived).toBe(true);
+      expect(entryTrustSummary(entry).source).toMatchObject({
+        repoArchived: true,
+      });
+      expect(entryTrustRecommendations(entry)[0]).toContain("archived");
+    }
+    const kept = makeEntry({ repoArchived: false });
+    expect(entryTrustSummary(kept).source).not.toHaveProperty("repoArchived");
+    expect(entryTrustRecommendations(kept).join()).not.toContain("archived");
+  });
+
   it("falls back to githubUrl when repoUrl is missing", () => {
     expect(
       sourceSummary(

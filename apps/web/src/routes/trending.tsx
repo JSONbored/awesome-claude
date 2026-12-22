@@ -103,7 +103,10 @@ export const Route = createFileRoute("/trending")({
 
 function fallbackRows(): TrendingEntry[] {
   return search({ sort: "popular" })
-    .filter((entry) => entry.source !== "unverified" && !isFirstPartyPackage(entry))
+    .filter(
+      (entry) =>
+        entry.source !== "unverified" && !isFirstPartyPackage(entry) && !entry.repoStats?.archived,
+    )
     .slice(0, 100)
     .map((entry) => ({
       ...entry,

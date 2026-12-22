@@ -46,7 +46,8 @@ async function fetchGitHubStats(owner: string, repo: string): Promise<GitHubStat
   const data = (await response.json()) as Record<string, unknown>;
   const stars = typeof data.stargazers_count === "number" ? data.stargazers_count : null;
   const forks = typeof data.forks_count === "number" ? data.forks_count : null;
-  const updatedAt = typeof data.updated_at === "string" ? data.updated_at : null;
+  // The last push. GitHub's `updated_at` moves with every new star.
+  const updatedAt = typeof data.pushed_at === "string" ? data.pushed_at : null;
 
   return { stars, forks, updatedAt };
 }

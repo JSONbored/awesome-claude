@@ -245,6 +245,15 @@ describe("hubHighlights popular pick", () => {
     expect(popular?.reason).toContain("1,200 stars");
   });
 
+  it("passes over a repository that its owner has archived", () => {
+    const entries = [
+      entry({ slug: "gone", repoStats: { stars: 9000, archived: true } }),
+      entry({ slug: "kept", repoStats: { stars: 10 } }),
+      entry({ slug: "newest", dateAdded: "2026-06-01" }),
+    ];
+    expect(byKind(hubHighlights(entries), "popular")?.entry.slug).toBe("kept");
+  });
+
   it("skips the popular slot when no entry has repository stars", () => {
     const entries = [
       entry({ slug: "a", dateAdded: "2026-01-01" }),

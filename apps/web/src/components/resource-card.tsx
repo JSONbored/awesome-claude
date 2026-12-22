@@ -41,6 +41,7 @@ import { resourceCardTrustDecisionState } from "@/lib/resource-card-trust-decisi
 import { ResourceCardTrustHint } from "@/components/resource-card-trust-hint";
 import {
   resourceCardCategoryLabel,
+  ARCHIVED_FLAG,
   resourceCardFlag,
   resourceCardSummaryParts,
 } from "@/lib/resource-card-summary-lib";
@@ -261,6 +262,7 @@ function ResourceCardInner({
             <span className="hidden sm:inline-flex">
               <SourceRepoStars entry={entry} compact />
             </span>
+            {entry.repoStats?.archived ? <ListingFlag flag={ARCHIVED_FLAG} /> : null}
           </Link>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-3">
