@@ -1,0 +1,69 @@
+---
+title: OneFeedAPI Competitor Monitor
+slug: onefeedapi-competitor-monitor
+category: skills
+description: Plan separate public brand searches on Xiaohongshu and Douyin in Claude Code, review per-page costs and compare approved samples.
+cardDescription: Preview the cost of a two-brand search on RedNote and Douyin before collecting posts.
+author: OneFeedAPI
+submittedBy: onefeedapi
+submittedByUrl: https://github.com/onefeedapi
+dateAdded: 2026-12-19
+repoUrl: https://github.com/onefeedapi/skills
+tags: [douyin, xiaohongshu, social-research]
+seoTitle: OneFeedAPI Competitor Monitor for Claude Code
+seoDescription: Plan a small brand comparison across Xiaohongshu and Douyin with an explicit spending limit and separate samples for each platform.
+skillType: general
+installCommand: /plugin marketplace add onefeedapi/skills
+usageSnippet: "/onefeedapi:competitor-monitor Compare BYD and Tesla on Douyin and Xiaohongshu. Preview only. Do not fetch posts."
+retrievalSources:
+  - https://github.com/onefeedapi/skills/blob/main/competitor-monitor/SKILL.md
+  - https://onefeedapi.com/mcp/
+prerequisites:
+  - Claude Code with the OneFeedAPI plugin and MCP connection.
+  - Live searches require an account, API key and credits.
+privacyNotes:
+  - Approved searches send public brand terms and filters to OneFeedAPI. Keep customer data and credentials out of prompts.
+safetyNotes:
+  - Installation adds the skill collection locally. Inspect the plugin before installing.
+  - Live lookups spend credits. The workflow does not publish posts or modify social accounts.
+---
+
+## Preview a four-query comparison
+
+The [skill instructions](https://github.com/onefeedapi/skills/blob/main/competitor-monitor/SKILL.md) separate planning from data collection. In Claude Code, install the collection and connect [OneFeedAPI MCP](https://onefeedapi.com/mcp/) separately.
+
+```text
+/plugin marketplace add onefeedapi/skills
+/plugin install onefeedapi@onefeedapi
+/reload-plugins
+```
+
+Try this request with a zero spending limit.
+
+```text
+/onefeedapi:competitor-monitor Compare BYD and Tesla on Douyin and Xiaohongshu.
+Plan one page per brand per platform. Use only find and describe.
+Show the query, page limit and maximum charge for each row.
+Stop before fetching posts. My budget for this preview is zero.
+```
+
+The [preview script](https://github.com/onefeedapi/skills/blob/main/competitor-monitor/preview.py) produced this output on 2026-12-22 using public MCP metadata. Run `python3 competitor-monitor/preview.py` from the skills repository root to check current rates. No key is required.
+
+```text
+operation | query | pages | max_price USD
+douyin.videos.search | BYD | 1 | 0.044
+douyin.videos.search | Tesla | 1 | 0.044
+xiaohongshu.notes.search | BYD | 1 | 0.08
+xiaohongshu.notes.search | Tesla | 1 | 0.08
+Planned ceiling USD 0.248 | approved USD 0 | searches 0 | spent USD 0
+```
+
+Each row uses the highest available per-call price (pricing.available_cap). Both operations also offered a $0.02 route at the time of the preview. An empty page can incur a charge. The ceiling covers one page per row with no retries. If pricing is unavailable, stop. A live run requires separate approval.
+
+## Interpreting an approved sample
+
+After approval, compare the brands within each platform. Suppose a page contains 10 videos, of which two are duplicates and one lacks a view count. For a view-based comparison, report seven usable videos and explain the three exclusions. A ranked page is a sample and cannot establish market share.
+
+## Disclosure
+
+Submitted by OneFeedAPI, the maintainer of this skill and the provider of the prepaid API (support@onefeedapi.com). The [MIT license](https://github.com/onefeedapi/skills/blob/main/competitor-monitor/LICENSE) covers only the competitor-monitor directory. Live searches use a OneFeedAPI key and debit a OneFeedAPI balance. The gateway routes requests to multiple data providers. We cannot verify whether other services use any of the same providers.
