@@ -73,7 +73,7 @@ prerequisites:
   - >-
     Understanding of Kubernetes concepts (pods, deployments, services,
     namespaces, ConfigMaps, Secrets)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - Understanding of container orchestration and cluster management concepts
   - >-
     Optional: Helm installed for Helm chart operations (can be disabled via
@@ -144,7 +144,7 @@ Streamline your Kubernetes cluster management by connecting Claude to your Kuber
 1. Ensure kubectl is installed and kubeconfig is configured at ~/.kube/config
 2. Install via uvx: uvx --with 'fastmcp<3' mcp-kubernetes-server
 3. Set KUBECONFIG environment variable to your kubeconfig path
-4. Open your Claude Desktop configuration file (see configPath below)
+4. Open `claude_desktop_config.json`: in the Claude app under **Settings → Developer → Edit Config**
 5. Add server configuration with KUBECONFIG environment variable
 6. Restart Claude Desktop
 7. Verify cluster access: Ask Claude to list pods in default namespace
@@ -158,7 +158,7 @@ Streamline your Kubernetes cluster management by connecting Claude to your Kuber
 - Appropriate RBAC permissions for desired operations (cluster-admin, view, edit, or custom roles)
 - Network access to Kubernetes API server endpoint
 - Understanding of Kubernetes concepts (pods, deployments, services, namespaces, ConfigMaps, Secrets)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of container orchestration and cluster management concepts
 - Optional: Helm installed for Helm chart operations (can be disabled via --disable-helm flag)
 

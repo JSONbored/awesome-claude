@@ -62,7 +62,7 @@ prerequisites:
   - >-
     Understanding of PayPal sandbox vs production environments (separate
     credentials required)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of payment processing concepts (refunds, disputes,
     chargebacks, transactions)
@@ -132,15 +132,9 @@ Streamline your payment processing and financial operations by connecting Claude
 
 ### Claude Desktop
 
-1. Create PayPal Business account (if not already have one)
-2. Log into PayPal Developer Dashboard (https://developer.paypal.com/dashboard/)
-3. Navigate to Apps & Credentials and create a new app or use Default Application
-4. Copy your Client ID and Client Secret from the app credentials
-5. Open Claude Desktop configuration file (see configPath below)
-6. Add the PayPal server configuration with Streamable HTTP transport pointing to https://mcp.paypal.com/mcp
-7. Add OAuth credentials (Client ID and Client Secret) to environment variables or configuration
-8. Restart Claude Desktop
-9. Authenticate with your PayPal account when prompted
+Open **Connectors** in the Claude app and look for PayPal in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.paypal.com/mcp`. Then sign in to PayPal.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -151,7 +145,7 @@ Streamline your payment processing and financial operations by connecting Claude
 - Understanding of PayPal API rate limits (not published, but anomalous traffic is blocked)
 - Understanding of PayPal OAuth token management (tokens valid 8 hours, should be cached)
 - Understanding of PayPal sandbox vs production environments (separate credentials required)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of payment processing concepts (refunds, disputes, chargebacks, transactions)
 - PCI compliance awareness (required for payment processing operations)
 

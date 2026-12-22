@@ -1610,7 +1610,7 @@ function SchemaDetails({ entry }: { entry: Entry }) {
               <FieldRow label="Verified at" value={entry.verifiedAt} />
             </FieldGrid>
             <PillList label="Retrieval sources" values={entry.retrievalSources} />
-            <PillList label="Tested platforms" values={entry.testedPlatforms} />
+            <PillList label="Made for" values={entry.testedPlatforms} />
             {entry.platformCompatibility?.length ? (
               <div className="mt-3 overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-left text-xs">

@@ -46,7 +46,7 @@ difficulty: beginner
 prerequisites:
   - "A Customer.io account — authenticate via OAuth when prompted on first tool use."
   - "EU customers should use `https://mcp-eu.customer.io/mcp` instead of the US endpoint."
-  - "An MCP client such as Claude Code or Claude Desktop (MCP requires a paid Claude plan)."
+  - "An MCP client such as Claude Code or the Claude app. The Free plan of the app allows one custom connector."
 safetyNotes:
   - "The server exposes three tool categories: read (GET), write (POST/PUT/PATCH), and delete (DELETE) — approve each independently."
   - "By default, the MCP server cannot delete customer profiles or modify live active campaigns — only create new items — reducing accidental audience impact."
@@ -123,6 +123,7 @@ Run `/mcp` in Claude Code to authenticate via OAuth with your Customer.io accoun
 
 Open **Connectors** in the Claude app, choose **Add custom connector** and enter
 `https://mcp.customer.io/mcp`. Then sign in to Customer.io.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ### EU region
 
@@ -131,7 +132,7 @@ Use `https://mcp-eu.customer.io/mcp` instead of the US endpoint.
 ## Requirements
 
 - A Customer.io account.
-- A paid Claude plan (MCP is not available on Claude's free tier).
+- A Claude plan. The Free plan allows one custom connector.
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security

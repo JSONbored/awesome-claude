@@ -32,4 +32,4 @@ Important:
 - Do not request HeyClaude-hosted ZIP/MCPB downloads for community-submitted artifacts.
 - Do not add `viewCount`, `copyCount`, or `popularityScore` to content files.
 - Upvotes are owned by D1 and not user-submitted content metadata.
-- Skill entries should include capability metadata (`skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`, `testedPlatforms`).
+- Skill entries should include capability metadata (`skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`). List in `testedPlatforms` only the apps you ran the skill in, or leave it out.

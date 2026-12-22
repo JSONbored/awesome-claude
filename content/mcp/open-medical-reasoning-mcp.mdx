@@ -51,6 +51,7 @@ prerequisites:
   - "An MCP client that supports remote Streamable HTTP servers (no account or API key required for https://ypipe.com/mcp discovery)."
   - "Optional: For 100% offline deterministic ypipe_evaluate execution on patient cases, install the free local YPipe desktop runtime (https://ypipe.com/download) and point the MCP URL to http://127.0.0.1:12000/mcp."
 safetyNotes:
+  - "The project generates the modules with AI and warns that they can contain errors. Check a threshold in the cited study before you rely on it."
   - "The answers ask the assistant to have you install YPipe on your computer, among others with a `jbang` command that downloads and runs the newest version. Decide on that yourself."
   - "Research and educational reference only — not a medical device (EU MDR 2017/745) and not medical advice. Always verify outputs against the primary publication with a qualified healthcare professional."
   - "The hosted endpoint at https://ypipe.com/mcp is read-only discovery (ypipe_inspect_module) and intentionally returns LOCAL_YPIPE_REQUIRED instead of evaluating patient text in the cloud."
@@ -73,8 +74,9 @@ robotsFollow: true
 
 [Open Medical Reasoning](https://github.com/neurosymbolic-ai/open-medical-reasoning) (`CC-BY-4.0`)
 publishes 14 declarative KnowledgeModules made from published studies and guidelines (endocrinology,
-nephrology, urology, and a 34,658-triple WHO ATC drug-drug interaction engine). The project made the
-modules itself, so a citation does not mean that the authors of a study have checked them. A stateless
+nephrology, urology, and a 34,658-triple WHO ATC drug-drug interaction engine). The project generates
+the modules with AI and says that they can contain errors, so a citation does not mean that the authors of a
+study have checked them. A stateless
 Streamable HTTP MCP server at `https://ypipe.com/mcp` gives access to them.
 
 ## What Claude can do

@@ -50,11 +50,11 @@ prerequisites:
   - "The Inngest Dev Server must be running at `http://localhost:8288` for the MCP endpoint to be available."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
-  - "The MCP server runs locally alongside your Inngest dev server — it has no network access and cannot affect production environments."
+  - "The server of the Inngest Dev Server works with your local apps only. The one for Inngest Cloud reaches production, and some of its tools change data there."
   - "`send_event` and `invoke_function` trigger real function executions in your local dev environment; confirm before running functions with external side effects."
 privacyNotes:
   - "Function definitions, event payloads, run logs, and Inngest documentation content from your local dev server are surfaced in Claude's context."
-  - "No API keys or credentials are required — the MCP server runs entirely on localhost without sending data to Inngest's servers."
+  - "The Dev Server needs no API key and sends no data to Inngest. Inngest Cloud needs a sign-in or an API key, and Claude then sees data of your deployed apps."
 tags:
   - inngest
   - durable-functions
@@ -99,8 +99,6 @@ The Inngest server is Apache-2.0 (SDKs) and SSPL (server/CLI).
 | `list_functions` | Event Management | List all registered Inngest functions |
 | `send_event` | Event Management | Trigger a function via an Inngest event |
 | `invoke_function` | Event Management | Directly invoke a function and get its result |
-| `get_run_status` | Execution Monitoring | Fetch the status of a specific run |
-| `poll_run_status` | Execution Monitoring | Wait for a run to complete and return result |
 | `grep_docs` | Documentation | Search Inngest documentation offline |
 | `read_doc` | Documentation | Read a specific Inngest documentation page |
 | `list_docs` | Documentation | List available Inngest documentation pages |
@@ -167,9 +165,9 @@ claude mcp add --transport http inngest-cloud https://api.inngest.com/mcp
 
 ## Security
 
-- Entirely local — no API keys, no network traffic to Inngest's servers.
-- `send_event` and `invoke_function` run against your local dev server only.
-- The server for Inngest Cloud reaches production. Look at a tool call before you approve it.
+- The Dev Server is local: no API keys, no network traffic to Inngest's servers.
+- `send_event` and `invoke_function` of the Dev Server run on your computer. Inngest Cloud has tools with the
+  same names, and they run in production. Look at a tool call before you approve it.
 
 ## Source Verification Notes
 

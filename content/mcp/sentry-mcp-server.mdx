@@ -50,7 +50,7 @@ prerequisites:
   - "Understanding of Sentry concepts (organizations, projects, events, issues)"
   - Sentry organization membership (Member or Admin role for API access)
   - "Understanding of Sentry API scopes (org:read, project:read, project:write)"
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - Understanding of error monitoring and debugging workflows
   - Understanding of Sentry rate limits and API quotas
   - "Optional: Sentry project access permissions (for specific project access)"
@@ -116,12 +116,11 @@ Connect Claude to Sentry for comprehensive error monitoring, debugging, and appl
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Sentry server configuration with HTTP transport and URL
-3. Restart Claude Desktop
-4. Authenticate with your Sentry account (OAuth flow)
-5. Grant required permissions (org:read, project:read)
-6. Verify connection in Claude Desktop
+Open **Connectors** in the Claude app and look for Sentry in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.sentry.dev/mcp`. Then sign in to Sentry.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+To limit Claude to one organization, enter `https://mcp.sentry.dev/mcp/` with its short name at the end.
 
 ## Requirements
 
@@ -131,7 +130,7 @@ Connect Claude to Sentry for comprehensive error monitoring, debugging, and appl
 - Understanding of Sentry concepts (organizations, projects, events, issues)
 - Sentry organization membership (Member or Admin role for API access)
 - Understanding of Sentry API scopes (org:read, project:read, project:write)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of error monitoring and debugging workflows
 - Understanding of Sentry rate limits and API quotas
 - Optional: Sentry project access permissions (for specific project access)

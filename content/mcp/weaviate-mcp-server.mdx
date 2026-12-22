@@ -114,9 +114,9 @@ claude mcp add --transport http weaviate https://<your-weaviate-host>/v1/mcp
 
 ### Claude Desktop
 
-If your instance has a public address, open **Connectors** in the Claude app, choose **Add custom
+If your instance has a public HTTPS address on the usual port, open **Connectors** in the Claude app, choose **Add custom
 connector** and enter `https://<your-weaviate-host>/v1/mcp`. Pick **API key** as the sign-in method and send
-it as `Authorization: Bearer`.
+it as `Authorization: Bearer`. On a Team or Enterprise plan, an Owner adds the connector first.
 
 The app opens the address from Anthropic's servers. For an instance on your own computer or network, use
 the bridge [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) in `claude_desktop_config.json`, under
@@ -132,12 +132,17 @@ the bridge [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) in `claude_d
         "mcp-remote",
         "http://localhost:8080/v1/mcp",
         "--header",
-        "Authorization: Bearer YOUR_API_KEY"
-      ]
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_API_KEY"
+      }
     }
   }
 }
 ```
+
+For an `http://` address of another computer in your network, add `"--allow-http"` to `args`.
 
 ## Requirements
 

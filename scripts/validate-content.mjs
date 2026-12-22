@@ -4,10 +4,10 @@ import { spawnSync } from "node:child_process";
 
 import {
   CATEGORY_SCHEMAS,
+  claudeJsonBlocks,
   FORBIDDEN_CONTENT_FIELDS,
   inferSectionBooleans,
   inferStructuredFields,
-  jsonBlocks,
   mcpConfigErrors,
   normalizeBody,
   validateEntry,
@@ -172,8 +172,9 @@ for (const category of Object.keys(CATEGORY_SCHEMAS)) {
     }
 
     if (category === "mcp") {
-      for (const error of jsonBlocks(normalizedBody).flatMap(mcpConfigErrors)) {
-        failures.push(`${entry}: a JSON block of the page: ${error}`);
+      for (const block of claudeJsonBlocks(normalizedBody)) {
+        for (const error of mcpConfigErrors(block))
+          failures.push(`${entry}: a JSON block of the page: ${error}`);
       }
     }
 

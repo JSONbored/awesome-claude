@@ -63,7 +63,7 @@ prerequisites:
   - >-
     Understanding of Jam capture settings (console logs, network requests,
     screenshots, DOM snapshots - configurable per recording)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of debugging concepts (console logs, network requests, stack
     traces, reproduction steps, browser details)
@@ -129,12 +129,9 @@ Accelerate your debugging workflow by connecting Claude to Jam's bug recording p
 
 ### Claude Desktop
 
-1. Get your Jam API token from account settings (format: jam_sk_live_xxx)
-2. Open your Claude Desktop configuration file (see configPath below)
-3. Add the Jam server configuration with HTTP transport pointing to https://mcp.jam.dev/mcp
-4. Add JAM_API_TOKEN to environment variables in configuration
-5. Restart Claude Desktop
-6. Authenticate with your Jam account when prompted (if required)
+Open **Connectors** in the Claude app and look for Jam in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.jam.dev/mcp`. Then sign in to Jam.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -146,7 +143,7 @@ Accelerate your debugging workflow by connecting Claude to Jam's bug recording p
 - Understanding of Jam API rate limits (HTTP 429 errors - implement exponential backoff when rate limited)
 - Understanding of workspace permissions and team member roles (viewer or higher permissions required for accessing recordings)
 - Understanding of Jam capture settings (console logs, network requests, screenshots, DOM snapshots - configurable per recording)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of debugging concepts (console logs, network requests, stack traces, reproduction steps, browser details)
 
 ## Configuration

@@ -226,7 +226,7 @@ export const SUBMISSION_SPEC: Record<Category, CategorySpec> = {
         key: "tested_platforms",
         label: "Tested platforms",
         kind: "tags",
-        placeholder: "Claude, Codex, Cursor, Windsurf",
+        placeholder: "Only the apps you ran it in, such as Claude Code",
       },
     ],
     exampleSafety: SAFETY_EXAMPLES,

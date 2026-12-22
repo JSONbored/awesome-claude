@@ -56,7 +56,7 @@ prerequisites:
   - >-
     Understanding of Inference API vs Inference Endpoints (serverless API for
     testing, dedicated endpoints for production)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of ML/AI concepts (models, datasets, inference, tokenization,
     transformers)
@@ -125,12 +125,9 @@ Unlock the power of the Hugging Face ecosystem by connecting Claude to the Huggi
 
 ### Claude Desktop
 
-1. Get your Hugging Face Access Token from Settings > Access Tokens (optional but recommended for higher limits)
-2. Open your Claude Desktop configuration file (see configPath below)
-3. Add the Hugging Face server configuration with HTTP transport pointing to https://huggingface.co/mcp
-4. Add HF_TOKEN to environment variables in configuration if using private/gated models
-5. Restart Claude Desktop
-6. Authenticate with your Hugging Face account when prompted (if required)
+Open **Connectors** in the Claude app and look for Hugging Face in the directory. If it is not there, choose
+**Add custom connector** and enter `https://huggingface.co/mcp`. Then sign in to Hugging Face.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -141,7 +138,7 @@ Unlock the power of the Hugging Face ecosystem by connecting Claude to the Huggi
 - Understanding of Hugging Face API rate limits (5-minute windows, three buckets: read, write, inference - check Billing page for status)
 - Understanding of model access types (public models accessible without auth, private/gated models require token and terms acceptance)
 - Understanding of Inference API vs Inference Endpoints (serverless API for testing, dedicated endpoints for production)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of ML/AI concepts (models, datasets, inference, tokenization, transformers)
 - Understanding of model licenses and usage restrictions (check model card for license terms)
 

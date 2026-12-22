@@ -51,7 +51,7 @@ prerequisites:
     transport)
   - Understanding of Workato recipes/workflows (automation concepts)
   - Workato Dashboard access (for token management and recipe configuration)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - >-
     Understanding of Workato API rate limits (varies by endpoint: 60 req/min, 1
     req/sec, 20 req/min)
@@ -123,13 +123,11 @@ Connect to hundreds of applications through Workato's enterprise automation and 
 
 ### Claude Desktop
 
-1. Access your Workato workspace
-2. Navigate to MCP configuration section
-3. Generate your custom MCP endpoint
-4. Add the generated URL to Claude Desktop configuration
-5. Authenticate with your Workato account (Bearer token)
-6. Grant required permissions (recipe access, job monitoring)
-7. Verify connection in Claude Desktop
+1. In Workato, open the MCP server that Claude should use and copy its address.
+2. Open **Connectors** in the Claude app, choose **Add custom connector** and enter that address.
+3. Sign in to Workato, or pick **API key** as the sign-in method if your server uses a token.
+
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -138,7 +136,7 @@ Connect to hundreds of applications through Workato's enterprise automation and 
 - Network access to your Workato workspace MCP endpoint (HTTPS required, HTTP transport)
 - Understanding of Workato recipes/workflows (automation concepts)
 - Workato Dashboard access (for token management and recipe configuration)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of Workato API rate limits (varies by endpoint: 60 req/min, 1 req/sec, 20 req/min)
 - Understanding of webhook rate limits (20 events/sec, 72K events/hour, burst 9K)
 - Understanding of API timeout limits (40 seconds for Developer API requests)

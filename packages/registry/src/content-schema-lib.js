@@ -568,21 +568,26 @@ export function hookSettingsErrors(snippet) {
   return errors;
 }
 
-const MCP_SERVER_TYPES = ["http", "streamable-http", "sse", "ws", "stdio"];
+const MCP_ADDRESS_TYPES = ["http", "streamable-http", "sse", "ws"];
 
 /**
- * What keeps Claude Code from using a server of a JSON config. It reads only
- * `mcpServers`, takes an entry with no `type` for a program, and skips one that
- * has a `url` then: https://code.claude.com/docs/en/mcp
- * JSON about something else, such as the `servers` of VS Code, has no errors.
+ * What keeps Claude Code from using a server of a JSON config. In a project or
+ * in its own settings it reads only `mcpServers`, takes an entry with no `type`
+ * for a program, and skips one that has a `url` then:
+ * https://code.claude.com/docs/en/mcp
+ * JSON about something else, such as the `servers` of VS Code or the result of
+ * a tool, has no errors.
  */
 export function mcpConfigErrors(snippet) {
-  const text = String(snippet ?? "").trim();
+  // A line such as "// .mcp.json" on top only names the file.
+  const text = String(snippet ?? "")
+    .replace(/^(?:\s*\/\/[^\n]*\n)+/, "")
+    .trim();
   let config;
   try {
     config = JSON.parse(text);
   } catch (error) {
-    return /^\{[\s\S]*"mcpServers"/.test(text)
+    return /^(?:\{[\s\S]*\bmcpServers\b|"mcpServers"\s*:)/.test(text)
       ? [`is not valid JSON (${error.message})`]
       : [];
   }
@@ -590,32 +595,61 @@ export function mcpConfigErrors(snippet) {
     Boolean(value) && typeof value === "object" && !Array.isArray(value);
   const isServer = (value) =>
     isRecord(value) &&
-    (typeof value.url === "string" || typeof value.command === "string");
+    (typeof value.url === "string" || typeof value.command === "string") &&
+    (!value.type || [...MCP_ADDRESS_TYPES, "stdio"].includes(value.type));
   if (!isRecord(config)) return [];
-  if (config.mcpServers === undefined)
-    return Object.keys(config)
-      .filter((name) => isServer(config[name]))
-      .map((name) => `server "${name}" needs "mcpServers" around it`);
+  if (config.mcpServers === undefined) {
+    const names = Object.keys(config);
+    return names.every((name) => isServer(config[name]))
+      ? names.map((name) => `server "${name}" needs "mcpServers" around it`)
+      : [];
+  }
   if (!isRecord(config.mcpServers)) return [];
   return Object.entries(config.mcpServers).flatMap(([name, server]) => {
-    if (!isServer(server) || server.command) return [];
+    if (typeof server?.url !== "string" || server.command) return [];
     if (!server.type)
       return [
         `server "${name}" has a url but no type; add "type": "http" or "sse"${server.transport ? ' instead of "transport"' : ""}`,
       ];
-    return MCP_SERVER_TYPES.includes(server.type)
+    return MCP_ADDRESS_TYPES.includes(server.type)
       ? []
-      : [`server "${name}" has an unknown type; use "http" or "sse"`];
+      : [`server "${name}" has a url, so its type is "http" or "sse"`];
   });
 }
 
-/** The JSON blocks in the text of a page. */
-export const jsonBlocks = (body) =>
-  [
-    ...String(body ?? "").matchAll(
-      /^( *)```jsonc?\b[^\n]*\n([\s\S]*?)\n\1```/gm,
-    ),
-  ].map((block) => block[2]);
+const OTHER_APPS =
+  /\b(?:antigravity|cline|codex|continue|copilot|cursor|gemini|goose|jetbrains|kiro|lm studio|opencode|raycast|roo|vs ?code|windsurf|zed)\b/i;
+
+/**
+ * The JSON blocks in the text of a page that are for Claude. One under a
+ * heading or after a line that names only another app follows its rules.
+ */
+export function claudeJsonBlocks(body) {
+  const blocks = [];
+  let heading = "";
+  let label = "";
+  let open;
+  for (const line of String(body ?? "").split(/\r?\n/)) {
+    const [, fence, language] = /^\s*(`{3,}|~{3,})\s*(\w*)/.exec(line) ?? [];
+    if (open) {
+      if (fence?.startsWith(open.fence) && line.trim() === fence) {
+        if (open.forClaude) blocks.push(open.lines.join("\n"));
+        open = undefined;
+        label = "";
+      } else open.lines.push(line);
+    } else if (fence) {
+      const place = `${heading} ${label}`;
+      const forClaude =
+        /^json$/i.test(language) &&
+        (/claude/i.test(place) || !OTHER_APPS.test(place));
+      open = { fence, forClaude, lines: [] };
+    } else if (/^#{1,6} /.test(line)) {
+      heading = line;
+      label = "";
+    } else if (line.trim()) label = line;
+  }
+  return blocks;
+}
 
 // Fields older statusline scripts read from stdin that Claude Code never sent.
 // The documented payload is at https://code.claude.com/docs/en/statusline

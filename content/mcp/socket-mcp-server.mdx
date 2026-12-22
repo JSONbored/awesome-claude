@@ -58,7 +58,7 @@ prerequisites:
   - >-
     Package manager files (package.json, requirements.txt, go.mod, pom.xml,
     composer.json)
-  - Claude Desktop 0.7.0+ or Claude Code with MCP support
+  - The Claude app or Claude Code
   - Understanding of SBOM (Software Bill of Materials) concepts
   - >-
     Understanding of Socket rate limits (600 requests/minute, 10 req/second
@@ -134,12 +134,9 @@ Use Socket for pre-install/supply-chain risk review of new or updated packages; 
 
 ### Claude Desktop
 
-1. Open Claude Desktop configuration file (see configPath below)
-2. Add the Socket server configuration with HTTP transport and URL
-3. Restart Claude Desktop
-4. Authenticate with your Socket account (OAuth flow)
-5. Grant required permissions for dependency scanning
-6. Verify connection in Claude Desktop
+Open **Connectors** in the Claude app and look for Socket in the directory. If it is not there, choose
+**Add custom connector** and enter `https://mcp.socket.dev/`.
+On a Team or Enterprise plan, an Owner adds the connector first.
 
 ## Requirements
 
@@ -149,7 +146,7 @@ Use Socket for pre-install/supply-chain risk review of new or updated packages; 
 - Network access to mcp.socket.dev (HTTPS required)
 - Understanding of dependency security concepts (vulnerabilities, supply chain risks)
 - Package manager files (package.json, requirements.txt, go.mod, pom.xml, composer.json)
-- Claude Desktop 0.7.0+ or Claude Code with MCP support
+- The Claude app or Claude Code
 - Understanding of SBOM (Software Bill of Materials) concepts
 - Understanding of Socket rate limits (600 requests/minute, 10 req/second average)
 - Optional: Organization access for team-based security policies

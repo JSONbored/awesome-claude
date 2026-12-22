@@ -163,11 +163,12 @@ claude mcp add --transport http bigquery https://bigquery.googleapis.com/mcp
 
 ### Claude Desktop
 
-1. Open the Claude Desktop MCP configuration file.
-2. Add the `bigquery` HTTP server configuration shown below.
-3. Restart Claude Desktop and complete the Google authentication flow when the
-   client prompts for it.
-4. Test by listing datasets in a non-production or sandbox project first.
+Open **Connectors** in the Claude app and look for BigQuery in the directory. If it is not there, choose
+**Add custom connector** and enter `https://bigquery.googleapis.com/mcp`. Google wants to know the app that
+signs in: make an OAuth client in your Google Cloud project and enter its ID and secret in the same form.
+On a Team or Enterprise plan, an Owner adds the connector first.
+
+Try it with a sandbox project first, for example by listing its datasets.
 
 ## Configuration
 

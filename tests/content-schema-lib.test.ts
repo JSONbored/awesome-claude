@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORY_SCHEMAS,
   CLAIM_STATUS_VALUES,
+  claudeJsonBlocks,
   DEFAULT_DIRECTORY_REPO_URL,
   FORBIDDEN_CONTENT_FIELDS,
   SAFE_CONTENT_SLUG_PATTERN,
@@ -23,7 +24,6 @@ import {
   inferRepoUrl,
   inferSectionBooleans,
   inferStructuredFields,
-  jsonBlocks,
   looksLikeRawScript,
   mcpConfigErrors,
   normalizeBody,
@@ -815,8 +815,13 @@ describe("MCP configs that Claude Code cannot use", () => {
     ],
     [
       config({ a: { url, type: "url" } }),
-      ['server "a" has an unknown type; use "http" or "sse"'],
+      ['server "a" has a url, so its type is "http" or "sse"'],
     ],
+    [
+      config({ a: { url, type: "stdio" } }),
+      ['server "a" has a url, so its type is "http" or "sse"'],
+    ],
+    [`// .mcp.json\n${config({ a: { url } })}`, [noType]],
     [
       JSON.stringify({ a: { url } }),
       ['server "a" needs "mcpServers" around it'],
@@ -843,6 +848,10 @@ describe("MCP configs that Claude Code cannot use", () => {
     [config({ a: { url: 42 } }), []],
     [JSON.stringify({ servers: { a: { url } } }), []],
     [JSON.stringify({ name: "a", url }), []],
+    [JSON.stringify({ name: "fetch", arguments: { url } }), []],
+    [JSON.stringify({ ok: true, data: { url } }), []],
+    [JSON.stringify({ name: "a", repository: { url, source: "github" } }), []],
+    [JSON.stringify({ statusLine: { type: "command", command: "bash" } }), []],
     ['{"mcpServers": "none"}', []],
     ["[]", []],
     [`claude mcp add --transport http a ${url}`, []],
@@ -852,10 +861,14 @@ describe("MCP configs that Claude Code cannot use", () => {
     expect(mcpConfigErrors(snippet)).toEqual(expected);
   });
 
-  it("reports a config that is not valid JSON", () => {
-    expect(
-      mcpConfigErrors(` {"mcpServers": {"a": {"command": "npx",}}}`),
-    ).toEqual([expect.stringMatching(/^is not valid JSON \(.+\)$/)]);
+  it.each([
+    ' {"mcpServers": {"a": {"command": "npx",}}}',
+    '"mcpServers": {"a": {"command": "npx"}}',
+    "{“mcpServers”: {}}",
+  ])("reports %s as invalid JSON", (snippet) => {
+    expect(mcpConfigErrors(snippet)).toEqual([
+      expect.stringMatching(/^is not valid JSON \(.+\)$/),
+    ]);
   });
 
   it("reports both snippets of MCP entries only", () => {
@@ -871,24 +884,36 @@ describe("MCP configs that Claude Code cannot use", () => {
     expect(validateEntry("agents", snippets).semanticErrors).toEqual([]);
   });
 
-  it("finds the JSON blocks of a page", () => {
+  it("finds the JSON blocks of a page that are for Claude", () => {
+    const block = (text: string, language = "json", fence = "```") =>
+      `${fence}${language}\n${text}\n${fence}`;
     const body = [
-      "```json",
-      '{"a": 1}',
-      "```",
+      block("1"),
       "1. In a list:",
-      '   ```jsonc title=".mcp.json"',
-      '   {"b": 2}',
+      '   ```json title=".mcp.json"',
+      "   2",
       "   ```",
-      "```bash",
-      "echo '{}'",
-      "```",
-      "```json5",
-      "{c: 3}",
-      "```",
-    ].join("\n");
-    expect(jsonBlocks(body)).toEqual(['{"a": 1}', '   {"b": 2}']);
-    expect(jsonBlocks(undefined)).toEqual([]);
+      block("no", "bash"),
+      block("no", "jsonc"),
+      "## Claude Code and Cursor",
+      block("3", "JSON", "````"),
+      "### Cursor",
+      block("no"),
+      "For Claude Code:",
+      block("4", "json", "~~~"),
+      "## Setup",
+      "Gemini CLI reads this instead:",
+      block("no"),
+      block("5"),
+    ].join("\r\n");
+    expect(claudeJsonBlocks(body).map((text) => text.trim())).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+    ]);
+    expect(claudeJsonBlocks(undefined)).toEqual([]);
   });
 });
 
