@@ -43,9 +43,10 @@ const oldBrandOrDomainPattern = new RegExp(
 /** What keeps a skill from installing from its page, as messages. */
 function pageSkillProblems(entry) {
   // A page that sends readers to another source describes a skill kept there.
-  const elsewhere = /\bskills\s+add\s+(?!https:\/\/heyclau\.de\/)\S+/.exec(
-    `${entry.usageSnippet ?? ""}\n${entry.body}`,
-  )?.[0];
+  const elsewhere =
+    /\bnpx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s+(?!https:\/\/heyclau\.de\/)\S+/.exec(
+      `${entry.usageSnippet ?? ""}\n${entry.body}`,
+    )?.[0];
   if (elsewhere) {
     return [
       `the page installs the skill with another command (${elsewhere}); give that one as installCommand`,

@@ -1526,6 +1526,7 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       { installCommand: `${page}-other` },
       { installCommand: "npx -y skills add heyclau.de/entry/skills/s -y" },
       { installCommand: "npx skills add https://heyclau.de" },
+      { installCommand: page.replace("heyclau", "HeyClau") },
       {
         installCommand: page,
         downloadUrl: "https://github.com/owner/repo/archive/main.zip",
@@ -1570,6 +1571,9 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
       "git clone https://github.com/owner/s.git ~/.claude/skills/s",
       "git clone https://github.com/owner/claude-skills.git ~/.claude/skills",
       "git clone https://github.com/owner/s.git ~/.config/opencode/skills/s",
+      'git clone https://github.com/owner/s.git "$CODEX_HOME/skills/s"',
+      'git clone https://github.com/owner/s.git ".claude/skills/s"',
+      "wget --directory-prefix=.claude/skills/s https://example.com/SKILL.md",
       "curl -fsSL https://example.com/SKILL.md -o .claude/skills/s/SKILL.md",
       "curl -fsSL https://example.com/install.sh | sh",
     ]) {
@@ -1579,9 +1583,14 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
   });
 
   it("asks an installable skill for its command, never for an archive", () => {
-    const missing = (fields: Record<string, unknown>) =>
-      validateEntry("skills", { slug: "s", title: "S", ...fields })
-        .missingRecommended;
+    const missing = (fields: Record<string, unknown>) => {
+      const data = { slug: "s", title: "S", ...fields };
+      return validateEntry(
+        "skills",
+        data,
+        inferStructuredFields(data, "", "skills"),
+      ).missingRecommended;
+    };
     const archive = {
       downloadUrl: "https://github.com/owner/repo/archive/main.zip",
     };
@@ -1592,8 +1601,9 @@ describe("validateEntry category-specific recommended/semantic rules", () => {
     expect(missing({ installable: true, installCommand: " " })).toContain(
       "installCommand",
     );
-    expect(missing({})).not.toContain("installCommand");
-    expect(missing({ installable: true })).not.toContain("downloadUrl");
+    // Leaving the field out does not hide a forgotten command.
+    expect(missing({})).toContain("installCommand");
+    expect(missing({ installable: false })).not.toContain("installCommand");
   });
 
   it("rejects http documentationUrl on skills (retrievalSources fallback needs https)", () => {

@@ -19,7 +19,7 @@ export async function checkSkillInstalls(clientDir) {
     const page = `/entry/skills/${entry.slug}`;
     const command = entry.installCommand ?? "";
     if (command !== `npx skills add https://heyclau.de${page}`) {
-      if (command.includes("heyclau.de/entry/skills/")) {
+      if (command.toLowerCase().includes("heyclau.de/entry/skills/")) {
         throw new Error(`${page} tells readers to install another page: ${command}`);
       }
       continue;

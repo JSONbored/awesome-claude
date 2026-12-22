@@ -88,9 +88,11 @@ ${body}
       "needs its instructions there",
     );
     expect(() =>
-      validate(`${instructions}\n\nRun \`npx skills add owner/repo\`.`),
-    ).toThrow("installs the skill with another command (skills add owner/repo");
-    expect(validate(instructions)).toContain("Content validation passed.");
+      validate(`${instructions}\n\nRun \`npx skills@latest add owner/repo\`.`),
+    ).toThrow("with another command (npx skills@latest add owner/repo");
+    expect(
+      validate(`${instructions}\n\nSkills add optional files to an agent.`),
+    ).toContain("Content validation passed.");
     // YAML reads this name as a number, which other clients refuse.
     expect(() => validate(instructions, "2048")).toThrow(
       "SKILL.md is named 2048",

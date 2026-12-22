@@ -656,7 +656,7 @@ function packagedSkillSlug(category, data) {
 const LIBRARY_INSTALL =
   /^(?:(?:python3?\s+-m\s+)?pip3?|pipx|uv(?:\s+(?:pip|tool))?|poetry|npm|pnpm|yarn(?:\s+global)?|bun|cargo|brew|gem|go|apt|apt-get)\s+(?:install|i|add|get|create|init)\b|--version$/;
 const DOWNLOAD =
-  /^(?:(?:git|gh\s+repo)\s+clone|curl|wget)\b(?!.*(?:\||[\s/]\.[\w-]+\/(?:[\w.-]+\/)*skills\b))/;
+  /^(?:(?:git|gh\s+repo)\s+clone|curl|wget)\b(?!.*(?:\||(?:[\s/"'=]\.[\w-]+|\$\{?(?:CLAUDE_CONFIG_DIR|CODEX_HOME)\}?)\/(?:[\w.-]+\/)*skills\b))/;
 
 /** True when no step of a skill's install command installs the skill. */
 function installsOnlyLibraries(command) {
@@ -895,15 +895,7 @@ export function validateEntry(category, data, inferred = {}) {
   }
 
   if ((category === "mcp" || category === "skills") && !merged.installable) {
-    for (const field of ["installCommand", "downloadUrl"]) {
-      const installIndex = recommendedFields.indexOf(field);
-      if (installIndex >= 0) recommendedFields.splice(installIndex, 1);
-    }
-  }
-
-  // A skill needs a command: an archive of its source installs nothing.
-  if (category === "skills") {
-    const index = recommendedFields.indexOf("downloadUrl");
+    const index = recommendedFields.indexOf("installCommand");
     if (index >= 0) recommendedFields.splice(index, 1);
   }
 
@@ -919,7 +911,7 @@ export function validateEntry(category, data, inferred = {}) {
         "installCommand must be left out for a skill packaged here; the page derives it, and libraries the skill uses belong in prerequisites",
       );
     } else if (
-      command.includes("heyclau.de") &&
+      command.toLowerCase().includes("heyclau.de") &&
       (command !== pageCommand || data.downloadUrl)
     ) {
       // The build publishes what this command downloads, for this address only.

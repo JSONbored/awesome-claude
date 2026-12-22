@@ -194,12 +194,19 @@ const directSubmission =
   files.length === 1 &&
   contentCategories.length === 1 &&
   /^content\/[^/]+\/[^/]+\.mdx$/i.test(files[0]);
-const contentValidationInfra = touches(
-  /^examples\/content\//,
-  /^\.github\/ISSUE_TEMPLATE\//,
-  /^scripts\/(audit-content|validate-category-spec|validate-content)\.mjs$/,
-  /^packages\/registry\/src\/(category-spec|content-builder|submission|index\.d\.ts)/,
+// The code that turns a skill's page into the file its command installs.
+const pageSkillInfra = touches(
+  /^packages\/registry\/src\/(content-builder|content-schema|frontmatter|presentation)/,
+  /^scripts\/lib\/(agent-skills-index|skill-packages)\.mjs$/,
 );
+const contentValidationInfra =
+  pageSkillInfra ||
+  touches(
+    /^examples\/content\//,
+    /^\.github\/ISSUE_TEMPLATE\//,
+    /^scripts\/(audit-content|validate-category-spec|validate-content)\.mjs$/,
+    /^packages\/registry\/src\/(category-spec|submission|index\.d\.ts)/,
+  );
 const generatedArtifactInfra = touches(
   /^packages\/registry\//,
   /^scripts\/(audit-content|build-content-index|generate-readme|validate-category-spec|validate-content|validate-codebase-clean)\.mjs$/,
@@ -268,13 +275,14 @@ const flags = {
       )),
   packages:
     packagedSkillEntry ||
+    pageSkillInfra ||
     touches(
       /^apps\/web\/public\/downloads\//,
       /^content\/skills\/(?:[^/]+\/|.*\.zip$)/,
       /^content\/mcp\/.*\.mcpb$/,
       /^scripts\/(scan-download-packages|validate-download-packages)\.mjs$/,
       /^scripts\/ci\/check-skill-install\.mjs$/,
-      /^scripts\/lib\/(agent-skills-index|download-package-[a-z]+|skill-packages)\.mjs$/,
+      /^scripts\/lib\/download-package-[a-z]+\.mjs$/,
       "package.json",
       "pnpm-lock.yaml",
     ),
