@@ -14,12 +14,14 @@ const files = (all: Record<string, unknown>) => {
   const text = (value: unknown) =>
     typeof value === "string" ? value : JSON.stringify(value);
   return {
-    tree: async (repo: string, ref: string) =>
-      Object.keys(all).flatMap((key) =>
+    tree: async (repo: string, ref: string) => ({
+      repo,
+      paths: Object.keys(all).flatMap((key) =>
         key.startsWith(`${repo}@${ref}:`)
           ? [key.slice(repo.length + ref.length + 2)]
           : [],
       ),
+    }),
     file: async (repo: string, ref: string, path: string) =>
       Object.hasOwn(all, `${repo}@${ref}:${path}`)
         ? text(all[`${repo}@${ref}:${path}`])
@@ -343,6 +345,21 @@ describe("readPlugin", () => {
       "uvx pack",
       "uvx --from git+https://github.com/acme/pack#subdirectory=x pack",
     ]);
+  });
+
+  it("names the repository as it is called today", async () => {
+    const source = { source: "github", repo: "acme/old" };
+    const github = files({
+      [market]: { plugins: [{ name: "lint", source }] },
+      "acme/new@HEAD:skills/lint/SKILL.md": "---\nname: style\n---\n",
+    });
+    const moved = {
+      ...github,
+      tree: (_: string, ref: string) => github.tree("acme/new", ref),
+    };
+    expect(
+      await readPlugin({ name: "lint", marketplace: "acme/all" }, moved),
+    ).toMatchObject({ repo: "acme/new", skills: ["style"] });
   });
 
   it("says what is missing", async () => {

@@ -77,8 +77,9 @@ const VERSION =
   /(?<=[^\s@])(?:@v?\d[\w.+-]*|@[\da-f]{7,40}|==[\w.+-]+)(?=[\s#]|$)/g;
 
 /**
- * The parts of a plugin. `github` reads the paths of the files in a repository
- * with `tree(repo, ref)`, and one of them with `file(repo, ref, path)`, or null.
+ * The parts of a plugin. `github` reads a file with `file(repo, ref, path)`, or
+ * null, and all paths in a repository with `tree(repo, ref)`. The tree comes with
+ * the current name of the repository, because a marketplace can have an old one.
  */
 export async function readPlugin({ name, marketplace }, github) {
   const market = parse(
@@ -88,9 +89,10 @@ export async function readPlugin({ name, marketplace }, github) {
   if (!entry) throw new Error(`${marketplace} has no plugin ${name}`);
   const source = sourceOf(entry, marketplace, market.metadata?.pluginRoot);
   if (!source) throw new Error(`${name} has a source that is not on GitHub`);
-  const { repo, folder, ref } = source;
-  const files = under(await github.tree(repo, ref), folder);
-  if (!files.length) throw new Error(`${name} has no files in ${repo}`);
+  const { folder, ref } = source;
+  const { repo, paths: all } = await github.tree(source.repo, ref);
+  const files = under(all, folder);
+  if (!files.length) throw new Error(`${name} has no files in ${source.repo}`);
   const text = (file) => github.file(repo, ref, path.posix.join(folder, file));
   const read = async (file) =>
     files.includes(file) ? parse(await text(file)) : null;

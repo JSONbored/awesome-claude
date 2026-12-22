@@ -55,9 +55,15 @@ const github = {
         `https://api.github.com/repos/${repo}/git/trees/${ref}?recursive=1`,
         token ? { authorization: `Bearer ${token}` } : {},
       );
-      const { tree = [], truncated } = (await response?.json()) ?? {};
+      const { tree = [], truncated, url } = (await response?.json()) ?? {};
       if (truncated) throw new Error(`${repo} has too many files to list`);
-      return tree.flatMap(({ type, path }) => (type === "blob" ? [path] : []));
+      return {
+        // GitHub also answers for an old name, and then gives the current one.
+        repo: /\/repos\/([^/]+\/[^/]+)\//.exec(url)?.[1] ?? repo,
+        paths: tree.flatMap(({ type, path }) =>
+          type === "blob" ? [path] : [],
+        ),
+      };
     }),
   file: (repo, ref, file) =>
     once(`${repo}@${ref}:${file}`, async () => {
