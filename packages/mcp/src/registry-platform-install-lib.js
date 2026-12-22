@@ -1,6 +1,9 @@
 import { normalizePlatform } from "./registry-normalize-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config-lib.js";
-import { buildMcpHarnessVariants } from "./mcp-harness-variants-lib.js";
+import {
+  buildMcpHarnessVariants,
+  setupLink,
+} from "./mcp-harness-variants-lib.js";
 
 // The settings the translator carries into another client's format. A server
 // with any other key is not translated, so no option is silently dropped.
@@ -139,6 +142,9 @@ export function forInstallPlatform(entry, requested) {
     (platform === "gemini" && /^gemini\s/.test(command));
   const setup =
     platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
+  const link =
+    setup?.configSnippet &&
+    setupLink(platform, setup.configSnippet, entry.title);
   // Neither of the two replaces ${NAME}, and only one reads a web address. A
   // text with a config in it says itself what it is for.
   const original = String(entry.configSnippet ?? "");
@@ -159,5 +165,6 @@ export function forInstallPlatform(entry, requested) {
       setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",
     // How the config gets into this client, and what to set first.
     ...(setup?.note ? { setupNote: setup.note } : {}),
+    ...(link ? { setupLink: link } : {}),
   };
 }

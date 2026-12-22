@@ -30,6 +30,7 @@ export {
   buildRuleHarnessVariants,
   buildMcpHarnessVariants,
   parseMcpServers,
+  setupLink,
 } from "./harness-variants-lib.js";
 export {
   INSTALL_PLAN_CATEGORIES,

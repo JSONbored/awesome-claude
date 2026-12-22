@@ -112,6 +112,9 @@ export const TOOL_OUTPUT_PROPERTIES = {
     setupNote: any(
       "View 'guidance': where the config goes in this client, and what to set first.",
     ),
+    setupLink: any(
+      "View 'guidance': a link for the user to open. The app shows the setup filled in and asks for confirmation.",
+    ),
     safetyNotes: any("View 'guidance'."),
     privacyNotes: any("View 'guidance'."),
     platformCompatibility: any("A skill's support per client."),

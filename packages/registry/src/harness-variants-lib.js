@@ -12,6 +12,7 @@ import { buildSubagentFile, getCopyText } from "./presentation-lib.js";
 export {
   buildMcpHarnessVariants,
   parseMcpServers,
+  setupLink,
 } from "./mcp-harness-variants-lib.js";
 
 const tomlString = (value) => JSON.stringify(value);

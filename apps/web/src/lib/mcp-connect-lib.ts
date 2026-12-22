@@ -33,12 +33,6 @@ export function claudeCodeMcpCommand(endpointUrl: string): string {
   return `claude mcp add --transport http ${MCP_SERVER_NAME} ${endpointUrl}`;
 }
 
-/** Cursor's install link: the server config as base64 JSON. */
-export function cursorMcpInstallLink(endpointUrl: string): string {
-  const config = btoa(JSON.stringify({ url: endpointUrl }));
-  return `cursor://anysphere.cursor-deeplink/mcp/install?name=${MCP_SERVER_NAME}&config=${encodeURIComponent(config)}`;
-}
-
 /** VS Code's install link: the server config as URL-encoded JSON. */
 export function vscodeMcpInstallLink(endpointUrl: string): string {
   const config = { name: MCP_SERVER_NAME, type: "http", url: endpointUrl };

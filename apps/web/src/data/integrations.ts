@@ -1,18 +1,20 @@
 import atlasRegistry from "@/generated/atlas-registry.meta.json";
 import type { Integration } from "@/types/registry";
+import { setupLink } from "@heyclaude/registry/presentation";
 import mcpPackage from "../../../../packages/mcp/package.json";
 import { PLUGIN_COMMANDS } from "@/lib/entry-plugin-lib";
 import { mcpConnectSnippets } from "@/lib/mcp-connect-lib";
 
 const REGISTRY_UPDATED_DATE = atlasRegistry.generatedAt.slice(0, 10);
 export const PUBLIC_MCP_URL = "https://heyclau.de/api/mcp";
-export const CLAUDE_CONNECTOR_URL = `https://claude.ai/customize/connectors?${new URLSearchParams({
-  modal: "add-custom-connector",
-  connectorName: "HeyClaude",
-  connectorUrl: PUBLIC_MCP_URL,
-})}`;
+export const CLAUDE_CONNECTOR_URL = setupLink("claude-desktop", PUBLIC_MCP_URL, "HeyClaude")!;
 export const CODEX_MCP_COMMAND = `codex mcp add heyclaude --url ${PUBLIC_MCP_URL}`;
 export const MCP_CONNECT_SNIPPETS = mcpConnectSnippets(PUBLIC_MCP_URL);
+export const CURSOR_CONNECTOR_URL = setupLink(
+  "cursor",
+  MCP_CONNECT_SNIPPETS.find(({ id }) => id === "cursor")!.snippet,
+  "HeyClaude",
+)!;
 export const CURSOR_MCP_DOCS_URL = "https://docs.grok.com/build/agents-window/mcp";
 
 export const INTEGRATIONS: Integration[] = [

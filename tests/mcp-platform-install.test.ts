@@ -105,13 +105,21 @@ describe("client-specific setup", () => {
     expect(await guide("claude-desktop")).toMatchObject({
       configSnippet: endpoint,
       setupNote: expect.stringContaining("open Connectors"),
+      setupLink: expect.stringContaining(
+        `connectorUrl=${encodeURIComponent(endpoint)}`,
+      ),
     });
-    expect(await guide("claude-code")).not.toHaveProperty("setupNote");
+    expect((await guide("cursor")).setupLink).toMatch(/^cursor:/);
+    for (const name of ["setupNote", "setupLink"])
+      expect(await guide("claude-code")).not.toHaveProperty(name);
     const plan = await planWorkflowToolbox(
       { goal: "demo", platform: "claude-desktop" },
       options({ ...demo, platforms: ["claude-desktop"] }),
     );
-    expect(plan.entries[0].install.setupNote).toContain("open Connectors");
+    expect(plan.entries[0].install).toMatchObject({
+      setupNote: expect.stringContaining("open Connectors"),
+      setupLink: expect.stringContaining("claude.ai/customize/connectors"),
+    });
   });
   it("writes each client's own keys for a remote server", () => {
     const headers = { Authorization: "Bearer ${TOKEN}" };

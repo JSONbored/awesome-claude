@@ -343,7 +343,11 @@ export function EntryDetailCommandCenter({
                   )
                 }
               />
-              <SetupNote entry={entry} harness={harness} />
+              <SetupNote
+                entry={entry}
+                harness={harness}
+                surface={ENTRY_DETAIL_COMMAND_CENTER_SURFACE}
+              />
             </div>
           )}
           <div

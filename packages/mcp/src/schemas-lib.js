@@ -909,7 +909,7 @@ export const InstallToolInputSchema = z
       .enum(["plan", "guidance", "compatibility", "adapter"])
       .optional()
       .describe(
-        "'plan' (default) is the exact files for one client (claude-code, codex, cursor, windsurf or gemini). 'guidance' is install and usage notes. 'compatibility' is a skill's support per client. 'adapter' is a skill's generated Cursor rule.",
+        "'plan' (default) is the exact files for one client (claude-code, codex, cursor, windsurf or gemini). 'guidance' is install and usage notes, and for claude-desktop or cursor a link that adds a server. 'compatibility' is a skill's support per client. 'adapter' is a skill's generated Cursor rule.",
       ),
   })
   .strict();

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   claudeCodeMcpCommand,
-  cursorMcpInstallLink,
   MCP_TOOL_FAMILIES,
   mcpConnectSnippets,
   vscodeMcpInstallLink,
@@ -46,15 +45,6 @@ describe("mcp connect lib", () => {
       "remote-http",
     ]);
     expect(byId("claude-code")).not.toContain("npx");
-  });
-
-  it("builds a Cursor link whose config decodes to the remote server", () => {
-    const url = new URL(cursorMcpInstallLink(ENDPOINT));
-    expect(url.protocol).toBe("cursor:");
-    expect(url.searchParams.get("name")).toBe("heyclaude");
-    expect(JSON.parse(atob(url.searchParams.get("config")!))).toEqual({
-      url: ENDPOINT,
-    });
   });
 
   it("builds a VS Code link whose config decodes to the remote server", () => {

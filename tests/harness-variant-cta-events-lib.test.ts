@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  harnessSetupLinkAnalyticsEvent,
   harnessVariantSelectAnalyticsData,
   harnessVariantSelectAnalyticsEvent,
 } from "@/lib/harness-variant-cta-events-lib";
@@ -7,6 +8,7 @@ import {
 describe("harness variant cta events lib", () => {
   it("builds privacy-light harness variant analytics", () => {
     expect(harnessVariantSelectAnalyticsEvent()).toBe("harness_variant_select");
+    expect(harnessSetupLinkAnalyticsEvent()).toBe("harness_setup_link_open");
     expect(
       harnessVariantSelectAnalyticsData(
         "skills",

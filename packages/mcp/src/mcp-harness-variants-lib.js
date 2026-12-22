@@ -367,6 +367,40 @@ function claudeAppVariant(servers) {
 }
 
 /**
+ * A link that opens an app with the config of its variant filled in, for the
+ * person to confirm. The Claude app has one for an address that is complete,
+ * Cursor for an address or a program of the two package runners that the other
+ * one-click installs accept (see mcp-install-config-lib.js).
+ * https://docs.grok.com/build/agents-window/mcp/install-links
+ */
+export function setupLink(harness, snippet, title) {
+  if (
+    harness === "claude-desktop" &&
+    isConnectorAddress(snippet) &&
+    !snippet.includes("<")
+  ) {
+    return `https://claude.ai/customize/connectors?${new URLSearchParams({
+      modal: "add-custom-connector",
+      connectorName: title.replace(
+        / MCP( Server)?( for Claude( Code)?)?$/i,
+        "",
+      ),
+      connectorUrl: snippet,
+    })}`;
+  }
+  if (harness !== "cursor") return undefined;
+  const servers = Object.entries(JSON.parse(snippet).mcpServers);
+  const [[name, server]] = servers;
+  if (servers.length > 1 || !/^(npx|uvx)?$/.test(server.command ?? ""))
+    return undefined;
+  const bytes = new TextEncoder().encode(JSON.stringify(server));
+  return `cursor://anysphere.cursor-deeplink/mcp/install?${new URLSearchParams({
+    name,
+    config: btoa(String.fromCharCode(...bytes)),
+  })}`;
+}
+
+/**
  * Harness variants for an MCP entry, keyed by harness id. `claude-code` comes
  * first with no overrides, so the entry's own install command and config stay
  * the default view. Returns `undefined` when no other harness can be derived.

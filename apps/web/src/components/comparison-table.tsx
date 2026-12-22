@@ -301,7 +301,7 @@ export const COMPARISON_ROWS: RowDef[] = [
           <pre className="max-h-24 overflow-auto rounded-md bg-background p-2 font-mono text-[11px] text-ink">
             <code>{e.configSnippet}</code>
           </pre>
-          <SetupNote entry={e} />
+          <SetupNote entry={e} surface={COMPARE_TABLE_SURFACE} />
           <CopyButton
             value={e.configSnippet}
             label="Copy config"

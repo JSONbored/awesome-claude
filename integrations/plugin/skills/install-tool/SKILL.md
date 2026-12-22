@@ -17,7 +17,7 @@ Then call `install` with the entry's `category` and `slug`, and with the app as 
 - `installCommand`, the command to run
 - neither: ask again with `view` set to `guidance`, and use the entry's page
 
-In a web chat, commands run on another computer, not on the user's. Give the user the steps there. Two things can work in such a chat: a server with a web address, which the user adds in the app's connector settings, and a skill with a download on its page, which they upload in the app's settings.
+In a web chat, commands run on another computer, not on the user's. Give the user the steps there. Two things can work in such a chat: a server with a web address, which the user adds in the app's connector settings, and a skill with a download on its page, which they upload in the app's settings. For such a server in the Claude app, ask again with `client` set to `claude-desktop` and `view` set to `guidance`. The `setupLink` in the answer opens the app's form with the address filled in. Give it to the user as a link, together with what step 2 asks you to say.
 
 ## 2. Show it, then wait
 

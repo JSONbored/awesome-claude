@@ -147,6 +147,7 @@ export function toolboxInstall(source, platform = "") {
         "Config snippet is large; call entry with view 'asset' for the full snippet.";
     }
     if (entry.setupNote) install.setupNote = entry.setupNote;
+    if (entry.setupLink) install.setupLink = entry.setupLink;
   }
   if (platform && !installCommand && !configSnippet) {
     install.installable = false;

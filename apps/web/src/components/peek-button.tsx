@@ -311,7 +311,7 @@ function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
         {variants.find((v) => v.id === variants.find((x) => x.value)?.id)?.value && (
           <SnippetPreview variants={variants} />
         )}
-        <SetupNote entry={entry} harness={harness} />
+        <SetupNote entry={entry} harness={harness} surface={PEEK_PANEL_SURFACE} />
       </div>
 
       <div className="mt-5">

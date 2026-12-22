@@ -413,7 +413,7 @@ function SnippetCell({ entry }: { entry: Entry }) {
           <pre className="max-h-24 overflow-auto rounded-md bg-background p-2 font-mono text-[11px] text-ink">
             <code>{payload}</code>
           </pre>
-          <SetupNote entry={entry} harness={harness} />
+          <SetupNote entry={entry} harness={harness} surface={COMPARE_DRAWER_SURFACE} />
           <CopyButton
             value={payload}
             label={`Copy ${active}`}

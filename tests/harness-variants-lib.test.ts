@@ -5,6 +5,7 @@ import {
   buildMcpHarnessVariants,
   buildRuleHarnessVariants,
   parseMcpServers,
+  setupLink,
 } from "../packages/registry/src/harness-variants-lib.js";
 
 const config = (mcpServers: unknown) => JSON.stringify({ mcpServers });
@@ -69,6 +70,81 @@ describe("parseMcpServers", () => {
     [undefined],
   ])("returns nothing for %j", (snippet) => {
     expect(parseMcpServers(snippet)).toEqual([]);
+  });
+});
+
+describe("setupLink", () => {
+  const link = (harness: string, server: unknown, title = "Docs MCP Server") =>
+    setupLink(
+      harness,
+      buildMcpHarnessVariants({ configSnippet: config({ docs: server }) })?.[
+        harness
+      ]?.configSnippet ?? "",
+      title,
+    );
+  const url = "https://example.com/mcp?team=a b";
+
+  it("fills in the connector form of the Claude app", () => {
+    const parsed = new URL(link("claude-desktop", { type: "http", url })!);
+    expect(parsed.origin + parsed.pathname).toBe(
+      "https://claude.ai/customize/connectors",
+    );
+    expect([...parsed.searchParams]).toEqual([
+      ["modal", "add-custom-connector"],
+      ["connectorName", "Docs"],
+      ["connectorUrl", url],
+    ]);
+  });
+
+  it.each([
+    ["Docs MCP Server for Claude", "Docs"],
+    ["Docs MCP", "Docs"],
+    ["Docs MCP Toolbox", "Docs MCP Toolbox"],
+  ])("names the connector of %s", (title, name) => {
+    const parsed = new URL(
+      link("claude-desktop", { type: "http", url }, title)!,
+    );
+    expect(parsed.searchParams.get("connectorName")).toBe(name);
+  });
+
+  it("gives Cursor the config that the page shows for it", () => {
+    const server = {
+      command: "npx",
+      args: ["-y", "docs-mcp"],
+      env: { NAME: "Zoë", API_KEY: "${API_KEY}" },
+    };
+    const parsed = new URL(link("cursor", server)!);
+    expect(parsed.protocol + parsed.host + parsed.pathname).toBe(
+      "cursor:anysphere.cursor-deeplink/mcp/install",
+    );
+    expect(parsed.searchParams.get("name")).toBe("docs");
+    const bytes = Uint8Array.from(
+      atob(parsed.searchParams.get("config")!),
+      (char) => char.charCodeAt(0),
+    );
+    expect(JSON.parse(new TextDecoder().decode(bytes))).toEqual({
+      ...server,
+      env: { NAME: "Zoë", API_KEY: "${env:API_KEY}" },
+    });
+  });
+
+  it.each([
+    ["claude-desktop", { command: "npx", args: ["-y", "docs-mcp"] }],
+    [
+      "claude-desktop",
+      { type: "http", url: "https://example.com/${TEAM}/mcp" },
+    ],
+    ["cursor", { command: "/tmp/npx" }],
+    ["cursor", { command: "bash", args: ["-c", "docs"] }],
+    ["codex", { type: "http", url }],
+    ["gemini", { type: "http", url }],
+  ])("has none for %s with %j", (harness, server) => {
+    expect(link(harness, server)).toBeUndefined();
+  });
+
+  it("has none for several servers at once", () => {
+    const servers = { a: { command: "npx" }, b: { command: "uvx" } };
+    expect(setupLink("cursor", config(servers), "Two")).toBeUndefined();
   });
 });
 
