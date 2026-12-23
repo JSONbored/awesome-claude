@@ -119,6 +119,18 @@ describe("home client bundle boundaries", () => {
     ).toEqual(["today", "boundary"]);
   });
 
+  it("imports parts of the registry package, not the whole with its parsers", () => {
+    const files = readdirSync(srcRoot, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.tsx?$/.test(file))
+      .filter((file) =>
+        staticImportSpecifiers(path.join(srcRoot, file)).includes(
+          "@heyclaude/registry",
+        ),
+      );
+    // Only the Worker and the build use these two.
+    expect(files.sort()).toEqual(["lib/content.server.ts", "lib/llms.ts"]);
+  });
+
   it("keeps registry data out of the static home import graph", () => {
     const graph = staticImportGraph(path.join(srcRoot, "routes/index.tsx"));
     const dataModules = graph
