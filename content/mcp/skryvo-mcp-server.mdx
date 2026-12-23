@@ -1,0 +1,158 @@
+---
+title: Skryvo MCP Server for Claude
+slug: skryvo-mcp-server
+category: mcp
+description: >-
+  Official Skryvo remote MCP server for writing, designing and scheduling social
+  posts and blog articles from Claude in a brand's voice, and reading how they did.
+cardDescription: Write a post in your brand's voice, check it, and schedule it to your social channels or blog from Claude.
+seoTitle: Skryvo MCP Server for Claude - Social Posts and Blog Articles
+seoDescription: >-
+  Connect Claude to Skryvo's hosted MCP server with a browser sign-in. Write
+  social posts in your brand's voice, approve them, and schedule them.
+author: Skryvo
+authorProfileUrl: "https://github.com/Skryvo"
+submittedBy: shakil-awan
+submittedByUrl: "https://github.com/shakil-awan"
+dateAdded: "2026-12-23"
+brandName: Skryvo
+brandDomain: skryvo.ai
+websiteUrl: "https://skryvo.ai/agents/claude/"
+documentationUrl: "https://skryvo.ai/docs/"
+repoUrl: "https://github.com/Skryvo/agent"
+disclosure: "Skryvo is a commercial service. The MCP server is officially maintained by Skryvo, and this entry was submitted by its founder."
+installable: true
+installCommand: >-
+  claude mcp add --transport http skryvo https://api.skryvo.ai/mcp
+usageSnippet: claude mcp login skryvo
+copySnippet: |-
+  {
+    "mcpServers": {
+      "skryvo": {
+        "type": "http",
+        "url": "https://api.skryvo.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "skryvo": {
+        "type": "http",
+        "url": "https://api.skryvo.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Skryvo account. There is no free plan; Hobby and Pro start with a 7-day trial for $0 with no card needed, then plans start at $15 a month.
+  - Social accounts or a blog connected in Skryvo under Settings › Connected Accounts. Claude cannot connect them for you.
+  - Claude Code, or Claude on the web or desktop with connectors.
+safetyNotes:
+  - Scheduling tools place posts that Skryvo publishes to your real accounts at their time. Each waits for a person's yes, held by Skryvo's server, unless you turn that off for a brand in the app.
+  - Writing posts and articles, and designing pictures, uses the plan's monthly generations and image credits.
+  - The cancel tool removes one scheduled post on one channel, after you confirm that exact post.
+privacyNotes:
+  - Skryvo receives the requests Claude sends to its tools, not the rest of your conversation.
+  - A signed-in connection can read your brands, connected channels, scheduled posts and results.
+  - You can disconnect Claude or revoke a key in Skryvo under Settings › API & agents.
+tags:
+  - social-media
+  - scheduling
+  - content
+  - marketing
+  - remote-mcp
+keywords:
+  - skryvo mcp server
+  - social media mcp server
+  - schedule social posts from claude
+  - publish blog articles from claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Connect Claude to Skryvo's hosted server and ask for a post in plain English. This entry follows one post from start to finish: see what is waiting, write a post in your brand's voice, then schedule it once you approve.
+
+## Features
+
+- Write social posts in a brand's saved voice, with a version for each channel (`create_post`)
+- Design a post's picture in the brand's look (`picture`)
+- See a brand's next seven days and what waits for your yes (`week`, `waiting_for_me`)
+- Plan, write and fact-check a blog article, then publish it or leave it on your blog as a draft (`plan_article`, `write_article`, `publish_article`)
+- Read how posts performed (`results`)
+
+## Use Cases
+
+- Turn a release note into a post for each of your channels
+- Plan next week's posts for a brand and approve them one by one
+- Write a sourced article and send it to WordPress as a draft
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http skryvo https://api.skryvo.ai/mcp`
+2. Sign in: `claude mcp login skryvo`. Your browser opens Skryvo's sign-in and consent page.
+3. Start Claude Code and ask: "What's waiting for me in Skryvo?" This changes nothing.
+
+### Claude on the web or desktop
+
+1. Open **Connectors** and search the directory for **Skryvo**, or add a custom connector with `https://api.skryvo.ai/mcp`.
+2. Sign in to Skryvo and approve access.
+3. Enable the connector in your chat.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "skryvo": {
+      "type": "http",
+      "url": "https://api.skryvo.ai/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Look before you change anything
+
+```text
+What is scheduled on my Skryvo calendar this week, and what is waiting for me?
+```
+
+This reads your calendar and schedules nothing.
+
+### Write and schedule one post
+
+```text
+Use Skryvo to write a LinkedIn post about our new pricing page.
+Show it to me first. If I approve it, schedule it for Tuesday at 9am.
+```
+
+This uses the plan's generations. Check the account, the words and the time before you approve.
+
+### Check the results
+
+```text
+How did my Skryvo posts do in the last 30 days?
+```
+
+## Security
+
+- Sign in through the browser so no API key is stored in your config. If you use a key instead, keep it out of chat and source control.
+- Every tool call needs a signed-in account or a key.
+
+## Troubleshooting
+
+### A channel is missing
+
+Connect the account in Skryvo under Settings › Connected Accounts, then ask Claude to list your channels again.
+
+### Connected, but tools fail
+
+Run `claude mcp login skryvo` again and check that you approved the right Skryvo account.
