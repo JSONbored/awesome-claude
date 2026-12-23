@@ -109,6 +109,7 @@ function appOf(settings: Table, toml: boolean, text: string): ConfigApp {
   if (isTable(settings.servers) && !isServer(settings.servers)) return "VS Code";
   if (/"(?:httpUrl|(?:ex|in)cludeTools)"/.test(text)) return "Gemini CLI";
   if (/"serverUrl"/.test(text)) return "Devin";
+  if (/"type"\s*:\s*"local"/.test(text)) return "VS Code";
   // Claude Code needs the "type" of an address.
   const isUntyped = [settings, ...entriesOf(settings.mcpServers ?? settings).map(([, one]) => one)]
     .filter(isTable)

@@ -45,24 +45,23 @@ function clean(path: string): string | null {
   return parts.join("/");
 }
 
-/** What keeps YAML from reading a value that has no quotes around it, or nothing. */
-function yamlMistake(value: string) {
-  if (/^(?:[@`%*\]},]|\[[^\]]*\]\s*[^\s#]|\{[^}]*\}\s*[^\s#])/.test(value))
-    return `begins with ${value[0]}`;
-  if (/^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*[^\s#]/.test(value))
-    return "goes on behind the closing quote";
-  return /^[^"'[{].*:(?:\s|$)/.test(value) ? "has a colon with a space behind it" : "";
-}
+/** A value cannot begin with these, or with a list or a block that something follows. */
+const WRONG_START = /^(?:[@`%*\]},]|\[[^\]]*\]\s*[^\s#]|\{[^}]*\}\s*[^\s#])/;
+/** A value in quotes, and the first sign behind them. */
+const QUOTED = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'(?!'))\s*(\S?)/;
 
-/** The texts at the top level of the front matter, also those over several lines. */
+/**
+ * The texts at the top level of the front matter, also those over several lines, and the first
+ * thing that keeps YAML from reading it.
+ */
 function frontmatterOf(text: string) {
   const end = /^---[ \t]*$/m.exec(text.slice(4, MOST_FRONT_MATTER))?.index;
   if (!/^---[ \t]*\r?\n/.test(text) || end === undefined) return null;
   const fields: Record<string, string> = {};
+  const mistakes: string[] = [];
   let field = "";
   // Text without quotes ends at a comment. In a block behind | or >, a # is a # and a : is a :.
   let kind: "plain" | "block" | "other" = "other";
-  let mistake = "";
   for (const line of text.slice(4, 4 + end).split(/\r?\n/)) {
     const [, name, rest = ""] = /^([A-Za-z][\w-]*):(?:\s+(.*))?$/.exec(line) ?? [];
     if (!name && kind !== "block" && /^\s*#/.test(line)) kind = "other";
@@ -70,22 +69,32 @@ function frontmatterOf(text: string) {
       let value = (name ? rest : line).trim();
       if (name) {
         field = name;
-        kind = /^[|>][\d+-]*(?:\s+#.*)?$/.test(value)
-          ? "block"
-          : /^[^"'[{#]/.test(value)
-            ? "plain"
-            : "other";
+        fields[name] = "";
+        if (/^[|>][\d+-]*(?:\s+#.*)?$/.test(value)) {
+          kind = "block";
+          continue;
+        }
+        kind = /^[^"'[{#]/.test(value) ? "plain" : "other";
+        if (value.startsWith("#")) value = "";
+        if (WRONG_START.test(value)) mistakes.push(`The ${name} begins with ${value[0]}.`);
       }
-      if (kind === "plain") value = value.replace(/\s+#.*$/, "");
-      const wrong = name || kind === "plain" ? yamlMistake(value) : "";
-      if (wrong && kind !== "block" && !mistake) mistake = `The ${field} ${wrong}.`;
-      if (name) fields[name] = kind === "block" || value.startsWith("#") ? "" : value;
-      else fields[field] = `${fields[field]} ${value}`.trim();
+      if (kind === "plain") {
+        value = value.replace(/\s+#.*$/, "");
+        if (/:(?:\s|$)/.test(value))
+          mistakes.push(`The ${field} has a colon with a space behind it.`);
+      }
+      fields[field] = `${fields[field]} ${value}`.trim();
     }
   }
-  for (const [name, value] of Object.entries(fields))
-    fields[name] = value.replace(/^(["'])([\s\S]*)\1(?:\s+#.*)?$/, "$2");
-  return { fields, mistake };
+  for (const [name, value] of Object.entries(fields)) {
+    if (!/^["']/.test(value)) continue;
+    const next = QUOTED.exec(value)?.[1];
+    if (next === undefined) mistakes.push(`The ${name} has no closing quote.`);
+    else if (next && next !== "#") mistakes.push(`The ${name} goes on behind the closing quote.`);
+    const inner = value.replace(/^(["'])([\s\S]*)\1(?:\s+#.*)?$/, "$2");
+    fields[name] = value.startsWith("'") ? inner.replaceAll("''", "'") : inner;
+  }
+  return { fields, mistake: mistakes[0] };
 }
 
 export function checkSkill(input: SkillFile[]): SkillCheck {

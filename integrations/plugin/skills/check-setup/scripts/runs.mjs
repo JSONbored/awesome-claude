@@ -45,7 +45,8 @@ export const plainName = (name) =>
 
 /** The words of a shell command. `"$DIR"/a.sh` is one word. */
 export function shellWords(command) {
-  const word = /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\;|&<>()])+/g;
+  const word =
+    /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|\$\([^)]*\)|[^\s"'\\;|&<>()])+/g;
   const quoted = /"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g;
   return [...command.matchAll(word)].map(([part]) =>
     part.replace(

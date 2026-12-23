@@ -48,8 +48,8 @@ export function namesFor(form: (name: string) => string, used: string[]) {
 }
 
 const FILE = /[/\\][^/\\]+\.[a-z]{1,5}$/i;
-// The digest of an image, and the commit of a repository.
-const FIXED = /@sha256:[\da-f]{64}$|[#@][\da-f]{40}$/;
+// The digest of an image, the commit of a repository and the version of a package.
+const FIXED = /@sha256:[\da-f]{64}$|[#@][\da-f]{40}$|(?:@|==)\d+\.\d+[\w.+-]*$/;
 const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
 /** Whether it changes between capitals, small letters and digits all the time, as no name does. */
 const isMixed = (text: string) =>
@@ -75,7 +75,10 @@ function isSecret(name: string, value: string) {
   if (isOpen(value) || /client[-_]?id$/i.test(name)) return false;
   if (verdict === "placeholder") return true;
   if (/^\d{4,}$/.test(value)) return isKeyName(name) || /pin$/i.test(name);
-  if (hasRandomPart(value)) return !isPublicName(name) && !FILE.test(value) && !FIXED.test(value);
+  if (hasRandomPart(value)) {
+    const isKnown = FILE.test(value) || FIXED.test(value) || (IS_PATH.test(value) && isPath(value));
+    return !isPublicName(name) && (!isKnown || isKeyName(name));
+  }
   if (verdict !== "hide") return false;
   // SORT_KEY can be "name", and AUTH can be "disabled".
   if (!isKeyName(name)) return !isPlainValue(value) && !/^[a-z][a-z_ -]*$/i.test(value);
@@ -141,7 +144,7 @@ function cleanAddress(text: string, put: Placeholder): string {
 
 const QUOTED = `"(?:\\\\.|[^"\\\\])*(?:"|$)|'[^']*(?:'|$)`;
 const ADDRESS = `[a-z][a-z\\d+.-]*://[^\\s"'\`]+`;
-const VALUE = `(?:${QUOTED}|${ADDRESS}|[^\\s"'\`;&|=][^\\s"'\`;&|]*)`;
+const VALUE = `(?:${QUOTED}|${ADDRESS}|\\$\\([^)]*\\)|[^\\s"'\`;&|=][^\\s"'\`;&|]*)`;
 /** What a line consists of: a name with its value, an option before its value, or neither. */
 const PARTS = new RegExp(
   [
@@ -177,7 +180,9 @@ function cleanText(name: string, whole: string, put: Placeholder, depth = 0): st
   if (isKeyName(header) || /authorization$/i.test(header))
     return header + gap + cleanValue(header, rest, put);
   const isWhole = KIND.test(text) || /PRIVATE KEY-----/.test(text) || !/[\s"'=:;,]/.test(text);
-  if (isKeyName(name) || isWhole || depth > 4) return cleanValue(name, text, put);
+  // AUTH can be "admin:abc".
+  const isLogin = /(?:key|auth|authorization|bearer|credentials?)$/i.test(name) && !/\s/.test(text);
+  if (isKeyName(name) || isWhole || isLogin || depth > 4) return cleanValue(name, text, put);
 
   return text.replace(
     PARTS,
@@ -197,11 +202,17 @@ function cleanText(name: string, whole: string, put: Placeholder, depth = 0): st
   );
 }
 
-/** The option that a word is the value of, as in `--api-key`, `abc`. */
-const optionOf = (word: unknown) =>
-  typeof word === "string"
-    ? (/^--?([\w-]{2,})$|^([\w.-]{2,})=$/.exec(word)?.slice(1).find(Boolean) ?? "")
-    : "";
+/** One word of a command, with the word before it. */
+function cleanWord(word: string, before: unknown, put: Placeholder) {
+  const previous = typeof before === "string" ? before : "";
+  // Only a shell sees more than one thing in it.
+  if (/^(?:-\w*c|\/[ck]|-command)$/i.test(previous)) return cleanText("", word, put);
+  const [, setting = "", value = ""] = /^(-{0,2}[\w.-]+=)(?!=)(.+)$/s.exec(word) ?? [];
+  if (setting) return setting + cleanText(setting.replace(/^-+|=$/g, ""), value, put);
+  // `--api-key`, `abc`
+  const option = /^--?([\w-]{2,})$|^([\w.-]{2,})=$/.exec(previous)?.slice(1).find(Boolean);
+  return cleanText(word.startsWith("-") ? "" : (option ?? ""), word, put);
+}
 
 /** In these, Codex has the names of variables and not their values. */
 const NAMES_ALONE = /^(?:env_vars|env_http_headers|bearer_token_env_var|.*_helper_env_vars)$/;
@@ -212,7 +223,7 @@ export function clean(name: string, value: unknown, put: Placeholder): unknown {
   if (Array.isArray(value))
     return value.map((item, i) =>
       typeof item === "string" && (name === "args" || name === "command")
-        ? cleanText(item.startsWith("-") ? "" : optionOf(value[i - 1]), item, put)
+        ? cleanWord(item, value[i - 1], put)
         : clean(name, item, put),
     );
   if (isTable(value)) {

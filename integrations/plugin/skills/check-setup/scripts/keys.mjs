@@ -180,8 +180,12 @@ export function judgeOrHide(name, value) {
 /** What the words of a command hold: `{ where, verdict, value }`. */
 export function keysInWords(words) {
   return words.flatMap((word, i) => {
+    const before = words[i - 1] ?? "";
+    // A line for a shell: TOKEN=$(gh auth token) npx server
+    if (/^-\w*c$/.test(before) && /\s/.test(word))
+      return keysInWords(shellWords(word));
     // --token abc, then --token=abc, TOKEN=abc or "Authorization: Bearer abc"
-    const option = settingOf(words[i - 1] ?? "");
+    const option = settingOf(before);
     const [, name, rest] =
       /^-{0,2}([\w.-]{2,})(?:=|:(?!\/\/)\s*)(.*)$/s.exec(word) ?? [];
     // --env=TOKEN=abc
@@ -200,7 +204,9 @@ export function keysInWords(words) {
     const found = named.find(({ verdict }) => verdict !== "hide");
     if (found) return [found];
     // Some write a whole command line into one argument.
-    const inner = /\s/.test(word) ? keysInWords(shellWords(word)) : [];
+    const parts = /\s/.test(word) ? shellWords(word) : [];
+    const inner =
+      parts.length > 1 || parts[0] !== word ? keysInWords(parts) : [];
     const verdict = inner.length ? null : judge("", word);
     const where = i ? `argument ${i}` : "the command";
     return [

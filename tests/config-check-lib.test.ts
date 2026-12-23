@@ -37,8 +37,9 @@ describe("reading a config", () => {
       [servers({ a: { serverUrl: url } }), "Devin"],
       [servers({ a: { excludeTools: ["b"] } }), "Gemini CLI"],
       [servers({ a: { ...server, env: { A: "${env:A}" } } }), "Cursor"],
-      // Claude Code needs a "type".
+      // Claude Code needs a "type", and does not know this one.
       [servers({ a: { url } }), "Cursor"],
+      [servers({ a: { ...server, type: "local" } }), "VS Code"],
       ['# mine\n[mcp_servers.a]\ncommand = "node"', "Codex"],
     ]) {
       const report = checkConfig(text);
@@ -239,6 +240,7 @@ describe("the copy without keys", () => {
         ],
         [run("-e", `API_KEY=${key}`), '"API_KEY=${API_KEY}"'],
         [run(`--env=API_KEY=${key}`), '"--env=API_KEY=${API_KEY}"'],
+        [run(`--header=X-Key: ${key}`), '"--header=X-Key: ${X_KEY}"'],
         [run("--apiKey", key), '"${API_KEY}"'],
         [run("--header", `X-Token: ${key}`), '"X-Token: ${X_TOKEN}"'],
         [run(`--config=${inText(key)}`), 'apiKey\\":\\"${API_KEY}\\"'],
@@ -296,6 +298,27 @@ describe("the copy without keys", () => {
       ).toContain('"DB_PASSWORD": "${DB_PASSWORD}"');
   });
 
+  it("takes a password with any sign in it, and one behind a login", () => {
+    for (const value of ["P@ss&word1", "it's4me!;24", 'a "b" c', "a|b=c,d"])
+      expect(
+        check(run("-e", `DB_PASSWORD=${value}`, `--password=${value}`))
+          .servers[0].words,
+        value,
+      ).toEqual([
+        "a",
+        "-e",
+        "DB_PASSWORD=${DB_PASSWORD}",
+        "--password=${PASSWORD}",
+      ]);
+    const login = "admin:Summer2024!";
+    const { copy } = check({
+      command: "a",
+      args: ["--auth", login, `--header=Authorization: ${login}`],
+      env: { BASIC_AUTH: login },
+    });
+    expect(copy).not.toContain("Summer");
+  });
+
   it("leaves everything else as it is", () => {
     for (const server of [
       {
@@ -331,6 +354,9 @@ describe("the copy without keys", () => {
       },
       run("--from", `git+${REPO}.git@${COMMIT}`, `me/b#${COMMIT}`),
       run(`me/auth@sha256:${COMMIT}${COMMIT.slice(0, 24)}`),
+      run("@me/a@0.0.0-canary-9f8e7d6c5b4a", "a==1.0.dev0+g9f8e7d6c5b4a"),
+      { command: `/nix/store/${COMMIT.slice(8)}-mcp-server-2.0/bin/server` },
+      sh('GITHUB_TOKEN=$(gh auth token) npx -y a@1.0.0 --key "$KEY"'),
       { command: "C:\\Program Files\\nodejs\\node.exe", cwd: "/a b/c" },
       { type: "http", url: "http://127.0.0.1:3845/mcp", timeout: 3 },
     ]) {

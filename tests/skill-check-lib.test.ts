@@ -77,6 +77,7 @@ describe("the check of a skill's folder", () => {
       ["@forms fills in what somebody has.", "begins with @."],
       ["[PDF] fills in forms that somebody has.", "begins with [."],
       ['"PDF" fills in forms that somebody has.', "goes on behind the closing"],
+      ['"Fills in forms that somebody has.', "has no closing quote."],
     ])
       expect(errors(text), text).toEqual([
         expect.stringContaining(`The description ${mistake}`),
@@ -88,6 +89,8 @@ describe("the check of a skill's folder", () => {
       "Fills in the forms of somebody else for you.\n# note: a comment",
       "Fills in the forms of somebody else for you. # note: a comment",
       `"Fills in forms: also yours, and those of others" # a comment`,
+      "'Fills in somebody''s forms: also those of others'",
+      'Fills in the forms of somebody else.\n  "Forms" can be scans.',
     ])
       expect(errors(text), text).toEqual([]);
   });
