@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, type RouterHistory } from "@tanstack/react-router";
 
 let watched = false;
 let back = false;
@@ -9,7 +9,7 @@ let back = false;
  * A page learns it from its first visit on, also for a time when it is not shown.
  */
 export function useWentBack() {
-  const { history } = useRouter();
+  const history: RouterHistory = useRouter().history;
   React.useEffect(() => {
     if (watched) return;
     watched = true;
