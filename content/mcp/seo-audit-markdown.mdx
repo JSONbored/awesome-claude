@@ -1,0 +1,187 @@
+---
+title: SEO Audit (Markdown) MCP Server
+slug: seo-audit-markdown
+category: mcp
+description: >-
+  Local stdio MCP server that audits a Markdown article before publishing:
+  a 0–100 score, grade, 23 pass/fail checks across title and meta, keyword
+  usage, structure, readability, links, media and trust/schema, plus
+  prioritized P0/P1/P2 fixes. Runs offline with Python's standard library;
+  no account, API key or network calls.
+cardDescription: >-
+  Score and fix a Markdown draft before publishing: offline SEO, structure and readability audit with prioritized P0/P1/P2 fixes.
+seoTitle: SEO Audit (Markdown) MCP Server for Claude - Offline Audit
+seoDescription: >-
+  Add the SEO Audit (Markdown) MCP server to Claude Code or Claude Desktop to
+  score Markdown drafts out of 100 and get prioritized SEO and readability
+  fixes before publishing. Local, offline, standard-library Python only.
+author: SuBeen Studio
+authorProfileUrl: "https://github.com/subeenstudio"
+submittedBy: subeenstudio
+submittedByUrl: "https://github.com/subeenstudio"
+dateAdded: "2026-12-24"
+submittedAt: "2026-12-24"
+repoUrl: "https://github.com/subeenstudio/seo-audit-markdown-mcp"
+documentationUrl: "https://github.com/subeenstudio/seo-audit-markdown-mcp#readme"
+websiteUrl: "https://github.com/subeenstudio/seo-audit-markdown-mcp"
+sourceUrls:
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/server.py"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/audit_markdown.py"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/server.json"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/LICENSE"
+retrievalSources:
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/README.md"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/server.json"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/server.py"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/audit_markdown.py"
+  - "https://github.com/subeenstudio/seo-audit-markdown-mcp/blob/main/LICENSE"
+installable: true
+installCommand: >-
+  claude mcp add seo-audit-markdown -- python3 "$PWD/seo-audit-markdown-mcp/server.py"
+usageSnippet: >-
+  After cloning the repository and adding the server, ask Claude: "Use
+  audit_markdown on ~/posts/draft.md with keyword 'best noise cancelling
+  headphones for open offices'." Claude reads the Markdown file and returns a
+  0–100 score, grade, category breakdown, 23 checks and prioritized P0/P1/P2
+  fixes; ask "Show the scoring rubric" to call get_scoring_rubric.
+copySnippet: |-
+  claude mcp add seo-audit-markdown -- python3 "$PWD/seo-audit-markdown-mcp/server.py"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "seo-audit-markdown": {
+        "command": "python3",
+        "args": ["/path/to/seo-audit-markdown-mcp/server.py"]
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "Python 3.9 or newer (standard library only; no pip install needed)."
+  - "Git, or download the repository ZIP and note the path to server.py."
+  - "An MCP client with stdio support, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "Runs locally via stdio (python3 server.py); review the source before installing."
+  - "Read-only: reads only the Markdown text you pass or the local file path you specify; never writes, deletes, or modifies files."
+  - "No network access and no subprocesses: uses only the Python 3.9+ standard library and makes no HTTP requests."
+  - "No credentials or API keys are requested; no account or login is required."
+privacyNotes:
+  - "All processing stays on the user's machine; article text and file paths are never sent to any server and there is no telemetry."
+  - "Reads only the provided Markdown string or local file; does not scan other files, environment variables or browser data."
+  - "Stores nothing: no cookies, no accounts and no logs written to disk. Audit results are returned over stdio."
+  - "Tool results go to the MCP client and its configured model provider like any other tool output."
+disclosure: >-
+  Maintained by SuBeen Studio (subeenstudio), which also sells a related paid
+  bundle, Solo Creator SEO & Content Pipeline OS ($39), that includes the same
+  audit engine as audit_markdown.py. The free MCP server and this entry are
+  separate from that paid product; links are direct with no affiliate code.
+tags:
+  - seo
+  - markdown
+  - content-marketing
+  - readability
+  - blog-writing
+  - local-mcp
+  - python
+keywords:
+  - seo audit mcp server
+  - markdown seo audit
+  - pre-publish checklist mcp
+  - readability score mcp
+  - offline seo mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+SEO Audit (Markdown) is a local stdio MCP server for checking a Markdown
+article before publishing. It is the same audit engine as the
+`audit_markdown.py` script in *Solo Creator SEO & Content Pipeline OS* and is
+also listed in the official MCP Registry as `io.github.subeenstudio/seo-audit-markdown`.
+
+The server exposes two tools:
+
+- `audit_markdown` — takes `markdown` text or a local `path`, plus an optional
+  `keyword`, `title`, `meta`, `slug`, `min_score` and `format` (`json` by
+  default or `text`). It returns a 0–100 score, grade (A 90+, B 75–89,
+  C 60–74, D below 60), word count, category breakdown, metrics, 23 checks and
+  prioritized P0/P1/P2 fixes.
+- `get_scoring_rubric` — returns the categories, check ids/labels, max points
+  and grade bands.
+
+Categories are Title & Meta (15), Keyword Usage (20), Structure (20),
+Readability (15), Links & Media (15) and Trust & Schema (15). Checks cover
+title and meta length, keyword placement and density, heading structure,
+paragraph length, Flesch reading ease, internal and external links, image alt
+text, JSON-LD schema, FAQ schema match, affiliate disclosure, and author/date.
+
+## Installation
+
+Requires Python 3.9+ and an MCP client with stdio support. Clone the repository,
+then run the `claude mcp add` command from the directory that contains the
+clone (or replace the path with your own path to `server.py`):
+
+```bash
+git clone https://github.com/subeenstudio/seo-audit-markdown-mcp.git
+claude mcp add seo-audit-markdown -- python3 "$PWD/seo-audit-markdown-mcp/server.py"
+```
+
+For Claude Desktop, add the server to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "seo-audit-markdown": {
+      "command": "python3",
+      "args": ["/path/to/seo-audit-markdown-mcp/server.py"]
+    }
+  }
+}
+```
+
+A one-click MCP bundle (`.mcpb`) is attached to the
+[v1.0.0 GitHub Release](https://github.com/subeenstudio/seo-audit-markdown-mcp/releases/tag/v1.0.0)
+for Claude Desktop on macOS and Windows.
+
+## Example
+
+Prompt:
+
+```text
+Use audit_markdown on ~/posts/draft.md with keyword
+"best noise cancelling headphones for open offices".
+```
+
+The tool returns a `fixes` object grouped by priority. For example:
+
+```json
+{
+  "P0": ["[TS3] Affiliate disclosure before first affiliate link — ..."],
+  "P1": ["[LM4] Every image has alt text — 1 image(s) missing alt"],
+  "P2": ["[TM3] Slug lowercase, hyphenated, <= 60 chars — ..."]
+}
+```
+
+## Verification
+
+Tested on 2026-12-24 with Python 3.12 using the repository's stdio test client
+(`test_server.py`) and JSON-RPC `initialize` / `tools/list` / `tools/call`
+requests:
+
+- `initialize` returned `seo-audit-markdown` 1.0.0.
+- `tools/list` returned `audit_markdown` and `get_scoring_rubric`.
+- `audit_markdown` with `path: sample-article.md` returned Score 100/100, Grade A, 23 checks.
+- An inline 10-word test with keyword `coffee` returned Score 43/100, Grade D with prioritized fixes.
+
+The full source is at
+[github.com/subeenstudio/seo-audit-markdown-mcp](https://github.com/subeenstudio/seo-audit-markdown-mcp)
+(MIT license).
+
+## Related
+
+- Free Lite Claude Skill: [creator-seo-skill-lite](https://github.com/subeenstudio/creator-seo-skill-lite)
+- Paid bundle with the same audit engine: [Solo Creator SEO & Content Pipeline OS ($39)](https://payhip.com/b/T3jpI)
