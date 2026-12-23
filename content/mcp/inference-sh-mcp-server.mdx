@@ -26,21 +26,16 @@ documentationUrl: "https://inference.sh/docs/connectors/mcp-server"
 repoUrl: "https://github.com/inference-sh/grid"
 installable: true
 installCommand: >-
-  Run `belt login` to create an inference.sh API key, then add the streamable
-  HTTP MCP endpoint `https://api.inference.sh/mcp` with `Authorization: Bearer
-  inf_<your_api_key>` in your MCP client settings.
-usageSnippet: >-
-  After `belt login`, configure your MCP client with
-  `https://api.inference.sh/mcp` and a Bearer token, then list tools and call
-  platform apps or proxied connector tools from your agent session.
+  claude mcp add --transport http inference https://api.inference.sh/mcp --header 'Authorization: Bearer ${INFERENCE_API_KEY}'
+usageSnippet: "Find an inference.sh app that removes the background of a photo, show me its inputs, and run it on this picture."
 copySnippet: |-
   {
     "mcpServers": {
       "inference": {
-        "type": "streamable-http",
+        "type": "http",
         "url": "https://api.inference.sh/mcp",
         "headers": {
-          "Authorization": "Bearer inf_your_api_key"
+          "Authorization": "Bearer ${INFERENCE_API_KEY}"
         }
       }
     }
@@ -49,10 +44,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "inference": {
-        "type": "streamable-http",
+        "type": "http",
         "url": "https://api.inference.sh/mcp",
         "headers": {
-          "Authorization": "Bearer inf_your_api_key"
+          "Authorization": "Bearer ${INFERENCE_API_KEY}"
         }
       }
     }
@@ -129,19 +124,24 @@ execution and third-party service tools from one runtime.
 belt login
 ```
 
-2. Copy the generated API key (`inf_...`) and add the MCP server to your client
-   settings.
+2. Set the key (`inf_...`) as `INFERENCE_API_KEY` in the environment that starts Claude Code.
 
-3. For Claude Code or Cursor, use streamable HTTP transport:
+3. Add the server. The command writes the name of the variable into the config, not the key:
+
+```bash
+claude mcp add --transport http inference https://api.inference.sh/mcp --header 'Authorization: Bearer ${INFERENCE_API_KEY}'
+```
+
+The same as a config:
 
 ```json
 {
   "mcpServers": {
     "inference": {
-      "type": "streamable-http",
+      "type": "http",
       "url": "https://api.inference.sh/mcp",
       "headers": {
-        "Authorization": "Bearer inf_your_api_key"
+        "Authorization": "Bearer ${INFERENCE_API_KEY}"
       }
     }
   }

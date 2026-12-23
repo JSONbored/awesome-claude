@@ -32,7 +32,7 @@ sourceUrls:
   - "https://raw.githubusercontent.com/CherryHQ/cherry-studio/main/LICENSE"
   - "https://github.com/CherryHQ/cherry-studio/releases"
 installable: true
-installCommand: "Download the current Cherry Studio desktop release for your operating system from GitHub Releases."
+installCommand: brew install --cask cherry-studio
 usageSnippet: >-
   Install the Cherry Studio desktop app, add only the model providers and local
   services you intend to use, configure MCP servers and WebDAV backup
@@ -104,9 +104,10 @@ Cherry Studio distributes desktop builds through GitHub Releases. Choose the
 release asset for your operating system and verify it matches the official
 `CherryHQ/cherry-studio` repository before installing.
 
-```text
-Open https://github.com/CherryHQ/cherry-studio/releases
-Download the release asset for Windows, macOS, or Linux.
+On macOS, Homebrew installs it with one command:
+
+```bash
+brew install --cask cherry-studio
 ```
 
 For development builds, the repository is an Electron/Vite application with

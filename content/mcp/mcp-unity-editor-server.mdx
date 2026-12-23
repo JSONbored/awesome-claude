@@ -23,8 +23,8 @@ brandDomain: github.com
 repoUrl: "https://github.com/CoderGamester/mcp-unity"
 documentationUrl: "https://github.com/CoderGamester/mcp-unity/blob/main/README.md"
 installable: true
-installCommand: "Add https://github.com/CoderGamester/mcp-unity.git through Unity Package Manager, then configure the client from Tools > MCP Unity > Server Window."
-usageSnippet: "Install the Unity package from the git URL, start the WebSocket server in Tools > MCP Unity > Server Window, and connect your MCP client to the generated Node.js server config."
+installCommand: openupm add com.gamelovers.mcp-unity
+usageSnippet: "Show me the hierarchy of the open Unity scene, then add a directional light and run the edit mode tests."
 copySnippet: |-
   {
     "mcpServers": {
@@ -50,15 +50,14 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
-  - Unity Editor project you are authorized to inspect and modify.
-  - Review of the current upstream Unity version requirement before installing; the README and package manifest should be treated as the source of truth.
-  - Node.js available for the package's Node-based MCP bridge.
-  - Unity Package Manager access to add the package from the repository git URL.
-  - Version control, backups, or a disposable test Unity project before allowing an agent to edit scenes, scripts, packages, or assets.
-  - MCP client such as Claude Code, Claude Desktop, Codex CLI, Cursor, Windsurf, GitHub Copilot, OpenCode, or another compatible host.
+  - "Unity 6 or later, and a project that you may change."
+  - "Node.js 18 or later, which runs the server that Claude starts."
+  - "Version control or a copy of the project before an agent edits scenes, scripts, packages or assets."
+  - "Claude Code, Claude Desktop, Codex, Cursor, Windsurf, GitHub Copilot, OpenCode or another MCP client."
 safetyNotes:
   - MCP Unity can create, update, duplicate, move, rotate, scale, reparent, and delete GameObjects, scenes, materials, prefabs, components, and packages in the active Unity project.
   - Unity Editor actions can trigger imports, script compilation, package installs, tests, play-mode reloads, custom menu items, or project-specific editor scripts.
+  - "Since version 1.5 each client needs a token that the package keeps in the project, and installing packages is off. Allow it only for sources you trust, because a package runs editor code when it compiles."
   - The Unity-side WebSocket bridge defaults to localhost, but the README documents optional remote connections; expose remote host or port settings only on trusted networks.
   - Re-run the Unity client configuration after package updates because Unity Package Manager cache paths include a changing package hash.
   - Review batched operations carefully because a single MCP call can execute multiple Unity actions.
@@ -143,21 +142,20 @@ version compatibility, and licensing.
 
 ## Installation
 
-Install the Unity package through Unity Package Manager with the repository URL:
+In the folder of your Unity project, the [OpenUPM command line tool](https://openupm.com) adds the package:
 
-```text
-https://github.com/CoderGamester/mcp-unity.git
+```bash
+openupm add com.gamelovers.mcp-unity
 ```
 
-Open the Unity Editor, then use:
+Without it, choose Add package from git URL in Unity's Package Manager and enter
+`https://github.com/CoderGamester/mcp-unity.git`.
 
-```text
-Tools > MCP Unity > Server Window
-```
+Then open Tools > MCP Unity > Server Window in the Unity Editor and click Configure next to your
+client. The project button writes a `.mcp.json` into the project, and the other one the config for all
+projects. Unity must be open with this project while Claude works with it.
 
-Use the server window to configure the target MCP client and start the Unity
-WebSocket server. The generated client config points to the package cache path
-for the Node.js MCP server, for example:
+The config points to the server inside the package, for example:
 
 ```json
 {

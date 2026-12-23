@@ -25,17 +25,22 @@ repoUrl: "https://github.com/agentset-ai/mcp-server"
 documentationUrl: "https://docs.agentset.ai/production/mcp-server.md"
 packageUrl: "https://registry.npmjs.org/@agentset/mcp"
 installable: true
-installCommand: "Run `npx @agentset/mcp --ns <namespace-id>` with `AGENTSET_API_KEY` set in the MCP server environment."
-usageSnippet: "Configure Claude with `@agentset/mcp@latest`, set `AGENTSET_API_KEY` and `AGENTSET_NAMESPACE_ID`, then ask Claude to retrieve relevant knowledge-base context."
+installCommand: >-
+  claude mcp add --env 'AGENTSET_API_KEY=${AGENTSET_API_KEY}' --transport stdio agentset -- npx -y @agentset/mcp@latest --ns YOUR_NAMESPACE_ID
+usageSnippet: "Look up our refund policy in the Agentset knowledge base and quote the passage."
 copySnippet: |-
   {
     "mcpServers": {
       "agentset": {
         "command": "npx",
-        "args": ["-y", "@agentset/mcp@latest"],
+        "args": [
+          "-y",
+          "@agentset/mcp@latest",
+          "--ns",
+          "YOUR_NAMESPACE_ID"
+        ],
         "env": {
-          "AGENTSET_API_KEY": "agentset_xxx",
-          "AGENTSET_NAMESPACE_ID": "ns_xxx"
+          "AGENTSET_API_KEY": "${AGENTSET_API_KEY}"
         }
       }
     }
@@ -45,9 +50,14 @@ configSnippet: |-
     "mcpServers": {
       "agentset": {
         "command": "npx",
-        "args": ["-y", "@agentset/mcp@latest", "--ns", "ns_xxx"],
+        "args": [
+          "-y",
+          "@agentset/mcp@latest",
+          "--ns",
+          "YOUR_NAMESPACE_ID"
+        ],
         "env": {
-          "AGENTSET_API_KEY": "agentset_xxx"
+          "AGENTSET_API_KEY": "${AGENTSET_API_KEY}"
         }
       }
     }
@@ -143,23 +153,23 @@ and search documentation for current package versions and retrieval behavior.
 
 ## Installation
 
-Run the MCP package with an Agentset API key and namespace:
+Set `AGENTSET_API_KEY` in the environment that starts Claude Code. This command writes the name
+of the variable into the config, not the key:
 
 ```bash
-AGENTSET_API_KEY=your-api-key npx @agentset/mcp --ns your-namespace-id
+claude mcp add --env 'AGENTSET_API_KEY=${AGENTSET_API_KEY}' --transport stdio agentset -- npx -y @agentset/mcp@latest --ns YOUR_NAMESPACE_ID
 ```
 
-Add the server to Claude or another MCP client:
+The same as a config. Claude Desktop does not read variables, so enter the key itself there:
 
 ```json
 {
   "mcpServers": {
     "agentset": {
       "command": "npx",
-      "args": ["-y", "@agentset/mcp@latest"],
+      "args": ["-y", "@agentset/mcp@latest", "--ns", "YOUR_NAMESPACE_ID"],
       "env": {
-        "AGENTSET_API_KEY": "agentset_xxx",
-        "AGENTSET_NAMESPACE_ID": "ns_xxx"
+        "AGENTSET_API_KEY": "${AGENTSET_API_KEY}"
       }
     }
   }

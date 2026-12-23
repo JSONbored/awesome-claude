@@ -25,14 +25,17 @@ repoUrl: "https://github.com/anaisbetts/mcp-installer"
 documentationUrl: "https://raw.githubusercontent.com/anaisbetts/mcp-installer/main/README.md"
 packageUrl: "https://registry.npmjs.org/@anaisbetts/mcp-installer"
 installable: true
-installCommand: "Run `npx @anaisbetts/mcp-installer` from Claude Desktop after reviewing the server source and package behavior."
-usageSnippet: "Ask Claude to install a reviewed MCP package only after confirming the package name, args, environment variables, and config-write behavior."
+installCommand: claude mcp add --transport stdio mcp-installer -- npx -y @anaisbetts/mcp-installer
+usageSnippet: "Install the MCP server named mcp-server-fetch. Show me the package and the config entry before you write it."
 copySnippet: |-
   {
     "mcpServers": {
       "mcp-installer": {
         "command": "npx",
-        "args": ["@anaisbetts/mcp-installer"]
+        "args": [
+          "-y",
+          "@anaisbetts/mcp-installer"
+        ]
       }
     }
   }
@@ -41,7 +44,10 @@ configSnippet: |-
     "mcpServers": {
       "mcp-installer": {
         "command": "npx",
-        "args": ["@anaisbetts/mcp-installer"]
+        "args": [
+          "-y",
+          "@anaisbetts/mcp-installer"
+        ]
       }
     }
   }
@@ -135,7 +141,7 @@ Add MCP Installer to Claude Desktop after reviewing the source and package:
   "mcpServers": {
     "mcp-installer": {
       "command": "npx",
-      "args": ["@anaisbetts/mcp-installer"]
+      "args": ["-y", "@anaisbetts/mcp-installer"]
     }
   }
 }

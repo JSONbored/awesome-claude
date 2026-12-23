@@ -25,32 +25,31 @@ repoUrl: "https://github.com/aliengiraffe/spotdb"
 documentationUrl: "https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md"
 websiteUrl: "https://github.com/aliengiraffe/spotdb"
 installable: true
-installCommand: >-
-  Install spotdb from DOCS.md, start the server, then add the documented mcp-remote bridge from the MCP setup section.
-usageSnippet: >-
-  Start spotdb locally, upload CSV files through the web explorer on port 8080, then add the mcp-remote bridge from DOCS.md for the SSE or streamable endpoint on port 8081.
+installCommand: claude mcp add spotdb -s user -- npx -y mcp-remote http://localhost:8081/stream
+usageSnippet: "Show me the tables in SpotDB, then the ten customers with the highest total in orders."
 copySnippet: |-
   {
     "mcpServers": {
-      "spotdb-sse": {
+      "spotdb": {
         "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_SSE_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
+        "args": [
+          "-y",
+          "mcp-remote",
+          "http://localhost:8081/stream"
+        ]
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "spotdb-sse": {
+      "spotdb": {
         "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_SSE_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
-      },
-      "spotdb-streamable": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_STREAM_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
+        "args": [
+          "-y",
+          "mcp-remote",
+          "http://localhost:8081/stream"
+        ]
       }
     }
   }
@@ -119,10 +118,16 @@ listens on port 8081 with SSE and streamable HTTP endpoints when spotdb is runni
 
 ## Installation
 
-1. Install and start spotdb per [DOCS.md](https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md).
-2. Upload CSV files through the SpotDB web explorer on port 8080.
-3. Copy the exact mcp-remote MCP server block from the Claude Desktop section of DOCS.md for port 8081 SSE or streamable transport.
-4. Restart your MCP host and ask Claude to query uploaded tables.
+1. Install SpotDB with Homebrew: `brew tap aliengiraffe/spaceship && brew install spotdb`.
+2. Start it with `spotdb` and leave it running. The data is gone when it stops.
+3. Open `http://localhost:8080/explorer` and upload a CSV file. MCP cannot upload files.
+4. Add the server to Claude Code:
+
+```bash
+claude mcp add spotdb -s user -- npx -y mcp-remote http://localhost:8081/stream
+```
+
+Then ask Claude which tables there are.
 
 ## Source Notes
 

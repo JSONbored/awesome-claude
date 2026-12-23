@@ -15,17 +15,24 @@ author: dbt Labs
 submittedBy: JSONbored
 submittedByUrl: "https://github.com/JSONbored"
 dateAdded: "2026-06-05"
-documentationUrl: "https://github.com/dbt-labs/dbt-mcp"
+documentationUrl: "https://docs.getdbt.com/docs/dbt-ai/integrate-mcp-claude"
 repoUrl: "https://github.com/dbt-labs/dbt-mcp"
 installable: true
-installCommand: "Install from the dbt MCP repository or latest release assets according to the official README."
-usageSnippet: "Use dbt MCP when an AI agent needs dbt project context, docs, lineage, run metadata, or dbt Platform administration details."
+installCommand: >-
+  claude mcp add --env DBT_PROJECT_DIR=/path/to/your/dbt/project --env DBT_PATH=/path/to/your/dbt/executable --transport stdio dbt -- uvx dbt-mcp
+usageSnippet: "Show me the lineage of the orders model, and which models and tests depend on it."
 copySnippet: |-
   {
     "mcpServers": {
       "dbt": {
         "command": "uvx",
-        "args": ["dbt-mcp"]
+        "args": [
+          "dbt-mcp"
+        ],
+        "env": {
+          "DBT_PROJECT_DIR": "/path/to/your/dbt/project",
+          "DBT_PATH": "/path/to/your/dbt/executable"
+        }
       }
     }
   }
@@ -34,15 +41,22 @@ configSnippet: |-
     "mcpServers": {
       "dbt": {
         "command": "uvx",
-        "args": ["dbt-mcp"]
+        "args": [
+          "dbt-mcp"
+        ],
+        "env": {
+          "DBT_PROJECT_DIR": "/path/to/your/dbt/project",
+          "DBT_PATH": "/path/to/your/dbt/executable"
+        }
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - dbt project, dbt Core/Fusion environment, or dbt Platform account.
-  - MCP client and credentials appropriate to the dbt features enabled.
+  - "uv, whose `uvx` starts the server."
+  - "A dbt project and the dbt program. `DBT_PROJECT_DIR` is the folder with dbt_project.yml, `which dbt` prints the path for `DBT_PATH`."
+  - "For dbt Platform instead: set `DBT_HOST` to the access URL of your account and sign in with the browser."
 safetyNotes:
   - SQL and admin tools can inspect or affect real analytics environments depending on credentials.
   - Start with read-oriented docs and metadata tools before enabling execution paths.
@@ -50,6 +64,8 @@ privacyNotes:
   - dbt metadata, SQL, lineage, model names, run artifacts, and platform account details can expose private analytics structure.
 sourceUrls:
   - "https://github.com/dbt-labs/dbt-mcp"
+  - "https://docs.getdbt.com/docs/dbt-ai/integrate-mcp-claude"
+  - "https://docs.getdbt.com/docs/dbt-ai/setup-local-mcp"
 tags:
   - dbt
   - data-engineering
@@ -70,6 +86,23 @@ robotsFollow: true
 dbt MCP Server is dbt Labs' official Model Context Protocol server for exposing
 dbt context to AI agents. The repository describes tools for dbt Core, dbt Fusion,
 dbt Platform, SQL workflows, Admin API data, lineage, and dbt documentation.
+
+## Installation
+
+This command connects Claude Code to a dbt project on your computer. Replace the two paths:
+
+```bash
+claude mcp add \
+  --env DBT_PROJECT_DIR=/path/to/your/dbt/project \
+  --env DBT_PATH=/path/to/your/dbt/executable \
+  --transport stdio dbt -- uvx dbt-mcp
+```
+
+`DBT_PROJECT_DIR` is the folder with `dbt_project.yml`. `which dbt` prints the path of the program.
+
+With a dbt Platform account, set `DBT_HOST` to your access URL, for example `abc123.us1.dbt.com`,
+in place of the two paths. The server then opens your browser to sign in. dbt's guide shows how to
+use both, and how to share the setup in `.mcp.json`.
 
 ## Use Cases
 

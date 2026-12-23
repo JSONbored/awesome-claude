@@ -26,8 +26,8 @@ repoUrl: "https://github.com/CoplayDev/unity-mcp"
 documentationUrl: "https://coplaydev.github.io/unity-mcp/"
 packageUrl: "https://pypi.org/pypi/mcpforunityserver/json"
 installable: true
-installCommand: "Add https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main through Unity Package Manager, then run Window > MCP for Unity > Configure All Detected Clients."
-usageSnippet: "Install the Unity package from the git URL, open Window > MCP for Unity > Configure All Detected Clients, then ask your MCP client to create or modify a test scene."
+installCommand: openupm add com.coplaydev.unity-mcp
+usageSnippet: "Create a new test scene in Unity with a cube on a plane, then check the console for errors."
 copySnippet: |-
   https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main
 configSnippet: |-
@@ -136,7 +136,13 @@ commands, supported clients, release notes, and remote authentication behavior.
 
 ## Installation
 
-Install the Unity package through Unity Package Manager by adding the git URL:
+In the folder of your Unity project, the [OpenUPM command line tool](https://openupm.com) adds the package:
+
+```bash
+openupm add com.coplaydev.unity-mcp
+```
+
+Without it, choose Add package from git URL in Unity's Package Manager and enter:
 
 ```text
 https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main

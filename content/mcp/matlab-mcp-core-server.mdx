@@ -25,14 +25,16 @@ brandDomain: mathworks.com
 repoUrl: "https://github.com/matlab/matlab-mcp-server"
 documentationUrl: "https://raw.githubusercontent.com/matlab/matlab-mcp-server/main/README.md"
 installable: true
-installCommand: "Download the release binary or Claude Desktop MCPB bundle, review the MathWorks license terms, then add the stdio server command to your MCP client."
-usageSnippet: "Use MATLAB MCP Core Server when Claude needs to inspect toolboxes, check MATLAB code, evaluate reviewed MATLAB snippets, or run selected MATLAB scripts and tests."
+installCommand: claude mcp add --transport stdio matlab -- /path/to/matlab-mcp-server --disable-telemetry=true
+usageSnippet: "Check the MATLAB files in this folder for problems, run their tests, and explain what fails."
 copySnippet: |-
   {
     "mcpServers": {
       "matlab": {
-        "command": "{path-to-matlab-mcp-server}",
-        "args": ["--disable-telemetry=true"]
+        "command": "/path/to/matlab-mcp-server",
+        "args": [
+          "--disable-telemetry=true"
+        ]
       }
     }
   }
@@ -40,10 +42,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "matlab": {
-        "command": "{path-to-matlab-mcp-server}",
+        "command": "/path/to/matlab-mcp-server",
         "args": [
           "--disable-telemetry=true",
-          "--initial-working-folder={project-folder}"
+          "--initial-working-folder=/path/to/your/project"
         ]
       }
     }
@@ -143,17 +145,30 @@ source, custom tool guide, and telemetry factory for current behavior.
 
 ## Installation
 
-Download the upstream release binary, build from source, or install the Claude
-Desktop MCPB bundle from the repository release page. Then add the stdio server
-to your MCP client.
+Download the server from the [latest release](https://github.com/matlab/matlab-mcp-server/releases/latest).
+On a Mac with an Apple chip:
 
-Example MCP client configuration:
+```bash
+curl -L -o ~/Downloads/matlab-mcp-server https://github.com/matlab/matlab-mcp-server/releases/latest/download/matlab-mcp-server-macos-arm64
+chmod +x ~/Downloads/matlab-mcp-server
+```
+
+With Go installed, `go install github.com/matlab/matlab-mcp-server/cmd/matlab-mcp-server@latest`
+builds it. For Claude Desktop, the release page has a bundle.
+
+Then add it to Claude Code with the full path of the file:
+
+```bash
+claude mcp add --transport stdio matlab -- /path/to/matlab-mcp-server --disable-telemetry=true
+```
+
+The same server as a config for other clients:
 
 ```json
 {
   "mcpServers": {
     "matlab": {
-      "command": "{path-to-matlab-mcp-server}",
+      "command": "/path/to/matlab-mcp-server",
       "args": ["--disable-telemetry=true"]
     }
   }
@@ -167,10 +182,10 @@ Claude should be allowed to work in that project:
 {
   "mcpServers": {
     "matlab": {
-      "command": "{path-to-matlab-mcp-server}",
+      "command": "/path/to/matlab-mcp-server",
       "args": [
         "--disable-telemetry=true",
-        "--initial-working-folder={project-folder}"
+        "--initial-working-folder=/path/to/your/project"
       ]
     }
   }

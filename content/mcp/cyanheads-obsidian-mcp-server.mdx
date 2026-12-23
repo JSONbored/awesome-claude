@@ -27,7 +27,7 @@ documentationUrl: "https://raw.githubusercontent.com/cyanheads/obsidian-mcp-serv
 packageUrl: "https://registry.npmjs.org/obsidian-mcp-server"
 installable: true
 installCommand: "npx -y obsidian-mcp-server@latest"
-usageSnippet: "Install the Obsidian Local REST API plugin, generate an API key, start in read-only mode, then use `npx -y obsidian-mcp-server@latest` from an MCP client."
+usageSnippet: "Find my Obsidian notes about onboarding, and list the questions that are still open in them."
 copySnippet: |-
   {
     "mcpServers": {
@@ -36,7 +36,7 @@ copySnippet: |-
         "args": ["-y", "obsidian-mcp-server@latest"],
         "env": {
           "MCP_TRANSPORT_TYPE": "stdio",
-          "OBSIDIAN_API_KEY": "{obsidian-local-rest-api-key}",
+          "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
           "OBSIDIAN_READ_ONLY": "true"
         }
       }
@@ -50,7 +50,7 @@ configSnippet: |-
         "args": ["-y", "obsidian-mcp-server@latest"],
         "env": {
           "MCP_TRANSPORT_TYPE": "stdio",
-          "OBSIDIAN_API_KEY": "{obsidian-local-rest-api-key}",
+          "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
           "OBSIDIAN_READ_ONLY": "true"
         }
       }
@@ -164,7 +164,7 @@ mode enabled:
       "args": ["-y", "obsidian-mcp-server@latest"],
       "env": {
         "MCP_TRANSPORT_TYPE": "stdio",
-        "OBSIDIAN_API_KEY": "{obsidian-local-rest-api-key}",
+        "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
         "OBSIDIAN_READ_ONLY": "true"
       }
     }

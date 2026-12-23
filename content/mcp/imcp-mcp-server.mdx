@@ -25,13 +25,14 @@ brandDomain: imcp.app
 repoUrl: "https://github.com/mattt/iMCP"
 documentationUrl: "https://raw.githubusercontent.com/mattt/iMCP/main/README.md"
 installable: true
-installCommand: "Install the iMCP macOS app, enable only the services you need, then configure the bundled imcp-server from the app menu or your MCP client."
-usageSnippet: "Open iMCP, approve the specific macOS services Claude should use, then connect an MCP client to the bundled `imcp-server` command."
+installCommand: >-
+  brew install --cask mattt/tap/iMCP && claude mcp add --scope user iMCP -- /Applications/iMCP.app/Contents/MacOS/imcp-server
+usageSnippet: "Which meetings do I have tomorrow, and which open reminders belong to them?"
 copySnippet: |-
   {
     "mcpServers": {
       "iMCP": {
-        "command": "{path-to-imcp-server}"
+        "command": "/Applications/iMCP.app/Contents/MacOS/imcp-server"
       }
     }
   }
@@ -39,7 +40,7 @@ configSnippet: |-
   {
     "mcpServers": {
       "iMCP": {
-        "command": "{path-to-imcp-server}"
+        "command": "/Applications/iMCP.app/Contents/MacOS/imcp-server"
       }
     }
   }
@@ -138,17 +139,26 @@ source, and permission-sensitive service source files for current behavior.
 
 ## Installation
 
-Install the iMCP macOS app from the upstream release or Homebrew cask, then open
-the menu-bar app and enable only the services you want Claude to access.
+Install the app with Homebrew, or [download it](https://iMCP.app/download):
 
-Use the app's Claude Desktop configuration action, or manually configure an MCP
-client with the bundled server command:
+```bash
+brew install --cask mattt/tap/iMCP
+```
+
+Open it, and enable only the services that Claude may use in its menu. The app has to run while
+Claude uses them. Then add its server to Claude Code:
+
+```bash
+claude mcp add --scope user iMCP -- /Applications/iMCP.app/Contents/MacOS/imcp-server
+```
+
+The app's menu configures Claude Desktop for you. Other clients take this config:
 
 ```json
 {
   "mcpServers": {
     "iMCP": {
-      "command": "{path-to-imcp-server}"
+      "command": "/Applications/iMCP.app/Contents/MacOS/imcp-server"
     }
   }
 }

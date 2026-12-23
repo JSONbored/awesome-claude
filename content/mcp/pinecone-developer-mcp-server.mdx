@@ -31,7 +31,7 @@ documentationUrl: "https://docs.pinecone.io/guides/operations/mcp-server"
 packageUrl: "https://registry.npmjs.org/@pinecone-database/mcp"
 installable: true
 installCommand: "npx -y @pinecone-database/mcp"
-usageSnippet: "Generate a Pinecone API key in the console, then run `npx -y @pinecone-database/mcp` from an MCP client with PINECONE_API_KEY set in the server environment."
+usageSnippet: "List my Pinecone indexes, then search the one with our products for waterproof hiking boots."
 copySnippet: |-
   {
     "mcpServers": {
@@ -39,7 +39,7 @@ copySnippet: |-
         "command": "npx",
         "args": ["-y", "@pinecone-database/mcp"],
         "env": {
-          "PINECONE_API_KEY": "{pinecone-api-key}"
+          "PINECONE_API_KEY": "${PINECONE_API_KEY}"
         }
       }
     }
@@ -51,7 +51,7 @@ configSnippet: |-
         "command": "npx",
         "args": ["-y", "@pinecone-database/mcp"],
         "env": {
-          "PINECONE_API_KEY": "{pinecone-api-key}"
+          "PINECONE_API_KEY": "${PINECONE_API_KEY}"
         }
       }
     }
@@ -154,7 +154,7 @@ stdio MCP client to launch the server with the key in its environment:
       "command": "npx",
       "args": ["-y", "@pinecone-database/mcp"],
       "env": {
-        "PINECONE_API_KEY": "{pinecone-api-key}"
+        "PINECONE_API_KEY": "${PINECONE_API_KEY}"
       }
     }
   }
