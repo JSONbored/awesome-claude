@@ -27,16 +27,8 @@ brandAssetSource: brandfetch
 repoUrl: "https://github.com/Packrift/packrift-mcp"
 documentationUrl: "https://packrift.com/pages/agents"
 installable: true
-installCommand: "No local install package is required for the hosted endpoint. Configure the remote MCP URL: https://mcp.packrift.com/mcp"
-usageSnippet: |-
-  {
-    "mcpServers": {
-      "packrift": {
-        "type": "http",
-        "url": "https://mcp.packrift.com/mcp"
-      }
-    }
-  }
+installCommand: claude mcp add --transport http packrift https://mcp.packrift.com/mcp
+usageSnippet: "What box should I use to ship a ceramic mug that is 4.5 x 3.5 x 4 inches, and what would ten of them cost delivered to 10001?"
 configSnippet: |-
   {
     "mcpServers": {
@@ -66,7 +58,15 @@ robotsFollow: true
 
 Packrift MCP Server exposes Packrift's packaging-supplies catalog through a remote MCP endpoint. It lets AI agents search packaging products, retrieve pricing and inventory context, and create cart URLs for ecommerce packaging workflows. Use it when an agent needs packaging-supply discovery, carton or mailer selection, or cart-building support.
 
-## Usage
+## Installation
+
+```bash
+claude mcp add --transport http packrift https://mcp.packrift.com/mcp
+```
+
+The server needs no account and no key. In claude.ai and the Claude apps, open
+[Customize → Connectors](https://claude.ai/customize/connectors), choose Add, then Add custom connector, and
+enter the same address. The same as a config:
 
 ```json
 {

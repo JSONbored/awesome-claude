@@ -22,8 +22,8 @@ brandDomain: microsoft.github.io
 repoUrl: "https://github.com/microsoft/wassette"
 documentationUrl: "https://raw.githubusercontent.com/microsoft/wassette/main/docs/mcp-clients.md"
 installable: true
-installCommand: "Install Wassette with a reviewed package-manager or release path, then register `wassette run` as a local stdio MCP server."
-usageSnippet: "Start with `search-components` or `load-component`, inspect the loaded tools, then grant storage, network, or environment permissions only when the component needs them."
+installCommand: claude mcp add --transport stdio wassette -- wassette run
+usageSnippet: "Load the time component from oci://ghcr.io/microsoft/time-server-js:latest, then tell me the current time."
 copySnippet: |-
   {
     "mcpServers": {
@@ -48,7 +48,7 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - Reviewed Wassette release or package-manager installation for the target platform.
+  - "Wassette itself: `brew install wassette` on macOS or Linux. The installation guide covers Windows and the other ways."
   - MCP client that supports local stdio servers.
   - Agreement on which WebAssembly components may be loaded from local files or OCI registries.
   - Permission policy for storage, network, and environment-variable access before components are granted capabilities.
@@ -141,11 +141,16 @@ target platform. For example, the upstream docs include Homebrew installation on
 macOS and Linux:
 
 ```bash
-brew tap microsoft/wassette https://github.com/microsoft/wassette
 brew install wassette
 ```
 
-Then register Wassette as a local stdio MCP server:
+Then add it to Claude Code:
+
+```bash
+claude mcp add --transport stdio wassette -- wassette run
+```
+
+Other clients take the same server as a config:
 
 ```json
 {
