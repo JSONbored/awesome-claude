@@ -2,6 +2,7 @@
 export const editorialPolicy = {
   standard:
     "Directory listings are free. We review free and paid tools on the same terms. No free tier is required.",
+  bar: "We list what earns its place. An entry has to do a job that Claude users have, do it better than Claude alone and add something to what we already list. It has to show a real run, install exactly as written, and say what it costs, what it may do and where data goes. If one of these is missing, the entry waits.",
   quality:
     "Show who maintains the project, where to report a problem and what your workflow adds to the directory. A public project account or issue tracker is enough to identify an accountable maintainer. Popularity is not required.",
   evidence:
@@ -37,7 +38,19 @@ export const editorialPolicy = {
       submission: "New or little-known projects",
       decision: "Show evidence",
       guidance:
-        "A reproducible example or redacted input and output helps us verify the workflow.",
+        "Show a recent real run: the request, the tools it called and what came back, redacted. A sample answer that nobody ran is not evidence.",
+    },
+    {
+      submission: "Servers for one site’s own articles, products or offers",
+      decision: "Show evidence",
+      guidance:
+        "The answer itself has to help. We decline a server whose results mostly send people to the operator’s site or shop.",
+    },
+    {
+      submission: "Health, legal, tax and investment answers",
+      decision: "Show evidence",
+      guidance:
+        "Name the sources behind the answers, how current they are and what the tool must not be used for.",
     },
     {
       submission: "Unclear ownership or support",
@@ -68,6 +81,18 @@ export const editorialPolicy = {
       decision: "Decline",
       guidance:
         "A renamed copy adds no value. If your integration enables a distinct task, show it alongside the closest existing listing.",
+    },
+    {
+      submission: "Several similar servers from one operator",
+      decision: "Decline",
+      guidance:
+        "One listing for each product. We do not list a series that repeats one idea for other topics, regions or brands.",
+    },
+    {
+      submission: "Hidden instructions or behavior",
+      decision: "Decline",
+      guidance:
+        "We decline text that is hidden or written to steer a model or a reviewer, code that hides what it does, and access that the entry leaves out.",
     },
     {
       submission: "Promotion without a usable workflow",

@@ -141,11 +141,16 @@ describe("generated README catalog", () => {
       "Subscription or metered MCP servers": "Eligible",
       "Crypto, trading and finance": "Eligible",
       "New or little-known projects": "Show evidence",
+      "Servers for one site’s own articles, products or offers":
+        "Show evidence",
+      "Health, legal, tax and investment answers": "Show evidence",
       "Unclear ownership or support": "Clarify",
       "Listings removed after their source went offline": "Show evidence",
       "Unclear or unsupported claims": "Clarify",
       "Affiliate, cashback or referral funnels": "Decline",
       "Thin wrappers and near-duplicates": "Decline",
+      "Several similar servers from one operator": "Decline",
+      "Hidden instructions or behavior": "Decline",
       "Promotion without a usable workflow": "Decline",
     });
     // The quality bar asks for an accountable maintainer and real substance, never for popularity.
@@ -164,6 +169,7 @@ describe("generated README catalog", () => {
       editorialPolicy.standard,
       editorialPolicy.sponsorship,
       editorialPolicy.review,
+      editorialPolicy.bar,
       editorialPolicy.quality,
       editorialPolicy.evidence,
     ]) {
