@@ -13,6 +13,7 @@ import {
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "@/lib/theme";
 import { CompareProvider, useCompare } from "@/lib/compare";
+import { loadPart } from "@/lib/load-part";
 import { WatchProvider } from "@/lib/watch";
 import { RecentsProvider } from "@/lib/recents";
 import { TopBar, Footer } from "@/components/app-shell";
@@ -248,27 +249,24 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-const ComparisonTray = React.lazy(() =>
-  import("@/components/comparison-tray").then((m) => ({ default: m.ComparisonTray })),
-);
-const CompareDrawer = React.lazy(() =>
-  import("@/components/compare-drawer").then((m) => ({ default: m.CompareDrawer })),
-);
+const loadComparison = () =>
+  Promise.all([import("@/components/comparison-tray"), import("@/components/compare-drawer")]);
 
 /** The tray and the drawer of a comparison, loaded once a visitor has chosen an entry. */
 function Comparison() {
   const { items, open } = useCompare();
-  const [started, setStarted] = React.useState(false);
-  const wanted = items.length > 0 || open;
+  const chosen = items.length;
+  const [parts, setParts] = React.useState<Awaited<ReturnType<typeof loadComparison>>>();
   React.useEffect(() => {
-    if (wanted) setStarted(true);
-  }, [wanted]);
-  if (!started) return null;
+    if (!parts && (chosen || open)) void loadPart(loadComparison).then(setParts);
+  }, [parts, chosen, open]);
+  if (!parts) return null;
+  const [{ ComparisonTray }, { CompareDrawer }] = parts;
   return (
-    <React.Suspense fallback={null}>
+    <>
       <ComparisonTray />
       <CompareDrawer />
-    </React.Suspense>
+    </>
   );
 }
 
