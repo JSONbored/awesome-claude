@@ -111,7 +111,10 @@ describe("platforms-lib skill compatibility", () => {
       "claude-desktop",
       "codex",
       "cursor",
+      "vscode",
+      "windsurf",
       "gemini",
+      "zed",
     ];
 
     expect(apps(npx)).toEqual([...setups, "antigravity"]);

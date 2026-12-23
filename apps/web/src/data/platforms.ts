@@ -11,15 +11,15 @@ import {
 const PLATFORM_TAGLINES: Record<Platform, string> = {
   "claude-code": "Claude Code resources and compatible workflows",
   "claude-desktop": "MCP servers and desktop-compatible setup paths",
-  codex: "Codex-compatible prompts, commands, MCP, and workflows",
-  cursor: "Cursor-compatible skills, rules, and MCP resources",
-  windsurf: "Windsurf-compatible rules and manual-context workflows",
-  gemini: "Gemini-compatible prompts and manual-context resources",
-  vscode: "VS Code-compatible tools and extensions",
+  codex: "MCP servers, skills, agents and rules",
+  cursor: "MCP servers, skills and rules",
+  windsurf: "MCP servers, skills and rules for Devin Desktop, once Windsurf",
+  gemini: "MCP servers and skills for Gemini CLI",
+  vscode: "MCP servers for Copilot in VS Code",
   raycast: "Raycast extension and command-surface resources",
   cli: "Command-line tools and scriptable workflows",
   aider: "Aider recipes and compatible context packs",
-  zed: "Zed extensions and agent-context resources",
+  zed: "MCP servers for the agent in Zed",
   continue: "Continue.dev configs and compatible context packs",
 };
 

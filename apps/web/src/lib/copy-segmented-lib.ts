@@ -38,9 +38,12 @@ export function variantsForEntry(
   const unread = entry.outline && hv && harnessId !== "claude-code";
   const text = (field: "installCommand" | "configSnippet" | "fullCopy") =>
     unread ? undefined : known(hv?.[field] ?? entry[field]);
+  const config = text("configSnippet");
+  const full = text("fullCopy");
   return [
     { id: "install", label: "Install", value: text("installCommand") },
-    { id: "config", label: "Config", value: text("configSnippet") },
-    { id: "full", label: "Full", value: text("fullCopy") },
+    { id: "config", label: "Config", value: config },
+    // For another app, the config of a server is all that there is.
+    { id: "full", label: "Full", value: full === config ? undefined : full },
   ];
 }

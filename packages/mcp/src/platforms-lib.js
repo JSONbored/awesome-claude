@@ -17,7 +17,10 @@ const MCP_APP_NAMES = {
   "claude-desktop": "the Claude app",
   codex: "Codex",
   cursor: "Cursor",
+  vscode: "VS Code",
+  windsurf: "Devin Desktop",
   gemini: "Gemini CLI",
+  zed: "Zed",
   antigravity: "Antigravity",
 };
 

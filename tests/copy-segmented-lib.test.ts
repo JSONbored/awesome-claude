@@ -31,6 +31,17 @@ describe("variantsForEntry", () => {
     expect(variants[2].value).toBe("cursor-full");
   });
 
+  it("shows a text once where the config is all that there is", () => {
+    const variants = variantsForEntry(
+      {
+        fullCopy: "everything",
+        harnessVariants: { zed: { configSnippet: "{}", fullCopy: "{}" } },
+      },
+      "zed",
+    );
+    expect(variants.map((v) => v.value)).toEqual([undefined, "{}", undefined]);
+  });
+
   it("falls back to top-level fields when the harness has no override", () => {
     const variants = variantsForEntry(
       { installCommand: "base-install", harnessVariants: {} },

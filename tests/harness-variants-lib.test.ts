@@ -182,7 +182,10 @@ describe("buildMcpHarnessVariants", () => {
       "claude-desktop",
       "codex",
       "cursor",
+      "vscode",
+      "windsurf",
       "gemini",
+      "zed",
     ]);
     expect(variants?.["claude-code"]).toEqual({});
   });
@@ -410,6 +413,104 @@ describe("buildMcpHarnessVariants", () => {
     expect(
       JSON.parse(variants?.cursor?.configSnippet ?? "").mcpServers.legacy,
     ).toEqual({ url: "https://example.com/sse" });
+  });
+
+  it("writes the form of VS Code, of Devin and of Zed", () => {
+    const written = (servers: object) => {
+      const variants = buildMcpHarnessVariants({
+        configSnippet: config(servers),
+      });
+      return (["vscode", "windsurf", "zed"] as const).map((app) => {
+        const { configSnippet, installCommand } = variants?.[app] ?? {};
+        expect(installCommand, app).toBe(configSnippet && "");
+        return configSnippet && JSON.parse(configSnippet);
+      });
+    };
+    const tools = ["*"];
+    const program = { command: "npx", args: ["a", "${DIR}"] };
+    expect(
+      written({ "my files": { ...program, env: { A: "${A}", B: "c" } } }),
+    ).toEqual([
+      {
+        mcpServers: {
+          "my-files": {
+            type: "stdio",
+            ...program,
+            env: { A: "${A}", B: "c" },
+            tools,
+          },
+        },
+      },
+      {
+        mcpServers: {
+          "my files": {
+            command: "npx",
+            args: ["a", "${env:DIR}"],
+            env: { A: "${env:A}", B: "c" },
+          },
+        },
+      },
+      {
+        context_servers: {
+          "my files": {
+            command: "npx",
+            args: ["a", "<DIR>"],
+            env: { A: "<A>", B: "c" },
+          },
+        },
+      },
+    ]);
+    // VS Code replaces a variable in a header, and none in the address.
+    const headers = { "X-Key": "${KEY}" };
+    expect(
+      written({ s: { type: "http", url: "https://${HOST}/mcp", headers } }),
+    ).toEqual([
+      {
+        mcpServers: {
+          s: { type: "http", url: "https://<HOST>/mcp", headers, tools },
+        },
+      },
+      {
+        mcpServers: {
+          s: {
+            url: "https://${env:HOST}/mcp",
+            headers: { "X-Key": "${env:KEY}" },
+          },
+        },
+      },
+      {
+        context_servers: {
+          s: { url: "https://<HOST>/mcp", headers: { "X-Key": "<KEY>" } },
+        },
+      },
+    ]);
+    // Zed knows no SSE.
+    const sse = { type: "sse", url: "https://e.com/sse" };
+    expect(written({ s: sse })).toEqual([
+      { mcpServers: { s: { ...sse, tools } } },
+      { mcpServers: { s: { url: sse.url, transport: "sse" } } },
+      undefined,
+    ]);
+  });
+
+  it("says where the file goes, and what to set or to fill in first", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({
+        s: {
+          type: "http",
+          url: "https://${HOST}/mcp",
+          headers: { "X-Key": "${KEY}" },
+        },
+      }),
+    });
+    expect(variants?.vscode?.note).toMatch(
+      /^Save as \.mcp\.json .*takes KEY from .*each <NAME>\.$/,
+    );
+    expect(variants?.windsurf?.note).toMatch(
+      /devin\/mcp_config\.json.*Devin Desktop now.*takes HOST and KEY from/,
+    );
+    expect(variants?.zed?.note).toMatch(/zed\/settings\.json\. Put your own/);
+    expect(variants?.zed?.note).not.toContain("environment");
   });
 
   const url = "https://e.com/mcp";

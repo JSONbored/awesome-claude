@@ -18,7 +18,7 @@ const PLATFORM_LABELS: Record<Platform, string> = {
   "claude-desktop": "Claude Desktop",
   cursor: "Cursor",
   vscode: "VS Code",
-  windsurf: "Windsurf",
+  windsurf: "Devin (Windsurf)",
   codex: "Codex",
   gemini: "Gemini",
   raycast: "Raycast",

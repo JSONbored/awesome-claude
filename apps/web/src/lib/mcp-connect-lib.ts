@@ -57,14 +57,16 @@ export function mcpConnectSnippets(endpointUrl: string): McpConnectSnippet[] {
     {
       id: "vscode",
       client: "VS Code",
-      where: ".vscode/mcp.json",
-      snippet: json({ servers: { [MCP_SERVER_NAME]: { type: "http", url: endpointUrl } } }),
+      where: ".mcp.json or ~/.copilot/mcp-config.json",
+      snippet: json({
+        mcpServers: { [MCP_SERVER_NAME]: { type: "http", url: endpointUrl, tools: ["*"] } },
+      }),
     },
     {
       id: "windsurf",
-      client: "Windsurf",
-      where: "~/.codeium/windsurf/mcp_config.json",
-      snippet: json({ mcpServers: { [MCP_SERVER_NAME]: { serverUrl: endpointUrl } } }),
+      client: "Devin (Windsurf)",
+      where: "~/.config/devin/mcp_config.json or .devin/mcp_config.json",
+      snippet: json({ mcpServers: { [MCP_SERVER_NAME]: { url: endpointUrl } } }),
     },
     {
       id: "codex",

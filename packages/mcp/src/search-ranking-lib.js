@@ -43,6 +43,8 @@ const PLATFORM_ALIASES = new Map([
   ["codex", "codex"],
   ["openai", "codex"],
   ["windsurf", "windsurf"],
+  ["devin", "windsurf"],
+  ["devin-desktop", "windsurf"],
   ["gemini", "gemini"],
   ["cursor", "cursor"],
   ["cursor-rules", "cursor"],

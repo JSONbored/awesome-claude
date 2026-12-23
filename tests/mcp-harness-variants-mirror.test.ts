@@ -37,10 +37,12 @@ describe("MCP harness variants mirror", () => {
     });
     expect(lib.parseMcpServers(configSnippet)).toHaveLength(3);
     const variants = lib.buildMcpHarnessVariants({ configSnippet });
-    // Codex has no SSE transport, so it is left out for this entry.
+    // Codex and Zed have no SSE transport, so they are left out for this entry.
     expect(Object.keys(variants ?? {})).toEqual([
       "claude-code",
       "cursor",
+      "vscode",
+      "windsurf",
       "gemini",
     ]);
     expect(variants?.cursor?.configSnippet).toContain("${env:ROOT}");

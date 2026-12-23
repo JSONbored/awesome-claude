@@ -106,10 +106,11 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
       type: "http",
       url,
     });
-    expect(snippets.vscode.configPath).toBe(".vscode/mcp.json");
-    expect(snippets.vscode.config.servers.heyclaude).toEqual({
+    expect(snippets.vscode.configPath).toBe(".mcp.json");
+    expect(snippets.vscode.config.mcpServers.heyclaude).toEqual({
       type: "http",
       url,
+      tools: ["*"],
     });
   });
   it("CLIENT_SETUP_SNIPPETS alias matches buildClientSetupSnippets", () => {
@@ -1008,7 +1009,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1016,7 +1017,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1024,7 +1025,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1032,7 +1033,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1040,7 +1041,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1048,7 +1049,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1056,7 +1057,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1064,7 +1065,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1072,7 +1073,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1080,7 +1081,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1088,7 +1089,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1096,7 +1097,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1104,7 +1105,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1112,7 +1113,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1120,7 +1121,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1128,7 +1129,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1136,7 +1137,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1144,7 +1145,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1152,7 +1153,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1160,7 +1161,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1168,7 +1169,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1176,7 +1177,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1184,7 +1185,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1192,7 +1193,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1200,7 +1201,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1208,7 +1209,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1216,7 +1217,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1224,7 +1225,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1232,7 +1233,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1240,7 +1241,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1248,7 +1249,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1256,7 +1257,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1264,7 +1265,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1272,7 +1273,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1280,7 +1281,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://localhost:8787/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://localhost:8787/mcp",
     );
   });
@@ -1288,7 +1289,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("http://127.0.0.1:3000/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "http://127.0.0.1:3000/mcp",
     );
   });
@@ -1296,7 +1297,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/api/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/api/mcp",
     );
   });
@@ -1304,7 +1305,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://heyclau.de/mcp",
     );
   });
@@ -1312,7 +1313,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://preview.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://preview.heyclau.de/mcp",
     );
   });
@@ -1320,7 +1321,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     const snippets = buildClientSetupSnippets("https://api.heyclau.de/mcp");
     expect(snippets["windsurf"]).toBeDefined();
     expect(snippets["windsurf"].label).toBeTruthy();
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://api.heyclau.de/mcp",
     );
   });
@@ -1635,7 +1636,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-0.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-0.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1647,7 +1648,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-1.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-1.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1659,7 +1660,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-2.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-2.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1671,7 +1672,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-3.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-3.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1683,7 +1684,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-4.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-4.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1695,7 +1696,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-5.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-5.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1707,7 +1708,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-6.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-6.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1719,7 +1720,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-7.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-7.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1731,7 +1732,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-8.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-8.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1743,7 +1744,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-9.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-9.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1757,7 +1758,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-10.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-10.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1771,7 +1772,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-11.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-11.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1785,7 +1786,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-12.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-12.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1799,7 +1800,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-13.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-13.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1813,7 +1814,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-14.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-14.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1827,7 +1828,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-15.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-15.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1841,7 +1842,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-16.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-16.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1855,7 +1856,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-17.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-17.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1869,7 +1870,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-18.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-18.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1883,7 +1884,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-19.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-19.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1897,7 +1898,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-20.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-20.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1911,7 +1912,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-21.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-21.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1925,7 +1926,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-22.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-22.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1939,7 +1940,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-23.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-23.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1953,7 +1954,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-24.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-24.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1967,7 +1968,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-25.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-25.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1981,7 +1982,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-26.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-26.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -1995,7 +1996,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-27.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-27.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2009,7 +2010,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-28.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-28.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2023,7 +2024,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-29.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-29.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2037,7 +2038,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-30.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-30.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2051,7 +2052,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-31.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-31.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2065,7 +2066,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-32.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-32.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2079,7 +2080,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-33.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-33.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2093,7 +2094,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-34.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-34.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2107,7 +2108,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-35.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-35.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2121,7 +2122,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-36.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-36.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2135,7 +2136,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-37.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-37.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2149,7 +2150,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-38.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-38.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2163,7 +2164,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-39.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-39.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2177,7 +2178,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-40.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-40.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2191,7 +2192,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-41.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-41.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2205,7 +2206,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-42.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-42.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2219,7 +2220,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-43.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-43.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2233,7 +2234,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-44.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-44.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2247,7 +2248,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-45.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-45.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2261,7 +2262,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-46.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-46.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2275,7 +2276,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-47.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-47.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2289,7 +2290,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-48.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-48.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2303,7 +2304,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-49.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-49.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2317,7 +2318,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-50.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-50.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2331,7 +2332,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-51.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-51.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2345,7 +2346,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-52.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-52.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2359,7 +2360,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-53.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-53.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2373,7 +2374,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-54.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-54.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2387,7 +2388,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-55.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-55.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2401,7 +2402,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-56.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-56.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2415,7 +2416,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-57.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-57.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2429,7 +2430,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-58.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-58.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2443,7 +2444,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-59.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-59.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2457,7 +2458,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-60.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-60.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2471,7 +2472,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-61.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-61.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2485,7 +2486,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-62.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-62.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2499,7 +2500,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-63.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-63.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2513,7 +2514,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-64.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-64.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2527,7 +2528,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-65.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-65.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2541,7 +2542,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-66.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-66.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2555,7 +2556,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-67.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-67.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2569,7 +2570,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-68.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-68.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2583,7 +2584,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-69.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-69.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2597,7 +2598,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-70.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-70.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2611,7 +2612,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-71.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-71.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2625,7 +2626,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-72.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-72.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2639,7 +2640,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-73.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-73.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2653,7 +2654,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-74.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-74.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2667,7 +2668,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-75.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-75.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2681,7 +2682,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-76.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-76.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2695,7 +2696,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-77.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-77.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2709,7 +2710,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-78.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-78.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2723,7 +2724,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-79.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-79.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2737,7 +2738,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-80.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-80.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2751,7 +2752,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-81.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-81.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2765,7 +2766,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-82.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-82.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2779,7 +2780,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-83.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-83.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2793,7 +2794,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-84.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-84.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2807,7 +2808,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-85.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-85.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2821,7 +2822,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-86.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-86.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2835,7 +2836,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-87.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-87.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2849,7 +2850,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-88.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-88.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2863,7 +2864,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-89.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-89.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2877,7 +2878,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-90.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-90.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2891,7 +2892,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-91.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-91.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2905,7 +2906,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-92.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-92.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2919,7 +2920,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-93.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-93.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2933,7 +2934,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-94.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-94.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2947,7 +2948,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-95.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-95.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2961,7 +2962,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-96.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-96.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2975,7 +2976,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-97.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-97.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -2989,7 +2990,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-98.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-98.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3003,7 +3004,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-99.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-99.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3017,7 +3018,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-100.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-100.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3031,7 +3032,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-101.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-101.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3045,7 +3046,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-102.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-102.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3059,7 +3060,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-103.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-103.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3073,7 +3074,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-104.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-104.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3087,7 +3088,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-105.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-105.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3101,7 +3102,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-106.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-106.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3115,7 +3116,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-107.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-107.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3129,7 +3130,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-108.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-108.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3143,7 +3144,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-109.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-109.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3157,7 +3158,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-110.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-110.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3171,7 +3172,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-111.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-111.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3185,7 +3186,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-112.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-112.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3199,7 +3200,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-113.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-113.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3213,7 +3214,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-114.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-114.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3227,7 +3228,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-115.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-115.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3241,7 +3242,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-116.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-116.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3255,7 +3256,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-117.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-117.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3269,7 +3270,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-118.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-118.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(
@@ -3283,7 +3284,7 @@ describe("registry-client-setup-lib buildClientSetupSnippets", () => {
     expect(snippets.cursor.config.mcpServers.heyclaude.url).toBe(
       "https://host-119.example.com/mcp",
     );
-    expect(snippets.windsurf.config.mcpServers.heyclaude.serverUrl).toBe(
+    expect(snippets.windsurf.config.mcpServers.heyclaude.url).toBe(
       "https://host-119.example.com/mcp",
     );
     expect(snippets["remote-http"].endpointUrl).toBe(

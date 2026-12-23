@@ -275,7 +275,7 @@ function PeekBody({ entry: card, peekId, attribution }: Props & { peekId: string
       {harnessAvailable.length >= 2 && (
         <div className="mt-4">
           <div id={`peek-harness-${peekId}`} className="eyebrow mb-2">
-            Harness variant
+            Your app
           </div>
           <HarnessVariantPicker
             available={harnessAvailable}

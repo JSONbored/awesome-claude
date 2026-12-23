@@ -79,23 +79,27 @@ export function buildClientSetupSnippets(endpointUrl) {
       },
     },
     windsurf: {
-      label: "Windsurf remote MCP",
+      label: "Devin Desktop (once Windsurf) remote MCP",
+      configPath: "~/.config/devin/mcp_config.json",
       config: {
         mcpServers: {
           heyclaude: {
-            serverUrl: endpointUrl,
+            url: endpointUrl,
           },
         },
       },
     },
     vscode: {
       label: "VS Code remote MCP",
-      configPath: ".vscode/mcp.json",
+      configPath: ".mcp.json",
+      configNote:
+        "Copilot in VS Code reads .mcp.json in the project and ~/.copilot/mcp-config.json.",
       config: {
-        servers: {
+        mcpServers: {
           heyclaude: {
             type: "http",
             url: endpointUrl,
+            tools: ["*"],
           },
         },
       },

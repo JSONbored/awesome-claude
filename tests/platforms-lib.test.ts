@@ -420,7 +420,7 @@ describe("platform label content", () => {
     ["claude-desktop", "Claude Desktop"],
     ["cursor", "Cursor"],
     ["vscode", "VS Code"],
-    ["windsurf", "Windsurf"],
+    ["windsurf", "Devin (Windsurf)"],
     ["codex", "Codex"],
     ["gemini", "Gemini"],
     ["raycast", "Raycast"],
@@ -561,6 +561,7 @@ describe("cursor and windsurf families", () => {
     ["cursor", "cursor"],
     ["cursor-rules", "cursor"],
     ["windsurf", "windsurf"],
+    ["Devin Desktop", "windsurf"],
     ["Windsurf", "windsurf"],
   ])("normalizes %s to %s", (input, expected) => {
     expect(normalizePlatform(input)).toBe(expected);
