@@ -4,6 +4,8 @@
 //
 //   node scripts/submission-evidence.mjs --out evidence [--pr 6193,6201]
 //
+// Without numbers it takes all open submissions. A number can also name one that is merged.
+//
 // For each pull request it writes a folder with the entry, evidence.json, the pages that the entry
 // links to and the text files of its repository and packages, and one plans.json with the servers
 // that the next job starts. It reads only. It runs nothing of a submission, sends the GitHub token
@@ -580,7 +582,12 @@ for (let page = 1; page <= 5; page += 1) {
   open.push(...pulls);
   if (pulls.length < 100) break;
 }
-const theirs = open.filter(
+// A submission that is merged already can be reviewed again by its number.
+const named = await each(
+  wanted.filter((number) => !open.some((pull) => pull.number === number)),
+  (number) => github(`/repos/${REPOSITORY}/pulls/${number}`),
+);
+const theirs = [...open, ...named.filter((pull) => pull?.head)].filter(
   (pull) =>
     pull.user.type === "User" &&
     (wanted.length
