@@ -67,6 +67,7 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const { entryMatchesTrustSignal, search } = await import("@/data/search");
   const { CHANGELOG } = await import("@/data/changelog");
   const { CONTRIBUTORS, cardAttribution } = await import("@/data/contributors");
+  const { outlineCard } = await import("@/data/browse-card");
   const categoryCounts: Record<string, number> = {};
   for (const e of ENTRIES) categoryCounts[e.category] = (categoryCounts[e.category] ?? 0) + 1;
   const recentChangelog = filterRecentPulseEntries(CHANGELOG);
@@ -103,10 +104,10 @@ const loadHomeData = createServerFn({ method: "GET" }).handler(async () => {
       safetyNotes: ENTRIES.filter((e) => Boolean(e.safetyNotes)).length,
       privacyNotes: ENTRIES.filter((e) => Boolean(e.privacyNotes)).length,
     },
-    popular,
-    newest,
+    popular: popular.map(outlineCard),
+    newest: newest.map(outlineCard),
     attribution: cardAttribution([...popular, ...newest, ...compared]),
-    sourceBackedEntries: compared,
+    sourceBackedEntries: compared.map(outlineCard),
     categoryCounts,
     registryGeneratedAt: REGISTRY_GENERATED_AT,
     brief: BRIEF_ISSUES[0] ?? null,

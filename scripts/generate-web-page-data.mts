@@ -1,4 +1,4 @@
-import { browseCard } from "@/data/browse-card";
+import { outlineCard } from "@/data/browse-card";
 import { cardAttribution } from "@/data/contributors";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,7 +63,7 @@ writeFileSync(join(dataDir, "claim-index.json"), JSON.stringify(claimIndex));
 writeFileSync(
   join(generatedDir, "browse-cards.json"),
   JSON.stringify({
-    entries: ENTRIES.map(browseCard),
+    entries: ENTRIES.map(outlineCard),
     attribution: cardAttribution(ENTRIES),
   }),
 );

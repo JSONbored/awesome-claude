@@ -4,6 +4,9 @@
 
 import type { CopyVariant } from "@/lib/dossier-prefs";
 
+/** Stands for a text that outlineCard() leaves out: whether there is one can still be asked. */
+export const LEFT_OUT = "…";
+
 export interface VariantOption {
   id: CopyVariant;
   label: string;
@@ -27,9 +30,10 @@ export function variantsForEntry(
   harnessId?: string | null,
 ): VariantOption[] {
   const hv = harnessId ? entry.harnessVariants?.[harnessId] : undefined;
+  const known = (value?: string) => (value === LEFT_OUT ? undefined : value);
   return [
     { id: "install", label: "Install", value: hv?.installCommand ?? entry.installCommand },
-    { id: "config", label: "Config", value: hv?.configSnippet ?? entry.configSnippet },
-    { id: "full", label: "Full", value: hv?.fullCopy ?? entry.fullCopy },
+    { id: "config", label: "Config", value: known(hv?.configSnippet ?? entry.configSnippet) },
+    { id: "full", label: "Full", value: known(hv?.fullCopy ?? entry.fullCopy) },
   ];
 }

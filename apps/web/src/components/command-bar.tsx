@@ -20,6 +20,7 @@ import {
 import { CategoryPill, Kbd, TrustBadge } from "./badges";
 import { useTheme } from "@/lib/theme";
 import { useShortcuts } from "./shortcuts-dialog";
+import { useCatalogSearch } from "@/lib/use-catalog-search";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/types/registry";
 import { commandPreview, filterCommandActions } from "@/lib/command-bar-actions-lib";
@@ -70,21 +71,7 @@ export function CommandBar({
   const { toggle: toggleTheme } = useTheme();
   const shortcuts = useShortcuts();
 
-  // Lazy-load the in-memory search index (and the registry dataset it pulls in) only when the
-  // bar is opened or typed into, so the ~1 MB dataset stays out of the universal client bundle.
-  const [searchFn, setSearchFn] = React.useState<
-    (typeof import("@/data/browse-search"))["search"] | null
-  >(null);
-  React.useEffect(() => {
-    if ((!open && !q) || searchFn) return;
-    let cancelled = false;
-    void import("@/data/browse-search").then((m) => {
-      if (!cancelled) setSearchFn(() => m.search);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, q, searchFn]);
+  const searchFn = useCatalogSearch(open || Boolean(q));
 
   const matches = React.useMemo(
     () => (q.trim() && searchFn ? searchFn({ q, sort: "popular" }) : []),

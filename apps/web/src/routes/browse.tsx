@@ -462,7 +462,7 @@ function Browse() {
   const compareParam = requested.compare;
   // Hydrate from URL on mount + whenever the param changes externally
   React.useEffect(() => {
-    compare.hydrate(compareParam);
+    void compare.hydrate(compareParam);
     if (compareParam) {
       compare.setOpen(true);
       const selectedCount = browseCompareUrlSelectedCount(compareParam);

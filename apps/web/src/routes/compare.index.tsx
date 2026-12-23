@@ -1,11 +1,11 @@
 import { staticSearchScript } from "@/lib/static-search";
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { z } from "zod";
 import { X, ArrowRight, ExternalLink, Plus, Search as SearchIcon } from "lucide-react";
-import { ENTRIES } from "@/data/entries";
 import { comparisonGuidance } from "@/data/comparison-guidance";
 import { COMPARISONS } from "@/data/comparisons";
 import { CategoryPill } from "@/components/badges";
@@ -13,7 +13,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CopyButton } from "@/components/copy-button";
 import { COMPARISON_ROWS as ROWS } from "@/components/comparison-table";
 import { useCompare } from "@/lib/compare";
-import { resolveCompareParam, serializeCompareItems } from "@/lib/compare-selection";
+import { useFullEntries } from "@/lib/full-entries";
+import { serializeCompareItems } from "@/lib/compare-selection";
 import { recordCompareIntentEvent } from "@/lib/compare-entry-actions";
 import { COMPARE_PAGE_SURFACE, type CompareAction } from "@/lib/compare-page-actions-ui-lib";
 import { comparePageActionsForEntry } from "@/lib/compare-page-actions-interactive-ui-lib";
@@ -82,8 +83,8 @@ import {
   claimCtaAnalyticsEvent,
   claimCtaDestination,
 } from "@/lib/conversion-cta-events";
-import { sameEntry } from "@/lib/entry-identity";
-import { search } from "@/data/search";
+import { parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
+import { useCatalogSearch } from "@/lib/use-catalog-search";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
@@ -101,11 +102,26 @@ const searchSchema = z.object({
   ids: z.string().catch(defaultSearch.ids).default(defaultSearch.ids),
 });
 
+/** Those of the compared entries that are in the directory. */
+const loadCompared = createServerFn({ method: "GET" }).handler(async () => {
+  const { entryByRef } = await import("@/data/entries");
+  return COMPARISONS.flatMap(({ refs }) =>
+    refs.flatMap((ref): EntryIdentity[] => {
+      const id = parseEntryRef(ref);
+      return id && entryByRef(id.category, id.slug) ? [id] : [];
+    }),
+  );
+});
+
 export const Route = createFileRoute("/compare/")({
   validateSearch: searchSchema,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadCompared(),
   head: () => ({
     meta: [
       { title: "Compare resources — HeyClaude" },
@@ -136,29 +152,33 @@ export const Route = createFileRoute("/compare/")({
   component: ComparePage,
 });
 
-function resolveIds(ids: string): Entry[] {
-  return resolveCompareParam(ENTRIES, ids);
-}
-
 function ComparePage() {
   const requested = Route.useSearch();
   const hydrated = useHydrated();
   const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
+  const catalog: EntryIdentity[] = Route.useLoaderData();
 
   // Hydrate items from URL on mount/change.
+  const [resolvedIds, setResolvedIds] = React.useState("");
   React.useEffect(() => {
-    compare.hydrate(requested.ids);
+    let gone = false;
+    void compare.hydrate(requested.ids).then(() => {
+      if (!gone) setResolvedIds(requested.ids);
+    });
+    return () => {
+      gone = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requested.ids]);
 
-  const items = compare.items;
+  const items = useFullEntries(compare.items);
   const [hoverRow, setHoverRow] = React.useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const { pageUi, emptyUi, actionRowDiverges, actionCells } = React.useMemo(
-    () => comparePageInteractiveUiState(items, sp.ids, COMPARISONS, ENTRIES),
-    [items, sp.ids],
+    () => comparePageInteractiveUiState(items, sp.ids, COMPARISONS, catalog),
+    [items, sp.ids, catalog],
   );
   const decisionBrief = React.useMemo(() => compareDecisionBriefState(items), [items]);
   const [scenario, setScenario] = React.useState<CompareScenarioId>("balanced");
@@ -302,11 +322,8 @@ function ComparePage() {
     if (filterInput.current?.value) setComparisonFilter(filterInput.current.value);
   }, []);
   if (items.length === 0) {
-    const resolvedFromUrl = resolveIds(sp.ids);
-    if (resolvedFromUrl.length > 0) {
-      // Render directly from URL while context hydrates.
-      return <Skeleton />;
-    }
+    // The entries that the address names are still being read.
+    if (sp.ids && sp.ids !== resolvedIds) return <Skeleton />;
     const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
     const matches = emptyUi.popularComparisonLinks
       .flatMap((comparison) => {
@@ -861,10 +878,11 @@ function AddColumn({
   exclude: Entry[];
 }) {
   const [q, setQ] = React.useState("");
+  const search = useCatalogSearch(open);
   const results = React.useMemo(() => {
-    const list = search({ q, sort: "popular" }).slice(0, 8);
+    const list = search ? search({ q, sort: "popular" }).slice(0, 8) : [];
     return list.filter((e) => !exclude.some((x) => sameEntry(x, e)));
-  }, [q, exclude]);
+  }, [q, exclude, search]);
 
   if (!open) {
     return (
@@ -900,7 +918,9 @@ function AddColumn({
       </label>
       <ul className="max-h-56 overflow-auto rounded-md border border-border bg-background">
         {results.length === 0 && (
-          <li className="px-2 py-1.5 text-xs text-ink-subtle">No matches.</li>
+          <li className="px-2 py-1.5 text-xs text-ink-subtle">
+            {search ? "No matches." : "Loading…"}
+          </li>
         )}
         {results.map((e) => (
           <li key={`${e.category}/${e.slug}`}>

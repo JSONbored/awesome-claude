@@ -10,6 +10,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { useCompare } from "@/lib/compare";
+import { useFullEntries } from "@/lib/full-entries";
 import {
   CategoryPill,
   PlatformChip,
@@ -434,7 +435,8 @@ function SnippetCell({ entry }: { entry: Entry }) {
 }
 
 export function CompareDrawer() {
-  const { items, open, setOpen, toggle, clear, hydrate } = useCompare();
+  const { items: chosen, open, setOpen, toggle, clear, hydrate } = useCompare();
+  const items = useFullEntries(chosen);
   const [scenario, setScenario] = React.useState<CompareScenarioId>("balanced");
   const [rolloutPreset, setRolloutPreset] = React.useState<RolloutPresetId>("team");
   const [fitPreset, setFitPreset] = React.useState<OperationalFitPresetId>("team-default");
@@ -536,7 +538,7 @@ export function CompareDrawer() {
       action: {
         label: "Undo",
         onClick: () => {
-          hydrate(snapshot);
+          void hydrate(snapshot);
           setOpen(true);
           trackEvent(
             compareDrawerUndoRestoreAnalyticsEvent(),

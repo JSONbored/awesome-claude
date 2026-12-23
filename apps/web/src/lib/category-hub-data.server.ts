@@ -14,14 +14,14 @@ import type { Category, Entry } from "@/types/registry";
 export const buildCategoryHubData = cache(async (category: Category) => {
   const { search } = await import("@/data/search");
   const { cardAttribution } = await import("@/data/contributors");
-  const { browseCard } = await import("@/data/browse-card");
+  const { outlineCard } = await import("@/data/browse-card");
   // One card per entry, so an entry in both the grid and the highlights is
   // serialized once.
   const cards = new Map<Entry, Entry>();
   const card = (entry: Entry) => {
     const existing = cards.get(entry);
     if (existing) return existing;
-    const created = browseCard(entry);
+    const created = outlineCard(entry);
     cards.set(entry, created);
     return created;
   };

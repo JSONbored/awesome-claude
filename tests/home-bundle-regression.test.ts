@@ -157,8 +157,6 @@ describe("home client bundle boundaries", () => {
     ).toEqual([
       // A browser gets smaller cards in its place, see vite.config.ts.
       "browse.tsx",
-      "compare.index.tsx",
-      "stack.tsx",
       "validators.index.tsx",
     ]);
   });

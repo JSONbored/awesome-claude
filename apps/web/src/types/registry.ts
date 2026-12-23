@@ -197,6 +197,11 @@ export interface EntrySection {
 }
 
 export interface Entry extends Provenance, BrandInfo, SkillFields {
+  /** Its long texts are left out, see outlineCard(). */
+  outline?: true;
+  /** What an outline says about the texts that it leaves out. */
+  risk?: "low" | "review" | "high";
+  access?: string[];
   category: Category;
   slug: string;
   title: string;

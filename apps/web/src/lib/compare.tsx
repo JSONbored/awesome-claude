@@ -5,7 +5,7 @@ import {
   compareContextSelectionChanged,
 } from "@/lib/compare-context-interactive-ui-lib";
 import { hasCompareItem, resolveCompareParam, toggleCompareItem } from "@/lib/compare-selection";
-import type { EntryIdentity } from "@/lib/entry-identity";
+import { entryRef, type EntryIdentity } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 
 interface CompareActions {
@@ -14,7 +14,7 @@ interface CompareActions {
   clear: () => void;
   has: (entry: EntryIdentity) => boolean;
   /** Hydrate selection from a `cat/slug,cat/slug` URL param string. */
-  hydrate: (param: string) => void;
+  hydrate: (param: string) => Promise<void>;
   /** Serialize current selection back to URL param shape. */
   serialize: () => string;
   /** Absolute URL that rehydrates the current selection on /browse. */
@@ -69,19 +69,20 @@ function createCompareStore(): CompareStore {
       setState({ items: [], open: false });
     },
     has: (entry) => hasCompareItem(state.items, entry),
-    hydrate: (param) => {
+    hydrate: async (param) => {
       if (!param) {
         if (state.items.length) setState({ ...state, items: [] });
         return;
       }
-      // Lazy-load the dataset only when a compare selection is hydrated from the
-      // URL, keeping the registry dataset out of the universal client bundle.
-      void import("@/data/browse-source").then(({ ENTRIES }) => {
-        const next = resolveCompareParam(ENTRIES, param);
-        if (compareContextSelectionChanged(next, state.items)) {
-          setState({ ...state, items: next });
-        }
-      });
+      // Read only what the selection does not have yet.
+      const chosen = new Set(state.items.map(entryRef));
+      const missing = param.split(",").filter((ref) => !chosen.has(ref.trim()));
+      const { readNamedEntries } = await import("@/lib/directory-navigation");
+      const read = missing.length ? await readNamedEntries(missing.join(",")) : [];
+      const next = resolveCompareParam([...state.items, ...read], param);
+      if (compareContextSelectionChanged(next, state.items)) {
+        setState({ ...state, items: next });
+      }
     },
     serialize: () => compareContextInteractiveSelectionParam(state.items),
     getShareUrl: () => compareContextInteractiveShareUrl(state.items),

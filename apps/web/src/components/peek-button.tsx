@@ -28,6 +28,7 @@ import { HarnessBadge } from "./harness-badge";
 import { HarnessVariantPicker } from "./harness-variant-picker";
 import { useHarnessPref, useCopyPref, type CopyVariant } from "@/lib/dossier-prefs";
 import { entryDomId } from "@/lib/entry-identity";
+import { useFullEntry } from "@/lib/full-entries";
 import { cn } from "@/lib/utils";
 import { setHotPeek, clearHotPeek, installPeekShortcut } from "@/lib/peek-hotkey";
 import { LazyEntryAuthorAttribution, LazyLinkedSourceCitations } from "./lazy-linked-attribution";
@@ -142,7 +143,8 @@ export const PeekButton = React.forwardRef<PeekHandle, Props>(function PeekButto
   );
 });
 
-function PeekBody({ entry, peekId, attribution }: Props & { peekId: string }) {
+function PeekBody({ entry: card, peekId, attribution }: Props & { peekId: string }) {
+  const entry = useFullEntry(card);
   const categoryDestination = peekPanelCategoryDestination(entry.category);
   const entryDestination = peekPanelEntryDestination(entry.category, entry.slug);
   const harnessAvailable = React.useMemo<Harness[]>(

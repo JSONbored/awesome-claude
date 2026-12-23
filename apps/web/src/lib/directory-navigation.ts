@@ -73,6 +73,16 @@ export async function readEntryCards(refs: string[]): Promise<Entry[] | null> {
   }
 }
 
+/** More than any list in an address may hold, so that a long one does not start as many requests. */
+const MAX_NAMED = 24;
+
+/** Those of the entries `category/slug,category/slug` that are in the directory, in that order. */
+export async function readNamedEntries(param: string): Promise<Entry[]> {
+  const refs = [...new Set(param.split(",").map((ref) => ref.trim()))].slice(0, MAX_NAMED);
+  const found = await Promise.all(refs.map((ref) => readEntryCards([ref])));
+  return found.flatMap((entries) => entries ?? []);
+}
+
 export async function readEntryPage(category: string, slug: string) {
   if (!isCategoryHub(category) || !isSafeContentPathPart(slug)) return null;
   const ref = `${category}/${slug}.json`;

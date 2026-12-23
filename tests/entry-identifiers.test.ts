@@ -2,7 +2,7 @@ import fs from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { browseCard } from "@/data/browse-card";
+import { outlineCard } from "@/data/browse-card";
 import { ENTRIES } from "@/data/entries";
 
 import { filterEntriesByQuery } from "../packages/mcp/src/registry-search-delegate-lib.js";
@@ -212,7 +212,7 @@ describe("the identifiers of a listing", () => {
     const index = JSON.parse(
       fs.readFileSync("apps/web/public/data/search-index.json", "utf8"),
     );
-    for (const entries of [index.entries, ENTRIES.map(browseCard)])
+    for (const entries of [index.entries, ENTRIES.map(outlineCard)])
       expect(entries.find(isLinear).identifiers).toContain(
         "mcp.linear.app/mcp",
       );

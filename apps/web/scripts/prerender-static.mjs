@@ -186,6 +186,7 @@ export const STATIC_SERVER_FNS = [
   "loadBestIndex",
   "loadClaudeCodeHooksReport",
   "loadClaudeToolingReport",
+  "loadCompared",
   "loadContributorIndex",
   "loadEcosystem",
   "loadMcpSecurityReport",
@@ -193,6 +194,7 @@ export const STATIC_SERVER_FNS = [
   "loadPlatformIndex",
   "loadPlatformMatrix",
   "loadQuality",
+  "loadStarters",
   "loadTagIndex",
   "loadTrending",
 ];

@@ -95,7 +95,7 @@ function BestNotFound() {
 }
 
 function BestDetail() {
-  const { list, entries, attribution }: BestListData = Route.useLoaderData();
+  const { list, compared, entries, attribution }: BestListData = Route.useLoaderData();
   const editorial = getBestListEditorial(list.slug);
 
   type Resolved = BestPick & { entry: Entry };
@@ -107,8 +107,7 @@ function BestDetail() {
     });
   }, [list, entries]);
 
-  const compareEntries = useMemo(() => resolved.slice(0, 5).map((p) => p.entry), [resolved]);
-  const compareUi = useMemo(() => compareBestInteractiveUiState(compareEntries), [compareEntries]);
+  const compareUi = useMemo(() => compareBestInteractiveUiState(compared), [compared]);
   const indexDestination = bestDetailIndexDestination("best");
   const submitDestination = bestDetailSubmitDestination("submit");
 
@@ -189,7 +188,7 @@ function BestDetail() {
             </div>
           ) : null}
           <div className="mt-5">
-            <ComparisonTable entries={compareEntries} showNextActions />
+            <ComparisonTable entries={compared} showNextActions />
           </div>
           {compareUi.interactiveSearch
             ? (() => {
@@ -205,7 +204,7 @@ function BestDetail() {
                         bestDetailCompareAnalyticsData(
                           list.slug,
                           resolved.length,
-                          compareEntries.length,
+                          compared.length,
                           true,
                         ),
                       )
