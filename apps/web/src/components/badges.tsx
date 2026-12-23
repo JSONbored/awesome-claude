@@ -322,10 +322,7 @@ export function InstallRiskBadge({
    */
   hideWhenRedundant?: boolean;
 }) {
-  const level = React.useMemo(
-    () => ("risk" in entry ? entry.risk : installRiskLevel(entry)),
-    [entry],
-  );
+  const level = React.useMemo(() => entry.risk ?? installRiskLevel(entry as Entry), [entry]);
   const s = installRiskStyles[level];
   const Icon = installRiskIcon[level];
   if (hideWhenRedundant && level === "review" && entry.trust !== "trusted") return null;

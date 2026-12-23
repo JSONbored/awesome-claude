@@ -6,6 +6,7 @@ import {
   recordCompareIntentEvent,
   resolveCompareEntryActions,
 } from "@/lib/compare-entry-actions";
+import { LEFT_OUT } from "@/lib/copy-segmented-lib";
 
 function entry(overrides: Partial<Entry> = {}): Entry {
   return {
@@ -52,6 +53,19 @@ describe("compare entry actions", () => {
       "source",
       "newsletter",
     ]);
+  });
+
+  it("knows of a config that a list has left out, but does not copy it", () => {
+    const outline = entry({ outline: true, configSnippet: LEFT_OUT });
+    const config = resolveCompareEntryActions(outline).find(
+      (action) => action.id === "config",
+    );
+    expect(config).toBeDefined();
+    expect(config?.copyValue).toBeUndefined();
+    // So an outline and a whole entry with a config have the same next steps.
+    expect(
+      compareActionsDiverge([outline, entry({ configSnippet: "{}" })]),
+    ).toBe(false);
   });
 
   it("detects when compared entries expose different next-action sets", () => {

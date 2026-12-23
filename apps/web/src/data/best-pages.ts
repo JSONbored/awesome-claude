@@ -1,4 +1,5 @@
 import { BEST_LISTS, entryByRef, type BestList } from "@/data/entries";
+import { browseCard } from "@/data/browse-card";
 import { listCards } from "@/data/list-cards";
 import { bestListItemListJsonLd } from "@/lib/best-list-jsonld-lib";
 import { parseEntryRef } from "@/lib/entry-identity";
@@ -35,10 +36,13 @@ export type BestIndexData = ReturnType<typeof bestIndexPage>;
 export function bestListPage(slug: string) {
   const list = BEST_LISTS.find((item) => item.slug === slug);
   if (!list) return undefined;
+  const entries = pickedEntries(list);
   return {
     list,
+    /** The first ones, with the texts that the table on the page compares. */
+    compared: entries.slice(0, 5).map(browseCard),
     itemList: bestListItemListJsonLd(list, absoluteUrl, (ref) => pickedEntry(ref)?.title ?? ref),
-    ...listCards(pickedEntries(list)),
+    ...listCards(entries),
   };
 }
 

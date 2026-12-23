@@ -10,6 +10,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { useCompare } from "@/lib/compare";
+import { useFullEntries } from "@/lib/full-entries";
 import {
   CategoryPill,
   PlatformChip,
@@ -73,7 +74,9 @@ import {
 import { claimCtaAnalyticsData, claimCtaAnalyticsEvent } from "@/lib/conversion-cta-events";
 import type { Entry, Harness } from "@/types/registry";
 import { cn } from "@/lib/utils";
+import { known, LEFT_OUT } from "@/lib/copy-segmented-lib";
 import { sameEntry } from "@/lib/entry-identity";
+import { serializeCompareItems } from "@/lib/compare-selection";
 import { brandIdentityLabel } from "@/lib/brand-icons";
 import { compareDecisionBriefState } from "@/lib/compare-decision-brief";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
@@ -427,14 +430,17 @@ function SnippetCell({ entry }: { entry: Entry }) {
           />
         </>
       ) : (
-        <span className="text-xs text-ink-subtle">No {active} snippet for this harness.</span>
+        <span className="text-xs text-ink-subtle">
+          {entry.outline ? LEFT_OUT : `No ${active} snippet for this harness.`}
+        </span>
       )}
     </div>
   );
 }
 
 export function CompareDrawer() {
-  const { items, open, setOpen, toggle, clear, hydrate } = useCompare();
+  const { items: chosen, open, setOpen, toggle, clear, select } = useCompare();
+  const items = useFullEntries(chosen, open);
   const [scenario, setScenario] = React.useState<CompareScenarioId>("balanced");
   const [rolloutPreset, setRolloutPreset] = React.useState<RolloutPresetId>("team");
   const [fitPreset, setFitPreset] = React.useState<OperationalFitPresetId>("team-default");
@@ -526,9 +532,9 @@ export function CompareDrawer() {
   );
 
   const onClear = () => {
-    const snapshot = items.map((e) => `${e.category}/${e.slug}`).join(",");
-    if (!snapshot) return clear();
-    const clearedCount = items.length;
+    const cleared = chosen;
+    if (!cleared.length) return clear();
+    const clearedCount = cleared.length;
     trackEvent(compareDrawerClearAnalyticsEvent(), compareDrawerClearAnalyticsData(clearedCount));
     clear();
     toast("Compare cleared", {
@@ -536,7 +542,9 @@ export function CompareDrawer() {
       action: {
         label: "Undo",
         onClick: () => {
-          hydrate(snapshot);
+          select(serializeCompareItems(cleared), (category, slug) =>
+            cleared.find((entry) => sameEntry(entry, { category, slug })),
+          );
           setOpen(true);
           trackEvent(
             compareDrawerUndoRestoreAnalyticsEvent(),
@@ -611,9 +619,13 @@ export function CompareDrawer() {
                       {
                         id: "config",
                         label: "Config",
-                        value: items.find((e) => e.configSnippet)?.configSnippet,
+                        value: items.map((e) => known(e.configSnippet)).find(Boolean),
                       },
-                      { id: "full", label: "Full", value: items.find((e) => e.fullCopy)?.fullCopy },
+                      {
+                        id: "full",
+                        label: "Full",
+                        value: items.map((e) => known(e.fullCopy)).find(Boolean),
+                      },
                     ]}
                     hideCopy
                     onVariantSelect={onSnippetVariantSelect}

@@ -1,4 +1,4 @@
-import { browseCard } from "@/data/browse-card";
+import { outlineCard } from "@/data/browse-card";
 import { cardAttribution } from "@/data/contributors";
 import type { Entry } from "@/types/registry";
 
@@ -7,5 +7,5 @@ import type { Entry } from "@/types/registry";
  * cards come with the page and the browser does not load the whole registry.
  */
 export function listCards(entries: Entry[]) {
-  return { entries: entries.map(browseCard), attribution: cardAttribution(entries) };
+  return { entries: entries.map(outlineCard), attribution: cardAttribution(entries) };
 }
