@@ -20,7 +20,7 @@ export const D1_SAFE_VARIABLE_BATCH_SIZE = 25;
 /**
  * Above this many keys a reader reads the whole table in one query and keeps the keys it was asked for. All entries
  * would otherwise take over 60 batched queries per table. A request may make 50 on Workers Free, and each costs CPU,
- * of which it has 10 ms. The rows a whole-table read takes are the rows the batches would have read for every key.
+ * of which it has 10 ms. The rows a whole-table read takes are about the rows the batches would have read.
  */
 export const D1_WHOLE_TABLE_KEY_THRESHOLD = 100;
 

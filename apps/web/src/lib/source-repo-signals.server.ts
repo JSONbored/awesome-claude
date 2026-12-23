@@ -60,8 +60,8 @@ export async function querySourceRepoSignals(db: D1DatabaseLike, repos: readonly
   const signals = new Map<string, SourceRepoSignal>();
   if (!wanted.size) return signals;
 
-  // The table holds only the repositories of the registry. All of them in batches are 36
-  // queries, one after the other, of the 50 that a request may make.
+  // All repositories of the registry in batches are 36 queries, one after the other, of the
+  // 50 that a request may make. The table holds hardly more than those repositories.
   const batches = wanted.size > D1_WHOLE_TABLE_KEY_THRESHOLD ? [null] : chunk([...wanted]);
   for (const batch of batches) {
     const { results } = await db
@@ -73,8 +73,7 @@ export async function querySourceRepoSignals(db: D1DatabaseLike, repos: readonly
       .all<SourceRepoSignalRow>();
 
     for (const row of results || []) {
-      const signal = normalizeSourceRepoSignalRow(row);
-      if (wanted.has(signal.repo)) signals.set(signal.repo, signal);
+      if (wanted.has(row.repo)) signals.set(row.repo, normalizeSourceRepoSignalRow(row));
     }
   }
 

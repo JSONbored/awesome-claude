@@ -14,23 +14,20 @@ const state = vi.hoisted(() => ({
   voteReads: 0,
   communityReads: 0,
   intentReads: 0,
-  keysRead: 0,
 }));
 
 vi.mock("@/data/entries", () => ({ ENTRIES: state.entries }));
 vi.mock("@/lib/votes", () => ({
-  safeVoteCounts: (keys: string[]) => {
+  safeVoteCounts: () => {
     state.voteReads += 1;
-    state.keysRead += keys.length;
     return Promise.resolve(state.votes);
   },
 }));
 vi.mock("@/lib/community-signals", () => ({
   entryCommunityTarget: (category: string, slug: string) =>
     `entry:${category}/${slug}`,
-  safeCommunitySignalCounts: (targets: unknown[]) => {
+  safeCommunitySignalCounts: () => {
     state.communityReads += 1;
-    state.keysRead += targets.length;
     return Promise.resolve(state.community);
   },
 }));
@@ -44,9 +41,8 @@ vi.mock("@/lib/source-repo-signals.server", () => ({
     ),
 }));
 vi.mock("@/lib/intent-events", () => ({
-  safeIntentEventCounts: (keys: string[]) => {
+  safeIntentEventCounts: () => {
     state.intentReads += 1;
-    state.keysRead += keys.length;
     return Promise.resolve(state.intent);
   },
 }));
@@ -114,7 +110,6 @@ describe("/api/registry/trending", () => {
     state.voteReads = 0;
     state.communityReads = 0;
     state.intentReads = 0;
-    state.keysRead = 0;
   });
 
   it("ranks by momentum, leaves out first-party packages and ignores votes", async () => {
@@ -134,8 +129,6 @@ describe("/api/registry/trending", () => {
       count: 1,
       signalsAvailable: { votes: true, community: true, intent: true },
     });
-    // Engagement never ranks, so one entry is enough to know that it can be read.
-    expect(state.keysRead).toBe(3);
     // beta has the votes, usage reports and intent, but it is first-party.
     expect(body.entries.map((item: { slug: string }) => item.slug)).toEqual([
       "alpha",
