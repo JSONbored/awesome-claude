@@ -19,6 +19,7 @@ import {
   isAllowedBrandAssetUrl,
   normalizeBrandDomain,
 } from "./brand-assets.js";
+import { normalizePlatform } from "./platforms-lib.js";
 import { skillPageInstallCommand } from "./presentation-lib.js";
 
 const DEFAULT_DIRECTORY_REPO_URL =
@@ -1257,6 +1258,20 @@ export function validateEntry(category, data, inferred = {}) {
     }
   }
 
+  const supported = merged.supportedPlatforms;
+  if (supported !== undefined) {
+    if (category !== "mcp")
+      semanticErrors.push("supportedPlatforms is for mcp entries alone");
+    else if (
+      !Array.isArray(supported) ||
+      !supported.some((name) => normalizePlatform(name) === "claude-code") ||
+      !supported.every(normalizePlatform)
+    )
+      semanticErrors.push(
+        "supportedPlatforms must be a list of apps with Claude Code in it, such as Claude Code, Claude Desktop, Codex, Cursor and Gemini",
+      );
+  }
+
   if (String(merged.title || "").trim().length > MAX_TITLE_LENGTH) {
     semanticErrors.push(
       `title must be ${MAX_TITLE_LENGTH} characters or fewer`,
@@ -1379,6 +1394,7 @@ export function orderFrontmatter(data) {
     "verifiedAt",
     "retrievalSources",
     "testedPlatforms",
+    "supportedPlatforms",
     "prerequisites",
     "safetyNotes",
     "privacyNotes",

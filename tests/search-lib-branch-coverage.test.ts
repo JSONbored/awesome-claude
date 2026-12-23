@@ -53,7 +53,14 @@ describe("search lib branch coverage", () => {
 
     expect(entryMatchesTrustSignal(viaSignals, "safety-notes")).toBe(true);
     expect(entryMatchesTrustSignal(viaSignals, "privacy-notes")).toBe(true);
-    expect(entryMatchesTrustSignal(viaSignals, "source-backed")).toBe(true);
+    // By the entry's own links, because a card has no trust signals.
+    expect(entryMatchesTrustSignal(viaSignals, "source-backed")).toBe(false);
+    expect(
+      entryMatchesTrustSignal(
+        entry({ source: "source-backed" }),
+        "source-backed",
+      ),
+    ).toBe(true);
     expect(entryMatchesTrustSignal(viaSignals, "trusted-package")).toBe(true);
     expect(entryMatchesTrustSignal(viaSignals, "checksums")).toBe(true);
     expect(

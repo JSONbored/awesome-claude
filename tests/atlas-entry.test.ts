@@ -108,10 +108,19 @@ describe("pickAtlasEntry", () => {
     const configSnippet = JSON.stringify({
       mcpServers: { x: { type: "sse", url: "https://x.dev/sse" } },
     });
+    const server = { category: "mcp", slug: "x", configSnippet };
     // Codex takes no server of this kind.
-    expect(
-      pickAtlasEntry({ category: "mcp", slug: "x", configSnippet }).platforms,
-    ).toEqual(["claude-code", "claude-desktop", "cursor", "gemini"]);
+    expect(pickAtlasEntry(server).platforms).toEqual([
+      "claude-code",
+      "claude-desktop",
+      "cursor",
+      "gemini",
+    ]);
+    // An entry can say that its server supports fewer of them.
+    const supportedPlatforms = ["claude-code", "cursor"];
+    expect(pickAtlasEntry({ ...server, supportedPlatforms }).platforms).toEqual(
+      supportedPlatforms,
+    );
     expect(
       pickAtlasEntry({ category: "rules", slug: "x", body: "Be kind." })
         .platforms,

@@ -178,10 +178,12 @@ function secretsFromToml(content) {
         if (userSupplied(headerName, headerValue))
           secrets.push({ server, name: headerName, kind: "header" });
     } else if (["command", "url", "args"].includes(name)) {
+      // A variable that is left in here is one that the program itself fills in,
+      // and env_vars or the table of settings names it.
       for (const item of tomlStringArray(
         name === "args" ? value : `[${value}]`,
       ))
-        if (userSupplied("", item))
+        if (userSupplied("", item) && !item.includes("${"))
           secrets.push({ server, name: item, kind: "setting" });
     } else if (name === "env_http_headers") {
       for (const [, variable] of tomlInlinePairs(value))

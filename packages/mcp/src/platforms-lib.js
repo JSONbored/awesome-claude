@@ -7,35 +7,18 @@
  * The public surface (`platforms.js` / `@heyclaude/mcp/platforms`) re-exports
  * everything below so existing imports stay unchanged.
  */
+import { buildMcpHarnessVariants } from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config-lib.js";
 
 export const SITE_URL = "https://heyclau.de";
 
-const MCP_TARGET_COMPATIBILITY = {
-  "claude-code": {
-    platform: "claude-code",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Claude Code.",
-  },
-  codex: {
-    platform: "codex",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Codex.",
-  },
-  cursor: {
-    platform: "cursor",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Cursor.",
-  },
-  antigravity: {
-    platform: "antigravity",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Antigravity.",
-  },
+const MCP_APP_NAMES = {
+  "claude-code": "Claude Code",
+  "claude-desktop": "the Claude app",
+  codex: "Codex",
+  cursor: "Cursor",
+  gemini: "Gemini CLI",
+  antigravity: "Antigravity",
 };
 
 function slugPart(value, options = {}) {
@@ -76,11 +59,17 @@ function buildMcpPlatformCompatibility(entry) {
   if (Array.isArray(entry.platformCompatibility)) {
     return entry.platformCompatibility;
   }
-  const resolved = resolveMcpInstallConfig(entry);
-  if (!resolved?.targets?.length) return [];
-  return resolved.targets
-    .map((target) => MCP_TARGET_COMPATIBILITY[target])
-    .filter(Boolean);
+  // The apps that the entry's page has a setup for, and those that one click installs into.
+  const apps = new Set([
+    ...Object.keys(buildMcpHarnessVariants(entry) ?? {}),
+    ...(resolveMcpInstallConfig(entry)?.targets ?? []),
+  ]);
+  return [...apps].map((platform) => ({
+    platform,
+    support: "native-mcp",
+    artifact: "MCP server config",
+    installHint: `Add the MCP server config to ${MCP_APP_NAMES[platform]}.`,
+  }));
 }
 
 export function buildSkillPlatformCompatibility(entry) {

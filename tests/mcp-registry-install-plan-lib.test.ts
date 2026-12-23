@@ -176,7 +176,8 @@ describe("requiredSecretsFromSteps", () => {
     const content = [
       "[mcp_servers.local]",
       'command = "x"',
-      'args = ["--owner", "YOUR_OWNER_ID"]',
+      // The program itself fills in the last one.
+      'args = ["--owner", "YOUR_OWNER_ID", "--header", "Key: ${FORWARDED}"]',
       'env_vars = ["FORWARDED"]',
       "",
       "[mcp_servers.local.env]",

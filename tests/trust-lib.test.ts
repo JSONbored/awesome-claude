@@ -628,10 +628,10 @@ describe("a card and its page", () => {
       const [page, card] = [file, pickAtlasEntry(raw)].map((source) =>
         buildEntryFromRegistry(source as RegistryEntry, { author: "" }),
       );
+      const text = (value: unknown) =>
+        String(Array.isArray(value) ? [...value].sort() : value);
       return [
-        ...fields.filter(
-          (field) => String(page[field]) !== String(card[field]),
-        ),
+        ...fields.filter((field) => text(page[field]) !== text(card[field])),
         ...(cardInstallText(page) === cardInstallText(card) ? [] : ["button"]),
       ].map((field) => `${raw.category}/${raw.slug}: ${field}`);
     });

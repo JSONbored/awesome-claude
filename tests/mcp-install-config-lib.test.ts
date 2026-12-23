@@ -548,6 +548,24 @@ describe("resolveMcpInstallConfig", () => {
     ).toMatchObject({ targets: ALL_TARGETS, config: { command: "docker" } });
   });
 
+  it("installs only into the apps that an entry supports", () => {
+    const targets = (supportedPlatforms?: string[]) =>
+      resolveMcpInstallConfig({
+        category: "mcp",
+        slug: "demo",
+        supportedPlatforms,
+        configSnippet: JSON.stringify({
+          mcpServers: { demo: { command: "npx", args: ["demo"] } },
+        }),
+      })?.targets;
+    expect(targets()).toEqual(ALL_TARGETS);
+    expect(targets(["claude-code", "claude-desktop", "codex"])).toEqual([
+      "claude-code",
+      "codex",
+    ]);
+    expect(targets(["zed"])).toBeUndefined();
+  });
+
   it("allows loopback http urls in install metadata", () => {
     for (const url of [
       "http://127.0.0.1:3000/mcp",

@@ -18,7 +18,7 @@ Every entry should include:
 - `commands`: `commandSyntax`, `usageSnippet`, `copySnippet`
 - `guides`: `usageSnippet`
 - `hooks`: `trigger`, `usageSnippet`, `copySnippet`, `configSnippet`, `scriptBody`
-- `mcp`: `installCommand`, `usageSnippet`, `copySnippet`, `configSnippet`
+- `mcp`: `installCommand`, `usageSnippet`, `copySnippet`, `configSnippet`. When the server does not work in all apps that can load its config, `supportedPlatforms` names those that it supports, such as `Claude Code` and `Codex`
 - `plugins`: `installCommand`, `usageSnippet`, `repoUrl`, `safetyNotes`, `privacyNotes`
 - `rules`: `copySnippet`
 - `skills`: `installCommand`, `usageSnippet`, `copySnippet`, `skillType`, `skillLevel`, `verificationStatus`, `verifiedAt`, `retrievalSources`

@@ -295,6 +295,8 @@ export type ContentEntry = {
   verifiedAt?: string;
   retrievalSources?: string[];
   testedPlatforms?: string[];
+  /** The ids of the apps that a server supports, where these are not all. */
+  supportedPlatforms?: string[];
   platformCompatibility?: SkillPlatformCompatibility[];
   skillPackage?: SkillPackage;
   prerequisites?: string[];
@@ -990,6 +992,7 @@ export function buildRuleHarnessVariants(
 ): Record<string, HarnessVariant> | undefined;
 export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
+  supportedPlatforms?: string[];
 }): Record<string, HarnessVariant> | undefined;
 export function setupLink(
   harness: string,

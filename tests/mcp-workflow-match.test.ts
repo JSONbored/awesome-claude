@@ -133,10 +133,19 @@ describe("task guidance", () => {
     }
   });
   it("respects client limitations and requires tracing evidence", async () => {
+    const entry = {
+      category: "mcp",
+      slug: "gitlab-mcp-server",
+      title: "GitLab MCP server",
+      description: "Inspect GitLab pipelines.",
+      platforms: ["claude-code"],
+    };
+    const readJsonArtifact = async (path: string) =>
+      path.startsWith("entries/") ? { entry } : { entries: [entry] };
     for (const platform of ["codex", "claude-code"]) {
       const result = await recommendForTask(
         { platform, task: "inspect GitLab pipelines", limit: 1 },
-        { dataDir },
+        { readJsonArtifact },
       );
       expect(result.recommendations.map((x) => x.slug)).toEqual(
         platform === "codex" ? [] : ["gitlab-mcp-server"],

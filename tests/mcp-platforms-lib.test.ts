@@ -60,29 +60,37 @@ describe("platforms-lib skill compatibility", () => {
     });
   });
 
-  it("maps mcp configSnippet targets into platformCompatibility", () => {
-    const compatibility = buildSkillPlatformCompatibility({
-      category: "mcp",
-      slug: "example-mcp",
-      configSnippet: JSON.stringify({
-        mcpServers: {
-          example: {
-            command: "npx",
-            args: ["-y", "example-mcp@latest"],
-          },
-        },
-      }),
-    });
-
-    expect(compatibility.map((item) => item.platform)).toEqual([
+  it("names the apps that a server has a setup for", () => {
+    const compatibility = (server: object, supportedPlatforms?: string[]) =>
+      buildSkillPlatformCompatibility({
+        category: "mcp",
+        slug: "example-mcp",
+        supportedPlatforms,
+        configSnippet: JSON.stringify({ mcpServers: { example: server } }),
+      });
+    const apps = (...args: Parameters<typeof compatibility>) =>
+      compatibility(...args).map((item) => item.platform);
+    const npx = { command: "npx", args: ["-y", "example-mcp@latest"] };
+    const setups = [
       "claude-code",
+      "claude-desktop",
       "codex",
       "cursor",
-      "antigravity",
+      "gemini",
+    ];
+
+    expect(apps(npx)).toEqual([...setups, "antigravity"]);
+    // Also one that no button installs, and only those that the entry names.
+    expect(apps({ command: "docker", args: ["run", "a/b"] })).toEqual(setups);
+    expect(apps(npx, ["claude-code", "codex"])).toEqual([
+      "claude-code",
+      "codex",
     ]);
-    expect(compatibility[0]).toMatchObject({
+    expect(compatibility(npx)[1]).toEqual({
+      platform: "claude-desktop",
       support: "native-mcp",
       artifact: "MCP server config",
+      installHint: "Add the MCP server config to the Claude app.",
     });
   });
 });

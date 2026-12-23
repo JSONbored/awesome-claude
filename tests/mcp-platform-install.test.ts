@@ -348,18 +348,48 @@ describe("client-specific setup", () => {
       expect(forInstallPlatform(input, "claude-code").installCommand).toBe("");
     }
   });
-  it.each([
-    { demo: { ...config, headers: { Example: "value" } } },
-    { demo: { ...config, type: "sse" } },
-    { demo: config, other: config },
-    { "nested.key": config },
-    { demo: { command: "local-server" } },
-    { demo: { ...config, url: "http://localhost:3000" } },
-  ])("does not partially translate unsupported settings %#", (mcpServers) => {
-    const input = { ...demo, configSnippet: JSON.stringify({ mcpServers }) };
-    expect(forInstallPlatform(input, "codex")).toMatchObject({
-      configSnippet: "",
-      installCommand: "",
-    });
+  it("gives Codex every server that it can run, and a command where that is all", () => {
+    const setup = (mcpServers: object, more = {}) =>
+      forInstallPlatform(
+        { ...demo, ...more, configSnippet: JSON.stringify({ mcpServers }) },
+        "codex",
+      );
+    for (const [servers, line, command] of [
+      [
+        { demo: { command: "local-server" } },
+        'command = "local-server"',
+        "codex mcp add demo -- local-server",
+      ],
+      [
+        { demo: { ...config, url: "http://localhost:3000" } },
+        'url = "http://localhost:3000"',
+        "codex mcp add demo --url http://localhost:3000",
+      ],
+      [{ demo: config, other: config }, "[mcp_servers.other]", codexCommand],
+      // The command has no option for a header.
+      [
+        { demo: { ...config, headers: { Example: "value" } } },
+        'http_headers = { "Example" = "value" }',
+        "",
+      ],
+      // Codex knows no SSE.
+      [{ demo: { ...config, type: "sse" } }, "", ""],
+    ] as [object, string, string][]) {
+      const { configSnippet, installCommand } = setup(servers);
+      expect(configSnippet).toContain(line);
+      expect(installCommand.split("\n")[0]).toBe(command);
+      if (!line) expect(configSnippet).toBe("");
+    }
+  });
+  it("has nothing for an app that the server does not support", () => {
+    const input = { ...demo, supportedPlatforms: ["claude-code", "codex"] };
+    const setup = (platform: string) => forInstallPlatform(input, platform);
+    expect(setup("codex").configSnippet).toBe(toml);
+    expect(setup("claude-code").configSnippet).toBe(demo.configSnippet);
+    for (const platform of ["cursor", "gemini", "claude-desktop"])
+      expect(setup(platform), platform).toMatchObject({
+        configSnippet: "",
+        installCommand: "",
+      });
   });
 });

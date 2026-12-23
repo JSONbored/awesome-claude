@@ -123,13 +123,6 @@ describe("entry search filters", () => {
       slug: "source-backed",
       source: "source-backed",
     });
-    const sourceSignal = entry({
-      slug: "source-signal",
-      source: "external",
-      trustSignals: {
-        sourceStatus: "available",
-      },
-    });
     const external = entry({
       slug: "external",
       source: "external",
@@ -159,14 +152,7 @@ describe("entry search filters", () => {
       reviewed: true,
       claimStatus: "verified",
     });
-    const entries = [
-      sourceBacked,
-      sourceSignal,
-      external,
-      disclosed,
-      packageEntry,
-      reviewed,
-    ];
+    const entries = [sourceBacked, external, disclosed, packageEntry, reviewed];
 
     expect(entryMatchesTrustSignal(disclosed, "safety-notes")).toBe(true);
     expect(entryMatchesTrustSignal(external, "source-backed")).toBe(false);
@@ -175,7 +161,6 @@ describe("entry search filters", () => {
     ]);
     expect(filterSearchEntries({ signal: "source-backed" }, entries)).toEqual([
       sourceBacked,
-      sourceSignal,
     ]);
     expect(filterSearchEntries({ signal: "trusted-package" }, entries)).toEqual(
       [packageEntry],

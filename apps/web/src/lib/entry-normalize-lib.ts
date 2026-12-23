@@ -103,6 +103,8 @@ export type RegistryEntry = Record<string, unknown> & {
     label?: string;
   };
   platforms?: string[];
+  /** The ids of the apps that a server supports, where these are not all. */
+  supportedPlatforms?: string[];
   trustSignals?: EntryTrustSignals;
   relatedEntries?: Array<{
     key?: string;

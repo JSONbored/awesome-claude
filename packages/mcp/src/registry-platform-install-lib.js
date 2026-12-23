@@ -1,5 +1,4 @@
 import { normalizePlatform } from "./registry-normalize-lib.js";
-import { resolveMcpInstallConfig } from "./mcp-install-config-lib.js";
 import {
   buildMcpHarnessVariants,
   setupLink,
@@ -38,27 +37,9 @@ function isTranslatable(entry) {
   );
 }
 
-// The registry's mcpServers JSON is not Codex TOML. Translate one server that
-// the one-click gate accepts for Codex: a managed package runner or a public
-// HTTPS endpoint, with no headers. Never drop a setting.
-function codexSetup(entry) {
-  const resolved = isTranslatable(entry) && resolveMcpInstallConfig(entry);
-  if (!resolved || !resolved.targets.includes("codex")) return null;
-  const { name, config } = resolved;
-  const names = Object.keys(JSON.parse(entry.configSnippet).mcpServers);
-  if (
-    names.length !== 1 ||
-    names[0] !== name ||
-    !/^[a-zA-Z0-9_-]+$/.test(name) ||
-    (config.type !== "stdio" && !config.url.startsWith("https://"))
-  )
-    return null;
-  return buildMcpHarnessVariants(entry)?.codex ?? null;
-}
-
-// Cursor, Gemini CLI and the Claude app read `mcpServers` JSON with their own
-// form of a variable and their own transport keys.
-function jsonSetup(entry, platform) {
+// Codex reads TOML. Cursor, Gemini CLI and the Claude app read `mcpServers` JSON
+// with their own form of a variable and their own transport keys.
+function setupFor(entry, platform) {
   if (!isTranslatable(entry)) return null;
   return buildMcpHarnessVariants(entry)?.[platform] ?? null;
 }
@@ -140,17 +121,18 @@ export function forInstallPlatform(entry, requested) {
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
-  const setup =
-    platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
+  const setup = setupFor(entry, platform);
   const link =
     setup?.configSnippet &&
     setupLink(platform, setup.configSnippet, entry.title);
   // Neither of the two replaces ${NAME}, and only one reads a web address. A
   // text with a config in it says itself what it is for.
   const original = String(entry.configSnippet ?? "");
+  const isSupported = entry.supportedPlatforms?.includes(platform) ?? true;
   const readsOriginal =
     platform === "claude-code" ||
     (entry.category === "mcp" &&
+      isSupported &&
       ["claude-desktop", "cursor"].includes(platform) &&
       !(
         original.startsWith("{") &&

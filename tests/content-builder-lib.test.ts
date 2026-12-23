@@ -563,6 +563,28 @@ describe("buildContentEntryFromMdx", () => {
     expect(entry.platformCompatibility).toBeUndefined();
   });
 
+  it("keeps the ids of the apps that a server supports", () => {
+    const supported = (category: string) =>
+      buildEntry({
+        category,
+        source: mdx(
+          [
+            "title: Demo",
+            "slug: demo",
+            "description: A demo.",
+            "dateAdded: 2026-01-03",
+            "supportedPlatforms: [Claude Code, Claude Desktop, codex]",
+          ].join("\n"),
+        ),
+      }).supportedPlatforms;
+    expect(supported("mcp")).toEqual([
+      "claude-code",
+      "claude-desktop",
+      "codex",
+    ]);
+    expect(supported("agents")).toBeUndefined();
+  });
+
   it("uses explicit skill platform compatibility when provided", () => {
     const entry = buildEntry({
       source: mdx(

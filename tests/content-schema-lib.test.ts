@@ -1184,6 +1184,29 @@ describe("inferStructuredFields", () => {
 });
 
 describe("validateEntry", () => {
+  it("takes the apps that a server supports by name, for servers alone", () => {
+    const errors = (supportedPlatforms: unknown, category = "mcp") =>
+      validateEntry(category, {
+        ...BASE_ENTRY,
+        supportedPlatforms,
+      }).semanticErrors.filter((error) => error.includes("supportedPlatforms"));
+    expect(errors(["Claude Code", "Codex", "gemini"])).toEqual([]);
+    expect(errors(undefined)).toEqual([]);
+    for (const wrong of [
+      [],
+      "Claude Code",
+      ["Codex"],
+      ["Claude Code", "Emacs"],
+      ["Claude Code", 1],
+    ])
+      expect(errors(wrong), JSON.stringify(wrong)).toEqual([
+        expect.stringContaining("must be a list of apps with Claude Code"),
+      ]);
+    expect(errors(["Claude Code"], "agents")).toEqual([
+      "supportedPlatforms is for mcp entries alone",
+    ]);
+  });
+
   it.each([
     "claude mcp add",
     "claude mcp add media --env CLOUD_NAME=sample --env KEY=placeholder",

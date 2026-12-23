@@ -477,6 +477,7 @@ const SETUPS_BY_CATEGORY = {
 
 /** The apps that an entry names, and those that its page has a setup for. */
 export function buildEntryPlatformNames(entry) {
+  if (entry.supportedPlatforms) return entry.supportedPlatforms;
   const platforms = new Set(
     buildSkillPlatformCompatibility(entry)
       .map((item) => item.platform)
