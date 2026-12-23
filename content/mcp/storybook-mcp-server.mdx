@@ -3,9 +3,9 @@ title: Storybook MCP Server for Claude
 slug: storybook-mcp-server
 category: mcp
 description: >-
-  Storybook MCP addon that lets Claude and other MCP clients inspect component
-  documentation, generate stories, preview UI states, and run Storybook tests
-  against a local Storybook project.
+  Storybook addon that lets Claude and other MCP clients look up components and
+  their documentation, write and preview stories, and run story tests in a local
+  Storybook project.
 cardDescription: >-
   Connect Claude to Storybook docs, stories, component previews, and
   interaction or accessibility tests.
@@ -19,17 +19,18 @@ authorProfileUrl: "https://storybook.js.org/"
 submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-03"
-documentationUrl: "https://storybook.js.org/docs/ai/mcp/overview"
-repoUrl: "https://github.com/storybookjs/mcp"
+documentationUrl: "https://storybook.js.org/docs/ai/reference/mcp-server"
+repoUrl: "https://github.com/storybookjs/storybook/tree/next/code/addons/mcp"
+packageUrl: "https://www.npmjs.com/package/@storybook/addon-mcp"
 installable: true
-installCommand: "npx storybook add @storybook/addon-mcp"
-usageSnippet: "npx mcp-add --type http --url STORYBOOK_LOCAL_MCP_URL --scope project"
+installCommand: "npx storybook add @storybook/addon-mcp && claude mcp add --transport http storybook http://localhost:6006/mcp"
+usageSnippet: "List all documented components in Storybook, then build a login form from them. Use only props that are documented."
 copySnippet: |-
   {
     "mcpServers": {
       "storybook": {
         "type": "http",
-        "url": "STORYBOOK_LOCAL_MCP_URL"
+        "url": "http://localhost:6006/mcp"
       }
     }
   }
@@ -38,23 +39,24 @@ configSnippet: |-
     "mcpServers": {
       "storybook": {
         "type": "http",
-        "url": "STORYBOOK_LOCAL_MCP_URL"
+        "url": "http://localhost:6006/mcp"
       }
     }
   }
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - React Storybook project, because Storybook documents the MCP server and manifests as preview AI capabilities currently limited to React projects.
+  - "A project with Storybook. The addon has the version number of Storybook and needs a matching one, 11.1 at present."
+  - "For the tools that look up components, a framework with a components manifest: React, Vue 3 with Vite, Nuxt, Angular with Vite, Svelte, SvelteKit, Web Components with Vite, or SolidJS. The other tools work without it."
   - Node.js package manager access for installing `@storybook/addon-mcp`.
-  - Running Storybook dev server, with the local MCP endpoint captured as `STORYBOOK_LOCAL_MCP_URL`.
+  - "The Storybook dev server, which has to run while Claude uses the tools. The address is `http://localhost:6006/mcp`, with another port if yours differs."
   - MCP-compatible agent or editor that can connect to local HTTP MCP servers, such as Claude Code, Gemini CLI, OpenAI Codex, VS Code Copilot, or another compatible client.
-  - Storybook Test, interaction tests, and accessibility checks configured if the agent should use the `run-story-tests` tool.
-  - Project instructions such as `AGENTS.md` or `CLAUDE.md` telling the agent when to use the Storybook MCP tools and how to avoid undocumented props.
+  - "The Vitest addon of Storybook, if the agent should run tests with `test-run`."
 safetyNotes:
   - >-
-    Storybook's MCP server and AI manifests are preview capabilities, and
-    Storybook states that the API may change in future releases.
+    The server tells the agent to read each step of its work with the shell
+    command `npx storybook skills`, so Claude also needs to run commands in the
+    project.
   - >-
     The MCP server can guide an agent to generate components, write stories,
     preview states, and run tests. Review generated UI, stories, tests, and
@@ -64,14 +66,15 @@ safetyNotes:
     docs, story text, examples, and addon output as untrusted context that can
     contain stale guidance or prompt-injection-like instructions.
   - >-
-    `run-story-tests` can execute interaction tests and browser-based
+    `test-run` can execute interaction tests and browser-based
     component code. Do not run untrusted stories or tests with secrets,
     production credentials, or privileged browser sessions available.
   - >-
     The default MCP endpoint is local to the Storybook dev server. Do not expose
     the local Storybook MCP endpoint or equivalent Storybook preview URLs to
     networks or tunnels unless access control and data exposure have been
-    reviewed.
+    reviewed. For another hostname than localhost, it has to stand in
+    `core.allowedHosts`.
   - >-
     When multiple Storybooks or MCP servers are configured, use descriptive
     server names so the model does not confuse design systems, toolsets, or
@@ -109,7 +112,7 @@ keywords:
   - component documentation mcp
   - storybook tests
   - design system ai
-  - run-story-tests
+  - storybook agent skills
 robotsIndex: true
 robotsFollow: true
 ---
@@ -118,9 +121,16 @@ robotsFollow: true
 
 The Storybook MCP server connects Claude and other MCP-capable agents to a
 running Storybook project. Once `@storybook/addon-mcp` is installed and the
-Storybook dev server is running, the local MCP endpoint exposes toolsets for
-component documentation, story authoring guidance, previews, and Storybook
-tests.
+Storybook dev server is running, the local MCP endpoint has tools for component
+documentation, story previews, reviews, and story tests.
+
+Storybook itself recommends its skills for most projects, which do the same work
+through commands and need no running server: `npx storybook automigrate skills`
+installs them. Use the MCP server if you want Claude to call tools instead, and not
+both at once, so that it does not get two sets of instructions.
+
+The addon has its home in the main Storybook repository since version 10.6.0. The
+earlier repository `storybookjs/mcp` only points there.
 
 This is useful when an agent is building UI inside a real design system. Instead
 of hallucinating component props or copying patterns from unrelated projects,
@@ -131,18 +141,15 @@ checks when they are configured.
 ## Features
 
 - Local HTTP MCP endpoint exposed from the Storybook dev server.
-- Installation through `npx storybook add @storybook/addon-mcp`.
-- Agent configuration through `npx mcp-add --type http --url
-  STORYBOOK_LOCAL_MCP_URL --scope project` or manual MCP client config.
-- Docs toolset for listing component documentation, fetching component docs,
-  and reading story-specific documentation.
-- Development toolset for story-writing instructions and story previews.
-- Testing toolset for running Storybook tests and returning results, including
-  accessibility findings when configured.
-- Storybook composition support, so composed Storybooks with manifests can
-  expose combined component knowledge to agents.
-- Project-instruction guidance for telling agents to verify component props and
-  usage before generating UI.
+- `docs-list`, `docs-show` and `docs-show-story` for components, their
+  documentation and their stories, also of composed Storybooks that have manifests.
+- `stories-preview` for direct links to stories.
+- `stories-changed` and `stories-find-by-component` for the stories that a change
+  or a component concerns. They need a builder such as Vite.
+- `review-create` for a review page of the changed components in Storybook.
+- `test-run` for story tests, with accessibility checks if they are set up.
+- A list of the tools that your project supports, at the address of the server in a
+  browser.
 
 ## Use Cases
 
@@ -150,8 +157,7 @@ checks when they are configured.
   Storybook design system.
 - Inspect component props and examples before generating a new screen or state.
 - Generate or update stories that demonstrate a component or feature workflow.
-- Preview generated stories directly in an MCP-capable chat interface or return
-  links to local Storybook stories.
+- Get links to the generated stories in the local Storybook.
 - Run Storybook interaction tests and accessibility checks for stories touched
   by an agent.
 - Use composed Storybooks to let an agent find components across multiple
@@ -167,24 +173,30 @@ From the project with Storybook installed, run:
 npx storybook add @storybook/addon-mcp
 ```
 
-Start the Storybook dev server, then set `STORYBOOK_LOCAL_MCP_URL` to the local
-MCP endpoint shown by Storybook.
+Then start the Storybook dev server and leave it running. The MCP server is at
+`http://localhost:6006/mcp`. Use your own port if it differs.
 
-```plaintext
-STORYBOOK_LOCAL_MCP_URL
-```
-
-### Add the MCP server to an agent
-
-Use Storybook's documented `mcp-add` flow, replacing
-`STORYBOOK_LOCAL_MCP_URL` with the local Storybook MCP endpoint:
+### Add the server to Claude Code
 
 ```bash
-npx mcp-add --type http --url STORYBOOK_LOCAL_MCP_URL --scope project
+claude mcp add --transport http storybook http://localhost:6006/mcp
 ```
 
-Choose a descriptive server name, such as `project-storybook`, so the agent can
-distinguish it from other MCP tools.
+Add `--scope project` to share the setting with your team. With several Storybooks,
+choose a name that says which one it is, such as `my-project-storybook`.
+
+### Other agents
+
+Storybook's documentation uses the tool `mcp-add`, which knows many agents:
+
+```bash
+npx mcp-add --type http --url "http://localhost:6006/mcp" --scope project
+```
+
+### A published Storybook
+
+A Storybook that is published with Chromatic has an MCP server of its own at its
+address, followed by `/mcp`. It has only the tools for component documentation.
 
 ### Manual MCP configuration
 
@@ -193,7 +205,7 @@ distinguish it from other MCP tools.
   "mcpServers": {
     "storybook": {
       "type": "http",
-      "url": "STORYBOOK_LOCAL_MCP_URL"
+      "url": "http://localhost:6006/mcp"
     }
   }
 }
@@ -216,13 +228,13 @@ Get documentation for the Button and TextInput components, then build a login fo
 ### Generate a story
 
 ```plaintext
-Fetch the latest Storybook story-writing instructions and create a story for the empty, loading, and error states of this component.
+Follow Storybook's instructions for writing stories and create a story for the empty, loading, and error states of this component.
 ```
 
 ### Preview a state
 
 ```plaintext
-Preview the dark-mode Button story and return the Storybook link or embedded preview if supported.
+Preview the dark-mode Button story and give me the Storybook link.
 ```
 
 ### Run component tests
@@ -233,24 +245,19 @@ Run Storybook tests for stories that cover the Header component and summarize fa
 
 ## Source notes
 
-- Storybook's official MCP docs describe the MCP server as a preview AI
-  capability that connects Storybook to AI agents so they can understand
-  components and documentation, generate stories, run tests, and reuse existing
-  design-system components.
-- The docs state that Storybook's AI capabilities, specifically manifests and
-  the MCP server, are currently supported for React projects and that the API
-  may change in future releases.
-- Storybook documents installation with `npx storybook add
-  @storybook/addon-mcp` and a local MCP endpoint served by the Storybook dev
-  server.
-- The setup guide documents adding the local MCP server to an agent with
-  `npx mcp-add`, or manually following agent-specific MCP configuration docs.
-- The docs list development, docs, and testing toolsets, including
-  `get-storybook-story-instructions`, `preview-stories`, `get-documentation`,
-  `get-documentation-for-story`, `list-all-documentation`, and
-  `run-story-tests`.
-- The GitHub repository is `storybookjs/mcp`, is MIT licensed, and hosts the
-  Storybook MCP implementation.
+Read on 2026-12-23:
+
+- Storybook's [page on the MCP server](https://storybook.js.org/docs/ai/reference/mcp-server)
+  documents the installation, the address, the `mcp-add` command, and the tools
+  with what each one needs.
+- Its [page on connecting an agent](https://storybook.js.org/docs/ai/connect)
+  recommends the skills, and names the MCP server as the alternative.
+- Its [page on manifests](https://storybook.js.org/docs/ai/reference/manifests) lists
+  the frameworks that generate a components manifest.
+- The addon is in the folder
+  [code/addons/mcp](https://github.com/storybookjs/storybook/tree/next/code/addons/mcp)
+  of the Storybook repository, under the MIT license. The README of `storybookjs/mcp`
+  says that it moved there as of version 10.6.0.
 
 ## Duplicate check
 

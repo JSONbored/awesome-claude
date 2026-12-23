@@ -20,16 +20,19 @@ submittedBy: oktofeesh1
 submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-03"
 documentationUrl: "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp"
-repoUrl: "https://github.com/Snowflake-Labs/mcp"
 installable: true
-installCommand: "claude mcp add --transport http snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
-usageSnippet: "claude mcp add --transport http snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
+installCommand: "claude mcp add --transport http --client-id YOUR_CLIENT_ID --callback-port 8080 snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
+usageSnippet: "List the tools of the Snowflake server and say what each one can read or change. Do not call any of them yet."
 copySnippet: |-
   {
     "mcpServers": {
       "snowflake": {
         "type": "http",
-        "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
+        "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME",
+        "oauth": {
+          "clientId": "YOUR_CLIENT_ID",
+          "callbackPort": 8080
+        }
       }
     }
   }
@@ -38,7 +41,11 @@ configSnippet: |-
     "mcpServers": {
       "snowflake": {
         "type": "http",
-        "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
+        "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME",
+        "oauth": {
+          "clientId": "YOUR_CLIENT_ID",
+          "callbackPort": 8080
+        }
       }
     }
   }
@@ -49,7 +56,7 @@ prerequisites:
   - Database and schema where the MCP server object will be created.
   - Snowflake role with least-privilege access to the MCP server object and each exposed tool.
   - Default role and default warehouse configured for each user who will authenticate through an MCP client.
-  - Snowflake OAuth security integration for the MCP client, or an approved Programmatic Access Token fallback when OAuth is not available.
+  - "Snowflake OAuth security integration for the MCP client, and its client ID. Snowflake does not register clients by itself. For a client without OAuth, a Programmatic Access Token."
   - Reviewed Cortex Analyst, Cortex Search, Cortex Agent, SQL execution, UDF, or stored procedure tools that should be exposed to Claude.
   - MCP client that supports HTTP transport and Snowflake authentication, such as Claude, VS Code, or another compatible client.
 safetyNotes:
@@ -113,7 +120,7 @@ keywords:
   - cortex analyst mcp
   - cortex search mcp
   - snowflake sql mcp
-  - Snowflake-Labs/mcp
+  - snowflake managed mcp server
 robotsIndex: true
 robotsFollow: true
 ---
@@ -132,6 +139,11 @@ features, SQL execution, UDFs, stored procedures, and agent workflows. Start
 with narrow read-only tools, explicit role grants, and non-production data
 before allowing Claude to query broader warehouses or trigger custom tools.
 
+The managed server has no public repository. The open-source server in
+`Snowflake-Labs/mcp`, which you ran yourself, is deprecated and no longer
+maintained. Snowflake archived it on November 17, 2026 and asks its users to move
+to the managed server.
+
 ## Features
 
 - Snowflake-managed MCP endpoint for database and schema scoped MCP server
@@ -149,9 +161,6 @@ before allowing Claude to query broader warehouses or trigger custom tools.
   timeout options.
 - Custom tools backed by Snowflake UDFs and stored procedures.
 - Support for standard MCP `tools/list` and `tools/call` requests.
-- Official Snowflake-Labs open-source MCP repository for Snowflake MCP
-  workflows that need a Snowflake-backed server implementation outside the
-  managed server path.
 
 ## Use Cases
 
@@ -165,8 +174,6 @@ before allowing Claude to query broader warehouses or trigger custom tools.
   review of the business action.
 - Connect an MCP client to a Cortex Agent that already has curated resources,
   tools, and response behavior.
-- Prototype Snowflake-backed MCP workflows locally with the Snowflake-Labs MCP
-  repository, then move production access behind managed Snowflake governance.
 
 ## Installation
 
@@ -185,15 +192,39 @@ before allowing Claude to query broader warehouses or trigger custom tools.
 
 ### Claude Code
 
-After the Snowflake MCP server object and authentication are configured, add
-the server URL to Claude Code:
+The OAuth security integration needs the address to which Claude Code returns after
+the sign-in. For the port 8080 below, set `OAUTH_REDIRECT_URI` to
+`http://localhost:8080/callback` and `OAUTH_ALLOW_NON_TLS_REDIRECT_URI` to `TRUE`,
+because that address has no TLS. `SYSTEM$SHOW_OAUTH_CLIENT_SECRETS` shows the client ID.
+
+Then add the server URL to Claude Code. Write the account name with hyphens instead
+of underscores:
 
 ```bash
-claude mcp add --transport http snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME
+claude mcp add --transport http --client-id YOUR_CLIENT_ID --callback-port 8080 snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME
 ```
+
+Run `/mcp` in Claude Code to sign in. If the integration is of the type
+`CONFIDENTIAL`, add `--client-secret` to the command, and it asks for the secret.
 
 Start with a prompt that lists tools and summarizes what each one can access
 before asking Claude to query or invoke anything.
+
+### Claude app
+
+Open **Customize → Connectors** and add the Snowflake connector, or a custom connector
+with the server URL, with the client ID and secret of an integration whose redirect
+address is `https://claude.ai/api/mcp/auth_callback`.
+
+### Programmatic access token
+
+A client that cannot sign in with OAuth sends a token. Restrict it to one role with
+few rights, and read it from a variable:
+
+```bash
+claude mcp add --transport http snowflake https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME \
+  --header 'Authorization: Bearer ${SNOWFLAKE_PAT}'
+```
 
 ## Configuration
 
@@ -202,7 +233,11 @@ before asking Claude to query or invoke anything.
   "mcpServers": {
     "snowflake": {
       "type": "http",
-      "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME"
+      "url": "https://ACCOUNT.snowflakecomputing.com/api/v2/databases/DATABASE/schemas/SCHEMA/mcp-servers/SERVER_NAME",
+      "oauth": {
+        "clientId": "YOUR_CLIENT_ID",
+        "callbackPort": 8080
+      }
     }
   }
 }
@@ -242,9 +277,15 @@ Show the exact stored procedure tool call you want to make and wait for approval
 
 ## Source notes
 
+Read on 2026-12-23: Snowflake's documentation of the
+[managed MCP server](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp)
+and of its
+[OAuth integration](https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-oauth-snowflake),
+and the README of [Snowflake-Labs/mcp](https://github.com/Snowflake-Labs/mcp).
+
 - Snowflake's official documentation describes the Snowflake-managed MCP server
-  as a generally available feature for letting AI agents retrieve data from
-  Snowflake accounts without deploying separate infrastructure.
+  as a way for AI agents to retrieve data from Snowflake accounts without
+  deploying separate infrastructure.
 - The documentation says MCP servers on Snowflake can expose Cortex Analyst,
   Cortex Search, Cortex Agents, SQL execution, UDFs, and stored procedures as
   tools through a standards-based interface.
@@ -257,9 +298,10 @@ Show the exact stored procedure tool call you want to make and wait for approval
 - The docs show the MCP server endpoint shape under
   `/api/v2/databases/<database>/schemas/<schema>/mcp-servers/<name>` and
   describe `tools/list` and `tools/call` interactions.
-- The GitHub repository `Snowflake-Labs/mcp` is Apache-2.0 licensed and
-  describes an MCP server for Snowflake including Cortex AI, object management,
-  SQL orchestration, semantic view consumption, and more.
+- The documentation says that the server does not support dynamic client
+  registration, so each client needs the ID of an OAuth integration.
+- The README of `Snowflake-Labs/mcp` calls that project deprecated and no longer
+  maintained, and names the managed server instead.
 
 ## Duplicate check
 
