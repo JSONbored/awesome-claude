@@ -45,12 +45,15 @@ const INSTALL_METHOD_RULES: ReadonlyArray<readonly [RegExp, string]> = [
 export function installMethodOf(installCommand?: string | null): string | null {
   const command = String(installCommand ?? "")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    // What starts the server: `claude mcp add demo -- npx -y demo-mcp`
+    .replace(/^claude mcp add\s[^\n]*?\s--\s+/, "");
   if (!command) return null;
-  for (const [pattern, label] of INSTALL_METHOD_RULES) {
-    if (pattern.test(command)) return label;
-  }
-  return "Other";
+  const label = INSTALL_METHOD_RULES.find(([pattern]) => pattern.test(command))?.[1];
+  // A program of its own, such as /path/to/server, says nothing about its install.
+  const isAdded = /^claude mcp add\s/i.test(String(installCommand).trim());
+  if (isAdded && (!label || command.startsWith("/"))) return "Claude CLI (claude mcp add …)";
+  return label ?? "Other";
 }
 
 /**

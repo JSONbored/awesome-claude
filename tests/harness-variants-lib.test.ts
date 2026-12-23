@@ -625,6 +625,24 @@ describe("buildMcpHarnessVariants", () => {
     );
   });
 
+  it("says when a config has examples in it", () => {
+    const note = (server: object) =>
+      buildMcpHarnessVariants({ configSnippet: config({ s: server }) })?.[
+        "claude-code"
+      ]?.note;
+    for (const server of [
+      { command: "npx", env: { A_URL: "https://your-company.atlassian.net" } },
+      { command: "npx", args: ["--project", "YOUR_PROJECT"] },
+      { command: "node", args: ["/absolute/path/to/a.js"] },
+      { command: "npx", args: ["<your-org>"] },
+    ])
+      expect(note(server), JSON.stringify(server)).toContain("examples first");
+    expect(note({ command: "npx", args: ["a"] })).toBeUndefined();
+    expect(note({ command: "npx", env: { K: "${K}" } })).not.toContain(
+      "examples",
+    );
+  });
+
   it("keeps to the apps that an entry supports", () => {
     const variants = buildMcpHarnessVariants({
       configSnippet: config({ s: { command: "npx" } }),

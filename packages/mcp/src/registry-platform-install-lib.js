@@ -79,7 +79,7 @@ export function forInstallPlatform(entry, requested) {
   const native =
     skillsCliInstalls(command, platform) ||
     (entry.category === "skills" && skillInstallerServes(command, platform)) ||
-    (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
+    (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/m.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
   // A server's own form for each client: TOML for Codex, `mcpServers` with other

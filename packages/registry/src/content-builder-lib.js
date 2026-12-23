@@ -22,6 +22,7 @@ import {
   normalizeBody,
 } from "./content-schema.js";
 import { buildBrandAssetMetadata } from "./brand-assets.js";
+import { claudeInstallCommand } from "./claude-add-command-lib.js";
 import { parseGitHubRepoUrl } from "./source-repo.js";
 import { isPublicHttpUrl } from "./source-url.js";
 import { parseSafeFrontmatter } from "./frontmatter.js";
@@ -331,7 +332,10 @@ export function buildContentEntryFromMdx(params) {
       : undefined,
     cardDescription: inferred.cardDescription || undefined,
     installable: inferred.installable,
-    installCommand: inferred.installCommand || undefined,
+    installCommand:
+      (category === "mcp" && inferred.installable !== false
+        ? claudeInstallCommand(inferred.installCommand, configSnippet)
+        : inferred.installCommand) || undefined,
     usageSnippet: inferred.usageSnippet || undefined,
     copySnippet: copySnippet || undefined,
     configSnippet: configSnippet || undefined,

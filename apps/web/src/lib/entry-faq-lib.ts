@@ -343,7 +343,9 @@ function commandUsage(entry: EntryFaqSource): { syntax: string; name?: string } 
 }
 
 function installPair(entry: EntryFaqSource, subject: string): EntryFaqPair | undefined {
-  const install = installCommand(entry);
+  // A server can have one line that installs it, and one that adds it to Claude Code.
+  const own = installCommand(entry);
+  const install = /\nclaude mcp add /.test(own) ? own.replace(/\n/g, " && ") : own;
   const installs =
     entry.category === "mcp" ||
     entry.category === "plugins" ||
