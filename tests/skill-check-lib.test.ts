@@ -71,13 +71,23 @@ describe("the check of a skill's folder", () => {
     const description = "Fills in forms. Usage: call it when you have a form.";
     const errors = (text: string) =>
       checkSkill([skill(`name: pdf-forms\ndescription: ${text}`)]).errors;
-    expect(errors(description)).toEqual([
-      expect.stringContaining("The description has a colon"),
-    ]);
+    for (const [text, mistake] of [
+      [description, "has a colon with a space behind it."],
+      ["Fills in forms.\n  Usage: call it.", "has a colon with a space"],
+      ["@forms fills in what somebody has.", "begins with @."],
+      ["[PDF] fills in forms that somebody has.", "begins with [."],
+      ['"PDF" fills in forms that somebody has.', "goes on behind the closing"],
+    ])
+      expect(errors(text), text).toEqual([
+        expect.stringContaining(`The description ${mistake}`),
+      ]);
     for (const text of [
       `"${description}"`,
       `>-\n  ${description}`,
       "Fills in the forms of https://example.com for you.\nmetadata:\n  a: b",
+      "Fills in the forms of somebody else for you.\n# note: a comment",
+      "Fills in the forms of somebody else for you. # note: a comment",
+      `"Fills in forms: also yours, and those of others" # a comment`,
     ])
       expect(errors(text), text).toEqual([]);
   });
@@ -98,12 +108,13 @@ describe("the check of a skill's folder", () => {
     const { errors, warnings } = checkSkill([
       skill(
         GOOD,
-        "[A](a.md) [web](https://example.com/b.md) [part](#top) [Title](URL)\n`scripts/run.sh --fast` `references/<name>.md` [other](../other/SKILL.md)\n```\n[In code](c.md)\n```\n`[title](d.md)` [guide](my%20guide.md)\n\n    [indented](e.md)",
+        "[A](a.md) [web](https://example.com/b.md) [part](#top) [Title](URL)\n`scripts/run.sh --fast` `references/<name>.md` [other](../other/SKILL.md)\n```\n[In code](c.md)\n```\n   ```\n   [In code](c.md)\n   ```\n`[title](d.md)` [guide](my%20guide.md)\n\n    [indented](e.md)\n\n- One\n\n    - [Two](two.md)",
       ),
       file("pdf-forms/my guide.md", "Text"),
     ]);
     expect(errors).toEqual([
       "SKILL.md links a.md, which is not in the folder.",
+      "SKILL.md links two.md, which is not in the folder.",
     ]);
     expect(warnings).toEqual([
       expect.stringContaining("names scripts/run.sh"),

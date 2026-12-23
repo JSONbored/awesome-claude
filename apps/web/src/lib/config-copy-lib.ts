@@ -1,171 +1,262 @@
-// Takes the keys out of a server's settings, so that somebody can show them to others.
+// Takes the keys out of a server's settings, so that somebody can show them to others. In doubt it
+// takes out too much: a name in place of a harmless value does no harm, and a key that stays does.
 
 import {
+  IS_PATH,
   isKeyName,
   isPlainValue,
+  isPublicName,
   isRandom,
+  isReference,
   judgeOrHide,
-  keysInWords,
-  LOCAL_HOST,
 } from "../../../../integrations/plugin/skills/check-setup/scripts/keys.mjs";
-import { shellWords } from "../../../../integrations/plugin/skills/check-setup/scripts/runs.mjs";
 import {
   isTable,
   textsIn,
 } from "../../../../integrations/plugin/skills/check-setup/scripts/values.mjs";
 
-/** What stands in place of a key, such as `${API_KEY}`. */
-export type Placeholder = (name: string) => string;
+/** What stands in place of a value, such as `${API_KEY}`. */
+export type Placeholder = (name: string, value: string) => string;
 
 const variableName = (name: string) =>
   name
-    .replace(/([a-z\d])([A-Z])/g, "$1_$2")
+    .replace(/^\$env:/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
     .toUpperCase()
     .replace(/[^A-Z\d]+/g, "_")
-    .replace(/^_+|_+$/g, "") || "SECRET";
+    .replace(/^_+|_+$/g, "")
+    .replace(/^(?=\d)/, "_") || "SECRET";
 
-const decoded = (text: string) => new URLSearchParams(`v=${text}`).get("v") ?? "";
-const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
-const ADDRESS = /^([a-z][a-z\d+.-]{0,30}:\/\/)([^\s/?#]*@)?([^\s/?#]*)([^?#]*)(.*)$/is;
-// The password of a database can have a # or a ? of its own.
-const DATABASE = /^((?!https?:)[a-z][a-z\d+.-]{0,30}:\/\/)([^\s/]*@)([^\s/?#]*)([^?#]*)(.*)$/is;
-
-/** Whether the value of a setting has to go. One that may be a password goes, too. */
-function isSecret(name: string, text: string) {
-  const value = text.trim();
-  const verdict = judgeOrHide(name, value);
-  if (verdict === "key") return true;
-  if (verdict !== "hide" || !value) return false;
-  if (/^\d{4,}$/.test(value)) return /pass|pwd|pin$/i.test(name);
-  // SORT_KEY can be "name", and AUTH can be "disabled".
-  return !isPlainValue(value) && (isKeyName(name) || !/^[a-z][a-z_ -]*$/i.test(value));
+/**
+ * Names for the values that go. Each value gets its own, so that no service is sent the key of
+ * another one, and none of those in `used`.
+ */
+export function namesFor(form: (name: string) => string, used: string[]) {
+  // Most computers have these already.
+  const taken = new Map(["HOME", "PATH", "PWD", "USER", ...used].map((name) => [name, ""]));
+  const names = { count: 0, of: (_server: string): Placeholder => form };
+  names.of = (server) => (setting, value) => {
+    names.count++;
+    const own = variableName(setting);
+    let name = own;
+    for (let n = 1; (taken.get(name) ?? value) !== value; n++)
+      name = n === 1 ? `${variableName(server)}_${own}` : `${own}_${n}`;
+    taken.set(name, value);
+    return form(name);
+  };
+  return names;
 }
 
-/** An address without the login, the keys in its query and the random parts of its path. */
-function cleanAddress(text: string, put: Placeholder) {
-  const [, scheme, login = "", host = "", path = "", rest = ""] =
-    DATABASE.exec(text) ?? ADDRESS.exec(text) ?? [];
-  if (!scheme) return text;
-  const at = login.indexOf(":");
-  const user = at < 0 ? login.slice(0, -1) : login.slice(0, at);
-  const password = at < 0 ? "" : login.slice(at + 1, -1);
-  const isOpen = (value: string) => judgeOrHide("password", value) === "placeholder";
-  const cleanUser = isRandom(user) || judgeOrHide("", user) === "key" ? put("USER") : user;
-  const cleanPassword =
-    password && !isOpen(password) && !/^\$\{[^}]+\}$/.test(password) ? put("PASSWORD") : password;
-  const isLocal = LOCAL_HOST.test(host.replace(/:\d+$/, ""));
+const FILE = /[/\\][^/\\]+\.[a-z]{1,5}$/i;
+// The digest of an image, and the commit of a repository.
+const FIXED = /@sha256:[\da-f]{64}$|[#@][\da-f]{40}$/;
+const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
+/** Whether it changes between capitals, small letters and digits all the time, as no name does. */
+const isMixed = (text: string) =>
+  /^[\w+/=~-]{16,}$/.test(text) &&
+  count(text, /[a-z](?=[A-Z\d])|[A-Z](?=[a-z\d])|\d(?=[a-z])/g) > 5 &&
+  count(text, /[a-z](?=\d)|\d(?=[a-z])/gi) > 1;
+const hasRandomPart = (text: string) => isMixed(text) || text.split(/[^a-z\d]+/i).some(isRandom);
+const SETTING_NAME = /^[A-Z]+(?:_[A-Z]+)+$/;
+const OPEN =
+  /^(?:<[^<>]*>|\[[^[\]]*\]|token|password|secret|todo|tbd)$|your|x{3}|\.{3}|\u2026|change[-_ ]?me|replace|(?:insert|enter|paste|add)[-_ ]|[-_ ]here$/i;
+
+/** Whether it is only what a guide writes in place of a key. */
+const isOpen = (value: string) =>
+  SETTING_NAME.test(value) || (OPEN.test(value) && !hasRandomPart(value));
+/** A path with folders, or with the ending of a file. Some keys begin with a / as well. */
+const isPath = (value: string) => FILE.test(value) || /^[^+=]*[/\\][^+=]*[/\\][^+=]*$/.test(value);
+
+/** Whether one value has to go. */
+function isSecret(name: string, value: string) {
+  if (!value.trim() || isReference(value)) return false;
+  const verdict = judgeOrHide(name, value);
+  if (verdict === "key") return true;
+  if (isOpen(value) || /client[-_]?id$/i.test(name)) return false;
+  if (verdict === "placeholder") return true;
+  if (/^\d{4,}$/.test(value)) return isKeyName(name) || /pin$/i.test(name);
+  if (hasRandomPart(value)) return !isPublicName(name) && !FILE.test(value) && !FIXED.test(value);
+  if (verdict !== "hide") return false;
+  // SORT_KEY can be "name", and AUTH can be "disabled".
+  if (!isKeyName(name)) return !isPlainValue(value) && !/^[a-z][a-z_ -]*$/i.test(value);
+  return !isPlainValue(value) || (IS_PATH.test(value) && !isPath(value));
+}
+
+const KIND = /^((?:bearer|basic|token|apikey|digest)\s+)(\S.*)$/is;
+/** A whole value: one key, or one behind a word such as Bearer. */
+function cleanValue(name: string, value: string, put: Placeholder) {
+  const [, kind = "", rest = value] = KIND.exec(value) ?? [];
+  return isSecret(name, rest) || (kind && isSecret("token", rest)) ? kind + put(name, rest) : value;
+}
+
+const decoded = (text: string) => {
+  try {
+    return decodeURIComponent(text.replace(/\+/g, " "));
+  } catch {
+    return text;
+  }
+};
+const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+const CODE_HOST = /(?:^|\.)(?:github|githubusercontent|gitlab|bitbucket|codeberg)\.(?:com|org)$/i;
+
+/** An address without its login, the keys in its query and the random parts of its path. */
+function cleanAddress(text: string, put: Placeholder): string {
+  const [first, ...others] = text.split(/,(?=[a-z][a-z\d+.-]*:\/\/)/i);
+  if (others.length) return [first, ...others].map((one) => cleanAddress(one, put)).join(",");
+  const [, scheme = "", all = ""] = /^([^:]+:\/\/)(.*)$/s.exec(text) ?? [];
+  // The password of a database can have a / or a ? of its own.
+  const isWeb = /^(?:git\+)?(?:https?|wss?|ssh|git):/i.test(scheme);
+  const login = (isWeb ? /^[^/?#]*@/ : /^.*@/s).exec(all)?.[0] ?? "";
+  const [, host = "", path = "", query = ""] =
+    /^([^/?#]*)([^?#]*)(.*)$/s.exec(all.slice(login.length)) ?? [];
+  const [, user = "", colon = "", password = ""] = /^([^:]*)(:?)(.*)@$/s.exec(login) ?? [];
+  const isCommit = (part: string) =>
+    CODE_HOST.test(host) && /(?:^|@)[\da-f]{40}(?:\.|$)/.test(part);
   return [
     scheme,
-    login && `${cleanUser}${password && `:${cleanPassword}`}@`,
+    isSecret("token", user) && (!colon || hasRandomPart(user)) && user !== "git"
+      ? put("LOGIN", user)
+      : user,
+    colon,
+    password && !isReference(password) && !isOpen(decoded(password))
+      ? put("PASSWORD", password)
+      : password,
+    login && "@",
     host,
-    isLocal
-      ? path
-      : path
-          .split("/")
-          .map((part) => (UUID.test(part) || part.split(/[-_]/).some(isRandom) ? put("KEY") : part))
-          .join("/"),
-    rest.replace(/([?&#])([^=&#?]*)=([^&#]*)/g, (all, sign: string, name: string, value: string) =>
-      isSecret(decoded(name), decoded(value)) ? `${sign}${name}=${put(variableName(name))}` : all,
+    path
+      .split("/")
+      .map((part) =>
+        !isCommit(part) && (UUID.test(part) || hasRandomPart(part)) ? put("KEY", part) : part,
+      )
+      .join("/"),
+    query.replace(
+      /([?&#;])(?:([^=&#?;]*)(=)(?![=&]|$))?([^&#;]*)/g,
+      (whole, sign: string, key = "", mark = "", value: string) =>
+        !isCommit(value) && isSecret(decoded(key), decoded(value))
+          ? sign + key + mark + put(decoded(key) || "KEY", value)
+          : whole,
     ),
   ].join("");
 }
 
-/** A value without the key that it is, or that it has behind a word such as Bearer. */
-function cleanValue(name: string, text: string, put: Placeholder) {
-  const [, kind = "", rest = text] = /^(bearer|basic|token|apikey)\s+(\S.*)$/is.exec(text) ?? [];
-  return isSecret(name, text) || (kind && isSecret("token", rest))
-    ? `${kind && `${kind} `}${put(variableName(name))}`
-    : text;
-}
+const QUOTED = `"(?:\\\\.|[^"\\\\])*(?:"|$)|'[^']*(?:'|$)`;
+const ADDRESS = `[a-z][a-z\\d+.-]*://[^\\s"'\`]+`;
+const VALUE = `(?:${QUOTED}|${ADDRESS}|[^\\s"'\`;&|=][^\\s"'\`;&|]*)`;
+/** What a line consists of: a name with its value, an option before its value, or neither. */
+const PARTS = new RegExp(
+  [
+    `((?:\\$env:)?-{0,2}[\\w.-]*\\w|"[\\w.-]+"|'[\\w.-]+')(\\s*=\\s*|\\s*:\\s*(?!//))((?:(?:bearer|basic|token|apikey)\\s+)?${VALUE})`,
+    `(--?[\\w-]{2,})(\\s+)((?!-)${VALUE})`,
+    `(${ADDRESS}|${QUOTED}|[^\\s"'\`;&|?,{([<][^\\s"'\`;&|?,]*)`,
+  ].join("|"),
+  "gis",
+);
 
-/** One word of a command. The word before it can be the option that it belongs to. */
-function cleanWord(word: string, before: string, put: Placeholder): string {
-  // Some write a line, or a block such as {"token":"abc"}, into one argument.
-  const cleaned = cleanText("", word, put);
-  if (cleaned !== word) return cleaned;
-  // `--url=https://…?key=abc` and `--header=X-Key: abc`
-  const [, name = "", rest = ""] = /^(-{0,2}[\w.-]+=)(.+)$/s.exec(word) ?? [];
-  const inner = rest && cleanWord(rest, "", put);
-  if (inner !== rest) return name + inner;
-  const found = keysInWords([before, word]).slice(keysInWords([before]).length);
-  return found.reduce((text, { where, value }) => {
-    const setting = /^argument (?!\d+$)(.+)$/.exec(where)?.[1] ?? "";
-    const without = cleanValue(setting, value, put);
-    return without === value ? text : text.split(value).join(without);
-  }, word);
-}
+const DEFAULTS = /\$\{(\w+):-([^{}]+)\}/g;
 
-/** The words of a line, which can be a whole command or a connection string. */
-const cleanLine = (line: string, put: Placeholder) =>
-  shellWords(line).reduce((text, word, i, words) => {
-    const cleaned = cleanWord(word, words[i - 1] ?? "", put);
-    return cleaned === word ? text : text.split(word).join(cleaned);
-  }, line);
-
-const cleanWords = (words: unknown[], put: Placeholder) =>
-  words.map((word, i) => {
-    const before = words[i - 1];
-    return typeof word === "string"
-      ? cleanWord(word, typeof before === "string" ? before : "", put)
-      : clean("", word, put);
+/** A text without its keys: a value, an address, a header, a block of JSON or a line of a shell. */
+function cleanText(name: string, whole: string, put: Placeholder, depth = 0): string {
+  // ${API_KEY:-abc} holds a key, too. The variable stays, without it.
+  const text = whole.replace(DEFAULTS, (all, variable: string, fallback: string) => {
+    if (!isSecret(name, fallback) && !isSecret(variable, fallback)) return all;
+    put(variable, fallback);
+    return `\${${variable}}`;
   });
-
-/** A text without its keys: a value, an address, a block of JSON or a line of a command. */
-function cleanText(name: string, text: string, put: Placeholder): string {
-  if (/^\s*[{["]/.test(text)) {
+  const [, before = "", json] = /^\s*([\w.-]+=)?([{["].*)$/s.exec(text) ?? [];
+  if (json) {
     try {
-      const block: unknown = JSON.parse(text);
-      const cleaned = clean(name, block, put);
-      return JSON.stringify(cleaned) === JSON.stringify(block) ? text : JSON.stringify(cleaned);
+      const block: unknown = JSON.parse(json);
+      const cleaned = JSON.stringify(clean(name, block, put));
+      return cleaned === JSON.stringify(block) ? text : before + cleaned;
     } catch {
       // It only looks like JSON.
     }
   }
-  if (ADDRESS.test(text)) return cleanAddress(text, put);
-  const value = cleanValue(name, text, put);
-  return value === text && /[\s;]/.test(text) ? cleanLine(text, put) : value;
+  if (new RegExp(`^${ADDRESS}$`, "i").test(text)) return cleanAddress(text, put);
+  const [, header = "", gap = "", rest = ""] = /^([\w-]+)(:\s*)(?!\/\/)(.+)$/s.exec(text) ?? [];
+  if (isKeyName(header) || /authorization$/i.test(header))
+    return header + gap + cleanValue(header, rest, put);
+  const isWhole = KIND.test(text) || /PRIVATE KEY-----/.test(text) || !/[\s"'=:;,]/.test(text);
+  if (isKeyName(name) || isWhole || depth > 4) return cleanValue(name, text, put);
+
+  return text.replace(
+    PARTS,
+    (part, setting, mark, value, option, space, next, word: string | undefined) => {
+      const inside = (of: string, some: string) => {
+        const [, quote = "", inner = some, end = ""] = /^(["'])(.*?)(\1?)$/s.exec(some) ?? [];
+        const plain = quote === '"' ? inner.replace(/\\(["\\])/g, "$1") : inner;
+        const cleaned = cleanText(of, plain, put, depth + 1);
+        if (cleaned === plain) return some;
+        return quote + (quote === '"' ? cleaned.replace(/["\\]/g, "\\$&") : cleaned) + end;
+      };
+      if (setting) return setting + mark + inside(setting.replace(/^-+|["']/g, ""), value);
+      if (option) return option + space + inside(option.replace(/^-+/, ""), next);
+      if (word && /^["']|:\/\//.test(word)) return inside(name, word);
+      return cleanValue(name, part, put);
+    },
+  );
 }
+
+/** The option that a word is the value of, as in `--api-key`, `abc`. */
+const optionOf = (word: unknown) =>
+  typeof word === "string"
+    ? (/^--?([\w-]{2,})$|^([\w.-]{2,})=$/.exec(word)?.slice(1).find(Boolean) ?? "")
+    : "";
+
+/** In these, Codex has the names of variables and not their values. */
+const NAMES_ALONE = /^(?:env_vars|env_http_headers|bearer_token_env_var|.*_helper_env_vars)$/;
 
 /** Any setting without its keys. `name` is the name that it has in the file. */
 export function clean(name: string, value: unknown, put: Placeholder): unknown {
+  const isName = NAMES_ALONE.test(name);
   if (Array.isArray(value))
-    return name === "args" || name === "command"
-      ? cleanWords(value, put)
-      : value.map((item) => clean(name, item, put));
+    return value.map((item, i) =>
+      typeof item === "string" && (name === "args" || name === "command")
+        ? cleanText(item.startsWith("-") ? "" : optionOf(value[i - 1]), item, put)
+        : clean(name, item, put),
+    );
   if (isTable(value)) {
     // A question of VS Code for a password can have the answer in it.
     const isPassword = value.password === true;
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        clean(isPassword && key === "default" ? "password" : key, item, put),
+        clean(isName ? name : isPassword && key === "default" ? "password" : key, item, put),
       ]),
     );
   }
-  if (typeof value === "string") return cleanText(name, value, put);
+  if (typeof value === "string") {
+    if (!isName) return cleanText(name === "command" || name === "args" ? "" : name, value, put);
+    // Some put the key itself there.
+    const isVariable = /^[a-z_]\w*$/i.test(value) && !hasRandomPart(value);
+    return isVariable ? value : cleanText("token", value, put);
+  }
   // A number can be a password, too.
   return typeof value === "number" && isSecret(name, String(value))
-    ? put(variableName(name))
+    ? put(name, String(value))
     : value;
 }
 
-/** The values that are different in `cleaned`, each with what it is there. */
-export function changes(raw: unknown, cleaned: unknown): [unknown, unknown][] {
-  if (Array.isArray(raw) && Array.isArray(cleaned))
-    return raw.flatMap((item, i) => changes(item, cleaned[i]));
-  if (isTable(raw) && isTable(cleaned))
-    return Object.keys(raw).flatMap((key) => changes(raw[key], cleaned[key]));
-  return raw === cleaned ? [] : [[raw, cleaned]];
+const tomlKey = (name: string) => (/^[\w-]+$/.test(name) ? name : JSON.stringify(name));
+function tomlValue(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(tomlValue).join(", ")}]`;
+  if (isTable(value))
+    return `{ ${Object.entries(value)
+      .map(([key, item]) => `${tomlKey(key)} = ${tomlValue(item)}`)
+      .join(", ")} }`;
+  return typeof value === "string" ? JSON.stringify(value) : String(value);
 }
 
-/** The settings with other values, all else as it was. */
-export function replaced(value: unknown, by: ReadonlyMap<unknown, unknown>): unknown {
-  if (Array.isArray(value)) return value.map((item) => replaced(item, by));
-  if (isTable(value))
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, replaced(item, by)]),
-    );
-  return by.has(value) ? by.get(value) : value;
+/** A table of TOML with those inside it, each with its own head. */
+export function toToml(path: string[], table: Record<string, unknown>): string {
+  const lines = Object.entries(table)
+    .filter(([, value]) => !isTable(value))
+    .map(([key, value]) => `${tomlKey(key)} = ${tomlValue(value)}`);
+  const inner = Object.entries(table).flatMap(([key, value]) =>
+    isTable(value) ? [toToml([...path, key], value)] : [],
+  );
+  const own = lines.length || !inner.length ? [`[${path.map(tomlKey).join(".")}]`, ...lines] : [];
+  return [own.join("\n"), ...inner].filter(Boolean).join("\n\n");
 }
 
 export const wordsOf = (server: Record<string, unknown>) => [

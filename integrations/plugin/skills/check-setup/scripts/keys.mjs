@@ -63,6 +63,8 @@ const UUID = /[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/i;
 /** A run of letters and digits that no word and no name looks like. */
 export const isRandom = (part) =>
   /^(?=.*\d)(?=.*[a-z])[a-z\d]{12,}$/i.test(part) &&
+  // Such as "microsoft365".
+  !/^[A-Z]?[a-z]+\d{1,4}$/.test(part) &&
   (part.length > 15 ||
     /(?:\d.*){3}/.test(part) ||
     (/[a-z]/.test(part) && /[A-Z]/.test(part)));
@@ -81,7 +83,7 @@ export const hasVariable = (text) =>
   /\$\{[^{}]+\}|\{env:[^{}]+\}|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/.test(text);
 
 /** A value that stands for the key: a variable, or a place in a vault. */
-const isReference = (text) =>
+export const isReference = (text) =>
   /\$\{[^{}]+\}|\{env:[^{}]+\}/.test(text) ||
   /^(?:\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\$\([^)]*\)|(?:op|env|file|vault|keychain):\S+)$/.test(
     text,
@@ -119,7 +121,7 @@ export function judge(name, value) {
   );
   if (NOT_FILLED_IN.test(text) || (named && isBlank)) return "placeholder";
   if (KEY_VALUE.test(text)) return "key";
-  if (IS_ADDRESS.test(text)) return judgeAddress(text);
+  if (IS_ADDRESS.test(text)) return judgeAddress(name, text);
   if (isPlainValue(text)) return null;
   if (named) return text.length >= 8 ? "key" : null;
   return MAYBE_KEY_NAME.test(words) && LOOKS_RANDOM.test(text) ? "key" : null;
@@ -129,12 +131,16 @@ export function judge(name, value) {
 const partsOf = (url) => [["password", url.password], ...url.searchParams];
 
 /** A web or database address: its password, its query and its path. */
-function judgeAddress(text) {
+function judgeAddress(name, text) {
   const url = urlOf(text);
   if (!url || LOCAL_HOST.test(url.hostname)) return null;
-  const verdicts = partsOf(url).map(([name, value]) => judge(name, value));
-  // A login without a password can be the key itself.
-  if (verdicts.includes("key") || isRandom(url.username)) return "key";
+  const verdicts = partsOf(url).map(([part, value]) =>
+    judge(part, decoded(value)),
+  );
+  if (verdicts.includes("key")) return "key";
+  // A login without a password can be the key itself. Sentry's is public.
+  const isPublic = /sentry/i.test(`${name} ${url.hostname}`) && !url.password;
+  if (isRandom(url.username) && !isPublic) return "key";
   if (judge("", url.username) === "key") return "key";
   if (verdicts.includes("placeholder")) return "placeholder";
   const random =
@@ -144,6 +150,8 @@ function judgeAddress(text) {
 
 /** Whether a setting of this name holds a key, and does not only sound like it. */
 export const isKeyName = (name) => KEY_NAME.test(wordsOf(name));
+/** Whether a setting of this name is meant to be seen. */
+export const isPublicName = (name) => PUBLIC_NAME.test(wordsOf(name));
 const isSuspicious = (name) =>
   [KEY_NAME, MAYBE_KEY_NAME].some((names) => names.test(wordsOf(name)));
 

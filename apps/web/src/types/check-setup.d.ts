@@ -18,9 +18,12 @@ declare module "*/check-setup/scripts/apps.mjs" {
 }
 
 declare module "*/check-setup/scripts/keys.mjs" {
+  export const IS_PATH: RegExp;
   export const LOCAL_HOST: RegExp;
   export const hasVariable: (text: string) => boolean;
   export const isPlainValue: (text: string) => boolean;
+  export const isPublicName: (name: string) => boolean;
+  export const isReference: (text: string) => boolean;
   export const isRandom: (part: string) => boolean;
   export function judge(name: string, value: unknown): Exclude<CheckSetup.Verdict, "hide"> | null;
   export function judgeOrHide(name: string, value: unknown): CheckSetup.Verdict | null;

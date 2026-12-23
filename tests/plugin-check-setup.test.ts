@@ -934,6 +934,8 @@ describe("judge", () => {
       ["Authorization", "Bearer GATEWAY_TOKEN"],
       ["PROJECT", "your-project-id"],
       ["", "postgres://user:password@db.example.com/x"],
+      ["", "mongodb+srv://me:<db_password>@a.example.com/x"],
+      ["", "postgresql://me:[YOUR-PASSWORD]@a.example.com/x"],
     ])
       expect(judge(name, value), value).toBe("placeholder");
     expect(judge("BUCKET", "my-bucket")).toBeNull();
@@ -943,6 +945,10 @@ describe("judge", () => {
     const login = "0123456789abcdefghij";
     expect(judge("", `git+https://${login}@github.com/a/b`)).toBe("key");
     expect(judge("", "https://me@dev.azure.com/a/b")).toBeNull();
+    // The address of Sentry is meant to be seen.
+    expect(judge("SENTRY_DSN", `https://${login}@a.example.com/1`)).toBeNull();
+    expect(judge("", `https://${login}@o1.ingest.sentry.io/1`)).toBeNull();
+    expect(judge("", "https://example.com/microsoft365/a")).toBeNull();
     expect(judge("A", `\${API_KEY:-${PASSWORD}}`)).toBe("key");
     expect(judge("MNEMONIC", "legal winner thank year")).toBe("key");
     expect(keysInWords(["docker", `--env=API_KEY=${PASSWORD}`])).toEqual([

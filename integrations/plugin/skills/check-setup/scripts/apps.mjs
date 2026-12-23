@@ -89,10 +89,10 @@ const NAMES = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^{}]*)?\}/g;
 const takesOwn = ({ env, args }, [where, value]) => {
   const names = [...value.matchAll(NAMES)].map(([, name]) => name);
   return (
-    listOf(args).some((word) => /^mcp-remote(?:@|$)/.test(word)) &&
     /^argument/.test(where) &&
     names.length > 0 &&
-    names.every((name) => Object.hasOwn(env ?? {}, name))
+    names.every((name) => Object.hasOwn(env ?? {}, name)) &&
+    listOf(args).some((word) => /^mcp-remote(?:@|$)/.test(word))
   );
 };
 

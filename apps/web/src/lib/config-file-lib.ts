@@ -32,6 +32,8 @@ export type ServerList = {
 
 export type ConfigFile = {
   app: ConfigApp;
+  /** Whether somebody named the app. Otherwise the file shows it, more or less. */
+  isChosen: boolean;
   toml: boolean;
   settings: Table;
   lists: ServerList[];
@@ -95,18 +97,23 @@ const isJson = (text: string) => {
 
 /** Spaces in place of comments, so that a line keeps its number. */
 const withoutComments = (text: string) =>
-  text.replace(/"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g, (part) =>
+  text.replace(/"(?:\\.|[^"\\\n])*(?:"|(?=\n)|$)|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g, (part) =>
     part.startsWith('"') ? part : part.replace(/[^\n]/g, " "),
   );
 
 /** The app that a file belongs to, as far as the file shows it. */
 function appOf(settings: Table, toml: boolean, text: string): ConfigApp {
   if (toml) return "Codex";
+  if (isTable(settings.projects)) return "Claude Code";
   if (isTable(settings.context_servers)) return "Zed";
   if (isTable(settings.servers) && !isServer(settings.servers)) return "VS Code";
-  if (/"httpUrl"/.test(text)) return "Gemini CLI";
+  if (/"(?:httpUrl|(?:ex|in)cludeTools)"/.test(text)) return "Gemini CLI";
   if (/"serverUrl"/.test(text)) return "Devin";
-  return /\$\{env:/.test(text) ? "Cursor" : "Claude Code";
+  // Claude Code needs the "type" of an address.
+  const isUntyped = [settings, ...entriesOf(settings.mcpServers ?? settings).map(([, one]) => one)]
+    .filter(isTable)
+    .some(({ url, type }) => typeof url === "string" && type === undefined);
+  return isUntyped || /\$\{env:/.test(text) ? "Cursor" : "Claude Code";
 }
 
 /** What a text holds, or a sentence that says why nobody can read it. */
@@ -165,5 +172,5 @@ export function readConfig(input: string, chosen?: ConfigApp): ConfigFile | stri
     mistakes.push(
       `${app === "Claude app" ? "The Claude app" : app} looks for its servers in "${own}". Here they stand in "${lists[0].name}".`,
     );
-  return { app, toml, settings, lists, mistakes };
+  return { app, isChosen: Boolean(chosen), toml, settings, lists, mistakes };
 }

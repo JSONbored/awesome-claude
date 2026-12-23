@@ -3,8 +3,14 @@ import { describe, expect, it } from "vitest";
 import { checkConfig } from "@/lib/config-check-lib";
 import { brokenLine, readConfig, type ConfigApp } from "@/lib/config-file-lib";
 
-// Made up, and in pieces so that no scanner takes it for a real key.
+// Made up, and in pieces so that no scanner takes one for a real key.
 const KEY = ["Zx81kQ7m", "Pl92vT4sWd"].join("");
+const KEYS = [
+  KEY,
+  ["ghp", KEY + KEY].join("_"),
+  ["sk", "proj", "Ab12Cd34_Ef56Gh78", "Ij90Kl12Mn34"].join("-"),
+  "abC1/dEf2+ghI3jkL4mnO5pqR6stU7==",
+];
 const NAMES_A_VARIABLE = /\$\{(?:env:)?[A-Z_]+\}|<[A-Z_]+>/;
 
 const servers = (all: object) => JSON.stringify({ mcpServers: all });
@@ -16,6 +22,8 @@ const about = (server: unknown, app?: ConfigApp) => {
   return { mistakes, hints };
 };
 const fine = { mistakes: [], hints: [] };
+const REPO = "https://github.com/me/microsoft365";
+const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const url = "https://a.dev/mcp";
 
 describe("reading a config", () => {
@@ -27,7 +35,10 @@ describe("reading a config", () => {
       [JSON.stringify({ context_servers: { a: server } }), "Zed"],
       [servers({ a: { httpUrl: url } }), "Gemini CLI"],
       [servers({ a: { serverUrl: url } }), "Devin"],
+      [servers({ a: { excludeTools: ["b"] } }), "Gemini CLI"],
       [servers({ a: { ...server, env: { A: "${env:A}" } } }), "Cursor"],
+      // Claude Code needs a "type".
+      [servers({ a: { url } }), "Cursor"],
       ['# mine\n[mcp_servers.a]\ncommand = "node"', "Codex"],
     ]) {
       const report = checkConfig(text);
@@ -122,9 +133,10 @@ describe("what an app makes of a server", () => {
       [{ command: "npx", args: "a" }, "args has to be a list"],
       [{ command: "npx", args: [...args, 1] }, 'a number in "args"'],
       [{ command: "npx", args, env: { PORT: 1 } }, "the value of PORT"],
+      [{ command: "npx", args, env: ["A=b"] }, "env has to be a block"],
       [{ type: "http", url: "a.dev/mcp" }, "address is not complete"],
-      [{ url }, 'Add "type": "http".'],
-      [{ url: "https://a.dev/sse" }, 'Add "type": "sse".'],
+      [{ url }, 'Add "type": "http".', "Claude Code"],
+      [{ url: "https://a.dev/sse" }, 'Add "type": "sse".', "Claude Code"],
       [{ type: "http", url }, "under Connectors", "Claude app"],
       [{ url, bearer_token: "x" }, "does not start with this file", "Codex"],
     ] as [unknown, string, ConfigApp?][]) {
@@ -148,6 +160,7 @@ describe("what an app makes of a server", () => {
       [run("npx", "https://a.dev/install"), "takes what is at a.dev/install"],
       [run("bash", "-c", "cd /a && npm start"), "runs a line in a shell"],
       [{ type, url: "http://a.dev/mcp" }, "has no https"],
+      [{ url }, 'Claude Code would leave this server out. It also needs "ty'],
       [{ command: "a", disabled: true }, '"disabled" does nothing'],
       [{ command: "a", env: { B: " c" } }, "B begins or ends with a space"],
       [{ command: "a", env: { B: "${env:C}" } }, "${NAME}", "Claude Code"],
@@ -162,6 +175,10 @@ describe("what an app makes of a server", () => {
       [{ type, url: `${url}?token=${KEY}` }, "The web address holds a key"],
       [{ type, url: `https://a.dev/s/${KEY}` }, "has a random part"],
       [{ command: "a", env: { API_KEY: "<your-key>" } }, "still has the plac"],
+      [
+        { command: "a", env: { A: "mongodb://me:<db_password>@a.dev/b" } },
+        "A still has the placeholder",
+      ],
       [run("node", "/path/to/server.js"), "Argument 1 still has the plac"],
     ] as [unknown, string, ConfigApp?][]) {
       const { hints, mistakes } = about(server, app);
@@ -178,6 +195,8 @@ describe("what an app makes of a server", () => {
       [run("uvx", "--from", ".", "a")],
       [run("cmd", "/c", "npx", "-y", "a@1.0.0")],
       [run("docker", "mcp", "gateway", "run")],
+      [run("uvx", "--from", `${REPO}/archive/${COMMIT}.tar.gz`, "b")],
+      [run("uvx", "--from", `git+${REPO}@${COMMIT}`, "b")],
       [run("docker", "run", "--env", "AWS_REGION=us-east-1", "a/b:1.2")],
       [{ type: "http", url }],
       [{ url }, "Cursor"],
@@ -203,42 +222,78 @@ describe("what an app makes of a server", () => {
 });
 
 describe("the copy without keys", () => {
-  const inText = JSON.stringify({ apiKey: KEY });
+  const sh = (line: string) => ({ command: "sh", args: ["-c", line] });
+  const run = (...args: string[]) => ({ command: "a", args });
+  const inText = (key: string) => JSON.stringify({ apiKey: key });
 
-  it("holds none, wherever it was", () => {
-    for (const server of [
-      { command: "sh", args: ["-c", `export API_KEY=${KEY} && npx a`] },
-      { command: "sh", args: ["-c", `npx a --api-key ${KEY}`] },
-      { command: "docker", args: ["run", `-e API_KEY=${KEY}`, "a/b:1.2"] },
-      { command: "docker", args: ["run", `--env=API_KEY=${KEY}`, "a/b:1.2"] },
-      { command: `npx a@1.0.0 --header "X-Api-Key: ${KEY}"` },
-      { command: ["npx", "a", "--api-key", KEY] },
-      { command: "a", args: ["--header", `Authorization: Basic ${KEY}`] },
-      { command: "a", args: [`--header=Cookie: sid=${KEY}`] },
-      { command: "a", args: ["--accessToken", KEY, `--key=${KEY}`] },
-      { command: "a", args: [`--config=${inText}`, `[${inText}]`] },
-      { command: "a", args: [JSON.stringify(inText)] },
-      { command: "a", args: [`--url=https://a.dev/?key=${KEY}`] },
-      { command: "a", args: [`postgres://me:a@${KEY}@db.dev/a?ssl=1`] },
-      { command: "a", args: ["--from", `git+https://${KEY}@github.com/a/b`] },
-      { env: { DATABASE_URL: `mysql://me:a#${KEY}@db.dev/a` } },
-      { env: { DB_PASS: KEY, GH_PAT: KEY, HEADERS: inText } },
-      { env: { PRIVATE_KEY_PEM: KEY, A: `Server=b;Password=${KEY};` } },
-      { env: { DB_PASSWORD: 81727374 } },
-      { env: { A: `\${API_KEY:-${KEY}}` } },
-      { url: `https://<host>/mcp?key=${KEY}#access_token=${KEY}` },
-      { url: `https://a.dev/s/${KEY}/mcp` },
-      { url, headers: { Authorization: `Bearer ${KEY}`, Cookie: KEY } },
-      { url, auth: { CLIENT_SECRET: KEY }, oauth: { clientSecret: KEY } },
-    ]) {
-      const report = check(server);
-      const shown = JSON.stringify(report);
-      expect(shown, JSON.stringify(server)).not.toMatch(
-        new RegExp(`${KEY}|81727374`),
-      );
-      expect(report.copy, shown).toMatch(NAMES_A_VARIABLE);
-      expect(report.hidden).toBeGreaterThan(0);
-    }
+  it("puts a name in the place of a key, and leaves what is around it", () => {
+    for (const key of KEYS)
+      for (const [server, expected] of [
+        [sh(`API_KEY=${key} npx a`), "API_KEY=${API_KEY} npx a"],
+        [sh(`API_KEY="${key}" npx a`), 'API_KEY=\\"${API_KEY}\\" npx a'],
+        [sh(`npx a --api-key ${key} -v`), "npx a --api-key ${API_KEY} -v"],
+        [sh(`npx a --api-key=${key} -v`), "npx a --api-key=${API_KEY} -v"],
+        [
+          { command: "pwsh", args: ["-c", `$env:API_KEY='${key}'; a`] },
+          "$env:API_KEY='${API_KEY}'; a",
+        ],
+        [run("-e", `API_KEY=${key}`), '"API_KEY=${API_KEY}"'],
+        [run(`--env=API_KEY=${key}`), '"--env=API_KEY=${API_KEY}"'],
+        [run("--apiKey", key), '"${API_KEY}"'],
+        [run("--header", `X-Token: ${key}`), '"X-Token: ${X_TOKEN}"'],
+        [run(`--config=${inText(key)}`), 'apiKey\\":\\"${API_KEY}\\"'],
+        [run(JSON.stringify(inText(key))), "${API_KEY}"],
+        [run(`postgres://me:${key}@a.dev/b`), "://me:${PASSWORD}@a.dev/b"],
+        [run(`redis://:a#${key}@a.dev`), '"redis://:${PASSWORD}@a.dev"'],
+        [run(`--url=https://a.dev/?key=${key}`), "https://a.dev/?key=${KEY}"],
+        [
+          { command: `npx a --header "Cookie: a=b; c=${key}"` },
+          '--header \\"Cookie: ${COOKIE}\\"',
+        ],
+        [{ command: ["npx", "a", "--api-key", key] }, '"${API_KEY}"'],
+        [{ env: { SESSION: key } }, '"${SESSION}"'],
+        [{ env: { A: `\${API_KEY:-${key}}` } }, '"${API_KEY}"'],
+        [{ env: { A: `X-Api-Key: ${key}` } }, '"X-Api-Key: ${X_API_KEY}"'],
+        [{ env: { A: `Server=b;Password=${key};` } }, "Password=${PASSWORD};"],
+        [
+          { env: { A: `jdbc:db://a.dev/b?user=c&password=${key}` } },
+          "?user=c&password=${PASSWORD}",
+        ],
+        [
+          { env: { A: `amqp://b:${key}@c.dev,amqp://b:2${key}@d.dev` } },
+          "amqp://b:${PASSWORD}@c.dev,amqp://b:${IT_PASSWORD}@d.dev",
+        ],
+        [{ env: [`API_KEY=${key}`] }, '"API_KEY=${API_KEY}"'],
+        [{ env: `API_KEY=${key}` }, '"API_KEY=${API_KEY}"'],
+        [{ url: `a.dev/mcp?api_key=${key}` }, "a.dev/mcp?api_key=${API_KEY}"],
+        [{ type: "http", url: `${url}?code=${key}` }, "mcp?code=${CODE}"],
+        [{ type: "http", url: `${url}?${key}` }, "mcp?${KEY}"],
+        [
+          { type: "http", url, headers: { Authorization: `Bearer ${key}` } },
+          '"Bearer ${AUTHORIZATION}"',
+        ],
+        [{ type: "http", url, oauth: { clientSecret: key } }, "CLIENT_SECRET"],
+      ] as [object, string][]) {
+        const { copy, hidden } = check(server, "Claude Code");
+        const written = JSON.stringify(server);
+        expect(copy, written).toContain(expected);
+        // Also no longer part of it.
+        expect(copy, written).not.toContain(key.slice(0, 8));
+        expect(hidden, written).toBeGreaterThan(0);
+      }
+  });
+
+  it("takes a password for one, even if it looks harmless", () => {
+    for (const value of [
+      ...["my_dog_rex_2019", "a cat b", "pass", "Tr0ub4$dor", 81727374],
+      // Some begin as a path does.
+      "/Zx8kQ7mPl9+vT4sWd3",
+      "-----BEGIN PRIVATE KEY-----\nMII\n-----END PRIVATE KEY-----",
+    ])
+      expect(
+        check({ command: "a", env: { DB_PASSWORD: value } }).copy,
+        String(value),
+      ).toContain('"DB_PASSWORD": "${DB_PASSWORD}"');
   });
 
   it("leaves everything else as it is", () => {
@@ -251,6 +306,8 @@ describe("the copy without keys", () => {
           D_KEY: "${API_KEY:-}",
           E_KEY: "op://vault/a/b",
           F_KEY: "YOUR_API_KEY",
+          G_TOKEN: "acme_live_...",
+          MONGO_URL: "mongodb://me:<db_password>@a.dev/b",
           GOOGLE_APPLICATION_CREDENTIALS: "~/gcp.json",
           MAX_TOKENS: "4096",
           NODE_ENV: "production",
@@ -272,6 +329,8 @@ describe("the copy without keys", () => {
         command: "docker",
         args: ["run", "--env", "AWS_REGION=eu", "-v", "auth:/a", "me/auth:1.2"],
       },
+      run("--from", `git+${REPO}.git@${COMMIT}`, `me/b#${COMMIT}`),
+      run(`me/auth@sha256:${COMMIT}${COMMIT.slice(0, 24)}`),
       { command: "C:\\Program Files\\nodejs\\node.exe", cwd: "/a b/c" },
       { type: "http", url: "http://127.0.0.1:3845/mcp", timeout: 3 },
     ]) {
@@ -281,12 +340,24 @@ describe("the copy without keys", () => {
     }
   });
 
-  it("keeps a command around its key", () => {
-    const [server] = check({
-      command: "sh",
-      args: ["-c", `API_KEY=${KEY} npx a@1.0.0`],
-    }).servers;
-    expect(server.words[2]).toBe("API_KEY=${API_KEY} npx a@1.0.0");
+  it("gives each value a name of its own", () => {
+    const { copy } = checkConfig(
+      servers({
+        a: { command: "a", env: { API_KEY: KEY, N8N_API_KEY: `${KEY}n` } },
+        "my b": { command: "b", env: { API_KEY: `2${KEY}`, PWD: `3${KEY}` } },
+        c: { command: "c", env: { API_KEY: KEY, OTHER: "${C_API_KEY}" } },
+      }),
+    );
+    expect(
+      Object.values(JSON.parse(copy).mcpServers).map(
+        (server) => (server as { env: object }).env,
+      ),
+    ).toEqual([
+      { API_KEY: "${API_KEY}", N8N_API_KEY: "${N8N_API_KEY}" },
+      // A shell sets PWD itself.
+      { API_KEY: "${MY_B_API_KEY}", PWD: "${MY_B_PWD}" },
+      { API_KEY: "${API_KEY}", OTHER: "${C_API_KEY}" },
+    ]);
   });
 
   it("names a variable as the app reads it", () => {
@@ -303,7 +374,7 @@ describe("the copy without keys", () => {
   });
 
   it("takes the answer out of a question of VS Code", () => {
-    const { copy } = checkConfig(
+    const { copy, hidden } = checkConfig(
       JSON.stringify({
         inputs: [
           { id: "k", type: "promptString", password: true, default: KEY },
@@ -313,16 +384,50 @@ describe("the copy without keys", () => {
     );
     expect(copy).toContain('"password": true');
     expect(copy).not.toContain(KEY);
+    expect(hidden).toBe(1);
   });
 
-  it("leaves the comments in the file of Codex", () => {
+  it("has only the servers of Codex's file", () => {
     const { copy, hidden } = checkConfig(
-      `# mine\n[mcp_servers.a]\ncommand = "a"\nargs = ["--api-key", "${KEY}"]\nenv = { B = '${KEY}' }\n`,
+      `[model_providers.a]
+experimental_bearer_token = "${KEY}"
+
+[mcp_servers.a]
+command = "a"
+args = ["--api-key", "${KEY}"]
+# env = { API_KEY = "${KEY}" }
+env = { B = '${KEY}', C = "d" }
+startup_timeout_sec = 20
+env_vars = ["LOCAL", { name = "REMOTE", source = "remote" }]
+
+[mcp_servers."b c"]
+url = "https://a.dev/mcp"
+bearer_token_env_var = "ACME_CREDENTIAL"
+env_http_headers = { "X Key" = "ACME_KEY" }`,
     );
-    expect(hidden).toBe(1);
-    expect(copy).toBe(
-      `# mine\n[mcp_servers.a]\ncommand = "a"\nargs = ["--api-key", "<API_KEY>"]\nenv = { B = "<API_KEY>" }`,
-    );
+    expect(hidden).toBe(2);
+    expect(copy).toBe(`[mcp_servers.a]
+command = "a"
+args = ["--api-key", "<API_KEY>"]
+startup_timeout_sec = 20
+env_vars = ["LOCAL", { name = "REMOTE", source = "remote" }]
+
+[mcp_servers.a.env]
+B = "<B>"
+C = "d"
+
+[mcp_servers."b c"]
+url = "https://a.dev/mcp"
+bearer_token_env_var = "ACME_CREDENTIAL"
+
+[mcp_servers."b c".env_http_headers]
+"X Key" = "ACME_KEY"`);
+    // The key itself in the place of a name.
+    expect(
+      checkConfig(
+        `[mcp_servers.a]\nurl = "https://a.dev"\nbearer_token_env_var = "${KEY}"`,
+      ).copy,
+    ).toContain('bearer_token_env_var = "<TOKEN>"');
   });
 });
 
@@ -336,7 +441,8 @@ describe("hard input", () => {
       many("["),
       many('"'),
       `{"mcpServers": {"a": {"args": ${many("[", 40_000)}${many("]", 40_000)}}}}`,
-      ...["?", "${", "a-", "eyJ-", "a:", " ", "x="].flatMap((part) => [
+      `{"mcpServers": {"a": {"command": "${many('\\"')}`,
+      ...["?", "${", "a-", "eyJ-", "a:", " ", "x=", "'"].flatMap((part) => [
         servers({ a: { type: "http", url: `https://a.dev/${many(part)}` } }),
         servers({ a: { command: "a", args: [many(part, 40_000)] } }),
       ]),

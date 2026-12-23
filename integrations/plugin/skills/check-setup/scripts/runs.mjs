@@ -160,7 +160,9 @@ export function whatItRuns(words) {
       [];
     if (address || short)
       return runs("git", address ?? `github.com/${short}`, {
-        fixed: /^[\da-f]{7,40}$/.test(commit || tag),
+        fixed:
+          /^[\da-f]{7,40}$/.test(commit || tag) ||
+          /\/[\da-f]{40}(?:\.|$)/.test(address ?? ""),
       });
     const [, name, version = ""] =
       (npm

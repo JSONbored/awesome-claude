@@ -187,7 +187,9 @@ function McpConfigPage() {
                     className="h-9 rounded-md border border-border bg-surface px-2 text-sm font-medium text-ink"
                   >
                     {CONFIG_APPS.map((app) => (
-                      <option key={app}>{app}</option>
+                      <option key={app} value={app}>
+                        {app === "Devin" ? "Devin (Windsurf)" : app}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -204,7 +206,7 @@ function McpConfigPage() {
                   searched={Boolean(servers)}
                 />
               ))}
-              {result.hidden && !result.copy ? (
+              {!result.problem && !result.copy ? (
                 <p className="text-sm text-ink-muted">
                   The check cannot make a copy without every key here. Take them out by hand before
                   you show the file to anybody.
@@ -217,8 +219,10 @@ function McpConfigPage() {
                   </summary>
                   <p className="mt-2 text-sm text-ink-muted">
                     {result.hidden
-                      ? `${result.hidden} ${result.hidden === 1 ? "value is" : "values are"} replaced. Look it over before you share it, because the check does not know every kind of key.`
-                      : "The check found no key in them."}
+                      ? `${result.hidden} ${result.hidden === 1 ? "value is" : "values are"} replaced.`
+                      : "The check found no key in them."}{" "}
+                    Look it over before you share it, because the check does not know every kind of
+                    key.
                   </p>
                   <pre className="mt-3 overflow-x-auto rounded-md bg-background p-3 text-xs text-ink">
                     <code>{result.copy}</code>

@@ -22,8 +22,13 @@ import {
   entriesOf,
   isTable,
 } from "../../../../integrations/plugin/skills/check-setup/scripts/values.mjs";
-import { changes, clean, replaced, wordsOf, type Placeholder } from "@/lib/config-copy-lib";
-import { readConfig, type ConfigApp, type ConfigFile } from "@/lib/config-file-lib";
+import { clean, namesFor, toToml, wordsOf } from "@/lib/config-copy-lib";
+import {
+  readConfig,
+  type ConfigApp,
+  type ConfigFile,
+  type ServerList,
+} from "@/lib/config-file-lib";
 
 type Table = Record<string, unknown>;
 
@@ -57,13 +62,13 @@ const inText = (app: ConfigApp) => (app === "Claude app" ? "the Claude app" : ap
 const atStart = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** How an app wants a variable in its settings, or undefined where it replaces none. */
-export function variableForm(app: ConfigApp, list: string): Placeholder | undefined {
+export function variableForm(app: ConfigApp, list: string): ((name: string) => string) | undefined {
   if (app === "Claude app" || app === "Codex" || app === "Zed") return undefined;
   if (app === "Claude Code" || app === "Gemini CLI" || (app === "VS Code" && list === "mcpServers"))
     return (name) => `\${${name}}`;
   return (name) => `\${env:${name}}`;
 }
-const toFillIn: Placeholder = (name) => `<${name}>`;
+const toFillIn = (name: string) => `<${name}>`;
 
 const addressOf = (server: Table) =>
   [server.url, server.serverUrl, server.httpUrl].find(
@@ -98,6 +103,9 @@ function mistakesIn(app: ConfigApp, server: Table, address: string | undefined):
     mistakes.push("The command has to be one text in quotes. What follows it goes into args.");
   if (server.args !== undefined && !Array.isArray(server.args))
     mistakes.push("args has to be a list in [ ].");
+  for (const name of ["env", "headers"])
+    if (server[name] !== undefined && !isTable(server[name]))
+      mistakes.push(`${name} has to be a block in { }.`);
   const [program = "", ...rest] = command.split(/\s+/);
   if (/^\w+=/.test(program))
     mistakes.push(`${program.split("=")[0]} is a variable. It belongs in env, not in the command.`);
@@ -127,7 +135,7 @@ function versionHint(words: string[]) {
 }
 
 function checkServer(
-  { app }: ConfigFile,
+  { app, isChosen }: ConfigFile,
   list: string,
   name: string,
   server: unknown,
@@ -137,16 +145,18 @@ function checkServer(
   const address = addressOf(server);
   const words = wordsOf(server);
   const mistake = mistakeIn(app, name, server);
-  const isUntyped = mistake === 'there is no "type"';
+  const type = `"type": "${/\/sse\/?$/.test(address ?? "") ? "sse" : "http"}"`;
   const mistakes = mistakesIn(app, server, address);
   if (mistake && !mistakes.length)
     mistakes.push(
       `${atStart(inText(app))} ${app === "Codex" ? "does not start with this file" : "leaves this server out"}: ${mistake}.${
-        isUntyped ? ` Add "type": "${/\/sse\/?$/.test(address ?? "") ? "sse" : "http"}".` : ""
+        mistake === 'there is no "type"' ? ` Add ${type}.` : ""
       }`,
     );
 
   const hints: string[] = [];
+  if (!isChosen && app === "Cursor" && server.url && server.type === undefined)
+    hints.push(`Claude Code would leave this server out. It also needs ${type}.`);
   const ignored = ignoredSetting(app, server);
   if (ignored) hints.push(`${atStart(inText(app))} ignores a setting here: ${ignored}.`);
   const form = variableForm(app, list);
@@ -204,27 +214,23 @@ function checkServer(
   return { runs, mistakes, hints };
 }
 
-const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-/** Codex's file with other values in it. Empty if it does not hold exactly these then. */
-function changedToml(text: string, { settings }: ConfigFile, changed: [unknown, unknown][]) {
-  // One value gets the same name wherever it is.
-  const by = new Map([...changed].reverse());
-  let copy = text;
-  for (const [raw, without] of by)
-    for (const written of [JSON.stringify(raw), `'${raw}'`])
-      copy = copy.split(written).join(JSON.stringify(without));
-  const file = readConfig(copy, "Codex");
-  return typeof file !== "string" && isSame(file.settings, replaced(settings, by)) ? copy : "";
-}
+const VARIABLE = /\$\{(?:env:)?(\w+)/g;
 
 /** The servers of a file without their keys. Empty if one could still be in there. */
-function copyOf(text: string, file: ConfigFile) {
-  const { app, toml, settings, lists } = file;
-  const put = variableForm(app, lists[0].name) ?? toFillIn;
+function copyOf({ app, toml, settings, lists }: ConfigFile) {
+  const own = JSON.stringify(settings);
+  const names = namesFor(
+    variableForm(app, lists[0].name) ?? toFillIn,
+    [...own.matchAll(VARIABLE)].map(([, name]) => name),
+  );
   const cleaned = lists.map((list) => ({
     ...list,
-    servers: clean("", list.servers, put) as Table,
+    servers: Object.fromEntries(
+      Object.entries(list.servers).map(([name, server]) => [
+        name,
+        clean("", server, names.of(name)),
+      ]),
+    ),
   }));
   const isClean = cleaned.every(({ servers }) =>
     Object.values(servers).every(
@@ -235,20 +241,21 @@ function copyOf(text: string, file: ConfigFile) {
         ),
     ),
   );
-  const changed = lists.flatMap(({ servers }, i) => changes(servers, cleaned[i].servers));
-  const own = cleaned.filter(({ folder }) => folder === undefined);
+  const inputs = settings.inputs !== undefined && {
+    inputs: clean("inputs", settings.inputs, names.of("inputs")),
+  };
+  const of = (list: ServerList) =>
+    toml ? toToml([list.name], list.servers) : { [list.name]: list.servers };
   const projects = cleaned.filter(({ folder }) => folder !== undefined);
   const block = {
-    ...(settings.inputs !== undefined && { inputs: clean("inputs", settings.inputs, put) }),
-    ...Object.fromEntries(own.map(({ name, servers }) => [name, servers])),
+    ...inputs,
+    ...Object.assign({}, ...cleaned.filter(({ folder }) => folder === undefined).map(of)),
     ...(projects.length && {
-      projects: Object.fromEntries(
-        projects.map(({ folder, servers }) => [folder, { mcpServers: servers }]),
-      ),
+      projects: Object.fromEntries(projects.map((list) => [list.folder, of(list)])),
     }),
   };
-  const copy = toml ? changedToml(text, file, changed) : JSON.stringify(block, null, 2);
-  return { copy: isClean ? copy : "", hidden: changed.length, cleaned };
+  const copy = toml ? cleaned.map(of).join("\n\n") : JSON.stringify(block, null, 2);
+  return { copy: isClean ? copy : "", hidden: names.count, cleaned };
 }
 
 export function checkConfig(input: string, chosen?: ConfigApp): ConfigReport {
@@ -265,7 +272,7 @@ export function checkConfig(input: string, chosen?: ConfigApp): ConfigReport {
   try {
     const file = readConfig(text, chosen);
     if (typeof file === "string") return { ...nothing, problem: file };
-    const { copy, hidden, cleaned } = copyOf(text, file);
+    const { copy, hidden, cleaned } = copyOf(file);
     const servers = cleaned.flatMap(({ name: list, servers: withoutKeys, folder }, i) =>
       Object.entries(file.lists[i].servers).map(([name, server]) => {
         const own = isTable(withoutKeys[name]) ? withoutKeys[name] : {};

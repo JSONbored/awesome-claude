@@ -45,32 +45,47 @@ function clean(path: string): string | null {
   return parts.join("/");
 }
 
-/**
- * The texts at the top level of the front matter, also those over several lines, and the first
- * line that YAML does not take: a text without quotes can have no colon with a space behind it.
- */
+/** What keeps YAML from reading a value that has no quotes around it, or nothing. */
+function yamlMistake(value: string) {
+  if (/^(?:[@`%*\]},]|\[[^\]]*\]\s*[^\s#]|\{[^}]*\}\s*[^\s#])/.test(value))
+    return `begins with ${value[0]}`;
+  if (/^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*[^\s#]/.test(value))
+    return "goes on behind the closing quote";
+  return /^[^"'[{].*:(?:\s|$)/.test(value) ? "has a colon with a space behind it" : "";
+}
+
+/** The texts at the top level of the front matter, also those over several lines. */
 function frontmatterOf(text: string) {
   const end = /^---[ \t]*$/m.exec(text.slice(4, MOST_FRONT_MATTER))?.index;
   if (!/^---[ \t]*\r?\n/.test(text) || end === undefined) return null;
   const fields: Record<string, string> = {};
   let field = "";
-  let isPlain = false;
-  let wrong = "";
+  // Text without quotes ends at a comment. In a block behind | or >, a # is a # and a : is a :.
+  let kind: "plain" | "block" | "other" = "other";
+  let mistake = "";
   for (const line of text.slice(4, 4 + end).split(/\r?\n/)) {
     const [, name, rest = ""] = /^([A-Za-z][\w-]*):(?:\s+(.*))?$/.exec(line) ?? [];
-    const value = rest.trim();
-    if (name) {
-      field = name;
-      isPlain = /^[^"'|>[{#]/.test(value);
-      fields[name] = /^[|>][\d+-]*$/.test(value) ? "" : value;
-    } else if (field && /^\s+\S/.test(line)) {
-      fields[field] = `${fields[field]} ${line.trim()}`.trim();
+    if (!name && kind !== "block" && /^\s*#/.test(line)) kind = "other";
+    else if (name || (field && /^\s+\S/.test(line))) {
+      let value = (name ? rest : line).trim();
+      if (name) {
+        field = name;
+        kind = /^[|>][\d+-]*(?:\s+#.*)?$/.test(value)
+          ? "block"
+          : /^[^"'[{#]/.test(value)
+            ? "plain"
+            : "other";
+      }
+      if (kind === "plain") value = value.replace(/\s+#.*$/, "");
+      const wrong = name || kind === "plain" ? yamlMistake(value) : "";
+      if (wrong && kind !== "block" && !mistake) mistake = `The ${field} ${wrong}.`;
+      if (name) fields[name] = kind === "block" || value.startsWith("#") ? "" : value;
+      else fields[field] = `${fields[field]} ${value}`.trim();
     }
-    if (isPlain && !wrong && /:(?:\s|$)/.test(name ? value : line)) wrong = field;
   }
   for (const [name, value] of Object.entries(fields))
-    fields[name] = value.replace(/^(["'])([\s\S]*)\1$/, "$2");
-  return { fields, wrong };
+    fields[name] = value.replace(/^(["'])([\s\S]*)\1(?:\s+#.*)?$/, "$2");
+  return { fields, mistake };
 }
 
 export function checkSkill(input: SkillFile[]): SkillCheck {
@@ -113,9 +128,9 @@ export function checkSkill(input: SkillFile[]): SkillCheck {
       "SKILL.md does not begin with a block between two lines of ---. Agents read the name and the description there.",
     );
   } else {
-    if (front.wrong)
+    if (front.mistake)
       errors.push(
-        `The ${front.wrong} has a colon with a space behind it, so it has to stand in quotes. Without them, agents read none of the first block.`,
+        `${front.mistake} Put all of it in quotes, because agents read none of the first block otherwise.`,
       );
     if (!name) errors.push("There is no name.");
     else if (name.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name))
@@ -146,8 +161,11 @@ export function checkSkill(input: SkillFile[]): SkillCheck {
 
   // A link in a piece of code is an example.
   const body = text
-    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
-    .replace(/^(?: {4}|\t).*$/gm, "")
+    .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1/gm, "")
+    .replace(/(\n[ \t]*\n)((?:(?: {4}|\t).*(?:\n|$))+)/g, (all, gap: string, block: string) =>
+      // The items of an inner list begin like this, too.
+      /^\s*(?:[-*+]|\d+[.)])\s/.test(block) ? all : gap,
+    )
     .replace(/`[^`\n]*`/g, (code) => (/\]\(/.test(code) ? "" : code));
   const seen = new Set<string>();
   for (const [, link, code] of body.matchAll(LINK)) {
