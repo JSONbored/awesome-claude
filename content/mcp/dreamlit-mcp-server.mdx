@@ -24,8 +24,8 @@ brandDomain: dreamlit.ai
 repoUrl: "https://github.com/dreamlit-ai/dreamlit-mcp"
 documentationUrl: "https://github.com/dreamlit-ai/dreamlit-mcp"
 installable: true
-installCommand: "codex mcp add dreamlit --url https://mcp.dreamlit.ai/mcp && codex mcp login dreamlit"
-usageSnippet: "Connect an MCP client to https://mcp.dreamlit.ai/mcp, authorize the target Dreamlit workspace, and request only the workflow or analytics scopes needed for the task."
+installCommand: "claude mcp add --transport http dreamlit https://mcp.dreamlit.ai/mcp"
+usageSnippet: "Draft a Dreamlit workflow that sends a Slack alert when a new organization is added, and give me the preview link. Do not publish it."
 copySnippet: |-
   {
     "mcpServers": {
@@ -39,8 +39,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "dreamlit": {
-        "url": "https://mcp.dreamlit.ai/mcp",
-        "type": "http"
+        "type": "http",
+        "url": "https://mcp.dreamlit.ai/mcp"
       }
     }
   }
@@ -100,10 +100,9 @@ with a personal access token fallback for clients that do not support OAuth.
 ## Source Review
 
 - https://github.com/dreamlit-ai/dreamlit-mcp
-- https://modelcontextprotocol.io/registry/about
 - https://code.claude.com/docs/en/mcp
 
-These sources were reviewed on **2026-06-05**. Prefer the live Dreamlit
+These sources were reviewed on **2026-12-23**. Prefer the live Dreamlit
 repository and current MCP client documentation over model memory for endpoint
 behavior, scopes, token handling, and tool coverage.
 
@@ -141,6 +140,15 @@ behavior, scopes, token handling, and tool coverage.
 - `unpublish_workflow`: disable live triggers or schedules.
 
 ## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http dreamlit https://mcp.dreamlit.ai/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Dreamlit in the browser. Choose the
+workspace and the scopes there.
 
 ### Codex CLI
 

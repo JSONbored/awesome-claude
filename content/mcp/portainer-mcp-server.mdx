@@ -3,12 +3,12 @@ title: Portainer MCP Server for Claude
 slug: portainer-mcp-server
 category: mcp
 description: >-
-  Manage Docker and Kubernetes infrastructure from Claude — list environments, inspect
-  containers, manage GitOps workflows, troubleshoot resources, and proxy Docker/K8s API calls
-  — with the official Portainer MCP server generated from the Portainer OpenAPI spec.
-cardDescription: "Official Portainer MCP: Docker/K8s environments, GitOps, container inspection & API proxy from Claude."
+  Manage Docker and Kubernetes from Claude through Portainer: environments, containers, GitOps
+  and API calls. Since October 2026 Portainer offers this server without support and
+  recommends Portainer Command of its Business Edition instead.
+cardDescription: "Portainer's MCP server for Docker and Kubernetes. Without support since October 2026; Portainer recommends Portainer Command."
 seoTitle: "Portainer MCP Server for Claude — Docker Containers, Kubernetes & GitOps Management"
-seoDescription: "Connect Claude to Portainer with the official MCP server: list and inspect Docker/Kubernetes environments, manage GitOps workflows, troubleshoot containers and services, and proxy Docker/K8s API requests — MIT licensed, via uvx or Docker."
+seoDescription: "Connect Claude to Portainer to inspect and manage Docker and Kubernetes. Portainer no longer supports this MCP server since October 2026."
 author: Portainer
 authorProfileUrl: "https://github.com/portainer"
 dateAdded: "2026-06-18"
@@ -19,7 +19,7 @@ retrievalSources:
   - "https://raw.githubusercontent.com/portainer/portainer-mcp/main/README.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add portainer -e PORTAINER_URL=https://portainer.example.com -e PORTAINER_API_KEY=ptr_xxxxx -- uvx --from \"mcp-portainer~=2.42.0\" mcp-portainer"
+installCommand: "claude mcp add portainer --env PORTAINER_URL=https://portainer.example.com --env 'PORTAINER_API_KEY=${PORTAINER_API_KEY}' -- uvx --from 'mcp-portainer~=2.45.0' mcp-portainer"
 usageSnippet: >-
   Ask Claude to list all Docker environments, inspect a specific container, check Kubernetes
   service status, review GitOps deployment configurations, or query the underlying Docker API
@@ -29,10 +29,10 @@ copySnippet: |-
     "mcpServers": {
       "portainer": {
         "command": "uvx",
-        "args": ["--from", "mcp-portainer~=2.42.0", "mcp-portainer"],
+        "args": ["--from", "mcp-portainer~=2.45.0", "mcp-portainer"],
         "env": {
           "PORTAINER_URL": "https://portainer.example.com",
-          "PORTAINER_API_KEY": "ptr_xxxxx"
+          "PORTAINER_API_KEY": "${PORTAINER_API_KEY}"
         }
       }
     }
@@ -42,10 +42,10 @@ configSnippet: |-
     "mcpServers": {
       "portainer": {
         "command": "uvx",
-        "args": ["--from", "mcp-portainer~=2.42.0", "mcp-portainer"],
+        "args": ["--from", "mcp-portainer~=2.45.0", "mcp-portainer"],
         "env": {
           "PORTAINER_URL": "https://portainer.example.com",
-          "PORTAINER_API_KEY": "ptr_xxxxx"
+          "PORTAINER_API_KEY": "${PORTAINER_API_KEY}"
         }
       }
     }
@@ -54,17 +54,18 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - "A running Portainer instance (CE or Business Edition)."
-  - "A Portainer API key: My Account → Access tokens → Add access token."
+  - "A Portainer API key, in the variable `PORTAINER_API_KEY`: My Account → Access tokens → Add access token."
   - "Python with `uv` installed: `pip install uv` or `brew install uv`."
-  - "Match the MCP server minor version to your Portainer instance minor version (e.g., `mcp-portainer~=2.42.0` for Portainer 2.42.x)."
+  - "Match the MCP server minor version to your Portainer instance minor version (e.g., `mcp-portainer~=2.45.0` for Portainer 2.45.x)."
   - "Set `PORTAINER_TLS_VERIFY=0` if your Portainer instance uses self-signed TLS certificates."
 safetyNotes:
-  - "Portainer offers this server without support, warranty or SLA and does not recommend it for production."
+  - "Portainer offers this server without support, warranty or SLA since October 8, 2026, does not recommend it for production, and may archive it."
+  - "Set `PORTAINER_READ_ONLY=1` when Claude should only look. The server then has no tools that change something."
   - "The server exposes the full Portainer REST API — including container start/stop/delete, stack deployment, and Kubernetes resource management."
   - "The API proxy tools forward requests directly to your Docker/Kubernetes API — review before executing any destructive operations."
   - "For team deployments over HTTP, the container requires TLS (either BYO certificates or a TLS-terminated reverse proxy) — do not expose plaintext on the public internet."
 privacyNotes:
-  - "Container names, environment configurations, Docker/Kubernetes resource details, and GitOps credentials from your Portainer instance are surfaced in Claude's context."
+  - "Container names, environment configurations, Docker/Kubernetes resource details, and GitOps credentials from your Portainer instance are surfaced in Claude's context. The server redacts the values of environment variables by default."
   - "Your Portainer API key grants the same access as your Portainer user account — treat it as a secret."
 tags:
   - portainer
@@ -87,6 +88,13 @@ robotsFollow: true
 
 ## Overview
 
+Portainer MCP is no longer the supported way to use a model with Portainer. Since October 8, 2026
+the project recommends
+[Portainer Command](https://portainer.ai/products/portainer-command) instead, which is part of the
+Business Edition, also with the free license for three nodes. It works with Kubernetes. The server
+described here still gets releases, but without support, warranty or SLA. Portainer means it for
+evaluation, homelabs and other non-production use, and may archive the repository.
+
 The **Portainer MCP Server** is the official Model Context Protocol server from
 [Portainer](https://portainer.io), the container management platform. Generated directly
 from the Portainer OpenAPI specification via FastMCP, it exposes the full Portainer REST API
@@ -94,11 +102,8 @@ as MCP tools — environments, containers, stacks, GitOps, Kubernetes resources,
 API proxy access. Supports both single-user stdio mode via `uvx` and multi-user container
 deployment. Licensed under MIT.
 
-Match the MCP server minor version to your Portainer instance (e.g., `mcp-portainer~=2.42.0`
-for Portainer 2.42.x).
-
-Portainer keeps the server available without support and does not recommend it for production.
-Its supported way to use a model is Portainer Command, in the Business Edition.
+Match the MCP server minor version to your Portainer instance (e.g., `mcp-portainer~=2.45.0`
+for Portainer 2.45.x).
 
 ## Key capabilities
 
@@ -130,12 +135,13 @@ direct socket or cluster access.
 
 ```bash
 claude mcp add portainer \
-  -e PORTAINER_URL=https://portainer.example.com \
-  -e PORTAINER_API_KEY=ptr_xxxxx \
-  -- uvx --from "mcp-portainer~=2.42.0" mcp-portainer
+  --env PORTAINER_URL=https://portainer.example.com \
+  --env 'PORTAINER_API_KEY=${PORTAINER_API_KEY}' \
+  -- uvx --from 'mcp-portainer~=2.45.0' mcp-portainer
 ```
 
-Create an API key in Portainer: My Account → Access tokens → Add access token.
+Create an API key in Portainer: My Account → Access tokens → Add access token. Put it into the
+variable `PORTAINER_API_KEY`, which Claude Code reads from your environment.
 
 ### Team deployment (container via HTTP)
 
@@ -148,7 +154,7 @@ docker run -d --name portainer-mcp -p 17717:17717 \
   -e PORTAINER_MCP_ALLOWED_HOSTS=mcp.example.com:17717 \
   -e PORTAINER_MCP_TLS_CERT=/tls/cert.pem \
   -e PORTAINER_MCP_TLS_KEY=/tls/key.pem \
-  portainer/portainer-mcp:2.42
+  portainer/portainer-mcp:2.45
 ```
 
 ```bash
@@ -173,9 +179,12 @@ claude mcp add portainer --transport http https://mcp.example.com:17717/mcp \
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-23**:
 
-- Official GitHub repository `portainer/portainer-mcp` (MIT) documents the `mcp-portainer`
+- The README of `portainer/portainer-mcp` says that the server is no longer supported and names
+  Portainer Command. The commit "docs: deprecate in favour of Portainer Command" is from
+  October 8, 2026.
+- The same repository (MIT) documents the `mcp-portainer`
   pip package, `PORTAINER_URL`/`PORTAINER_API_KEY`/`PORTAINER_TLS_VERIFY` configuration, the
   version-matching requirement, the Claude Code `claude mcp add` install command, the Docker
   container deployment mode with `PORTAINER_MCP_AUTH_TOKEN`/`PORTAINER_MCP_ALLOWED_HOSTS`, and

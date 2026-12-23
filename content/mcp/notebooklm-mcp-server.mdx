@@ -3,16 +3,16 @@ title: NotebookLM MCP Server
 slug: notebooklm-mcp-server
 category: mcp
 description: >-
-  MCP server that lets Claude work with Google NotebookLM notebooks through a
-  real Chrome profile, source ingestion, citations, and audio overviews.
+  No longer maintained since September 2026. MCP server that lets Claude work
+  with Google NotebookLM notebooks through a real Chrome profile, with sources,
+  citations, and audio overviews. The project names no successor.
 cardDescription: >-
-  Let Claude ask questions against NotebookLM notebooks, manage a local notebook
-  library, add sources, extract citations, and generate audio overviews.
+  Ask questions against Google NotebookLM notebooks through a real Chrome
+  profile. No longer maintained since September 2026.
 seoTitle: NotebookLM MCP Server for Claude
 seoDescription: >-
-  Configure NotebookLM MCP Server with Claude and other MCP clients to ask
-  grounded questions, add sources, manage notebooks, reuse authenticated Chrome
-  profiles, extract citations, and generate NotebookLM audio overviews.
+  NotebookLM MCP Server lets Claude ask questions against NotebookLM notebooks
+  and add sources. The project was archived in September 2026 and gets no fixes.
 author: PleasePrompto
 authorProfileUrl: "https://github.com/PleasePrompto"
 submittedBy: oktofeesh1
@@ -24,14 +24,14 @@ repoUrl: "https://github.com/PleasePrompto/notebooklm-mcp"
 documentationUrl: "https://github.com/PleasePrompto/notebooklm-mcp/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/notebooklm-mcp"
 installable: true
-installCommand: "npx notebooklm-mcp@latest"
-usageSnippet: "Run `npx notebooklm-mcp@latest` from an MCP client to let Claude ask questions against NotebookLM notebooks and manage a local notebook library."
+installCommand: "claude mcp add notebooklm -- npx -y notebooklm-mcp@latest"
+usageSnippet: "Ask my NotebookLM notebook on n8n how to retry a failed HTTP request, and show me the sources of the answer."
 copySnippet: |-
   {
     "mcpServers": {
       "notebooklm": {
         "command": "npx",
-        "args": ["notebooklm-mcp@latest"]
+        "args": ["-y", "notebooklm-mcp@latest"]
       }
     }
   }
@@ -40,19 +40,20 @@ configSnippet: |-
     "mcpServers": {
       "notebooklm": {
         "command": "npx",
-        "args": ["notebooklm-mcp@latest"]
+        "args": ["-y", "notebooklm-mcp@latest"]
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
-  - Node.js and npx available to the MCP client runtime.
+  - Node.js 18 or newer and npx available to the MCP client runtime.
   - Chrome or the bundled Patchright Chromium fallback available on the host.
   - Google account access for the NotebookLM notebooks you want to use.
   - One-time interactive authentication with setup_auth before headless reuse.
   - Local storage for the persisted Chrome profile, notebook library, sessions, and downloaded audio.
 safetyNotes:
+  - "The project was archived on September 10, 2026. Expect no more fixes, also for security problems. It can stop working when Google changes NotebookLM."
   - NotebookLM MCP Server drives a real browser profile to interact with Google NotebookLM.
   - setup_auth opens an interactive login flow and persists cookies in a local Chrome profile for later reuse.
   - Tools can add sources, ask questions, generate and download audio overviews, manage notebook library metadata, close sessions, reset sessions, and clean up stored data.
@@ -86,6 +87,11 @@ robotsFollow: true
 
 ## Content
 
+This project is no longer maintained. Its author archived the repository on
+September 10, 2026: there are no more updates, fixes, support, or releases of the npm
+package, and it may stop working when NotebookLM changes. The README names no
+successor and invites others to fork it. The last version, 2.0.0, is still on npm.
+
 NotebookLM MCP Server connects MCP clients to Google NotebookLM through a real
 Chrome profile. It can ask questions against notebooks, add sources, generate
 and download audio overviews, manage a local notebook library, search notebooks,
@@ -93,20 +99,15 @@ inspect sessions, expose read-only library resources, and return citation-aware
 answers.
 
 The upstream README documents stdio and Streamable HTTP transports. The NPM
-package exposes the `notebooklm-mcp` binary and the recommended local launch
-path is `npx notebooklm-mcp@latest`.
+package exposes the `notebooklm-mcp` binary, which `npx` starts.
 
 ## Source Review
 
 - https://github.com/PleasePrompto/notebooklm-mcp
 - https://github.com/PleasePrompto/notebooklm-mcp/blob/main/README.md
-- https://github.com/PleasePrompto/notebooklm-mcp/blob/main/package.json
 - https://registry.npmjs.org/notebooklm-mcp
 
-These sources were reviewed on **2026-06-05**. Prefer the live repository and
-NPM registry metadata for current package version, command name, transport
-support, browser requirements, authentication behavior, tools, and setup
-guidance.
+These sources were reviewed on **2026-12-23**.
 
 ## Features
 
@@ -121,21 +122,27 @@ guidance.
 
 ## Installation
 
-For MCP clients that launch stdio servers:
+Add the server to Claude Code:
+
+```bash
+claude mcp add notebooklm -- npx -y notebooklm-mcp@latest
+```
+
+For other MCP clients that launch stdio servers:
 
 ```json
 {
   "mcpServers": {
     "notebooklm": {
       "command": "npx",
-      "args": ["notebooklm-mcp@latest"]
+      "args": ["-y", "notebooklm-mcp@latest"]
     }
   }
 }
 ```
 
-Restart the MCP client, then run the authentication setup tool before asking
-questions against NotebookLM notebooks.
+Restart the MCP client, then ask Claude to run `setup_auth`. It opens a browser
+window for the login to your Google account. After that you can ask questions against NotebookLM notebooks.
 
 ## Use Cases
 

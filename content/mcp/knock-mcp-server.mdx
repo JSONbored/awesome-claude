@@ -4,11 +4,11 @@ slug: knock-mcp-server
 category: mcp
 description: >-
   Manage your Knock notification infrastructure from Claude — create and edit workflows, channels,
-  templates, and email layouts, manage users and tenants, commit changes across environments, and
-  debug message logs — with the official Knock remote MCP server.
-cardDescription: "Official Knock MCP: manage notification workflows, templates & user data from Claude."
+  templates, and email layouts through Knock's Management API or the Knock agent, and debug message
+  logs — with the official Knock remote MCP server.
+cardDescription: "Official Knock MCP: manage notification workflows and templates, and read message logs from Claude."
 seoTitle: "Knock MCP Server for Claude — Notification Infrastructure Management"
-seoDescription: "Connect Claude to Knock with the official remote MCP server: create and manage notification workflows, channels, templates, and users; commit to environments; and debug message logs — from Claude Code or Desktop."
+seoDescription: "Connect Claude to Knock with the official remote MCP server: manage notification workflows, channels and templates, and debug message logs."
 author: Knock
 authorProfileUrl: "https://github.com/knocklabs"
 dateAdded: "2026-06-18"
@@ -22,14 +22,13 @@ retrievalSources:
   - "https://code.claude.com/docs/en/mcp"
 installable: true
 installCommand: "claude mcp add --transport http knock https://mcp.knock.app/mcp"
-usageSnippet: >-
-  Ask Claude to create a new notification workflow, update an email template, manage user data in Knock, or inspect sent message logs.
+usageSnippet: "Create a Knock workflow that sends a welcome email to new users and a reminder after three days. Show me the steps before you save it."
 copySnippet: |-
   {
     "mcpServers": {
       "knock": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.knock.app/mcp"]
+        "type": "http",
+        "url": "https://mcp.knock.app/mcp"
       }
     }
   }
@@ -37,21 +36,22 @@ configSnippet: |-
   {
     "mcpServers": {
       "knock": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.knock.app/mcp"]
+        "type": "http",
+        "url": "https://mcp.knock.app/mcp"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Knock account — authenticate via OAuth when prompted on first tool use."
-  - "Node.js 18+ for `mcp-remote` (Claude Desktop); Claude Code supports `--transport http` natively."
+  - "A Knock account. You sign in in the browser, and choose there between read-only access and read and write."
+  - "For CI and other places without a browser: a Knock service token in the variable `KNOCK_SERVICE_TOKEN`."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "The server is hosted by Knock on Cloudflare Workers and authenticated via OAuth 2.1 + PKCE — no API keys required, but write access to your Knock environment is granted after login."
-  - "Knock's MCP server has no deletion tools by design, reducing destructive-action risk; all changes are staged and require explicit commit/promote steps."
-  - "Committing and promoting changes across environments is irreversible — review diffs before asking Claude to promote to production."
+  - "The tool `execute_mapi_write` can create, change and delete any resource that Knock's Management API covers. Choose **Read only** at sign-in when Claude should only look."
+  - "A connection with a service token skips the sign-in and has every tool group, with read and write access. Limit what the token itself may do."
+  - "The separate tools for resources and for committing and promoting changes are deprecated and off by default. A service token turns them on, too, so review a change before Claude promotes it to production."
 privacyNotes:
   - "Requests include your notification workflow definitions, template content, user/tenant identifiers, and message logs — all processed by Knock's servers."
   - "Knock's OAuth flow stores session credentials securely; avoid sharing MCP session tokens."
@@ -77,8 +77,8 @@ robotsFollow: true
 ## Overview
 
 The **Knock MCP Server** is the official remote Model Context Protocol server from Knock. It
-exposes the full Knock notification platform to Claude — workflows, channels, templates, email
-layouts, user data, and environment management — so you can build and manage your notification
+gives Claude access to the Knock notification platform — workflows, channels, templates, email
+layouts, and message logs, and user data when you turn that on — so you can build and manage your notification
 infrastructure through natural language. Authentication is via OAuth 2.1 (sign in with your Knock
 account); no local installation or API keys are required.
 
@@ -87,15 +87,23 @@ is licensed under MIT.
 
 ## Key capabilities
 
-- **Workflow management** — create and edit notification workflows via natural language.
-- **Channel & template management** — manage email, push, SMS, and in-app channels; edit templates
-  and email layouts.
-- **Commit & promote** — stage resource changes and promote them across environments.
-- **User & tenant data** — create, update, and inspect Knock users, tenants, and objects.
-- **Message log inspection** — view sent message logs and debug delivery issues.
-- **Documentation search** — search Knock docs from within your AI assistant.
-- **Management API access** — explore Knock's OpenAPI spec and call the Management API via
-  sandboxed JavaScript execution.
+On by default:
+
+- **Management API** — search the API's description and call it from sandboxed code, with
+  `search_mapi`, `execute_mapi_read` and `execute_mapi_write`. This covers workflows, channels,
+  templates and email layouts.
+- **Knock agent** — hand a longer task, such as a new workflow, to Knock's own agent.
+- **Debug** — inspect environments and view sent message logs.
+- **Documentation** — search Knock docs from within your AI assistant.
+
+Off by default:
+
+- **Manage data** — manage users, tenants, and objects.
+- **Manage resources** and **Commits** — deprecated. The Management API does the same work as these
+  tools for single resources, and for committing and promoting changes.
+
+Choose the groups in the address, for example
+`https://mcp.knock.app/mcp?groups=code-mode-mapi,debug,documentation,manage-data`.
 
 ## How it compares
 
@@ -106,8 +114,8 @@ is licensed under MIT.
 | Courier MCP | Yes | Email, push, SMS | Limited | API key | No |
 | Resend MCP | Email only | No | No | API key | No |
 
-Knock's MCP is unique in offering full workflow lifecycle management (create → edit → commit →
-promote) across multiple channels without a local install.
+Knock's server covers workflows for several channels without a local install. Promotion between
+environments goes through the Management API.
 
 ## Installation
 
@@ -119,42 +127,49 @@ claude mcp add --transport http knock https://mcp.knock.app/mcp
 
 Start Claude Code and run `/mcp` to authenticate via OAuth.
 
+On December 2, 2026, Knock moved the sign-in to `signin.knock.app`. A connection from before that
+date no longer works: run `claude mcp remove knock` and add the server again.
+
 ### Claude Desktop
 
-```json
-{
-  "mcpServers": {
-    "knock": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://mcp.knock.app/mcp"]
-    }
-  }
-}
+Add the [Knock connector](https://claude.ai/directory/connectors/knock) from Claude's directory and
+sign in with your Knock account.
+
+### CI and other places without a browser
+
+Set `KNOCK_SERVICE_TOKEN` to a service token. Claude Code reads it from your environment:
+
+```bash
+claude mcp add --transport http knock https://mcp.knock.app/mcp \
+  --header 'Authorization: Bearer ${KNOCK_SERVICE_TOKEN}'
 ```
 
-Restart Claude Desktop; you will be prompted to authenticate with your Knock account on first use.
+### EU region
+
+`https://mcp.knock.app/mcp` serves accounts in every region, but the request passes through the US.
+Use `https://mcp.eu.knock.app/mcp` if it must stay in the EU.
 
 ## Requirements
 
 - A Knock account.
-- Node.js 18+ (for `mcp-remote` with Claude Desktop).
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security
 
 - OAuth 2.1 + PKCE authentication — no long-lived API keys to manage.
-- No deletion tools in the MCP server by design — changes require explicit commit and promotion.
+- With read and write access, Claude can also delete resources. Read-only access at sign-in limits
+  every tool group to its read tools.
 - Review all environment promotions before executing to avoid unintended changes in production.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-23**:
 
-- The official repository `github.com/knocklabs/knock-mcp` (MIT) confirms the remote endpoint
-  `https://mcp.knock.app/mcp`, OAuth 2.1 + PKCE auth, Cloudflare Workers deployment, and the
-  no-deletion-by-design policy.
-- Knock's developer documentation at `docs.knock.app/ai/mcp-server` documents the
-  Claude Code and Claude Desktop installation commands, OAuth authentication flow, and the full
-  capability set.
+- The official repository `github.com/knocklabs/knock-mcp` confirms the remote endpoint
+  `https://mcp.knock.app/mcp`, OAuth 2.1 + PKCE auth, the service token, and the tool that can also
+  send DELETE requests.
+- Knock's developer documentation at `docs.knock.app/ai/mcp-server` documents the setup in Claude
+  Code and Claude Desktop, the sign-in with its two kinds of access, the regions, and the tool
+  groups.
 - Claude Code's MCP documentation describes the `--transport http` flag used in the installation
   command.

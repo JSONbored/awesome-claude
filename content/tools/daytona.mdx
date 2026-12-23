@@ -3,50 +3,46 @@ title: Daytona
 slug: daytona
 category: tools
 description: >-
-  Open-source infrastructure for securely running AI-generated code in isolated
-  sandboxes that start in milliseconds, with SDKs for Python, TypeScript, and
-  other languages, persistent snapshots, and an optional managed cloud.
+  Hosted sandboxes for running AI-generated code in isolated virtual machines,
+  with SDKs for Python, TypeScript and Go, snapshots, and an MCP server. The
+  open-source platform is no longer maintained since June 2026.
 cardDescription: >-
-  Open-source sandbox infrastructure for executing AI-generated code in isolated
-  environments, with SDKs, snapshots, and an optional managed cloud.
-seoTitle: Daytona — Secure Sandbox Infrastructure for AI Code Execution
+  Hosted sandboxes for AI-generated code, with SDKs, snapshots and an MCP server.
+  Its open-source platform is no longer maintained since June 2026.
+seoTitle: Daytona — Sandboxes for AI Code Execution
 seoDescription: >-
-  Daytona is AGPL-3.0 infrastructure for running AI-generated code in isolated,
-  millisecond-start sandboxes. SDKs for Python and TypeScript, persistent
-  snapshots, MCP integration, and an optional usage-based managed cloud.
+  Daytona runs AI-generated code in hosted, isolated sandboxes, billed by usage.
+  The open-source version for your own servers is unmaintained since June 2026.
 author: Daytona
 dateAdded: "2026-06-05"
 submittedBy: JPette1783
 submittedAt: "2026-06-05"
-websiteUrl: "https://www.daytona.io"
-repoUrl: "https://github.com/daytonaio/daytona"
-documentationUrl: "https://www.daytona.io/docs"
-pricingModel: open-source
+websiteUrl: "https://www.daytona.com"
+repoUrl: "https://github.com/daytona/clients"
+documentationUrl: "https://www.daytona.com/docs"
+pricingModel: usage-based
 disclosure: editorial
 applicationCategory: DeveloperApplication
 operatingSystem: macOS, Windows, Linux
 prerequisites:
-  - "A Daytona Cloud account and API key for the managed service, or self-hosted infrastructure for the open-source platform."
-  - "Python 3.8+ for the `daytona` SDK or Node.js 18+ for the `@daytona/sdk` TypeScript SDK."
-  - "Docker and Docker Compose to run supporting services (PostgreSQL, Redis) when self-hosting."
-  - "Nix with flakes enabled or a devcontainer-compatible editor for local development of the platform itself."
+  - "A Daytona account and an API key, in the variable `DAYTONA_API_KEY`."
+  - "Python 3.10 or newer for the `daytona` SDK, or Node.js 22.15 or newer for the `@daytona/sdk` TypeScript SDK."
 safetyNotes:
   - "Daytona is purpose-built to execute arbitrary, AI-generated code; only run untrusted code inside its isolated sandboxes, never on the host."
-  - "Each sandbox has its own kernel, filesystem, and network stack, but sandboxes can make outbound network requests unless network limits are configured."
+  - "Each sandbox is a virtual machine with its own kernel, filesystem, and memory, but it can reach the whole internet unless you set network limits."
   - "Sandboxes support computer use, Git operations, and command execution; scope what an agent can do and review declarative builder configurations before use."
-  - "Self-hosting runs runner compute nodes and Docker services that need elevated host privileges; isolate the deployment from production systems."
-  - "Persistent snapshots retain sandbox filesystem state across sessions, which can preserve secrets or sensitive files written during execution."
+  - "Do not build something new on the open-source platform (`daytonaio/daytona`): it gets no more updates or fixes, security problems included."
+  - "Snapshots keep the files and the memory of a sandbox, which can preserve secrets or sensitive data from a run."
 privacyNotes:
-  - "Using the managed cloud sends your code, files, and execution data to Daytona-operated infrastructure; review their terms before processing sensitive data."
-  - "The platform emits OpenTelemetry metrics, log streaming, and audit logs that can capture command output and activity."
-  - "API keys grant access to your sandboxes and organization; store them as secrets and never commit them to source control."
-  - "Self-hosting keeps execution data on your own infrastructure but you become responsible for log retention, access control, and isolation."
+  - "Your code, files, and execution data go to servers of Daytona; review their terms before processing sensitive data."
+  - "Logs, traces and audit logs can capture command output and activity."
+  - "API keys grant access to your sandboxes; store them as secrets and never commit them to source control. A key that you copy into a sandbox can be read by the code in it."
+  - "With Bring Your Own Compute, sandboxes run on machines of your organization while Daytona manages them."
 tags:
   - sandbox
   - code-execution
   - ai-agents
   - infrastructure
-  - open-source
   - developer-tools
 keywords:
   - daytona
@@ -55,43 +51,59 @@ keywords:
   - agent sandbox infrastructure
   - isolated code execution
   - daytona sdk
-  - self-hosted sandbox
+  - daytona open source
 ---
 
 ## Overview
 
-Daytona is open-source infrastructure for securely executing AI-generated code.
-It provides sandboxes described as full composable computers with complete
-isolation — a dedicated kernel, filesystem, network stack, and allocated vCPU,
-RAM, and disk — that spin up in well under a second.
+Daytona is a hosted service that runs AI-generated code in sandboxes. Its
+open-source platform is no longer maintained: in June 2026 the company moved the
+development to a private codebase, and on October 3, 2026 it archived the repository
+`daytonaio/daytona`. That code stays free to use and fork under AGPL-3.0, without
+updates, fixes or support. The project points to its new repositories at
+[github.com/daytona](https://github.com/daytona), which hold the SDKs and the command
+line tool, not the platform.
+
+A sandbox is a virtual machine with its own kernel, filesystem, network, and
+allocated CPU, memory, and disk. Daytona gives a start time of under 90 ms for Linux.
 
 It is aimed at agent builders who need a safe place to run untrusted or
-model-generated code at scale. You interact with sandboxes through SDKs, a REST
-API, and a CLI, and with humans through a dashboard, web terminal, SSH, and VNC.
-Daytona is released under AGPL-3.0; a managed cloud with usage-based pricing is
-also available for teams that do not want to self-host.
+model-generated code at scale. Programs use the sandboxes through SDKs, a REST API, and
+a CLI, and people through a dashboard, web terminal, SSH, and a desktop in the browser.
 
 ## Features
 
-- Isolated sandboxes with millisecond start times and per-sandbox kernel,
-  filesystem, and network stack.
-- Persistent snapshots for stateful agent operations across sessions.
-- SDKs for Python (`pip install daytona`) and TypeScript
-  (`npm install @daytona/sdk`), plus Ruby and Go.
+- Sandboxes with Linux, Windows, or macOS, and with GPUs.
+- Snapshots of files and memory, from which new sandboxes continue.
+- SDKs for Python (`pip install "daytona>=2,<3"`), TypeScript
+  (`npm install @daytona/sdk@2`), and Go.
 - REST API and CLI for programmatic and scripted control.
-- Built-in Git operations, LSP support, computer use, and MCP server
-  integration.
-- Organization governance: API keys, audit logs, and billing controls.
+- File, Git, process, and computer-use tools inside a sandbox.
+- MCP server for Claude Code:
+  `claude mcp add --transport http daytona https://mcp.daytona.com/mcp`.
+- Network limits that decide which hosts a sandbox can reach.
+- Bring Your Own Compute, which runs the sandboxes on machines of your organization.
 
 ## Use Cases
 
 - Give a coding agent a safe sandbox to run and test generated code.
 - Execute untrusted user-submitted code without exposing host systems.
 - Provide reproducible, snapshot-backed environments for long-running agents.
-- Self-host execution infrastructure to keep code and data on your own systems.
+
+## Sources
+
+Read on 2026-12-23:
+
+- https://github.com/daytonaio/daytona
+- https://github.com/daytona/clients
+- https://www.daytona.com/docs/quickstart
+- https://www.daytona.com/docs/isolation
+- https://www.daytona.com/docs/bring-your-own-compute
+- https://www.daytona.com/docs/mcp
+- https://www.daytona.com/pricing
 
 ## Disclosure
 
-Editorial listing. No paid placement or affiliate relationship. Daytona's core
-platform is open source (AGPL-3.0); the managed cloud is a separate paid,
-usage-based service.
+Editorial listing. No paid placement or affiliate relationship. Daytona is a
+commercial service, billed by usage. Its SDKs are under Apache 2.0 and its command
+line tool is under AGPL-3.0.

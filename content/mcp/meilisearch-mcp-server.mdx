@@ -3,36 +3,34 @@ title: Meilisearch MCP Server for Claude
 slug: meilisearch-mcp-server
 category: mcp
 description: >-
-  Connect Claude to Meilisearch — manage indexes, add and search documents, tune settings, and
-  monitor tasks — with Meilisearch's official Model Context Protocol server.
-cardDescription: "Meilisearch's official MCP server: manage indexes, documents, search, and settings from Claude."
-seoTitle: "Meilisearch MCP Server for Claude — Search & Index Management"
-seoDescription: "Connect Claude to Meilisearch with the official MCP server: manage indexes, documents, search, settings, API keys, and tasks over stdio from Claude Code or Desktop."
+  The MCP server that is built into Meilisearch since version 1.54. Claude lists
+  your indexes, looks at sample documents and searches them, with filters and
+  facets. It only reads.
+cardDescription: "Built into Meilisearch: Claude lists your indexes and searches them, with filters and facets. It only reads."
+seoTitle: "Meilisearch MCP Server for Claude: Setup and Tools"
+seoDescription: "Connect Claude to the MCP server that is built into Meilisearch. Turn on the /mcp route, create a key that only reads, and search your indexes from Claude Code."
 author: Meilisearch
 authorProfileUrl: "https://www.meilisearch.com"
 dateAdded: "2026-06-17"
-documentationUrl: "https://github.com/meilisearch/meilisearch-mcp"
+documentationUrl: "https://www.meilisearch.com/docs/getting_started/integrations/mcp"
 websiteUrl: "https://www.meilisearch.com"
-repoUrl: "https://github.com/meilisearch/meilisearch-mcp"
+repoUrl: "https://github.com/meilisearch/meilisearch"
 retrievalSources:
+  - "https://www.meilisearch.com/docs/getting_started/integrations/mcp"
+  - "https://www.meilisearch.com/docs/resources/help/experimental_features_overview"
+  - "https://www.meilisearch.com/docs/capabilities/security/how_to/manage_api_keys"
   - "https://github.com/meilisearch/meilisearch-mcp"
-  - "https://www.meilisearch.com/docs"
-  - "https://code.claude.com/docs/en/mcp"
-  - "https://www.elastic.co/search-labs/blog/model-context-protocol-elasticsearch"
-  - "https://www.algolia.com/doc/"
 installable: true
-installCommand: "claude mcp add meilisearch -e MEILI_HTTP_ADDR=<your-meili-url> -e MEILI_MASTER_KEY=<your-key> -- uvx -n meilisearch-mcp"
-usageSnippet: >-
-  Ask Claude to list indexes, add documents, run a search, or check task status on your Meilisearch instance.
+installCommand: "claude mcp add --transport http meilisearch https://YOUR_MEILISEARCH_HOST/mcp --header 'Authorization: Bearer ${MEILISEARCH_API_KEY}'"
+usageSnippet: "Which indexes do I have in Meilisearch? Look at a few documents in products, then find waterproof jackets under 100 euros."
 copySnippet: |-
   {
     "mcpServers": {
       "meilisearch": {
-        "command": "uvx",
-        "args": ["-n", "meilisearch-mcp"],
-        "env": {
-          "MEILI_HTTP_ADDR": "<your-meili-url>",
-          "MEILI_MASTER_KEY": "<your-key>"
+        "type": "http",
+        "url": "https://YOUR_MEILISEARCH_HOST/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MEILISEARCH_API_KEY}"
         }
       }
     }
@@ -41,11 +39,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "meilisearch": {
-        "command": "uvx",
-        "args": ["-n", "meilisearch-mcp"],
-        "env": {
-          "MEILI_HTTP_ADDR": "<your-meili-url>",
-          "MEILI_MASTER_KEY": "<your-key>"
+        "type": "http",
+        "url": "https://YOUR_MEILISEARCH_HOST/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MEILISEARCH_API_KEY}"
         }
       }
     }
@@ -53,27 +50,28 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - "A reachable Meilisearch instance URL (MEILI_HTTP_ADDR)."
-  - "A Meilisearch master or API key (MEILI_MASTER_KEY) when your instance requires authentication."
-  - "uv (uvx) or pip to run meilisearch-mcp, or Docker (getmeili/meilisearch-mcp)."
-  - "An MCP client such as Claude Code or Claude Desktop."
+  - "Meilisearch 1.54 or newer, in Meilisearch Cloud or on your own server."
+  - "The experimental feature `mcpRoute` turned on. Without it, the route answers with the error `feature_not_enabled`."
+  - "An API key with the actions `indexes.get`, `documents.get` and `search`. The default search key does not have the first two."
+  - "A client that supports version 2026-07-28 of the MCP protocol, such as Claude Code. Codex needs a setting for it, see below."
 safetyNotes:
-  - "Tools create and delete indexes and documents and rotate API keys — scope the key and confirm destructive actions."
-  - "Settings and index deletes change live search behavior; review before running them through Claude."
+  - "The four tools only read. They cannot add or delete documents or indexes, change settings, or manage keys."
+  - "The feature is experimental. Meilisearch says that such a feature can change between versions, and asks for care in production."
+  - "Do not give Claude the master key. Create a key for it that has the three actions above and only the indexes that it may see."
 privacyNotes:
-  - "Indexed documents and search results enter the MCP client context and the model's prompt."
-  - "MEILI_HTTP_ADDR and MEILI_MASTER_KEY are secrets — keep them in the client config or environment."
+  - "Search results and sample documents come back into the chat and go to your model provider. `describeIndex` returns up to 5 full documents."
+  - "The API key is the only thing that protects the route. There is no sign-in, so keep the key in an environment variable and use HTTPS."
+  - "The key decides which indexes Claude can reach. Leave out those with customer data if the task does not need them."
 tags:
   - meilisearch
   - search
   - full-text-search
-  - indexing
   - database
 keywords:
   - meilisearch mcp server
   - connect claude to meilisearch
   - meilisearch search mcp claude code
-  - manage meilisearch indexes with ai
+  - meilisearch mcp route
   - full-text search mcp claude
 robotsIndex: true
 robotsFollow: true
@@ -81,78 +79,113 @@ robotsFollow: true
 
 ## Overview
 
-The **Meilisearch MCP Server** is Meilisearch's official Model Context Protocol server. It lets
-Claude manage a Meilisearch instance in natural language — creating and configuring indexes, adding
-and searching documents, tuning settings, managing API keys, and monitoring tasks. It runs over
-stdio via `uvx`/`pip` (or the `getmeili/meilisearch-mcp` Docker image) and is licensed under MIT.
+Meilisearch has an **MCP server built in** since version 1.54. It answers on the route `/mcp` of your
+own instance, over HTTP, so there is nothing else to install or run. Claude can list the indexes, look
+at sample documents, and search with everything that Meilisearch's multi-search offers: filters,
+sorting, facets, hybrid search and results from several indexes at once.
 
-## Key capabilities
+It replaces the Python package `meilisearch-mcp` that this page used to describe. Meilisearch marked
+that package as deprecated in October 2026 and archived its repository. The package could also create
+and delete indexes, add documents, and change settings and API keys. The built-in server cannot. For
+these tasks, use the Meilisearch API or the interface of Meilisearch Cloud.
 
-- **Index operations** — create, list, update, and delete indexes.
-- **Document management** — add, update, and delete documents.
-- **Search** — run searches against an index.
-- **Settings** — configure ranking, filtering, and other index settings.
-- **API keys & tasks** — manage keys and monitor async task status, health, and system stats.
+## Tools
 
-## How it compares
+| Tool | What it does | Action that the key needs |
+| --- | --- | --- |
+| `listIndexes` | Lists the indexes | `indexes.get` |
+| `describeIndex` | Returns up to 5 sample documents of an index | `documents.get` |
+| `searchInIndexes` | Searches one or more indexes | `search` |
+| `facetSearch` | Searches the values of a facet | `search` |
 
-Several search-engine MCP servers give Claude full-text and relevance search; they differ in hosting
-and focus:
-
-| MCP server | Engine | Hosting | Notable |
-| --- | --- | --- | --- |
-| **Meilisearch MCP** | Meilisearch | Self-host or Meilisearch Cloud | Fast, typo-tolerant search; simple setup |
-| **Elasticsearch MCP** | Elasticsearch | Self-host or Elastic Cloud | Query DSL + ES&#124;QL analytics |
-| **Algolia MCP** | Algolia | Hosted SaaS | Managed relevance + analytics |
-
-Choose Meilisearch when you want a lightweight, typo-tolerant search engine you can self-host; the
-Elasticsearch and Algolia servers cover heavier analytics and fully managed search.
+`describeIndex` does not return the settings of an index or its embedders.
 
 ## Installation
 
-### Claude Code
+### 1. Turn on the route
+
+In Meilisearch Cloud, open **Project Settings > General** and check **MCP server** under the
+experimental features. On your own server, send this request, with a key that may change
+experimental features, such as the master key. It works without a restart:
 
 ```bash
-claude mcp add meilisearch -e MEILI_HTTP_ADDR=<your-meili-url> -e MEILI_MASTER_KEY=<your-key> -- \
-  uvx -n meilisearch-mcp
+curl -X PATCH 'https://YOUR_MEILISEARCH_HOST/experimental-features/' \
+  -H "Authorization: Bearer $MEILI_MASTER_KEY" \
+  -H 'Content-Type: application/json' \
+  --data-binary '{ "mcpRoute": true }'
 ```
 
-### Claude Desktop
+### 2. Create a key that only reads
 
-```json
-{
-  "mcpServers": {
-    "meilisearch": {
-      "command": "uvx",
-      "args": ["-n", "meilisearch-mcp"],
-      "env": {
-        "MEILI_HTTP_ADDR": "<your-meili-url>",
-        "MEILI_MASTER_KEY": "<your-key>"
-      }
-    }
-  }
-}
+List only the indexes that Claude may see:
+
+```bash
+curl -X POST 'https://YOUR_MEILISEARCH_HOST/keys' \
+  -H "Authorization: Bearer $MEILI_MASTER_KEY" \
+  -H 'Content-Type: application/json' \
+  --data-binary '{
+    "description": "Claude, read only",
+    "actions": ["indexes.get", "documents.get", "search"],
+    "indexes": ["products"],
+    "expiresAt": "2027-12-31T00:00:00Z"
+  }'
 ```
 
-## Requirements
+### 3. Connect Claude Code
 
-- A reachable Meilisearch instance and (if required) a master/API key.
-- `uv`/`pip` or Docker to run the server.
-- An MCP client (Claude Code or Claude Desktop).
+Set the new key as `MEILISEARCH_API_KEY` in the environment that starts Claude Code, and put the
+host of your project in the place of `YOUR_MEILISEARCH_HOST`:
+
+```bash
+claude mcp add --transport http meilisearch https://YOUR_MEILISEARCH_HOST/mcp \
+  --header 'Authorization: Bearer ${MEILISEARCH_API_KEY}'
+```
+
+Check the connection with `/mcp`.
+
+### Codex
+
+Codex needs the newer version of the protocol turned on in `~/.codex/config.toml`. Meilisearch calls
+this an experimental workaround:
+
+```toml
+[features]
+mcp_2026_07_28 = true
+
+[mcp_servers.meilisearch]
+url = "https://YOUR_MEILISEARCH_HOST/mcp"
+bearer_token_env_var = "MEILISEARCH_API_KEY"
+```
+
+## Use Cases
+
+- Ask questions about a catalog, a help center or a set of articles that is already in Meilisearch.
+- Try filters and facets on real data while you build a search page.
+- Compare the results of a keyword search and a hybrid search.
+- Find out which fields the documents of an index have.
+
+## Troubleshooting
+
+- `feature_not_enabled`: the route is still off, see step 1.
+- `missing_authorization_header`: the client does not send the key.
+- A call fails with a permission error: the key lacks one of the three actions, or the index.
 
 ## Security
 
-- Scope the Meilisearch key to least privilege; prefer a search-only key where Claude only queries.
-- Index/document deletes and settings changes affect live search — review before running.
-- Treat `MEILI_HTTP_ADDR` and `MEILI_MASTER_KEY` as secrets.
+- Give Claude a key of its own, with the three actions and an end date, not the master key.
+- Use HTTPS, because the key travels in a header.
+- Documents that Claude finds become part of the chat.
 
 ## Source Verification Notes
 
-Verified on **2026-06-17**:
+Read on **2026-12-23**:
 
-- The official repository `github.com/meilisearch/meilisearch-mcp` (MIT) documents the
-  `meilisearch-mcp` package (uvx/pip/Docker), stdio transport, the
-  `MEILI_HTTP_ADDR`/`MEILI_MASTER_KEY` configuration, and the index, document, search, settings,
-  API-key, and task tools above.
-- Meilisearch's documentation describes the underlying index and search features.
-- Claude Code's MCP documentation describes the connector setup pattern used here.
+- Meilisearch's page on
+  [MCP](https://www.meilisearch.com/docs/getting_started/integrations/mcp): requirements, key,
+  commands, tools and limits.
+- Its pages on
+  [experimental features](https://www.meilisearch.com/docs/resources/help/experimental_features_overview)
+  and [API keys](https://www.meilisearch.com/docs/capabilities/security/how_to/manage_api_keys), for
+  the two requests above.
+- The [README of the old package](https://github.com/meilisearch/meilisearch-mcp): the deprecation
+  notice and its earlier tools.

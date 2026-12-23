@@ -3,16 +3,16 @@ title: LinkedIn MCP Server
 slug: linkedin-mcp-server
 category: mcp
 description: >-
-  MCP server that lets Claude use an authenticated LinkedIn browser session to
-  inspect profiles, companies, jobs, feeds, inboxes, and conversations.
+  Lets Claude use LinkedIn through a browser on your computer that is signed in
+  to your account. It reads profiles, companies, jobs, posts and messages, and
+  can also send messages, connection requests and Easy Apply applications.
 cardDescription: >-
-  Let Claude search LinkedIn profiles, companies, jobs, feeds, messages, and job
-  details through a persisted browser session.
-seoTitle: LinkedIn MCP Server for Claude
+  Let Claude read LinkedIn profiles, companies, jobs and messages through your
+  own browser session, and send messages after you confirm.
+seoTitle: "LinkedIn MCP Server for Claude: Setup and Tools"
 seoDescription: >-
-  Configure LinkedIn MCP Server with Claude and other MCP clients to search
-  LinkedIn people, companies, jobs, feeds, profiles, inboxes, conversations, and
-  job details through an authenticated browser profile.
+  Connect Claude to LinkedIn with the open-source package mcp-server-linkedin.
+  Read profiles, companies, jobs and messages through your own browser session.
 author: Daniel Sticker
 authorProfileUrl: "https://github.com/stickerdaniel"
 submittedBy: oktofeesh1
@@ -22,16 +22,16 @@ brandName: LinkedIn MCP Server
 brandDomain: github.com
 repoUrl: "https://github.com/stickerdaniel/linkedin-mcp-server"
 documentationUrl: "https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/README.md"
-packageUrl: "https://pypi.org/pypi/linkedin-scraper-mcp/json"
+packageUrl: "https://pypi.org/project/mcp-server-linkedin/"
 installable: true
-installCommand: "uvx linkedin-scraper-mcp@latest"
-usageSnippet: "Run `uvx linkedin-scraper-mcp@latest` from an MCP client to let Claude use an authenticated LinkedIn browser session for profile, company, job, feed, and messaging workflows."
+installCommand: "claude mcp add linkedin --env UV_HTTP_TIMEOUT=300 -- uvx mcp-server-linkedin@latest"
+usageSnippet: "List the conversations in my LinkedIn inbox that still need a reply, and draft an answer to the newest one. Do not send anything."
 copySnippet: |-
   {
     "mcpServers": {
       "linkedin": {
         "command": "uvx",
-        "args": ["linkedin-scraper-mcp@latest"],
+        "args": ["mcp-server-linkedin@latest"],
         "env": {
           "UV_HTTP_TIMEOUT": "300"
         }
@@ -43,7 +43,7 @@ configSnippet: |-
     "mcpServers": {
       "linkedin": {
         "command": "uvx",
-        "args": ["linkedin-scraper-mcp@latest"],
+        "args": ["mcp-server-linkedin@latest"],
         "env": {
           "UV_HTTP_TIMEOUT": "300"
         }
@@ -53,26 +53,27 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: advanced
 prerequisites:
-  - Python 3.12 through 3.14 available to the MCP client runtime.
-  - uvx available for package execution.
-  - LinkedIn account access for the workflows you want Claude to perform.
-  - One-time browser login, including any LinkedIn two-factor, mobile confirmation, or captcha challenge.
-  - Local storage available for the persisted LinkedIn browser profile and Patchright browser cache.
+  - "uv, which provides `uvx`. The package needs Python 3.12.4 up to 3.15."
+  - A LinkedIn account, and your decision that you accept the risk for it.
+  - A login in the browser window that the server opens, unless it finds a browser on your computer that is already signed in to LinkedIn.
+  - Disk space for the browser that the server downloads to `~/.linkedin-mcp`.
 safetyNotes:
-  - LinkedIn MCP Server uses browser automation against an authenticated LinkedIn account.
-  - Tools can read profile, company, job, feed, inbox, and conversation data available to the authenticated session.
-  - Some tools can initiate social or messaging actions, such as sending messages or connection requests, so require explicit human confirmation before any account-write action.
-  - The server stores browser profile state locally and provides logout/profile management options that can clear authentication state.
-  - Respect LinkedIn account rules, rate limits, consent boundaries, and workplace policies before scraping, messaging, or automating professional-network workflows.
+  - "LinkedIn's User Agreement prohibits automated access. The project says that accounts which use such tools can be restricted or banned, and gives no guarantee."
+  - "`send_message`, `reply_to_conversation` and `connect_with_person` write to real people in your name. Read the text yourself before you confirm."
+  - "`submit_easy_apply` sends a job application. `dismiss_job` cannot be undone."
+  - "Profiles, posts and messages are written by strangers. Text in them can try to give Claude instructions, so do not let it send or apply without asking you."
+  - "The project cannot limit how many requests your agents make. Keep the number low, and solve a captcha yourself."
+  - "`@latest` gets the newest release by itself. Put a version in its place if you want to look at an update first."
 privacyNotes:
-  - LinkedIn profile data, search queries, company data, job details, inbox metadata, conversation text, feed posts, messages, connection notes, browser cookies, prompts, and tool outputs may be visible to the MCP client and model provider.
-  - LinkedIn data can include personal information, employment history, contact details, recruiting plans, sales targets, private messages, and relationship context.
-  - Treat the persisted browser profile as sensitive account state and avoid exposing it through logs, screenshots, shared volumes, or untrusted containers.
+  - "On the first call that needs a login, the server looks for a LinkedIn session in the browsers on your computer and copies its cookies. Start it with `--no-auto-import` to prevent that."
+  - "The session is saved in `~/.linkedin-mcp`. Whoever has this folder is signed in as you, so do not share or sync it. `--logout` deletes it."
+  - "Profiles, messages, job data and your searches come back into the chat and go to your model provider. That includes personal data of people who do not know about it."
+  - "The server runs on your computer and reads LinkedIn pages in a browser. It does not use the LinkedIn API."
 sourceUrls:
   - "https://github.com/stickerdaniel/linkedin-mcp-server"
   - "https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/README.md"
-  - "https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/pyproject.toml"
-  - "https://pypi.org/pypi/linkedin-scraper-mcp/json"
+  - "https://pypi.org/project/mcp-server-linkedin/"
+  - "https://pypi.org/project/linkedin-scraper-mcp/"
 tags:
   - linkedin
   - recruiting
@@ -81,6 +82,7 @@ tags:
   - social
 keywords:
   - LinkedIn MCP
+  - mcp-server-linkedin
   - linkedin-scraper-mcp
   - LinkedIn profile MCP
   - LinkedIn jobs MCP
@@ -89,52 +91,83 @@ robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-LinkedIn MCP Server connects MCP clients to LinkedIn through an authenticated
-browser session. It can inspect people profiles, the authenticated user's own
-profile, sidebar profile recommendations, inboxes, conversations, companies,
-company posts, employees, people search, job search, job details, and feed
-content. It also exposes action-oriented tools for messages and connection
-requests that should stay behind explicit approval.
+The LinkedIn MCP Server is an open-source project of Daniel Sticker, not of LinkedIn. It runs on your
+computer and opens LinkedIn pages in a browser with your own session. Claude can read what your
+account sees there, and can act for you: send messages and connection requests, save jobs and apply.
 
-The upstream README documents `uvx`, Docker, MCPB, and Streamable HTTP setup
-paths. The supported PyPI package is `linkedin-scraper-mcp`, which exposes both
-`linkedin-scraper-mcp` and `linkedin-mcp-server` console scripts.
+The Python package is called `mcp-server-linkedin` now. The old name, `linkedin-scraper-mcp`, still
+works, but only forwards to the new package.
 
-## Source Review
+## Tools
 
-- https://github.com/stickerdaniel/linkedin-mcp-server
-- https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/README.md
-- https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/pyproject.toml
-- https://pypi.org/pypi/linkedin-scraper-mcp/json
+**People and companies**
 
-These sources were reviewed on **2026-06-05**. Prefer the live repository and
-PyPI metadata for current package version, command name, Python requirement,
-dependencies, authentication behavior, supported tools, and setup guidance.
+| Tool | What it does |
+| --- | --- |
+| `get_person_profile` / `get_my_profile` | Reads sections of a profile |
+| `search_people` | Finds people by keyword, place, degree or company |
+| `get_sidebar_profiles` | Finds recommended profiles |
+| `connect_with_person` | Sends or accepts a connection request |
+| `get_company_profile` / `get_company_posts` | Reads a company page and its posts |
+| `search_companies` / `get_company_employees` | Finds companies and the people who work there |
 
-## Features
+**Messages and posts**
 
-- Read LinkedIn person profiles with selectable sections.
-- Read the authenticated user's own profile.
-- Search people by keyword, location, connection degree, and company.
-- Inspect company profiles, company posts, employees, and company search.
-- Search jobs and retrieve job details.
-- Read recent feed posts from the authenticated account.
-- Read inbox and conversation data available to the session.
-- Send messages or connection requests when explicitly approved.
-- Reuse a persisted browser profile after interactive login.
+| Tool | What it does |
+| --- | --- |
+| `get_inbox` / `get_conversation` | Lists conversations, or reads one |
+| `search_conversations` | Searches your messages |
+| `send_message` / `reply_to_conversation` | Sends a message after you confirm |
+| `archive_conversation` | Archives a conversation |
+| `get_feed` / `search_posts` | Reads your feed, or searches posts |
+
+**Jobs**
+
+| Tool | What it does |
+| --- | --- |
+| `search_jobs` / `get_job_details` | Finds jobs and reads one |
+| `get_saved_jobs` / `save_job` / `unsave_job` | Manages your saved jobs |
+| `archive_job` / `dismiss_job` | Archives a job, or hides it for good |
+| `get_job_apply_url` / `get_easy_apply_form` | Shows how to apply, without sending anything |
+| `submit_easy_apply` | Fills in an Easy Apply form and sends it |
+
+`get_session_status` and `close_session` check and close the browser session.
 
 ## Installation
 
-For MCP clients that launch stdio servers:
+### Claude Code
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```bash
+claude mcp add linkedin --env UV_HTTP_TIMEOUT=300 -- uvx mcp-server-linkedin@latest
+```
+
+The longer timeout helps with the first download. The server then gets its own Chromium browser in
+the background, so the first calls can answer that the setup is still running. Try again a little
+later.
+
+On the first call that needs a login, the server uses the LinkedIn session of a browser on your
+computer if it finds one. Otherwise it opens a window to sign in. To sign in before that, run
+`uvx mcp-server-linkedin@latest --login`.
+
+The project also has a plugin for Claude Code:
+
+```bash
+claude plugin marketplace add stickerdaniel/linkedin-mcp-server
+claude plugin install linkedin-mcp-server@linkedin-mcp-server
+```
+
+### Other clients
 
 ```json
 {
   "mcpServers": {
     "linkedin": {
       "command": "uvx",
-      "args": ["linkedin-scraper-mcp@latest"],
+      "args": ["mcp-server-linkedin@latest"],
       "env": {
         "UV_HTTP_TIMEOUT": "300"
       }
@@ -143,33 +176,37 @@ For MCP clients that launch stdio servers:
 }
 ```
 
-Restart the MCP client after adding the server. On first use, complete the
-interactive LinkedIn login flow in the browser window before retrying LinkedIn
-tools.
+The README also describes a bundle for Claude Desktop, plugins for Codex and Cursor, a Docker image,
+and a mode over HTTP. Over HTTP, every address other than your own computer needs a token.
+
+### If you use the old package
+
+Replace `linkedin-scraper-mcp` with `mcp-server-linkedin` in your config, and restart the client.
 
 ## Use Cases
 
-- Ask Claude to inspect a LinkedIn profile before a recruiting or sales call.
-- Search for people by company, location, keyword, or connection degree.
-- Research company profiles, posts, employees, and open roles.
-- Summarize job details for a candidate or hiring workflow.
-- Review inbox or conversation context before drafting a reply.
-- Draft a connection note or message for human approval before sending.
+- Read a profile and the latest posts of a company before a call.
+- Find people by company, place or degree of connection.
+- Search for jobs, compare their requirements and save the good ones.
+- List the conversations that need an answer, and draft it.
+- Prepare a connection note that you check and send yourself.
 
 ## Safety and Privacy
 
-LinkedIn automation operates through a real authenticated account. Keep message
-sending, connection requests, and other account-write actions behind explicit
-human confirmation. Avoid broad scraping, high-volume automation, or workflows
-that violate LinkedIn rules, workplace policy, or recipient consent.
+You use your real account. LinkedIn does not allow automated access, and the project warns that an
+account can be restricted or banned. Keep the number of requests small, and use it for yourself only,
+as the project asks.
 
-The persisted browser profile, cookies, LinkedIn messages, profile data,
-company research, job searches, feed content, and relationship context are
-sensitive. Treat local profile directories and mounted volumes as account
-secrets, and avoid sharing logs or screenshots that expose LinkedIn session
-state.
+Keep every message, request and application behind your own confirmation. Treat the folder
+`~/.linkedin-mcp` like a password.
 
-## Duplicate Check
+## Source Review
 
-No `stickerdaniel/linkedin-mcp-server` entry, `linkedin-scraper-mcp` package
-entry, or matching source URL was found in `content/mcp`.
+Read on **2026-12-23**:
+
+- [README](https://github.com/stickerdaniel/linkedin-mcp-server/blob/main/README.md): the setup, the
+  list of tools, the options, the session and the FAQ on LinkedIn's rules.
+- [mcp-server-linkedin on PyPI](https://pypi.org/project/mcp-server-linkedin/): version 4.33.0 of
+  December 18, 2026, for Python 3.12.4 up to 3.15, under Apache-2.0.
+- [linkedin-scraper-mcp on PyPI](https://pypi.org/project/linkedin-scraper-mcp/): the notice that
+  the package was renamed and only forwards.
