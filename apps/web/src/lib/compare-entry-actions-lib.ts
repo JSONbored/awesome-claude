@@ -62,13 +62,13 @@ export function resolveCompareEntryActions(
     });
   }
 
-  const config = known(entry.configSnippet);
-  if (config) {
+  if (entry.configSnippet) {
     actions.push({
       id: "config",
       label: "Copy config",
       kind: "copy",
-      copyValue: config,
+      // Without a value until the text is there, so that no button copies the sign for it.
+      copyValue: known(entry.configSnippet),
       intentType: "copy",
       analyticsEvent: "compare_copy_config",
     });

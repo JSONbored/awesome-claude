@@ -55,11 +55,17 @@ describe("compare entry actions", () => {
     ]);
   });
 
-  it("offers no config that a list has left out", () => {
-    const actions = resolveCompareEntryActions(
-      entry({ outline: true, configSnippet: LEFT_OUT }),
+  it("knows of a config that a list has left out, but does not copy it", () => {
+    const outline = entry({ outline: true, configSnippet: LEFT_OUT });
+    const config = resolveCompareEntryActions(outline).find(
+      (action) => action.id === "config",
     );
-    expect(actions.map((action) => action.id)).not.toContain("config");
+    expect(config).toBeDefined();
+    expect(config?.copyValue).toBeUndefined();
+    // So an outline and a whole entry with a config have the same next steps.
+    expect(
+      compareActionsDiverge([outline, entry({ configSnippet: "{}" })]),
+    ).toBe(false);
   });
 
   it("detects when compared entries expose different next-action sets", () => {

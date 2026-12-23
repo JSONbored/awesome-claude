@@ -4,7 +4,7 @@ import { readEntryCards, readNamedEntries } from "@/lib/directory-navigation";
 import { entryNames, entryRef } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 
-/** The texts that outlineCard() leaves out. */
+/** The texts that outlineCard() leaves out, and two that no list has. */
 const TEXTS = [
   "safetyNotes",
   "privacyNotes",
@@ -13,6 +13,8 @@ const TEXTS = [
   "configSnippet",
   "fullCopy",
   "harnessVariants",
+  "copySnippet",
+  "scriptBody",
 ] as const;
 
 const texts = new Map<string, Partial<Entry>>();
@@ -36,7 +38,8 @@ function readTexts(ref: string) {
 
 function withTexts(entry: Entry): Entry {
   const found = entry.outline && texts.get(entryRef(entry));
-  return found ? { ...entry, ...found, outline: undefined } : entry;
+  // The risk is worked out anew, as the texts can hold a command that the list did not know.
+  return found ? { ...entry, ...found, outline: undefined, risk: undefined } : entry;
 }
 
 /**
@@ -104,7 +107,7 @@ export function useNamedEntries(param: string, limit: number) {
   return {
     entries,
     reading: Boolean(missing),
-    failed: failed.filter((ref) => names.includes(ref)),
+    failed: failed.filter((ref) => names.includes(ref) && !named.has(ref)),
     retry: React.useCallback(() => setFailed([]), []),
     keep: React.useCallback((entry: Entry) => void named.set(entryRef(entry), entry), []),
   };

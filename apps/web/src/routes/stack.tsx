@@ -11,7 +11,7 @@ import { EntryTileMark } from "@/components/entry-tile-mark";
 import { LoadFailure } from "@/components/load-failure";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import { entryRef, sameEntry } from "@/lib/entry-identity";
+import { entryRef, parseEntryRef, sameEntry } from "@/lib/entry-identity";
 import { useNamedEntries } from "@/lib/full-entries";
 import { absoluteUrl } from "@/lib/seo";
 import {
@@ -87,6 +87,7 @@ function StackPage() {
   const navigate = Route.useNavigate();
 
   const { entries, reading, failed, retry, keep } = useNamedEntries(sp.ids, STACK_LIMIT);
+  const unread = failed.flatMap((ref) => parseEntryRef(ref) ?? []);
   const name = sanitizeStackName(sp.name);
   const client: StackClient = isStackClient(sp.client) ? sp.client : "claude-code";
   const { manual } = splitStackByClient(entries, client);
@@ -125,7 +126,10 @@ function StackPage() {
           }
           actions={
             entries.length ? (
-              <CopyButton value={absoluteUrl(stackPath(entries, name))} label="Copy stack link" />
+              <CopyButton
+                value={absoluteUrl(stackPath([...entries, ...unread], name))}
+                label="Copy stack link"
+              />
             ) : undefined
           }
         />
