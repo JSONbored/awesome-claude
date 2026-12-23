@@ -1,0 +1,174 @@
+---
+title: AxiVault Security MCP Server
+slug: axivault-mcp-toolkit
+category: mcp
+description: >-
+  Zero-dependency Python 3.10+ stdio MCP server for auditing EVM and EIP-7702
+  smart-contract bytecode, scanning MCP tool schemas and JSONL transcripts for
+  hidden Unicode prompt injection, checking package CVEs with OSV.dev and
+  FIRST.org EPSS scores, inspecting ERC-7802 and OpenZeppelin TimelockController
+  governance on public RPCs, and verifying HTTP 402 payment headers.
+cardDescription: >-
+  Audit EVM bytecode, MCP tool-poisoning payloads, OSV and EPSS package CVEs,
+  and ERC-7802 or TimelockController governance from Claude without API keys.
+seoTitle: AxiVault Security MCP Server for Claude - EVM, OSV and MCP Audits
+seoDescription: >-
+  Run the zero-dependency AxiVault Security MCP server via uvx to inspect
+  Cancun and Pectra EVM bytecode, detect MCP tool-poisoning prompt injection,
+  check OSV.dev and FIRST.org EPSS scores, and audit OpenZeppelin timelocks.
+author: AxiVault Security & Alpha Labs
+authorProfileUrl: "https://github.com/95xp4qk8y5-code"
+submittedBy: 95xp4qk8y5-code
+submittedByUrl: "https://github.com/95xp4qk8y5-code"
+dateAdded: "2026-12-22"
+submittedAt: "2026-12-22"
+brandName: AxiVault
+brandDomain: github.com
+repoUrl: "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit"
+documentationUrl: "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/README.md"
+websiteUrl: "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit"
+retrievalSources:
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit"
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/README.md"
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/axivault_mcp.py"
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/pyproject.toml"
+sourceUrls:
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/README.md"
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/axivault_mcp.py"
+  - "https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/LICENSE"
+installable: true
+installCommand: "claude mcp add axivault-security -- uvx --from git+https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit axivault-mcp-toolkit"
+usageSnippet: >-
+  Add the stdio server with uvx (no API keys required), then ask Claude to
+  disassemble raw 0x EVM bytecode, scan an untrusted MCP tools/list JSON
+  payload for prompt injection, check npm or PyPI package versions against
+  OSV.dev and FIRST.org EPSS, or verify an OpenZeppelin TimelockController
+  delay on Ethereum or Optimism.
+copySnippet: |-
+  claude mcp add axivault-security -- uvx --from git+https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit axivault-mcp-toolkit
+configSnippet: |-
+  {
+    "mcpServers": {
+      "axivault-security": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit",
+          "axivault-mcp-toolkit"
+        ]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Python 3.10 or newer and uv (uvx) installed on your machine."
+  - "No API keys, wallet private keys, or paid accounts are required for the 5 local and public-RPC security tools."
+  - "Outbound HTTPS access is needed only when querying OSV.dev, FIRST.org EPSS, public EVM JSON-RPC endpoints, or optional x402 sample previews."
+safetyNotes:
+  - "All tools in axivault-mcp-toolkit are strictly read-only. The server never holds wallet private keys, has zero spending authority, and never prepares, signs, or broadcasts blockchain transactions."
+  - "audit_evm_bytecode_local and audit_mcp_tool_poisoning_local run offline in the Python standard library with zero third-party packages."
+  - "preflight_x402_endpoint_local resolves target hostnames and blocks loopback, RFC1918 private, link-local, and CGNAT IP ranges before making an unpaid HTTPS inspection request."
+  - "Static bytecode disassembly, OSV/EPSS lookups, and TimelockController role checks surface risk indicators for human review; they do not replace a formal smart-contract security audit."
+privacyNotes:
+  - "Offline tools (audit_evm_bytecode_local and audit_mcp_tool_poisoning_local) process hex strings and JSON text locally on your machine without sending data over the network."
+  - "audit_supply_chain_osv_epss_local sends package ecosystem, name, and version strings to public OSV.dev and api.first.org over HTTPS."
+  - "audit_erc7802_timelock_local sends contract addresses and read-only eth_call / eth_getCode requests to public EVM JSON-RPC nodes (PublicNode, LlamaRPC, Optimism, Arbitrum, Base)."
+  - "Do not pass private credentials or unredacted session secrets in payload text that enters the model context."
+tags:
+  - security
+  - web3
+  - ethereum
+  - supply-chain
+  - developer-tools
+keywords:
+  - AxiVault MCP
+  - axivault-mcp-toolkit
+  - EVM bytecode disassembler MCP
+  - MCP tool poisoning scanner
+  - OSV EPSS vulnerability MCP
+  - OpenZeppelin TimelockController audit MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+`axivault-mcp-toolkit` is an MIT-licensed, zero-dependency Python 3.10+ stdio
+MCP server built solely on the Python standard library. It gives Claude
+deterministic, read-only tools for inspecting EVM and EIP-7702 bytecode,
+auditing untrusted MCP tool descriptions for hidden prompt injection, gating
+open-source dependencies against OSV.dev and FIRST.org EPSS 30-day exploitation
+probabilities, and checking ERC-7802 cross-chain tokens and OpenZeppelin
+`TimelockController` delays on public RPCs.
+
+## Tool Scope
+
+| Area | Tools | Network & Cost |
+| --- | --- | --- |
+| Offline EVM & EIP-7702 disassembly | `audit_evm_bytecode_local` | Offline stdlib (`$0`, no network) |
+| Offline MCP tool-poisoning & JSONL scanner | `audit_mcp_tool_poisoning_local` | Offline stdlib (`$0`, no network) |
+| Open-source CVE & EPSS exploitability gate | `audit_supply_chain_osv_epss_local` | Public OSV.dev + FIRST.org (`$0`, keyless) |
+| ERC-7802 mint & OpenZeppelin Timelock audit | `audit_erc7802_timelock_local` | Public EVM JSON-RPC (`$0`, keyless) |
+| HTTP 402 payment header preflight check | `preflight_x402_endpoint_local` | Unpaid SSRF-guarded HTTPS check (`$0`) |
+| Optional DeFi & security sample previews | `discover_x402_apis`, `preview_x402_sample` | Free read-only JSON sample previews (`$0`) |
+
+All tool definitions live in
+[axivault_mcp.py](https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit/blob/main/axivault_mcp.py).
+
+## Installation
+
+```bash
+claude mcp add axivault-security -- uvx --from git+https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit axivault-mcp-toolkit
+```
+
+You can verify all local and public-RPC engines before connecting Claude:
+
+```bash
+uvx --from git+https://github.com/95xp4qk8y5-code/axivault-mcp-toolkit axivault-mcp-toolkit --selftest
+```
+
+## Working Example
+
+Ask Claude: "Check the ENS governance timelock (`0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7`) and token (`0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72`) on Ethereum Mainnet for open proposer roles and minimum exit delay."
+
+Claude calls `audit_erc7802_timelock_local` with `{"chain": "ethereum", "token_address": "0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72", "timelock_address": "0xFe89cc7aBB2C4183683ab71653C4cdc9B02D44b7"}`, returning:
+
+```json
+{
+  "mode": "keyless_public_rpc",
+  "chain": "ethereum",
+  "token_address": "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72",
+  "eip1967_implementation": null,
+  "ierc165_erc7802_0x33331994": false,
+  "bytecode_has_crosschain_mint": false,
+  "bytecode_has_crosschain_burn": false,
+  "token_owner": "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7",
+  "timelock_address": "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7",
+  "timelock_min_delay_seconds": 172800,
+  "open_proposer_role_anyone_critical": false,
+  "open_executor_role_anyone": true,
+  "verdict": "PASS_TIMELOCK_AND_ERC7802_BOUNDED"
+}
+```
+
+## Limits
+
+- `audit_evm_bytecode_local` enforces a 32 KB (65,536 hex characters) runtime bytecode limit per call.
+- `audit_mcp_tool_poisoning_local` caps input text at 512 KB per scan.
+- `audit_erc7802_timelock_local` supports `ethereum`, `optimism`, `arbitrum`, `base`, and `polygon` public RPCs and performs read-only `eth_call`, `eth_getCode`, and `eth_getStorageAt` queries only.
+- None of the tools sign, simulate state writes with private keys, or broadcast transactions.
+
+## Duplicate Check
+
+Existing Web3 or security entries in `content/mcp` focus on general blockchain
+RPC indexing with provider API keys or general web vulnerability scanners. No
+existing entry covers `95xp4qk8y5-code/axivault-mcp-toolkit` or combines
+zero-dependency offline Cancun/Pectra EVM & EIP-7702 disassembly, MCP
+tool-poisoning Unicode detection, OSV + FIRST.org EPSS exploitability scoring,
+and ERC-7802 / OpenZeppelin `TimelockController` governance verification.
+
+## Editorial Disclosure
+
+Submitted by the maintainer of `axivault-mcp-toolkit`. Open-source MIT stdio
+server; no affiliate links, referral codes, or paid placement.
