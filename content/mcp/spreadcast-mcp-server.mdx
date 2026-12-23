@@ -1,0 +1,178 @@
+---
+title: Spreadcast MCP Server for Claude
+slug: spreadcast-mcp-server
+category: mcp
+description: >-
+  Official Spreadcast remote MCP server for designing, writing and scheduling
+  social media posts from Claude. Check a post against each network's limits,
+  save it as a draft, and see how past posts did.
+cardDescription: Design a post in your brand, check it against each network's limits, and save it to your social calendar.
+seoTitle: Spreadcast MCP Server for Claude - Social Media Posts
+seoDescription: >-
+  Connect Claude to Spreadcast's hosted MCP server with a browser sign-in.
+  Design branded posts, check every network's limits, and save or schedule them.
+author: Spreadcast
+authorProfileUrl: "https://spreadcast.app"
+submittedBy: O1gab
+submittedByUrl: "https://github.com/O1gab"
+dateAdded: "2026-12-23"
+brandName: Spreadcast
+brandDomain: spreadcast.app
+websiteUrl: "https://spreadcast.app/mcp"
+documentationUrl: "https://spreadcast.app/docs/connect-ai-assistant"
+retrievalSources:
+  - "https://spreadcast.app/docs/connect-ai-assistant"
+  - "https://spreadcast.app/docs/mcp-tools"
+  - "https://spreadcast.app/pricing"
+disclosure: "Spreadcast is a commercial service with a free plan. The MCP server is officially maintained by Spreadcast, and this entry was submitted by a member of its team."
+installable: true
+installCommand: >-
+  claude mcp add --transport http spreadcast https://spreadcast.app/api/mcp
+usageSnippet: "Check this text for Bluesky and Threads in Spreadcast and tell me what has to change. Do not save anything."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "spreadcast": {
+        "type": "http",
+        "url": "https://spreadcast.app/api/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "spreadcast": {
+        "type": "http",
+        "url": "https://spreadcast.app/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - Spreadcast account. The Free plan publishes your first 3 posts. After that, publishing needs a Post Pack ($19 one time for 10 posts) or Pro from $29 a month.
+  - Social accounts connected in Spreadcast under Accounts. Claude cannot connect them for you.
+  - Claude Code, or Claude on the web or desktop with custom connectors.
+safetyNotes:
+  - You choose Make Drafts or Make and Publish when you sign in. With Make Drafts, nothing goes out until you approve it in Spreadcast.
+  - With Make and Publish, the create, approve and retry tools can publish to your real social accounts without another confirmation in Spreadcast.
+  - The delete tool removes a post from your Spreadcast calendar.
+  - On the Free plan, each published post uses one of the 3 free posts.
+privacyNotes:
+  - Spreadcast receives the requests Claude sends to its tools, including post text and media links, not the rest of your conversation.
+  - A signed-in connection can read your connected accounts, brand kit, posts and post results.
+  - Published posts are sent to the social networks you pick.
+  - You can disconnect Claude in Spreadcast under Settings, AI Assistants. It stops working at once.
+tags:
+  - social-media
+  - scheduling
+  - content
+  - marketing
+  - remote-mcp
+keywords:
+  - spreadcast mcp server
+  - social media mcp server
+  - schedule social media posts from claude
+  - social media post design mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Connect Claude to Spreadcast's hosted server and prepare social media posts in plain words. Claude can read your brand kit, design a picture or carousel, write a text for each network, check it against that network's limits, and save it to your calendar. This entry follows one check from request to result.
+
+## Features
+
+- Design single pictures and carousels in your brand's colors, fonts and logo (`spreadcast_design_post`, `spreadcast_design_carousel`)
+- Check a post for every channel without saving it: account, plan, text length, pictures, video and required fields (`spreadcast_check_post`)
+- Save drafts, or schedule and publish when you allow it (`spreadcast_create_post`, `spreadcast_approve_post`)
+- Find new versions and rating milestones of your App Store or Google Play app to post about (`spreadcast_list_moments`)
+- Read how past posts did (`spreadcast_get_analytics`)
+
+## Use Cases
+
+- A person who runs a brand's social accounts can check one text for several networks before it goes out, instead of looking up each limit by hand
+- An app maker can turn a new version into a designed post for each network
+- A small team can have Claude fill next week's calendar with drafts, then approve them one by one
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http spreadcast https://spreadcast.app/api/mcp`
+2. Run `/mcp` in Claude Code, pick Spreadcast and sign in. Your browser opens the consent page.
+3. Choose **Make Drafts** or **Make and Publish**, then **Connect**.
+
+### Claude on the web or desktop
+
+1. Open **Customize**, then **Connectors**, and add a custom connector with `https://spreadcast.app/api/mcp`.
+2. Sign in to Spreadcast and choose what Claude may do.
+3. Switch the connector on in your chat.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "spreadcast": {
+      "type": "http",
+      "url": "https://spreadcast.app/api/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Check one text for two networks
+
+This is a real run from 2026-12-23. It reads and saves nothing. The account ID is removed.
+
+The request:
+
+```text
+Check this text for Bluesky and Threads in Spreadcast. Do not save it.
+
+Our guide to App Store screenshots is new. It covers the first three screenshots, because those are the ones people see in search before they tap. We looked at what each one should say, which size to export for iPhone and iPad, how much text still reads on a small screen, and when to change the order after an update. Which of your screenshots do people see first?
+```
+
+Claude called `spreadcast_check_post` with that text, `mode: "draft"` and the channels `bluesky` and `threads`. The result:
+
+```json
+{
+  "ok": true,
+  "channels": [
+    { "platform": "bluesky", "account": null },
+    { "platform": "threads", "account": "spreadcast.app" }
+  ],
+  "must_fix_before_approving": [
+    "Bluesky: Bluesky takes 300 characters. This is 65 too long."
+  ]
+}
+```
+
+The text fits Threads, needs a shorter version for Bluesky, and no Bluesky account is connected yet (`account` is `null`).
+
+### Save a draft
+
+```text
+Write a shorter version for Bluesky, show me both, and save them in Spreadcast as a draft for Tuesday at 9am.
+```
+
+The draft waits on the Spreadcast calendar until you approve it.
+
+## Security
+
+- Sign in through the browser, so no key is stored in your config. If you use an API key instead, keep it out of chat and source control.
+- Start with **Make Drafts**. You can connect again later and pick the other choice.
+
+## Troubleshooting
+
+### A channel is missing
+
+Connect the account in Spreadcast under Accounts, then ask Claude to read your account again.
+
+### Claude can save drafts but cannot publish
+
+The connection was made with **Make Drafts**. Connect Spreadcast again and choose **Make and Publish**.
