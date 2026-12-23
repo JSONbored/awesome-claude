@@ -74,6 +74,7 @@ import {
 import { claimCtaAnalyticsData, claimCtaAnalyticsEvent } from "@/lib/conversion-cta-events";
 import type { Entry, Harness } from "@/types/registry";
 import { cn } from "@/lib/utils";
+import { known, LEFT_OUT } from "@/lib/copy-segmented-lib";
 import { sameEntry } from "@/lib/entry-identity";
 import { serializeCompareItems } from "@/lib/compare-selection";
 import { brandIdentityLabel } from "@/lib/brand-icons";
@@ -429,7 +430,9 @@ function SnippetCell({ entry }: { entry: Entry }) {
           />
         </>
       ) : (
-        <span className="text-xs text-ink-subtle">No {active} snippet for this harness.</span>
+        <span className="text-xs text-ink-subtle">
+          {entry.outline ? LEFT_OUT : `No ${active} snippet for this harness.`}
+        </span>
       )}
     </div>
   );
@@ -616,9 +619,13 @@ export function CompareDrawer() {
                       {
                         id: "config",
                         label: "Config",
-                        value: items.find((e) => e.configSnippet)?.configSnippet,
+                        value: items.map((e) => known(e.configSnippet)).find(Boolean),
                       },
-                      { id: "full", label: "Full", value: items.find((e) => e.fullCopy)?.fullCopy },
+                      {
+                        id: "full",
+                        label: "Full",
+                        value: items.map((e) => known(e.fullCopy)).find(Boolean),
+                      },
                     ]}
                     hideCopy
                     onVariantSelect={onSnippetVariantSelect}

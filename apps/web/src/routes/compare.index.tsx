@@ -14,6 +14,7 @@ import { COMPARISON_ROWS as ROWS } from "@/components/comparison-table";
 import { useCompare } from "@/lib/compare";
 import { useFullEntries } from "@/lib/full-entries";
 import { serializeCompareItems } from "@/lib/compare-selection";
+import { comparePageShareUrlForWindow } from "@/lib/compare-share-link";
 import { recordCompareIntentEvent } from "@/lib/compare-entry-actions";
 import { COMPARE_PAGE_SURFACE, type CompareAction } from "@/lib/compare-page-actions-ui-lib";
 import { comparePageActionsForEntry } from "@/lib/compare-page-actions-interactive-ui-lib";
@@ -82,7 +83,7 @@ import {
   claimCtaAnalyticsEvent,
   claimCtaDestination,
 } from "@/lib/conversion-cta-events";
-import { entryRef, parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
+import { parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
 import { useCatalogSearch } from "@/lib/use-catalog-search";
 import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
@@ -160,16 +161,18 @@ function ComparePage() {
   // Hydrate items from URL on mount/change.
   const [resolvedIds, setResolvedIds] = React.useState("");
   const [failed, setFailed] = React.useState<string[]>([]);
-  const readIds = () => {
+  const cancelRead = React.useRef(() => {});
+  const read = (ids: string) => {
+    cancelRead.current();
     let gone = false;
-    void compare.hydrate(requested.ids).then((unread) => {
+    cancelRead.current = () => {
+      gone = true;
+    };
+    void compare.hydrate(ids).then((unread) => {
       if (gone) return;
       setResolvedIds(requested.ids);
       setFailed(unread);
     });
-    return () => {
-      gone = true;
-    };
   };
   React.useEffect(() => {
     // Entries that were chosen on another page come along.
@@ -177,7 +180,8 @@ function ComparePage() {
       navigate({ search: { ids: serializeCompareItems(compare.items) }, replace: true });
       return;
     }
-    return readIds();
+    read(requested.ids);
+    return () => cancelRead.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requested.ids]);
 
@@ -273,10 +277,14 @@ function ComparePage() {
     [items.length, mitigationPreset],
   );
 
+  // An entry that could not be read stays in every link, and is read again.
+  const withUnread = (entries: EntryIdentity[]) => [
+    ...entries,
+    ...failed.flatMap((ref) => parseEntryRef(ref) ?? []),
+  ];
+  const idsOf = (entries: EntryIdentity[]) => serializeCompareItems(withUnread(entries));
   const pushIds = (next: Entry[]) => {
-    // An entry that could not be read stays in the address, and is read again.
-    const ids = [...next.map(entryRef), ...failed].join(",");
-    navigate({ search: { ids } });
+    navigate({ search: { ids: idsOf(next) } });
   };
 
   const removeItem = (e: Entry) => {
@@ -322,7 +330,7 @@ function ComparePage() {
     );
   };
 
-  const copyShare = () => pageUi.shareUrl;
+  const copyShare = () => comparePageShareUrlForWindow(withUnread(items));
 
   const [comparisonFilter, setComparisonFilter] = React.useState("");
   // A visitor can type while the catalog bundle is still downloading.
@@ -331,9 +339,8 @@ function ComparePage() {
     if (filterInput.current?.value) setComparisonFilter(filterInput.current.value);
   }, []);
   // The entries that the address names are still being read. Those of the tray are not they.
-  if (sp.ids && sp.ids !== resolvedIds && sp.ids !== serializeCompareItems(items))
-    return <Skeleton />;
-  const unread = <LoadFailure names={failed} onRetry={readIds} />;
+  if (sp.ids && sp.ids !== resolvedIds && sp.ids !== idsOf(items)) return <Skeleton />;
+  const unread = <LoadFailure names={failed} onRetry={() => read(idsOf(items))} />;
   if (items.length === 0) {
     const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
     const matches = emptyUi.popularComparisonLinks
@@ -520,7 +527,7 @@ function ComparePage() {
           />
           <Link
             to="/stack"
-            search={{ ids: serializeCompareItems(items) }}
+            search={{ ids: idsOf(items) }}
             className="inline-flex h-8 items-center rounded-md border border-border bg-surface px-3 text-xs text-ink-muted hover:border-ink/20 hover:text-ink"
           >
             Open as stack

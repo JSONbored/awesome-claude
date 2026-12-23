@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Search } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
@@ -136,7 +136,9 @@ function TagPill({
 }
 
 function TagsIndex() {
-  const sp = Route.useSearch();
+  // The page's file is the same for every address, so the first render takes the defaults.
+  const requested = Route.useSearch();
+  const sp = useHydrated() ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const { tags: all }: TagIndexData = Route.useLoaderData();
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5712).

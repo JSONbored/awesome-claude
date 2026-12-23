@@ -309,6 +309,15 @@ try {
     /heyclau\.de\/badge\/mcp\/github-mcp-server\.svg/,
   );
   console.log("Filters, corrections, responsive actions and badge copy passed");
+  // The tray and the drawer of a comparison are loaded with the first choice.
+  await open("/browse");
+  const choose = p.getByRole("button", { name: "Compare", exact: true });
+  await choose.first().click();
+  await choose.first().click();
+  await p.getByRole("button", { name: "Quick compare" }).click();
+  await p.getByRole("dialog").getByText("Comparing 2 resources").waitFor();
+  await p.keyboard.press("Escape");
+  console.log("Comparison passed");
   await open("/mcp");
   const topics = p.getByRole("navigation", { name: "Compare by task" });
   assert.equal(

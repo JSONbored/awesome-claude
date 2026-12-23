@@ -5,7 +5,7 @@ import type { SearchSchemaInput } from "@tanstack/react-router";
 
 type Read<T> = (value: unknown) => T | undefined;
 
-/** Any text. The router reads `?q=365` as a number, which is the text that was typed. */
+/** Any text. The router reads `?q=365` as a number, which is taken for the text again. */
 export const text =
   (max = Infinity): Read<string> =>
   (value) => {
@@ -20,8 +20,9 @@ export const oneOf =
   (value) =>
     allowed.find((word) => word === value);
 
-/** On or off. The router reads `true` and `1` as they are meant. */
-export const flag: Read<boolean> = (value) => ["true", "1"].includes(String(value));
+/** On or off. The router reads `true` and `1` as what they are, unless they are in quotes. */
+export const flag: Read<boolean> = (value) =>
+  value === true || value === 1 || value === "true" || value === "1";
 
 /**
  * Reads the settings. What is missing or not allowed becomes the default, so that a link to the

@@ -41,5 +41,7 @@ describe("the settings in a page's address", () => {
       fresh: true,
     });
     expect(read({ fresh: "false" }).fresh).toBe(false);
+    expect(read({ fresh: [true] }).fresh).toBe(false);
+    expect(read({ fresh: { toString: 1 } }).fresh).toBe(false);
   });
 });
