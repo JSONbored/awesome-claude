@@ -951,10 +951,12 @@ describe("judge", () => {
     expect(judge("", "https://example.com/microsoft365/a")).toBeNull();
     expect(judge("A", `\${API_KEY:-${PASSWORD}}`)).toBe("key");
     expect(judge("MNEMONIC", "legal winner thank year")).toBe("key");
-    // The shell asks another program for it.
-    expect(keysInWords(["sh", "-c", "A_TOKEN=$(gh auth token) npx b"])).toEqual(
-      [],
-    );
+    // The shell asks another program for it, and that can get a key itself.
+    const asked = (line: string) => keysInWords(["sh", "-c", line]);
+    expect(asked("A_TOKEN=$(gh auth token) npx b")).toEqual([]);
+    expect(
+      asked(`A=$(curl -H "Authorization: Bearer ${PASSWORD}" b.dev); c`),
+    ).toMatchObject([{ where: "argument Authorization", verdict: "key" }]);
     expect(keysInWords(["docker", `--env=API_KEY=${PASSWORD}`])).toEqual([
       { where: "argument API_KEY", verdict: "key", value: PASSWORD },
     ]);

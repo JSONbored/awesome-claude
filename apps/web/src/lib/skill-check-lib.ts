@@ -58,6 +58,7 @@ function frontmatterOf(text: string) {
   const end = /^---[ \t]*$/m.exec(text.slice(4, MOST_FRONT_MATTER))?.index;
   if (!/^---[ \t]*\r?\n/.test(text) || end === undefined) return null;
   const fields: Record<string, string> = {};
+  const quoted: string[] = [];
   const mistakes: string[] = [];
   let field = "";
   // Text without quotes ends at a comment. In a block behind | or >, a # is a # and a : is a :.
@@ -76,6 +77,7 @@ function frontmatterOf(text: string) {
         }
         kind = /^[^"'[{#]/.test(value) ? "plain" : "other";
         if (value.startsWith("#")) value = "";
+        if (/^["']/.test(value)) quoted.push(name);
         if (WRONG_START.test(value)) mistakes.push(`The ${name} begins with ${value[0]}.`);
       }
       if (kind === "plain") {
@@ -86,8 +88,8 @@ function frontmatterOf(text: string) {
       fields[field] = `${fields[field]} ${value}`.trim();
     }
   }
-  for (const [name, value] of Object.entries(fields)) {
-    if (!/^["']/.test(value)) continue;
+  for (const name of quoted) {
+    const value = fields[name];
     const next = QUOTED.exec(value)?.[1];
     if (next === undefined) mistakes.push(`The ${name} has no closing quote.`);
     else if (next && next !== "#") mistakes.push(`The ${name} goes on behind the closing quote.`);

@@ -285,6 +285,75 @@ describe("the copy without keys", () => {
       }
   });
 
+  it("leaves nothing of a value behind a name for a key", () => {
+    const names = [
+      ...["API_KEY", "apiKey", "DB_PASSWORD", "db.password", "MYSQL_PASS"],
+      ...["access_token", "CLIENT_SECRET", "X-Api-Key", "Authorization"],
+      ...["AUTH", "BASIC_AUTH", "CREDENTIALS", "OPENAI_KEY", "Cookie"],
+    ];
+    const values = [
+      ...KEYS,
+      ...[
+        "Summer2024!",
+        "P@ss&w0rd1",
+        "it's4me!;24",
+        'a1 "b2" c9xy',
+        "81727374",
+      ],
+      ...[
+        "a1cd|b2ef=c3gh,d4ij",
+        "Sun=20244",
+        "Zq7Wk2m=Np9Rt4Xv8",
+        "admin:Sum2024!",
+      ],
+      ...[`me:${KEY}@10.0.0.5`, `Bearer ${KEY}`, "correct horse battery"],
+      ...["/Zx8kQ7mPl9+vT4sWd3", "(par3n)Pa55", "[br4ck]Pa55", "{c0rly}Pa55"],
+      ...["p%40ss%21w0rd", "0123456789abcdef0123456789abcdef"],
+    ];
+    const web = { type: "http", url: "https://a.dev/mcp" };
+    const forms: ((name: string, value: string) => object)[] = [
+      (name, value) => ({ command: "a", env: { [name]: value } }),
+      (name, value) => ({ command: "a", env: [`${name}=${value}`] }),
+      (name, value) => ({ ...web, headers: { [name]: value } }),
+      (name, value) => ({ ...web, auth: { [name]: value } }),
+      (name, value) => ({
+        command: "a",
+        env: { A: JSON.stringify({ [name]: value }) },
+      }),
+      (name, value) => run(`--${name}`, value),
+      (name, value) => run(`--${name}=${value}`),
+      (name, value) => run("-e", `${name}=${value}`, "a/b"),
+      (name, value) => run(`--env=${name}=${value}`),
+      (name, value) => run("--header", `${name}: ${value}`),
+      (name, value) => run(`--header=${name}: ${value}`),
+      (name, value) =>
+        run("--config", JSON.stringify({ a: { [name]: value } })),
+      (name, value) => sh(`${name}='${value.replaceAll("'", "")}' npx a`),
+      (name, value) =>
+        sh(`npx a --${name} "${value.replace(/["\\]/g, "\\$&")}" -v`),
+      (name, value) => ({
+        ...web,
+        url: `${web.url}?${name}=${encodeURIComponent(value)}`,
+      }),
+    ];
+    const left = forms.flatMap((form, i) =>
+      names.flatMap((name) =>
+        values.flatMap((value) => {
+          const { copy } = check(form(name, value), "Claude Code");
+          const shown = `${copy} ${decodeURIComponent(copy)}`;
+          // Its parts, apart from the word in front of a key or a password.
+          const parts = value
+            .replace(/^Bearer |^admin:/, "")
+            .match(/[a-z\d]{4,}/gi)!;
+          return parts.some((part) => shown.includes(part))
+            ? [`form ${i}: ${name}, ${value}`]
+            : [];
+        }),
+      ),
+    );
+    expect(left).toEqual([]);
+  });
+
   it("takes a password for one, even if it looks harmless", () => {
     for (const value of [
       ...["my_dog_rex_2019", "a cat b", "pass", "Tr0ub4$dor", 81727374],
@@ -301,15 +370,30 @@ describe("the copy without keys", () => {
   it("takes a password with any sign in it, and one behind a login", () => {
     for (const value of ["P@ss&word1", "it's4me!;24", 'a "b" c', "a|b=c,d"])
       expect(
-        check(run("-e", `DB_PASSWORD=${value}`, `--password=${value}`))
-          .servers[0].words,
+        check(
+          run(
+            ...["-e", `DB_PASSWORD=${value}`, `--env=DB_PASSWORD=${value}`],
+            ...[`--password=${value}`, "--password", value],
+          ),
+        ).servers[0].words.slice(1),
         value,
       ).toEqual([
-        "a",
         "-e",
         "DB_PASSWORD=${DB_PASSWORD}",
+        "--env=DB_PASSWORD=${DB_PASSWORD}",
         "--password=${PASSWORD}",
+        "--password",
+        "${PASSWORD}",
       ]);
+    // The names of a login count as well, with a dot in them, too.
+    const phrase = "a cat 9 b";
+    expect(
+      check({
+        command: "a",
+        args: ["--db.password", phrase, `--header=X-Auth: ${phrase}`],
+        env: [`OPENAI_KEY=${phrase}`, "CREDENTIALS=81727374", "AUTH=oidc"],
+      }).copy,
+    ).not.toMatch(/cat|8172/);
     const login = "admin:Summer2024!";
     const { copy } = check({
       command: "a",
@@ -317,6 +401,17 @@ describe("the copy without keys", () => {
       env: { BASIC_AUTH: login },
     });
     expect(copy).not.toContain("Summer");
+    const proxy = check(run("--proxy", `me:${KEY}@10.0.0.5`)).servers[0];
+    expect(proxy.words[2]).toBe("me:${ME}");
+  });
+
+  it("looks into what a shell asks another command", () => {
+    const words = (line: string) => check(sh(line)).servers[0].words[2];
+    const line = "OPENAI_KEY=$(op read op://a/b/c) npx a --key $(b c)";
+    expect(words(line)).toBe(line);
+    expect(
+      words(`A_TOKEN=$(curl -H "X-Key: ${KEY}" b.dev | jq -r .t) npx a`),
+    ).toBe('A_TOKEN=$(curl -H "X-Key: ${X_KEY}" b.dev | jq -r .t) npx a');
   });
 
   it("leaves everything else as it is", () => {
@@ -468,10 +563,12 @@ describe("hard input", () => {
       many('"'),
       `{"mcpServers": {"a": {"args": ${many("[", 40_000)}${many("]", 40_000)}}}}`,
       `{"mcpServers": {"a": {"command": "${many('\\"')}`,
-      ...["?", "${", "a-", "eyJ-", "a:", " ", "x=", "'"].flatMap((part) => [
-        servers({ a: { type: "http", url: `https://a.dev/${many(part)}` } }),
-        servers({ a: { command: "a", args: [many(part, 40_000)] } }),
-      ]),
+      ...["?", "${", "a-", "eyJ-", "a:", " ", "x=", "'", "$("].flatMap(
+        (part) => [
+          servers({ a: { type: "http", url: `https://a.dev/${many(part)}` } }),
+          servers({ a: { command: "a", args: [many(part, 40_000)] } }),
+        ],
+      ),
     ])
       checkConfig(text);
     expect(performance.now() - start).toBeLessThan(15_000);

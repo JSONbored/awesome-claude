@@ -85,7 +85,7 @@ export const hasVariable = (text) =>
 /** A value that stands for the key: a variable, or a place in a vault. */
 export const isReference = (text) =>
   /\$\{[^{}]+\}|\{env:[^{}]+\}/.test(text) ||
-  /^(?:\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\$\([^)]*\)|(?:op|env|file|vault|keychain):\S+)$/.test(
+  /^(?:\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\$\([^()]*\)|(?:op|env|file|vault|keychain):\S+)$/.test(
     text,
   );
 
@@ -161,7 +161,7 @@ const isSuspicious = (name) =>
 /** The setting that a word gives the next one to. */
 function settingOf(word) {
   // --token, -api-key as Go programs have it, and TOKEN= with a space after it
-  const option = /^--([\w-]{2,})$/.exec(word)?.[1];
+  const option = /^--([\w.-]{2,})$/.exec(word)?.[1];
   const short = /^-([a-z-]{3,})$|^([\w.-]{2,})=$/.exec(word);
   const name = short?.[1] ?? short?.[2] ?? "";
   return option ?? (isSuspicious(name) ? name : undefined);
@@ -184,6 +184,10 @@ export function keysInWords(words) {
     // A line for a shell: TOKEN=$(gh auth token) npx server
     if (/^-\w*c$/.test(before) && /\s/.test(word))
       return keysInWords(shellWords(word));
+    const asked = [...word.matchAll(/\$\(([^()]*)\)/g)].flatMap(([, line]) =>
+      keysInWords(shellWords(line)),
+    );
+    if (asked.length) return asked;
     // --token abc, then --token=abc, TOKEN=abc or "Authorization: Bearer abc"
     const option = settingOf(before);
     const [, name, rest] =

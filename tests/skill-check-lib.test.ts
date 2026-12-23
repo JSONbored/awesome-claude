@@ -86,6 +86,7 @@ describe("the check of a skill's folder", () => {
       `"${description}"`,
       `>-\n  ${description}`,
       "Fills in the forms of https://example.com for you.\nmetadata:\n  a: b",
+      'Fills in the forms of somebody else for you.\nmetadata:\n  "a": b',
       "Fills in the forms of somebody else for you.\n# note: a comment",
       "Fills in the forms of somebody else for you. # note: a comment",
       `"Fills in forms: also yours, and those of others" # a comment`,
