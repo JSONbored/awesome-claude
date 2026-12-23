@@ -23,22 +23,17 @@ dateAdded: "2026-06-04"
 websiteUrl: "https://www.elastic.co/"
 documentationUrl: "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server"
 installable: true
-installCommand: "npx mcp-remote ${KIBANA_URL}/api/agent_builder/mcp --header 'Authorization:ApiKey ${API_KEY}'"
+installCommand: >-
+  claude mcp add --transport http elastic-agent-builder "${KIBANA_URL}/api/agent_builder/mcp" --header 'Authorization: ApiKey ${ELASTIC_API_KEY}'
 usageSnippet: "Ask Claude to use Elastic Agent Builder MCP to inspect only the approved logs, metrics, or security indices exposed by the configured API key."
 copySnippet: |-
   {
     "mcpServers": {
       "elastic-agent-builder": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "${KIBANA_URL}/api/agent_builder/mcp",
-          "--header",
-          "Authorization:${AUTH_HEADER}"
-        ],
-        "env": {
-          "KIBANA_URL": "${KIBANA_URL}",
-          "AUTH_HEADER": "ApiKey ${API_KEY}"
+        "type": "http",
+        "url": "${KIBANA_URL}/api/agent_builder/mcp",
+        "headers": {
+          "Authorization": "ApiKey ${ELASTIC_API_KEY}"
         }
       }
     }
@@ -47,17 +42,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "elastic-agent-builder": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "${KIBANA_URL}/s/${SPACE_NAME}/api/agent_builder/mcp",
-          "--header",
-          "Authorization:${AUTH_HEADER}"
-        ],
-        "env": {
-          "KIBANA_URL": "${KIBANA_URL}",
-          "SPACE_NAME": "default",
-          "AUTH_HEADER": "ApiKey ${API_KEY}"
+        "type": "http",
+        "url": "${KIBANA_URL}/api/agent_builder/mcp",
+        "headers": {
+          "Authorization": "ApiKey ${ELASTIC_API_KEY}"
         }
       }
     }
@@ -66,10 +54,9 @@ estimatedSetupTime: 20 minutes
 difficulty: intermediate
 prerequisites:
   - Elastic deployment with Kibana and Elastic Agent Builder available.
-  - Kibana URL for the target deployment; custom Kibana spaces use `/s/{SPACE_NAME}/api/agent_builder/mcp`.
-  - MCP-capable client such as Claude Desktop, Claude Code, Cursor, VS Code, or another client that can run `npx mcp-remote`.
-  - Node.js and npm available for the documented `npx mcp-remote` bridge.
-  - Elastic API key with Kibana application privileges for Agent Builder and only the Elasticsearch index privileges the assistant should use.
+  - "Kibana URL of the deployment, in the variable `KIBANA_URL`. A custom Kibana space has its ID in the address: `/s/{SPACE_ID}/api/agent_builder/mcp`."
+  - "MCP client that sends a header to a web address, such as Claude Code. Only a client without that needs Node.js for `npx mcp-remote`."
+  - "Elastic API key with Kibana application privileges for Agent Builder and only the Elasticsearch index privileges the assistant should use. Put its `encoded` value into `ELASTIC_API_KEY`."
   - Index patterns, Kibana space, and Agent Builder tools reviewed before exposing them to an external AI client.
 safetyNotes:
   - >-
@@ -94,10 +81,6 @@ safetyNotes:
     If your Kibana deployment uses multiple spaces, verify the MCP URL includes
     the intended space path before connecting the client. A wrong space can
     expose the wrong tools, saved objects, or index access assumptions.
-  - >-
-    `npx mcp-remote` is a local bridge process. Pin or review runtime
-    dependencies when reproducibility or endpoint trust is required, and avoid
-    running the bridge from untrusted project directories.
 privacyNotes:
   - >-
     Elastic Agent Builder MCP can expose log events, metrics, traces, security
@@ -158,11 +141,12 @@ short-lived, least-privilege API key tied to a narrow space and index pattern.
 - Official Elastic Agent Builder MCP endpoint documented by Elastic.
 - Standard endpoint at `{KIBANA_URL}/api/agent_builder/mcp`.
 - Custom Kibana space endpoint at
-  `{KIBANA_URL}/s/{SPACE_NAME}/api/agent_builder/mcp`.
+  `{KIBANA_URL}/s/{SPACE_ID}/api/agent_builder/mcp`.
 - Setup pattern for MCP clients such as Claude Desktop, Cursor, VS Code, and
   similar clients.
-- Uses `mcp-remote` to bridge local MCP clients to the Kibana HTTP endpoint.
 - API key authentication through an `Authorization: ApiKey ...` header.
+- OAuth sign-in as an alternative in Elastic Cloud Serverless projects.
+- `mcp-remote` as a bridge for clients that cannot send a header themselves.
 - Kibana application privilege requirements for Elastic Agent Builder.
 - Elasticsearch index privilege scoping through role descriptors.
 - Support for narrow production API keys that expose only selected index
@@ -194,10 +178,68 @@ Set the Kibana URL and API key:
 
 ```bash
 export KIBANA_URL="https://your-deployment.kb.us-central1.gcp.cloud.es.io"
-export API_KEY="your-api-key"
+export ELASTIC_API_KEY="your-encoded-api-key"
 ```
 
-Then configure the MCP client with `mcp-remote`:
+Then add the endpoint to Claude Code, which calls it itself:
+
+```bash
+claude mcp add --transport http elastic-agent-builder "${KIBANA_URL}/api/agent_builder/mcp" \
+  --header 'Authorization: ApiKey ${ELASTIC_API_KEY}'
+```
+
+The same as a config:
+
+```json
+{
+  "mcpServers": {
+    "elastic-agent-builder": {
+      "type": "http",
+      "url": "${KIBANA_URL}/api/agent_builder/mcp",
+      "headers": {
+        "Authorization": "ApiKey ${ELASTIC_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+### Custom Kibana space
+
+For a non-default Kibana space, write its ID into the address:
+
+```json
+{
+  "mcpServers": {
+    "elastic-agent-builder": {
+      "type": "http",
+      "url": "${KIBANA_URL}/s/YOUR_SPACE_ID/api/agent_builder/mcp",
+      "headers": {
+        "Authorization": "ApiKey ${ELASTIC_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+The API key needs the same space under `resources`, for example `space:production`.
+Otherwise Kibana answers with 403 Forbidden.
+
+### OAuth in Serverless projects
+
+In an Elastic Cloud Serverless project, each person can sign in instead of sharing a
+key. Create an OAuth client in Kibana first. Then use its client ID and the MCP server
+URL that Kibana shows for it:
+
+```bash
+claude mcp add --transport http --client-id YOUR_CLIENT_ID elastic-agent-builder YOUR_MCP_SERVER_URL
+```
+
+Run `/mcp` in Claude Code to sign in. The connection has your own permissions.
+
+### Clients that cannot send a header
+
+Elastic's page on API keys uses the bridge `mcp-remote`, which needs Node.js:
 
 ```json
 {
@@ -212,37 +254,14 @@ Then configure the MCP client with `mcp-remote`:
       ],
       "env": {
         "KIBANA_URL": "${KIBANA_URL}",
-        "AUTH_HEADER": "ApiKey ${API_KEY}"
+        "AUTH_HEADER": "ApiKey ${ELASTIC_API_KEY}"
       }
     }
   }
 }
 ```
 
-### Custom Kibana space
-
-For a non-default Kibana space, include the space segment:
-
-```json
-{
-  "mcpServers": {
-    "elastic-agent-builder": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "${KIBANA_URL}/s/${SPACE_NAME}/api/agent_builder/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "KIBANA_URL": "${KIBANA_URL}",
-        "SPACE_NAME": "default",
-        "AUTH_HEADER": "ApiKey ${API_KEY}"
-      }
-    }
-  }
-}
-```
+An app that does not read variables needs the address and the key themselves.
 
 ### API key shape
 
@@ -300,14 +319,23 @@ Only use Elastic Agent Builder MCP tools that read logs and metrics. Avoid secur
 - Elastic's official docs describe the MCP server as a standardized interface
   for external clients to access Elastic Agent Builder tools.
 - Elastic documents the endpoint as `{KIBANA_URL}/api/agent_builder/mcp` and
-  the custom-space variant as `{KIBANA_URL}/s/{SPACE_NAME}/api/agent_builder/mcp`.
+  the custom-space variant as `{KIBANA_URL}/s/{SPACE_ID}/api/agent_builder/mcp`.
 - Elastic's client example uses `npx mcp-remote` with an API key authorization
-  header.
+  header. Its API reference sends the same header straight to the endpoint, and its
+  page on MCP hosts adds the endpoint to Claude Code with `--transport http`.
 - Elastic documents required Kibana application privileges for Agent Builder
   and notes that missing `feature_agentBuilder.read` causes a 403 Forbidden
   connection failure.
 - Elastic's best practices recommend API key expiration dates and limiting API
   keys to only the indices the tools need to access.
+
+Sources, read on 2026-12-23:
+
+- https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server
+- https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server-api-keys
+- https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/api-keys
+- https://www.elastic.co/docs/deploy-manage/app-connections/connect-mcp-host
+- https://www.elastic.co/docs/api/kibana/operation/operation-post-agent-builder-mcp
 
 ## Duplicate Check
 

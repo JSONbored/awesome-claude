@@ -3,12 +3,12 @@ title: Jina AI MCP Server for Claude
 slug: jina-mcp-server
 category: mcp
 description: >-
-  Connect Claude to Jina AI's Reader, Search, Embeddings, and Reranker APIs — read URLs as
-  clean markdown, run web and academic searches, extract PDFs, and rerank results — with the
-  official Jina AI remote MCP server.
-cardDescription: "Official Jina AI MCP: read URLs, web/arxiv search, embeddings & reranker from Claude."
-seoTitle: "Jina AI MCP Server for Claude — Web Reader, Search & Embeddings"
-seoDescription: "Connect Claude to Jina AI with the official remote MCP server: read any URL as clean markdown, run web and arXiv searches, extract PDFs, classify text, and rerank results — no install required."
+  Connect Claude to Jina AI's Reader, Search, Reranker, and Decision APIs — read web pages and
+  PDFs as Markdown, search the web, arXiv and SSRN, rerank results, and check text for prompt
+  injection — with the official Jina AI remote MCP server.
+cardDescription: "Official Jina AI MCP: read web pages, search the web and arXiv, rerank results and check text from Claude."
+seoTitle: "Jina AI MCP Server for Claude: Web Reader and Search"
+seoDescription: "Connect Claude to Jina AI with the official remote MCP server: read web pages as Markdown, search the web and arXiv, and rerank results."
 author: Jina AI
 authorProfileUrl: "https://github.com/jina-ai"
 dateAdded: "2026-06-18"
@@ -21,39 +21,44 @@ retrievalSources:
   - "https://docs.jina.ai/"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add -s user --transport http jina https://mcp.jina.ai/v1 --header \"Authorization: Bearer ${JINA_API_KEY}\""
+installCommand: "claude mcp add --transport http jina https://mcp.jina.ai/v1 --header 'Authorization: Bearer ${JINA_API_KEY}'"
 usageSnippet: >-
   Ask Claude to read a URL as markdown, search the web or arXiv, extract a PDF, or rerank a list of documents by relevance.
 copySnippet: |-
   {
     "mcpServers": {
-      "jina-mcp-server": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.jina.ai/v1",
-                 "--header", "Authorization: Bearer ${JINA_API_KEY}"]
+      "jina": {
+        "type": "http",
+        "url": "https://mcp.jina.ai/v1",
+        "headers": {
+          "Authorization": "Bearer ${JINA_API_KEY}"
+        }
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "jina-mcp-server": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.jina.ai/v1",
-                 "--header", "Authorization: Bearer ${JINA_API_KEY}"]
+      "jina": {
+        "type": "http",
+        "url": "https://mcp.jina.ai/v1",
+        "headers": {
+          "Authorization": "Bearer ${JINA_API_KEY}"
+        }
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Jina AI API key (free at jina.ai) — optional for basic read/search but required for parallel search and higher rate limits."
+  - "A Jina AI API key (free at jina.ai), in the variable `JINA_API_KEY`. Reading a page and taking a screenshot work without one, at a lower rate limit. Web, arXiv, SSRN and image search, reranking, `decide`, `security_check` and PDF extraction need it."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "The server is hosted remotely by Jina AI — all requests leave your machine and are processed by Jina's infrastructure."
   - "URL read and PDF extract tools fetch third-party content on your behalf; review the content before using it in sensitive contexts."
+  - "A page or a search result can hold instructions for the model. `safety_filter: true` puts a warning before such text, but removes nothing and does not find everything. It is off by default."
 privacyNotes:
-  - "URLs you pass to read_url, search_web, and similar tools are sent to Jina AI's servers; check Jina's privacy policy for data handling."
+  - "URLs, search queries and the texts that you give to `decide`, `security_check` or the reranking tools are sent to Jina AI's servers; check Jina's privacy policy for data handling."
   - "JINA_API_KEY is a secret — store it in your environment or MCP client config, never in shared repositories."
 tags:
   - jina
@@ -79,56 +84,65 @@ robotsFollow: true
 
 The **Jina AI MCP Server** is the official remote Model Context Protocol server from Jina AI. It
 gives Claude access to Jina's full Search Foundation stack: Reader (URL-to-markdown), web and
-academic search, image search, embeddings, reranker, and PDF extraction. The server is hosted at
-`https://mcp.jina.ai/v1` — no local installation is required. It ships 19 tools and is licensed
-under Apache-2.0.
+academic search, image search, reranker, PDF extraction, and Jina's decision model. The server is
+hosted at `https://mcp.jina.ai/v1` — no local installation is required. It has 14 tools and is
+licensed under Apache-2.0.
 
-Basic tools (reading a URL, single search) work without an API key but are rate-limited. A free
-key from [jina.ai](https://jina.ai) unlocks parallel search, higher quotas, and all premium APIs.
+Reading a URL and taking a screenshot work without an API key, at a lower rate limit. The search
+tools, the reranker, the decision model and PDF extraction need a key, which is free at
+[jina.ai](https://jina.ai).
 
 ## Key capabilities
 
-- **`read_url`** — fetch any URL and convert it to clean, LLM-friendly markdown.
-- **`capture_screenshot_url`** — capture a screenshot of a URL.
-- **`parallel_read_url`** — fetch multiple URLs simultaneously.
-- **`search_web`** — run a web search and return structured results.
+- **`read_url`** — read a web page or PDF as Markdown, up to five at once. With `question`, it
+  returns only the passages that answer it.
+- **`capture_screenshot_url`** — capture a screenshot of a web page.
+- **`search_web`** — search the web and return titles, URLs and snippets.
 - **`search_arxiv`** — search academic papers on arXiv.
 - **`search_ssrn`** — search papers on SSRN.
 - **`search_images`** — search the web for images.
-- **`sort_by_relevance`** — rerank a list of text passages by relevance to a query.
-- **`classify_text`** — classify text into provided categories.
-- **`deduplicate_strings`** — remove near-duplicate items from a list.
-- **`extract_pdf`** — extract and convert PDF content to markdown.
-- **`expand_query`** — generate richer search query variants.
-- **`primer`** — fetch a short summary of a topic to ground a conversation.
-- **`guess_datetime_url`** — estimate the publish date of a URL.
+- **`search_jina_blog`** — search the news of Jina AI.
+- **`sort_by_relevance`** — rerank documents by relevance to a query.
+- **`deduplicate_strings`** — pick the most distinct items from a list.
+- **`decide`** — answer closed questions about a text, with a probability for each answer.
+- **`security_check`** — check a text or a tool call with a set of security questions, such as the
+  one for prompt injection.
+- **`extract_pdf`** — extract figures, tables and equations from a PDF on arXiv, SSRN, OpenReview or
+  the ACL Anthology.
+- **`primer`** — return your current time, timezone and location.
+- **`guess_datetime_url`** — estimate when a page was published or last updated.
+
+The search tools other than `search_images` also take up to five queries at once.
 
 ## How it compares
 
-| Server | Reader | Web search | Academic search | Embeddings/Reranker | Transport |
+| Server | Reader | Web search | Academic search | Reranker | Transport |
 | --- | --- | --- | --- | --- | --- |
-| **Jina AI MCP** | Yes (19 tools) | Yes | arXiv + SSRN | Yes | Remote HTTP |
+| **Jina AI MCP** | Yes | Yes | arXiv + SSRN | Yes | Remote HTTP |
 | Brave Search MCP | No | Yes | No | No | Local/Remote |
 | Exa MCP | No | Yes (neural) | Yes | No | Remote |
 | Tavily MCP | No | Yes | No | No | Remote |
 | Firecrawl MCP | Yes (crawl) | No | No | No | Remote |
 
-Jina is the only MCP server combining URL-to-markdown, parallel web + academic search, and
-embeddings/reranker in a single endpoint — making it well-suited for RAG pipelines and research
-workflows.
+Jina's server has page reading, web and academic search, and a reranker at one address, which suits
+RAG pipelines and research workflows.
 
 ## Installation
 
 ### Claude Code
 
 ```bash
-claude mcp add -s user --transport http jina https://mcp.jina.ai/v1 \
-  --header "Authorization: Bearer ${JINA_API_KEY}"
+claude mcp add --transport http jina https://mcp.jina.ai/v1 \
+  --header 'Authorization: Bearer ${JINA_API_KEY}'
 ```
 
-Omit the `--header` flag if you want to try without an API key (rate-limited).
+Set `JINA_API_KEY` first. Claude Code reads it from your environment. Omit the `--header` flag if
+you want to try the tools that work without a key.
 
-### Claude Desktop
+### Clients without remote MCP support
+
+These connect through the local proxy `mcp-remote`, which needs Node.js. Where the client does not
+read variables, enter the key itself:
 
 ```json
 {
@@ -157,10 +171,10 @@ Omit the `--header` flag if you want to try without an API key (rate-limited).
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+The setup, the tools and the need for a key were verified on **2026-12-23**, the rest on 2026-06-18:
 
 - The official repository `github.com/jina-ai/MCP` (Apache-2.0) documents the remote endpoint,
-  the 19 tools, the optional API-key header, and the Claude Code installation command.
+  the 14 tools, the optional API-key header, and the Claude Code installation command.
 - Jina's API dashboard confirms API key issuance and rate-limit tiers.
 - Jina's developer documentation describes the Reader, Search, Embeddings, and Reranker services
   that back the MCP tools.

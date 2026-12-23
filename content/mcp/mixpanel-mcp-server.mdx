@@ -26,8 +26,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "mixpanel": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.mixpanel.com/mcp"]
+        "type": "http",
+        "url": "https://mcp.mixpanel.com/mcp"
       }
     }
   }
@@ -35,15 +35,16 @@ configSnippet: |-
   {
     "mcpServers": {
       "mixpanel": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.mixpanel.com/mcp"]
+        "type": "http",
+        "url": "https://mcp.mixpanel.com/mcp"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Mixpanel account — authenticate via OAuth when prompted on first tool use."
+  - "A Mixpanel account. You sign in in the browser, through `/mcp` in Claude Code."
+  - "MCP enabled for the organization, by an admin under Settings → Org → AI Settings. It is on by default only for free and growth accounts created after August 1, 2026."
   - "EU customers should use `https://mcp-eu.mixpanel.com/mcp`; India customers `https://mcp-in.mixpanel.com/mcp`."
   - "Service Account credentials (Beta) are available for headless/CI use."
   - "An MCP client such as Claude Code or Claude Desktop."
@@ -118,26 +119,22 @@ claude mcp add --transport http mixpanel https://mcp.mixpanel.com/mcp
 
 Run `/mcp` in Claude Code to complete the OAuth flow.
 
-### Claude Desktop (OAuth)
+### Claude app (OAuth)
 
-```json
-{
-  "mcpServers": {
-    "mixpanel": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://mcp.mixpanel.com/mcp"]
-    }
-  }
-}
-```
-
-Restart Claude Desktop; you will be prompted to authenticate with your Mixpanel account on first use.
+Add the [Mixpanel connector](https://claude.ai/directory/connectors/29d60a67-6f16-489b-8a1e-efdcece8d1f6)
+from Claude's directory and sign in. For the EU or India, add a custom connector under
+**Customize → Connectors** with the address of your region instead.
 
 ### Service Account (headless/CI)
 
-Generate credentials in Mixpanel under Organization Settings → Service Accounts, then encode as
-`base64(username:secret)` and add the `Authorization: Bearer Basic <base64>` header to your MCP
-client configuration.
+Create a service account in Mixpanel under Organization Settings → Service Accounts. Put
+`base64(username:secret)` into the variable `MIXPANEL_SA_TOKEN`, which Claude Code reads from your
+environment. The words `Bearer Basic` both belong into the header:
+
+```bash
+claude mcp add --transport http mixpanel https://mcp.mixpanel.com/mcp \
+  --header 'Authorization: Bearer Basic ${MIXPANEL_SA_TOKEN}'
+```
 
 ### Regional endpoints
 
@@ -161,11 +158,11 @@ client configuration.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+The setup was verified on **2026-12-23**, the rest on 2026-06-18:
 
-- Mixpanel's official MCP documentation at `docs.mixpanel.com/docs/mcp` confirms the US/EU/IN
-  endpoints, OAuth and Service Account authentication, the 40+ tools across six categories, and
-  the Claude Code installation command.
+- Mixpanel's official MCP documentation at `docs.mixpanel.com/docs/mcp`, read in its source at
+  `github.com/mixpanel/docs`, confirms the US/EU/IN endpoints, OAuth and Service Account
+  authentication, the setting that an admin turns on, and the Claude Code installation command.
 - Mixpanel's blog announcement confirms the server launched in public beta in April 2026 and
   describes the natural-language analytics use cases.
 - Claude Code's MCP documentation describes the `--transport http` installation pattern used above.

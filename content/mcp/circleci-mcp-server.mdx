@@ -3,77 +3,68 @@ title: CircleCI MCP Server
 slug: circleci-mcp-server
 category: mcp
 description: >-
-  Official CircleCI MCP server that lets LLMs query build and test failures,
-  detect flaky tests, check pipeline status, fetch build logs, and validate
-  config in CircleCI through natural language.
+  CircleCI's hosted MCP server. Claude finds out why a run failed, reads job
+  logs and test results, lists artifacts, and reruns or cancels workflows. You
+  sign in with your CircleCI account.
 cardDescription: >-
-  CircleCI's official Model Context Protocol server exposing 18 tools to
-  inspect build failures, flaky tests, pipeline status, logs, and config
-  validation from any MCP-compatible client.
-seoTitle: CircleCI MCP Server — Official CircleCI Model Context Protocol Server
+  CircleCI's own hosted MCP server: look into failed runs, logs and tests, and
+  rerun or cancel workflows.
+seoTitle: "CircleCI MCP Server for Claude: Setup, Tools and Sign-in"
 seoDescription: >-
-  Official @circleci/mcp-server-circleci MCP server. Query CircleCI build and
-  test failures, flaky tests, pipeline status, logs, artifacts, and config
-  validation via natural language. stdio and HTTP/SSE transports, Apache-2.0.
+  Connect Claude to CircleCI's hosted MCP server. Read failed runs, logs and
+  test results, rerun or cancel workflows, and sign in with OAuth or a token.
 author: CircleCI-Public
 authorProfileUrl: https://github.com/CircleCI-Public
 dateAdded: "2026-06-11"
 brandName: CircleCI
-brandDomain: github.com/CircleCI-Public/mcp-server-circleci
+brandDomain: circleci.com
 websiteUrl: https://circleci.com
 repoUrl: https://github.com/CircleCI-Public/mcp-server-circleci
-documentationUrl: https://github.com/CircleCI-Public/mcp-server-circleci#readme
+documentationUrl: https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/
 installable: true
-installCommand: npx -y @circleci/mcp-server-circleci@latest
-usageSnippet: |
-  # Run the server directly (stdio transport) for an MCP client to spawn
-  CIRCLECI_TOKEN=your-circleci-token npx -y @circleci/mcp-server-circleci@latest
-copySnippet: |
+installCommand: claude mcp add --transport http circleci-mcp-server https://mcp.circleci.com/v1/mcp
+usageSnippet: Why did my last CircleCI run on this branch fail? Show me the output of the step that broke.
+copySnippet: |-
   {
     "mcpServers": {
       "circleci-mcp-server": {
-        "command": "npx",
-        "args": ["-y", "@circleci/mcp-server-circleci@latest"],
-        "env": {
-          "CIRCLECI_TOKEN": "your-circleci-token"
-        }
+        "type": "http",
+        "url": "https://mcp.circleci.com/v1/mcp"
       }
     }
   }
-configSnippet: |
+configSnippet: |-
   {
     "mcpServers": {
       "circleci-mcp-server": {
-        "command": "npx",
-        "args": ["-y", "@circleci/mcp-server-circleci@latest"],
-        "env": {
-          "CIRCLECI_TOKEN": "your-circleci-token",
-          "CIRCLECI_BASE_URL": "https://circleci.com"
-        }
+        "type": "http",
+        "url": "https://mcp.circleci.com/v1/mcp"
       }
     }
   }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
 prerequisites:
-  - Node.js >= 18.0.0
-  - A CircleCI Personal API token from https://app.circleci.com/settings/user/tokens
-  - An MCP-compatible client (Cursor, VS Code, Claude Desktop, Windsurf, Copilot, or similar)
-  - CircleCI projects you follow / have access to with the supplied token
+  - A CircleCI account with access to the projects that you want to look at.
+  - Projects on CircleCI cloud, the only platform that the documentation of the server names.
+  - A client that connects to remote MCP servers over streamable HTTP, such as Claude Code.
+  - A CircleCI personal API token, only if your client cannot sign in with OAuth or runs without a person.
+  - "The old local server removed, if your client still has it: `claude mcp remove circleci-mcp-server`."
 safetyNotes:
-  - The server runs locally via npx and is spawned by your MCP client; the published bin entrypoint is dist/index.js.
-  - Several tools take write/execution actions on your CI — run_pipeline, rerun_workflow, and run_rollback_pipeline can trigger pipelines, re-run workflows, and roll back deployed component versions. Review tool calls before approving them.
-  - In remote (HTTP/SSE) mode the server listens on a network port (default 8000); set REQUIRE_REQUEST_TOKEN=true to reject unauthenticated requests and avoid exposing it on untrusted networks.
-  - MAX_MCP_OUTPUT_LENGTH (default 50000) bounds response size; large log/artifact pulls are truncated rather than streamed in full.
+  - "`rerun_workflow` and `cancel_workflow` change the real state of your CI. Check which workflow Claude means before you allow the call, above all in a project that deploys to production."
+  - "A rerun starts every job again unless Claude sets `from_failed`, which runs only the failed jobs and those after them."
+  - "The MCP server in the CircleCI CLI can do much more than the hosted one: change contexts, environment variables and project settings, publish orbs, and call the CircleCI API directly."
 privacyNotes:
-  - CIRCLECI_TOKEN is a personal API token that grants the LLM access to your CircleCI projects, build logs, test results, artifacts, and usage data — treat it as a secret and scope it appropriately.
-  - Build failure logs, test output, and artifacts retrieved by the tools are passed to your LLM/model provider; avoid exposing pipelines containing sensitive secrets or data.
-  - download_usage_api_data and find_underused_resource_classes surface organization-level CircleCI usage and resource metrics.
-  - Telemetry is collected by default; set DISABLE_TELEMETRY=true to opt out.
+  - Your client sends its requests to CircleCI's server. Run details, job logs, test results and artifact lists come back into the chat and go to your model provider.
+  - With OAuth there is no token to store. Treat a personal API token like a password, and keep it in an environment variable instead of a config file.
+  - Job logs can hold secrets or customer data that a build prints. Check what your jobs print before you let Claude read their logs.
+  - "`download_usage_data` exports the usage data of a whole organization as CSV files."
+  - The documentation of the server does not say how long CircleCI keeps the requests.
 sourceUrls:
-  - https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/package.json
-  - https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/src/index.ts
-  - https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/src/circleci-tools.ts
+  - https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/
+  - https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-mcp-server/
+  - https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-cli-mcp/
   - https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/README.md
-  - https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/LICENSE
 tags:
   - mcp
   - ci-cd
@@ -83,116 +74,113 @@ tags:
   - observability
 keywords:
   - CircleCI MCP server
-  - "@circleci/mcp-server-circleci"
+  - CircleCI hosted MCP server
+  - CircleCI Claude Code
   - CircleCI Model Context Protocol
   - flaky test detection
   - build failure logs
-  - pipeline status
   - CI/CD MCP
-  - config validation
 robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-CircleCI MCP Server is the official [Model Context Protocol](https://modelcontextprotocol.io/introduction) server published by CircleCI (the `CircleCI-Public` org). It connects MCP-compatible clients — Cursor, VS Code, Claude Desktop, Windsurf, Copilot, and others — to the CircleCI API so you can investigate CI/CD state through natural language instead of clicking through the CircleCI web UI.
+The CircleCI MCP Server is run by CircleCI at `https://mcp.circleci.com/v1/mcp`. There is nothing to
+install. Claude connects to the address, you sign in with your CircleCI account in the browser, and
+then you ask about your runs in plain language: what failed, what the log says, which tests broke.
 
-The server is distributed as the npm package `@circleci/mcp-server-circleci` (v0.16.1 at time of writing) and exposes 18 tools covering build failure diagnosis, flaky-test detection, pipeline status, log and artifact retrieval, config validation, usage/resource reporting, and pipeline actions such as triggering, re-running, and rolling back. It supports both a local **stdio** transport (the common case, where your client spawns the process) and a remote **HTTP + Server-Sent Events** mode for shared deployments.
+It replaces the local server that this page used to describe, the npm package
+`@circleci/mcp-server-circleci`. CircleCI has deprecated that package, no longer maintains it, and
+advises against running it with a personal API token. The repository linked on this page is the one
+of the old package, because CircleCI names none for the hosted server.
 
-Authentication is via a CircleCI Personal API token supplied through the `CIRCLECI_TOKEN` environment variable. The package targets Node.js >= 18, ships a `mcp-server-circleci` bin pointing at `dist/index.js`, and is licensed under Apache-2.0.
+## Tools
 
-## Source Review
+| Tool | What it does |
+| --- | --- |
+| `list_runs` | Lists the runs of a project, or your own runs in all projects, by branch or status |
+| `get_run` | Gets one run with its outcome, commit details and config errors |
+| `list_workflows` / `get_workflow` | Lists the workflows of a run, or gets one |
+| `list_jobs` / `get_job` | Lists the jobs of a workflow, or gets one with the exit code of each step |
+| `get_job_logs` | Reads the output of a job, by default of the steps that failed |
+| `list_job_tests` | Lists the test results of a job, by default the failed ones |
+| `list_artifacts` | Lists the files that a job stored |
+| `rerun_workflow` | Runs a workflow again, from the start or from the failed jobs |
+| `cancel_workflow` | Cancels a running workflow |
+| `download_usage_data` | Exports the usage data of an organization as CSV, for up to 31 days |
+| `hello` | Checks the connection |
 
-- [package.json](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/package.json) — confirms name `@circleci/mcp-server-circleci`, version 0.16.1, Apache-2.0 license, bin `mcp-server-circleci` → `./dist/index.js`, Node engine `>=18.0.0`, and dependencies `@modelcontextprotocol/sdk` and `express` (used for the remote HTTP/SSE transport).
-- [src/index.ts](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/src/index.ts) — the main entrypoint registered as the bin script.
-- [src/circleci-tools.ts](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/src/circleci-tools.ts) — tool registration surface (alongside `src/tools/`, `src/clients/`, and `src/transports/`).
-- [README.md](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/README.md) — documents the official status, the 18 tools, environment variables (`CIRCLECI_TOKEN`, `CIRCLECI_BASE_URL`, `MAX_MCP_OUTPUT_LENGTH`, `REQUIRE_REQUEST_TOKEN`, `DISABLE_TELEMETRY`), stdio and remote HTTP/SSE transports, and client config blocks for Cursor, VS Code, Claude Desktop, and Windsurf.
-- [LICENSE](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/LICENSE) — Apache License 2.0.
-
-## Features
-
-The server exposes 18 tools, including:
-
-- **get_build_failure_logs** — retrieve detailed logs for failed builds.
-- **find_flaky_tests** — detect unreliable tests from execution history.
-- **get_latest_pipeline_status** — check the current pipeline/workflow state for a branch.
-- **get_job_test_results** — extract test metadata and execution results.
-- **config_helper** — validate CircleCI YAML config and surface recommendations.
-- **analyze_diff** — check code changes against Cursor rules / project conventions.
-- **list_artifacts** — list downloadable build outputs from jobs.
-- **list_followed_projects** — enumerate CircleCI projects accessible to the token.
-- **download_usage_api_data** — export CircleCI usage metrics as CSV.
-- **find_underused_resource_classes** — identify underutilized compute resources.
-- **list_component_versions** / **run_rollback_pipeline** — view deployed component versions and roll back to a prior version.
-- **run_pipeline** / **rerun_workflow** — trigger a pipeline on a branch or re-run a workflow from start or from the point of failure.
-- Prompt-engineering helpers (**create_prompt_template**, **recommend_prompt_template_tests**, **run_evaluation_tests**) for building and validating AI prompt templates.
-
-Transports: local **stdio** and remote **HTTP + SSE** (the latter via the bundled Express server, gated by `REQUIRE_REQUEST_TOKEN` for per-user tokens).
+The old local server could also check a config file, start a new pipeline and roll back a version.
+The hosted server has no tools for these.
 
 ## Installation
 
-The server runs through `npx`, so most clients simply spawn it on demand. The README shows config blocks for Cursor, VS Code, Claude Desktop, and Windsurf.
+### Claude Code
 
-Standard MCP client config (Claude Desktop / Cursor / Windsurf):
-
-```json
-{
-  "mcpServers": {
-    "circleci-mcp-server": {
-      "command": "npx",
-      "args": ["-y", "@circleci/mcp-server-circleci@latest"],
-      "env": {
-        "CIRCLECI_TOKEN": "your-circleci-token"
-      }
-    }
-  }
-}
+```bash
+claude mcp add --transport http circleci-mcp-server https://mcp.circleci.com/v1/mcp
 ```
 
-VS Code (`.vscode/mcp.json`) with a prompted, masked token input:
+Then run `/mcp`, choose `circleci-mcp-server`, and select **Authenticate** to sign in in the browser.
 
-```json
-{
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "circleci-token",
-      "description": "CircleCI API Token",
-      "password": true
-    }
-  ],
-  "servers": {
-    "circleci-mcp-server": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@circleci/mcp-server-circleci@latest"],
-      "env": {
-        "CIRCLECI_TOKEN": "${input:circleci-token}"
-      }
-    }
-  }
-}
+### Claude app
+
+CircleCI is in Claude's connector directory. Open **Customize → Connectors**, find CircleCI, add it
+and sign in. You can also add a custom connector with the address `https://mcp.circleci.com/v1/mcp`.
+
+### With an API token
+
+For a client that cannot sign in, or for a job without a person, create a personal API token in
+CircleCI and set it as `CIRCLECI_TOKEN` in the environment that starts Claude Code:
+
+```bash
+claude mcp add --transport http circleci-mcp-server https://mcp.circleci.com/v1/mcp \
+  --header 'Authorization: Bearer ${CIRCLECI_TOKEN}'
 ```
 
-Create a Personal API token at `https://app.circleci.com/settings/user/tokens` and supply it via `CIRCLECI_TOKEN`. Optionally set `CIRCLECI_BASE_URL` (defaults to `https://circleci.com`) for self-hosted/server installations.
+## The MCP server in the CircleCI CLI
+
+CircleCI has a second MCP server, which is part of its command line tool and runs on your machine. It
+offers all commands of the CLI as tools: it validates and generates config files, manages contexts,
+environment variables, orbs, policies and self-hosted runners, and calls the API. It uses the
+credentials of `circleci auth login` or the variable `CIRCLE_TOKEN`.
+
+```bash
+circleci mcp claude enable    # Claude Desktop
+circleci mcp cursor enable    # Cursor
+circleci mcp vscode enable    # VS Code
+circleci mcp start            # start it over stdio yourself
+```
+
+CircleCI recommends the hosted server for looking into runs, and the one in the CLI when Claude also
+has to write config or manage settings. You can use both.
 
 ## Use Cases
 
-- "Why did my last build fail?" — pull and summarize build failure logs without opening the CircleCI UI.
-- Surface and triage flaky tests across recent runs so they can be quarantined or fixed.
-- Check the latest pipeline/workflow status for a branch from inside your editor.
-- Validate a `.circleci/config.yml` before pushing, and get config recommendations.
-- Inspect job test results and list/download build artifacts.
-- Report on CircleCI usage and underused resource classes for cost/capacity tuning.
-- Trigger, re-run, or roll back pipelines via natural language (with human approval on each action).
+- Find out why the last run on a branch failed, and get the log of the failed step.
+- List the tests that failed in a job, with their messages.
+- Run only the failed jobs of a workflow again.
+- Cancel a workflow that you no longer need.
+- Export the usage data of an organization to look for expensive jobs.
 
 ## Safety and Privacy
 
-`CIRCLECI_TOKEN` is a personal API token that grants the connected LLM access to your CircleCI projects, logs, test results, artifacts, and usage data — store it as a secret and scope it to what you need. Build logs, test output, and artifacts retrieved by the tools are forwarded to your model provider, so avoid pointing it at pipelines that expose secrets or sensitive data.
+A rerun or a cancelled workflow is a real change in your CI, so read the call before you allow it.
+Logs and test results go through the chat to your model provider. If a job prints secrets, Claude
+reads them too.
 
-Several tools perform write/execution actions: `run_pipeline`, `rerun_workflow`, and `run_rollback_pipeline` can trigger pipelines, re-run workflows, and roll back deployed component versions. Review and approve these tool calls deliberately. In remote HTTP/SSE mode the server binds a network port (default 8000) — set `REQUIRE_REQUEST_TOKEN=true` so it rejects unauthenticated requests, and don't expose it on untrusted networks. Telemetry is on by default; set `DISABLE_TELEMETRY=true` to opt out. Output size is bounded by `MAX_MCP_OUTPUT_LENGTH` (default 50000).
+## Source Review
 
-## Duplicate Check
+Read on **2026-12-23**:
 
-No existing entry in the awesome-claude MCP directory matches this server. A search of the directory index (318 MCP entries) returned zero hits for "circleci," and `CircleCI-Public/mcp-server-circleci` is absent from the set of unique owner/repo keys. This is a net-new, official, actively maintained server (TypeScript, not archived, last pushed 2026-06-10), so it is not a duplicate.
+- [CircleCI MCP overview](https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/): both
+  servers, the list of tools and the end of the local server.
+- [Connecting to the CircleCI MCP server](https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-mcp-server/):
+  the command for Claude Code, OAuth and the API token.
+- [Connecting to the CircleCI CLI MCP](https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-cli-mcp/):
+  the commands of the server in the CLI.
+- [README of the old package](https://github.com/CircleCI-Public/mcp-server-circleci/blob/main/README.md):
+  the deprecation notice and the earlier tools.
+- The record `com.circleci/mcp` in the official MCP registry, which names the address and no
+  repository.

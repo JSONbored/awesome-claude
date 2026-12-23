@@ -3,17 +3,16 @@ title: ElevenLabs MCP Server
 slug: elevenlabs-mcp-server
 category: mcp
 description: >-
-  Official ElevenLabs MCP server for generating speech, designing voices,
-  cloning voices, transcribing audio, creating sound effects, and working with
-  conversational audio agents through the ElevenLabs API.
+  ElevenLabs' hosted MCP server. Claude generates speech, images, video, sound
+  effects and music, designs voices, transcribes audio, and manages the voice
+  agents in your workspace. You sign in with your ElevenLabs account.
 cardDescription: >-
-  Connect Claude to ElevenLabs for text-to-speech, voice design, voice cloning,
-  transcription, sound generation, and conversational audio workflows.
-seoTitle: ElevenLabs MCP Server for Claude
+  ElevenLabs' own hosted MCP server: speech, voices, transcription, images,
+  video, music and voice agents, from Claude.
+seoTitle: "ElevenLabs MCP Server for Claude: Setup and Tools"
 seoDescription: >-
-  Configure the official ElevenLabs MCP Server with Claude to generate speech,
-  design or clone voices, transcribe audio, create sound effects, and manage
-  conversational audio agent workflows.
+  Connect Claude to ElevenLabs' hosted MCP server. Generate speech, sound,
+  images and video, transcribe audio, and manage voice agents, with no API key.
 author: ElevenLabs
 authorProfileUrl: "https://github.com/elevenlabs"
 submittedBy: oktofeesh1
@@ -21,21 +20,18 @@ submittedByUrl: "https://github.com/oktofeesh1"
 dateAdded: "2026-06-06"
 brandName: ElevenLabs MCP Server
 brandDomain: elevenlabs.io
-repoUrl: "https://github.com/elevenlabs/elevenlabs-mcp"
-documentationUrl: "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/README.md"
-packageUrl: "https://pypi.org/pypi/elevenlabs-mcp/json"
+websiteUrl: "https://elevenlabs.io/mcp"
+repoUrl: "https://github.com/elevenlabs/plugin"
+documentationUrl: "https://elevenlabs.io/docs/eleven-api/resources/mcp-server"
 installable: true
-installCommand: "uvx elevenlabs-mcp"
-usageSnippet: "Run `uvx elevenlabs-mcp` with `ELEVENLABS_API_KEY` set, then choose file, resource, or both output modes for generated audio files."
+installCommand: "claude mcp add --transport http elevenlabs https://api.elevenlabs.io/v1/mcp"
+usageSnippet: "Write a 20-second voiceover for our spring sale and read it in a warm British voice. Tell me first which voice you picked."
 copySnippet: |-
   {
     "mcpServers": {
       "elevenlabs": {
-        "command": "uvx",
-        "args": ["elevenlabs-mcp"],
-        "env": {
-          "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY"
-        }
+        "type": "http",
+        "url": "https://api.elevenlabs.io/v1/mcp"
       }
     }
   }
@@ -43,47 +39,40 @@ configSnippet: |-
   {
     "mcpServers": {
       "elevenlabs": {
-        "command": "uvx",
-        "args": ["elevenlabs-mcp"],
-        "env": {
-          "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY"
-        }
+        "type": "http",
+        "url": "https://api.elevenlabs.io/v1/mcp"
       }
     }
   }
-estimatedSetupTime: 10 minutes
-difficulty: intermediate
+estimatedSetupTime: 5 minutes
+difficulty: beginner
 prerequisites:
-  - Python 3.11 or newer with `uvx` available.
-  - An ElevenLabs API key for the account and workspace you intend Claude to use.
-  - Review of ElevenLabs pricing, credits, voice-cloning policy, content rules, and data handling before enabling tools that generate or process audio.
-  - An approved output directory when using file-based generated audio output.
-  - Explicit consent and rights for any voice samples, transcripts, music, sound effects, or conversational-agent content processed through the server.
+  - An ElevenLabs account. You choose the workspace when you sign in.
+  - Credits in that workspace for what you generate.
+  - A client that connects to remote MCP servers and can sign in with OAuth, such as Claude Code.
+  - The address of your region, if your workspace is in an isolated data residency environment.
+  - The right to use every voice, recording and image that you upload.
 safetyNotes:
-  - ElevenLabs MCP Server can call paid ElevenLabs API endpoints; text-to-speech, voice design, voice cloning, audio isolation, transcription, sound generation, music, and agent workflows can consume account credits.
-  - Voice cloning and voice conversion can create realistic synthetic speech, so require documented consent and review before processing a person's voice or publishing generated audio.
-  - Generated speech, sound effects, music, transcripts, and conversation-agent configuration can affect public-facing content; review prompts, voice IDs, output format, language, and destination before publishing or sending.
-  - File output mode writes generated files to disk under the configured base path; restrict that path to an approved directory and avoid broad home, desktop, or shared folders in production.
-  - Use separate API keys or workspaces for test and production clients, monitor credit usage, and disable tools in clients that should not spend credits.
-  - Some operations may take longer than normal MCP tool timeouts; do not retry expensive generation calls blindly.
+  - "Generating spends the credits of your workspace. Do not let Claude repeat a generation that is still running: each retry starts a new one and charges for it."
+  - "A change to a voice agent goes live at once, on the `main` branch unless Claude names another one. It is not kept as a draft first."
+  - "Claude can delete agents, tools, phone numbers and knowledge base documents. ElevenLabs says that deletions are not reversible, so confirm each one yourself."
+  - "For a cloned voice the server only returns a link. On that page you upload the sample and confirm that you have the right to clone the voice."
+  - "The sign-in page lists the permissions that Claude asks for. Grant only those that you need. You can end the connection in the account settings of ElevenLabs."
 privacyNotes:
-  - The MCP client can expose ElevenLabs API keys, voice IDs, text prompts, voice descriptions, uploaded audio samples, generated audio paths, transcripts, diarized speaker labels, and conversational-agent settings.
-  - Uploaded audio and generated outputs may contain biometric voice characteristics, names, background sounds, private conversations, or copyrighted material.
-  - File, resource, and both output modes can retain generated audio locally, in MCP resources, in logs, or in chat transcripts depending on the client.
-  - Treat voice samples and transcripts as sensitive data, and delete generated files or cached resources when they are no longer needed.
-  - Review ElevenLabs account, retention, residency, and enterprise data-residency settings before using the server with regulated or customer data.
+  - "Prompts, scripts and the files that you upload as references go to ElevenLabs. Speech, images and transcripts come back into the chat and go to your model provider."
+  - "Every creative generation is saved on a Flow in your ElevenLabs workspace, with its prompts, references and results."
+  - "Claude can read the conversations of your voice agents, with full transcripts. They can hold names, phone numbers and other data of your callers."
+  - "Generated files come as signed links on `elevenlabsusercontent.com` that expire after about two hours. Until then, anybody with a link may be able to open the file, so do not post it."
+  - "You sign in with OAuth, so no API key is in the config. The documentation of the server does not say how long ElevenLabs keeps uploads and prompts."
 disclosure: >-
-  Official ElevenLabs MCP server published as the `elevenlabs-mcp` Python
-  package under the MIT license; API usage requires an ElevenLabs account and
-  may consume paid credits.
+  ElevenLabs runs this server. You need an ElevenLabs account, and what you
+  generate uses the credits of your workspace.
 sourceUrls:
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/LICENSE"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/pyproject.toml"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/server.json"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/ELEVENLABS.md"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/server.py"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/convai.py"
-  - "https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/utils.py"
+  - "https://elevenlabs.io/docs/eleven-api/resources/mcp-server"
+  - "https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp"
+  - "https://elevenlabs.io/docs/eleven-api/resources/agent-tooling"
+  - "https://github.com/elevenlabs/plugin"
+  - "https://github.com/elevenlabs/elevenlabs-mcp"
 tags:
   - elevenlabs
   - text-to-speech
@@ -93,108 +82,119 @@ tags:
 keywords:
   - ElevenLabs MCP
   - ElevenLabs MCP Server
+  - ElevenLabs hosted MCP
   - text to speech MCP
-  - voice cloning MCP
   - audio generation MCP
   - speech to text MCP
+  - ElevenLabs voice agents MCP
 robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-ElevenLabs MCP Server is the official MCP integration for using ElevenLabs audio
-APIs from Claude and other MCP clients. It exposes tools for text-to-speech,
-voice design, voice cloning, transcription, audio isolation, sound generation,
-music generation, and conversational audio-agent workflows.
+The ElevenLabs MCP Server is run by ElevenLabs at `https://api.elevenlabs.io/v1/mcp`. There is
+nothing to install and no API key to copy. Claude connects to the address, you sign in with your
+ElevenLabs account, choose a workspace and approve the permissions.
 
-Use it when Claude needs supervised access to generate or transform audio while
-keeping API-key configuration, output-file handling, voice consent, and credit
-usage visible to the operator.
-
-## Source Review
-
-- https://github.com/elevenlabs/elevenlabs-mcp
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/README.md
-- https://pypi.org/pypi/elevenlabs-mcp/json
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/LICENSE
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/pyproject.toml
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/server.json
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/ELEVENLABS.md
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/server.py
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/convai.py
-- https://raw.githubusercontent.com/elevenlabs/elevenlabs-mcp/main/elevenlabs_mcp/utils.py
-
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, PyPI metadata, license, package manifest, official MCP server manifest,
-agent context, server entrypoint, conversational-agent helper, and file-output
-utilities for current setup and behavior details.
+It replaces the local server that this page used to describe, the Python package `elevenlabs-mcp`.
+ElevenLabs marked that package as deprecated in August 2026 and archived its repository. The
+repository linked on this page is ElevenLabs' plugin for coding agents, which connects to the hosted
+server. It does not hold the source code of the server.
 
 ## Features
 
-- Generate speech from text with ElevenLabs voices and model settings.
-- Create or select voices by name or ID.
-- Design new voices from text descriptions.
-- Clone or convert voices from approved audio samples.
-- Transcribe audio and format diarized speaker output.
-- Generate sound effects, soundscapes, and music through ElevenLabs APIs.
-- Create and configure conversational audio agents.
-- Save generated files to disk, return generated data as MCP resources, or use
-  both output modes.
-- Configure optional API residency and base output paths through environment
-  variables.
+**Creative tools**
+
+- Generate speech with any voice in your workspace, and transcribe audio.
+- Generate and edit images, and generate video.
+- Generate sound effects and music.
+- Design a new voice from a description, and save the one that you pick.
+- Clone a voice, through a page of ElevenLabs that Claude links to.
+- Combine results, such as a video with a voiceover.
+- Keep brand kits, so that results use your colors, fonts and logos.
+
+Each creative generation lands on a Flow, an editable canvas in the ElevenLabs app. Claude returns
+the link to it. Images and video come in several variations and speech in two takes, unless you ask
+for another number.
+
+**Agent tools**
+
+- Create, change, compare, duplicate and delete voice agents.
+- Read and search the conversations of your agents.
+- Manage their tools, procedures, MCP servers and knowledge base documents.
+- Create and run tests, and work with branches and deployments.
+- Estimate what the language model of an agent will cost before you change it.
+
+The local server could also isolate a voice from noise and change the voice in a recording. The
+documentation of the hosted server does not list these.
 
 ## Installation
 
-Create an ElevenLabs API key, then configure your MCP client with the published
-Python package:
-
-```json
-{
-  "mcpServers": {
-    "elevenlabs": {
-      "command": "uvx",
-      "args": ["elevenlabs-mcp"],
-      "env": {
-        "ELEVENLABS_API_KEY": "YOUR_ELEVENLABS_API_KEY",
-        "ELEVENLABS_MCP_BASE_PATH": "/path/to/approved/audio-output",
-        "ELEVENLABS_MCP_OUTPUT_MODE": "files"
-      }
-    }
-  }
-}
-```
-
-Claude Code users can add it with:
+### Claude Code
 
 ```bash
-claude mcp add elevenlabs --env ELEVENLABS_API_KEY=YOUR_ELEVENLABS_API_KEY -- uvx elevenlabs-mcp
+claude mcp add --transport http elevenlabs https://api.elevenlabs.io/v1/mcp
 ```
 
-Use `ELEVENLABS_MCP_OUTPUT_MODE=resources` when the client should receive
-generated files as MCP resources instead of writing them to disk, or `both`
-when you need both local files and resource access.
+Then run `/mcp`, choose `elevenlabs` and sign in.
+
+ElevenLabs also has a plugin, which adds the server and its skills together:
+
+```bash
+claude plugin marketplace add elevenlabs/plugin
+claude plugin install elevenlabs@elevenlabs
+claude mcp login plugin:elevenlabs:elevenlabs
+```
+
+### Claude app
+
+Open **Customize → Connectors**, choose **Add custom connector** and enter
+`https://api.elevenlabs.io/v1/mcp`. Then sign in.
+
+The ElevenLabs connector in Claude's own directory is a smaller version. It has speech, voices,
+transcription and agents, but no images, video or music.
+
+### Data residency
+
+A workspace in an isolated environment has its own address and its own accounts:
+
+| Region | Address |
+| --- | --- |
+| EU | `https://api.eu.residency.elevenlabs.io/v1/mcp` |
+| India | `https://api.in.residency.elevenlabs.io/v1/mcp` |
+| Singapore | `https://api.sg.residency.elevenlabs.io/v1/mcp` |
 
 ## Use Cases
 
-- Generate narrated speech for a prototype, lesson, game, or accessibility
-  workflow.
-- Produce multiple voice variations for review before adding one to a voice
-  library.
-- Convert approved voice samples into a different voice style.
-- Transcribe audio and identify speakers for supervised review.
-- Create sound effects or soundscapes from text prompts.
-- Configure a conversational audio agent with a specific voice and prompt.
-- Compare output formats, models, and latency/cost tradeoffs before publishing
-  audio.
+- Turn a script into a voiceover, and listen to two takes before you choose.
+- Transcribe an interview and list the speakers.
+- Design a voice for a character from a short description.
+- Create a support agent for a website, then test it.
+- Find out which of your agents still use the default first message.
+- Read what callers asked an agent last week.
 
 ## Safety and Privacy
 
-ElevenLabs MCP Server can spend API credits and create realistic synthetic
-audio. Keep human approval in front of voice cloning, public release, customer
-communications, or any workflow involving another person's voice.
+Generating costs credits, and a change to an agent is live right away. Set your client to ask before
+each call that generates, changes or deletes something. In the Claude app you can also switch off
+single tools of the connector.
 
-Set `ELEVENLABS_MCP_BASE_PATH` to an approved directory before using file output
-mode. Generated audio, transcripts, and conversation-agent files can persist on
-disk or in MCP resources, so clean up outputs and logs according to your data
-retention policy.
+Clone a voice only with the consent of the person. Conversations and recordings are personal data, so
+think about who else reads the chat before you load them.
+
+## Source Review
+
+Read on **2026-12-23**:
+
+- [ElevenLabs MCP server](https://elevenlabs.io/docs/eleven-api/resources/mcp-server): the creative
+  tools, the sign-in, Flows and the links to files.
+- [Hosted MCP server](https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp): the agent tools,
+  the regions and how changes are published.
+- [Agent tooling](https://elevenlabs.io/docs/eleven-api/resources/agent-tooling): the plugin for
+  Claude Code.
+- [elevenlabs/plugin](https://github.com/elevenlabs/plugin): its README and its two skills for the
+  server, which describe voice cloning and deletions. The official MCP registry names this
+  repository for `io.elevenlabs/mcp`.
+- [elevenlabs/elevenlabs-mcp](https://github.com/elevenlabs/elevenlabs-mcp): the deprecation notice
+  of the local server, and its earlier features.

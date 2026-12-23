@@ -2,22 +2,26 @@
 title: Continue
 slug: continue
 category: tools
-description: Open-source AI coding assistant for custom model routing, editor chat, autocomplete, and development workflows.
-cardDescription: Open-source AI coding assistant with model control.
-seoTitle: Continue open-source AI coding assistant
-seoDescription: Continue is an open-source AI coding assistant for editor chat, autocomplete, custom models, and coding workflows.
+description: Open-source AI coding assistant for editor chat, autocomplete and your own choice of models. No longer maintained since June 2026, and now part of Cursor; the code stays available.
+cardDescription: Open-source AI coding assistant with model control. No longer maintained since June 2026, and now part of Cursor.
+seoTitle: Continue AI coding assistant, no longer maintained
+seoDescription: Continue is an open-source AI coding assistant for VS Code, JetBrains and the terminal. Cursor acquired it, and it is no longer maintained since June 2026.
 author: Continue
 dateAdded: "2026-04-27"
 websiteUrl: "https://continue.dev"
 documentationUrl: "https://docs.continue.dev"
 retrievalSources:
+  - "https://continue.dev"
+  - "https://github.com/continuedev/continue"
   - "https://docs.continue.dev"
   - "https://docs.github.com/en/copilot"
   - "https://cursor.com/docs"
   - "https://code.claude.com/docs/en/overview"
 repoUrl: "https://github.com/continuedev/continue"
 pricingModel: open-source
-disclosure: heyclaude_pick
+disclosure: editorial
+safetyNotes:
+  - "Nobody fixes Continue any more, security problems included. The agent mode and the CLI can edit files and run commands, so check what you still allow them."
 privacyNotes:
   - "Continue sends code, file context, and prompts to whichever model provider you configure (including local models); choose providers deliberately and keep secrets out of shared context."
 applicationCategory: DeveloperApplication
@@ -30,9 +34,16 @@ keywords:
   - custom model routing
 ---
 
+Continue is no longer maintained. Cursor acquired the company, and since June 2026 the repository
+is read-only for all users. The last release is version 2.0.0 of the VS Code extension, the CLI and
+the JetBrains plugin, which took out telemetry and the sign-in. Continue names no replacement on
+its site, only [Cursor](/entry/tools/cursor) as the new owner. The code stays available under
+Apache 2.0, and the data of its user accounts has been deleted.
+
 ## Key capabilities
 
 - **Editor chat and edits** — chat about code and apply AI edits inside VS Code and JetBrains.
+- **CLI** — the same agent in a terminal, which the project recommends over the JetBrains plugin.
 - **Autocomplete** — inline multi-line completions from your chosen model.
 - **Custom model routing** — bring your own models (hosted or local) and configure per-task routing.
 - **Open source** — fully open-source and self-configurable.
@@ -48,11 +59,13 @@ Continue is an open-source AI coding assistant; alternatives differ in openness 
 | **Cursor** | AI-native editor (VS Code fork) | No | Agent mode and multi-file edits |
 | **Claude Code** | Terminal-based agentic coding tool | No | CLI/agent workflow with MCP, hooks, subagents |
 
-Choose Continue when you want an open-source assistant with full model control; Copilot for the broad ecosystem, Cursor for a full AI-native editor, or Claude Code for a terminal/agent workflow.
+For new work, choose a tool that still gets updates: Copilot for the broad ecosystem, Cursor for a full AI-native editor, or Claude Code for a terminal/agent workflow. Continue fits only if you want to keep an existing setup or build on its code.
 
 ## Editorial notes
 
-Continue is useful when teams need self-directed model choices, local configuration, and open-source control over AI coding workflows.
+Continue was made for teams that choose their own models and keep the configuration local. The last version still works that way, but a change in an editor or in the API of a model can break it, and nobody will repair it.
+
+Sources, read on 2026-12-23: [continue.dev](https://continue.dev) and the [README of the repository](https://github.com/continuedev/continue).
 
 ## Disclosure
 

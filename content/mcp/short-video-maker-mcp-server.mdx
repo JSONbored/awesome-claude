@@ -3,18 +3,16 @@ title: Short Video Maker MCP Server
 slug: short-video-maker-mcp-server
 category: mcp
 description: >-
-  MCP and REST server for creating short-form videos from scene text, Pexels
-  search terms, text-to-speech, captions, background music, Whisper captions,
-  FFmpeg, and Remotion rendering.
+  No longer maintained since December 2026. MCP and REST server that makes short
+  videos from scene text, with Pexels clips, a generated voice, captions and
+  music. The project names no successor.
 cardDescription: >-
-  Generate TikTok, Reels, and Shorts-style videos through an MCP server backed
-  by Kokoro TTS, Whisper captions, Pexels video search, FFmpeg, and Remotion.
+  Make TikTok, Reels and Shorts-style videos on your own computer. No longer
+  maintained since December 2026.
 seoTitle: Short Video Maker MCP Server for Claude
 seoDescription: >-
-  Configure Short Video Maker with Claude and other MCP clients to create
-  short-form videos, check render status, use Pexels background clips, manage
-  captions, select voices, choose music moods, and review media-generation
-  safety and privacy considerations.
+  Short Video Maker lets Claude make short videos with captions and a generated
+  voice. The project was archived in December 2026 and gets no more fixes.
 author: David Gyori
 authorProfileUrl: "https://github.com/gyoridavid"
 submittedBy: oktofeesh1
@@ -56,6 +54,7 @@ prerequisites:
   - MCP client that can connect to an SSE MCP endpoint.
   - Usage rights reviewed for prompts, narration text, generated captions, music, background clips, and final publishing destination.
 safetyNotes:
+  - "The project was archived on December 1, 2026. Expect no more fixes for the images and the package, also for security problems."
   - Short Video Maker runs an HTTP server with MCP SSE routes and REST routes for creating and serving generated videos.
   - The create-short-video tool queues video rendering work that can consume CPU, memory, disk, browser rendering resources, and optional GPU resources.
   - Generated videos combine user-provided narration text, Pexels search terms, downloaded background clips, local music assets, TTS output, captions, and rendered media.
@@ -67,8 +66,8 @@ privacyNotes:
   - "Finished videos stay in the `videos` folder until you delete them."
   - Pexels requests, model downloads, Docker pulls, npm installs, and platform uploads may expose network metadata to third parties outside the MCP client.
 disclosure: >-
-  MIT-licensed open-source project whose repository is archived, so it gets no
-  more updates. The upstream README promotes a related
+  MIT-licensed open-source project whose repository is archived since December
+  2026, so it gets no more updates. The upstream README promotes a related
   community and tutorial content; this entry focuses on the source-backed MCP
   and REST video-generation server.
 sourceUrls:
@@ -97,6 +96,10 @@ robotsFollow: true
 
 ## Content
 
+This project is no longer maintained. Its author archived the repository on December 1,
+2026, so nobody fixes the Docker images and the npm package any more. The README names no
+successor and invites others to fork it. The setup below uses the last published version.
+
 Short Video Maker is an MCP and REST server for generating short-form videos
 from structured scene descriptions. Each scene provides narration text and video
 search terms; the server then uses Kokoro TTS, Whisper captions, Pexels
@@ -108,8 +111,6 @@ local or hosted video-generation service, and poll for status. It is especially
 suited to agent workflows that already need a self-hosted alternative to
 API-only video generation, but it still needs careful review before publishing
 generated media.
-
-The repository is archived, so nobody fixes the images and the package any more.
 
 ## Source Review
 
@@ -124,10 +125,8 @@ The repository is archived, so nobody fixes the images and the package any more.
 - https://raw.githubusercontent.com/gyoridavid/short-video-maker/main/src/short-creator/ShortCreator.ts
 - https://raw.githubusercontent.com/gyoridavid/short-video-maker/main/src/short-creator/libraries/Pexels.ts
 
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, npm metadata, license, package metadata, MCP router, server router,
-configuration, queue implementation, and Pexels integration for current
-behavior.
+The repository and its README were reviewed on **2026-12-23**, the other sources on
+2026-06-06.
 
 ## Features
 

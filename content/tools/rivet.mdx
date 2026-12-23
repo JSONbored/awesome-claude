@@ -2,10 +2,10 @@
 title: Rivet
 slug: rivet
 category: tools
-description: Open-source visual AI programming environment from Ironclad for building, debugging, and embedding complex LLM agents and prompt-chaining graphs, with a desktop app and a TypeScript library.
-cardDescription: Open-source visual editor and TypeScript library for building and embedding LLM agent graphs.
-seoTitle: Rivet open-source visual AI programming environment
-seoDescription: Rivet is Ironclad's open-source visual AI programming environment for building, debugging, and embedding complex LLM agents and prompt-chaining graphs, with a desktop app and the @ironclad/rivet-core and @ironclad/rivet-node TypeScript libraries.
+description: Visual editor and TypeScript library from Ironclad for LLM agents and prompt chains. No longer maintained since December 2026; its README points to Rivet 2, which another developer maintains.
+cardDescription: Visual editor and TypeScript library for LLM agent graphs. No longer maintained since December 2026; the README points to Rivet 2.
+seoTitle: Rivet visual AI programming, no longer maintained
+seoDescription: Rivet is Ironclad's open-source visual editor for LLM agents and prompt chains. No longer maintained since December 2026; the README points to Rivet 2.
 author: Ironclad
 submittedBy: davion-knight
 submittedByUrl: "https://github.com/davion-knight"
@@ -40,6 +40,7 @@ prerequisites:
   - A plan for how graphs are versioned, reviewed, and promoted from local authoring to production use.
   - Observability and retention decisions for prompts, node outputs, and debugging traces.
 safetyNotes:
+  - "Ironclad no longer updates Rivet or its libraries, security problems included. Weigh that before you build a graph into an application."
   - Rivet graphs can include nodes that call LLMs, run code, make HTTP requests, and call into your application's functions, so review what a graph and its nodes do before running it, especially graphs from untrusted sources.
   - The desktop app and embedded graphs use the model-provider API keys and integration credentials you configure; scope those credentials to the minimum needed.
   - When embedding Rivet Core in an application, treat graph inputs and node outputs as untrusted, and gate any node that performs writes or external actions.
@@ -54,17 +55,23 @@ privacyNotes:
 
 ## Editorial notes
 
+Rivet is no longer maintained. Ironclad put that notice into the README on December 18, 2026, and its website says that the company's focus has shifted: the code stays available, but Ironclad no longer develops Rivet or answers issues and pull requests.
+
+The README points to [Rivet 2](https://valerypopoff.github.io/rivet2.0/), also under the MIT license. It continues the code as an independent project of another developer, not of Ironclad, and has packages of its own, such as `@valerypopoff/rivet2-core`.
+
 Rivet is useful when Claude-adjacent teams want to build and debug complex LLM agents and prompt chains **visually**, then embed the resulting graphs in application code. The desktop app provides a node-based editor for authoring and debugging graphs, and the TypeScript libraries let those same graphs run inside your own application, with your app and the graph able to call into each other.
 
-This is distinct from existing agent-framework entries. CrewAI, LangGraph, Pydantic AI, Griptape, Marvin, and Atomic Agents are code-first Python or TypeScript frameworks. Rivet's differentiator is a **visual graph editor plus an embeddable TypeScript runtime** (`@ironclad/rivet-core` / `@ironclad/rivet-node`), maintained by Ironclad.
+This is distinct from existing agent-framework entries. CrewAI, LangGraph, Pydantic AI, Griptape, Marvin, and Atomic Agents are code-first Python or TypeScript frameworks. Rivet's differentiator is a **visual graph editor plus an embeddable TypeScript runtime** (`@ironclad/rivet-core` / `@ironclad/rivet-node`).
 
 ## Source notes
+
+Read on 2026-12-23: the [README of the repository](https://github.com/Ironclad/rivet), [rivet.ironcladapp.com](https://rivet.ironcladapp.com/) and the [README of Rivet 2](https://github.com/valerypopoff/rivet2.0).
 
 - The official repository describes Rivet as a desktop application for creating complex AI agents and prompt chaining, and embedding it in your application.
 - Rivet supports multiple LLM providers and additional integrations for building graphs.
 - Rivet Core is a TypeScript library for running graphs created in Rivet; it is used by the Rivet application and can also be embedded in your own applications so Rivet can call into your code and your code can call into Rivet graphs.
 - Rivet Core is published on npm as `@ironclad/rivet-core`, and Rivet Node as `@ironclad/rivet-node`, with API documentation on the Rivet website.
-- The GitHub repository is `Ironclad/rivet`, is MIT licensed, and is maintained by Ironclad.
+- The GitHub repository is `Ironclad/rivet`, is MIT licensed, and belongs to Ironclad, which no longer maintains it.
 
 ## Duplicate check
 

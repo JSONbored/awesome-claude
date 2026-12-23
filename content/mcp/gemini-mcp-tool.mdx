@@ -3,15 +3,14 @@ title: Gemini MCP Tool
 slug: gemini-mcp-tool
 category: mcp
 description: >-
-  Stdio MCP server that lets Claude ask the Google Gemini CLI for large-file,
-  codebase, brainstorming, and sandboxed analysis while preserving MCP tool and
-  prompt workflows inside Claude Code or compatible MCP clients.
-cardDescription: Ask the Gemini CLI for large-context analysis from Claude.
+  Stdio MCP server that lets Claude ask Gemini about large files and codebases.
+  It runs Google's Antigravity CLI since June 18, 2026, when Gemini CLI ended for
+  individual accounts, or Gemini CLI where you still have access.
+cardDescription: Ask Gemini about large files and codebases from Claude, through Google's Antigravity CLI or Gemini CLI.
 seoTitle: Gemini MCP Tool for Claude
 seoDescription: >-
-  Configure Gemini MCP Tool with Claude to call the Google Gemini CLI through a
-  stdio MCP server, use large-context file references, request brainstorming,
-  enable sandbox mode, and fetch chunked change-mode responses.
+  Ask Gemini from Claude about large files and codebases with Gemini MCP Tool. It
+  uses Google's Antigravity CLI by default, or Gemini CLI if you can still use it.
 author: jamubc
 authorProfileUrl: "https://github.com/jamubc"
 submittedBy: oktofeesh1
@@ -24,8 +23,8 @@ repoUrl: "https://github.com/jamubc/gemini-mcp-tool"
 documentationUrl: "https://github.com/jamubc/gemini-mcp-tool/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/gemini-mcp-tool"
 installable: true
-installCommand: "npx -y gemini-mcp-tool"
-usageSnippet: "Install and authenticate the Google Gemini CLI first, then add Gemini MCP Tool with `claude mcp add gemini-cli -- npx -y gemini-mcp-tool`."
+installCommand: "claude mcp add gemini-cli -- npx -y gemini-mcp-tool"
+usageSnippet: "Ask Gemini to read @src and explain how the modules depend on each other, then compare its answer with yours."
 copySnippet: |-
   {
     "mcpServers": {
@@ -48,20 +47,21 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - Node.js 16 or newer.
-  - Google Gemini CLI installed, authenticated, and configured before starting the MCP server.
+  - "Google's Antigravity CLI (`agy`), installed and signed in, if you use Gemini for free or with Google AI Pro or Ultra. Since June 18, 2026 Gemini CLI does not serve these accounts."
+  - "Or Gemini CLI, with a Gemini Code Assist Standard or Enterprise license or a paid API key, and `GEMINI_MCP_BACKEND=gemini` set for the server."
   - A Claude Code, Claude Desktop, or compatible MCP client configuration that can run stdio servers.
-  - Review of any `@file` or `@directory` references before sending prompts through Gemini CLI.
+  - Review of any `@file` or `@directory` references before sending prompts to Gemini.
 safetyNotes:
-  - Gemini MCP Tool runs locally but invokes the Gemini CLI, so prompts, file references, and command output can leave the local machine through the configured Google Gemini account or API path.
-  - The `ask-gemini` tool can pass `@` file or directory references to Gemini CLI; current source checks that references stay under the working directory, but users should still scope prompts carefully.
-  - Sandbox mode is exposed as an option on `ask-gemini` and forwards the Gemini CLI sandbox flag; review generated scripts, network calls, package installs, and filesystem changes before relying on sandboxed output.
+  - "With the Antigravity CLI there is no sandbox: Gemini's agent runs its tools on your files and the network with your rights, without asking. The project calls this backend experimental."
+  - "The `sandbox` option of `ask-gemini` works only with Gemini CLI. With the Antigravity CLI you get a notice that it cannot be honored."
+  - The `ask-gemini` tool can pass `@` file or directory references to Gemini; the server checks that references stay under the working directory, but users should still scope prompts carefully.
   - Change mode can generate structured edit suggestions for Claude to apply; inspect proposed OLD/NEW replacements before applying them to source files.
   - Treat the project as an unofficial third-party bridge, not an official Google MCP server.
 privacyNotes:
-  - Prompts, selected source files, directory context, code snippets, local paths, command output, change-mode chunks, and brainstorming context may be sent to Gemini CLI and the configured Gemini service.
+  - Prompts, selected source files, directory context, code snippets, local paths, command output, change-mode chunks, and brainstorming context may be sent to Google through the CLI that you use.
   - Avoid referencing `.env` files, credentials, private keys, customer data, unreleased product plans, or regulated datasets in `@` references.
-  - The MCP server and Gemini CLI may log execution details locally; protect terminal history, MCP client logs, and Gemini CLI configuration files.
-  - Google account, project, retention, and telemetry behavior depends on the user's Gemini CLI configuration and Google service terms.
+  - "The Antigravity CLI keeps transcripts of its conversations under `~/.gemini/antigravity-cli`, and the server can read them to recover an answer."
+  - Google account, project, retention, and telemetry behavior depends on the configuration of the CLI and Google's service terms.
 disclosure: >-
   Gemini MCP Tool is an unofficial third-party project and is not affiliated
   with, endorsed by, or sponsored by Google. The npm package metadata reports
@@ -93,8 +93,13 @@ robotsFollow: true
 
 ## Content
 
-Gemini MCP Tool connects Claude to the Google Gemini CLI through a local stdio
-MCP server. It is designed for workflows where Claude should ask Gemini for a
+Gemini MCP Tool connects Claude to Gemini through a local stdio MCP server, which runs
+one of Google's command-line tools. On June 18, 2026, Google ended Gemini CLI for free
+accounts and for Google AI Pro and Ultra. Since that day the server uses its successor,
+the Antigravity CLI (`agy`), by default. Organizations with a Gemini Code Assist Standard
+or Enterprise license, and users of a paid API key, can keep Gemini CLI.
+
+It is designed for workflows where Claude should ask Gemini for a
 second-pass analysis, use Gemini's larger context window on selected files or
 directories, brainstorm alternatives, or request structured edit suggestions
 without leaving the MCP client.
@@ -103,30 +108,24 @@ The server exposes MCP tools and prompts from a unified registry. Current
 source registers `ask-gemini`, `brainstorm`, `fetch-chunk`, `Ping`, and `Help`
 tools, with test-only tools gated behind an environment variable. The
 `ask-gemini` implementation supports optional model selection, sandbox mode,
-change mode, and chunk continuation. The Gemini executor validates `@` file
-references against the current working directory before passing prompts to the
-Gemini CLI.
+change mode, and chunk continuation. The server validates `@` file references
+against the current working directory before it passes a prompt on. With the
+Antigravity CLI it cannot choose the model or use a sandbox: answers come from
+Gemini 3.5 Flash alone.
 
 ## Source Review
 
 - https://github.com/jamubc/gemini-mcp-tool
 - https://github.com/jamubc/gemini-mcp-tool/blob/main/README.md
-- https://jamubc.github.io/gemini-mcp-tool/
+- https://github.com/jamubc/gemini-mcp-tool/blob/main/docs/migration/antigravity-cli.md
 - https://registry.npmjs.org/gemini-mcp-tool
 - https://github.com/jamubc/gemini-mcp-tool/blob/main/package.json
-- https://github.com/jamubc/gemini-mcp-tool/blob/main/src/index.ts
 - https://github.com/jamubc/gemini-mcp-tool/blob/main/src/tools/index.ts
 - https://github.com/jamubc/gemini-mcp-tool/blob/main/src/tools/ask-gemini.tool.ts
-- https://github.com/jamubc/gemini-mcp-tool/blob/main/src/tools/fetch-chunk.tool.ts
-- https://github.com/jamubc/gemini-mcp-tool/blob/main/src/utils/geminiExecutor.ts
 - https://github.com/jamubc/gemini-mcp-tool/blob/main/LICENSE
+- https://github.com/google-gemini/gemini-cli/blob/main/README.md
 
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, docs site, npm registry metadata, package manifest, stdio server
-implementation, tool registry, `ask-gemini` implementation, Gemini CLI
-executor, chunk helper, and license file for current install paths, tool
-registration, sandbox behavior, file-reference handling, package metadata, and
-licensing.
+These sources were reviewed on **2026-12-23**, with version 1.1.8 of the npm package.
 
 ## Features
 
@@ -136,22 +135,29 @@ licensing.
   `gemini-mcp` after package installation.
 - MCP tools and prompts for asking Gemini, brainstorming, fetching chunked
   change-mode output, pinging the server, and showing help.
-- Optional Gemini model selection, with the README documenting
-  `gemini-2.5-pro` as the default.
-- Optional Gemini CLI sandbox flag from the verified `ask-gemini` tool path.
+- Antigravity CLI as the default backend, or Gemini CLI with
+  `GEMINI_MCP_BACKEND=gemini`.
+- With Gemini CLI, a choice of the Gemini model, `gemini-2.5-pro` by default, and a
+  sandbox flag.
 - Change mode for structured OLD/NEW edit suggestions, including chunk cache
   retrieval for large responses.
-- Working-directory checks for `@` file references before prompts reach Gemini
-  CLI's file-inlining parser.
+- Working-directory checks for `@` file references before a prompt goes to Gemini.
 - Unofficial third-party project with a non-commercial repository license text.
 
 ## Installation
 
-Install and configure the Google Gemini CLI first. Then add the MCP server to
-Claude Code:
+Install Google's [Antigravity CLI](https://antigravity.google/product/antigravity-cli)
+and run `agy` once to sign in. Then add the MCP server to Claude Code:
 
 ```sh
 claude mcp add gemini-cli -- npx -y gemini-mcp-tool
+```
+
+If your organization still has Gemini CLI, or you use it with a paid API key, tell the
+server to use that:
+
+```sh
+claude mcp add gemini-cli --env GEMINI_MCP_BACKEND=gemini -- npx -y gemini-mcp-tool
 ```
 
 For Claude Desktop or another compatible MCP client, use the npm package through
@@ -173,32 +179,32 @@ status view to confirm the `gemini-cli` server is active.
 
 ## Use Cases
 
-- Ask Gemini to summarize a large file, dependency manifest, or directory using
-  the Gemini CLI `@` reference syntax.
+- Ask Gemini to summarize a large file, dependency manifest, or directory with the
+  `@` reference syntax.
 - Get a second-model review of code architecture, bug hypotheses, or refactor
   options while keeping Claude as the primary coding assistant.
 - Use brainstorming prompts to compare approaches before changing a complex
   codebase.
-- Request sandboxed Gemini CLI analysis for risky scripts, generated commands,
-  package installs, or code experiments.
+- With Gemini CLI, request a sandboxed analysis of scripts or code experiments.
 - Generate structured change-mode suggestions that Claude can inspect and apply
   in smaller chunks.
-- Keep a local MCP workflow while using the separately installed Gemini CLI for
-  authentication and provider access.
+- Keep a local MCP workflow while the separately installed CLI handles the sign-in to
+  Google.
 
 ## Safety and Privacy
 
 Gemini MCP Tool is a bridge from Claude to another model provider path. Anything
 included in a prompt, selected through an `@` reference, shown in terminal
-output, or summarized in a change-mode response can be sent through Gemini CLI
-under the user's configured Google account or API context.
+output, or summarized in a change-mode response can be sent to Google under the
+account or API key of the CLI.
 
 Use the smallest useful file references, keep prompts inside the intended
 repository, and avoid secrets or regulated data. The source currently validates
 that `@` references stay inside the working directory, but that does not make
 the selected project files safe to disclose. Review proposed OLD/NEW changes
-before applying them, and treat sandboxed runs as risk-reducing rather than
-risk-free.
+before applying them. With the Antigravity CLI, Gemini's agent works without a
+sandbox and without asking, so use it only in folders where it may change files.
+With Gemini CLI, treat sandboxed runs as risk-reducing rather than risk-free.
 
 The project is not affiliated with Google. Its package metadata and README
 describe MIT licensing, while the repository license text is non-commercial, so
@@ -210,6 +216,6 @@ it.
 Existing MCP content includes Google, search, code-analysis, and local CLI
 servers, but no dedicated `gemini-mcp-tool`, `gemini-cli` MCP bridge, or
 `jamubc/gemini-mcp-tool` entry was found in `content/mcp`. Gemini MCP Tool is
-distinct because it documents the npm-distributed stdio server that calls the
-Google Gemini CLI from Claude and exposes verified Gemini analysis, brainstorm,
-change-mode, and chunk-retrieval workflows.
+distinct because it documents the npm-distributed stdio server that calls Google's
+command-line tools from Claude for analysis, brainstorming, change mode, and
+chunk retrieval.

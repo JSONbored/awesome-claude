@@ -32,11 +32,8 @@ sourceUrls:
   - "https://github.com/awslabs/mcp"
   - "https://github.com/awslabs/mcp/blob/main/LICENSE"
 installable: true
-installCommand: uvx fastmcp run https://knowledge-mcp.global.api.aws
-usageSnippet: >-
-  Point your MCP client at the hosted HTTP endpoint (or proxy it via fastmcp for
-  stdio-only clients), then ask Claude for current AWS documentation, code
-  samples, regional API availability, or CDK/CloudFormation guidance.
+installCommand: "claude mcp add --transport http aws-knowledge-mcp-server https://knowledge-mcp.global.api.aws"
+usageSnippet: "Check in the AWS documentation which regions have Aurora DSQL, and link the page that says so."
 copySnippet: |-
   {
     "mcpServers": {
@@ -50,15 +47,15 @@ configSnippet: |-
   {
     "mcpServers": {
       "aws-knowledge-mcp-server": {
-        "url": "https://knowledge-mcp.global.api.aws",
-        "type": "http"
+        "type": "http",
+        "url": "https://knowledge-mcp.global.api.aws"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "An MCP client that supports remote HTTP MCP servers (or `uvx`/`fastmcp` to proxy the endpoint to stdio for clients that don't)."
+  - "An MCP client that supports remote HTTP servers, such as Claude Code. Only a client without that needs `uvx` and `fastmcp` as a proxy."
   - Outbound HTTPS access to the hosted endpoint `https://knowledge-mcp.global.api.aws`.
 safetyNotes:
   - This is a fully managed remote server hosted by AWS; it serves public AWS knowledge and requires no AWS account or credentials, so do not add AWS access keys for it.
@@ -117,10 +114,26 @@ regional availability, and CDK/Amplify/Strands guidance.
 
 ## Installation
 
-### Clients with HTTP transport
+### Claude Code
 
-Add the `configSnippet` above (an `http` server pointing at
-`https://knowledge-mcp.global.api.aws`) to your MCP client configuration.
+```bash
+claude mcp add --transport http aws-knowledge-mcp-server https://knowledge-mcp.global.api.aws
+```
+
+There is no sign-in and no key. AWS limits the rate of requests.
+
+### Other clients with HTTP transport
+
+```json
+{
+  "mcpServers": {
+    "aws-knowledge-mcp-server": {
+      "type": "http",
+      "url": "https://knowledge-mcp.global.api.aws"
+    }
+  }
+}
+```
 
 ### Clients without HTTP transport
 
