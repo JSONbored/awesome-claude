@@ -110,8 +110,12 @@ describe("client-specific setup", () => {
       ),
     });
     expect((await guide("cursor")).setupLink).toMatch(/^cursor:/);
-    for (const name of ["setupNote", "setupLink"])
-      expect(await guide("claude-code")).not.toHaveProperty(name);
+    // The address of the demo is an example.
+    const claudeCode = await guide("claude-code");
+    expect(claudeCode).not.toHaveProperty("setupLink");
+    expect(claudeCode.setupNote).toBe(
+      "Put your own values in the place of the examples first.",
+    );
     const plan = await planWorkflowToolbox(
       { goal: "demo", platform: "claude-desktop" },
       options({ ...demo, platforms: ["claude-desktop"] }),
