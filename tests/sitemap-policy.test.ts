@@ -77,6 +77,7 @@ describe("sitemap policy", () => {
     // /data/** is robots-disallowed, so it must not be advertised in the sitemap.
     expect(source).not.toContain('"/data/feeds/index.json"');
     expect(source).toContain('"/validators"');
+    expect(source).toContain('"/validators/coverage"');
     expect(source).toContain('"/validators/mcp-config"');
     expect(source).toContain('"/validators/skill-package"');
     expect(source).not.toContain("lastModified: new Date()");

@@ -82,6 +82,7 @@ describe("registry data modules", () => {
     const entries = await import("@/data/entries");
     await import("@/data/contributors");
     await import("@/data/tools");
+    await import("@/data/validators");
     await import("@/data/platforms");
     expect(normalize.buildEntry).not.toHaveBeenCalled();
 

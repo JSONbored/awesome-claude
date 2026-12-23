@@ -20,6 +20,7 @@ import {
 } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
+import { reviewCoverage } from "@/data/validators";
 import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import { repoRoot } from "./helpers/registry-fixtures";
 
@@ -65,6 +66,26 @@ describe("Atlas production data wiring", () => {
     ]) {
       expect(source).not.toContain(fakeName);
     }
+  });
+
+  it("counts the coverage of reviews from real entries", () => {
+    const coverage = reviewCoverage();
+    expect(coverage.total).toBe(ENTRIES.length);
+    expect(coverage.areas).toHaveLength(8);
+    for (const area of coverage.areas) {
+      expect(area.entries, area.id).toBeGreaterThan(0);
+      expect(area.needsAttention.length).toBeLessThanOrEqual(5);
+      for (const part of [
+        area.reviewed,
+        area.sourceBacked,
+        area.withSafetyNotes,
+        area.withPrivacyNotes,
+      ]) {
+        expect(part, area.id).toBeLessThanOrEqual(area.entries);
+      }
+    }
+    // The page reads it from a file.
+    expect(JSON.parse(JSON.stringify(coverage))).toEqual(coverage);
   });
 
   it("derives ecosystem feed metadata from artifact contracts", () => {

@@ -105,9 +105,13 @@ function ValidatorsPage() {
       </div>
       <p className="mt-8 max-w-2xl text-sm text-ink-muted">
         A check reads text. It finds mistakes and things to ask about, but it is no proof that
-        something is safe. How the directory itself looks at its entries is on the page about{" "}
+        something is safe. What the directory looks at in its own listings is on the pages about{" "}
         <Link to="/quality" className="text-ink underline underline-offset-4">
           quality
+        </Link>{" "}
+        and{" "}
+        <Link to="/validators/coverage" className="text-ink underline underline-offset-4">
+          review coverage
         </Link>
         .
       </p>

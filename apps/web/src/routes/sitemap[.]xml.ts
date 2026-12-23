@@ -32,6 +32,7 @@ function renderSitemap() {
     "/tools",
     "/tools/submit",
     "/validators",
+    "/validators/coverage",
     "/validators/mcp-config",
     "/validators/skill-package",
     "/jobs",

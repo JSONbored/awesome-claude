@@ -1,7 +1,7 @@
 /**
  * Pure insights page entry egress analytics helpers.
  *
- * Maps contributor, quality, and state report entry navigation to
+ * Maps contributor, quality, validators, and state report entry navigation to
  * privacy-light event names without embedding entry titles or page copy.
  */
 
@@ -9,6 +9,8 @@ import type { ContributorAcceptedEntryRole } from "@/data/contributors";
 
 export const CONTRIBUTOR_PROFILE_SURFACE = "contributor-profile";
 export const QUALITY_QUEUE_SURFACE = "quality-queue";
+export const VALIDATORS_ATTENTION_SURFACE = "validators-attention";
+export const VALIDATORS_RECENT_REVIEWED_SURFACE = "validators-recent-reviewed";
 export const STATE_REPORT_SURFACE = "state-report";
 
 export type QualityQueueId = "improvement" | "trust";
@@ -58,6 +60,44 @@ export function qualityQueueEntryAnalyticsData(
     surface: QUALITY_QUEUE_SURFACE,
     queueId,
     score,
+    rowIndex,
+    rowCount,
+  };
+}
+
+export function validatorsAttentionEntryAnalyticsEvent(): string {
+  return "validators_attention_entry_click";
+}
+
+export function validatorsAttentionEntryAnalyticsData(
+  category: string,
+  slug: string,
+  expertiseId: string,
+  rowIndex: number,
+  rowCount: number,
+) {
+  return {
+    entry: insightsPageEntryKey(category, slug),
+    surface: VALIDATORS_ATTENTION_SURFACE,
+    expertiseId,
+    rowIndex,
+    rowCount,
+  };
+}
+
+export function validatorsRecentReviewedEntryAnalyticsEvent(): string {
+  return "validators_recent_reviewed_entry_click";
+}
+
+export function validatorsRecentReviewedEntryAnalyticsData(
+  category: string,
+  slug: string,
+  rowIndex: number,
+  rowCount: number,
+) {
+  return {
+    entry: insightsPageEntryKey(category, slug),
+    surface: VALIDATORS_RECENT_REVIEWED_SURFACE,
     rowIndex,
     rowCount,
   };

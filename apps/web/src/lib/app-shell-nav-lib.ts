@@ -44,6 +44,7 @@ export const SHELL_MOBILE_NAV_SECTIONS: ShellNavSection[] = [
     links: [
       { to: "/quality", label: "Quality signals" },
       { to: "/validators", label: "Check a setup" },
+      { to: "/validators/coverage", label: "Review coverage" },
       { to: "/state-of-claude-tooling", label: "State of tooling" },
       { to: "/status", label: "Status" },
     ],

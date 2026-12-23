@@ -195,6 +195,7 @@ export const STATIC_SERVER_FNS = [
   "loadPlatformIndex",
   "loadPlatformMatrix",
   "loadQuality",
+  "loadReviewCoverage",
   "loadStarters",
   "loadTagIndex",
   "loadTrending",
