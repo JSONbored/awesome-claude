@@ -178,7 +178,10 @@ describe("an archive", () => {
       "three",
       "four",
     ]);
-    expect(tarFiles(archive, { maxTotal: 4 }).files).toHaveLength(1);
+    const small = tarFiles(archive, { maxTotal: 4 });
+    expect(small.files).toHaveLength(1);
+    expect(small.skipped).toHaveLength(3);
+    expect(tarFiles(archive, { maxFiles: 2 }).cut).toBe(true);
     expect(tarFiles(Buffer.from("x".repeat(600))).names).toEqual([]);
   });
 });

@@ -170,7 +170,7 @@ export function sourceNotes(files) {
 const text = (bytes) => new TextDecoder().decode(bytes);
 
 /**
- * The text files of an unpacked tar archive, `[{ name, text }]`, and the names of all of them.
+ * The text files of an unpacked tar archive, `[{ name, text }]`, and the names of all of them. `skipped` has the texts that were too large, `cut` says that there are more.
  * It reads the archive in memory and writes nothing, so a name or a link in it leads nowhere.
  */
 export function tarFiles(
@@ -179,6 +179,7 @@ export function tarFiles(
 ) {
   const names = [];
   const files = [];
+  const skipped = [];
   let total = 0;
   let longName;
   for (let at = 0; at + 512 <= bytes.length && names.length < maxFiles;) {
@@ -201,12 +202,15 @@ export function tarFiles(
     // Everything is in one folder: package/ at npm, name-version/ at PyPI and GitHub.
     const name = full.replace(/^[^/]+\//, "");
     names.push(name);
-    if (!isTextFile(name) || size > MAX_TEXT_FILE || total + size > maxTotal)
+    if (!isTextFile(name)) continue;
+    if (size > MAX_TEXT_FILE || total + size > maxTotal) {
+      skipped.push(name);
       continue;
+    }
     total += size;
     files.push({ name, text: text(body) });
   }
-  return { names, files };
+  return { names, files, skipped, cut: names.length >= maxFiles };
 }
 
 const hostOf = (value) => {

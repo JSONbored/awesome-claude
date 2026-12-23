@@ -19,7 +19,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#mcp-servers"><strong>🔌 MCP Servers</strong></a><br>
-          <code>619</code><br>
+          <code>618</code><br>
           <sub>Model Context Protocol servers and integrations.</sub>
         </td>
 <td align="center" width="20%">
@@ -34,7 +34,7 @@ HeyClaude is a curated directory of MCP servers, skills, hooks, and other resour
         </td>
 <td align="center" width="20%">
           <a href="#plugins"><strong>🧩 Plugins</strong></a><br>
-          <code>57</code><br>
+          <code>58</code><br>
           <sub>Claude Code plugins, with what each one adds and runs.</sub>
         </td>
 </tr>
@@ -296,7 +296,7 @@ packages use checksums and package trust metadata after review.
 - **[Web Async Agent Coordinator - Agents](https://heyclau.de/entry/agents/web-async-agent-coordinator)** - System-prompt agent that helps you drive Claude Code on the web: submitting long-running coding tasks to Anthropic's cloud, running independent sessions in parallel, linking GitHub repositories, tracking progress, and turning finished work into pull requests from the browser.
 - **[Zero Data Retention Compliance Agent](https://heyclau.de/entry/agents/zero-data-retention-compliance-agent)** - Community reusable agent prompt for mapping Claude Code deployments to zero data retention requirements using official ZDR docs: logging boundaries, MCP data flows, session storage, and compliance evidence checklists for security review.
 
-## 🔌 MCP Servers (619)
+## 🔌 MCP Servers (618)
 
 - **[12happy MCP Server](https://heyclau.de/entry/mcp/12happy-mcp)** - Stdio MCP server for 12happy uptime monitoring: list, create, update, pause and resume monitors, read uptime reports and incidents, run a check now, acknowledge incidents and start maintenance windows. Needs a 12happy API key; a key with only read scopes can't change anything.
 - **[Ableton MCP Extended](https://heyclau.de/entry/mcp/ableton-mcp-extended)** - Source-install MCP server for controlling Ableton Live from Claude, including session inspection, track and clip creation, MIDI note editing, tempo and transport control, browser item loading, arrangement workflows, device parameters, automation, external plugins, audio imports, and optional ElevenLabs.
@@ -460,7 +460,6 @@ packages use checksums and package trust metadata after review.
 - **[ContrastAPI Security Tools](https://heyclau.de/entry/mcp/contrastapi-mcp-server)** - Remote MCP security data server: CVE, KEV, CWE and EPSS lookups with a CVE risk score, package advisories, domain, DNS, TLS and IP checks, MITRE D3FEND defenses and watchlists. Free tier without a key.
 - **[Conveo MCP Server for Claude](https://heyclau.de/entry/mcp/conveo-mcp-server)** - Official Conveo remote MCP server for AI-led qualitative research—design studies, manage questions and stimuli, run analyses, and handle recruitment via OAuth at app.conveo.ai.
 - **[Convex MCP Server](https://heyclau.de/entry/mcp/convex-mcp-server)** - Official Convex MCP server, built into the Convex CLI: list tables, page through data, run deployed functions and read-only queries, read logs and manage environment variables. Production is blocked by default.
-- **[Cookiy MCP Server for Claude](https://heyclau.de/entry/mcp/cookiy-mcp-server)** - Cookiy hosted MCP server and cookiy-mcp bootstrap CLI for AI-moderated user research—studies, interviews, recruitment, reports, and quantitative surveys over OAuth streamable HTTP.
 - **[Coolify MCP Server](https://heyclau.de/entry/mcp/coolify-mcp-server)** - MCP server for Coolify infrastructure management, diagnostics, deployments, logs, projects, environments, applications, databases, services, env vars, storage, scheduled tasks, private keys, cloud tokens, teams, and docs search.
 - **[CorpusIQ MCP Server for Claude](https://heyclau.de/entry/mcp/corpusiq-mcp-server)** - Hosted remote MCP server connecting Claude to a business's CRM, accounting, ads, inbox, and ecommerce data over Streamable HTTP with OAuth 2.1. Read-only connector retrieval; answers cite their sources.
 - **[Couchbase MCP Server](https://heyclau.de/entry/mcp/couchbase-mcp-server)** - An MCP server from Couchbase that lets LLMs interact directly with Couchbase clusters — running SQL++/N1QL queries, performing document CRUD, discovering schema and data models, and analyzing query performance, with a read-only mode enabled by default.
@@ -1346,7 +1345,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Zod Schema Validation Skill](https://heyclau.de/entry/skills/zod-schema-validator)** - TypeScript-first validation skill using Zod — define schemas once, get runtime checks and inferred types for APIs, forms, and data pipelines.
 - **[AION Forecast Audit](https://heyclau.de/entry/skills/ztxtech-aion-forecast-audit)** - Standalone agent skill that checks whether a forecast comparison scores the same cases: verify forecast availability, pair predictions by series, origin, horizon and target time, exclude off-schedule rows, and recompute paired MAE alongside coverage.
 
-## 🧩 Plugins (57)
+## 🧩 Plugins (58)
 
 - **[Agent SDK Dev Plugin](https://heyclau.de/entry/plugins/agent-sdk-dev)** - Adds /new-sdk-app, which asks a few questions and then sets up a working project for the Claude Agent SDK, in Python or TypeScript and with the current version. Two agents compare a project with the documentation before you ship it.
 - **[Atlassian Plugin](https://heyclau.de/entry/plugins/atlassian)** - Atlassian's official plugin: its hosted MCP server for Jira, Confluence and more, and skills for common work, such as sorting a new bug, turning a spec into a backlog, writing a status report and pulling tasks out of meeting notes.
@@ -1362,6 +1361,7 @@ Get a free API key on https://app.zyntra.app/
 - **[Code Simplifier Plugin](https://heyclau.de/entry/plugins/code-simplifier)** - Adds one agent that goes over the code you just changed and makes it easier to read: less nesting, clearer names, no needless layers. It keeps the behaviour as it is and follows the rules in your CLAUDE.md.
 - **[CodeRabbit Plugin](https://heyclau.de/entry/plugins/coderabbit)** - Connects Claude Code to the review service CodeRabbit. It reviews changes on your computer before you push, reads the comments on a pull request, and has a skill that fixes them one by one after you agree. Another skill helps with the settings file.
 - **[Commit Commands Plugin](https://heyclau.de/entry/plugins/commit-commands)** - Three commands for daily git work. One writes a commit in the style of your repository, one commits, pushes and opens the pull request, and one removes local branches whose remote branch is gone.
+- **[User Research Plugin by Cookiy](https://heyclau.de/entry/plugins/cookiy-user-research)** - Cookiy's plugin for user research. Claude plans a study, searches a public library of interviews, and runs interviews and surveys with real participants through Cookiy's command-line tool. It replaces Cookiy's MCP server, which is no longer online.
 - **[C# Language Server Plugin](https://heyclau.de/entry/plugins/csharp-lsp)** - Connects Claude Code to csharp-ls, the language server for C#. Claude sees errors right after an edit, jumps to a definition and finds all places that use a function, instead of searching for text.
 - **[Data Engineering Plugin](https://heyclau.de/entry/plugins/data-engineering)** - Astronomer's plugin for data teams. More than 30 skills cover writing and debugging Airflow DAGs, the move from Airflow 2 to 3, dbt with Cosmos, lineage, and questions to your data warehouse in plain words.
 - **[Datadog Plugin](https://heyclau.de/entry/plugins/datadog)** - Datadog's plugin, still a preview. It connects the MCP server of your Datadog site, so that Claude can search logs, metrics, traces, dashboards and monitors. Skills help with the setup, with choosing tools, and with charts.

@@ -166,10 +166,16 @@ function keep(folder, name, text) {
         .slice(0, 100),
     )
     .join("/");
-  if (!safe) return;
+  if (!safe) return false;
   const file = path.join(folder, `${safe}.txt`);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, text);
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    return true;
+  } catch {
+    // One name is a file and a folder at once.
+    return false;
+  }
 }
 
 /** The files of a repository or a package: notes on all of them, and the texts in `folder`. */
@@ -186,16 +192,21 @@ async function readArchive(url, folder) {
     return { status: "no archive" };
   }
   let written = 0;
-  for (const { name, text } of archive.files.toSorted(
-    (a, b) => a.text.length - b.text.length,
-  )) {
-    written += text.length;
-    if (written > MAX_WRITTEN) break;
-    keep(folder, name, text);
-  }
+  const left = archive.files
+    .toSorted((a, b) => a.text.length - b.text.length)
+    .filter(({ name, text }) => {
+      written += text.length;
+      return written > MAX_WRITTEN || !keep(folder, name, text);
+    })
+    .map(({ name }) => name);
   return {
     status: "read",
     files: archive.names.length,
+    // Text that is not in the folder. A reviewer opens it at its source.
+    ...(left.length || archive.skipped.length
+      ? { notKept: [...left, ...archive.skipped].slice(0, 60) }
+      : {}),
+    ...(archive.cut ? { cut: "it has more files than were read" } : {}),
     names: archive.names.slice(0, 80),
     notes: sourceNotes(archive.files),
   };
