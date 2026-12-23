@@ -310,7 +310,7 @@ describe("the workflow that collects the evidence", () => {
         expect(step.run ?? "").not.toContain("${{");
         if (step.uses?.startsWith("actions/checkout@"))
           expect(step.with).toMatchObject({ "persist-credentials": false });
-        expect(step.with).not.toHaveProperty("ref");
+        expect(step.with?.ref).toBeUndefined();
       }
   });
   it("gives the job that runs submitted programs no right and no token", () => {
