@@ -4,6 +4,7 @@ const loadReport = () => import("@/components/registry-report-pages/state-of-age
 
 export const Route = createFileRoute("/state-of-agent-skills")({
   codeSplitGroupings: [],
-  head: async () => (await loadReport()).reportHead(),
+  loader: async () => (await import("@/data/report-pages")).agentSkillsReport(),
+  head: async ({ loaderData }) => (loaderData ? (await loadReport()).reportHead(loaderData) : {}),
   component: lazyRouteComponent(loadReport, "StateOfAgentSkillsPage"),
 });

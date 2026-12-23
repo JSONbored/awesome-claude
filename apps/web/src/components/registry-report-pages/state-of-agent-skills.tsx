@@ -1,10 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import type { ElementType } from "react";
 import { Sparkles, BadgeCheck, Boxes, ShieldCheck, CalendarClock } from "lucide-react";
 
-import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
-import { buildSkillsReport } from "@/lib/skills-stats";
-import { buildReportDataset } from "@/lib/data-reports";
+import { buildReportDataset, type ReportModel } from "@/lib/data-reports";
 import { statHint } from "@/lib/report-stat-hint-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl, OG_WIDTH, OG_HEIGHT } from "@/lib/og-image";
@@ -55,11 +53,6 @@ function trackStat(statKey: string) {
   );
 }
 
-const AS_OF = String(REGISTRY_GENERATED_AT).slice(0, 10);
-const MODEL = buildSkillsReport(ENTRIES, AS_OF);
-const PATH = MODEL.slug;
-const PAGE_TITLE = `${MODEL.title} — HeyClaude`;
-
 const STAT_ICON: Record<string, ElementType> = {
   total: Sparkles,
   validated: BadgeCheck,
@@ -67,39 +60,39 @@ const STAT_ICON: Record<string, ElementType> = {
   packaged: ShieldCheck,
 };
 
-const OG_IMAGE = ogImageUrl({
-  eyebrow: "Data report",
-  title: MODEL.title,
-  description: `${MODEL.total} agent skills by use case, type & verification`,
-});
-
-export function reportHead() {
-  const url = absoluteUrl(PATH);
-  const dataset = buildReportDataset(MODEL);
+export function reportHead(model: ReportModel) {
+  const url = absoluteUrl(model.slug);
+  const pageTitle = `${model.title} — HeyClaude`;
+  const ogImage = ogImageUrl({
+    eyebrow: "Data report",
+    title: model.title,
+    description: `${model.total} agent skills by use case, type & verification`,
+  });
+  const dataset = buildReportDataset(model);
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "HeyClaude", item: absoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: MODEL.title, item: url },
+      { "@type": "ListItem", position: 2, name: model.title, item: url },
     ],
   };
   return {
     meta: [
-      { title: PAGE_TITLE },
-      { name: "description", content: MODEL.description },
+      { title: pageTitle },
+      { name: "description", content: model.description },
       { property: "og:type", content: "article" },
-      { property: "og:title", content: PAGE_TITLE },
-      { property: "og:description", content: MODEL.description },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: model.description },
       { property: "og:url", content: url },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: ogImage },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: String(OG_WIDTH) },
       { property: "og:image:height", content: String(OG_HEIGHT) },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: PAGE_TITLE },
-      { name: "twitter:description", content: MODEL.description },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: model.description },
+      { name: "twitter:image", content: ogImage },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -110,7 +103,8 @@ export function reportHead() {
 }
 
 export function StateOfAgentSkillsPage() {
-  const asOfLabel = new Date(`${AS_OF}T00:00:00Z`).toLocaleDateString("en-US", {
+  const model: ReportModel = useLoaderData({ from: "/state-of-agent-skills" });
+  const asOfLabel = new Date(`${model.asOf}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -121,13 +115,13 @@ export function StateOfAgentSkillsPage() {
     <PageContainer>
       <PageHeader
         eyebrow="Data report"
-        title={MODEL.title}
+        title={model.title}
         description="A snapshot of the agent skills ecosystem, derived directly from the HeyClaude registry. Skills package reusable abilities for Claude and other AI coding agents — this report covers what they do, whether they bundle capabilities, how mature and verified they are, and how they ship."
       />
       <p className="mt-2 text-xs text-ink-subtle">Data as of {asOfLabel} (UTC).</p>
 
       <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border stagger-children sm:grid-cols-4">
-        {MODEL.stats.map((stat) => {
+        {model.stats.map((stat) => {
           const destination = stateReportStatDestination(REPORT_ID, stat.key);
           return (
             <DataStat
@@ -144,7 +138,7 @@ export function StateOfAgentSkillsPage() {
         })}
       </div>
 
-      {MODEL.dimensions.map((dimension) => {
+      {model.dimensions.map((dimension) => {
         const rows = withReportDimensionDrilldown(dimension.key, dimension.rows, REPORT_CATEGORY);
         return (
           <DataSection key={dimension.key} title={dimension.title} help={dimension.help}>
@@ -168,7 +162,7 @@ export function StateOfAgentSkillsPage() {
         );
       })}
 
-      <ReportDownloads exportSlug={MODEL.exportSlug} />
+      <ReportDownloads exportSlug={model.exportSlug} />
 
       <section className="mt-12 rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
@@ -178,7 +172,7 @@ export function StateOfAgentSkillsPage() {
           </h2>
         </div>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-          Figures are computed at build time from the {MODEL.total} agent skills in the HeyClaude
+          Figures are computed at build time from the {model.total} agent skills in the HeyClaude
           registry, snapshot dated {asOfLabel}. Use cases come from registry tags (mechanism tags
           such as “skills” are excluded); type, maturity, and verification status are
           author-declared and confirmed during registry review; package verification reflects a
@@ -187,7 +181,7 @@ export function StateOfAgentSkillsPage() {
         <p className="mt-3 max-w-2xl text-sm text-ink-muted">
           Citing this report? Link to{" "}
           <a
-            href={absoluteUrl(PATH)}
+            href={absoluteUrl(model.slug)}
             onClick={() => trackStateReportCite()}
             className="text-ink underline-offset-2 hover:underline"
           >
@@ -232,7 +226,7 @@ export function StateOfAgentSkillsPage() {
                 onClick={() =>
                   trackEvent(
                     stateReportCategoryBrowseAnalyticsEvent(),
-                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "skills", MODEL.total, 0, 1),
+                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "skills", model.total, 0, 1),
                   )
                 }
                 className="text-ink underline-offset-2 hover:underline"

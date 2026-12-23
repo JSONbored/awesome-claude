@@ -4,6 +4,7 @@ const loadReport = () => import("@/components/registry-report-pages/state-of-mcp
 
 export const Route = createFileRoute("/state-of-mcp-servers")({
   codeSplitGroupings: [],
-  head: async () => (await loadReport()).reportHead(),
+  loader: async () => (await import("@/data/report-pages")).mcpServersReport(),
+  head: async ({ loaderData }) => (loaderData ? (await loadReport()).reportHead(loaderData) : {}),
   component: lazyRouteComponent(loadReport, "StateOfMcpServersPage"),
 });

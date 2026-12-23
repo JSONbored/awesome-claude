@@ -1,15 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { Boxes, Cloud, HardDrive, GitBranch, CalendarClock } from "lucide-react";
 
-import { SOURCE_LABEL, TRUST_LABEL, type SourceStatus, type TrustLevel } from "@/types/registry";
-import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
-import { installMethodDistribution } from "@/lib/ecosystem-stats";
-import {
-  hostingDistribution,
-  transportDistribution,
-  classifyTransport,
-  hostingOf,
-} from "@/lib/mcp-stats";
+import type { McpServersReport } from "@/data/report-pages";
 import { reportExportUrl } from "@/lib/data-reports";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl, OG_WIDTH, OG_HEIGHT } from "@/lib/og-image";
@@ -19,14 +11,6 @@ import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { ReportDownloads } from "@/components/report-downloads";
 import { DataSection, DataStat, DistTable, pctOf, type DistRow } from "@/components/data-report";
-import {
-  withSourceDrilldown,
-  withTagDrilldown,
-  withTrustDrilldown,
-  withTransportDrilldown,
-  withHostingDrilldown,
-  withInstallMethodDrilldown,
-} from "@/lib/data-report-drilldown-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
   insightsPageEntryDestination,
@@ -85,93 +69,13 @@ const PAGE_TITLE = `${TITLE} — HeyClaude`;
 const DESCRIPTION =
   "A data report on Model Context Protocol (MCP) servers for Claude: how many there are, which transports they use (stdio, HTTP, SSE), local vs hosted split, trust and source provenance, and how they install — computed from the HeyClaude registry.";
 
-const AS_OF = String(REGISTRY_GENERATED_AT).slice(0, 10);
-
-// ---- MCP subset + derived stats (computed once; the registry is static) ----
-const MCP = ENTRIES.filter((e) => e.category === "mcp");
-const TOTAL = MCP.length;
-
-const TRANSPORT = transportDistribution(MCP);
-const TRANSPORT_DIST: DistRow[] = withTransportDrilldown(
-  TRANSPORT.rows.map((r) => ({
-    label: r.label,
-    count: r.count,
-    pct: pctOf(r.count, TRANSPORT.total),
-  })),
-  "mcp",
-);
-
-const HOSTING = hostingDistribution(MCP);
-const HOSTING_DIST: DistRow[] = withHostingDrilldown(
-  HOSTING.rows.map((r) => ({
-    label: r.label,
-    count: r.count,
-    pct: pctOf(r.count, HOSTING.total),
-  })),
-  "mcp",
-);
-const REMOTE = MCP.filter((e) => hostingOf(classifyTransport(e)) === "Remote (hosted)").length;
-const LOCAL = MCP.filter((e) => hostingOf(classifyTransport(e)) === "Local (stdio)").length;
-
-const TRUST_ORDER: TrustLevel[] = ["trusted", "review", "limited", "blocked"];
-const TRUST_DIST: DistRow[] = withTrustDrilldown(
-  TRUST_ORDER.map((level) => {
-    const count = MCP.filter((e) => e.trust === level).length;
-    return { label: TRUST_LABEL[level], count, pct: pctOf(count, TOTAL) };
-  }).filter((r) => r.count > 0),
-  "mcp",
-);
-
-const SOURCE_ORDER: SourceStatus[] = ["first-party", "source-backed", "external", "unverified"];
-// Match index.tsx / QUALITY_STATS / mcp-servers-stats-lib: anything not unverified (#5579).
-const SOURCE_BACKED = MCP.filter((e) => e.source !== "unverified").length;
-const SOURCE_DIST: DistRow[] = withSourceDrilldown(
-  SOURCE_ORDER.map((status) => {
-    const count = MCP.filter((e) => e.source === status).length;
-    return { label: SOURCE_LABEL[status], count, pct: pctOf(count, TOTAL) };
-  }).filter((r) => r.count > 0),
-  "mcp",
-);
-
-const INSTALL = installMethodDistribution(MCP);
-const INSTALL_DIST: DistRow[] = withInstallMethodDrilldown(
-  INSTALL.rows.map((r) => ({
-    label: r.label,
-    count: r.count,
-    pct: pctOf(r.count, INSTALL.total),
-  })),
-  "mcp",
-);
-
-// Most common integration tags — what these servers actually connect Claude to.
-const GENERIC_TAGS = new Set(["mcp", "mcp-server", "mcp-servers", "claude", "ai", "integration"]);
-const TAG_COUNTS = new Map<string, number>();
-for (const e of MCP) {
-  for (const tag of e.tags ?? []) {
-    const t = tag.toLowerCase().trim();
-    if (!t || GENERIC_TAGS.has(t)) continue;
-    TAG_COUNTS.set(t, (TAG_COUNTS.get(t) ?? 0) + 1);
-  }
-}
-const TAG_DIST: DistRow[] = withTagDrilldown(
-  [...TAG_COUNTS.entries()]
-    .map(([label, count]) => ({ label, count, pct: pctOf(count, TOTAL) }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-    .slice(0, 12),
-);
-
-const RECENT = [...MCP]
-  .sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
-  .slice(0, 10);
-
-const OG_IMAGE = ogImageUrl({
-  eyebrow: "Data report",
-  title: TITLE,
-  description: `${TOTAL} MCP servers analyzed by transport, trust & install`,
-});
-
-export function reportHead() {
+export function reportHead({ asOf, total }: McpServersReport) {
   const url = absoluteUrl(PATH);
+  const ogImage = ogImageUrl({
+    eyebrow: "Data report",
+    title: TITLE,
+    description: `${total} MCP servers analyzed by transport, trust & install`,
+  });
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -188,7 +92,7 @@ export function reportHead() {
     ],
     license: "https://creativecommons.org/licenses/by/4.0/",
     isAccessibleForFree: true,
-    dateModified: AS_OF,
+    dateModified: asOf,
     creator: { "@type": "Organization", name: "HeyClaude", url: absoluteUrl("/") },
     variableMeasured: [
       "Total MCP servers",
@@ -228,14 +132,14 @@ export function reportHead() {
       { property: "og:title", content: PAGE_TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: url },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: ogImage },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: String(OG_WIDTH) },
       { property: "og:image:height", content: String(OG_HEIGHT) },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: PAGE_TITLE },
       { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image", content: ogImage },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -246,7 +150,9 @@ export function reportHead() {
 }
 
 export function StateOfMcpServersPage() {
-  const asOfLabel = new Date(`${AS_OF}T00:00:00Z`).toLocaleDateString("en-US", {
+  const report: McpServersReport = useLoaderData({ from: PATH });
+  const { total } = report;
+  const asOfLabel = new Date(`${report.asOf}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -269,29 +175,29 @@ export function StateOfMcpServersPage() {
               key: "total",
               icon: Boxes,
               label: "MCP servers",
-              value: TOTAL,
+              value: total,
               hint: "in the registry",
             },
             {
               key: "remote",
               icon: Cloud,
               label: "Hosted (remote)",
-              value: REMOTE,
-              hint: `${pctOf(REMOTE, TOTAL)}% of total`,
+              value: report.remote,
+              hint: `${pctOf(report.remote, total)}% of total`,
             },
             {
               key: "local",
               icon: HardDrive,
               label: "Local (stdio)",
-              value: LOCAL,
-              hint: `${pctOf(LOCAL, TOTAL)}% of total`,
+              value: report.local,
+              hint: `${pctOf(report.local, total)}% of total`,
             },
             {
               key: "source-backed",
               icon: GitBranch,
               label: "Source-backed",
-              value: SOURCE_BACKED,
-              hint: `${pctOf(SOURCE_BACKED, TOTAL)}% of total`,
+              value: report.sourceBacked,
+              hint: `${pctOf(report.sourceBacked, total)}% of total`,
             },
           ] as const
         ).map((stat) => {
@@ -316,9 +222,9 @@ export function StateOfMcpServersPage() {
         help="How MCP servers connect to Claude. Local servers speak stdio; hosted servers expose an HTTP (streamable) or SSE endpoint. Classified from each entry's declared config and install command."
       >
         <DistTable
-          rows={TRANSPORT_DIST}
+          rows={report.transport}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("transport", row, rowIndex, TRANSPORT_DIST.length)
+            trackDistRow("transport", row, rowIndex, report.transport.length)
           }
         />
       </DataSection>
@@ -328,9 +234,9 @@ export function StateOfMcpServersPage() {
         help="Whether a server runs as a local process you launch (stdio) or a remote endpoint you connect to (HTTP/SSE)."
       >
         <DistTable
-          rows={HOSTING_DIST}
+          rows={report.hosting}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("hosting", row, rowIndex, HOSTING_DIST.length)
+            trackDistRow("hosting", row, rowIndex, report.hosting.length)
           }
         />
       </DataSection>
@@ -356,9 +262,9 @@ export function StateOfMcpServersPage() {
           </p>
           <div className="mt-4">
             <DistTable
-              rows={TRUST_DIST}
+              rows={report.trust}
               onRowClick={(row, rowIndex) =>
-                trackDistRow("trust-level", row, rowIndex, TRUST_DIST.length)
+                trackDistRow("trust-level", row, rowIndex, report.trust.length)
               }
             />
           </div>
@@ -371,9 +277,9 @@ export function StateOfMcpServersPage() {
           </p>
           <div className="mt-4">
             <DistTable
-              rows={SOURCE_DIST}
+              rows={report.source}
               onRowClick={(row, rowIndex) =>
-                trackDistRow("source-provenance", row, rowIndex, SOURCE_DIST.length)
+                trackDistRow("source-provenance", row, rowIndex, report.source.length)
               }
             />
           </div>
@@ -382,12 +288,12 @@ export function StateOfMcpServersPage() {
 
       <DataSection
         title="Install methods"
-        help={`How the ${INSTALL.total} MCP servers with an install command are delivered. Servers configured purely by editing a config file (no install command) are excluded here.`}
+        help={`How the ${report.installTotal} MCP servers with an install command are delivered. Servers configured purely by editing a config file (no install command) are excluded here.`}
       >
         <DistTable
-          rows={INSTALL_DIST}
+          rows={report.install}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("install-methods", row, rowIndex, INSTALL_DIST.length)
+            trackDistRow("install-methods", row, rowIndex, report.install.length)
           }
         />
       </DataSection>
@@ -397,9 +303,9 @@ export function StateOfMcpServersPage() {
         help="The services and capabilities these servers connect Claude to most often, by tag. Generic tags (mcp, claude) are excluded."
       >
         <DistTable
-          rows={TAG_DIST}
+          rows={report.tags}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("integrations", row, rowIndex, TAG_DIST.length)
+            trackDistRow("integrations", row, rowIndex, report.tags.length)
           }
         />
       </DataSection>
@@ -415,7 +321,7 @@ export function StateOfMcpServersPage() {
           The ten most recently dated MCP servers in the registry snapshot.
         </p>
         <ol className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
-          {RECENT.map((e, rowIndex) => (
+          {report.recent.map((e, rowIndex) => (
             <li
               key={`${e.category}/${e.slug}`}
               className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 last:border-0"
@@ -438,7 +344,7 @@ export function StateOfMcpServersPage() {
                           e.slug,
                           "mcp-servers",
                           rowIndex,
-                          RECENT.length,
+                          report.recent.length,
                         ),
                       )
                     }
@@ -459,7 +365,7 @@ export function StateOfMcpServersPage() {
       <section className="mt-12 rounded-xl border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-semibold text-ink">Methodology &amp; citation</h2>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-          Figures are computed at build time from the {TOTAL} MCP servers in the HeyClaude registry,
+          Figures are computed at build time from the {total} MCP servers in the HeyClaude registry,
           snapshot dated {asOfLabel}. Transport and local/hosted classification are inferred from
           each server's declared config and install command (stdio for a local <code>command</code>,
           HTTP/SSE for a remote <code>url</code> or explicit transport). Trust and source provenance
@@ -513,7 +419,7 @@ export function StateOfMcpServersPage() {
                 onClick={() =>
                   trackEvent(
                     stateReportCategoryBrowseAnalyticsEvent(),
-                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "mcp", TOTAL, 0, 1),
+                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "mcp", total, 0, 1),
                   )
                 }
                 className="text-ink underline-offset-2 hover:underline"

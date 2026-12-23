@@ -1,18 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { GitBranch, ShieldCheck, Layers, Boxes, CalendarClock } from "lucide-react";
-import {
-  CATEGORIES,
-  HARNESSES,
-  PLATFORM_LABEL,
-  SOURCE_LABEL,
-  TRUST_LABEL,
-  type Category,
-  type Platform,
-  type SourceStatus,
-  type TrustLevel,
-} from "@/types/registry";
-import { ENTRIES, QUALITY_STATS, REGISTRY_GENERATED_AT } from "@/data/entries";
-import { installMethodDistribution, notesCoverage } from "@/lib/ecosystem-stats";
+import type { ClaudeToolingReport } from "@/data/report-pages";
+import { CATEGORIES } from "@/types/registry";
 import { reportExportUrl } from "@/lib/data-reports";
 import { pctOf } from "@/lib/pct-of-lib";
 import { absoluteUrl } from "@/lib/seo";
@@ -43,14 +32,6 @@ import {
   stateReportStatDestination,
   type StateReportEgressDestination,
 } from "@/lib/state-report-page-cta-events";
-import {
-  withCategoryHubDrilldown,
-  withInstallMethodDrilldown,
-  withNotesSignalDrilldown,
-  withPlatformDrilldown,
-  withSourceDrilldown,
-  withTrustDrilldown,
-} from "@/lib/data-report-drilldown-lib";
 import { DataSection, DataStat, DistTable, type DistRow } from "@/components/data-report";
 
 const REPORT_ID = "claude-tooling" as const;
@@ -89,81 +70,13 @@ const PAGE_TITLE = `${TITLE} — HeyClaude`;
 const DESCRIPTION =
   "A data report on the Claude and AI agent tooling ecosystem: total resources, per-category counts, trust-level distribution, source provenance, and platform coverage across the HeyClaude registry.";
 
-// The registry snapshot date (YYYY-MM-DD), used as the report's "as of" date.
-const AS_OF = String(REGISTRY_GENERATED_AT).slice(0, 10);
-
-// ---- Derived stats (computed once at module load; the registry is static) ----
-
-const TOTAL = ENTRIES.length;
-
-const CATEGORY_ID_BY_LABEL = new Map<string, Category>(CATEGORIES.map((c) => [c.label, c.id]));
-
-const CATEGORY_DIST: DistRow[] = withCategoryHubDrilldown(
-  CATEGORIES.map((c) => {
-    const count = ENTRIES.filter((e) => e.category === c.id).length;
-    return { label: c.label, count, pct: pctOf(count, TOTAL) };
-  }).sort((a, b) => b.count - a.count),
-  CATEGORY_ID_BY_LABEL,
-);
-
-const TRUST_ORDER: TrustLevel[] = ["trusted", "review", "limited", "blocked"];
-const TRUST_DIST: DistRow[] = withTrustDrilldown(
-  TRUST_ORDER.map((level) => {
-    const count = ENTRIES.filter((e) => e.trust === level).length;
-    return { label: TRUST_LABEL[level], count, pct: pctOf(count, TOTAL) };
-  }).filter((row) => row.count > 0),
-);
-
-const SOURCE_ORDER: SourceStatus[] = ["first-party", "source-backed", "external", "unverified"];
-const SOURCE_DIST: DistRow[] = withSourceDrilldown(
-  SOURCE_ORDER.map((status) => {
-    const count = ENTRIES.filter((e) => e.source === status).length;
-    return { label: SOURCE_LABEL[status], count, pct: pctOf(count, TOTAL) };
-  }).filter((row) => row.count > 0),
-);
-
-// Platform coverage — how many entries declare compatibility with each harness.
-const PLATFORM_DIST: DistRow[] = withPlatformDrilldown(
-  HARNESSES.map((h) => {
-    const count = ENTRIES.filter((e) => e.platforms.includes(h.id as Platform)).length;
-    return { label: PLATFORM_LABEL[h.id], count, pct: pctOf(count, TOTAL) };
-  })
-    .filter((row) => row.count > 0)
-    .sort((a, b) => b.count - a.count),
-);
-
-// Install-method distribution — derived from each entry's installCommand, over
-// the package-installable subset (file/config drop-ins have no install command).
-const INSTALL_METHODS = installMethodDistribution(ENTRIES);
-const INSTALL_METHOD_DIST: DistRow[] = withInstallMethodDrilldown(
-  INSTALL_METHODS.rows.map((row) => ({
-    label: row.label,
-    count: row.count,
-    pct: pctOf(row.count, INSTALL_METHODS.total),
-  })),
-);
-
-// Safety & privacy notes coverage — HeyClaude's differentiating metadata, quantified.
-const NOTES = notesCoverage(ENTRIES);
-const NOTES_DIST: DistRow[] = withNotesSignalDrilldown([
-  { label: "Safety notes", count: NOTES.safety, pct: pctOf(NOTES.safety, TOTAL) },
-  { label: "Privacy notes", count: NOTES.privacy, pct: pctOf(NOTES.privacy, TOTAL) },
-  { label: "Both", count: NOTES.both, pct: pctOf(NOTES.both, TOTAL) },
-]);
-
-// Recent additions — newest-dated entries by dateAdded.
-const RECENT_ADDITIONS = [...ENTRIES]
-  .sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
-  .slice(0, 10);
-
-const OG_IMAGE = ogImageUrl({
-  eyebrow: "Data report",
-  title: TITLE,
-  description: `${TOTAL} resources across ${CATEGORIES.length} categories`,
-});
-
-export function reportHead() {
+export function reportHead({ asOf, total }: ClaudeToolingReport) {
   const url = absoluteUrl(PATH);
+  const ogImage = ogImageUrl({
+    eyebrow: "Data report",
+    title: TITLE,
+    description: `${total} resources across ${CATEGORIES.length} categories`,
+  });
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -173,7 +86,7 @@ export function reportHead() {
     keywords: ["Claude", "Claude Code", "MCP", "AI agents", "Agent skills", "developer tooling"],
     license: "https://creativecommons.org/licenses/by/4.0/",
     isAccessibleForFree: true,
-    dateModified: AS_OF,
+    dateModified: asOf,
     creator: {
       "@type": "Organization",
       name: "HeyClaude",
@@ -217,14 +130,14 @@ export function reportHead() {
       { property: "og:title", content: PAGE_TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: url },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: ogImage },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: String(OG_WIDTH) },
       { property: "og:image:height", content: String(OG_HEIGHT) },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: PAGE_TITLE },
       { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image", content: ogImage },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -235,7 +148,9 @@ export function reportHead() {
 }
 
 export function StateOfClaudeToolingPage() {
-  const asOfLabel = new Date(`${AS_OF}T00:00:00Z`).toLocaleDateString("en-US", {
+  const report: ClaudeToolingReport = useLoaderData({ from: PATH });
+  const { total } = report;
+  const asOfLabel = new Date(`${report.asOf}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -258,7 +173,7 @@ export function StateOfClaudeToolingPage() {
               key: "total",
               icon: Boxes,
               label: "Total resources",
-              value: TOTAL,
+              value: total,
               hint: "across the registry",
             },
             {
@@ -272,15 +187,15 @@ export function StateOfClaudeToolingPage() {
               key: "source-backed",
               icon: GitBranch,
               label: "Source-backed",
-              value: QUALITY_STATS.sourceBacked,
-              hint: `${pctOf(QUALITY_STATS.sourceBacked, TOTAL)}% of total`,
+              value: report.sourceBacked,
+              hint: `${pctOf(report.sourceBacked, total)}% of total`,
             },
             {
               key: "privacy-notes",
               icon: ShieldCheck,
               label: "Privacy notes",
-              value: QUALITY_STATS.withPrivacyNotes,
-              hint: `${pctOf(QUALITY_STATS.withPrivacyNotes, TOTAL)}% of total`,
+              value: report.withPrivacyNotes,
+              hint: `${pctOf(report.withPrivacyNotes, total)}% of total`,
             },
           ] as const
         ).map((stat) => {
@@ -305,7 +220,7 @@ export function StateOfClaudeToolingPage() {
         help="How the catalog breaks down across the ten tracked categories."
       >
         <DistTable
-          rows={CATEGORY_DIST}
+          rows={report.categories}
           onRowClick={(row, rowIndex) => {
             if (!row.rowKey) return;
             trackEvent(
@@ -315,7 +230,7 @@ export function StateOfClaudeToolingPage() {
                 row.rowKey,
                 row.count,
                 rowIndex,
-                CATEGORY_DIST.length,
+                report.categories.length,
               ),
             );
           }}
@@ -343,9 +258,9 @@ export function StateOfClaudeToolingPage() {
           </p>
           <div className="mt-4">
             <DistTable
-              rows={TRUST_DIST}
+              rows={report.trust}
               onRowClick={(row, rowIndex) =>
-                trackDistRow("trust-level", row, rowIndex, TRUST_DIST.length)
+                trackDistRow("trust-level", row, rowIndex, report.trust.length)
               }
             />
           </div>
@@ -357,9 +272,9 @@ export function StateOfClaudeToolingPage() {
           </p>
           <div className="mt-4">
             <DistTable
-              rows={SOURCE_DIST}
+              rows={report.source}
               onRowClick={(row, rowIndex) =>
-                trackDistRow("source-provenance", row, rowIndex, SOURCE_DIST.length)
+                trackDistRow("source-provenance", row, rowIndex, report.source.length)
               }
             />
           </div>
@@ -371,21 +286,21 @@ export function StateOfClaudeToolingPage() {
         help="How many resources declare compatibility with each harness. Entries can support more than one, so percentages do not sum to 100%."
       >
         <DistTable
-          rows={PLATFORM_DIST}
+          rows={report.platforms}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("platform-coverage", row, rowIndex, PLATFORM_DIST.length)
+            trackDistRow("platform-coverage", row, rowIndex, report.platforms.length)
           }
         />
       </DataSection>
 
       <DataSection
         title="Install methods"
-        help={`How the ${INSTALL_METHODS.total} package-installable resources are delivered, by install command. File and config drop-ins (agents, rules, skills, and the like) install by copying into your project rather than a package manager, so they are excluded here.`}
+        help={`How the ${report.installTotal} package-installable resources are delivered, by install command. File and config drop-ins (agents, rules, skills, and the like) install by copying into your project rather than a package manager, so they are excluded here.`}
       >
         <DistTable
-          rows={INSTALL_METHOD_DIST}
+          rows={report.install}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("install-methods", row, rowIndex, INSTALL_METHOD_DIST.length)
+            trackDistRow("install-methods", row, rowIndex, report.install.length)
           }
         />
       </DataSection>
@@ -395,9 +310,9 @@ export function StateOfClaudeToolingPage() {
         help="Share of the catalog carrying reviewer-checked safety and privacy notes — the execution/permissions and data-handling metadata that sets HeyClaude apart. Percentages are of the full catalog; entries can carry both."
       >
         <DistTable
-          rows={NOTES_DIST}
+          rows={report.notes}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("notes-coverage", row, rowIndex, NOTES_DIST.length)
+            trackDistRow("notes-coverage", row, rowIndex, report.notes.length)
           }
         />
       </DataSection>
@@ -413,7 +328,7 @@ export function StateOfClaudeToolingPage() {
           The ten most recently dated entries in the registry snapshot.
         </p>
         <ol className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
-          {RECENT_ADDITIONS.map((e, rowIndex) => (
+          {report.recent.map((e, rowIndex) => (
             <li
               key={`${e.category}/${e.slug}`}
               className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 last:border-0"
@@ -437,7 +352,7 @@ export function StateOfClaudeToolingPage() {
                           e.slug,
                           "claude-tooling",
                           rowIndex,
-                          RECENT_ADDITIONS.length,
+                          report.recent.length,
                         ),
                       )
                     }

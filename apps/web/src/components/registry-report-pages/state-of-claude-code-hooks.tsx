@@ -1,10 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import type { ElementType } from "react";
 import { Webhook, Zap, ShieldCheck, Gauge, CalendarClock } from "lucide-react";
 
-import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
-import { buildHooksReport } from "@/lib/hooks-stats";
-import { buildReportDataset } from "@/lib/data-reports";
+import { buildReportDataset, type ReportModel } from "@/lib/data-reports";
 import { statHint } from "@/lib/report-stat-hint-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl, OG_WIDTH, OG_HEIGHT } from "@/lib/og-image";
@@ -55,11 +53,6 @@ function trackStat(statKey: string) {
   );
 }
 
-const AS_OF = String(REGISTRY_GENERATED_AT).slice(0, 10);
-const MODEL = buildHooksReport(ENTRIES, AS_OF);
-const PATH = MODEL.slug;
-const PAGE_TITLE = `${MODEL.title} — HeyClaude`;
-
 const STAT_ICON: Record<string, ElementType> = {
   total: Webhook,
   events: Zap,
@@ -67,39 +60,39 @@ const STAT_ICON: Record<string, ElementType> = {
   simple: Gauge,
 };
 
-const OG_IMAGE = ogImageUrl({
-  eyebrow: "Data report",
-  title: MODEL.title,
-  description: `${MODEL.total} Claude Code hooks by event, use case & safety`,
-});
-
-export function reportHead() {
-  const url = absoluteUrl(PATH);
-  const dataset = buildReportDataset(MODEL);
+export function reportHead(model: ReportModel) {
+  const url = absoluteUrl(model.slug);
+  const pageTitle = `${model.title} — HeyClaude`;
+  const ogImage = ogImageUrl({
+    eyebrow: "Data report",
+    title: model.title,
+    description: `${model.total} Claude Code hooks by event, use case & safety`,
+  });
+  const dataset = buildReportDataset(model);
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "HeyClaude", item: absoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: MODEL.title, item: url },
+      { "@type": "ListItem", position: 2, name: model.title, item: url },
     ],
   };
   return {
     meta: [
-      { title: PAGE_TITLE },
-      { name: "description", content: MODEL.description },
+      { title: pageTitle },
+      { name: "description", content: model.description },
       { property: "og:type", content: "article" },
-      { property: "og:title", content: PAGE_TITLE },
-      { property: "og:description", content: MODEL.description },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: model.description },
       { property: "og:url", content: url },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: ogImage },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: String(OG_WIDTH) },
       { property: "og:image:height", content: String(OG_HEIGHT) },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: PAGE_TITLE },
-      { name: "twitter:description", content: MODEL.description },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: model.description },
+      { name: "twitter:image", content: ogImage },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -110,7 +103,8 @@ export function reportHead() {
 }
 
 export function StateOfClaudeCodeHooksPage() {
-  const asOfLabel = new Date(`${AS_OF}T00:00:00Z`).toLocaleDateString("en-US", {
+  const model: ReportModel = useLoaderData({ from: "/state-of-claude-code-hooks" });
+  const asOfLabel = new Date(`${model.asOf}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -121,13 +115,13 @@ export function StateOfClaudeCodeHooksPage() {
     <PageContainer>
       <PageHeader
         eyebrow="Data report"
-        title={MODEL.title}
+        title={model.title}
         description="A snapshot of the Claude Code hooks ecosystem, derived directly from the HeyClaude registry. Hooks run shell commands automatically on Claude Code events — this report covers which events they fire on, what they automate, how involved they are to set up, and how consistently they disclose what they do."
       />
       <p className="mt-2 text-xs text-ink-subtle">Data as of {asOfLabel} (UTC).</p>
 
       <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border stagger-children sm:grid-cols-4">
-        {MODEL.stats.map((stat) => {
+        {model.stats.map((stat) => {
           const destination = stateReportStatDestination(REPORT_ID, stat.key);
           return (
             <DataStat
@@ -144,7 +138,7 @@ export function StateOfClaudeCodeHooksPage() {
         })}
       </div>
 
-      {MODEL.dimensions.map((dimension) => {
+      {model.dimensions.map((dimension) => {
         const rows = withReportDimensionDrilldown(dimension.key, dimension.rows, REPORT_CATEGORY);
         return (
           <DataSection key={dimension.key} title={dimension.title} help={dimension.help}>
@@ -168,7 +162,7 @@ export function StateOfClaudeCodeHooksPage() {
         );
       })}
 
-      <ReportDownloads exportSlug={MODEL.exportSlug} />
+      <ReportDownloads exportSlug={model.exportSlug} />
 
       <section className="mt-12 rounded-xl border border-border bg-surface p-6">
         <div className="flex items-center gap-2">
@@ -178,7 +172,7 @@ export function StateOfClaudeCodeHooksPage() {
           </h2>
         </div>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-          Figures are computed at build time from the {MODEL.total} Claude Code hooks in the
+          Figures are computed at build time from the {model.total} Claude Code hooks in the
           HeyClaude registry, snapshot dated {asOfLabel}. The hook event is read from each entry's
           declared <code>trigger</code>; use cases come from registry tags (mechanism tags such as
           “hooks” are excluded); complexity uses the maintainer-assigned difficulty score. Safety
@@ -188,7 +182,7 @@ export function StateOfClaudeCodeHooksPage() {
         <p className="mt-3 max-w-2xl text-sm text-ink-muted">
           Citing this report? Link to{" "}
           <a
-            href={absoluteUrl(PATH)}
+            href={absoluteUrl(model.slug)}
             onClick={() => trackStateReportCite()}
             className="text-ink underline-offset-2 hover:underline"
           >
@@ -219,7 +213,7 @@ export function StateOfClaudeCodeHooksPage() {
                 onClick={() =>
                   trackEvent(
                     stateReportCategoryBrowseAnalyticsEvent(),
-                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "hooks", MODEL.total, 0, 1),
+                    stateReportCategoryBrowseAnalyticsData(REPORT_ID, "hooks", model.total, 0, 1),
                   )
                 }
                 className="text-ink underline-offset-2 hover:underline"

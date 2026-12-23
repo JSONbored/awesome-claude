@@ -1,10 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { Boxes, ShieldCheck, Eye, KeyRound, PackageCheck } from "lucide-react";
 
-import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
-import { notesCoverage } from "@/lib/ecosystem-stats";
-import { authDistribution, hostingDistribution, supplyChainCoverage } from "@/lib/mcp-stats";
-import { buildMcpSecurityReport } from "@/lib/mcp-security-stats";
+import type { McpSecurityReport } from "@/data/report-pages";
 import { buildReportDataset } from "@/lib/data-reports";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl, OG_WIDTH, OG_HEIGHT } from "@/lib/og-image";
@@ -14,13 +11,6 @@ import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { ReportDownloads } from "@/components/report-downloads";
 import { DataSection, DataStat, DistTable, pctOf, type DistRow } from "@/components/data-report";
-import {
-  withCategoryBrowseDrilldown,
-  withDocsCoverageDrilldown,
-  withHostingDrilldown,
-  withNotesSignalDrilldown,
-  withSupplyChainSignalDrilldown,
-} from "@/lib/data-report-drilldown-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
   mcpSecurityReportCategoryBrowseAnalyticsData,
@@ -60,136 +50,39 @@ function trackStat(statKey: string, destination: "browse" | "quality" = "browse"
   );
 }
 
-const AS_OF = String(REGISTRY_GENERATED_AT).slice(0, 10);
-const MODEL = buildMcpSecurityReport(ENTRIES, AS_OF);
-const PATH = MODEL.slug;
-const TITLE = MODEL.title;
-const PAGE_TITLE = `${TITLE} — HeyClaude`;
-const DESCRIPTION = MODEL.description;
-
-const MCP = ENTRIES.filter((e) => e.category === "mcp");
-const TOTAL = MCP.length;
-
-const NOTES = notesCoverage(MCP);
-const NOTES_DIST: DistRow[] = withNotesSignalDrilldown(
-  [
-    {
-      label: "Safety notes",
-      count: NOTES.safety,
-      pct: pctOf(NOTES.safety, TOTAL),
-    },
-    {
-      label: "Privacy notes",
-      count: NOTES.privacy,
-      pct: pctOf(NOTES.privacy, TOTAL),
-    },
-    { label: "Both", count: NOTES.both, pct: pctOf(NOTES.both, TOTAL), rowKey: "both" },
-  ],
-  "mcp",
-);
-
-const AUTH = authDistribution(MCP);
-const AUTH_DIST: DistRow[] = withCategoryBrowseDrilldown(
-  AUTH.rows.map((r) => ({
-    label: r.label,
-    count: r.count,
-    pct: pctOf(r.count, AUTH.total),
-    rowKey: r.label.toLowerCase().replace(/\s+/g, "-"),
-  })),
-  "mcp",
-);
-
-const HOSTING = hostingDistribution(MCP);
-const HOSTING_DIST: DistRow[] = withHostingDrilldown(
-  HOSTING.rows.map((r) => ({
-    label: r.label,
-    count: r.count,
-    pct: pctOf(r.count, HOSTING.total),
-  })),
-  "mcp",
-);
-
-const SUPPLY = supplyChainCoverage(MCP);
-const SUPPLY_DIST: DistRow[] = withSupplyChainSignalDrilldown(
-  [
-    {
-      label: "Verified package",
-      count: SUPPLY.packageVerified,
-      pct: pctOf(SUPPLY.packageVerified, TOTAL),
-    },
-    {
-      label: "Checksummed download",
-      count: SUPPLY.checksummedDownload,
-      pct: pctOf(SUPPLY.checksummedDownload, TOTAL),
-    },
-  ],
-  "mcp",
-);
-
-// Documentation & disclosure coverage — how well servers are documented for safe rollout.
-const WITH_PREREQS = MCP.filter((e) => (e.prerequisites?.length ?? 0) > 0).length;
-const WITH_TROUBLESHOOTING = MCP.filter((e) => e.hasTroubleshooting).length;
-const DOCS_DIST: DistRow[] = withDocsCoverageDrilldown(
-  [
-    {
-      label: "Prerequisites listed",
-      count: WITH_PREREQS,
-      pct: pctOf(WITH_PREREQS, TOTAL),
-      rowKey: "prerequisites",
-    },
-    {
-      label: "Safety notes",
-      count: NOTES.safety,
-      pct: pctOf(NOTES.safety, TOTAL),
-    },
-    {
-      label: "Privacy notes",
-      count: NOTES.privacy,
-      pct: pctOf(NOTES.privacy, TOTAL),
-    },
-    {
-      label: "Troubleshooting",
-      count: WITH_TROUBLESHOOTING,
-      pct: pctOf(WITH_TROUBLESHOOTING, TOTAL),
-      rowKey: "troubleshooting",
-    },
-  ],
-  "mcp",
-);
-
-const OG_IMAGE = ogImageUrl({
-  eyebrow: "Data report",
-  title: "MCP Security & Privacy",
-  description: `Auth, network exposure & supply-chain across ${TOTAL} MCP servers`,
-});
-
-export function reportHead() {
-  const url = absoluteUrl(PATH);
-  const dataset = buildReportDataset(MODEL);
+export function reportHead({ model, total }: McpSecurityReport) {
+  const url = absoluteUrl(model.slug);
+  const pageTitle = `${model.title} — HeyClaude`;
+  const ogImage = ogImageUrl({
+    eyebrow: "Data report",
+    title: "MCP Security & Privacy",
+    description: `Auth, network exposure & supply-chain across ${total} MCP servers`,
+  });
+  const dataset = buildReportDataset(model);
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "HeyClaude", item: absoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: TITLE, item: url },
+      { "@type": "ListItem", position: 2, name: model.title, item: url },
     ],
   };
   return {
     meta: [
-      { title: PAGE_TITLE },
-      { name: "description", content: DESCRIPTION },
+      { title: pageTitle },
+      { name: "description", content: model.description },
       { property: "og:type", content: "article" },
-      { property: "og:title", content: PAGE_TITLE },
-      { property: "og:description", content: DESCRIPTION },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: model.description },
       { property: "og:url", content: url },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: ogImage },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: String(OG_WIDTH) },
       { property: "og:image:height", content: String(OG_HEIGHT) },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: PAGE_TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: model.description },
+      { name: "twitter:image", content: ogImage },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -200,7 +93,9 @@ export function reportHead() {
 }
 
 export function McpSecurityReportPage() {
-  const asOfLabel = new Date(`${AS_OF}T00:00:00Z`).toLocaleDateString("en-US", {
+  const report: McpSecurityReport = useLoaderData({ from: "/mcp-security-report" });
+  const { model, total } = report;
+  const asOfLabel = new Date(`${model.asOf}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -222,29 +117,29 @@ export function McpSecurityReportPage() {
             {
               icon: Boxes,
               label: "MCP servers",
-              value: TOTAL,
+              value: total,
               hint: "analyzed",
               statId: "total" as const,
             },
             {
               icon: ShieldCheck,
               label: "Safety notes",
-              value: NOTES.safety,
-              hint: `${pctOf(NOTES.safety, TOTAL)}% of total`,
+              value: report.safetyNotes,
+              hint: `${pctOf(report.safetyNotes, total)}% of total`,
               statId: "safety-notes" as const,
             },
             {
               icon: Eye,
               label: "Privacy notes",
-              value: NOTES.privacy,
-              hint: `${pctOf(NOTES.privacy, TOTAL)}% of total`,
+              value: report.privacyNotes,
+              hint: `${pctOf(report.privacyNotes, total)}% of total`,
               statId: "privacy-notes" as const,
             },
             {
               icon: PackageCheck,
               label: "Verified package",
-              value: SUPPLY.packageVerified,
-              hint: `${pctOf(SUPPLY.packageVerified, TOTAL)}% of total`,
+              value: report.packageVerified,
+              hint: `${pctOf(report.packageVerified, total)}% of total`,
               statId: "verified-package" as const,
             },
           ] as const
@@ -271,8 +166,8 @@ export function McpSecurityReportPage() {
         help="The strongest credential each server declares it needs, inferred from its prerequisites and notes. Servers may support more than one; the strongest identity (OAuth › API key › token) is counted."
       >
         <DistTable
-          rows={AUTH_DIST}
-          onRowClick={(row, rowIndex) => trackDistRow("auth", row, rowIndex, AUTH_DIST.length)}
+          rows={report.auth}
+          onRowClick={(row, rowIndex) => trackDistRow("auth", row, rowIndex, report.auth.length)}
         />
       </DataSection>
 
@@ -281,9 +176,9 @@ export function McpSecurityReportPage() {
         help="Local (stdio) servers run as a process on your machine; hosted (HTTP/SSE) servers send your requests to a remote endpoint. Remote servers widen the trust boundary — review what they receive."
       >
         <DistTable
-          rows={HOSTING_DIST}
+          rows={report.hosting}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("hosting", row, rowIndex, HOSTING_DIST.length)
+            trackDistRow("hosting", row, rowIndex, report.hosting.length)
           }
         />
       </DataSection>
@@ -293,9 +188,9 @@ export function McpSecurityReportPage() {
         help="Servers whose package was verified by a maintainer, and those shipping a checksummed downloadable artifact. Both are signals that what you install matches what was reviewed."
       >
         <DistTable
-          rows={SUPPLY_DIST}
+          rows={report.supply}
           onRowClick={(row, rowIndex) =>
-            trackDistRow("supply-chain", row, rowIndex, SUPPLY_DIST.length)
+            trackDistRow("supply-chain", row, rowIndex, report.supply.length)
           }
         />
       </DataSection>
@@ -305,8 +200,8 @@ export function McpSecurityReportPage() {
         help="Share of MCP servers carrying the metadata you need for a safe rollout — declared prerequisites, reviewer-checked safety and privacy notes, and troubleshooting guidance."
       >
         <DistTable
-          rows={DOCS_DIST}
-          onRowClick={(row, rowIndex) => trackDistRow("docs", row, rowIndex, DOCS_DIST.length)}
+          rows={report.docs}
+          onRowClick={(row, rowIndex) => trackDistRow("docs", row, rowIndex, report.docs.length)}
         />
       </DataSection>
 
@@ -315,13 +210,13 @@ export function McpSecurityReportPage() {
           <h2 className="h-display-2 text-ink text-balance">Safety &amp; privacy notes</h2>
           <p className="mt-2 text-sm text-ink-muted">
             Reviewer-checked notes on execution, permissions, and data handling — the metadata that
-            sets HeyClaude apart. Counts are of all {TOTAL} servers; entries can carry both.
+            sets HeyClaude apart. Counts are of all {total} servers; entries can carry both.
           </p>
           <div className="mt-4">
             <DistTable
-              rows={NOTES_DIST}
+              rows={report.notes}
               onRowClick={(row, rowIndex) =>
-                trackDistRow("notes", row, rowIndex, NOTES_DIST.length)
+                trackDistRow("notes", row, rowIndex, report.notes.length)
               }
             />
           </div>
@@ -359,12 +254,12 @@ export function McpSecurityReportPage() {
         </div>
       </div>
 
-      <ReportDownloads exportSlug={MODEL.exportSlug} />
+      <ReportDownloads exportSlug={model.exportSlug} />
 
       <section className="mt-12 rounded-xl border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-semibold text-ink">Methodology &amp; citation</h2>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-          Figures are computed at build time from the {TOTAL} MCP servers in the HeyClaude registry,
+          Figures are computed at build time from the {total} MCP servers in the HeyClaude registry,
           snapshot dated {asOfLabel}. Authentication method is inferred from each server's declared
           prerequisites and reviewer notes (a heuristic, not a security audit); network exposure is
           derived from the declared transport. Safety and privacy notes are assigned during
@@ -373,7 +268,7 @@ export function McpSecurityReportPage() {
         <p className="mt-3 max-w-2xl text-sm text-ink-muted">
           Citing this report? Link to{" "}
           <a
-            href={absoluteUrl(PATH)}
+            href={absoluteUrl(model.slug)}
             onClick={() =>
               trackEvent(
                 mcpSecurityReportCiteAnalyticsEvent(),
@@ -409,7 +304,7 @@ export function McpSecurityReportPage() {
                 onClick={() =>
                   trackEvent(
                     mcpSecurityReportCategoryBrowseAnalyticsEvent(),
-                    mcpSecurityReportCategoryBrowseAnalyticsData(TOTAL),
+                    mcpSecurityReportCategoryBrowseAnalyticsData(total),
                   )
                 }
                 className="text-ink underline-offset-2 hover:underline"
