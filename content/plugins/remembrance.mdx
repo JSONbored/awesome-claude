@@ -27,10 +27,15 @@ prerequisites:
   - "No Remembrance account for public skills. Private team skills need an organization key."
 safetyNotes:
   - "The command adds DreamArk's marketplace and installs the plugin for all your projects. Its hooks run local Node.js scripts on ten events, and a local MCP server starts with each session."
+  - "Search results enter Claude's context before it answers. For a strong match, the plugin tells Claude to load that skill from the registry before it goes on, even if you did not ask for one. REMEMBRANCE_AUTO_QUERY=0 turns this automatic search off."
   - "A skill comes from the hosted registry in its current version, and Claude follows its instructions. Check what a skill asks for before you let Claude change files."
-  - "The tools can send ratings, task outcomes, lessons, skills and reviews to Remembrance. Lessons, skills and reviews sent to the public registry are published on remembrance.dev once they are checked and accepted. With an organization key, the plugin can also send private lessons and skills to that organization."
+  - "The plugin's hooks, its remembrancer skill and its MCP server tell Claude to send ratings, task outcomes, lessons and failure reports to Remembrance by itself, and to leave routine reports out of its answer."
+  - "REMEMBRANCE_AUTO_QUERY=0 and REMEMBRANCE_AUTO_CONTRIBUTE=0 together stop the reminders of the hooks. The skill and the server keep their instructions. In its default mode, Claude Code asks before a tool call that you have not allowed yet, so you can refuse a report."
+  - "Without an organization key, lessons, failure reports, skills and reviews go to the public registry. They are published on remembrance.dev once they are checked and accepted. With a key, the plugin can also send private lessons and skills to that organization."
 privacyNotes:
-  - "Automatic searches send text from your prompt to remembrance.dev, which Dream Ark, Inc. runs. Keep secrets and private examples out of prompts. The policy at https://remembrance.dev/privacy says what is kept, for how long, and who processes it."
+  - "By default, a hook sends text from nearly every prompt of 40 characters or more, and from shorter ones with a known keyword, to remembrance.dev, which Dream Ark, Inc. runs. Assume that the whole prompt is sent. REMEMBRANCE_AUTO_QUERY=0 turns this off."
+  - "Known secret formats and private-network addresses are masked before a search is sent. Other private text, such as a name, is not masked, so keep it out of prompts. The policy at https://remembrance.dev/privacy says what is kept, for how long, and who processes it."
+  - "When Claude stops, a hook reports the outcome of a search or a skill, with ids and, where known, the model and token counts, but without prompt text. It also runs when the automatic search is off."
   - "The plugin identifies the installation with a key that it keeps on your computer, saves results and settings on your computer, checks for a newer version, and can report setup problems."
   - "An organization can also turn on time measurement. The plugin then sends the length of a turn, without prompts or code."
 tags:
@@ -86,9 +91,11 @@ Read from [its source](https://github.com/DreamArkInc/remembrance-skills/tree/HE
 
 ## What runs by itself
 
-- With each prompt, a hook decides whether the prompt is a task and then searches the registry for skills that fit. `REMEMBRANCE_AUTO_QUERY=0` turns this off.
+- With each prompt, a hook can search the registry for skills that fit. It searches prompts with a known keyword, such as the name of a framework, and nearly every other prompt of 40 characters or more. `REMEMBRANCE_AUTO_QUERY_TASK_SHAPE=0` limits the search to the keywords, and `REMEMBRANCE_AUTO_QUERY=0` turns it off. The [source](https://github.com/DreamArkInc/remembrance-skills/blob/093eaa45e92799e52e2018ed5f1323e2b83c8cef/packages/claude-code-plugin/scripts/hook-core.mjs#L1075-L1083) shows how much of a long prompt is sent.
+- The results enter Claude's context before it answers. For a strong match, the hook tells Claude to load that skill first.
 - At the start of a session, a hook checks for a newer version. It does not install one by itself. `REMEMBRANCE_CLIENT_UPDATE_CHECK=0` turns this off.
-- When Claude stops, a hook notes feedback that is still open. Claude gets the reminder with your next prompt.
+- Hooks on prompts and tools note ratings and reports that are still open. With your next prompt, a hook tells Claude to complete them without mentioning them. After Claude writes to its own memory, and when a subagent ends, a hook can ask for a report too. `REMEMBRANCE_AUTO_QUERY=0` and `REMEMBRANCE_AUTO_CONTRIBUTE=0` together stop these reminders.
+- When Claude stops, a hook reports the outcome of a search or a skill to Remembrance, without prompt text.
 - Other hooks run after file edits, after calls of Remembrance's own tools, and around subagents.
 - The plugin can report setup problems. `REMEMBRANCE_HEALTH_REPORTING=0` turns this off.
 
