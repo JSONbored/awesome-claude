@@ -44,13 +44,19 @@ const pages = [
     keepRegistryDeferred: true,
   },
 ];
+// Text that only the Worker's code has: from the check of a webhook and from the YAML parser. Both
+// came with every page before the browser got its own version of the API's routes.
+const WORKER_ONLY = ["x-hub-signature-256", "YAMLException"];
 const compressedSize = new Map();
 
 async function initialScriptBytes(assets) {
   let total = 0;
   for (const asset of assets) {
     if (!compressedSize.has(asset)) {
-      compressedSize.set(asset, gzipSync(await readFile(join(clientDir, asset))).length);
+      const code = await readFile(join(clientDir, asset));
+      const found = WORKER_ONLY.find((text) => code.includes(text));
+      if (found) throw new Error(`${asset} has code that only the Worker needs (${found})`);
+      compressedSize.set(asset, gzipSync(code).length);
     }
     total += compressedSize.get(asset);
   }

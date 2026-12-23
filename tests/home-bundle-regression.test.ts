@@ -44,6 +44,18 @@ function resolveImport(fromFile: string, specifier: string) {
   return undefined;
 }
 
+/** `import { type A, type B }`: nothing of it is left in the browser's script. */
+function importsOnlyTypes(names: string | undefined) {
+  const list = /^{([^}]*)}$/.exec(names ?? "")?.[1];
+  return Boolean(
+    list
+      ?.split(",")
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .every((name) => name.startsWith("type ")),
+  );
+}
+
 function staticImportSpecifiers(filePath: string) {
   const source = readFileSync(filePath, "utf8");
   const specifiers: string[] = [];
@@ -51,12 +63,12 @@ function staticImportSpecifiers(filePath: string) {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\/\/.*$/gm, "");
   const importPattern =
-    /^\s*import\s+(?!type\b)(?:[\s\S]*?\s+from\s+)?["']([^"']+)["'];?/gm;
+    /^\s*import\s+(?!type\b)(?:([^"']*?)\s+from\s+)?["']([^"']+)["'];?/gm;
   const exportPattern =
-    /^\s*export\s+(?!type\b)(?:\*|{[\s\S]*?})\s+from\s+["']([^"']+)["'];?/gm;
+    /^\s*export\s+(?!type\b)(?:\*|{[^}]*})\s+from\s+["']([^"']+)["'];?/gm;
 
-  for (const match of normalized.matchAll(importPattern)) {
-    if (match[1]) specifiers.push(match[1]);
+  for (const [, names, specifier] of normalized.matchAll(importPattern)) {
+    if (specifier && !importsOnlyTypes(names)) specifiers.push(specifier);
   }
   for (const match of normalized.matchAll(exportPattern)) {
     if (match[1]) specifiers.push(match[1]);
@@ -121,11 +133,13 @@ describe("home client bundle boundaries", () => {
   });
 
   it("imports parts of the registry package, not the whole with its parsers", () => {
+    const withParsers =
+      /^@heyclaude\/registry(?:\/(?:frontmatter|content-builder))?$/;
     const files = readdirSync(srcRoot, { recursive: true, encoding: "utf8" })
       .filter((file) => /\.tsx?$/.test(file))
       .filter((file) =>
-        staticImportSpecifiers(path.join(srcRoot, file)).includes(
-          "@heyclaude/registry",
+        staticImportSpecifiers(path.join(srcRoot, file)).some((specifier) =>
+          withParsers.test(specifier),
         ),
       );
     // Only the Worker and the build use these two.

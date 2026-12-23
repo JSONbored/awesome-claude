@@ -25,8 +25,20 @@ export const Route = createFileRoute("/api/x/$id")({});
 `);
   });
 
-  it("is there for every file under routes/api", () => {
-    const api = routeFiles.filter((file) => file.startsWith("api" + path.sep));
+  it("finds a long path that the formatter puts on its own line", () => {
+    expect(
+      browserRoute(`export const Route = createApiFileRoute(
+  "/api/registry/entries/$category/$slug/llms",
+)({ server: { handlers: { GET } } });`),
+    ).toContain(
+      'createFileRoute("/api/registry/entries/$category/$slug/llms")({})',
+    );
+  });
+
+  it("is there for every API route", () => {
+    const api = routeFiles.filter((file) =>
+      read(file).includes("createApiFileRoute("),
+    );
     expect(api.length).toBeGreaterThan(30);
     expect(api.filter((file) => !browserRoute(read(file)))).toEqual([]);
   });

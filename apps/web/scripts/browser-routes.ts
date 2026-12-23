@@ -5,7 +5,7 @@
 // files also export their handlers. So all of them came with the script that every page loads:
 // the contracts, the parsers and the data behind 41 endpoints, a third of that script.
 
-const API_ROUTE = /\bcreateApiFileRoute\(\s*("[^"]+")\s*\)/;
+const API_ROUTE = /\bcreateApiFileRoute\(\s*("[^"]+"),?\s*\)/;
 
 /** The code for the browser, or null where the file is no API route. */
 export function browserRoute(code: string): string | null {
