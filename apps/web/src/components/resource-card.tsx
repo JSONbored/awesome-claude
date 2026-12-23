@@ -40,6 +40,7 @@ import { resourceCardCompareFullMessage } from "@/lib/resource-card-compare-ui";
 import { resourceCardTrustDecisionState } from "@/lib/resource-card-trust-decision";
 import { ResourceCardTrustHint } from "@/components/resource-card-trust-hint";
 import {
+  cardInstallText,
   resourceCardCategoryLabel,
   ARCHIVED_FLAG,
   resourceCardFlag,
@@ -150,7 +151,7 @@ function ResourceCardInner({
     },
   };
 
-  const installPayload = entry.installCommand ?? entry.configSnippet ?? entry.fullCopy ?? "";
+  const installPayload = cardInstallText(entry);
 
   const onEntryClick = () => {
     trackEvent(
@@ -230,7 +231,7 @@ function ResourceCardInner({
 
   const installAnalyticsData = {
     ...resourceCardInstallAnalyticsData(entry.category, entry.slug, analyticsSurface),
-    variant: entry.installCommand ? "install" : entry.configSnippet ? "config" : "full",
+    variant: installPayload === entry.configSnippet ? "config" : "install",
   };
   const entryDestination = resourceCardEntryDestination(entry.category, entry.slug);
 

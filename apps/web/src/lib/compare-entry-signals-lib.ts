@@ -58,7 +58,7 @@ export function packageTrustCompareSignal(
 }
 
 export function sourceProvenanceCompareSignal(
-  entry: Pick<Entry, "source" | "sourceSubmissionUrl" | "importPrUrl" | "trustSignals">,
+  entry: Pick<Entry, "source" | "sourceSubmissionUrl" | "importPrUrl">,
 ): CompareSignalValue {
   if (entry.sourceSubmissionUrl || entry.importPrUrl) {
     return {
@@ -67,7 +67,7 @@ export function sourceProvenanceCompareSignal(
       detail: entry.importPrUrl ? "Import PR" : "Source submission",
     };
   }
-  if (entry.source === "source-backed" || entry.trustSignals?.sourceStatus === "available") {
+  if (entry.source === "source-backed") {
     return { tone: "present", label: "Source-backed" };
   }
   return { tone: "missing", label: "No submission link" };

@@ -47,9 +47,12 @@ function compatibilityFor(platform: Platform, entry: (typeof ENTRIES)[number]) {
 function supportFor(platform: Platform, entry: (typeof ENTRIES)[number]): PlatformSupport {
   const compatibility = compatibilityFor(platform, entry);
   if (compatibility?.support) return compatibility.support;
-  if (entry.harness?.includes(platform) || entry.platforms.includes(platform))
-    return "manual-context";
-  return "unsupported";
+  if (!entry.harness?.includes(platform) && !entry.platforms.includes(platform))
+    return "unsupported";
+  // Claude Code loads each kind of entry as it is. For other apps, the page of a server, an agent
+  // or a rule has it in their own form.
+  if (platform === "claude-code") return "native-skill";
+  return ["mcp", "agents", "rules"].includes(entry.category) ? "adapter" : "manual-context";
 }
 
 export const PLATFORM_MATRIX = lazyObject(

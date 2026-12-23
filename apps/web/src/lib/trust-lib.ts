@@ -79,7 +79,7 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
         : entry.source === "source-backed"
           ? "Has a public repository and visible commit history."
           : entry.source === "external"
-            ? "Hosted off-registry. Verify the maintainer before installing."
+            ? "The listing links documentation or a website, and no repository. Check who publishes it."
             : "No source repository linked. Treat as unverified.",
     docHref: "/quality#source-provenance",
     sourceHref: entry.sourceUrl ?? entry.repoUrl,

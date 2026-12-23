@@ -2,6 +2,11 @@
 // documentation credential placeholders out of arbitrary values and projecting a
 // content entry down to the fields the Atlas index publishes. Split out so the
 // projection and scrubbing can be unit-tested without the build pipeline.
+import {
+  buildEntryDetail,
+  buildEntryPlatformNames,
+} from "@heyclaude/registry/artifacts";
+import { installsByCommand } from "@heyclaude/registry/presentation";
 import { repositoryName } from "@heyclaude/registry/source-repo";
 
 const ATLAS_CREDENTIAL_PLACEHOLDER_REPLACEMENTS = [
@@ -60,6 +65,10 @@ export function scrubAtlasCredentialPlaceholders(value) {
   return value;
 }
 
+// The apps that these have a setup for follow from texts that the index leaves
+// out. For all others the site finds them in the fields below.
+const CATEGORIES_WITH_SETUPS = new Set(["mcp", "agents", "rules"]);
+
 /** Project a content entry to the Atlas index shape, scrubbing credentials. */
 export function pickAtlasEntry(entry) {
   const repoStats =
@@ -103,9 +112,17 @@ export function pickAtlasEntry(entry) {
     keywords: entry.keywords,
     cardDescription: entry.cardDescription,
     installCommand: entry.installCommand,
+    // As the entry's own file says it, because the command reads that one.
+    installsByCommand:
+      installsByCommand(buildEntryDetail(entry).entry) || undefined,
     configSnippet: entry.configSnippet,
     usageSnippet: entry.usageSnippet,
     documentationUrl: entry.documentationUrl,
+    // Some guides name their sources in a list alone.
+    sourceUrls:
+      entry.repoUrl || entry.documentationUrl || entry.websiteUrl
+        ? undefined
+        : entry.sourceUrls?.slice(0, 1),
     githubUrl: entry.githubUrl,
     repoUrl: entry.repoUrl,
     identifiers: entry.identifiers,
@@ -125,14 +142,8 @@ export function pickAtlasEntry(entry) {
     githubForks: entry.githubForks,
     repoUpdatedAt: entry.repoUpdatedAt,
     repoStats,
-    trustSignals: entry.trustSignals
-      ? {
-          firstPartyEditorial: entry.trustSignals.firstPartyEditorial,
-          sourceStatus: entry.trustSignals.sourceStatus,
-          lastVerifiedAt: entry.trustSignals.lastVerifiedAt,
-          platforms: entry.trustSignals.platforms,
-          supportLevels: entry.trustSignals.supportLevels,
-        }
+    platforms: CATEGORIES_WITH_SETUPS.has(entry.category)
+      ? buildEntryPlatformNames(entry)
       : undefined,
     platformCompatibility: entry.platformCompatibility,
     commandSyntax: entry.commandSyntax,

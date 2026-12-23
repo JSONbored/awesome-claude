@@ -348,3 +348,19 @@ export function installPlanClients(entry) {
     (client) => buildInstallPlan(entry, client).supported,
   );
 }
+
+const CATEGORIES_OF_FILES = new Set([
+  "agents",
+  "commands",
+  "rules",
+  "hooks",
+  "statuslines",
+]);
+
+/** Whether an entry is a file or more, which `heyclaude-mcp install` writes. */
+export function installsByCommand(entry) {
+  return (
+    CATEGORIES_OF_FILES.has(entry?.category) &&
+    buildInstallPlan(entry, "claude-code").supported
+  );
+}

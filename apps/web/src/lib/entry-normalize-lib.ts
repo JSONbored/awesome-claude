@@ -5,6 +5,7 @@ import {
   buildCommandFile,
   buildMcpHarnessVariants,
   buildSubagentFile,
+  installsByCommand,
 } from "@heyclaude/registry/presentation";
 
 import { HOOK_TRIGGERS } from "@/types/registry";
@@ -44,10 +45,14 @@ export type RegistryEntry = Record<string, unknown> & {
   keywords?: string[];
   cardDescription?: string;
   installCommand?: string;
+  /** False for what Claude Code has already, such as `/rewind`. */
+  installable?: boolean;
+  installsByCommand?: boolean;
   configSnippet?: string;
   copySnippet?: string;
   usageSnippet?: string;
   documentationUrl?: string;
+  sourceUrls?: string[];
   githubUrl?: string;
   repoUrl?: string | null;
   websiteUrl?: string;
@@ -97,6 +102,7 @@ export type RegistryEntry = Record<string, unknown> & {
     appliesTo?: "listing_source_repo" | "upstream_reference" | "directory_repo" | "none";
     label?: string;
   };
+  platforms?: string[];
   trustSignals?: EntryTrustSignals;
   relatedEntries?: Array<{
     key?: string;
@@ -237,7 +243,9 @@ export function inferPlatforms(entry: RegistryEntry): Platform[] {
     const platform = platformFrom(item.platform);
     if (platform) platforms.add(platform);
   }
-  for (const item of entry.trustSignals?.platforms ?? []) {
+  // The apps that the entry has a setup for: in the light index, and with all details.
+  const listed = entry.platforms ?? entry.trustSignals?.platforms ?? [];
+  for (const item of listed) {
     const platform = platformFrom(item);
     if (platform) platforms.add(platform);
   }
@@ -259,7 +267,7 @@ export function inferPlatforms(entry: RegistryEntry): Platform[] {
   if (tags.has("aider")) platforms.add("aider");
   if (tags.has("zed")) platforms.add("zed");
   if (tags.has("continue")) platforms.add("continue");
-  if (entry.category === "mcp") {
+  if (entry.category === "mcp" && !listed.length) {
     platforms.add("claude-code");
     platforms.add("claude-desktop");
   }
@@ -279,24 +287,22 @@ export function inferInstallType(entry: RegistryEntry): InstallType {
   if (entry.downloadUrl) return "package";
   if (entry.installCommand) return "cli";
   if (entry.configSnippet) return "config";
-  if (entry.copySnippet || entry.usageSnippet || entry.body) return "copy";
+  // The text about a tool is nothing to copy.
+  if (entry.copySnippet || entry.usageSnippet || (entry.body && entry.category !== "tools"))
+    return "copy";
   return "manual";
 }
 
 export function inferSource(entry: RegistryEntry): SourceStatus {
-  if (entry.downloadTrust === "first-party" || entry.trustSignals?.firstPartyEditorial) {
-    return "first-party";
-  }
+  if (entry.downloadTrust === "first-party") return "first-party";
   // `githubUrl` is the always-present self-referential directory link, not a
   // real external repo, so it must not by itself qualify an entry as
   // source-backed (matching quality-lib's buildSourceProvenance exclusion).
   const hasRealGithubUrl =
     Boolean(entry.githubUrl) &&
     !String(entry.githubUrl).includes("github.com/JSONbored/awesome-claude");
-  if (entry.repoUrl || hasRealGithubUrl || entry.trustSignals?.sourceStatus === "available") {
-    return "source-backed";
-  }
-  if (entry.documentationUrl || entry.websiteUrl) return "external";
+  if (entry.repoUrl || hasRealGithubUrl) return "source-backed";
+  if (entry.documentationUrl || entry.websiteUrl || entry.sourceUrls?.length) return "external";
   return "unverified";
 }
 
@@ -313,7 +319,6 @@ export function inferSource(entry: RegistryEntry): SourceStatus {
 export function inferTrust(entry: RegistryEntry, source: SourceStatus): TrustLevel {
   const hasNotes = Boolean(entry.safetyNotes || entry.privacyNotes);
   if (entry.packageVerified && entry.downloadSha256) return "trusted";
-  if (entry.trustSignals?.firstPartyEditorial) return "trusted";
   if (source === "unverified") return "limited";
   if (
     ["mcp", "hooks", "skills", "plugins", "commands", "statuslines"].includes(entry.category) &&
@@ -441,15 +446,13 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
         ? buildCommandFile(entry)
         : "";
   const copyPayload = nativeFile || (entry.copySnippet ?? entry.body ?? entry.usageSnippet);
-  // A command's slash syntax invokes it; it does not install it. Once the file
-  // is the copy payload, leave the syntax to `commandSyntax`.
+  // A command's slash syntax invokes it; it does not install it. `commandSyntax` has it.
   const installCommand =
-    category === "commands" && nativeFile && String(entry.installCommand || "").startsWith("/")
+    category === "commands" && String(entry.installCommand || "").startsWith("/")
       ? undefined
       : entry.installCommand;
   const platforms = inferPlatforms(entry);
-  const reviewedAt =
-    entry.reviewedAt ?? entry.trustSignals?.lastVerifiedAt ?? entry.contentUpdatedAt;
+  const reviewedAt = entry.reviewedAt ?? entry.verifiedAt ?? entry.contentUpdatedAt;
 
   // No spread in here: V8 then adds the properties behind it one by one, which
   // took a third of the time for the whole registry while the Worker starts.
@@ -483,6 +486,10 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     platforms,
     installType: inferInstallType({ ...entry, installCommand }),
     installCommand,
+    // The light index says so. An entry with its texts is asked itself.
+    installsByCommand:
+      entry.installsByCommand ?? (entry.body ? installsByCommand(entry) : undefined),
+    installable: entry.installable,
     configSnippet: entry.configSnippet,
     fullCopy: copyPayload,
     // MCP configs, agent prompts and rules are translated into each harness's

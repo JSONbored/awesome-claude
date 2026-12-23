@@ -12,10 +12,10 @@ const makeEntries = (n: number) =>
   }));
 
 describe("platformItemListJsonLd", () => {
-  it("names the list for the platform and includes the description", () => {
-    const ld = platformItemListJsonLd("Cursor", "Some desc", [], abs);
+  it("takes the heading of the page and includes the description", () => {
+    const ld = platformItemListJsonLd("Rules for Cursor", "Some desc", [], abs);
     expect(ld["@type"]).toBe("ItemList");
-    expect(ld.name).toBe("Claude resources for Cursor");
+    expect(ld.name).toBe("Rules for Cursor");
     expect(ld.description).toBe("Some desc");
     expect(ld.numberOfItems).toBe(0);
   });

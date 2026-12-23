@@ -7,13 +7,15 @@ import {
   INSTALL_RISK_LABEL,
   summarizeTrust,
 } from "../apps/web/src/lib/trust-lib";
+import { normalizeEntryDetailPayload } from "@/lib/content-artifact-lib";
+import { cardInstallText } from "@/lib/resource-card-summary-lib";
 import {
   buildEntryFromRegistry,
   type RegistryEntry,
 } from "@/lib/entry-normalize-lib";
 import type { Entry } from "@/types/registry";
 import { pickAtlasEntry } from "../scripts/lib/atlas-entry.mjs";
-import { loadContentEntries } from "./helpers/registry-fixtures";
+import { loadContentEntries, readDataJson } from "./helpers/registry-fixtures";
 
 function entry(overrides: Partial<Entry> = {}): Entry {
   return {
@@ -97,7 +99,7 @@ describe("getTrustReasons core reasons", () => {
       "source",
     );
     expect(external?.severity).toBe("info");
-    expect(external?.detail).toContain("Hosted off-registry");
+    expect(external?.detail).toContain("no repository");
 
     const unverified = byId(
       getTrustReasons(entry({ source: "community" as Entry["source"] })),
@@ -605,6 +607,35 @@ describe("freshness across the registry", () => {
         .map((label) => `${raw.category}/${raw.slug}: ${label}`),
     );
     expect(wrong).toEqual([]);
+  });
+});
+
+describe("a card and its page", () => {
+  it("say the same about every entry", () => {
+    const fields = [
+      "source",
+      "trust",
+      "platforms",
+      "installCommand",
+      "sourceUrl",
+      "reviewedAt",
+    ] as const;
+    const entries = loadContentEntries() as unknown as RegistryEntry[];
+    const different = entries.flatMap((raw) => {
+      const file = normalizeEntryDetailPayload(
+        readDataJson(`entries/${raw.category}/${raw.slug}.json`),
+      );
+      const [page, card] = [file, pickAtlasEntry(raw)].map((source) =>
+        buildEntryFromRegistry(source as RegistryEntry, { author: "" }),
+      );
+      return [
+        ...fields.filter(
+          (field) => String(page[field]) !== String(card[field]),
+        ),
+        ...(cardInstallText(page) === cardInstallText(card) ? [] : ["button"]),
+      ].map((field) => `${raw.category}/${raw.slug}: ${field}`);
+    });
+    expect(different).toEqual([]);
   });
 });
 

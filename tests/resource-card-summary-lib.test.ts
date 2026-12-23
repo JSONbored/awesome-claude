@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { STORY_CATEGORY_LABELS } from "@/lib/brief-story-lib";
 import {
+  cardInstallText,
   resourceCardCategoryLabel,
   resourceCardFlag,
   resourceCardSummaryParts,
@@ -20,6 +21,36 @@ function listing(overrides: Partial<FlagInput> = {}): FlagInput {
     ...overrides,
   };
 }
+
+describe("cardInstallText", () => {
+  const text = (entry: Partial<Entry>) =>
+    cardInstallText({ category: "agents", slug: "a", ...entry } as Entry);
+
+  it("copies what sets the entry up", () => {
+    expect(
+      text({ installsByCommand: true, installCommand: "touch a.sh" }),
+    ).toBe("npx -y @heyclaude/mcp install agents/a --write");
+    expect(text({ installCommand: "npx a", configSnippet: "{}" })).toBe(
+      "npx a",
+    );
+    expect(text({ configSnippet: "{}" })).toBe("{}");
+    expect(
+      text({
+        category: "collections",
+        items: ["mcp/a", "guides/b", "rules/c", "broken"],
+      }),
+    ).toBe("npx -y @heyclaude/mcp install mcp/a,rules/c --write");
+  });
+
+  it("copies no example in its place", () => {
+    expect(text({ fullCopy: "Review this file.", usageSnippet: "/a" })).toBe(
+      "",
+    );
+    expect(text({ category: "collections", items: ["guides/b"] })).toBe("");
+    // An outline without the config that it once had.
+    expect(text({ configSnippet: "…" })).toBe("");
+  });
+});
 
 describe("resourceCardFlag", () => {
   it("raises nothing for a community listing with a source and both sets of notes", () => {

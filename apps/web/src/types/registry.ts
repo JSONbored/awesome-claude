@@ -216,6 +216,10 @@ export interface Entry extends Provenance, BrandInfo, SkillFields {
   platforms: Platform[];
   installType: InstallType;
   installCommand?: string;
+  /** Whether `heyclaude-mcp install` writes the files of this entry. */
+  installsByCommand?: boolean;
+  /** False for what Claude Code has already, such as `/rewind`. */
+  installable?: boolean;
   configSnippet?: string;
   fullCopy?: string;
   /**

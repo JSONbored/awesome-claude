@@ -92,6 +92,14 @@ describe("entry normalize lib helpers", () => {
       );
     });
 
+    it("takes the setups of a server for the apps that it works with", () => {
+      expect(
+        inferPlatforms(
+          baseEntry({ category: "mcp", platforms: ["claude-code", "codex"] }),
+        ),
+      ).toEqual(["claude-code", "codex"]);
+    });
+
     it("infers platforms from tags and category defaults", () => {
       expect(inferPlatforms(baseEntry({ category: "mcp", tags: [] }))).toEqual(
         expect.arrayContaining(["claude-code", "claude-desktop"]),
@@ -164,13 +172,6 @@ describe("entry normalize lib helpers", () => {
       );
       expect(
         inferSource(
-          baseEntry({
-            trustSignals: { firstPartyEditorial: true },
-          }),
-        ),
-      ).toBe("first-party");
-      expect(
-        inferSource(
           baseEntry({ githubUrl: "https://github.com/example/repo" }),
         ),
       ).toBe("source-backed");
@@ -179,7 +180,20 @@ describe("entry normalize lib helpers", () => {
           baseEntry({ documentationUrl: "https://docs.example.com" }),
         ),
       ).toBe("external");
-      expect(inferSource(baseEntry())).toBe("unverified");
+      // A list of sources is no repository, and neither is our own opinion.
+      expect(
+        inferSource(baseEntry({ sourceUrls: ["https://example.com"] })),
+      ).toBe("external");
+      expect(
+        inferSource(
+          baseEntry({
+            trustSignals: {
+              firstPartyEditorial: true,
+              sourceStatus: "available",
+            },
+          }),
+        ),
+      ).toBe("unverified");
     });
 
     it("does not treat the self-referential directory githubUrl as source-backed", () => {
@@ -203,9 +217,11 @@ describe("entry normalize lib helpers", () => {
       expect(inferTrust(trusted, inferSource(trusted))).toBe("trusted");
 
       const editorial = baseEntry({
+        category: "tools",
+        documentationUrl: "https://example.com",
         trustSignals: { firstPartyEditorial: true },
       });
-      expect(inferTrust(editorial, inferSource(editorial))).toBe("trusted");
+      expect(inferTrust(editorial, inferSource(editorial))).toBe("review");
 
       expect(inferTrust(baseEntry(), "unverified")).toBe("limited");
 

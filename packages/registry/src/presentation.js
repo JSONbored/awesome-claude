@@ -37,4 +37,5 @@ export {
   INSTALL_PLAN_CLIENTS,
   buildInstallPlan,
   installPlanClients,
+  installsByCommand,
 } from "./install-plan-lib.js";

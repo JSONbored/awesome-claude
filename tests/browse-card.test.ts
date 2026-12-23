@@ -5,7 +5,10 @@ import { entryAttributionLinks } from "@/data/contributors";
 import { entryRef } from "@/lib/entry-identity";
 import { accessGroups } from "@/lib/access-facets";
 import { LEFT_OUT, variantsForEntry } from "@/lib/copy-segmented-lib";
-import { resourceCardFlag } from "@/lib/resource-card-summary-lib";
+import {
+  cardInstallText,
+  resourceCardFlag,
+} from "@/lib/resource-card-summary-lib";
 import { installRiskLevel } from "@/lib/trust-lib";
 import type { Entry } from "@/types/registry";
 import {
@@ -19,8 +22,6 @@ import { search, countSearchResults } from "@/data/search";
 // A browser gets the outlines as JSON.
 const cards: Entry[] = JSON.parse(JSON.stringify(ENTRIES.map(outlineCard)));
 const compact = catalogSearch(cards);
-const copied = (entry: Entry) =>
-  entry.installCommand ?? entry.configSnippet ?? entry.fullCopy;
 describe("browse cards", () => {
   it("keep risk, flags, attribution, order and what the card copies", () => {
     const drift = ENTRIES.filter((entry, i) => {
@@ -32,7 +33,7 @@ describe("browse cards", () => {
         recommendedScore(entry) !== recommendedScore(card) ||
         JSON.stringify(entryAttributionLinks(entry)) !==
           JSON.stringify(entryAttributionLinks(card)) ||
-        copied(entry) !== copied(card)
+        cardInstallText(entry) !== cardInstallText(card)
       );
     });
     expect(drift.map(entryRef)).toEqual([]);

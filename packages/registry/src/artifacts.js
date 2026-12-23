@@ -23,6 +23,7 @@ export {
   buildDistributionFeedIndex,
   buildEntryDetail,
   buildEntryLlmsArtifact,
+  buildEntryPlatformNames,
   buildEntryTrustSignals,
   buildEnvelopeEntries,
   buildJsonLdSnapshots,
