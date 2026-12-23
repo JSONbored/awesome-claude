@@ -310,16 +310,16 @@ describe("buildMcpHarnessVariants", () => {
       }),
     });
     expect(variants?.codex?.installCommand).toBe(
-      "codex mcp add 'my files' --env 'MODE=read only' --env API_KEY=\"$API_KEY\" -- npx -y files-mcp '--root=/srv/my dir'",
+      "codex mcp add my-files --env 'MODE=read only' --env API_KEY=\"$API_KEY\" -- npx -y files-mcp '--root=/srv/my dir'",
     );
     expect(variants?.codex?.configSnippet).toBe(
       [
-        '[mcp_servers."my files"]',
+        "[mcp_servers.my-files]",
         'command = "npx"',
         'args = ["-y", "files-mcp", "--root=/srv/my dir"]',
         'env_vars = ["API_KEY"]',
         "",
-        '[mcp_servers."my files".env]',
+        "[mcp_servers.my-files.env]",
         'MODE = "read only"',
       ].join("\n"),
     );
@@ -365,9 +365,8 @@ describe("buildMcpHarnessVariants", () => {
         open: { type: "http", url: "https://open.example.com/mcp" },
       }),
     });
-    expect(variants?.codex?.installCommand).toBe(
-      "codex mcp add api --url https://api.example.com/mcp --bearer-token-env-var API_TOKEN\ncodex mcp add open --url https://open.example.com/mcp",
-    );
+    // The command has no option for the other headers.
+    expect(variants?.codex?.installCommand).toBe("");
     expect(variants?.codex?.configSnippet).toBe(
       [
         "[mcp_servers.api]",
@@ -413,29 +412,120 @@ describe("buildMcpHarnessVariants", () => {
     ).toEqual({ url: "https://example.com/sse" });
   });
 
-  it.each([
-    ["an expanded argument", { command: "npx", args: ["--key=${KEY}"] }],
-    ["an expanded command", { command: "${BIN}/server" }],
-    ["a renamed variable", { command: "npx", env: { TOKEN: "${OTHER}" } }],
-    [
-      "an embedded variable",
-      { command: "npx", env: { URL: "https://${HOST}" } },
-    ],
-    ["an expanded url", { type: "http", url: "https://${HOST}/mcp" }],
-    [
-      "an embedded header variable",
-      {
-        type: "http",
-        url: "https://e.com/mcp",
-        headers: { "X-Key": "key ${KEY}" },
-      },
-    ],
-  ])("leaves Codex out for %s", (_label, server) => {
-    const variants = buildMcpHarnessVariants({
-      configSnippet: config({ s: server }),
+  const url = "https://e.com/mcp";
+  const inCodex = (server: object, name = "s") =>
+    buildMcpHarnessVariants({ configSnippet: config({ [name]: server }) })
+      ?.codex;
+
+  it("has the reader fill in what Codex does not expand", () => {
+    for (const [server, line] of [
+      [{ command: "npx", args: ["--key=${KEY}"] }, 'args = ["--key=<KEY>"]'],
+      [{ command: "${BIN}/server" }, 'command = "<BIN>/server"'],
+      [
+        { command: "npx", env: { URL: "https://${HOST}" } },
+        'URL = "https://<HOST>"',
+      ],
+      [
+        { type: "http", url: "https://${HOST}/mcp" },
+        'url = "https://<HOST>/mcp"',
+      ],
+      [
+        { type: "http", url, headers: { "X-Key": "key ${KEY}" } },
+        'http_headers = { "X-Key" = "key <KEY>" }',
+      ],
+    ] as const) {
+      const codex = inCodex(server);
+      expect(codex?.configSnippet).toContain(line);
+      expect(codex?.note).toContain("in the place of each <NAME>.");
+      expect(codex?.note).not.toContain("environment");
+    }
+  });
+
+  it("passes a variable on to Codex under the name that the server reads", () => {
+    const codex = inCodex({ command: "npx", env: { TOKEN: "${OTHER}" } });
+    expect(codex).toMatchObject({
+      installCommand: 'codex mcp add s --env TOKEN="$TOKEN" -- npx',
+      configSnippet: expect.stringContaining('env_vars = ["TOKEN"]'),
+      note: expect.stringContaining("takes TOKEN from your environment"),
     });
-    expect(variants?.codex).toBeUndefined();
-    expect(variants?.cursor).toBeDefined();
+    // A shell cannot have this one.
+    expect(
+      inCodex({ command: "npx", env: { "a-b": "${OTHER}" } })?.configSnippet,
+    ).toContain('a-b = "<OTHER>"');
+  });
+
+  it("leaves a header to mcp-remote, which fills it in itself", () => {
+    const args = [url, "--header", "Authorization: Bearer ${KEY}"];
+    const codex = inCodex({
+      command: "npx",
+      args: ["mcp-remote@1.2.3", ...args],
+    });
+    expect(codex?.configSnippet).toContain('env_vars = ["KEY"]');
+    expect(codex?.configSnippet).toContain("Bearer ${KEY}");
+    expect(codex?.installCommand).toContain('--env KEY="$KEY"');
+    expect(codex?.installCommand).toContain("'Authorization: Bearer ${KEY}'");
+    // Another program gets the text as it is.
+    expect(
+      inCodex({ command: "npx", args: ["other", ...args] })?.configSnippet,
+    ).toContain("Bearer <KEY>");
+  });
+
+  it("has a command for Codex only where it takes all of the server", () => {
+    const codex = (headers: object) => inCodex({ type: "http", url, headers });
+    const bearer = { Authorization: "Bearer ${KEY}" };
+    expect(codex(bearer)?.installCommand).toBe(
+      `codex mcp add s --url ${url} --bearer-token-env-var KEY`,
+    );
+    for (const headers of [
+      { "X-Key": "${KEY}" },
+      { ...bearer, "X-Team": "core" },
+    ])
+      expect(codex(headers)).toMatchObject({
+        installCommand: "",
+        note: expect.stringMatching(/^Add this to ~\/\.codex/),
+      });
+    expect(inCodex({ command: "npx" }, "My Files 2.0")?.installCommand).toBe(
+      "codex mcp add My-Files-2.0 -- npx",
+    );
+  });
+
+  it("leaves a config with more settings to Claude Code", () => {
+    const server = { type: "http", url };
+    for (const all of [
+      { mcpServers: { s: { command: "npx", timeout: 60000 } } },
+      // The file of a proxy, with the servers behind it.
+      { mcpProxy: { addr: ":9090" }, mcpServers: { s: server } },
+    ])
+      expect(
+        buildMcpHarnessVariants({ configSnippet: JSON.stringify(all) }),
+      ).toEqual({ "claude-code": {} });
+    // A connector of the Claude app takes an OAuth client, too.
+    const oauth = { clientId: "a-client" };
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({ s: { ...server, oauth } }),
+    });
+    expect(Object.keys(variants ?? {})).toEqual([
+      "claude-code",
+      "claude-desktop",
+    ]);
+    expect(variants?.["claude-desktop"]?.note).toContain(
+      "Enter a-client as the OAuth client ID",
+    );
+  });
+
+  it("keeps to the apps that an entry supports", () => {
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({ s: { command: "npx" } }),
+      supportedPlatforms: ["claude-code", "codex"],
+    });
+    expect(Object.keys(variants ?? {})).toEqual(["claude-code", "codex"]);
+    const oauth = { clientId: "a-client" };
+    expect(
+      buildMcpHarnessVariants({
+        configSnippet: config({ s: { type: "http", url, oauth } }),
+        supportedPlatforms: ["claude-code"],
+      }),
+    ).toEqual({ "claude-code": {} });
   });
 
   it("derives nothing when a value uses a default expansion", () => {

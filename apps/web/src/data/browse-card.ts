@@ -34,7 +34,7 @@ export function outlineCard(entry: Entry): Entry {
     ...(card.prerequisites?.length && { prerequisites: [LEFT_OUT] }),
     ...(card.usageSnippet && { usageSnippet: LEFT_OUT }),
     ...(card.installCommand && card.configSnippet && { configSnippet: LEFT_OUT }),
-    ...((card.installCommand || card.configSnippet) && card.fullCopy && { fullCopy: LEFT_OUT }),
+    ...(card.fullCopy && { fullCopy: LEFT_OUT }),
     ...(card.harnessVariants && {
       harnessVariants: Object.fromEntries(
         Object.keys(card.harnessVariants).map((harness) => [harness, {}]),

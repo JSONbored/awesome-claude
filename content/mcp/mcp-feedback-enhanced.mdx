@@ -36,7 +36,6 @@ configSnippet: |-
       "mcp-feedback-enhanced": {
         "command": "uvx",
         "args": ["mcp-feedback-enhanced@latest"],
-        "timeout": 600,
         "env": {
           "MCP_DESKTOP_MODE": "false",
           "MCP_WEB_HOST": "127.0.0.1",
@@ -51,6 +50,7 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - Python 3.11 or newer with uv/uvx available.
+  - In Codex, `tool_timeout_sec = 600` for this server in `config.toml`. Codex ends a call after 60 seconds, and your answer can take longer.
   - MCP client such as Claude, Cursor, Cline, Windsurf, Augment, Trae, or another compatible host.
   - Browser access for Web UI mode, or a supported Windows, macOS, or Linux desktop environment for Tauri desktop mode.
   - Decision on whether the feedback server should stay local-only or bind to a wider interface for SSH/remote development.
@@ -144,7 +144,6 @@ Configure the MCP server in your client:
     "mcp-feedback-enhanced": {
       "command": "uvx",
       "args": ["mcp-feedback-enhanced@latest"],
-      "timeout": 600,
       "env": {
         "MCP_DESKTOP_MODE": "false",
         "MCP_WEB_HOST": "127.0.0.1",

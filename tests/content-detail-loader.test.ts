@@ -50,6 +50,7 @@ describe("entry detail loading", () => {
       slug: "source-backed-entry",
       title: "Source Backed Entry",
       description: "Fixture entry with source-only trust signals.",
+      repoUrl: "https://github.com/example/source-backed-entry",
       author: "Fixture",
       dateAdded: "2026-06-01",
       tags: [],

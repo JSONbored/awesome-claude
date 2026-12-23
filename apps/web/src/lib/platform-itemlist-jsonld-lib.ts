@@ -9,10 +9,10 @@ import { entryItemListJsonLd, type ItemListEntryRef } from "@/lib/entry-itemlist
  * the full set; itemListElement is capped at the first 30 entries.
  */
 export function platformItemListJsonLd(
-  label: string,
+  heading: string,
   description: string,
   entries: ItemListEntryRef[],
   absoluteUrl: (path: string) => string,
 ) {
-  return entryItemListJsonLd(`Claude resources for ${label}`, description, entries, absoluteUrl);
+  return entryItemListJsonLd(heading, description, entries, absoluteUrl);
 }

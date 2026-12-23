@@ -23,10 +23,9 @@ import {
 
 describe("resource card cta events lib", () => {
   it("maps install copy actions to intent types", () => {
-    expect(resourceCardInstallIntentType({ installCommand: "npm i x" })).toBe(
-      "install",
-    );
-    expect(resourceCardInstallIntentType({})).toBe("copy");
+    expect(resourceCardInstallIntentType("npm i x")).toBe("install");
+    expect(resourceCardInstallIntentType('{ "mcpServers": {} }')).toBe("copy");
+    expect(resourceCardInstallIntentType("")).toBe("copy");
   });
 
   it("builds privacy-light analytics events and data", () => {

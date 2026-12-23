@@ -104,25 +104,63 @@ describe("pickAtlasEntry", () => {
     expect(result.repoStats).toBeUndefined();
   });
 
-  it("projects trustSignals when present and omits them otherwise", () => {
-    const withTrust = pickAtlasEntry({
-      slug: "x",
-      trustSignals: {
-        firstPartyEditorial: true,
-        sourceStatus: "verified",
-        lastVerifiedAt: "2026-02-02",
-        platforms: ["claude"],
-        supportLevels: ["full"],
-      },
+  it("names the apps that an entry has a setup for", () => {
+    const configSnippet = JSON.stringify({
+      mcpServers: { x: { type: "sse", url: "https://x.dev/sse" } },
     });
-    expect(withTrust.trustSignals).toEqual({
-      firstPartyEditorial: true,
-      sourceStatus: "verified",
-      lastVerifiedAt: "2026-02-02",
-      platforms: ["claude"],
-      supportLevels: ["full"],
-    });
+    const server = { category: "mcp", slug: "x", configSnippet };
+    // Codex takes no server of this kind.
+    expect(pickAtlasEntry(server).platforms).toEqual([
+      "claude-code",
+      "claude-desktop",
+      "cursor",
+      "gemini",
+    ]);
+    // A tag is no setup.
+    expect(pickAtlasEntry({ ...server, tags: ["codex"] }).platforms).toEqual(
+      pickAtlasEntry(server).platforms,
+    );
+    // An entry can say that its server supports fewer of them.
+    const supportedPlatforms = ["claude-code", "cursor"];
+    expect(pickAtlasEntry({ ...server, supportedPlatforms }).platforms).toEqual(
+      supportedPlatforms,
+    );
+    expect(
+      pickAtlasEntry({ category: "rules", slug: "x", body: "Be kind." })
+        .platforms,
+    ).toEqual(["claude-code", "codex", "cursor", "windsurf"]);
+    expect(pickAtlasEntry({ category: "hooks", slug: "x" }).platforms).toBe(
+      undefined,
+    );
+  });
 
-    expect(pickAtlasEntry({ slug: "x" }).trustSignals).toBeUndefined();
+  it("says whether one command installs the entry", () => {
+    const command = (category: string, body = "Do it.") =>
+      pickAtlasEntry({ category, slug: "x", title: "X", body })
+        .installsByCommand;
+    expect(command("rules")).toBe(true);
+    expect(command("rules", "")).toBeUndefined();
+    expect(command("guides")).toBeUndefined();
+  });
+
+  it("names the website where the entry links nothing else", () => {
+    const websiteUrl = "https://a.dev";
+    const { websiteUrl: shown } = pickAtlasEntry({ slug: "x", websiteUrl });
+    expect(shown).toBe(websiteUrl);
+    const documentationUrl = "https://docs.dev";
+    expect(
+      pickAtlasEntry({ slug: "x", websiteUrl, documentationUrl }).websiteUrl,
+    ).toBeUndefined();
+  });
+
+  it("names a source where the entry has nothing but a list of them", () => {
+    const sourceUrls = ["https://a.dev", "https://b.dev"];
+    const documentationUrl = "https://docs.dev";
+    expect(pickAtlasEntry({ slug: "x", sourceUrls }).sourceUrls).toEqual([
+      "https://a.dev",
+    ]);
+    expect(
+      pickAtlasEntry({ slug: "x", sourceUrls, documentationUrl }).sourceUrls,
+    ).toBeUndefined();
   });
 });

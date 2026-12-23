@@ -51,8 +51,7 @@ configSnippet: |-
           "RPC_URL": "<solana-rpc-url>",
           "SOLANA_PRIVATE_KEY": "<dedicated-wallet-private-key>",
           "OPENAI_API_KEY": ""
-        },
-        "autoApprove": []
+        }
       }
     }
   }
@@ -67,7 +66,7 @@ prerequisites:
 safetyNotes:
   - Solana MCP Server can expose on-chain actions including transfers, token trades, NFT minting, token deployment, and wallet operations through Solana Agent Kit.
   - Blockchain transactions can be irreversible and can lose funds through wrong recipients, bad slippage, malicious tokens, compromised prompts, or incorrect network selection.
-  - Use a dedicated low-balance wallet, keep autoApprove empty, and never connect a primary wallet or seed phrase to an AI-controlled tool session.
+  - Use a dedicated low-balance wallet, never let a client approve its tools on its own, and never connect a primary wallet or seed phrase to an AI-controlled tool session.
   - The reviewed source decodes SOLANA_PRIVATE_KEY into a KeypairWallet and loads the Solana Agent Kit God Mode plugin, so the private key grants real signing authority to the MCP process.
   - The reviewed installer script prints the entered private-key value during validation, so prefer manual npm configuration or review and patch the script before using it.
   - RPC providers, token price sources, marketplaces, and Solana network state can be delayed, rate-limited, incomplete, or manipulated.
@@ -162,8 +161,7 @@ Configure the MCP client manually with a dedicated wallet:
       "env": {
         "RPC_URL": "<solana-rpc-url>",
         "SOLANA_PRIVATE_KEY": "<dedicated-wallet-private-key>"
-      },
-      "autoApprove": []
+      }
     }
   }
 }

@@ -9,18 +9,11 @@ import { entryItemListJsonLd, type ItemListEntryRef } from "@/lib/entry-itemlist
  * reflects the full set, itemListElement the first `shown` that the page renders.
  */
 export function platformCategoryItemListJsonLd(
-  platformLabel: string,
-  categoryLabel: string,
+  heading: string,
   description: string,
   entries: ItemListEntryRef[],
   absoluteUrl: (path: string) => string,
   shown = Infinity,
 ) {
-  return entryItemListJsonLd(
-    `Claude ${categoryLabel} for ${platformLabel}`,
-    description,
-    entries,
-    absoluteUrl,
-    shown,
-  );
+  return entryItemListJsonLd(heading, description, entries, absoluteUrl, shown);
 }

@@ -1,67 +1,9 @@
+import { installedFile } from "./platforms-lib.js";
 import { normalizePlatform } from "./registry-normalize-lib.js";
-import { resolveMcpInstallConfig } from "./mcp-install-config-lib.js";
 import {
   buildMcpHarnessVariants,
   setupLink,
 } from "./mcp-harness-variants-lib.js";
-
-// The settings the translator carries into another client's format. A server
-// with any other key is not translated, so no option is silently dropped.
-const TRANSLATED_KEYS = new Set([
-  "type",
-  "url",
-  "command",
-  "args",
-  "env",
-  "headers",
-]);
-
-// Whether the snippet is a plain `mcpServers` map that uses only settings the
-// translator carries.
-function isTranslatable(entry) {
-  let raw;
-  try {
-    raw = JSON.parse(entry.configSnippet);
-  } catch {
-    return false;
-  }
-  return (
-    raw !== null &&
-    typeof raw === "object" &&
-    Object.keys(raw).length === 1 &&
-    Object.values(raw.mcpServers ?? {}).every(
-      (server) =>
-        server &&
-        typeof server === "object" &&
-        Object.keys(server).every((key) => TRANSLATED_KEYS.has(key)),
-    )
-  );
-}
-
-// The registry's mcpServers JSON is not Codex TOML. Translate one server that
-// the one-click gate accepts for Codex: a managed package runner or a public
-// HTTPS endpoint, with no headers. Never drop a setting.
-function codexSetup(entry) {
-  const resolved = isTranslatable(entry) && resolveMcpInstallConfig(entry);
-  if (!resolved || !resolved.targets.includes("codex")) return null;
-  const { name, config } = resolved;
-  const names = Object.keys(JSON.parse(entry.configSnippet).mcpServers);
-  if (
-    names.length !== 1 ||
-    names[0] !== name ||
-    !/^[a-zA-Z0-9_-]+$/.test(name) ||
-    (config.type !== "stdio" && !config.url.startsWith("https://"))
-  )
-    return null;
-  return buildMcpHarnessVariants(entry)?.codex ?? null;
-}
-
-// Cursor, Gemini CLI and the Claude app read `mcpServers` JSON with their own
-// form of a variable and their own transport keys.
-function jsonSetup(entry, platform) {
-  if (!isTranslatable(entry)) return null;
-  return buildMcpHarnessVariants(entry)?.[platform] ?? null;
-}
 
 const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
 
@@ -140,29 +82,26 @@ export function forInstallPlatform(entry, requested) {
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
-  const setup =
-    platform === "codex" ? codexSetup(entry) : jsonSetup(entry, platform);
+  // A server's own form for each client: TOML for Codex, `mcpServers` with other
+  // variables and keys for Cursor, Gemini CLI and the Claude app.
+  const setup = buildMcpHarnessVariants(entry)?.[platform];
   const link =
     setup?.configSnippet &&
     setupLink(platform, setup.configSnippet, entry.title);
-  // Neither of the two replaces ${NAME}, and only one reads a web address. A
-  // text with a config in it says itself what it is for.
-  const original = String(entry.configSnippet ?? "");
-  const readsOriginal =
-    platform === "claude-code" ||
-    (entry.category === "mcp" &&
-      ["claude-desktop", "cursor"].includes(platform) &&
-      !(
-        original.startsWith("{") &&
-        (original.includes("${") ||
-          (platform === "claude-desktop" && /"url"\s*:/.test(original)))
-      ));
+  // An agent or a rule is a file, which this package's own command writes.
+  const installs = installedFile(entry, platform)
+    ? `npx -y @heyclaude/mcp install ${entry.category}/${entry.slug} --client ${platform} --write`
+    : "";
   return {
     ...entry,
-    installCommand: native ? command : setup?.installCommand || "",
+    ...(installs ? { installable: true } : {}),
+    installCommand: native ? command : setup?.installCommand || installs,
     commandSyntax: "",
+    // The config of an entry is in the form of Claude Code.
     configSnippet:
-      setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",
+      setup?.configSnippet ||
+      (platform === "claude-code" && entry.configSnippet) ||
+      "",
     // How the config gets into this client, and what to set first.
     ...(setup?.note ? { setupNote: setup.note } : {}),
     ...(link ? { setupLink: link } : {}),

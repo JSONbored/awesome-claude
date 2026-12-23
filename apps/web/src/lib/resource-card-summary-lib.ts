@@ -7,7 +7,10 @@
  * says nothing. The card names the category, the source and a maintainer
  * review in plain text, and raises one flag only when something is missing.
  */
+import { known } from "@/lib/copy-segmented-lib";
+import { parseEntryRef } from "@/lib/entry-identity";
 import { isRiskBearingCategory } from "@/lib/quality-dashboard-lib";
+import { STACK_LIMIT, stackInstallCommand } from "@/lib/stack-lib";
 import type { Entry } from "@/types/registry";
 
 export type ResourceCardFlagId =
@@ -64,6 +67,24 @@ export function resourceCardCategoryLabel(category: string): string {
   if (!category) return "";
   if (Object.hasOwn(CATEGORY_LABEL, category)) return CATEGORY_LABEL[category];
   return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
+/**
+ * What the button of a card copies: the command that sets the entry up, or its config. A guide
+ * has neither, and the example of how to use an agent does not install it.
+ */
+export function cardInstallText(
+  entry: Pick<
+    Entry,
+    "category" | "slug" | "installsByCommand" | "installCommand" | "configSnippet" | "items"
+  >,
+): string {
+  if (entry.installsByCommand) return stackInstallCommand([entry], "claude-code");
+  if (entry.category === "collections") {
+    const items = (entry.items ?? []).flatMap((ref) => parseEntryRef(ref) ?? []);
+    return stackInstallCommand(items.slice(0, STACK_LIMIT), "claude-code");
+  }
+  return known(entry.installCommand) ?? known(entry.configSnippet) ?? "";
 }
 
 /** The project's owner has made its repository read-only. */

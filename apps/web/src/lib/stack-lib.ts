@@ -59,12 +59,16 @@ export function sanitizeStackName(value: unknown): string {
     .trim();
 }
 
+/** An entry by its name, and with the apps that it works with where these are known. */
+type StackEntry = EntryIdentity & { platforms?: readonly string[] };
+
 /** Splits a stack's entries into those the client can install and the rest. */
-export function splitStackByClient<T extends EntryIdentity>(entries: T[], client: StackClient) {
-  const categories = STACK_CLIENT_CATEGORIES[client];
+export function splitStackByClient<T extends StackEntry>(entries: T[], client: StackClient) {
+  const isInstallable = ({ category, platforms }: T) =>
+    STACK_CLIENT_CATEGORIES[client].includes(category) && (platforms?.includes(client) ?? true);
   return {
-    installable: entries.filter((entry) => categories.includes(entry.category)),
-    manual: entries.filter((entry) => !categories.includes(entry.category)),
+    installable: entries.filter(isInstallable),
+    manual: entries.filter((entry) => !isInstallable(entry)),
   };
 }
 
@@ -73,7 +77,7 @@ export function splitStackByClient<T extends EntryIdentity>(entries: T[], client
  * client can install none of its entries. It is ready to paste: `--write` is
  * included, and the command skips any file that already differs.
  */
-export function stackInstallCommand(entries: EntryIdentity[], client: StackClient): string {
+export function stackInstallCommand(entries: StackEntry[], client: StackClient): string {
   const { installable } = splitStackByClient(entries, client);
   if (!installable.length) return "";
   const flag = client === "claude-code" ? "" : ` --client ${client}`;
@@ -81,7 +85,7 @@ export function stackInstallCommand(entries: EntryIdentity[], client: StackClien
 }
 
 /** Whether a client's install command for these entries writes a script, and so asks first. */
-export function stackAsksFirst(entries: EntryIdentity[], client: StackClient): boolean {
+export function stackAsksFirst(entries: StackEntry[], client: StackClient): boolean {
   return splitStackByClient(entries, client).installable.some((entry) =>
     STACK_SCRIPT_CATEGORIES.includes(entry.category),
   );

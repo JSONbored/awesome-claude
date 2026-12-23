@@ -148,12 +148,12 @@ function QualityPage() {
           <MethodologyCard
             id="trust-levels"
             title="Trust levels"
-            body="Trusted identifies a verified package with a recorded checksum or first-party editorial content. Review, limited, and blocked signal that you should inspect the source and install steps before use."
+            body="Trusted identifies a verified package with a recorded checksum. Review, limited, and blocked signal that you should inspect the source and install steps before use."
           />
           <MethodologyCard
             id="source-provenance"
             title="Source provenance"
-            body="Source-backed identifies a listing with a repository or a recorded source check. The source link lets you inspect the origin and use the maintainer's current instructions."
+            body="Source-backed identifies a listing that links a public repository. An external source is documentation or a website alone. The source link lets you inspect the origin and use the maintainer's current instructions."
           />
           <MethodologyCard
             id="maintainer-review"

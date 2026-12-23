@@ -67,9 +67,7 @@ async function readEntryCard(ref: string): Promise<Entry | null> {
   const detail = await readFile<Parameters<typeof normalizeEntryDetailPayload>[0]>(
     `/data/entries/${id.category}/${id.slug}.json`,
   );
-  // Without the file's trust signals. The lists do not have them, and a card must not say
-  // something else about its entry here than there.
-  const entry = detail?.entry;
+  const entry = detail && normalizeEntryDetailPayload(detail);
   if (!entry || entry.category !== id.category || entry.slug !== id.slug || !entry.title)
     return null;
   return buildEntry({ ...entry, bodyHtml: undefined, sections: undefined });

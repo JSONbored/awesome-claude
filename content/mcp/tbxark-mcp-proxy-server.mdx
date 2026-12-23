@@ -32,31 +32,12 @@ copySnippet: |-
   mcp-proxy --config ./config.json
 configSnippet: |-
   {
-    "mcpProxy": {
-      "baseURL": "MCP_PROXY_BASE_URL",
-      "addr": ":9090",
-      "name": "MCP Proxy",
-      "version": "1.0.0",
-      "type": "streamable-http",
-      "options": {
-        "authTokens": [
-          "REPLACE_WITH_PROXY_TOKEN"
-        ]
-      }
-    },
     "mcpServers": {
       "fetch": {
-        "command": "uvx",
-        "args": [
-          "mcp-server-fetch"
-        ],
-        "options": {
-          "toolFilter": {
-            "mode": "allow",
-            "list": [
-              "fetch"
-            ]
-          }
+        "type": "http",
+        "url": "http://localhost:9090/fetch/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MCP_PROXY_TOKEN}"
         }
       }
     }
@@ -149,7 +130,33 @@ Install from source with Go:
 go install github.com/tbxark/mcp-proxy@latest
 ```
 
-Then run the proxy with a local configuration file:
+Describe the proxy and the servers behind it in a `config.json` of its own:
+
+```json
+{
+  "mcpProxy": {
+    "baseURL": "http://localhost:9090",
+    "addr": ":9090",
+    "name": "MCP Proxy",
+    "version": "1.0.0",
+    "type": "streamable-http",
+    "options": {
+      "authTokens": ["REPLACE_WITH_PROXY_TOKEN"]
+    }
+  },
+  "mcpServers": {
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "options": {
+        "toolFilter": { "mode": "allow", "list": ["fetch"] }
+      }
+    }
+  }
+}
+```
+
+Then run the proxy with it:
 
 ```bash
 mcp-proxy --config ./config.json
@@ -164,7 +171,8 @@ docker run -d -p 9090:9090 -v ./config.json:/config/config.json ghcr.io/tbxark/m
 For each downstream server key, clients use the generated route based on
 `mcpProxy.baseURL` and the selected proxy type. For example, a `fetch` server
 uses a `/fetch/sse` route for SSE mode or a `/fetch/mcp` route for Streamable
-HTTP mode.
+HTTP mode. The config on this page connects your agent to that route, with one of
+the `authTokens` as `MCP_PROXY_TOKEN`.
 
 ## Use Cases
 

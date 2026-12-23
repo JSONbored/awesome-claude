@@ -66,7 +66,7 @@ describe("MCP harness variants mirror", () => {
       }),
     })?.codex;
     expect(codex?.configSnippet).toContain('bearer_token_env_var = "TOKEN"');
-    expect(codex?.installCommand).toContain("codex mcp add files");
+    expect(codex?.configSnippet).toContain("[mcp_servers.files.env]");
     expect(
       lib.buildMcpHarnessVariants({ configSnippet: "nope" }),
     ).toBeUndefined();

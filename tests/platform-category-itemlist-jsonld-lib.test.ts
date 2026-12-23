@@ -12,24 +12,22 @@ const makeEntries = (n: number) =>
   }));
 
 describe("platformCategoryItemListJsonLd", () => {
-  it("names the list from both labels and includes the description", () => {
+  it("takes the heading of the page and includes the description", () => {
     const ld = platformCategoryItemListJsonLd(
-      "Cursor",
-      "MCP servers",
+      "MCP servers for Cursor",
       "d",
       [],
       abs,
     );
     expect(ld["@type"]).toBe("ItemList");
-    expect(ld.name).toBe("Claude MCP servers for Cursor");
+    expect(ld.name).toBe("MCP servers for Cursor");
     expect(ld.description).toBe("d");
     expect(ld.numberOfItems).toBe(0);
   });
 
   it("maps entries to positioned ListItems with entry urls", () => {
     const ld = platformCategoryItemListJsonLd(
-      "Cursor",
-      "MCP",
+      "MCP servers for Cursor",
       "d",
       makeEntries(2),
       abs,
@@ -45,8 +43,7 @@ describe("platformCategoryItemListJsonLd", () => {
 
   it("lists every entry (no 30-item cap) while numberOfItems matches (#5632)", () => {
     const ld = platformCategoryItemListJsonLd(
-      "Cursor",
-      "MCP",
+      "MCP servers for Cursor",
       "d",
       makeEntries(31),
       abs,
@@ -62,8 +59,7 @@ describe("platformCategoryItemListJsonLd", () => {
 
   it("lists only what the page shows of a long category and still counts all", () => {
     const ld = platformCategoryItemListJsonLd(
-      "Cursor",
-      "MCP",
+      "MCP servers for Cursor",
       "d",
       makeEntries(31),
       abs,

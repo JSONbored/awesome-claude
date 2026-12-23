@@ -175,14 +175,19 @@ describe("client-specific setup", () => {
     );
     for (const platform of ["cursor", "claude-desktop"])
       expect(setup(special, platform).configSnippet, platform).toBe("");
-    // A text around a config says itself what it is for.
+    // Nor for a text. The file in it can be that of another program.
     const text =
-      'For Cursor:\n{ "mcpServers": { "demo": { "url": "https://a" } } }';
-    for (const platform of ["cursor", "claude-desktop"])
+      'For a proxy:\n{ "mcpServers": { "demo": { "url": "https://a" } } }';
+    for (const [platform, expected] of [
+      ["claude-code", text],
+      ["cursor", ""],
+      ["claude-desktop", ""],
+    ])
       expect(
         forInstallPlatform({ ...demo, configSnippet: text }, platform)
           .configSnippet,
-      ).toBe(text);
+        platform,
+      ).toBe(expected);
     // The Claude app's file does not load a web address.
     const web = { type: "http", url: "http://localhost:3000/mcp" };
     expect(setup(web, "claude-desktop").configSnippet).toBe("");
@@ -193,18 +198,20 @@ describe("client-specific setup", () => {
       mcpServers: { demo: { ...config, oauth: { clientId: "demo" } } },
     });
     const input = { ...demo, configSnippet };
-    expect(forInstallPlatform(input, "gemini").configSnippet).toBe("");
-    expect(forInstallPlatform(input, "codex").configSnippet).toBe("");
-    expect(forInstallPlatform(input, "cursor").configSnippet).toBe(
-      configSnippet,
-    );
+    for (const platform of ["gemini", "codex", "cursor"])
+      expect(forInstallPlatform(input, platform).configSnippet).toBe("");
+    // A connector of the Claude app takes the client on its own.
+    expect(forInstallPlatform(input, "claude-desktop")).toMatchObject({
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("Enter demo as the OAuth client ID"),
+    });
     for (const snippet of [
       "not json",
       JSON.stringify({ mcpServers: { demo: 1 } }),
     ]) {
       const odd = { ...demo, configSnippet: snippet };
-      expect(forInstallPlatform(odd, "gemini").configSnippet).toBe("");
-      expect(forInstallPlatform(odd, "cursor").configSnippet).toBe(snippet);
+      expect(forInstallPlatform(odd, "cursor").configSnippet).toBe("");
+      expect(forInstallPlatform(odd, "claude").configSnippet).toBe(snippet);
     }
     expect(
       forInstallPlatform({ ...demo, configSnippet: undefined }, "gemini")
@@ -348,18 +355,74 @@ describe("client-specific setup", () => {
       expect(forInstallPlatform(input, "claude-code").installCommand).toBe("");
     }
   });
-  it.each([
-    { demo: { ...config, headers: { Example: "value" } } },
-    { demo: { ...config, type: "sse" } },
-    { demo: config, other: config },
-    { "nested.key": config },
-    { demo: { command: "local-server" } },
-    { demo: { ...config, url: "http://localhost:3000" } },
-  ])("does not partially translate unsupported settings %#", (mcpServers) => {
-    const input = { ...demo, configSnippet: JSON.stringify({ mcpServers }) };
-    expect(forInstallPlatform(input, "codex")).toMatchObject({
-      configSnippet: "",
-      installCommand: "",
+  it("gives Codex every server that it can run, and a command where that is all", () => {
+    const setup = (mcpServers: object, more = {}) =>
+      forInstallPlatform(
+        { ...demo, ...more, configSnippet: JSON.stringify({ mcpServers }) },
+        "codex",
+      );
+    for (const [servers, line, command] of [
+      [
+        { demo: { command: "local-server" } },
+        'command = "local-server"',
+        "codex mcp add demo -- local-server",
+      ],
+      [
+        { demo: { ...config, url: "http://localhost:3000" } },
+        'url = "http://localhost:3000"',
+        "codex mcp add demo --url http://localhost:3000",
+      ],
+      [{ demo: config, other: config }, "[mcp_servers.other]", codexCommand],
+      // The command has no option for a header.
+      [
+        { demo: { ...config, headers: { Example: "value" } } },
+        'http_headers = { "Example" = "value" }',
+        "",
+      ],
+      // Codex knows no SSE.
+      [{ demo: { ...config, type: "sse" } }, "", ""],
+    ] as [object, string, string][]) {
+      const { configSnippet, installCommand } = setup(servers);
+      expect(configSnippet).toContain(line);
+      expect(installCommand.split("\n")[0]).toBe(command);
+      if (!line) expect(configSnippet).toBe("");
+    }
+  });
+  it("has the command that writes an agent or a rule", async () => {
+    const rule = {
+      category: "rules",
+      slug: "reviews",
+      title: "Reviews",
+      body: "Review with care.",
+      installable: false,
+      platforms: ["claude-code", "codex", "cursor", "windsurf"],
+    };
+    const command =
+      "npx -y @heyclaude/mcp install rules/reviews --client cursor --write";
+    expect(forInstallPlatform(rule, "cursor")).toMatchObject({
+      installable: true,
+      installCommand: command,
     });
+    // Gemini CLI has no file for a rule.
+    expect(forInstallPlatform(rule, "gemini").installCommand).toBe("");
+    const { recommendations } = await recommendForTask(
+      { task: "reviews", category: "rules", platform: "cursor" },
+      options(rule),
+    );
+    expect(recommendations[0].install).toMatchObject({
+      installable: true,
+      installCommand: command,
+    });
+  });
+  it("has nothing for an app that the server does not support", () => {
+    const input = { ...demo, supportedPlatforms: ["claude-code", "codex"] };
+    const setup = (platform: string) => forInstallPlatform(input, platform);
+    expect(setup("codex").configSnippet).toBe(toml);
+    expect(setup("claude-code").configSnippet).toBe(demo.configSnippet);
+    for (const platform of ["cursor", "gemini", "claude-desktop"])
+      expect(setup(platform), platform).toMatchObject({
+        configSnippet: "",
+        installCommand: "",
+      });
   });
 });

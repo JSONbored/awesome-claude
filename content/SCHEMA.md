@@ -68,7 +68,7 @@ Use the three note-style fields for different jobs:
 
 ## Category notes
 
-- `mcp`: prefer `installCommand`, `usageSnippet`
+- `mcp`: prefer `installCommand`, `usageSnippet`. `supportedPlatforms` names the apps that the server supports, such as `Claude Code` and `Codex`, when it does not work in all that can load its config. The page then has no setup for the others
 - `tools`: use `websiteUrl`, `pricingModel`, and `disclosure`; products and services should go through `/tools/submit`
 - `skills`: prefer source-backed `installCommand`, `usageSnippet`, `copySnippet`, `retrievalSources`, and capability metadata
 - `plugins`: use `installCommand` with the plugin and its marketplace (`claude plugin install name --marketplace owner/repo`), and `usageSnippet` for the first thing to try. `safetyNotes` name the hooks and what they do, `privacyNotes` name telemetry and how to turn it off

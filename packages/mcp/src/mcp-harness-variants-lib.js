@@ -17,10 +17,13 @@
  * Claude Code expands `${VAR}` in a config. Cursor writes that `${env:VAR}`,
  * Gemini CLI reads it as is, and Codex has no expansion: it forwards variables
  * by name (`env_vars`, `env_http_headers`, `bearer_token_env_var`). The Claude
- * app replaces nothing, so its config shows `<VAR>` to fill in.
+ * app replaces nothing. Where an app cannot take a variable, its config shows
+ * `<VAR>` to fill in.
  *
  * A harness is left out whenever a server cannot be expressed in its format,
- * so a variant that is present is one the harness can load.
+ * so a variant that is present is one the harness can load. A config with a
+ * setting that they have in another form or not at all, such as `timeout`,
+ * stays with Claude Code.
  *
  * This file has no imports and exists twice, byte for byte: in
  * packages/registry/src and packages/mcp/src, so the published MCP package
@@ -62,6 +65,9 @@ export function parseMcpServers(snippet) {
         transport: type === "sse" ? "sse" : "http",
         url: server.url.trim(),
         headers: stringRecord(server.headers),
+        ...(typeof server.oauth?.clientId === "string"
+          ? { clientId: server.oauth.clientId }
+          : {}),
       });
     } else if (typeof server.command === "string" && server.command.trim()) {
       parsed.push({
@@ -78,6 +84,20 @@ export function parseMcpServers(snippet) {
     }
   }
   return parsed;
+}
+
+/** The settings that the forms of the other apps can carry. */
+const CARRIED = new Set(["type", "url", "command", "args", "env", "headers"]);
+
+/** What a config has besides these, which another app's form would lose. */
+function lostSettings(snippet) {
+  const { mcpServers, ...rest } = JSON.parse(snippet);
+  return [
+    ...Object.keys(rest),
+    ...Object.values(mcpServers)
+      .flatMap(Object.keys)
+      .filter((key) => !CARRIED.has(key)),
+  ];
 }
 
 const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
@@ -105,37 +125,56 @@ function bearerTokenVariable(headers) {
 
 const VARIABLE = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 const WHOLE_VARIABLE = /^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$/;
-const hasExpansion = (value) => String(value).includes("${");
+const isVariable = (value) => WHOLE_VARIABLE.test(value);
 // `${VAR:-default}` has no equivalent outside Claude Code.
-const hasDefaultExpansion = (value) => /\$\{[^}]*:-/.test(String(value));
+const hasOtherExpansion = (value) => value.replace(VARIABLE, "").includes("${");
 
 const serverStrings = (server) =>
   server.transport === "stdio"
     ? [server.command, ...server.args, ...Object.values(server.env)]
     : [server.url, ...Object.values(server.headers)];
 
-// Codex can forward a variable by name but cannot expand one inside a value.
-function codexCanExpress(server) {
-  if (server.transport === "sse") return false;
-  if (server.transport === "stdio") {
-    return (
-      ![server.command, ...server.args].some(hasExpansion) &&
-      Object.entries(server.env).every(
-        ([key, value]) =>
-          !hasExpansion(value) || value.match(WHOLE_VARIABLE)?.[1] === key,
-      )
-    );
+/** `<VAR>` for each variable, where an app puts none in. */
+const fillIn = (value) => value.replace(VARIABLE, "<$1>");
+
+const isMcpRemote = ({ command, args }) =>
+  [command, ...args].some((word) => /^mcp-remote(?:@|$)/.test(word));
+
+/**
+ * A server as Codex can have it. It passes a variable on under its own name and
+ * expands none in a value, so one stands only where Codex passes it on.
+ */
+function forCodex(server) {
+  // `codex mcp add` takes no other characters.
+  const name = server.name.replace(/[^\w:@/.-]+/g, "-");
+  if (server.transport !== "stdio") {
+    const bearer = bearerTokenVariable(server.headers);
+    const headers = Object.entries(server.headers).map(([key, value]) => [
+      key,
+      key === bearer?.key || isVariable(value) ? value : fillIn(value),
+    ]);
+    return {
+      ...server,
+      name,
+      url: fillIn(server.url),
+      headers: Object.fromEntries(headers),
+    };
   }
-  const bearer = bearerTokenVariable(server.headers);
-  return (
-    !hasExpansion(server.url) &&
-    Object.entries(server.headers).every(
-      ([key, value]) =>
-        !hasExpansion(value) ||
-        key === bearer?.key ||
-        WHOLE_VARIABLE.test(value),
-    )
+  const env = Object.fromEntries(
+    Object.entries(server.env).map(([key, value]) => {
+      const own = `\${${key}}`;
+      return [key, isVariable(value) && isVariable(own) ? own : fillIn(value)];
+    }),
   );
+  const args = server.args.map((arg, index) => {
+    if (server.args[index - 1] !== "--header" || !isMcpRemote(server))
+      return fillIn(arg);
+    // mcp-remote expands these itself, from what it is started with.
+    for (const [, needed] of arg.matchAll(VARIABLE))
+      env[needed] ??= `\${${needed}}`;
+    return arg;
+  });
+  return { ...server, name, command: fillIn(server.command), args, env };
 }
 
 function codexToml(servers) {
@@ -148,12 +187,12 @@ function codexToml(servers) {
       if (server.args.length)
         lines.push(`args = [${server.args.map(tomlString).join(", ")}]`);
       const forwarded = Object.keys(server.env).filter((key) =>
-        hasExpansion(server.env[key]),
+        isVariable(server.env[key]),
       );
       if (forwarded.length)
         lines.push(`env_vars = [${forwarded.map(tomlString).join(", ")}]`);
       const fixed = Object.entries(server.env).filter(
-        ([, value]) => !hasExpansion(value),
+        ([, value]) => !isVariable(value),
       );
       if (fixed.length) {
         lines.push("", `[${table}.env]`);
@@ -168,9 +207,9 @@ function codexToml(servers) {
       const rest = Object.entries(server.headers).filter(
         ([key]) => key !== bearer?.key,
       );
-      const fixed = rest.filter(([, value]) => !hasExpansion(value));
+      const fixed = rest.filter(([, value]) => !isVariable(value));
       const fromEnv = rest
-        .filter(([, value]) => hasExpansion(value))
+        .filter(([, value]) => isVariable(value))
         .map(([key, value]) => [key, value.match(WHOLE_VARIABLE)[1]]);
       if (fixed.length)
         lines.push(
@@ -186,9 +225,12 @@ function codexToml(servers) {
   return blocks.join("\n\n");
 }
 
+/** `codex mcp add` for a server, or nothing where it has no option for a header. */
 function codexAddCommand(server) {
   if (server.transport !== "stdio") {
     const bearer = bearerTokenVariable(server.headers);
+    if (Object.keys(server.headers).some((key) => key !== bearer?.key))
+      return "";
     return [
       `codex mcp add ${shellQuote(server.name)} --url ${shellQuote(server.url)}`,
       ...(bearer ? [`--bearer-token-env-var ${bearer.variable}`] : []),
@@ -197,7 +239,7 @@ function codexAddCommand(server) {
   // A forwarded variable is passed with its current value from the shell.
   const env = Object.entries(server.env).flatMap(([key, value]) => [
     "--env",
-    hasExpansion(value) ? `${key}="$${key}"` : shellQuote(`${key}=${value}`),
+    isVariable(value) ? `${key}="$${key}"` : shellQuote(`${key}=${value}`),
   ]);
   return [
     "codex mcp add",
@@ -290,6 +332,27 @@ function variablesNote(servers, where) {
   return `The config takes ${list.join(", ")}${last} from your environment. ${how}`;
 }
 
+/** The setup in Codex: its command, where that carries all of it, and its file. */
+function codexVariant(servers) {
+  const config = codexToml(servers);
+  const commands = servers.map(codexAddCommand);
+  const isComplete = commands.every(Boolean);
+  return {
+    installCommand: isComplete ? commands.join("\n") : "",
+    configSnippet: config,
+    fullCopy: config,
+    note: [
+      `${isComplete ? "Run the command, or add the config" : "Add this"} to ~/.codex/config.toml or a project .codex/config.toml.`,
+      variablesNote(servers, "in your shell"),
+      /<[A-Za-z_]\w*>/.test(config)
+        ? "Put your own value in the place of each <NAME>."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 // Claude connects from its own servers: over HTTPS, on the usual port, and to
 // an address that the internet knows.
 function isConnectorAddress(address) {
@@ -339,7 +402,6 @@ function connectorHeaders(headers) {
 
 /** The setup in the Claude app, where programs and addresses go apart. */
 function claudeAppVariant(servers) {
-  const fillIn = (value) => value.replace(VARIABLE, "<$1>");
   if (servers.every(({ transport }) => transport === "stdio")) {
     const config = jsonServers(servers, undefined, fillIn);
     const names = config !== jsonServers(servers);
@@ -364,6 +426,9 @@ function claudeAppVariant(servers) {
       "In the Claude app, open Connectors, add a custom connector and enter this address.",
       missing
         ? `Put your own value in the place of ${missing.join(", ")}.`
+        : "",
+      server.clientId
+        ? `Enter ${server.clientId} as the OAuth client ID, under Advanced settings.`
         : "",
       headers,
     ]
@@ -426,13 +491,14 @@ export function setupLink(harness, snippet, title) {
  * Harness variants for an MCP entry, keyed by harness id. `claude-code` comes
  * first with no overrides, so the entry's own install command and config stay
  * the default view. Returns `undefined` when no other harness can be derived.
+ * An entry whose server supports only some of them names these.
  */
 export function buildMcpHarnessVariants(entry) {
   const servers = parseMcpServers(entry?.configSnippet);
   if (!servers.length) return undefined;
   const variants = { "claude-code": {} };
 
-  if (servers.some((server) => serverStrings(server).some(hasDefaultExpansion)))
+  if (servers.some((server) => serverStrings(server).some(hasOtherExpansion)))
     return undefined;
 
   const claudeNote = variablesNote(
@@ -440,24 +506,27 @@ export function buildMcpHarnessVariants(entry) {
     "in your shell or under env in ~/.claude/settings.json",
   );
   if (claudeNote) variants["claude-code"].note = claudeNote;
+  const lost = lostSettings(entry.configSnippet);
+  const claudeApp = claudeAppVariant(servers);
+  // A connector takes an OAuth client, too. The other apps would need one of
+  // their own, because it comes with the addresses that may use it.
+  if (claudeApp && lost.every((key) => key === "oauth"))
+    variants["claude-desktop"] = claudeApp;
+  const supported = entry.supportedPlatforms;
+  const ofSupported = () =>
+    supported
+      ? Object.fromEntries(
+          Object.entries(variants).filter(([id]) => supported.includes(id)),
+        )
+      : variants;
+  if (lost.length) return ofSupported();
+
   const variables = variablesNote(servers, "in your shell");
   const withVariables = (note) => (variables ? `${note} ${variables}` : note);
 
-  const claudeApp = claudeAppVariant(servers);
-  if (claudeApp) variants["claude-desktop"] = claudeApp;
-
   // Codex documents stdio and streamable HTTP servers only.
-  if (servers.every(codexCanExpress)) {
-    const config = codexToml(servers);
-    variants.codex = {
-      installCommand: servers.map(codexAddCommand).join("\n"),
-      configSnippet: config,
-      fullCopy: config,
-      note: withVariables(
-        "Run the command, or add the config to ~/.codex/config.toml or a project .codex/config.toml.",
-      ),
-    };
-  }
+  if (servers.every(({ transport }) => transport !== "sse"))
+    variants.codex = codexVariant(servers.map(forCodex));
 
   const cursor = jsonServers(
     servers,
@@ -485,5 +554,5 @@ export function buildMcpHarnessVariants(entry) {
     ),
   };
 
-  return variants;
+  return ofSupported();
 }

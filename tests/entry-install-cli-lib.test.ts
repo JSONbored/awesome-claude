@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { entryInstallCli } from "../apps/web/src/lib/entry-install-cli-lib";
+import { buildEntryFromRegistry } from "../apps/web/src/lib/entry-normalize-lib";
 
 const mcp = {
   category: "mcp",
@@ -27,6 +28,21 @@ describe("entryInstallCli", () => {
       "npx -y @heyclaude/mcp install mcp/docs --client cursor --write",
     );
     expect(cli?.stackHref).toBe("/stack?ids=mcp/docs");
+  });
+
+  it("leaves out an app that the server does not support", () => {
+    const entry = buildEntryFromRegistry(
+      {
+        ...mcp,
+        supportedPlatforms: ["claude-code", "claude-desktop", "codex"],
+      },
+      { author: "" },
+    );
+    const cli = entryInstallCli({ ...entry });
+    expect(cli?.clients.map((client) => client.id)).toEqual([
+      "claude-code",
+      "codex",
+    ]);
   });
 
   it("offers rules to the four clients that load rule files", () => {

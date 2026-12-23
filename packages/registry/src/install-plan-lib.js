@@ -140,24 +140,32 @@ function mcpSteps(entry, client) {
   const parsed = parseMcpServers(entry.configSnippet);
   if (!parsed.length) return [];
   if (client === "claude-code") {
+    const own = serversFromJson(entry.configSnippet);
     // A project `.mcp.json` names the transport of a remote server.
     const servers = Object.fromEntries(
-      parsed.map((server) => [
-        server.name,
-        server.transport === "stdio"
-          ? {
-              command: server.command,
-              ...(server.args.length ? { args: server.args } : {}),
-              ...(Object.keys(server.env).length ? { env: server.env } : {}),
-            }
-          : {
-              type: server.transport,
-              url: server.url,
-              ...(Object.keys(server.headers).length
-                ? { headers: server.headers }
-                : {}),
-            },
-      ]),
+      parsed.map((server) => {
+        // Such as `oauth` and `timeout`.
+        const { type, url, command, args, env, headers, ...more } =
+          own[server.name];
+        return [
+          server.name,
+          server.transport === "stdio"
+            ? {
+                command: server.command,
+                ...(server.args.length ? { args: server.args } : {}),
+                ...(Object.keys(server.env).length ? { env: server.env } : {}),
+                ...more,
+              }
+            : {
+                type: server.transport,
+                url: server.url,
+                ...(Object.keys(server.headers).length
+                  ? { headers: server.headers }
+                  : {}),
+                ...more,
+              },
+        ];
+      }),
     );
     return [mergeServers(".mcp.json", servers)];
   }
@@ -346,5 +354,21 @@ export function buildInstallPlan(entry, client = "claude-code") {
 export function installPlanClients(entry) {
   return INSTALL_PLAN_CLIENTS.filter(
     (client) => buildInstallPlan(entry, client).supported,
+  );
+}
+
+const CATEGORIES_OF_FILES = new Set([
+  "agents",
+  "commands",
+  "rules",
+  "hooks",
+  "statuslines",
+]);
+
+/** Whether an entry is a file or more, which `heyclaude-mcp install` writes. */
+export function installsByCommand(entry) {
+  return (
+    CATEGORIES_OF_FILES.has(entry?.category) &&
+    buildInstallPlan(entry, "claude-code").supported
   );
 }

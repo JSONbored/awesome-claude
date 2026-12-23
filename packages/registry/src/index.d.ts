@@ -295,6 +295,8 @@ export type ContentEntry = {
   verifiedAt?: string;
   retrievalSources?: string[];
   testedPlatforms?: string[];
+  /** The ids of the apps that a server supports, where these are not all. */
+  supportedPlatforms?: string[];
   platformCompatibility?: SkillPlatformCompatibility[];
   skillPackage?: SkillPackage;
   prerequisites?: string[];
@@ -990,6 +992,7 @@ export function buildRuleHarnessVariants(
 ): Record<string, HarnessVariant> | undefined;
 export function buildMcpHarnessVariants(entry?: {
   configSnippet?: unknown;
+  supportedPlatforms?: string[];
 }): Record<string, HarnessVariant> | undefined;
 export function setupLink(
   harness: string,
@@ -1032,6 +1035,7 @@ export const INSTALL_PLAN_CLIENTS: string[];
 export const INSTALL_PLAN_CATEGORIES: string[];
 export function buildInstallPlan(entry?: unknown, client?: string): InstallPlan;
 export function installPlanClients(entry?: unknown): string[];
+export function installsByCommand(entry?: unknown): boolean;
 export function buildSubagentFile(entry?: NativeFileSource): string;
 export function buildSkillFile(entry?: NativeFileSource): string;
 export function skillPageInstallCommand(slug: string): string;
@@ -1085,6 +1089,7 @@ export function buildRegistryArtifactSet(
 export function buildSkillPlatformCompatibility(
   entry: ContentEntry,
 ): SkillPlatformCompatibility[];
+export function buildEntryPlatformNames(entry: Partial<ContentEntry>): string[];
 export function buildEntryTrustSignals(
   entry: Partial<ContentEntry>,
 ): EntryTrustSignals;

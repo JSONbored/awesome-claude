@@ -44,10 +44,11 @@ export const Route = createFileRoute("/for/$platform_/$category")({
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [] };
-    const { platformLabel: pLabel, categoryLabel: cLabel, description, total } = loaderData;
+    const { platformLabel: pLabel, categoryLabel: cLabel, heading, description } = loaderData;
+    const { total } = loaderData;
     const url = absoluteUrl(`/for/${params.platform}/${params.category}`);
-    const title = `Claude ${cLabel} for ${pLabel} — HeyClaude`;
-    const ogImage = ogImageUrl({ title: `${cLabel} for ${pLabel}`, eyebrow: pLabel, description });
+    const title = `${heading} — HeyClaude`;
+    const ogImage = ogImageUrl({ title: heading, eyebrow: pLabel, description });
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: "Platforms", item: absoluteUrl("/for") },
@@ -106,10 +107,11 @@ function IntersectionPage() {
   const {
     platformLabel: pLabel,
     categoryLabel: cLabel,
+    heading,
+    description,
     total,
     entries,
     attribution,
-    posture,
     highlights,
     stats,
     newestTitle,
@@ -128,14 +130,10 @@ function IntersectionPage() {
         home
       />
       <header className="mt-6 max-w-3xl">
-        <div className="eyebrow">{total} compatible resources</div>
-        <h1 className="mt-2 h-display-1 text-ink text-balance">
-          Claude {cLabel} for {pLabel}
-        </h1>
+        <div className="eyebrow">Works with {pLabel}</div>
+        <h1 className="mt-2 h-display-1 text-ink text-balance">{heading}</h1>
         <p className="mt-4 text-pretty text-base text-ink-muted sm:text-lg">
-          {total} Claude {cLabel} that work with <span className="text-ink">{pLabel}</span>, curated
-          and metadata-reviewed in HeyClaude.
-          {posture.trusted > 0 ? <> {posture.pct}% sit in the trusted tier.</> : null}
+          {description}
           {newestTitle ? <> Most recent addition: {newestTitle}.</> : null}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
@@ -176,7 +174,7 @@ function IntersectionPage() {
                 }
                 className="story-link font-medium text-ink"
               >
-                All Claude {cLabel} →
+                All {cLabel} →
               </Link>
             );
           })()}

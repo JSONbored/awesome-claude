@@ -548,6 +548,40 @@ describe("resolveMcpInstallConfig", () => {
     ).toMatchObject({ targets: ALL_TARGETS, config: { command: "docker" } });
   });
 
+  it("installs only into the apps that an entry supports", () => {
+    const targets = (supportedPlatforms?: string[]) =>
+      resolveMcpInstallConfig({
+        category: "mcp",
+        slug: "demo",
+        supportedPlatforms,
+        configSnippet: JSON.stringify({
+          mcpServers: { demo: { command: "npx", args: ["demo"] } },
+        }),
+      })?.targets;
+    expect(targets()).toEqual(ALL_TARGETS);
+    expect(targets(["claude-code", "claude-desktop", "codex"])).toEqual([
+      "claude-code",
+      "codex",
+    ]);
+    expect(targets(["zed"])).toBeUndefined();
+    // The others write an OAuth client in another form.
+    expect(
+      resolveMcpInstallConfig({
+        category: "mcp",
+        slug: "demo",
+        configSnippet: JSON.stringify({
+          mcpServers: {
+            demo: {
+              type: "http",
+              url: "https://example.com/mcp",
+              oauth: { clientId: "demo" },
+            },
+          },
+        }),
+      })?.targets,
+    ).toEqual(["claude-code"]);
+  });
+
   it("allows loopback http urls in install metadata", () => {
     for (const url of [
       "http://127.0.0.1:3000/mcp",

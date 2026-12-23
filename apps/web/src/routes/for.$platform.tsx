@@ -40,10 +40,10 @@ export const Route = createFileRoute("/for/$platform")({
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [] };
-    const { label, description, total, itemList } = loaderData;
+    const { label, heading, description, total, itemList } = loaderData;
     const url = absoluteUrl(`/for/${params.platform}`);
-    const title = `Claude resources for ${label} — HeyClaude`;
-    const ogImage = ogImageUrl({ title: `Claude for ${label}`, eyebrow: "Platform", description });
+    const title = `${heading} — HeyClaude`;
+    const ogImage = ogImageUrl({ title: heading, eyebrow: "Works with", description });
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: "Platforms", item: absoluteUrl("/for") },
@@ -99,11 +99,11 @@ function PlatformPage() {
   const { platform } = Route.useParams();
   const {
     label,
+    heading,
+    description,
     total,
-    categoryCount,
     entries,
     attribution,
-    posture,
     highlights,
     stats,
   }: PlatformData = Route.useLoaderData();
@@ -123,15 +123,9 @@ function PlatformPage() {
         home
       />
       <header className="mt-6 max-w-3xl">
-        <div className="eyebrow">{total} compatible resources</div>
-        <h1 className="mt-2 h-display-1 text-ink text-balance">Claude resources for {label}</h1>
-        <p className="mt-4 text-pretty text-base text-ink-muted sm:text-lg">
-          {total} source-backed Claude resources that work with{" "}
-          <span className="text-ink">{label}</span>, spanning {categoryCount}{" "}
-          {categoryCount === 1 ? "category" : "categories"} — curated and metadata-reviewed in
-          HeyClaude.
-          {posture.trusted > 0 ? <> {posture.pct}% sit in the trusted tier.</> : null}
-        </p>
+        <div className="eyebrow">Works with {label}</div>
+        <h1 className="mt-2 h-display-1 text-ink text-balance">{heading}</h1>
+        <p className="mt-4 text-pretty text-base text-ink-muted sm:text-lg">{description}</p>
         <div className="mt-6">
           {(() => {
             const destination = platformHubBrowseDestination(platform);

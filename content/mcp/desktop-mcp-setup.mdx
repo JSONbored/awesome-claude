@@ -29,6 +29,10 @@ brandName: Anthropic
 brandDomain: anthropic.com
 brandAssetSource: brandfetch
 installable: true
+supportedPlatforms:
+  - Claude Code
+  - Claude Desktop
+installCommand: "claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem /Users/username/Desktop"
 dateAdded: "2025-10-27"
 copySnippet: |-
   {
@@ -45,7 +49,6 @@ copySnippet: |-
     }
   }
 configSnippet: |-
-  Edit via Settings > Developer > Edit Config, then restart Claude Desktop:
   {
     "mcpServers": {
       "filesystem": {

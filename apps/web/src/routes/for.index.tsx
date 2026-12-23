@@ -27,9 +27,9 @@ export const Route = createFileRoute("/for/")({
   loader: () => loadPlatformIndex(),
   head: () => {
     const url = absoluteUrl("/for");
-    const title = "Claude resources by platform — HeyClaude";
+    const title = "MCP servers, skills and rules for your app — HeyClaude";
     const description =
-      "Find Claude Code resources for your platform — Claude Code, Cursor, VS Code, Windsurf, Codex, Gemini, and more.";
+      "Pick Claude Code, Codex, Cursor, Gemini, Windsurf or another app, and see each MCP server, skill, agent and rule that works with it.";
     return {
       meta: [
         { title },
@@ -67,8 +67,8 @@ function PlatformsIndex() {
       <PageHeader
         breadcrumbs={[{ label: "Directory", to: "/browse" }]}
         eyebrow={`${PLATFORMS.length} platforms`}
-        title="Claude resources by platform"
-        description="Pick your editor or runtime to see every compatible Claude resource in the directory."
+        title="What works with your app"
+        description="Pick an app to see each MCP server, skill, agent and rule that works with it."
       />
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {PLATFORMS.map((p, rowIndex) => {

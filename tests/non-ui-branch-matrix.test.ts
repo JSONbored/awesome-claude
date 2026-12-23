@@ -2444,7 +2444,7 @@ describe("non-UI branch matrix", () => {
         downloadUrl: "https://example.com/tool.zip",
         downloadSha256: "sha256-tool",
         packageVerified: true,
-        trustSignals: { firstPartyEditorial: true },
+        downloadTrust: "first-party",
         platformCompatibility: [{ platform: "Unknown", support: "native" }],
         items: ["mcp/demo", { category: "skills", slug: "skill-demo" }],
         relatedEntries: [

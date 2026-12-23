@@ -179,11 +179,12 @@ describe("compare entry signals", () => {
     });
     expect(
       sourceProvenanceCompareSignal(
+        // A link of any kind is no repository.
         entry({ trustSignals: { sourceStatus: "available" } }),
       ),
     ).toEqual({
-      tone: "present",
-      label: "Source-backed",
+      tone: "missing",
+      label: "No submission link",
     });
     expect(
       sourceProvenanceCompareSignal(

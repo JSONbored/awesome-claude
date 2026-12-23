@@ -25,6 +25,7 @@ import { buildBrandAssetMetadata } from "./brand-assets.js";
 import { parseGitHubRepoUrl } from "./source-repo.js";
 import { isPublicHttpUrl } from "./source-url.js";
 import { parseSafeFrontmatter } from "./frontmatter.js";
+import { normalizePlatforms } from "./platforms.js";
 import { nameSecretVariables } from "./secret-variables-lib.js";
 
 export const DEFAULT_DIRECTORY_REPO_URL =
@@ -369,6 +370,10 @@ export function buildContentEntryFromMdx(params) {
     testedPlatforms:
       Array.isArray(inferred.testedPlatforms) && inferred.testedPlatforms.length
         ? inferred.testedPlatforms
+        : undefined,
+    supportedPlatforms:
+      category === "mcp" && Array.isArray(data.supportedPlatforms)
+        ? normalizePlatforms(data.supportedPlatforms)
         : undefined,
     prerequisites,
     safetyNotes,

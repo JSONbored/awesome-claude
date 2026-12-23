@@ -21,7 +21,14 @@ import { renderCorpusLlms, renderEntryLlms } from "./llms.js";
 import { buildEntryJsonLdSnapshot } from "./seo.js";
 import { buildSubmissionSpecs } from "./submission-spec.js";
 import { SAFE_CONTENT_SLUG_PATTERN } from "./content-schema.js";
-import { isFilledByProgram } from "./mcp-harness-variants-lib.js";
+import {
+  buildAgentHarnessVariants,
+  buildRuleHarnessVariants,
+} from "./harness-variants-lib.js";
+import {
+  buildMcpHarnessVariants,
+  isFilledByProgram,
+} from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config.js";
 import { normalizePlatforms } from "./platforms.js";
 import { repositoryName } from "./source-repo.js";
@@ -457,7 +464,23 @@ export function buildSkillPlatformCompatibility(entry) {
   ];
 }
 
-function buildEntryPlatformNames(entry) {
+const SETUPS_BY_CATEGORY = {
+  mcp: buildMcpHarnessVariants,
+  agents: buildAgentHarnessVariants,
+  rules: buildRuleHarnessVariants,
+};
+
+/**
+ * The apps that an entry works with: those that its page has a setup for, or
+ * where an entry has no setups, those that it names.
+ */
+export function buildEntryPlatformNames(entry) {
+  const setups = SETUPS_BY_CATEGORY[entry.category];
+  if (setups)
+    return normalizePlatforms([
+      "claude-code",
+      ...Object.keys(setups(entry) ?? {}),
+    ]);
   const platforms = new Set(
     buildSkillPlatformCompatibility(entry)
       .map((item) => item.platform)
@@ -469,21 +492,8 @@ function buildEntryPlatformNames(entry) {
     ),
   );
 
-  if (entry.category === "mcp") {
-    // Platform names describe which clients can run the server, so ask the
-    // compatibility question here: a stdio server behind `uv`/`docker`/`python`
-    // still works once configured by hand, it just is not one-click installable.
-    const mcpInstallConfig = resolveMcpInstallConfig(entry, {
-      oneClick: false,
-    });
-    for (const target of mcpInstallConfig?.targets ?? []) {
-      platforms.add(target);
-    }
-  }
   if (
-    ["agents", "commands", "hooks", "plugins", "rules", "statuslines"].includes(
-      entry.category,
-    )
+    ["commands", "hooks", "plugins", "statuslines"].includes(entry.category)
   ) {
     platforms.add("claude-code");
   }

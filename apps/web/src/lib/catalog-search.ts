@@ -257,7 +257,12 @@ export function matchesSearchFilters(entry: Entry, filters: SearchFilters = {}) 
   if (filters.trust?.length && !filters.trust.includes(entry.trust)) return false;
   if (filters.source?.length && !filters.source.includes(entry.source)) return false;
   if (filters.signal && !entryMatchesTrustSignal(entry, filters.signal)) return false;
-  if (filters.installable && !entry.installCommand && !entry.configSnippet && !entry.fullCopy)
+  if (
+    filters.installable &&
+    !entry.installsByCommand &&
+    !entry.installCommand &&
+    !entry.configSnippet
+  )
     return false;
   if (filters.hasSafetyNotes && !hasSafetyNotes(entry)) return false;
   if (prepared.queryProfile && !matchesEntryQueryProfile(entry, prepared.queryProfile))
@@ -277,7 +282,7 @@ function hasPrivacyNotes(entry: Entry) {
 }
 
 function hasSourceBackedSignal(entry: Entry) {
-  return entry.source === "source-backed" || entry.trustSignals?.sourceStatus === "available";
+  return entry.source === "source-backed";
 }
 
 function hasTrustedPackageSignal(entry: Entry) {

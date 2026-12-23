@@ -31,7 +31,6 @@ copySnippet: |-
       "auth0": {
         "command": "npx",
         "args": ["-y", "@auth0/auth0-mcp-server", "run", "--read-only"],
-        "capabilities": ["tools"],
         "env": {
           "AUTH0_MCP_ANALYTICS": "false"
         }
@@ -44,7 +43,6 @@ configSnippet: |-
       "auth0": {
         "command": "npx",
         "args": ["-y", "@auth0/auth0-mcp-server", "run", "--read-only"],
-        "capabilities": ["tools"],
         "env": {
           "AUTH0_MCP_ANALYTICS": "false"
         }
@@ -201,7 +199,6 @@ Use this stdio configuration when manually configuring a compatible client:
     "auth0": {
       "command": "npx",
       "args": ["-y", "@auth0/auth0-mcp-server", "run", "--read-only"],
-      "capabilities": ["tools"],
       "env": {
         "AUTH0_MCP_ANALYTICS": "false"
       }

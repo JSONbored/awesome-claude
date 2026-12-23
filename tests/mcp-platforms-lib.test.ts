@@ -10,6 +10,10 @@ import {
   buildSkillPlatformCompatibility as buildCompatibilityFromWrapper,
   platformFeedSlug as platformFeedSlugFromWrapper,
 } from "../packages/mcp/src/platforms.js";
+import {
+  INSTALL_PLAN_CLIENTS,
+  buildInstallPlan,
+} from "../packages/registry/src/install-plan-lib.js";
 
 describe("platforms-lib feed slugs", () => {
   it("normalizes platform feed slugs with ampersand expansion and separators", () => {
@@ -23,6 +27,7 @@ describe("platforms-lib skill compatibility", () => {
   it("builds default skill compatibility while preserving explicit metadata", () => {
     expect(buildSkillPlatformCompatibility({ category: "mcp" })).toEqual([]);
     expect(buildSkillPlatformCompatibility({ category: "tools" })).toEqual([]);
+    expect(buildSkillPlatformCompatibility({ category: "rules" })).toEqual([]);
 
     const explicit = [
       {
@@ -60,29 +65,67 @@ describe("platforms-lib skill compatibility", () => {
     });
   });
 
-  it("maps mcp configSnippet targets into platformCompatibility", () => {
-    const compatibility = buildSkillPlatformCompatibility({
-      category: "mcp",
-      slug: "example-mcp",
-      configSnippet: JSON.stringify({
-        mcpServers: {
-          example: {
-            command: "npx",
-            args: ["-y", "example-mcp@latest"],
-          },
-        },
-      }),
+  it("names the file that an agent or a rule becomes in an app", () => {
+    const files = (category: string) =>
+      buildSkillPlatformCompatibility({ category, slug: "a", body: "Text" });
+    expect(files("agents").map((item) => item.artifact)).toEqual([
+      ".claude/agents/a.md",
+      ".codex/agents/a.toml",
+    ]);
+    expect(files("rules")[2]).toEqual({
+      platform: "cursor",
+      support: "native-file",
+      artifact: ".cursor/rules/a.mdc",
+      installHint:
+        "Install it with `npx -y @heyclaude/mcp install rules/a --client cursor --write`.",
     });
+    // The same files as the plan that the command follows.
+    for (const category of ["agents", "rules"]) {
+      const entry = { category, slug: "a", title: "A", body: "Text" };
+      expect(
+        files(category).map(({ platform, artifact }) => [platform, artifact]),
+      ).toEqual(
+        INSTALL_PLAN_CLIENTS.flatMap((client) =>
+          buildInstallPlan(entry, client).steps.map((step) => [
+            client,
+            step.path,
+          ]),
+        ),
+      );
+    }
+  });
 
-    expect(compatibility.map((item) => item.platform)).toEqual([
+  it("names the apps that a server has a setup for", () => {
+    const compatibility = (server: object, supportedPlatforms?: string[]) =>
+      buildSkillPlatformCompatibility({
+        category: "mcp",
+        slug: "example-mcp",
+        supportedPlatforms,
+        configSnippet: JSON.stringify({ mcpServers: { example: server } }),
+      });
+    const apps = (...args: Parameters<typeof compatibility>) =>
+      compatibility(...args).map((item) => item.platform);
+    const npx = { command: "npx", args: ["-y", "example-mcp@latest"] };
+    const setups = [
       "claude-code",
+      "claude-desktop",
       "codex",
       "cursor",
-      "antigravity",
+      "gemini",
+    ];
+
+    expect(apps(npx)).toEqual([...setups, "antigravity"]);
+    // Also one that no button installs, and only those that the entry names.
+    expect(apps({ command: "docker", args: ["run", "a/b"] })).toEqual(setups);
+    expect(apps(npx, ["claude-code", "codex"])).toEqual([
+      "claude-code",
+      "codex",
     ]);
-    expect(compatibility[0]).toMatchObject({
+    expect(compatibility(npx)[1]).toEqual({
+      platform: "claude-desktop",
       support: "native-mcp",
       artifact: "MCP server config",
+      installHint: "Add the MCP server config to the Claude app.",
     });
   });
 });

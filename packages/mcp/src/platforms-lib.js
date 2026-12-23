@@ -7,36 +7,45 @@
  * The public surface (`platforms.js` / `@heyclaude/mcp/platforms`) re-exports
  * everything below so existing imports stay unchanged.
  */
+import { buildMcpHarnessVariants } from "./mcp-harness-variants-lib.js";
 import { resolveMcpInstallConfig } from "./mcp-install-config-lib.js";
 
 export const SITE_URL = "https://heyclau.de";
 
-const MCP_TARGET_COMPATIBILITY = {
-  "claude-code": {
-    platform: "claude-code",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Claude Code.",
+const MCP_APP_NAMES = {
+  "claude-code": "Claude Code",
+  "claude-desktop": "the Claude app",
+  codex: "Codex",
+  cursor: "Cursor",
+  gemini: "Gemini CLI",
+  antigravity: "Antigravity",
+};
+
+// Where `heyclaude-mcp install` writes an agent or a rule for each client, as
+// packages/registry/src/install-plan-lib.js has it.
+const FILES = {
+  agents: {
+    "claude-code": (slug) => `.claude/agents/${slug}.md`,
+    codex: (slug) => `.codex/agents/${slug}.toml`,
   },
-  codex: {
-    platform: "codex",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Codex.",
-  },
-  cursor: {
-    platform: "cursor",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Cursor.",
-  },
-  antigravity: {
-    platform: "antigravity",
-    support: "native-mcp",
-    artifact: "MCP server config",
-    installHint: "Add the MCP server config to Antigravity.",
+  rules: {
+    "claude-code": (slug) => `.claude/rules/${slug}.md`,
+    codex: () => "AGENTS.md",
+    cursor: (slug) => `.cursor/rules/${slug}.mdc`,
+    windsurf: (slug) => `.devin/rules/${slug}.md`,
   },
 };
+
+/** The file that an agent or a rule becomes in a client, or undefined. */
+export function installedFile(entry, platform) {
+  const file = FILES[entry?.category]?.[platform];
+  const text = String(entry?.copySnippet || entry?.body || "").trim();
+  // A rule with settings of its own is only right for the app that has them.
+  const isOwn = entry?.category === "rules" && /^---\s*\n/.test(text);
+  return file && text && !(isOwn && platform !== "claude-code")
+    ? file(entry.slug)
+    : undefined;
+}
 
 function slugPart(value, options = {}) {
   const text = String(value || "")
@@ -76,16 +85,35 @@ function buildMcpPlatformCompatibility(entry) {
   if (Array.isArray(entry.platformCompatibility)) {
     return entry.platformCompatibility;
   }
-  const resolved = resolveMcpInstallConfig(entry);
-  if (!resolved?.targets?.length) return [];
-  return resolved.targets
-    .map((target) => MCP_TARGET_COMPATIBILITY[target])
-    .filter(Boolean);
+  // The apps that the entry's page has a setup for, and those that one click installs into.
+  const apps = new Set([
+    ...Object.keys(buildMcpHarnessVariants(entry) ?? {}),
+    ...(resolveMcpInstallConfig(entry)?.targets ?? []),
+  ]);
+  return [...apps].map((platform) => ({
+    platform,
+    support: "native-mcp",
+    artifact: "MCP server config",
+    installHint: `Add the MCP server config to ${MCP_APP_NAMES[platform]}.`,
+  }));
 }
 
 export function buildSkillPlatformCompatibility(entry) {
   if (entry?.category === "mcp") {
     return buildMcpPlatformCompatibility(entry);
+  }
+  if (Object.hasOwn(FILES, entry?.category ?? "")) {
+    return Object.keys(FILES[entry.category]).flatMap((platform) => {
+      const file = installedFile(entry, platform);
+      return file
+        ? {
+            platform,
+            support: "native-file",
+            artifact: file,
+            installHint: `Install it with \`npx -y @heyclaude/mcp install ${entry.category}/${entry.slug} --client ${platform} --write\`.`,
+          }
+        : [];
+    });
   }
   if (entry?.category !== "skills") return [];
   if (Array.isArray(entry.platformCompatibility)) {

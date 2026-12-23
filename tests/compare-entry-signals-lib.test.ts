@@ -209,14 +209,17 @@ describe("sourceProvenanceCompareSignal", () => {
     });
   });
 
-  it("returns source-backed when trustSignals report available source", () => {
+  it("does not take a link of any kind for a repository", () => {
     expect(
       sourceProvenanceCompareSignal(
-        entry({ trustSignals: { sourceStatus: "available" } }),
+        entry({
+          source: "external",
+          trustSignals: { sourceStatus: "available" },
+        }),
       ),
     ).toEqual({
-      tone: "present",
-      label: "Source-backed",
+      tone: "missing",
+      label: "No submission link",
     });
   });
 
@@ -519,7 +522,6 @@ describe("provenance precedence matrix", () => {
     [{ importPrUrl: "https://x/pr/1" }, "Submission linked"],
     [{ sourceSubmissionUrl: "https://x/issues/1" }, "Submission linked"],
     [{ source: "source-backed" }, "Source-backed"],
-    [{ trustSignals: { sourceStatus: "available" } }, "Source-backed"],
     [{}, "No submission link"],
   ] as const)("classifies %j as %s", (partial, label) => {
     expect(sourceProvenanceCompareSignal(entry(partial)).label).toBe(label);

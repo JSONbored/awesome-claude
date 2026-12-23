@@ -260,7 +260,15 @@ export function resolveMcpInstallConfig(entry, options = {}) {
     const extracted = extractMcpServerConfig(snippet);
     if (!extracted) return null;
     const name = extracted.name || entry.slug || "heyclaude-mcp";
-    const targets = mcpInstallTargetsForConfig(extracted.config, options);
+    const targets = mcpInstallTargetsForConfig(
+      extracted.config,
+      options,
+    ).filter(
+      (target) =>
+        (entry.supportedPlatforms?.includes(target) ?? true) &&
+        // An OAuth client is written in Claude Code's form here.
+        (extracted.config.oauth === undefined || target === "claude-code"),
+    );
     if (!targets.length) return null;
     return {
       name,

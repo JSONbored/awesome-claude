@@ -4,7 +4,15 @@
  * Compare-row shaping, shared tag intersection, and response envelopes live
  * here. Runtime registry handlers stay in `registry.js`.
  */
-import { intersection } from "./registry-collection-lib.js";
+import { intersection, unique } from "./registry-collection-lib.js";
+
+// No other app has these.
+const ONLY_CLAUDE_CODE = new Set([
+  "commands",
+  "hooks",
+  "plugins",
+  "statuslines",
+]);
 
 export const COMPARE_ENTRIES_NOTES = [
   "Prefer exact category fit before source popularity.",
@@ -59,7 +67,13 @@ export function buildCompareEntryRow(entry, platform, deps) {
     description: entry.description,
     canonicalUrl: entryCanonicalUrl(entry),
     tags: entry.tags || [],
-    platforms: entry.platforms || [],
+    platforms:
+      entry.platforms ??
+      (ONLY_CLAUDE_CODE.has(entry.category)
+        ? ["claude-code"]
+        : unique(
+            compatibility.map((item) => normalizePlatform(item.platform)),
+          )),
     selectedCompatibility,
     installComplexity: entryInstallComplexity(entry),
     copyableAssetTypes: [
