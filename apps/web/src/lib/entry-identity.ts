@@ -22,3 +22,12 @@ export function parseEntryRef(ref: string): EntryIdentity | null {
   if (!category || !slug) return null;
   return { category, slug };
 }
+
+/** More than any list in an address may hold, so that a long one does not start as many requests. */
+const MAX_NAMED = 24;
+
+/** The names in a list `category/slug,category/slug`, each once. */
+export function entryNames(param: string) {
+  const names = param.split(",").map((ref) => ref.trim());
+  return [...new Set(names)].filter(Boolean).slice(0, MAX_NAMED);
+}

@@ -21,14 +21,16 @@ type CategoryPage = Awaited<ReturnType<typeof buildCategoryHubData>>;
 // HTML error page or an older artifact during rollout. Let the original route
 // loader handle these cases.
 async function readPage<T>(path: string): Promise<T | null> {
-  try {
-    const response = await fetch(path, { redirect: "manual" });
-    if (!response.ok || !response.headers.get("content-type")?.startsWith("application/json"))
-      return null;
-    return (await response.json()) as T;
-  } catch {
-    return null;
-  }
+  return readFile<T>(path).catch(() => null);
+}
+
+/** `null` says that there is no such file. A file that cannot be read is an error. */
+async function readFile<T>(path: string): Promise<T | null> {
+  const response = await fetch(path, { redirect: "manual" });
+  if (response.status === 404) return null;
+  if (!response.ok || !response.headers.get("content-type")?.startsWith("application/json"))
+    throw new Error(`Could not read ${path}`);
+  return (await response.json()) as T;
 }
 
 export async function readCategoryPage(category: string) {
@@ -50,27 +52,40 @@ export async function readCategoryPage(category: string) {
 // Resolve only the cards used by this page. Preserve editorial order and
 // fall back as a unit if a deploy is missing a card or serves stale data.
 export async function readEntryCards(refs: string[]): Promise<Entry[] | null> {
-  const identities = refs.map(parseEntryRef);
-  if (!identities.every((id) => id && isCategoryHub(id.category) && isSafeContentPathPart(id.slug)))
-    return null;
   try {
-    const { buildEntry } = await import("@/data/entry-normalize");
-    const cards = await Promise.all(
-      identities.map(async (id) => {
-        if (!id) return null;
-        const detail = await readPage<Parameters<typeof normalizeEntryDetailPayload>[0]>(
-          `/data/entries/${id.category}/${id.slug}.json`,
-        );
-        const entry = detail && normalizeEntryDetailPayload(detail);
-        if (!entry || entry.category !== id.category || entry.slug !== id.slug || !entry.title)
-          return null;
-        return buildEntry({ ...entry, bodyHtml: undefined, sections: undefined });
-      }),
-    );
+    const cards = await Promise.all(refs.map(readEntryCard));
     return cards.every((card): card is Entry => card !== null) ? cards : null;
   } catch {
     return null;
   }
+}
+
+async function readEntryCard(ref: string): Promise<Entry | null> {
+  const id = parseEntryRef(ref);
+  if (!id || !isCategoryHub(id.category) || !isSafeContentPathPart(id.slug)) return null;
+  const { buildEntry } = await import("@/data/entry-normalize");
+  const detail = await readFile<Parameters<typeof normalizeEntryDetailPayload>[0]>(
+    `/data/entries/${id.category}/${id.slug}.json`,
+  );
+  // Without the file's trust signals. The lists do not have them, and a card must not say
+  // something else about its entry here than there.
+  const entry = detail?.entry;
+  if (!entry || entry.category !== id.category || entry.slug !== id.slug || !entry.title)
+    return null;
+  return buildEntry({ ...entry, bodyHtml: undefined, sections: undefined });
+}
+
+/** The entries with these names, without those that the directory does not have. */
+export async function readNamedEntries(names: string[]) {
+  const entries: Entry[] = [];
+  /** Those that could not be read, so that nobody takes them for missing. */
+  const failed: string[] = [];
+  const found = await Promise.allSettled(names.map(readEntryCard));
+  found.forEach((result, i) => {
+    if (result.status === "rejected") failed.push(names[i]);
+    else if (result.value) entries.push(result.value);
+  });
+  return { entries, failed };
 }
 
 export async function readEntryPage(category: string, slug: string) {

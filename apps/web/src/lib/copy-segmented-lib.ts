@@ -4,6 +4,12 @@
 
 import type { CopyVariant } from "@/lib/dossier-prefs";
 
+/** Stands for a text that outlineCard() leaves out: whether there is one can still be asked. */
+export const LEFT_OUT = "…";
+
+/** The text, unless it was left out. */
+export const known = (text?: string) => (text === LEFT_OUT ? undefined : text);
+
 export interface VariantOption {
   id: CopyVariant;
   label: string;
@@ -16,6 +22,7 @@ export interface VariantOption {
  */
 export function variantsForEntry(
   entry: {
+    outline?: boolean;
     installCommand?: string;
     configSnippet?: string;
     fullCopy?: string;
@@ -27,9 +34,13 @@ export function variantsForEntry(
   harnessId?: string | null,
 ): VariantOption[] {
   const hv = harnessId ? entry.harnessVariants?.[harnessId] : undefined;
+  // An outline has the command for Claude Code. It must not pass for the one of another app.
+  const unread = entry.outline && hv && harnessId !== "claude-code";
+  const text = (field: "installCommand" | "configSnippet" | "fullCopy") =>
+    unread ? undefined : known(hv?.[field] ?? entry[field]);
   return [
-    { id: "install", label: "Install", value: hv?.installCommand ?? entry.installCommand },
-    { id: "config", label: "Config", value: hv?.configSnippet ?? entry.configSnippet },
-    { id: "full", label: "Full", value: hv?.fullCopy ?? entry.fullCopy },
+    { id: "install", label: "Install", value: text("installCommand") },
+    { id: "config", label: "Config", value: text("configSnippet") },
+    { id: "full", label: "Full", value: text("fullCopy") },
   ];
 }

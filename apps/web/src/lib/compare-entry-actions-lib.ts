@@ -12,6 +12,7 @@
 
 import type { Entry } from "@/types/registry";
 import { claimCtaAnalyticsEvent } from "@/lib/conversion-cta-events-lib";
+import { known } from "@/lib/copy-segmented-lib";
 
 export type CompareActionKind = "link" | "copy";
 
@@ -66,7 +67,8 @@ export function resolveCompareEntryActions(
       id: "config",
       label: "Copy config",
       kind: "copy",
-      copyValue: entry.configSnippet,
+      // Without a value until the text is there, so that no button copies the sign for it.
+      copyValue: known(entry.configSnippet),
       intentType: "copy",
       analyticsEvent: "compare_copy_config",
     });

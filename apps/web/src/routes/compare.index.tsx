@@ -1,11 +1,10 @@
 import { staticSearchScript } from "@/lib/static-search";
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
-import { z } from "zod";
 import { X, ArrowRight, ExternalLink, Plus, Search as SearchIcon } from "lucide-react";
-import { ENTRIES } from "@/data/entries";
 import { comparisonGuidance } from "@/data/comparison-guidance";
 import { COMPARISONS } from "@/data/comparisons";
 import { CategoryPill } from "@/components/badges";
@@ -13,7 +12,9 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CopyButton } from "@/components/copy-button";
 import { COMPARISON_ROWS as ROWS } from "@/components/comparison-table";
 import { useCompare } from "@/lib/compare";
-import { resolveCompareParam, serializeCompareItems } from "@/lib/compare-selection";
+import { useFullEntries } from "@/lib/full-entries";
+import { serializeCompareItems } from "@/lib/compare-selection";
+import { comparePageShareUrlForWindow } from "@/lib/compare-share-link";
 import { recordCompareIntentEvent } from "@/lib/compare-entry-actions";
 import { COMPARE_PAGE_SURFACE, type CompareAction } from "@/lib/compare-page-actions-ui-lib";
 import { comparePageActionsForEntry } from "@/lib/compare-page-actions-interactive-ui-lib";
@@ -82,10 +83,12 @@ import {
   claimCtaAnalyticsEvent,
   claimCtaDestination,
 } from "@/lib/conversion-cta-events";
-import { sameEntry } from "@/lib/entry-identity";
-import { search } from "@/data/search";
+import { parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
+import { useCatalogSearch } from "@/lib/use-catalog-search";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
+import { LoadFailure } from "@/components/load-failure";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
 import { CompareScenarioRankingPanel } from "@/components/compare-scenario-ranking-panel";
 import { CompareEvidenceGapsPanel } from "@/components/compare-evidence-gaps-panel";
@@ -97,16 +100,33 @@ import { NewsletterInline } from "@/components/newsletter-inline";
 
 const defaultSearch = { ids: "" };
 
-const searchSchema = z.object({
-  ids: z.string().catch(defaultSearch.ids).default(defaultSearch.ids),
+const compareSearch = searchParams(defaultSearch, { ids: text() });
+
+const loadCompared = createServerFn({ method: "GET" }).handler(async () => {
+  const { entryByRef } = await import("@/data/entries");
+  return {
+    // The head of a page is in the script of every page, so it takes the names from here.
+    pages: COMPARISONS.map(({ title, slug }) => ({ name: title, path: `/compare/${slug}` })),
+    /** Those of the compared entries that are in the directory. */
+    catalog: COMPARISONS.flatMap(({ refs }) =>
+      refs.flatMap((ref): EntryIdentity[] => {
+        const id = parseEntryRef(ref);
+        return id && entryByRef(id.category, id.slug) ? [id] : [];
+      }),
+    ),
+  };
 });
 
 export const Route = createFileRoute("/compare/")({
-  validateSearch: searchSchema,
+  validateSearch: compareSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  head: () => ({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadCompared(),
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Compare resources — HeyClaude" },
       { name: "description", content: "Side-by-side comparison of Claude workflow resources." },
@@ -124,21 +144,11 @@ export const Route = createFileRoute("/compare/")({
         { name: "Directory", path: "/browse" },
         { name: "Compare", path: "/compare" },
       ]),
-      itemListScript(
-        COMPARISONS.map((comparison) => ({
-          name: comparison.title,
-          path: `/compare/${comparison.slug}`,
-        })),
-        { name: "HeyClaude comparisons" },
-      ),
+      itemListScript(loaderData?.pages ?? [], { name: "HeyClaude comparisons" }),
     ],
   }),
   component: ComparePage,
 });
-
-function resolveIds(ids: string): Entry[] {
-  return resolveCompareParam(ENTRIES, ids);
-}
 
 function ComparePage() {
   const requested = Route.useSearch();
@@ -146,19 +156,41 @@ function ComparePage() {
   const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
+  const { catalog }: { catalog: EntryIdentity[] } = Route.useLoaderData();
 
   // Hydrate items from URL on mount/change.
+  const [resolvedIds, setResolvedIds] = React.useState("");
+  const [failed, setFailed] = React.useState<string[]>([]);
+  const cancelRead = React.useRef(() => {});
+  const read = (ids: string) => {
+    cancelRead.current();
+    let gone = false;
+    cancelRead.current = () => {
+      gone = true;
+    };
+    void compare.hydrate(ids).then((unread) => {
+      if (gone) return;
+      setResolvedIds(requested.ids);
+      setFailed(unread);
+    });
+  };
   React.useEffect(() => {
-    compare.hydrate(requested.ids);
+    // Entries that were chosen on another page come along.
+    if (!requested.ids && !resolvedIds && compare.items.length) {
+      navigate({ search: { ids: serializeCompareItems(compare.items) }, replace: true });
+      return;
+    }
+    read(requested.ids);
+    return () => cancelRead.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requested.ids]);
 
-  const items = compare.items;
+  const items = useFullEntries(compare.items);
   const [hoverRow, setHoverRow] = React.useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const { pageUi, emptyUi, actionRowDiverges, actionCells } = React.useMemo(
-    () => comparePageInteractiveUiState(items, sp.ids, COMPARISONS, ENTRIES),
-    [items, sp.ids],
+    () => comparePageInteractiveUiState(items, sp.ids, COMPARISONS, catalog),
+    [items, sp.ids, catalog],
   );
   const decisionBrief = React.useMemo(() => compareDecisionBriefState(items), [items]);
   const [scenario, setScenario] = React.useState<CompareScenarioId>("balanced");
@@ -245,9 +277,14 @@ function ComparePage() {
     [items.length, mitigationPreset],
   );
 
+  // An entry that could not be read stays in every link, and is read again.
+  const withUnread = (entries: EntryIdentity[]) => [
+    ...entries,
+    ...failed.flatMap((ref) => parseEntryRef(ref) ?? []),
+  ];
+  const idsOf = (entries: EntryIdentity[]) => serializeCompareItems(withUnread(entries));
   const pushIds = (next: Entry[]) => {
-    const ids = serializeCompareItems(next);
-    navigate({ search: { ids } });
+    navigate({ search: { ids: idsOf(next) } });
   };
 
   const removeItem = (e: Entry) => {
@@ -293,7 +330,7 @@ function ComparePage() {
     );
   };
 
-  const copyShare = () => pageUi.shareUrl;
+  const copyShare = () => comparePageShareUrlForWindow(withUnread(items));
 
   const [comparisonFilter, setComparisonFilter] = React.useState("");
   // A visitor can type while the catalog bundle is still downloading.
@@ -301,12 +338,10 @@ function ComparePage() {
   React.useEffect(() => {
     if (filterInput.current?.value) setComparisonFilter(filterInput.current.value);
   }, []);
+  // The entries that the address names are still being read. Those of the tray are not they.
+  if (sp.ids && sp.ids !== resolvedIds && sp.ids !== idsOf(items)) return <Skeleton />;
+  const unread = <LoadFailure names={failed} onRetry={() => read(idsOf(items))} />;
   if (items.length === 0) {
-    const resolvedFromUrl = resolveIds(sp.ids);
-    if (resolvedFromUrl.length > 0) {
-      // Render directly from URL while context hydrates.
-      return <Skeleton />;
-    }
     const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
     const matches = emptyUi.popularComparisonLinks
       .flatMap((comparison) => {
@@ -340,7 +375,9 @@ function ComparePage() {
           <p className="mt-2 text-sm text-ink-muted">
             Start with a decision below or build a comparison from the directory.
           </p>
-          {emptyUi.invalidUrlHint ? (
+          {failed.length ? (
+            unread
+          ) : emptyUi.invalidUrlHint ? (
             <p className="mt-2 text-sm text-amber-800">{emptyUi.invalidUrlHint}</p>
           ) : null}
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -467,6 +504,7 @@ function ComparePage() {
           <h1 className="mt-1 h-display-2 text-ink text-balance">
             {items.length} {items.length === 1 ? "resource" : "resources"} side by side
           </h1>
+          {unread}
           {pageUi.bannerTexts.length > 0 ? (
             <div className="mt-2 space-y-1.5">
               {pageUi.bannerTexts.map((text) => (
@@ -489,7 +527,7 @@ function ComparePage() {
           />
           <Link
             to="/stack"
-            search={{ ids: serializeCompareItems(items) }}
+            search={{ ids: idsOf(items) }}
             className="inline-flex h-8 items-center rounded-md border border-border bg-surface px-3 text-xs text-ink-muted hover:border-ink/20 hover:text-ink"
           >
             Open as stack
@@ -861,10 +899,11 @@ function AddColumn({
   exclude: Entry[];
 }) {
   const [q, setQ] = React.useState("");
+  const search = useCatalogSearch(open);
   const results = React.useMemo(() => {
-    const list = search({ q, sort: "popular" }).slice(0, 8);
+    const list = search ? search({ q, sort: "popular" }).slice(0, 8) : [];
     return list.filter((e) => !exclude.some((x) => sameEntry(x, e)));
-  }, [q, exclude]);
+  }, [q, exclude, search]);
 
   if (!open) {
     return (
@@ -900,7 +939,9 @@ function AddColumn({
       </label>
       <ul className="max-h-56 overflow-auto rounded-md border border-border bg-background">
         {results.length === 0 && (
-          <li className="px-2 py-1.5 text-xs text-ink-subtle">No matches.</li>
+          <li className="px-2 py-1.5 text-xs text-ink-subtle">
+            {search ? "No matches." : "Loading…"}
+          </li>
         )}
         {results.map((e) => (
           <li key={`${e.category}/${e.slug}`}>

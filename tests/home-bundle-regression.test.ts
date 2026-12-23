@@ -161,6 +161,12 @@ describe("home client bundle boundaries", () => {
     expect(dataModules).toEqual([]);
   });
 
+  it("keeps the tray and the drawer of a comparison out of every page's script", () => {
+    const graph = staticImportGraph(path.join(srcRoot, "routes/__root.tsx"));
+    for (const part of ["comparison-tray", "compare-drawer"])
+      expect(graph).not.toContain(path.join(srcRoot, `components/${part}.tsx`));
+  });
+
   // The registry is over 5 MB. A route that imports it makes each of its visitors load
   // it. The others get their own part of it from their loader.
   it("keeps the registry out of the static import graph of all routes but these", () => {
@@ -183,8 +189,6 @@ describe("home client bundle boundaries", () => {
     ).toEqual([
       // A browser gets smaller cards in its place, see vite.config.ts.
       "browse.tsx",
-      "compare.index.tsx",
-      "stack.tsx",
       "validators.index.tsx",
     ]);
   });

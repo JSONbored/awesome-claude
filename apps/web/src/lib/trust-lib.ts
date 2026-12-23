@@ -227,6 +227,7 @@ export type InstallRisk = "low" | "review" | "high";
  * - low: source-backed or first-party with no warnings
  */
 export function installRiskLevel(entry: Entry): InstallRisk {
+  if (entry.risk) return entry.risk;
   const reasons = getTrustReasons(entry);
   const counts = summarizeTrust(reasons);
   if (counts.blocker > 0 || entry.trust === "blocked") return "high";

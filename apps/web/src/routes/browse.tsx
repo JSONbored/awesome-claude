@@ -14,7 +14,6 @@ import {
   useHydrated,
   useNavigate,
 } from "@tanstack/react-router";
-import { z } from "zod";
 import { useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { ResourceCard } from "@/components/resource-card";
@@ -77,6 +76,8 @@ import {
 import { useCompare } from "@/lib/compare";
 import { browseCompareInteractiveUiState } from "@/lib/compare-browse-interactive-ui-lib";
 import { browseCompareUrlSelectedCount } from "@/lib/compare-browse-share-link";
+import { entryRef } from "@/lib/entry-identity";
+import { useWentBack } from "@/lib/went-back";
 import {
   browseCompareOpenAnalyticsData,
   browseCompareOpenAnalyticsEvent,
@@ -124,6 +125,7 @@ import { entryByRef, entryAttributionLinks } from "@/data/browse-source";
 import { SavedSearchManager } from "@/components/saved-search-manager";
 import { FilterSummaryBar, type ActiveFilter } from "@/components/filter-summary-bar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { oneOf, searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -185,35 +187,44 @@ function SavedSearchChipRow({
   );
 }
 
-const defaultSearch = {
+type BrowseSearch = {
+  q: string;
+  category: string;
+  trust: string;
+  source: string;
+  signal: string;
+  platform: string;
+  sort: "popular" | "newest" | "title";
+  view: "row" | "grid" | "compact";
+  compare: string;
+};
+
+const defaultSearch: BrowseSearch = {
   q: "",
   category: "",
   trust: "",
   source: "",
   signal: "",
   platform: "",
-  sort: "popular" as const,
-  view: "row" as const,
+  sort: "popular",
+  view: "row",
   compare: "",
 };
 
-const searchSchema = z.object({
-  q: z.string().transform(normalizeSearchQuery).catch(defaultSearch.q).default(defaultSearch.q),
-  category: z.string().catch(defaultSearch.category).default(defaultSearch.category),
-  trust: z.string().catch(defaultSearch.trust).default(defaultSearch.trust),
-  source: z.string().catch(defaultSearch.source).default(defaultSearch.source),
-  signal: z.string().catch(defaultSearch.signal).default(defaultSearch.signal),
-  platform: z.string().catch(defaultSearch.platform).default(defaultSearch.platform),
-  sort: z
-    .enum(["popular", "newest", "title"])
-    .catch(defaultSearch.sort)
-    .default(defaultSearch.sort),
-  view: z.enum(["row", "grid", "compact"]).catch(defaultSearch.view).default(defaultSearch.view),
-  compare: z.string().catch(defaultSearch.compare).default(defaultSearch.compare),
+const browseSearch = searchParams(defaultSearch, {
+  q: (value) => normalizeSearchQuery(text()(value) ?? ""),
+  category: text(),
+  trust: text(),
+  source: text(),
+  signal: text(),
+  platform: text(),
+  sort: oneOf("popular", "newest", "title"),
+  view: oneOf("row", "grid", "compact"),
+  compare: text(),
 });
 
 export const Route = createFileRoute("/browse")({
-  validateSearch: searchSchema,
+  validateSearch: browseSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
@@ -458,33 +469,46 @@ function Browse() {
     [sp.view],
   );
 
-  // --- Compare URL <-> context round-trip ----------------------------------
+  // --- The selection to compare, in the address and in the tray -------------
   const compareParam = requested.compare;
-  // Hydrate from URL on mount + whenever the param changes externally
+  const compareSig = compare.items.map(entryRef).join(",");
+  const wentBack = useWentBack();
+  // The address that the tray has followed, or that this page has written for it.
+  const followed = React.useRef("");
+  // Another address names another selection, as a shared link does, and the drawer shows it at
+  // once. Back and Forward change the filters, but not what a visitor has chosen meanwhile.
   React.useEffect(() => {
-    compare.hydrate(compareParam);
-    if (compareParam) {
-      compare.setOpen(true);
-      const selectedCount = browseCompareUrlSelectedCount(compareParam);
-      if (selectedCount > 0) {
-        trackEvent(
-          browseCompareOpenAnalyticsEvent(),
-          browseCompareOpenAnalyticsData(selectedCount, "browse-compare-url"),
-        );
-      }
-    }
+    const link = !wentBack && compareParam !== followed.current;
+    followed.current = compareParam;
+    if (!link) return;
+    compare.select(compareParam, entryByRef);
+    if (!compare.serialize()) return;
+    compare.setOpen(true);
+    trackEvent(
+      browseCompareOpenAnalyticsEvent(),
+      browseCompareOpenAnalyticsData(
+        browseCompareUrlSelectedCount(compareParam),
+        "browse-compare-url",
+      ),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compareParam]);
-  // Push selection changes back into the URL (debounced via effect)
-  const compareSig = compare.items.map((e) => `${e.category}/${e.slug}`).join(",");
+  // The selection goes into the address, also one that was made on another page.
   React.useEffect(() => {
-    if (compareSig === compareParam) return;
-    navigate({
-      search: (prev: typeof sp) => ({ ...prev, compare: compareSig }),
-      replace: true,
+    const selection = compare.serialize();
+    if (selection === compareParam) return;
+    // A moment later, so that the router first puts someone who went back where they were.
+    const soon = window.setTimeout(() => {
+      followed.current = selection;
+      navigate({
+        search: (prev: typeof sp) => ({ ...prev, compare: selection }),
+        replace: true,
+        resetScroll: false,
+      });
     });
+    return () => window.clearTimeout(soon);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compareSig]);
+  }, [compareSig, compareParam]);
 
   const browseCompareUi = useMemo(
     () => browseCompareInteractiveUiState(compare.items),

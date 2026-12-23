@@ -1,18 +1,17 @@
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { Layers, Plus, Search as SearchIcon, TriangleAlert, X } from "lucide-react";
-import { z } from "zod";
 
 import { CategoryPill } from "@/components/badges";
 import { CommandBlock } from "@/components/command-block";
 import { CopyButton } from "@/components/copy-button";
 import { EntryTileMark } from "@/components/entry-tile-mark";
+import { LoadFailure } from "@/components/load-failure";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
-import { ENTRIES } from "@/data/entries";
-import { search } from "@/data/search";
-import { resolveCompareParam } from "@/lib/compare-selection";
-import { entryRef, sameEntry } from "@/lib/entry-identity";
+import { entryRef, parseEntryRef, sameEntry } from "@/lib/entry-identity";
+import { useNamedEntries } from "@/lib/full-entries";
 import { absoluteUrl } from "@/lib/seo";
 import {
   STACK_CLIENTS,
@@ -26,25 +25,40 @@ import {
   type StackClient,
 } from "@/lib/stack-lib";
 import { staticSearchScript } from "@/lib/static-search";
+import { useCatalogSearch } from "@/lib/use-catalog-search";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 
 const defaultSearch = { ids: "", name: "", client: "claude-code" };
 
-const searchSchema = z.object({
-  ids: z.string().catch(defaultSearch.ids).default(defaultSearch.ids),
-  name: z.string().catch(defaultSearch.name).default(defaultSearch.name),
-  client: z.string().catch(defaultSearch.client).default(defaultSearch.client),
-});
+const stackSearch = searchParams(defaultSearch, { ids: text(), name: text(), client: text() });
 
 const DESCRIPTION =
   "A stack is a set of HeyClaude entries shared as one link and installed with one command for Claude Code, Codex, Cursor, Windsurf or Gemini CLI.";
 
+const STARTER_CATEGORIES = ["mcp", "rules", "agents", "commands"];
+
+/** Well-known entries to start from: the most starred sources the command can install. */
+const loadStarters = createServerFn({ method: "GET" }).handler(async () => {
+  const { ENTRIES } = await import("@/data/entries");
+  const { outlineCard } = await import("@/data/browse-card");
+  return ENTRIES.filter((entry) => STARTER_CATEGORIES.includes(entry.category))
+    .filter((entry) => !entry.repoStats?.archived && (entry.repoStats?.stars ?? 0) > 0)
+    .sort((left, right) => (right.repoStats?.stars ?? 0) - (left.repoStats?.stars ?? 0))
+    .slice(0, 6)
+    .map(outlineCard);
+});
+
 export const Route = createFileRoute("/stack")({
-  validateSearch: searchSchema,
+  validateSearch: stackSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadStarters(),
   head: () => ({
     meta: [
       { title: "Stacks — HeyClaude" },
@@ -62,36 +76,32 @@ export const Route = createFileRoute("/stack")({
   component: StackPage,
 });
 
-const STARTER_CATEGORIES = ["mcp", "rules", "agents", "commands"];
-
 function StackPage() {
   const requested = Route.useSearch();
   const hydrated = useHydrated();
   const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
 
-  const entries = React.useMemo(() => resolveCompareParam(ENTRIES, sp.ids, STACK_LIMIT), [sp.ids]);
+  const { entries, reading, failed, retry, keep } = useNamedEntries(sp.ids, STACK_LIMIT);
+  const unread = failed.flatMap((ref) => parseEntryRef(ref) ?? []);
   const name = sanitizeStackName(sp.name);
   const client: StackClient = isStackClient(sp.client) ? sp.client : "claude-code";
   const { manual } = splitStackByClient(entries, client);
   const command = stackInstallCommand(entries, client);
   const clientLabel = STACK_CLIENTS.find((item) => item.id === client)?.label ?? client;
-  // Well-known entries to start from: the most starred sources the command can install.
-  const starters = React.useMemo(
-    () =>
-      ENTRIES.filter((entry) => STARTER_CATEGORIES.includes(entry.category))
-        .filter((entry) => !entry.repoStats?.archived && (entry.repoStats?.stars ?? 0) > 0)
-        .sort((left, right) => (right.repoStats?.stars ?? 0) - (left.repoStats?.stars ?? 0))
-        .slice(0, 6),
-    [],
-  );
+  const starters: Entry[] = Route.useLoaderData();
+  const ready = hydrated && !reading;
 
+  // An entry that could not be read stays in the address.
   const setEntries = (next: Entry[]) =>
     navigate({
-      search: { ...requested, ids: next.map(entryRef).join(",") },
+      search: { ...requested, ids: [...new Set([...next.map(entryRef), ...failed])].join(",") },
       replace: true,
     });
-  const add = (entry: Entry) => setEntries([...entries, entry]);
+  const add = (entry: Entry) => {
+    keep(entry);
+    setEntries([...entries, entry]);
+  };
 
   return (
     <PageContainer>
@@ -99,25 +109,29 @@ function StackPage() {
         <PageHeader
           eyebrow="Stack"
           title={
-            !hydrated ? (
+            !ready ? (
               <span className="skeleton-shimmer inline-block h-[1em] w-64 rounded-lg align-middle" />
             ) : (
               name || (entries.length ? "Untitled stack" : "Build a stack")
             )
           }
           description={
-            !hydrated || entries.length
+            !ready || entries.length
               ? undefined
               : "Pick entries, share them as one link, install them with one command."
           }
           actions={
             entries.length ? (
-              <CopyButton value={absoluteUrl(stackPath(entries, name))} label="Copy stack link" />
+              <CopyButton
+                value={absoluteUrl(stackPath([...entries, ...unread], name))}
+                label="Copy stack link"
+              />
             ) : undefined
           }
         />
 
-        {!hydrated ? (
+        <LoadFailure names={failed} onRetry={retry} />
+        {!ready ? (
           <div className="mt-10 space-y-4" aria-hidden>
             <div className="skeleton-shimmer h-20 rounded-xl" />
             <div className="skeleton-shimmer h-64 rounded-2xl" />
@@ -131,7 +145,7 @@ function StackPage() {
               <Layers className="size-6" aria-hidden />
             </span>
             <p className="mx-auto mt-4 max-w-md text-sm text-ink-muted">
-              {sp.ids
+              {sp.ids && !failed.length
                 ? "The entries in this link are no longer listed. Start a new stack below."
                 : "Nothing is saved on our side. The link is the stack."}
             </p>
@@ -278,12 +292,14 @@ function StackPage() {
 
 function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: Entry) => void }) {
   const [query, setQuery] = React.useState("");
+  const [wanted, setWanted] = React.useState(false);
+  const search = useCatalogSearch(wanted || Boolean(query));
   const results = React.useMemo(() => {
-    if (!query.trim()) return [];
+    if (!search || !query.trim()) return [];
     return search({ q: query, sort: "popular" })
       .filter((entry) => !exclude.some((item) => sameEntry(item, entry)))
       .slice(0, 8);
-  }, [query, exclude]);
+  }, [query, exclude, search]);
 
   return (
     <div className="relative">
@@ -293,6 +309,7 @@ function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: En
           aria-label="Search entries to add"
           type="search"
           value={query}
+          onFocus={() => setWanted(true)}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search entries to add"
           className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
@@ -300,7 +317,9 @@ function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: En
       </label>
       {query.trim() && (
         <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-lg border border-border bg-surface shadow-lg">
-          {results.length === 0 && <li className="p-3 text-sm text-ink-muted">No matches.</li>}
+          {results.length === 0 && (
+            <li className="p-3 text-sm text-ink-muted">{search ? "No matches." : "Loading…"}</li>
+          )}
           {results.map((entry) => (
             <li key={entryRef(entry)}>
               <button

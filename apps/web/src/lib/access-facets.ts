@@ -44,7 +44,11 @@ const cache = new WeakMap<Entry, Set<string>>();
 export function accessFacets(entry: Entry) {
   const existing = cache.get(entry);
   if (existing) return existing;
-  const result = new Set<string>();
+  const result = new Set<string>(entry.access);
+  if (entry.access) {
+    cache.set(entry, result);
+    return result;
+  }
   const notes = [
     entry.safetyNotes || entry.safetyNotesList?.join(" "),
     entry.privacyNotes || entry.privacyNotesList?.join(" "),
