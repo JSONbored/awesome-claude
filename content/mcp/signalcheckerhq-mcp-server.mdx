@@ -1,0 +1,165 @@
+---
+title: SignalCheckerHQ MCP Server for Claude
+slug: signalcheckerhq-mcp-server
+category: mcp
+description: >-
+  Read-only remote MCP server that checks crypto trading claims on real exchange
+  prices after fees: replay a pasted signal call, compute a liquidation price or
+  position size, and see how often each leverage was liquidated. No account or
+  API key; it never places trades.
+cardDescription: >-
+  Replay crypto signal calls on real exchange prices after fees, plus
+  liquidation price, position size and leverage survival. Read-only, no API key.
+seoTitle: SignalCheckerHQ MCP Server for Claude
+seoDescription: >-
+  Use the SignalCheckerHQ remote MCP server with Claude to replay crypto signal
+  calls on real prices after fees and check liquidation price, position size and
+  leverage survival at https://signalcheckerhq.org/mcp.
+author: SignalCheckerHQ
+authorProfileUrl: "https://signalcheckerhq.org"
+submittedBy: signalcheckerhq
+submittedByUrl: "https://github.com/signalcheckerhq"
+dateAdded: "2026-12-23"
+submittedAt: "2026-12-23"
+repoUrl: "https://github.com/signalcheckerhq/mcp-server"
+documentationUrl: "https://signalcheckerhq.org/mcp-server/"
+websiteUrl: "https://signalcheckerhq.org"
+installable: true
+installCommand: >-
+  claude mcp add --transport http signalcheckerhq https://signalcheckerhq.org/mcp
+usageSnippet: >-
+  Add https://signalcheckerhq.org/mcp as a remote HTTP connector; no auth is
+  required. Paste a signal call and ask whether it really won, or ask for the
+  liquidation price of a leveraged trade.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "signalcheckerhq": {
+        "type": "http",
+        "url": "https://signalcheckerhq.org/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "signalcheckerhq": {
+        "type": "http",
+        "url": "https://signalcheckerhq.org/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Claude with custom connectors, or Claude Code with HTTP MCP transport."
+  - "Internet access to https://signalcheckerhq.org/mcp."
+  - "No account, API key or subscription is required."
+safetyNotes:
+  - "Read-only: all six tools calculate or replay public prices; none can place, change or cancel orders, and none connect to exchange accounts or wallets."
+  - "The server never asks for exchange API keys, wallet keys, seed phrases or passwords; do not paste them into prompts."
+  - "Results describe past prices with stated assumptions (isolated margin, 0.5% maintenance margin, fees counted, funding not included); they are not forecasts or financial advice."
+privacyNotes:
+  - "The text of each tool call (for example a pasted signal call) is sent to signalcheckerhq.org to be processed and is not stored."
+  - "The operator keeps only a daily count of calls per tool, with no prompts or IP-linked logs (signalcheckerhq.org/legal/#privacy)."
+  - "Prices come from public Coinbase, Gate.io and Binance market data; no user data is sent to exchanges."
+tags:
+  - crypto
+  - trading
+  - finance
+  - risk
+  - remote-mcp
+  - read-only
+keywords:
+  - crypto signal checker mcp
+  - liquidation price mcp
+  - leverage survival
+  - signalcheckerhq
+readingTime: 3
+difficultyScore: 15
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+SignalCheckerHQ (`org.signalcheckerhq/signalcheckerhq` in the official MCP Registry) is a hosted, read-only Model Context Protocol server that checks crypto trading claims against real exchange prices with fees counted. Source and tool definitions are in [signalcheckerhq/mcp-server](https://github.com/signalcheckerhq/mcp-server) (MIT); connection docs are at [signalcheckerhq.org/mcp-server](https://signalcheckerhq.org/mcp-server/).
+
+## Features
+
+- `check_signal_call`: replay a pasted signal post (entry, stop, targets, time) on real hourly prices and report how it really ended after fees.
+- `liquidation_price` and `position_size`: plan a leveraged trade's liquidation level and size from account risk.
+- `leverage_survival`: how often each leverage was liquidated on a coin's real hourly prices for a chosen hold time.
+- `leverage_ceiling`: today's highest leverage that 99 in 100 real entries survived, for 12 major coins.
+- `crash_check`: which leverage survived the latest and the biggest recent drop (or rise, for shorts).
+
+## Use Cases
+
+- Check whether a Telegram or social-media signal "hit target" at prices that really traded.
+- See how far a price can move against a position before a given leverage is liquidated.
+- Size a position from a fixed risk per trade.
+
+## Installation
+
+### Claude (Connectors)
+
+1. Add a custom remote MCP connector with the URL `https://signalcheckerhq.org/mcp`.
+2. No authentication is needed.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http signalcheckerhq https://signalcheckerhq.org/mcp
+claude mcp list
+```
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "signalcheckerhq": {
+      "type": "http",
+      "url": "https://signalcheckerhq.org/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Today's leverage ceiling
+
+Tested on Dec 23, 2026 through Claude with the remote URL. Request: "What is today's Leverage Ceiling for BTC?" `leverage_ceiling` returned: 1-day long 5x, 1-day short 9.3x, 1-week long 3x, 1-week short 5.4x (highest leverage that 99 in 100 real hourly entries survived over the last 1,000 hours, Coinbase prices).
+
+### Signal replay
+
+```text
+Did this call win? BTC long, entry 43000, stop 41500, target 46000, posted Dec 5 2026 10:00 UTC.
+```
+
+## Security
+
+- No write actions exist; the server cannot trade or move funds.
+- Never paste exchange or wallet credentials into prompts.
+
+## Troubleshooting
+
+### Call cannot be parsed
+
+Include coin, direction, entry, stop or targets, and the posting time in UTC.
+
+### Coin not covered
+
+`leverage_ceiling` covers 12 coins; use `leverage_survival` for other coins.
+
+## Duplicate Check
+
+No SignalCheckerHQ entry exists in `content/mcp/`. Closest listings (for example Alpaca MCP and Financial Datasets MCP) provide market data or brokerage actions; this server instead verifies claims (a signal call, a leverage level) against past prices with fees, and has no trading or account access.
+
+## Affiliation
+
+Submitted by the operator, SignalCheckerHQ (contact: GitHub @signalcheckerhq or sales@signalcheckerhq.org). The server is free; the operator's website also sells an optional paid plan for Telegram channel owners, which this server does not require.
