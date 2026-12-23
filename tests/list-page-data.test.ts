@@ -10,10 +10,24 @@ import {
   contributorAcceptedEntryRole,
 } from "@/data/contributors";
 import { BEST_LISTS, ENTRIES } from "@/data/entries";
+import { ecosystemPage } from "@/data/ecosystem-page";
 import { platformCategoryPage, platformPage } from "@/data/platform-pages";
+import { qualityPage } from "@/data/quality-page";
+import {
+  claudeToolingReport,
+  mcpSecurityReport,
+  mcpServersReport,
+} from "@/data/report-pages";
 import { search } from "@/data/search";
+import { trendingPage } from "@/data/trending-page";
 import { getAllTagGroups, tagIndexPage, tagPage } from "@/lib/tags";
-import { CATEGORIES } from "@/types/registry";
+import { rankTrending } from "@/lib/trending-rank-lib";
+import {
+  entryMatchesTrendingWindow,
+  firstOfEachCategory,
+  TRENDING_WINDOW_OPTIONS,
+} from "@/lib/trending-window-lib";
+import { CATEGORIES, HARNESSES } from "@/types/registry";
 
 const refs = (entries: Array<{ category: string; slug: string }>) =>
   entries.map(({ category, slug }) => `${category}/${slug}`);
@@ -125,5 +139,60 @@ describe("contributor pages", () => {
     const { reviewed } = contributorPage(reviewer.slug)!;
     expect(reviewed.length).toBe(reviewer.reviewedCount);
     expect(reviewed.every(({ role }) => role === "reviewed")).toBe(true);
+  });
+});
+
+describe("the page of rising entries", () => {
+  it("has the first 15 of each category in every window, in the ranking's order", () => {
+    const { asOf, rows } = trendingPage();
+    const today = Date.parse(asOf);
+    const ranked = rankTrending(ENTRIES, ENTRIES, today).map(
+      ({ entry }) => entry,
+    );
+    const order = refs(ranked);
+    const places = refs(rows).map((ref) => order.indexOf(ref));
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+
+    for (const { id } of TRENDING_WINDOW_OPTIONS)
+      for (const { id: category } of CATEGORIES) {
+        const first = (entries: Array<{ category: string; slug: string }>) =>
+          refs(entries.filter((entry) => entry.category === category));
+        const rising = ranked.filter((entry) =>
+          entryMatchesTrendingWindow(entry, id, today),
+        );
+        expect(first(firstOfEachCategory(rows, id, today))).toEqual(
+          first(rising).slice(0, 15),
+        );
+      }
+  });
+});
+
+describe("pages about the registry", () => {
+  it("count every entry once per category and harness", () => {
+    const { total, coverage, improvementQueue } = qualityPage();
+    expect(total).toBe(ENTRIES.length);
+    expect(coverage.reduce((sum, { count }) => sum + count, 0)).toBe(total);
+    expect(improvementQueue.length).toBe(8);
+
+    const ecosystem = ecosystemPage();
+    expect(ecosystem.entryCount).toBe(ENTRIES.length);
+    expect(ecosystem.coverage.map(({ id, count }) => [id, count])).toEqual(
+      HARNESSES.map(({ id }) => [
+        id,
+        ENTRIES.filter(({ harness, platforms }) =>
+          [...(harness ?? []), ...platforms].includes(id),
+        ).length,
+      ]),
+    );
+  });
+
+  it("give the same totals in the reports", () => {
+    const servers = ENTRIES.filter(({ category }) => category === "mcp").length;
+    const tooling = claudeToolingReport();
+    expect(tooling.total).toBe(ENTRIES.length);
+    expect(tooling.recent.length).toBe(10);
+    expect(mcpServersReport().total).toBe(servers);
+    expect(mcpSecurityReport().total).toBe(servers);
+    expect(mcpSecurityReport().model.total).toBe(servers);
   });
 });

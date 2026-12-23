@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import * as React from "react";
 import { ArrowRight, Rss } from "lucide-react";
 import {
@@ -61,7 +62,7 @@ import { HarnessCoverage } from "@/components/harness-coverage";
 import { DropInSetup } from "@/components/drop-in-setup";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ECOSYSTEM_FEEDS } from "@/data/ecosystem-feeds";
-import { ENTRIES, REGISTRY_GENERATED_AT } from "@/data/entries";
+import type { EcosystemData } from "@/data/ecosystem-page";
 import { HARNESSES } from "@/types/registry";
 import { CopyButton } from "@/components/copy-button";
 import { CountUp } from "@/components/count-up";
@@ -259,7 +260,16 @@ const QUICK_STARTS: {
   },
 ];
 
+const loadEcosystem = createServerFn({ method: "GET" }).handler(async () => {
+  const { ecosystemPage } = await import("@/data/ecosystem-page");
+  return ecosystemPage();
+});
+
 export const Route = createFileRoute("/ecosystem")({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadEcosystem(),
   head: () => {
     const ld = ecosystemIntegrationsJsonLd(INTEGRATIONS, absoluteUrl);
     return {
@@ -287,7 +297,7 @@ export const Route = createFileRoute("/ecosystem")({
 function EcosystemPage() {
   const live = INTEGRATIONS.filter((i) => i.status === "live").length;
   const harnessCount = HARNESSES.length;
-  const entries = ENTRIES.length;
+  const { entryCount: entries, generatedAt, coverage }: EcosystemData = Route.useLoaderData();
 
   return (
     <PageContainer>
@@ -337,7 +347,7 @@ function EcosystemPage() {
         />
         <Stat
           label="Last build"
-          value={new Date(REGISTRY_GENERATED_AT).toISOString().slice(0, 16).replace("T", " ")}
+          value={new Date(generatedAt).toISOString().slice(0, 16).replace("T", " ")}
           mono
           statId="last-build"
         />
@@ -431,6 +441,8 @@ function EcosystemPage() {
         subtitle="Share of registry entries compatible with each harness. Click any card to browse just that harness."
       >
         <HarnessCoverage
+          coverage={coverage}
+          total={entries}
           onBrowseClick={(platformId, entryCount, coveragePct, rowIndex, harnessCount) =>
             trackEvent(
               ecosystemHarnessBrowseAnalyticsEvent(),

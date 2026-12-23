@@ -11,12 +11,7 @@ import {
   hubEntryDestination,
 } from "@/lib/hub-entry-cta-events";
 import { cn } from "@/lib/utils";
-import type { Entry } from "@/types/registry";
-
-type TrendingEntry = Entry & {
-  trendingScore?: number;
-  trendingReasons?: string[];
-};
+import type { TrendingRow } from "@/data/trending-page";
 
 const RANK_STYLES = [
   { ring: "ring-2 ring-trust-trusted/50", chip: "bg-trust-trusted text-background", label: "01" },
@@ -24,11 +19,11 @@ const RANK_STYLES = [
   { ring: "ring-1 ring-trust-limited/40", chip: "bg-trust-limited text-background", label: "03" },
 ];
 
-export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
+export function TrendingPodium({ entries }: { entries: TrendingRow[] }) {
   const top = entries.slice(0, 3);
 
   const trackPodiumClick = React.useCallback(
-    (entry: TrendingEntry, rank: number) => {
+    (entry: TrendingRow, rank: number) => {
       trackEvent(
         hubTrendingPodiumEntryAnalyticsEvent(),
         hubTrendingPodiumEntryAnalyticsData(entry.category, entry.slug, rank, top.length),
@@ -70,9 +65,7 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
               </span>
               <div className="inline-flex items-center gap-1 font-mono text-xs text-trust-trusted tabular-nums">
                 <TrendingUp className="h-3 w-3" />
-                {typeof e.trendingScore === "number"
-                  ? trendingChipLabel(e.trendingReasons)
-                  : "Popular"}
+                {trendingChipLabel(e.reasons)}
               </div>
             </div>
 
@@ -97,18 +90,15 @@ export function TrendingPodium({ entries }: { entries: TrendingEntry[] }) {
               </div>
             )}
 
-            <ListingSummaryLine entry={e} className="mt-2" />
+            <ListingSummaryLine entry={e} flag={e.flag} className="mt-2" />
             <div className="mt-3 flex items-end justify-between gap-3">
               <div className="min-w-0 text-[11px] text-ink-subtle">
-                {(e.trendingReasons ?? ["source_backed_fallback"])
-                  .slice(0, 2)
-                  .map(trendingReasonLabel)
-                  .join(" · ")}
+                {e.reasons.slice(0, 2).map(trendingReasonLabel).join(" · ")}
               </div>
               <div className="flex flex-col items-end gap-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
-                {e.repoStats?.stars !== undefined && (
+                {typeof e.stars === "number" && (
                   <div className="inline-flex items-center gap-1" title="Source repository stars">
-                    <Star className="h-3 w-3" /> {formatCompact(e.repoStats.stars)}
+                    <Star className="h-3 w-3" /> {formatCompact(e.stars)}
                   </div>
                 )}
                 {/* The source badge above already says "Source-backed"; only flag the exception. */}

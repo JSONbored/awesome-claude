@@ -10,7 +10,12 @@ vi.mock("@/lib/content.server", () => ({
 }));
 vi.mock("@/data/entries", () => ({
   ENTRIES: [
-    { category: "mcp", slug: "a", title: "Server A" },
+    {
+      category: "mcp",
+      slug: "a",
+      title: "Server A",
+      repoUrl: "https://github.com/github/github-mcp-server",
+    },
     { category: "rules", slug: "c", title: "Rule C" },
   ],
 }));
@@ -110,8 +115,10 @@ describe("GET /api/registry/activity", () => {
       category: "mcp",
       slug: "a",
       title: "Server A",
+      iconUrl: "https://heyclau.de/entry-icons/gh/github.webp",
     });
     expect(body.falling[0]).toMatchObject({ slug: "c", changePercent: -83 });
+    expect(body.falling[0]).not.toHaveProperty("iconUrl");
   });
 
   it("reports unavailable without a database", async () => {

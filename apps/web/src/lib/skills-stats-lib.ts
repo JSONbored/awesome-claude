@@ -1,5 +1,6 @@
-import { pctOf, type DistRow } from "@/components/data-report";
+import type { DistRow } from "@/components/data-report";
 import { tagDistribution, type ReportDimension, type ReportModel } from "@/lib/data-reports";
+import { pctOf } from "@/lib/pct-of-lib";
 import {
   type Entry,
   type SkillLevel,

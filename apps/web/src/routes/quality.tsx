@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import {
@@ -11,10 +12,7 @@ import {
   MessageSquareWarning,
 } from "lucide-react";
 import { useId, useState } from "react";
-import { CATEGORIES } from "@/types/registry";
-import { ENTRIES, QUALITY_STATS } from "@/data/entries";
-import { entryMatchesTrustSignal } from "@/data/search";
-import { scoreEntry, type QualityRow } from "@/lib/quality-score-lib";
+import type { QualityData, QualityQueueRow } from "@/data/quality-page";
 import { ARTIFACT_CONTRACTS, CHANGELOG } from "@/data/changelog";
 import { FeedHealthPanel } from "@/components/feed-health-panel";
 import { CountUp } from "@/components/count-up";
@@ -54,7 +52,16 @@ const QUALITY_METHOD_COUNT = 5;
 
 const CHANGELOG_PREVIEW_COUNT = 6;
 
+const loadQuality = createServerFn({ method: "GET" }).handler(async () => {
+  const { qualityPage } = await import("@/data/quality-page");
+  return qualityPage();
+});
+
 export const Route = createFileRoute("/quality")({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadQuality(),
   head: () => ({
     meta: [
       { title: "Registry quality — HeyClaude" },
@@ -80,45 +87,17 @@ export const Route = createFileRoute("/quality")({
   component: QualityPage,
 });
 
-// Precomputed once at module load — the registry is static, so these no longer
-// re-run (927× scoreEntry + sort + per-category scans, ~28K iterations) on every
-// SSR render of /quality.
-const QUALITY_ROWS = ENTRIES.map(scoreEntry);
-const SOURCE_BACKED_COUNT = ENTRIES.filter((entry) =>
-  entryMatchesTrustSignal(entry, "source-backed"),
-).length;
-const IMPROVEMENT_QUEUE = [...QUALITY_ROWS].sort((a, b) => a.score - b.score).slice(0, 8);
-const TRUST_QUEUE = QUALITY_ROWS.filter((r) => r.recommendations.length > 0 && r.score >= 60).slice(
-  0,
-  8,
-);
-const CATEGORY_COVERAGE = new Map(
-  CATEGORIES.map((c) => {
-    const inCat = ENTRIES.filter((e) => e.category === c.id);
-    const len = inCat.length;
-    return [
-      c.id,
-      {
-        count: len,
-        trustedPct: len
-          ? Math.round((inCat.filter((e) => e.trust === "trusted").length / len) * 100)
-          : 0,
-        safetyPct: len ? Math.round((inCat.filter((e) => e.safetyNotes).length / len) * 100) : 0,
-        sourcedPct: len
-          ? Math.round(
-              (inCat.filter((e) => entryMatchesTrustSignal(e, "source-backed")).length / len) * 100,
-            )
-          : 0,
-      },
-    ];
-  }),
-);
-
 function QualityPage() {
-  const total = QUALITY_STATS.totalEntries;
+  const {
+    total,
+    sourceBacked,
+    withSafetyNotes,
+    withPrivacyNotes,
+    improvementQueue,
+    trustQueue,
+    coverage,
+  }: QualityData = Route.useLoaderData();
   const pct = (n: number) => Math.round((n / total) * 100);
-  const improvementQueue = IMPROVEMENT_QUEUE;
-  const trustQueue = TRUST_QUEUE;
 
   return (
     <PageContainer>
@@ -137,22 +116,22 @@ function QualityPage() {
         <Stat
           icon={GitBranch}
           label="Source-backed"
-          value={SOURCE_BACKED_COUNT}
-          percent={pct(SOURCE_BACKED_COUNT)}
+          value={sourceBacked}
+          percent={pct(sourceBacked)}
           statId="source-backed"
         />
         <Stat
           icon={ShieldCheck}
           label="Safety notes present"
-          value={QUALITY_STATS.withSafetyNotes}
-          percent={pct(QUALITY_STATS.withSafetyNotes)}
+          value={withSafetyNotes}
+          percent={pct(withSafetyNotes)}
           statId="safety-notes"
         />
         <Stat
           icon={FileText}
           label="Privacy notes present"
-          value={QUALITY_STATS.withPrivacyNotes}
-          percent={pct(QUALITY_STATS.withPrivacyNotes)}
+          value={withPrivacyNotes}
+          percent={pct(withPrivacyNotes)}
           statId="privacy-notes"
         />
       </div>
@@ -211,8 +190,7 @@ function QualityPage() {
 
       <h2 className="mt-12 h-display-2 text-ink text-balance">Coverage by category</h2>
       <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-surface">
-        {CATEGORIES.map((c, rowIndex) => {
-          const cov = CATEGORY_COVERAGE.get(c.id)!;
+        {coverage.map((c, rowIndex) => {
           const destination = qualityPageCategoryBrowseDestination(c.id);
           if (!destination) return null;
           return (
@@ -223,22 +201,17 @@ function QualityPage() {
               onClick={() =>
                 trackEvent(
                   qualityPageCategoryBrowseAnalyticsEvent(),
-                  qualityPageCategoryBrowseAnalyticsData(
-                    c.id,
-                    cov.count,
-                    rowIndex,
-                    CATEGORIES.length,
-                  ),
+                  qualityPageCategoryBrowseAnalyticsData(c.id, c.count, rowIndex, coverage.length),
                 )
               }
               className="grid grid-cols-[140px_1fr_110px_110px_110px_50px] items-center gap-4 border-b border-border px-5 py-3 text-sm last:border-0 hover:bg-surface-2"
             >
               <div className="font-display font-semibold text-ink">{c.label}</div>
               <div className="hidden text-xs text-ink-muted md:block">{c.blurb}</div>
-              <Bar label="Source" pct={cov.sourcedPct} />
-              <Bar label="Trusted" pct={cov.trustedPct} />
-              <Bar label="Safety" pct={cov.safetyPct} />
-              <div className="text-right font-mono text-xs text-ink-subtle">{cov.count}</div>
+              <Bar label="Source" pct={c.sourcedPct} />
+              <Bar label="Trusted" pct={c.trustedPct} />
+              <Bar label="Safety" pct={c.safetyPct} />
+              <div className="text-right font-mono text-xs text-ink-subtle">{c.count}</div>
             </Link>
           );
         })}
@@ -580,7 +553,7 @@ function Queue({
   title: string;
   help: string;
   queueId: QualityQueueId;
-  rows: QualityRow[];
+  rows: QualityQueueRow[];
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -622,7 +595,7 @@ function Queue({
               </div>
               {r.recommendations.length > 0 && (
                 <ul className="mt-1 space-y-0.5 text-[11px] text-ink-muted">
-                  {r.recommendations.slice(0, 2).map((rec, i) => (
+                  {r.recommendations.map((rec, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-trust-review" />
                       {rec}
