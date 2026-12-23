@@ -7,6 +7,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import type { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import type { Plugin } from "vite";
+import { browserRoute } from "./scripts/browser-routes";
 
 const SERVER_ONLY_STUBS: Record<string, string> = {
   "\0heyclaude-content-server-client-stub": `
@@ -114,6 +115,11 @@ function serverOnlyClientStubs(): Plugin {
         return 'export * from "./browse-source.client";';
       }
       return SERVER_ONLY_STUBS[id] ?? null;
+    },
+    transform(code, id, options) {
+      if (options?.ssr || !id.includes("/src/routes/")) return null;
+      const route = browserRoute(code);
+      return route && { code: route, map: null };
     },
   };
 }

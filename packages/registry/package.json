@@ -22,6 +22,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/content-schema.js"
     },
+    "./platforms": {
+      "types": "./src/index.d.ts",
+      "default": "./src/platforms.js"
+    },
     "./presentation": {
       "types": "./src/index.d.ts",
       "default": "./src/presentation.js"

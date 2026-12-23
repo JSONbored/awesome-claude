@@ -1,4 +1,4 @@
-import { normalizePlatform } from "@heyclaude/registry";
+import { normalizePlatform } from "@heyclaude/registry/platforms";
 import {
   buildAgentHarnessVariants,
   buildRuleHarnessVariants,
