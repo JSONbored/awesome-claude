@@ -1,0 +1,70 @@
+---
+title: Instaseer MCP
+slug: instaseer-mcp
+category: mcp
+description: "Use Claude to find saved public Instagram research, compare posting patterns across two reports and trace observations back to individual posts."
+cardDescription: "Compare saved Instagram reports in Claude with dates and source links."
+author: Instaseer
+authorProfileUrl: "https://github.com/singaporeandurian"
+submittedBy: singaporeandurian
+submittedByUrl: "https://github.com/singaporeandurian"
+dateAdded: "2026-12-23"
+brandName: Instaseer
+brandDomain: instaseer.com
+repoUrl: "https://github.com/singaporeandurian/instaseer-mcp"
+documentationUrl: "https://www.instaseer.com/mcp"
+installable: true
+installCommand: "claude mcp add --transport http instaseer https://www.instaseer.com/mcp"
+usageSnippet: "List the saved Instagram reports I can read, with observation dates and report links. Use saved evidence only."
+copySnippet: "claude mcp add --transport http instaseer https://www.instaseer.com/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "instaseer": {
+        "type": "http",
+        "url": "https://www.instaseer.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - Claude Code with remote HTTP MCP and OAuth support.
+  - An Instaseer account with access to the reports you want to compare.
+safetyNotes:
+  - Reading saved reports consumes no research credits. Fresh collection has a separate free allowance shared with the web app. Paid collection requires owner confirmation in Instaseer.
+  - Saving evidence to the library requires an explicit write grant. The example only reads reports.
+privacyNotes:
+  - Instaseer receives tool requests over HTTPS. Authorized report data, account names and source links can enter the Claude conversation.
+  - Sign in through OAuth. Keep tokens and private report URLs out of shared configuration and issue reports.
+sourceUrls:
+  - "https://www.instaseer.com/mcp"
+  - "https://github.com/singaporeandurian/instaseer-mcp/blob/main/docs/SETUP.md"
+  - "https://www.instaseer.com/pricing"
+tags:
+  - instagram
+  - analytics
+  - research
+  - social-media
+---
+
+## Content
+
+A team reviewing a campaign can ask Claude how often two public Instagram accounts posted videos during the same period. Instaseer supplies the saved reports and post links so the team can check the comparison.
+
+## Installation
+
+Run `claude mcp add --transport http instaseer https://www.instaseer.com/mcp` in a terminal. Open `/mcp` in Claude Code, select Instaseer and authenticate. Review the account and grant only the read permissions needed for this task.
+
+## Use Cases
+
+First ask Claude to use `instaseer_list_reports` to list accessible saved reports with dates and links. If the list is empty, check the connection permissions and whether the account has saved reports. Stop before requesting any collection.
+
+Choose two reports with overlapping dates. Try this prompt:
+
+> Use only the two selected saved reports. State the date range covered by both. For each account, count video posts and all posts observed in that range, then show the fraction that were videos. Link one example per account. Flag missing formats or incomplete coverage. Do not collect or save anything.
+
+Check the denominators against the reports before comparing shares. A sample of recent posts can cover different periods for different accounts.
+
+## Safety and Privacy
+
+The [hosted server](https://www.instaseer.com/mcp) uses OAuth. Report access depends on the connected account and granted permissions. Saved reads use no credits. New collection can consume the shared free allowance or require a paid approval. The [project documentation](https://github.com/singaporeandurian/instaseer-mcp) describes grants and write operations.
+
