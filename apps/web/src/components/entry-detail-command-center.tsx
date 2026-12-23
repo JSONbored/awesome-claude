@@ -325,7 +325,7 @@ export function EntryDetailCommandCenter({
           {harnessAvailable.length >= 2 && (
             <div className="mb-3">
               <div className="mb-1.5 text-[10px] uppercase tracking-wider text-ink-subtle">
-                Harness variant
+                Your app
               </div>
               <HarnessVariantPicker
                 available={harnessAvailable}

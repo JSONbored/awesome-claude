@@ -29,7 +29,7 @@ export const Route = createFileRoute("/for/")({
     const url = absoluteUrl("/for");
     const title = "MCP servers, skills and rules for your app — HeyClaude";
     const description =
-      "Pick Claude Code, Codex, Cursor, Gemini, Windsurf or another app, and see each MCP server, skill, agent and rule that works with it.";
+      "Pick Claude Code, Codex, Cursor, VS Code, Devin (Windsurf) or another app, and see each MCP server, skill, agent and rule that works with it.";
     return {
       meta: [
         { title },

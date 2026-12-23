@@ -19,7 +19,7 @@ export const STACK_CLIENTS = [
   { id: "claude-code", label: "Claude Code" },
   { id: "codex", label: "Codex" },
   { id: "cursor", label: "Cursor" },
-  { id: "windsurf", label: "Windsurf" },
+  { id: "windsurf", label: "Devin (Windsurf)" },
   { id: "gemini", label: "Gemini CLI" },
 ] as const;
 

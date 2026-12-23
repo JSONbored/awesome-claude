@@ -76,7 +76,7 @@ const CLIENTS = [
   { id: "claude-desktop", label: "Claude Desktop" },
   { id: "codex", label: "Codex" },
   { id: "cursor", label: "Cursor" },
-  { id: "windsurf", label: "Windsurf" },
+  { id: "windsurf", label: "Devin (Windsurf)" },
   { id: "raycast", label: "Raycast" },
   { id: "web", label: "Web" },
 ] as const;
@@ -196,7 +196,7 @@ const CELL_DETAILS: Record<string, CellDetail> = {
     docUrl: CURSOR_MCP_DOCS_URL,
   },
   "Install MCP server::windsurf": {
-    why: "Add to ~/.codeium/windsurf/mcp_config.json.",
+    why: "Add to ~/.config/devin/mcp_config.json, or %AppData%\\devin on Windows.",
     snippet: connectSnippet("windsurf"),
   },
   "Install MCP server::codex": {

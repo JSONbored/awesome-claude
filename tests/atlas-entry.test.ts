@@ -114,6 +114,8 @@ describe("pickAtlasEntry", () => {
       "claude-code",
       "claude-desktop",
       "cursor",
+      "vscode",
+      "windsurf",
       "gemini",
     ]);
     // A tag is no setup.

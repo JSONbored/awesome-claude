@@ -43,6 +43,9 @@ const PLATFORM_ALIASES = new Map([
   ["codex", "codex"],
   ["openai", "codex"],
   ["windsurf", "windsurf"],
+  ["devin", "windsurf"],
+  ["devin-desktop", "windsurf"],
+  ["devin-windsurf", "windsurf"],
   ["gemini", "gemini"],
   ["cursor", "cursor"],
   ["cursor-rules", "cursor"],
@@ -480,7 +483,9 @@ export function tokenizeRegistrySearchQuery(query) {
 }
 
 export function normalizeRegistryPlatform(value) {
-  const normalized = text(value).replace(/[^a-z0-9]+/g, "-");
+  const normalized = text(value)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
   if (!normalized) return "";
   // Unrecognized input -> "" (matchesRegistryPlatform treats falsy as no filter).
   return PLATFORM_ALIASES.get(normalized) || "";

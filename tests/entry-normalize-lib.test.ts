@@ -654,7 +654,10 @@ describe("buildEntryFromRegistry", () => {
       "claude-desktop",
       "codex",
       "cursor",
+      "vscode",
+      "windsurf",
       "gemini",
+      "zed",
     ]);
     expect(mcp.harnessVariants?.codex?.installCommand).toBe(
       "codex mcp add docs --url https://example.com/mcp",

@@ -419,7 +419,9 @@ describe("client-specific setup", () => {
     const setup = (platform: string) => forInstallPlatform(input, platform);
     expect(setup("codex").configSnippet).toBe(toml);
     expect(setup("claude-code").configSnippet).toBe(demo.configSnippet);
-    for (const platform of ["cursor", "gemini", "claude-desktop"])
+    for (const platform of [
+      ...["cursor", "vscode", "devin", "gemini", "zed", "claude-desktop"],
+    ])
       expect(setup(platform), platform).toMatchObject({
         configSnippet: "",
         installCommand: "",

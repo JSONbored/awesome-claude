@@ -341,7 +341,7 @@ describe("integration snapshots", () => {
 
 describe("full alias table enumeration", () => {
   it("has exactly the expected number of aliases", () => {
-    expect(ALIAS_ENTRIES).toHaveLength(23);
+    expect(ALIAS_ENTRIES).toHaveLength(26);
   });
 
   it.each(ALIAS_ENTRIES)(
@@ -420,7 +420,7 @@ describe("platform label content", () => {
     ["claude-desktop", "Claude Desktop"],
     ["cursor", "Cursor"],
     ["vscode", "VS Code"],
-    ["windsurf", "Windsurf"],
+    ["windsurf", "Devin (Windsurf)"],
     ["codex", "Codex"],
     ["gemini", "Gemini"],
     ["raycast", "Raycast"],
@@ -561,6 +561,7 @@ describe("cursor and windsurf families", () => {
     ["cursor", "cursor"],
     ["cursor-rules", "cursor"],
     ["windsurf", "windsurf"],
+    ["Devin Desktop", "windsurf"],
     ["Windsurf", "windsurf"],
   ])("normalizes %s to %s", (input, expected) => {
     expect(normalizePlatform(input)).toBe(expected);

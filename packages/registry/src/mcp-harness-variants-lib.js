@@ -10,14 +10,21 @@
  *   `codex mcp add`. https://learn.chatgpt.com/docs/extend/mcp
  * - Cursor: `mcpServers` in `.cursor/mcp.json`.
  *   https://docs.grok.com/build/agents-window/mcp
+ * - VS Code: `mcpServers` in `.mcp.json`, for Copilot. Its older
+ *   `.vscode/mcp.json` has another form, and goes in 2027.
+ *   https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+ * - Devin Desktop, once Windsurf: `mcpServers` in `mcp_config.json`.
+ *   https://docs.devin.ai/windsurf/plugins/cascade/mcp
+ * - Zed: `context_servers` in `settings.json`. https://zed.dev/docs/ai/mcp
  * - Gemini CLI: `mcpServers` in `settings.json`, where `httpUrl` is streamable
  *   HTTP and `url` is SSE.
  *   https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md
  *
- * Claude Code expands `${VAR}` in a config. Cursor writes that `${env:VAR}`,
- * Gemini CLI reads it as is, and Codex has no expansion: it forwards variables
- * by name (`env_vars`, `env_http_headers`, `bearer_token_env_var`). The Claude
- * app replaces nothing. Where an app cannot take a variable, its config shows
+ * Claude Code expands `${VAR}` in a config. Cursor and Devin write that
+ * `${env:VAR}`, Gemini CLI and VS Code read it as is, though VS Code only does
+ * so in an address that is one as written. Codex has no expansion: it forwards variables by name
+ * (`env_vars`, `env_http_headers`, `bearer_token_env_var`). The Claude app and
+ * Zed replace nothing. Where an app cannot take a variable, its config shows
  * `<VAR>` to fill in.
  *
  * A harness is left out whenever a server cannot be expressed in its format,
@@ -264,7 +271,17 @@ export function isFilledByProgram(args, index, env) {
   );
 }
 
-function jsonServers(servers, remote, expand = (value) => value) {
+/**
+ * The servers as JSON. An app has its own fields for an address, writes a
+ * variable in its own way, and can have more fields and another name for the
+ * list.
+ */
+function jsonServers(
+  servers,
+  remote,
+  expand = (value) => value,
+  { list = "mcpServers", server: whole = (_, fields) => fields } = {},
+) {
   const expandAll = (record) =>
     Object.fromEntries(
       Object.entries(record).map(([key, value]) => [key, expand(value)]),
@@ -289,21 +306,26 @@ function jsonServers(servers, remote, expand = (value) => value) {
   );
   return JSON.stringify(
     {
-      mcpServers: Object.fromEntries(
+      [list]: Object.fromEntries(
         servers.map((server) => [
           server.name,
-          server.transport === "stdio"
-            ? {
-                command: server.command,
-                ...(server.args.length ? { args: server.args } : {}),
-                ...(Object.keys(server.env).length ? { env: server.env } : {}),
-              }
-            : {
-                ...remote(server),
-                ...(Object.keys(server.headers).length
-                  ? { headers: server.headers }
-                  : {}),
-              },
+          whole(
+            server,
+            server.transport === "stdio"
+              ? {
+                  command: server.command,
+                  ...(server.args.length ? { args: server.args } : {}),
+                  ...(Object.keys(server.env).length
+                    ? { env: server.env }
+                    : {}),
+                }
+              : {
+                  ...remote(server),
+                  ...(Object.keys(server.headers).length
+                    ? { headers: server.headers }
+                    : {}),
+                },
+          ),
         ]),
       ),
     },
@@ -332,6 +354,12 @@ function variablesNote(servers, where) {
   return `The config takes ${list.join(", ")}${last} from your environment. ${how}`;
 }
 
+/** A sentence on what the reader has to put into a config. */
+const fillInNote = (config) =>
+  /<[A-Za-z_]\w*>/.test(config)
+    ? "Put your own value in the place of each <NAME>."
+    : "";
+
 /** The setup in Codex: its command, where that carries all of it, and its file. */
 function codexVariant(servers) {
   const config = codexToml(servers);
@@ -344,9 +372,7 @@ function codexVariant(servers) {
     note: [
       `${isComplete ? "Run the command, or add the config" : "Add this"} to ~/.codex/config.toml or a project .codex/config.toml.`,
       variablesNote(servers, "in your shell"),
-      /<[A-Za-z_]\w*>/.test(config)
-        ? "Put your own value in the place of each <NAME>."
-        : "",
+      fillInNote(config),
     ]
       .filter(Boolean)
       .join(" "),
@@ -528,31 +554,81 @@ export function buildMcpHarnessVariants(entry) {
   if (servers.every(({ transport }) => transport !== "sse"))
     variants.codex = codexVariant(servers.map(forCodex));
 
-  const cursor = jsonServers(
-    servers,
-    (server) => ({ url: server.url }),
-    (value) => value.replace(VARIABLE, "${env:$1}"),
-  );
-  variants.cursor = {
+  const file = (config, note) => ({
     installCommand: "",
-    configSnippet: cursor,
-    fullCopy: cursor,
-    note: withVariables(
+    configSnippet: config,
+    fullCopy: config,
+    note,
+  });
+  const inEnv = (value) => value.replace(VARIABLE, "${env:$1}");
+  variants.cursor = file(
+    jsonServers(servers, ({ url }) => ({ url }), inEnv),
+    withVariables(
       "Save as .cursor/mcp.json in the project, or ~/.cursor/mcp.json for every project.",
     ),
-  };
-
-  const gemini = jsonServers(servers, (server) =>
-    server.transport === "sse" ? { url: server.url } : { httpUrl: server.url },
   );
-  variants.gemini = {
-    installCommand: "",
-    configSnippet: gemini,
-    fullCopy: gemini,
-    note: withVariables(
+
+  // VS Code replaces a variable in an address only if that can be read as one
+  // before, and leaves no setting to a guess.
+  const inVsCode = servers.map((server) => ({
+    ...server,
+    name: server.name.replace(/\s+/g, "-"),
+    ...(server.url && !URL.canParse(server.url) && { url: fillIn(server.url) }),
+  }));
+  const vscode = jsonServers(inVsCode, ({ url }) => ({ url }), undefined, {
+    server: ({ transport }, fields) => ({
+      type: transport,
+      ...fields,
+      tools: ["*"],
+    }),
+  });
+  variants.vscode = file(
+    vscode,
+    [
+      "Add to .mcp.json in the project, or ~/.copilot/mcp-config.json for every project. Copilot in VS Code reads both.",
+      variablesNote(inVsCode, "in your shell"),
+      fillInNote(vscode),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+
+  variants.windsurf = file(
+    jsonServers(
+      servers,
+      ({ url, transport }) =>
+        transport === "sse" ? { url, transport } : { url },
+      inEnv,
+    ),
+    withVariables(
+      "Merge into ~/.config/devin/mcp_config.json (%AppData%\\devin\\mcp_config.json on Windows), or .devin/mcp_config.json in the project. Windsurf is called Devin Desktop now.",
+    ),
+  );
+
+  variants.gemini = file(
+    jsonServers(servers, ({ url, transport }) =>
+      transport === "sse" ? { url } : { httpUrl: url },
+    ),
+    withVariables(
       "Merge into ~/.gemini/settings.json, or .gemini/settings.json in the project.",
     ),
-  };
+  );
+
+  // Zed documents stdio and streamable HTTP servers only.
+  if (servers.every(({ transport }) => transport !== "sse")) {
+    const zed = jsonServers(servers, ({ url }) => ({ url }), fillIn, {
+      list: "context_servers",
+    });
+    variants.zed = file(
+      zed,
+      [
+        'Merge into Zed\'s settings. The command "zed: open settings file" opens them.',
+        fillInNote(zed),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
 
   return ofSupported();
 }
