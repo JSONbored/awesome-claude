@@ -159,6 +159,11 @@ function ComparePage() {
   // Hydrate items from URL on mount/change.
   const [resolvedIds, setResolvedIds] = React.useState("");
   React.useEffect(() => {
+    // Entries that were chosen on another page come along.
+    if (!requested.ids && !resolvedIds && compare.items.length) {
+      navigate({ search: { ids: serializeCompareItems(compare.items) }, replace: true });
+      return;
+    }
     let gone = false;
     void compare.hydrate(requested.ids).then(() => {
       if (!gone) setResolvedIds(requested.ids);
