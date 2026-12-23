@@ -36,7 +36,6 @@ configSnippet: |-
       "mcp-feedback-enhanced": {
         "command": "uvx",
         "args": ["mcp-feedback-enhanced@latest"],
-        "timeout": 600,
         "env": {
           "MCP_DESKTOP_MODE": "false",
           "MCP_WEB_HOST": "127.0.0.1",
@@ -144,7 +143,6 @@ Configure the MCP server in your client:
     "mcp-feedback-enhanced": {
       "command": "uvx",
       "args": ["mcp-feedback-enhanced@latest"],
-      "timeout": 600,
       "env": {
         "MCP_DESKTOP_MODE": "false",
         "MCP_WEB_HOST": "127.0.0.1",
@@ -156,6 +154,9 @@ Configure the MCP server in your client:
   }
 }
 ```
+
+The tool waits until you answer. Codex ends a call after 60 seconds, so give the
+server `tool_timeout_sec = 600` in `config.toml` there.
 
 Switch `MCP_DESKTOP_MODE` to `true` if you want the native desktop interface.
 Keep `MCP_WEB_HOST` on localhost for ordinary local use, and only widen the
