@@ -35,7 +35,11 @@ import {
   type TrendingListWindow,
   type TrendingShareAction,
 } from "@/lib/trending-entry-cta-events";
-import { entryMatchesTrendingWindow, TRENDING_WINDOW_OPTIONS } from "@/lib/trending-window-lib";
+import {
+  firstOfEachCategory,
+  TRENDING_PER_CATEGORY,
+  TRENDING_WINDOW_OPTIONS,
+} from "@/lib/trending-window-lib";
 
 const defaultSearch = {
   window: "all" as const,
@@ -167,8 +171,7 @@ function TrendingPage() {
   const asOfMs = Date.parse(asOf);
 
   const { rows, counts, countsByWindow } = React.useMemo(() => {
-    const within = (window: TrendingListWindow) =>
-      allRows.filter((row) => entryMatchesTrendingWindow(row, window, asOfMs));
+    const within = (window: TrendingListWindow) => firstOfEachCategory(allRows, window, asOfMs);
     const inCategory = (candidates: TrendingRow[], category: string) =>
       category
         ? candidates.filter((row) => row.category === category)
@@ -266,17 +269,18 @@ function TrendingPage() {
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             New additions and projects whose maintainers are shipping right now, ordered by how
             recently they landed, how recently their source repository changed and how many
-            developers star it, with at most 15 of one category. Votes and clicks never move the
-            ranking, and HeyClaude&apos;s own packages are left out.
+            developers star it, with at most {TRENDING_PER_CATEGORY} of one category. Votes and
+            clicks never move the ranking, and HeyClaude&apos;s own packages are left out.
           </p>
           <p className="mt-2 font-mono text-xs text-ink-subtle">
-            {rows.length} resources ·{" "}
+            {rows.length} resources as of{" "}
             {new Date(asOfMs).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
               timeZone: "UTC",
-            })}
+            })}{" "}
+            (UTC)
           </p>
           {(() => {
             const destination = trendingChromeDestination("brief");
@@ -499,7 +503,8 @@ function TrendingPage() {
           })}
         </div>
       </div>
-      <ActivityBoard category={sp.category} />
+      {/* It asks its API once it is mounted, so it takes the filter of the address at once. */}
+      <ActivityBoard category={requested.category} />
     </PageContainer>
   );
 }
