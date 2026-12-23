@@ -1,0 +1,153 @@
+---
+title: Creator SEO Skill (Lite)
+slug: creator-seo-skill-lite
+category: skills
+description: >-
+  Free Lite Claude Skill that turns one target keyword into a structured,
+  SEO-ready Markdown blog article and runs a pre-publish checklist. It plans
+  search intent and a small keyword cluster, writes title/meta/slug frontmatter
+  and an answer-first outline with a draft, then returns a pass/fail check
+  table with fixes. Markdown only; no scripts, account or API key.
+cardDescription: >-
+  Free Lite Claude Skill that turns one target keyword into an SEO-ready blog article draft and pre-publish checklist.
+seoTitle: Creator SEO Skill (Lite) for Claude - SEO Blog Article Workflow
+seoDescription: >-
+  Add the free Creator SEO Skill (Lite) to Claude Code or Claude apps to plan
+  one keyword into an SEO blog article and run a 10-point pre-publish checklist.
+  MIT-licensed Markdown skill; no account or key.
+author: SuBeen Studio
+authorProfileUrl: "https://github.com/subeenstudio"
+submittedBy: subeenstudio
+submittedByUrl: "https://github.com/subeenstudio"
+dateAdded: "2026-12-24"
+submittedAt: "2026-12-24"
+repoUrl: "https://github.com/subeenstudio/creator-seo-skill-lite"
+documentationUrl: "https://github.com/subeenstudio/creator-seo-skill-lite#readme"
+websiteUrl: "https://github.com/subeenstudio/creator-seo-skill-lite"
+downloadUrl: "https://github.com/subeenstudio/creator-seo-skill-lite/archive/refs/heads/main.zip"
+installable: true
+installCommand: >-
+  git clone https://github.com/subeenstudio/creator-seo-skill-lite.git ~/.claude/skills/creator-seo-skill-lite
+usageSnippet: >-
+  After installing, ask: "Use creator-seo-skill-lite to write a 1,500-word
+  how-to article for the keyword 'how to organize meeting notes with AI'.
+  Audience: busy managers. Language: English. Then run the pre-publish check."
+  It returns an Article (Markdown with YAML frontmatter), a Pre-publish check
+  table with fixes, and Notes listing assumptions and [VERIFY] items.
+copySnippet: |-
+  Use creator-seo-skill-lite to write a 1,500-word how-to article for the keyword "how to organize meeting notes with AI". Audience: busy managers. Language: English. Then run the pre-publish check.
+skillType: general
+skillLevel: foundational
+verificationStatus: draft
+verifiedAt: "2026-12-24"
+retrievalSources:
+  - "https://github.com/subeenstudio/creator-seo-skill-lite"
+  - "https://github.com/subeenstudio/creator-seo-skill-lite/blob/main/SKILL.md"
+  - "https://github.com/subeenstudio/creator-seo-skill-lite/blob/main/README.md"
+  - "https://github.com/subeenstudio/creator-seo-skill-lite/blob/main/LICENSE"
+prerequisites:
+  - "A Claude client that can load Skills: Claude Code, or Claude apps (Settings → Capabilities → Skills → Upload skill with the repo ZIP)."
+  - "No code dependencies or extra tools: the skill is Markdown instructions only."
+safetyNotes:
+  - "Markdown-only skill: no scripts, hooks, or network calls are bundled; it gives Claude writing and checking instructions to follow."
+  - "It guides Claude to write draft articles in the conversation, not to modify files or run commands; normal client approval settings still apply."
+  - "Never invents facts: missing statistics, prices, quotes or sources are marked [VERIFY: ...] for the user to check."
+  - "Output is a draft, not SEO or legal advice; review facts, links and affiliate disclosure before publishing."
+privacyNotes:
+  - "The SKILL.md is local Markdown; it collects no data, sets no cookies and adds no telemetry."
+  - "Inputs (keyword, audience, notes) and the generated article are processed by the user's own AI client and model provider, like any other prompt."
+  - "Drafts stay in the user's conversation or wherever they choose to save them; no server is contacted by the skill."
+  - "Use a separate client/account for unpublished or confidential topics if your provider's data policy requires it."
+disclosure: >-
+  Maintained by SuBeen Studio (subeenstudio), which also sells the full Solo
+  Creator SEO & Content Pipeline OS ($39) and a paid SkillHQ listing for
+  seo-comparison-writer (€14.99). The free Lite skill is MIT-licensed and
+  separate; links are direct with no affiliate code.
+tags:
+  - claude-skill
+  - seo
+  - blog-writing
+  - content-marketing
+  - markdown
+  - editing
+keywords:
+  - creator seo skill
+  - seo blog article skill
+  - pre-publish seo checklist
+  - claude skill blog writing
+  - keyword outline skill
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Creator SEO Skill (Lite) is a free, compact Claude Skill for solo creators:
+it turns one target keyword into a clean, SEO-structured article outline and
+first draft, then checks the essentials before publishing. It is the free Lite
+edition of *Solo Creator SEO & Content Pipeline OS* and is distributed under
+the MIT license at
+[github.com/subeenstudio/creator-seo-skill-lite](https://github.com/subeenstudio/creator-seo-skill-lite).
+
+The skill is a single `SKILL.md` file (version 1.0.0). It never invents
+statistics, prices, quotes or sources: if a fact is missing, it writes
+`[VERIFY: ...]` and lists the item at the end.
+
+## Install and use
+
+**Claude Code** — run the command above, then ask with the example prompt. The
+README also documents cloning the repository directly into
+`~/.claude/skills/creator-seo-skill-lite`.
+
+**Claude apps (claude.ai / Claude Desktop)** — download the repository ZIP
+(Code → Download ZIP), open Settings → Capabilities → Skills → **Upload skill**
+and choose the ZIP.
+
+Example prompt:
+
+```text
+Use creator-seo-skill-lite to write a 1,500-word how-to article for the
+keyword "how to organize meeting notes with AI". Audience: busy managers.
+Language: English. Then run the pre-publish check.
+```
+
+The reply has three parts:
+
+1. **Article** — full Markdown with YAML frontmatter (title, description, slug,
+   keywords, date), an answer-first intro, 3–6 `##` sections, a list or table,
+   key takeaways, FAQ and a conclusion.
+2. **Pre-publish check** — a pass/fail table and fixes.
+3. **Notes** — assumptions and every `[VERIFY]` item.
+
+## Workflow
+
+1. **Keyword and intent** — classify informational, commercial or navigational
+   intent, then build a small keyword cluster (primary plus 3–5 secondary
+   phrases).
+2. **Title and metadata** — 45–60 character title with the keyword, a 140–155
+   character meta description, a lowercase hyphenated slug of 60 characters or
+   fewer, and YAML frontmatter.
+3. **Outline and draft** — answer-first intro (40–70 words) with the keyword in
+   the first 100 words, 3–6 H2 sections, a scannable list or table, key
+   takeaways, 3–5 FAQs and a conclusion.
+4. **Pre-publish check** — audit the draft against 10 checks: title, meta
+   description, keyword placement, keyword density, headings, paragraph length,
+   links, image alt text, affiliate disclosure and fact markers.
+
+## Source verification
+
+Checked the public repository on 2026-12-24:
+
+- `SKILL.md` frontmatter: `name: creator-seo-skill-lite`, version 1.0.0,
+  license MIT, author SuBeen Studio (subeenstudio).
+- Repository contents: `SKILL.md`, `README.md`, `LICENSE` (no code or scripts).
+- `LICENSE` is MIT, copyright 2026 SuBeen Studio.
+
+No model transcript is included with this entry; the full skill text is public
+at https://github.com/subeenstudio/creator-seo-skill-lite/blob/main/SKILL.md.
+
+## Related
+
+- Paid bundle with the full toolkit: [Solo Creator SEO & Content Pipeline OS ($39)](https://payhip.com/b/T3jpI) — adds a comparison writer, content repurposer, scored audit skill, 2 n8n workflows and `audit_markdown.py`.
+- Paid SkillHQ listing: [seo-comparison-writer (€14.99)](https://skillhq.dev/skills/subeenstudio/seo-comparison-writer)
+- Free MCP server: [seo-audit-markdown-mcp](https://github.com/subeenstudio/seo-audit-markdown-mcp)
