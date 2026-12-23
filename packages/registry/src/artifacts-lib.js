@@ -478,7 +478,10 @@ export function buildEntryPlatformNames(entry) {
   const setups = SETUPS_BY_CATEGORY[entry.category];
   if (setups)
     return normalizePlatforms([
-      "claude-code",
+      // Some servers only let the Claude app sign in.
+      ...(entry.supportedPlatforms?.includes("claude-code") === false
+        ? []
+        : ["claude-code"]),
       ...Object.keys(setups(entry) ?? {}),
     ]);
   const platforms = new Set(

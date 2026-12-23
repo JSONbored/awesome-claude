@@ -31,12 +31,9 @@ retrievalSources:
   - "https://github.com/TalkPix-AI/talkpix-mcp"
   - "https://www.talkpix.ai/pricing"
 installable: false
-installCommand: "Add custom connector in Claude (Customize -> Connectors): https://www.talkpix.ai/api/mcp"
-usageSnippet: >-
-  In Claude on the web or desktop, open Customize -> Connectors -> Add -> Add
-  custom connector, enter https://www.talkpix.ai/api/mcp, and sign in to
-  TalkPix with OAuth. Then share a photo and a short script, for example "make
-  this portrait say a 10-second welcome message".
+supportedPlatforms:
+  - Claude Desktop
+usageSnippet: "Make this portrait say a 10-second welcome message. Tell me first how many credits it costs."
 copySnippet: "https://www.talkpix.ai/api/mcp"
 configSnippet: |-
   {

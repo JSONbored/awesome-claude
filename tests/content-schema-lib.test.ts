@@ -1196,9 +1196,11 @@ describe("validateEntry", () => {
       }).semanticErrors.filter((error) => error.includes("supportedPlatforms"));
     expect(errors(["Claude Code", "Cursor", "gemini"])).toEqual([]);
     expect(errors(undefined)).toEqual([]);
-    for (const wrong of [[], "Claude Code", ["Cursor"], [1]])
+    // Some only let the Claude app sign in.
+    expect(errors(["Claude Desktop"])).toEqual([]);
+    for (const wrong of [[], "Claude Code"])
       expect(errors(wrong), JSON.stringify(wrong)).toEqual([
-        expect.stringContaining("must be a list of apps with Claude Code"),
+        "supportedPlatforms must be a list of apps",
       ]);
     // Codex has no setup for a server of this kind.
     for (const other of ["Codex", "Emacs", 1])
