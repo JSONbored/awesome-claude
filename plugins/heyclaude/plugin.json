@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "heyclaude",
-  "version": "1.0.0-rd499ef86e9b1",
+  "version": "1.0.0-r70fbe9865dca",
   "description": "Find MCP servers, skills and other tools that fit your task, set them up with your approval, and check the setup you already have.",
   "author": {
     "name": "HeyClaude",

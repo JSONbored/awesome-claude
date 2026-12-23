@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { entriesOf, listOf, textsIn } from "./context.mjs";
 import { hasVariable, IS_PATH, judge, keysInWords } from "./keys.mjs";
 import { isPlainCommand, programName, shellWords, unwrap } from "./runs.mjs";
+import { entriesOf, listOf, textsIn } from "./values.mjs";
 
 const PROJECT_FOLDER = /\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b/g;
 const GIT_FOLDER = /\$\(git rev-parse --show-toplevel\)/g;

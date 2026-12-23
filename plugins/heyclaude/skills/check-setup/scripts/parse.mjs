@@ -1,6 +1,7 @@
 // Reads the settings files of the apps: JSON with comments, and TOML.
 
-const STRING = String.raw`"(?:\\.|[^"\\])*"`;
+// One that has no end takes the rest, so that nobody looks for the end again.
+const STRING = String.raw`"(?:\\.|[^"\\])*(?:"|$)`;
 const COMMENTS = new RegExp(`${STRING}|//[^\\n]*|/\\*[^]*?(?:\\*/|$)`, "g");
 const LAST_COMMAS = new RegExp(`${STRING}|,(?=\\s*[}\\]])`, "g");
 
