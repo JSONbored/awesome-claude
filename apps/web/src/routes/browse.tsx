@@ -14,7 +14,6 @@ import {
   useHydrated,
   useNavigate,
 } from "@tanstack/react-router";
-import { z } from "zod";
 import { useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { ResourceCard } from "@/components/resource-card";
@@ -124,6 +123,7 @@ import { entryByRef, entryAttributionLinks } from "@/data/browse-source";
 import { SavedSearchManager } from "@/components/saved-search-manager";
 import { FilterSummaryBar, type ActiveFilter } from "@/components/filter-summary-bar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { oneOf, searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -185,35 +185,44 @@ function SavedSearchChipRow({
   );
 }
 
-const defaultSearch = {
+type BrowseSearch = {
+  q: string;
+  category: string;
+  trust: string;
+  source: string;
+  signal: string;
+  platform: string;
+  sort: "popular" | "newest" | "title";
+  view: "row" | "grid" | "compact";
+  compare: string;
+};
+
+const defaultSearch: BrowseSearch = {
   q: "",
   category: "",
   trust: "",
   source: "",
   signal: "",
   platform: "",
-  sort: "popular" as const,
-  view: "row" as const,
+  sort: "popular",
+  view: "row",
   compare: "",
 };
 
-const searchSchema = z.object({
-  q: z.string().transform(normalizeSearchQuery).catch(defaultSearch.q).default(defaultSearch.q),
-  category: z.string().catch(defaultSearch.category).default(defaultSearch.category),
-  trust: z.string().catch(defaultSearch.trust).default(defaultSearch.trust),
-  source: z.string().catch(defaultSearch.source).default(defaultSearch.source),
-  signal: z.string().catch(defaultSearch.signal).default(defaultSearch.signal),
-  platform: z.string().catch(defaultSearch.platform).default(defaultSearch.platform),
-  sort: z
-    .enum(["popular", "newest", "title"])
-    .catch(defaultSearch.sort)
-    .default(defaultSearch.sort),
-  view: z.enum(["row", "grid", "compact"]).catch(defaultSearch.view).default(defaultSearch.view),
-  compare: z.string().catch(defaultSearch.compare).default(defaultSearch.compare),
+const browseSearch = searchParams(defaultSearch, {
+  q: (value) => normalizeSearchQuery(text()(value) ?? ""),
+  category: text(),
+  trust: text(),
+  source: text(),
+  signal: text(),
+  platform: text(),
+  sort: oneOf("popular", "newest", "title"),
+  view: oneOf("row", "grid", "compact"),
+  compare: text(),
 });
 
 export const Route = createFileRoute("/browse")({
-  validateSearch: searchSchema,
+  validateSearch: browseSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },

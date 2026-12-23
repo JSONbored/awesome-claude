@@ -4,7 +4,6 @@ import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack
 import { createServerFn } from "@tanstack/react-start";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
-import { z } from "zod";
 import { X, ArrowRight, ExternalLink, Plus, Search as SearchIcon } from "lucide-react";
 import { comparisonGuidance } from "@/data/comparison-guidance";
 import { COMPARISONS } from "@/data/comparisons";
@@ -85,6 +84,7 @@ import {
 } from "@/lib/conversion-cta-events";
 import { parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
 import { useCatalogSearch } from "@/lib/use-catalog-search";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
@@ -98,23 +98,25 @@ import { NewsletterInline } from "@/components/newsletter-inline";
 
 const defaultSearch = { ids: "" };
 
-const searchSchema = z.object({
-  ids: z.string().catch(defaultSearch.ids).default(defaultSearch.ids),
-});
+const compareSearch = searchParams(defaultSearch, { ids: text() });
 
-/** Those of the compared entries that are in the directory. */
 const loadCompared = createServerFn({ method: "GET" }).handler(async () => {
   const { entryByRef } = await import("@/data/entries");
-  return COMPARISONS.flatMap(({ refs }) =>
-    refs.flatMap((ref): EntryIdentity[] => {
-      const id = parseEntryRef(ref);
-      return id && entryByRef(id.category, id.slug) ? [id] : [];
-    }),
-  );
+  return {
+    // The head of a page is in the script of every page, so it takes the names from here.
+    pages: COMPARISONS.map(({ title, slug }) => ({ name: title, path: `/compare/${slug}` })),
+    /** Those of the compared entries that are in the directory. */
+    catalog: COMPARISONS.flatMap(({ refs }) =>
+      refs.flatMap((ref): EntryIdentity[] => {
+        const id = parseEntryRef(ref);
+        return id && entryByRef(id.category, id.slug) ? [id] : [];
+      }),
+    ),
+  };
 });
 
 export const Route = createFileRoute("/compare/")({
-  validateSearch: searchSchema,
+  validateSearch: compareSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
@@ -122,7 +124,7 @@ export const Route = createFileRoute("/compare/")({
   staleTime: Infinity,
   gcTime: Infinity,
   loader: () => loadCompared(),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Compare resources — HeyClaude" },
       { name: "description", content: "Side-by-side comparison of Claude workflow resources." },
@@ -140,13 +142,7 @@ export const Route = createFileRoute("/compare/")({
         { name: "Directory", path: "/browse" },
         { name: "Compare", path: "/compare" },
       ]),
-      itemListScript(
-        COMPARISONS.map((comparison) => ({
-          name: comparison.title,
-          path: `/compare/${comparison.slug}`,
-        })),
-        { name: "HeyClaude comparisons" },
-      ),
+      itemListScript(loaderData?.pages ?? [], { name: "HeyClaude comparisons" }),
     ],
   }),
   component: ComparePage,
@@ -158,7 +154,7 @@ function ComparePage() {
   const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const compare = useCompare();
-  const catalog: EntryIdentity[] = Route.useLoaderData();
+  const { catalog }: { catalog: EntryIdentity[] } = Route.useLoaderData();
 
   // Hydrate items from URL on mount/change.
   const [resolvedIds, setResolvedIds] = React.useState("");

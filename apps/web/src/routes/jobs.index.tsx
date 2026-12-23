@@ -4,11 +4,11 @@ import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { createServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { z } from "zod";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import type { JobListing, JobTier } from "@/types/registry";
 import { normalizeJobListing } from "@/lib/job-listing-lib";
 import { safeErrorMessage } from "@/lib/safe-error-message-lib";
+import { flag, oneOf, searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { JobCard } from "@/components/job-card";
 import { compensationSortValue, isFresh, relativePosted, sortJobs } from "@/lib/jobs-utils";
@@ -49,46 +49,44 @@ const loadPublicJobs = createServerFn({ method: "GET" }).handler(async () => {
 type RemoteFilter = "all" | "remote" | "onsite";
 type SortMode = "default" | "newest" | "salary";
 
-const defaultSearch = {
+type JobsSearch = {
+  q: string;
+  tier: "all" | "featured" | "sponsored" | "standard" | "free";
+  remote: RemoteFilter;
+  type: string;
+  freshOnly: boolean;
+  featuredOnly: boolean;
+  sortMode: SortMode;
+  family: string;
+  company: string;
+};
+
+const defaultSearch: JobsSearch = {
   q: "",
-  tier: "all" as const,
-  remote: "all" as const,
+  tier: "all",
+  remote: "all",
   type: "all",
   freshOnly: false,
   featuredOnly: false,
-  sortMode: "default" as const,
+  sortMode: "default",
   family: "all",
   company: "all",
 };
 
-const searchBool = z
-  .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("1"), z.literal("0")])
-  .transform((value) => value === true || value === "true" || value === "1")
-  .catch(false);
-
-const jobsSearchSchema = z.object({
-  q: z.string().catch(defaultSearch.q).default(defaultSearch.q),
-  tier: z
-    .enum(["all", "featured", "sponsored", "standard", "free"])
-    .catch(defaultSearch.tier)
-    .default(defaultSearch.tier),
-  remote: z
-    .enum(["all", "remote", "onsite"])
-    .catch(defaultSearch.remote)
-    .default(defaultSearch.remote),
-  type: z.string().catch(defaultSearch.type).default(defaultSearch.type),
-  freshOnly: searchBool.default(defaultSearch.freshOnly),
-  featuredOnly: searchBool.default(defaultSearch.featuredOnly),
-  sortMode: z
-    .enum(["default", "newest", "salary"])
-    .catch(defaultSearch.sortMode)
-    .default(defaultSearch.sortMode),
-  family: z.string().max(40).catch(defaultSearch.family).default(defaultSearch.family),
-  company: z.string().max(120).catch(defaultSearch.company).default(defaultSearch.company),
+const jobsSearch = searchParams(defaultSearch, {
+  q: text(),
+  tier: oneOf("all", "featured", "sponsored", "standard", "free"),
+  remote: oneOf("all", "remote", "onsite"),
+  type: text(),
+  freshOnly: flag,
+  featuredOnly: flag,
+  sortMode: oneOf("default", "newest", "salary"),
+  family: text(40),
+  company: text(120),
 });
 
 export const Route = createFileRoute("/jobs/")({
-  validateSearch: jobsSearchSchema,
+  validateSearch: jobsSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },

@@ -1,7 +1,6 @@
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { Search } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -22,13 +21,12 @@ import {
 } from "@/lib/tags-index-cta-events";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 const defaultSearch = { q: "" };
 
-const tagsSearchSchema = z.object({
-  q: z.string().catch(defaultSearch.q).default(defaultSearch.q),
-});
+const tagsSearch = searchParams(defaultSearch, { q: text() });
 
 const loadTagIndex = createServerFn({ method: "GET" }).handler(async () => {
   const { tagIndexPage } = await import("@/lib/tags");
@@ -36,7 +34,7 @@ const loadTagIndex = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/tags/")({
-  validateSearch: tagsSearchSchema,
+  validateSearch: tagsSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },

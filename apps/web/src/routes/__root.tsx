@@ -1,4 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -11,12 +12,10 @@ import {
 
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "@/lib/theme";
-import { CompareProvider } from "@/lib/compare";
+import { CompareProvider, useCompare } from "@/lib/compare";
 import { WatchProvider } from "@/lib/watch";
 import { RecentsProvider } from "@/lib/recents";
 import { TopBar, Footer } from "@/components/app-shell";
-import { ComparisonTray } from "@/components/comparison-tray";
-import { CompareDrawer } from "@/components/compare-drawer";
 import { BackToTop } from "@/components/back-to-top";
 import { Toaster } from "@/components/ui/sonner";
 import { ShortcutsProvider } from "@/components/shortcuts-dialog";
@@ -249,6 +248,30 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const ComparisonTray = React.lazy(() =>
+  import("@/components/comparison-tray").then((m) => ({ default: m.ComparisonTray })),
+);
+const CompareDrawer = React.lazy(() =>
+  import("@/components/compare-drawer").then((m) => ({ default: m.CompareDrawer })),
+);
+
+/** The tray and the drawer of a comparison, loaded once a visitor has chosen an entry. */
+function Comparison() {
+  const { items, open } = useCompare();
+  const [started, setStarted] = React.useState(false);
+  const wanted = items.length > 0 || open;
+  React.useEffect(() => {
+    if (wanted) setStarted(true);
+  }, [wanted]);
+  if (!started) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <ComparisonTray />
+      <CompareDrawer />
+    </React.Suspense>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
@@ -267,8 +290,7 @@ function RootComponent() {
                   </main>
                   <Footer />
                 </div>
-                <ComparisonTray />
-                <CompareDrawer />
+                <Comparison />
                 <BackToTop />
                 <WebMcpProvider />
                 {siteConfig.umamiWebsiteId && (

@@ -2,7 +2,6 @@ import { ComparisonLinks } from "@/components/comparison-links";
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, Search } from "lucide-react";
-import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { PageContainer } from "@/components/page-container";
 import { EntryBrandMark } from "@/components/entry-brand-mark";
@@ -20,6 +19,7 @@ import {
 import { ListingFlag } from "@/components/listing-flag";
 import { ARCHIVED_FLAG } from "@/lib/resource-card-summary-lib";
 import type { CommercialTool } from "@/types/registry";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import {
   directoryPageEntryDestination,
@@ -38,10 +38,10 @@ import {
 } from "@/lib/tools-page-cta-events";
 
 const defaultSearch = { q: "", family: "", pricing: "" };
-const toolsSearchSchema = z.object({
-  q: z.string().catch(defaultSearch.q).default(defaultSearch.q),
-  family: z.string().catch(defaultSearch.family).default(defaultSearch.family),
-  pricing: z.string().catch(defaultSearch.pricing).default(defaultSearch.pricing),
+const toolsSearch = searchParams(defaultSearch, {
+  q: text(),
+  family: text(),
+  pricing: text(),
 });
 /** Cards rendered before "Show more"; the full list stays in the ItemList for crawlers. */
 const PAGE_SIZE = 48;
@@ -55,7 +55,7 @@ const loadToolsData = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/tools/")({
-  validateSearch: toolsSearchSchema,
+  validateSearch: toolsSearch,
   search: { middlewares: [stripSearchParams(defaultSearch)] },
   staleTime: 5 * 60 * 1000,
   loader: () => loadToolsData(),
