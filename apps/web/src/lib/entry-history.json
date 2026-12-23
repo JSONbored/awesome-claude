@@ -20,6 +20,10 @@
       "category": "mcp",
       "slug": "elastic-agent-builder-mcp-server"
     },
+    "mcp/cookiy-mcp-server": {
+      "category": "plugins",
+      "slug": "cookiy-user-research"
+    },
     "skills/superpowers-skills": {
       "category": "plugins",
       "slug": "superpowers"

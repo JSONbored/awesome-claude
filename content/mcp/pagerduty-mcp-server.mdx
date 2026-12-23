@@ -57,8 +57,8 @@ prerequisites:
     or your MCP client's authorization flow.
   - MCP-capable client such as Claude Code, Claude Desktop, Cursor, VS Code, or another client that supports local stdio or remote HTTP MCP servers.
   - >-
-    For local setup, Python 3.12 and `uvx` / `uv`, or Docker when you build and
-    run the official repository image.
+    Only for the old local server, which PagerDuty no longer maintains: Python
+    3.12 and `uvx` / `uv`, or Docker.
   - >-
     Region choice: `https://mcp.pagerduty.com/mcp` and
     `https://api.pagerduty.com` for standard accounts, or
@@ -156,9 +156,8 @@ before they land in PagerDuty.
 - Official PagerDuty MCP Server documented by PagerDuty.
 - PagerDuty-hosted remote HTTP endpoint at `https://mcp.pagerduty.com/mcp`.
 - EU hosted endpoint at `https://mcp.eu.pagerduty.com/mcp`.
-- Local stdio server available through the official GitHub repository and
-  `uvx pagerduty-mcp`.
-- Docker option for running the local server as a container.
+- The local server, `uvx pagerduty-mcp`, is deprecated. PagerDuty has archived
+  its repository and develops only the hosted server.
 - Authentication support for PagerDuty API keys, user API tokens, and OAuth
   flows depending on the chosen server and client.
 - Read-only default for local setup, with write tools gated behind
