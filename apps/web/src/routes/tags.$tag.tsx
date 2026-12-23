@@ -5,8 +5,6 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
-import { hubHighlights, hubStats, trustPosture } from "@/lib/hub-highlights";
-import { categorySpread } from "@/lib/category-spread-lib";
 import { joinList } from "@/lib/join-list-lib";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
@@ -14,7 +12,6 @@ import { tagItemListJsonLd } from "@/lib/tag-itemlist-jsonld-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
-import { getTagGroup, relatedTags } from "@/lib/tags";
 import { trackEvent } from "@/lib/analytics";
 import {
   tagsDetailBrowseEgressAnalyticsData,
@@ -28,23 +25,25 @@ import {
   tagsDetailRelatedSelectDestination,
 } from "@/lib/tags-detail-cta-events";
 
-// The categories a tag's entries actually span — used to vary intro copy per tag so no
-// two indexable tag pages emit the same boilerplate sentence.
-
 export const Route = createFileRoute("/tags/$tag")({
-  loader: ({ params }) => {
-    if (!getTagGroup(params.tag)) throw notFound();
-    return {};
+  loader: async ({ params }) => {
+    const { tagPage } = await import("@/lib/tags");
+    const page = tagPage(params.tag);
+    if (!page) throw notFound();
+    return page;
   },
-  head: async ({ params }) => {
-    const { getTagGroup } = await import("@/lib/tags");
-    const group = getTagGroup(params.tag);
+  head: ({ params, loaderData: group }) => {
     if (!group) return { meta: [] };
     const url = absoluteUrl(`/tags/${params.tag}`);
     const title = `Claude ${group.name} resources — HeyClaude`;
-    const description = `${group.entries.length} Claude Code ${group.entries.length === 1 ? "resource" : "resources"} tagged "${group.name}" — MCP servers, agents, skills, hooks, commands, rules, and more, curated in HeyClaude.`;
+    const description = `${group.total} Claude Code ${group.total === 1 ? "resource" : "resources"} tagged "${group.name}" — MCP servers, agents, skills, hooks, commands, rules, and more, curated in HeyClaude.`;
     const ogImage = ogImageUrl({ title: `Tagged "${group.name}"`, eyebrow: "Tag", description });
-    const itemList = tagItemListJsonLd(group.name, description, group.entries, absoluteUrl);
+    const itemList = tagItemListJsonLd(
+      group.name,
+      description,
+      [...group.entries, ...group.others],
+      absoluteUrl,
+    );
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: "Tags", item: absoluteUrl("/tags") },
@@ -60,7 +59,7 @@ export const Route = createFileRoute("/tags/$tag")({
         ...ogImageMetaTags(ogImage),
         // Single-entry tag pages are thin and excluded from the sitemap; keep them usable for
         // in-page tag links but out of the index to match the sitemap policy.
-        ...(group.entries.length < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),
+        ...(group.total < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -97,17 +96,21 @@ export const Route = createFileRoute("/tags/$tag")({
 
 function TagHub() {
   const { tag } = Route.useParams();
-  const group = getTagGroup(tag);
-  if (!group) return null;
-  const entries = group.entries;
-  const related = relatedTags(group.slug);
-
-  // Distinct, data-derived intro: name the categories this tag actually spans and its
-  // trusted-tier share, so each indexable tag page reads differently from the next.
-  const spread = categorySpread(entries);
-  const posture = trustPosture(entries);
-  const highlights = hubHighlights(entries);
-  const stats = hubStats(entries);
+  // The intro names the categories that this tag spans and its trusted-tier share, so each
+  // indexable tag page reads differently from the next.
+  const {
+    slug,
+    name,
+    total,
+    entries,
+    others,
+    attribution,
+    related,
+    spread,
+    posture,
+    highlights,
+    stats,
+  } = Route.useLoaderData();
 
   return (
     <PageContainer>
@@ -116,12 +119,12 @@ function TagHub() {
           { label: "Directory", to: "/browse" },
           { label: "Tags", to: "/tags" },
         ]}
-        eyebrow={`${entries.length} entries`}
-        title={<>Claude resources tagged “{group.name}”</>}
+        eyebrow={`${total} entries`}
+        title={<>Claude resources tagged “{name}”</>}
         description={
           <>
-            {entries.length} curated Claude Code {entries.length === 1 ? "resource" : "resources"}{" "}
-            tagged <span className="text-ink">{group.name}</span> in the HeyClaude directory
+            {total} curated Claude Code {total === 1 ? "resource" : "resources"} tagged{" "}
+            <span className="text-ink">{name}</span> in the HeyClaude directory
             {spread.length > 0 ? (
               <> — mostly {joinList(spread.map((s) => s.toLowerCase()))}</>
             ) : null}
@@ -139,7 +142,7 @@ function TagHub() {
 
       <div className="mt-6 max-w-3xl">
         {(() => {
-          const destination = tagsDetailBrowseEgressDestination(group.name);
+          const destination = tagsDetailBrowseEgressDestination(name);
           if (!destination) return null;
           return (
             <Link
@@ -148,7 +151,7 @@ function TagHub() {
               onClick={() =>
                 trackEvent(
                   tagsDetailBrowseEgressAnalyticsEvent(),
-                  tagsDetailBrowseEgressAnalyticsData(tag, entries.length),
+                  tagsDetailBrowseEgressAnalyticsData(tag, total),
                 )
               }
               className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-background hover:opacity-90"
@@ -173,7 +176,7 @@ function TagHub() {
                 onClick={() =>
                   trackEvent(
                     tagsDetailRelatedSelectAnalyticsEvent(),
-                    tagsDetailRelatedSelectAnalyticsData(tag, g.slug, g.entries.length),
+                    tagsDetailRelatedSelectAnalyticsData(tag, g.slug, g.count),
                   )
                 }
                 className="rounded-md border border-border bg-surface px-2 py-0.5 text-xs text-ink-muted transition-colors hover:border-ink/20 hover:text-ink"
@@ -187,33 +190,49 @@ function TagHub() {
 
       <HubHighlights
         highlights={highlights}
-        caption={`Standout entries tagged ${group.name}, picked by their own metadata — trust tier, provenance, documentation, and recency.`}
+        caption={`Standout entries tagged ${name}, picked by their own metadata — trust tier, provenance, documentation, and recency.`}
       />
 
-      <h2 className="mt-12 h-display-2 text-ink">All {group.name} resources</h2>
+      <h2 className="mt-12 h-display-2 text-ink">All {name} resources</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((e) => (
           <ResourceCard
             key={`${e.category}/${e.slug}`}
             entry={e}
+            attribution={attribution[`${e.category}/${e.slug}`]}
             variant="grid"
             analyticsSurface="tag-hub"
           />
         ))}
       </div>
+      {others.length > 0 ? (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm font-medium text-ink underline underline-offset-4">
+            {others.length} more
+          </summary>
+          <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((e) => (
+              <li key={`${e.category}/${e.slug}`}>
+                <Link
+                  to="/entry/$category/$slug"
+                  params={{ category: e.category, slug: e.slug }}
+                  className="text-ink-muted hover:text-ink hover:underline"
+                >
+                  {e.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
-      <HubSignalStats
-        stats={stats}
-        total={entries.length}
-        surface="tag-hub"
-        browseBase={{ q: group.slug }}
-      />
+      <HubSignalStats stats={stats} total={total} surface="tag-hub" browseBase={{ q: slug }} />
 
       <NewsletterInline
         variant="quiet"
         title="More resources, weekly"
         description="A short, calm digest of reviewed Claude resources. Unsubscribe any time."
-        source={`tag:${group.slug}`}
+        source={`tag:${slug}`}
         className="mt-14"
       />
     </PageContainer>

@@ -90,3 +90,13 @@ export const PLATFORM_MATRIX = lazyObject(
       }),
     ) as Record<Platform, PlatformRowEntry[]>,
 );
+
+/** What the page of all platforms shows. */
+export function platformMatrixPage() {
+  return {
+    platforms: SUPPORTED_PLATFORMS.map((platform) => ({
+      ...platform,
+      rows: PLATFORM_MATRIX[platform.id] ?? [],
+    })),
+  };
+}

@@ -150,6 +150,23 @@ export function platformCategoryCategoryAnalyticsEvent(): string {
   return "platform_category_category_click";
 }
 
+export function platformCategoryBrowseAnalyticsEvent(): string {
+  return "platform_category_browse_click";
+}
+
+export function platformCategoryBrowseAnalyticsData(
+  platformId: string,
+  category: string,
+  entryCount: number,
+) {
+  return {
+    surface: PLATFORM_CATEGORY_SURFACE,
+    platformId,
+    category,
+    entryCount,
+  };
+}
+
 export function platformCategoryCategoryAnalyticsData(
   platformId: string,
   category: string,
@@ -355,6 +372,22 @@ export function platformCategoryCategoryDestination(
     default:
       return { to: "/$category", params: { category: categoryId } };
   }
+}
+
+export type PlatformCategoryBrowseDestination = {
+  to: "/browse";
+  search: { platform: string; category: string };
+};
+
+/** Map a platform×category page to the directory with both filters set. */
+export function platformCategoryBrowseDestination(
+  platformId: string,
+  category: string,
+): PlatformCategoryBrowseDestination | null {
+  const platform = platformId.trim();
+  const categoryId = category.trim();
+  if (!platform || !categoryId) return null;
+  return { to: "/browse", search: { platform, category: categoryId } };
 }
 
 export type PlatformCategoryNotFoundEgressDestination = {

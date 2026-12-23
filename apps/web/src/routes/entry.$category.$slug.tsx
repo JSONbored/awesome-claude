@@ -295,7 +295,7 @@ export const Route = createFileRoute("/entry/$category/$slug")({
         // (isSitemapIndexableEntry); emit the matching noindex on the detail
         // page itself so the opt-out also holds for crawlers arriving via
         // internal links or backlinks — same pattern as the thin-content
-        // guards in tags.$tag.tsx and for.$platform.$category.tsx.
+        // guards in tags.$tag.tsx and for.$platform_.$category.tsx.
         ...(e.robotsIndex === false ? [{ name: "robots", content: "noindex, follow" }] : []),
         { property: "og:title", content: ogTitle },
         { property: "og:description", content: metaDescription },

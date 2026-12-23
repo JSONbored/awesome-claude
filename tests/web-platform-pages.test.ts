@@ -29,11 +29,11 @@ describe("platform-pages re-export surface", () => {
 
 describe("platform hub thin-content guard", () => {
   // The platform hub route must apply the same "thin content -> noindex" policy as its
-  // sibling routes for.$platform.$category.tsx and tags.$tag.tsx (#5537). Routes are not
+  // sibling routes for.$platform_.$category.tsx and tags.$tag.tsx (#5537). Routes are not
   // importable in the node suite, so pin the guard at the source level, the same way
   // sitemap-policy.test.ts pins the sitemap source surfaces.
   const noindexGuard =
-    '...(entries.length < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),';
+    '...(total < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),';
 
   it("noindexes platform hubs with fewer than 2 entries, like its sibling routes", () => {
     const source = fs.readFileSync(
@@ -45,7 +45,7 @@ describe("platform hub thin-content guard", () => {
 
   it("keeps the guard identical to the sibling child route's pattern", () => {
     const sibling = fs.readFileSync(
-      path.join(repoRoot, "apps/web/src/routes/for.$platform.$category.tsx"),
+      path.join(repoRoot, "apps/web/src/routes/for.$platform_.$category.tsx"),
       "utf8",
     );
     expect(sibling).toContain(noindexGuard);

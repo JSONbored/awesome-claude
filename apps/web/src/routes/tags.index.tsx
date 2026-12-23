@@ -5,8 +5,7 @@ import { Search } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { CategoryPill } from "@/components/badges";
-import { getIndexableTagGroups } from "@/lib/tags";
-import { toTagView, type TagView } from "@/lib/tag-view-lib";
+import type { TagView } from "@/lib/tag-view-lib";
 import { trackEvent } from "@/lib/analytics";
 import {
   tagsIndexBrowseEgressAnalyticsData,
@@ -34,14 +33,14 @@ export const Route = createFileRoute("/tags/")({
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  head: async () => {
-    const { getIndexableTagGroups } = await import("@/lib/tags");
+  loader: async () => (await import("@/lib/tags")).tagIndexPage(),
+  head: ({ loaderData }) => {
     const url = absoluteUrl("/tags");
     const title = "Browse Claude resources by tag — HeyClaude";
     const description =
       "Topic index for the HeyClaude directory: browse Claude Code MCP servers, agents, skills, hooks, commands, and rules by tag.";
     // Same indexable tags the page renders (featured strip + All topics grid).
-    const tags = getIndexableTagGroups().map(toTagView);
+    const tags = loaderData?.tags ?? [];
     return {
       meta: [
         { title },
@@ -131,7 +130,7 @@ function TagPill({
 function TagsIndex() {
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
-  const all = React.useMemo(() => getIndexableTagGroups().map(toTagView), []);
+  const { tags: all } = Route.useLoaderData();
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5712).
   const [query, setQuery] = React.useState(sp.q);
   React.useEffect(() => {

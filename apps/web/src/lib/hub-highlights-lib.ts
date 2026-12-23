@@ -56,6 +56,25 @@ function pickBest(
   return best;
 }
 
+/** A pick as a page shows it: the entry's address and title in place of the entry. */
+export type HighlightView = Omit<Highlight, "entry"> & {
+  entry: Pick<Entry, "category" | "slug" | "title">;
+};
+
+/** What a hub page says about its entries, small enough to come with the page. */
+export function hubFacts(entries: Entry[]) {
+  return {
+    posture: trustPosture(entries),
+    stats: hubStats(entries),
+    highlights: hubHighlights(entries).map(
+      ({ entry: { category, slug, title }, ...pick }): HighlightView => ({
+        ...pick,
+        entry: { category, slug, title },
+      }),
+    ),
+  };
+}
+
 /**
  * Compute up to `limit` distinct, non-overlapping highlight picks for a set of entries.
  * Each pick is a different entry so the strip surfaces breadth, not the same resource

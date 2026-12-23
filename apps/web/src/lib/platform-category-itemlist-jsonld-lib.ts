@@ -1,14 +1,12 @@
 // Pure builder for a platform+category ("for/<platform>/<category>") page's
 // schema.org ItemList JSON-LD, split out of the route head(). The ListItem
-// mapping is delegated to the shared entry ItemList builder; the page renders
-// every matching entry, so no cap is applied (same escape hatch as comparison
-// pages / #5593).
+// mapping is delegated to the shared entry ItemList builder.
 
 import { entryItemListJsonLd, type ItemListEntryRef } from "@/lib/entry-itemlist-jsonld-lib";
 
 /**
- * schema.org ItemList JSON-LD for a platform+category's resources.
- * numberOfItems and itemListElement both reflect the full set rendered on the page.
+ * schema.org ItemList JSON-LD for a platform+category's resources. numberOfItems
+ * reflects the full set, itemListElement the first `shown` that the page renders.
  */
 export function platformCategoryItemListJsonLd(
   platformLabel: string,
@@ -16,12 +14,13 @@ export function platformCategoryItemListJsonLd(
   description: string,
   entries: ItemListEntryRef[],
   absoluteUrl: (path: string) => string,
+  shown = Infinity,
 ) {
   return entryItemListJsonLd(
     `Claude ${categoryLabel} for ${platformLabel}`,
     description,
     entries,
     absoluteUrl,
-    Infinity,
+    shown,
   );
 }

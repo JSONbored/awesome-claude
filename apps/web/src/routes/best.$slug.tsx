@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { CalendarDays, User, ArrowLeft } from "lucide-react";
-import { BEST_LISTS, ENTRIES, type BestList, type BestPick } from "@/data/entries";
+import type { BestPick } from "@/data/entries";
 import type { Entry } from "@/types/registry";
 import { ResourceCard } from "@/components/resource-card";
 import { ComparisonTable } from "@/components/comparison-table";
@@ -21,8 +21,8 @@ import {
   bestDetailSubmitAnalyticsEvent,
   bestDetailSubmitDestination,
 } from "@/lib/best-detail-cta-events";
+import { entryRef } from "@/lib/entry-identity";
 import { stringifyJsonLd } from "@/lib/json-ld";
-import { bestListItemListJsonLd } from "@/lib/best-list-jsonld-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
@@ -30,15 +30,11 @@ import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { useMemo } from "react";
 
 export const Route = createFileRoute("/best/$slug")({
-  loader: ({ params }) => {
-    const list = BEST_LISTS.find((b) => b.slug === params.slug);
-    if (!list) throw notFound();
-    const itemList = bestListItemListJsonLd(
-      list,
-      absoluteUrl,
-      (ref) => ENTRIES.find((e) => `${e.category}/${e.slug}` === ref)?.title ?? ref,
-    );
-    return { list, itemList };
+  loader: async ({ params }) => {
+    const { bestListPage } = await import("@/data/best-pages");
+    const page = bestListPage(params.slug);
+    if (!page) throw notFound();
+    return page;
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return { meta: [] };
@@ -93,17 +89,17 @@ function BestNotFound() {
 }
 
 function BestDetail() {
-  const { list } = Route.useLoaderData() as { list: BestList };
+  const { list, entries, attribution } = Route.useLoaderData();
   const editorial = getBestListEditorial(list.slug);
 
   type Resolved = BestPick & { entry: Entry };
-  const resolved: Resolved[] = list.picks
-    .map((p: BestPick): Resolved | null => {
-      const [cat, slug] = p.ref.split("/");
-      const entry = ENTRIES.find((e) => e.category === cat && e.slug === slug);
-      return entry ? { ...p, entry } : null;
-    })
-    .filter((p): p is Resolved => p !== null);
+  const resolved = useMemo(() => {
+    const byRef = new Map(entries.map((entry) => [entryRef(entry), entry]));
+    return list.picks.flatMap((pick): Resolved[] => {
+      const entry = byRef.get(pick.ref);
+      return entry ? [{ ...pick, entry }] : [];
+    });
+  }, [list, entries]);
 
   const compareEntries = useMemo(() => resolved.slice(0, 5).map((p) => p.entry), [resolved]);
   const compareUi = useMemo(() => compareBestInteractiveUiState(compareEntries), [compareEntries]);
@@ -229,7 +225,12 @@ function BestDetail() {
               {String(i + 1).padStart(2, "0")}
             </div>
             <div className="flex flex-col gap-3">
-              <ResourceCard entry={p.entry} variant="grid" analyticsSurface="best-collection" />
+              <ResourceCard
+                entry={p.entry}
+                attribution={attribution[p.ref]}
+                variant="grid"
+                analyticsSurface="best-collection"
+              />
               <div className="rounded-lg border border-border bg-surface-2 p-4 text-sm">
                 <div className="eyebrow mb-1 text-accent-ink dark:text-accent">
                   Why it made the cut

@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
-import { BEST_LISTS, ENTRIES } from "@/data/entries";
 import { ResourceCard } from "@/components/resource-card";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -14,7 +13,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 
 export const Route = createFileRoute("/best/")({
-  loader: () => BEST_LISTS.map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
+  loader: async () => (await import("@/data/best-pages")).bestIndexPage(),
   head: ({ loaderData }) => ({
     meta: [
       { title: "Best of HeyClaude — curated Claude workflow lists" },
@@ -36,20 +35,17 @@ export const Route = createFileRoute("/best/")({
         { name: "Directory", path: "/browse" },
         { name: "Best", path: "/best" },
       ]),
-      itemListScript(loaderData ?? [], { name: "Best of HeyClaude" }),
+      itemListScript(
+        (loaderData?.lists ?? []).map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
+        { name: "Best of HeyClaude" },
+      ),
     ],
   }),
   component: BestPage,
 });
 
 function BestPage() {
-  const featured = BEST_LISTS[0];
-  const featuredPicks = featured.picks
-    .map((p) => {
-      const [cat, slug] = p.ref.split("/");
-      return ENTRIES.find((e) => e.category === cat && e.slug === slug);
-    })
-    .filter((e): e is NonNullable<typeof e> => e !== undefined);
+  const { lists, featured } = Route.useLoaderData();
 
   return (
     <PageContainer className="py-12">
@@ -60,14 +56,8 @@ function BestPage() {
       />
 
       <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {BEST_LISTS.map((b, rowIndex) => {
-          const previewTitles = b.picks
-            .slice(0, 3)
-            .map((p) => {
-              const [cat, slug] = p.ref.split("/");
-              return ENTRIES.find((e) => e.category === cat && e.slug === slug)?.title;
-            })
-            .filter((t): t is string => !!t);
+        {lists.map((b, rowIndex) => {
+          const { previewTitles } = b;
           return (() => {
             const destination = bestIndexListDestination(b.slug);
             if (!destination) return null;
@@ -79,13 +69,13 @@ function BestPage() {
                 onClick={() =>
                   trackEvent(
                     bestIndexListAnalyticsEvent(),
-                    bestIndexListAnalyticsData(b.slug, b.picks.length, rowIndex, BEST_LISTS.length),
+                    bestIndexListAnalyticsData(b.slug, b.pickCount, rowIndex, lists.length),
                   )
                 }
                 className="group flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-6 transition-colors duration-200 ease-out hover:bg-surface-2"
               >
                 <div className="eyebrow">
-                  {b.picks.length} picks · {b.category}
+                  {b.pickCount} picks · {b.category}
                 </div>
                 <h2 className="font-display text-xl font-semibold text-ink">{b.title}</h2>
                 <p className="text-sm text-ink-muted">{b.subtitle}</p>
@@ -99,8 +89,8 @@ function BestPage() {
                         <span className="truncate text-ink">{t}</span>
                       </li>
                     ))}
-                    {b.picks.length > 3 && (
-                      <li className="text-[11px] text-ink-subtle">+{b.picks.length - 3} more</li>
+                    {b.pickCount > 3 && (
+                      <li className="text-[11px] text-ink-subtle">+{b.pickCount - 3} more</li>
                     )}
                   </ul>
                 )}
@@ -118,10 +108,11 @@ function BestPage() {
 
       <h2 className="mt-16 h-display-2 text-ink text-balance">Editor's pick · {featured.title}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {featuredPicks.map((e) => (
+        {featured.entries.map((e) => (
           <ResourceCard
             key={`${e.category}/${e.slug}`}
             entry={e}
+            attribution={featured.attribution[`${e.category}/${e.slug}`]}
             variant="grid"
             analyticsSurface="best-index"
           />

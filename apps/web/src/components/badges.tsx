@@ -302,7 +302,8 @@ export function InstallRiskBadge({
   onActivate,
   hideWhenRedundant = false,
 }: {
-  entry: Entry;
+  /** An entry, or its risk where a page has worked that out already. */
+  entry: Entry | { trust: Entry["trust"]; risk: InstallRisk };
   className?: string;
   size?: "sm" | "xs";
   /** Opt-in scroll control — never use inside card `<Link>`s. */
@@ -321,7 +322,10 @@ export function InstallRiskBadge({
    */
   hideWhenRedundant?: boolean;
 }) {
-  const level = React.useMemo(() => installRiskLevel(entry), [entry]);
+  const level = React.useMemo(
+    () => ("risk" in entry ? entry.risk : installRiskLevel(entry)),
+    [entry],
+  );
   const s = installRiskStyles[level];
   const Icon = installRiskIcon[level];
   if (hideWhenRedundant && level === "review" && entry.trust !== "trusted") return null;
@@ -402,7 +406,11 @@ export function NotesPresenceChips({
   surface,
   onNoteClick,
 }: {
-  entry: Entry;
+  /** An entry, or only whether it has the notes. */
+  entry: Pick<Entry, "safetyNotesList" | "privacyNotesList"> & {
+    safetyNotes?: string | boolean;
+    privacyNotes?: string | boolean;
+  };
   className?: string;
   /** Opt-in scroll buttons — never use inside card `<Link>`s. */
   interactive?: boolean;

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { SUPPORTED_PLATFORMS, PLATFORM_MATRIX } from "@/data/platforms";
 import { PLATFORM_LABEL, PLATFORM_SUPPORT_LABEL, type Platform } from "@/types/registry";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -23,6 +22,7 @@ import {
 const OG_IMAGE = ogImageUrl({ title: "Platform compatibility", eyebrow: "Platforms" });
 
 export const Route = createFileRoute("/platforms")({
+  loader: async () => (await import("@/data/platforms")).platformMatrixPage(),
   head: () => ({
     meta: [
       { title: "Platform compatibility — HeyClaude" },
@@ -68,6 +68,7 @@ export const Route = createFileRoute("/platforms")({
 });
 
 function PlatformsPage() {
+  const { platforms } = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader
@@ -77,8 +78,8 @@ function PlatformsPage() {
       />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SUPPORTED_PLATFORMS.map((p, cardIndex) => {
-          const rows = PLATFORM_MATRIX[p.id] ?? [];
+        {platforms.map((p, cardIndex) => {
+          const { rows } = p;
           const hubDestination = platformsPageHubDestination(p.id);
           return (
             <div key={p.id} className="rounded-xl border border-border bg-surface p-5">
@@ -140,12 +141,7 @@ function PlatformsPage() {
                   onClick={() =>
                     trackEvent(
                       platformsPageHubAnalyticsEvent(),
-                      platformsPageHubAnalyticsData(
-                        p.id,
-                        cardIndex,
-                        SUPPORTED_PLATFORMS.length,
-                        rows.length,
-                      ),
+                      platformsPageHubAnalyticsData(p.id, cardIndex, platforms.length, rows.length),
                     )
                   }
                   className="mt-4 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-ink-subtle transition-colors hover:text-ink"

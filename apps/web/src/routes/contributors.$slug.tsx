@@ -9,14 +9,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import {
-  contributorAcceptedEntryRole,
-  contributorReviewedEntry,
-  getContributor,
-  CONTRIBUTORS,
-  type ContributorAcceptedEntryRole,
-} from "@/data/contributors";
-import { ENTRIES } from "@/data/entries";
+import type { Contribution, ContributionRole } from "@/data/contributor-pages";
 import {
   CategoryPill,
   InstallRiskBadge,
@@ -71,15 +64,14 @@ import {
 import { contributorPersonJsonLd } from "@/lib/contributor-person-jsonld-lib";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
-import { submitterAttribution } from "@/lib/contributor-profile-summary";
-import type { Category, Contributor, Entry } from "@/types/registry";
-import { categoryBreakdown } from "@/lib/contributor-category-breakdown-lib";
+import type { Contributor } from "@/types/registry";
 
 export const Route = createFileRoute("/contributors/$slug")({
-  loader: ({ params }) => {
-    const contributor = getContributor(params.slug);
-    if (!contributor) throw notFound();
-    return { contributor };
+  loader: async ({ params }) => {
+    const { contributorPage } = await import("@/data/contributor-pages");
+    const page = contributorPage(params.slug);
+    if (!page) throw notFound();
+    return page;
   },
   head: ({ params, loaderData }) => {
     const c = loaderData?.contributor;
@@ -121,16 +113,17 @@ export const Route = createFileRoute("/contributors/$slug")({
 });
 
 function ContributorPage() {
-  const { contributor } = Route.useLoaderData();
-  const acceptedEntries = ENTRIES.filter((entry) =>
-    contributorAcceptedEntryRole(contributor, entry),
-  );
-  const reviewedEntries = ENTRIES.filter((entry) => contributorReviewedEntry(contributor, entry));
-  const categorySummaries = categoryBreakdown(acceptedEntries);
+  const {
+    contributor,
+    contributorCount,
+    categories: categorySummaries,
+    accepted: acceptedEntries,
+    reviewed: reviewedEntries,
+    neighbours,
+  } = Route.useLoaderData();
   const sourceLinkedCount = acceptedEntries.filter(
     (entry) => entry.sourceSubmissionUrl || entry.importPrUrl,
   ).length;
-  const peers = CONTRIBUTORS.filter((c) => c.slug !== contributor.slug);
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6">
@@ -268,7 +261,6 @@ function ContributorPage() {
         title="Reviewed Entries"
         entries={reviewedEntries}
         contributor={contributor}
-        role="reviewed"
         empty="No reviewed entries yet."
       />
 
@@ -297,7 +289,7 @@ function ContributorPage() {
 
       <div className="mt-6 flex flex-wrap gap-2 text-xs text-ink-subtle">
         Other contributors:{" "}
-        {peers.map((c, rowIndex) => {
+        {neighbours.map((c, rowIndex) => {
           const destination = contributorProfilePeerDestination(c.slug);
           if (!destination) return null;
           return (
@@ -312,7 +304,7 @@ function ContributorPage() {
                     contributor.slug,
                     c.slug,
                     rowIndex,
-                    peers.length,
+                    neighbours.length,
                   ),
                 )
               }
@@ -322,6 +314,18 @@ function ContributorPage() {
             </Link>
           );
         })}
+        <Link
+          to="/contributors"
+          onClick={() =>
+            trackEvent(
+              contributorProfileIndexAnalyticsEvent(),
+              contributorProfileIndexAnalyticsData(contributor.slug, acceptedEntries.length),
+            )
+          }
+          className="text-ink underline"
+        >
+          All {contributorCount}
+        </Link>
       </div>
     </div>
   );
@@ -369,14 +373,12 @@ function ContributionSection({
   title,
   entries,
   contributor,
-  role,
   empty,
 }: {
   id: string;
   title: string;
-  entries: Entry[];
+  entries: Contribution[];
   contributor: Contributor;
-  role?: "reviewed";
   empty?: string;
 }) {
   return (
@@ -390,10 +392,9 @@ function ContributionSection({
         <div className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
           {entries.map((entry, rowIndex) => (
             <ContributionRow
-              key={`${role ?? "accepted"}-${entry.category}-${entry.slug}`}
+              key={`${entry.category}-${entry.slug}`}
               entry={entry}
               contributor={contributor}
-              role={role ?? contributorAcceptedEntryRole(contributor, entry) ?? "authored"}
               rowIndex={rowIndex}
               rowCount={entries.length}
             />
@@ -403,8 +404,6 @@ function ContributionSection({
     </section>
   );
 }
-
-type ContributionRole = ContributorAcceptedEntryRole | "reviewed";
 
 const roleLabel: Record<ContributionRole, string> = {
   submitted: "Submitted",
@@ -423,18 +422,16 @@ const roleIcon: Record<ContributionRole, ElementType> = {
 function ContributionRow({
   entry,
   contributor,
-  role,
   rowIndex,
   rowCount,
 }: {
-  entry: Entry;
+  entry: Contribution;
   contributor: Contributor;
-  role: ContributionRole;
   rowIndex: number;
   rowCount: number;
 }) {
+  const { role, submitter } = entry;
   const RoleIcon = roleIcon[role];
-  const submitter = submitterAttribution(entry);
 
   return (
     <article className="group px-4 py-4 transition-colors duration-200 hover:bg-surface-2 sm:px-6">

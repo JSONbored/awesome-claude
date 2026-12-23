@@ -27,7 +27,7 @@ describe("/tags hub ItemList JSON-LD (#5631)", () => {
     expect(source).toContain('{ name: "Directory", path: "/browse" }');
     expect(source).toContain('{ name: "Tags", path: "/tags" }');
     expect(source).toContain("itemListScript(");
-    expect(source).toContain("getIndexableTagGroups()");
+    expect(source).toContain("tags.map((tag) => ({");
     expect(source).toContain("path: `/tags/${tag.slug}`");
     expect(source).toContain('{ name: "Claude resource tags" }');
   });
