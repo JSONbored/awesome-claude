@@ -265,27 +265,31 @@ function readmeTargets(entry) {
 
 /** Whether an entry already tells its readers about the end of a project. */
 function saysSoItself(entry) {
-  const text = [entry.description, entry.safetyNotes, entry.body].join("\n");
-  return /deprecated|archived|no longer (?:maintained|support)|without support/i.test(
+  const text = [entry.description, entry.safetyNotes, entry.body]
+    .join("\n")
+    .replace(/\s+/g, " ");
+  // "Not archived" and a deprecated option say nothing about it.
+  return /\b(?:repo(?:sitory)?|package|server|project)\b[^.]{0,60}\b(?:is|as|has been|and) (?:deprecated|archived)\b|\barchived (?:the|this) repository\b|\bno longer maintained\b|\bwithout support\b/i.test(
     text,
   );
 }
 
 const THING =
-  "(?:repo(?:sitory)?|project|server|package|library|tool|plugin|skill|framework)";
+  "(?:repo(?:sitory)?|project|server|package|library|tool|plugin|skill|framework|mcp|sdk|cli)";
 const ENDED =
-  "(?:deprecated|archived|unmaintained|discontinued|superseded|retired|no longer (?:actively |being )?(?:maintained|supported|developed|updated)|(?:is|has) mov(?:ed|ing) to)";
+  "(?:(?:is|was|been|being) (?:now |officially |being )*(?:deprecated|archived|unmaintained|discontinued|superseded|retired|no longer (?:actively |being )?(?:maintained|supported|developed|updated))|(?:is |has )?mov(?:ed|ing) to)\\b";
 const NOTICE = new RegExp(
   [
     `\\b(?:this|the|our)\\b[^.\\n]{0,70}\\b${THING}\\b[^.\\n]{0,60}\\b${ENDED}`,
-    `^\\W*(?:deprecated|archived|unmaintained)\\b(?!\\s*:)`,
+    "^\\W*(?:status: )?(?:deprecated|archived|unmaintained|no longer maintained)\\b(?!\\s*:)",
     "\\bdeprecation notice:",
     "\\bno longer the supported way\\b",
+    "\\bno longer recommended for new development\\b",
   ].join("|"),
   "i",
 );
 const NO_NOTICE =
-  /\bnot\b[^.]{0,20}\bdeprecated|\bstill maintained\b|\bfork of\b/i;
+  /\bnot\b[^.]{0,20}\bdeprecated|\bstill maintained\b|\bfork of the archived\b/i;
 
 /** The first line at the top of a README that says a project has ended or moved. */
 export function endNotice(readme) {
@@ -294,6 +298,7 @@ export function endNotice(readme) {
     .slice(0, 60)
     .map((line) =>
       line
+        .slice(0, 2000)
         .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
         .replace(/<[^<>]*>/g, " ")
         .replace(/[*_`>#]+/g, " ")
@@ -545,7 +550,11 @@ export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
       "",
       "Its README has a notice at the top, and the entry says nothing about it. Point the entry to the successor, or say in its description that the project is no longer maintained.",
       "",
-      ...table(summary.ended, limit),
+      // As code, so that a name in it notifies nobody.
+      ...table(
+        summary.ended.map((row) => ({ ...row, detail: `\`${row.detail}\`` })),
+        limit,
+      ),
     );
   if (summary.outdated.length)
     lines.push(

@@ -107,7 +107,9 @@ describe("entryTargets", () => {
     expect(readme({ category: "agents" })).toBe(0);
     expect(readme({ repoUrl: undefined })).toBe(0);
     expect(readme({ description: "No longer maintained since 2026." })).toBe(0);
-    expect(readme({ body: "The local server is deprecated." })).toBe(0);
+    expect(readme({ body: "The local server\nis deprecated." })).toBe(0);
+    expect(readme({ body: "The repository is not archived." })).toBe(1);
+    expect(readme({ body: "It lists deprecated APIs." })).toBe(1);
   });
 
   it("reads uvx packages, package flags and unpinned specs", () => {
@@ -436,6 +438,9 @@ describe("the README of a project", () => {
       "> This repository has moved to [a/b](https://github.com/a/b).",
       "# [DEPRECATED] Acme MCP Server",
       "**Subject:** Deprecation Notice: Acme is moving",
+      "Status: deprecated",
+      "This project moved to a/b.",
+      "It is no longer recommended for new development.",
     ])
       expect(endNotice(`# Acme\n\n${line}\n`), line).toBeTruthy();
     for (const line of [
@@ -445,6 +450,9 @@ describe("the README of a project", () => {
       "> Installation via npm is deprecated. Use the installer.",
       "This repo is a community fork of the archived Acme repo.",
       "The classic framework has moved to a/b. It is still maintained.",
+      "This MCP server lets you search archived messages.",
+      "This plugin finds deprecated APIs in your code.",
+      "This server supports the deprecated SSE transport.",
     ])
       expect(endNotice(line), line).toBeUndefined();
     expect(
@@ -453,10 +461,10 @@ describe("the README of a project", () => {
   });
 
   it("is a finding with the words of the notice", () => {
-    const text = "> This server is deprecated.";
+    const text = "> This server is deprecated. Ask [@a](https://a.dev).";
     expect(classifyReadme({ status: 200, text })).toEqual({
       state: "ended",
-      detail: "This server is deprecated.",
+      detail: "This server is deprecated. Ask @a.",
     });
     expect(classifyReadme({ status: 200, text: "# A" }).state).toBe("ok");
     // Some projects have it under another name.
@@ -479,7 +487,7 @@ describe("the README of a project", () => {
     ]);
     expect(summary.counts.ended).toBe(1);
     expect(renderFreshnessReport(summary)).toMatch(
-      /## The project says that it has ended[^]*`mcp\/a`[^]*This server is deprecated\./,
+      /## The project says that it has ended[^]*`mcp\/a`[^]*`This server is deprecated\. Ask @a\.`/,
     );
   });
 });

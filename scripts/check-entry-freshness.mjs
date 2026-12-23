@@ -129,7 +129,7 @@ async function askEndpoint(url) {
   return saysGone(fetched) ? posted : fetched;
 }
 
-async function askReadme(url) {
+async function requestText(url) {
   try {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -139,6 +139,15 @@ async function askReadme(url) {
   } catch {
     return {};
   }
+}
+
+async function askReadme(url, isLink = false) {
+  const first = await requestText(url);
+  const settled = first.status && first.status < 500 && first.status !== 429;
+  const answer = settled ? first : await requestText(url);
+  // A link in the repository comes as the path of the file that it leads to.
+  const path = /^[\w./-]+\.md$/i.exec(answer.text?.trim() ?? "")?.[0];
+  return path && !isLink ? askReadme(new URL(path, url).href, true) : answer;
 }
 
 const cache = new Map();
