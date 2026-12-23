@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  openAsDocument,
   readCategoryPage,
   readEntryPage,
   readEntryCards,
@@ -37,6 +38,25 @@ describe("public directory navigation", () => {
     vi.stubGlobal("fetch", request);
     return request;
   }
+
+  it("loads a page that needs the registry as a document, in a browser only", () => {
+    const open = () => {
+      try {
+        openAsDocument({ href: "/tags/mcp?a=1#others" });
+      } catch (thrown) {
+        return thrown as { options: unknown };
+      }
+    };
+    expect(open()).toBeUndefined();
+
+    vi.stubGlobal("window", {});
+    // A hash would make the browser scroll in the page that is there.
+    expect(open()!.options).toMatchObject({
+      href: "/tags/mcp?a=1",
+      reloadDocument: true,
+      replace: true,
+    });
+  });
 
   it("uses only recognized categories and valid slugs", async () => {
     const request = serve(Response.json(hub));

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight } from "lucide-react";
 import type { PlatformMatrixData } from "@/data/platforms";
 import { PLATFORM_LABEL, PLATFORM_SUPPORT_LABEL, type Platform } from "@/types/registry";
@@ -22,8 +23,16 @@ import {
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Platform compatibility", eyebrow: "Platforms" });
 
+const loadPlatformMatrix = createServerFn({ method: "GET" }).handler(async () => {
+  const { platformMatrixPage } = await import("@/data/platforms");
+  return platformMatrixPage();
+});
+
 export const Route = createFileRoute("/platforms")({
-  loader: async () => (await import("@/data/platforms")).platformMatrixPage(),
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadPlatformMatrix(),
   head: () => ({
     meta: [
       { title: "Platform compatibility — HeyClaude" },

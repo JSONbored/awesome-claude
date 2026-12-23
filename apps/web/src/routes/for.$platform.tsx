@@ -9,6 +9,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
+import { openAsDocument } from "@/lib/directory-navigation";
 import {
   platformHubBrowseAnalyticsData,
   platformHubBrowseAnalyticsEvent,
@@ -27,7 +28,11 @@ import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 
 export const Route = createFileRoute("/for/$platform")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { platformPage } = await import("@/data/platform-pages");
     const page = platformPage(params.platform);
     if (!page) throw notFound();

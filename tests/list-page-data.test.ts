@@ -5,11 +5,15 @@ import {
   contributorIndexPage,
   contributorPage,
 } from "@/data/contributor-pages";
-import { CONTRIBUTORS } from "@/data/contributors";
-import { BEST_LISTS } from "@/data/entries";
+import {
+  CONTRIBUTORS,
+  contributorAcceptedEntryRole,
+} from "@/data/contributors";
+import { BEST_LISTS, ENTRIES } from "@/data/entries";
 import { platformCategoryPage, platformPage } from "@/data/platform-pages";
 import { search } from "@/data/search";
 import { getAllTagGroups, tagIndexPage, tagPage } from "@/lib/tags";
+import { CATEGORIES } from "@/types/registry";
 
 const refs = (entries: Array<{ category: string; slug: string }>) =>
   entries.map(({ category, slug }) => `${category}/${slug}`);
@@ -40,10 +44,11 @@ describe("tag pages", () => {
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
-  it("exist for every tag in the index and for no unknown one", () => {
+  it("are in the index from two entries on", () => {
     const { tags } = tagIndexPage();
     expect(tags.length).toBeGreaterThan(100);
     expect(tags.every(({ count }) => count >= 2)).toBe(true);
+    expect(tagPage(tags.at(-1)!.slug)!.total).toBe(tags.at(-1)!.count);
     expect(tagPage("no-entry-has-this-tag")).toBeUndefined();
   });
 });
@@ -71,7 +76,11 @@ describe("platform pages", () => {
   it("do not exist for unknown names or an empty category", () => {
     expect(platformPage("toString")).toBeUndefined();
     expect(platformCategoryPage("claude-code", "nothing")).toBeUndefined();
-    expect(platformCategoryPage("raycast", "statuslines")).toBeUndefined();
+    const empty = CATEGORIES.find(
+      ({ id }) => !search({ platforms: ["raycast"], categories: [id] }).length,
+    );
+    if (empty)
+      expect(platformCategoryPage("raycast", empty.id)).toBeUndefined();
   });
 });
 
@@ -104,11 +113,17 @@ describe("contributor pages", () => {
   });
 
   it("list what a contributor submitted, wrote or reviewed", () => {
-    const [{ slug, acceptedCount }] = CONTRIBUTORS;
-    const page = contributorPage(slug)!;
-
-    expect(page.accepted.length).toBe(acceptedCount);
+    const [top] = CONTRIBUTORS;
+    const page = contributorPage(top.slug)!;
+    expect(refs(page.accepted)).toEqual(
+      refs(ENTRIES.filter((entry) => contributorAcceptedEntryRole(top, entry))),
+    );
     expect(page.contributorCount).toBe(CONTRIBUTORS.length);
-    expect(page.reviewed.every(({ role }) => role === "reviewed")).toBe(true);
+
+    const reviewer = CONTRIBUTORS.find(({ reviewedCount }) => reviewedCount);
+    if (!reviewer) return;
+    const { reviewed } = contributorPage(reviewer.slug)!;
+    expect(reviewed.length).toBe(reviewer.reviewedCount);
+    expect(reviewed.every(({ role }) => role === "reviewed")).toBe(true);
   });
 });

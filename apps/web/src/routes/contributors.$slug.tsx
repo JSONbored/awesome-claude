@@ -62,12 +62,17 @@ import {
   type ContributorProfileTraceDestination,
 } from "@/lib/contributor-profile-cta-events";
 import { contributorPersonJsonLd } from "@/lib/contributor-person-jsonld-lib";
+import { openAsDocument } from "@/lib/directory-navigation";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 import type { Contributor } from "@/types/registry";
 
 export const Route = createFileRoute("/contributors/$slug")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { contributorPage } = await import("@/data/contributor-pages");
     const page = contributorPage(params.slug);
     if (!page) throw notFound();

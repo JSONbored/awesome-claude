@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { GithubIcon } from "@/components/integration-marks";
 import type { ContributorIndexData } from "@/data/contributor-pages";
 import { trackEvent } from "@/lib/analytics";
@@ -28,8 +29,16 @@ import { ogImageUrl } from "@/lib/og-image";
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Contributors", eyebrow: "HeyClaude" });
 
+const loadContributorIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { contributorIndexPage } = await import("@/data/contributor-pages");
+  return contributorIndexPage();
+});
+
 export const Route = createFileRoute("/contributors/")({
-  loader: async () => (await import("@/data/contributor-pages")).contributorIndexPage(),
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadContributorIndex(),
   head: ({ loaderData }) => {
     const contributors = loaderData?.contributors ?? [];
     return {

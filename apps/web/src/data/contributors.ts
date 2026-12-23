@@ -133,6 +133,7 @@ export const CONTRIBUTORS: Contributor[] = lazyArray(() => {
   }
 
   for (const entry of ENTRIES) {
+    if (!entry.reviewedBy) continue;
     for (const contributor of grouped.values()) {
       if (contributorReviewedEntry(contributor, entry)) {
         contributor.reviewedCount += 1;

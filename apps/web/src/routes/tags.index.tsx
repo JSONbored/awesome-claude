@@ -1,5 +1,6 @@
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { Search } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
@@ -29,12 +30,20 @@ const tagsSearchSchema = z.object({
   q: z.string().catch(defaultSearch.q).default(defaultSearch.q),
 });
 
+const loadTagIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { tagIndexPage } = await import("@/lib/tags");
+  return tagIndexPage();
+});
+
 export const Route = createFileRoute("/tags/")({
   validateSearch: tagsSearchSchema,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  loader: async () => (await import("@/lib/tags")).tagIndexPage(),
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadTagIndex(),
   head: ({ loaderData }) => {
     const url = absoluteUrl("/tags");
     const title = "Browse Claude resources by tag — HeyClaude";

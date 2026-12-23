@@ -23,6 +23,7 @@ import {
   bestDetailSubmitDestination,
 } from "@/lib/best-detail-cta-events";
 import { entryRef } from "@/lib/entry-identity";
+import { openAsDocument } from "@/lib/directory-navigation";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
@@ -31,7 +32,11 @@ import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { useMemo } from "react";
 
 export const Route = createFileRoute("/best/$slug")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { bestListPage } = await import("@/data/best-pages");
     const page = bestListPage(params.slug);
     if (!page) throw notFound();
