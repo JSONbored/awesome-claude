@@ -929,7 +929,8 @@ export function validateEntry(category, data, inferred = {}) {
   const merged = { ...data, ...inferred };
   const missingRequired = [];
   const missingRecommended = [];
-  const recommendedFields = [...(schema?.recommended ?? [])];
+  // Tags lead to the pages of a topic and to related entries, in every category.
+  const recommendedFields = ["tags", ...(schema?.recommended ?? [])];
 
   if (category === "agents" && merged.copySnippet) {
     const index = recommendedFields.indexOf("usageSnippet");

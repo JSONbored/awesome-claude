@@ -22,6 +22,11 @@ import { search } from "@/data/search";
 import { trendingPage } from "@/data/trending-page";
 import { getAllTagGroups, tagIndexPage, tagPage } from "@/lib/tags";
 import { rankTrending } from "@/lib/trending-rank-lib";
+import {
+  entryMatchesTrendingWindow,
+  firstOfEachCategory,
+  TRENDING_WINDOW_OPTIONS,
+} from "@/lib/trending-window-lib";
 import { CATEGORIES, HARNESSES } from "@/types/registry";
 
 const refs = (entries: Array<{ category: string; slug: string }>) =>
@@ -138,21 +143,27 @@ describe("contributor pages", () => {
 });
 
 describe("the page of rising entries", () => {
-  it("keeps the order of the ranking, with at most 15 of one category", () => {
+  it("has the first 15 of each category in every window, in the ranking's order", () => {
     const { asOf, rows } = trendingPage();
-    const ranked = refs(
-      rankTrending(ENTRIES, ENTRIES, Date.parse(asOf)).map(
-        ({ entry }) => entry,
-      ),
+    const today = Date.parse(asOf);
+    const ranked = rankTrending(ENTRIES, ENTRIES, today).map(
+      ({ entry }) => entry,
     );
-    const places = refs(rows).map((ref) => ranked.indexOf(ref));
-    expect(places[0]).toBe(0);
+    const order = refs(ranked);
+    const places = refs(rows).map((ref) => order.indexOf(ref));
     expect(places).toEqual([...places].sort((a, b) => a - b));
 
-    const counts = new Map<string, number>();
-    for (const { category } of rows)
-      counts.set(category, (counts.get(category) ?? 0) + 1);
-    expect(Math.max(...counts.values())).toBeLessThanOrEqual(15);
+    for (const { id } of TRENDING_WINDOW_OPTIONS)
+      for (const { id: category } of CATEGORIES) {
+        const first = (entries: Array<{ category: string; slug: string }>) =>
+          refs(entries.filter((entry) => entry.category === category));
+        const rising = ranked.filter((entry) =>
+          entryMatchesTrendingWindow(entry, id, today),
+        );
+        expect(first(firstOfEachCategory(rows, id, today))).toEqual(
+          first(rising).slice(0, 15),
+        );
+      }
   });
 });
 
@@ -165,8 +176,13 @@ describe("pages about the registry", () => {
 
     const ecosystem = ecosystemPage();
     expect(ecosystem.entryCount).toBe(ENTRIES.length);
-    expect(ecosystem.coverage.map(({ id }) => id)).toEqual(
-      HARNESSES.map(({ id }) => id),
+    expect(ecosystem.coverage.map(({ id, count }) => [id, count])).toEqual(
+      HARNESSES.map(({ id }) => [
+        id,
+        ENTRIES.filter(({ harness, platforms }) =>
+          [...(harness ?? []), ...platforms].includes(id),
+        ).length,
+      ]),
     );
   });
 
