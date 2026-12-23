@@ -135,7 +135,10 @@ function judgeAddress(name, text) {
   const url = urlOf(text);
   if (!url || LOCAL_HOST.test(url.hostname)) return null;
   const verdicts = partsOf(url).map(([part, value]) =>
-    judge(part, decoded(value)),
+    // <password> stands there as %3Cpassword%3E.
+    judge(part, decoded(value)) === "placeholder"
+      ? "placeholder"
+      : judge(part, value),
   );
   if (verdicts.includes("key")) return "key";
   // A login without a password can be the key itself. Sentry's is public.
