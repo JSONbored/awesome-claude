@@ -4,6 +4,8 @@
 //
 //   node scripts/submission-evidence.mjs --out evidence [--pr 6193,6201]
 //
+// Without numbers it takes all open submissions. A number can also name one that is merged.
+//
 // For each pull request it writes a folder with the entry, evidence.json, the pages that the entry
 // links to and the text files of its repository and packages, and one plans.json with the servers
 // that the next job starts. It reads only. It runs nothing of a submission, sends the GitHub token
@@ -12,6 +14,7 @@ import dns from "node:dns/promises";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { gunzipSync } from "node:zlib";
 
 import { packageOfCommand } from "../packages/mcp/src/command-package-lib.js";
@@ -27,6 +30,7 @@ import { setupKey } from "./lib/server-checks.mjs";
 import {
   daysSince,
   oneLine,
+  plainFields,
   relatedEntries,
   rewardNotes,
   sourceNotes,
@@ -307,6 +311,29 @@ async function packageFacts(key, folder) {
   return { package: key, status: "read by hand" };
 }
 
+const registrations = new Map();
+/** The day a domain was registered. One question at a time, since the directory of registries counts them. */
+function registeredOn(domain) {
+  if (!registrations.has(domain)) {
+    const before = [...registrations.values()].at(-1);
+    registrations.set(
+      domain,
+      (async () => {
+        await before;
+        const url = /\.(?:com|net)$/.test(domain)
+          ? `https://rdap.verisign.com/${domain.split(".").at(-1)}/v1/domain/${domain}`
+          : `https://rdap.org/domain/${domain}`;
+        const record =
+          (await json(url)) ?? (await pause(5_000), await json(url));
+        return record?.events?.find(
+          ({ eventAction }) => eventAction === "registration",
+        )?.eventDate;
+      })(),
+    );
+  }
+  return registrations.get(domain);
+}
+
 /** What two resolvers that filter malware say about a name, and since when it is registered. */
 async function domainFacts(host) {
   const ask = (server) =>
@@ -323,20 +350,14 @@ async function domainFacts(host) {
       .filter(({ type }) => type === 1)
       .map(({ data }) => data);
   const resolves = addresses(open).length > 0;
-  let registered;
+  let registered = null;
   const labels = host.split(".");
   for (
     let count = 2;
     count <= Math.min(3, labels.length) && !registered;
     count += 1
-  ) {
-    const record = await json(
-      `https://rdap.org/domain/${labels.slice(-count).join(".")}`,
-    );
-    registered = record?.events?.find(
-      ({ eventAction }) => eventAction === "registration",
-    )?.eventDate;
-  }
+  )
+    registered = await registeredOn(labels.slice(-count).join("."));
   return {
     host,
     resolves,
@@ -443,13 +464,8 @@ async function submissionFacts(pull, others, out) {
       contentRoot,
     });
   } catch (error) {
-    return {
-      facts: {
-        ...facts,
-        key,
-        problem: `cannot be read: ${oneLine(error.message)}`,
-      },
-    };
+    facts.problem = `cannot be read: ${oneLine(error.message)}`;
+    entry = plainFields(source);
   }
   const urls = extractUrls(source).filter(
     (url) =>
@@ -473,7 +489,7 @@ async function submissionFacts(pull, others, out) {
   ].slice(0, 4);
   // The built entry also names this repository.
   const repositoriesNamed = entryRepositories(
-    parseSafeFrontmatter(source).data,
+    facts.problem ? entry : parseSafeFrontmatter(source).data,
   );
   const login = pull.user.login;
   const [author, history, repositories, packageList, domains, pages, registry] =
@@ -566,7 +582,12 @@ for (let page = 1; page <= 5; page += 1) {
   open.push(...pulls);
   if (pulls.length < 100) break;
 }
-const theirs = open.filter(
+// A submission that is merged already can be reviewed again by its number.
+const named = await each(
+  wanted.filter((number) => !open.some((pull) => pull.number === number)),
+  (number) => github(`/repos/${REPOSITORY}/pulls/${number}`),
+);
+const theirs = [...open, ...named.filter((pull) => pull?.head)].filter(
   (pull) =>
     pull.user.type === "User" &&
     (wanted.length

@@ -216,6 +216,11 @@ export function tarFiles(
 const hostOf = (value) => {
   try {
     const url = new URL(value);
+    // An example or the reader's own computer is no origin.
+    if (
+      /^(?:localhost|[\d.]+|\[.*\]|(?:.*\.)?example\.\w+)$/i.test(url.hostname)
+    )
+      return "";
     const host = url.hostname
       .toLowerCase()
       .replace(/^(?:www|docs|api|mcp|app|get|help)\./, "");
@@ -232,6 +237,19 @@ const hostOf = (value) => {
     return "";
   }
 };
+
+/**
+ * The plain fields of an entry whose frontmatter does not parse, so that one missing quote does not
+ * hide the repository from the reviewer.
+ */
+export function plainFields(source) {
+  const [, head = ""] = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source) ?? [];
+  return Object.fromEntries(
+    [
+      ...head.matchAll(/^([a-zA-Z]+):[ \t]+(?![>|])["']?(.+?)["']?[ \t]*$/gm),
+    ].map(([, name, value]) => [name, value]),
+  );
+}
 
 /** Where an entry comes from: its own sites, repository and server addresses. */
 export function originsOf(entry) {

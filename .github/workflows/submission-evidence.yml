@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       pr:
-        description: "Pull request numbers with a comma between them. Empty for all open submissions."
+        description: "Pull request numbers with a comma between them, open or merged. Empty for all open submissions."
         required: false
         type: string
 
