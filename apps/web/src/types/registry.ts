@@ -131,6 +131,8 @@ export interface SkillFields {
   verificationStatus?: VerificationStatus;
   retrievalSources?: string[];
   testedPlatforms?: string[];
+  /** The apps that a server supports, where these are not all that can load its config. */
+  supportedPlatforms?: string[];
 }
 
 /** What npm or PyPI states as the license of a package an entry runs from. */

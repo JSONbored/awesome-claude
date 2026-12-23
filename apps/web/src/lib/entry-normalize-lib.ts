@@ -588,6 +588,7 @@ export function buildEntryFromRegistry(entry: RegistryEntry, attribution: EntryA
     verifiedAt: entry.verifiedAt,
     retrievalSources: stringList(entry.retrievalSources),
     testedPlatforms: stringList(entry.testedPlatforms),
+    supportedPlatforms: entry.supportedPlatforms,
     platformCompatibility: normalizeCompatibility(entry),
     pricingModel: entry.pricingModel,
     disclosure: entry.disclosure,
