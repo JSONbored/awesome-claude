@@ -6,6 +6,7 @@ import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { CategoryPill } from "@/components/badges";
 import type { TagView } from "@/lib/tag-view-lib";
+import type { TagIndexData } from "@/lib/tags";
 import { trackEvent } from "@/lib/analytics";
 import {
   tagsIndexBrowseEgressAnalyticsData,
@@ -130,7 +131,7 @@ function TagPill({
 function TagsIndex() {
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { tags: all } = Route.useLoaderData();
+  const { tags: all }: TagIndexData = Route.useLoaderData();
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5712).
   const [query, setQuery] = React.useState(sp.q);
   React.useEffect(() => {

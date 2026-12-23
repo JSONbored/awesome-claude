@@ -49,6 +49,8 @@ export function tagIndexPage() {
   return { tags: getIndexableTagGroups().map(toTagView) };
 }
 
+export type TagIndexData = ReturnType<typeof tagIndexPage>;
+
 let places: Map<Entry, number> | null = null;
 
 /** The entries as the directory recommends them. One entry needs no search for that. */
@@ -82,3 +84,5 @@ export function tagPage(tag: string) {
       .map(({ category, slug, title }) => ({ category, slug, title })),
   };
 }
+
+export type TagPageData = NonNullable<ReturnType<typeof tagPage>>;

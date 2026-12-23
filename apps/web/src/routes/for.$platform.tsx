@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { ArrowRight } from "lucide-react";
+import type { PlatformData } from "@/data/platform-pages";
 import { CATEGORIES } from "@/types/registry";
 import { categoryLabels } from "@/lib/site";
 import { ResourceCard } from "@/components/resource-card";
@@ -91,8 +92,16 @@ export const Route = createFileRoute("/for/$platform")({
 
 function PlatformPage() {
   const { platform } = Route.useParams();
-  const { label, total, categoryCount, entries, attribution, posture, highlights, stats } =
-    Route.useLoaderData();
+  const {
+    label,
+    total,
+    categoryCount,
+    entries,
+    attribution,
+    posture,
+    highlights,
+    stats,
+  }: PlatformData = Route.useLoaderData();
   const sections = CATEGORIES.map((category) => ({
     category,
     entries: entries.filter((entry) => entry.category === category.id),

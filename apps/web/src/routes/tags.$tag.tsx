@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { joinList } from "@/lib/join-list-lib";
+import type { TagPageData } from "@/lib/tags";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
 import { tagItemListJsonLd } from "@/lib/tag-itemlist-jsonld-lib";
@@ -110,7 +111,7 @@ function TagHub() {
     posture,
     highlights,
     stats,
-  } = Route.useLoaderData();
+  }: TagPageData = Route.useLoaderData();
 
   return (
     <PageContainer>

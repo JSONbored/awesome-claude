@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { PlatformIndexData } from "@/data/platform-pages";
 import { PLATFORM_LABEL, type Platform } from "@/types/registry";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/for/")({
 });
 
 function PlatformsIndex() {
-  const { counts } = Route.useLoaderData();
+  const { counts }: PlatformIndexData = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader

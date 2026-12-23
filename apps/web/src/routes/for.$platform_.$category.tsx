@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { ArrowRight } from "lucide-react";
+import type { PlatformCategoryData } from "@/data/platform-pages";
 import { ResourceCard } from "@/components/resource-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
@@ -107,7 +108,7 @@ function IntersectionPage() {
     highlights,
     stats,
     newestTitle,
-  } = Route.useLoaderData();
+  }: PlatformCategoryData = Route.useLoaderData();
   const browseDestination = platformCategoryBrowseDestination(platform, category);
 
   return (

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
+import type { BestIndexData } from "@/data/best-pages";
 import { ResourceCard } from "@/components/resource-card";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/best/")({
 });
 
 function BestPage() {
-  const { lists, featured } = Route.useLoaderData();
+  const { lists, featured }: BestIndexData = Route.useLoaderData();
 
   return (
     <PageContainer className="py-12">

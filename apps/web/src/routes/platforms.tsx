@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import type { PlatformMatrixData } from "@/data/platforms";
 import { PLATFORM_LABEL, PLATFORM_SUPPORT_LABEL, type Platform } from "@/types/registry";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/platforms")({
 });
 
 function PlatformsPage() {
-  const { platforms } = Route.useLoaderData();
+  const { platforms }: PlatformMatrixData = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader

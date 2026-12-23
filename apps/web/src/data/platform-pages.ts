@@ -19,6 +19,8 @@ export function platformIndexPage() {
   return { counts };
 }
 
+export type PlatformIndexData = ReturnType<typeof platformIndexPage>;
+
 /** What the page of a platform shows, or undefined for an unknown one. */
 export function platformPage(platform: string) {
   if (!isPlatform(platform)) return undefined;
@@ -38,6 +40,8 @@ export function platformPage(platform: string) {
     ...listCards(shown),
   };
 }
+
+export type PlatformData = NonNullable<ReturnType<typeof platformPage>>;
 
 /** A category of a platform shows this many. The directory's own page has the others. */
 const SHOWN_IN_CATEGORY = 60;
@@ -72,3 +76,5 @@ export function platformCategoryPage(platform: string, category: string) {
     ...listCards(entries.slice(0, SHOWN_IN_CATEGORY)),
   };
 }
+
+export type PlatformCategoryData = NonNullable<ReturnType<typeof platformCategoryPage>>;

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { CalendarDays, User, ArrowLeft } from "lucide-react";
+import type { BestListData } from "@/data/best-pages";
 import type { BestPick } from "@/data/entries";
 import type { Entry } from "@/types/registry";
 import { ResourceCard } from "@/components/resource-card";
@@ -89,7 +90,7 @@ function BestNotFound() {
 }
 
 function BestDetail() {
-  const { list, entries, attribution } = Route.useLoaderData();
+  const { list, entries, attribution }: BestListData = Route.useLoaderData();
   const editorial = getBestListEditorial(list.slug);
 
   type Resolved = BestPick & { entry: Entry };

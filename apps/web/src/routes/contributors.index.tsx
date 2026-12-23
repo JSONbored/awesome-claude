@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GithubIcon } from "@/components/integration-marks";
+import type { ContributorIndexData } from "@/data/contributor-pages";
 import { trackEvent } from "@/lib/analytics";
 import {
   contributorsIndexFeaturedProfileAnalyticsData,
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/contributors/")({
 });
 
 function ContributorsPage() {
-  const { contributors, topBio } = Route.useLoaderData();
+  const { contributors, topBio }: ContributorIndexData = Route.useLoaderData();
   const [top, ...rest] = contributors;
   const total = contributors.reduce((s, c) => s + c.acceptedCount, 0);
 

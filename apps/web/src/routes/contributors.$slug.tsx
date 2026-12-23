@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import type { Contribution, ContributionRole } from "@/data/contributor-pages";
+import type { Contribution, ContributionRole, ContributorData } from "@/data/contributor-pages";
 import {
   CategoryPill,
   InstallRiskBadge,
@@ -120,7 +120,7 @@ function ContributorPage() {
     accepted: acceptedEntries,
     reviewed: reviewedEntries,
     neighbours,
-  } = Route.useLoaderData();
+  }: ContributorData = Route.useLoaderData();
   const sourceLinkedCount = acceptedEntries.filter(
     (entry) => entry.sourceSubmissionUrl || entry.importPrUrl,
   ).length;
