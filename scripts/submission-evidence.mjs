@@ -334,6 +334,22 @@ function registeredOn(domain) {
   return registrations.get(domain);
 }
 
+const QUAD9 = new dns.Resolver({ timeout: 5_000, tries: 3 });
+QUAD9.setServers(["9.9.9.9", "149.112.112.112"]);
+/** Whether Quad9 knows an address. It says that there is none for a name that it blocks. */
+async function quad9Status(host) {
+  try {
+    await QUAD9.resolve4(host);
+    return "known";
+  } catch (error) {
+    return error.code === "ENOTFOUND"
+      ? "none"
+      : error.code === "ENODATA"
+        ? "known"
+        : undefined;
+  }
+}
+
 /** What two resolvers that filter malware say about a name, and since when it is registered. */
 async function domainFacts(host) {
   const ask = (server) =>
@@ -343,7 +359,7 @@ async function domainFacts(host) {
   const [open, cloudflare, quad9] = await Promise.all([
     ask("https://cloudflare-dns.com/dns-query"),
     ask("https://security.cloudflare-dns.com/dns-query"),
-    ask("https://dns.quad9.net:5053/dns-query"),
+    quad9Status(host),
   ]);
   const addresses = (answer) =>
     (answer?.Answer ?? [])
@@ -363,7 +379,7 @@ async function domainFacts(host) {
     resolves,
     blocked: [
       ...(addresses(cloudflare).includes("0.0.0.0") ? ["Cloudflare"] : []),
-      ...(resolves && quad9?.Status === 3 ? ["Quad9"] : []),
+      ...(resolves && quad9 === "none" ? ["Quad9"] : []),
     ],
     ...(open && cloudflare && quad9 ? {} : { incomplete: true }),
     registeredDaysAgo: daysSince(registered),
