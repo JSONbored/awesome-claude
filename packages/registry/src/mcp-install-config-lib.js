@@ -268,7 +268,12 @@ export function resolveMcpInstallConfig(entry, options = {}) {
     const targets = mcpInstallTargetsForConfig(
       extracted.config,
       options,
-    ).filter((target) => entry.supportedPlatforms?.includes(target) ?? true);
+    ).filter(
+      (target) =>
+        (entry.supportedPlatforms?.includes(target) ?? true) &&
+        // An OAuth client is written in Claude Code's form here.
+        (extracted.config.oauth === undefined || target === "claude-code"),
+    );
     if (!targets.length) return null;
     return {
       name,

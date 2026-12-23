@@ -193,11 +193,13 @@ describe("client-specific setup", () => {
       mcpServers: { demo: { ...config, oauth: { clientId: "demo" } } },
     });
     const input = { ...demo, configSnippet };
-    expect(forInstallPlatform(input, "gemini").configSnippet).toBe("");
-    expect(forInstallPlatform(input, "codex").configSnippet).toBe("");
-    expect(forInstallPlatform(input, "cursor").configSnippet).toBe(
-      configSnippet,
-    );
+    for (const platform of ["gemini", "codex", "cursor"])
+      expect(forInstallPlatform(input, platform).configSnippet).toBe("");
+    // A connector of the Claude app takes the client on its own.
+    expect(forInstallPlatform(input, "claude-desktop")).toMatchObject({
+      configSnippet: endpoint,
+      setupNote: expect.stringContaining("Enter demo as the OAuth client ID"),
+    });
     for (const snippet of [
       "not json",
       JSON.stringify({ mcpServers: { demo: 1 } }),

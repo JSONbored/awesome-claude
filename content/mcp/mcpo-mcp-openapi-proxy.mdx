@@ -28,6 +28,16 @@ installCommand: "uvx mcpo --port 8000 --api-key YOUR_API_KEY -- YOUR_MCP_SERVER_
 usageSnippet: "Run `uvx mcpo --port 8000 --api-key YOUR_API_KEY -- YOUR_MCP_SERVER_COMMAND` to expose an MCP server through OpenAPI-compatible HTTP endpoints."
 copySnippet: |-
   uvx mcpo --port 8000 --api-key YOUR_API_KEY -- YOUR_MCP_SERVER_COMMAND
+configSnippet: |-
+  For `uvx mcpo --config ./mcp-config.json`, a file of mcpo's own:
+  {
+    "mcpServers": {
+      "time": {
+        "command": "uvx",
+        "args": ["mcp-server-time", "--local-timezone=America/New_York"]
+      }
+    }
+  }
 estimatedSetupTime: 10 minutes
 difficulty: advanced
 prerequisites:

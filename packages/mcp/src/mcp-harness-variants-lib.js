@@ -22,7 +22,8 @@
  *
  * A harness is left out whenever a server cannot be expressed in its format,
  * so a variant that is present is one the harness can load. A config with a
- * setting that only Claude Code has, such as `oauth`, stays with Claude Code.
+ * setting that they have in another form or not at all, such as `timeout`,
+ * stays with Claude Code.
  *
  * This file has no imports and exists twice, byte for byte: in
  * packages/registry/src and packages/mcp/src, so the published MCP package
@@ -64,6 +65,9 @@ export function parseMcpServers(snippet) {
         transport: type === "sse" ? "sse" : "http",
         url: server.url.trim(),
         headers: stringRecord(server.headers),
+        ...(typeof server.oauth?.clientId === "string"
+          ? { clientId: server.oauth.clientId }
+          : {}),
       });
     } else if (typeof server.command === "string" && server.command.trim()) {
       parsed.push({
@@ -85,15 +89,15 @@ export function parseMcpServers(snippet) {
 /** The settings that the forms of the other apps can carry. */
 const CARRIED = new Set(["type", "url", "command", "args", "env", "headers"]);
 
-/** Whether a config is a list of servers and has nothing that those forms would lose. */
-function isCarried(snippet) {
+/** What a config has besides these, which another app's form would lose. */
+function lostSettings(snippet) {
   const { mcpServers, ...rest } = JSON.parse(snippet);
-  return (
-    !Object.keys(rest).length &&
-    Object.values(mcpServers).every((server) =>
-      Object.keys(server).every((key) => CARRIED.has(key)),
-    )
-  );
+  return [
+    ...Object.keys(rest),
+    ...Object.values(mcpServers)
+      .flatMap(Object.keys)
+      .filter((key) => !CARRIED.has(key)),
+  ];
 }
 
 const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
@@ -423,6 +427,9 @@ function claudeAppVariant(servers) {
       missing
         ? `Put your own value in the place of ${missing.join(", ")}.`
         : "",
+      server.clientId
+        ? `Enter ${server.clientId} as the OAuth client ID, under Advanced settings.`
+        : "",
       headers,
     ]
       .filter(Boolean)
@@ -499,12 +506,16 @@ export function buildMcpHarnessVariants(entry) {
     "in your shell or under env in ~/.claude/settings.json",
   );
   if (claudeNote) variants["claude-code"].note = claudeNote;
-  if (!isCarried(entry.configSnippet)) return variants;
+  const lost = lostSettings(entry.configSnippet);
+  const claudeApp = claudeAppVariant(servers);
+  // A connector takes an OAuth client, too. The other apps would need one of
+  // their own, because it comes with the addresses that may use it.
+  if (claudeApp && lost.every((key) => key === "oauth"))
+    variants["claude-desktop"] = claudeApp;
+  if (lost.length) return variants;
+
   const variables = variablesNote(servers, "in your shell");
   const withVariables = (note) => (variables ? `${note} ${variables}` : note);
-
-  const claudeApp = claudeAppVariant(servers);
-  if (claudeApp) variants["claude-desktop"] = claudeApp;
 
   // Codex documents stdio and streamable HTTP servers only.
   if (servers.every(({ transport }) => transport !== "sse"))

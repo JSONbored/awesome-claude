@@ -117,6 +117,32 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
     expect(row.source).toBeDefined();
     expect(row).not.toHaveProperty("serverCheck");
   });
+  it("names the apps that an entry works with", () => {
+    const entry = makeEntry({
+      category: "rules",
+      slug: "reviews",
+      body: "Review with care.",
+      platforms: undefined,
+    });
+    const row = buildCompareEntryRow(entry, "cursor", {
+      normalizePlatform,
+      buildSkillPlatformCompatibility,
+      entryInstallComplexity,
+      categoryPrimaryAsset,
+      sourceSummary,
+      entryTrustSummary,
+      entryCanonicalUrl,
+    });
+    expect(row.platforms).toEqual([
+      "claude-code",
+      "codex",
+      "cursor",
+      "windsurf",
+    ]);
+    expect(row.selectedCompatibility).toMatchObject({
+      artifact: ".cursor/rules/reviews.mdc",
+    });
+  });
   it("carries the tools that a server listed", () => {
     const serverCheck = {
       answer: "tools",

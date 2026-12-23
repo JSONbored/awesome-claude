@@ -465,12 +465,7 @@ export function buildSkillPlatformCompatibility(entry) {
 }
 
 const SETUPS_BY_CATEGORY = {
-  // A server whose config is no JSON still runs in Claude.
-  mcp: (entry) =>
-    buildMcpHarnessVariants(entry) ?? {
-      "claude-code": {},
-      "claude-desktop": {},
-    },
+  mcp: buildMcpHarnessVariants,
   agents: buildAgentHarnessVariants,
   rules: buildRuleHarnessVariants,
 };

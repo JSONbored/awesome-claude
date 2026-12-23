@@ -564,6 +564,22 @@ describe("resolveMcpInstallConfig", () => {
       "codex",
     ]);
     expect(targets(["zed"])).toBeUndefined();
+    // The others write an OAuth client in another form.
+    expect(
+      resolveMcpInstallConfig({
+        category: "mcp",
+        slug: "demo",
+        configSnippet: JSON.stringify({
+          mcpServers: {
+            demo: {
+              type: "http",
+              url: "https://example.com/mcp",
+              oauth: { clientId: "demo" },
+            },
+          },
+        }),
+      })?.targets,
+    ).toEqual(["claude-code"]);
   });
 
   it("allows loopback http urls in install metadata", () => {

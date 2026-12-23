@@ -50,6 +50,7 @@ estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
   - Python 3.11 or newer with uv/uvx available.
+  - In Codex, `tool_timeout_sec = 600` for this server in `config.toml`. Codex ends a call after 60 seconds, and your answer can take longer.
   - MCP client such as Claude, Cursor, Cline, Windsurf, Augment, Trae, or another compatible host.
   - Browser access for Web UI mode, or a supported Windows, macOS, or Linux desktop environment for Tauri desktop mode.
   - Decision on whether the feedback server should stay local-only or bind to a wider interface for SSH/remote development.
@@ -154,9 +155,6 @@ Configure the MCP server in your client:
   }
 }
 ```
-
-The tool waits until you answer. Codex ends a call after 60 seconds, so give the
-server `tool_timeout_sec = 600` in `config.toml` there.
 
 Switch `MCP_DESKTOP_MODE` to `true` if you want the native desktop interface.
 Keep `MCP_WEB_HOST` on localhost for ordinary local use, and only widen the

@@ -492,7 +492,6 @@ describe("buildMcpHarnessVariants", () => {
   it("leaves a config with more settings to Claude Code", () => {
     const server = { type: "http", url };
     for (const all of [
-      { mcpServers: { s: { ...server, oauth: { clientId: "a" } } } },
       { mcpServers: { s: { command: "npx", timeout: 60000 } } },
       // The file of a proxy, with the servers behind it.
       { mcpProxy: { addr: ":9090" }, mcpServers: { s: server } },
@@ -500,6 +499,18 @@ describe("buildMcpHarnessVariants", () => {
       expect(
         buildMcpHarnessVariants({ configSnippet: JSON.stringify(all) }),
       ).toEqual({ "claude-code": {} });
+    // A connector of the Claude app takes an OAuth client, too.
+    const oauth = { clientId: "a-client" };
+    const variants = buildMcpHarnessVariants({
+      configSnippet: config({ s: { ...server, oauth } }),
+    });
+    expect(Object.keys(variants ?? {})).toEqual([
+      "claude-code",
+      "claude-desktop",
+    ]);
+    expect(variants?.["claude-desktop"]?.note).toContain(
+      "Enter a-client as the OAuth client ID",
+    );
   });
 
   it("keeps to the apps that an entry supports", () => {

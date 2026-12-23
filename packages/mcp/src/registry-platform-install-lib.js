@@ -84,18 +84,18 @@ export function forInstallPlatform(entry, requested) {
     (platform === "gemini" && /^gemini\s/.test(command));
   // A server's own form for each client: TOML for Codex, `mcpServers` with other
   // variables and keys for Cursor, Gemini CLI and the Claude app.
-  const setup = buildMcpHarnessVariants(entry)?.[platform];
+  const setups = buildMcpHarnessVariants(entry);
+  const setup = setups?.[platform];
   const link =
     setup?.configSnippet &&
     setupLink(platform, setup.configSnippet, entry.title);
-  // Neither of the two replaces ${NAME}, and only one reads a web address. A
-  // text with a config in it says itself what it is for.
+  // A text with a config in it says itself what it is for. Where it has none,
+  // neither of the two replaces ${NAME}, and only one reads a web address.
   const original = String(entry.configSnippet ?? "");
-  const isSupported = entry.supportedPlatforms?.includes(platform) ?? true;
   const readsOriginal =
     platform === "claude-code" ||
     (entry.category === "mcp" &&
-      isSupported &&
+      !setups &&
       ["claude-desktop", "cursor"].includes(platform) &&
       !(
         original.startsWith("{") &&

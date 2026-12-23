@@ -39,7 +39,10 @@ const FILES = {
 /** The file that an agent or a rule becomes in a client, or undefined. */
 export function installedFile(entry, platform) {
   const file = FILES[entry?.category]?.[platform];
-  return file && (entry.body || entry.copySnippet)
+  const text = String(entry?.copySnippet || entry?.body || "").trim();
+  // A rule with settings of its own is only right for the app that has them.
+  const isOwn = entry?.category === "rules" && /^---\s*\n/.test(text);
+  return file && text && !(isOwn && platform !== "claude-code")
     ? file(entry.slug)
     : undefined;
 }
