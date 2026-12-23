@@ -3,17 +3,16 @@ title: AWS IAM MCP Server
 slug: aws-iam-mcp-server
 category: mcp
 description: >-
-  Official AWS Labs MCP server for AWS Identity and Access Management that lets
-  AI assistants inspect and manage IAM users, roles, groups, policies, and
-  access keys, with policy simulation. It only reads unless you allow writes.
+  AWS deprecated this server in October 2026, gives it no more updates and
+  recommends its hosted AWS MCP Server instead. It lets Claude inspect IAM users,
+  roles, groups and policies and simulate permissions. It only reads by default.
 cardDescription: >-
-  Connect Claude to AWS IAM to inspect users, roles, groups, and policies,
-  simulate permissions, and manage IAM if you allow writes.
-seoTitle: "AWS IAM MCP Server for Claude — Inspect & Manage IAM"
+  Deprecated by AWS, which gives it no more updates and recommends its hosted AWS
+  MCP Server. Inspects IAM users, roles and policies.
+seoTitle: "AWS IAM MCP Server for Claude: Deprecated, What to Use"
 seoDescription: >-
-  Connect Claude to the official AWS Labs IAM MCP server to inspect IAM users,
-  roles, groups, and policies, simulate permissions, and manage IAM over stdio
-  with uvx — with a read-only mode and least-privilege guidance.
+  AWS no longer updates its IAM MCP server and recommends the hosted AWS MCP
+  Server. What the old one does, how to set it up, and what changes when you move.
 author: AWS Labs
 authorProfileUrl: "https://github.com/awslabs"
 submittedBy: jaso0n0818
@@ -30,20 +29,19 @@ applicationCategory: DeveloperApplication
 operatingSystem: Cross-platform
 sourceUrls:
   - "https://github.com/awslabs/mcp/blob/main/src/iam-mcp-server/README.md"
-  - "https://github.com/awslabs/mcp"
-  - "https://github.com/awslabs/mcp/blob/main/src/iam-mcp-server/pyproject.toml"
+  - "https://github.com/awslabs/mcp/blob/main/docs/migration-iam.md"
+  - "https://github.com/aws/agent-toolkit-for-aws"
   - "https://pypi.org/project/awslabs.iam-mcp-server/"
   - "https://github.com/awslabs/mcp/blob/main/LICENSE"
 installable: true
-installCommand: uvx awslabs.iam-mcp-server@latest
+installCommand: "claude mcp add aws-iam --env 'AWS_PROFILE=${AWS_PROFILE}' --env AWS_REGION=us-east-1 --env FASTMCP_LOG_LEVEL=ERROR -- uvx awslabs.iam-mcp-server@latest"
 usageSnippet: >-
-  Configure the server with uvx and a scoped AWS profile. It is read-only until
-  it starts with `--allow-write`. Then ask Claude to list IAM users/roles/groups, review attached policies, or
-  simulate whether a policy allows an action before any change is made.
+  List the IAM users in this account with their attached policies, and tell me if the
+  user deploy may call s3:PutObject on the bucket my-releases. Change nothing.
 copySnippet: |-
   {
     "mcpServers": {
-      "awslabs.iam-mcp-server": {
+      "aws-iam": {
         "command": "uvx",
         "args": ["awslabs.iam-mcp-server@latest"],
         "env": {
@@ -57,15 +55,14 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "awslabs.iam-mcp-server": {
+      "aws-iam": {
         "command": "uvx",
         "args": ["awslabs.iam-mcp-server@latest"],
         "env": {
           "AWS_PROFILE": "${AWS_PROFILE}",
           "AWS_REGION": "us-east-1",
           "FASTMCP_LOG_LEVEL": "ERROR"
-        },
-        "type": "stdio"
+        }
       }
     }
   }
@@ -74,16 +71,16 @@ difficulty: advanced
 prerequisites:
   - An AWS account with IAM access and permissions for the IAM read (and, if write is enabled, manage) operations you intend to use.
   - Python 3.10 or newer and `uv` / `uvx` installed (Astral) to run the package.
-  - "AWS credentials configured locally (for example via `aws configure` or `AWS_PROFILE`) scoped least-privilege; read-only IAM permissions are enough without `--allow-write`."
+  - "AWS credentials on your computer, with the name of the profile in `AWS_PROFILE`. Read-only IAM permissions are enough without `--allow-write`."
   - An MCP client that supports stdio servers; the server runs locally on the same host as the client.
 safetyNotes:
-  - "AWS Labs marks this server as deprecated and recommends the AWS MCP Server instead."
-  - "Leave out `--allow-write`, as shown above, and the server blocks all mutating operations. With it the server can create and delete IAM users, roles, groups, policies, and access keys — high-impact identity changes — so enable write access only deliberately and with scoped permissions."
-  - IAM controls account-wide access; a misused write operation can grant or revoke permissions broadly. Prefer non-production accounts while evaluating, and use policy simulation to test changes before applying them.
-  - This server acts on real IAM with your AWS credentials; scope the profile tightly and run it only on a trusted host.
+  - "AWS has deprecated this server and says that it will get no more updates. That includes fixes for security problems. AWS recommends the AWS MCP Server instead."
+  - "Leave out `--allow-write`, as shown above, and the server blocks all changes. With it, the server can create and delete users, groups and access keys, create roles, and change policies. Enable that only on purpose and with narrow permissions."
+  - "IAM controls the whole account. A wrong change can grant or revoke access for many people. Try it in an account that is not production, and simulate a policy before you apply it."
+  - "This server asks for a confirmation before a change and refuses some broad policies. The AWS MCP Server does not have these checks, so set the limits in IAM itself before you move."
 privacyNotes:
   - IAM user/role/group names, ARNs, policy documents, and account metadata can be returned through tool calls and exposed to the model.
-  - "Access key IDs and other identity material may appear in responses; never expose secret access keys, and keep account identifiers and policy contents out of public prompts, issues, and screenshots."
+  - "Access key IDs can appear in responses, and with `--allow-write` a new secret access key too. Keep them, account identifiers and policy contents out of public prompts, issues and screenshots."
 tags:
   - aws
   - iam
@@ -94,7 +91,7 @@ keywords:
   - aws iam mcp server
   - awslabs iam-mcp-server
   - iam mcp claude
-  - aws identity access management mcp
+  - aws iam mcp server deprecated
   - iam policy simulation mcp
   - mcp server
 robotsIndex: true
@@ -103,27 +100,42 @@ robotsFollow: true
 
 ## Overview
 
-> AWS Labs marks this server as deprecated and points to the
-> [AWS MCP Server](https://heyclau.de/entry/mcp/aws-services-mcp-server), which covers IAM too.
+AWS deprecated this server at the end of October 2026 and says that it will get no more updates. AWS
+recommends its hosted [AWS MCP Server](https://heyclau.de/entry/mcp/aws-services-mcp-server)
+instead, which covers IAM too and is part of the
+[Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws). For a new setup, start there.
 
-AWS IAM MCP Server is an official [AWS Labs](https://github.com/awslabs/mcp)
-Model Context Protocol server for AWS Identity and Access Management. It lets AI
-assistants inspect and manage IAM users, roles, groups, policies, and access
-keys while following security best practices, and includes policy simulation to
-test permissions before applying changes.
+The package still installs, and what follows describes it for those who use it now. It comes from
+[AWS Labs](https://github.com/awslabs/mcp) and lets Claude inspect IAM users, roles, groups, policies
+and access keys, and simulate a policy without changing anything.
 
-It runs locally over stdio via `uvx` from the published `awslabs.iam-mcp-server`
-Python package and uses your local AWS credentials. It is read-only; write
-access is opt-in with `--allow-write`.
+It runs on your computer over stdio via `uvx`, from the Python package `awslabs.iam-mcp-server`, and
+uses your local AWS credentials. It only reads. You allow changes with `--allow-write`.
+
+## Moving to the AWS MCP Server
+
+AWS has a [migration guide](https://github.com/awslabs/mcp/blob/main/docs/migration-iam.md) with the
+replacement for each tool. The AWS MCP Server makes IAM calls through its tool `run_script`, with your
+own credentials. AWS also offers a skill, `aws-iam`, with advice on trust policies and least
+privilege.
+
+Some protections of this server do not exist there:
+
+- It reads only unless you start it with `--allow-write`. The new server does what your credentials
+  allow, so use a role that can only read, for example with the policy `IAMReadOnlyAccess`.
+- It refuses to attach `AdministratorAccess`, `IAMFullAccess` and `PowerUserAccess`, and refuses very
+  broad inline policies and trust policies that let anybody in. Set such limits with a permissions
+  boundary or a service control policy.
+- It asks for a confirmation before a change.
 
 ## Features
 
-- **User, role, and group management** — create, list, retrieve, and delete IAM
-  users, roles (with trust policies), and groups (write mode).
-- **Policy management** — list and manage managed and inline policies, including
-  full CRUD for inline policies (write mode).
-- **Permission management** — attach and detach policies, and manage access keys
-  (write mode).
+- **Users and groups** — list them and get their details. Create and delete them, and change who is
+  in a group (write mode).
+- **Roles** — list them, and create one with a trust policy (write mode).
+- **Policy management** — list managed policies, attach and detach them on users and groups, and
+  read, write and delete inline policies of users and roles (changes need write mode).
+- **Access keys** — create and delete access keys of a user (write mode).
 - **Policy simulation** — test whether a policy allows an action without making
   any change.
 - **Read-only by default** — without `--allow-write` it blocks all mutating
@@ -140,22 +152,33 @@ access is opt-in with `--allow-write`.
 
 ### Claude Code
 
-1. Install Python 3.10+ and `uv`.
-2. Configure an AWS profile with (at minimum) read-only IAM permissions.
-3. Add the server with the stdio configuration above. To allow changes, add
-   `--allow-write` and grant the matching IAM write permissions — only when you
-   intend those operations.
-4. Verify it is connected with `claude mcp list`.
+Install Python 3.10 or newer and `uv`. Configure an AWS profile with read-only IAM permissions, and
+set its name as `AWS_PROFILE` in the environment that starts Claude Code. Then add the server:
+
+```bash
+claude mcp add aws-iam --env 'AWS_PROFILE=${AWS_PROFILE}' --env AWS_REGION=us-east-1 \
+  --env FASTMCP_LOG_LEVEL=ERROR -- uvx awslabs.iam-mcp-server@latest
+```
+
+Check the connection with `claude mcp list`.
+
+To allow changes, add `--allow-write` at the end and give the profile the matching IAM permissions.
+Do that only when you mean to change something.
 
 ### Claude Desktop / Cursor / Kiro / VS Code
 
-Add the configuration above to your client's MCP configuration and set `AWS_PROFILE`/`AWS_REGION`. The first run downloads the
-package via `uvx`.
+Add the configuration above to your client's MCP configuration, with the name of your profile and
+your region. The first run downloads the package via `uvx`.
 
 ## Source And Trust
 
-This entry is based on the official AWS Labs `awslabs/mcp` repository and the
-published PyPI package (Apache-2.0). The server can make account-wide IAM changes
-when write access is enabled, so leave `--allow-write` out by default, use
-least-privilege credentials, simulate before applying, and verify the
-configuration against the linked source before using it in automated workflows.
+Read on **2026-12-23**:
+
+- [README of the server](https://github.com/awslabs/mcp/blob/main/src/iam-mcp-server/README.md) in
+  `awslabs/mcp`: the deprecation notice, which was added at the end of October 2026, the setup and
+  the tools.
+- [Migration guide](https://github.com/awslabs/mcp/blob/main/docs/migration-iam.md): what replaces
+  each tool, the default read-only mode and the protections that are missing in the new server.
+- [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws): the AWS MCP Server.
+- [PyPI](https://pypi.org/project/awslabs.iam-mcp-server/): the last version, 1.1.5 of November 17,
+  2026, with the same notice, for Python 3.10 or newer, under Apache-2.0.

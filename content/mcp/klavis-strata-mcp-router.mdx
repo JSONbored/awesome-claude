@@ -3,14 +3,14 @@ title: Klavis Strata MCP Router
 slug: klavis-strata-mcp-router
 category: mcp
 description: >-
-  Open-source MCP router from Klavis AI that progressively exposes actions from
-  multiple configured MCP servers instead of flooding Claude with every tool.
-cardDescription: Route many MCP servers through a smaller progressive tool surface.
+  No longer maintained since November 2026. Open-source MCP router from Klavis AI
+  that shows Claude the actions of many MCP servers step by step instead of every
+  tool at once. Klavis AI names no replacement.
+cardDescription: Route many MCP servers through a smaller tool surface. No longer maintained since November 2026.
 seoTitle: Klavis Strata MCP Router for Claude
 seoDescription: >-
-  Configure the open-source Klavis Strata MCP router with Claude to discover,
-  inspect, and execute tools across multiple MCP servers through a compact
-  progressive interface.
+  Klavis Strata routes many MCP servers through a few tools for Claude. The
+  open-source project was deprecated and archived in November 2026.
 author: Klavis AI
 authorProfileUrl: "https://github.com/Klavis-AI"
 submittedBy: oktofeesh1
@@ -22,8 +22,8 @@ repoUrl: "https://github.com/Klavis-AI/klavis"
 documentationUrl: "https://www.klavis.ai/docs/concepts/strata"
 packageUrl: "https://pypi.org/pypi/strata-mcp/json"
 installable: true
-installCommand: "uv tool install --with 'mcp<2' strata-mcp"
-usageSnippet: "Install `strata-mcp`, add one or more MCP servers with `strata add`, then run `strata` as the MCP server Claude connects to."
+installCommand: "claude mcp add strata -- uvx --with 'mcp<2' --from strata-mcp strata"
+usageSnippet: "Find out which of the servers behind Strata can open a web page, then take a screenshot of example.com with it."
 copySnippet: |-
   {
     "mcpServers": {
@@ -64,8 +64,8 @@ privacyNotes:
   - Routed tools may expose third-party account data, files, repositories, browser state, database rows, or workspace context depending on which servers are enabled.
   - Hosted Klavis APIs and SDKs are separate from the local open-source router; review Klavis account, API-key, and data-handling terms before using hosted instances.
 disclosure: >-
-  Klavis AI also offers hosted MCP integration APIs and managed Strata services;
-  this entry focuses on the open-source `strata-mcp` router in the public repo.
+  Klavis AI also has a hosted MCP platform, which existing customers can still
+  use. This entry covers only the open-source `strata-mcp` router.
 sourceUrls:
   - "https://github.com/Klavis-AI/klavis"
   - "https://github.com/Klavis-AI/klavis/blob/main/README.md"
@@ -98,6 +98,11 @@ robotsFollow: true
 
 ## Content
 
+This project is no longer maintained. Klavis AI marked the repository as deprecated and
+archived it on November 5, 2026. The company now works on training environments and data
+for AI labs, and names no replacement for the open-source router. The notice does not end
+the hosted MCP service, which existing customers can still use.
+
 Klavis Strata is an open-source MCP router that sits between Claude and a set of
 configured MCP servers. Instead of exposing every downstream tool at once, it
 provides a smaller set of discovery, inspection, execution, documentation
@@ -112,22 +117,10 @@ network transport.
 
 - https://github.com/Klavis-AI/klavis
 - https://github.com/Klavis-AI/klavis/blob/main/README.md
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/README.md
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/pyproject.toml
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/src/strata/server.py
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/src/strata/tools.py
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/src/strata/config.py
-- https://github.com/Klavis-AI/klavis/blob/main/open-strata/src/strata/cli.py
-- https://github.com/Klavis-AI/klavis/blob/main/MCP_SERVER_GUIDE.md
-- https://github.com/Klavis-AI/klavis/blob/main/LICENSE
 - https://pypi.org/pypi/strata-mcp/json
-- https://www.klavis.ai/docs/concepts/strata
-- https://www.klavis.ai/docs/mcp-server/overview
 
-These sources were reviewed on **2026-06-05**. Prefer the live repository,
-open-strata README, package metadata, router source files, PyPI metadata, and
-Klavis docs for current install commands, router modes, tool names, supported
-transports, and hosted-service boundaries.
+These sources were reviewed on **2026-12-23**. The features and notes come from the
+router's own README and source files, read on 2026-06-05.
 
 ## Features
 
@@ -156,7 +149,13 @@ server can be registered by name:
 strata add --type stdio playwright npx @playwright/mcp@latest
 ```
 
-Then configure Claude to launch Strata:
+Then add Strata to Claude Code:
+
+```bash
+claude mcp add strata -- uvx --with 'mcp<2' --from strata-mcp strata
+```
+
+The same as a config for other clients:
 
 ```json
 {

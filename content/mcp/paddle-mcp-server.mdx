@@ -2,17 +2,17 @@
 title: Paddle MCP Server
 slug: paddle-mcp-server
 category: mcp
-description: "Official Paddle MCP server (@paddle/paddle-mcp) for Paddle Billing: catalog, prices, discounts, customers, subscriptions, transactions and reports, in sandbox or production, with read-only and non-destructive modes."
+description: >-
+  Paddle's hosted MCP server for Paddle Billing. Claude looks up the Paddle API
+  and runs calls on it: prices, customers, subscriptions, transactions, refunds
+  and reports. There is one address for the sandbox and one for your live account.
 cardDescription: >-
-  Official Paddle Billing MCP server: manage catalog, customers, subscriptions,
-  transactions, and reports, with sandbox/production and a tool-permission
-  filter.
-seoTitle: Paddle MCP Server — Billing, Subscriptions & Reports for LLMs
+  Paddle's own hosted MCP server: prices, subscriptions, failed payments and
+  reports, in the sandbox or in your live account.
+seoTitle: "Paddle MCP Server for Claude: Sandbox and Live Setup"
 seoDescription: >-
-  The official Paddle MCP server (@paddle/paddle-mcp) gives LLMs tools to manage
-  Paddle Billing — catalog, prices, discounts, customers, subscriptions,
-  transactions, adjustments, and reports — with sandbox/production environments
-  and read-only, non-destructive, or all tool permissions.
+  Connect Claude to Paddle's hosted MCP server. Set up prices, look into failed
+  payments and create reports, in the sandbox first and then in your live account.
 author: PaddleHQ
 authorProfileUrl: https://github.com/PaddleHQ
 submittedBy: davion-knight
@@ -21,64 +21,58 @@ dateAdded: "2026-07-08"
 brandName: Paddle MCP Server
 brandDomain: paddle.com
 websiteUrl: https://www.paddle.com/
-repoUrl: https://github.com/PaddleHQ/paddle-mcp-server
-documentationUrl: https://github.com/PaddleHQ/paddle-mcp-server/blob/main/README.md
+repoUrl: https://github.com/PaddleHQ/paddle-remote-mcp-instructions
+documentationUrl: https://developer.paddle.com/sdks/ai/paddle-mcp
 installable: true
-installCommand: npx -y @paddle/paddle-mcp --environment=sandbox --tools=non-destructive
-usageSnippet: |
-  # Configure PADDLE_API_KEY in your MCP client environment, not as a CLI argument.
-  npx -y @paddle/paddle-mcp \
-    --environment=sandbox \
-    --tools=non-destructive
-copySnippet: |
+installCommand: "claude mcp add --transport http paddle-sandbox https://sandbox-mcp.paddle.com/mcp --header 'Authorization: Bearer ${PADDLE_SANDBOX_API_KEY}'"
+usageSnippet: Using paddle-sandbox, create a Pro plan at $79 a month with a 14-day trial. Show me the calls first, then the finished product and price in a table.
+copySnippet: |-
   {
     "mcpServers": {
-      "paddle": {
-        "command": "npx",
-        "args": ["-y", "@paddle/paddle-mcp"],
-        "env": {
-          "PADDLE_API_KEY": "YOUR_API_KEY",
-          "PADDLE_ENVIRONMENT": "sandbox",
-          "PADDLE_MCP_TOOLS": "non-destructive"
+      "paddle-sandbox": {
+        "type": "http",
+        "url": "https://sandbox-mcp.paddle.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${PADDLE_SANDBOX_API_KEY}"
         }
       }
     }
   }
-configSnippet: |
+configSnippet: |-
   {
     "mcpServers": {
-      "paddle": {
-        "command": "npx",
-        "args": ["-y", "@paddle/paddle-mcp"],
-        "env": {
-          "PADDLE_API_KEY": "YOUR_API_KEY",
-          "PADDLE_ENVIRONMENT": "sandbox",
-          "PADDLE_MCP_TOOLS": "non-destructive"
+      "paddle-sandbox": {
+        "type": "http",
+        "url": "https://sandbox-mcp.paddle.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${PADDLE_SANDBOX_API_KEY}"
         }
       }
     }
   }
+estimatedSetupTime: 10 minutes
+difficulty: intermediate
 prerequisites:
-  - Node.js and npm (the server runs via `npx -y @paddle/paddle-mcp`)
-  - A Paddle Billing account (this server does not support Paddle Classic)
-  - A Paddle API key created under Paddle > Developer tools > Authentication (use a sandbox key to start)
-  - A choice of environment (`sandbox` or `production`) and tool-permission mode (`read-only`, `non-destructive`, or `all`)
-  - An MCP-compatible client (Claude Desktop, Cursor, VS Code, Windsurf, etc.)
+  - A Paddle account with access to the environment that you want to use.
+  - "For the sandbox, a sandbox API key, which starts with `pdl_sdbx_`. The sandbox server has no OAuth."
+  - For your live account, a login that you can use in the browser, or a live API key.
+  - The permissions that Claude needs on the key. Start with read access.
+  - A client that connects to remote MCP servers over HTTP, such as Claude Code.
 safetyNotes:
-  - The server acts on your real Paddle Billing account via its API key; with write permissions it can create and adjust products, prices, discounts, customers, subscriptions, and transactions.
-  - Tool permissions are controlled by `--tools` / `PADDLE_MCP_TOOLS`; `non-destructive` (the default) allows reads and safe writes, `read-only` allows reads only, and `all` enables every operation — choose the narrowest mode for the task.
-  - Adjustment and transaction tools can move real money (refunds, credits, charges), so prefer `read-only` or `non-destructive` unless a destructive action is explicitly intended.
-  - Use `--environment=sandbox` with a sandbox API key while developing; point at `production` only when you intend to act on live billing data.
-  - Treat the Paddle API key as a secret with broad account access, and scope what the agent can do through the environment and tools settings rather than the tool names alone.
+  - "The server does not hold back destructive calls, and it has no read-only mode. Only the permissions of the API key or of the connection limit what Claude can do."
+  - "In your live account the calls move real money: refunds, charges, and changes to subscriptions. Ask for a preview first, and approve each `execute` call yourself."
+  - "`execute` runs code that can chain several Paddle calls at once. Read the code before you allow it, and do not run your client in a mode that skips approval."
+  - "Destructive calls carry a warning for the client. Paddle says that there is no guarantee that an agent follows it."
+  - "A live connection with OAuth starts with read access. You grant write access in Paddle under Connectors, MCPs, and remove the connection there too."
 privacyNotes:
-  - The server sends requests to the Paddle Billing API using your API key; customer, business, subscription, transaction, and report data it returns is passed to the LLM/MCP client.
-  - Billing data can include personal and financial information (names, emails, addresses, purchase history, payment metadata), so avoid exposing production data to the model unnecessarily.
-  - Reports and customer/subscription tools can surface aggregate revenue and account details; treat that output as sensitive business data.
-  - Provide the API key with `PADDLE_API_KEY` in your MCP client environment; do not put real keys in command-line arguments, shell history, terminal logs, or version control.
+  - "Customer, subscription, transaction and report data comes back into the chat and goes to your model provider. In a live account that includes names, email addresses and purchases of real customers."
+  - "An API key can reach what its permissions allow. Keep it in an environment variable, not in a config file that you commit."
+  - "`report_missing_tool` sends a note about a missing feature to the Paddle team. It does not call the Paddle API."
+  - "A finished report comes as a link to a CSV file that expires after 3 minutes. Claude gets the link, not the content."
 sourceUrls:
-  - https://github.com/PaddleHQ/paddle-mcp-server/blob/main/README.md
-  - https://www.npmjs.com/package/@paddle/paddle-mcp
-  - https://github.com/PaddleHQ/paddle-mcp-server/blob/main/LICENSE
+  - https://developer.paddle.com/sdks/ai/paddle-mcp
+  - https://github.com/PaddleHQ/paddle-remote-mcp-instructions
+  - https://github.com/PaddleHQ/paddle-mcp-server
 tags:
   - mcp
   - paddle
@@ -87,106 +81,117 @@ tags:
   - subscriptions
   - saas
   - merchant-of-record
-  - nodejs
 keywords:
   - Paddle MCP server
-  - "@paddle/paddle-mcp"
+  - Paddle remote MCP server
   - Paddle Billing MCP
   - Paddle API MCP
+  - Paddle sandbox MCP
   - subscriptions MCP
   - payments MCP server
-  - Model Context Protocol Paddle
-  - Paddle catalog MCP
   - merchant of record MCP
-  - PaddleHQ MCP server
 robotsIndex: true
 robotsFollow: true
 ---
 
-## Content
+## Overview
 
-The **Paddle MCP Server** is the official Model Context Protocol server maintained by
-[Paddle](https://github.com/PaddleHQ). It gives LLMs and agentic clients near-parity access to the
-[Paddle Billing](https://www.paddle.com/billing) API — Paddle is a developer-first **merchant of
-record** that handles payments, tax, and subscriptions — so an agent can **manage the product
-catalog**, **view customers and purchases**, **handle subscription, payment, and refund workflows**,
-**create and adjust transactions**, and **generate financial reports**.
+The **Paddle MCP Server** is run by Paddle. Claude connects to it over HTTPS and works with your
+[Paddle Billing](https://www.paddle.com/billing) account: it sets up products and prices, looks into
+failed payments, changes subscriptions, creates reports and simulates webhooks. Paddle is a merchant
+of record, which means that it sells to your customers and handles payment and tax.
 
-The project is written in TypeScript, distributed as the npm package
-[`@paddle/paddle-mcp`](https://www.npmjs.com/package/@paddle/paddle-mcp) (v0.1.6), and licensed under
-Apache 2.0. It runs over `stdio` via `npx`, authenticates with a Paddle API key, targets either the
-**sandbox** or **production** environment, and exposes a **tool-permission filter**
-(`read-only`, `non-destructive`, or `all`) so you can bound what the agent may do. It supports Paddle
-Billing (not Paddle Classic).
+It replaces the local server that this page used to describe, the npm package `@paddle/paddle-mcp`.
+Paddle marked that package as deprecated in November 2026 and gives it no new or changed API
+operations. The repository linked on this page holds the setup instructions of the hosted server, and
+no source code.
 
-## Source Review
+There are two servers, one for each environment:
 
-The following real repository and package sources were fetched and reviewed for this entry:
+| Environment | Address | Sign-in |
+| --- | --- | --- |
+| Sandbox | `https://sandbox-mcp.paddle.com/mcp` | API key |
+| Live | `https://mcp.paddle.com/mcp` | OAuth or API key |
 
-- [README.md](https://github.com/PaddleHQ/paddle-mcp-server/blob/main/README.md) — install methods (command-line args and environment variables), the config blocks, the `--tools`/`PADDLE_MCP_TOOLS` permission modes, environment settings, and the full tool catalog.
-- [npm: @paddle/paddle-mcp](https://www.npmjs.com/package/@paddle/paddle-mcp) — package name and version (`0.1.6`), Apache-2.0 license, and the `paddle` bin entry.
-- [LICENSE](https://github.com/PaddleHQ/paddle-mcp-server/blob/main/LICENSE) — Apache License 2.0.
+## Tools
 
-Repository facts confirmed at review time: official `PaddleHQ` organization, default branch `main`,
-not archived, and released as `@paddle/paddle-mcp` v0.1.6 on npm.
+The old server had one tool for each API operation. This one has a few that cover the whole API:
 
-## Features
+| Tool | What it does |
+| --- | --- |
+| `search` | Finds a method of the Paddle API, with its parameters and its response |
+| `execute` | Runs a JavaScript function that makes one or more Paddle API calls |
+| `show_metrics_chart` | Draws revenue, refunds, chargebacks or checkout conversion, in clients with MCP Apps |
+| `report_missing_tool` | Tells the Paddle team about a feature that is missing |
 
-- **Catalog management** — create and update products, prices, and discounts (e.g. `create_product`, `create_price`, `create_discount`).
-- **Customers & businesses** — view and manage customers, businesses, and addresses (e.g. `create_customer`, `get_customer`, `create_business`).
-- **Subscriptions** — inspect, activate, cancel, and charge subscriptions (e.g. `activate_subscription`, `cancel_subscription`, `create_subscription_charge`).
-- **Transactions & adjustments** — create transactions and issue adjustments such as refunds and credits (e.g. `create_transaction`, `create_adjustment`).
-- **Reports** — generate financial and operational reports (e.g. `create_report`).
-- **Simulations** — create and run integration simulations (e.g. `create_simulation`, `create_simulation_run`).
-- **Tool-permission filter** — `read-only`, `non-destructive` (default), `all`, or a comma-separated allowlist of specific tools via `--tools` / `PADDLE_MCP_TOOLS`.
-- **Sandbox or production** — target `sandbox` for development or `production` for live data via `--environment` / `PADDLE_ENVIRONMENT`.
-- **One-command install** — runs via `npx -y @paddle/paddle-mcp` with no clone or build step.
+The settings of the old server, `--tools` with `read-only` and `non-destructive`, no longer exist.
 
 ## Installation
 
-Configure the published package in your MCP client with environment variables (recommended). Do not pass a real Paddle API key as a command-line argument: process arguments can be exposed through local process inspection, shell history, terminal logs, and endpoint telemetry.
+### Claude Code, sandbox
 
+Create an API key in your sandbox account, with only the permissions that Claude needs. Set it as
+`PADDLE_SANDBOX_API_KEY` in the environment that starts Claude Code. Then run:
 
-```json
-{
-  "mcpServers": {
-    "paddle": {
-      "command": "npx",
-      "args": ["-y", "@paddle/paddle-mcp"],
-      "env": {
-        "PADDLE_API_KEY": "YOUR_API_KEY",
-        "PADDLE_ENVIRONMENT": "sandbox",
-        "PADDLE_MCP_TOOLS": "non-destructive"
-      }
-    }
-  }
-}
+```bash
+claude mcp add --transport http paddle-sandbox https://sandbox-mcp.paddle.com/mcp \
+  --header 'Authorization: Bearer ${PADDLE_SANDBOX_API_KEY}'
 ```
 
-Create and manage API keys in **Paddle > Developer tools > Authentication** (sandbox and live are
-separate). For direct `npx` runs, set `PADDLE_API_KEY` in a secure environment before launch rather
-than embedding it in the command. Accepted `--tools` / `PADDLE_MCP_TOOLS` values are `all`,
-`read-only`, `non-destructive` (default), or a comma-separated list of specific tool names.
+A sandbox key works only at the sandbox address, and a live key only at the live one.
+
+### Change to your live account
+
+Add the live server under its own name. It needs no key, because you sign in in the browser:
+
+```bash
+claude mcp add --transport http paddle-live https://mcp.paddle.com/mcp
+```
+
+Run `/mcp`, choose `paddle-live` and sign in to Paddle. The connection can only read at first. To let
+Claude change something, open **Paddle > Connectors > MCPs** and grant write access.
+
+For a job without a browser, use a live API key instead:
+
+```bash
+claude mcp add --transport http paddle-live https://mcp.paddle.com/mcp \
+  --header 'Authorization: Bearer ${PADDLE_LIVE_API_KEY}'
+```
+
+You can keep both servers. Name the one that you mean in every request, such as "Using
+paddle-sandbox". To stay out of the live account again, run `claude mcp remove paddle-live`.
+
+### Claude app
+
+Paddle is in Claude's connector directory, for the live account. For the sandbox, open
+**Customize → Connectors**, add a custom connector with the address
+`https://sandbox-mcp.paddle.com/mcp`, choose **API key** as the sign-in method and send it as
+**Authorization: Bearer**.
 
 ## Use Cases
 
-- **Conversational billing ops** — inspect customers, subscriptions, and transactions and make changes in natural language.
-- **Catalog authoring** — create and adjust products, prices, and discounts from an agentic workflow.
-- **Refunds and adjustments** — issue credits or refunds through adjustment tools (with appropriate permissions).
-- **Financial reporting** — generate revenue and operational reports for analysis.
-- **Integration testing** — run simulations against the sandbox environment while building a Paddle integration.
+- Create the products and prices of a new plan in the sandbox, then copy them to the live account.
+- Find out why the payment of a customer failed, and if it happened before.
+- Preview what an upgrade costs before you apply it.
+- Create a transactions report for the last six months. This needs write access, also in OAuth.
+- Create a notification destination and simulate a webhook while you build an integration.
 
 ## Safety and Privacy
 
-- **Acts on real billing data.** With write permissions the server can create and modify products, customers, subscriptions, and transactions; adjustment/transaction tools can move real money.
-- **Permission filter is a first-class control.** Use `--tools=read-only` or the default `non-destructive` unless a destructive action is intended; `all` enables every operation.
-- **Sandbox first.** Develop with `--environment=sandbox` and a sandbox key; switch to `production` only deliberately.
-- **API key is sensitive.** It grants broad account access — provide it through `PADDLE_API_KEY`, never through command-line arguments, and keep client config out of version control.
-- **Data flows to the model.** Customer, business, subscription, transaction, and report data (including personal and financial details) is returned to the LLM/MCP client, so avoid exposing production data unnecessarily.
+Start in the sandbox. In the live account, let Claude show the change and its price first, and approve
+the call only then. The warnings that Paddle adds to destructive calls do not stop an agent that runs
+without approval.
 
-## Duplicate Check
+Billing data is personal and financial data of your customers. Load only what the task needs.
 
-No existing entry in the directory matches this server. A search of all directory entries for
-"paddle" across slugs, titles, repository URLs, and install commands returned no results, and there
-is no prior entry pointing at `github.com/PaddleHQ/paddle-mcp-server` or the npm package
-`@paddle/paddle-mcp`. This is therefore a net-new, non-duplicate entry.
+## Source Review
+
+Read on **2026-12-23**:
+
+- [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp): both addresses, the sign-in,
+  the tools, the permissions and the commands.
+- [paddle-remote-mcp-instructions](https://github.com/PaddleHQ/paddle-remote-mcp-instructions): the
+  same setup. The official MCP registry names this repository for `com.paddle/mcp` and
+  `com.paddle/mcp-sandbox`.
+- [paddle-mcp-server](https://github.com/PaddleHQ/paddle-mcp-server): the deprecation notice of the
+  local server.

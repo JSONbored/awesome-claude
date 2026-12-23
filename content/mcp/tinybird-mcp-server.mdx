@@ -4,11 +4,11 @@ slug: tinybird-mcp-server
 category: mcp
 description: >-
   Connect Claude to your Tinybird workspace — query real-time data sources, run text-to-SQL,
-  call published API endpoints as tools, explore datasources, and analyze analytics data — with
-  the official Tinybird hosted MCP server.
+  call published API endpoints, and list data sources — with the official Tinybird hosted MCP
+  server.
 cardDescription: "Official Tinybird MCP: query real-time data, run SQL & call API endpoints from Claude."
 seoTitle: "Tinybird MCP Server for Claude — Real-Time Analytics & SQL Queries"
-seoDescription: "Connect Claude to Tinybird with the official hosted MCP server: query real-time data, run text-to-SQL, call published API endpoints, and explore datasources — no local install required."
+seoDescription: "Connect Claude to Tinybird with the official hosted MCP server: query real-time data, run text-to-SQL, and call published API endpoints."
 author: Tinybird
 authorProfileUrl: "https://github.com/tinybirdco"
 dateAdded: "2026-06-18"
@@ -20,15 +20,17 @@ retrievalSources:
   - "https://www.tinybird.co/docs/forward/analytics-agents/mcp"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add tinybird --transport http \"https://mcp.tinybird.co?token=YOUR_TINYBIRD_TOKEN\""
-usageSnippet: >-
-  Ask Claude to query a Tinybird datasource, explore your API endpoints as tools, or run a text-to-SQL query against your real-time data.
+installCommand: "claude mcp add --transport http tinybird https://mcp.tinybird.co --header 'Authorization: Bearer ${TINYBIRD_TOKEN}'"
+usageSnippet: "List my published Tinybird endpoints with their parameters, then call the one for top pages for the last 7 days."
 copySnippet: |-
   {
     "mcpServers": {
       "tinybird": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://mcp.tinybird.co?token=YOUR_TINYBIRD_TOKEN"]
+        "type": "http",
+        "url": "https://mcp.tinybird.co",
+        "headers": {
+          "Authorization": "Bearer ${TINYBIRD_TOKEN}"
+        }
       }
     }
   }
@@ -36,23 +38,27 @@ configSnippet: |-
   {
     "mcpServers": {
       "tinybird": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://mcp.tinybird.co?token=YOUR_TINYBIRD_TOKEN"]
+        "type": "http",
+        "url": "https://mcp.tinybird.co",
+        "headers": {
+          "Authorization": "Bearer ${TINYBIRD_TOKEN}"
+        }
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Tinybird account and a workspace token (admin or resource-scoped from your Tinybird workspace settings)."
-  - "For EU or other regions, append `&host=https://api.EU_REGION.tinybird.co` to the URL."
+  - "A Tinybird account and a workspace token (admin or resource-scoped from your Tinybird workspace settings), in the variable `TINYBIRD_TOKEN`."
+  - "For a JWT outside the default region, or an older token, the host of your region in the address: `https://mcp.tinybird.co?host=https://api.REGION.PROVIDER.tinybird.co`. Newer tokens include it."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "The server is hosted by Tinybird; queries and results pass through Tinybird's infrastructure."
   - "Use resource-scoped tokens to limit Claude's access to specific datasources or endpoints; avoid using admin tokens for production AI workflows."
-  - "Published API endpoints are exposed as live tools — Claude can call them with real parameters, triggering actual queries against your data."
+  - "With `call_endpoint`, Claude can call every published API endpoint that the token allows, with real parameters. Each call runs a query against your data."
 privacyNotes:
   - "Query results, datasource schemas, and endpoint response data surface in Claude's context; treat production analytics data as sensitive."
+  - "`send_feedback` sends a message to Tinybird's team, who read it. Keep tokens, connection strings and customer data out of it."
   - "Tinybird tokens are secrets — use resource-scoped tokens with the minimum required permissions and rotate them on exposure."
 tags:
   - tinybird
@@ -76,45 +82,51 @@ robotsFollow: true
 ## Overview
 
 The **Tinybird MCP Server** is the official hosted Model Context Protocol server from Tinybird.
-It connects Claude to your Tinybird workspace — making every published API endpoint available as
-an MCP tool, enabling natural-language and text-to-SQL queries against your real-time data
-sources, and exposing workspace exploration tools. No local installation is required; the server
+It connects Claude to your Tinybird workspace: it lists the data sources and the published API
+endpoints, calls an endpoint by its name, turns questions into SQL, and runs SQL. No local installation is required; the server
 runs at `https://mcp.tinybird.co` and authenticates via a Tinybird token.
 
 Tinybird announced the hosted MCP server in January 2026. It uses Streamable HTTP transport.
 
 ## Key capabilities
 
-- **Endpoint tools** — every published Tinybird API endpoint becomes an MCP tool Claude can call
-  with real parameters.
+- **`call_endpoint`** — call a published API endpoint by its name, with its own parameters.
 - **`text_to_sql`** — convert natural-language questions into SQL queries against your data.
-- **`execute_query`** — run raw SQL against any datasource.
-- **`explore_data`** — get a summary of what data is available in a datasource.
+- **`execute_query`** — run SQL against Tinybird's Query API, or show its query plan.
 - **`list_datasources`** — list all datasources in your workspace.
+- **`list_service_datasources`** — list Tinybird's own data sources about your usage.
 - **`list_endpoints`** — list all published API endpoints and their parameters.
+- **`send_feedback`** — send feedback on the server to Tinybird.
+
+Which of them Claude sees depends on the scopes of the token.
 
 ## How it compares
 
-| Server | Real-time queries | Custom endpoint tools | Text-to-SQL | Hosted | Auth |
+| Server | Real-time queries | Calls your API endpoints | Text-to-SQL | Hosted | Auth |
 | --- | --- | --- | --- | --- | --- |
-| **Tinybird MCP** | Yes (ClickHouse) | Yes (per-endpoint tools) | Yes | Yes | Token |
+| **Tinybird MCP** | Yes (ClickHouse) | Yes (`call_endpoint`) | Yes | Yes | Token |
 | MotherDuck MCP | Yes (DuckDB) | No | Yes | Local | Token |
 | Mixpanel MCP | Limited (analytics) | No | No | Yes | OAuth |
 | BigQuery MCP | Yes | No | Limited | Local | OAuth |
 
-Tinybird's MCP is unique in automatically exposing every published API endpoint as a tool,
-making it ideal for real-time analytics APIs and event-driven data products.
+Through `list_endpoints` and `call_endpoint`, Claude uses the API endpoints that you publish in
+Tinybird without a tool of its own for each one.
 
 ## Installation
 
 ### Claude Code
 
 ```bash
-claude mcp add tinybird --transport http \
-  "https://mcp.tinybird.co?token=YOUR_TINYBIRD_TOKEN"
+claude mcp add --transport http tinybird https://mcp.tinybird.co \
+  --header 'Authorization: Bearer ${TINYBIRD_TOKEN}'
 ```
 
-### Claude Desktop
+Set `TINYBIRD_TOKEN` first. Claude Code reads it from your environment. Do not put a `token` into
+the address as well, because the server then ignores the header.
+
+### Clients that need a bridge
+
+A client without Streamable HTTP connects through `mcp-remote`, which needs Node.js:
 
 ```json
 {
@@ -131,8 +143,13 @@ Replace `YOUR_TINYBIRD_TOKEN` with your workspace token from the Tinybird consol
 
 ### Other regions
 
-Append `&host=https://api.REGION.tinybird.co` for non-default regions. For JWTs, the `host`
-parameter is always required.
+Newer tokens include the host of their region. A JWT outside the default region needs it in the
+address, and so does an older token:
+
+```bash
+claude mcp add --transport http tinybird "https://mcp.tinybird.co?host=https://api.eu-central-1.aws.tinybird.co" \
+  --header 'Authorization: Bearer ${TINYBIRD_TOKEN}'
+```
 
 ## Requirements
 
@@ -143,17 +160,16 @@ parameter is always required.
 
 - Use resource-scoped tokens (limit to specific endpoints or datasources) rather than admin
   tokens for AI-driven workflows.
-- Tokens passed as URL query parameters may appear in logs — prefer injecting them via environment
-  variables when possible.
+- A token in the address may appear in logs — send it in the header, as above, where the client can.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+The setup and the tools were verified on **2026-12-23**, the rest on 2026-06-18:
 
 - Tinybird's MCP documentation at `tinybird.co/docs/forward/query-data/mcp` confirms the
   hosted endpoint `https://mcp.tinybird.co`, Streamable HTTP transport, token authentication,
-  the endpoint-as-tools model, and the core tools (`text_to_sql`, `execute_query`, `explore_data`,
-  `list_datasources`, `list_endpoints`).
+  and the seven tools (`call_endpoint`, `text_to_sql`, `execute_query`, `list_datasources`,
+  `list_service_datasources`, `list_endpoints`, `send_feedback`).
 - Tinybird's blog post confirms the hosted MCP server launched in January 2026 and describes the
   real-time analytics use cases.
 - Tinybird's analytics agents documentation covers the MCP integration pattern for AI agents.

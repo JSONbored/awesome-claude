@@ -24,12 +24,12 @@ documentationUrl: "https://learn.microsoft.com/en-us/azure/developer/azure-mcp-s
 repoUrl: "https://github.com/microsoft/mcp/tree/main/servers/Azure.Mcp.Server"
 packageUrl: "https://www.npmjs.com/package/@azure/mcp"
 installable: true
-installCommand: "npx -y @azure/mcp@latest server start"
-usageSnippet: "npx -y @azure/mcp@latest tools list"
+installCommand: "claude mcp add azure-mcp -- npx -y @azure/mcp@latest server start"
+usageSnippet: "List my Azure subscriptions and the resource groups in each. Do not change anything."
 copySnippet: |-
   {
     "mcpServers": {
-      "Azure MCP Server": {
+      "azure-mcp": {
         "command": "npx",
         "args": [
           "-y",
@@ -43,12 +43,11 @@ copySnippet: |-
 configSnippet: |-
   {
     "mcpServers": {
-      "Azure MCP Server": {
-        "command": "uvx",
+      "azure-mcp": {
+        "command": "npx",
         "args": [
-          "--from",
-          "msmcp-azure",
-          "azmcp",
+          "-y",
+          "@azure/mcp@latest",
           "server",
           "start"
         ]
@@ -61,7 +60,7 @@ prerequisites:
   - Azure subscription, tenant, and RBAC permissions for the resources Claude should inspect or manage.
   - MCP-capable client that can run local stdio servers or connect to a self-hosted HTTP MCP endpoint.
   - Azure authentication through Azure CLI, Azure PowerShell, Visual Studio, Visual Studio Code, Azure Developer CLI, browser login, service principal environment variables, workload identity, or managed identity.
-  - Node.js 20 LTS or later and `npx` for the `@azure/mcp` package, or `uvx` for `msmcp-azure`, or .NET 10 Preview 6 or later for `Azure.Mcp`.
+  - Node.js 20 LTS or later and `npx` for the `@azure/mcp` package, or `uvx` for `msmcp-azure`, or the .NET 10 SDK for `Azure.Mcp`.
   - Clear subscription, tenant, namespace, read-only, and tool exposure plan before connecting an autonomous agent to Azure resources.
   - Secret-handling plan for Azure credentials, MCP client configuration, Docker `.env` files, server logs, terminal history, and AI transcripts.
 safetyNotes:
@@ -223,6 +222,13 @@ Add the stdio server with the official npm package:
 claude mcp add azure-mcp -- npx -y @azure/mcp@latest server start
 ```
 
+Microsoft's README installs the Azure plugin in Claude Code instead. It brings the
+same server with agents and skills for Azure:
+
+```text
+/plugin install azure@claude-plugins-official
+```
+
 Confirm the package can list tools before using it in a high-trust workspace:
 
 ```bash
@@ -250,7 +256,7 @@ uvx --from msmcp-azure azmcp server start
 ```json
 {
   "mcpServers": {
-    "Azure MCP Server": {
+    "azure-mcp": {
       "command": "npx",
       "args": [
         "-y",
@@ -268,7 +274,7 @@ uvx --from msmcp-azure azmcp server start
 ```json
 {
   "mcpServers": {
-    "Azure MCP Server": {
+    "azure-mcp": {
       "command": "uvx",
       "args": [
         "--from",

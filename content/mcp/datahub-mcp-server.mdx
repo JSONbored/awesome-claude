@@ -3,37 +3,34 @@ title: DataHub MCP Server for Claude
 slug: datahub-mcp-server
 category: mcp
 description: >-
-  Connect Claude to DataHub — search assets, trace data lineage, explore schemas, retrieve real
-  query history, and enrich metadata — with the official DataHub MCP server from Acryl Data,
-  supporting the full DataHub data catalog platform.
-cardDescription: "Official DataHub MCP: search assets, trace lineage, explore schemas & enrich metadata from Claude."
-seoTitle: "DataHub MCP Server for Claude — Data Catalog, Lineage & Metadata via MCP"
-seoDescription: "Connect Claude to DataHub with the official MCP server: search data assets, trace upstream/downstream lineage, explore schemas, retrieve real SQL queries run against datasets, and enrich metadata — Apache-2.0 licensed."
+  DataHub's own MCP server, built into DataHub Core since version 1.10 and part
+  of DataHub Cloud. Claude searches your data catalog, traces lineage, reads
+  schemas and past queries, and can also change metadata.
+cardDescription: "Built into DataHub: Claude searches your data catalog, traces lineage, reads schemas and queries, and can edit metadata."
+seoTitle: "DataHub MCP Server for Claude: Setup and Tools"
+seoDescription: "Connect Claude to the MCP server that is built into DataHub Core and Cloud. Search the catalog, trace lineage, read schemas and past queries, edit metadata."
 author: Acryl Data
 authorProfileUrl: "https://github.com/acryldata"
 dateAdded: "2026-06-18"
-documentationUrl: "https://raw.githubusercontent.com/acryldata/mcp-server-datahub/main/README.md"
-websiteUrl: "https://datahubproject.io"
-repoUrl: "https://github.com/acryldata/mcp-server-datahub"
+documentationUrl: "https://docs.datahub.com/docs/features/feature-guides/mcp"
+websiteUrl: "https://datahub.com"
+repoUrl: "https://github.com/datahub-project/datahub"
 retrievalSources:
-  - "https://raw.githubusercontent.com/acryldata/mcp-server-datahub/main/README.md"
   - "https://docs.datahub.com/docs/features/feature-guides/mcp"
-  - "https://code.claude.com/docs/en/mcp"
+  - "https://github.com/datahub-project/datahub/releases/tag/v1.10.0"
+  - "https://github.com/datahub-project/datahub/tree/master/packages/datahub-core-mcp-tools"
+  - "https://github.com/acryldata/mcp-server-datahub"
 installable: true
-installCommand: "claude mcp add datahub -e DATAHUB_GMS_URL=https://your-datahub.example.com/api/gms -e DATAHUB_GMS_TOKEN=<your-token> -- uvx mcp-server-datahub"
-usageSnippet: >-
-  Ask Claude to search for all datasets containing PII, trace the upstream lineage of a
-  dashboard, show the schema for a Snowflake table, or retrieve real SQL queries that have
-  been run against a specific dataset — using natural language against your DataHub catalog.
+installCommand: "claude mcp add --transport http datahub https://YOUR_DATAHUB_HOST/mcp --header 'Authorization: Bearer ${DATAHUB_TOKEN}'"
+usageSnippet: "Which datasets in our catalog are tagged as PII, who owns them, and which dashboards use them? Only read, change nothing."
 copySnippet: |-
   {
     "mcpServers": {
       "datahub": {
-        "command": "uvx",
-        "args": ["mcp-server-datahub"],
-        "env": {
-          "DATAHUB_GMS_URL": "https://your-datahub.example.com/api/gms",
-          "DATAHUB_GMS_TOKEN": "<your-token>"
+        "type": "http",
+        "url": "https://YOUR_DATAHUB_HOST/mcp",
+        "headers": {
+          "Authorization": "Bearer ${DATAHUB_TOKEN}"
         }
       }
     }
@@ -42,13 +39,10 @@ configSnippet: |-
   {
     "mcpServers": {
       "datahub": {
-        "command": "uvx",
-        "args": ["mcp-server-datahub"],
-        "env": {
-          "DATAHUB_GMS_URL": "https://your-datahub.example.com/api/gms",
-          "DATAHUB_GMS_TOKEN": "<your-token>",
-          "TOOLS_IS_MUTATION_ENABLED": "false",
-          "SEMANTIC_SEARCH_ENABLED": "false"
+        "type": "http",
+        "url": "https://YOUR_DATAHUB_HOST/mcp",
+        "headers": {
+          "Authorization": "Bearer ${DATAHUB_TOKEN}"
         }
       }
     }
@@ -56,16 +50,20 @@ configSnippet: |-
 estimatedSetupTime: 10 minutes
 difficulty: intermediate
 prerequisites:
-  - "A running DataHub instance (self-hosted or DataHub Cloud) with GMS endpoint accessible."
-  - "A DataHub personal access token: Settings → Access Tokens → + Generate Access Token."
-  - "Python with `uv` or `uvx` available."
-  - "An MCP client such as Claude Code or Claude Desktop."
+  - "DataHub Core 1.10.0 or newer with its `datahub-ai-service`, or DataHub Cloud 0.3.12 or newer."
+  - "A personal access token of DataHub. DataHub Cloud 1.0.2 or newer also lets you sign in with OAuth, without a token."
+  - "For an older DataHub Core, uv and the local server from the package `datahub-core-mcp-tools`."
+  - "A client that connects to remote MCP servers over streamable HTTP, such as Claude Code."
 safetyNotes:
-  - "Metadata mutation tools (add/remove tags, terms, owners) are disabled by default — set `TOOLS_IS_MUTATION_ENABLED=true` to enable write operations."
-  - "Mutations affect production data catalog metadata; confirm before enabling in shared environments."
+  - "The tools that write are on by default in DataHub Core. They change tags, terms, owners, domains, descriptions and documents. `TOOLS_IS_MUTATION_ENABLED=false` on `datahub-ai-service` turns them off."
+  - "The ingestion tools are on by default too. They can create and run ingestion sources, and roll back a run, which removes what it wrote. `INGESTION_TOOLS_ENABLED=false` turns them off."
+  - "Each call runs with the rights of the token's user. Use a user or a service account that may do only what the task needs."
+  - "In a quickstart, authentication is off: every call runs as the system user with all rights. Keep it on your own machine, and turn authentication on before others can reach `/mcp`."
 privacyNotes:
-  - "Dataset schemas, table previews, lineage graphs, real SQL query history, and data owner information from your DataHub instance are surfaced in Claude's context."
-  - "Your `DATAHUB_GMS_TOKEN` grants catalog access — treat it as a secret."
+  - "Names, owners, descriptions, schemas, lineage, documents and past SQL queries from your catalog come back into the chat and go to your model provider."
+  - "The token gives access to your catalog. Send it in the header, never in the address, and keep it in an environment variable."
+  - "DataHub Core records each tool call in its own usage analytics, with the user but without arguments or results. `DATAHUB_AI_USAGE_EVENTS_ENABLED=false` turns that off."
+  - "It also sends anonymous telemetry to the DataHub project: tool, client, timing and errors, but no arguments, results or names. `DATAHUB_TELEMETRY_ENABLED=false` turns that off."
 tags:
   - datahub
   - data-catalog
@@ -76,9 +74,10 @@ tags:
 keywords:
   - datahub mcp server
   - datahub mcp claude
+  - datahub core mcp
+  - datahub cloud mcp
   - data catalog mcp claude code
   - data lineage mcp
-  - metadata management ai claude
   - data governance mcp claude
 robotsIndex: true
 robotsFollow: true
@@ -86,112 +85,146 @@ robotsFollow: true
 
 ## Overview
 
-The **DataHub MCP Server** is the official Model Context Protocol server from Acryl Data for
-[DataHub](https://datahubproject.io) — the open source data catalog and metadata platform.
-It gives Claude structured access to your DataHub instance: search assets, trace lineage,
-explore schemas, retrieve real SQL queries run against datasets, and enrich metadata through
-optional mutation tools. Distributed as `mcp-server-datahub` on PyPI. Apache-2.0 licensed.
+[DataHub](https://datahub.com) is an open-source data catalog. Since version 1.10.0 of December 2026,
+**DataHub Core serves MCP itself**, on the route `/mcp` of the address that you open it at. DataHub
+Cloud has the same route. Claude searches the catalog, follows lineage, reads schemas and the SQL that
+people ran, and can edit metadata.
 
-## Key capabilities
+It replaces the separate Python package `mcp-server-datahub` that this page used to describe. That
+package and its repository, `acryldata/mcp-server-datahub`, are deprecated since December 2026. The
+tools now come from the main repository, `datahub-project/datahub`, in the package
+`datahub-core-mcp-tools`. One difference matters: the old server wrote nothing unless you allowed it,
+and the new one has its write tools on by default.
 
-- **Asset search** — keyword, boolean, and structured search with filters (type, tag, owner, domain).
-- **Lineage tracing** — upstream and downstream data lineage across the full pipeline.
-- **Lineage path finding** — compute lineage paths between two specific assets.
-- **Query history** — retrieve real SQL queries that have been run against a dataset.
-- **Schema exploration** — list and inspect dataset schema fields and column types.
-- **Batch metadata retrieval** — get metadata for multiple assets in one call.
-- **Document search** — keyword and regex search over DataHub knowledge documents.
-- **Metadata mutation** (opt-in) — add/remove tags, glossary terms, owners; opt in via env var.
+## Tools
 
-## Tools (key selection)
+**Read**
 
-| Tool | Purpose |
+| Tool | What it does |
 | --- | --- |
-| `search` | Keyword/boolean search with filters across all asset types |
-| `get_lineage` | Upstream/downstream lineage for any asset |
-| `get_lineage_paths_between` | Compute paths between two specific assets |
-| `get_dataset_queries` | Real SQL queries run against a dataset |
-| `list_schema_fields` | Explore dataset schema structure |
-| `get_entities` | Batch metadata retrieval for multiple assets |
-| `search_documents` / `grep_documents` | Keyword and regex search over docs |
-| `save_document` | Store notes/docs in DataHub knowledge base |
-| `add_tags` / `remove_tags` | Tag management (mutation opt-in required) |
-| `add_terms` / `remove_terms` | Glossary term management (mutation opt-in required) |
+| `search` | Finds assets by keyword, with boolean logic and filters |
+| `get_entities` | Gets the metadata of one or more assets |
+| `list_schema_fields` | Lists the fields of a dataset |
+| `get_lineage` | Follows lineage up or down, for tables and columns |
+| `get_lineage_paths_between` | Shows the exact path between two assets |
+| `get_dataset_queries` | Gets real SQL queries that use a dataset or column |
+| `get_dataset_usage_history` | Shows how often a dataset was queried over time |
+| `search_documents` / `grep_documents` | Searches the documents in the catalog |
+| `get_aspect_history` | Shows what changed on an asset, and when |
 
-## Configuration options
+**Write**
 
-| Env var | Default | Purpose |
-| --- | --- | --- |
-| `DATAHUB_GMS_URL` | — | Required. GMS endpoint URL |
-| `DATAHUB_GMS_TOKEN` | — | Required. Personal access token |
-| `TOOLS_IS_MUTATION_ENABLED` | `false` | Enable write/mutation tools |
-| `TOOLS_IS_USER_ENABLED` | `false` | Enable user management tools |
-| `SEMANTIC_SEARCH_ENABLED` | `false` | Enable vector semantic search |
-| `TOOL_RESPONSE_TOKEN_LIMIT` | `80000` | Cap response token size |
+| Tool | What it does |
+| --- | --- |
+| `add_tags` / `remove_tags` | Changes tags on assets or columns |
+| `add_terms` / `remove_terms` | Changes glossary terms |
+| `add_owners` / `remove_owners` | Changes owners |
+| `set_domains` / `remove_domains` | Changes the domain of an asset |
+| `update_description` | Changes a description |
+| `save_document` / `update_document` | Creates or edits a document |
 
-## How it compares
+**Ingestion**
 
-| Server | Asset search | Lineage | Query history | Mutations | Notes |
-| --- | --- | --- | --- | --- | --- |
-| **DataHub MCP** | Yes | Yes | Yes | Opt-in | Full catalog; read-only by default |
-| OpenMetadata MCP | Yes | Yes | Limited | Yes | Alternative open catalog |
-| dbt MCP | Limited | Limited | No | No | dbt projects only |
-| Atlan MCP | Yes | Yes | Limited | Limited | Commercial catalog |
+| Tool | What it does |
+| --- | --- |
+| `validate_recipe` | Checks a recipe without connecting to anything |
+| `create_ingestion_source` / `update_ingestion_source` | Creates or changes a source |
+| `run_ingestion` | Starts a run, or tests a connection |
+| `rollback_ingestion_run` | Undoes a run. By default it only shows what would change |
 
-DataHub MCP is unique in exposing real query history — actual SQL that ran against your data,
-not just schema metadata.
+This is a selection. DataHub Cloud has more, such as `draft_sql_for_tables`, `get_dataset_assertions`
+and tools that propose a change for review.
 
 ## Installation
 
-### Claude Code
+### Your own DataHub
+
+Create a personal access token in DataHub and set it as `DATAHUB_TOKEN` in the environment that
+starts Claude Code. Put the address that you open DataHub at in the place of `YOUR_DATAHUB_HOST`:
+
+```bash
+claude mcp add --transport http datahub https://YOUR_DATAHUB_HOST/mcp \
+  --header 'Authorization: Bearer ${DATAHUB_TOKEN}'
+```
+
+A quickstart, `datahub docker quickstart`, has authentication turned off and needs no token:
+
+```bash
+claude mcp add --transport http datahub http://localhost:9002/mcp
+```
+
+The Helm chart from version 1.1.14 on starts the service and turns authentication on.
+
+### DataHub Cloud
+
+Sign in in the browser, without a token:
+
+```bash
+claude mcp add --transport http datahub https://mcp.datahub.com/mcp
+```
+
+Run `/mcp`, choose **Authenticate**, and enter the domain of your DataHub. With a token, for a job
+without a person, use the first command with the host `YOUR_TENANT.acryl.io`.
+
+### Claude app
+
+For DataHub Cloud, open **Customize → Connectors**, choose **Add custom connector** and enter
+`https://mcp.datahub.com/mcp`. Your own DataHub needs a public HTTPS address for this, because Claude
+connects from Anthropic's servers. For a private one, use Claude Code.
+
+### A local server
+
+The same tools also run as a program on your computer, for one person. This is the way for an older
+DataHub Core, and for clients that only start local servers. It hides the tools that your DataHub is
+too old for:
 
 ```bash
 claude mcp add datahub \
-  -e DATAHUB_GMS_URL=https://your-datahub.example.com/api/gms \
-  -e DATAHUB_GMS_TOKEN=<your-token> \
-  -- uvx mcp-server-datahub
+  --env 'DATAHUB_GMS_URL=${DATAHUB_GMS_URL}' \
+  --env 'DATAHUB_GMS_TOKEN=${DATAHUB_GMS_TOKEN}' \
+  -- uvx --from datahub-core-mcp-tools datahub-mcp-stdio
 ```
 
-### Claude Desktop
+Add `--env TOOLS_IS_MUTATION_ENABLED=false` if Claude should only read.
 
-```json
-{
-  "mcpServers": {
-    "datahub": {
-      "command": "uvx",
-      "args": ["mcp-server-datahub"],
-      "env": {
-        "DATAHUB_GMS_URL": "https://your-datahub.example.com/api/gms",
-        "DATAHUB_GMS_TOKEN": "<your-token>"
-      }
-    }
-  }
-}
-```
+## Settings
 
-For DataHub Cloud, the GMS URL is typically `https://your-org.acryl.io/api/gms`.
+These variables belong to `datahub-ai-service`, and to the local server where they apply:
 
-## Requirements
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `TOOLS_IS_MUTATION_ENABLED` | `true` | `false` removes every tool that writes |
+| `INGESTION_TOOLS_ENABLED` | `true` | `false` removes the ingestion tools |
+| `SAVE_DOCUMENT_TOOL_ENABLED` | `true` | `false` removes the two tools that save documents |
+| `SEMANTIC_SEARCH_ENABLED` | `false` | `true` adds semantic search on documents, if DataHub has it set up |
+| `DATAHUB_AI_AUTH_MODE` | `auto` | `required` serves `/mcp` only while authentication is on |
 
-- DataHub instance (self-hosted via Docker Compose or DataHub Cloud).
-- Personal access token.
-- Python with `uvx` (from `uv`).
-- An MCP client (Claude Code or Claude Desktop).
+An administrator can also choose the tools in DataHub, under **Settings > Platform > AI > MCP Server**.
+To turn MCP off, set `MCP_SERVER_ENABLED=false` on GMS.
+
+## Use Cases
+
+- Find the right table for a question, and who owns it.
+- See which dashboards a change to a column would break.
+- Write a query based on the ones that others ran on the same table.
+- Tag the columns with personal data in a set of tables, after you checked the list.
 
 ## Security
 
-- Mutation tools are off by default — only enable `TOOLS_IS_MUTATION_ENABLED=true` if you need
-  to write tags, terms, or owners.
-- Token grants catalog read access; protect it like any API credential.
+- Decide first if Claude may write. If not, turn the write tools off.
+- A service account with a default view limits what Claude can find.
+- Do not open a DataHub without authentication to a network: anybody who reaches it can change the
+  metadata.
+- A token that you revoke can work for up to 5 more minutes.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Read on **2026-12-23**:
 
-- Official repository `acryldata/mcp-server-datahub` (Apache-2.0) on PyPI as `mcp-server-datahub`
-  (v0.6.0) documents the `DATAHUB_GMS_URL`/`DATAHUB_GMS_TOKEN` configuration, all search/lineage/
-  query/metadata tools, the optional mutation and semantic search env vars, and the `uvx` install.
-- DataHub feature guide at `docs.datahub.com/docs/features/feature-guides/mcp` describes the
-  integration setup.
-- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the stdio connector
-  pattern used above.
+- DataHub's page on the [MCP server](https://docs.datahub.com/docs/features/feature-guides/mcp): all
+  ways to connect, the tools, the settings, telemetry and the move from the old package.
+- The [release notes of DataHub 1.10.0](https://github.com/datahub-project/datahub/releases/tag/v1.10.0).
+- The README of
+  [datahub-core-mcp-tools](https://github.com/datahub-project/datahub/tree/master/packages/datahub-core-mcp-tools),
+  for the local server.
+- The [old repository](https://github.com/acryldata/mcp-server-datahub), for its deprecation notice.

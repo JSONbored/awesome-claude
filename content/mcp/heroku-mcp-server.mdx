@@ -23,13 +23,14 @@ dateAdded: "2026-06-04"
 documentationUrl: "https://devcenter.heroku.com/articles/heroku-mcp-server"
 repoUrl: "https://github.com/heroku/heroku-mcp-server"
 installable: true
-installCommand: "heroku mcp:start"
-usageSnippet: "heroku mcp:start"
+installCommand: "claude mcp add heroku -- heroku mcp:start"
+usageSnippet: "List my Heroku apps with their dynos and add-ons. Do not change anything."
 copySnippet: |-
   {
     "mcpServers": {
       "heroku": {
-        "command": "heroku mcp:start"
+        "command": "heroku",
+        "args": ["mcp:start"]
       }
     }
   }
@@ -37,12 +38,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "heroku": {
-        "command": "npx",
-        "args": ["-y", "@heroku/mcp-server"],
-        "env": {
-          "HEROKU_API_KEY": "<YOUR_HEROKU_AUTH_TOKEN>",
-          "MCP_SERVER_REQUEST_TIMEOUT": "30000"
-        }
+        "command": "heroku",
+        "args": ["mcp:start"]
       }
     }
   }
@@ -51,10 +48,11 @@ difficulty: advanced
 prerequisites:
   - Heroku account with access to the apps, teams, pipelines, Private Spaces, add-ons, Heroku Postgres databases, or AI resources Claude should inspect or manage.
   - Heroku CLI 10.8.1 or later installed globally and authenticated with the intended Heroku account.
-  - Node.js 20 or later when running the npm package directly with `npx -y @heroku/mcp-server`.
+  - "`psql`, the PostgreSQL client, for the tools that run SQL on your machine, such as `pg_psql` and `pg_locks`."
+  - Node.js 20 or later only when you run the npm package directly with `npx -y @heroku/mcp-server`.
   - MCP-capable client configuration for Claude Desktop, Cursor, VS Code, Zed, Windsurf, Cline, Trae, or another stdio-compatible client.
   - Authorization plan for using the current Heroku CLI session through `heroku mcp:start` or a Heroku authorization token in `HEROKU_API_KEY`.
-  - Deployment and database safety plan for app creation, renaming, transfer, dyno scaling, restarts, add-on provisioning, maintenance mode, pipeline promotion, SQL execution, Postgres credentials, backups, and upgrades.
+  - Deployment and database safety plan for app creation, renaming, dyno scaling, restarts, add-on provisioning, maintenance mode, pipeline promotion, SQL execution, and Postgres upgrades.
   - Review process for any agent action that can create billable resources, deploy code, execute one-off dynos, change production traffic, or modify a Heroku Postgres database.
 safetyNotes:
   - >-
@@ -67,19 +65,17 @@ safetyNotes:
     MCP client configuration.
   - >-
     The server can perform account-write and production-impacting operations:
-    creating and renaming apps, transferring apps, deploying projects, running
-    one-off dynos, scaling and restarting dynos, provisioning add-ons, toggling
-    maintenance mode, creating and promoting pipelines, and managing Private
-    Space resources.
+    creating and renaming apps, deploying projects, running one-off dynos,
+    scaling, resizing and restarting dynos, provisioning add-ons, toggling
+    maintenance mode, and creating and promoting pipelines.
   - >-
-    Heroku Postgres tools can execute SQL, inspect active queries and locks,
-    manage credentials, terminate database processes, manage backups, and start
-    upgrades. Treat those tools as database administration capabilities, not
-    read-only observability.
+    `pg_psql` runs SQL that changes data or schema, `pg_kill` ends queries and
+    connections, and `pg_upgrade` can run a version upgrade. For reading, ask for
+    `pg_query`, which uses a read-only transaction.
   - >-
     `deploy_one_off_dyno` can execute generated code or commands on a Heroku
-    one-off dyno with file creation, network access, environment variables, and
-    automatic cleanup. Do not run unreviewed code from prompts, issues, pull
+    one-off dyno with file creation, network access, and the code and config vars
+    of the app. Do not run unreviewed code from prompts, issues, pull
     requests, or third-party repositories.
   - >-
     The server does not document a global read-only mode. Limit the Heroku
@@ -87,8 +83,7 @@ safetyNotes:
     client before connecting it to an assistant.
   - >-
     Cost-bearing operations such as app creation, dyno scaling, add-on
-    provisioning, one-off dynos, AI model provisioning, database backups, and
-    database upgrades should require explicit human approval and a clear target
+    provisioning, one-off dynos, and AI model provisioning should require explicit human approval and a clear target
     app or team.
   - >-
     Use staging apps, disposable review apps, narrow Heroku teams, and
@@ -165,8 +160,7 @@ same Heroku access as the authenticated CLI session.
 - Client examples for Claude Desktop, Cursor, VS Code, Zed, Windsurf, Cline,
   and Trae.
 - App management tools for listing apps, inspecting app details, creating apps,
-  renaming apps, transferring apps, deploying projects, and running one-off
-  dynos.
+  renaming apps, deploying projects, and running one-off dynos.
 - Dyno and process tools for listing, scaling, resizing, and restarting dynos.
 - Add-on tools for listing add-ons, inspecting add-ons, provisioning add-ons,
   and listing add-on services and plans.
@@ -175,14 +169,13 @@ same Heroku access as the authenticated CLI session.
 - Pipeline tools for creating, listing, inspecting, and promoting Heroku
   pipelines.
 - Team and space tools for listing teams and Private Spaces.
-- Heroku Postgres tools for SQL execution, database details, active queries,
-  locks, outliers, credentials, process termination, maintenance, backups, and
-  upgrades.
+- Heroku Postgres tools for running SQL (`pg_psql`) or reading with it
+  (`pg_query`), ending queries, and version upgrades, and for showing database
+  details, active queries, locks, outliers, credentials, maintenance information,
+  and backups.
 - Optional Heroku AI tools for listing available models, provisioning model
   access, and making inference requests when the `@heroku/plugin-ai` CLI plugin
   is installed.
-- Dev Center resource support for bringing Heroku documentation into compatible
-  MCP clients.
 
 ## Use Cases
 
@@ -191,15 +184,13 @@ same Heroku access as the authenticated CLI session.
 - Inspect app metadata and logs while debugging a failed deploy or runtime
   incident.
 - Scale or restart dynos during a supervised staging incident-response drill.
-- Create a disposable app or pipeline from an `app.json` project definition.
+- Create a disposable app from an `app.json` project definition.
 - Run a short-lived one-off dyno to test a script after reviewing the generated
   code and target app.
 - Inspect Heroku Postgres locks, outliers, active queries, backup state, or
   maintenance windows.
 - Execute SQL in development or staging databases while keeping production
   databases out of the MCP client's credentials.
-- Pull Heroku Dev Center context into a Claude workflow while building or
-  operating Heroku apps.
 
 ## Installation
 
@@ -213,21 +204,31 @@ heroku --version
 heroku auth:whoami
 ```
 
-Then configure the MCP client to launch the server through the Heroku CLI:
+Add the server to Claude Code:
+
+```bash
+claude mcp add heroku -- heroku mcp:start
+```
+
+The same as a config for other clients:
 
 ```json
 {
   "mcpServers": {
     "heroku": {
-      "command": "heroku mcp:start"
+      "command": "heroku",
+      "args": ["mcp:start"]
     }
   }
 }
 ```
 
+Heroku's own examples write `heroku mcp:start` as one `command`. Most apps take
+only the program there, so the argument stands in `args` here.
+
 ### VS Code stdio setup
 
-VS Code's MCP config can split the command and arguments:
+VS Code has a config format of its own:
 
 ```json
 {
@@ -246,7 +247,14 @@ VS Code's MCP config can split the command and arguments:
 ### npm setup with API token
 
 Use the npm package only when you intentionally want to pass a Heroku
-authorization token through `HEROKU_API_KEY`:
+authorization token through `HEROKU_API_KEY`. Set the variable first. Claude Code
+reads it from your environment:
+
+```bash
+claude mcp add heroku --env 'HEROKU_API_KEY=${HEROKU_API_KEY}' -- npx -y @heroku/mcp-server
+```
+
+The same as a config. Where an app does not read variables, enter the token itself:
 
 ```json
 {
@@ -255,7 +263,7 @@ authorization token through `HEROKU_API_KEY`:
       "command": "npx",
       "args": ["-y", "@heroku/mcp-server"],
       "env": {
-        "HEROKU_API_KEY": "<YOUR_HEROKU_AUTH_TOKEN>"
+        "HEROKU_API_KEY": "${HEROKU_API_KEY}"
       }
     }
   }
@@ -280,7 +288,7 @@ milliseconds when unset:
       "command": "npx",
       "args": ["-y", "@heroku/mcp-server"],
       "env": {
-        "HEROKU_API_KEY": "<YOUR_HEROKU_AUTH_TOKEN>",
+        "HEROKU_API_KEY": "${HEROKU_API_KEY}",
         "MCP_SERVER_REQUEST_TIMEOUT": "30000"
       }
     }
@@ -324,8 +332,8 @@ Run a database investigation only after scoping the target:
 
 ```text
 Use pg_info, pg_locks, and pg_outliers on the staging database for APP_NAME.
-Do not run pg_psql, pg_kill, pg_credentials, pg_backups, or pg_upgrade unless I
-approve the exact command and target.
+Do not run pg_psql, pg_kill, pg_outliers_reset, or pg_upgrade unless I approve the
+exact command and target.
 ```
 
 ## Source Notes
@@ -335,9 +343,8 @@ approve the exact command and target.
 - npm package: `@heroku/mcp-server`, Apache-2.0, Node.js `>=20`.
 - The Dev Center page says the server is early development and currently
   supports Heroku CLI 10.8.1 or later.
-- The README and manifest list app, dyno, add-on, maintenance, log, pipeline,
-  team, space, Postgres, deployment, one-off dyno, optional AI, and Dev Center
-  resource capabilities.
+- The README, read on 2026-12-23, lists the app, deployment, one-off dyno, dyno,
+  add-on, maintenance, log, pipeline, team, space, Postgres, and optional AI tools.
 
 ## Duplicate Check
 

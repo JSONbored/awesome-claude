@@ -22,18 +22,14 @@ repoUrl: "https://github.com/yctimlin/mcp_excalidraw"
 documentationUrl: "https://github.com/yctimlin/mcp_excalidraw/blob/main/README.md"
 packageUrl: "https://registry.npmjs.org/mcp-excalidraw-server"
 installable: true
-installCommand: "npm ci && npm run build"
-usageSnippet: "Start the canvas with `PORT=3000 npm run canvas`, then launch the MCP server with `EXPRESS_SERVER_URL=LOCAL_CANVAS_URL node dist/index.js`."
+installCommand: "claude mcp add excalidraw -- npx -y mcp-excalidraw-server"
+usageSnippet: "Draw the architecture of this service on the Excalidraw canvas, look at a screenshot of it, and fix the labels that do not fit."
 copySnippet: |-
   {
     "mcpServers": {
       "excalidraw": {
-        "command": "node",
-        "args": ["PATH_TO_MCP_EXCALIDRAW/dist/index.js"],
-        "env": {
-          "EXPRESS_SERVER_URL": "LOCAL_CANVAS_URL",
-          "ENABLE_CANVAS_SYNC": "true"
-        }
+        "command": "npx",
+        "args": ["-y", "mcp-excalidraw-server"]
       }
     }
   }
@@ -41,29 +37,24 @@ configSnippet: |-
   {
     "mcpServers": {
       "excalidraw": {
-        "command": "docker",
-        "args": [
-          "run", "-i", "--rm",
-          "-e", "EXPRESS_SERVER_URL=LOCAL_CANVAS_URL",
-          "-e", "ENABLE_CANVAS_SYNC=true",
-          "ghcr.io/yctimlin/mcp_excalidraw:latest"
-        ]
+        "command": "npx",
+        "args": ["-y", "mcp-excalidraw-server"]
       }
     }
   }
-estimatedSetupTime: 15 minutes
-difficulty: intermediate
+estimatedSetupTime: 5 minutes
+difficulty: beginner
 prerequisites:
-  - Node.js 18 or newer and npm for local setup, or Docker for the container path.
-  - A running canvas server, started locally with `PORT=3000 npm run canvas` or through the canvas container image.
-  - The MCP server configured with `EXPRESS_SERVER_URL` pointing to the canvas server.
-  - Browser access to the canvas UI when using screenshot, viewport, or image export workflows.
+  - "Node.js 20 or newer with `npx`, or Docker for the container images."
+  - "Port 3000 free on your computer. The server starts its canvas there by itself, at `http://127.0.0.1:3000`."
+  - "`EXPRESS_SERVER_URL` only when the canvas runs somewhere else, for example in its own container."
+  - "An open browser tab with the canvas only for Mermaid conversion and for moving the viewport. Screenshots and image exports work without it."
 safetyNotes:
   - The canvas server has no built-in authentication; keep it bound to localhost unless network access controls are in place.
   - MCP tools can create, update, duplicate, group, delete, clear, import, export, snapshot, and restore diagram content.
   - File import and export should stay inside an approved export directory; review `EXCALIDRAW_EXPORT_DIR` before enabling file workflows.
   - The URL export tool can upload a scene to Excalidraw hosted sharing, so review the scene before sharing.
-  - In-memory canvas state can be lost on restart unless diagrams are exported or snapshots are preserved.
+  - "The canvas and its snapshots are in memory and lost on a restart. Export the diagrams, or set `EXCALIDRAW_DATA_DIR` to keep them."
 privacyNotes:
   - Diagrams may reveal infrastructure topology, unreleased product plans, customer names, credentials accidentally included as labels, or incident context.
   - Screenshots, exported images, Excalidraw JSON files, snapshots, and share URLs may be visible to the MCP client, browser, logs, and model provider.
@@ -100,10 +91,10 @@ robotsFollow: true
 ## Content
 
 Excalidraw Canvas MCP Server gives Claude-compatible MCP clients programmatic
-control over a live Excalidraw canvas. The repository separates the canvas
-server from the stdio MCP server: the canvas provides the web UI, REST API, and
-WebSocket sync, while the MCP server exposes tools that create, inspect, update,
-export, snapshot, and refine scene elements.
+control over a live Excalidraw canvas. There are two processes: the canvas server
+provides the web UI, REST API, and WebSocket sync, while the MCP server exposes
+tools that create, inspect, update, export, snapshot, and refine scene elements.
+The MCP server starts the canvas itself when none is running.
 
 The upstream README positions this project as different from the official
 Excalidraw MCP: instead of a one-shot prompt-to-diagram generator, it provides
@@ -114,18 +105,9 @@ Mermaid conversion, and real-time canvas sync for iterative diagram work.
 
 - https://github.com/yctimlin/mcp_excalidraw
 - https://github.com/yctimlin/mcp_excalidraw/blob/main/README.md
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/package.json
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/src/index.ts
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/src/server.ts
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/skills/excalidraw-skill/SKILL.md
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/Dockerfile
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/Dockerfile.canvas
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/docker-compose.yml
-- https://github.com/yctimlin/mcp_excalidraw/blob/main/LICENSE
 - https://registry.npmjs.org/mcp-excalidraw-server
 
-These sources were reviewed on **2026-06-05**. Prefer the live repository,
-README, package metadata, server source, skill file, Docker files, and npm
+These sources were reviewed on **2026-12-23**. Prefer the live README and npm
 registry metadata for current setup commands, transport behavior, and tool list.
 
 ## Features
@@ -133,7 +115,7 @@ registry metadata for current setup commands, transport behavior, and tool list.
 - Create, read, update, delete, query, batch create, and duplicate Excalidraw elements.
 - Align, distribute, group, ungroup, lock, and unlock elements.
 - Describe the current scene as structured text.
-- Capture a canvas screenshot when the browser-backed canvas is available.
+- Capture a screenshot of the canvas, without an open browser tab.
 - Import and export `.excalidraw` JSON scenes.
 - Export images and shareable Excalidraw URLs.
 - Convert Mermaid diagrams into Excalidraw scenes.
@@ -143,39 +125,44 @@ registry metadata for current setup commands, transport behavior, and tool list.
 
 ## Installation
 
-For local setup, clone the repository, install dependencies, and build:
+Add the server to Claude Code:
 
 ```sh
-npm ci
-npm run build
+claude mcp add excalidraw -- npx -y mcp-excalidraw-server
 ```
 
-Start the canvas server in one terminal:
-
-```sh
-PORT=3000 npm run canvas
-```
-
-Then configure the MCP client to launch the stdio server:
+The same as a config for other clients:
 
 ```json
 {
   "mcpServers": {
     "excalidraw": {
-      "command": "node",
-      "args": ["PATH_TO_MCP_EXCALIDRAW/dist/index.js"],
-      "env": {
-        "EXPRESS_SERVER_URL": "LOCAL_CANVAS_URL",
-        "ENABLE_CANVAS_SYNC": "true"
-      }
+      "command": "npx",
+      "args": ["-y", "mcp-excalidraw-server"]
     }
   }
 }
 ```
 
-For Docker users, the upstream README documents separate images for the canvas
-and MCP server. Start the canvas first, then point the MCP server at the canvas
-URL.
+The server starts its canvas at `http://127.0.0.1:3000`. Open that address to watch
+Claude draw. Set `EXCALIDRAW_NO_AUTOSTART=1` if it should not start one.
+
+### Docker
+
+The project has separate images for the canvas and the MCP server, and the MCP image
+does not start a canvas. Start the canvas first, then point the server at it:
+
+```sh
+docker run -d -p 3000:3000 --name mcp-excalidraw-canvas ghcr.io/yctimlin/mcp_excalidraw-canvas:latest
+claude mcp add excalidraw -- docker run -i --rm -e EXPRESS_SERVER_URL=http://host.docker.internal:3000 -e ENABLE_CANVAS_SYNC=true ghcr.io/yctimlin/mcp_excalidraw:latest
+```
+
+The canvas has no login, so keep port 3000 away from networks that you do not trust.
+
+### From source
+
+Clone the repository, run `npm ci` and `npm run build`, and start
+`node dist/index.js` in place of the npx package.
 
 ## Use Cases
 

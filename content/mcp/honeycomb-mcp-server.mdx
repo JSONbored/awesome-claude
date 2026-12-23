@@ -26,8 +26,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "honeycomb": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.honeycomb.io/mcp"]
+        "type": "http",
+        "url": "https://mcp.honeycomb.io/mcp"
       }
     }
   }
@@ -35,8 +35,8 @@ configSnippet: |-
   {
     "mcpServers": {
       "honeycomb": {
-        "command": "npx",
-        "args": ["mcp-remote", "https://mcp.honeycomb.io/mcp"]
+        "type": "http",
+        "url": "https://mcp.honeycomb.io/mcp"
       }
     }
   }
@@ -44,8 +44,9 @@ estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
   - "A Honeycomb account — any plan including the free tier."
-  - "For OAuth: authenticate via browser on first tool use."
-  - "For API key: use format `HONEYCOMB_API_KEY=<KEY_ID>:<SECRET_KEY>` in your MCP client config."
+  - "Honeycomb Intelligence enabled for the team. Without it, the server shows no tools."
+  - "For OAuth: sign in in the browser, through `/mcp` in Claude Code."
+  - "For an API key: a Management API Key from a team owner, with the Model Context Protocol and Environments scopes. Set it as `HONEYCOMB_API_KEY`, in the form `KEY_ID:SECRET_KEY`."
   - "EU customers should use `https://mcp.eu1.honeycomb.io/mcp` instead of the US endpoint."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
@@ -121,25 +122,16 @@ Run `/mcp` in Claude Code to complete the OAuth flow and select your team and sc
 ### Claude Code (API key)
 
 ```bash
-claude mcp add honeycomb --transport http \
-  --header "Authorization: Bearer KEY_ID:SECRET_KEY" \
-  https://mcp.honeycomb.io/mcp
+claude mcp add honeycomb --transport http https://mcp.honeycomb.io/mcp \
+  --header 'Authorization: Bearer ${HONEYCOMB_API_KEY}'
 ```
+
+Set `HONEYCOMB_API_KEY` to `KEY_ID:SECRET_KEY` first. Claude Code reads it from your environment.
+Honeycomb recommends OAuth, and a key only for agents that cannot sign in.
 
 ### Claude Desktop (OAuth)
 
-```json
-{
-  "mcpServers": {
-    "honeycomb": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://mcp.honeycomb.io/mcp"]
-    }
-  }
-}
-```
-
-Restart Claude Desktop; you will be prompted to authenticate via OAuth on first use.
+Open **Customize → Connectors**, choose **Browse Connectors**, add **Honeycomb** and sign in.
 
 ### EU region
 
@@ -158,12 +150,12 @@ Replace `https://mcp.honeycomb.io/mcp` with `https://mcp.eu1.honeycomb.io/mcp` i
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+The setup was verified on **2026-12-23**, the rest on 2026-06-18:
 
 - Honeycomb's MCP configuration guide at `docs.honeycomb.io/integrations/mcp/configuration-guide`
   documents the US (`mcp.honeycomb.io/mcp`) and EU (`mcp.eu1.honeycomb.io/mcp`) endpoints, OAuth
-  2.1 and API key authentication, the write-scope capabilities (Boards, Triggers, SLOs, Canvas
-  investigations), and the Claude Code and Claude Desktop installation commands.
+  and API key authentication, the write-scope capabilities (Boards, Triggers, SLOs, Canvas
+  investigations), and the setup in Claude Code and Claude Desktop.
 - Honeycomb's blog post confirms the hosted MCP is generally available on all plans at no charge,
   hosted on AWS, and integrated with Cursor, VS Code, and Claude Desktop.
 - Claude Code's MCP documentation describes the `--transport http` installation pattern used above.

@@ -3,15 +3,14 @@ title: OpenAI Docs Skill
 slug: openai-docs-skill
 category: skills
 description: >-
-  Official OpenAI skill that tells agents to use the OpenAI developer
-  documentation MCP server first for API, Codex, Apps SDK, model-selection,
-  and migration questions.
-cardDescription: Use OpenAI docs MCP tools first for source-backed OpenAI API and Codex answers.
+  OpenAI skill that sends agents to the OpenAI documentation first for questions
+  about the API, Codex, models and migrations. It still installs, but OpenAI no
+  longer maintains its repository since June 2026.
+cardDescription: Use OpenAI's docs first for answers about its API and Codex. Its repository is deprecated since June 2026.
 seoTitle: OpenAI Docs Skill for Codex and Claude Workflows
 seoDescription: >-
-  Add the OpenAI Docs Skill to guide agents toward the official OpenAI
-  developer documentation MCP server, current model guidance, Codex source
-  routes, migration docs, and citation-backed API answers.
+  The OpenAI Docs Skill sends agents to OpenAI's documentation server for API and
+  Codex answers. It still installs, but its repository is deprecated.
 author: OpenAI
 authorProfileUrl: "https://github.com/openai"
 submittedBy: JSONbored
@@ -22,10 +21,7 @@ documentationUrl: "https://developers.openai.com/learn/docs-mcp"
 downloadUrl: "https://github.com/openai/skills/archive/refs/heads/main.zip"
 installable: true
 installCommand: "npx skills add https://github.com/openai/skills/tree/main/skills/.curated/openai-docs"
-usageSnippet: >-
-  Use this skill when an agent answers OpenAI API, Codex, Apps SDK, model
-  selection, migration, or prompt-upgrade questions and should consult official
-  OpenAI documentation before relying on memory.
+usageSnippet: "Which fields does a tool need in a Responses API request? Look it up in the OpenAI docs and link the page."
 copySnippet: |-
   Use the OpenAI Docs Skill when answering OpenAI product or API questions.
   Search and fetch official OpenAI developer docs through the configured
@@ -51,7 +47,9 @@ prerequisites:
   - Permission to install or reference the `openai/skills` repository in the target agent tooling.
   - A habit of requesting citations or source URLs when the answer depends on current OpenAI product behavior.
 safetyNotes:
-  - The skill is read-only guidance; it does not call OpenAI APIs, create API keys, modify accounts, or execute code by itself.
+  - "OpenAI deprecated the repository of this skill on June 22, 2026. Its notes on models and on Codex can be out of date, and nobody updates them."
+  - "The skill has the agent run two Node.js scripts of its own. One downloads the Codex manual into a temporary folder, the other looks up the latest model."
+  - "If the documentation server is missing, the skill tells the agent to add it itself with `codex mcp add`, and to retry with more rights if that fails."
   - Do not use the skill as proof that a model, API parameter, entitlement, or product feature exists; it routes the agent to official docs so the answer can be verified.
   - Keep model upgrade work narrow unless the user explicitly asks for SDK, auth, environment, or provider migration changes.
 privacyNotes:
@@ -81,6 +79,12 @@ robotsFollow: true
 ---
 
 ## Content
+
+OpenAI no longer maintains the repository of this skill. It deprecated `openai/skills` on
+June 22, 2026 and recommends [openai/plugins](https://github.com/openai/plugins) for
+current Codex skills and plugins. This skill is not in there. It still installs from the
+old repository, and OpenAI's page on its documentation server still links to it. Codex
+has a rewritten skill with the same name built in, so in Codex you do not need this one.
 
 OpenAI Docs Skill is an official skill from the `openai/skills` repository. It
 helps agents answer OpenAI product and API questions from current official
@@ -123,7 +127,13 @@ prompt upgrades, Realtime, Agents SDK, or adjacent OpenAI developer surfaces.
 This listing does not package a local archive. Use the source repository and
 your agent's supported skill-install workflow.
 
-1. Configure the OpenAI developer Docs MCP server:
+1. Add the OpenAI developer Docs MCP server to Claude Code:
+
+```sh
+claude mcp add --transport http openaiDeveloperDocs https://developers.openai.com/mcp
+```
+
+   Or to Codex:
 
 ```sh
 codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp
@@ -155,11 +165,14 @@ npx skills add https://github.com/openai/skills/tree/main/skills/.curated/openai
 
 The skill does not authenticate to OpenAI, operate accounts, create keys, or
 perform production API calls. It is a retrieval and source-priority rule for
-agents. Keep private data out of documentation searches and verify claims with
+agents, with two small scripts that fetch documentation. Keep private data out of documentation searches and verify claims with
 official docs before changing production code.
 
 ## Related Resources
 
 - OpenAI Docs MCP - https://developers.openai.com/learn/docs-mcp
-- OpenAI skills repository - https://github.com/openai/skills
+- OpenAI skills repository, deprecated - https://github.com/openai/skills
+- OpenAI plugins repository, its replacement - https://github.com/openai/plugins
 - OpenAI Docs Skill source - https://raw.githubusercontent.com/openai/skills/main/skills/.curated/openai-docs/SKILL.md
+
+These sources were read on 2026-12-23.

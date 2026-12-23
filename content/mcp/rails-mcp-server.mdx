@@ -3,17 +3,16 @@ title: Rails MCP Server
 slug: rails-mcp-server
 category: mcp
 description: >-
-  Ruby gem MCP server for Rails projects that lets Claude inspect files,
-  routes, models, schema, controller-view relationships, environment config,
-  and framework guides.
+  No longer maintained since December 2026. Ruby gem MCP server that lets Claude
+  inspect the files, routes, models, schema and views of a Rails project. Its
+  author says that coding agents now do this without a server.
 cardDescription: >-
-  Give Claude Rails-aware project exploration with progressive tool discovery,
-  analyzers, guide loading, and read-only Ruby helpers.
+  Let Claude inspect the routes, models and schema of a Rails project. No longer
+  maintained since December 2026.
 seoTitle: Rails MCP Server for Claude
 seoDescription: >-
-  Configure Rails MCP Server with Claude to explore Rails projects, inspect
-  routes, models, database schema, controller views, environment config, and
-  Rails documentation.
+  Rails MCP Server lets Claude inspect the routes, models, schema and views of a
+  Rails project. The project was archived in December 2026 and gets no fixes.
 author: Mario Alberto Chavez Cardenas
 authorProfileUrl: "https://github.com/maquina-app"
 submittedBy: oktofeesh1
@@ -25,8 +24,8 @@ repoUrl: "https://github.com/maquina-app/rails-mcp-server"
 documentationUrl: "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/README.md"
 packageUrl: "https://rubygems.org/api/v1/gems/rails-mcp-server.json"
 installable: true
-installCommand: "gem install rails-mcp-server"
-usageSnippet: "Install the gem, run `rails-mcp-config` to register approved Rails projects, then start `rails-mcp-server` over stdio."
+installCommand: "gem install rails-mcp-server && claude mcp add railsMcpServer -- rails-mcp-server"
+usageSnippet: "Switch to the blog project, then show me the associations and validations of the User model."
 copySnippet: |-
   {
     "mcpServers": {
@@ -39,22 +38,22 @@ configSnippet: |-
   {
     "mcpServers": {
       "railsMcpServer": {
-        "command": "rails-mcp-server",
-        "type": "stdio"
+        "command": "rails-mcp-server"
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - Ruby 3.2 or newer and a working `gem` installation.
+  - Ruby 3.3 or newer and a working `gem` installation.
   - One or more approved Rails project paths configured through `rails-mcp-config`, `projects.yml`, `RAILS_MCP_PROJECT_PATH`, or single-project mode.
   - Review of which project files, schema data, routes, guides, and local docs should be visible to the MCP client.
   - Optional guide downloads for Rails, Turbo, Stimulus, Kamal, or custom documentation.
 safetyNotes:
   - "Rails MCP Server can read Rails project files, routes, model definitions, database schema files, environment configuration, controller-view relationships, and downloaded guides."
-  - "The `execute_ruby` tool runs constrained Ruby code with a timeout, static forbidden-pattern checks, read-only helper methods, path validation, and sensitive-file filtering."
-  - "Sandbox checks reduce risk but do not make untrusted model-generated Ruby equivalent to a formally isolated runtime; keep access scoped to projects you are comfortable exposing."
+  - "The project was archived on December 6, 2026. Expect no more fixes, also for security problems."
+  - "Version 2.0.0 took out the tool `execute_ruby`, because Ruby code from a model could not be contained safely. The 1.6 versions still have it."
+  - "The tools for the schema, the routes and parts of the model and controller analysis run `bin/rails` in the project, which starts your application's own code."
   - "Do not configure broad parent folders, unrelated repositories, production secret directories, dependency caches, logs, storage folders, or private customer data as Rails project paths."
   - "HTTP mode and network binding should stay local or behind trusted access controls; avoid exposing a project-inspection server on untrusted networks."
 privacyNotes:
@@ -65,13 +64,13 @@ privacyNotes:
 disclosure: >-
   MIT-licensed Ruby gem for Rails project analysis through MCP. This entry is
   distinct from general code-search or editor-control servers because it
-  provides Rails-specific analyzers, guide resources, and read-only Ruby helpers
-  for configured Rails projects.
+  provides Rails-specific analyzers and guide resources for configured Rails
+  projects.
 sourceUrls:
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/LICENSE.txt"
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/README.md"
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/rails-mcp-server.gemspec"
-  - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/tools/execute_ruby.rb"
+  - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/CHANGELOG.md"
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/utilities/path_validator.rb"
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/tools/switch_project.rb"
   - "https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/docs/AGENT.md"
@@ -94,11 +93,15 @@ robotsFollow: true
 
 ## Content
 
+This project is no longer maintained. Its author archived the repository on December 6,
+2026, because the problem that it solved went away: Claude Code, Codex, Cursor and other
+coding agents read a codebase themselves now, with search, file reads and commands. The
+README recommends no other server. The gem stays available for older setups.
+
 Rails MCP Server is a Ruby gem that gives Claude and other MCP clients a
 Rails-aware way to inspect configured projects. It exposes a compact MCP tool
-surface for switching projects, discovering available tools, invoking internal
-analyzers, and running constrained read-only Ruby helpers inside a Rails project
-context.
+surface for switching projects, discovering available tools, and invoking internal
+analyzers.
 
 Use it when a coding assistant needs Rails-specific context such as routes,
 Active Record models, associations, validations, database schema, controllers,
@@ -110,17 +113,9 @@ shell server.
 - https://github.com/maquina-app/rails-mcp-server
 - https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/README.md
 - https://rubygems.org/api/v1/gems/rails-mcp-server.json
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/LICENSE.txt
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/rails-mcp-server.gemspec
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/tools/execute_ruby.rb
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/utilities/path_validator.rb
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/lib/rails-mcp-server/tools/switch_project.rb
-- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/docs/AGENT.md
+- https://raw.githubusercontent.com/maquina-app/rails-mcp-server/main/CHANGELOG.md
 
-These sources were reviewed on **2026-06-06**. Prefer the live repository,
-README, RubyGems metadata, license, gemspec, Ruby execution tool, path
-validator, project-switching tool, and agent guide for current setup and
-operating details.
+These sources were reviewed on **2026-12-23**.
 
 ## Features
 
@@ -136,8 +131,7 @@ operating details.
 - Analyze Active Record associations, validations, callbacks, scopes, and model
   methods.
 - Load Rails, Turbo, Stimulus, Kamal, or custom documentation guides.
-- Run constrained read-only Ruby snippets with helper methods such as
-  `read_file`, `file_exists?`, `list_files`, and `project_root`.
+- Read and find project files with `get_file` and `list_files`.
 - Start over stdio by default, or use HTTP/SSE mode for advanced local proxy
   workflows.
 - Provide setup helpers for Claude Desktop and GitHub Copilot Agent workflows.
@@ -156,7 +150,13 @@ Run the interactive configuration tool:
 rails-mcp-config
 ```
 
-Add the server to an MCP client:
+Add the server to Claude Code:
+
+```bash
+claude mcp add railsMcpServer -- rails-mcp-server
+```
+
+The same as a config for other clients:
 
 ```json
 {
@@ -191,8 +191,6 @@ For a single project, set an explicit project path before starting the server:
 - Find files and read source through Rails-aware path validation.
 - Load framework guides while implementing Rails, Turbo, Stimulus, or Kamal
   features.
-- Query a Rails project with constrained read-only Ruby helpers instead of
-  granting shell access.
 - Support GitHub Copilot Agent or Claude Desktop with Rails-specific project
   context.
 
@@ -204,14 +202,13 @@ and framework docs to the MCP client. Scope it to one approved Rails project or
 a small reviewed project list, and avoid adding directories that contain
 secrets, logs, private customer data, dependency caches, or unrelated projects.
 
-The `execute_ruby` tool is intentionally read-only and blocks common dangerous
-patterns, file writes, shell execution, network access, environment reads, and
-sensitive files. Treat those checks as defense in depth, not permission to run
-arbitrary unreviewed code in high-risk repositories.
+Since version 2.0.0 the server only inspects: the tool `execute_ruby`, which ran Ruby
+code from the model, is gone. Update an older installation. The file tools check the
+path and refuse sensitive files.
 
 ## Duplicate Notes
 
 Existing catalog entries cover general code indexing, repository search, and
 editor-control tools. This entry covers the separate
 `maquina-app/rails-mcp-server` Ruby gem and its Rails-specific analyzers,
-project switching, guide resources, and read-only Ruby execution workflow.
+project switching, and guide resources.

@@ -3,13 +3,12 @@ title: Phronesis
 slug: phronesis-hermes
 category: mcp
 description: >-
-  Decision-assurance layer for AI agents: returns calibrated Decision Assets and an auditable
-  action boundary (approve / review / block / seek-evidence) plus a verifiable Decision Receipt
-  before high-stakes actions. Advisory only — never transacts or modifies identity. MCP tools:
-  health_check and bench_query.
-cardDescription: "Decision-assurance for AI agents — calibrated Decision Assets + an auditable action boundary and receipt before an agent acts."
+  Decision-assurance layer for AI agents. Before a high-stakes action it returns a boundary
+  (review, block, seek_evidence or require_human) and a Decision Receipt. It cannot approve an
+  action today. Advisory only: it never transacts or modifies identity.
+cardDescription: "Decision assurance for AI agents: an action boundary and a receipt before an agent acts. It cannot approve an action today."
 seoTitle: "Phronesis — Decision-Assurance MCP for AI Agents"
-seoDescription: "Decision-assurance MCP for AI agents: calibrated, independently-benchmarked Decision Assets plus an auditable action boundary and verifiable Decision Receipt before an agent acts."
+seoDescription: "Decision-assurance MCP for AI agents: an auditable action boundary and a Decision Receipt before an agent acts. Advisory, with a free tier."
 author: "Sustainable Finance Partners, LLC"
 submittedBy: phronesis-cc-bot
 submittedByUrl: "https://github.com/phronesis-cc-bot"
@@ -17,19 +16,17 @@ dateAdded: "2026-06-20"
 documentationUrl: "https://phronesisintel.com/for-agents"
 websiteUrl: "https://phronesisintel.com"
 installable: true
-installCommand: 'claude mcp add --transport http phronesis-hermes https://api.phronesisintel.com/mcp --header "Authorization: Bearer $PHRONESIS_JWT"'
-usageSnippet: >-
-  Connect with a free diligence-tier JWT (get one at https://api.phronesisintel.com/api/v1/signup),
-  then call health_check (liveness + version) or bench_query (Decision Quality Bench snapshot;
-  honest insufficient_sample where unscored). All MCP tools require a JWT. No-signup public data
-  (read-only, not MCP): curl https://api.phronesisintel.com/.well-known/bench.json
+installCommand: "claude mcp add --transport http phronesis-hermes https://api.phronesisintel.com/mcp --header 'Authorization: Bearer ${PHRONESIS_JWT}'"
+usageSnippet: "Check that Phronesis is up, then show me its Decision Quality Bench and say which dimensions have too small a sample for a score."
 copySnippet: |-
   {
     "mcpServers": {
       "phronesis-hermes": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://api.phronesisintel.com/mcp", "--header", "Authorization: Bearer ${PHRONESIS_JWT}"],
-        "env": { "PHRONESIS_JWT": "paste-your-JWT-from-/api/v1/signup" }
+        "type": "http",
+        "url": "https://api.phronesisintel.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${PHRONESIS_JWT}"
+        }
       }
     }
   }
@@ -37,9 +34,11 @@ configSnippet: |-
   {
     "mcpServers": {
       "phronesis-hermes": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "https://api.phronesisintel.com/mcp", "--header", "Authorization: Bearer ${PHRONESIS_JWT}"],
-        "env": { "PHRONESIS_JWT": "paste-your-JWT-from-/api/v1/signup" }
+        "type": "http",
+        "url": "https://api.phronesisintel.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${PHRONESIS_JWT}"
+        }
       }
     }
   }
@@ -47,9 +46,11 @@ safetyNotes:
   - "Remote hosted MCP server over HTTPS; no local package, shell execution, or file writes."
   - "Public tools (health_check, bench_query) are read-only."
   - "Advisory/assurance, deny-by-default on money, binding, and identity — never autonomously transacts."
-  - "All tools need a Bearer JWT (free via /api/v1/signup)."
+  - "The boundary is review, block, seek_evidence or require_human today. Approve and limit are unavailable, so an answer is never a permission to act."
+  - "Phronesis issues no calibration grade today and does not certify that an action is correct. The decision stays with you."
+  - "All tools need a Bearer JWT, which is free in the Discovery tier."
 privacyNotes:
-  - "Connecting requires a Bearer JWT, stored locally by your client."
+  - "Connecting requires a Bearer JWT. The setup here names the variable `PHRONESIS_JWT`, so the key itself does not stand in the config."
   - "Tool calls go over HTTPS to api.phronesisintel.com (operated by Sustainable Finance Partners, LLC)."
   - "Public read-only tools need no personal data; nothing is sent unless you call a tool. Logged server-side."
   - "Privacy: phronesisintel.com/privacy"
@@ -74,23 +75,24 @@ keywords:
 
 **Phronesis** is a decision-assurance layer for AI agents, served as the `phronesis-hermes` MCP
 server (streamable-HTTP, with an `mcp-remote` stdio bridge for Claude Desktop). An agent calls
-Phronesis **before a high-stakes action** and gets back a calibrated, independently-benchmarked
-**Decision Asset**, an auditable **action boundary** (`approve / review / block / seek-evidence`),
-and a verifiable **Decision Receipt**. Phronesis is advisory/assurance: it never autonomously
+Phronesis **before a high-stakes action** and gets back an auditable **action boundary** and a
+**Decision Receipt**. Today the boundary is `review`, `block`, `seek_evidence` or `require_human`.
+Approve and limit are unavailable, and Phronesis issues no calibration grade. It is advisory/assurance: it never autonomously
 transacts, binds, moves money, or modifies identity — the calling agent and its principal retain
 the action.
 
 ## Connecting
 
-All MCP tools require a Bearer JWT (free diligence tier — get one at
-`https://api.phronesisintel.com/api/v1/signup`). Endpoint: `https://api.phronesisintel.com/mcp`.
+All MCP tools require a Bearer JWT. The one of the free Discovery tier comes from a `POST` request to
+`https://api.phronesisintel.com/api/v1/agent/signup`. Put it into the variable `PHRONESIS_JWT`,
+which Claude Code reads from your environment. Endpoint: `https://api.phronesisintel.com/mcp`.
 
 ```bash
 claude mcp add --transport http phronesis-hermes https://api.phronesisintel.com/mcp \
-  --header "Authorization: Bearer $PHRONESIS_JWT"
+  --header 'Authorization: Bearer ${PHRONESIS_JWT}'
 ```
 
-Claude Desktop (stdio client → remote, via the `mcp-remote` bridge):
+Claude Desktop (stdio client → remote, via the `mcp-remote` bridge, which needs Node.js):
 
 ```json
 {
@@ -98,7 +100,7 @@ Claude Desktop (stdio client → remote, via the `mcp-remote` bridge):
     "phronesis-hermes": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "https://api.phronesisintel.com/mcp", "--header", "Authorization: Bearer ${PHRONESIS_JWT}"],
-      "env": { "PHRONESIS_JWT": "paste-your-JWT-from-/api/v1/signup" }
+      "env": { "PHRONESIS_JWT": "YOUR_PHRONESIS_JWT" }
     }
   }
 }
@@ -109,8 +111,9 @@ Claude Desktop (stdio client → remote, via the `mcp-remote` bridge):
 - **`health_check`** — liveness + version probe.
 - **`bench_query`** — Decision Quality Bench snapshot (eight modules; honest `insufficient_sample` where unscored).
 
-Forecast, memory, and Decision-Asset mint tools require an entitled principal and are
-deny-by-default gated. No-signup public data (read-only, REST not MCP):
+The tool that returns the action boundary, `phronesis_score_action_boundary`, is not in this public
+list. It can be called with the free JWT. The tools for forecasts and for minting Decision Assets
+accept no outside caller, and the one for memory needs an entitled principal. No-signup public data (read-only, REST not MCP):
 `curl https://api.phronesisintel.com/.well-known/bench.json`.
 
 ## Contact
@@ -120,7 +123,10 @@ Privacy: `phronesisintel.com/privacy`
 
 ## Source verification notes
 
-Verified live on 2026-06-20:
+The setup was checked on 2026-12-23 against `https://api.phronesisintel.com/.well-known/mcp.json`,
+which names the streamable-HTTP transport, the tools and where the free JWT comes from. The
+boundary was checked the same day at `https://phronesisintel.com/for-agents`, and the calibration
+at `https://phronesisintel.com/llms.txt`. Verified live on 2026-06-20:
 
 - `https://api.phronesisintel.com/.well-known/mcp.json` (HTTP 200) advertises the
   `phronesis-hermes` server, the streamable-HTTP transport, and the public read-only tools

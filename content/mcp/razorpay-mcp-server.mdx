@@ -17,9 +17,11 @@ websiteUrl: "https://razorpay.com"
 repoUrl: "https://github.com/razorpay/razorpay-mcp-server"
 retrievalSources:
   - "https://raw.githubusercontent.com/razorpay/razorpay-mcp-server/main/README.md"
+  - "https://razorpay.com/docs/mcp-server/remote.md"
+  - "https://razorpay.com/docs/mcp-server/integrations/claude.md"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add razorpay -e AUTH_HEADER=\"Basic YOUR_BASE64_KEY_SECRET\" -- npx mcp-remote https://mcp.razorpay.com/mcp --header \"Authorization:${AUTH_HEADER}\""
+installCommand: "claude mcp add --transport http razorpay https://mcp.razorpay.com/mcp"
 usageSnippet: >-
   Ask Claude to fetch all payments for the last 7 days, create a payment link for ₹500,
   check the status of a refund, generate a settlement reconciliation report, or produce
@@ -28,13 +30,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "razorpay": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "https://mcp.razorpay.com/mcp",
-          "--header",
-          "Authorization:Basic YOUR_BASE64_KEY_SECRET"
-        ]
+        "type": "http",
+        "url": "https://mcp.razorpay.com/mcp"
       }
     }
   }
@@ -42,30 +39,22 @@ configSnippet: |-
   {
     "mcpServers": {
       "razorpay": {
-        "command": "npx",
-        "args": [
-          "mcp-remote",
-          "https://mcp.razorpay.com/mcp",
-          "--header",
-          "Authorization: Basic ${AUTH_HEADER}"
-        ],
-        "env": {
-          "AUTH_HEADER": "YOUR_BASE64_ENCODED_KEY_SECRET"
-        }
+        "type": "http",
+        "url": "https://mcp.razorpay.com/mcp"
       }
     }
   }
-estimatedSetupTime: 10 minutes
-difficulty: intermediate
+estimatedSetupTime: 5 minutes
+difficulty: beginner
 prerequisites:
-  - "A Razorpay account with Key ID and Key Secret from the Dashboard → Settings → API Keys."
-  - "Base64-encode your credentials: `echo -n 'key_id:key_secret' | base64` and use the result as the Authorization value."
-  - "Node.js with `npx` installed."
+  - "A Razorpay account in India. You sign in with your Dashboard login in the browser. Since December 9, 2026 the hosted server takes no API keys."
+  - "For the local server: Docker, and a Key ID and Key Secret from the Dashboard. Razorpay documents the hosted server for India alone, and the local one for other countries too."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
-  - "The server can create orders, capture payments, create refunds, and generate payment links — these are live financial operations on your Razorpay account."
-  - "Use test mode credentials (key IDs starting with `rzp_test_`) during development to avoid real charges."
-  - "Treat your Razorpay Key Secret and Base64-encoded credentials as sensitive secrets — do not commit them to version control."
+  - "The server can create orders, start and capture payments, and create and send payment links — these are live financial operations on your Razorpay account."
+  - "The hosted server works in live mode only. For tests, run the local server with a test key, whose ID starts with `rzp_test_`."
+  - "The local server has tools that the hosted one lacks, among them `create_refund` and `create_instant_settlement`. Its option `--read-only` takes out the tools that change something."
+  - "Treat the Key Secret of the local server as a secret — do not commit it to version control."
 privacyNotes:
   - "Payment details, customer information, refund records, and settlement reports from your Razorpay account are surfaced in Claude's context."
   - "The remote MCP server is hosted by Razorpay — requests go through Razorpay's infrastructure; review Razorpay's privacy policy for data handling."
@@ -96,9 +85,9 @@ The **Razorpay MCP Server** is the official Model Context Protocol server from
 for payments, orders, refunds, payment links, UPI/QR codes, settlements, payouts, recurring
 payment tokens, and an AI-powered checkout integration generator.
 
-The recommended setup uses Razorpay's hosted remote server at `https://mcp.razorpay.com/mcp`
-with Basic auth using your API key and secret. A self-hosted Go binary option is also available
-for on-premises deployments. Licensed under MIT.
+The recommended setup uses Razorpay's hosted remote server at `https://mcp.razorpay.com/mcp`,
+where you sign in with your Razorpay account. It works in live mode only. A local server, as a
+Docker image or a Go binary, takes API keys and has every tool. Licensed under MIT.
 
 ## Key capabilities
 
@@ -106,8 +95,8 @@ for on-premises deployments. Licensed under MIT.
   authentication flows.
 - **Orders** — create, fetch, update orders and retrieve associated payments.
 - **Payment links** — create standard and UPI payment links; send via SMS/email.
-- **Refunds** — create instant refunds and fetch refund status.
-- **QR codes** — generate, fetch, and close Razorpay QR codes.
+- **Refunds** — fetch refund status; create refunds with the local server.
+- **QR codes** — generate and fetch Razorpay QR codes; close them with the local server.
 - **Settlements** — fetch settlement reports and instant settlement details.
 - **Payouts** — query payout details from Razorpay X.
 - **Tokens** — list and revoke saved recurring payment methods.
@@ -132,7 +121,7 @@ for on-premises deployments. Licensed under MIT.
 
 | Server | Payments | Refunds | Settlement recon | Checkout codegen | Auth |
 | --- | --- | --- | --- | --- | --- |
-| **Razorpay MCP** | Yes | Yes | Yes | Yes | Basic (key&#124;secret) |
+| **Razorpay MCP** | Yes | Local server | Yes | Yes | OAuth |
 | Stripe MCP | Yes | Yes | No | No | API key |
 | PayPal MCP | Yes | Yes | No | No | OAuth |
 | Square MCP | Yes | Yes | Limited | No | API key |
@@ -146,59 +135,57 @@ and backend code.
 ### Claude Code (remote server)
 
 ```bash
-# Base64-encode your credentials first:
-echo -n 'rzp_live_KEY_ID:KEY_SECRET' | base64
-
-# Then add the MCP server:
-claude mcp add razorpay \
-  -e AUTH_HEADER="Basic <your-base64-credentials>" \
-  -- npx mcp-remote https://mcp.razorpay.com/mcp \
-  --header "Authorization:${AUTH_HEADER}"
+claude mcp add --transport http razorpay https://mcp.razorpay.com/mcp
 ```
 
-### Claude Desktop
+Then run `/mcp` in Claude Code, select the Razorpay server and sign in with your Razorpay
+Dashboard login. If your configuration still has an `Authorization: Basic` header, remove it: since
+December 9, 2026 the hosted server accepts no API keys.
 
-```json
-{
-  "mcpServers": {
-    "razorpay": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.razorpay.com/mcp",
-        "--header",
-        "Authorization: Basic YOUR_BASE64_KEY_SECRET"
-      ]
-    }
-  }
-}
-```
+### Claude app
+
+Connect the [Razorpay connector](https://claude.com/connectors/razorpay) from Claude's directory
+and sign in.
+
+### Cursor and VS Code
+
+Razorpay's instructions for these use the bridge `mcp-remote`, which needs Node.js.
 
 ### Local / self-hosted
 
-See the GitHub repository for the self-hosted Go binary build instructions.
+For test mode, or for the tools that the hosted server lacks, run Razorpay's Docker image with
+your API keys. Set the two variables first. Claude Code reads them from your environment:
+
+```bash
+claude mcp add razorpay-local \
+  --env 'RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}' \
+  --env 'RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}' \
+  -- docker run --rm -i -e RAZORPAY_KEY_ID -e RAZORPAY_KEY_SECRET razorpay/mcp
+```
+
+The GitHub repository also shows how to build the Go binary.
 
 ## Requirements
 
-- A Razorpay account with API credentials (Key ID and Key Secret).
-- Node.js with `npx` (for `mcp-remote`).
+- A Razorpay account. The local server also needs API credentials (Key ID and Key Secret).
 - An MCP client (Claude Code or Claude Desktop).
 
 ## Security
 
-- Use test credentials (`rzp_test_...`) during development; switch to live credentials for
-  production after verifying workflows.
-- Never commit credentials or Base64-encoded key secrets to version control.
+- Use the local server with test credentials (`rzp_test_...`) during development. The hosted
+  server has no test mode.
+- Never commit credentials to version control.
 - Payment operations are live — always confirm financial actions before executing.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-23**:
 
-- Official GitHub repository `razorpay/razorpay-mcp-server` (MIT, 225 stars) documents the
-  hosted remote MCP endpoint at `https://mcp.razorpay.com/mcp`, the `mcp-remote` connection
-  pattern with `Authorization: Basic <Base64(key:secret)>` header, all 40+ tools (payments,
-  orders, refunds, QR codes, settlements, payouts, tokens, checkout codegen), and the self-hosted
-  Go binary option.
+- Official GitHub repository `razorpay/razorpay-mcp-server` (MIT) documents the hosted remote MCP
+  endpoint at `https://mcp.razorpay.com/mcp` with OAuth, the tools with the ones that only the
+  local server has, and the Docker image.
+- Razorpay's documentation at `razorpay.com/docs/mcp-server/remote` names streamable HTTP, live mode
+  as the only one, and the end of API keys on December 9, 2026. The page
+  `razorpay.com/docs/mcp-server/integrations/claude` has the setup for Claude Code and the Claude app.
 - Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the MCP connector
   pattern used above.
