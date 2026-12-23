@@ -1,0 +1,167 @@
+---
+title: Magic Hour MCP Server for Claude
+slug: magic-hour-mcp-server
+category: mcp
+description: >-
+  Official Magic Hour remote MCP server for creating and editing video, images,
+  and audio from Claude. Check the credit cost before a render, start it once,
+  and reopen the finished file by project ID.
+cardDescription: Price a video, image, or audio job in credits, run it once, and reopen the result by project ID.
+seoTitle: Magic Hour MCP Server for Claude - Video, Image, and Audio
+seoDescription: >-
+  Connect Claude to Magic Hour's hosted MCP server with a browser sign-in.
+  Estimate credits, animate a photo, and collect the finished MP4 by project ID.
+author: Magic Hour
+authorProfileUrl: "https://github.com/magichourhq"
+submittedBy: runshouse
+submittedByUrl: "https://github.com/runshouse"
+dateAdded: "2026-12-23"
+brandName: Magic Hour
+brandDomain: magichour.ai
+websiteUrl: "https://magichour.ai/mcp"
+documentationUrl: "https://docs.magichour.ai/integration/model-context-protocol"
+repoUrl: "https://github.com/magichourhq/magic-hour-mcp"
+installable: true
+installCommand: >-
+  claude mcp add --scope user --transport http magic-hour https://mcp.magichour.ai/
+usageSnippet: claude mcp login magic-hour
+copySnippet: |-
+  {
+    "mcpServers": {
+      "magic-hour": {
+        "type": "http",
+        "url": "https://mcp.magichour.ai/"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "magic-hour": {
+        "type": "http",
+        "url": "https://mcp.magichour.ai/"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - Magic Hour account. The Free plan works for the examples here if it has enough credits.
+  - Claude Code, or Claude on the web or desktop with custom connectors.
+  - Permission to use any photo, video, face, or voice you supply.
+safetyNotes:
+  - Creation and editing tools spend Magic Hour credits when a job is accepted. The estimate, account, and wait tools do not.
+  - Calling a creation tool again starts a new job and can spend credits again. After a timeout, keep waiting on the same project ID.
+  - The delete_video_project, delete_image_project, and delete_audio_project tools are permanent. Confirm the media type and ID first.
+  - Use face swap, lip sync, and voice tools only with your own likeness or with permission.
+privacyNotes:
+  - Prompts, uploaded media, and media links you pass to a tool are sent to Magic Hour for processing.
+  - A signed-in connection can read account details and credit balance, and can view or delete projects and saved items.
+  - Results come back as signed download links. Anyone with a link can open the file until the link expires.
+tags:
+  - video
+  - image-generation
+  - audio
+  - media
+  - remote-mcp
+keywords:
+  - magic hour mcp server
+  - image to video mcp claude
+  - ai video generation mcp
+  - lip sync mcp server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Connect Claude to Magic Hour's hosted server and ask for a video, image, or audio file in plain English. This entry follows one job from start to finish: check what a product photo animation costs, render it once, and reopen the MP4 later with its project ID.
+
+## Features
+
+- Estimate credits for video, image, and audio jobs before starting them (`estimate_video`, `estimate_image`, `estimate_audio`)
+- Create video from text, an image, or audio, and edit existing clips
+- Generate and edit images, and create speech from text
+- Dub a video, sync lips to new audio, or swap a face you have permission to use
+- Wait for a render, list earlier videos, and reopen any project by ID
+
+## Use Cases
+
+- Turn a product photo into a short clip after checking the price
+- Dub a finished video for viewers who speak another language
+- Collect a render that finished after the chat timed out, without paying for it twice
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --scope user --transport http magic-hour https://mcp.magichour.ai/`
+2. Sign in: `claude mcp login magic-hour`. Your browser opens Magic Hour, where you check the email and permissions before you approve.
+3. Start Claude Code and ask: "Call Magic Hour get_account_info and tell me if it worked." This spends no credits.
+
+### Claude on the web or desktop
+
+1. Open **Settings → Connectors**, select **Add**, then **Add custom connector**.
+2. Enter `https://mcp.magichour.ai/` and choose **OAuth**. If Claude asks how to identify the client, select **Automatic registration (DCR)**.
+3. Select **Connect**, sign in to Magic Hour, and enable the connector in your chat.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "magic-hour": {
+      "type": "http",
+      "url": "https://mcp.magichour.ai/"
+    }
+  }
+}
+```
+
+## Examples
+
+### Check the price first
+
+```text
+Use Magic Hour estimate_video for image-to-video with ltx-2.5 at 480p,
+5 seconds, audio off. Tell me the credits. Don't start a render.
+```
+
+The [documented result](https://docs.magichour.ai/integration/mcp-tools#estimate-a-job-before-creating-it) for these settings is 120 credits.
+
+### Render once
+
+```text
+Turn this product photo into a five-second video with a slow camera push-in.
+Use ltx-2.5 at 480p with audio off. Give me the project ID, wait for the
+render, and return the finished MP4.
+```
+
+This spends credits. Compare the label, colors, and shape with your photo before you post the clip.
+
+### Reopen the result
+
+```text
+Use Magic Hour get_video_project with this ID: <project ID>.
+Give me the current download link. Don't start a new job.
+```
+
+## Security
+
+- Sign in through the browser so no API key is stored in your config. If you use a key instead, keep it out of chat and source control.
+- Listing tools is public. Every tool call needs a signed-in account or a key.
+- You can revoke Claude's access in the [Developer Hub](https://magichour.ai/developer).
+
+## Troubleshooting
+
+### A render timed out
+
+The job is still running. Ask Claude to call `wait_for_video_project` again with the same project ID.
+
+### Not enough credits
+
+An `insufficient_credits` error means the job did not start and nothing was charged. Check the shortfall, or choose a shorter clip or a lower resolution.
+
+### Connected, but tools fail
+
+Run `claude mcp login magic-hour` again and check that you approved the right Magic Hour account.
