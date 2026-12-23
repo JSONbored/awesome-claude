@@ -75,6 +75,7 @@ import { claimCtaAnalyticsData, claimCtaAnalyticsEvent } from "@/lib/conversion-
 import type { Entry, Harness } from "@/types/registry";
 import { cn } from "@/lib/utils";
 import { sameEntry } from "@/lib/entry-identity";
+import { serializeCompareItems } from "@/lib/compare-selection";
 import { brandIdentityLabel } from "@/lib/brand-icons";
 import { compareDecisionBriefState } from "@/lib/compare-decision-brief";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
@@ -435,8 +436,8 @@ function SnippetCell({ entry }: { entry: Entry }) {
 }
 
 export function CompareDrawer() {
-  const { items: chosen, open, setOpen, toggle, clear, hydrate } = useCompare();
-  const items = useFullEntries(chosen);
+  const { items: chosen, open, setOpen, toggle, clear, select } = useCompare();
+  const items = useFullEntries(chosen, open);
   const [scenario, setScenario] = React.useState<CompareScenarioId>("balanced");
   const [rolloutPreset, setRolloutPreset] = React.useState<RolloutPresetId>("team");
   const [fitPreset, setFitPreset] = React.useState<OperationalFitPresetId>("team-default");
@@ -528,9 +529,9 @@ export function CompareDrawer() {
   );
 
   const onClear = () => {
-    const snapshot = items.map((e) => `${e.category}/${e.slug}`).join(",");
-    if (!snapshot) return clear();
-    const clearedCount = items.length;
+    const cleared = chosen;
+    if (!cleared.length) return clear();
+    const clearedCount = cleared.length;
     trackEvent(compareDrawerClearAnalyticsEvent(), compareDrawerClearAnalyticsData(clearedCount));
     clear();
     toast("Compare cleared", {
@@ -538,7 +539,9 @@ export function CompareDrawer() {
       action: {
         label: "Undo",
         onClick: () => {
-          void hydrate(snapshot);
+          select(serializeCompareItems(cleared), (category, slug) =>
+            cleared.find((entry) => sameEntry(entry, { category, slug })),
+          );
           setOpen(true);
           trackEvent(
             compareDrawerUndoRestoreAnalyticsEvent(),
