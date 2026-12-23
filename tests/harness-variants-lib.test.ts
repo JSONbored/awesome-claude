@@ -519,7 +519,7 @@ describe("buildMcpHarnessVariants", () => {
       /devin\/mcp_config\.json.*Devin Desktop now.*takes HOST and KEY from/,
     );
     expect(variants?.zed?.note).toMatch(
-      /open settings file` opens them\. Put your own/,
+      /open settings file" opens them\. Put your own/,
     );
     expect(variants?.zed?.note).not.toContain("environment");
   });

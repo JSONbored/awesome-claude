@@ -622,7 +622,7 @@ export function buildMcpHarnessVariants(entry) {
     variants.zed = file(
       zed,
       [
-        "Merge into Zed's settings. The command `zed: open settings file` opens them.",
+        'Merge into Zed\'s settings. The command "zed: open settings file" opens them.',
         fillInNote(zed),
       ]
         .filter(Boolean)
