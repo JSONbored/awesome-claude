@@ -4,9 +4,9 @@ slug: pinecone-developer-mcp-server
 category: mcp
 description: >-
   Official Pinecone Developer MCP server that connects Claude and other MCP
-  clients to Pinecone projects and documentation for index management, record
-  upserts, semantic search, cascading multi-index search, reranking, and
-  documentation lookup over integrated-inference indexes.
+  clients to Pinecone projects and documentation. It creates and describes
+  indexes, adds documents, searches them by meaning or by keywords, reranks
+  results, and looks things up in the documentation.
 cardDescription: >-
   Connect Claude to Pinecone projects and docs to list and describe indexes,
   create integrated-inference indexes, upsert and search records, run cascading
@@ -30,16 +30,20 @@ repoUrl: "https://github.com/pinecone-io/pinecone-mcp"
 documentationUrl: "https://docs.pinecone.io/guides/operations/mcp-server"
 packageUrl: "https://registry.npmjs.org/@pinecone-database/mcp"
 installable: true
-installCommand: "npx -y @pinecone-database/mcp"
-usageSnippet: "Generate a Pinecone API key in the console, then run `npx -y @pinecone-database/mcp` from an MCP client with PINECONE_API_KEY set in the server environment."
+installCommand: >-
+  claude mcp add --env 'PINECONE_API_KEY=${PINECONE_API_KEY}' --transport stdio pinecone -- npx -y @pinecone-database/mcp
+usageSnippet: "List my Pinecone indexes, then search the one with our products for waterproof hiking boots."
 copySnippet: |-
   {
     "mcpServers": {
       "pinecone": {
         "command": "npx",
-        "args": ["-y", "@pinecone-database/mcp"],
+        "args": [
+          "-y",
+          "@pinecone-database/mcp"
+        ],
         "env": {
-          "PINECONE_API_KEY": "{pinecone-api-key}"
+          "PINECONE_API_KEY": "${PINECONE_API_KEY}"
         }
       }
     }
@@ -49,9 +53,12 @@ configSnippet: |-
     "mcpServers": {
       "pinecone": {
         "command": "npx",
-        "args": ["-y", "@pinecone-database/mcp"],
+        "args": [
+          "-y",
+          "@pinecone-database/mcp"
+        ],
         "env": {
-          "PINECONE_API_KEY": "{pinecone-api-key}"
+          "PINECONE_API_KEY": "${PINECONE_API_KEY}"
         }
       }
     }
@@ -59,15 +66,15 @@ configSnippet: |-
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - Node.js 18 or newer with `npx` available.
-  - Pinecone account and API key generated from the Pinecone console at app.pinecone.io.
-  - MCP client that supports stdio server configuration, such as Claude Desktop or Cursor.
-  - Awareness that index management and record tools require integrated-inference indexes.
+  - "Node.js 22 or later with `npx`."
+  - "A Pinecone account and an API key from app.pinecone.io. Searching Pinecone's documentation works without a key."
+  - "Claude Code, Claude Desktop, Cursor or another MCP client that starts local servers."
+  - "A document index, or an index with integrated embedding. Search with your own vectors is not possible here."
 safetyNotes:
   - The server can create indexes and upsert records, so an agent with a write-capable API key can change live Pinecone project state.
   - Run the npm package `@pinecone-database/mcp` through `npx`, which downloads and executes the published package on each launch; pin to a trusted version if reproducibility matters.
   - Scope the Pinecone API key to the intended project and use read-only or least-privilege keys when index creation and writes are not needed.
-  - Require human review before `create-index-for-model` and `upsert-records` runs that mutate production indexes.
+  - "Review the tools that write before they run: `create-document-index`, `upsert-documents`, `create-index-for-model` and `upsert-records`."
 privacyNotes:
   - The `PINECONE_API_KEY` is read from the MCP client environment and grants access to the associated Pinecone project; keep it out of prompts, notes, and committed files.
   - Index names, configurations, namespaces, statistics, record contents, and search queries can be exposed to the MCP client and model provider.
@@ -106,9 +113,8 @@ documentation so an assistant can inspect indexes, manage data, run searches,
 and look up product docs without leaving the conversation.
 
 The server is published to npm as `@pinecone-database/mcp` and runs over stdio.
-It targets Pinecone indexes that use integrated inference, where embedding and
-reranking happen inside Pinecone, so the assistant works with records and text
-rather than raw vectors.
+It works with document indexes and with indexes that use integrated embedding, so
+the assistant sends text and Pinecone makes the vectors.
 
 ## Source Review
 
@@ -132,8 +138,10 @@ setup steps, supported tools, and any changes to index or inference behavior.
   their configuration.
 - `describe-index-stats` tool for record counts, dimensions, and namespace
   information.
-- `create-index-for-model` tool for creating an index backed by an integrated
-  inference model.
+- `create-document-index`, `upsert-documents` and `search-document-index` tools for
+  document indexes. A search ranks by meaning or by keywords; for both, Claude runs two.
+- `create-index-for-model` tool for creating a legacy index backed by an
+  integrated inference model.
 - `upsert-records` tool for inserting or updating records using integrated
   inference.
 - `search-records` tool for querying records with filtering and reranking
@@ -144,8 +152,15 @@ setup steps, supported tools, and any changes to index or inference behavior.
 
 ## Installation
 
-Create a Pinecone API key from the console at app.pinecone.io, then configure an
-stdio MCP client to launch the server with the key in its environment:
+Create an API key at app.pinecone.io and set it as `PINECONE_API_KEY` in the environment that starts
+Claude Code. This command writes the name of the variable into the config, not the key:
+
+```bash
+claude mcp add --env 'PINECONE_API_KEY=${PINECONE_API_KEY}' --transport stdio pinecone -- npx -y @pinecone-database/mcp
+```
+
+The same as a config. Cursor writes the variable as `${env:PINECONE_API_KEY}`, and Claude Desktop reads
+none, so enter the key itself there:
 
 ```json
 {
@@ -154,7 +169,7 @@ stdio MCP client to launch the server with the key in its environment:
       "command": "npx",
       "args": ["-y", "@pinecone-database/mcp"],
       "env": {
-        "PINECONE_API_KEY": "{pinecone-api-key}"
+        "PINECONE_API_KEY": "${PINECONE_API_KEY}"
       }
     }
   }
@@ -184,10 +199,9 @@ files.
 
 ## Limitations
 
-Only Pinecone indexes with integrated inference are supported. Assistants,
-indexes without integrated inference, standalone embeddings, and direct vector
-search are out of scope for this MCP server, so workflows that depend on those
-features need the regular Pinecone SDKs or APIs.
+Assistants, standalone embeddings, and search with your own vectors are out of
+scope for this MCP server, so workflows that depend on those features need the
+regular Pinecone SDKs or APIs.
 
 ## Safety and Privacy
 

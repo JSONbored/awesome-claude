@@ -3,12 +3,12 @@ title: SpotDB MCP Server for Claude
 slug: ai-aliengiraffe-spotdb-mcp-server
 category: mcp
 description: >-
-  SpotDB local MCP server that exposes an ephemeral DuckDB sandbox for AI agents
-  to upload CSV data, run guarded SQL queries, and explore datasets without touching
+  SpotDB is a local DuckDB sandbox for CSV files. Its MCP server lets an agent
+  list the tables, read their schema and run SQL on them, away from your
   production databases.
 cardDescription: >-
-  Connect Claude to SpotDB for ephemeral CSV uploads, guarded SQL queries, and
-  safe data exploration through localhost MCP on port 8081.
+  Let Claude query CSV files with SQL in a local DuckDB sandbox that is deleted
+  when it stops.
 seoTitle: SpotDB MCP Server for Claude
 seoDescription: >-
   Use the ai.aliengiraffe/spotdb MCP server with Claude to analyze CSV data in an
@@ -25,51 +25,48 @@ repoUrl: "https://github.com/aliengiraffe/spotdb"
 documentationUrl: "https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md"
 websiteUrl: "https://github.com/aliengiraffe/spotdb"
 installable: true
-installCommand: >-
-  Install spotdb from DOCS.md, start the server, then add the documented mcp-remote bridge from the MCP setup section.
-usageSnippet: >-
-  Start spotdb locally, upload CSV files through the web explorer on port 8080, then add the mcp-remote bridge from DOCS.md for the SSE or streamable endpoint on port 8081.
+installCommand: claude mcp add spotdb -s user -- npx -y mcp-remote http://localhost:8081/stream
+usageSnippet: "Show me the tables in SpotDB, then the ten customers with the highest total in orders."
 copySnippet: |-
   {
     "mcpServers": {
-      "spotdb-sse": {
+      "spotdb": {
         "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_SSE_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
+        "args": [
+          "-y",
+          "mcp-remote",
+          "http://localhost:8081/stream"
+        ]
       }
     }
   }
 configSnippet: |-
   {
     "mcpServers": {
-      "spotdb-sse": {
+      "spotdb": {
         "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_SSE_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
-      },
-      "spotdb-streamable": {
-        "command": "npx",
-        "args": ["-y", "mcp-remote", "SPOTDB_MCP_STREAM_URL_FROM_DOCS", "--allow-http"],
-        "env": { "npm_config_yes": "true" }
+        "args": [
+          "-y",
+          "mcp-remote",
+          "http://localhost:8081/stream"
+        ]
       }
     }
   }
 estimatedSetupTime: 15 minutes
 difficulty: intermediate
 prerequisites:
-  - "SpotDB installed and running locally per the official DOCS.md setup guide."
-  - "Node.js with npx available for the mcp-remote bridge documented in SpotDB MCP setup."
-  - "CSV files uploaded through the SpotDB web explorer on port 8080 before querying via MCP."
-  - "Understanding that SpotDB stores data in-memory only and destroys it when the server stops."
+  - "A Mac with an Apple chip for the Homebrew package, the only build that the project publishes. On other computers you build SpotDB from source with Go."
+  - "Node.js with npx for the mcp-remote bridge."
+  - "Your data as CSV files. You upload them with `curl`, because MCP cannot do it."
 safetyNotes:
-  - "SpotDB is an ephemeral sandbox, but uploaded CSVs may contain sensitive business or personal data during the session."
-  - "SQL queries run through MCP are read-only by design, yet results can expose confidential rows if uploaded carelessly."
-  - "Localhost MCP bridges use --allow-http; run only on trusted machines and stop spotdb when finished."
-  - "Rate limiting and CSV injection validation are configurable; review SpotDB security settings before team rollout."
+  - "Claude can also change the data: `write_query` runs INSERT, UPDATE and DELETE. Approve each call of it."
+  - "SpotDB answers the whole network on the ports 8080, 8081 and 6033, and also websites that are open in your browser. It asks for a key only if you set `API_KEY`. Use it in a network that you trust, and stop it when you are done."
+  - "The database is deleted when SpotDB stops. Keep the original files and save results elsewhere."
 privacyNotes:
-  - "Uploaded CSV data resides in local memory only and is destroyed when spotdb stops per official documentation."
-  - "Do not upload production exports containing credentials, tokens, or regulated personal data without policy review."
-  - "Query results returned to Claude follow your Claude client data handling settings."
+  - "Uploaded data is in a file in the temporary folder of your computer. A normal stop deletes it, a crash can leave it there."
+  - "The rows that a query returns go to Claude, and so to the provider of the model."
+  - "Do not upload exports with credentials or personal data that you may not share."
 tags:
   - duckdb
   - sql
@@ -94,9 +91,8 @@ robotsFollow: true
 ## Overview
 
 SpotDB provides a local Model Context Protocol server backed by an ephemeral DuckDB
-sandbox. AI assistants can list tables, inspect schemas, and run guarded SQL queries
-against CSV data uploaded through the SpotDB web interface, without connecting to
-production databases.
+sandbox. AI assistants can list tables, inspect schemas, and run SQL queries
+against CSV files that you upload to it, without connecting to production databases.
 
 Official setup and MCP configuration are documented in the SpotDB repository
 [DOCS.md](https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md). The MCP server
@@ -105,9 +101,9 @@ listens on port 8081 with SSE and streamable HTTP endpoints when spotdb is runni
 ## Features
 
 - MCP integration for Claude Desktop and other MCP clients via mcp-remote.
-- Ephemeral in-memory DuckDB storage destroyed when the server stops.
-- CSV upload and automatic table creation through the web explorer.
-- Guarded read-only SQL access with validation and optional rate limiting.
+- Ephemeral DuckDB database that is deleted when the server stops.
+- CSV upload over HTTP, which creates the table and finds the types of its columns.
+- Separate tools for reading (`read_query`) and changing (`write_query`) data.
 - SSE and streamable HTTP transports on localhost port 8081.
 
 ## Use Cases
@@ -119,18 +115,34 @@ listens on port 8081 with SSE and streamable HTTP endpoints when spotdb is runni
 
 ## Installation
 
-1. Install and start spotdb per [DOCS.md](https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md).
-2. Upload CSV files through the SpotDB web explorer on port 8080.
-3. Copy the exact mcp-remote MCP server block from the Claude Desktop section of DOCS.md for port 8081 SSE or streamable transport.
-4. Restart your MCP host and ask Claude to query uploaded tables.
+1. On a Mac with an Apple chip, install SpotDB with Homebrew:
+   `brew tap aliengiraffe/spaceship && brew install spotdb`. For other computers, the project's
+   documentation shows how to build it with Go.
+2. Start it with `spotdb` and leave it running. The data is gone when it stops.
+3. Upload a CSV file as a table. MCP cannot do that:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/upload \
+  -F "table_name=orders" \
+  -F "has_header=true" \
+  -F "csv_file=@orders.csv"
+```
+
+4. Add the server to Claude Code:
+
+```bash
+claude mcp add spotdb -s user -- npx -y mcp-remote http://localhost:8081/stream
+```
+
+Then ask Claude which tables there are.
 
 ## Source Notes
 
-Verified against SpotDB DOCS.md on **2026-06-16**:
+Checked against SpotDB's README, DOCS.md and source code on **2026-12-22**:
 
 - Documentation describes MCP SSE and streamable HTTP endpoints on localhost port 8081.
-- Setup instructions show mcp-remote bridges for Claude Desktop with `--allow-http`.
-- CSV uploads occur through the web explorer because MCP does not accept direct file uploads.
+- MCP does not accept files. The README uploads them with `curl`. The page at `/explorer`, which the
+  documentation names too, is not part of the Homebrew package.
 - Data is ephemeral and destroyed when spotdb stops.
 
 ## Duplicate Check

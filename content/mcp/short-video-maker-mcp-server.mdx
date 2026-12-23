@@ -26,14 +26,15 @@ repoUrl: "https://github.com/gyoridavid/short-video-maker"
 documentationUrl: "https://raw.githubusercontent.com/gyoridavid/short-video-maker/main/README.md"
 packageUrl: "https://registry.npmjs.org/short-video-maker"
 installable: true
-installCommand: "Run the upstream Docker image or `npx short-video-maker` with `PEXELS_API_KEY` set, then connect an MCP client to the server's `/mcp/sse` endpoint."
-usageSnippet: "Ask Claude to create a reviewed scene list, generate a video with `create-short-video`, then poll `get-video-status` until the render is ready or failed."
+installCommand: >-
+  docker run -it --rm --name short-video-maker -p 127.0.0.1:3123:3123 -v "$PWD/videos:/app/data/videos" -e PEXELS_API_KEY=YOUR_PEXELS_API_KEY gyoridavid/short-video-maker:latest-tiny
+usageSnippet: "Make a vertical video of about 30 seconds with three facts about octopuses, and tell me when it is ready."
 copySnippet: |-
   {
     "mcpServers": {
       "short-video-maker": {
         "type": "sse",
-        "url": "{short-video-maker-sse-url}"
+        "url": "http://localhost:3123/mcp/sse"
       }
     }
   }
@@ -42,7 +43,7 @@ configSnippet: |-
     "mcpServers": {
       "short-video-maker": {
         "type": "sse",
-        "url": "{short-video-maker-sse-url}"
+        "url": "http://localhost:3123/mcp/sse"
       }
     }
   }
@@ -63,10 +64,11 @@ safetyNotes:
 privacyNotes:
   - "`PEXELS_API_KEY` is sent to the Pexels API when searching for background videos."
   - Scene text, search terms, generated narration, captions, video IDs, logs, output filenames, and render status can reveal campaign ideas, private scripts, brand plans, or client work.
-  - Generated files remain on disk until removed according to the deployment's data-directory and retention practices.
+  - "Finished videos stay in the `videos` folder until you delete them."
   - Pexels requests, model downloads, Docker pulls, npm installs, and platform uploads may expose network metadata to third parties outside the MCP client.
 disclosure: >-
-  MIT-licensed open-source project. The upstream README promotes a related
+  MIT-licensed open-source project whose repository is archived, so it gets no
+  more updates. The upstream README promotes a related
   community and tutorial content; this entry focuses on the source-backed MCP
   and REST video-generation server.
 sourceUrls:
@@ -107,6 +109,8 @@ suited to agent workflows that already need a self-hosted alternative to
 API-only video generation, but it still needs careful review before publishing
 generated media.
 
+The repository is archived, so nobody fixes the images and the package any more.
+
 ## Source Review
 
 - https://github.com/gyoridavid/short-video-maker
@@ -144,9 +148,22 @@ behavior.
 
 ## Installation
 
-Docker is the upstream-recommended path for most users. Start one of the
-upstream images with `PEXELS_API_KEY` set and enough memory and disk for model
-downloads, temporary render assets, and final videos.
+Docker is the way that the project recommends. Start the server with your Pexels key, and leave
+it running:
+
+```sh
+docker run -it --rm --name short-video-maker \
+  -p 127.0.0.1:3123:3123 \
+  -v "$PWD/videos:/app/data/videos" \
+  -e PEXELS_API_KEY=YOUR_PEXELS_API_KEY \
+  gyoridavid/short-video-maker:latest-tiny
+```
+
+Finished videos are in the folder `videos`, and on the page `http://localhost:3123`. Without the line with
+`-v` they are lost when the container stops.
+
+The `latest` image uses larger models. `latest-cuda` uses a graphics card from NVIDIA and also needs
+`--gpus=all`.
 
 For npm-based usage, install or run the package after satisfying the platform
 requirements:
@@ -155,14 +172,20 @@ requirements:
 npx short-video-maker
 ```
 
-Then connect an MCP client to the server's SSE endpoint:
+Then connect Claude Code to it:
+
+```sh
+claude mcp add --transport sse short-video-maker http://localhost:3123/mcp/sse
+```
+
+The same as a config:
 
 ```json
 {
   "mcpServers": {
     "short-video-maker": {
       "type": "sse",
-      "url": "{short-video-maker-sse-url}"
+      "url": "http://localhost:3123/mcp/sse"
     }
   }
 }
