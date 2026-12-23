@@ -110,6 +110,7 @@ describe("entryTargets", () => {
     expect(readme({ body: "The local server\nis deprecated." })).toBe(0);
     expect(readme({ body: "The repository is not archived." })).toBe(1);
     expect(readme({ body: "It lists deprecated APIs." })).toBe(1);
+    expect(readme({ body: "Acme has deprecated that package." })).toBe(0);
   });
 
   it("reads uvx packages, package flags and unpinned specs", () => {
@@ -450,6 +451,7 @@ describe("the README of a project", () => {
       "> Installation via npm is deprecated. Use the installer.",
       "This repo is a community fork of the archived Acme repo.",
       "The classic framework has moved to a/b. It is still maintained.",
+      "### Archived",
       "This MCP server lets you search archived messages.",
       "This plugin finds deprecated APIs in your code.",
       "This server supports the deprecated SSE transport.",

@@ -6,7 +6,6 @@ import { packageOfCommand } from "../../packages/mcp/src/command-package-lib.js"
 const INSTALLERS = new Set([
   "npm:@composio/mcp",
   "npm:@posthog/wizard",
-  "npm:cookiy-mcp",
   "npm:create-webclaw",
   "npm:demand-discovery-install",
 ]);

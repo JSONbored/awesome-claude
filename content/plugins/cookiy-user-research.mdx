@@ -1,0 +1,90 @@
+---
+title: "User Research Plugin by Cookiy"
+slug: cookiy-user-research
+category: plugins
+description: >-
+  Cookiy's plugin for user research. Claude plans a study, searches a public library of
+  interviews, and runs interviews and surveys with real participants through Cookiy's
+  command-line tool. It replaces Cookiy's MCP server, which is no longer online.
+cardDescription: >-
+  Plan a study, search public interviews, and run interviews and surveys with real people through Cookiy.
+seoTitle: "User Research Plugin by Cookiy for Claude Code"
+seoDescription: "Plan user research with Claude, search a public library of interviews, and run interviews and surveys with real participants through Cookiy."
+author: "Cookiy Labs"
+authorProfileUrl: "https://github.com/cookiy-ai"
+submittedBy: kiannidev
+submittedByUrl: "https://github.com/kiannidev"
+dateAdded: "2026-12-23"
+brandName: Cookiy
+brandDomain: cookiy.ai
+repoUrl: "https://github.com/cookiy-ai/user-research-skill"
+documentationUrl: "https://cookiy.ai/agent-skill/"
+websiteUrl: "https://cookiy.ai"
+installable: true
+installCommand: "claude plugin marketplace add cookiy-ai/user-research-skill && claude plugin install cookiy-user-research@cookiy-ai"
+usageSnippet: "Search 1M Voices for what shoppers say about choosing between price and quality. Quote three answers with their links."
+prerequisites:
+  - "For the public library and for planning a study: no account."
+  - "For interviews, surveys and reports: a Cookiy account with a balance, and Node.js 18 or newer for the `cookiy` command."
+safetyNotes:
+  - "Recruiting people, trial interviews, guides and reports cost money. If the balance is too low, Cookiy charges a saved card by itself. Let Claude show `cookiy billing price-table` and the total before you agree."
+  - "For work with Cookiy, the skill tells Claude to install `@cookiyai/cookiy-cli` from npm for your whole computer if the `cookiy` command is missing."
+  - "A study contacts real people. Read the questions and the criteria for participants yourself before it starts."
+  - "The skill tells Claude to offer a study with Cookiy as the next step, also when you did not mention Cookiy."
+privacyNotes:
+  - "Study plans, questions, answers, recordings and reports are with Cookiy. Answers can hold personal data of the participants."
+  - "Searches in the public library go to `app.1mvoices.com`, without an account."
+  - "The `cookiy` command saves the token of your sign-in on your computer."
+tags:
+  - user-research
+  - interviews
+  - surveys
+  - skills
+keywords:
+  - cookiy
+  - cookiy plugin
+  - user research claude
+  - 1m voices
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add cookiy-ai/user-research-skill && claude plugin install cookiy-user-research@cookiy-ai
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+```text
+Search 1M Voices for what shoppers say about choosing between price and quality. Quote three answers with their links.
+```
+
+[1M Voices](https://1mvoices.com/) is a public library of interviews by Cookiy Labs. This needs no account and costs nothing. Follow one of the links to compare the quote with the interview.
+
+For a study of your own, describe the question and the people:
+
+```text
+Plan interviews with people who bought running shoes in the last month. Show me the guide, how many people match, and what ten interviews cost. Do not start anything.
+```
+
+## What is in it
+
+- **Skill:** `user-research-cookiy`, with texts on planning a study, on the public library, and on the `cookiy` command
+- No hooks, no MCP server and no scripts
+
+Read from [its source](https://github.com/cookiy-ai/user-research-skill) on 23 December 2026.
+
+## What became of the MCP server
+
+This directory listed Cookiy's MCP server at `s-api.cookiy.ai/mcp`. On 23 December 2026 that address answered with "not found", and Cookiy's own pages no longer name it. The plugin does the same work through the [Cookiy command-line tool](https://github.com/cookiy-ai/cookiy-cli). If the old server is still in your setup, `claude mcp remove cookiy` takes it out.
+
+## Remove it
+
+```bash
+claude plugin uninstall cookiy-user-research@cookiy-ai
+npm uninstall -g @cookiyai/cookiy-cli
+```

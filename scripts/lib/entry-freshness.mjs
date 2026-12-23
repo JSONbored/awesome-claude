@@ -269,7 +269,7 @@ function saysSoItself(entry) {
     .join("\n")
     .replace(/\s+/g, " ");
   // "Not archived" and a deprecated option say nothing about it.
-  return /\b(?:repo(?:sitory)?|package|server|project)\b[^.]{0,60}\b(?:is|as|has been|and) (?:deprecated|archived)\b|\barchived (?:the|this) repository\b|\bno longer maintained\b|\bwithout support\b/i.test(
+  return /\bhas deprecated\b|\bno longer recommends\b|\blonger maintains\b|\b(?:repo(?:sitory)?|package|server|project)\b[^.]{0,60}\b(?:is|as|has been|and) (?:deprecated|archived)\b|\barchived (?:the|this) repository\b|\bno longer maintained\b|\bwithout support\b/i.test(
     text,
   );
 }
@@ -293,19 +293,23 @@ const NO_NOTICE =
 
 /** The first line at the top of a README that says a project has ended or moved. */
 export function endNotice(readme) {
-  return String(readme ?? "")
-    .split("\n")
-    .slice(0, 60)
-    .map((line) =>
-      line
-        .slice(0, 2000)
-        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/<[^<>]*>/g, " ")
-        .replace(/[*_`>#]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim(),
-    )
-    .find((line) => NOTICE.test(line) && !NO_NOTICE.test(line));
+  return (
+    String(readme ?? "")
+      .split("\n")
+      .slice(0, 60)
+      // "## Archived" stands over a list of other things.
+      .filter((line) => !/^#{2,}\s*archived\b/i.test(line))
+      .map((line) =>
+        line
+          .slice(0, 2000)
+          .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+          .replace(/<[^<>]*>/g, " ")
+          .replace(/[*_`>#]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      )
+      .find((line) => NOTICE.test(line) && !NO_NOTICE.test(line))
+  );
 }
 
 /** What the front page of a project says about its end. Some have no README. */
