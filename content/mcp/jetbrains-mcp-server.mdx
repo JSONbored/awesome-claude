@@ -50,23 +50,18 @@ difficulty: intermediate
 prerequisites:
   - "A JetBrains IDE 2025.2 or later, such as IntelliJ IDEA, PyCharm, WebStorm or Android Studio, with the project open."
   - "The server switched on in the IDE under Settings, AI, MCP Server. Older versions have this page under Tools."
+  - "Version 2026.1 or later for the command and the config here. 2025.2 and 2025.3 have an older address, see below."
   - "Claude Code or another MCP client on the same computer."
   - "A decision on which tools stay exposed, above all those for terminal commands, run configurations, the debugger and databases."
 safetyNotes:
   - >-
-    IDE versions up to 2026.3 accept every program on the computer that connects
-    to the server, without a token. Switch it on only where you use it. Later
-    versions want a token from each client.
+    The server accepts every program on the computer that connects to it,
+    without a token. Switch it on only where you use it.
   - >-
     The MCP server exposes IDE tools that can analyze code, modify files, build
     projects, run configurations, execute terminal commands, inspect debugger
     sessions, and access optional database tooling depending on the enabled
     plugins and exposed tool list.
-  - >-
-    Keep the server bound to local clients unless external access is explicitly
-    required. Enabling external IDE connections and setting a LAN host can make
-    the IDE's MCP surface reachable from Docker containers or other machines on
-    the network.
   - >-
     Do not enable command execution without confirmation for sensitive
     repositories, production credentials, deploy-capable projects, or untrusted
@@ -96,11 +91,6 @@ privacyNotes:
     MCP client transcripts, JetBrains logs, proxy logs, terminal output, and
     debug traces may retain file paths, code snippets, command arguments, query
     output, and operational details outside the IDE.
-  - >-
-    If external client or Docker access is enabled, network metadata and
-    project content can cross the local IDE boundary. Use private networks,
-    host firewalls, narrow ports, and per-project review before exposing the
-    server beyond localhost.
 tags:
   - jetbrains
   - intellij
@@ -186,18 +176,24 @@ GitHub Copilot CLI.
 
 ### By command
 
-With the server switched on, this adds IntelliJ IDEA to Claude Code:
+With the server switched on, this adds IntelliJ IDEA 2026.1 or later to Claude Code:
 
 ```bash
 claude mcp add --transport http jetbrains http://localhost:64342/stream
 ```
 
-The other IDEs have a port of their own: CLion 64362, DataGrip 64402, GoLand 64422,
-PhpStorm 64442, PyCharm 64462, Rider 64482, RubyMine 64502, RustRover 64522 and
-WebStorm 64542.
+Since 2026.2 the other IDEs have a port of their own: CLion 64362, DataGrip 64402, GoLand 64422,
+PhpStorm 64442, PyCharm 64462, Rider 64482, RubyMine 64502, RustRover 64522 and WebStorm 64542.
+Before that, all of them start at 64342.
 
-Any other client takes the same address as a config. Copy HTTP Stream Config on the
-settings page copies it with the port of your IDE:
+The versions 2025.2 and 2025.3 have only the older transport:
+
+```bash
+claude mcp add --transport sse jetbrains http://localhost:64342/sse
+```
+
+Any other client takes the same address as a config. The settings page copies it with the port of your
+IDE, under Copy HTTP Stream Config:
 
 ```json
 {
@@ -210,11 +206,8 @@ settings page copies it with the port of your IDE:
 }
 ```
 
-If the IDE rejects the connection because of a missing token, use Auto-Configure. It writes the
-token into the config of the client.
-
-Only configure a non-local host when you have intentionally enabled external
-IDE connections and reviewed the network exposure.
+JetBrains has prepared a token that each client has to send. If your version of the IDE asks for one, use
+Auto-Configure, which writes it into the config.
 
 ## Source Notes
 

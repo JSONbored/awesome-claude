@@ -26,7 +26,7 @@ documentationUrl: "https://raw.githubusercontent.com/anaisbetts/mcp-installer/ma
 packageUrl: "https://registry.npmjs.org/@anaisbetts/mcp-installer"
 installable: true
 installCommand: claude mcp add --transport stdio mcp-installer -- npx -y @anaisbetts/mcp-installer
-usageSnippet: "Install the MCP server named mcp-server-fetch. Show me the package and the config entry before you write it."
+usageSnippet: "Install the package @modelcontextprotocol/server-filesystem as an MCP server for the folder /Users/me/notes. Show me the config entry before you write it."
 copySnippet: |-
   {
     "mcpServers": {
@@ -54,13 +54,15 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: advanced
 prerequisites:
-  - Claude Desktop or another MCP client that can run stdio Node MCP servers.
+  - "Claude Desktop. The installer writes only to its config, also when Claude Code or another app runs it."
   - Node.js and npx available for npm-hosted MCP servers.
   - uvx available before installing Python MCP servers through the uvx path.
   - Package names, local paths, args, and environment variables reviewed before asking Claude to install anything.
   - Permission to modify the Claude Desktop MCP configuration file on the host machine.
 safetyNotes:
   - MCP Installer can write or update Claude Desktop MCP server configuration entries.
+  - "If Claude Desktop's config has a mistake in its JSON, the installer replaces the whole file, and the other servers in it are lost. Keep a copy."
+  - "It looks for a name on npm first and on PyPI only if npm does not know it. Give the exact name, because another package can have a similar one."
   - The install_repo_mcp_server tool can add npx or uvx based MCP server commands from package names the model supplies.
   - The install_local_mcp_server tool can run npm install in a local project with a package.json and configure Node to execute discovered package bins or main files.
   - Environment variables passed to the installer are written into the MCP configuration for the installed server.
@@ -146,6 +148,15 @@ Add MCP Installer to Claude Desktop after reviewing the source and package:
   }
 }
 ```
+
+In Claude Code, this command does the same:
+
+```bash
+claude mcp add --transport stdio mcp-installer -- npx -y @anaisbetts/mcp-installer
+```
+
+The installer still writes to the config of Claude Desktop then. To add a server to Claude Code itself,
+use `claude mcp add`.
 
 Restart the MCP client after adding the server. Before asking Claude to install
 another MCP server, confirm the exact package name, source repository, command

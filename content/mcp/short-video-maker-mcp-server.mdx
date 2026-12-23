@@ -27,7 +27,7 @@ documentationUrl: "https://raw.githubusercontent.com/gyoridavid/short-video-make
 packageUrl: "https://registry.npmjs.org/short-video-maker"
 installable: true
 installCommand: >-
-  docker run -it --rm --name short-video-maker -p 3123:3123 -e PEXELS_API_KEY=YOUR_PEXELS_API_KEY gyoridavid/short-video-maker:latest-tiny
+  docker run -it --rm --name short-video-maker -p 127.0.0.1:3123:3123 -v "$PWD/videos:/app/data/videos" -e PEXELS_API_KEY=YOUR_PEXELS_API_KEY gyoridavid/short-video-maker:latest-tiny
 usageSnippet: "Make a vertical video of about 30 seconds with three facts about octopuses, and tell me when it is ready."
 copySnippet: |-
   {
@@ -64,10 +64,11 @@ safetyNotes:
 privacyNotes:
   - "`PEXELS_API_KEY` is sent to the Pexels API when searching for background videos."
   - Scene text, search terms, generated narration, captions, video IDs, logs, output filenames, and render status can reveal campaign ideas, private scripts, brand plans, or client work.
-  - Generated files remain on disk until removed according to the deployment's data-directory and retention practices.
+  - "Finished videos stay in the `videos` folder until you delete them."
   - Pexels requests, model downloads, Docker pulls, npm installs, and platform uploads may expose network metadata to third parties outside the MCP client.
 disclosure: >-
-  MIT-licensed open-source project. The upstream README promotes a related
+  MIT-licensed open-source project whose repository is archived, so it gets no
+  more updates. The upstream README promotes a related
   community and tutorial content; this entry focuses on the source-backed MCP
   and REST video-generation server.
 sourceUrls:
@@ -107,6 +108,8 @@ local or hosted video-generation service, and poll for status. It is especially
 suited to agent workflows that already need a self-hosted alternative to
 API-only video generation, but it still needs careful review before publishing
 generated media.
+
+The repository is archived. The images and the package still work, but nobody fixes them any more.
 
 ## Source Review
 
@@ -149,12 +152,18 @@ Docker is the way that the project recommends. Start the server with your Pexels
 it running:
 
 ```sh
-docker run -it --rm --name short-video-maker -p 3123:3123 \
+docker run -it --rm --name short-video-maker \
+  -p 127.0.0.1:3123:3123 \
+  -v "$PWD/videos:/app/data/videos" \
   -e PEXELS_API_KEY=YOUR_PEXELS_API_KEY \
   gyoridavid/short-video-maker:latest-tiny
 ```
 
-The `latest` image uses larger models, and `latest-cuda` a graphics card from NVIDIA.
+Finished videos are in the folder `videos`, and on the page `http://localhost:3123`. Without the line with
+`-v` they are lost when the container stops.
+
+The `latest` image uses larger models. `latest-cuda` uses a graphics card from NVIDIA and also needs
+`--gpus=all`.
 
 For npm-based usage, install or run the package after satisfying the platform
 requirements:

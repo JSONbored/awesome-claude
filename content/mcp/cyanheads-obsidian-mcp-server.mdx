@@ -26,17 +26,22 @@ repoUrl: "https://github.com/cyanheads/obsidian-mcp-server"
 documentationUrl: "https://raw.githubusercontent.com/cyanheads/obsidian-mcp-server/main/README.md"
 packageUrl: "https://registry.npmjs.org/obsidian-mcp-server"
 installable: true
-installCommand: "npx -y obsidian-mcp-server@latest"
+installCommand: >-
+  claude mcp add --env 'OBSIDIAN_API_KEY=${OBSIDIAN_API_KEY}' --env OBSIDIAN_BASE_URL=https://127.0.0.1:27124 --env OBSIDIAN_READ_ONLY=true --transport stdio cyanheads-obsidian -- npx -y obsidian-mcp-server@latest
 usageSnippet: "Find my Obsidian notes about onboarding, and list the questions that are still open in them."
 copySnippet: |-
   {
     "mcpServers": {
       "cyanheads-obsidian": {
         "command": "npx",
-        "args": ["-y", "obsidian-mcp-server@latest"],
+        "args": [
+          "-y",
+          "obsidian-mcp-server@latest"
+        ],
         "env": {
           "MCP_TRANSPORT_TYPE": "stdio",
           "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
+          "OBSIDIAN_BASE_URL": "https://127.0.0.1:27124",
           "OBSIDIAN_READ_ONLY": "true"
         }
       }
@@ -47,10 +52,14 @@ configSnippet: |-
     "mcpServers": {
       "cyanheads-obsidian": {
         "command": "npx",
-        "args": ["-y", "obsidian-mcp-server@latest"],
+        "args": [
+          "-y",
+          "obsidian-mcp-server@latest"
+        ],
         "env": {
           "MCP_TRANSPORT_TYPE": "stdio",
           "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
+          "OBSIDIAN_BASE_URL": "https://127.0.0.1:27124",
           "OBSIDIAN_READ_ONLY": "true"
         }
       }
@@ -59,8 +68,8 @@ configSnippet: |-
 estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
-  - Node.js 24 or newer, or Bun 1.3.11 or newer.
-  - Obsidian vault with the Obsidian Local REST API community plugin enabled.
+  - Node.js 24 or newer, or Bun 1.4.4 or newer.
+  - "Obsidian, open with your vault, and its community plugin Local REST API in version 4.0.0 or later."
   - Local REST API key stored in the MCP client environment.
   - Stdio MCP client, or reviewed Streamable HTTP deployment with authentication.
   - Vault path allowlists and read-only policy reviewed before allowing write tools.
@@ -74,7 +83,7 @@ safetyNotes:
 privacyNotes:
   - Vault notes, headings, block references, frontmatter, tags, file metadata, outgoing links, search queries, command names, plugin status, and edit history may be exposed to the MCP client and model provider.
   - API keys, local plugin endpoints, HTTP auth settings, path allowlists, logs, OpenTelemetry traces, and Docker environment variables can reveal private vault structure or credentials.
-  - Tag listing is vault-wide in upstream behavior and can reveal tag names outside narrowed read paths.
+  - "Without `OBSIDIAN_READ_PATHS`, a list of tags shows those of the whole vault. With it, only those of the notes that may be read."
   - Notes may contain personal journals, client work, credentials, meeting notes, research plans, health data, or other sensitive knowledge-base content.
 sourceUrls:
   - "https://raw.githubusercontent.com/cyanheads/obsidian-mcp-server/main/LICENSE"
@@ -152,9 +161,22 @@ runtime requirements, tool behavior, and safety controls.
 
 ## Installation
 
-Install and enable the Obsidian Local REST API community plugin in the target
-vault, then generate an API key from the plugin settings. Start with read-only
-mode enabled:
+1. In Obsidian, install the community plugin Local REST API and switch it on. Its settings show the API key.
+2. Set the key as `OBSIDIAN_API_KEY` in the environment that starts Claude Code.
+3. Add the server. It can only read your notes with this command:
+
+```bash
+claude mcp add \
+  --env 'OBSIDIAN_API_KEY=${OBSIDIAN_API_KEY}' \
+  --env OBSIDIAN_BASE_URL=https://127.0.0.1:27124 \
+  --env OBSIDIAN_READ_ONLY=true \
+  --transport stdio cyanheads-obsidian -- npx -y obsidian-mcp-server@latest
+```
+
+The plugin always answers at this https address. Without `OBSIDIAN_BASE_URL` the server looks for the
+plugin's http address, which is off unless you switch it on in the plugin's settings.
+
+The same as a config. Claude Desktop does not read variables, so enter the key itself there:
 
 ```json
 {
@@ -165,6 +187,7 @@ mode enabled:
       "env": {
         "MCP_TRANSPORT_TYPE": "stdio",
         "OBSIDIAN_API_KEY": "${OBSIDIAN_API_KEY}",
+        "OBSIDIAN_BASE_URL": "https://127.0.0.1:27124",
         "OBSIDIAN_READ_ONLY": "true"
       }
     }

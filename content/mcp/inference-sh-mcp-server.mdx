@@ -27,7 +27,7 @@ repoUrl: "https://github.com/inference-sh/grid"
 installable: true
 installCommand: >-
   claude mcp add --transport http inference https://api.inference.sh/mcp --header 'Authorization: Bearer ${INFERENCE_API_KEY}'
-usageSnippet: "Find an inference.sh app that removes the background of a photo, show me its inputs, and run it on this picture."
+usageSnippet: "Find an inference.sh app that describes a picture, show me its inputs, then run it on the image link that I give you."
 copySnippet: |-
   {
     "mcpServers": {
@@ -124,7 +124,8 @@ execution and third-party service tools from one runtime.
 belt login
 ```
 
-2. Set the key (`inf_...`) as `INFERENCE_API_KEY` in the environment that starts Claude Code.
+2. Create a key with `belt keys create claude-code`. It is shown once. Set it as `INFERENCE_API_KEY` in the
+   environment that starts Claude Code.
 
 3. Add the server. The command writes the name of the variable into the config, not the key:
 

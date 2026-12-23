@@ -25,7 +25,7 @@ documentationUrl: "https://github.com/idosal/git-mcp"
 websiteUrl: "https://gitmcp.io"
 installable: true
 installCommand: claude mcp add --transport http gitmcp https://gitmcp.io/docs
-usageSnippet: "Use gitmcp to look up in the documentation of facebook/react how useEffectEvent works, with the source."
+usageSnippet: "Use gitmcp to look up in microsoft/playwright-mcp how to run the browser without a window, and show me the source."
 copySnippet: |-
   {
     "mcpServers": {
@@ -47,7 +47,7 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - MCP client that supports remote MCP servers or an mcp-remote bridge.
+  - "Claude Code, Claude, Cursor, VS Code or another MCP client with remote servers."
   - GitHub repository owner and repository name, GitHub Pages site, or the dynamic GitMCP docs endpoint.
   - Network access to GitMCP and GitHub.
   - Team agreement on which repositories can be queried through a hosted MCP service.
@@ -113,25 +113,29 @@ self-hosting details, and remote MCP compatibility.
 
 ## Installation
 
-For Claude Desktop-style clients that need a bridge, configure `mcp-remote`:
+This adds the endpoint for any public repository to Claude Code. You name the project in your question:
+
+```bash
+claude mcp add --transport http gitmcp https://gitmcp.io/docs
+```
+
+The same as a config:
 
 ```json
 {
   "mcpServers": {
     "gitmcp": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://gitmcp.io/{owner}/{repo}"
-      ]
+      "type": "http",
+      "url": "https://gitmcp.io/docs"
     }
   }
 }
 ```
 
-For clients with native remote server support, add the repository-specific
-GitMCP endpoint directly. Replace `{owner}` and `{repo}` with the target GitHub
-project, or use the dynamic docs endpoint documented in the README.
+To keep Claude on one project, use the address of that repository in place of `docs`, for example
+`https://gitmcp.io/microsoft/playwright-mcp`. In claude.ai and the Claude apps, open
+[Customize → Connectors](https://claude.ai/customize/connectors), choose Add, then Add custom connector, and
+enter either address.
 
 ## Use Cases
 

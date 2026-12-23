@@ -3,9 +3,9 @@ title: iMCP MCP Server
 slug: imcp-mcp-server
 category: mcp
 description: >-
-  macOS app and bundled stdio MCP server that lets Claude access selected local
-  services such as Calendar, Contacts, Messages, Location, Maps, Reminders,
-  camera, microphone, screenshots, Shortcuts, utilities, and Weather.
+  Mac app with an MCP server that gives Claude the services you turn on, such as
+  Calendar, Mail, Messages, Notes, Reminders, Photos, Files, Contacts, Phone,
+  Home, Music, Maps, Shortcuts and Weather.
 cardDescription: >-
   Connect Claude to reviewed macOS personal-data services through iMCP's
   app-mediated permissions and bundled `imcp-server`.
@@ -54,13 +54,13 @@ prerequisites:
   - Human approval workflow for first-time client connections and trusted-client settings.
 safetyNotes:
   - iMCP can expose highly sensitive personal macOS services to Claude through MCP tools.
-  - Calendar, Contacts, Reminders, and Shortcuts tools can create, update, or run actions, not only read data.
+  - "Several services also change something: Calendar, Contacts, Reminders, Notes, Files, Music, Home and Shortcuts. iMCP asks before it runs a shortcut or controls a device."
   - Capture tools can take pictures, record microphone audio, and capture screenshots when the corresponding service is enabled and macOS permission is granted.
   - Messages access can read local message history after the user grants access to the Messages database.
   - The app can add or update the iMCP entry in Claude Desktop MCP configuration while preserving other server entries.
   - Enable only the services needed for a task and do not mark clients as trusted unless you want repeated connections to bypass prompts.
 privacyNotes:
-  - Tool calls can expose contacts, phone numbers, email addresses, calendars, event details, reminders, message text, participants, location, routes, map queries, screenshots, camera images, audio snippets, shortcut names, and weather/location context.
+  - "Each service that you turn on goes to Claude when it is asked for: mail, messages, notes, call history, voicemail and voice memos with their transcripts, photos, shared folders, contacts, calendars, reminders, location, and pictures or recordings that you allow."
   - iMCP's README states that iMCP does not collect or store user data, but MCP clients and model providers can receive tool-call data as part of the conversation.
   - Local logs, screenshots, approval dialogs, MCP transcripts, Claude Desktop config, and trusted-client settings may reveal private service access and personal-data context.
   - Review every service toggle and macOS permission before enabling iMCP for personal accounts, shared machines, work devices, or regulated data.
@@ -97,14 +97,15 @@ robotsFollow: true
 
 iMCP is a macOS app that bundles a stdio MCP executable called `imcp-server`.
 The app handles service toggles, macOS permission prompts, and client approval,
-while the CLI proxies MCP traffic between stdin/stdout and the local app over a
-local-only Bonjour-discovered connection.
+while the CLI passes MCP traffic between stdin/stdout and the app over a local
+socket.
 
-Use it when Claude needs narrowly scoped access to personal macOS services such
-as Calendar, Contacts, Messages, Location, Maps, Reminders, capture tools,
-Shortcuts, utilities, or Weather. Because these tools can expose personal data
-and some tools can write or run actions, enable only the services required for a
-specific workflow.
+Use it when Claude needs narrowly scoped access to personal macOS services:
+Calendar, Contacts, Files, Home, Location, Mail, Maps, Messages, Music, Notes,
+Phone, Photos, Reminders, Shortcuts, Voice Memos, Voicemail, Weather, and
+pictures, recordings and screenshots. Because these tools can expose personal
+data and some tools can write or run actions, enable only the services required
+for a specific workflow.
 
 ## Source Review
 
@@ -129,9 +130,11 @@ source, and permission-sensitive service source files for current behavior.
 - Toggle individual macOS services on or off.
 - Require macOS permission prompts for sensitive services.
 - Approve or trust connecting MCP clients from the app.
-- Read Calendar, Contacts, Messages, Location, Maps, Reminders, and Weather
-  data when the corresponding service is enabled.
-- Create or update Calendar events, Contacts, and Reminders.
+- Read Calendar, Contacts, Mail, Messages, Notes, Photos, Files, call history,
+  voicemail, voice memos, Location, Maps, Reminders, and Weather data when the
+  corresponding service is enabled.
+- Create or update Calendar events, Contacts, Reminders, and Notes.
+- Control Music and Home devices.
 - Take pictures, record audio, and take screenshots through capture tools.
 - Run Shortcuts when that service is enabled.
 - Add or update the iMCP server entry in Claude Desktop configuration.

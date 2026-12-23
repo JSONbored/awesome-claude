@@ -67,6 +67,7 @@ estimatedSetupTime: 20 minutes
 difficulty: advanced
 prerequisites:
   - Docker and Docker Compose available on the host that will run DevDocs.
+  - "A computer with an arm64 processor, such as a Mac with an Apple chip. The image of the crawler exists only for it."
   - Git access to clone the DevDocs repository and check out reviewed commit `9845479d0aeb7523abaab85723d0dfcf832fe1d3` before running the Docker startup script.
   - MCP client support for launching stdio servers through `docker exec -i`.
   - Documentation URLs reviewed for crawling permissions, robots rules, and terms of service.
@@ -84,8 +85,9 @@ privacyNotes:
   - Optional LLM-related Crawl4AI environment variables can route documentation-derived content to external model providers if configured.
   - Keep storage directories, crawl outputs, API tokens, and generated documentation artifacts out of public repositories unless publication is explicitly approved.
 disclosure: >-
-  Apache-2.0-licensed open-source project. The entry focuses on the repository's
-  Docker-backed Fast Markdown MCP server and documentation-crawling workflow.
+  Apache-2.0-licensed open-source project. Its README says that it is no longer
+  publicly maintained. The entry focuses on the repository's Docker-backed Fast
+  Markdown MCP server and documentation-crawling workflow.
 sourceUrls:
   - "https://raw.githubusercontent.com/cyberagiinc/DevDocs/9845479d0aeb7523abaab85723d0dfcf832fe1d3/README.md"
   - "https://raw.githubusercontent.com/cyberagiinc/DevDocs/9845479d0aeb7523abaab85723d0dfcf832fe1d3/LICENSE"
@@ -120,6 +122,8 @@ Fast Markdown MCP server. The crawler writes documentation into local Markdown
 and metadata files, while the MCP server exposes those files to Claude through
 tools for listing files, reading Markdown, searching content, finding tagged
 documents, inspecting sections, and getting document statistics.
+
+The project's README says that it is no longer publicly maintained, so expect no fixes.
 
 Use it when you want Claude to work from a private or self-hosted copy of
 technical documentation instead of repeatedly searching the live web. The
@@ -172,6 +176,9 @@ cd DevDocs
 git checkout 9845479d0aeb7523abaab85723d0dfcf832fe1d3
 ./docker-start.sh
 ```
+
+The script keeps running in this terminal. DevDocs is at `http://localhost:3001`, where you choose what to
+crawl. Ctrl+C stops all of its containers.
 
 Connect Claude or another MCP client to the containerized MCP process:
 
