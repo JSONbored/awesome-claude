@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { validateMcpConfigText } from "@/lib/mcp-config-validator";
 import {
   buildIndexNowPayload,
   normalizeSubmittedUrls,
@@ -18,36 +17,6 @@ import {
   signConfirmToken,
   verifyConfirmToken,
 } from "../apps/web/src/lib/newsletter-token-lib";
-
-describe("mcp-config-validator paste and JSON edges", () => {
-  it("requires pasted JSON and reports invalid JSON parse errors", () => {
-    const empty = validateMcpConfigText("   ");
-    expect(empty.ok).toBe(false);
-    expect(empty.errors).toEqual(["Paste a JSON MCP configuration."]);
-    expect(empty.reportText).toContain("Errors: 1");
-
-    const invalid = validateMcpConfigText("{not-json");
-    expect(invalid.ok).toBe(false);
-    expect(invalid.errors[0]).toMatch(/^Invalid JSON:/);
-  });
-
-  it("wraps bare server maps into mcpServers output", () => {
-    const result = validateMcpConfigText(
-      JSON.stringify({
-        demo: {
-          command: "npx",
-          args: ["-y", "@example/mcp"],
-        },
-      }),
-    );
-
-    expect(result.warnings).toContain(
-      "Input looked like a bare servers object; output wraps it in mcpServers.",
-    );
-    expect(result.fixedConfigText).toContain("mcpServers");
-    expect(result.fixedConfigText).toContain("demo");
-  });
-});
 
 describe("indexnow payload branch edges", () => {
   it("requires host, https keyLocation, and a non-empty url list", () => {

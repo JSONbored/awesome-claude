@@ -1,11 +1,9 @@
-import { asStringArray, isRecord, sanitizeConfigValue } from "./mcp-config-validator-lib";
+import { isRecord, sanitizeConfigValue } from "./mcp-config-validator-lib";
 
 export function getServerSanitization(raw: Record<string, unknown>) {
-  const sanitizedRaw = sanitizeConfigValue("", raw);
-  const sanitizedRawValue = isRecord(sanitizedRaw.value) ? sanitizedRaw.value : {};
+  const sanitized = sanitizeConfigValue("", raw);
   return {
-    sanitizedRawValue,
-    sanitizedArgs: asStringArray(sanitizedRawValue.args),
-    redactedSecretCount: sanitizedRaw.redactedCount,
+    sanitizedRawValue: isRecord(sanitized.value) ? sanitized.value : {},
+    redactedSecretCount: sanitized.redactedCount,
   };
 }

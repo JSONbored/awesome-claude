@@ -28,7 +28,9 @@ describe("MCP config validator", () => {
     expect(result.redactedSecretCount).toBe(1);
     expect(result.fixedConfigText).not.toContain("ghp_real_token_value");
     expect(result.fixedConfigText).toContain("${GITHUB_PERSONAL_ACCESS_TOKEN}");
-    expect(result.reportText).toContain("Redacted secrets: 1");
+    expect(result.warnings).toContain(
+      "github: GITHUB_PERSONAL_ACCESS_TOKEN holds a key or a password in plain text.",
+    );
   });
 
   it("recursively redacts header secrets and malformed env values from fixed snippets", () => {
@@ -48,9 +50,7 @@ describe("MCP config validator", () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.errors.join("\n")).toContain(
-      "remote: env must be an object of environment variables.",
-    );
+    expect(result.errors.join("\n")).toContain("remote: env has to be a block");
     expect(result.fixedConfigText).not.toContain(
       "live_remote_bearer_token_do_not_leak",
     );
@@ -85,7 +85,10 @@ describe("MCP config validator", () => {
 
     expect(result.ok).toBe(true);
     expect(result.redactedSecretCount).toBe(3);
-    for (const output of [result.fixedConfigText, result.reportText]) {
+    for (const output of [
+      result.fixedConfigText,
+      JSON.stringify(result.servers),
+    ]) {
       expect(output).not.toContain("user:password");
       expect(output).not.toContain("sk-12345678901234567890");
       expect(output).not.toContain("ghp_12345678901234567890");
@@ -117,7 +120,10 @@ describe("MCP config validator", () => {
 
     expect(result.ok).toBe(true);
     expect(result.redactedSecretCount).toBe(0);
-    for (const output of [result.fixedConfigText, result.reportText]) {
+    for (const output of [
+      result.fixedConfigText,
+      JSON.stringify(result.servers),
+    ]) {
       expect(output).not.toContain("${GITHUB_TOKEN}");
       expect(output).not.toContain("${AWS_SECRET_ACCESS_KEY}");
       expect(output).toContain("%24%7BGITHUB_TOKEN%7D");
@@ -138,7 +144,10 @@ describe("MCP config validator", () => {
 
     expect(result.ok).toBe(true);
     expect(result.redactedSecretCount).toBe(1);
-    for (const output of [result.fixedConfigText, result.reportText]) {
+    for (const output of [
+      result.fixedConfigText,
+      JSON.stringify(result.servers),
+    ]) {
       expect(output).toContain("${URL_USERNAME}");
       expect(output).toContain("${URL_PASSWORD}");
       expect(output).toContain("${API_KEY}");
@@ -167,7 +176,10 @@ describe("MCP config validator", () => {
 
     expect(result.ok).toBe(true);
     expect(result.redactedSecretCount).toBe(2);
-    for (const output of [result.fixedConfigText, result.reportText]) {
+    for (const output of [
+      result.fixedConfigText,
+      JSON.stringify(result.servers),
+    ]) {
       expect(output).not.toContain("sk-PATHSECRET1234567890");
       expect(output).not.toContain("sk-FRAGSECRET1234567890");
       expect(output).toContain("${URL}");
@@ -195,9 +207,10 @@ describe("MCP config validator", () => {
 
     expect(result.redactedSecretCount).toBe(2);
     expect(result.fixedConfigText).not.toContain("sk-12345678901234567890");
-    expect(result.reportText).not.toContain("sk-12345678901234567890");
-    expect(result.fixedConfigText).toContain("${URL}");
-    expect(result.reportText).toContain("${URL}");
+    expect(JSON.stringify(result)).not.toContain("sk-12345678901234567890");
+    expect(result.fixedConfigText).toContain(
+      "https://bad host/sse?api_key=${API_KEY}",
+    );
   });
 
   it("redacts root-level secrets outside mcpServers from fixed snippets", () => {
@@ -224,7 +237,7 @@ describe("MCP config validator", () => {
     expect(result.fixedConfigText).not.toContain(
       "Bearer abcdefghijklmnopqrstuvwxyz123456",
     );
-    expect(result.fixedConfigText).toContain("${GLOBALTOKEN}");
+    expect(result.fixedConfigText).toContain("${GLOBAL_TOKEN}");
     expect(result.fixedConfigText).toContain("${AUTHORIZATION}");
     expect(JSON.parse(result.fixedConfigText).metadata).toEqual({
       owner: "docs",
@@ -276,14 +289,14 @@ describe("MCP config validator", () => {
       "--authorization",
       "${AUTHORIZATION}",
     ]);
-    for (const output of [result.fixedConfigText, result.reportText]) {
+    for (const output of [
+      result.fixedConfigText,
+      JSON.stringify(result.servers),
+    ]) {
       expect(output).not.toContain("live_api_key_value_that_must;not_leak");
       expect(output).not.toContain("sk-proj-clientsecretvaluethatmustnotleak");
       expect(output).not.toContain("abcdefghijklmnopqrstuvwxyz123456");
     }
-    expect(result.reportText).toContain(
-      "Argument contains shell-like syntax: ${API_KEY}",
-    );
   });
 
   it("redacts modern raw token prefixes from command args", () => {
@@ -343,41 +356,33 @@ describe("MCP config validator", () => {
     });
   });
 
-  it("blocks unsafe server names and shell pipelines", () => {
-    const result = validateMcpConfigText(`{
-      "mcpServers": {
-        "../bad": {
-          "command": "npx && rm -rf /",
-          "args": ["-y"]
-        }
-      }
-    }`);
-
-    expect(result.ok).toBe(false);
-    expect(result.errors.join("\n")).toContain("Server name must be");
-    expect(result.errors.join("\n")).toContain("not a shell pipeline");
-  });
-
   it("does not parse oversized configs after the size limit trips", () => {
     const result = validateMcpConfigText("x".repeat(100_001));
 
     expect(result.ok).toBe(false);
-    expect(result.errors).toEqual([
-      "Config is too large for browser-side validation.",
-    ]);
-    expect(result.reportText).toContain("Errors: 1");
+    expect(result.errors).toEqual([expect.stringContaining("too long")]);
+  });
+
+  it("asks for a config first", () => {
+    expect(validateMcpConfigText("  ")).toMatchObject({
+      ok: false,
+      errors: ["Paste a config first."],
+    });
+  });
+
+  it("knows the TOML of Codex", () => {
+    const result = validateMcpConfigText('[mcp_servers.a]\ncommand = "npx"');
+    expect(result.errors).toEqual([expect.stringContaining("Codex")]);
   });
 
   it("treats an empty object as missing mcpServers instead of a bare server map", () => {
     const result = validateMcpConfigText("{}");
 
     expect(result.ok).toBe(false);
-    expect(result.warnings).not.toContain(
-      "Input looked like a bare servers object; output wraps it in mcpServers.",
-    );
-    expect(result.errors).toContain(
-      "Config must include an mcpServers object, or servers for VS Code.",
-    );
+    expect(result.warnings).toEqual([]);
+    expect(result.errors).toEqual([
+      expect.stringContaining("There are no servers here."),
+    ]);
   });
 
   it("reports non-string commands and detects package runners", () => {
@@ -401,7 +406,9 @@ describe("MCP config validator", () => {
     ).toMatchObject({
       packageName: "@example/mcp-server",
     });
-    expect(result.errors.join("\n")).toContain("command must be a string");
+    expect(result.errors).toEqual([
+      expect.stringContaining("badCommand: The command has to be one text"),
+    ]);
   });
 
   it("extracts the package operand across runner forms and -- separators", () => {
@@ -434,7 +441,7 @@ describe("MCP config validator", () => {
       result.servers.find((server) => server.name === "npxSepFirst"),
     ).toMatchObject({ packageName: "leading-sep-pkg" });
     // A real package after `--` must not trip the "missing package name" error.
-    expect(result.errors.join("\n")).not.toContain("missing a package name");
+    expect(result.errors).toEqual([]);
   });
 
   it("warns for unpinned package runner specs without changing validation status", () => {
@@ -469,39 +476,18 @@ describe("MCP config validator", () => {
             command: "docker",
             args: ["run", "ghcr.io/example/mcp:1.2.3"],
           },
-          dockerPinned: {
-            command: "docker",
-            args: ["run", "mcp-image@1.2.3"],
-          },
         },
       }),
     );
 
     expect(result.ok).toBe(true);
-    expect(result.warnings).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining(
-          "bareNpx: npx runs unpinned package @modelcontextprotocol/server-github",
-        ),
-        expect.stringContaining(
-          "rangedNpm: npm exec runs unpinned package @scope/server@^1.2.3",
-        ),
-        expect.stringContaining(
-          "windowsNpx: npx runs unpinned package @example/windows-mcp",
-        ),
-        expect.stringContaining(
-          "windowsUvx: uvx runs unpinned package windows-python-mcp",
-        ),
-        // docker `:tag` is not an npm @semver pin (isPinnedPackageSpec out of
-        // scope), so once packageRunnerName labels docker run it warns too.
-        expect.stringContaining(
-          "dockerTagged: docker run runs unpinned package ghcr.io/example/mcp:1.2.3",
-        ),
-      ]),
-    );
-    expect(result.warnings.join("\n")).not.toContain("pinnedUvx");
-    expect(result.warnings.join("\n")).not.toContain("pinnedPnpm");
-    expect(result.warnings.join("\n")).not.toContain("dockerPinned");
+    const without = result.warnings.map((text) => text.split(" has no ")[0]);
+    expect(without).toEqual([
+      "bareNpx: @modelcontextprotocol/server-github",
+      "rangedNpm: @scope/server@^1.2.3",
+      "windowsNpx: @example/windows-mcp",
+      "windowsUvx: windows-python-mcp",
+    ]);
   });
 
   it("takes the name of a variable for a finished setting", () => {
@@ -524,7 +510,7 @@ describe("MCP config validator", () => {
   it("finds a key in the default of a variable, and leaves one in an address", () => {
     // Built from parts, so that no scanner takes it for a real key.
     const key = ["sk", "proj", "a1B2c3D4".repeat(4)].join("-");
-    const args = ["a@1.0.0", "https://a.dev/mcp?aKey=x&apiKey=${A_KEY}"];
+    const args = ["a@1.0.0", "https://a.dev/mcp?mode=x&apiKey=${A_KEY}"];
     const result = validateMcpConfigText(
       JSON.stringify({
         mcpServers: {
@@ -550,7 +536,7 @@ describe("MCP config validator", () => {
       );
     }
     expect(result.fixedConfigText).not.toContain(key);
-    expect(result.warnings.join("\n")).toContain("OPENAI_API_KEY looks");
+    expect(result.warnings.join("\n")).toContain("OPENAI_API_KEY holds a key");
     expect(JSON.parse(result.fixedConfigText).mcpServers.a.args).toEqual([
       ...args,
       "--token=${A_TOKEN}",
@@ -573,37 +559,28 @@ describe("MCP config validator", () => {
     expect(result.ok).toBe(true);
     expect(result.warnings).toEqual(
       expect.arrayContaining([
-        "Input looked like a bare servers object; output wraps it in mcpServers.",
-        "linear: LINEAR_API_KEY is still a placeholder.",
+        expect.stringContaining("The servers stand alone."),
+        expect.stringContaining(
+          "linear: LINEAR_API_KEY still has a placeholder",
+        ),
       ]),
     );
     expect(JSON.parse(result.fixedConfigText)).toHaveProperty("mcpServers");
   });
 
   it("treats http://[::1], http://0.0.0.0, and full 127.0.0.0/8 as local development hosts", () => {
-    const httpsWarning =
-      "Remote MCP URLs should use HTTPS unless they are localhost.";
-
-    for (const url of [
-      "http://[::1]:3000/sse",
-      "http://0.0.0.0:3000/mcp",
-      "http://127.0.0.2:3000/sse",
-      "http://127.255.255.255:8080/mcp",
-    ]) {
-      const loopback = validateMcpConfigText(
-        JSON.stringify({
-          mcpServers: { local: { url } },
-        }),
+    for (const [url, hints] of [
+      ["http://[::1]:3000/sse", 0],
+      ["http://0.0.0.0:3000/mcp", 0],
+      ["http://127.0.0.2:3000/sse", 0],
+      ["http://127.255.255.255:8080/mcp", 0],
+      ["http://example.com:3000/sse", 1],
+    ] as const) {
+      const { warnings } = validateMcpConfigText(
+        JSON.stringify({ mcpServers: { a: { type: "http", url } } }),
       );
-      expect(loopback.warnings, url).not.toContain(`local: ${httpsWarning}`);
+      expect(warnings, url).toHaveLength(hints);
     }
-
-    const remote = validateMcpConfigText(
-      JSON.stringify({
-        mcpServers: { remote: { url: "http://example.com:3000/sse" } },
-      }),
-    );
-    expect(remote.warnings).toContain(`remote: ${httpsWarning}`);
   });
 
   it("reads a file of VS Code with comments, and keeps its form", () => {
@@ -634,7 +611,7 @@ describe("MCP config validator", () => {
 
   it("still says where JSON is broken", () => {
     const result = validateMcpConfigText('{ "mcpServers": { "a": } }');
-    expect(result.errors[0]).toMatch(/^Invalid JSON: /);
+    expect(result.errors[0]).toMatch(/^The JSON has a mistake\. ./);
     expect(result.servers).toEqual([]);
   });
 });

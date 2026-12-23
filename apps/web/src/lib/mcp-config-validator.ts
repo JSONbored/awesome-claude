@@ -1,5 +1,4 @@
 import {
-  buildReportText,
   extractServers,
   isRecord,
   sanitizeConfigValue,
@@ -23,28 +22,25 @@ function parseWithComments(text: string): unknown {
   }
 }
 
-function finish(result: Omit<McpConfigValidation, "ok" | "reportText">): McpConfigValidation {
-  const checked = { ok: result.errors.length === 0, ...result };
-  return { ...checked, reportText: buildReportText(checked) };
-}
-
-const unread = (error: string) =>
-  finish({
-    errors: [error],
-    warnings: [],
-    servers: [],
-    fixedConfigText: "",
-    redactedSecretCount: 0,
-  });
+const unread = (error: string): McpConfigValidation => ({
+  ok: false,
+  errors: [error],
+  warnings: [],
+  servers: [],
+  fixedConfigText: "",
+  redactedSecretCount: 0,
+});
 
 export function validateMcpConfigText(input: string): McpConfigValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
   const normalizedInput = String(input || "").trim();
 
-  if (!normalizedInput) return unread("Paste a JSON MCP configuration.");
+  if (!normalizedInput) return unread("Paste a config first.");
   if (normalizedInput.length > 100_000)
-    return unread("Config is too large for browser-side validation.");
+    return unread("This is too long. Paste only the part with the servers.");
+  if (/^\s*\[mcp_servers\b/m.test(normalizedInput))
+    return unread("This is the TOML of Codex. The check reads JSON, as the other apps have it.");
 
   let parsed: unknown;
   try {
@@ -52,7 +48,9 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
   } catch (error) {
     parsed = parseWithComments(normalizedInput);
     if (parsed === undefined)
-      return unread(error instanceof Error ? `Invalid JSON: ${error.message}` : "Invalid JSON.");
+      return unread(
+        `The JSON has a mistake. ${error instanceof Error ? error.message : ""}`.trim(),
+      );
     warnings.push(
       "The file has comments or a comma too many. VS Code and Zed read it anyway, Claude Code and the Claude app do not.",
     );
@@ -61,11 +59,13 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
   const extracted = extractServers(parsed);
   if (extracted.rootError) errors.push(extracted.rootError);
   if (extracted.wrapped) {
-    warnings.push("Input looked like a bare servers object; output wraps it in mcpServers.");
+    warnings.push(
+      'The servers stand alone. In the file of an app, they go into a block "mcpServers".',
+    );
   }
 
   const reports = Object.entries(extracted.servers).map(([name, value]) =>
-    validateServer(name, value),
+    validateServer(name, value, extracted.list),
   );
   let rootRedactedSecretCount = 0;
   const sanitizedRootConfig = Object.fromEntries(
@@ -93,11 +93,12 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
     warnings.push(...report.warnings.map((warning) => `${report.name}: ${warning}`));
   }
 
-  return finish({
+  return {
+    ok: errors.length === 0,
     errors,
     warnings,
     servers: reports.map(({ sanitized: _sanitized, ...report }) => report),
     fixedConfigText: reports.length ? JSON.stringify(sanitizedConfig, null, 2) : "",
     redactedSecretCount,
-  });
+  };
 }

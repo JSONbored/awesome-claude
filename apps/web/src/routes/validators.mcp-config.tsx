@@ -71,7 +71,7 @@ const EXAMPLE = `{
 const CHECKS = [
   [
     "Mistakes",
-    "No command and no address, arguments that are no text, or a comment in a file whose app reads none. The app then leaves the server out, often without a word.",
+    "No command and no address, a command with its arguments in it, or a comment in a file whose app reads none. The app then leaves the server out, often without a word.",
   ],
   [
     "Keys",
@@ -86,12 +86,16 @@ const CHECKS = [
 ] as const;
 
 const PLACES = [
-  ["Claude Code", "~/.claude.json, or .mcp.json in the project"],
-  ["Claude app", "Settings, Developer, Edit Config"],
+  ["Claude Code", ".mcp.json in the project, or mcpServers in ~/.claude.json"],
+  ["Claude app", "claude_desktop_config.json, for servers on your computer alone"],
   ["Cursor", "~/.cursor/mcp.json, or .cursor/mcp.json in the project"],
-  ["VS Code", ".vscode/mcp.json in the project"],
-  ["Windsurf", "~/.codeium/windsurf/mcp_config.json"],
+  ["VS Code", ".mcp.json in the project, or .vscode/mcp.json in an older one"],
+  [
+    "Devin Desktop",
+    "~/.config/devin/mcp_config.json, or Windsurf's ~/.codeium/windsurf/mcp_config.json",
+  ],
   ["Gemini CLI", "~/.gemini/settings.json"],
+  ["Zed", "~/.config/zed/settings.json"],
 ] as const;
 
 function McpConfigPage() {
@@ -128,135 +132,145 @@ function McpConfigPage() {
   const general = (texts: string[] = []) => texts.filter((text) => !ofServers.has(text));
 
   return (
-    <PageContainer className="max-w-3xl">
-      <PageHeader
-        breadcrumbs={[{ label: "Check a setup", to: "/validators" }]}
-        title="Check an MCP config"
-        description="Paste the config of Claude, Cursor, VS Code or another app. The check runs in your browser and sends nothing."
-      />
-      <form className="mt-8 space-y-4" onSubmit={submit}>
-        <label className="block text-sm font-medium text-ink" htmlFor="mcp-json">
-          MCP configuration JSON
-        </label>
-        <textarea
-          id="mcp-json"
-          value={input}
-          onChange={(event) => {
-            setInput(event.currentTarget.value);
-            setResult(null);
-          }}
-          rows={12}
-          required
-          maxLength={100_000}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          className="w-full rounded-xl border border-border bg-surface p-4 font-mono text-sm text-ink"
-          placeholder={'{ "mcpServers": { … } }'}
+    <PageContainer>
+      <div className="mx-auto max-w-3xl">
+        <PageHeader
+          breadcrumbs={[{ label: "Check a setup", to: "/validators" }]}
+          title="Check an MCP config"
+          description="Paste the config of Claude, Cursor, VS Code or another app. The check runs in your browser and sends nothing."
         />
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:opacity-90"
-          >
-            Check
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setInput(EXAMPLE);
-              check(EXAMPLE);
+        <form className="mt-8 space-y-4" onSubmit={submit}>
+          <label className="block text-sm font-medium text-ink" htmlFor="mcp-json">
+            MCP configuration JSON
+          </label>
+          <textarea
+            id="mcp-json"
+            value={input}
+            onChange={(event) => {
+              setInput(event.currentTarget.value);
+              setResult(null);
             }}
-            className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2"
-          >
-            Try an example
-          </button>
-        </div>
-      </form>
+            rows={12}
+            required
+            maxLength={100_000}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            className="w-full rounded-xl border border-border bg-surface p-4 font-mono text-sm text-ink"
+            placeholder={'{ "mcpServers": { … } }'}
+          />
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:opacity-90"
+            >
+              Check
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setInput(EXAMPLE);
+                check(EXAMPLE);
+              }}
+              className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2"
+            >
+              Try an example
+            </button>
+          </div>
+        </form>
 
-      <div aria-live="polite">
-        {result ? (
-          <section className="mt-10 space-y-4">
-            <h2 className="h-display-2 text-ink">
-              {result.servers.length
-                ? findingsSummary(
-                    `${result.servers.length} ${result.servers.length === 1 ? "server" : "servers"}`,
-                    result.errors.length,
-                    result.warnings.length,
-                  )
-                : "The check cannot read this"}
-            </h2>
-            <SetupFindings errors={general(result.errors)} warnings={general(result.warnings)} />
-            {result.servers.map((server) => (
-              <ServerCard
-                key={server.name}
-                server={server}
-                listing={servers && listingOf(server, servers)}
-                searched={Boolean(servers)}
-              />
-            ))}
-            {result.fixedConfigText ? (
-              <details className="rounded-xl border border-border bg-surface p-5">
-                <summary className="cursor-pointer font-medium text-ink">
-                  The same config without keys
-                </summary>
-                <p className="mt-2 text-sm text-ink-muted">
-                  {result.redactedSecretCount
-                    ? `${result.redactedSecretCount} ${result.redactedSecretCount === 1 ? "value is" : "values are"} replaced with the name of a variable.`
-                    : "It held none that the check knows."}
-                </p>
-                <pre className="mt-3 overflow-x-auto rounded-md bg-background p-3 text-xs text-ink">
-                  <code>{result.fixedConfigText}</code>
-                </pre>
-                <CopyButton
-                  value={result.fixedConfigText}
-                  label="Copy without keys"
-                  className="mt-3"
+        <div aria-live="polite">
+          {result ? (
+            <section className="mt-10 space-y-4">
+              <h2 className="h-display-2 text-ink">
+                {result.servers.length
+                  ? findingsSummary(
+                      `${result.servers.length} ${result.servers.length === 1 ? "server" : "servers"}`,
+                      result.errors.length,
+                      result.warnings.length,
+                    )
+                  : "The check cannot read this"}
+              </h2>
+              <SetupFindings errors={general(result.errors)} warnings={general(result.warnings)} />
+              {result.servers.map((server) => (
+                <ServerCard
+                  key={server.name}
+                  server={server}
+                  listing={servers && listingOf(server, servers)}
+                  searched={Boolean(servers)}
                 />
-              </details>
-            ) : null}
-          </section>
-        ) : null}
+              ))}
+              {result.fixedConfigText ? (
+                <details className="rounded-xl border border-border bg-surface p-5">
+                  <summary className="cursor-pointer font-medium text-ink">
+                    The same config without keys
+                  </summary>
+                  <p className="mt-2 text-sm text-ink-muted">
+                    {result.redactedSecretCount
+                      ? `${result.redactedSecretCount} ${result.redactedSecretCount === 1 ? "value is" : "values are"} replaced with the name of a variable. Look it over before you share it, because the check does not know every kind of key.`
+                      : "The check found no key in it."}
+                  </p>
+                  <pre className="mt-3 overflow-x-auto rounded-md bg-background p-3 text-xs text-ink">
+                    <code>{result.fixedConfigText}</code>
+                  </pre>
+                  <CopyButton
+                    value={result.fixedConfigText}
+                    label="Copy without keys"
+                    className="mt-3"
+                  />
+                  {result.redactedSecretCount ? (
+                    <p className="mt-3 text-sm text-ink-muted">
+                      Claude Code, VS Code and Gemini CLI read a variable as{" "}
+                      <code className="text-ink">{"${NAME}"}</code>, Cursor and Devin Desktop as{" "}
+                      <code className="text-ink">{"${env:NAME}"}</code>. The Claude app reads none,
+                      so there the key has to stay in the file.
+                    </p>
+                  ) : null}
+                </details>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+
+        <section className="mt-14">
+          <h2 className="h-display-2 text-ink">What it looks at</h2>
+          <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
+            {CHECKS.map(([name, text]) => (
+              <div key={name} className="gap-4 px-5 py-4 sm:flex">
+                <dt className="w-32 shrink-0 font-medium text-ink">{name}</dt>
+                <dd className="mt-1 text-sm text-ink-muted sm:mt-0">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-sm text-ink-muted">
+            It reads the text alone. It does not start a server, and a clean result is no proof that
+            one is safe.
+          </p>
+        </section>
+
+        <section className="mt-12">
+          <h2 className="h-display-2 text-ink">Where your config is</h2>
+          <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
+            {PLACES.map(([app, place]) => (
+              <div key={app} className="gap-4 px-5 py-3 sm:flex">
+                <dt className="w-32 shrink-0 font-medium text-ink">{app}</dt>
+                <dd className="break-words font-mono text-xs leading-6 text-ink-muted">{place}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-sm text-ink-muted">
+            To check all of them at once, with your skills and hooks, ask your agent. The{" "}
+            <Link
+              to="/integrations/$slug"
+              params={{ slug: "plugin" }}
+              className="text-ink underline underline-offset-4"
+            >
+              HeyClaude plugin
+            </Link>{" "}
+            has a skill for it.
+          </p>
+        </section>
       </div>
-
-      <section className="mt-14">
-        <h2 className="h-display-2 text-ink">What it looks at</h2>
-        <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
-          {CHECKS.map(([name, text]) => (
-            <div key={name} className="gap-4 px-5 py-4 sm:flex">
-              <dt className="w-32 shrink-0 font-medium text-ink">{name}</dt>
-              <dd className="mt-1 text-sm text-ink-muted sm:mt-0">{text}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-sm text-ink-muted">
-          It reads the text alone. It does not start a server, and a clean result is no proof that
-          one is safe.
-        </p>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="h-display-2 text-ink">Where your config is</h2>
-        <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
-          {PLACES.map(([app, place]) => (
-            <div key={app} className="gap-4 px-5 py-3 sm:flex">
-              <dt className="w-32 shrink-0 font-medium text-ink">{app}</dt>
-              <dd className="break-words font-mono text-xs leading-6 text-ink-muted">{place}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-sm text-ink-muted">
-          To check all of them at once, with your skills and hooks, ask your agent. The{" "}
-          <Link
-            to="/integrations/$slug"
-            params={{ slug: "plugin" }}
-            className="text-ink underline underline-offset-4"
-          >
-            HeyClaude plugin
-          </Link>{" "}
-          has a skill for it.
-        </p>
-      </section>
     </PageContainer>
   );
 }
