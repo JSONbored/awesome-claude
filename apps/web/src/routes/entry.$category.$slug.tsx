@@ -43,7 +43,7 @@ import { ListingFlag } from "@/components/listing-flag";
 import { resourceCardFlag, resourceCardSummaryParts } from "@/lib/resource-card-summary-lib";
 import { formatCompact } from "@/lib/format";
 import { ComparisonTable } from "@/components/comparison-table";
-import { buildEntryJsonLd } from "@heyclaude/registry";
+import { buildEntryJsonLd } from "@heyclaude/registry/seo";
 import { commandFilePath } from "@heyclaude/registry/presentation";
 import { EntryInstallCli } from "@/components/entry-install-cli";
 import { ArchivedNotice } from "@/components/archived-notice";
