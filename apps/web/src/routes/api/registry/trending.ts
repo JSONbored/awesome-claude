@@ -38,16 +38,21 @@ function trendInput(entry: Entry, shares: ReadonlyMap<string, number>) {
   };
 }
 
-async function readStates(entries: Entry[]) {
-  const keys = entries.map(entryKey);
+/** Whether each kind of engagement can be read. One entry tells as much as all of them. */
+async function signalsAvailable(entries: Entry[]) {
+  const probe = entries.slice(0, 1);
   const [votes, community, intent] = await Promise.all([
-    safeVoteCounts(keys),
+    safeVoteCounts(probe.map(entryKey)),
     safeCommunitySignalCounts(
-      entries.map((entry) => ({ targetKind: "entry" as const, targetKey: communityTarget(entry) })),
+      probe.map((entry) => ({ targetKind: "entry" as const, targetKey: communityTarget(entry) })),
     ),
-    safeIntentEventCounts(keys),
+    safeIntentEventCounts(probe.map(entryKey)),
   ]);
-  return { votes, community, intent };
+  return {
+    votes: votes.available,
+    community: community.available,
+    intent: intent.available,
+  };
 }
 
 export const GET = createApiHandler("registry.trending", async ({ request, query: parsed }) => {
@@ -57,8 +62,8 @@ export const GET = createApiHandler("registry.trending", async ({ request, query
     (entry) => (!category || entry.category === category) && matchesPlatform(entry, platform),
   );
   // Engagement state is reported as availability metadata only; it never ranks.
-  const [states, withRepoSignals] = await Promise.all([
-    readStates(scopedEntries),
+  const [available, withRepoSignals] = await Promise.all([
+    signalsAvailable(scopedEntries),
     applySourceRepoSignals(scopedEntries),
   ]);
   const nowMs = Date.now();
@@ -96,11 +101,7 @@ export const GET = createApiHandler("registry.trending", async ({ request, query
       platform: platform || "all",
       limit,
       count: ranked.length,
-      signalsAvailable: {
-        votes: states.votes.available,
-        community: states.community.available,
-        intent: states.intent.available,
-      },
+      signalsAvailable: available,
       entries: ranked,
     },
     { headers: { "cache-control": "public, max-age=60, stale-while-revalidate=300" } },

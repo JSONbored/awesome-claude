@@ -18,10 +18,9 @@
 export const D1_SAFE_VARIABLE_BATCH_SIZE = 25;
 
 /**
- * Above this many keys a count reader reads the whole table in one query and keeps the keys it was asked for. The
- * registry-wide readers (trending: about 1,400 entries) otherwise issued 58 batched queries per table, 174 per
- * request, and each D1 call costs CPU (Workers Free allow 10 ms a request). The rows a whole-table count reads are
- * the rows the batches would have read for every key.
+ * Above this many keys a reader reads the whole table in one query and keeps the keys it was asked for. All entries
+ * would otherwise take over 60 batched queries per table. A request may make 50 on Workers Free, and each costs CPU,
+ * of which it has 10 ms. The rows a whole-table read takes are the rows the batches would have read for every key.
  */
 export const D1_WHOLE_TABLE_KEY_THRESHOLD = 100;
 
