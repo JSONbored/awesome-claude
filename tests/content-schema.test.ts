@@ -408,4 +408,17 @@ describe("validateEntry title and author length", () => {
       errorsFor({ title: `  ${"t".repeat(80)}  `, author: undefined }),
     ).not.toContain("title must be 80 characters or fewer");
   });
+
+  it("asks for tags in every category", () => {
+    for (const category of ["rules", "guides", "mcp"]) {
+      const entry = { title: "A", slug: "a", description: "A", tags: [] };
+      expect(validateEntry(category, entry).missingRecommended).toContain(
+        "tags",
+      );
+      expect(
+        validateEntry(category, { ...entry, tags: ["testing"] })
+          .missingRecommended,
+      ).not.toContain("tags");
+    }
+  });
 });

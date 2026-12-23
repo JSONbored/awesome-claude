@@ -30,3 +30,21 @@ export function entryMatchesTrendingWindow(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(added)) return false;
   return added >= cutoff;
 }
+
+/** So many entries of one category, or a day with many new ones of it would fill the list. */
+export const TRENDING_PER_CATEGORY = 15;
+
+/** Those added in the window, at most 15 of each category, in the order that they have. */
+export function firstOfEachCategory<T extends { category: string; dateAdded?: string | null }>(
+  entries: readonly T[],
+  window: TrendingWindowId,
+  nowMs: number,
+): T[] {
+  const taken = new Map<string, number>();
+  return entries.filter((entry) => {
+    if (!entryMatchesTrendingWindow(entry, window, nowMs)) return false;
+    const count = (taken.get(entry.category) ?? 0) + 1;
+    taken.set(entry.category, count);
+    return count <= TRENDING_PER_CATEGORY;
+  });
+}
