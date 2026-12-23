@@ -1,7 +1,7 @@
 // Tells whether a setting holds a key in plain text, and keeps keys out of the
 // report.
 
-import { shellWords } from "./runs.mjs";
+import { PRINTED, shellWords } from "./runs.mjs";
 
 // A setting holds a key when its name ends in one of these: API_TOKEN and
 // PGPASSWORD, but not TOKEN_TYPE.
@@ -53,6 +53,9 @@ const KEY_WITH_BLANK =
   /^(?:[\w-]{0,24}[-_.])?(?:\.{3,}|\u2026|x{3,}|your[-_ ]\S.*)$/i;
 const SETTING_NAME =
   /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)*_(?:KEY|TOKEN|SECRET|PASSWORD|PAT|JWT)$/;
+/** What somebody calls a key in a vault, such as "github-token". */
+export const NAME_OF_KEY =
+  /^[a-z]+(?:[-_/][a-z]+)*[-_/](?:key|token|secret|password)$/;
 const PLAIN_WORD =
   /^(?:true|false|yes|no|on|off|none|null|auto|default|oauth2?|basic|bearer|\d+)$/i;
 const FILE_NAME =
@@ -82,12 +85,12 @@ export const LOCAL_HOST =
 export const hasVariable = (text) =>
   /\$\{[^{}]+\}|\{env:[^{}]+\}|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/.test(text);
 
+const IS_REFERENCE = new RegExp(
+  `^(?:\\$(?:env:)?[A-Za-z_]\\w*|%[A-Za-z_]\\w*%|${PRINTED}|(?:op|env|file|vault|keychain):\\S+)$`,
+);
 /** A value that stands for the key: a variable, or a place in a vault. */
 export const isReference = (text) =>
-  /\$\{[^{}]+\}|\{env:[^{}]+\}/.test(text) ||
-  /^(?:\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\$\([^()]*\)|(?:op|env|file|vault|keychain):\S+)$/.test(
-    text,
-  );
+  /\$\{[^{}]+\}|\{env:[^{}]+\}/.test(text) || IS_REFERENCE.test(text);
 
 /** The address in a text as a URL, or undefined. */
 export function urlOf(text) {
@@ -173,9 +176,14 @@ function settingOf(word) {
  */
 export function judgeOrHide(name, value) {
   const suspicious =
-    typeof value === "string" && !isReference(value) && isSuspicious(name);
+    typeof value === "string" &&
+    value.trim() &&
+    !isReference(value) &&
+    isSuspicious(name);
   return judge(name, value) ?? (suspicious ? "hide" : null);
 }
+
+const PRINTED_LINE = new RegExp(PRINTED, "g");
 
 /** What the words of a command hold: `{ where, verdict, value }`. */
 export function keysInWords(words) {
@@ -184,10 +192,7 @@ export function keysInWords(words) {
     // A line for a shell: TOKEN=$(gh auth token) npx server
     if (/^-\w*c$/.test(before) && /\s/.test(word))
       return keysInWords(shellWords(word));
-    const asked = [...word.matchAll(/\$\(([^()]*)\)/g)].flatMap(([, line]) =>
-      keysInWords(shellWords(line)),
-    );
-    if (asked.length) return asked;
+    const bare = (text) => text.replace(PRINTED_LINE, "$$()");
     // --token abc, then --token=abc, TOKEN=abc or "Authorization: Bearer abc"
     const option = settingOf(before);
     const [, name, rest] =
@@ -201,17 +206,24 @@ export function keysInWords(words) {
     ]
       .map(([setting, value]) => ({
         where: `argument ${setting}`,
-        verdict: judgeOrHide(setting, value),
+        verdict: judgeOrHide(setting, bare(value)),
         value,
       }))
       .filter(({ verdict }) => verdict);
-    const found = named.find(({ verdict }) => verdict !== "hide");
+    const isFound = ({ verdict }) => verdict !== "hide";
+    const found = named.find(isFound);
     if (found) return [found];
     // Some write a whole command line into one argument.
-    const parts = /\s/.test(word) ? shellWords(word) : [];
+    const parts = /\s/.test(bare(word)) ? shellWords(word) : [];
+    // What stands in $( ) is one, too. It can have the name of a key: --secret=my-token
+    const printed = (word.match(PRINTED_LINE) ?? [])
+      .flatMap((line) => keysInWords(shellWords(line.slice(2, -1))))
+      .filter(({ value }) => !NAME_OF_KEY.test(value));
     const inner =
-      parts.length > 1 || parts[0] !== word ? keysInWords(parts) : [];
-    const verdict = inner.length ? null : judge("", word);
+      parts.length > 1 || (parts.length && parts[0] !== word)
+        ? keysInWords(parts)
+        : printed;
+    const verdict = inner.some(isFound) ? null : judge("", bare(word));
     const where = i ? `argument ${i}` : "the command";
     return [
       ...named,

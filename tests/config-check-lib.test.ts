@@ -405,6 +405,77 @@ describe("the copy without keys", () => {
     expect(proxy.words[2]).toBe("me:${ME}");
   });
 
+  it("finds a key next to a variable, a path or another command", () => {
+    const left: string[] = [];
+    for (const beside of [
+      ...["${USER}", "${env:USER}", "$USER", "$env:USER", "disabled"],
+      ...["/a/b/key.json", "~/key.json", "https://a.dev/b", "<your-key>"],
+      ...["$(op read op://a/b/c)", '"$(a -b "$(whoami)" -c)"'],
+    ])
+      for (const name of ["API_KEY", "AUTH", "OPENAI_KEY", "CREDENTIALS", "X"])
+        for (const key of [...KEYS, "Sun24", "P@ss9w0rd"])
+          for (const server of [
+            { env: { [name]: `user=${beside} password=${key}` } },
+            { env: { [name]: `user=${beside};password=${key}` } },
+            { env: { [name]: `password=${key}, user=${beside}` } },
+            { headers: { [name]: `Digest user=${beside}, password=${key}` } },
+            {
+              env: {
+                [name]: `postgres://me:\${A}${encodeURIComponent(key)}@b`,
+              },
+            },
+            run("--header", `${name}: user=${beside} password=${key}`),
+            run(`${name}=${beside} npx a --token ${key}`),
+            run(`${name}=${beside} ./run --token=${key}`),
+            run(`DB_PASSWORD=${key} ${name}=${beside} ./run`),
+            sh(`${name}=${beside} npx a --env API_KEY="${key}"`),
+            { command: `${name}=${beside} npx a --token ${key}` },
+          ]) {
+            const { copy } = check(server, "Claude Code");
+            if (`${copy} ${decodeURIComponent(copy)}`.includes(key))
+              left.push(JSON.stringify(server));
+          }
+    expect(left).toEqual([]);
+    for (const [value, expected] of [
+      ["${USER}:Sun24", "${API_KEY}"],
+      [`\${A}-${KEY}`, "${API_KEY}"],
+      ["${A}:${B}", "${A}:${B}"],
+    ])
+      expect(
+        check({ command: "a", env: { API_KEY: value } }).copy,
+        value,
+      ).toContain(`"API_KEY": "${expected}"`);
+  });
+
+  it("takes logins apart, also those that are no web address", () => {
+    for (const [value, expected] of [
+      ["me:Sun24@tcp(a:3306)/b?c=d", "me:${PASSWORD}@tcp(a:3306)/b?c=d"],
+      ["me:a@b/9c@10.0.0.5:80", "me:${PASSWORD}@10.0.0.5:80"],
+      [
+        "sqlserver://a:1433;user=b;password=Sun24;c=d",
+        ";password=${PASSWORD};c",
+      ],
+      [
+        "Endpoint=sb://a.dev/;AccessKey=Sun24",
+        "a.dev/;AccessKey=${ACCESS_KEY}",
+      ],
+      ["https://${A}:${B}@a.dev/b", "https://${A}:${B}@a.dev/b"],
+    ])
+      expect(
+        check({ command: "a", env: { A_URL: value } }, "Claude Code").copy,
+        value,
+      ).toContain(expected);
+    expect(check(run("-u", "me:Sun24", "-u", "1000:1000")).servers[0]).toEqual(
+      expect.objectContaining({
+        words: ["a", "-u", "me:${PASSWORD}", "-u", "1000:1000"],
+      }),
+    );
+    expect(
+      check(run("--header", "Authorization:", "Bearer", "Sun24")).servers[0]
+        .words[4],
+    ).toBe("${AUTHORIZATION}");
+  });
+
   it("looks into what a shell asks another command", () => {
     const words = (line: string) => check(sh(line)).servers[0].words[2];
     const line = "OPENAI_KEY=$(op read op://a/b/c) npx a --key $(b c)";
@@ -452,6 +523,14 @@ describe("the copy without keys", () => {
       run("@me/a@0.0.0-canary-9f8e7d6c5b4a", "a==1.0.dev0+g9f8e7d6c5b4a"),
       { command: `/nix/store/${COMMIT.slice(8)}-mcp-server-2.0/bin/server` },
       sh('GITHUB_TOKEN=$(gh auth token) npx -y a@1.0.0 --key "$KEY"'),
+      sh("A_KEY=$(gcloud secrets access --secret=github-token) npx a@1.0.0"),
+      sh('A_KEY="$(op read "op://a/b c/d")" npx a@1.0.0'),
+      sh(`echo '{"Authorization": "Bearer '"$(get-token)"'"}'`),
+      sh('echo "$(date -u +%H:%M:%S)" | tee ~/a.log'),
+      sh("docker run -i -u node:node -e API_KEY -v /a/b:/c a/b:1.0.0"),
+      sh("AUTH_TYPE=client_credentials HOST=valkey:6379 npx a@1.0.0"),
+      run("API_KEY=${API_KEY} LOG=debug ./run --port 8080"),
+      { command: "a", env: { URL: `${url}?model=anthropic%2Fclaude3haiku` } },
       { command: "C:\\Program Files\\nodejs\\node.exe", cwd: "/a b/c" },
       { type: "http", url: "http://127.0.0.1:3845/mcp", timeout: 3 },
     ]) {

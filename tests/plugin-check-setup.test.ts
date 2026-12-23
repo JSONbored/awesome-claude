@@ -957,6 +957,22 @@ describe("judge", () => {
     expect(
       asked(`A=$(curl -H "Authorization: Bearer ${PASSWORD}" b.dev); c`),
     ).toMatchObject([{ where: "argument Authorization", verdict: "key" }]);
+    // One that asks for nothing secret does not hide a key next to it.
+    expect(
+      asked(`curl "https://a.dev/?api_key=${PASSWORD}&b=$(grep TOKEN= .env)"`),
+    ).toContainEqual(expect.objectContaining({ verdict: "key" }));
+    expect(
+      asked(`API_KEY=${PASSWORD} A=$(curl -H "X-Key: \${B}" b.dev) npx b`),
+    ).toMatchObject([{ where: "argument API_KEY", verdict: "key" }]);
+    // It names a key in a vault, and can have quotes and lines of its own.
+    for (const line of [
+      "A_TOKEN=$(gcloud secrets access latest --secret=github-token) npx b",
+      'A_TOKEN="$(security find -a "$(whoami)" -s a -w)" npx b',
+    ])
+      expect(asked(line), line).toEqual([]);
+    expect(
+      asked(`A="$(curl -H "Authorization: Bearer ${PASSWORD}" b.dev)"; c`),
+    ).toMatchObject([{ where: "argument Authorization", verdict: "key" }]);
     expect(keysInWords(["docker", `--env=API_KEY=${PASSWORD}`])).toEqual([
       { where: "argument API_KEY", verdict: "key", value: PASSWORD },
     ]);

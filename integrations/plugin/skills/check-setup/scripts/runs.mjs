@@ -43,19 +43,27 @@ export const programName = (command) =>
 export const plainName = (name) =>
   /^[\w.@+-]+$/.test(name) ? name : undefined;
 
+/** `$( )`, where a shell puts what another line prints. It can have one inside. */
+export const PRINTED = String.raw`\$\((?:[^()]|\([^()]*\))*\)`;
+/** What stands between two ". The line in $( ) has quotes of its own. */
+export const DOUBLE = String.raw`(?:\\.|[^"\\$]|${PRINTED}|(?!${PRINTED})\$)*`;
+const WORD = new RegExp(
+  String.raw`(?:"${DOUBLE}"|'[^']*'|\\.|${PRINTED}|[^\s"'\\;|&<>()])+`,
+  "g",
+);
+const QUOTED = new RegExp(
+  String.raw`"(${DOUBLE})"|'([^']*)'|\\(.)|${PRINTED}`,
+  "g",
+);
+
 /** The words of a shell command. `"$DIR"/a.sh` is one word. */
-export function shellWords(command) {
-  const word =
-    /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|\$\([^()]*\)|[^\s"'\\;|&<>()])+/g;
-  // What stands in $( ) is a line of its own, and keeps its quotes.
-  const quoted = /\$\([^()]*\)|"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g;
-  return [...command.matchAll(word)].map(([part]) =>
+export const shellWords = (command) =>
+  [...command.matchAll(WORD)].map(([part]) =>
     part.replace(
-      quoted,
+      QUOTED,
       (all, double, single, one) => double ?? single ?? one ?? all,
     ),
   );
-}
 
 /** Whether a shell line is one command, without a test, a `cd` or a pipe. */
 export function isPlainCommand(line) {
