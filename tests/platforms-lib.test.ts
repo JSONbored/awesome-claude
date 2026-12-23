@@ -341,7 +341,7 @@ describe("integration snapshots", () => {
 
 describe("full alias table enumeration", () => {
   it("has exactly the expected number of aliases", () => {
-    expect(ALIAS_ENTRIES).toHaveLength(23);
+    expect(ALIAS_ENTRIES).toHaveLength(26);
   });
 
   it.each(ALIAS_ENTRIES)(

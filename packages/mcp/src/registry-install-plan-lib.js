@@ -47,7 +47,7 @@ const CLIENT_ACTIVATION = {
   },
   windsurf: {
     restartRequired: true,
-    activation: "Restart Windsurf so it loads the new file.",
+    activation: "Restart Devin Desktop so it loads the new file.",
   },
   gemini: {
     restartRequired: true,

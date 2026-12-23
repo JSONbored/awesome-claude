@@ -65,7 +65,8 @@ export function mcpConnectSnippets(endpointUrl: string): McpConnectSnippet[] {
     {
       id: "windsurf",
       client: "Devin (Windsurf)",
-      where: "~/.config/devin/mcp_config.json or .devin/mcp_config.json",
+      where:
+        "~/.config/devin/mcp_config.json (%AppData%\\devin on Windows) or .devin/mcp_config.json",
       snippet: json({ mcpServers: { [MCP_SERVER_NAME]: { url: endpointUrl } } }),
     },
     {

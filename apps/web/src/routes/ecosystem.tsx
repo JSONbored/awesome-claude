@@ -196,7 +196,7 @@ const CELL_DETAILS: Record<string, CellDetail> = {
     docUrl: CURSOR_MCP_DOCS_URL,
   },
   "Install MCP server::windsurf": {
-    why: "Add to ~/.config/devin/mcp_config.json.",
+    why: "Add to ~/.config/devin/mcp_config.json, or %AppData%\\devin on Windows.",
     snippet: connectSnippet("windsurf"),
   },
   "Install MCP server::codex": {

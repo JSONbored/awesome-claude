@@ -21,8 +21,8 @@
  *   https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md
  *
  * Claude Code expands `${VAR}` in a config. Cursor and Devin write that
- * `${env:VAR}`, Gemini CLI and VS Code read it as is, though VS Code does not
- * in an address. Codex has no expansion: it forwards variables by name
+ * `${env:VAR}`, Gemini CLI and VS Code read it as is, though VS Code only does
+ * so in an address that is one as written. Codex has no expansion: it forwards variables by name
  * (`env_vars`, `env_http_headers`, `bearer_token_env_var`). The Claude app and
  * Zed replace nothing. Where an app cannot take a variable, its config shows
  * `<VAR>` to fill in.
@@ -568,12 +568,12 @@ export function buildMcpHarnessVariants(entry) {
     ),
   );
 
-  // VS Code replaces a variable everywhere but in the address, and leaves no
-  // setting to a guess.
+  // VS Code replaces a variable in an address only if that can be read as one
+  // before, and leaves no setting to a guess.
   const inVsCode = servers.map((server) => ({
     ...server,
     name: server.name.replace(/\s+/g, "-"),
-    ...(server.url && { url: fillIn(server.url) }),
+    ...(server.url && !URL.canParse(server.url) && { url: fillIn(server.url) }),
   }));
   const vscode = jsonServers(inVsCode, ({ url }) => ({ url }), undefined, {
     server: ({ transport }, fields) => ({
@@ -585,7 +585,7 @@ export function buildMcpHarnessVariants(entry) {
   variants.vscode = file(
     vscode,
     [
-      "Save as .mcp.json in the project, or ~/.copilot/mcp-config.json for every project. Copilot in VS Code reads both.",
+      "Add to .mcp.json in the project, or ~/.copilot/mcp-config.json for every project. Copilot in VS Code reads both.",
       variablesNote(inVsCode, "in your shell"),
       fillInNote(vscode),
     ]
@@ -601,7 +601,7 @@ export function buildMcpHarnessVariants(entry) {
       inEnv,
     ),
     withVariables(
-      "Merge into ~/.config/devin/mcp_config.json, or .devin/mcp_config.json in the project. Windsurf is called Devin Desktop now.",
+      "Merge into ~/.config/devin/mcp_config.json (%AppData%\\devin\\mcp_config.json on Windows), or .devin/mcp_config.json in the project. Windsurf is called Devin Desktop now.",
     ),
   );
 
@@ -621,7 +621,10 @@ export function buildMcpHarnessVariants(entry) {
     });
     variants.zed = file(
       zed,
-      ["Merge into ~/.config/zed/settings.json.", fillInNote(zed)]
+      [
+        "Merge into Zed's settings. The command `zed: open settings file` opens them.",
+        fillInNote(zed),
+      ]
         .filter(Boolean)
         .join(" "),
     );

@@ -16,6 +16,7 @@ const platformAliases = new Map([
   ["windsurf", "windsurf"],
   ["devin", "windsurf"],
   ["devin-desktop", "windsurf"],
+  ["devin-windsurf", "windsurf"],
   ["gemini", "gemini"],
   ["cursor", "cursor"],
   ["cursor-rules", "cursor"],
@@ -123,7 +124,9 @@ export function normalizeOffset(value) {
 }
 
 export function normalizePlatform(value) {
-  const normalized = normalizeText(value).replace(/[^a-z0-9]+/g, "-");
+  const normalized = normalizeText(value)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
   if (!normalized) return "";
   // Unrecognized input -> "" (callers treat falsy as "no filter"), not raw leak.
   return platformAliases.get(normalized) || "";

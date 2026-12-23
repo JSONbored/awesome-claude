@@ -68,14 +68,15 @@ const SETUPS: ClientSetup[] = [
     id: "windsurf",
     label: "Devin (Windsurf)",
     surface: "mcp-host",
-    description: "Add to ~/.config/devin/mcp_config.json. Devin Desktop is the new Windsurf.",
+    description:
+      "Add to ~/.config/devin/mcp_config.json, or %AppData%\\devin on Windows. Devin Desktop is the new Windsurf.",
     snippet: connectSnippet("windsurf"),
   },
   {
     id: "vscode",
     label: "VS Code",
     surface: "mcp-host",
-    description: "Save as .mcp.json in your workspace. Copilot in VS Code reads it.",
+    description: "Add to .mcp.json in your workspace. Copilot in VS Code reads it.",
     snippet: connectSnippet("vscode"),
     docUrl: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
   },

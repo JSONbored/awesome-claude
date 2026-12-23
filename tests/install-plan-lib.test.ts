@@ -245,7 +245,11 @@ describe("buildInstallPlan", () => {
       globalPath: ".codex/config.toml",
     });
     expect(codex.content).toContain("[mcp_servers.docs]");
-    expect(buildInstallPlan(entry, "windsurf").supported).toBe(false);
+    // Its file is elsewhere on Windows, so the plan only says where it goes.
+    expect(buildInstallPlan(entry, "windsurf")).toMatchObject({
+      supported: false,
+      reason: expect.stringMatching(/by hand.*devin\/mcp_config\.json/),
+    });
   });
 
   it("has no MCP plan without a parsable config or when a harness cannot express it", () => {

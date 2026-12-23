@@ -460,14 +460,23 @@ describe("buildMcpHarnessVariants", () => {
         },
       },
     ]);
-    // VS Code replaces a variable in a header, and none in the address.
+    // VS Code reads the address before it replaces a variable in it.
+    expect(
+      written({
+        a: { type: "http", url: "https://e.com:${PORT}/mcp" },
+        b: { type: "http", url: "https://e.com/mcp?key=${KEY}" },
+      })[0].mcpServers,
+    ).toMatchObject({
+      a: { url: "https://e.com:<PORT>/mcp" },
+      b: { url: "https://e.com/mcp?key=${KEY}" },
+    });
     const headers = { "X-Key": "${KEY}" };
     expect(
       written({ s: { type: "http", url: "https://${HOST}/mcp", headers } }),
     ).toEqual([
       {
         mcpServers: {
-          s: { type: "http", url: "https://<HOST>/mcp", headers, tools },
+          s: { type: "http", url: "https://${HOST}/mcp", headers, tools },
         },
       },
       {
@@ -504,12 +513,14 @@ describe("buildMcpHarnessVariants", () => {
       }),
     });
     expect(variants?.vscode?.note).toMatch(
-      /^Save as \.mcp\.json .*takes KEY from .*each <NAME>\.$/,
+      /^Add to \.mcp\.json .*takes HOST and KEY from /,
     );
     expect(variants?.windsurf?.note).toMatch(
       /devin\/mcp_config\.json.*Devin Desktop now.*takes HOST and KEY from/,
     );
-    expect(variants?.zed?.note).toMatch(/zed\/settings\.json\. Put your own/);
+    expect(variants?.zed?.note).toMatch(
+      /open settings file` opens them\. Put your own/,
+    );
     expect(variants?.zed?.note).not.toContain("environment");
   });
 

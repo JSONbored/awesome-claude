@@ -81,6 +81,7 @@ export function buildClientSetupSnippets(endpointUrl) {
     windsurf: {
       label: "Devin Desktop (once Windsurf) remote MCP",
       configPath: "~/.config/devin/mcp_config.json",
+      configNote: "On Windows, it is %AppData%\\devin\\mcp_config.json.",
       config: {
         mcpServers: {
           heyclaude: {

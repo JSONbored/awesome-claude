@@ -38,7 +38,8 @@ export const Route = createFileRoute("/platforms")({
       { title: "Platform compatibility — HeyClaude" },
       {
         name: "description",
-        content: "Where each Claude resource works: Claude Code, Cursor, Windsurf, Codex, Gemini.",
+        content:
+          "Where each Claude resource works: Claude Code, Codex, Cursor, VS Code, Devin (Windsurf), Gemini.",
       },
       { property: "og:title", content: "Platform compatibility — HeyClaude" },
       {

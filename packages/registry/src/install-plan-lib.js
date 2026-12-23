@@ -337,6 +337,13 @@ export function buildInstallPlan(entry, client = "claude-code") {
         : `This entry has no install for ${client} here. Follow the steps on the entry page.`,
     );
   const steps = build(entry, client);
+  // The file of some apps is not in the same place on every system.
+  const byHand =
+    category === "mcp" && buildMcpHarnessVariants(entry)?.[client]?.note;
+  if (!steps.length && byHand)
+    return unsupported(
+      `Add the server by hand. ${byHand} The entry page has the config for ${client}, and so has the connector's view "guidance".`,
+    );
   if (!steps.length)
     return unsupported(
       `This entry has no file ${client} loads. Follow the steps on the entry page.`,
