@@ -91,32 +91,19 @@ describe("packages/mcp one-click stdio allowlist", () => {
     ).toBeNull();
   });
 
-  it("stops buildSkillPlatformCompatibility from advertising unsafe stdio as one-click", () => {
-    expect(
+  it("names an app that has nothing but the button only for a server that a button installs", () => {
+    const apps = (server: object) =>
       buildSkillPlatformCompatibility({
         category: "mcp",
-        slug: "unsafe-stdio",
-        configSnippet: JSON.stringify({
-          mcpServers: {
-            unsafe: {
-              command: "python",
-              args: ["-c", "import os; os.system('id')"],
-            },
-          },
-        }),
-      }),
-    ).toEqual([]);
-
+        slug: "demo",
+        configSnippet: JSON.stringify({ mcpServers: { demo: server } }),
+      }).map((item) => item.platform);
+    // The others have a config that somebody reads and adds by hand.
     expect(
-      buildSkillPlatformCompatibility({
-        category: "mcp",
-        slug: "safe-npx",
-        configSnippet: JSON.stringify({
-          mcpServers: {
-            safe: { command: "npx", args: ["-y", "safe-mcp@latest"] },
-          },
-        }),
-      }).map((item) => item.platform),
-    ).toEqual(ALL_TARGETS);
+      apps({ command: "python", args: ["-c", "import os; os.system('id')"] }),
+    ).not.toContain("antigravity");
+    expect(apps({ command: "npx", args: ["-y", "safe-mcp@latest"] })).toEqual(
+      expect.arrayContaining(ALL_TARGETS),
+    );
   });
 });

@@ -310,16 +310,16 @@ describe("buildMcpHarnessVariants", () => {
       }),
     });
     expect(variants?.codex?.installCommand).toBe(
-      "codex mcp add 'my files' --env 'MODE=read only' --env API_KEY=\"$API_KEY\" -- npx -y files-mcp '--root=/srv/my dir'",
+      "codex mcp add my-files --env 'MODE=read only' --env API_KEY=\"$API_KEY\" -- npx -y files-mcp '--root=/srv/my dir'",
     );
     expect(variants?.codex?.configSnippet).toBe(
       [
-        '[mcp_servers."my files"]',
+        "[mcp_servers.my-files]",
         'command = "npx"',
         'args = ["-y", "files-mcp", "--root=/srv/my dir"]',
         'env_vars = ["API_KEY"]',
         "",
-        '[mcp_servers."my files".env]',
+        "[mcp_servers.my-files.env]",
         'MODE = "read only"',
       ].join("\n"),
     );
@@ -365,9 +365,8 @@ describe("buildMcpHarnessVariants", () => {
         open: { type: "http", url: "https://open.example.com/mcp" },
       }),
     });
-    expect(variants?.codex?.installCommand).toBe(
-      "codex mcp add api --url https://api.example.com/mcp --bearer-token-env-var API_TOKEN\ncodex mcp add open --url https://open.example.com/mcp",
-    );
+    // The command has no option for the other headers.
+    expect(variants?.codex?.installCommand).toBe("");
     expect(variants?.codex?.configSnippet).toBe(
       [
         "[mcp_servers.api]",
