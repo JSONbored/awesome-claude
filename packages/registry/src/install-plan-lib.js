@@ -137,6 +137,7 @@ function serversFromJson(snippet) {
 }
 
 function mcpSteps(entry, client) {
+  if (entry.supportedPlatforms?.includes(client) === false) return [];
   const parsed = parseMcpServers(entry.configSnippet);
   if (!parsed.length) return [];
   if (client === "claude-code") {

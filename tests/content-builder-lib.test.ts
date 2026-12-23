@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { buildEntryPlatformNames } from "../packages/registry/src/artifacts-lib.js";
+import { buildInstallPlan } from "../packages/registry/src/install-plan-lib.js";
 import {
   DEFAULT_DIRECTORY_REPO_URL,
   buildGitHubUrl,
@@ -583,6 +585,25 @@ describe("buildContentEntryFromMdx", () => {
       "codex",
     ]);
     expect(supported("agents")).toBeUndefined();
+  });
+
+  it("makes no command for Claude Code if only the Claude app can sign in", () => {
+    const entry = buildEntry({
+      category: "mcp",
+      source: mdx(
+        [
+          "title: Demo",
+          "slug: demo",
+          "description: A demo.",
+          "dateAdded: 2026-01-03",
+          "supportedPlatforms: [Claude Desktop]",
+          `configSnippet: '{ "mcpServers": { "demo": { "type": "http", "url": "https://a.dev/mcp" } } }'`,
+        ].join("\n"),
+      ),
+    });
+    expect(entry.installCommand).toBeUndefined();
+    expect(buildEntryPlatformNames(entry)).toEqual(["claude-desktop"]);
+    expect(buildInstallPlan(entry, "claude-code").supported).toBe(false);
   });
 
   it("uses explicit skill platform compatibility when provided", () => {

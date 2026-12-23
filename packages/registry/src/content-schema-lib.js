@@ -1270,10 +1270,8 @@ export function validateEntry(category, data, inferred = {}) {
     );
     if (category !== "mcp")
       semanticErrors.push("supportedPlatforms is for mcp entries alone");
-    else if (!names.includes("claude-code"))
-      semanticErrors.push(
-        "supportedPlatforms must be a list of apps with Claude Code in it",
-      );
+    else if (!names.length)
+      semanticErrors.push("supportedPlatforms must be a list of apps");
     else if (!names.every((name) => setups.includes(name)))
       semanticErrors.push(
         `supportedPlatforms can only name apps that this config has a setup for: ${setups.join(", ") || "none"}`,
