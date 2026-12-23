@@ -1,4 +1,4 @@
-import { entryCitationFacts } from "@heyclaude/registry";
+import { entryCitationFacts } from "@heyclaude/registry/llms";
 
 import type { Entry } from "@/types/registry";
 import { trackEvent, outboundHost } from "@/lib/analytics";

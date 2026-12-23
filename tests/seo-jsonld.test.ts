@@ -442,7 +442,7 @@ describe("entry page JSON-LD unification (#3926)", () => {
 
   it("generates entry schema through the registry helper, not a local copy", () => {
     expect(entryRouteSource).toContain("buildEntryJsonLd");
-    expect(entryRouteSource).toContain('from "@heyclaude/registry"');
+    expect(entryRouteSource).toContain('from "@heyclaude/registry/seo"');
     // The local duplicate of the type policy must not come back (drift guard).
     expect(entryRouteSource).not.toMatch(/function entrySchema\b/);
     expect(entryRouteSource).not.toContain("CODE_LIKE_CATEGORIES");
