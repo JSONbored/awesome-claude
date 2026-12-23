@@ -77,6 +77,7 @@ import {
 import { useCompare } from "@/lib/compare";
 import { browseCompareInteractiveUiState } from "@/lib/compare-browse-interactive-ui-lib";
 import { browseCompareUrlSelectedCount } from "@/lib/compare-browse-share-link";
+import { entryRef } from "@/lib/entry-identity";
 import {
   browseCompareOpenAnalyticsData,
   browseCompareOpenAnalyticsEvent,
@@ -266,6 +267,9 @@ const PLATFORM_IDS: Platform[] = [
   "cli",
   "raycast",
 ];
+
+/** The selection to compare in the address that this page had last. */
+let lastCompareParam = "";
 
 function Browse() {
   // Static hosting serves the same /browse HTML for every query string.
@@ -460,31 +464,27 @@ function Browse() {
 
   // --- The selection to compare, in the address and in the tray -------------
   const compareParam = requested.compare;
-  const compareSig = compare.items.map((e) => `${e.category}/${e.slug}`).join(",");
-  // The address whose selection the tray has.
-  const [readParam, setReadParam] = React.useState("");
-  // Another one names another selection, as a shared link does. The drawer shows that at once.
+  const compareSig = compare.items.map(entryRef).join(",");
+  // The address whose selection the tray has got. Back can return to one that this page had
+  // before its visitor changed the selection elsewhere.
+  const [readParam, setReadParam] = React.useState(() =>
+    compareParam === lastCompareParam ? compareParam : "",
+  );
+  // Another address names another selection, as a shared link does. The drawer shows it at once.
   React.useEffect(() => {
-    if (compareParam === compareSig || compareParam === readParam) {
-      setReadParam(compareParam);
-      return;
-    }
-    let gone = false;
-    void compare.hydrate(compareParam).then(() => {
-      if (gone) return;
-      setReadParam(compareParam);
-      if (compare.serialize()) compare.setOpen(true);
-    });
-    const selectedCount = browseCompareUrlSelectedCount(compareParam);
-    if (selectedCount > 0) {
-      trackEvent(
-        browseCompareOpenAnalyticsEvent(),
-        browseCompareOpenAnalyticsData(selectedCount, "browse-compare-url"),
-      );
-    }
-    return () => {
-      gone = true;
-    };
+    if (compareParam === readParam && compareParam !== compareSig) return;
+    lastCompareParam = compareParam;
+    setReadParam(compareParam);
+    compare.select(compareParam, entryByRef);
+    if (compareParam === compareSig || !compare.serialize()) return;
+    compare.setOpen(true);
+    trackEvent(
+      browseCompareOpenAnalyticsEvent(),
+      browseCompareOpenAnalyticsData(
+        browseCompareUrlSelectedCount(compareParam),
+        "browse-compare-url",
+      ),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compareParam]);
   // The selection goes into the address, also one that was made on another page.

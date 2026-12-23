@@ -4,7 +4,8 @@ import {
   compareContextSelectionChanged,
 } from "@/lib/compare-context-interactive-ui-lib";
 import { hasCompareItem, resolveCompareParam, toggleCompareItem } from "@/lib/compare-selection";
-import { entryRef, type EntryIdentity } from "@/lib/entry-identity";
+import type { readNamedEntries } from "@/lib/directory-navigation";
+import { entryNames, entryRef, parseEntryRef, type EntryIdentity } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 
 export interface CompareActions {
@@ -12,8 +13,10 @@ export interface CompareActions {
   toggle: (e: Entry) => boolean;
   clear: () => void;
   has: (entry: EntryIdentity) => boolean;
-  /** Hydrate selection from a `cat/slug,cat/slug` URL param string, and read what is missing. */
-  hydrate: (param: string) => Promise<void>;
+  /** Select the entries of a `cat/slug,cat/slug` URL param string from those that a page has. */
+  select: (param: string, find: (category: string, slug: string) => Entry | undefined) => void;
+  /** The same for a page without them: reads what is missing, and says what could not be read. */
+  hydrate: (param: string) => Promise<string[]>;
   /** Serialize current selection back to URL param shape. */
   serialize: () => string;
   /** Absolute URL that rehydrates the current selection on /browse. */
@@ -38,8 +41,8 @@ export interface CompareStore {
  * full state, instead of every visible `ResourceCard`.
  */
 export function createCompareStore(
-  readNamed: (param: string) => Promise<Entry[]> = async (param) =>
-    (await import("@/lib/directory-navigation")).readNamedEntries(param),
+  readNamed: typeof readNamedEntries = async (names) =>
+    (await import("@/lib/directory-navigation")).readNamedEntries(names),
 ): CompareStore {
   let state: CompareState = { items: [], open: false };
   const listeners = new Set<() => void>();
@@ -47,6 +50,10 @@ export function createCompareStore(
     if (next === state) return;
     state = next;
     for (const l of listeners) l();
+  };
+
+  const setItems = (items: Entry[]) => {
+    if (compareContextSelectionChanged(items, state.items)) setState({ ...state, items });
   };
 
   // The selection asked for last wins, also when an earlier one takes longer to read.
@@ -70,24 +77,26 @@ export function createCompareStore(
       setState({ items: [], open: false });
     },
     has: (entry) => hasCompareItem(state.items, entry),
+    select: (param, find) => {
+      asked += 1;
+      const found = entryNames(param).flatMap((ref) => {
+        const id = parseEntryRef(ref);
+        return (id && find(id.category, id.slug)) || [];
+      });
+      setItems(resolveCompareParam([...state.items, ...found], param));
+    },
     hydrate: async (param) => {
       const turn = ++asked;
-      if (!param) {
-        if (state.items.length) setState({ ...state, items: [] });
-        return;
-      }
-      // Read only what the selection does not have yet.
       const chosen = new Set(state.items.map(entryRef));
-      const missing = param.split(",").filter((ref) => !chosen.has(ref.trim()));
-      let read: Entry[] = [];
-      if (missing.length) {
-        read = await readNamed(missing.join(","));
-        if (turn !== asked) return;
-      }
-      const next = resolveCompareParam([...state.items, ...read], param);
-      if (compareContextSelectionChanged(next, state.items)) {
-        setState({ ...state, items: next });
-      }
+      const missing = entryNames(param).filter((ref) => !chosen.has(ref));
+      const { entries, failed } = missing.length
+        ? await readNamed(missing)
+        : { entries: [], failed: [] };
+      if (turn !== asked) return [];
+      // What a visitor has added while the entries were read stays, behind them.
+      const added = state.items.map(entryRef).filter((ref) => !chosen.has(ref));
+      setItems(resolveCompareParam([...state.items, ...entries], [param, ...added].join()));
+      return failed;
     },
     serialize: () => compareContextInteractiveSelectionParam(state.items),
     getShareUrl: () => compareContextInteractiveShareUrl(state.items),

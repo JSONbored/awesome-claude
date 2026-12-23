@@ -8,6 +8,7 @@ import { CategoryPill } from "@/components/badges";
 import { CommandBlock } from "@/components/command-block";
 import { CopyButton } from "@/components/copy-button";
 import { EntryTileMark } from "@/components/entry-tile-mark";
+import { LoadFailure } from "@/components/load-failure";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { entryRef, sameEntry } from "@/lib/entry-identity";
@@ -85,7 +86,7 @@ function StackPage() {
   const sp = hydrated ? requested : defaultSearch;
   const navigate = Route.useNavigate();
 
-  const { entries, reading, keep } = useNamedEntries(sp.ids, STACK_LIMIT);
+  const { entries, reading, failed, retry, keep } = useNamedEntries(sp.ids, STACK_LIMIT);
   const name = sanitizeStackName(sp.name);
   const client: StackClient = isStackClient(sp.client) ? sp.client : "claude-code";
   const { manual } = splitStackByClient(entries, client);
@@ -94,9 +95,10 @@ function StackPage() {
   const starters: Entry[] = Route.useLoaderData();
   const ready = hydrated && !reading;
 
+  // An entry that could not be read stays in the address.
   const setEntries = (next: Entry[]) =>
     navigate({
-      search: { ...requested, ids: next.map(entryRef).join(",") },
+      search: { ...requested, ids: [...next.map(entryRef), ...failed].join(",") },
       replace: true,
     });
   const add = (entry: Entry) => {
@@ -128,6 +130,7 @@ function StackPage() {
           }
         />
 
+        <LoadFailure names={failed} onRetry={retry} />
         {!ready ? (
           <div className="mt-10 space-y-4" aria-hidden>
             <div className="skeleton-shimmer h-20 rounded-xl" />
@@ -142,7 +145,7 @@ function StackPage() {
               <Layers className="size-6" aria-hidden />
             </span>
             <p className="mx-auto mt-4 max-w-md text-sm text-ink-muted">
-              {sp.ids
+              {sp.ids && !failed.length
                 ? "The entries in this link are no longer listed. Start a new stack below."
                 : "Nothing is saved on our side. The link is the stack."}
             </p>

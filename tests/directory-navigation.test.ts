@@ -110,7 +110,9 @@ describe("public directory navigation", () => {
         entry: {
           ...entry,
           slug: path.endsWith("other.json") ? "other" : "example",
+          documentationUrl: "https://example.com/docs",
         },
+        trustSignals: { sourceStatus: "available" },
       });
     });
     vi.stubGlobal("fetch", request);
@@ -123,6 +125,8 @@ describe("public directory navigation", () => {
     expect(cards?.map((card) => card.slug)).toEqual(["other", "example"]);
     expect(cards?.[0].bodyHtml).toBeUndefined();
     expect(cards?.[1].sections).toBeUndefined();
+    // As in a list, whose records have no trust signals.
+    expect(cards?.[0].source).toBe("external");
     expect(await readEntryCards(["mcp/example", "mcp/missing"])).toBeNull();
     expect(await readEntryCards(["skills/example"])).toBeNull();
     const page = await readEntryPage("mcp", "other");

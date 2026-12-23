@@ -83,10 +83,11 @@ import {
   claimCtaAnalyticsEvent,
   claimCtaDestination,
 } from "@/lib/conversion-cta-events";
-import { parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
+import { entryRef, parseEntryRef, sameEntry, type EntryIdentity } from "@/lib/entry-identity";
 import { useCatalogSearch } from "@/lib/use-catalog-search";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
+import { LoadFailure } from "@/components/load-failure";
 import { CompareDecisionBriefPanel } from "@/components/compare-decision-brief-panel";
 import { CompareScenarioRankingPanel } from "@/components/compare-scenario-ranking-panel";
 import { CompareEvidenceGapsPanel } from "@/components/compare-evidence-gaps-panel";
@@ -162,19 +163,25 @@ function ComparePage() {
 
   // Hydrate items from URL on mount/change.
   const [resolvedIds, setResolvedIds] = React.useState("");
+  const [failed, setFailed] = React.useState<string[]>([]);
+  const readIds = () => {
+    let gone = false;
+    void compare.hydrate(requested.ids).then((unread) => {
+      if (gone) return;
+      setResolvedIds(requested.ids);
+      setFailed(unread);
+    });
+    return () => {
+      gone = true;
+    };
+  };
   React.useEffect(() => {
     // Entries that were chosen on another page come along.
     if (!requested.ids && !resolvedIds && compare.items.length) {
       navigate({ search: { ids: serializeCompareItems(compare.items) }, replace: true });
       return;
     }
-    let gone = false;
-    void compare.hydrate(requested.ids).then(() => {
-      if (!gone) setResolvedIds(requested.ids);
-    });
-    return () => {
-      gone = true;
-    };
+    return readIds();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requested.ids]);
 
@@ -271,7 +278,8 @@ function ComparePage() {
   );
 
   const pushIds = (next: Entry[]) => {
-    const ids = serializeCompareItems(next);
+    // An entry that could not be read stays in the address, and is read again.
+    const ids = [...next.map(entryRef), ...failed].join(",");
     navigate({ search: { ids } });
   };
 
@@ -326,9 +334,11 @@ function ComparePage() {
   React.useEffect(() => {
     if (filterInput.current?.value) setComparisonFilter(filterInput.current.value);
   }, []);
+  // The entries that the address names are still being read. Those of the tray are not they.
+  if (sp.ids && sp.ids !== resolvedIds && sp.ids !== serializeCompareItems(items))
+    return <Skeleton />;
+  const unread = <LoadFailure names={failed} onRetry={readIds} />;
   if (items.length === 0) {
-    // The entries that the address names are still being read.
-    if (sp.ids && sp.ids !== resolvedIds) return <Skeleton />;
     const terms = comparisonFilter.trim().toLowerCase().split(/\s+/);
     const matches = emptyUi.popularComparisonLinks
       .flatMap((comparison) => {
@@ -362,7 +372,9 @@ function ComparePage() {
           <p className="mt-2 text-sm text-ink-muted">
             Start with a decision below or build a comparison from the directory.
           </p>
-          {emptyUi.invalidUrlHint ? (
+          {failed.length ? (
+            unread
+          ) : emptyUi.invalidUrlHint ? (
             <p className="mt-2 text-sm text-amber-800">{emptyUi.invalidUrlHint}</p>
           ) : null}
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -489,6 +501,7 @@ function ComparePage() {
           <h1 className="mt-1 h-display-2 text-ink text-balance">
             {items.length} {items.length === 1 ? "resource" : "resources"} side by side
           </h1>
+          {unread}
           {pageUi.bannerTexts.length > 0 ? (
             <div className="mt-2 space-y-1.5">
               {pageUi.bannerTexts.map((text) => (

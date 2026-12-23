@@ -4,32 +4,78 @@ import { createCompareStore } from "@/lib/compare-store";
 import { parseEntryRef } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 
-const named = (param: string) =>
-  param.split(",").map((ref) => parseEntryRef(ref) as Entry);
+const entry = (name: string) => parseEntryRef(name) as Entry;
+const read = (names: string[]) => ({ entries: names.map(entry), failed: [] });
 
 describe("the selection to compare", () => {
-  it("reads only the entries that it does not have yet", async () => {
-    const asked: string[] = [];
-    const { actions } = createCompareStore(async (param) => {
-      asked.push(param);
-      return named(param);
+  it("takes its entries at once from a page that has them", () => {
+    const { actions } = createCompareStore(() => {
+      throw new Error("nothing to read");
     });
-    actions.toggle(named("mcp/a")[0]);
+    actions.select("mcp/a, mcp/gone,mcp/b", (category, slug) =>
+      slug === "gone" ? undefined : entry(`${category}/${slug}`),
+    );
+    expect(actions.serialize()).toBe("mcp/a,mcp/b");
+    actions.select("", entry);
+    expect(actions.serialize()).toBe("");
+  });
+
+  it("reads only the entries that it does not have yet", async () => {
+    const asked: string[][] = [];
+    const { actions } = createCompareStore(async (names) => {
+      asked.push(names);
+      return read(names);
+    });
+    actions.toggle(entry("mcp/a"));
     await actions.hydrate("mcp/b,mcp/a");
     expect(actions.serialize()).toBe("mcp/b,mcp/a");
-    expect(asked).toEqual(["mcp/b"]);
-
-    // With nothing to read it is there at once.
-    void actions.hydrate("mcp/a");
+    await actions.hydrate("mcp/a");
     expect(actions.serialize()).toBe("mcp/a");
-    expect(asked).toHaveLength(1);
+    expect(asked).toEqual([["mcp/b"]]);
+  });
+
+  it("says which entries could not be read", async () => {
+    const { actions } = createCompareStore(async () => ({
+      entries: [entry("mcp/a")],
+      failed: ["mcp/b"],
+    }));
+    expect(await actions.hydrate("mcp/a,mcp/b,mcp/gone")).toEqual(["mcp/b"]);
+    expect(actions.serialize()).toBe("mcp/a");
+  });
+
+  it("reads no more than a few entries, however long the address is", async () => {
+    let asked = 0;
+    const { actions } = createCompareStore(async (names) => {
+      asked += names.length;
+      return read(names);
+    });
+    await actions.hydrate(
+      Array.from({ length: 60 }, (_, i) => `mcp/${i}`).join(),
+    );
+    expect(asked).toBe(24);
+    expect(actions.serialize()).toBe("mcp/0,mcp/1,mcp/2,mcp/3");
+  });
+
+  it("keeps an entry that is added while others are being read", async () => {
+    let answer = () => {};
+    const { actions } = createCompareStore(
+      (names) => new Promise((done) => (answer = () => done(read(names)))),
+    );
+    actions.toggle(entry("mcp/old"));
+    const reading = actions.hydrate("mcp/a,mcp/b");
+    actions.toggle(entry("mcp/new"));
+    answer();
+    await reading;
+    expect(actions.serialize()).toBe("mcp/a,mcp/b,mcp/new");
   });
 
   it("is the one that was asked for last, however long another takes", async () => {
     const answer = new Map<string, () => void>();
     const { actions } = createCompareStore(
-      (param) =>
-        new Promise((done) => answer.set(param, () => done(named(param)))),
+      (names) =>
+        new Promise((done) =>
+          answer.set(names.join(), () => done(read(names))),
+        ),
     );
     const slow = actions.hydrate("mcp/slow");
     const fast = actions.hydrate("mcp/fast");

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { resolveCompareParam } from "@/lib/compare-selection";
 import { readEntryCards, readNamedEntries } from "@/lib/directory-navigation";
-import { entryRef } from "@/lib/entry-identity";
+import { entryNames, entryRef } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 
 /** The texts that outlineCard() leaves out. */
@@ -41,22 +41,24 @@ function withTexts(entry: Entry): Entry {
 
 /**
  * The same entries with the texts that a list has left out. They come from each entry's own
- * file, a few KB, once a component that shows them is there. Until then the outlines are given.
+ * file, a few KB, once a visitor looks at them. Until then the outlines are given.
  */
-export function useFullEntries(entries: Entry[]): Entry[] {
+export function useFullEntries(entries: Entry[], looking = true): Entry[] {
   const [, setRead] = React.useState(0);
   const missing = entries.filter((entry) => entry.outline).map(entryRef);
   const key = missing.filter((ref) => !texts.has(ref)).join(",");
   React.useEffect(() => {
-    if (!key) return;
+    if (!key || !looking) return;
     let gone = false;
-    void Promise.all(key.split(",").map(readTexts)).then(() => {
-      if (!gone) setRead((count) => count + 1);
-    });
+    for (const ref of key.split(","))
+      void readTexts(ref).then(() => {
+        if (!gone) setRead((count) => count + 1);
+      });
     return () => {
       gone = true;
     };
-  }, [key]);
+  }, [key, looking]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` says which texts are there
   return React.useMemo(() => entries.map(withTexts), [entries, key]);
 }
 
@@ -65,36 +67,45 @@ export function useFullEntry(entry: Entry): Entry {
   return useFullEntries(one)[0];
 }
 
-const named = new Map<string, Entry>();
+/** What has been read by name. `null` is an entry that the directory does not have. */
+const named = new Map<string, Entry | null>();
 
 /**
  * The entries that an address names, `category/slug,category/slug`, each read from its own
  * file. `keep` takes an entry that the page has already, so that naming it reads nothing.
  */
 export function useNamedEntries(param: string, limit: number) {
-  const [read, setRead] = React.useState("");
-  const missing = param
-    .split(",")
-    .map((ref) => ref.trim())
-    .filter((ref) => ref && !named.has(ref))
-    .join(",");
+  const [failed, setFailed] = React.useState<string[]>([]);
+  const names = entryNames(param);
+  const missing = names.filter((ref) => !named.has(ref) && !failed.includes(ref)).join(",");
   React.useEffect(() => {
     if (!missing) return;
     let gone = false;
-    void readNamedEntries(missing).then((entries) => {
-      for (const entry of entries) named.set(entryRef(entry), entry);
-      if (!gone) setRead(missing);
+    const asked = missing.split(",");
+    void readNamedEntries(asked).then((read) => {
+      for (const ref of asked) if (!read.failed.includes(ref)) named.set(ref, null);
+      for (const entry of read.entries) named.set(entryRef(entry), entry);
+      if (!gone) setFailed((before) => [...before, ...read.failed]);
     });
     return () => {
       gone = true;
     };
   }, [missing]);
   const entries = React.useMemo(
-    () => resolveCompareParam([...named.values()], param, limit),
-    // `read` says that the map has got the entries that were missing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [param, limit, read, missing],
+    () =>
+      resolveCompareParam(
+        [...named.values()].filter((entry) => entry !== null),
+        param,
+        limit,
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `missing` says what has been read
+    [param, limit, missing],
   );
-  const keep = React.useCallback((entry: Entry) => void named.set(entryRef(entry), entry), []);
-  return { entries, reading: Boolean(missing) && missing !== read, keep };
+  return {
+    entries,
+    reading: Boolean(missing),
+    failed: failed.filter((ref) => names.includes(ref)),
+    retry: React.useCallback(() => setFailed([]), []),
+    keep: React.useCallback((entry: Entry) => void named.set(entryRef(entry), entry), []),
+  };
 }
