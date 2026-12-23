@@ -22,10 +22,10 @@ function addCommand({ name, transport, url, headers, command, args, env }) {
     transport === "stdio"
       ? [
           own,
-          ...Object.entries(env).flatMap(([key, value]) => [
-            "--env",
-            `${key}=${value}`,
-          ]),
+          // An empty one is a setting that the server can do without.
+          ...Object.entries(env).flatMap(([key, value]) =>
+            value ? ["--env", `${key}=${value}`] : [],
+          ),
           "--",
           command,
           ...args,
@@ -41,6 +41,34 @@ function addCommand({ name, transport, url, headers, command, args, env }) {
           ]),
         ];
   return ["claude mcp add", ...words.map(shellQuote)].join(" ");
+}
+
+const SECRET_NAME =
+  /^(?!.*(?:tag|sort|public|publishable)[_-]key).*(?:key|token|secret|pass|pwd|jwt|(?:^|_)pat$|session|hash)/i;
+const isTyped = (name, value) =>
+  SECRET_NAME.test(name) &&
+  Boolean(value) &&
+  !value.includes("${") &&
+  !/^(?:true|false|none|\d+)$/i.test(value);
+/**
+ * Whether the reader would have to type a key into the command, where it stays
+ * in the history of the shell. In a config, it only stands in the file.
+ */
+function hasTypedKey({ env = {}, headers = {}, args = [], url = "" }) {
+  const values = [...Object.values(env), ...args, url];
+  return (
+    Object.entries({ ...env, ...headers }).some((pair) => isTyped(...pair)) ||
+    args.some((arg, i) => {
+      const [, name, value = args[i + 1] ?? ""] =
+        /^--?([\w-]+)(?:=(.*))?$/s.exec(arg) ?? [];
+      return name !== undefined && isTyped(name, value);
+    }) ||
+    values.some(
+      (value) =>
+        /:\/\/[^/\s:@]*:[^@\s$][^@\s]*@/.test(value) ||
+        /\b(?:bearer|basic)\s+(?!\$)\S/i.test(value),
+    )
+  );
 }
 
 // What a command does that starts no server.
@@ -81,6 +109,7 @@ export function claudeInstallCommand(command, configSnippet) {
   const servers = parseMcpServers(configSnippet);
   // A command has no option for every setting.
   if (!servers.length || lostSettings(configSnippet).length) return own;
+  if (servers.some(hasTypedKey)) return own;
   const added = servers.map(addCommand).join("\n");
   if (!own || onlyStarts(own, servers)) return added;
   // What it installs is what the config starts.

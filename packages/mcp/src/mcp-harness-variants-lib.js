@@ -354,6 +354,14 @@ function variablesNote(servers, where) {
   return `The config takes ${list.join(", ")}${last} from your environment. ${how}`;
 }
 
+const EXAMPLE =
+  /<[^<>]+>|\byour[-_ ]|\/path\/|\bexample\.(?:com|org|net)\b|x{4}/i;
+/** A sentence on the examples in a config that is right apart from them. */
+const examplesNote = (servers) =>
+  servers.flatMap(serverStrings).some((value) => EXAMPLE.test(value))
+    ? "Put your own values in the place of the examples first."
+    : "";
+
 /** A sentence on what the reader has to put into a config. */
 const fillInNote = (config) =>
   /<[A-Za-z_]\w*>/.test(config)
@@ -527,10 +535,15 @@ export function buildMcpHarnessVariants(entry) {
   if (servers.some((server) => serverStrings(server).some(hasOtherExpansion)))
     return undefined;
 
-  const claudeNote = variablesNote(
-    servers,
-    "in your shell or under env in ~/.claude/settings.json",
-  );
+  const claudeNote = [
+    examplesNote(servers),
+    variablesNote(
+      servers,
+      "in your shell or under env in ~/.claude/settings.json",
+    ),
+  ]
+    .filter(Boolean)
+    .join(" ");
   if (claudeNote) variants["claude-code"].note = claudeNote;
   const lost = lostSettings(entry.configSnippet);
   const claudeApp = claudeAppVariant(servers);

@@ -80,6 +80,34 @@ describe("claudeInstallCommand", () => {
     expect(claudeInstallCommand(undefined, undefined)).toBe("");
   });
 
+  it("asks nobody to type a key into a terminal", () => {
+    const server = { command: "npx", args: ["a"] };
+    for (const more of [
+      { env: { A_PRIVATE_KEY: "<your-private-key>" } },
+      { env: { A_SESSION_STRING: "YOUR_SESSION" } },
+      { env: { DATABASE_URI: "postgres://user:password@localhost/a" } },
+      { env: { HEADERS: '{"Authorization":"Bearer abc"}' } },
+      { args: ["a", "--api-key", "YOUR_KEY"] },
+      { args: ["a", "--token=YOUR_TOKEN"] },
+    ])
+      expect(
+        claudeInstallCommand("npx a", config({ demo: { ...server, ...more } })),
+        JSON.stringify(more),
+      ).toBe("npx a");
+    // These hold none.
+    const env = {
+      A_KEY: "${A_KEY}",
+      DATABASE_URI: "postgres://${A_USER}:${A_PASSWORD}@localhost/a",
+      MAX_TOKENS: "4096",
+      B_TOKEN: "",
+    };
+    expect(
+      claudeInstallCommand("npx a", config({ demo: { ...server, env } })),
+    ).toBe(
+      "claude mcp add demo --env 'A_KEY=${A_KEY}' --env 'DATABASE_URI=postgres://${A_USER}:${A_PASSWORD}@localhost/a' --env MAX_TOKENS=4096 -- npx a",
+    );
+  });
+
   it("carries variables, headers and names as Claude Code takes them", () => {
     const servers = {
       "a.b c": {
