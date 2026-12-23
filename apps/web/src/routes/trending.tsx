@@ -1,13 +1,11 @@
 import * as React from "react";
-import { isFirstPartyPackage } from "@/lib/registry-trending-entry-lib";
 import { trendingChipLabel, trendingReasonLabel } from "@/lib/trending-momentum-lib";
-import { trendingRowsFromPayload, type TrendingEntry } from "@/lib/trending-rows-lib";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ArrowRight, Clock, Flame, Info, Rss, Star, TrendingUp } from "lucide-react";
-import { BRIEF_ISSUES } from "@/data/entries";
+import type { TrendingData, TrendingRow } from "@/data/trending-page";
 import { PageContainer } from "@/components/page-container";
-import { getEntry, search } from "@/data/search";
 import { ListingSummaryLine } from "@/components/listing-summary-line";
 import { TrendingPodium } from "@/components/trending-podium";
 import { ActivityBoard } from "@/components/activity-board";
@@ -16,7 +14,7 @@ import { FilterChip, FilterChipGroup } from "@/components/filter-chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CATEGORIES } from "@/types/registry";
 import { formatCompact } from "@/lib/format";
-import { breadcrumbScript } from "@/lib/seo-jsonld";
+import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { trackEvent } from "@/lib/analytics";
@@ -38,7 +36,6 @@ import {
   type TrendingShareAction,
 } from "@/lib/trending-entry-cta-events";
 import { entryMatchesTrendingWindow, TRENDING_WINDOW_OPTIONS } from "@/lib/trending-window-lib";
-import { cn } from "@/lib/utils";
 
 const defaultSearch = {
   window: "all" as const,
@@ -50,16 +47,13 @@ const trendingSchema = z.object({
   category: z.string().catch(defaultSearch.category).default(defaultSearch.category),
 });
 
-type TrendingPayload = {
-  entries?: Array<{
-    category: string;
-    slug: string;
-    score?: number;
-    reasons?: string[];
-  }>;
-};
+/** The list without a category filter shows this many. */
+const LIST_LENGTH = 50;
 
-type TrendingMode = "live" | "fallback" | "unavailable";
+const loadTrending = createServerFn({ method: "GET" }).handler(async () => {
+  const { trendingPage } = await import("@/data/trending-page");
+  return trendingPage();
+});
 
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Trending Claude workflows", eyebrow: "Trending" });
@@ -69,7 +63,11 @@ export const Route = createFileRoute("/trending")({
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  head: () => ({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadTrending(),
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Trending Claude workflows — HeyClaude" },
       {
@@ -96,81 +94,27 @@ export const Route = createFileRoute("/trending")({
         { name: "Directory", path: "/browse" },
         { name: "Trending", path: "/trending" },
       ]),
+      itemListScript(
+        (loaderData?.rows ?? []).slice(0, LIST_LENGTH).map((row) => ({
+          name: row.title,
+          path: `/entry/${row.category}/${row.slug}`,
+        })),
+        { name: "Trending Claude workflows" },
+      ),
     ],
   }),
   component: TrendingPage,
 });
 
-function fallbackRows(): TrendingEntry[] {
-  return search({ sort: "popular" })
-    .filter(
-      (entry) =>
-        entry.source !== "unverified" && !isFirstPartyPackage(entry) && !entry.repoStats?.archived,
-    )
-    .slice(0, 100)
-    .map((entry) => ({
-      ...entry,
-      trendingScore: undefined,
-      trendingReasons: ["source_backed_fallback"],
-    }));
-}
-
-function rowsFromPayload(payload: TrendingPayload): TrendingEntry[] {
-  return trendingRowsFromPayload(payload.entries ?? [], getEntry);
-}
-
-function useTrendingRows() {
-  const [rows, setRows] = React.useState<TrendingEntry[]>([]);
-  const [mode, setMode] = React.useState<TrendingMode>("unavailable");
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      try {
-        const response = await fetch("/api/registry/trending?limit=50", {
-          headers: { accept: "application/json" },
-        });
-        if (!response.ok) throw new Error(`trending API returned ${response.status}`);
-        const payload = (await response.json()) as TrendingPayload;
-        const liveRows = rowsFromPayload(payload);
-        if (!cancelled) {
-          setRows(liveRows.length > 0 ? liveRows : fallbackRows());
-          setMode(liveRows.length > 0 ? "live" : "fallback");
-        }
-      } catch {
-        if (!cancelled) {
-          setRows(fallbackRows());
-          setMode("fallback");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return { rows, mode, loading };
-}
-
 function MovementCell({
   entry,
-  mode,
   window,
   categoryFilter,
 }: {
-  entry: TrendingEntry;
-  mode: TrendingMode;
+  entry: TrendingRow;
   window: TrendingListWindow;
   categoryFilter: string;
 }) {
-  const score = entry.trendingScore ?? 0;
-  const reasons = entry.trendingReasons ?? [];
-  const live = mode === "live";
   return (
     <TooltipProvider delayDuration={150}>
       <Tooltip>
@@ -185,37 +129,28 @@ function MovementCell({
                   entry.slug,
                   window,
                   categoryFilter,
-                  mode,
-                  reasons.length,
-                  live && score > 0,
+                  "live",
+                  entry.reasons.length,
+                  true,
                 ),
               )
             }
-            className={cn(
-              "inline-flex items-center gap-1 rounded-sm font-mono text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
-              live ? "text-trust-trusted" : "text-ink-muted",
-            )}
+            className="inline-flex items-center gap-1 rounded-sm font-mono text-sm tabular-nums text-trust-trusted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             aria-label="Why is this ranked here?"
           >
-            {live ? <TrendingUp className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
-            <span>{live ? trendingChipLabel(reasons) : "Popular"}</span>
+            <TrendingUp className="h-3.5 w-3.5" />
+            <span>{trendingChipLabel(entry.reasons)}</span>
             <Info className="h-3 w-3 text-ink-subtle" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="left" className="max-w-[240px] bg-ink text-background">
           <div className="space-y-1 text-[11px]">
-            <div className="font-medium">
-              {live ? "Why it is rising" : "Popular, source-backed"}
-            </div>
-            {reasons.length ? (
-              <ul className="space-y-0.5 opacity-80">
-                {reasons.map((reason) => (
-                  <li key={reason}>{trendingReasonLabel(reason)}</li>
-                ))}
-              </ul>
-            ) : (
-              <div className="opacity-80">Listed for its source-backed popularity.</div>
-            )}
+            <div className="font-medium">Why it is rising</div>
+            <ul className="space-y-0.5 opacity-80">
+              {entry.reasons.map((reason) => (
+                <li key={reason}>{trendingReasonLabel(reason)}</li>
+              ))}
+            </ul>
           </div>
         </TooltipContent>
       </Tooltip>
@@ -224,33 +159,39 @@ function MovementCell({
 }
 
 function TrendingPage() {
-  const sp = Route.useSearch();
+  const requested = Route.useSearch();
+  // The build wrote the page without filters, so the first render has none either.
+  const sp = useHydrated() ? requested : defaultSearch;
   const navigate = Route.useNavigate();
-  const latestBrief = BRIEF_ISSUES[0];
-  const { rows: allRows, mode, loading } = useTrendingRows();
+  const { asOf, rows: allRows }: TrendingData = Route.useLoaderData();
+  const asOfMs = Date.parse(asOf);
 
-  const rows = React.useMemo(() => {
-    return allRows.filter((entry) => {
-      if (!entryMatchesTrendingWindow(entry, sp.window)) return false;
-      if (sp.category && entry.category !== sp.category) return false;
-      return true;
-    });
-  }, [allRows, sp.category, sp.window]);
+  const { rows, counts, countsByWindow } = React.useMemo(() => {
+    const within = (window: TrendingListWindow) =>
+      allRows.filter((row) => entryMatchesTrendingWindow(row, window, asOfMs));
+    const inCategory = (candidates: TrendingRow[], category: string) =>
+      category
+        ? candidates.filter((row) => row.category === category)
+        : candidates.slice(0, LIST_LENGTH);
+    const windowed = within(sp.window);
+    return {
+      rows: inCategory(windowed, sp.category),
+      counts: Object.fromEntries(
+        ["", ...CATEGORIES.map(({ id }) => id)].map((id) => [id, inCategory(windowed, id).length]),
+      ),
+      countsByWindow: Object.fromEntries(
+        TRENDING_WINDOW_OPTIONS.map(({ id }) => [id, inCategory(within(id), sp.category).length]),
+      ),
+    };
+  }, [allRows, asOfMs, sp.category, sp.window]);
   const podium = rows.slice(0, 3);
   const list = rows.slice(3);
-
-  const countsByCategory = React.useMemo(() => {
-    const counts: Record<string, number> = {};
-    const windowed = allRows.filter((entry) => entryMatchesTrendingWindow(entry, sp.window));
-    for (const entry of windowed) counts[entry.category] = (counts[entry.category] ?? 0) + 1;
-    return counts;
-  }, [allRows, sp.window]);
 
   const set = (patch: Partial<typeof sp>) =>
     navigate({ search: (prev: typeof sp) => ({ ...prev, ...patch }) });
 
   const onTrendingListEntryClick = React.useCallback(
-    (entry: TrendingEntry, rank: number) => {
+    (entry: TrendingRow, rank: number) => {
       trackEvent(
         trendingListEntryAnalyticsEvent(),
         trendingListEntryAnalyticsData(
@@ -260,11 +201,11 @@ function TrendingPage() {
           list.length,
           sp.window,
           sp.category,
-          mode,
+          "live",
         ),
       );
     },
-    [list.length, mode, sp.category, sp.window],
+    [list.length, sp.category, sp.window],
   );
 
   const shareParams = new URLSearchParams();
@@ -282,7 +223,7 @@ function TrendingPage() {
         matchCount,
         allRows.length,
         sp.window,
-        mode,
+        "live",
       ),
     );
   };
@@ -290,7 +231,7 @@ function TrendingPage() {
   const trackFilterReset = () => {
     trackEvent(
       trendingFilterResetAnalyticsEvent(),
-      trendingFilterResetAnalyticsData(sp.category, sp.window, mode),
+      trendingFilterResetAnalyticsData(sp.category, sp.window, "live"),
     );
   };
 
@@ -300,14 +241,14 @@ function TrendingPage() {
   ) => {
     trackEvent(
       trendingChromeAnalyticsEvent(),
-      trendingChromeAnalyticsData(destination, placement, sp.window, sp.category, mode),
+      trendingChromeAnalyticsData(destination, placement, sp.window, sp.category, "live"),
     );
   };
 
   const trackShare = (action: TrendingShareAction) => {
     trackEvent(
       trendingShareAnalyticsEvent(),
-      trendingShareAnalyticsData(sp.window, sp.category, mode, action),
+      trendingShareAnalyticsData(sp.window, sp.category, "live", action),
     );
   };
 
@@ -325,33 +266,30 @@ function TrendingPage() {
           <p className="mt-4 max-w-2xl text-pretty text-base text-ink-muted sm:text-lg">
             New additions and projects whose maintainers are shipping right now, ordered by how
             recently they landed, how recently their source repository changed and how many
-            developers star it. Votes and clicks never move the ranking, and HeyClaude&apos;s own
-            packages are left out.
-            {!loading ? (
-              <span className="ml-1 font-mono text-xs text-ink-subtle">
-                {rows.length} resources
-              </span>
-            ) : null}
+            developers star it, with at most 15 of one category. Votes and clicks never move the
+            ranking, and HeyClaude&apos;s own packages are left out.
           </p>
-          {mode === "fallback" && (
-            <div className="mt-3 max-w-2xl rounded-lg border border-border bg-surface px-3 py-2 text-xs text-ink-muted">
-              Nothing is moving right now, so this view shows popular source-backed entries instead
-              of inventing momentum.
-            </div>
-          )}
-          {latestBrief &&
-            (() => {
-              const destination = trendingChromeDestination("brief");
-              return destination?.kind === "route" ? (
-                <Link
-                  to={destination.to}
-                  onClick={() => trackChrome("brief", "header")}
-                  className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
-                >
-                  Weekly Brief · this week's issue →
-                </Link>
-              ) : null;
-            })()}
+          <p className="mt-2 font-mono text-xs text-ink-subtle">
+            {rows.length} resources ·{" "}
+            {new Date(asOfMs).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              timeZone: "UTC",
+            })}
+          </p>
+          {(() => {
+            const destination = trendingChromeDestination("brief");
+            return destination?.kind === "route" ? (
+              <Link
+                to={destination.to}
+                onClick={() => trackChrome("brief", "header")}
+                className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
+              >
+                Weekly Brief · this week's issue →
+              </Link>
+            ) : null;
+          })()}
         </div>
         <div className="flex items-center gap-2">
           <ShareMenu
@@ -387,11 +325,7 @@ function TrendingPage() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-subtle">
             <Clock className="h-3 w-3" />
-            {loading
-              ? "loading"
-              : mode === "live"
-                ? "recency · upstream activity · stars"
-                : "source-backed fallback"}
+            recency · upstream activity · stars
           </div>
         </div>
 
@@ -400,15 +334,13 @@ function TrendingPage() {
             <FilterChipGroup label="Filter by time window" multi={false}>
               {TRENDING_WINDOW_OPTIONS.map((option) => {
                 const active = sp.window === option.id;
-                const count = allRows.filter((entry) =>
-                  entryMatchesTrendingWindow(entry, option.id),
-                ).length;
+                const count = countsByWindow[option.id];
                 return (
                   <FilterChip
                     key={option.id}
                     role="radio"
                     active={active}
-                    count={loading ? undefined : count}
+                    count={count}
                     onClick={() => {
                       if (active) return;
                       set({ window: option.id });
@@ -426,30 +358,23 @@ function TrendingPage() {
                 role="radio"
                 active={!sp.category}
                 onClick={() => {
-                  const windowedCount = allRows.filter((entry) =>
-                    entryMatchesTrendingWindow(entry, sp.window),
-                  ).length;
-                  trackCategoryFilter("", true, windowedCount);
+                  trackCategoryFilter("", true, counts[""]);
                   set({ category: "" });
                 }}
-                count={
-                  loading
-                    ? undefined
-                    : allRows.filter((entry) => entryMatchesTrendingWindow(entry, sp.window)).length
-                }
+                count={counts[""]}
               >
                 All
               </FilterChip>
               {CATEGORIES.map((category) => {
-                const count = countsByCategory[category.id] ?? 0;
+                const count = counts[category.id];
                 const active = sp.category === category.id;
                 return (
                   <FilterChip
                     key={category.id}
                     role="radio"
                     active={active}
-                    disabled={!loading && count === 0 && !active}
-                    count={loading ? undefined : count}
+                    disabled={count === 0 && !active}
+                    count={count}
                     onClick={() => {
                       trackCategoryFilter(category.id, !active, count);
                       set({ category: active ? "" : category.id });
@@ -467,11 +392,7 @@ function TrendingPage() {
 
       {podium.length > 0 && <TrendingPodium entries={podium} />}
 
-      {loading ? (
-        <p role="status" className="mt-8 text-sm text-ink-muted">
-          Loading trending resources…
-        </p>
-      ) : rows.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="mt-12 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-12 text-center">
           <div className="font-display text-lg font-semibold text-ink">
             No resources in this slice
@@ -514,21 +435,16 @@ function TrendingPage() {
                     {entry.description}
                   </p>
                 </Link>
-                <ListingSummaryLine entry={entry} className="mt-1" />
+                <ListingSummaryLine entry={entry} flag={entry.flag} className="mt-1" />
               </div>
               <div className="hidden flex-col items-end gap-0.5 font-mono text-xs text-ink-muted tabular-nums sm:flex">
-                {entry.repoStats?.stars !== undefined && (
+                {typeof entry.stars === "number" && (
                   <div className="flex items-center gap-1" title="Source repository stars">
-                    <Star className="h-3 w-3" /> {formatCompact(entry.repoStats.stars)}
+                    <Star className="h-3 w-3" /> {formatCompact(entry.stars)}
                   </div>
                 )}
               </div>
-              <MovementCell
-                entry={entry}
-                mode={mode}
-                window={sp.window}
-                categoryFilter={sp.category}
-              />
+              <MovementCell entry={entry} window={sp.window} categoryFilter={sp.category} />
             </li>
           ))}
         </ol>

@@ -408,6 +408,7 @@ const RESPONSE_EXAMPLES: Partial<Record<ApiRouteId, unknown>> = {
         slug: "github-mcp-server",
         title: "GitHub MCP Server",
         canonicalUrl: "https://heyclau.de/entry/mcp/github-mcp-server",
+        iconUrl: "https://heyclau.de/entry-icons/gh/github.webp",
         current: 21,
         previous: 14,
         trend: "rising",

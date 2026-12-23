@@ -40,7 +40,6 @@ export const TRENDING_REASON_LABELS: Record<string, string> = {
   upstream_active_month: "Source repo updated this month",
   popular_source: "1k+ GitHub stars",
   production_verified: "Production verified",
-  source_backed_fallback: "Popular, source-backed",
 };
 
 /** Short chip text for the strongest reason (reasons are ordered strongest first). */

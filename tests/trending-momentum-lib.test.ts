@@ -121,9 +121,6 @@ describe("trending labels", () => {
     expect(trendingReasonLabel("upstream_active_week")).toBe(
       "Source repo updated this week",
     );
-    expect(trendingReasonLabel("source_backed_fallback")).toBe(
-      "Popular, source-backed",
-    );
     expect(trendingReasonLabel("something_new")).toBe("something new");
   });
 });

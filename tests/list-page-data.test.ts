@@ -10,10 +10,19 @@ import {
   contributorAcceptedEntryRole,
 } from "@/data/contributors";
 import { BEST_LISTS, ENTRIES } from "@/data/entries";
+import { ecosystemPage } from "@/data/ecosystem-page";
 import { platformCategoryPage, platformPage } from "@/data/platform-pages";
+import { qualityPage } from "@/data/quality-page";
+import {
+  claudeToolingReport,
+  mcpSecurityReport,
+  mcpServersReport,
+} from "@/data/report-pages";
 import { search } from "@/data/search";
+import { trendingPage } from "@/data/trending-page";
 import { getAllTagGroups, tagIndexPage, tagPage } from "@/lib/tags";
-import { CATEGORIES } from "@/types/registry";
+import { rankTrending } from "@/lib/trending-rank-lib";
+import { CATEGORIES, HARNESSES } from "@/types/registry";
 
 const refs = (entries: Array<{ category: string; slug: string }>) =>
   entries.map(({ category, slug }) => `${category}/${slug}`);
@@ -125,5 +134,49 @@ describe("contributor pages", () => {
     const { reviewed } = contributorPage(reviewer.slug)!;
     expect(reviewed.length).toBe(reviewer.reviewedCount);
     expect(reviewed.every(({ role }) => role === "reviewed")).toBe(true);
+  });
+});
+
+describe("the page of rising entries", () => {
+  it("keeps the order of the ranking, with at most 15 of one category", () => {
+    const { asOf, rows } = trendingPage();
+    const ranked = refs(
+      rankTrending(ENTRIES, ENTRIES, Date.parse(asOf)).map(
+        ({ entry }) => entry,
+      ),
+    );
+    const places = refs(rows).map((ref) => ranked.indexOf(ref));
+    expect(places[0]).toBe(0);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+
+    const counts = new Map<string, number>();
+    for (const { category } of rows)
+      counts.set(category, (counts.get(category) ?? 0) + 1);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(15);
+  });
+});
+
+describe("pages about the registry", () => {
+  it("count every entry once per category and harness", () => {
+    const { total, coverage, improvementQueue } = qualityPage();
+    expect(total).toBe(ENTRIES.length);
+    expect(coverage.reduce((sum, { count }) => sum + count, 0)).toBe(total);
+    expect(improvementQueue.length).toBe(8);
+
+    const ecosystem = ecosystemPage();
+    expect(ecosystem.entryCount).toBe(ENTRIES.length);
+    expect(ecosystem.coverage.map(({ id }) => id)).toEqual(
+      HARNESSES.map(({ id }) => id),
+    );
+  });
+
+  it("give the same totals in the reports", () => {
+    const servers = ENTRIES.filter(({ category }) => category === "mcp").length;
+    const tooling = claudeToolingReport();
+    expect(tooling.total).toBe(ENTRIES.length);
+    expect(tooling.recent.length).toBe(10);
+    expect(mcpServersReport().total).toBe(servers);
+    expect(mcpSecurityReport().total).toBe(servers);
+    expect(mcpSecurityReport().model.total).toBe(servers);
   });
 });

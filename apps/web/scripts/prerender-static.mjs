@@ -181,11 +181,20 @@ const MAX_LINKED = 6000;
 export const STATIC_SERVER_FNS = [
   "loadHomeData",
   "loadToolsData",
+  "loadAgentSkillsReport",
+  "loadAiAgentsReport",
   "loadBestIndex",
+  "loadClaudeCodeHooksReport",
+  "loadClaudeToolingReport",
   "loadContributorIndex",
+  "loadEcosystem",
+  "loadMcpSecurityReport",
+  "loadMcpServersReport",
   "loadPlatformIndex",
   "loadPlatformMatrix",
+  "loadQuality",
   "loadTagIndex",
+  "loadTrending",
 ];
 const SERVER_FN_BASE = "/_serverFn/";
 export const SERVER_FN_HEADERS = { "content-type": "application/json", "x-tss-serialized": "true" };

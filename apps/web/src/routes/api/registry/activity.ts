@@ -3,7 +3,9 @@ import { createApiFileRoute } from "@/lib/api/file-route";
 import { registryActivityQuerySchema } from "@/lib/api/contracts";
 import { apiJson, createApiHandler, type InferApiQuery } from "@/lib/api/router";
 import { safeEntryMovers, type EntryMover } from "@/lib/entry-activity";
+import { entryIconUrl } from "@/lib/entry-icon-lib";
 import { entryCanonicalUrl, isFirstPartyPackage } from "@/lib/registry-trending-entry-lib";
+import { siteConfig } from "@/lib/site";
 
 import type { Entry } from "@/types/registry";
 
@@ -22,11 +24,13 @@ export const GET = createApiHandler("registry.activity", async ({ query }) => {
   const present = (items: EntryMover[]) =>
     items.map(({ entryKey, ...mover }) => {
       const entry = listed.get(entryKey) as Entry;
+      const iconUrl = entryIconUrl(entry);
       return {
         category: entry.category,
         slug: entry.slug,
         title: entry.title,
         canonicalUrl: entryCanonicalUrl(entry),
+        iconUrl: iconUrl && new URL(iconUrl, siteConfig.url).href,
         ...mover,
       };
     });

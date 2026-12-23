@@ -27,16 +27,18 @@ const GLYPH_CLASS = {
  */
 export function EntryBrandMark({
   entry,
+  src = entryIconUrl(entry),
   size = "sm",
   priority = false,
   className,
 }: {
   entry: BrandIconTarget & EntryIconTarget & { category?: string };
+  /** The icon's address, where the server has looked it up already. */
+  src?: string;
   size?: keyof typeof SIZE_CLASS;
   priority?: boolean;
   className?: string;
 }) {
-  const src = entryIconUrl(entry);
   // Remember which URL failed, so a new entry's icon is tried afresh without a
   // reset effect.
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null);

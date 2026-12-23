@@ -1,31 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { HARNESSES } from "@/types/registry";
-import { ENTRIES } from "@/data/entries";
+import type { EcosystemData } from "@/data/ecosystem-page";
 import { platformMark, IntegrationMark } from "@/components/integration-marks";
-import { lazyObject } from "@/lib/lazy-value";
 import { cn } from "@/lib/utils";
 
-// An entry "covers" a harness when it lists the harness in `harness[]` OR in its
-// `platforms[]` (matches how Browse filters). Computed once, on first read
-// (lib/lazy-value.ts) — registry data is static, so this no longer runs a full
-// ENTRIES.filter per harness on every SSR render of /ecosystem.
-const HARNESS_COVERAGE: Record<string, { count: number; pct: number }> = lazyObject(() =>
-  Object.fromEntries(
-    HARNESSES.map((h) => {
-      const matches = ENTRIES.filter(
-        (e) => e.harness?.includes(h.id) || e.platforms.includes(h.id),
-      ).length;
-      return [
-        h.id,
-        { count: matches, pct: ENTRIES.length ? Math.round((matches / ENTRIES.length) * 100) : 0 },
-      ];
-    }),
-  ),
-);
-
 export function HarnessCoverage({
+  coverage,
   onBrowseClick,
 }: {
+  coverage: EcosystemData["coverage"];
   onBrowseClick?: (
     platformId: string,
     entryCount: number,
@@ -37,7 +20,7 @@ export function HarnessCoverage({
   return (
     <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {HARNESSES.map((h, rowIndex) => {
-        const { count, pct } = HARNESS_COVERAGE[h.id];
+        const { count, pct } = coverage[rowIndex];
         const mark = platformMark(h.id);
         return (
           <Link

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { ListingFlag } from "@/components/listing-flag";
-import { resourceCardFlag, resourceCardSummaryParts } from "@/lib/resource-card-summary-lib";
+import { resourceCardSummaryParts, type ResourceCardFlag } from "@/lib/resource-card-summary-lib";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 
@@ -10,15 +10,14 @@ import type { Entry } from "@/types/registry";
  */
 export function ListingSummaryLine({
   entry,
-  showCategory = true,
+  flag,
   className,
 }: {
-  entry: Entry;
-  showCategory?: boolean;
+  entry: Pick<Entry, "category" | "trust" | "source">;
+  flag: ResourceCardFlag | null;
   className?: string;
 }) {
-  const parts = resourceCardSummaryParts(entry, { showCategory });
-  const flag = resourceCardFlag(entry);
+  const parts = resourceCardSummaryParts(entry);
   if (parts.length === 0 && !flag) return null;
   return (
     <div

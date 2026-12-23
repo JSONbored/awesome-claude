@@ -136,14 +136,19 @@ describe("home client bundle boundaries", () => {
   });
 
   // The registry is over 5 MB. A route that imports it makes each of its visitors load
-  // it. The others get their own part of it from their loader. The six data reports are
-  // not in this list, though they still load it: they import their page dynamically.
+  // it. The others get their own part of it from their loader.
   it("keeps the registry out of the static import graph of all routes but these", () => {
     const routesRoot = path.join(srcRoot, "routes");
     const registry = path.join(srcRoot, "data/entries.ts");
     const routes = readdirSync(routesRoot).filter((file) =>
       file.endsWith(".tsx"),
     );
+    // The pages of the data reports are imported dynamically by their routes.
+    const reports = path.join(srcRoot, "components/registry-report-pages");
+    for (const report of readdirSync(reports))
+      expect(staticImportGraph(path.join(reports, report))).not.toContain(
+        registry,
+      );
 
     expect(
       routes.filter((route) =>
@@ -153,10 +158,7 @@ describe("home client bundle boundaries", () => {
       // A browser gets smaller cards in its place, see vite.config.ts.
       "browse.tsx",
       "compare.index.tsx",
-      "ecosystem.tsx",
-      "quality.tsx",
       "stack.tsx",
-      "trending.tsx",
       "validators.index.tsx",
     ]);
   });
