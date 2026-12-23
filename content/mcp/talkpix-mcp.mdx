@@ -1,0 +1,108 @@
+---
+title: TalkPix
+slug: talkpix-mcp
+category: mcp
+description: >-
+  Hosted remote MCP server for TalkPix. In Claude on the web or desktop, turn a
+  portrait photo plus a written script and selected voice into a lip-synced
+  talking-photo MP4, or a product photo into a short video ad, through an OAuth
+  Streamable HTTP endpoint. Renders use paid TalkPix credits, and the credit cost
+  is returned before anything starts.
+cardDescription: >-
+  Turn a photo and a written script into a lip-synced talking-photo video from
+  Claude.
+seoTitle: TalkPix MCP Server for Claude - Talking-Photo Videos
+seoDescription: >-
+  Connect Claude on the web or desktop to the hosted TalkPix MCP server with
+  OAuth to make lip-synced talking-photo videos and product ads from a photo and
+  a script, with the credit price shown before each render.
+author: TalkPix
+authorProfileUrl: "https://github.com/TalkPix-AI"
+submittedBy: egealp96
+submittedByUrl: "https://github.com/egealp96"
+dateAdded: "2026-12-23"
+submittedAt: "2026-12-23"
+documentationUrl: "https://www.talkpix.ai/claude"
+websiteUrl: "https://www.talkpix.ai"
+repoUrl: "https://github.com/TalkPix-AI/talkpix-mcp"
+githubUrl: "https://github.com/TalkPix-AI/talkpix-mcp"
+retrievalSources:
+  - "https://www.talkpix.ai/claude"
+  - "https://github.com/TalkPix-AI/talkpix-mcp"
+  - "https://www.talkpix.ai/pricing"
+installable: false
+installCommand: "Add custom connector in Claude (Customize -> Connectors): https://www.talkpix.ai/api/mcp"
+usageSnippet: >-
+  In Claude on the web or desktop, open Customize -> Connectors -> Add -> Add
+  custom connector, enter https://www.talkpix.ai/api/mcp, and sign in to
+  TalkPix with OAuth. Then share a photo and a short script, for example "make
+  this portrait say a 10-second welcome message".
+copySnippet: "https://www.talkpix.ai/api/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "talkpix": {
+        "type": "http",
+        "url": "https://www.talkpix.ai/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A TalkPix account with prepaid credits. There is no free tier or subscription; one-time non-expiring credit packs start at $5 (https://www.talkpix.ai/pricing)."
+  - "Claude on the web or desktop (Free, Pro, Max, Team, or Enterprise) with custom connector OAuth support, or ChatGPT with developer-mode OAuth connectors. Other MCP clients are not enabled for OAuth sign-in."
+safetyNotes:
+  - "Credit-spending tools (`create_talking_photo`, `create_product_ad`, `start_generation`) return the credit quote first and start nothing until a second call passes `expected_credits`. Review the quoted credit cost before confirming."
+  - "Set per-video and daily credit budgets on TalkPix (Connected assistants). Renders above a configured limit open a TalkPix confirmation page instead of spending; renders within your configured budget can proceed once you accept the quote in chat."
+  - "Only upload photos of people you have permission and rights to animate."
+privacyNotes:
+  - "Photos and written scripts you pass to Claude are uploaded to TalkPix for rendering, and the finished MP4 link is returned into the MCP client's context."
+  - "Sign-in uses OAuth 2.1 with dynamic client registration against https://www.talkpix.ai."
+tags:
+  - video-generation
+  - talking-photo
+  - lip-sync
+  - remote-mcp
+  - oauth
+keywords:
+  - TalkPix MCP
+  - TalkPix MCP server
+  - talking photo MCP
+  - io.github.talkpixai/talkpix
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**TalkPix** at `https://www.talkpix.ai` turns a photo into a short video. The MCP server is a hosted Streamable HTTP
+endpoint at `https://www.talkpix.ai/api/mcp`. You sign in once with OAuth in Claude (or ChatGPT); nothing runs
+locally. From a portrait photo, a written script, and a selected voice (`create_talking_photo`), or a product photo
+and script (`create_product_ad`), Claude can estimate credits, start a render after confirming `expected_credits`, and
+return the finished watermark-free MP4 link.
+
+## Setup in Claude (Web & Desktop)
+
+1. Open **Customize → Connectors**, choose **Add**, and select **Add custom connector**.
+2. Name it `TalkPix` and paste `https://www.talkpix.ai/api/mcp`.
+3. Press **Connect** and sign in to your TalkPix account to approve the OAuth connection.
+4. Optional: to let Claude forward attached chat images directly, add `www.talkpix.ai` to the allowed domains under **Settings → Capabilities** (otherwise Claude opens a TalkPix upload link).
+5. Optional: set per-video and daily spending caps under **Connected assistants** on TalkPix.
+
+## Tool Scope
+
+- **Read / no-cost tools:** `estimate_cost`, `list_models`, `get_balance`, `get_generation_status`, `list_generations`, `get_upload_link` / `upload_photo`.
+- **Render tools (spend credits after price check):** `create_talking_photo`, `create_product_ad`, `start_generation`.
+
+## Source Verification Notes
+
+- Official MCP Registry ID: `io.github.talkpixai/talkpix` (`https://www.talkpix.ai/api/mcp`).
+- Documentation & metadata repo: https://github.com/TalkPix-AI/talkpix-mcp.
+- Setup guide: https://www.talkpix.ai/claude.
+- Prices (pay-as-you-go credit packs from $5, non-expiring, no subscription): https://www.talkpix.ai/pricing.
+- The endpoint answers an unauthenticated request with `401`.
+
+## Editorial Disclosure
+
+Submitted by a member of the TalkPix team. No paid placement.
