@@ -273,7 +273,7 @@ function TrendingPage() {
             clicks never move the ranking, and HeyClaude&apos;s own packages are left out.
           </p>
           <p className="mt-2 font-mono text-xs text-ink-subtle">
-            {rows.length} resources as of{" "}
+            {rows.length} {rows.length === 1 ? "resource" : "resources"} as of{" "}
             {new Date(asOfMs).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",

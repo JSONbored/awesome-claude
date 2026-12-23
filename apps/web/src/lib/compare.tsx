@@ -52,6 +52,9 @@ function createCompareStore(): CompareStore {
     for (const l of listeners) l();
   };
 
+  // The selection asked for last wins, also when an earlier one takes longer to read.
+  let asked = 0;
+
   const actions: CompareActions = {
     setOpen: (open) => {
       if (state.open === open) return;
@@ -65,11 +68,13 @@ function createCompareStore(): CompareStore {
       return true;
     },
     clear: () => {
+      asked += 1;
       if (state.items.length === 0 && !state.open) return;
       setState({ items: [], open: false });
     },
     has: (entry) => hasCompareItem(state.items, entry),
     hydrate: async (param) => {
+      const turn = ++asked;
       if (!param) {
         if (state.items.length) setState({ ...state, items: [] });
         return;
@@ -79,6 +84,7 @@ function createCompareStore(): CompareStore {
       const missing = param.split(",").filter((ref) => !chosen.has(ref.trim()));
       const { readNamedEntries } = await import("@/lib/directory-navigation");
       const read = missing.length ? await readNamedEntries(missing.join(",")) : [];
+      if (turn !== asked) return;
       const next = resolveCompareParam([...state.items, ...read], param);
       if (compareContextSelectionChanged(next, state.items)) {
         setState({ ...state, items: next });
