@@ -442,6 +442,7 @@ function EcosystemPage() {
       >
         <HarnessCoverage
           coverage={coverage}
+          total={entries}
           onBrowseClick={(platformId, entryCount, coveragePct, rowIndex, harnessCount) =>
             trackEvent(
               ecosystemHarnessBrowseAnalyticsEvent(),

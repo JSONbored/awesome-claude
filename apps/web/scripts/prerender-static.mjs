@@ -184,6 +184,7 @@ export const STATIC_SERVER_FNS = [
   "loadAgentSkillsReport",
   "loadAiAgentsReport",
   "loadBestIndex",
+  "loadCatalog",
   "loadClaudeCodeHooksReport",
   "loadClaudeToolingReport",
   "loadCompared",
