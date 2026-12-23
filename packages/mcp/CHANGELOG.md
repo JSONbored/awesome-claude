@@ -1,5 +1,22 @@
 # @heyclaude/mcp Changelog
 
+## [1.3.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v1.2.0...mcp-v1.3.0) (2026-12-23)
+
+
+### Features
+
+* **content:** add a category for plugins, with 56 entries ([#6436](https://github.com/JSONbored/awesome-claude/issues/6436)) ([530ff9e](https://github.com/JSONbored/awesome-claude/commit/530ff9e2fd85b811be8b9eb6e7485d0fb66dca68))
+* **mcp:** add a server to the Claude app or Cursor with one click ([#6434](https://github.com/JSONbored/awesome-claude/issues/6434)) ([b464fb9](https://github.com/JSONbored/awesome-claude/commit/b464fb93a3fef052f6d86d5561c20eb13444cba8))
+* **mcp:** list a server for the Claude app alone where only that can sign in ([#6483](https://github.com/JSONbored/awesome-claude/issues/6483)) ([3099b95](https://github.com/JSONbored/awesome-claude/commit/3099b95d6acfcad49a9928bd1c5271a59bc911fe))
+* **mcp:** put a server into Claude Code with one command ([#6477](https://github.com/JSONbored/awesome-claude/issues/6477)) ([3ce8e84](https://github.com/JSONbored/awesome-claude/commit/3ce8e84569d9731f5fe718d0f665f9b5c3404ee1))
+* **mcp:** show which tools a listed server really has ([#6425](https://github.com/JSONbored/awesome-claude/issues/6425)) ([4c8b15e](https://github.com/JSONbored/awesome-claude/commit/4c8b15e12b7e3e77b8dc76eec285f09cec17244e))
+* **plugin:** get ready for the app directories of Anthropic and OpenAI ([#6441](https://github.com/JSONbored/awesome-claude/issues/6441)) ([905d6bb](https://github.com/JSONbored/awesome-claude/commit/905d6bb98797abd331925e02015cb28d47e8dfd9))
+* **registry:** keep keys out of the files that an install writes ([#6424](https://github.com/JSONbored/awesome-claude/issues/6424)) ([9a91343](https://github.com/JSONbored/awesome-claude/commit/9a913437cbe092d413e62e3866169365eabaeb20))
+* **search:** find a server by its package or its address ([#6423](https://github.com/JSONbored/awesome-claude/issues/6423)) ([2a8f183](https://github.com/JSONbored/awesome-claude/commit/2a8f18322dadc5525a8d958aa98da3e7e86ec385))
+* **submissions:** review every submission by twelve public checks, with collected evidence ([#6484](https://github.com/JSONbored/awesome-claude/issues/6484)) ([57693ea](https://github.com/JSONbored/awesome-claude/commit/57693ea7c6a4b0e5fe93346440d18c8b81ea7b13))
+* **web:** add setups for VS Code, Devin Desktop and Zed ([#6471](https://github.com/JSONbored/awesome-claude/issues/6471)) ([64c04c8](https://github.com/JSONbored/awesome-claude/commit/64c04c8d30b69b786bb632c4857b7fd29cc2ea4f))
+* **web:** list what works with each app, as each page says it ([#6466](https://github.com/JSONbored/awesome-claude/issues/6466)) ([51453ba](https://github.com/JSONbored/awesome-claude/commit/51453badd9755c43f24d9e836524fa19930ef2c0))
+
 ## [1.2.0](https://github.com/JSONbored/awesome-claude/compare/mcp-v1.1.0...mcp-v1.2.0) (2026-12-22)
 
 
