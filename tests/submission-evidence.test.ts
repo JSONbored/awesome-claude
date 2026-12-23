@@ -7,6 +7,7 @@ import {
   daysSince,
   oneLine,
   originsOf,
+  plainFields,
   relatedEntries,
   rewardNotes,
   sourceNotes,
@@ -229,6 +230,20 @@ describe("listings that a submission has to add something to", () => {
         websiteUrl: "nonsense",
       }),
     ).toEqual(["github.com/a/b"]);
+    expect(
+      originsOf({
+        websiteUrl: "http://127.0.0.1:80/mcp",
+        documentationUrl: "https://mcp.example.com",
+      }),
+    ).toEqual([]);
+  });
+  it("reads the plain fields of an entry that does not parse", () => {
+    expect(
+      plainFields(
+        '---\ntitle: Some tool\nrepoUrl: "https://github.com/a/b"\ndescription: >-\n  Text\nsafetyNotes:\n  - a: b: c\n---\ntitle: no\n',
+      ),
+    ).toEqual({ title: "Some tool", repoUrl: "https://github.com/a/b" });
+    expect(plainFields("no frontmatter")).toEqual({});
   });
 });
 

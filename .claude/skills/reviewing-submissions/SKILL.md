@@ -65,7 +65,8 @@ When something cannot be read, the check is open. Do not guess, and do not count
 ## The report
 
 Start with one table: pull request, what it is in a few words, value, proposal, the main reason.
-Order it by proposal: merge, ask, request changes, decline, unchanged.
+Order it by proposal: merge, ask, request changes, decline, wait. “Wait” means that our earlier
+request still covers everything and the author has not answered yet. It needs no new comment.
 
 Then for each reviewed pull request:
 

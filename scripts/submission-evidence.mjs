@@ -12,6 +12,7 @@ import dns from "node:dns/promises";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { gunzipSync } from "node:zlib";
 
 import { packageOfCommand } from "../packages/mcp/src/command-package-lib.js";
@@ -27,6 +28,7 @@ import { setupKey } from "./lib/server-checks.mjs";
 import {
   daysSince,
   oneLine,
+  plainFields,
   relatedEntries,
   rewardNotes,
   sourceNotes,
@@ -307,6 +309,29 @@ async function packageFacts(key, folder) {
   return { package: key, status: "read by hand" };
 }
 
+const registrations = new Map();
+/** The day a domain was registered. One question at a time, since the directory of registries counts them. */
+function registeredOn(domain) {
+  if (!registrations.has(domain)) {
+    const before = [...registrations.values()].at(-1);
+    registrations.set(
+      domain,
+      (async () => {
+        await before;
+        const url = /\.(?:com|net)$/.test(domain)
+          ? `https://rdap.verisign.com/${domain.split(".").at(-1)}/v1/domain/${domain}`
+          : `https://rdap.org/domain/${domain}`;
+        const record =
+          (await json(url)) ?? (await pause(5_000), await json(url));
+        return record?.events?.find(
+          ({ eventAction }) => eventAction === "registration",
+        )?.eventDate;
+      })(),
+    );
+  }
+  return registrations.get(domain);
+}
+
 /** What two resolvers that filter malware say about a name, and since when it is registered. */
 async function domainFacts(host) {
   const ask = (server) =>
@@ -323,20 +348,14 @@ async function domainFacts(host) {
       .filter(({ type }) => type === 1)
       .map(({ data }) => data);
   const resolves = addresses(open).length > 0;
-  let registered;
+  let registered = null;
   const labels = host.split(".");
   for (
     let count = 2;
     count <= Math.min(3, labels.length) && !registered;
     count += 1
-  ) {
-    const record = await json(
-      `https://rdap.org/domain/${labels.slice(-count).join(".")}`,
-    );
-    registered = record?.events?.find(
-      ({ eventAction }) => eventAction === "registration",
-    )?.eventDate;
-  }
+  )
+    registered = await registeredOn(labels.slice(-count).join("."));
   return {
     host,
     resolves,
@@ -443,13 +462,8 @@ async function submissionFacts(pull, others, out) {
       contentRoot,
     });
   } catch (error) {
-    return {
-      facts: {
-        ...facts,
-        key,
-        problem: `cannot be read: ${oneLine(error.message)}`,
-      },
-    };
+    facts.problem = `cannot be read: ${oneLine(error.message)}`;
+    entry = plainFields(source);
   }
   const urls = extractUrls(source).filter(
     (url) =>
@@ -473,7 +487,7 @@ async function submissionFacts(pull, others, out) {
   ].slice(0, 4);
   // The built entry also names this repository.
   const repositoriesNamed = entryRepositories(
-    parseSafeFrontmatter(source).data,
+    facts.problem ? entry : parseSafeFrontmatter(source).data,
   );
   const login = pull.user.login;
   const [author, history, repositories, packageList, domains, pages, registry] =
