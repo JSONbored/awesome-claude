@@ -21,7 +21,8 @@
  * `<VAR>` to fill in.
  *
  * A harness is left out whenever a server cannot be expressed in its format,
- * so a variant that is present is one the harness can load.
+ * so a variant that is present is one the harness can load. A config with a
+ * setting that only Claude Code has, such as `oauth`, stays with Claude Code.
  *
  * This file has no imports and exists twice, byte for byte: in
  * packages/registry/src and packages/mcp/src, so the published MCP package
@@ -79,6 +80,20 @@ export function parseMcpServers(snippet) {
     }
   }
   return parsed;
+}
+
+/** The settings that the forms of the other apps can carry. */
+const CARRIED = new Set(["type", "url", "command", "args", "env", "headers"]);
+
+/** Whether a config is a list of servers and has nothing that those forms would lose. */
+function isCarried(snippet) {
+  const { mcpServers, ...rest } = JSON.parse(snippet);
+  return (
+    !Object.keys(rest).length &&
+    Object.values(mcpServers).every((server) =>
+      Object.keys(server).every((key) => CARRIED.has(key)),
+    )
+  );
 }
 
 const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
@@ -484,6 +499,7 @@ export function buildMcpHarnessVariants(entry) {
     "in your shell or under env in ~/.claude/settings.json",
   );
   if (claudeNote) variants["claude-code"].note = claudeNote;
+  if (!isCarried(entry.configSnippet)) return variants;
   const variables = variablesNote(servers, "in your shell");
   const withVariables = (note) => (variables ? `${note} ${variables}` : note);
 

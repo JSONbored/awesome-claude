@@ -5,7 +5,6 @@
  * install payloads or other sensitive fields.
  */
 
-import type { Entry } from "@/types/registry";
 import type { IntentEventClientType } from "@/lib/intent-event-client-lib";
 
 export const RESOURCE_CARD_SURFACE = "browse-card";
@@ -34,10 +33,9 @@ export function resourceCardEntryKey(category: string, slug: string): string {
   return `${category}/${slug}`;
 }
 
-export function resourceCardInstallIntentType(
-  entry: Pick<Entry, "installCommand">,
-): IntentEventClientType {
-  return entry.installCommand ? "install" : "copy";
+/** A command installs. A config has to be put somewhere first. */
+export function resourceCardInstallIntentType(copied: string): IntentEventClientType {
+  return copied && !/^\s*[{[]/.test(copied) ? "install" : "copy";
 }
 
 export function resourceCardInstallAnalyticsEvent(): string {

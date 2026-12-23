@@ -260,6 +260,23 @@ describe("buildInstallPlan", () => {
     expect(buildInstallPlan(defaults, "codex").supported).toBe(false);
   });
 
+  it("keeps the settings that only Claude Code has in its own file", () => {
+    const servers = {
+      docs: {
+        type: "http",
+        url: "https://example.com/mcp",
+        oauth: { clientId: "docs" },
+      },
+      local: { command: "docs-mcp", args: ["a"], timeout: 60000 },
+    };
+    expect(buildInstallPlan(mcp(servers)).steps[0]).toMatchObject({
+      value: servers,
+    });
+    // Another app would not get them.
+    for (const client of ["codex", "cursor", "gemini"])
+      expect(buildInstallPlan(mcp(servers), client).supported).toBe(false);
+  });
+
   it.each([
     [
       "skills",

@@ -226,7 +226,7 @@ function ResourceCardInner({
   };
 
   const onInstallCopied = () => {
-    void recordIntentEvent(resourceCardInstallIntentType(entry), entry);
+    void recordIntentEvent(resourceCardInstallIntentType(installPayload), entry);
   };
 
   const installAnalyticsData = {

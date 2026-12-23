@@ -10,6 +10,10 @@ import {
   buildSkillPlatformCompatibility as buildCompatibilityFromWrapper,
   platformFeedSlug as platformFeedSlugFromWrapper,
 } from "../packages/mcp/src/platforms.js";
+import {
+  INSTALL_PLAN_CLIENTS,
+  buildInstallPlan,
+} from "../packages/registry/src/install-plan-lib.js";
 
 describe("platforms-lib feed slugs", () => {
   it("normalizes platform feed slugs with ampersand expansion and separators", () => {
@@ -23,6 +27,7 @@ describe("platforms-lib skill compatibility", () => {
   it("builds default skill compatibility while preserving explicit metadata", () => {
     expect(buildSkillPlatformCompatibility({ category: "mcp" })).toEqual([]);
     expect(buildSkillPlatformCompatibility({ category: "tools" })).toEqual([]);
+    expect(buildSkillPlatformCompatibility({ category: "rules" })).toEqual([]);
 
     const explicit = [
       {
@@ -58,6 +63,36 @@ describe("platforms-lib skill compatibility", () => {
       artifact: "SKILL.md package",
       adapterUrl: "/data/skill-adapters/cursor/branch-matrix.mdc",
     });
+  });
+
+  it("names the file that an agent or a rule becomes in an app", () => {
+    const files = (category: string) =>
+      buildSkillPlatformCompatibility({ category, slug: "a", body: "Text" });
+    expect(files("agents").map((item) => item.artifact)).toEqual([
+      ".claude/agents/a.md",
+      ".codex/agents/a.toml",
+    ]);
+    expect(files("rules")[2]).toEqual({
+      platform: "cursor",
+      support: "native-file",
+      artifact: ".cursor/rules/a.mdc",
+      installHint:
+        "Install it with `npx -y @heyclaude/mcp install rules/a --client cursor --write`.",
+    });
+    // The same files as the plan that the command follows.
+    for (const category of ["agents", "rules"]) {
+      const entry = { category, slug: "a", title: "A", body: "Text" };
+      expect(
+        files(category).map(({ platform, artifact }) => [platform, artifact]),
+      ).toEqual(
+        INSTALL_PLAN_CLIENTS.flatMap((client) =>
+          buildInstallPlan(entry, client).steps.map((step) => [
+            client,
+            step.path,
+          ]),
+        ),
+      );
+    }
   });
 
   it("names the apps that a server has a setup for", () => {

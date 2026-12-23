@@ -489,6 +489,19 @@ describe("buildMcpHarnessVariants", () => {
     );
   });
 
+  it("leaves a config with more settings to Claude Code", () => {
+    const server = { type: "http", url };
+    for (const all of [
+      { mcpServers: { s: { ...server, oauth: { clientId: "a" } } } },
+      { mcpServers: { s: { command: "npx", timeout: 60000 } } },
+      // The file of a proxy, with the servers behind it.
+      { mcpProxy: { addr: ":9090" }, mcpServers: { s: server } },
+    ])
+      expect(
+        buildMcpHarnessVariants({ configSnippet: JSON.stringify(all) }),
+      ).toEqual({ "claude-code": {} });
+  });
+
   it("keeps to the apps that an entry supports", () => {
     const variants = buildMcpHarnessVariants({
       configSnippet: config({ s: { command: "npx" } }),

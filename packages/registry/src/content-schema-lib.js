@@ -19,6 +19,7 @@ import {
   isAllowedBrandAssetUrl,
   normalizeBrandDomain,
 } from "./brand-assets.js";
+import { buildMcpHarnessVariants } from "./mcp-harness-variants-lib.js";
 import { normalizePlatform } from "./platforms-lib.js";
 import { skillPageInstallCommand } from "./presentation-lib.js";
 
@@ -1260,15 +1261,22 @@ export function validateEntry(category, data, inferred = {}) {
 
   const supported = merged.supportedPlatforms;
   if (supported !== undefined) {
+    const names = (Array.isArray(supported) ? supported : []).map(
+      normalizePlatform,
+    );
+    // The apps that the page has a setup for, and that an entry can leave out.
+    const setups = Object.keys(
+      buildMcpHarnessVariants({ configSnippet: merged.configSnippet }) ?? {},
+    );
     if (category !== "mcp")
       semanticErrors.push("supportedPlatforms is for mcp entries alone");
-    else if (
-      !Array.isArray(supported) ||
-      !supported.some((name) => normalizePlatform(name) === "claude-code") ||
-      !supported.every(normalizePlatform)
-    )
+    else if (!names.includes("claude-code"))
       semanticErrors.push(
-        "supportedPlatforms must be a list of apps with Claude Code in it, such as Claude Code, Claude Desktop, Codex, Cursor and Gemini",
+        "supportedPlatforms must be a list of apps with Claude Code in it",
+      );
+    else if (!names.every((name) => setups.includes(name)))
+      semanticErrors.push(
+        `supportedPlatforms can only name apps that this config has a setup for: ${setups.join(", ") || "none"}`,
       );
   }
 

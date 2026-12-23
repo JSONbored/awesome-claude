@@ -118,7 +118,9 @@ export function pickAtlasEntry(entry) {
     configSnippet: entry.configSnippet,
     usageSnippet: entry.usageSnippet,
     documentationUrl: entry.documentationUrl,
-    // Some guides name their sources in a list alone.
+    // Some have a website alone, and some guides a list of their sources.
+    websiteUrl:
+      entry.repoUrl || entry.documentationUrl ? undefined : entry.websiteUrl,
     sourceUrls:
       entry.repoUrl || entry.documentationUrl || entry.websiteUrl
         ? undefined

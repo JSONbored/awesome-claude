@@ -245,12 +245,14 @@ export function inferPlatforms(entry: RegistryEntry): Platform[] {
     const platform = platformFrom(item.platform);
     if (platform) platforms.add(platform);
   }
-  // The apps that the entry has a setup for: in the light index, and with all details.
+  // The apps that the entry works with: in the light index, and with all details.
   const listed = entry.platforms ?? entry.trustSignals?.platforms ?? [];
   for (const item of listed) {
     const platform = platformFrom(item);
     if (platform) platforms.add(platform);
   }
+  // For these, the apps are exactly those with a setup.
+  if (platforms.size && ["mcp", "agents", "rules"].includes(entry.category)) return [...platforms];
   for (const item of entry.testedPlatforms ?? []) {
     const platform = platformFrom(item);
     if (platform) platforms.add(platform);
@@ -269,7 +271,7 @@ export function inferPlatforms(entry: RegistryEntry): Platform[] {
   if (tags.has("aider")) platforms.add("aider");
   if (tags.has("zed")) platforms.add("zed");
   if (tags.has("continue")) platforms.add("continue");
-  if (entry.category === "mcp" && !listed.length) {
+  if (entry.category === "mcp") {
     platforms.add("claude-code");
     platforms.add("claude-desktop");
   }

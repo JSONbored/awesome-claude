@@ -381,6 +381,32 @@ describe("client-specific setup", () => {
       if (!line) expect(configSnippet).toBe("");
     }
   });
+  it("has the command that writes an agent or a rule", async () => {
+    const rule = {
+      category: "rules",
+      slug: "reviews",
+      title: "Reviews",
+      body: "Review with care.",
+      installable: false,
+      platforms: ["claude-code", "codex", "cursor", "windsurf"],
+    };
+    const command =
+      "npx -y @heyclaude/mcp install rules/reviews --client cursor --write";
+    expect(forInstallPlatform(rule, "cursor")).toMatchObject({
+      installable: true,
+      installCommand: command,
+    });
+    // Gemini CLI has no file for a rule.
+    expect(forInstallPlatform(rule, "gemini").installCommand).toBe("");
+    const { recommendations } = await recommendForTask(
+      { task: "reviews", category: "rules", platform: "cursor" },
+      options(rule),
+    );
+    expect(recommendations[0].install).toMatchObject({
+      installable: true,
+      installCommand: command,
+    });
+  });
   it("has nothing for an app that the server does not support", () => {
     const input = { ...demo, supportedPlatforms: ["claude-code", "codex"] };
     const setup = (platform: string) => forInstallPlatform(input, platform);

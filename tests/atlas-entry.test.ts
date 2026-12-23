@@ -116,6 +116,10 @@ describe("pickAtlasEntry", () => {
       "cursor",
       "gemini",
     ]);
+    // A tag is no setup.
+    expect(pickAtlasEntry({ ...server, tags: ["codex"] }).platforms).toEqual(
+      pickAtlasEntry(server).platforms,
+    );
     // An entry can say that its server supports fewer of them.
     const supportedPlatforms = ["claude-code", "cursor"];
     expect(pickAtlasEntry({ ...server, supportedPlatforms }).platforms).toEqual(
@@ -137,6 +141,16 @@ describe("pickAtlasEntry", () => {
     expect(command("rules")).toBe(true);
     expect(command("rules", "")).toBeUndefined();
     expect(command("guides")).toBeUndefined();
+  });
+
+  it("names the website where the entry links nothing else", () => {
+    const websiteUrl = "https://a.dev";
+    const { websiteUrl: shown } = pickAtlasEntry({ slug: "x", websiteUrl });
+    expect(shown).toBe(websiteUrl);
+    const documentationUrl = "https://docs.dev";
+    expect(
+      pickAtlasEntry({ slug: "x", websiteUrl, documentationUrl }).websiteUrl,
+    ).toBeUndefined();
   });
 
   it("names a source where the entry has nothing but a list of them", () => {

@@ -21,6 +21,29 @@ const MCP_APP_NAMES = {
   antigravity: "Antigravity",
 };
 
+// Where `heyclaude-mcp install` writes an agent or a rule for each client, as
+// packages/registry/src/install-plan-lib.js has it.
+const FILES = {
+  agents: {
+    "claude-code": (slug) => `.claude/agents/${slug}.md`,
+    codex: (slug) => `.codex/agents/${slug}.toml`,
+  },
+  rules: {
+    "claude-code": (slug) => `.claude/rules/${slug}.md`,
+    codex: () => "AGENTS.md",
+    cursor: (slug) => `.cursor/rules/${slug}.mdc`,
+    windsurf: (slug) => `.devin/rules/${slug}.md`,
+  },
+};
+
+/** The file that an agent or a rule becomes in a client, or undefined. */
+export function installedFile(entry, platform) {
+  const file = FILES[entry?.category]?.[platform];
+  return file && (entry.body || entry.copySnippet)
+    ? file(entry.slug)
+    : undefined;
+}
+
 function slugPart(value, options = {}) {
   const text = String(value || "")
     .trim()
@@ -75,6 +98,19 @@ function buildMcpPlatformCompatibility(entry) {
 export function buildSkillPlatformCompatibility(entry) {
   if (entry?.category === "mcp") {
     return buildMcpPlatformCompatibility(entry);
+  }
+  if (Object.hasOwn(FILES, entry?.category ?? "")) {
+    return Object.keys(FILES[entry.category]).flatMap((platform) => {
+      const file = installedFile(entry, platform);
+      return file
+        ? {
+            platform,
+            support: "native-file",
+            artifact: file,
+            installHint: `Install it with \`npx -y @heyclaude/mcp install ${entry.category}/${entry.slug} --client ${platform} --write\`.`,
+          }
+        : [];
+    });
   }
   if (entry?.category !== "skills") return [];
   if (Array.isArray(entry.platformCompatibility)) {

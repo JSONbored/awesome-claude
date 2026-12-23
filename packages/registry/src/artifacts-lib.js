@@ -475,9 +475,17 @@ const SETUPS_BY_CATEGORY = {
   rules: buildRuleHarnessVariants,
 };
 
-/** The apps that an entry names, and those that its page has a setup for. */
+/**
+ * The apps that an entry works with: those that its page has a setup for, or
+ * where an entry has no setups, those that it names.
+ */
 export function buildEntryPlatformNames(entry) {
-  if (entry.supportedPlatforms) return entry.supportedPlatforms;
+  const setups = SETUPS_BY_CATEGORY[entry.category];
+  if (setups)
+    return normalizePlatforms([
+      "claude-code",
+      ...Object.keys(setups(entry) ?? {}),
+    ]);
   const platforms = new Set(
     buildSkillPlatformCompatibility(entry)
       .map((item) => item.platform)
@@ -489,15 +497,8 @@ export function buildEntryPlatformNames(entry) {
     ),
   );
 
-  for (const platform of Object.keys(
-    SETUPS_BY_CATEGORY[entry.category]?.(entry) ?? {},
-  )) {
-    platforms.add(platform);
-  }
   if (
-    ["agents", "commands", "hooks", "plugins", "rules", "statuslines"].includes(
-      entry.category,
-    )
+    ["commands", "hooks", "plugins", "statuslines"].includes(entry.category)
   ) {
     platforms.add("claude-code");
   }

@@ -1,48 +1,9 @@
+import { installedFile } from "./platforms-lib.js";
 import { normalizePlatform } from "./registry-normalize-lib.js";
 import {
   buildMcpHarnessVariants,
   setupLink,
 } from "./mcp-harness-variants-lib.js";
-
-// The settings the translator carries into another client's format. A server
-// with any other key is not translated, so no option is silently dropped.
-const TRANSLATED_KEYS = new Set([
-  "type",
-  "url",
-  "command",
-  "args",
-  "env",
-  "headers",
-]);
-
-// Whether the snippet is a plain `mcpServers` map that uses only settings the
-// translator carries.
-function isTranslatable(entry) {
-  let raw;
-  try {
-    raw = JSON.parse(entry.configSnippet);
-  } catch {
-    return false;
-  }
-  return (
-    raw !== null &&
-    typeof raw === "object" &&
-    Object.keys(raw).length === 1 &&
-    Object.values(raw.mcpServers ?? {}).every(
-      (server) =>
-        server &&
-        typeof server === "object" &&
-        Object.keys(server).every((key) => TRANSLATED_KEYS.has(key)),
-    )
-  );
-}
-
-// Codex reads TOML. Cursor, Gemini CLI and the Claude app read `mcpServers` JSON
-// with their own form of a variable and their own transport keys.
-function setupFor(entry, platform) {
-  if (!isTranslatable(entry)) return null;
-  return buildMcpHarnessVariants(entry)?.[platform] ?? null;
-}
 
 const SKILLS_CLI = /^npx\s+(?:(?:-y|--yes)\s+)?skills(?:@\S+)?\s+add\s/;
 
@@ -121,7 +82,9 @@ export function forInstallPlatform(entry, requested) {
     (platform === "claude-code" && /^(?:claude\s|\/plugin\s)/.test(command)) ||
     (platform === "codex" && /^codex\s/.test(command)) ||
     (platform === "gemini" && /^gemini\s/.test(command));
-  const setup = setupFor(entry, platform);
+  // A server's own form for each client: TOML for Codex, `mcpServers` with other
+  // variables and keys for Cursor, Gemini CLI and the Claude app.
+  const setup = buildMcpHarnessVariants(entry)?.[platform];
   const link =
     setup?.configSnippet &&
     setupLink(platform, setup.configSnippet, entry.title);
@@ -139,9 +102,14 @@ export function forInstallPlatform(entry, requested) {
         (original.includes("${") ||
           (platform === "claude-desktop" && /"url"\s*:/.test(original)))
       ));
+  // An agent or a rule is a file, which this package's own command writes.
+  const installs = installedFile(entry, platform)
+    ? `npx -y @heyclaude/mcp install ${entry.category}/${entry.slug} --client ${platform} --write`
+    : "";
   return {
     ...entry,
-    installCommand: native ? command : setup?.installCommand || "",
+    ...(installs ? { installable: true } : {}),
+    installCommand: native ? command : setup?.installCommand || installs,
     commandSyntax: "",
     configSnippet:
       setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",

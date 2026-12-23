@@ -44,8 +44,12 @@ export function platformPage(platform: string) {
     }))
     .filter(({ count }) => count)
     .sort((a, b) => b.count - a.count);
-  const names = listText(byCategory.slice(0, 3).map((category) => category.label)) || "Entries";
-  const heading = `${names.charAt(0).toUpperCase()}${names.slice(1)} for ${label}`;
+  const names = listText(byCategory.slice(0, 3).map((category) => category.label));
+  // With one category alone, its own page has that title.
+  const heading =
+    byCategory.length > 1
+      ? `${names.charAt(0).toUpperCase()}${names.slice(1)} for ${label}`
+      : `What works with ${label}`;
   const counts = byCategory.slice(0, 5).map((category) => counted(category.count, category.label));
   const description = `For ${label}: ${listText(counts) || counted(all.length, "entries")}. ${LOOK_FIRST}`;
   const shown = CATEGORIES.flatMap(({ id }) =>
@@ -64,11 +68,11 @@ export function platformPage(platform: string) {
 
 export type PlatformData = NonNullable<ReturnType<typeof platformPage>>;
 
-/** What the page of an entry has for each app that is not Claude Code. */
-const SETUP_FORM: Partial<Record<Category, string>> = {
-  mcp: "with the config",
-  agents: "as the file",
-  rules: "as the file",
+/** What the page of an entry has for an app. */
+const SETUP_FORM: Partial<Record<Category, (platform: string) => string>> = {
+  mcp: (platform) => `each with its setup for ${platform}`,
+  agents: (platform) => `each as the file that ${platform} reads`,
+  rules: (platform) => `each as the file that ${platform} reads`,
 };
 
 /** A category of a platform shows this many. The directory's own page has the others. */
@@ -82,8 +86,8 @@ export function platformCategoryPage(platform: string, category: string) {
   const platformLabel = PLATFORM_LABEL[platform];
   const categoryLabel = CATEGORIES.find(({ id }) => id === category)!.label;
   const heading = `${categoryLabel} for ${platformLabel}`;
-  const form = SETUP_FORM[category];
-  const description = `${counted(entries.length, labelInText(categoryLabel))} for ${platformLabel}${form ? `, each ${form} that ${platformLabel} reads` : ""}. ${LOOK_FIRST}`;
+  const form = SETUP_FORM[category]?.(platformLabel);
+  const description = `${counted(entries.length, labelInText(categoryLabel))} for ${platformLabel}${form ? `, ${form}` : ""}. ${LOOK_FIRST}`;
   const added = (date: string | undefined) => Date.parse(date || "") || -Infinity;
   const newest = entries.reduce((latest, entry) =>
     added(entry.dateAdded) > added(latest.dateAdded) ? entry : latest,

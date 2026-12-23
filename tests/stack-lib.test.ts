@@ -124,6 +124,11 @@ describe("splitStackByClient and stackInstallCommand", () => {
       installable: [stack[0]],
       manual: [stack[1], stack[2], stack[3], stack[4]],
     });
+    // A server can name the apps that it supports.
+    const server = { ...stack[0], platforms: ["claude-code", "codex"] };
+    expect(splitStackByClient([server], "codex").installable).toEqual([server]);
+    expect(splitStackByClient([server], "cursor").manual).toEqual([server]);
+    expect(stackInstallCommand([server], "cursor")).toBe("");
   });
 
   it("builds a command the install command accepts", () => {
