@@ -4,7 +4,9 @@ import {
   FRESHNESS_ISSUE_TITLE,
   ENDPOINT_PROBE,
   classifyPackage,
+  classifyReadme,
   classifyResponse,
+  endNotice,
   entryTargets,
   isCheckableUrl,
   isImplausible,
@@ -86,7 +88,26 @@ describe("entryTargets", () => {
         field: "configSnippet",
         url: "https://mcp.acme.dev/mcp",
       },
+      {
+        kind: "readme",
+        field: "repoUrl",
+        url: "https://raw.githubusercontent.com/acme/server/HEAD/README.md",
+      },
     ]);
+  });
+
+  it("asks a project for its end only where an entry lists it and says nothing", () => {
+    const readme = (entry: object) =>
+      entryTargets({
+        category: "mcp",
+        repoUrl: "https://github.com/acme/server/tree/main/a",
+        ...entry,
+      }).filter(({ kind }: { kind: string }) => kind === "readme").length;
+    expect(readme({})).toBe(1);
+    expect(readme({ category: "agents" })).toBe(0);
+    expect(readme({ repoUrl: undefined })).toBe(0);
+    expect(readme({ description: "No longer maintained since 2026." })).toBe(0);
+    expect(readme({ body: "The local server is deprecated." })).toBe(0);
   });
 
   it("reads uvx packages, package flags and unpinned specs", () => {
@@ -403,6 +424,63 @@ describe("a repository that has moved", () => {
     ["https://docs.example.org/a/b", "https://docs.example.org/c/d"],
   ])("is fine from %s to %s", (from, to) => {
     expect(state(from, to).state).toBe("ok");
+  });
+});
+
+describe("the README of a project", () => {
+  it("has a notice at its top if the project has ended or moved", () => {
+    for (const line of [
+      "> **This repository is deprecated.** Use [ours](https://a.dev).",
+      "> This local (stdio) server is no longer maintained. Use the remote one.",
+      "This project has been archived and is no longer actively maintained.",
+      "> This repository has moved to [a/b](https://github.com/a/b).",
+      "# [DEPRECATED] Acme MCP Server",
+      "**Subject:** Deprecation Notice: Acme is moving",
+    ])
+      expect(endNotice(`# Acme\n\n${line}\n`), line).toBeTruthy();
+    for (const line of [
+      "This repo is **not** being deprecated.",
+      "- `old_tool`: *(deprecated, use `new_tool`)*",
+      "- **Deprecated: `?profile=`.** It still works.",
+      "> Installation via npm is deprecated. Use the installer.",
+      "This repo is a community fork of the archived Acme repo.",
+      "The classic framework has moved to a/b. It is still maintained.",
+    ])
+      expect(endNotice(line), line).toBeUndefined();
+    expect(
+      endNotice(`${"text\n".repeat(80)}This project is deprecated.`),
+    ).toBeUndefined();
+  });
+
+  it("is a finding with the words of the notice", () => {
+    const text = "> This server is deprecated.";
+    expect(classifyReadme({ status: 200, text })).toEqual({
+      state: "ended",
+      detail: "This server is deprecated.",
+    });
+    expect(classifyReadme({ status: 200, text: "# A" }).state).toBe("ok");
+    // Some projects have it under another name.
+    expect(classifyReadme({ status: 404 }).state).toBe("ok");
+    expect(classifyReadme({ status: 503 }).state).toBe("unknown");
+    expect(classifyReadme().state).toBe("unknown");
+
+    const target = {
+      kind: "readme",
+      field: "repoUrl",
+      url: "https://raw.githubusercontent.com/a/b/HEAD/README.md",
+    };
+    const summary = summarizeFreshness([
+      {
+        category: "mcp",
+        slug: "a",
+        target,
+        ...classifyReadme({ status: 200, text }),
+      },
+    ]);
+    expect(summary.counts.ended).toBe(1);
+    expect(renderFreshnessReport(summary)).toMatch(
+      /## The project says that it has ended[^]*`mcp\/a`[^]*This server is deprecated\./,
+    );
   });
 });
 

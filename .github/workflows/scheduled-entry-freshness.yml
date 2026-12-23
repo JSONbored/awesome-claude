@@ -1,7 +1,8 @@
 name: scheduled-entry-freshness
 
 # Checks what every listed entry depends on outside this repository: its links, the package its
-# install command runs and its remote MCP endpoints. Report only. It never edits content; findings
+# install command runs, its remote MCP endpoints and the README of its project. Report only. It never
+# edits content; findings
 # go to the job summary, an artifact and one tracking issue for a maintainer to act on.
 on:
   schedule:
@@ -81,11 +82,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           ISSUE_TITLE: Entry freshness report
         run: |
-          findings="$(node -e 'const r=require("./entry-freshness.json");process.stdout.write(String(r.counts.broken+r.counts.outdated))')"
+          findings="$(node -e 'const r=require("./entry-freshness.json");process.stdout.write(String(r.counts.broken+r.counts.ended+r.counts.outdated))')"
           existing="$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title --jq "map(select(.title == \"$ISSUE_TITLE\")) | .[0].number // empty")"
           if [ "$findings" = "0" ]; then
             if [ -n "$existing" ]; then
-              gh issue close "$existing" --comment "The latest run found nothing broken or outdated."
+              gh issue close "$existing" --comment "The latest run found nothing broken, ended or outdated."
             fi
             exit 0
           fi
