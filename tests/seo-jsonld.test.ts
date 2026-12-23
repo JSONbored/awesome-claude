@@ -569,9 +569,9 @@ describe("index route ItemList completeness (#5593)", () => {
     // itemListScript argument itself rather than the whole file — several of
     // these routes legitimately slice elsewhere for UI previews.
     const cases: Array<[string, string]> = [
-      ["best.index.tsx", "BEST_LISTS"],
+      ["best.index.tsx", "lists"],
       ["compare.index.tsx", "COMPARISONS"],
-      ["contributors.index.tsx", "CONTRIBUTORS"],
+      ["contributors.index.tsx", "contributors"],
       ["integrations.index.tsx", "INTEGRATIONS"],
     ];
     for (const [file, collection] of cases) {

@@ -1,8 +1,8 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { getCommercialTool } from "@/data/tools";
 
 export const Route = createFileRoute("/tools/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const { getCommercialTool } = await import("@/data/tools");
     const tool = getCommercialTool(params.slug);
     if (!tool) throw notFound();
     throw redirect({

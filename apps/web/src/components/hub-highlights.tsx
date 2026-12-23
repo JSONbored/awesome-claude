@@ -8,7 +8,7 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
-import type { Highlight, HighlightKind, HubStat } from "@/lib/hub-highlights";
+import type { HighlightKind, HighlightView, HubStat } from "@/lib/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
 import {
   hubHighlightEntryAnalyticsData,
@@ -43,7 +43,7 @@ export function HubHighlights({
   caption,
   className,
 }: {
-  highlights: Highlight[];
+  highlights: HighlightView[];
   caption?: string;
   className?: string;
 }) {

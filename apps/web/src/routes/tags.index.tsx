@@ -1,12 +1,13 @@
 import * as React from "react";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { Search } from "lucide-react";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { CategoryPill } from "@/components/badges";
-import { getIndexableTagGroups } from "@/lib/tags";
-import { toTagView, type TagView } from "@/lib/tag-view-lib";
+import type { TagView } from "@/lib/tag-view-lib";
+import type { TagIndexData } from "@/lib/tags";
 import { trackEvent } from "@/lib/analytics";
 import {
   tagsIndexBrowseEgressAnalyticsData,
@@ -29,19 +30,27 @@ const tagsSearchSchema = z.object({
   q: z.string().catch(defaultSearch.q).default(defaultSearch.q),
 });
 
+const loadTagIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { tagIndexPage } = await import("@/lib/tags");
+  return tagIndexPage();
+});
+
 export const Route = createFileRoute("/tags/")({
   validateSearch: tagsSearchSchema,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
-  head: async () => {
-    const { getIndexableTagGroups } = await import("@/lib/tags");
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadTagIndex(),
+  head: ({ loaderData }) => {
     const url = absoluteUrl("/tags");
     const title = "Browse Claude resources by tag — HeyClaude";
     const description =
       "Topic index for the HeyClaude directory: browse Claude Code MCP servers, agents, skills, hooks, commands, and rules by tag.";
     // Same indexable tags the page renders (featured strip + All topics grid).
-    const tags = getIndexableTagGroups().map(toTagView);
+    const tags = loaderData?.tags ?? [];
     return {
       meta: [
         { title },
@@ -131,7 +140,7 @@ function TagPill({
 function TagsIndex() {
   const sp = Route.useSearch();
   const navigate = Route.useNavigate();
-  const all = React.useMemo(() => getIndexableTagGroups().map(toTagView), []);
+  const { tags: all }: TagIndexData = Route.useLoaderData();
   // Debounce free-text query: local state drives the input; URL updates 250ms after idle (#5712).
   const [query, setQuery] = React.useState(sp.q);
   React.useEffect(() => {

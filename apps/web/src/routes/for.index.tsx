@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import type { PlatformIndexData } from "@/data/platform-pages";
 import { PLATFORM_LABEL, type Platform } from "@/types/registry";
-import { ENTRIES } from "@/data/entries";
-import { lazyObject } from "@/lib/lazy-value";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { trackEvent } from "@/lib/analytics";
@@ -15,20 +15,16 @@ import { absoluteUrl } from "@/lib/seo";
 
 const PLATFORMS = Object.keys(PLATFORM_LABEL) as Platform[];
 
-// Per-platform entry counts via a single pass over the static registry, computed
-// once on first use — was one full search() (filter+sort) per platform on
-// every SSR render of /for.
-const PLATFORM_COUNTS = lazyObject(() => {
-  const counts: Record<string, number> = Object.fromEntries(
-    PLATFORMS.map((platform) => [platform, 0]),
-  );
-  for (const entry of ENTRIES) {
-    for (const platform of entry.platforms ?? []) counts[platform] = (counts[platform] ?? 0) + 1;
-  }
-  return counts;
+const loadPlatformIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { platformIndexPage } = await import("@/data/platform-pages");
+  return platformIndexPage();
 });
 
 export const Route = createFileRoute("/for/")({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadPlatformIndex(),
   head: () => {
     const url = absoluteUrl("/for");
     const title = "Claude resources by platform — HeyClaude";
@@ -65,7 +61,7 @@ export const Route = createFileRoute("/for/")({
 });
 
 function PlatformsIndex() {
-  const counts = PLATFORM_COUNTS;
+  const { counts }: PlatformIndexData = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader

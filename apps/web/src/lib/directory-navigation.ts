@@ -1,9 +1,20 @@
+import { redirect } from "@tanstack/react-router";
 import { parseEntryRef } from "@/lib/entry-identity";
 import type { Entry } from "@/types/registry";
 import type { EntryPageContext } from "@/data/entry-page-context";
 import type { buildCategoryHubData } from "@/lib/category-hub-data.server";
 import { categoryHubArtifactPath, isCategoryHub } from "@/lib/category-hub-paths";
 import { isSafeContentPathPart, normalizeEntryDetailPayload } from "@/lib/content-artifact-lib";
+
+/**
+ * For the loader of a page that needs the registry. The build has written that page as a
+ * file, which is a fraction of the registry, so a click to it loads the file as a document.
+ */
+export function openAsDocument({ href }: { href: string }) {
+  if (typeof window === "undefined") return;
+  // The address bar has this address already. With a hash the browser would only scroll.
+  throw redirect({ href: href.split("#")[0], reloadDocument: true, replace: true });
+}
 
 type CategoryPage = Awaited<ReturnType<typeof buildCategoryHubData>>;
 // Read only the same-origin, build-generated documents. Hosting can serve an
