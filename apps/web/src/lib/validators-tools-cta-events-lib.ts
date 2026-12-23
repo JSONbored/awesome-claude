@@ -1,13 +1,14 @@
 /**
- * Pure validators local-tools CTA analytics helpers.
+ * Pure analytics helpers for the pages that check a setup, and for the figures
+ * on the coverage of reviews.
  *
- * Maps maintainer tool-card and summary-stat navigation to privacy-light event
- * names without embedding titles or blurbs.
+ * They count which card people open. A check itself is not counted: its page says that it sends
+ * nothing.
  */
 
 export const VALIDATORS_TOOLS_SURFACE = "validators-tools";
 
-export type ValidatorsToolId = "skill-package" | "mcp-config";
+export type ValidatorsToolId = "skill-package" | "mcp-config" | "plugin";
 export type ValidatorsSummaryStatId =
   "entries" | "source-backed" | "safety-coverage" | "needs-attention";
 
@@ -29,7 +30,7 @@ export function validatorsSummaryStatAnalyticsEvent(): string {
 
 export function validatorsSummaryStatAnalyticsData(
   statId: ValidatorsSummaryStatId,
-  destination: "browse" | "quality" | "validators-skill-package" | "validators-mcp-config",
+  destination: "browse" | "quality",
 ) {
   return {
     surface: VALIDATORS_TOOLS_SURFACE,
@@ -61,31 +62,6 @@ export function validatorsSummaryStatDestination(
       };
     case "needs-attention":
       return { to: "/quality", destination: "quality" };
-    default:
-      return null;
-  }
-}
-
-export type ValidatorsToolCardDestination = {
-  to: "/validators/skill-package" | "/validators/mcp-config";
-  destination: "validators-skill-package" | "validators-mcp-config";
-};
-
-/** Map a validators local-tool card to its tool route. */
-export function validatorsToolCardDestination(
-  toolId: string,
-): ValidatorsToolCardDestination | null {
-  switch (toolId) {
-    case "skill-package":
-      return {
-        to: "/validators/skill-package",
-        destination: "validators-skill-package",
-      };
-    case "mcp-config":
-      return {
-        to: "/validators/mcp-config",
-        destination: "validators-mcp-config",
-      };
     default:
       return null;
   }

@@ -1,21 +1,9 @@
 import { ENTRIES } from "@/data/entries";
-import { lazyArray, lazyObject } from "@/lib/lazy-value";
+import { generatedAt } from "@/generated/atlas-registry.meta.json";
 import type { Category, Entry } from "@/types/registry";
 
 export type Expertise =
   "MCP" | "Hooks" | "Skills" | "Commands" | "Statuslines" | "Security" | "Privacy" | "Rules";
-
-export interface ReviewCoverage {
-  id: Expertise;
-  label: string;
-  description: string;
-  entries: number;
-  reviewed: number;
-  sourceBacked: number;
-  withSafetyNotes: number;
-  withPrivacyNotes: number;
-  needsAttention: Entry[];
-}
 
 const RISK_CATEGORIES = new Set<Category>([
   "mcp",
@@ -25,17 +13,6 @@ const RISK_CATEGORIES = new Set<Category>([
   "commands",
   "statuslines",
 ]);
-
-export const EXPERTISE_OPTIONS: Expertise[] = [
-  "MCP",
-  "Hooks",
-  "Skills",
-  "Commands",
-  "Statuslines",
-  "Rules",
-  "Security",
-  "Privacy",
-];
 
 const COVERAGE_DEFS: Array<{
   id: Expertise;
@@ -112,48 +89,48 @@ function needsAttention(entry: Entry) {
   return false;
 }
 
-function pct(value: number, total: number) {
-  return total ? Math.round((value / total) * 100) : 0;
+const isSourceBacked = (entry: Entry) => entry.source !== "unverified";
+const hasSafetyNotes = (entry: Entry) =>
+  Boolean(entry.safetyNotes || entry.safetyNotesList?.length);
+const hasPrivacyNotes = (entry: Entry) =>
+  Boolean(entry.privacyNotes || entry.privacyNotesList?.length);
+const count = (entries: Entry[], matches: (entry: Entry) => unknown) =>
+  entries.filter(matches).length;
+
+/** What a row of the page shows of an entry. */
+const row = ({ category, slug, title, trust, source }: Entry) => ({
+  category,
+  slug,
+  title,
+  trust,
+  source,
+});
+
+/** What the page on the coverage of reviews shows. */
+export function reviewCoverage() {
+  return {
+    updatedOn: generatedAt.slice(0, 10),
+    total: ENTRIES.length,
+    reviewed: count(ENTRIES, (entry) => entry.reviewed),
+    sourceBacked: count(ENTRIES, isSourceBacked),
+    needsAttention: count(ENTRIES, needsAttention),
+    areas: COVERAGE_DEFS.map(({ matches, ...area }) => {
+      const entries = ENTRIES.filter(matches);
+      return {
+        ...area,
+        entries: entries.length,
+        reviewed: count(entries, (entry) => entry.reviewed),
+        sourceBacked: count(entries, isSourceBacked),
+        withSafetyNotes: count(entries, hasSafetyNotes),
+        withPrivacyNotes: count(entries, hasPrivacyNotes),
+        needsAttention: entries.filter(needsAttention).slice(0, 5).map(row),
+      };
+    }),
+    recent: ENTRIES.filter((entry) => entry.reviewed && entry.reviewedAt)
+      .sort((left, right) => String(right.reviewedAt).localeCompare(String(left.reviewedAt)))
+      .slice(0, 8)
+      .map((entry) => ({ ...row(entry), reviewedAt: entry.reviewedAt?.slice(0, 10) })),
+  };
 }
 
-export const REVIEW_COVERAGE: ReviewCoverage[] = lazyArray(() =>
-  COVERAGE_DEFS.map((def) => {
-    const entries = ENTRIES.filter(def.matches);
-    return {
-      id: def.id,
-      label: def.label,
-      description: def.description,
-      entries: entries.length,
-      reviewed: entries.filter((entry) => entry.reviewed).length,
-      sourceBacked: entries.filter((entry) => entry.source !== "unverified").length,
-      withSafetyNotes: entries.filter((entry) =>
-        Boolean(entry.safetyNotes || entry.safetyNotesList?.length),
-      ).length,
-      withPrivacyNotes: entries.filter((entry) =>
-        Boolean(entry.privacyNotes || entry.privacyNotesList?.length),
-      ).length,
-      needsAttention: entries.filter(needsAttention).slice(0, 5),
-    };
-  }),
-);
-
-export const REVIEW_SUMMARY = lazyObject(() => ({
-  total: ENTRIES.length,
-  reviewed: ENTRIES.filter((entry) => entry.reviewed).length,
-  sourceBacked: ENTRIES.filter((entry) => entry.source !== "unverified").length,
-  withSafetyNotes: ENTRIES.filter((entry) =>
-    Boolean(entry.safetyNotes || entry.safetyNotesList?.length),
-  ).length,
-  withPrivacyNotes: ENTRIES.filter((entry) =>
-    Boolean(entry.privacyNotes || entry.privacyNotesList?.length),
-  ).length,
-  needsAttention: ENTRIES.filter(needsAttention).length,
-  publicRosterAvailable: false,
-  pct,
-}));
-
-export const RECENT_REVIEWED = lazyArray(() =>
-  ENTRIES.filter((entry) => entry.reviewed && entry.reviewedAt)
-    .sort((left, right) => String(right.reviewedAt).localeCompare(String(left.reviewedAt)))
-    .slice(0, 8),
-);
+export type ReviewCoverage = ReturnType<typeof reviewCoverage>;

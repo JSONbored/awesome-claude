@@ -88,7 +88,7 @@ describe("scoreEntry", () => {
   it("deducts 10 for an unreviewed entry", () => {
     const row = scoreEntry(entry({ reviewed: false }));
     expect(row.score).toBe(90);
-    expect(row.recommendations).toContain("Awaiting maintainer review.");
+    expect(row.recommendations).toContain("No maintainer review on record.");
   });
 
   it("deducts 5 when there are fewer than two tags", () => {

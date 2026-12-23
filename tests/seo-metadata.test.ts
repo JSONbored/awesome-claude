@@ -32,6 +32,9 @@ const staticMetadataPages = [
   "brief",
   "jobs/post",
   "validators",
+  "validators/coverage",
+  "validators/mcp-config",
+  "validators/skill-package",
   "about",
 ];
 
@@ -54,7 +57,10 @@ function pageMetadataDescription(pagePath: string) {
   const contentBlock = source.match(
     /\{\s*name:\s*"description",\s*content:\s*\n\s*["`]([^"`]+)["`]/,
   )?.[1];
-  return contentBlock;
+  // Some pages use the same text for search engines and for previews of a link.
+  return (
+    contentBlock ?? source.match(/^const DESCRIPTION =\s*"([^"]+)";$/m)?.[1]
+  );
 }
 
 function seoClusterDescription(slug: string) {

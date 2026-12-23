@@ -41,7 +41,7 @@ export function scoreEntry(e: Entry): QualityRow {
   }
   if (!e.reviewed) {
     score -= 10;
-    recs.push("Awaiting maintainer review.");
+    recs.push("No maintainer review on record.");
   }
   if (
     !e.installCommand &&

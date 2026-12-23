@@ -1,5 +1,5 @@
 /**
- * Validators local-tools CTA event surface.
+ * Analytics surface of the pages that check a setup, and of the figures on reviews.
  */
 export {
   VALIDATORS_TOOLS_SURFACE,
@@ -8,9 +8,7 @@ export {
   validatorsSummaryStatDestination,
   validatorsToolCardAnalyticsData,
   validatorsToolCardAnalyticsEvent,
-  validatorsToolCardDestination,
   type ValidatorsSummaryStatDestination,
   type ValidatorsSummaryStatId,
-  type ValidatorsToolCardDestination,
   type ValidatorsToolId,
 } from "@/lib/validators-tools-cta-events-lib";

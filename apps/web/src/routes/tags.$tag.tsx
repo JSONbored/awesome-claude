@@ -33,6 +33,9 @@ import {
   tagsDetailRelatedSelectDestination,
 } from "@/lib/tags-detail-cta-events";
 
+// One card for all of them. Each card is a file, and Workers Free takes 20,000 files.
+const OG_IMAGE = ogImageUrl({ title: "Claude resources by tag", eyebrow: "Tags" });
+
 export const Route = createFileRoute("/tags/$tag")({
   // The page does not change until the next build, so Back shows it at once.
   staleTime: Infinity,
@@ -49,7 +52,6 @@ export const Route = createFileRoute("/tags/$tag")({
     const url = absoluteUrl(`/tags/${params.tag}`);
     const title = `Claude ${group.name} resources — HeyClaude`;
     const description = `${group.total} Claude Code ${group.total === 1 ? "resource" : "resources"} tagged "${group.name}" — MCP servers, agents, skills, hooks, commands, rules, and more, curated in HeyClaude.`;
-    const ogImage = ogImageUrl({ title: `Tagged "${group.name}"`, eyebrow: "Tag", description });
     const itemList = tagItemListJsonLd(
       group.name,
       description,
@@ -68,7 +70,7 @@ export const Route = createFileRoute("/tags/$tag")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
-        ...ogImageMetaTags(ogImage),
+        ...ogImageMetaTags(OG_IMAGE),
         // Single-entry tag pages are thin and excluded from the sitemap; keep them usable for
         // in-page tag links but out of the index to match the sitemap policy.
         ...(group.total < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),

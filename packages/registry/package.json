@@ -70,10 +70,6 @@
       "types": "./src/mcp-install-config.d.ts",
       "default": "./src/mcp-install-config.js"
     },
-    "./package-spec": {
-      "types": "./src/package-spec.d.ts",
-      "default": "./src/package-spec.js"
-    },
     "./weekly-brief": {
       "types": "./src/weekly-brief.d.ts",
       "default": "./src/weekly-brief.js"

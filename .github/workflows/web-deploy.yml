@@ -213,10 +213,21 @@ jobs:
       # The shards' pages join the client build; nothing the build shipped is overwritten.
       - name: Build output
         shell: bash
+        env:
+          # Workers Free takes 20,000 files and refuses the deploy above that. A pull request stops earlier, because
+          # content that adds files is merged without this build.
+          FILE_LIMIT: ${{ github.event_name == 'pull_request' && '19500' || '20000' }}
         run: |
           cp -Rn "$RUNNER_TEMP/prerendered/." apps/web/dist/client/
           du -sh apps/web/dist/client apps/web/dist/server
-          echo "static files: $(find apps/web/dist/client -type f | wc -l)"
+          files=$(find apps/web/dist/client -type f | wc -l)
+          echo "static files: $files of $FILE_LIMIT"
+          if [ "$files" -gt "$FILE_LIMIT" ]; then
+            echo "::error::$files static files, and $FILE_LIMIT are allowed. Build fewer files, such as one social card for a kind of page."
+            exit 1
+          elif [ "$files" -gt 19000 ]; then
+            echo "::warning::$files static files. The deploy fails above 20,000."
+          fi
           echo "prerendered pages: $(find apps/web/dist/client -name '*.html' | wc -l)"
           test -s apps/web/dist/client/index.html
           test -s apps/web/dist/client/.well-known/api-catalog

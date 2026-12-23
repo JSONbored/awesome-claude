@@ -7,14 +7,7 @@ import path from "node:path";
 
 import { secretParts } from "./keys.mjs";
 import { parseJson, parseToml } from "./parse.mjs";
-
-export const isTable = (value) =>
-  Boolean(value) && typeof value === "object" && !Array.isArray(value);
-export const entriesOf = (value) =>
-  isTable(value) ? Object.entries(value) : [];
-export const listOf = (value) => (Array.isArray(value) ? value : []);
-export const textsIn = (value) =>
-  listOf(value).filter((item) => typeof item === "string");
+import { entriesOf, isTable } from "./values.mjs";
 
 export function createContext({ home, env, platform }, root) {
   const windows = platform === "win32";

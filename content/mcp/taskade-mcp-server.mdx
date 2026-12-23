@@ -3,24 +3,25 @@ title: Taskade MCP Server for Claude
 slug: taskade-mcp-server
 category: mcp
 description: >-
-  Connect Claude to Taskade — manage workspaces, projects, tasks, and AI agents — with the
-  official Taskade MCP server, covering 57 tools for the full Taskade platform including
-  projects, tasks, AI agent conversations, media, and templates.
-cardDescription: "Official Taskade MCP: 57 tools for workspaces, projects, tasks & AI agents from Claude."
+  Official Taskade MCP server, hosted at https://www.taskade.com/mcp. After an OAuth sign-in,
+  Claude reads and changes projects, tasks, AI agents and automations in your Taskade workspace.
+cardDescription: "Official hosted Taskade MCP server for projects, tasks, AI agents and automations. OAuth sign-in, no API key."
 seoTitle: "Taskade MCP Server for Claude — Workspaces, Projects, Tasks & AI Agents"
-seoDescription: "Connect Claude to Taskade with the official MCP server: manage workspaces, projects, tasks, and AI agents with 57 tools — MIT licensed, TASKADE_API_KEY required."
+seoDescription: "Connect Claude to Taskade with the official hosted MCP server. Read and change projects, tasks, AI agents and automations. OAuth sign-in, no API key."
 author: Taskade
 authorProfileUrl: "https://github.com/taskade"
 dateAdded: "2026-06-18"
-documentationUrl: "https://raw.githubusercontent.com/taskade/mcp/main/packages/server/README.md"
+documentationUrl: "https://www.taskade.com/docs/mcp"
 websiteUrl: "https://www.taskade.com"
 repoUrl: "https://github.com/taskade/mcp"
 retrievalSources:
-  - "https://raw.githubusercontent.com/taskade/mcp/main/packages/server/README.md"
+  - "https://www.taskade.com/docs/mcp"
+  - "https://raw.githubusercontent.com/taskade/mcp/main/README.md"
+  - "https://github.com/taskade/cli"
   - "https://www.taskade.com/learn/connect/mcp-server"
   - "https://code.claude.com/docs/en/mcp"
 installable: true
-installCommand: "claude mcp add taskade -e TASKADE_API_KEY=<your-api-key> -- npx -y @taskade/mcp-server"
+installCommand: "claude mcp add --transport http taskade https://www.taskade.com/mcp"
 usageSnippet: >-
   Ask Claude to list your Taskade workspaces, create a project, add tasks, check off
   completed items, or start an AI agent conversation — using natural language against the
@@ -29,11 +30,8 @@ copySnippet: |-
   {
     "mcpServers": {
       "taskade": {
-        "command": "npx",
-        "args": ["-y", "@taskade/mcp-server"],
-        "env": {
-          "TASKADE_API_KEY": "<your-api-key>"
-        }
+        "type": "http",
+        "url": "https://www.taskade.com/mcp"
       }
     }
   }
@@ -41,27 +39,27 @@ configSnippet: |-
   {
     "mcpServers": {
       "taskade": {
-        "command": "npx",
-        "args": ["-y", "@taskade/mcp-server"],
-        "env": {
-          "TASKADE_API_KEY": "<your-api-key>"
-        }
+        "type": "http",
+        "url": "https://www.taskade.com/mcp"
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "A Taskade account — log in at taskade.com."
-  - "A Taskade API key: Settings → Apps & Integrations → API → Generate API Key."
-  - "Node.js with `npx` available."
-  - "An MCP client such as Claude Code or Claude Desktop."
+  - "A Taskade account. The hosted server works on every Taskade plan, Free included."
+  - "An MCP client that connects to remote servers, such as Claude Code or Claude Desktop."
+  - "Only for the optional setup command `npx @taskade/cli plug`: Node.js 18 or later."
+  - "Only for a client that runs local stdio servers: Node.js 18 or later, and a Taskade personal access token in `TASKADE_API_KEY`."
 safetyNotes:
-  - "Tools can create, update, and delete projects, tasks, and AI agents in your Taskade account — changes affect live data."
-  - "AI agent tools (`agentCreate`, `agentUpdate`, `agentDelete`) modify live agent configurations — review before executing."
+  - "Tools can create and change projects, tasks, AI agents and automations in your Taskade account, and delete tasks and AI agents. Changes affect live data."
+  - "`delete_task` removes a task and every task under it, and the server cannot bring it back. `delete_agent` shows a preview first and deletes only after a confirmed second call."
+  - "`prompt_agent` and `build_app` use AI credits. `enable_public_agent_access` puts an agent on a public link."
+  - "`run_flow` starts one real run of an automation. `switch_automation` turns an automation on after a preview, and it then runs on its own trigger. A step can send email or act in a connected app, AI steps use AI credits, and runs count toward the monthly automation runs of the plan."
+  - "`switch_automation` can also turn an automation off. That stops its trigger and deletes its shared form link."
 privacyNotes:
   - "Workspace names, project content, task details, and AI agent conversation history from your Taskade account are surfaced in Claude's context."
-  - "Your `TASKADE_API_KEY` grants full account access — keep it in the MCP config env and never commit it to version control."
+  - "The hosted server needs no API key. The stdio package reads a personal access token from `TASKADE_API_KEY`: keep it in the MCP config env and never commit it to version control."
 tags:
   - taskade
   - project-management
@@ -82,10 +80,13 @@ robotsFollow: true
 
 ## Overview
 
-The **Taskade MCP Server** is the official Model Context Protocol server from Taskade, providing
-57 tools for the full Taskade platform: workspaces, folders, projects, tasks, AI agents, media, and
-templates. It lets Claude read and write your Taskade data in natural language — create projects
-from templates, manage tasks, inspect agent conversations, and more. Licensed under MIT.
+The **Taskade MCP Server** is the official Model Context Protocol server from Taskade. Taskade runs
+it at `https://www.taskade.com/mcp` (Streamable HTTP). You sign in with your Taskade account (OAuth)
+and need no API key. It works on every Taskade plan, Free included. Claude can read and change
+projects, tasks, AI agents and automations in your workspace.
+
+The [taskade/mcp](https://github.com/taskade/mcp) repository is MIT licensed. It holds the stdio
+package and the agent plugin, not the hosted server.
 
 ## Key capabilities
 
@@ -94,46 +95,69 @@ from templates, manage tasks, inspect agent conversations, and more. Licensed un
 - **Tasks** — create, update, delete, complete, and uncomplete tasks.
 - **AI agents** — create, update, delete agents; browse conversation history.
 - **Templates** — instantiate projects from Taskade's template library.
-- **Media** — list, get, and delete media attachments.
+- **Automations** — create an automation, turn it on or off, run it, and read its runs.
+- **Media** — list media files.
 
-## Tools (57 total, key selection)
+## Tools (key selection)
 
 | Tool | Category | Purpose |
 | --- | --- | --- |
-| `workspacesGet` | Workspaces | List all workspaces |
-| `workspaceFoldersGet` | Folders | List folders in a workspace |
-| `workspaceCreateProject` | Projects | Create a project in a workspace |
-| `projectGet` / `projectCreate` / `projectCopy` | Projects | Project CRUD |
-| `taskCreate` / `taskUpdate` / `taskDelete` | Tasks | Task lifecycle |
-| `taskComplete` / `taskUncomplete` | Tasks | Toggle task completion |
-| `agentCreate` / `agentUpdate` / `agentDelete` | AI Agents | Agent management |
-| `agentConvosGet` / `agentConvoGet` | AI Agents | Agent conversation history |
-| `projectFromTemplate` | Templates | Instantiate project from template |
-| `mediasGet` / `mediaGet` / `mediaDelete` | Media | Media management |
+| `list_spaces` / `list_folders` | Workspaces | List workspaces and folders |
+| `list_projects` / `create_project` / `copy_project` | Projects | List, create and copy projects |
+| `read_project` | Projects | Read the contents of a project |
+| `create_task` / `update_task` / `delete_task` | Tasks | Task lifecycle |
+| `complete_task` / `uncomplete_task` | Tasks | Toggle task completion |
+| `create_agent` / `update_agent` / `delete_agent` | AI Agents | Agent management |
+| `prompt_agent` | AI Agents | Ask an agent a question |
+| `list_conversations` / `get_conversation` | AI Agents | Agent conversation history |
+| `create_automation` / `switch_automation` / `run_flow` | Automations | Create, turn on or off, and run an automation |
+| `create_project_from_template` | Templates | Create a project from a template |
+| `list_media` | Media | List media files |
+
+## Example
+
+```text
+List my Taskade workspaces, read the Q4 Roadmap project, and give me the open tasks grouped by assignee.
+```
+
+Claude calls `list_spaces`, `list_projects` and `read_project`. This example only reads.
 
 ## How it compares
 
 | MCP server | Tasks | AI agents | Templates | Projects | Notes |
 | --- | --- | --- | --- | --- | --- |
-| **Taskade MCP** | Yes | Yes | Yes | Yes | 57 tools, official |
+| **Taskade MCP** | Yes | Yes | Yes | Yes | Official, hosted, OAuth sign-in |
 | Asana MCP | Yes | No | Limited | Yes | Asana-only |
 | Linear MCP | Yes (issues) | No | No | Yes (teams) | Engineering focus |
 | Notion MCP | Partial | No | Yes | Yes (pages/DBs) | Document-first |
-
-Taskade is unique in combining task management with built-in AI agent creation and conversation
-history in a single MCP integration.
 
 ## Installation
 
 ### Claude Code
 
 ```bash
-claude mcp add taskade \
-  -e TASKADE_API_KEY=<your-api-key> \
-  -- npx -y @taskade/mcp-server
+claude mcp add --transport http taskade https://www.taskade.com/mcp
 ```
 
+In Claude Code, open `/mcp`, select `taskade`, and sign in with your Taskade account.
+
 ### Claude Desktop
+
+Open **Customize → Connectors**, add a custom connector with `https://www.taskade.com/mcp`, and sign
+in with your Taskade account.
+
+### One command for each AI client
+
+```bash
+npx @taskade/cli plug
+```
+
+The official [Taskade CLI](https://github.com/taskade/cli) (MIT, no dependencies) lists the AI clients
+on your computer and the command to connect each one. `npx @taskade/cli plug claude-code` shows the
+change before it makes it. The same command takes `codex`, `cursor` (Grok Build, formerly Cursor) and
+`vscode`. `npx @taskade/cli doctor` shows why a connection fails and changes nothing.
+
+### Clients that run only local stdio servers
 
 ```json
 {
@@ -149,27 +173,28 @@ claude mcp add taskade \
 }
 ```
 
-Generate your API key at **Settings → Apps & Integrations → API → Generate API Key** in
-your Taskade account.
+Create a personal access token at [taskade.com/settings/api](https://www.taskade.com/settings/api). The
+package forwards each request to the hosted server.
 
 ## Requirements
 
-- A Taskade account with an API key.
-- Node.js (for `npx`).
+- A Taskade account, on any plan.
 - An MCP client (Claude Code or Claude Desktop).
+- Node.js 18 or later, only for the setup command and the stdio package.
 
 ## Security
 
-- Keep `TASKADE_API_KEY` in the MCP config env; never commit it to version control.
+- If you use the stdio package, keep `TASKADE_API_KEY` in the MCP config env. Never commit it to version control.
 - Task and agent operations modify live data — review Claude's planned actions before confirming.
 
 ## Source Verification Notes
 
-Verified on **2026-06-18**:
+Verified on **2026-12-23**:
 
-- Official MCP repository `taskade/mcp` (MIT) documents the `@taskade/mcp-server` npm package,
-  `TASKADE_API_KEY` environment variable, all 57 tools across workspaces, folders, projects, tasks,
-  AI agents, templates, and media, and the Claude Code install command.
-- Taskade's learn page at `taskade.com/learn/connect/mcp-server` describes the integration setup.
-- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the stdio connector
-  pattern used above.
+- `https://www.taskade.com/mcp` answers 401 without a sign-in and names its OAuth metadata in the
+  `www-authenticate` header.
+- The README of `taskade/mcp` documents the hosted server, the tool names above, the Claude Code
+  command, and the `@taskade/mcp-server` stdio package with `TASKADE_API_KEY`.
+- The README of `taskade/cli` documents `plug` and `doctor`.
+- Claude Code MCP documentation at `code.claude.com/docs/en/mcp` describes the HTTP transport used
+  above.

@@ -90,11 +90,11 @@ export function getTrustReasons(entry: Entry): TrustReason[] {
   reasons.push({
     id: "reviewed",
     severity: entry.reviewed ? "ok" : "warning",
-    label: entry.reviewed ? "Maintainer-reviewed" : "Awaiting maintainer review",
+    label: entry.reviewed ? "Maintainer-reviewed" : "No maintainer review on record",
     detail: entry.reviewed
       ? "A maintainer signed off on the metadata."
-      : "No maintainer has reviewed this entry yet.",
-    docHref: "/validators",
+      : "A maintainer accepted this entry, but no review of its metadata is recorded.",
+    docHref: "/quality#maintainer-review",
   });
 
   // Safety notes
