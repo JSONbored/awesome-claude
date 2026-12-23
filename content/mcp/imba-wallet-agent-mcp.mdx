@@ -23,7 +23,7 @@ retrievalSources:
   - "https://api-docs.imbawallet.com/agent"
   - "https://imbawallet.com/agent_api_about_en.html"
 installable: true
-installCommand: "claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.5"
+installCommand: "claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.6"
 usageSnippet: >-
   Start with the keyless docs MCP server to explore IMBA Wallet's prepaid Agent API policies
   and use cases, then attach the Ed25519-signed spend server with your operator key to issue
@@ -33,7 +33,7 @@ copySnippet: |-
     "mcpServers": {
       "imba-agent-docs": {
         "command": "npx",
-        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.5"]
+        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.6"]
       }
     }
   }
@@ -42,7 +42,7 @@ configSnippet: |-
     "mcpServers": {
       "imba-agent-docs": {
         "command": "npx",
-        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.5"]
+        "args": ["-y", "@imba_wallet/agent-mcp-docs@0.1.6"]
       }
     }
   }
@@ -109,7 +109,7 @@ packages and hosted remote Streamable HTTP endpoints:
 ### Docs server (keyless, recommended first)
 
 ```bash
-claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.5
+claude mcp add imba-agent-docs -- npx -y @imba_wallet/agent-mcp-docs@0.1.6
 ```
 
 ### Spend server (optional, moves money)
@@ -157,7 +157,7 @@ docker run -i --rm imba-agent-docs
 Verified on **2026-12-08**:
 
 - Official GitHub repository `IMBAwallet/agent-mcp` (MIT) documents both npm packages
-  (`@imba_wallet/agent-mcp-docs@0.1.5` and `@imba_wallet/agent-mcp`), Official MCP Registry
+  (`@imba_wallet/agent-mcp-docs` and `@imba_wallet/agent-mcp`), Official MCP Registry
   identifiers (`com.imbawallet/agent-docs`, `com.imbawallet/agent`), hosted remote URLs
   (`https://imbawallet.com/mcp/docs`, `https://imbawallet.com/mcp/spend`), Dockerfiles, and
   Claude Code plugin / Agent Skill install commands.

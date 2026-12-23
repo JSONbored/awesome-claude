@@ -46,12 +46,8 @@ configSnippet: |-
         "command": "node",
         "args": ["/path/to/nano-currency-mcp-server/nano-currency.js"],
         "env": {
-          "NANO_RPC_URL": "<nano-node-rpc-url>",
-          "NANO_WORK_GENERATION_URL": "<optional-work_generate-rpc-url>",
-          "NANO_PRIVATE_KEY": "<dedicated-account-private-key>",
-          "NANO_MAX_SEND_AMOUNT": "0.01"
-        },
-        "autoApprove": []
+          "NANO_RPC_URL": "https://node.somenano.com/proxy"
+        }
       }
     }
   }
@@ -64,7 +60,7 @@ prerequisites:
 safetyNotes:
   - nano_send, raw_send and x402_payment_signature_exact_scheme_create sign Nano blocks with NANO_PRIVATE_KEY, so the MCP process holds real spending authority over that account. Without the key only the read tools work.
   - Each send is capped at 0.01 XNO by default (NANO_MAX_SEND_AMOUNT or RAW_MAX_SEND_AMOUNT raise it, and setting both is refused at startup). The cap is per transaction, not per day, so keep the account balance small.
-  - Nano transactions are final once confirmed. Verify the destination address and amount outside the conversation and keep autoApprove empty for the send and sign tools.
+  - Nano transactions are final once confirmed. Verify the destination address and amount outside the conversation and do not let your client approve the send and sign tools by itself.
   - The x402 tool returns a signed payment payload; whoever receives it can publish the block and move the amount it names.
 privacyNotes:
   - Account addresses, block hashes and send requests go to the configured RPC and work-generation endpoints, and the results enter the model context.
@@ -141,9 +137,28 @@ cd nano-currency-mcp-server
 npm install
 ```
 
-Point the MCP client at `nano-currency.js` with `node`, set `NANO_RPC_URL`, and
-add the other variables only when you need sends or x402 signing (see the config
-above).
+Point the MCP client at `nano-currency.js` with `node` and set `NANO_RPC_URL`, as
+in the config above. Claude then sees all six tools, but without a key only
+`nano_account_info` and `block_info` work.
+
+For sends and x402 signing, add these variables to `env`. Use the key of an
+account that holds only what you are ready to spend:
+
+```json
+{
+  "NANO_PRIVATE_KEY": "${NANO_PRIVATE_KEY}",
+  "NANO_WORK_GENERATION_URL": "https://YOUR_WORK_SERVER",
+  "NANO_MAX_SEND_AMOUNT": "0.01"
+}
+```
+
+Claude Code takes the key from the shell that starts it. Every stdio server that
+it starts gets the variables of that shell, so this server can send as soon as the
+key is exported there, also without the first line. Export it only for a session
+in which you want to send.
+
+`NANO_WORK_GENERATION_URL` is not needed if your node answers `work_generate`. The
+public node above did not on 2026-12-23.
 
 ## Example
 
