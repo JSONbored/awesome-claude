@@ -402,7 +402,7 @@ describe("the copy without keys", () => {
     });
     expect(copy).not.toContain("Summer");
     const proxy = check(run("--proxy", `me:${KEY}@10.0.0.5`)).servers[0];
-    expect(proxy.words[2]).toBe("me:${ME}");
+    expect(proxy.words[2]).toBe("me:${PASSWORD}@10.0.0.5");
   });
 
   it("finds a key next to a variable, a path or another command", () => {

@@ -114,7 +114,8 @@ function isSecret(name: string, whole: string): boolean {
   if (hasRandomPart(value)) return !isPublicName(name) && (isKeyName(name) || !isKnown(value));
   if (verdict !== "hide" || (IS_PATH.test(value) ? isPath(value) : isPlainValue(value)))
     return false;
-  return isKeyName(name) || !WORDS.test(value);
+  // Also a folder, as in Docker's -v auth:/data.
+  return isKeyName(name) || !WORDS.test(value.replace(/^\//, ""));
 }
 
 const KIND = /^((?:bearer|basic|token|apikey|digest)\s+)(\S.*)$/is;

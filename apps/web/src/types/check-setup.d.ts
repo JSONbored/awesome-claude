@@ -20,6 +20,7 @@ declare module "*/check-setup/scripts/apps.mjs" {
 declare module "*/check-setup/scripts/keys.mjs" {
   export const IS_PATH: RegExp;
   export const LOCAL_HOST: RegExp;
+  export const NAME_OF_KEY: RegExp;
   export const hasVariable: (text: string) => boolean;
   export const isPlainValue: (text: string) => boolean;
   export const isPublicName: (name: string) => boolean;
@@ -44,6 +45,8 @@ declare module "*/check-setup/scripts/parse.mjs" {
 }
 
 declare module "*/check-setup/scripts/runs.mjs" {
+  export const DOUBLE: string;
+  export const PRINTED: string;
   export const programName: (command: string) => string;
   export function shellWords(command: string): string[];
   export function whatItRuns(words: string[]): {
