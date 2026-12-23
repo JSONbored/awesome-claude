@@ -430,5 +430,10 @@ describe("client-specific setup", () => {
         configSnippet: "",
         installCommand: "",
       });
+    const app = { ...input, supportedPlatforms: ["claude-desktop"] };
+    expect(forInstallPlatform(app, "claude-code").configSnippet).toBe("");
+    expect(forInstallPlatform(app, "claude-desktop").configSnippet).toBe(
+      endpoint,
+    );
   });
 });

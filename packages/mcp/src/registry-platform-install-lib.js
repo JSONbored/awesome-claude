@@ -100,7 +100,9 @@ export function forInstallPlatform(entry, requested) {
     // The config of an entry is in the form of Claude Code.
     configSnippet:
       setup?.configSnippet ||
-      (platform === "claude-code" && entry.configSnippet) ||
+      (platform === "claude-code" &&
+        entry.supportedPlatforms?.includes(platform) !== false &&
+        entry.configSnippet) ||
       "",
     // How the config gets into this client, and what to set first.
     ...(setup?.note ? { setupNote: setup.note } : {}),

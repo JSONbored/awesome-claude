@@ -222,6 +222,11 @@ export function buildContentEntryFromMdx(params) {
   const codeBlocks = extractCodeBlocks(body);
   const sections = extractSections(body);
   const inferred = inferStructuredFields(data, body, category);
+  const supported =
+    category === "mcp" && Array.isArray(data.supportedPlatforms)
+      ? normalizePlatforms(data.supportedPlatforms)
+      : undefined;
+  const inClaudeCode = supported?.includes("claude-code") ?? true;
   const sectionFlags = inferSectionBooleans(body);
   const repoUrl = inferred.repoUrl ? String(inferred.repoUrl) : "";
   const githubRepo = parseGitHubRepo(repoUrl);
@@ -333,7 +338,7 @@ export function buildContentEntryFromMdx(params) {
     cardDescription: inferred.cardDescription || undefined,
     installable: inferred.installable,
     installCommand:
-      (category === "mcp" && inferred.installable !== false
+      (category === "mcp" && inferred.installable !== false && inClaudeCode
         ? claudeInstallCommand(inferred.installCommand, configSnippet)
         : inferred.installCommand) || undefined,
     usageSnippet: inferred.usageSnippet || undefined,
@@ -375,10 +380,7 @@ export function buildContentEntryFromMdx(params) {
       Array.isArray(inferred.testedPlatforms) && inferred.testedPlatforms.length
         ? inferred.testedPlatforms
         : undefined,
-    supportedPlatforms:
-      category === "mcp" && Array.isArray(data.supportedPlatforms)
-        ? normalizePlatforms(data.supportedPlatforms)
-        : undefined,
+    supportedPlatforms: supported,
     prerequisites,
     safetyNotes,
     privacyNotes,
