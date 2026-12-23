@@ -251,6 +251,74 @@ function endpointTargets(entry) {
     }));
 }
 
+// Entries whose repository is the listed thing itself. An agent or a guide can
+// link one that it only talks about.
+const OWN_REPO = new Set(["mcp", "plugins", "skills", "tools"]);
+
+/** The front page of an entry's project, where it says that it has ended. */
+function readmeTargets(entry) {
+  const repo = GITHUB_REPO.exec(entry.repoUrl ?? "")?.[1];
+  if (!repo || !OWN_REPO.has(entry.category) || saysSoItself(entry)) return [];
+  const url = `https://raw.githubusercontent.com/${repo}/HEAD/README.md`;
+  return isCheckableUrl(url) ? [{ kind: "readme", field: "repoUrl", url }] : [];
+}
+
+/** Whether an entry already tells its readers about the end of a project. */
+function saysSoItself(entry) {
+  const text = [entry.description, entry.safetyNotes, entry.body]
+    .join("\n")
+    .replace(/\s+/g, " ");
+  // "Not archived" and a deprecated option say nothing about it.
+  return /\b(?:repo(?:sitory)?|package|server|project)\b[^.]{0,60}\b(?:is|as|has been|and) (?:deprecated|archived)\b|\barchived (?:the|this) repository\b|\bno longer maintained\b|\bwithout support\b/i.test(
+    text,
+  );
+}
+
+const THING =
+  "(?:repo(?:sitory)?|project|server|package|library|tool|plugin|skill|framework|mcp|sdk|cli)";
+const ENDED =
+  "(?:(?:is|was|been|being) (?:now |officially |being )*(?:deprecated|archived|unmaintained|discontinued|superseded|retired|no longer (?:actively |being )?(?:maintained|supported|developed|updated))|(?:is |has )?mov(?:ed|ing) to)\\b";
+const NOTICE = new RegExp(
+  [
+    `\\b(?:this|the|our)\\b[^.\\n]{0,70}\\b${THING}\\b[^.\\n]{0,60}\\b${ENDED}`,
+    "^\\W*(?:status: )?(?:deprecated|archived|unmaintained|no longer maintained)\\b(?!\\s*:)",
+    "\\bdeprecation notice:",
+    "\\bno longer the supported way\\b",
+    "\\bno longer recommended for new development\\b",
+  ].join("|"),
+  "i",
+);
+const NO_NOTICE =
+  /\bnot\b[^.]{0,20}\bdeprecated|\bstill maintained\b|\bfork of the archived\b/i;
+
+/** The first line at the top of a README that says a project has ended or moved. */
+export function endNotice(readme) {
+  return String(readme ?? "")
+    .split("\n")
+    .slice(0, 60)
+    .map((line) =>
+      line
+        .slice(0, 2000)
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/<[^<>]*>/g, " ")
+        .replace(/[*_`>#]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .find((line) => NOTICE.test(line) && !NO_NOTICE.test(line));
+}
+
+/** What the front page of a project says about its end. Some have no README. */
+export function classifyReadme({ status, text } = {}) {
+  if (status === 404) return { state: "ok", detail: "" };
+  if (status !== 200)
+    return { state: "unknown", detail: `HTTP ${status ?? "error"}` };
+  const notice = endNotice(text);
+  return notice
+    ? { state: "ended", detail: notice.slice(0, 200) }
+    : { state: "ok", detail: "" };
+}
+
 const targetKey = (target) =>
   target.kind === "npm" || target.kind === "pypi"
     ? `${target.kind}:${target.name}@${target.version}`
@@ -266,6 +334,7 @@ export function entryTargets(entry) {
     ...linkTargets(entry),
     ...packageTargets(entry),
     ...endpointTargets(entry),
+    ...readmeTargets(entry),
   ].filter((target) => {
     const key = targetKey(target);
     if (seen.has(key)) return false;
@@ -397,8 +466,8 @@ const describe = (target) =>
  * @param {Array<{category: string, slug: string, target: object, state: string, detail: string}>} results
  */
 export function summarizeFreshness(results) {
-  const counts = { ok: 0, broken: 0, outdated: 0, unknown: 0 };
-  const rows = { broken: [], outdated: [], unknown: [] };
+  const counts = { ok: 0, broken: 0, ended: 0, outdated: 0, unknown: 0 };
+  const rows = { broken: [], ended: [], outdated: [], unknown: [] };
   const entries = new Set();
   for (const result of results) {
     entries.add(`${result.category}/${result.slug}`);
@@ -460,6 +529,7 @@ export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
     `Checked ${summary.checked} resources across ${summary.entries} entries${date ? ` on ${date}` : ""}.`,
     "",
     `- Broken: ${counts.broken}`,
+    `- The project says that it has ended or moved: ${counts.ended}`,
     `- Pinned to an older version: ${counts.outdated}`,
     `- Could not be checked: ${counts.unknown}`,
     `- Fine: ${counts.ok}`,
@@ -472,6 +542,19 @@ export function renderFreshnessReport(summary, { date, limit = 150 } = {}) {
       "The link returns 404 or 410, the host no longer resolves, the repository has moved to another owner, or the pinned package version is not published.",
       "",
       ...table(summary.broken, limit),
+    );
+  if (summary.ended.length)
+    lines.push(
+      "",
+      "## The project says that it has ended or moved",
+      "",
+      "Its README has a notice at the top, and the entry says nothing about it. Point the entry to the successor, or say in its description that the project is no longer maintained.",
+      "",
+      // As code, so that a name in it notifies nobody.
+      ...table(
+        summary.ended.map((row) => ({ ...row, detail: `\`${row.detail}\`` })),
+        limit,
+      ),
     );
   if (summary.outdated.length)
     lines.push(
