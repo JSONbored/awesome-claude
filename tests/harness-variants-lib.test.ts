@@ -519,6 +519,13 @@ describe("buildMcpHarnessVariants", () => {
       supportedPlatforms: ["claude-code", "codex"],
     });
     expect(Object.keys(variants ?? {})).toEqual(["claude-code", "codex"]);
+    const oauth = { clientId: "a-client" };
+    expect(
+      buildMcpHarnessVariants({
+        configSnippet: config({ s: { type: "http", url, oauth } }),
+        supportedPlatforms: ["claude-code"],
+      }),
+    ).toEqual({ "claude-code": {} });
   });
 
   it("derives nothing when a value uses a default expansion", () => {

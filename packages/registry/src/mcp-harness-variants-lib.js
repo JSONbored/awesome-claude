@@ -512,7 +512,14 @@ export function buildMcpHarnessVariants(entry) {
   // their own, because it comes with the addresses that may use it.
   if (claudeApp && lost.every((key) => key === "oauth"))
     variants["claude-desktop"] = claudeApp;
-  if (lost.length) return variants;
+  const supported = entry.supportedPlatforms;
+  const ofSupported = () =>
+    supported
+      ? Object.fromEntries(
+          Object.entries(variants).filter(([id]) => supported.includes(id)),
+        )
+      : variants;
+  if (lost.length) return ofSupported();
 
   const variables = variablesNote(servers, "in your shell");
   const withVariables = (note) => (variables ? `${note} ${variables}` : note);
@@ -547,10 +554,5 @@ export function buildMcpHarnessVariants(entry) {
     ),
   };
 
-  const supported = entry.supportedPlatforms;
-  return supported
-    ? Object.fromEntries(
-        Object.entries(variants).filter(([id]) => supported.includes(id)),
-      )
-    : variants;
+  return ofSupported();
 }

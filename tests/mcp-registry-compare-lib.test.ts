@@ -124,7 +124,7 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
       body: "Review with care.",
       platforms: undefined,
     });
-    const row = buildCompareEntryRow(entry, "cursor", {
+    const deps = {
       normalizePlatform,
       buildSkillPlatformCompatibility,
       entryInstallComplexity,
@@ -132,7 +132,8 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
       sourceSummary,
       entryTrustSummary,
       entryCanonicalUrl,
-    });
+    };
+    const row = buildCompareEntryRow(entry, "cursor", deps);
     expect(row.platforms).toEqual([
       "claude-code",
       "codex",
@@ -142,6 +143,9 @@ describe("registry-compare-lib buildCompareEntryRow", () => {
     expect(row.selectedCompatibility).toMatchObject({
       artifact: ".cursor/rules/reviews.mdc",
     });
+    expect(
+      buildCompareEntryRow({ ...entry, category: "hooks" }, "", deps).platforms,
+    ).toEqual(["claude-code"]);
   });
   it("carries the tools that a server listed", () => {
     const serverCheck = {

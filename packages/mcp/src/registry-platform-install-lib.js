@@ -84,24 +84,10 @@ export function forInstallPlatform(entry, requested) {
     (platform === "gemini" && /^gemini\s/.test(command));
   // A server's own form for each client: TOML for Codex, `mcpServers` with other
   // variables and keys for Cursor, Gemini CLI and the Claude app.
-  const setups = buildMcpHarnessVariants(entry);
-  const setup = setups?.[platform];
+  const setup = buildMcpHarnessVariants(entry)?.[platform];
   const link =
     setup?.configSnippet &&
     setupLink(platform, setup.configSnippet, entry.title);
-  // A text with a config in it says itself what it is for. Where it has none,
-  // neither of the two replaces ${NAME}, and only one reads a web address.
-  const original = String(entry.configSnippet ?? "");
-  const readsOriginal =
-    platform === "claude-code" ||
-    (entry.category === "mcp" &&
-      !setups &&
-      ["claude-desktop", "cursor"].includes(platform) &&
-      !(
-        original.startsWith("{") &&
-        (original.includes("${") ||
-          (platform === "claude-desktop" && /"url"\s*:/.test(original)))
-      ));
   // An agent or a rule is a file, which this package's own command writes.
   const installs = installedFile(entry, platform)
     ? `npx -y @heyclaude/mcp install ${entry.category}/${entry.slug} --client ${platform} --write`
@@ -111,8 +97,11 @@ export function forInstallPlatform(entry, requested) {
     ...(installs ? { installable: true } : {}),
     installCommand: native ? command : setup?.installCommand || installs,
     commandSyntax: "",
+    // The config of an entry is in the form of Claude Code.
     configSnippet:
-      setup?.configSnippet || (readsOriginal && entry.configSnippet) || "",
+      setup?.configSnippet ||
+      (platform === "claude-code" && entry.configSnippet) ||
+      "",
     // How the config gets into this client, and what to set first.
     ...(setup?.note ? { setupNote: setup.note } : {}),
     ...(link ? { setupLink: link } : {}),
