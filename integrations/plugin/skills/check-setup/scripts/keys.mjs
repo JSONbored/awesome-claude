@@ -6,7 +6,7 @@ import { shellWords } from "./runs.mjs";
 // A setting holds a key when its name ends in one of these: API_TOKEN and
 // PGPASSWORD, but not TOKEN_TYPE.
 const KEY_NAME =
-  /(?:(?:^|[-_.\s])(?:(?:api|access|private|secret)[-_]?key|pass|pat|cookie)|password|passwd|passphrase|pwd|secret|token|apikey)(?:[-_.\s]?(?:\d+|prod|dev|test|staging|live))?$/i;
+  /(?:(?:^|[-_.\s])(?:(?:api|access|private|secret)[-_]?key|pass|pat|cookie)|password|passwd|passphrase|pwd|secret|token|apikey|mnemonic|seed[-_ ]?phrase)(?:[-_.\s]?(?:\d+|prod|dev|test|staging|live|value|pem|base64|b64))?$/i;
 // LICENSE_KEY holds a key and SORT_KEY does not, and AUTH can be "disabled". So
 // these names count only with a value that looks random.
 const MAYBE_KEY_NAME =
@@ -39,11 +39,20 @@ const KEY_VALUE = new RegExp(
   ].join("|")})`,
 );
 
+/** The keys of well-known services that stand in a text of any kind. */
+export const keysInText = (text) =>
+  [...text.matchAll(new RegExp(KEY_VALUE, "g"))].map(([key]) => key);
+
 const NOT_FILLED_IN =
   /^(?:<[^>]+>|your[-_ ]\S.*|(?:replace|change)[-_ ]?(?:me|this|with\b.*))$/i;
 // Only in a setting for a key. Elsewhere, "my-bucket" and "xxx" can be real.
 const KEY_NOT_FILLED_IN =
   /^(?:\[[^\]]+\]|(?:sk-|ghp_)?(?:\.{3,}|x{3,})|(?:my|insert|enter|add|paste)[-_ ]\S.*|.*[-_ ]here|todo|tbd|token|password|secret)$/i;
+// "sk_live_your_key", "re_xxxx", "ptr_...", and the name of a setting.
+const KEY_WITH_BLANK =
+  /^(?:[\w-]{0,24}[-_.])?(?:\.{3,}|\u2026|x{3,}|your[-_ ]\S.*)$/i;
+const SETTING_NAME =
+  /^[A-Z][A-Z\d]*(?:_[A-Z\d]+)*_(?:KEY|TOKEN|SECRET|PASSWORD|PAT|JWT)$/;
 const PLAIN_WORD =
   /^(?:true|false|yes|no|on|off|none|null|auto|default|oauth2?|basic|bearer|\d+)$/i;
 const FILE_NAME =
@@ -52,7 +61,7 @@ const FILE_NAME =
 const IS_ADDRESS = /^[a-z][\w+.-]*:\/\//i;
 const UUID = /[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/i;
 /** A run of letters and digits that no word and no name looks like. */
-const isRandom = (part) =>
+export const isRandom = (part) =>
   /^(?=.*\d)(?=.*[a-z])[a-z\d]{12,}$/i.test(part) &&
   (part.length > 15 ||
     /(?:\d.*){3}/.test(part) ||
@@ -60,17 +69,20 @@ const isRandom = (part) =>
 
 /** A path as it stands in a setting or a command. */
 export const IS_PATH = /^(?:~?[\\/]|\.{1,2}[\\/]|[A-Za-z]:[\\/])/;
+/** A path, the name of a file, or a word such as "true" and "none". */
+export const isPlainValue = (text) =>
+  IS_PATH.test(text) || FILE_NAME.test(text) || PLAIN_WORD.test(text);
 /** A host on this computer or in the user's own network. */
 export const LOCAL_HOST =
   /^(?:[^.]+|.*\.(?:local|localhost|internal|lan|home)|\[.*\]|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|172\.(?:1[6-9]|2\d|3[01])\..*|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\..*)$/;
 
 /** Whether a text holds a variable, so that nobody can tell what it becomes. */
 export const hasVariable = (text) =>
-  /\$\{[^}]+\}|\{env:[^}]+\}|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/.test(text);
+  /\$\{[^{}]+\}|\{env:[^{}]+\}|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/.test(text);
 
 /** A value that stands for the key: a variable, or a place in a vault. */
 const isReference = (text) =>
-  /\$\{[^}]+\}|\{env:[^}]+\}/.test(text) ||
+  /\$\{[^{}]+\}|\{env:[^{}]+\}/.test(text) ||
   /^(?:\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\$\([^)]*\)|(?:op|env|file|vault|keychain):\S+)$/.test(
     text,
   );
@@ -95,19 +107,20 @@ export function judge(name, value) {
   const text = value.trim();
   const words = wordsOf(name);
   // ${API_KEY:-abc} takes abc when nobody sets API_KEY.
-  const fallback = /\$\{\w+:-([^}]+)\}/.exec(text)?.[1];
-  if (fallback) return judge(name, fallback);
+  const [, variable, fallback] = /\$\{(\w+):-([^{}]+)\}/.exec(text) ?? [];
+  if (fallback) return judge(name, fallback) ?? judge(variable, fallback);
   if (!text || isReference(text) || PUBLIC_NAME.test(words)) return null;
   // "Bearer abc" holds a key, whatever its setting is called.
   const token = /^(?:bearer|basic|token|apikey)\s+(\S+)$/i.exec(text)?.[1];
   if (token) return judge("token", token);
   const named = KEY_NAME.test(words);
-  if (NOT_FILLED_IN.test(text) || (named && KEY_NOT_FILLED_IN.test(text)))
-    return "placeholder";
+  const isBlank = [KEY_NOT_FILLED_IN, KEY_WITH_BLANK, SETTING_NAME].some(
+    (form) => form.test(text),
+  );
+  if (NOT_FILLED_IN.test(text) || (named && isBlank)) return "placeholder";
   if (KEY_VALUE.test(text)) return "key";
   if (IS_ADDRESS.test(text)) return judgeAddress(text);
-  if (IS_PATH.test(text) || FILE_NAME.test(text) || PLAIN_WORD.test(text))
-    return null;
+  if (isPlainValue(text)) return null;
   if (named) return text.length >= 8 ? "key" : null;
   return MAYBE_KEY_NAME.test(words) && LOOKS_RANDOM.test(text) ? "key" : null;
 }
@@ -120,13 +133,17 @@ function judgeAddress(text) {
   const url = urlOf(text);
   if (!url || LOCAL_HOST.test(url.hostname)) return null;
   const verdicts = partsOf(url).map(([name, value]) => judge(name, value));
-  if (verdicts.includes("key")) return "key";
+  // A login without a password can be the key itself.
+  if (verdicts.includes("key") || isRandom(url.username)) return "key";
+  if (judge("", url.username) === "key") return "key";
   if (verdicts.includes("placeholder")) return "placeholder";
   const random =
     UUID.test(url.pathname) || url.pathname.split(/[-_/]/).some(isRandom);
   return random ? "maybe" : null;
 }
 
+/** Whether a setting of this name holds a key, and does not only sound like it. */
+export const isKeyName = (name) => KEY_NAME.test(wordsOf(name));
 const isSuspicious = (name) =>
   [KEY_NAME, MAYBE_KEY_NAME].some((names) => names.test(wordsOf(name)));
 
@@ -143,7 +160,7 @@ function settingOf(word) {
  * `judge`, or "hide" for a value that is no finding but that the name of its
  * setting makes suspicious. The report leaves it out.
  */
-function judgeOrHide(name, value) {
+export function judgeOrHide(name, value) {
   const suspicious =
     typeof value === "string" && !isReference(value) && isSuspicious(name);
   return judge(name, value) ?? (suspicious ? "hide" : null);
@@ -156,9 +173,12 @@ export function keysInWords(words) {
     const option = settingOf(words[i - 1] ?? "");
     const [, name, rest] =
       /^-{0,2}([\w.-]{2,})(?:=|:(?!\/\/)\s*)(.*)$/s.exec(word) ?? [];
+    // --env=TOKEN=abc
+    const [, inside, value] = /^(\w{2,})=(.*)$/s.exec(rest ?? "") ?? [];
     const named = [
       ...(option && !word.startsWith("-") ? [[option, word]] : []),
       ...(name ? [[name, rest]] : []),
+      ...(inside ? [[inside, value]] : []),
     ]
       .map(([setting, value]) => ({
         where: `argument ${setting}`,

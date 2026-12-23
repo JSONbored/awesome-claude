@@ -3,8 +3,6 @@
  */
 export {
   VALIDATORS_TOOLS_SURFACE,
-  validatorsCheckAnalyticsData,
-  validatorsCheckAnalyticsEvent,
   validatorsSummaryStatAnalyticsData,
   validatorsSummaryStatAnalyticsEvent,
   validatorsSummaryStatDestination,

@@ -13,6 +13,7 @@ import {
 } from "../integrations/plugin/skills/check-setup/scripts/check.mjs";
 import {
   judge,
+  keysInWords,
   printable,
 } from "../integrations/plugin/skills/check-setup/scripts/keys.mjs";
 import {
@@ -927,11 +928,26 @@ describe("judge", () => {
       ["API_KEY", "<token>"],
       ["API_KEY", "sk-..."],
       ["API_KEY", "paste key here"],
+      ["API_KEY", "sk_live_your_key"],
+      ["API_KEY", "ptr_xxxxx"],
+      ["API_KEY", "ffa_test_..."],
+      ["Authorization", "Bearer GATEWAY_TOKEN"],
       ["PROJECT", "your-project-id"],
       ["", "postgres://user:password@db.example.com/x"],
     ])
       expect(judge(name, value), value).toBe("placeholder");
     expect(judge("BUCKET", "my-bucket")).toBeNull();
+  });
+
+  it("finds a key in a login, in a default and behind an option", () => {
+    const login = "0123456789abcdefghij";
+    expect(judge("", `git+https://${login}@github.com/a/b`)).toBe("key");
+    expect(judge("", "https://me@dev.azure.com/a/b")).toBeNull();
+    expect(judge("A", `\${API_KEY:-${PASSWORD}}`)).toBe("key");
+    expect(judge("MNEMONIC", "legal winner thank year")).toBe("key");
+    expect(keysInWords(["docker", `--env=API_KEY=${PASSWORD}`])).toEqual([
+      { where: "argument API_KEY", verdict: "key", value: PASSWORD },
+    ]);
   });
 });
 

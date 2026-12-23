@@ -1,5 +1,4 @@
 import { ENTRIES } from "@/data/entries";
-import { entryMatchesTrustSignal } from "@/data/search";
 import { generatedAt } from "@/generated/atlas-registry.meta.json";
 import type { Category, Entry } from "@/types/registry";
 
@@ -90,7 +89,7 @@ function needsAttention(entry: Entry) {
   return false;
 }
 
-const isSourceBacked = (entry: Entry) => entryMatchesTrustSignal(entry, "source-backed");
+const isSourceBacked = (entry: Entry) => entry.source !== "unverified";
 const hasSafetyNotes = (entry: Entry) =>
   Boolean(entry.safetyNotes || entry.safetyNotesList?.length);
 const hasPrivacyNotes = (entry: Entry) =>

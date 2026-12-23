@@ -4,14 +4,9 @@ import { useState, type FormEvent } from "react";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { findingsSummary, SetupFindings } from "@/components/setup-findings";
-import { trackEvent } from "@/lib/analytics";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
 import { checkSkill, type SkillCheck } from "@/lib/skill-check-lib";
-import {
-  validatorsCheckAnalyticsData,
-  validatorsCheckAnalyticsEvent,
-} from "@/lib/validators-tools-cta-events";
 
 const TITLE = "Skill checker: test a SKILL.md folder";
 const DESCRIPTION =
@@ -37,10 +32,18 @@ export const Route = createFileRoute("/validators/skill-package")({
   component: SkillPackageValidatorPage,
 });
 
-const TEXT_FILE =
-  /\.(?:mdx?|txt|json|ya?ml|toml|ini|sh|bash|zsh|fish|ps1|py|rb|pl|js|mjs|cjs|tsx?|jsx|lua|sql)$/i;
+const NO_TEXT =
+  /\.(?:png|jpe?g|gif|webp|avif|ico|pdf|zip|gz|tar|woff2?|ttf|otf|mp[34]|mov|wav|wasm|docx|xlsx|pptx|exe|dll|so|dylib|pyc)$/i;
 const MAX_FILES = 250;
+const MAX_FILE_BYTES = 1_000_000;
 const MAX_TEXT_BYTES = 8_000_000;
+const isText = ({ name, size }: File) => !NO_TEXT.test(name) && size <= MAX_FILE_BYTES;
+
+/** What a file says, or undefined where it holds something else than text. */
+async function textOf(file: File) {
+  const text = isText(file) ? await file.text() : "\0";
+  return text.includes("\0") ? undefined : text;
+}
 
 function SkillPackageValidatorPage() {
   const [files, setFiles] = useState<File[]>([]);
@@ -52,10 +55,7 @@ function SkillPackageValidatorPage() {
     event.preventDefault();
     setError("");
     setResult(null);
-    const textBytes = files.reduce(
-      (size, file) => size + (TEXT_FILE.test(file.name) ? file.size : 0),
-      0,
-    );
+    const textBytes = files.reduce((size, file) => size + (isText(file) ? file.size : 0), 0);
     if (files.length > MAX_FILES || textBytes > MAX_TEXT_BYTES) {
       setError("Choose a folder with at most 250 files and 8 MB of text.");
       return;
@@ -65,21 +65,11 @@ function SkillPackageValidatorPage() {
       const inputs = await Promise.all(
         files.map(async (file) => ({
           path: file.webkitRelativePath || file.name,
-          text: TEXT_FILE.test(file.name) ? await file.text() : undefined,
+          text: await textOf(file),
           size: file.size,
         })),
       );
-      const checked = checkSkill(inputs);
-      trackEvent(
-        validatorsCheckAnalyticsEvent(),
-        validatorsCheckAnalyticsData(
-          "skill-package",
-          inputs.length,
-          checked.errors.length,
-          checked.warnings.length,
-        ),
-      );
-      setResult(checked);
+      setResult(checkSkill(inputs));
     } catch {
       setError("One of the selected files could not be read. Choose the folder again.");
     } finally {

@@ -4,9 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 import * as apps from "./apps.mjs";
-import { entriesOf, isTable, listOf, textsIn } from "./context.mjs";
 import { hasVariable, IS_PATH, keysOf, LOCAL_HOST, urlOf } from "./keys.mjs";
 import { plainName, programName, shellWords, whatItRuns } from "./runs.mjs";
+import { entriesOf, isTable, listOf, textsIn } from "./values.mjs";
 
 const addressOf = ({ url, serverUrl, httpUrl }) =>
   [url, serverUrl, httpUrl].find((one) => typeof one === "string" && one);

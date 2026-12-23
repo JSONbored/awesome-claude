@@ -2,8 +2,8 @@
  * Pure analytics helpers for the pages that check a setup, and for the figures
  * on the coverage of reviews.
  *
- * They count which check people use and how much it finds. Nothing of what was
- * checked is in them.
+ * They count which card people open. A check itself is not counted: its page says that it sends
+ * nothing.
  */
 
 export const VALIDATORS_TOOLS_SURFACE = "validators-tools";
@@ -21,25 +21,6 @@ export function validatorsToolCardAnalyticsData(toolId: ValidatorsToolId, toolCo
     surface: VALIDATORS_TOOLS_SURFACE,
     toolId,
     toolCount,
-  };
-}
-
-export function validatorsCheckAnalyticsEvent(): string {
-  return "validators_check_run";
-}
-
-export function validatorsCheckAnalyticsData(
-  toolId: ValidatorsToolId,
-  itemCount: number,
-  errorCount: number,
-  warningCount: number,
-) {
-  return {
-    surface: VALIDATORS_TOOLS_SURFACE,
-    toolId,
-    itemCount,
-    errorCount,
-    warningCount,
   };
 }
 

@@ -2,7 +2,7 @@
 // what Claude Code does with it. It reads text alone and runs nothing.
 
 import { scanDangerousShellPatterns } from "@heyclaude/registry/command-safety";
-import { SECRET_VALUE_PATTERN } from "@/lib/mcp-config-validator-constants";
+import { keysInText } from "../../../../integrations/plugin/skills/check-setup/scripts/keys.mjs";
 
 export type SkillFile = { path: string; text?: string; size: number };
 
@@ -17,9 +17,22 @@ export type SkillCheck = {
 
 const SCRIPT = /\.(?:sh|bash|zsh|fish|ps1|bat|cmd|py|rb|pl|js|mjs|cjs|ts|lua)$/i;
 const LINK =
-  /\[[^\]]*\]\((?![a-z][\w+.-]*:|#)([^)\s]+)|`((?:scripts|references|assets)\/[^`\s]+)/gi;
+  /\[[^\]\n]{0,200}\]\((?![a-z][\w+.-]*:|#)([^)\s]{1,500})|`((?:scripts|references|assets)\/[^`\s]{1,500})/gi;
+const EXAMPLE = /x{4}|your|example|placeholder/i;
+/** A first block and a SKILL.md of this size are a mistake of another kind. */
+const MOST_FRONT_MATTER = 20_000;
+const MOST_TEXT = 500_000;
 /** `<name>`, `*` and the like stand for a file that the text does not name. */
 const PATTERN = /[<>*{}$]|\.\.\./;
+
+/** `my%20guide.md` as the file is called. */
+function decoded(path: string) {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
 
 /** The path without `.`, `..` and the empty parts, or null where it leaves the folder. */
 function clean(path: string): string | null {
@@ -32,24 +45,32 @@ function clean(path: string): string | null {
   return parts.join("/");
 }
 
-/** The texts at the top level of the front matter, also those over several lines. */
-function frontmatterOf(text: string): Record<string, string> | null {
-  const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
-  if (block === undefined) return null;
+/**
+ * The texts at the top level of the front matter, also those over several lines, and the first
+ * line that YAML does not take: a text without quotes can have no colon with a space behind it.
+ */
+function frontmatterOf(text: string) {
+  const end = /^---[ \t]*$/m.exec(text.slice(4, MOST_FRONT_MATTER))?.index;
+  if (!/^---[ \t]*\r?\n/.test(text) || end === undefined) return null;
   const fields: Record<string, string> = {};
   let field = "";
-  for (const line of block.split(/\r?\n/)) {
-    const [, name, value = ""] = /^([A-Za-z][\w-]*):(?:\s+(.*))?$/.exec(line) ?? [];
+  let isPlain = false;
+  let wrong = "";
+  for (const line of text.slice(4, 4 + end).split(/\r?\n/)) {
+    const [, name, rest = ""] = /^([A-Za-z][\w-]*):(?:\s+(.*))?$/.exec(line) ?? [];
+    const value = rest.trim();
     if (name) {
       field = name;
-      fields[name] = /^[|>][\d+-]*$/.test(value.trim()) ? "" : value.trim();
+      isPlain = /^[^"'|>[{#]/.test(value);
+      fields[name] = /^[|>][\d+-]*$/.test(value) ? "" : value;
     } else if (field && /^\s+\S/.test(line)) {
       fields[field] = `${fields[field]} ${line.trim()}`.trim();
     }
+    if (isPlain && !wrong && /:(?:\s|$)/.test(name ? value : line)) wrong = field;
   }
   for (const [name, value] of Object.entries(fields))
     fields[name] = value.replace(/^(["'])([\s\S]*)\1$/, "$2");
-  return fields;
+  return { fields, wrong };
 }
 
 export function checkSkill(input: SkillFile[]): SkillCheck {
@@ -68,8 +89,7 @@ export function checkSkill(input: SkillFile[]): SkillCheck {
   const scripts = own.filter((path) => SCRIPT.test(path));
 
   for (const { path, text, size } of files) {
-    const key = SECRET_VALUE_PATTERN.exec(text ?? "")?.[0];
-    if (key && !/x{4}|your|example|placeholder/i.test(key))
+    if (keysInText(text ?? "").some((key) => !EXAMPLE.test(key)))
       warnings.push(`${path} holds what looks like a key. Everyone with the skill can read it.`);
     const risky = scanDangerousShellPatterns(text);
     if (risky.length) warnings.push(`${path} has a command to look at first: ${risky.join(", ")}.`);
@@ -85,14 +105,18 @@ export function checkSkill(input: SkillFile[]): SkillCheck {
     return { name: "", description: "", scripts, errors, warnings };
   }
 
-  const text = skill.text ?? "";
-  const fields = frontmatterOf(text);
-  const { name = "", description = "", compatibility = "" } = fields ?? {};
-  if (!fields) {
+  const text = (skill.text ?? "").slice(0, MOST_TEXT);
+  const front = frontmatterOf(text);
+  const { name = "", description = "", compatibility = "" } = front?.fields ?? {};
+  if (!front) {
     errors.push(
       "SKILL.md does not begin with a block between two lines of ---. Agents read the name and the description there.",
     );
   } else {
+    if (front.wrong)
+      errors.push(
+        `The ${front.wrong} has a colon with a space behind it, so it has to stand in quotes. Without them, agents read none of the first block.`,
+      );
     if (!name) errors.push("There is no name.");
     else if (name.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name))
       errors.push(
@@ -120,10 +144,14 @@ export function checkSkill(input: SkillFile[]): SkillCheck {
       `SKILL.md has ${lines} lines. An agent loads all of them, so move parts above 500 into files of their own.`,
     );
 
-  const body = text.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
+  // A link in a piece of code is an example.
+  const body = text
+    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
+    .replace(/^(?: {4}|\t).*$/gm, "")
+    .replace(/`[^`\n]*`/g, (code) => (/\]\(/.test(code) ? "" : code));
   const seen = new Set<string>();
   for (const [, link, code] of body.matchAll(LINK)) {
-    const target = (link ?? code).split(/[#?]/)[0];
+    const target = decoded((link ?? code).split(/[#?]/)[0]);
     if (seen.has(target) || PATTERN.test(target) || !/[./]/.test(target)) continue;
     seen.add(target);
     const path = clean(folder ? `${folder}/${target}` : target);

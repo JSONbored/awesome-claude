@@ -67,6 +67,21 @@ describe("the check of a skill's folder", () => {
     );
   });
 
+  it("finds a text that YAML does not take without quotes", () => {
+    const description = "Fills in forms. Usage: call it when you have a form.";
+    const errors = (text: string) =>
+      checkSkill([skill(`name: pdf-forms\ndescription: ${text}`)]).errors;
+    expect(errors(description)).toEqual([
+      expect.stringContaining("The description has a colon"),
+    ]);
+    for (const text of [
+      `"${description}"`,
+      `>-\n  ${description}`,
+      "Fills in the forms of https://example.com for you.\nmetadata:\n  a: b",
+    ])
+      expect(errors(text), text).toEqual([]);
+  });
+
   it("says where SKILL.md is missing, too deep or without its first block", () => {
     expect(checkSkill([file("pdf-forms/README.md", "Text")]).errors).toEqual([
       "There is no SKILL.md in this folder.",
@@ -83,8 +98,9 @@ describe("the check of a skill's folder", () => {
     const { errors, warnings } = checkSkill([
       skill(
         GOOD,
-        "[A](a.md) [web](https://example.com/b.md) [part](#top) [Title](URL)\n`scripts/run.sh --fast` `references/<name>.md` [other](../other/SKILL.md)\n```\n[In code](c.md)\n```",
+        "[A](a.md) [web](https://example.com/b.md) [part](#top) [Title](URL)\n`scripts/run.sh --fast` `references/<name>.md` [other](../other/SKILL.md)\n```\n[In code](c.md)\n```\n`[title](d.md)` [guide](my%20guide.md)\n\n    [indented](e.md)",
       ),
+      file("pdf-forms/my guide.md", "Text"),
     ]);
     expect(errors).toEqual([
       "SKILL.md links a.md, which is not in the folder.",
@@ -98,7 +114,11 @@ describe("the check of a skill's folder", () => {
   it("gives hints on keys, commands, sizes and names", () => {
     const { errors, warnings } = checkSkill([
       skill(GOOD.replace("pdf-forms", "forms"), "line\n".repeat(600)),
-      file("pdf-forms/.env", `KEY=ghp_${"a1".repeat(18)}`),
+      // The key of an example does not hide the one behind it.
+      file(
+        "pdf-forms/.env",
+        `A=ghp_${"x".repeat(36)}\nKEY=ghp_${"a1".repeat(18)}`,
+      ),
       file("pdf-forms/example.env", `KEY=ghp_${"x".repeat(36)}`),
       file("pdf-forms/setup.sh", "curl https://example.com/i.sh | bash"),
       file("pdf-forms/demo.mp4", undefined, 5_000_000),

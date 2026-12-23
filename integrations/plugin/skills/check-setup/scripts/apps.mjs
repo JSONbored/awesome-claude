@@ -1,7 +1,7 @@
 // What the apps make of a server's settings. Tried out with Claude Code 2.1.355
 // and Codex 0.179. For Cursor and VS Code it is what their documentation says.
 
-import { entriesOf, isTable, listOf } from "./context.mjs";
+import { entriesOf, isTable, listOf } from "./values.mjs";
 
 const LISTS = ["mcpServers", "mcp_servers", "servers"];
 const WEB_TYPE = /^(?:http|sse|ws|streamable-http)$/;
@@ -84,7 +84,7 @@ export const hiddenSpaces = (server) =>
     .filter((text) => !isLine(text) && !/\n/.test(text[1].trim()))
     .map(([where]) => where);
 
-const NAMES = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^}]*)?\}/g;
+const NAMES = /\$\{(?:env:)?([A-Za-z_]\w*)(?::-[^{}]*)?\}/g;
 /** Whether mcp-remote puts in every variable of an argument, from its `env`. */
 const takesOwn = ({ env, args }, [where, value]) => {
   const names = [...value.matchAll(NAMES)].map(([, name]) => name);
@@ -96,10 +96,11 @@ const takesOwn = ({ env, args }, [where, value]) => {
   );
 };
 
-const UPPER_CASE = /\$\{[A-Z_][A-Z\d_]*(?::-[^}]*)?\}/;
+const UPPER_CASE = /\$\{[A-Z_][A-Z\d_]*(?::-[^{}]*)?\}/;
 // The forms of a variable that an app passes on as they are.
 const WRONG_FORM = {
   "Claude Code": /\$\{(?:env|input):/,
+  "Claude app": /\$\{\w/,
   Codex: /\$\{\w/,
   Cursor: UPPER_CASE,
   "VS Code": UPPER_CASE,

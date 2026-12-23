@@ -3,27 +3,24 @@ import { useMemo, useState, type FormEvent } from "react";
 import { CircleCheck, Star } from "lucide-react";
 
 import { CopyButton } from "@/components/copy-button";
-import { EntryTileMark } from "@/components/entry-tile-mark";
+import { EntryBrandMark } from "@/components/entry-brand-mark";
 import { ListingSummaryLine } from "@/components/listing-summary-line";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { findingsSummary, SetupFindings } from "@/components/setup-findings";
-import { trackEvent } from "@/lib/analytics";
-import { formatCompact } from "@/lib/format";
 import {
-  validateMcpConfigText,
-  type McpConfigServerReport,
-  type McpConfigValidation,
-} from "@/lib/mcp-config-validator";
+  checkConfig,
+  variableForm,
+  type ConfigReport,
+  type ServerReport,
+} from "@/lib/config-check-lib";
+import { CONFIG_APPS, type ConfigApp } from "@/lib/config-file-lib";
+import { formatCompact } from "@/lib/format";
 import { resourceCardFlag } from "@/lib/resource-card-summary-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript } from "@/lib/seo-jsonld";
-import { listingOf, serverLine } from "@/lib/server-listing-lib";
+import { listingOf } from "@/lib/server-listing-lib";
 import { useCatalogSearch } from "@/lib/use-catalog-search";
-import {
-  validatorsCheckAnalyticsData,
-  validatorsCheckAnalyticsEvent,
-} from "@/lib/validators-tools-cta-events";
 import type { Entry } from "@/types/registry";
 
 const TITLE = "MCP config checker for Claude, Cursor and VS Code";
@@ -86,8 +83,9 @@ const CHECKS = [
 ] as const;
 
 const PLACES = [
-  ["Claude Code", ".mcp.json in the project, or mcpServers in ~/.claude.json"],
+  ["Claude Code", ".mcp.json in the project, or ~/.claude.json"],
   ["Claude app", "claude_desktop_config.json, for servers on your computer alone"],
+  ["Codex", "~/.codex/config.toml, or .codex/config.toml in the project"],
   ["Cursor", "~/.cursor/mcp.json, or .cursor/mcp.json in the project"],
   ["VS Code", ".mcp.json in the project, or .vscode/mcp.json in an older one"],
   [
@@ -100,36 +98,25 @@ const PLACES = [
 
 function McpConfigPage() {
   const [input, setInput] = useState("");
-  const [result, setResult] = useState<McpConfigValidation | null>(null);
+  const [result, setResult] = useState<ConfigReport | null>(null);
+  // What somebody chose in place of the app that the file looks like, for the next check, too.
+  const [choice, setChoice] = useState<{ seen: ConfigApp; chosen: ConfigApp } | null>(null);
   const search = useCatalogSearch(Boolean(result?.servers.length));
   const servers = useMemo(() => search?.({ categories: ["mcp"] }), [search]);
 
-  function check(text: string) {
-    const checked = validateMcpConfigText(text);
-    trackEvent(
-      validatorsCheckAnalyticsEvent(),
-      validatorsCheckAnalyticsData(
-        "mcp-config",
-        checked.servers.length,
-        checked.errors.length,
-        checked.warnings.length,
-      ),
-    );
-    setResult(checked);
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    check(input);
+    const checked = checkConfig(input);
+    setResult(checked.app === choice?.seen ? checkConfig(input, choice.chosen) : checked);
   }
 
-  // Those of a server stand at the server.
-  const ofServers = new Set(
-    result?.servers.flatMap(({ name, errors, warnings }) =>
-      [...errors, ...warnings].map((text) => `${name}: ${text}`),
-    ),
-  );
-  const general = (texts: string[] = []) => texts.filter((text) => !ofServers.has(text));
+  function choose(chosen: ConfigApp) {
+    setChoice({ seen: checkConfig(input).app, chosen });
+    setResult(checkConfig(input, chosen));
+  }
+
+  const total = (kind: "mistakes" | "hints") =>
+    result?.servers.reduce((count, server) => count + server[kind].length, 0) ?? 0;
 
   return (
     <PageContainer>
@@ -137,11 +124,11 @@ function McpConfigPage() {
         <PageHeader
           breadcrumbs={[{ label: "Check a setup", to: "/validators" }]}
           title="Check an MCP config"
-          description="Paste the config of Claude, Cursor, VS Code or another app. The check runs in your browser and sends nothing."
+          description="Paste the config of Claude, Codex, Cursor, VS Code or another app. The check runs in your browser and sends nothing."
         />
         <form className="mt-8 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-medium text-ink" htmlFor="mcp-json">
-            MCP configuration JSON
+            Your config
           </label>
           <textarea
             id="mcp-json"
@@ -170,7 +157,7 @@ function McpConfigPage() {
               type="button"
               onClick={() => {
                 setInput(EXAMPLE);
-                check(EXAMPLE);
+                setResult(checkConfig(EXAMPLE));
               }}
               className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-2"
             >
@@ -183,48 +170,62 @@ function McpConfigPage() {
           {result ? (
             <section className="mt-10 space-y-4">
               <h2 className="h-display-2 text-ink">
-                {result.servers.length
-                  ? findingsSummary(
+                {result.problem
+                  ? "The check cannot read this"
+                  : findingsSummary(
                       `${result.servers.length} ${result.servers.length === 1 ? "server" : "servers"}`,
-                      result.errors.length,
-                      result.warnings.length,
-                    )
-                  : "The check cannot read this"}
+                      result.mistakes.length + total("mistakes"),
+                      total("hints"),
+                    )}
               </h2>
-              <SetupFindings errors={general(result.errors)} warnings={general(result.warnings)} />
+              {result.problem ? null : (
+                <label className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+                  Checked as a file of
+                  <select
+                    value={result.app}
+                    onChange={(event) => choose(event.currentTarget.value as ConfigApp)}
+                    className="h-9 rounded-md border border-border bg-surface px-2 text-sm font-medium text-ink"
+                  >
+                    {CONFIG_APPS.map((app) => (
+                      <option key={app}>{app}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <SetupFindings
+                errors={result.problem ? [result.problem] : result.mistakes}
+                warnings={[]}
+              />
               {result.servers.map((server) => (
                 <ServerCard
-                  key={server.name}
+                  key={`${server.folder ?? ""} ${server.name}`}
                   server={server}
                   listing={servers && listingOf(server, servers)}
                   searched={Boolean(servers)}
                 />
               ))}
-              {result.fixedConfigText ? (
+              {result.hidden && !result.copy ? (
+                <p className="text-sm text-ink-muted">
+                  The check cannot make a copy without every key here. Take them out by hand before
+                  you show the file to anybody.
+                </p>
+              ) : null}
+              {result.copy ? (
                 <details className="rounded-xl border border-border bg-surface p-5">
                   <summary className="cursor-pointer font-medium text-ink">
-                    The same config without keys
+                    The servers without keys
                   </summary>
                   <p className="mt-2 text-sm text-ink-muted">
-                    {result.redactedSecretCount
-                      ? `${result.redactedSecretCount} ${result.redactedSecretCount === 1 ? "value is" : "values are"} replaced with the name of a variable. Look it over before you share it, because the check does not know every kind of key.`
-                      : "The check found no key in it."}
+                    {result.hidden
+                      ? `${result.hidden} ${result.hidden === 1 ? "value is" : "values are"} replaced. Look it over before you share it, because the check does not know every kind of key.`
+                      : "The check found no key in them."}
                   </p>
                   <pre className="mt-3 overflow-x-auto rounded-md bg-background p-3 text-xs text-ink">
-                    <code>{result.fixedConfigText}</code>
+                    <code>{result.copy}</code>
                   </pre>
-                  <CopyButton
-                    value={result.fixedConfigText}
-                    label="Copy without keys"
-                    className="mt-3"
-                  />
-                  {result.redactedSecretCount ? (
-                    <p className="mt-3 text-sm text-ink-muted">
-                      Claude Code, VS Code and Gemini CLI read a variable as{" "}
-                      <code className="text-ink">{"${NAME}"}</code>, Cursor and Devin Desktop as{" "}
-                      <code className="text-ink">{"${env:NAME}"}</code>. The Claude app reads none,
-                      so there the key has to stay in the file.
-                    </p>
+                  <CopyButton value={result.copy} label="Copy without keys" className="mt-3" />
+                  {result.hidden ? (
+                    <p className="mt-3 text-sm text-ink-muted">{variableNote(result)}</p>
                   ) : null}
                 </details>
               ) : null}
@@ -275,10 +276,21 @@ function McpConfigPage() {
   );
 }
 
-const RUNS: Record<McpConfigServerReport["transport"], string> = {
-  stdio: "Runs on your computer",
-  remote: "Runs elsewhere, and gets what your agent sends it",
-  unknown: "Cannot start",
+/** What to do with the names that stand in place of the keys. */
+function variableNote({ app, copy }: ConfigReport) {
+  const name = app === "Claude app" ? "The Claude app" : app;
+  if (variableForm(app, /"mcpServers"/.test(copy) ? "mcpServers" : "servers"))
+    return `${name} puts in the variables of the environment that it starts in. Set them there, and this works as your own file.`;
+  return app === "Codex"
+    ? "Codex replaces no variables in this file. It takes their names in env_vars, or in bearer_token_env_var for an address."
+    : `${name} replaces no variables, so in your own file the keys have to stay.`;
+}
+
+const RUNS: Record<ServerReport["runs"], string> = {
+  here: "Runs on your computer",
+  near: "Runs at an address on your computer or in your network",
+  elsewhere: "Runs elsewhere, and gets what your agent sends it",
+  nowhere: "Cannot start",
 };
 
 function ServerCard({
@@ -286,11 +298,11 @@ function ServerCard({
   listing,
   searched,
 }: {
-  server: McpConfigServerReport;
+  server: ServerReport;
   listing: Entry | undefined;
   searched: boolean;
 }) {
-  const clean = !server.errors.length && !server.warnings.length;
+  const clean = !server.mistakes.length && !server.hints.length;
   return (
     <article className="space-y-4 rounded-xl border border-border bg-surface p-5">
       <div>
@@ -302,15 +314,19 @@ function ServerCard({
             </span>
           ) : null}
         </div>
-        <p className="mt-1 text-sm text-ink-muted">{RUNS[server.transport]}</p>
+        <p className="mt-1 break-words text-sm text-ink-muted">
+          {RUNS[server.runs]}
+          {server.folder ? `, for ${server.folder} alone` : ""}
+        </p>
         <code className="mt-2 block break-all rounded-md bg-background px-3 py-2 text-xs text-ink">
-          {serverLine(server) || "—"}
+          {server.url || server.words.join(" ") || "—"}
         </code>
       </div>
-      <SetupFindings errors={server.errors} warnings={server.warnings} />
+      <SetupFindings errors={server.mistakes} warnings={server.hints} />
       {listing ? (
         <div className="flex items-start gap-3 border-t border-border pt-4">
-          <EntryTileMark entry={listing} />
+          {/* No logo: its address would tell which server this is, and the page sends nothing. */}
+          <EntryBrandMark entry={listing} src="" size="md" className="size-9 rounded-lg" />
           <div className="min-w-0 flex-1">
             <Link
               to="/entry/$category/$slug"
