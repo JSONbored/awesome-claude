@@ -2,10 +2,10 @@
 title: Prompt flow
 slug: prompt-flow
 category: tools
-description: Open-source suite of development tools from Microsoft for building LLM applications end to end — create executable flows that link LLMs, prompts, Python, and tools, trace and debug them, evaluate quality against datasets in CI/CD, and deploy to a serving platform.
-cardDescription: Open-source Microsoft toolkit to build, trace, evaluate, and deploy LLM app flows.
-seoTitle: Prompt flow open-source LLM app development toolkit
-seoDescription: Prompt flow is an open-source suite of development tools from Microsoft for building LLM applications, letting you create executable flows linking LLMs, prompts, Python, and tools, trace and debug them, evaluate quality in CI/CD, and deploy.
+description: Microsoft's open-source tools for building, tracing, evaluating and deploying flows of prompts, models and Python code. Microsoft no longer recommends it for new development and ends its support on April 20, 2027.
+cardDescription: Microsoft toolkit for LLM app flows. Its support ends on April 20, 2027, and Microsoft recommends Microsoft Agent Framework.
+seoTitle: "Prompt flow: Microsoft's LLM toolkit, ending in April 2027"
+seoDescription: Prompt flow is Microsoft's open-source toolkit for LLM applications. Its support ends on April 20, 2027. Microsoft recommends Microsoft Agent Framework instead.
 author: microsoft
 submittedBy: davion-knight
 submittedByUrl: "https://github.com/davion-knight"
@@ -40,6 +40,7 @@ prerequisites:
   - A serving target or application codebase for deployment, and optionally an Azure AI workspace for the cloud version.
   - A plan for who can run flows, view traces, and access connections and evaluation data.
 safetyNotes:
+  - "The container images of Prompt flow get no more updates, also none for security. That is so for `promptflow-runtime`, `promptflow-runtime-stable` and `promptflow-python`."
   - Flows execute nodes that run LLM prompts, Python code, and tools, so review what a flow does before running it, especially flows from untrusted sources or over untrusted input.
   - Connections store model-provider credentials; scope them to the minimum needed and keep connection configuration out of source control.
   - Treat flow inputs and LLM outputs as untrusted for downstream actions, and gate any node that writes data or calls external services.
@@ -54,7 +55,9 @@ privacyNotes:
 
 ## Editorial notes
 
-Prompt flow is useful when Claude-adjacent teams want to treat LLM features like real software — building them as testable flows, tracing what the model did, and measuring quality before shipping. It is a suite of development tools from Microsoft that streamlines the end-to-end lifecycle of LLM applications, from prototyping through evaluation to deployment and monitoring.
+Microsoft no longer recommends Prompt flow for new development. On April 20, 2027 it retires Prompt flow in Microsoft Foundry and Azure Machine Learning, and ends the support for its VS Code extensions and container images. It recommends [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) and has a [migration guide](https://learn.microsoft.com/en-us/azure/foundry-classic/how-to/prompt-flow-migration-overview).
+
+Existing projects use it to treat LLM features like real software — building them as testable flows, tracing what the model did, and measuring quality before shipping. It is a suite of development tools from Microsoft that streamlines the end-to-end lifecycle of LLM applications, from prototyping through evaluation to deployment and monitoring.
 
 This is distinct from the agent frameworks, memory, and search tools in the directory: rather than a runtime agent library, Prompt flow is the development, evaluation, and deployment toolkit for LLM app flows, with a VS Code experience and CI/CD-friendly evaluation.
 
@@ -87,6 +90,7 @@ available for team collaboration.
 
 ## Source notes
 
+- The README of `microsoft/promptflow`, read on 2026-12-23, has the notice on the retirement, the container images and the recommended successor.
 - The official repository describes Prompt flow as a suite of development tools for the end-to-end development cycle of LLM-based AI applications, from ideation and prototyping through testing, evaluation, deployment, and monitoring.
 - Documented capabilities include creating executable flows that link LLMs, prompts, Python code, and tools; debugging and iterating with tracing of LLM interactions; evaluating flow quality and performance against larger datasets; integrating testing and evaluation into CI/CD; and deploying flows to a serving platform or an application codebase.
 - Prompt flow provides a Python SDK and CLI and a VS Code extension, and offers an optional cloud version through Azure AI for team collaboration.
