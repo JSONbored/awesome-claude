@@ -290,7 +290,7 @@ function StackPage() {
 function StackPicker({ exclude, onPick }: { exclude: Entry[]; onPick: (entry: Entry) => void }) {
   const [query, setQuery] = React.useState("");
   const [wanted, setWanted] = React.useState(false);
-  const search = useCatalogSearch(wanted);
+  const search = useCatalogSearch(wanted || Boolean(query));
   const results = React.useMemo(() => {
     if (!search || !query.trim()) return [];
     return search({ q: query, sort: "popular" })
