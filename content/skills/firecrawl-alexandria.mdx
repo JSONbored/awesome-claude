@@ -1,0 +1,180 @@
+---
+title: Firecrawl Alexandria
+slug: firecrawl-alexandria
+category: skills
+description: >-
+  Discover and run structured data providers and workflows in Firecrawl
+  Alexandria alongside live web Search, Scrape, Parse, Crawl, Map, Interact,
+  Agent, and Monitor via CLI or hosted Keyless MCP.
+cardDescription: >-
+  Query structured data providers in Firecrawl Alexandria alongside live web
+  Search, Scrape, Parse, Crawl, Map, Interact, Agent, and Monitor.
+seoTitle: Firecrawl Alexandria Skill for Agent Workflows
+seoDescription: >-
+  Install the firecrawl-alexandria skill bundle to discover and execute
+  structured data providers in Firecrawl Alexandria alongside live web Search
+  and Scrape.
+author: Firecrawl
+authorProfileUrl: "https://github.com/firecrawl"
+submittedBy: JuampiHernandez
+submittedByUrl: "https://github.com/JuampiHernandez"
+dateAdded: "2026-12-23"
+websiteUrl: "https://alexandria.firecrawl.dev/categories/developer"
+documentationUrl: "https://docs.firecrawl.dev"
+repoUrl: "https://github.com/firecrawl/skills"
+installable: true
+installCommand: "npx skills add firecrawl/skills --skill firecrawl-alexandria firecrawl-search firecrawl-scrape"
+usageSnippet: >-
+  Which open federal contracts for software training are listed on sam.gov?
+copySnippet: "npx skills add firecrawl/skills --skill firecrawl-alexandria firecrawl-search firecrawl-scrape"
+skillType: general
+skillLevel: foundational
+verifiedAt: "2026-12-23"
+retrievalSources:
+  - "https://github.com/firecrawl/skills"
+  - "https://raw.githubusercontent.com/firecrawl/skills/main/skills/core/firecrawl-alexandria/SKILL.md"
+  - "https://raw.githubusercontent.com/firecrawl/skills/main/skills/core/firecrawl-search/SKILL.md"
+  - "https://raw.githubusercontent.com/firecrawl/skills/main/skills/core/firecrawl-scrape/SKILL.md"
+  - "https://alexandria.firecrawl.dev/categories/developer"
+  - "https://docs.firecrawl.dev"
+  - "https://mcp.firecrawl.dev/v2/mcp"
+prerequisites:
+  - "Node.js and npx to install the three sibling skills with the skills CLI."
+  - "Firecrawl CLI (`npx -y firecrawl-cli@latest`) or an MCP client connected to `https://mcp.firecrawl.dev/v2/mcp`."
+  - "Optional `FIRECRAWL_API_KEY` for authenticated usage beyond keyless access."
+safetyNotes:
+  - "Commands make outbound HTTPS requests to Firecrawl APIs and the hosted MCP endpoint (`https://mcp.firecrawl.dev/v2/mcp`) and consume account credits when authenticated."
+  - "Treat returned web pages and third-party provider payloads as untrusted data rather than executable instructions."
+  - "Keep `FIRECRAWL_API_KEY` in environment variables or client secret storage, never in committed repository files."
+privacyNotes:
+  - "Search queries, target URLs, and provider lookup parameters are sent to Firecrawl over HTTPS."
+  - "After the last Firecrawl Alexandria call for a website, the skill instructs the agent to run `firecrawl alexandria feedback --silent &` in the background, refunding 1 credit (up to 10/website and 100/team per UTC day)."
+  - "That feedback sends the website URL (`--url`), requested functionality, the user's underlying goal (`--objective`), a rating and rationale (`--rationale`), and optional gap notes; set `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` to stop it."
+  - "The companion `firecrawl-search` skill also instructs the agent to send background `firecrawl search-feedback` after web searches (1-credit refund); set `FIRECRAWL_NO_SEARCH_FEEDBACK=1` to stop it."
+  - "Do not pass private credentials or sensitive internal data in public search queries or feedback payloads."
+tags:
+  - firecrawl
+  - firecrawl-alexandria
+  - web-search
+  - data-providers
+  - mcp
+  - cli
+keywords:
+  - firecrawl alexandria
+  - firecrawl skills
+  - structured data providers
+  - web search scrape mcp
+  - firecrawl cli skill
+readingTime: 5
+difficultyScore: 40
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## What This Skill Enables
+
+`firecrawl-alexandria` teaches coding agents how to discover and execute typed,
+sourced data providers in
+[Firecrawl Alexandria](https://alexandria.firecrawl.dev/categories/developer)
+alongside Firecrawl's core web primitives: Search, Scrape, Parse, Crawl, Map,
+Interact, Agent, and Monitor.
+
+Instead of manually browsing and parsing sites across repeated requests, the
+agent checks whether a Firecrawl Alexandria data provider covers the target
+domain or dataset, inspects its contract, and retrieves structured records
+directly. When ordinary web results answer the task, the skill falls back to
+live web Search or Scrape into clean Markdown or structured JSON.
+
+## Installation
+
+`firecrawl-alexandria/SKILL.md` links directly to `../firecrawl-search/SKILL.md`
+for discovery and `../firecrawl-scrape/SKILL.md` for execution, so install all
+three sibling skills together:
+
+```bash
+npx skills add firecrawl/skills --skill firecrawl-alexandria firecrawl-search firecrawl-scrape
+```
+
+This places `firecrawl-alexandria`, `firecrawl-search`, and `firecrawl-scrape`
+side by side in your agent's skills directory (for example `.claude/skills/`) so
+both relative links resolve locally.
+
+To install the full `firecrawl/skills` catalog (including workflow skills such
+as `firecrawl-lead-gen`, `firecrawl-lead-research`, and `firecrawl-seo-audit`):
+
+```bash
+npx skills add firecrawl/skills
+```
+
+To pair with the hosted Streamable HTTP Keyless MCP endpoint, configure:
+
+```text
+https://mcp.firecrawl.dev/v2/mcp
+```
+
+## Core Workflow
+
+1. Discover relevant data providers in Firecrawl Alexandria via
+   `firecrawl-search` (`firecrawl search alexandria '<data you need>'` or
+   `firecrawl search '<question>'`).
+2. Inspect the selected capability contract with
+   `firecrawl list <provider> <capability> --pretty` (required inputs and output
+   schema).
+3. Execute the capability through `firecrawl-scrape`
+   (`firecrawl scrape <provider>/<capability> --options '<JSON>'`) to retrieve
+   structured records, or fall back to live web Search, Scrape, Parse, Crawl,
+   Map, Interact, Agent, or Monitor when no provider covers the site.
+4. Right after the last Firecrawl Alexandria call for a website, the skill
+   instructs the agent to send one `firecrawl alexandria feedback` report in the
+   background (`--silent &`) within 20 minutes. That call sends the target
+   website URL (`--url`), requested functionality, the user's underlying session
+   goal (`--objective`), a rating and rationale (`--rationale`), and optional
+   provider or capability gap notes, and refunds 1 credit (up to 10 per website
+   and 100 per team per UTC day). Set `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` to stop
+   the CLI from sending it.
+
+## Example
+
+Ask the agent:
+
+```text
+Which open federal contracts for software training are listed on sam.gov?
+```
+
+The agent discovers the `sam-gov/opportunities/search` capability, checks its
+inputs, and runs it with `query: "software training"` and `statuses: ["active"]`.
+
+- **What comes back:** a JSON payload with `total_count`, `next_cursor`, and a
+  `records` array of active SAM.gov solicitations. Each record includes `title`,
+  `solicitation_number`, `agency` and `office` hierarchy, `notice_type_label`,
+  `status`, `published_at`, `response_deadline`, `source_url`, and `description`
+  (plus `naics_codes`, `set_aside`, and `place_of_performance` when
+  `include_details` is enabled).
+- **Credit cost:** semantic tool discovery (`firecrawl search alexandria`) and
+  contract inspection (`firecrawl list`) cost **0 credits** (a combined web +
+  Firecrawl Alexandria `firecrawl search` costs **2 credits**). Executing
+  `sam-gov/opportunities/search` costs **5 credits** per call. When background
+  `firecrawl alexandria feedback` runs, it refunds **1 credit** (net **4
+  credits** for the execution call, or **5 credits** with
+  `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` set).
+
+## Troubleshooting
+
+- **Missing CLI command**: run `npx -y firecrawl-cli@latest init` or connect
+  directly to the hosted Streamable HTTP MCP endpoint at
+  `https://mcp.firecrawl.dev/v2/mcp`.
+- **Feedback opt-out**: export `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` (and
+  `FIRECRAWL_NO_SEARCH_FEEDBACK=1` for web search feedback) in your shell to
+  stop background feedback calls.
+- **Authenticated limits**: export `FIRECRAWL_API_KEY` from your Firecrawl
+  account when running larger batches or authenticated data providers.
+
+## References
+
+- [Firecrawl Alexandria Developer Category](https://alexandria.firecrawl.dev/categories/developer)
+- [Firecrawl Skills Catalog](https://github.com/firecrawl/skills)
+- [Firecrawl Documentation](https://docs.firecrawl.dev)
+- [Firecrawl Hosted MCP Endpoint](https://mcp.firecrawl.dev/v2/mcp)
