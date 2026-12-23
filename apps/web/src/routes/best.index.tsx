@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight } from "lucide-react";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
+import type { BestIndexData } from "@/data/best-pages";
 import { ResourceCard } from "@/components/resource-card";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -12,40 +14,51 @@ import {
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 
+const loadBestIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { bestIndexPage } = await import("@/data/best-pages");
+  return bestIndexPage();
+});
+
 export const Route = createFileRoute("/best/")({
-  loader: async () => (await import("@/data/best-pages")).bestIndexPage(),
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: "Best of HeyClaude — curated Claude workflow lists" },
-      {
-        name: "description",
-        content:
-          "Editorial best-of lists for Claude Code MCP servers, agents, skills, hooks, and rules.",
-      },
-      { property: "og:title", content: "Best of HeyClaude" },
-      {
-        property: "og:description",
-        content: "Curated picks for Claude Code, MCP, agents, skills, and more.",
-      },
-      { property: "og:url", content: absoluteUrl("/best") },
-    ],
-    links: [{ rel: "canonical", href: absoluteUrl("/best") }],
-    scripts: [
-      breadcrumbScript([
-        { name: "Directory", path: "/browse" },
-        { name: "Best", path: "/best" },
-      ]),
-      itemListScript(
-        (loaderData?.lists ?? []).map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
-        { name: "Best of HeyClaude" },
-      ),
-    ],
-  }),
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadBestIndex(),
+  head: ({ loaderData }) => {
+    const lists = loaderData?.lists ?? [];
+    return {
+      meta: [
+        { title: "Best of HeyClaude — curated Claude workflow lists" },
+        {
+          name: "description",
+          content:
+            "Editorial best-of lists for Claude Code MCP servers, agents, skills, hooks, and rules.",
+        },
+        { property: "og:title", content: "Best of HeyClaude" },
+        {
+          property: "og:description",
+          content: "Curated picks for Claude Code, MCP, agents, skills, and more.",
+        },
+        { property: "og:url", content: absoluteUrl("/best") },
+      ],
+      links: [{ rel: "canonical", href: absoluteUrl("/best") }],
+      scripts: [
+        breadcrumbScript([
+          { name: "Directory", path: "/browse" },
+          { name: "Best", path: "/best" },
+        ]),
+        itemListScript(
+          lists.map((list) => ({ name: list.title, path: `/best/${list.slug}` })),
+          { name: "Best of HeyClaude" },
+        ),
+      ],
+    };
+  },
   component: BestPage,
 });
 
 function BestPage() {
-  const { lists, featured } = Route.useLoaderData();
+  const { lists, featured }: BestIndexData = Route.useLoaderData();
 
   return (
     <PageContainer className="py-12">

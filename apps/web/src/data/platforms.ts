@@ -100,3 +100,5 @@ export function platformMatrixPage() {
     })),
   };
 }
+
+export type PlatformMatrixData = ReturnType<typeof platformMatrixPage>;

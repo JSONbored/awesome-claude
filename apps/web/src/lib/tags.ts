@@ -10,6 +10,7 @@ import { listCards } from "@/data/list-cards";
 import { search } from "@/data/search";
 import { categorySpread } from "@/lib/category-spread-lib";
 import { hubFacts } from "@/lib/hub-highlights";
+import { resourceCardFlag } from "@/lib/resource-card-summary-lib";
 import { toTagView } from "@/lib/tag-view-lib";
 import {
   buildTagGroups,
@@ -49,6 +50,8 @@ export function tagIndexPage() {
   return { tags: getIndexableTagGroups().map(toTagView) };
 }
 
+export type TagIndexData = ReturnType<typeof tagIndexPage>;
+
 let places: Map<Entry, number> | null = null;
 
 /** The entries as the directory recommends them. One entry needs no search for that. */
@@ -74,11 +77,16 @@ export function tagPage(tag: string) {
     name,
     total: entries.length,
     related: relatedTags(slug).map(toTagView),
-    spread: categorySpread(entries),
-    ...hubFacts(entries),
+    spread: categorySpread(group.entries),
+    ...hubFacts(group.entries),
     ...listCards(entries.slice(0, CARDS_ON_TAG_PAGE)),
-    others: entries
-      .slice(CARDS_ON_TAG_PAGE)
-      .map(({ category, slug, title }) => ({ category, slug, title })),
+    others: entries.slice(CARDS_ON_TAG_PAGE).map((entry) => ({
+      category: entry.category,
+      slug: entry.slug,
+      title: entry.title,
+      flag: resourceCardFlag(entry),
+    })),
   };
 }
+
+export type TagPageData = NonNullable<ReturnType<typeof tagPage>>;

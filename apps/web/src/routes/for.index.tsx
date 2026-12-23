@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import type { PlatformIndexData } from "@/data/platform-pages";
 import { PLATFORM_LABEL, type Platform } from "@/types/registry";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -13,8 +15,16 @@ import { absoluteUrl } from "@/lib/seo";
 
 const PLATFORMS = Object.keys(PLATFORM_LABEL) as Platform[];
 
+const loadPlatformIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { platformIndexPage } = await import("@/data/platform-pages");
+  return platformIndexPage();
+});
+
 export const Route = createFileRoute("/for/")({
-  loader: async () => (await import("@/data/platform-pages")).platformIndexPage(),
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadPlatformIndex(),
   head: () => {
     const url = absoluteUrl("/for");
     const title = "Claude resources by platform — HeyClaude";
@@ -51,7 +61,7 @@ export const Route = createFileRoute("/for/")({
 });
 
 function PlatformsIndex() {
-  const { counts } = Route.useLoaderData();
+  const { counts }: PlatformIndexData = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader

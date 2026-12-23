@@ -1,11 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { ArrowRight } from "lucide-react";
+import type { PlatformCategoryData } from "@/data/platform-pages";
 import { ResourceCard } from "@/components/resource-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
+import { openAsDocument } from "@/lib/directory-navigation";
 import {
   platformCategoryBrowseAnalyticsData,
   platformCategoryBrowseAnalyticsEvent,
@@ -29,7 +31,11 @@ import { ogImageMetaTags } from "@/lib/og-meta-lib";
 // The underscore keeps this page out of the platform's own one, which has no place for it
 // and showed its own content under this page's title.
 export const Route = createFileRoute("/for/$platform_/$category")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { platformCategoryPage } = await import("@/data/platform-pages");
     // Never generate a page for an empty (platform × category) intersection.
     const page = platformCategoryPage(params.platform, params.category);
@@ -107,7 +113,7 @@ function IntersectionPage() {
     highlights,
     stats,
     newestTitle,
-  } = Route.useLoaderData();
+  }: PlatformCategoryData = Route.useLoaderData();
   const browseDestination = platformCategoryBrowseDestination(platform, category);
 
   return (

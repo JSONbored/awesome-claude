@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { ArrowRight } from "lucide-react";
+import type { PlatformData } from "@/data/platform-pages";
 import { CATEGORIES } from "@/types/registry";
 import { categoryLabels } from "@/lib/site";
 import { ResourceCard } from "@/components/resource-card";
@@ -8,6 +9,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
+import { openAsDocument } from "@/lib/directory-navigation";
 import {
   platformHubBrowseAnalyticsData,
   platformHubBrowseAnalyticsEvent,
@@ -26,7 +28,11 @@ import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 
 export const Route = createFileRoute("/for/$platform")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { platformPage } = await import("@/data/platform-pages");
     const page = platformPage(params.platform);
     if (!page) throw notFound();
@@ -91,8 +97,16 @@ export const Route = createFileRoute("/for/$platform")({
 
 function PlatformPage() {
   const { platform } = Route.useParams();
-  const { label, total, categoryCount, entries, attribution, posture, highlights, stats } =
-    Route.useLoaderData();
+  const {
+    label,
+    total,
+    categoryCount,
+    entries,
+    attribution,
+    posture,
+    highlights,
+    stats,
+  }: PlatformData = Route.useLoaderData();
   const sections = CATEGORIES.map((category) => ({
     category,
     entries: entries.filter((entry) => entry.category === category.id),

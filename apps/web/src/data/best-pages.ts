@@ -29,6 +29,8 @@ export function bestIndexPage() {
   };
 }
 
+export type BestIndexData = ReturnType<typeof bestIndexPage>;
+
 /** What the page of a best list shows, or undefined for a list that does not exist. */
 export function bestListPage(slug: string) {
   const list = BEST_LISTS.find((item) => item.slug === slug);
@@ -39,3 +41,5 @@ export function bestListPage(slug: string) {
     ...listCards(pickedEntries(list)),
   };
 }
+
+export type BestListData = NonNullable<ReturnType<typeof bestListPage>>;

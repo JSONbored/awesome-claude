@@ -1,11 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { ListingFlag } from "@/components/listing-flag";
 import { ResourceCard } from "@/components/resource-card";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
 import { joinList } from "@/lib/join-list-lib";
+import { openAsDocument } from "@/lib/directory-navigation";
+import type { TagPageData } from "@/lib/tags";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
 import { tagItemListJsonLd } from "@/lib/tag-itemlist-jsonld-lib";
@@ -13,6 +16,11 @@ import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 import { trackEvent } from "@/lib/analytics";
+import { useCompare } from "@/lib/compare";
+import {
+  resourceCardEntryAnalyticsData,
+  resourceCardEntryAnalyticsEvent,
+} from "@/lib/resource-card-cta-events";
 import {
   tagsDetailBrowseEgressAnalyticsData,
   tagsDetailBrowseEgressAnalyticsEvent,
@@ -26,7 +34,11 @@ import {
 } from "@/lib/tags-detail-cta-events";
 
 export const Route = createFileRoute("/tags/$tag")({
-  loader: async ({ params }) => {
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
     const { tagPage } = await import("@/lib/tags");
     const page = tagPage(params.tag);
     if (!page) throw notFound();
@@ -96,6 +108,7 @@ export const Route = createFileRoute("/tags/$tag")({
 
 function TagHub() {
   const { tag } = Route.useParams();
+  const compareCount = useCompare().items.length;
   // The intro names the categories that this tag spans and its trusted-tier share, so each
   // indexable tag page reads differently from the next.
   const {
@@ -110,7 +123,7 @@ function TagHub() {
     posture,
     highlights,
     stats,
-  } = Route.useLoaderData();
+  }: TagPageData = Route.useLoaderData();
 
   return (
     <PageContainer>
@@ -216,10 +229,24 @@ function TagHub() {
                 <Link
                   to="/entry/$category/$slug"
                   params={{ category: e.category, slug: e.slug }}
+                  onClick={() =>
+                    trackEvent(
+                      resourceCardEntryAnalyticsEvent(),
+                      resourceCardEntryAnalyticsData(
+                        e.category,
+                        e.slug,
+                        "compact",
+                        null,
+                        compareCount,
+                        "tag-hub",
+                      ),
+                    )
+                  }
                   className="text-ink-muted hover:text-ink hover:underline"
                 >
                   {e.title}
                 </Link>
+                {e.flag ? <ListingFlag flag={e.flag} className="ml-2" /> : null}
               </li>
             ))}
           </ul>

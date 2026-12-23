@@ -26,6 +26,8 @@ export function contributorIndexPage() {
   };
 }
 
+export type ContributorIndexData = ReturnType<typeof contributorIndexPage>;
+
 export type ContributionRole = ContributorAcceptedEntryRole | "reviewed";
 
 function contribution(entry: Entry, role: ContributionRole) {
@@ -80,3 +82,5 @@ export function contributorPage(slug: string) {
       .map((other) => ({ slug: other.slug, handle: other.handle })),
   };
 }
+
+export type ContributorData = NonNullable<ReturnType<typeof contributorPage>>;
