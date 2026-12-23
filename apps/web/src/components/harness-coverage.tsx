@@ -6,9 +6,12 @@ import { cn } from "@/lib/utils";
 
 export function HarnessCoverage({
   coverage,
+  total,
   onBrowseClick,
 }: {
   coverage: EcosystemData["coverage"];
+  /** How many entries there are. */
+  total: number;
   onBrowseClick?: (
     platformId: string,
     entryCount: number,
@@ -62,7 +65,7 @@ export function HarnessCoverage({
                 Current registry snapshot
               </span>
               <span className="font-mono text-[11px] text-ink-muted">
-                {count}/{ENTRIES.length}
+                {count}/{total}
               </span>
             </div>
           </Link>
