@@ -12,6 +12,19 @@ function entry(partial: Partial<Entry> = {}): Entry {
 }
 
 describe("installMethodOf", () => {
+  it("takes what a server in Claude Code starts with", () => {
+    for (const [command, method] of [
+      ["claude mcp add a -- npx -y a-mcp", "npm / npx"],
+      ["claude mcp add a --env 'B=${B}' -- uvx a-mcp", "Python (pip / uv)"],
+      ["claude mcp add a -- docker run -i a/b -- c", "Docker"],
+      [
+        "claude mcp add --transport http a https://a.dev/mcp",
+        "Claude CLI (claude mcp add …)",
+      ],
+    ])
+      expect(installMethodOf(command), command).toBe(method);
+  });
+
   describe("npm / npx", () => {
     it.each([
       "npx -y some-mcp",

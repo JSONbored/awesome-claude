@@ -45,7 +45,9 @@ const INSTALL_METHOD_RULES: ReadonlyArray<readonly [RegExp, string]> = [
 export function installMethodOf(installCommand?: string | null): string | null {
   const command = String(installCommand ?? "")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    // What starts the server: `claude mcp add demo -- npx -y demo-mcp`
+    .replace(/^claude mcp add\s[^\n]*?\s--\s+/, "");
   if (!command) return null;
   for (const [pattern, label] of INSTALL_METHOD_RULES) {
     if (pattern.test(command)) return label;

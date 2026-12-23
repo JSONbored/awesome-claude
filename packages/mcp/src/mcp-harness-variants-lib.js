@@ -97,7 +97,7 @@ export function parseMcpServers(snippet) {
 const CARRIED = new Set(["type", "url", "command", "args", "env", "headers"]);
 
 /** What a config has besides these, which another app's form would lose. */
-function lostSettings(snippet) {
+export function lostSettings(snippet) {
   const { mcpServers, ...rest } = JSON.parse(snippet);
   return [
     ...Object.keys(rest),
@@ -108,7 +108,7 @@ function lostSettings(snippet) {
 }
 
 const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
-const shellQuote = (value) =>
+export const shellQuote = (value) =>
   SHELL_SAFE.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
 
 const TOML_BARE_KEY = /^[A-Za-z0-9_-]+$/;
