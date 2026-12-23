@@ -121,7 +121,7 @@ excludes thin-by-design surfaces from indexing, so confirm intent before filing:
   `apps/web/src/lib/sitemap-policy.ts`).
 - Programmatic pages with fewer than two entries are served `noindex, follow`
   (see `apps/web/src/routes/tags.$tag.tsx` and
-  `apps/web/src/routes/for.$platform.$category.tsx`).
+  `apps/web/src/routes/for.$platform_.$category.tsx`).
 - Anything with `robotsIndex: false` is excluded by design.
 
 Only the URLs that are **meant** to be indexed but aren't should generate work.

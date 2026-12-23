@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { ArrowRight } from "lucide-react";
-import { SUPPORTED_PLATFORMS, PLATFORM_MATRIX } from "@/data/platforms";
+import type { PlatformMatrixData } from "@/data/platforms";
 import { PLATFORM_LABEL, PLATFORM_SUPPORT_LABEL, type Platform } from "@/types/registry";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
@@ -22,7 +23,16 @@ import {
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Platform compatibility", eyebrow: "Platforms" });
 
+const loadPlatformMatrix = createServerFn({ method: "GET" }).handler(async () => {
+  const { platformMatrixPage } = await import("@/data/platforms");
+  return platformMatrixPage();
+});
+
 export const Route = createFileRoute("/platforms")({
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadPlatformMatrix(),
   head: () => ({
     meta: [
       { title: "Platform compatibility — HeyClaude" },
@@ -68,6 +78,7 @@ export const Route = createFileRoute("/platforms")({
 });
 
 function PlatformsPage() {
+  const { platforms }: PlatformMatrixData = Route.useLoaderData();
   return (
     <PageContainer>
       <PageHeader
@@ -77,8 +88,8 @@ function PlatformsPage() {
       />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SUPPORTED_PLATFORMS.map((p, cardIndex) => {
-          const rows = PLATFORM_MATRIX[p.id] ?? [];
+        {platforms.map((p, cardIndex) => {
+          const { rows } = p;
           const hubDestination = platformsPageHubDestination(p.id);
           return (
             <div key={p.id} className="rounded-xl border border-border bg-surface p-5">
@@ -140,12 +151,7 @@ function PlatformsPage() {
                   onClick={() =>
                     trackEvent(
                       platformsPageHubAnalyticsEvent(),
-                      platformsPageHubAnalyticsData(
-                        p.id,
-                        cardIndex,
-                        SUPPORTED_PLATFORMS.length,
-                        rows.length,
-                      ),
+                      platformsPageHubAnalyticsData(p.id, cardIndex, platforms.length, rows.length),
                     )
                   }
                   className="mt-4 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-ink-subtle transition-colors hover:text-ink"

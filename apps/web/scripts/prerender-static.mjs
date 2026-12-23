@@ -178,7 +178,15 @@ const MAX_LINKED = 6000;
 // home data took over 2 s of CPU and answered 503 at the Workers Free limit. Each is written at its own
 // /_serverFn/<id> path, the GET with no payload the browser sends; public/_headers gives the file the type and the
 // serialization marker the client reads it by, and the prerender refuses an answer that carries others.
-export const STATIC_SERVER_FNS = ["loadHomeData", "loadToolsData"];
+export const STATIC_SERVER_FNS = [
+  "loadHomeData",
+  "loadToolsData",
+  "loadBestIndex",
+  "loadContributorIndex",
+  "loadPlatformIndex",
+  "loadPlatformMatrix",
+  "loadTagIndex",
+];
 const SERVER_FN_BASE = "/_serverFn/";
 export const SERVER_FN_HEADERS = { "content-type": "application/json", "x-tss-serialized": "true" };
 

@@ -59,4 +59,17 @@ describe("platformCategoryItemListJsonLd", () => {
       url: "https://heyclau.de/entry/mcp/e31",
     });
   });
+
+  it("lists only what the page shows of a long category and still counts all", () => {
+    const ld = platformCategoryItemListJsonLd(
+      "Cursor",
+      "MCP",
+      "d",
+      makeEntries(31),
+      abs,
+      20,
+    );
+    expect(ld.numberOfItems).toBe(31);
+    expect(ld.itemListElement).toHaveLength(20);
+  });
 });

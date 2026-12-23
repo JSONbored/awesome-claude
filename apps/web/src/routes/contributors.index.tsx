@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { GithubIcon } from "@/components/integration-marks";
-import { CONTRIBUTORS } from "@/data/contributors";
+import type { ContributorIndexData } from "@/data/contributor-pages";
 import { trackEvent } from "@/lib/analytics";
 import {
   contributorsIndexFeaturedProfileAnalyticsData,
@@ -18,7 +19,6 @@ import {
   contributorsIndexSubmitDestination,
   type ContributorsIndexStatId,
 } from "@/lib/contributors-index-cta-events";
-import { contributorCardSummary } from "@/lib/contributor-profile-summary";
 import { PageContainer } from "@/components/page-container";
 import { PageHeader } from "@/components/page-header";
 import { Monogram } from "@/components/monogram";
@@ -29,9 +29,18 @@ import { ogImageUrl } from "@/lib/og-image";
 // Same card for og:image and twitter:image; the inputs are static.
 const OG_IMAGE = ogImageUrl({ title: "Contributors", eyebrow: "HeyClaude" });
 
+const loadContributorIndex = createServerFn({ method: "GET" }).handler(async () => {
+  const { contributorIndexPage } = await import("@/data/contributor-pages");
+  return contributorIndexPage();
+});
+
 export const Route = createFileRoute("/contributors/")({
-  head: async () => {
-    const { CONTRIBUTORS } = await import("@/data/contributors");
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: () => loadContributorIndex(),
+  head: ({ loaderData }) => {
+    const contributors = loaderData?.contributors ?? [];
     return {
       meta: [
         { title: "Contributors — HeyClaude" },
@@ -58,7 +67,7 @@ export const Route = createFileRoute("/contributors/")({
           { name: "Contributors", path: "/contributors" },
         ]),
         itemListScript(
-          CONTRIBUTORS.map((c) => ({
+          contributors.map((c) => ({
             name: c.name ?? c.slug,
             path: `/contributors/${c.slug}`,
           })),
@@ -71,13 +80,12 @@ export const Route = createFileRoute("/contributors/")({
 });
 
 function ContributorsPage() {
-  const sorted = [...CONTRIBUTORS].sort((a, b) => b.acceptedCount - a.acceptedCount);
-  const top = sorted[0];
-  const rest = sorted.slice(1);
-  const total = sorted.reduce((s, c) => s + c.acceptedCount, 0);
+  const { contributors, topBio }: ContributorIndexData = Route.useLoaderData();
+  const [top, ...rest] = contributors;
+  const total = contributors.reduce((s, c) => s + c.acceptedCount, 0);
 
   const headlineStats: Array<{ id: ContributorsIndexStatId; label: string; value: number }> = [
-    { id: "contributors", label: "Contributors", value: sorted.length },
+    { id: "contributors", label: "Contributors", value: contributors.length },
     { id: "accepted-entries", label: "Accepted entries", value: total },
   ];
 
@@ -101,7 +109,12 @@ function ContributorsPage() {
               onClick={() =>
                 trackEvent(
                   contributorsIndexStatAnalyticsEvent(),
-                  contributorsIndexStatAnalyticsData(stat.id, stat.value, sorted.length, total),
+                  contributorsIndexStatAnalyticsData(
+                    stat.id,
+                    stat.value,
+                    contributors.length,
+                    total,
+                  ),
                 )
               }
               className="rounded-xl border border-border bg-surface p-4 transition-colors duration-200 ease-out hover:border-border-strong hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
@@ -132,7 +145,7 @@ function ContributorsPage() {
                       contributorsIndexFeaturedProfileAnalyticsData(
                         top.slug,
                         top.acceptedCount,
-                        sorted.length,
+                        contributors.length,
                       ),
                     )
                   }
@@ -142,9 +155,9 @@ function ContributorsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="font-display text-xl font-semibold text-ink">{top.name}</div>
                     <div className="text-sm text-ink-muted">
-                      @{top.handle} · {contributorCardSummary(top)}
+                      @{top.handle} · {top.summary}
                     </div>
-                    {top.bio && <p className="mt-1 text-sm text-ink-muted">{top.bio}</p>}
+                    {topBio && <p className="mt-1 text-sm text-ink-muted">{topBio}</p>}
                   </div>
                 </Link>
                 {top.github && (
@@ -160,7 +173,7 @@ function ContributorsPage() {
                           top.acceptedCount,
                           "featured",
                           null,
-                          sorted.length,
+                          contributors.length,
                         ),
                       )
                     }
@@ -198,7 +211,7 @@ function ContributorsPage() {
                       c.slug,
                       c.acceptedCount,
                       rowIndex,
-                      sorted.length,
+                      contributors.length,
                     ),
                   )
                 }
@@ -210,7 +223,7 @@ function ContributorsPage() {
                     {c.name}
                   </div>
                   <div className="truncate text-xs text-ink-muted">
-                    @{c.handle} · {contributorCardSummary(c)}
+                    @{c.handle} · {c.summary}
                   </div>
                 </div>
               </Link>
@@ -227,7 +240,7 @@ function ContributorsPage() {
                         c.acceptedCount,
                         "card",
                         rowIndex,
-                        sorted.length,
+                        contributors.length,
                       ),
                     )
                   }
@@ -259,7 +272,7 @@ function ContributorsPage() {
               onClick={() =>
                 trackEvent(
                   contributorsIndexSubmitAnalyticsEvent(),
-                  contributorsIndexSubmitAnalyticsData(sorted.length, total),
+                  contributorsIndexSubmitAnalyticsData(contributors.length, total),
                 )
               }
               className="inline-flex h-10 items-center rounded-md bg-ink px-4 text-sm font-medium text-background hover:bg-ink/90"

@@ -1,6 +1,7 @@
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -132,5 +133,31 @@ describe("home client bundle boundaries", () => {
       );
 
     expect(dataModules).toEqual([]);
+  });
+
+  // The registry is over 5 MB. A route that imports it makes each of its visitors load
+  // it. The others get their own part of it from their loader. The six data reports are
+  // not in this list, though they still load it: they import their page dynamically.
+  it("keeps the registry out of the static import graph of all routes but these", () => {
+    const routesRoot = path.join(srcRoot, "routes");
+    const registry = path.join(srcRoot, "data/entries.ts");
+    const routes = readdirSync(routesRoot).filter((file) =>
+      file.endsWith(".tsx"),
+    );
+
+    expect(
+      routes.filter((route) =>
+        staticImportGraph(path.join(routesRoot, route)).includes(registry),
+      ),
+    ).toEqual([
+      // A browser gets smaller cards in its place, see vite.config.ts.
+      "browse.tsx",
+      "compare.index.tsx",
+      "ecosystem.tsx",
+      "quality.tsx",
+      "stack.tsx",
+      "trending.tsx",
+      "validators.index.tsx",
+    ]);
   });
 });

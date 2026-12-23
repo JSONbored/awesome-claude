@@ -11,7 +11,6 @@
 
 import type { Entry, SourceStatus } from "@/types/registry";
 import { TRUST_LABEL, SOURCE_LABEL } from "@/types/registry";
-import { timeAgo } from "@/lib/format";
 
 export type HighlightKind =
   "trusted" | "newest" | "documented" | "sourced" | "popular" | "reviewed";
@@ -38,6 +37,15 @@ function parseDate(iso: string | undefined): number {
   return Number.isNaN(t) ? 0 : t;
 }
 
+/** A date, because the build writes it: "2 hours ago" would stay on the page. */
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
 function pickBest(
   entries: Entry[],
   eligible: (e: Entry) => boolean,
@@ -54,6 +62,25 @@ function pickBest(
     }
   }
   return best;
+}
+
+/** A pick as a page shows it: the entry's address and title in place of the entry. */
+export type HighlightView = Omit<Highlight, "entry"> & {
+  entry: Pick<Entry, "category" | "slug" | "title">;
+};
+
+/** What a hub page says about its entries, small enough to come with the page. */
+export function hubFacts(entries: Entry[]) {
+  return {
+    posture: trustPosture(entries),
+    stats: hubStats(entries),
+    highlights: hubHighlights(entries).map(
+      ({ entry: { category, slug, title }, ...pick }): HighlightView => ({
+        ...pick,
+        entry: { category, slug, title },
+      }),
+    ),
+  };
 }
 
 /**
@@ -102,7 +129,7 @@ export function hubHighlights(entries: Entry[], limit = 4): Highlight[] {
       (e) => free(e) && parseDate(e.dateAdded) > 0,
       (e) => parseDate(e.dateAdded),
     ),
-    (e) => `Added to the directory ${timeAgo(e.dateAdded)}.`,
+    (e) => `Added to the directory on ${longDate(e.dateAdded)}.`,
   );
 
   claim(
@@ -149,7 +176,7 @@ export function hubHighlights(entries: Entry[], limit = 4): Highlight[] {
       (e) => free(e) && Boolean(e.reviewed),
       (e) => SOURCE_RANK[e.source] * 1e6 + parseDate(e.dateAdded) / 1e6,
     ),
-    () => "Metadata eyeballed by a maintainer before listing.",
+    () => "A maintainer has reviewed its metadata.",
   );
 
   return out;

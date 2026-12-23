@@ -138,7 +138,7 @@ describe("hubHighlights newest pick", () => {
     const newest = byKind(hubHighlights(entries), "newest");
     expect(newest?.entry.slug).toBe("newest");
     expect(newest?.label).toBe("Newest addition");
-    expect(newest?.reason).toContain("Added to the directory");
+    expect(newest?.reason).toBe("Added to the directory on June 15, 2026.");
   });
 
   it("ignores entries with missing or invalid dates", () => {
@@ -316,9 +316,7 @@ describe("hubHighlights reviewed fallback", () => {
     const highlights = hubHighlights(entries, 5);
     const reviewed = byKind(highlights, "reviewed");
     expect(reviewed?.entry.slug).toBe("reviewed-fallback");
-    expect(reviewed?.reason).toBe(
-      "Metadata eyeballed by a maintainer before listing.",
-    );
+    expect(reviewed?.reason).toBe("A maintainer has reviewed its metadata.");
   });
 });
 

@@ -20,6 +20,9 @@ import {
   categoryHubSeeAllAnalyticsData,
   categoryHubSeeAllAnalyticsEvent,
   categoryHubSeeAllDestination,
+  platformCategoryBrowseAnalyticsData,
+  platformCategoryBrowseAnalyticsEvent,
+  platformCategoryBrowseDestination,
   platformCategoryCategoryAnalyticsData,
   platformCategoryCategoryAnalyticsEvent,
   platformCategoryCategoryDestination,
@@ -155,6 +158,15 @@ describe("directory hub cta events lib", () => {
       category: "mcp",
       entryCount: 12,
     });
+    expect(platformCategoryBrowseAnalyticsEvent()).toBe(
+      "platform_category_browse_click",
+    );
+    expect(platformCategoryBrowseAnalyticsData("cursor", "mcp", 612)).toEqual({
+      surface: PLATFORM_CATEGORY_SURFACE,
+      platformId: "cursor",
+      category: "mcp",
+      entryCount: 612,
+    });
     expect(platformCategoryCategoryAnalyticsEvent()).toBe(
       "platform_category_category_click",
     );
@@ -198,6 +210,12 @@ describe("directory hub cta events lib", () => {
       params: { category: "mcp" },
     });
     expect(platformCategoryCategoryDestination("")).toBeNull();
+    expect(platformCategoryBrowseDestination("cursor", " mcp ")).toEqual({
+      to: "/browse",
+      search: { platform: "cursor", category: "mcp" },
+    });
+    expect(platformCategoryBrowseDestination("", "mcp")).toBeNull();
+    expect(platformCategoryBrowseDestination("cursor", "")).toBeNull();
     expect(platformCategoryNotFoundEgressDestination("platforms")).toEqual({
       to: "/for",
     });

@@ -1,16 +1,15 @@
-import { cache } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES, PLATFORM_LABEL, type Platform } from "@/types/registry";
-import { search } from "@/data/search";
+import type { PlatformData } from "@/data/platform-pages";
+import { CATEGORIES } from "@/types/registry";
 import { categoryLabels } from "@/lib/site";
 import { ResourceCard } from "@/components/resource-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { NewsletterInline } from "@/components/newsletter-inline";
 import { HubHighlights, HubSignalStats } from "@/components/hub-highlights";
-import { hubHighlights, hubStats, trustPosture } from "@/lib/hub-highlights";
 import { trackEvent } from "@/lib/analytics";
+import { openAsDocument } from "@/lib/directory-navigation";
 import {
   platformHubBrowseAnalyticsData,
   platformHubBrowseAnalyticsEvent,
@@ -24,31 +23,27 @@ import {
 } from "@/lib/directory-hub-cta-events";
 import { stringifyJsonLd } from "@/lib/json-ld";
 import { breadcrumbListJsonLd } from "@/lib/breadcrumb-jsonld-lib";
-import { platformItemListJsonLd } from "@/lib/platform-itemlist-jsonld-lib";
 import { absoluteUrl } from "@/lib/seo";
 import { ogImageUrl } from "@/lib/og-image";
 import { ogImageMetaTags } from "@/lib/og-meta-lib";
 
-const PLATFORM_IDS = new Set(Object.keys(PLATFORM_LABEL));
-
-// Cached per render pass so head() and the component don't each re-run the search.
-const platformEntries = cache((platform: string) => search({ platforms: [platform as Platform] }));
-
 export const Route = createFileRoute("/for/$platform")({
-  loader: ({ params }) => {
-    if (!PLATFORM_IDS.has(params.platform)) throw notFound();
-    return {};
+  // The page does not change until the next build, so Back shows it at once.
+  staleTime: Infinity,
+  gcTime: Infinity,
+  loader: async ({ params, location }) => {
+    openAsDocument(location);
+    const { platformPage } = await import("@/data/platform-pages");
+    const page = platformPage(params.platform);
+    if (!page) throw notFound();
+    return page;
   },
-  head: async ({ params }) => {
-    if (!PLATFORM_IDS.has(params.platform)) return { meta: [] };
-    const label = PLATFORM_LABEL[params.platform as Platform];
-    const { search } = await import("@/data/search");
-    const entries = search({ platforms: [params.platform as Platform] });
+  head: ({ params, loaderData }) => {
+    if (!loaderData) return { meta: [] };
+    const { label, description, total, itemList } = loaderData;
     const url = absoluteUrl(`/for/${params.platform}`);
     const title = `Claude resources for ${label} — HeyClaude`;
-    const description = `${entries.length} source-backed Claude resources that work with ${label}: MCP servers, agents, skills, hooks, commands, and rules, curated in HeyClaude.`;
     const ogImage = ogImageUrl({ title: `Claude for ${label}`, eyebrow: "Platform", description });
-    const itemList = platformItemListJsonLd(label, description, entries, absoluteUrl);
     const breadcrumbs = breadcrumbListJsonLd([
       { name: "Directory", item: absoluteUrl("/browse") },
       { name: "Platforms", item: absoluteUrl("/for") },
@@ -60,8 +55,8 @@ export const Route = createFileRoute("/for/$platform")({
         { name: "description", content: description },
         // Thin platform hubs (fewer than 2 entries) are excluded from the sitemap and
         // noindexed, matching the policy already applied by the sibling routes
-        // for.$platform.$category.tsx and tags.$tag.tsx.
-        ...(entries.length < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),
+        // for.$platform_.$category.tsx and tags.$tag.tsx.
+        ...(total < 2 ? [{ name: "robots", content: "noindex, follow" }] : []),
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
@@ -102,18 +97,20 @@ export const Route = createFileRoute("/for/$platform")({
 
 function PlatformPage() {
   const { platform } = Route.useParams();
-  const label = PLATFORM_LABEL[platform as Platform] ?? platform;
-  const all = platformEntries(platform);
-  const sections = CATEGORIES.map((c) => ({
-    category: c,
-    entries: all.filter((e) => e.category === c.id).slice(0, 6),
-  })).filter((s) => s.entries.length > 0);
-
-  // Data-derived framing unique to this platform's catalog.
-  const posture = trustPosture(all);
-  const highlights = hubHighlights(all);
-  const stats = hubStats(all);
-  const categoryCount = new Set(all.map((e) => e.category)).size;
+  const {
+    label,
+    total,
+    categoryCount,
+    entries,
+    attribution,
+    posture,
+    highlights,
+    stats,
+  }: PlatformData = Route.useLoaderData();
+  const sections = CATEGORIES.map((category) => ({
+    category,
+    entries: entries.filter((entry) => entry.category === category.id),
+  })).filter((section) => section.entries.length > 0);
 
   return (
     <PageContainer>
@@ -126,10 +123,10 @@ function PlatformPage() {
         home
       />
       <header className="mt-6 max-w-3xl">
-        <div className="eyebrow">{all.length} compatible resources</div>
+        <div className="eyebrow">{total} compatible resources</div>
         <h1 className="mt-2 h-display-1 text-ink text-balance">Claude resources for {label}</h1>
         <p className="mt-4 text-pretty text-base text-ink-muted sm:text-lg">
-          {all.length} source-backed Claude resources that work with{" "}
+          {total} source-backed Claude resources that work with{" "}
           <span className="text-ink">{label}</span>, spanning {categoryCount}{" "}
           {categoryCount === 1 ? "category" : "categories"} — curated and metadata-reviewed in
           HeyClaude.
@@ -146,7 +143,7 @@ function PlatformPage() {
                 onClick={() =>
                   trackEvent(
                     platformHubBrowseAnalyticsEvent(),
-                    platformHubBrowseAnalyticsData(platform, all.length),
+                    platformHubBrowseAnalyticsData(platform, total),
                   )
                 }
                 className="inline-flex h-9 items-center gap-1.5 rounded-md bg-ink px-4 font-medium text-background hover:opacity-90"
@@ -165,7 +162,7 @@ function PlatformPage() {
 
       <HubSignalStats
         stats={stats}
-        total={all.length}
+        total={total}
         surface="platform-hub"
         browseBase={{ platform }}
       />
@@ -207,6 +204,7 @@ function PlatformPage() {
               <ResourceCard
                 key={`${e.category}/${e.slug}`}
                 entry={e}
+                attribution={attribution[`${e.category}/${e.slug}`]}
                 variant="grid"
                 analyticsSurface="platform-hub"
               />
