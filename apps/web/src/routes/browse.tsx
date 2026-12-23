@@ -77,6 +77,7 @@ import { useCompare } from "@/lib/compare";
 import { browseCompareInteractiveUiState } from "@/lib/compare-browse-interactive-ui-lib";
 import { browseCompareUrlSelectedCount } from "@/lib/compare-browse-share-link";
 import { entryRef } from "@/lib/entry-identity";
+import { useWentBack } from "@/lib/went-back";
 import {
   browseCompareOpenAnalyticsData,
   browseCompareOpenAnalyticsEvent,
@@ -277,9 +278,6 @@ const PLATFORM_IDS: Platform[] = [
   "raycast",
 ];
 
-/** The selection to compare in the address that this page had last. */
-let lastCompareParam = "";
-
 function Browse() {
   // Static hosting serves the same /browse HTML for every query string.
   // Match that markup on hydration, then apply the validated URL before paint.
@@ -474,18 +472,17 @@ function Browse() {
   // --- The selection to compare, in the address and in the tray -------------
   const compareParam = requested.compare;
   const compareSig = compare.items.map(entryRef).join(",");
-  // The address whose selection the tray has got. Back can return to one that this page had
-  // before its visitor changed the selection elsewhere.
-  const [readParam, setReadParam] = React.useState(() =>
-    compareParam === lastCompareParam ? compareParam : "",
-  );
-  // Another address names another selection, as a shared link does. The drawer shows it at once.
+  const wentBack = useWentBack();
+  // The address that the tray has followed, or that this page has written for it.
+  const followed = React.useRef("");
+  // Another address names another selection, as a shared link does, and the drawer shows it at
+  // once. Back and Forward change the filters, but not what a visitor has chosen meanwhile.
   React.useEffect(() => {
-    if (compareParam === readParam && compareParam !== compareSig) return;
-    lastCompareParam = compareParam;
-    setReadParam(compareParam);
+    const link = !wentBack && compareParam !== followed.current;
+    followed.current = compareParam;
+    if (!link) return;
     compare.select(compareParam, entryByRef);
-    if (compareParam === compareSig || !compare.serialize()) return;
+    if (!compare.serialize()) return;
     compare.setOpen(true);
     trackEvent(
       browseCompareOpenAnalyticsEvent(),
@@ -498,13 +495,20 @@ function Browse() {
   }, [compareParam]);
   // The selection goes into the address, also one that was made on another page.
   React.useEffect(() => {
-    if (compareParam !== readParam || compareSig === compareParam) return;
-    navigate({
-      search: (prev: typeof sp) => ({ ...prev, compare: compareSig }),
-      replace: true,
+    const selection = compare.serialize();
+    if (selection === compareParam) return;
+    // A moment later, so that the router first puts someone who went back where they were.
+    const soon = window.setTimeout(() => {
+      followed.current = selection;
+      navigate({
+        search: (prev: typeof sp) => ({ ...prev, compare: selection }),
+        replace: true,
+        resetScroll: false,
+      });
     });
+    return () => window.clearTimeout(soon);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compareSig, readParam]);
+  }, [compareSig, compareParam]);
 
   const browseCompareUi = useMemo(
     () => browseCompareInteractiveUiState(compare.items),
