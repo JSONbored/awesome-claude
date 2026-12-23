@@ -1,6 +1,6 @@
 import { ComparisonLinks } from "@/components/comparison-links";
 import * as React from "react";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, Search } from "lucide-react";
 import { createServerFn } from "@tanstack/react-start";
 import { PageContainer } from "@/components/page-container";
@@ -112,7 +112,9 @@ export const Route = createFileRoute("/tools/")({
 
 function ToolsPage() {
   const tools = Route.useLoaderData();
-  const sp = Route.useSearch();
+  // The page's file is the same for every address, so the first render takes the defaults.
+  const requested = Route.useSearch();
+  const sp = useHydrated() ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const browseDestination = toolsPageChromeDestination("browse");
   const submitDestination = toolsPageChromeDestination("submit");

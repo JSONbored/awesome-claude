@@ -95,7 +95,7 @@ function StackPage() {
   // An entry that could not be read stays in the address.
   const setEntries = (next: Entry[]) =>
     navigate({
-      search: { ...requested, ids: [...next.map(entryRef), ...failed].join(",") },
+      search: { ...requested, ids: [...new Set([...next.map(entryRef), ...failed])].join(",") },
       replace: true,
     });
   const add = (entry: Entry) => {

@@ -254,12 +254,17 @@ const loadComparison = () =>
 
 /** The tray and the drawer of a comparison, loaded once a visitor has chosen an entry. */
 function Comparison() {
-  const { items, open } = useCompare();
+  const { items, open, setOpen } = useCompare();
   const chosen = items.length;
   const [parts, setParts] = React.useState<Awaited<ReturnType<typeof loadComparison>>>();
   React.useEffect(() => {
-    if (!parts && (chosen || open)) void loadPart(loadComparison).then(setParts);
-  }, [parts, chosen, open]);
+    if (parts || (!chosen && !open)) return;
+    void loadPart(loadComparison).then((loaded) => {
+      if (loaded) setParts(loaded);
+      // So that the next click on a button that opens the drawer tries again.
+      else setOpen(false);
+    });
+  }, [parts, chosen, open, setOpen]);
   if (!parts) return null;
   const [{ ComparisonTray }, { CompareDrawer }] = parts;
   return (

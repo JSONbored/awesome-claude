@@ -1,4 +1,4 @@
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { PageContainer } from "@/components/page-container";
 import { absoluteUrl } from "@/lib/seo";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
@@ -219,7 +219,9 @@ async function fetchAllJobs(signal: AbortSignal) {
 
 function JobsPage() {
   const loaderData = Route.useLoaderData();
-  const sp = Route.useSearch();
+  // The page's file is the same for every address, so the first render takes the defaults.
+  const requested = Route.useSearch();
+  const sp = useHydrated() ? requested : defaultSearch;
   const navigate = Route.useNavigate();
   const [jobs, setJobs] = useState<JobListing[]>(loaderData.jobs);
   const [jobsState, setJobsState] = useState<"loading" | "ready" | "error">(
