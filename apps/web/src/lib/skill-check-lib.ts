@@ -1,0 +1,140 @@
+// Checks the folder of a skill against https://agentskills.io/specification and against
+// what Claude Code does with it. It reads text alone and runs nothing.
+
+import { scanDangerousShellPatterns } from "@heyclaude/registry/command-safety";
+import { SECRET_VALUE_PATTERN } from "@/lib/mcp-config-validator-constants";
+
+export type SkillFile = { path: string; text?: string; size: number };
+
+export type SkillCheck = {
+  name: string;
+  description: string;
+  /** The files that a skill can run. */
+  scripts: string[];
+  errors: string[];
+  warnings: string[];
+};
+
+const SCRIPT = /\.(?:sh|bash|zsh|fish|ps1|bat|cmd|py|rb|pl|js|mjs|cjs|ts|lua)$/i;
+const LINK =
+  /\[[^\]]*\]\((?![a-z][\w+.-]*:|#)([^)\s]+)|`((?:scripts|references|assets)\/[^`\s]+)/gi;
+/** `<name>`, `*` and the like stand for a file that the text does not name. */
+const PATTERN = /[<>*{}$]|\.\.\./;
+
+/** The path without `.`, `..` and the empty parts, or null where it leaves the folder. */
+function clean(path: string): string | null {
+  const parts: string[] = [];
+  for (const part of path.replace(/\\/g, "/").split("/")) {
+    if (!part || part === ".") continue;
+    if (part !== "..") parts.push(part);
+    else if (parts.pop() === undefined) return null;
+  }
+  return parts.join("/");
+}
+
+/** The texts at the top level of the front matter, also those over several lines. */
+function frontmatterOf(text: string): Record<string, string> | null {
+  const block = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
+  if (block === undefined) return null;
+  const fields: Record<string, string> = {};
+  let field = "";
+  for (const line of block.split(/\r?\n/)) {
+    const [, name, value = ""] = /^([A-Za-z][\w-]*):(?:\s+(.*))?$/.exec(line) ?? [];
+    if (name) {
+      field = name;
+      fields[name] = /^[|>][\d+-]*$/.test(value.trim()) ? "" : value.trim();
+    } else if (field && /^\s+\S/.test(line)) {
+      fields[field] = `${fields[field]} ${line.trim()}`.trim();
+    }
+  }
+  for (const [name, value] of Object.entries(fields))
+    fields[name] = value.replace(/^(["'])([\s\S]*)\1$/, "$2");
+  return fields;
+}
+
+export function checkSkill(input: SkillFile[]): SkillCheck {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const files = input.map((file) => ({ ...file, path: clean(file.path) ?? file.path }));
+  const named = (file: SkillFile) => file.path.split("/").pop();
+
+  // A browser gives the paths with the name of the chosen folder in front.
+  const byDepth = files
+    .filter((file) => named(file) === "SKILL.md")
+    .sort((a, b) => a.path.split("/").length - b.path.split("/").length);
+  const skill = byDepth.find((file) => file.path.split("/").length <= 2);
+  const folder = skill?.path.includes("/") ? skill.path.split("/")[0] : "";
+  const own = files.map((file) => file.path);
+  const scripts = own.filter((path) => SCRIPT.test(path));
+
+  for (const { path, text, size } of files) {
+    const key = SECRET_VALUE_PATTERN.exec(text ?? "")?.[0];
+    if (key && !/x{4}|your|example|placeholder/i.test(key))
+      warnings.push(`${path} holds what looks like a key. Everyone with the skill can read it.`);
+    const risky = scanDangerousShellPatterns(text);
+    if (risky.length) warnings.push(`${path} has a command to look at first: ${risky.join(", ")}.`);
+    if (size > 2_000_000) warnings.push(`${path} is large: ${Math.round(size / 1_000_000)} MB.`);
+  }
+
+  if (!skill) {
+    errors.unshift(
+      byDepth.length
+        ? `${byDepth[0].path} is too deep. Agents look for SKILL.md in the folder of the skill itself.`
+        : "There is no SKILL.md in this folder.",
+    );
+    return { name: "", description: "", scripts, errors, warnings };
+  }
+
+  const text = skill.text ?? "";
+  const fields = frontmatterOf(text);
+  const { name = "", description = "", compatibility = "" } = fields ?? {};
+  if (!fields) {
+    errors.push(
+      "SKILL.md does not begin with a block between two lines of ---. Agents read the name and the description there.",
+    );
+  } else {
+    if (!name) errors.push("There is no name.");
+    else if (name.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name))
+      errors.push(
+        `The name "${name}" is not allowed: only small letters, numbers and single hyphens, up to 64 characters.`,
+      );
+    else if (folder && name !== folder)
+      warnings.push(`The name "${name}" and the folder "${folder}" should be the same.`);
+
+    if (!description) errors.push("There is no description. An agent picks a skill by it.");
+    else if (description.length > 1024)
+      errors.push(
+        `The description has ${description.length} characters. The standard allows 1,024.`,
+      );
+    else if (description.length < 40)
+      warnings.push("The description is short. Say what the skill does and when to use it.");
+    if (compatibility.length > 500)
+      errors.push(
+        `The compatibility has ${compatibility.length} characters. The standard allows 500.`,
+      );
+  }
+
+  const lines = text.split("\n").length;
+  if (lines > 500)
+    warnings.push(
+      `SKILL.md has ${lines} lines. An agent loads all of them, so move parts above 500 into files of their own.`,
+    );
+
+  const body = text.replace(/^(```|~~~)[\s\S]*?^\1/gm, "");
+  const seen = new Set<string>();
+  for (const [, link, code] of body.matchAll(LINK)) {
+    const target = (link ?? code).split(/[#?]/)[0];
+    if (seen.has(target) || PATTERN.test(target) || !/[./]/.test(target)) continue;
+    seen.add(target);
+    const path = clean(folder ? `${folder}/${target}` : target);
+    if (path === null || (folder && !path.startsWith(`${folder}/`)))
+      warnings.push(
+        `SKILL.md links ${target}, which is outside its folder. It is missing where somebody installs this skill alone.`,
+      );
+    else if (own.some((file) => file === path || file.startsWith(`${path}/`))) continue;
+    else if (link) errors.push(`SKILL.md links ${target}, which is not in the folder.`);
+    else warnings.push(`SKILL.md names ${target}, which is not in the folder. Is it an example?`);
+  }
+
+  return { name, description, scripts, errors, warnings };
+}

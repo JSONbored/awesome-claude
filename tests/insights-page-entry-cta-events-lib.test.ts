@@ -3,8 +3,6 @@ import {
   CONTRIBUTOR_PROFILE_SURFACE,
   QUALITY_QUEUE_SURFACE,
   STATE_REPORT_SURFACE,
-  VALIDATORS_ATTENTION_SURFACE,
-  VALIDATORS_RECENT_REVIEWED_SURFACE,
   contributorProfileEntryAnalyticsData,
   contributorProfileEntryAnalyticsEvent,
   insightsPageEntryDestination,
@@ -12,10 +10,6 @@ import {
   qualityQueueEntryAnalyticsEvent,
   stateReportEntryAnalyticsData,
   stateReportEntryAnalyticsEvent,
-  validatorsAttentionEntryAnalyticsData,
-  validatorsAttentionEntryAnalyticsEvent,
-  validatorsRecentReviewedEntryAnalyticsData,
-  validatorsRecentReviewedEntryAnalyticsEvent,
 } from "@/lib/insights-page-entry-cta-events-lib";
 
 describe("insights page entry cta events lib", () => {
@@ -60,32 +54,6 @@ describe("insights page entry cta events lib", () => {
       score: 42,
       rowIndex: 0,
       rowCount: 10,
-    });
-  });
-
-  it("builds privacy-light validators entry egress analytics", () => {
-    expect(validatorsAttentionEntryAnalyticsEvent()).toBe(
-      "validators_attention_entry_click",
-    );
-    expect(
-      validatorsAttentionEntryAnalyticsData("agents", "foo", "MCP", 2, 5),
-    ).toEqual({
-      entry: "agents/foo",
-      surface: VALIDATORS_ATTENTION_SURFACE,
-      expertiseId: "MCP",
-      rowIndex: 2,
-      rowCount: 5,
-    });
-    expect(validatorsRecentReviewedEntryAnalyticsEvent()).toBe(
-      "validators_recent_reviewed_entry_click",
-    );
-    expect(
-      validatorsRecentReviewedEntryAnalyticsData("hooks", "bar", 3, 12),
-    ).toEqual({
-      entry: "hooks/bar",
-      surface: VALIDATORS_RECENT_REVIEWED_SURFACE,
-      rowIndex: 3,
-      rowCount: 12,
     });
   });
 

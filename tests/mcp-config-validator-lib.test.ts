@@ -240,6 +240,27 @@ describe("MCP config validator lib", () => {
         "@example/mcp",
       );
       expect(packageFromRunner("docker", ["pull", "image"])).toBe("");
+      // The name behind -e is a variable.
+      expect(
+        packageFromRunner("docker", [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "GITHUB_TOKEN",
+          "ghcr.io/github/github-mcp-server",
+        ]),
+      ).toBe("ghcr.io/github/github-mcp-server");
+      expect(
+        packageFromRunner("docker", [
+          "run",
+          "--name",
+          "x",
+          "-v",
+          "/a:/b",
+          "img",
+        ]),
+      ).toBe("img");
     });
   });
 
@@ -248,25 +269,45 @@ describe("MCP config validator lib", () => {
       expect(
         extractServers({ mcpServers: { demo: { command: "npx" } } }),
       ).toEqual({
+        list: "mcpServers",
         servers: { demo: { command: "npx" } },
         wrapped: false,
       });
       expect(
         extractServers({ demo: { url: "https://example.com/mcp" } }),
       ).toEqual({
+        list: "mcpServers",
         servers: { demo: { url: "https://example.com/mcp" } },
+        wrapped: true,
+      });
+    });
+
+    it("finds the servers of VS Code and Zed", () => {
+      const demo = { command: "npx" };
+      for (const list of ["servers", "context_servers"])
+        expect(extractServers({ [list]: { demo } })).toEqual({
+          list,
+          servers: { demo },
+          wrapped: false,
+        });
+      // A server that somebody called "servers".
+      expect(extractServers({ servers: demo })).toMatchObject({
+        servers: { servers: demo },
         wrapped: true,
       });
     });
 
     it("rejects non-objects and empty configs", () => {
       expect(extractServers(null)).toEqual({
+        list: "mcpServers",
         servers: {},
         rootError: "Config must be a JSON object.",
       });
       expect(extractServers({})).toEqual({
+        list: "mcpServers",
         servers: {},
-        rootError: "Config must include an mcpServers object.",
+        rootError:
+          "Config must include an mcpServers object, or servers for VS Code.",
       });
     });
   });

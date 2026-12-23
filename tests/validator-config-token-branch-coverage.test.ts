@@ -14,7 +14,6 @@ import {
   sourceStatusValue,
   type RegistrySearchFilterState,
 } from "../apps/web/src/lib/api/registry-search-filters-lib";
-import { REVIEW_SUMMARY } from "../apps/web/src/data/validators";
 import {
   signConfirmToken,
   verifyConfirmToken,
@@ -148,15 +147,6 @@ describe("registry-search-filters branch edges", () => {
         downloadTrust: "external",
       }),
     ).toBe(false);
-  });
-});
-
-describe("validators review summary helpers", () => {
-  it("exposes review totals and a zero-safe percentage helper", () => {
-    expect(REVIEW_SUMMARY.total).toBeGreaterThan(0);
-    expect(REVIEW_SUMMARY.pct(0, 0)).toBe(0);
-    expect(REVIEW_SUMMARY.pct(1, 2)).toBe(50);
-    expect(REVIEW_SUMMARY.needsAttention).toBeGreaterThanOrEqual(0);
   });
 });
 

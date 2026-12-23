@@ -20,7 +20,6 @@ import {
 } from "@/data/integrations";
 import { PLATFORM_MATRIX } from "@/data/platforms";
 import { seoClusterDefinitions } from "@/data/seo-cluster-definitions";
-import { REVIEW_COVERAGE, REVIEW_SUMMARY } from "@/data/validators";
 import { resolveClaimWebsiteUrl } from "@/lib/claim-website-url-lib";
 import { repoRoot } from "./helpers/registry-fixtures";
 
@@ -66,8 +65,6 @@ describe("Atlas production data wiring", () => {
     ]) {
       expect(source).not.toContain(fakeName);
     }
-    expect(REVIEW_SUMMARY.publicRosterAvailable).toBe(false);
-    expect(REVIEW_COVERAGE.length).toBeGreaterThan(0);
   });
 
   it("derives ecosystem feed metadata from artifact contracts", () => {

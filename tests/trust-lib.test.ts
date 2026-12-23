@@ -179,7 +179,7 @@ describe("getTrustReasons core reasons", () => {
       "reviewed",
     );
     expect(awaiting?.severity).toBe("warning");
-    expect(awaiting?.detail).toContain("No maintainer has reviewed");
+    expect(awaiting?.detail).toContain("no review of its metadata");
   });
 });
 

@@ -376,7 +376,7 @@ describe("MCP config validator", () => {
       "Input looked like a bare servers object; output wraps it in mcpServers.",
     );
     expect(result.errors).toContain(
-      "Config must include an mcpServers object.",
+      "Config must include an mcpServers object, or servers for VS Code.",
     );
   });
 
@@ -604,5 +604,37 @@ describe("MCP config validator", () => {
       }),
     );
     expect(remote.warnings).toContain(`remote: ${httpsWarning}`);
+  });
+
+  it("reads a file of VS Code with comments, and keeps its form", () => {
+    const result = validateMcpConfigText(`{
+      // The servers of this project
+      "inputs": [{ "id": "key", "type": "promptString" }],
+      "servers": {
+        "docs": {
+          "type": "http",
+          "url": "https://example.com/mcp", /* not // a comment */
+          "headers": { "Authorization": "Bearer \${input:key}" },
+        },
+      },
+    }`);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([
+      expect.stringContaining("comments or a comma too many"),
+    ]);
+    expect(result.servers).toMatchObject([
+      { name: "docs", transport: "remote", url: "https://example.com/mcp" },
+    ]);
+    const fixed = JSON.parse(result.fixedConfigText);
+    expect(fixed.servers.docs.headers.Authorization).toBe(
+      "Bearer \${input:key}",
+    );
+    expect(result.redactedSecretCount).toBe(0);
+  });
+
+  it("still says where JSON is broken", () => {
+    const result = validateMcpConfigText('{ "mcpServers": { "a": } }');
+    expect(result.errors[0]).toMatch(/^Invalid JSON: /);
+    expect(result.servers).toEqual([]);
   });
 });

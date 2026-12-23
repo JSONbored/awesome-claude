@@ -5,9 +5,9 @@ import { SECRET_VALUE_PATTERN } from "./mcp-config-validator-constants";
 
 const SENSITIVE_ENV_PATTERN =
   /(api[_-]?key|auth|authorization|bearer|client[_-]?secret|credential|env|password|private[_-]?key|secret|token|x-api-key)/i;
-// The name of a variable, as an app replaces it: ${NAME}, or ${env:NAME} in Cursor.
-// One with a default, ${NAME:-value}, can hold a key.
-const VARIABLE_PATTERN = /\$\{(?:env:)?[A-Z_][A-Z0-9_]*\}/i;
+// The name of a variable, as an app replaces it: ${NAME}, ${env:NAME} in Cursor, or
+// ${input:name} in VS Code. One with a default, ${NAME:-value}, can hold a key.
+const VARIABLE_PATTERN = /\$\{(?:(?:env:)?[A-Z_][A-Z0-9_]*|input:[\w-]+)\}/i;
 const PLACEHOLDER_PATTERN = /(YOUR_|REPLACE_|INSERT_|<[^>]+>|\bxxx+\b|\bTODO\b)/i;
 const holdsNoKey = (value: string) =>
   PLACEHOLDER_PATTERN.test(value) ||
@@ -34,6 +34,8 @@ export type McpConfigServerReport = {
   name: string;
   transport: "stdio" | "remote" | "unknown";
   command?: string;
+  /** Without the keys that they held. */
+  args: string[];
   url?: string;
   packageName?: string;
   envKeys: string[];
@@ -275,6 +277,18 @@ export function sanitizeConfigValue(key: string, value: unknown): SanitizedValue
   };
 }
 
+// An image with a namespace, and the options of `docker run` that take the next word.
+const DOCKER_IMAGE =
+  /^(?:[a-z\d-]+(?:\.[a-z\d-]+)+(?::\d+)?\/)?[a-z\d][\w.-]*(?:\/[a-z\d][\w.-]*)+(?::[\w.-]+)?(?:@sha256:[\da-f]+)?$/;
+const DOCKER_VALUE_OPTION =
+  /^(?:-[eevpuwlmh]|--(?:env|env-file|volume|publish|user|workdir|label|memory|hostname|name|network|net|mount|platform|entrypoint|add-host|cpus|pull|restart|cap-add|cap-drop|security-opt|tmpfs|ulimit|dns|gpus|log-driver))$/;
+
+/** What `docker run` starts. The name behind `-e` is a variable, not the image. */
+function dockerImage(args: string[]) {
+  const words = args.filter((_, index) => !DOCKER_VALUE_OPTION.test(args[index - 1] ?? ""));
+  return words.find((word) => DOCKER_IMAGE.test(word)) ?? firstPackageOperand(words);
+}
+
 // First package operand of a runner's args: the first token that is neither a
 // flag nor the `--` separator. The package is the first operand regardless of
 // where `--` sits, so this works for both `<runner> pkg -- args` (args follow
@@ -325,7 +339,7 @@ export function packageFromRunner(command: string, args: string[]) {
   }
   if (lower === "docker") {
     const runIndex = args.findIndex((arg) => arg === "run");
-    return runIndex >= 0 ? firstPackageOperand(args.slice(runIndex + 1)) : "";
+    return runIndex >= 0 ? dockerImage(args.slice(runIndex + 1)) : "";
   }
   return "";
 }
@@ -342,22 +356,29 @@ export function isLocalMcpHost(hostname: string) {
   return Boolean(ipv4 && Number(ipv4[1]) === 127);
 }
 
+/** Where an app keeps its servers: most of them, VS Code, and Zed. */
+const SERVER_LISTS = ["mcpServers", "servers", "context_servers"];
+
 export function extractServers(payload: unknown) {
   if (!isRecord(payload)) {
-    return { servers: {}, rootError: "Config must be a JSON object." };
+    return { list: "mcpServers", servers: {}, rootError: "Config must be a JSON object." };
   }
-  if (isRecord(payload.mcpServers)) {
-    return { servers: payload.mcpServers, wrapped: false };
+  for (const list of SERVER_LISTS) {
+    const servers = payload[list];
+    // A single server can be called "servers", too.
+    if (isRecord(servers) && !("command" in servers || "url" in servers))
+      return { list, servers, wrapped: false };
   }
   const directServerShape =
     Object.keys(payload).length > 0 &&
     Object.values(payload).every(
       (value) => isRecord(value) && ("command" in value || "url" in value),
     );
-  if (directServerShape) return { servers: payload, wrapped: true };
+  if (directServerShape) return { list: "mcpServers", servers: payload, wrapped: true };
   return {
+    list: "mcpServers",
     servers: {},
-    rootError: "Config must include an mcpServers object.",
+    rootError: "Config must include an mcpServers object, or servers for VS Code.",
   };
 }
 
@@ -375,6 +396,7 @@ export function validateServer(name: string, raw: unknown) {
     return {
       name: normalizedName || name,
       transport: "unknown" as const,
+      args: [],
       envKeys: [],
       errors: ["Server config must be an object."],
       warnings,
@@ -457,6 +479,7 @@ export function validateServer(name: string, raw: unknown) {
     name: normalizedName || name,
     transport: url ? ("remote" as const) : command ? ("stdio" as const) : ("unknown" as const),
     command,
+    args: sanitizedArgs,
     url: typeof sanitizedRawValue.url === "string" ? sanitizedRawValue.url : url,
     packageName: command ? packageFromRunner(command, sanitizedArgs) : "",
     envKeys,

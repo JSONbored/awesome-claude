@@ -1,74 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
   VALIDATORS_TOOLS_SURFACE,
-  validatorsSummaryStatAnalyticsData,
-  validatorsSummaryStatAnalyticsEvent,
-  validatorsSummaryStatDestination,
+  validatorsCheckAnalyticsData,
+  validatorsCheckAnalyticsEvent,
   validatorsToolCardAnalyticsData,
   validatorsToolCardAnalyticsEvent,
-  validatorsToolCardDestination,
-} from "@/lib/validators-tools-cta-events-lib";
+} from "@/lib/validators-tools-cta-events";
 
-describe("validators tools cta events lib", () => {
-  it("builds privacy-light validators tool and summary analytics", () => {
+describe("analytics of the pages that check a setup", () => {
+  it("names the card that was chosen", () => {
     expect(validatorsToolCardAnalyticsEvent()).toBe(
       "validators_tool_card_click",
     );
-    expect(validatorsToolCardAnalyticsData("skill-package", 2)).toEqual({
+    expect(validatorsToolCardAnalyticsData("plugin", 3)).toEqual({
       surface: VALIDATORS_TOOLS_SURFACE,
-      toolId: "skill-package",
-      toolCount: 2,
-    });
-    expect(validatorsToolCardAnalyticsData("mcp-config", 2)).toEqual({
-      surface: VALIDATORS_TOOLS_SURFACE,
-      toolId: "mcp-config",
-      toolCount: 2,
-    });
-    expect(validatorsSummaryStatAnalyticsEvent()).toBe(
-      "validators_summary_stat_click",
-    );
-    expect(validatorsSummaryStatAnalyticsData("entries", "browse")).toEqual({
-      surface: VALIDATORS_TOOLS_SURFACE,
-      statId: "entries",
-      destination: "browse",
-    });
-    expect(
-      validatorsSummaryStatAnalyticsData("needs-attention", "quality"),
-    ).toEqual({
-      surface: VALIDATORS_TOOLS_SURFACE,
-      statId: "needs-attention",
-      destination: "quality",
+      toolId: "plugin",
+      toolCount: 3,
     });
   });
 
-  it("maps validators summary stats and tool cards to destinations", () => {
-    expect(validatorsSummaryStatDestination("entries")).toEqual({
-      to: "/browse",
-      destination: "browse",
+  it("counts what a check found, and says nothing of what it read", () => {
+    expect(validatorsCheckAnalyticsEvent()).toBe("validators_check_run");
+    expect(validatorsCheckAnalyticsData("mcp-config", 3, 1, 4)).toEqual({
+      surface: VALIDATORS_TOOLS_SURFACE,
+      toolId: "mcp-config",
+      itemCount: 3,
+      errorCount: 1,
+      warningCount: 4,
     });
-    expect(validatorsSummaryStatDestination("safety-coverage")).toEqual({
-      to: "/quality",
-      destination: "quality",
-    });
-    expect(validatorsSummaryStatDestination("source-backed")).toEqual({
-      to: "/browse",
-      search: { source: "source-backed" },
-      destination: "browse",
-    });
-    expect(validatorsSummaryStatDestination("needs-attention")).toEqual({
-      to: "/quality",
-      destination: "quality",
-    });
-    expect(validatorsSummaryStatDestination("unknown")).toBeNull();
-
-    expect(validatorsToolCardDestination("skill-package")).toEqual({
-      to: "/validators/skill-package",
-      destination: "validators-skill-package",
-    });
-    expect(validatorsToolCardDestination("mcp-config")).toEqual({
-      to: "/validators/mcp-config",
-      destination: "validators-mcp-config",
-    });
-    expect(validatorsToolCardDestination("unknown")).toBeNull();
   });
 });

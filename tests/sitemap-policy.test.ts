@@ -77,8 +77,8 @@ describe("sitemap policy", () => {
     // /data/** is robots-disallowed, so it must not be advertised in the sitemap.
     expect(source).not.toContain('"/data/feeds/index.json"');
     expect(source).toContain('"/validators"');
-    expect(source).not.toContain('"/validators/mcp-config"');
-    expect(source).not.toContain('"/validators/skill-package"');
+    expect(source).toContain('"/validators/mcp-config"');
+    expect(source).toContain('"/validators/skill-package"');
     expect(source).not.toContain("lastModified: new Date()");
     // Entry pages are filtered through the sitemap-indexable policy (advertises
     // every category, including `tools`, except robotsIndex:false entries).

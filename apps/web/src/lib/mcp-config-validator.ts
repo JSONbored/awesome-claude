@@ -11,50 +11,51 @@ export type { McpConfigServerReport, McpConfigValidation } from "@/lib/mcp-confi
 
 export { SECRET_VALUE_PATTERN } from "@/lib/mcp-config-validator-constants";
 
+/** Reads JSON with comments and trailing commas, or gives undefined. Text in quotes stays. */
+function parseWithComments(text: string): unknown {
+  const plain = text
+    .replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, quoted) => quoted ?? " ")
+    .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, quoted) => quoted ?? "");
+  try {
+    return JSON.parse(plain);
+  } catch {
+    return undefined;
+  }
+}
+
+function finish(result: Omit<McpConfigValidation, "ok" | "reportText">): McpConfigValidation {
+  const checked = { ok: result.errors.length === 0, ...result };
+  return { ...checked, reportText: buildReportText(checked) };
+}
+
+const unread = (error: string) =>
+  finish({
+    errors: [error],
+    warnings: [],
+    servers: [],
+    fixedConfigText: "",
+    redactedSecretCount: 0,
+  });
+
 export function validateMcpConfigText(input: string): McpConfigValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
   const normalizedInput = String(input || "").trim();
 
-  if (!normalizedInput) {
-    errors.push("Paste a JSON MCP configuration.");
-    const result = {
-      ok: false,
-      errors,
-      warnings,
-      servers: [],
-      fixedConfigText: "",
-      redactedSecretCount: 0,
-    };
-    return { ...result, reportText: buildReportText(result) };
-  }
-  if (normalizedInput.length > 100_000) {
-    errors.push("Config is too large for browser-side validation.");
-    const result = {
-      ok: false,
-      errors,
-      warnings,
-      servers: [],
-      fixedConfigText: "",
-      redactedSecretCount: 0,
-    };
-    return { ...result, reportText: buildReportText(result) };
-  }
+  if (!normalizedInput) return unread("Paste a JSON MCP configuration.");
+  if (normalizedInput.length > 100_000)
+    return unread("Config is too large for browser-side validation.");
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(normalizedInput);
   } catch (error) {
-    errors.push(error instanceof Error ? `Invalid JSON: ${error.message}` : "Invalid JSON.");
-    const result = {
-      ok: false,
-      errors,
-      warnings,
-      servers: [],
-      fixedConfigText: "",
-      redactedSecretCount: 0,
-    };
-    return { ...result, reportText: buildReportText(result) };
+    parsed = parseWithComments(normalizedInput);
+    if (parsed === undefined)
+      return unread(error instanceof Error ? `Invalid JSON: ${error.message}` : "Invalid JSON.");
+    warnings.push(
+      "The file has comments or a comma too many. VS Code and Zed read it anyway, Claude Code and the Claude app do not.",
+    );
   }
 
   const extracted = extractServers(parsed);
@@ -70,7 +71,7 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
   const sanitizedRootConfig = Object.fromEntries(
     isRecord(parsed) && !extracted.wrapped
       ? Object.entries(parsed)
-          .filter(([key]) => key !== "mcpServers")
+          .filter(([key]) => key !== extracted.list)
           .map(([key, value]) => {
             const sanitized = sanitizeConfigValue(key, value);
             rootRedactedSecretCount += sanitized.redactedCount;
@@ -84,7 +85,7 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
   );
   const sanitizedConfig = {
     ...sanitizedRootConfig,
-    mcpServers: Object.fromEntries(reports.map((report) => [report.name, report.sanitized])),
+    [extracted.list]: Object.fromEntries(reports.map((report) => [report.name, report.sanitized])),
   };
 
   for (const report of reports) {
@@ -92,13 +93,11 @@ export function validateMcpConfigText(input: string): McpConfigValidation {
     warnings.push(...report.warnings.map((warning) => `${report.name}: ${warning}`));
   }
 
-  const result = {
-    ok: errors.length === 0,
+  return finish({
     errors,
     warnings,
     servers: reports.map(({ sanitized: _sanitized, ...report }) => report),
     fixedConfigText: reports.length ? JSON.stringify(sanitizedConfig, null, 2) : "",
     redactedSecretCount,
-  };
-  return { ...result, reportText: buildReportText(result) };
+  });
 }
