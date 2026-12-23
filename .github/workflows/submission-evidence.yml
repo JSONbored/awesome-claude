@@ -1,5 +1,7 @@
 name: submission-evidence
 
+# checkov:skip=CKV_GHA_7: The input names pull requests, and the script refuses anything but numbers. It builds nothing and cannot change code or dependencies.
+#
 # Every morning, and by hand, collects what a review of the open submissions needs: the operator, the
 # repository, the packages with their files, the linked pages, the domains, the listings that are most
 # alike, and what the submitted server answers. The rules for the review are in
