@@ -15,12 +15,13 @@ import fs from "node:fs";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 
-import { createContext, entriesOf, listOf } from "./context.mjs";
+import { createContext } from "./context.mjs";
 import { checkHooks } from "./hooks.mjs";
 import { oneLine, printable } from "./keys.mjs";
 import { places } from "./places.mjs";
 import { checkServers } from "./servers.mjs";
 import { checkSkills } from "./skills.mjs";
+import { entriesOf, listOf } from "./values.mjs";
 
 /** Every finding, the most important first. The skill says how to fix each. */
 export const FINDINGS = {

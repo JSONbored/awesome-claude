@@ -132,6 +132,9 @@ describe("app shell cta events lib", () => {
     expect(appShellNavRouteDestination("/validators")).toEqual({
       to: "/validators",
     });
+    expect(appShellNavRouteDestination("/validators/coverage")).toEqual({
+      to: "/validators/coverage",
+    });
     expect(appShellNavRouteDestination("/state-of-claude-tooling")).toEqual({
       to: "/state-of-claude-tooling",
     });

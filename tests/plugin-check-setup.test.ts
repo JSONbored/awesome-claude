@@ -13,6 +13,7 @@ import {
 } from "../integrations/plugin/skills/check-setup/scripts/check.mjs";
 import {
   judge,
+  keysInWords,
   printable,
 } from "../integrations/plugin/skills/check-setup/scripts/keys.mjs";
 import {
@@ -927,11 +928,54 @@ describe("judge", () => {
       ["API_KEY", "<token>"],
       ["API_KEY", "sk-..."],
       ["API_KEY", "paste key here"],
+      ["API_KEY", "sk_live_your_key"],
+      ["API_KEY", "ptr_xxxxx"],
+      ["API_KEY", "ffa_test_..."],
+      ["Authorization", "Bearer GATEWAY_TOKEN"],
       ["PROJECT", "your-project-id"],
       ["", "postgres://user:password@db.example.com/x"],
+      ["", "mongodb+srv://me:<db_password>@a.example.com/x"],
+      ["", "postgresql://me:[YOUR-PASSWORD]@a.example.com/x"],
     ])
       expect(judge(name, value), value).toBe("placeholder");
     expect(judge("BUCKET", "my-bucket")).toBeNull();
+  });
+
+  it("finds a key in a login, in a default and behind an option", () => {
+    const login = "0123456789abcdefghij";
+    expect(judge("", `git+https://${login}@github.com/a/b`)).toBe("key");
+    expect(judge("", "https://me@dev.azure.com/a/b")).toBeNull();
+    // The address of Sentry is meant to be seen.
+    expect(judge("SENTRY_DSN", `https://${login}@a.example.com/1`)).toBeNull();
+    expect(judge("", `https://${login}@o1.ingest.sentry.io/1`)).toBeNull();
+    expect(judge("", "https://example.com/microsoft365/a")).toBeNull();
+    expect(judge("A", `\${API_KEY:-${PASSWORD}}`)).toBe("key");
+    expect(judge("MNEMONIC", "legal winner thank year")).toBe("key");
+    // The shell asks another program for it, and that can get a key itself.
+    const asked = (line: string) => keysInWords(["sh", "-c", line]);
+    expect(asked("A_TOKEN=$(gh auth token) npx b")).toEqual([]);
+    expect(
+      asked(`A=$(curl -H "Authorization: Bearer ${PASSWORD}" b.dev); c`),
+    ).toMatchObject([{ where: "argument Authorization", verdict: "key" }]);
+    // One that asks for nothing secret does not hide a key next to it.
+    expect(
+      asked(`curl "https://a.dev/?api_key=${PASSWORD}&b=$(grep TOKEN= .env)"`),
+    ).toContainEqual(expect.objectContaining({ verdict: "key" }));
+    expect(
+      asked(`API_KEY=${PASSWORD} A=$(curl -H "X-Key: \${B}" b.dev) npx b`),
+    ).toMatchObject([{ where: "argument API_KEY", verdict: "key" }]);
+    // It names a key in a vault, and can have quotes and lines of its own.
+    for (const line of [
+      "A_TOKEN=$(gcloud secrets access latest --secret=github-token) npx b",
+      'A_TOKEN="$(security find -a "$(whoami)" -s a -w)" npx b',
+    ])
+      expect(asked(line), line).toEqual([]);
+    expect(
+      asked(`A="$(curl -H "Authorization: Bearer ${PASSWORD}" b.dev)"; c`),
+    ).toMatchObject([{ where: "argument Authorization", verdict: "key" }]);
+    expect(keysInWords(["docker", `--env=API_KEY=${PASSWORD}`])).toEqual([
+      { where: "argument API_KEY", verdict: "key", value: PASSWORD },
+    ]);
   });
 });
 
