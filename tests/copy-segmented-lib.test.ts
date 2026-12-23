@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { variantsForEntry } from "@/lib/copy-segmented-lib";
+import { LEFT_OUT, variantsForEntry } from "@/lib/copy-segmented-lib";
 
 describe("variantsForEntry", () => {
   it("uses the entry's top-level fields when no harness is given", () => {
@@ -38,6 +38,21 @@ describe("variantsForEntry", () => {
     );
     expect(variants[0].value).toBe("base-install");
     expect(variants[1].value).toBeUndefined();
+  });
+
+  it("offers from an outline only what is known, and Claude Code's command for no other app", () => {
+    const outline = {
+      outline: true,
+      installCommand: "claude mcp add x",
+      configSnippet: LEFT_OUT,
+      fullCopy: LEFT_OUT,
+      harnessVariants: { "claude-code": {}, codex: {} },
+    };
+    const values = (harness?: string) =>
+      variantsForEntry(outline, harness).map((v) => v.value);
+    expect(values()).toEqual(["claude mcp add x", undefined, undefined]);
+    expect(values("claude-code")).toEqual(values());
+    expect(values("codex")).toEqual([undefined, undefined, undefined]);
   });
 
   it("leaves values undefined when nothing is provided", () => {

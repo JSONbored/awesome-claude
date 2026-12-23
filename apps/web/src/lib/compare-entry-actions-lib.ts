@@ -12,6 +12,7 @@
 
 import type { Entry } from "@/types/registry";
 import { claimCtaAnalyticsEvent } from "@/lib/conversion-cta-events-lib";
+import { known } from "@/lib/copy-segmented-lib";
 
 export type CompareActionKind = "link" | "copy";
 
@@ -61,12 +62,13 @@ export function resolveCompareEntryActions(
     });
   }
 
-  if (entry.configSnippet) {
+  const config = known(entry.configSnippet);
+  if (config) {
     actions.push({
       id: "config",
       label: "Copy config",
       kind: "copy",
-      copyValue: entry.configSnippet,
+      copyValue: config,
       intentType: "copy",
       analyticsEvent: "compare_copy_config",
     });

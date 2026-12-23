@@ -1,4 +1,5 @@
 import * as React from "react";
+import { loadPart } from "@/lib/load-part";
 
 type Search = (typeof import("@/data/browse-search"))["search"];
 
@@ -8,8 +9,8 @@ export function useCatalogSearch(wanted: boolean): Search | null {
   React.useEffect(() => {
     if (!wanted || search) return;
     let gone = false;
-    void import("@/data/browse-search").then((loaded) => {
-      if (!gone) setSearch(() => loaded.search);
+    void loadPart(() => import("@/data/browse-search")).then((loaded) => {
+      if (loaded && !gone) setSearch(() => loaded.search);
     });
     return () => {
       gone = true;

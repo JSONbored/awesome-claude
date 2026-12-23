@@ -6,6 +6,7 @@ import {
   recordCompareIntentEvent,
   resolveCompareEntryActions,
 } from "@/lib/compare-entry-actions";
+import { LEFT_OUT } from "@/lib/copy-segmented-lib";
 
 function entry(overrides: Partial<Entry> = {}): Entry {
   return {
@@ -52,6 +53,13 @@ describe("compare entry actions", () => {
       "source",
       "newsletter",
     ]);
+  });
+
+  it("offers no config that a list has left out", () => {
+    const actions = resolveCompareEntryActions(
+      entry({ outline: true, configSnippet: LEFT_OUT }),
+    );
+    expect(actions.map((action) => action.id)).not.toContain("config");
   });
 
   it("detects when compared entries expose different next-action sets", () => {

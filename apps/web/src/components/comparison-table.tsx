@@ -25,6 +25,7 @@ import { compareTableActionsForEntry } from "@/lib/compare-table-actions-interac
 import { compareTableInteractiveUiState } from "@/lib/compare-table-interactive-ui-lib";
 import { recordCompareIntentEvent } from "@/lib/compare-entry-actions";
 import { trackEvent, entryEventKey } from "@/lib/analytics";
+import { known } from "@/lib/copy-segmented-lib";
 import {
   compareTableEntryAnalyticsData,
   compareTableEntryAnalyticsEvent,
@@ -295,15 +296,16 @@ export const COMPARISON_ROWS: RowDef[] = [
   },
   {
     label: "Config",
-    render: (e) =>
-      e.configSnippet ? (
+    render: (e) => {
+      const config = known(e.configSnippet);
+      return config ? (
         <div className="space-y-1.5">
           <pre className="max-h-24 overflow-auto rounded-md bg-background p-2 font-mono text-[11px] text-ink">
-            <code>{e.configSnippet}</code>
+            <code>{config}</code>
           </pre>
           <SetupNote entry={e} surface={COMPARE_TABLE_SURFACE} />
           <CopyButton
-            value={e.configSnippet}
+            value={config}
             label="Copy config"
             event="compare_copy_config"
             eventData={{
@@ -313,8 +315,9 @@ export const COMPARISON_ROWS: RowDef[] = [
           />
         </div>
       ) : (
-        <span className="text-xs text-ink-subtle">—</span>
-      ),
+        <span className="text-xs text-ink-subtle">{e.configSnippet ?? "—"}</span>
+      );
+    },
   },
   {
     label: "Citations",
