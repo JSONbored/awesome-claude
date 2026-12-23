@@ -68,17 +68,18 @@ const isNamed = (name: string) => isKeyName(name) || LOGIN_NAME.test(name);
 /** Such as client_credentials, and not a key of letters alone. */
 const WORDS =
   /^(?:[a-z][a-z]{0,15}|[A-Z][a-z]{0,15}|[A-Z]{2,16})(?:[-_]?[A-Z][a-z]{2,15}|[-_][a-z]{1,16}|_[A-Z]{1,16})*$/;
+/** Such as mTLS and DeepL-Auth-Key. */
+const WORD = /^[a-z][a-z_-]{0,15}$/i;
 /** Whether it only has paths, and packages or images in one version. */
 const isKnown = (value: string) =>
   FIXED.test(value) ||
-  value
-    .split(/[\s:;,|]+/)
-    .every(
-      (part) =>
-        FILE.test(part) ||
-        (IS_PATH.test(part) && isPath(part)) ||
-        !hasRandomPart(VERSION.exec(part)?.[1] ?? part),
-    );
+  value.split(/[\s:;,|]+/).every(
+    (part) =>
+      // Not me/abc@db.example.com, which is a login.
+      (FILE.test(part) && !/@(?:\/\/|[^/\\]*$)/.test(part)) ||
+      (IS_PATH.test(part) && isPath(part)) ||
+      !hasRandomPart(VERSION.exec(part)?.[1] ?? part),
+  );
 const SETTING_NAME = /^[A-Z]+(?:_[A-Z]+)+$/;
 const OPEN =
   /^(?:<[^<>]*>|\[[^[\]]*\]|token|password|secret|todo|tbd)$|your|(?:^|[^a-z\d])x{3,}(?![a-z\d])|\.{3}|\u2026|change[-_ ]?me|replace|(?:insert|enter|paste|add)[-_ ]|[-_ ]here$/i;
@@ -88,7 +89,9 @@ const isOpen = (value: string) =>
   SETTING_NAME.test(value) || (OPEN.test(value) && !hasRandomPart(value));
 /** A path with folders, or with the ending of a file. Some keys begin with a / as well. */
 const isPath = (value: string) =>
-  FILE.test(value) || /^(?:(?:~|\.|[a-z]:)[^+=:]*|[^+=:]*[/\\][^+=:]*[/\\][^+=:]*)$/i.test(value);
+  FILE.test(value) ||
+  (!/[+=:]/.test(value.replace(/^[a-z]:/i, "")) &&
+    (/^(?:~|\.|[a-z]:)/i.test(value) || value.split(/[/\\]/).length > 2));
 
 const VARIABLES = /\$\{[^{}]+\}|\{env:[^{}]+\}/g;
 /** What stands beside the variables of a value. */
@@ -104,8 +107,9 @@ function isSecret(name: string, whole: string): boolean {
   const value = whole.trim();
   const rest = beside(value);
   // user=${USER}; password=abc
-  if (rest !== value) return isSecret(name, withoutNames(rest));
-  if (!/[a-z\d]/i.test(value) || isReference(value)) return false;
+  if (rest !== value) return /[\p{L}\p{N}]/u.test(rest) && isSecret(name, withoutNames(rest));
+  // Nothing but quotes and brackets is a piece of code.
+  if (/^[\s{}()[\]'",;]*$/.test(value) || isReference(value)) return false;
   const verdict = judgeOrHide(name, value);
   if (verdict === "key") return true;
   if (isOpen(value) || /client[-_]?id$/i.test(name)) return false;
@@ -115,7 +119,7 @@ function isSecret(name: string, whole: string): boolean {
   if (verdict !== "hide" || (IS_PATH.test(value) ? isPath(value) : isPlainValue(value)))
     return false;
   // Also a folder, as in Docker's -v auth:/data.
-  return isKeyName(name) || !WORDS.test(value.replace(/^\//, ""));
+  return isKeyName(name) || ![WORDS, WORD].some((words) => words.test(value.replace(/^\//, "")));
 }
 
 const KIND = /^((?:bearer|basic|token|apikey|digest)\s+)(\S.*)$/is;
@@ -138,7 +142,7 @@ const CODE_HOST = /(?:^|\.)(?:github|githubusercontent|gitlab|bitbucket|codeberg
 /** Whether the password of an address is one, whatever it looks like. */
 function isPassword(password: string) {
   const rest = beside(password);
-  if (rest !== password && !/[a-z\d]/i.test(rest)) return false;
+  if (rest !== password && !/[\p{L}\p{N}]/u.test(rest)) return false;
   return Boolean(rest) && !isReference(rest) && !isOpen(decoded(rest));
 }
 
@@ -149,7 +153,8 @@ function cleanAddress(text: string, put: Placeholder): string {
   const [, scheme = "", all = ""] = /^([^:]+:\/\/)(.*)$/s.exec(text) ?? [];
   // The password of a database can have a / or a ? of its own.
   const isWeb = /^(?:git\+)?(?:https?|wss?|ssh|git):/i.test(scheme);
-  const login = (isWeb ? /^[^/?#]*@/ : /^.*@/s).exec(all)?.[0] ?? "";
+  // An @ behind ?name= is in a setting.
+  const login = (isWeb ? /^[^/?#]*@/ : /^(?:(?!\?[\w.-]+=).)*@/s).exec(all)?.[0] ?? "";
   const [, host = "", path = "", query = ""] =
     /^([^/?#]*)([^?#]*)(.*)$/s.exec(all.slice(login.length)) ?? [];
   const [, user = "", colon = "", password = ""] = /^([^:]*)(:?)(.*)@$/s.exec(login) ?? [];
@@ -206,9 +211,9 @@ const PARTS = new RegExp(
   "gis",
 );
 
-const LOGIN = /^(?!\+)([^\s:]*):(\S+)$/;
+const LOGIN = /^(?!\+)([^\s:=,;]*):(\S+)$/;
 const AT_HOST =
-  /^[^\s"']+(?=@(?:(?:tcp|udp|unix)\(|localhost\b|[\w-]+(?:\.[\w-]+)+|[\w.-]+:\d{2,5}\b))/;
+  /^(?![a-z][a-z\d+.-]*:\/\/)[^\s"']+(?=@(?!\d+\.\d+(?:\.\d+)?(?![.\d]))(?:(?:tcp|udp|unix)\(|localhost\b|[\w-]+(?:\.[\w-]+)+|[\w.-]+:\d{2,5}\b))/;
 const DEFAULTS = /\$\{(\w+):-([^{}]+)\}/g;
 const COMMANDS = new RegExp(PRINTED, "g");
 const IS_COMMAND = new RegExp(`^${PRINTED}$`);
@@ -268,7 +273,9 @@ function cleanText(name: string, whole: string, put: Placeholder, depth = 0): st
         const [password] =
           (/:$/.test(mark) && !/^(?:npm|jsr|mailto)$/i.test(setting) && AT_HOST.exec(value)) || [];
         if (password && isPassword(password))
-          return setting + mark + put("PASSWORD", password) + value.slice(password.length);
+          return (
+            setting + mark + put("PASSWORD", password) + inside("", value.slice(password.length))
+          );
         return setting + mark + inside(setting.replace(/^-+|["']/g, ""), value);
       }
       if (option) return option + space + inside(option.replace(/^-+/, ""), next);
@@ -332,13 +339,42 @@ export function clean(name: string, value: unknown, put: Placeholder): unknown {
     if (name === "env") return cleanWord(value, "", put);
     if (!isName) return cleanText(name === "command" || name === "args" ? "" : name, value, put);
     // Some put the key itself there.
-    const isVariable = /^[A-Z_][A-Z\d_]*$/.test(value) || WORDS.test(value);
+    const isVariable =
+      !hasRandomPart(value) && (/^[A-Z_][A-Z\d_]*$/.test(value) || WORDS.test(value));
     return isVariable ? value : cleanText("token", value, put);
   }
   // A number can be a password, too.
   return typeof value === "number" && isSecret(name, String(value))
     ? put(name, String(value))
     : value;
+}
+
+/**
+ * A last look at what `clean` has made, word by word and without regard to where a word stands:
+ * whether one of them has a random part that nothing explains.
+ */
+export function mayHoldKey(cleaned: unknown): boolean {
+  const ADDRESS_PARTS = /^[a-z][a-z\d+.-]*:\/\/(?:([^/?#@]*)@)?([^/?#]*)(.*)$/i;
+  const words = JSON.stringify(cleaned)
+    .replace(/\\[nrt]/g, " ")
+    .replace(/\\(.)/g, "$1")
+    .replace(/\$\{[^{}]*\}|<\w+>/g, " ")
+    .split(/[\s"'`]+/)
+    .flatMap((word) => {
+      const [address, login = "", host, rest] = ADDRESS_PARTS.exec(word) ?? [];
+      // The host of an address is no key, and neither is a commit.
+      if (address)
+        return [login, ...decoded(rest).split(/[/=,;&?#:]+/)].filter(
+          (part) => !(CODE_HOST.test(host) && /(?:^|@)[\da-f]{40}(?:\.|$)/.test(part)),
+        );
+      // name==1.0+abc is one word, and name=abc is two.
+      return isKnown(word) ? [word] : word.split(/[=,;&|()<>{}[\]]+/);
+    })
+    .filter((word) => word !== ":");
+  return words.some((word, i) => {
+    const name = words[i - 1] ?? "";
+    return !isKnown(word) && !isPublicName(name) && !/client[-_]?id:?$/i.test(name);
+  });
 }
 
 const tomlKey = (name: string) => (/^[\w-]+$/.test(name) ? name : JSON.stringify(name));

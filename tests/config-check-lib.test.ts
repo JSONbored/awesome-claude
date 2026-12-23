@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { checkConfig } from "@/lib/config-check-lib";
+import { mayHoldKey } from "@/lib/config-copy-lib";
 import { brokenLine, readConfig, type ConfigApp } from "@/lib/config-file-lib";
 
 // Made up, and in pieces so that no scanner takes one for a real key.
@@ -474,6 +475,37 @@ describe("the copy without keys", () => {
       check(run("--header", "Authorization:", "Bearer", "Sun24")).servers[0]
         .words[4],
     ).toBe("${AUTHORIZATION}");
+  });
+
+  it("reads the ways to write a database's login", () => {
+    for (const value of [
+      `user=me,password=${KEY},host=a.dev:5432`,
+      `scott/${KEY}@db.a.dev:1521/ORCL`,
+      `jdbc:mysql://me@a.dev:3306/db?password=${KEY}`,
+      `postgresql://a.dev:5432/db?user=me@b.com&password=${KEY}`,
+    ]) {
+      const { copy } = check({ command: "a", env: { A: value } });
+      expect(copy, value).toMatch(NAMES_A_VARIABLE);
+      expect(copy, value).not.toContain(KEY);
+    }
+    for (const value of ["\u043f\u0430\u0440\u043e\u043b\u044c", "!?#%"])
+      expect(
+        check({ command: "a", env: { DB_PASSWORD: value } }).copy,
+      ).not.toContain(value);
+  });
+
+  it("gives no copy if a word could still be a key", () => {
+    for (const [value, expected] of [
+      [{ a: `x ${KEY}` }, true],
+      [{ url: `https://a.dev/${KEY}/mcp` }, true],
+      [{ url: `https://${KEY}@a.dev/mcp` }, true],
+      [{ a: JSON.stringify({ b: `c|${KEY}` }) }, true],
+      [{ clientId: "3f2504e0-4f89-41d3-9a0c-0305e82c3301" }, false],
+      [{ url: "https://abc123def456ghi7.a.dev/mcp" }, false],
+      [{ args: [`git+${REPO}@${COMMIT}`, "a==1.0.dev0+g9f8e7d6c5b4a"] }, false],
+      [{ a: "${API_KEY} npx a@1.2.3", b: "/a/b1c2d3e4f5g6h7/c" }, false],
+    ] as [object, boolean][])
+      expect(mayHoldKey(value), JSON.stringify(value)).toBe(expected);
   });
 
   it("looks into what a shell asks another command", () => {

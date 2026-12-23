@@ -22,7 +22,7 @@ import {
   entriesOf,
   isTable,
 } from "../../../../integrations/plugin/skills/check-setup/scripts/values.mjs";
-import { clean, namesFor, toToml, wordsOf } from "@/lib/config-copy-lib";
+import { clean, mayHoldKey, namesFor, toToml, wordsOf } from "@/lib/config-copy-lib";
 import {
   readConfig,
   type ConfigApp,
@@ -236,9 +236,10 @@ function copyOf({ app, toml, settings, lists }: ConfigFile) {
     Object.values(servers).every(
       (server) =>
         !isTable(server) ||
-        keysOf(server, wordsOf(server), addressOf(server)).every(
-          ({ verdict }) => verdict !== "key" && verdict !== "maybe",
-        ),
+        (!mayHoldKey(server) &&
+          keysOf(server, wordsOf(server), addressOf(server)).every(
+            ({ verdict }) => verdict !== "key" && verdict !== "maybe",
+          )),
     ),
   );
   const inputs = settings.inputs !== undefined && {

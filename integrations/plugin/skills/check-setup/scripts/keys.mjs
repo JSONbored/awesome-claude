@@ -44,7 +44,7 @@ export const keysInText = (text) =>
   [...text.matchAll(new RegExp(KEY_VALUE, "g"))].map(([key]) => key);
 
 const NOT_FILLED_IN =
-  /^(?:<[^>]+>|your[-_ ]\S.*|(?:replace|change)[-_ ]?(?:me|this|with\b.*))$/i;
+  /^(?:<[^>]+>|your[-_ ][^\s:=][^:=]*|(?:replace|change)[-_ ]?(?:me|this|with\b.*))$/i;
 // Only in a setting for a key. Elsewhere, "my-bucket" and "xxx" can be real.
 const KEY_NOT_FILLED_IN =
   /^(?:\[[^\]]+\]|(?:sk-|ghp_)?(?:\.{3,}|x{3,})|(?:my|insert|enter|add|paste)[-_ ]\S.*|.*[-_ ]here|todo|tbd|token|password|secret)$/i;
