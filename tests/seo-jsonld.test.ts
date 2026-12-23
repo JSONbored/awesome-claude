@@ -574,6 +574,10 @@ describe("index route ItemList completeness (#5593)", () => {
       ["contributors.index.tsx", "contributors"],
       ["integrations.index.tsx", "INTEGRATIONS"],
     ];
+    // Its head gets the list with the data of the page.
+    expect(routeSource("compare.index.tsx")).toContain(
+      "itemListScript(loaderData?.pages ?? []",
+    );
     for (const [file, collection] of cases) {
       const source = routeSource(file);
       expect(source, file).toContain("itemListScript(");

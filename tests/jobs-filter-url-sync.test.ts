@@ -13,7 +13,7 @@ const jobsSource = () =>
 describe("jobs filter bar URL sync (#5711)", () => {
   it("defines validateSearch for all seven filter dimensions and strips defaults", () => {
     const source = jobsSource();
-    expect(source).toContain("validateSearch: jobsSearchSchema");
+    expect(source).toContain("validateSearch: jobsSearch,");
     expect(source).toContain("stripSearchParams(defaultSearch)");
     for (const key of [
       "q",

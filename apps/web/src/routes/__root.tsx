@@ -1,4 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -11,12 +12,11 @@ import {
 
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "@/lib/theme";
-import { CompareProvider } from "@/lib/compare";
+import { CompareProvider, useCompare } from "@/lib/compare";
+import { loadPart } from "@/lib/load-part";
 import { WatchProvider } from "@/lib/watch";
 import { RecentsProvider } from "@/lib/recents";
 import { TopBar, Footer } from "@/components/app-shell";
-import { ComparisonTray } from "@/components/comparison-tray";
-import { CompareDrawer } from "@/components/compare-drawer";
 import { BackToTop } from "@/components/back-to-top";
 import { Toaster } from "@/components/ui/sonner";
 import { ShortcutsProvider } from "@/components/shortcuts-dialog";
@@ -249,6 +249,32 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const loadComparison = () =>
+  Promise.all([import("@/components/comparison-tray"), import("@/components/compare-drawer")]);
+
+/** The tray and the drawer of a comparison, loaded once a visitor has chosen an entry. */
+function Comparison() {
+  const { items, open, setOpen } = useCompare();
+  const chosen = items.length;
+  const [parts, setParts] = React.useState<Awaited<ReturnType<typeof loadComparison>>>();
+  React.useEffect(() => {
+    if (parts || (!chosen && !open)) return;
+    void loadPart(loadComparison).then((loaded) => {
+      if (loaded) setParts(loaded);
+      // So that the next click on a button that opens the drawer tries again.
+      else setOpen(false);
+    });
+  }, [parts, chosen, open, setOpen]);
+  if (!parts) return null;
+  const [{ ComparisonTray }, { CompareDrawer }] = parts;
+  return (
+    <>
+      <ComparisonTray />
+      <CompareDrawer />
+    </>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
@@ -267,8 +293,7 @@ function RootComponent() {
                   </main>
                   <Footer />
                 </div>
-                <ComparisonTray />
-                <CompareDrawer />
+                <Comparison />
                 <BackToTop />
                 <WebMcpProvider />
                 {siteConfig.umamiWebsiteId && (

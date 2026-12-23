@@ -2,7 +2,6 @@ import * as React from "react";
 import { trendingChipLabel, trendingReasonLabel } from "@/lib/trending-momentum-lib";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { ArrowRight, Clock, Flame, Info, Rss, Star, TrendingUp } from "lucide-react";
 import type { TrendingData, TrendingRow } from "@/data/trending-page";
 import { PageContainer } from "@/components/page-container";
@@ -12,6 +11,7 @@ import { ActivityBoard } from "@/components/activity-board";
 import { ShareMenu } from "@/components/share-menu";
 import { FilterChip, FilterChipGroup } from "@/components/filter-chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { oneOf, searchParams, text } from "@/lib/search-params";
 import { CATEGORIES } from "@/types/registry";
 import { formatCompact } from "@/lib/format";
 import { breadcrumbScript, itemListScript } from "@/lib/seo-jsonld";
@@ -41,14 +41,14 @@ import {
   TRENDING_WINDOW_OPTIONS,
 } from "@/lib/trending-window-lib";
 
-const defaultSearch = {
-  window: "all" as const,
+const defaultSearch: { window: TrendingListWindow; category: string } = {
+  window: "all",
   category: "",
 };
 
-const trendingSchema = z.object({
-  window: z.enum(["7d", "30d", "all"]).catch(defaultSearch.window).default(defaultSearch.window),
-  category: z.string().catch(defaultSearch.category).default(defaultSearch.category),
+const trendingSearch = searchParams(defaultSearch, {
+  window: oneOf("7d", "30d", "all"),
+  category: text(),
 });
 
 /** The list without a category filter shows this many. */
@@ -63,7 +63,7 @@ const loadTrending = createServerFn({ method: "GET" }).handler(async () => {
 const OG_IMAGE = ogImageUrl({ title: "Trending Claude workflows", eyebrow: "Trending" });
 
 export const Route = createFileRoute("/trending")({
-  validateSearch: trendingSchema,
+  validateSearch: trendingSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },

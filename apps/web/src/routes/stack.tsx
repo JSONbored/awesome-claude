@@ -2,7 +2,6 @@ import * as React from "react";
 import { createFileRoute, Link, stripSearchParams, useHydrated } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Layers, Plus, Search as SearchIcon, TriangleAlert, X } from "lucide-react";
-import { z } from "zod";
 
 import { CategoryPill } from "@/components/badges";
 import { CommandBlock } from "@/components/command-block";
@@ -27,16 +26,13 @@ import {
 } from "@/lib/stack-lib";
 import { staticSearchScript } from "@/lib/static-search";
 import { useCatalogSearch } from "@/lib/use-catalog-search";
+import { searchParams, text } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { Entry } from "@/types/registry";
 
 const defaultSearch = { ids: "", name: "", client: "claude-code" };
 
-const searchSchema = z.object({
-  ids: z.string().catch(defaultSearch.ids).default(defaultSearch.ids),
-  name: z.string().catch(defaultSearch.name).default(defaultSearch.name),
-  client: z.string().catch(defaultSearch.client).default(defaultSearch.client),
-});
+const stackSearch = searchParams(defaultSearch, { ids: text(), name: text(), client: text() });
 
 const DESCRIPTION =
   "A stack is a set of HeyClaude entries shared as one link and installed with one command for Claude Code, Codex, Cursor, Windsurf or Gemini CLI.";
@@ -55,7 +51,7 @@ const loadStarters = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/stack")({
-  validateSearch: searchSchema,
+  validateSearch: stackSearch,
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
@@ -99,7 +95,7 @@ function StackPage() {
   // An entry that could not be read stays in the address.
   const setEntries = (next: Entry[]) =>
     navigate({
-      search: { ...requested, ids: [...next.map(entryRef), ...failed].join(",") },
+      search: { ...requested, ids: [...new Set([...next.map(entryRef), ...failed])].join(",") },
       replace: true,
     });
   const add = (entry: Entry) => {

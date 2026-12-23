@@ -13,9 +13,9 @@ const tagsSource = () =>
 describe("tags topic-filter URL sync (#5712)", () => {
   it("defines validateSearch with q and strips empty defaults", () => {
     const source = tagsSource();
-    expect(source).toContain("validateSearch: tagsSearchSchema");
+    expect(source).toContain("validateSearch: tagsSearch,");
     expect(source).toContain("stripSearchParams(defaultSearch)");
-    expect(source).toContain("q: z.string()");
+    expect(source).toContain("q: text()");
     expect(source).toContain('q: ""');
   });
 
