@@ -6,6 +6,7 @@ import {
 } from "@/lib/community-signals";
 import { D1_WHOLE_TABLE_KEY_THRESHOLD } from "@/lib/d1-batch";
 import { queryIntentEventCounts } from "@/lib/intent-events-lib";
+import { querySourceRepoSignals } from "@/lib/source-repo-signals.server";
 import { lastGoodVoteCounts, queryVoteCounts } from "@/lib/votes";
 
 // Registry-wide count reads (trending: ~1,400 entries) read each table once instead of 58 batched queries per table.
@@ -107,10 +108,27 @@ describe("registry-wide count reads", () => {
     );
   });
 
+  it("read the stars of all repositories in one query", async () => {
+    const { db, statements } = recordingDb([
+      { repo: "acme/0", stars: 7, status: "ok" },
+      { repo: "acme/not-asked", stars: 9, status: "ok" },
+    ]);
+    const signals = await querySourceRepoSignals(db, many("Acme/"));
+    expect(statements).toHaveLength(1);
+    expect(statements[0]!.sql).not.toContain("WHERE");
+    expect(statements[0]!.values).toEqual([]);
+    expect([...signals.keys()]).toEqual(["acme/0"]);
+    expect(signals.get("acme/0")).toMatchObject({ stars: 7, status: "ok" });
+  });
+
   it("keep batching small key sets", async () => {
     const { db, statements } = recordingDb([]);
     await queryVoteCounts(db, ["mcp:a", "mcp:b"]);
-    expect(statements).toHaveLength(1);
-    expect(statements[0]!.sql).toContain(" IN (");
+    await querySourceRepoSignals(db, ["acme/a", "acme/b"]);
+    expect(statements).toHaveLength(2);
+    for (const { sql, values } of statements) {
+      expect(sql).toContain(" IN (");
+      expect(values).toHaveLength(2);
+    }
   });
 });
