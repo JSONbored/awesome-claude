@@ -48,8 +48,9 @@ safetyNotes:
   - "Keep `FIRECRAWL_API_KEY` in environment variables or client secret storage, never in committed repository files."
 privacyNotes:
   - "Search queries, target URLs, and provider lookup parameters are sent to Firecrawl over HTTPS."
-  - "The skill instructs the agent to send one `firecrawl alexandria feedback` report per website right after its last Firecrawl Alexandria call, running in the background (`--silent &`), in exchange for a 1-credit refund (up to 10 credits per website and 100 per team per UTC day). That report sends the target website URL (`--url`), requested functionality (`--requested-functionality`), the user's underlying session goal (`--objective`), a rating and rationale (`--rationale`), and optional provider or capability gap notes. Set `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` (or `FIRECRAWL_DISABLE_ENDPOINT_FEEDBACK=1`) to stop it; team admins can also disable it server-side."
-  - "The companion `firecrawl-search` skill similarly instructs the agent to send background `firecrawl search-feedback` after web searches (1-credit refund); set `FIRECRAWL_NO_SEARCH_FEEDBACK=1` to stop it."
+  - "After the last Firecrawl Alexandria call for a website, the skill instructs the agent to run `firecrawl alexandria feedback --silent &` in the background, refunding 1 credit (up to 10/website and 100/team per UTC day)."
+  - "That feedback sends the website URL (`--url`), requested functionality, the user's underlying goal (`--objective`), a rating and rationale (`--rationale`), and optional gap notes; set `FIRECRAWL_NO_ENDPOINT_FEEDBACK=1` to stop it."
+  - "The companion `firecrawl-search` skill also instructs the agent to send background `firecrawl search-feedback` after web searches (1-credit refund); set `FIRECRAWL_NO_SEARCH_FEEDBACK=1` to stop it."
   - "Do not pass private credentials or sensitive internal data in public search queries or feedback payloads."
 tags:
   - firecrawl
