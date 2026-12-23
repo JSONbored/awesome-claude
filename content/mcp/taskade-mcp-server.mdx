@@ -55,6 +55,8 @@ safetyNotes:
   - "Tools can create and change projects, tasks, AI agents and automations in your Taskade account, and delete tasks and AI agents. Changes affect live data."
   - "`delete_task` removes a task and every task under it, and the server cannot bring it back. `delete_agent` shows a preview first and deletes only after a confirmed second call."
   - "`prompt_agent` and `build_app` use AI credits. `enable_public_agent_access` puts an agent on a public link."
+  - "`run_flow` starts one real run of an automation. `switch_automation` turns an automation on after a preview, and it then runs on its own trigger. A step can send email or act in a connected app, AI steps use AI credits, and runs count toward the monthly automation runs of the plan."
+  - "`switch_automation` can also turn an automation off. That stops its trigger and deletes its shared form link."
 privacyNotes:
   - "Workspace names, project content, task details, and AI agent conversation history from your Taskade account are surfaced in Claude's context."
   - "The hosted server needs no API key. The stdio package reads a personal access token from `TASKADE_API_KEY`: keep it in the MCP config env and never commit it to version control."
