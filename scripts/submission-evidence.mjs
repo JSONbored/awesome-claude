@@ -452,7 +452,9 @@ async function submissionFacts(pull, others, out) {
     };
   }
   const urls = extractUrls(source).filter(
-    (url) => !/\$\{|<|YOUR_|\/\/(?:localhost|127\.|example\.)/i.test(url),
+    (url) =>
+      URL.canParse(url) &&
+      !/\$\{|<|YOUR_|\/\/(?:localhost|127\.|example\.)/i.test(url),
   );
   const hosts = [
     ...new Set(urls.map((url) => new URL(url).hostname.toLowerCase())),
@@ -574,7 +576,16 @@ const theirs = open.filter(
 );
 const plans = [];
 for (const pull of theirs) {
-  const { facts, plan } = await submissionFacts(pull, open, out);
+  // One submission that breaks this must not cost the others their evidence.
+  const { facts, plan } = await submissionFacts(pull, open, out).catch(
+    (error) => ({
+      facts: {
+        number: pull.number,
+        head: pull.head.sha,
+        problem: `broke the collection: ${oneLine(error?.message)}`,
+      },
+    }),
+  );
   if (plan) plans.push(plan);
   fs.mkdirSync(path.join(out, String(pull.number)), { recursive: true });
   fs.writeFileSync(
