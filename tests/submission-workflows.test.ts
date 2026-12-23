@@ -177,7 +177,7 @@ describe("submission automation workflows", () => {
     expect(source).toContain("Accessibility notes for UI changes");
     expect(source).toContain("Linked issue (optional)");
     expect(source).toContain("Maintainer and purpose");
-    expect(source).toContain("If a similar entry exists");
+    expect(source).toContain("Closest existing listing");
     expect(source).toContain("For registry API endpoint PRs");
     expect(source).toContain("Origin-check and rate-limit posture");
     expect(source).toContain("Generator reproducibility");

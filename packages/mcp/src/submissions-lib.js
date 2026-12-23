@@ -550,6 +550,7 @@ export function validateSubmissionDraftFromSpec(spec, args = {}) {
           "Check for duplicate registry entries.",
           "Use the draft to open one pull request on GitHub.",
           editorialPolicy.standard,
+          editorialPolicy.bar,
           editorialPolicy.review,
         ]
       : ["Fix validation errors before opening a public submission PR."],
@@ -755,6 +756,7 @@ export function prepareSubmissionDraftFromSpec(spec, args = {}) {
       "Add safety_notes/privacy_notes when a submission runs code, handles credentials, reads local data, writes externally, or uses background workers.",
       "Use source-backed or copyable-content submissions; do not request public /downloads hosting for community ZIPs.",
       editorialPolicy.standard,
+      editorialPolicy.bar,
       editorialPolicy.quality,
       editorialPolicy.evidence,
       editorialPolicy.sponsorship,
@@ -829,6 +831,7 @@ export function reviewSubmissionDraftFromSpec(spec, args = {}, entries = []) {
       "Verify source availability, install commands, and any credential/payment-sensitive behavior.",
       "Keep packages source-backed unless maintainers explicitly rebuild and verify a first-party artifact.",
       editorialPolicy.standard,
+      editorialPolicy.bar,
       "Check a sample result for affiliate links or referral codes. Ask for clarification if unclear. Apply the same rule to sponsored placements.",
     ],
     nextSteps: validation.valid

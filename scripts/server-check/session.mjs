@@ -46,8 +46,11 @@ export function reasonFor(output) {
  * `size` is the length of what an app tells the model about them, or
  * `{ status: "starts" }` for one that says hello and has none to show. A list
  * with an error on one of its pages is none.
+ *
+ * With `describe`, for the review of a submission, the answer also has what the
+ * server says about itself and each tool, as text that nobody has checked.
  */
-export async function askForTools(send) {
+export async function askForTools(send, { describe = false } = {}) {
   const hello = await send("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},
@@ -61,6 +64,7 @@ export async function askForTools(send) {
     };
   await send("notifications/initialized");
   const tools = [];
+  const about = [];
   let size = 0;
   let cursor;
   for (let page = 0; page < MAX_PAGES; page++) {
@@ -76,6 +80,14 @@ export async function askForTools(send) {
     size += JSON.stringify(
       found.map((tool) => [tool?.name, tool?.description, tool?.inputSchema]),
     ).length;
+    if (describe)
+      about.push(
+        ...found.map((tool) => ({
+          name: String(tool?.name ?? "").slice(0, 64),
+          description: String(tool?.description ?? "").slice(0, 1500),
+          hints: tool?.annotations,
+        })),
+      );
     tools.push(
       ...found
         .map((tool) => String(tool?.name ?? ""))
@@ -90,5 +102,11 @@ export async function askForTools(send) {
       ? { status: "ok", tools: [...new Set(tools)].slice(0, MAX_TOOLS), size }
       : { status: "starts" }),
     ...(VERSION.test(version) ? { version } : {}),
+    ...(describe
+      ? {
+          instructions: String(hello.result.instructions ?? "").slice(0, 4000),
+          about: about.slice(0, MAX_TOOLS),
+        }
+      : {}),
   };
 }

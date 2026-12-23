@@ -372,7 +372,8 @@ function SubmitPage() {
           What qualifies for a listing?
         </summary>
         <div className="px-4 pb-4 text-ink-muted">
-          <p className="leading-6">{editorialPolicy.quality}</p>
+          <p className="leading-6 text-ink">{editorialPolicy.bar}</p>
+          <p className="mt-3 leading-6">{editorialPolicy.quality}</p>
           <p className="mt-3 leading-6">{editorialPolicy.evidence}</p>
           <dl className="mt-3 divide-y divide-border border-y border-border">
             {editorialPolicy.examples.map(({ submission, decision, guidance }) => (

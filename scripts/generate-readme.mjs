@@ -221,6 +221,8 @@ ${editorialPolicy.sponsorship}
 <details>
 <summary><strong>What qualifies for a listing?</strong></summary>
 
+${editorialPolicy.bar}
+
 ${editorialPolicy.quality}
 
 ${editorialPolicy.evidence}

@@ -42,6 +42,7 @@ export function buildSubmissionPolicyEnvelope() {
       "Add safety_notes when a submission runs code, writes externally, uses permissions, or starts background workers.",
       "Add privacy_notes when a submission reads local files, logs, credentials, telemetry, or third-party user data.",
       editorialPolicy.standard,
+      editorialPolicy.bar,
       editorialPolicy.quality,
       editorialPolicy.evidence,
       editorialPolicy.sponsorship,

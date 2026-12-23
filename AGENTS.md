@@ -26,6 +26,7 @@ Do not hand-edit generated artifacts unless the task is explicitly maintainer/in
 - Direct content PRs should be focused on exactly one source content entry only.
 - Preserve original submitter attribution when converting issues or PRs into real content.
 - Read the [listing criteria](README.md#how-we-choose-listings) and [review checklist](docs/submission-queue-ops.md) before any contributor decision. The shared criteria live in `packages/mcp/src/editorial-policy.js`.
+- Be selective. An entry has to do a real job, add something to what is listed, show a real run, install as written and be honest about access, cost and data. Agents review with [the reviewing skill](.claude/skills/reviewing-submissions/SKILL.md) and propose. They post, approve, merge and close nothing before a maintainer says so.
 - Judge the workflow, operator and evidence. Paid SaaS, subscriptions, credits, crypto, web3, trading and finance are eligible. Never require a free tier, a minimum star count or an existing sponsorship.
 - Ask for clarification on borderline cases. Request concrete changes for fixable gaps. Decline demonstrated referral, affiliate or cashback funnels, spam and thin promotion. Keep placements, jobs and claims in their separate website forms.
 - Check the actual output and destination for affiliate links, referral codes and rewards. The same rule covers sponsored placements and existing listings. A vendor’s ordinary fees or an unrelated partner program do not disqualify an otherwise eligible workflow.

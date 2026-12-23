@@ -10,8 +10,11 @@ HeyClaude is a curated directory for Claude agents, MCP servers, skills, plugins
 
 Directory listings are free. We welcome useful open-source projects and paid integrations, including services that require a subscription or usage credits. No free tier is required. Review the [listing criteria](README.md#how-we-choose-listings).
 
-- Show one task a Claude user can complete. Link the canonical source or official docs, give setup steps and include a working example. Redact personal data, credentials and private URLs.
-- Link a public maintainer profile, issue tracker or support channel. Search existing listings and open PRs, then explain what your workflow adds. New projects can qualify with a reproducible example.
+We are selective. Before you write an entry, finish this sentence without advertising words: "Somebody who … uses it to …, and without it they would have to …". If a plain request to Claude, a web search or an existing listing does the same, we will decline it. [The twelve checks](docs/submission-queue-ops.md#the-twelve-checks) that every submission goes through are public. Read them first and you will rarely need a second round.
+
+- Show one task a Claude user can complete. Link the canonical source or official docs, give setup steps and include a working example from a real run: the request, the tools it called and what came back. Redact personal data, credentials and private URLs.
+- Link a public maintainer profile, issue tracker or support channel. Search existing listings and open PRs, name the closest one and explain what your workflow adds. New projects can qualify with a reproducible example.
+- Submit one listing for each product. We decline a series that repeats one idea for other topics, regions or brands.
 - State your relationship to the project, any account or paid access requirements and which actions consume credits. Describe permissions, data sharing, writes and costs.
 - For crypto, trading and financial tools, distinguish read-only queries from preparing, signing or broadcasting transactions. Identify custody, spending authority and confirmation steps where applicable.
 - Use direct links. We decline affiliate links, referral codes and cashback offers in submissions and tool results, even when disclosed or sponsored. We also decline deceptive claims and sales pitches without a usable workflow.
@@ -160,7 +163,7 @@ Maintainers may ask for:
 - safety/privacy notes for sensitive behavior
 - source-only resubmission instead of uploaded artifacts
 
-Maintainers review every submission. We ask for clarification when evidence is unclear, especially for new projects. If something is fixable, we request specific changes on the same PR. Reply there or push your update. We may close a PR after seven full days without an author reply or push following a change request.
+Maintainers review every submission. We ask for clarification when evidence is unclear, especially for new projects. If something is fixable, we request specific changes on the same PR. Reply there or push your update. We may close a PR after seven full days without an author reply or push following a change request, or when the same gap is still open after two rounds. You can open a new one once it is settled.
 
 We explain decisions on the PR. If we misunderstood a submission, please point us to the relevant evidence there. Review time varies with the queue.
 

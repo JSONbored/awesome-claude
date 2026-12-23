@@ -22,6 +22,8 @@ const ANSWER_MS = 20_000;
 const PULL_MS = 300_000;
 const MAX_ANSWER = 5_000_000;
 const AGAIN = /^(?:no (?:network|answer|such host|such package)|HTTP \d+)$/;
+// The review of a submission reads what the server says about its tools.
+const describe = process.env.CHECK_DESCRIBE === "1";
 const NETWORK = process.env.CHECK_NETWORK || "server-check";
 const LIMITS = [
   ["--network", NETWORK],
@@ -136,7 +138,7 @@ async function checkProgram({ image, command, env }) {
     return Promise.race([answer, stopped]).finally(() => clearTimeout(timer));
   };
   try {
-    return await askForTools(send);
+    return await askForTools(send, { describe });
   } catch (error) {
     return { status: "failed", reason: error.message, words: last };
   } finally {
@@ -211,7 +213,7 @@ async function checkAddress({ url }) {
     return messageIn(response, id);
   };
   try {
-    return await askForTools(send);
+    return await askForTools(send, { describe });
   } catch (error) {
     if (error.message === "sign-in") return { status: "sign-in" };
     const code = error.cause?.code ?? "";
