@@ -1,5 +1,5 @@
 import { getEnvString } from "@/lib/cloudflare-env.server";
-import { chunk, inPlaceholders } from "@/lib/d1-batch";
+import { chunk, D1_WHOLE_TABLE_KEY_THRESHOLD, inPlaceholders } from "@/lib/d1-batch";
 import { getSiteDb, type D1DatabaseLike } from "@/lib/db";
 import {
   applySourceRepoSignal,
@@ -56,24 +56,24 @@ type SourceRepoSignalRow = {
 };
 
 export async function querySourceRepoSignals(db: D1DatabaseLike, repos: readonly string[]) {
-  const uniqueRepos = [...new Set(repos.map((repo) => repo.toLowerCase()))];
+  const wanted = new Set(repos.map((repo) => repo.toLowerCase()));
   const signals = new Map<string, SourceRepoSignal>();
-  if (!uniqueRepos.length) return signals;
+  if (!wanted.size) return signals;
 
-  for (const batch of chunk(uniqueRepos)) {
-    const placeholders = inPlaceholders(batch.length);
+  // All repositories of the registry in batches are 36 queries, one after the other, of the
+  // 50 that a request may make. The table holds hardly more than those repositories.
+  const batches = wanted.size > D1_WHOLE_TABLE_KEY_THRESHOLD ? [null] : chunk([...wanted]);
+  for (const batch of batches) {
     const { results } = await db
       .prepare(
         `SELECT repo, stars, forks, pushed_at, license, archived, fetched_at, status, last_error
-         FROM source_repo_signals
-         WHERE repo IN (${placeholders})`,
+         FROM source_repo_signals${batch ? ` WHERE repo IN (${inPlaceholders(batch.length)})` : ""}`,
       )
-      .bind(...batch)
+      .bind(...(batch ?? []))
       .all<SourceRepoSignalRow>();
 
     for (const row of results || []) {
-      const signal = normalizeSourceRepoSignalRow(row);
-      if (signal.repo) signals.set(signal.repo, signal);
+      if (wanted.has(row.repo)) signals.set(row.repo, normalizeSourceRepoSignalRow(row));
     }
   }
 

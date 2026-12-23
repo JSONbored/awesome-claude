@@ -85,6 +85,19 @@ class FakeD1 {
   }
 }
 
+function migratedDatabase() {
+  const sqlite = new DatabaseSync(":memory:");
+  for (const file of [
+    "0009_source_repo_signals.sql",
+    "0023_source_repo_license.sql",
+    "0024_source_repo_activity.sql",
+  ]) {
+    const sql = path.join(repoRoot, "apps/web/migrations", file);
+    sqlite.exec(fs.readFileSync(sql, "utf8"));
+  }
+  return sqlite;
+}
+
 describe("source repo signals", () => {
   it("parses GitHub repo URLs without treating volatile stats as source", () => {
     expect(parseGitHubRepoUrl("https://github.com/OpenAI/whisper.git")).toEqual(
@@ -230,6 +243,40 @@ describe("source repo signals", () => {
       status: "ok",
     });
     expect(await querySourceRepoSignals(db, [])).toEqual(new Map());
+  });
+
+  it("reads many repositories at once like the same ones in batches", async () => {
+    const sqlite = migratedDatabase();
+    const insert = sqlite.prepare(
+      `INSERT INTO source_repo_signals (repo, stars, archived, fetched_at, status)
+       VALUES (?, ?, ?, '2026-12-01T00:00:00Z', ?)`,
+    );
+    for (let index = 0; index < 130; index += 1)
+      insert.run(
+        `acme/${index}`,
+        index % 7 ? index : null,
+        index % 5 ? 0 : 1,
+        index % 11 ? "ok" : "error",
+      );
+    const db = sqliteSiteDb(sqlite);
+    // The last ones have no row, and the first ones are not asked for.
+    const repos = Array.from(
+      { length: 120 },
+      (_, index) => `Acme/${index + 20}`,
+    );
+
+    const whole = await querySourceRepoSignals(db, repos);
+    const batches = new Map(
+      (
+        await Promise.all(
+          [0, 40, 80].map((from) =>
+            querySourceRepoSignals(db, repos.slice(from, from + 40)),
+          ),
+        )
+      ).flatMap((signals) => [...signals]),
+    );
+    expect(whole.size).toBe(110);
+    expect(whole).toEqual(batches);
   });
 
   it("preserves last good values when upstream refresh fails", async () => {
@@ -548,15 +595,7 @@ describe("source repo signals", () => {
   });
 
   it("stores what GitHub says through the migrated table, and keeps it when it is silent", async () => {
-    const sqlite = new DatabaseSync(":memory:");
-    for (const file of [
-      "0009_source_repo_signals.sql",
-      "0023_source_repo_license.sql",
-      "0024_source_repo_activity.sql",
-    ]) {
-      const sql = path.join(repoRoot, "apps/web/migrations", file);
-      sqlite.exec(fs.readFileSync(sql, "utf8"));
-    }
+    const sqlite = migratedDatabase();
     const db = sqliteSiteDb(sqlite);
     const refresh = async (day: number, response: () => Response) => {
       await refreshSourceRepoSignalsForEntries(

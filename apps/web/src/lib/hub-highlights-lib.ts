@@ -11,7 +11,6 @@
 
 import type { Entry, SourceStatus } from "@/types/registry";
 import { TRUST_LABEL, SOURCE_LABEL } from "@/types/registry";
-import { timeAgo } from "@/lib/format";
 
 export type HighlightKind =
   "trusted" | "newest" | "documented" | "sourced" | "popular" | "reviewed";
@@ -37,6 +36,15 @@ function parseDate(iso: string | undefined): number {
   const t = Date.parse(iso);
   return Number.isNaN(t) ? 0 : t;
 }
+
+/** A date, because the build writes it: "2 hours ago" would stay on the page. */
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 function pickBest(
   entries: Entry[],
@@ -121,7 +129,7 @@ export function hubHighlights(entries: Entry[], limit = 4): Highlight[] {
       (e) => free(e) && parseDate(e.dateAdded) > 0,
       (e) => parseDate(e.dateAdded),
     ),
-    (e) => `Added to the directory ${timeAgo(e.dateAdded)}.`,
+    (e) => `Added to the directory on ${longDate(e.dateAdded)}.`,
   );
 
   claim(
@@ -168,7 +176,7 @@ export function hubHighlights(entries: Entry[], limit = 4): Highlight[] {
       (e) => free(e) && Boolean(e.reviewed),
       (e) => SOURCE_RANK[e.source] * 1e6 + parseDate(e.dateAdded) / 1e6,
     ),
-    () => "Metadata eyeballed by a maintainer before listing.",
+    () => "A maintainer has reviewed its metadata.",
   );
 
   return out;
