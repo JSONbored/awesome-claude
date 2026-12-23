@@ -4,9 +4,9 @@ slug: pinecone-developer-mcp-server
 category: mcp
 description: >-
   Official Pinecone Developer MCP server that connects Claude and other MCP
-  clients to Pinecone projects and documentation for index management, record
-  upserts, semantic search, cascading multi-index search, reranking, and
-  documentation lookup over integrated-inference indexes.
+  clients to Pinecone projects and documentation. It creates and describes
+  indexes, adds documents, searches them by meaning or by keywords, reranks
+  results, and looks things up in the documentation.
 cardDescription: >-
   Connect Claude to Pinecone projects and docs to list and describe indexes,
   create integrated-inference indexes, upsert and search records, run cascading
@@ -139,7 +139,7 @@ setup steps, supported tools, and any changes to index or inference behavior.
 - `describe-index-stats` tool for record counts, dimensions, and namespace
   information.
 - `create-document-index`, `upsert-documents` and `search-document-index` tools for
-  document indexes, which search by meaning, by keywords or by both.
+  document indexes. A search ranks by meaning or by keywords; for both, Claude runs two.
 - `create-index-for-model` tool for creating a legacy index backed by an
   integrated inference model.
 - `upsert-records` tool for inserting or updating records using integrated

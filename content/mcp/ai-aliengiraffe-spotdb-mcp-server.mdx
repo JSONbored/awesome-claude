@@ -58,10 +58,10 @@ difficulty: intermediate
 prerequisites:
   - "A Mac with an Apple chip for the Homebrew package, the only build that the project publishes. On other computers you build SpotDB from source with Go."
   - "Node.js with npx for the mcp-remote bridge."
-  - "Your data as CSV files. You upload them on SpotDB's own page, because MCP cannot do it."
+  - "Your data as CSV files. You upload them with `curl`, because MCP cannot do it."
 safetyNotes:
   - "Claude can also change the data: `write_query` runs INSERT, UPDATE and DELETE. Approve each call of it."
-  - "SpotDB listens on ports 8080 and 8081 for the whole network, without a key unless you set `API_KEY`. Use it in a network that you trust, and stop it when you are done."
+  - "SpotDB answers the whole network on the ports 8080, 8081 and 6033, and also websites that are open in your browser. It asks for a key only if you set `API_KEY`. Use it in a network that you trust, and stop it when you are done."
   - "The database is deleted when SpotDB stops. Keep the original files and save results elsewhere."
 privacyNotes:
   - "Uploaded data is in a file in the temporary folder of your computer. A normal stop deletes it, a crash can leave it there."
@@ -92,8 +92,7 @@ robotsFollow: true
 
 SpotDB provides a local Model Context Protocol server backed by an ephemeral DuckDB
 sandbox. AI assistants can list tables, inspect schemas, and run SQL queries
-against CSV data uploaded through the SpotDB web interface, without connecting to
-production databases.
+against CSV files that you upload to it, without connecting to production databases.
 
 Official setup and MCP configuration are documented in the SpotDB repository
 [DOCS.md](https://github.com/aliengiraffe/spotdb/blob/main/DOCS.md). The MCP server
@@ -103,7 +102,7 @@ listens on port 8081 with SSE and streamable HTTP endpoints when spotdb is runni
 
 - MCP integration for Claude Desktop and other MCP clients via mcp-remote.
 - Ephemeral DuckDB database that is deleted when the server stops.
-- CSV upload and automatic table creation through the web explorer.
+- CSV upload over HTTP, which creates the table and finds the types of its columns.
 - Separate tools for reading (`read_query`) and changing (`write_query`) data.
 - SSE and streamable HTTP transports on localhost port 8081.
 
@@ -120,7 +119,15 @@ listens on port 8081 with SSE and streamable HTTP endpoints when spotdb is runni
    `brew tap aliengiraffe/spaceship && brew install spotdb`. For other computers, the project's
    documentation shows how to build it with Go.
 2. Start it with `spotdb` and leave it running. The data is gone when it stops.
-3. Open `http://localhost:8080/explorer` and upload a CSV file. MCP cannot upload files.
+3. Upload a CSV file as a table. MCP cannot do that:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/upload \
+  -F "table_name=orders" \
+  -F "has_header=true" \
+  -F "csv_file=@orders.csv"
+```
+
 4. Add the server to Claude Code:
 
 ```bash
@@ -134,7 +141,8 @@ Then ask Claude which tables there are.
 Checked against SpotDB's README, DOCS.md and source code on **2026-12-22**:
 
 - Documentation describes MCP SSE and streamable HTTP endpoints on localhost port 8081.
-- CSV uploads occur through the web explorer because MCP does not accept direct file uploads.
+- MCP does not accept files. The README uploads them with `curl`. The page at `/explorer`, which the
+  documentation names too, is not part of the Homebrew package.
 - Data is ephemeral and destroyed when spotdb stops.
 
 ## Duplicate Check

@@ -83,7 +83,7 @@ safetyNotes:
 privacyNotes:
   - Vault notes, headings, block references, frontmatter, tags, file metadata, outgoing links, search queries, command names, plugin status, and edit history may be exposed to the MCP client and model provider.
   - API keys, local plugin endpoints, HTTP auth settings, path allowlists, logs, OpenTelemetry traces, and Docker environment variables can reveal private vault structure or credentials.
-  - "Without `OBSIDIAN_READ_PATHS`, a list of tags shows those of the whole vault. With it, only those of the notes that may be read."
+  - "A list of tags shows those of the whole vault, unless `OBSIDIAN_READ_PATHS` or `OBSIDIAN_DENY_PATHS` limits the notes. Then it shows only those of the notes that may be read."
   - Notes may contain personal journals, client work, credentials, meeting notes, research plans, health data, or other sensitive knowledge-base content.
 sourceUrls:
   - "https://raw.githubusercontent.com/cyanheads/obsidian-mcp-server/main/LICENSE"
@@ -173,8 +173,8 @@ claude mcp add \
   --transport stdio cyanheads-obsidian -- npx -y obsidian-mcp-server@latest
 ```
 
-The plugin always answers at this https address. Without `OBSIDIAN_BASE_URL` the server looks for the
-plugin's http address, which is off unless you switch it on in the plugin's settings.
+The plugin answers at this https address unless you change its settings. Without `OBSIDIAN_BASE_URL`
+the server looks for the plugin's http address, which is off unless you switch it on there.
 
 The same as a config. Claude Desktop does not read variables, so enter the key itself there:
 

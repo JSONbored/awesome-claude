@@ -5,7 +5,7 @@ category: mcp
 description: >-
   Mac app with an MCP server that gives Claude the services you turn on, such as
   Calendar, Mail, Messages, Notes, Reminders, Photos, Files, Contacts, Phone,
-  Home, Music, Maps, Shortcuts and Weather.
+  Music, Maps, Shortcuts and Weather.
 cardDescription: >-
   Connect Claude to reviewed macOS personal-data services through iMCP's
   app-mediated permissions and bundled `imcp-server`.
@@ -54,7 +54,8 @@ prerequisites:
   - Human approval workflow for first-time client connections and trusted-client settings.
 safetyNotes:
   - iMCP can expose highly sensitive personal macOS services to Claude through MCP tools.
-  - "Several services also change something: Calendar, Contacts, Reminders, Notes, Files, Music, Home and Shortcuts. iMCP asks before it runs a shortcut or controls a device."
+  - "Many services can also change something. Each has a switch for that, `Allow tools that make changes`. It is on from the start for Calendar, Contacts, Mail, Music, Phone, Reminders and Shortcuts, and off for Files, Notes and Photos."
+  - "Version 1.10 runs a shortcut without a question of its own, so look at the call before you approve it. Mail opens a draft that you send yourself, and the Phone app asks before it dials."
   - Capture tools can take pictures, record microphone audio, and capture screenshots when the corresponding service is enabled and macOS permission is granted.
   - Messages access can read local message history after the user grants access to the Messages database.
   - The app can add or update the iMCP entry in Claude Desktop MCP configuration while preserving other server entries.
@@ -101,7 +102,7 @@ while the CLI passes MCP traffic between stdin/stdout and the app over a local
 socket.
 
 Use it when Claude needs narrowly scoped access to personal macOS services:
-Calendar, Contacts, Files, Home, Location, Mail, Maps, Messages, Music, Notes,
+Calendar, Contacts, Files, Location, Mail, Maps, Messages, Music, Notes,
 Phone, Photos, Reminders, Shortcuts, Voice Memos, Voicemail, Weather, and
 pictures, recordings and screenshots. Because these tools can expose personal
 data and some tools can write or run actions, enable only the services required
@@ -134,7 +135,9 @@ source, and permission-sensitive service source files for current behavior.
   voicemail, voice memos, Location, Maps, Reminders, and Weather data when the
   corresponding service is enabled.
 - Create or update Calendar events, Contacts, Reminders, and Notes.
-- Control Music and Home devices.
+- Open a mail draft, start a call that you confirm, and save pictures to Photos.
+- Control Music. Home devices need a helper app that you build yourself with an
+  Apple Developer account.
 - Take pictures, record audio, and take screenshots through capture tools.
 - Run Shortcuts when that service is enabled.
 - Add or update the iMCP server entry in Claude Desktop configuration.

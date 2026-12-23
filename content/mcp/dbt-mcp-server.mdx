@@ -59,8 +59,8 @@ prerequisites:
   - "For dbt Platform instead: a Starter or Enterprise plan with a subdomain of its own. Set `DBT_HOST` to it and sign in with the browser."
 safetyNotes:
   - SQL and admin tools can inspect or affect real analytics environments depending on credentials.
-  - "With a local project, Claude also gets `run`, `build` and `clone`, which change tables in your warehouse. They use your dbt profile, so point it at a development schema."
-  - "To leave these tools out, add `--env DISABLE_TOOLS=run,build,clone`. `--env DISABLE_DBT_CLI=true` turns off all dbt commands."
+  - "With a local project, Claude also gets `run`, `build` and `clone`, which change tables in your warehouse, and `test`, which writes tables if it stores failures. They use your dbt profile, so point it at a development schema."
+  - "To leave these tools out, add `--env DISABLE_TOOLS=run,build,clone,test`. `--env DISABLE_DBT_CLI=true` turns off all dbt commands, and with them the lineage of a local project."
 privacyNotes:
   - dbt metadata, SQL, lineage, model names, run artifacts, and platform account details can expose private analytics structure.
 sourceUrls:
@@ -101,8 +101,9 @@ claude mcp add \
 
 `DBT_PROJECT_DIR` is the folder with `dbt_project.yml`. `which dbt` prints the path of the program.
 
-Claude can now run dbt, which includes `run`, `build` and `clone`. These change tables in the warehouse
-of your dbt profile. To keep them out, add `--env DISABLE_TOOLS=run,build,clone` to the command.
+Claude can now run dbt. `run`, `build` and `clone` change tables in the warehouse of your dbt profile, and
+`test` writes tables if it stores failures. To keep them out, add
+`--env DISABLE_TOOLS=run,build,clone,test` to the command.
 
 With a Starter or Enterprise account of dbt Platform, set `DBT_HOST` to your access URL, for example
 `abc123.us1.dbt.com`, in place of the two paths. The server then opens your browser to sign in. dbt's

@@ -54,7 +54,7 @@ configSnippet: |-
 estimatedSetupTime: 5 minutes
 difficulty: advanced
 prerequisites:
-  - "Claude Desktop. The installer writes only to its config, also when Claude Code or another app runs it."
+  - "Claude Desktop on macOS or Windows. The installer writes only to its config, also when Claude Code or another app runs it. On Linux it writes to a folder that Claude Desktop does not read."
   - Node.js and npx available for npm-hosted MCP servers.
   - uvx available before installing Python MCP servers through the uvx path.
   - Package names, local paths, args, and environment variables reviewed before asking Claude to install anything.
@@ -62,7 +62,7 @@ prerequisites:
 safetyNotes:
   - MCP Installer can write or update Claude Desktop MCP server configuration entries.
   - "If Claude Desktop's config has a mistake in its JSON, the installer replaces the whole file, and the other servers in it are lost. Keep a copy."
-  - "It looks for a name on npm first and on PyPI only if npm does not know it. Give the exact name, because another package can have a similar one."
+  - "It asks npm for a name. One that npm does not know becomes an entry for `uvx` without a check. Give the exact name, because another package can have a similar one."
   - The install_repo_mcp_server tool can add npx or uvx based MCP server commands from package names the model supplies.
   - The install_local_mcp_server tool can run npm install in a local project with a package.json and configure Node to execute discovered package bins or main files.
   - Environment variables passed to the installer are written into the MCP configuration for the installed server.
