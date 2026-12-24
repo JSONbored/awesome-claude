@@ -1,0 +1,98 @@
+---
+title: edrone
+slug: edrone
+category: mcp
+description: >-
+  Connect Claude to an edrone e-commerce CRM & marketing automation store to review marketing performance, campaigns, automations, customer segments, revenue, and manage newsletters. Setup: claude mcp add --transport http edrone https://mcp.edrone.me/mcp (authenticates via OAuth 2.1). Official integration maintained by edrone; free MCP connector, requires an active edrone SaaS account.
+cardDescription: >-
+  Connect AI assistants to your edrone e-commerce CRM and marketing automation workspace.
+author: edrone
+authorProfileUrl: "https://github.com/edrone"
+documentationUrl: "https://docs.edrone.me/guides/mcp/"
+websiteUrl: "https://github.com/edrone/edrone-cursor-plugin"
+installable: true
+installCommand: "claude mcp add --transport http edrone https://mcp.edrone.me/mcp"
+usageSnippet: "Add the remote server with claude mcp add --transport http edrone https://mcp.edrone.me/mcp, then authenticate via OAuth 2.1 (PKCE with DCR via https://oauth.edrone.me, scope mcp:tools) and ask Claude to review your edrone campaigns, automations, revenue, customer segments, or to manage newsletters."
+configSnippet: |-
+  {
+    "mcpServers": {
+      "edrone": {
+        "type": "http",
+        "url": "https://mcp.edrone.me/mcp"
+      }
+    }
+  }
+safetyNotes:
+  - "Connects to the authenticated user's edrone store via OAuth 2.1 (scope mcp:tools). Supports both querying store/marketing data and modifying data (e.g., creating and managing newsletters and campaigns); review actions before approving them in your client."
+privacyNotes:
+  - "Requests are sent directly to https://mcp.edrone.me/mcp (edrone's official remote MCP server)."
+  - "Authentication uses OAuth 2.1 with PKCE and DCR via https://oauth.edrone.me."
+tags:
+  - edrone
+  - crm
+  - ecommerce
+  - marketing
+  - newsletters
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**edrone** is an official remote MCP server maintained by edrone. Connect Claude to an edrone e-commerce CRM & marketing automation store to review marketing performance, campaigns, automations, customer segments, revenue, and manage newsletters.
+
+## Installation
+
+```bash
+claude mcp add --transport http edrone https://mcp.edrone.me/mcp
+```
+
+## Editorial Disclosure
+
+Official integration maintained by edrone; free MCP connector, requires an active edrone SaaS account. Source: https://github.com/edrone/edrone-cursor-plugin. Docs: https://docs.edrone.me/guides/mcp/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
