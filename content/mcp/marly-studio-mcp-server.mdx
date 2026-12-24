@@ -1,0 +1,206 @@
+---
+title: Marly Studio MCP Server for Claude
+slug: marly-studio-mcp-server
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server for Marly Studio: submit Twitch or Kick VOD
+  URLs or local video files, poll clip-finding jobs, and inspect ranked vertical
+  clip timestamps, titles, and score reasons from Claude.
+cardDescription: >-
+  Clip long streams and local videos into captioned 9:16 shorts with highlight
+  evidence from Claude.
+seoTitle: Marly Studio MCP Server for Claude — Stream & Video Clipping via MCP
+seoDescription: >-
+  Connect Claude to Marly Studio's remote MCP server to import non-YouTube video
+  URLs or upload local files, track processing jobs, and review AI-selected
+  vertical clip timestamps and score reasons.
+author: Marly Studio
+authorProfileUrl: "https://marly.studio/"
+submittedBy: waxeye7
+submittedByUrl: "https://github.com/waxeye7"
+dateAdded: "2026-12-24"
+documentationUrl: "https://marly.studio/help?mode=agent"
+websiteUrl: "https://marly.studio/"
+retrievalSources:
+  - "https://marly.studio/help/agent.json"
+  - "https://marly.studio/.well-known/mcp/server-card.json"
+  - "https://marly.studio/llms.txt"
+  - "https://registry.modelcontextprotocol.io/v0/servers/studio.marly%2Fmarly-studio/versions/latest"
+installable: true
+installCommand: >-
+  claude mcp add --transport http marly-studio https://marly.studio/api/mcp
+  --header "Authorization: Bearer YOUR_MARLY_AGENT_TOKEN"
+usageSnippet: >-
+  Submit this Twitch VOD URL to Marly Studio, poll until processing completes,
+  and list the top clips with their timestamps, titles, and score reasons.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "marly-studio": {
+        "type": "http",
+        "url": "https://marly.studio/api/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MARLY_AGENT_TOKEN}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "marly-studio": {
+        "type": "http",
+        "url": "https://marly.studio/api/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MARLY_AGENT_TOKEN}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Google-connected Marly Studio account at https://marly.studio/ (guest sessions cannot mint agent tokens)."
+  - "A scoped agent bearer token created in Settings -> Agent & MCP access."
+  - "An MCP client supporting Streamable HTTP with custom Authorization headers (such as Claude Code, Cursor, or VS Code)."
+safetyNotes:
+  - "URL imports and file uploads consume weekly source-hour quota on your Marly Studio account."
+  - "Only submit non-YouTube public http(s) video URLs or local files you have rights to process; YouTube URL import is disabled while Google approval is pending."
+  - "marly_abort_multipart_upload is destructive and cancels the associated upload job."
+  - "Billing changes, clip publishing, Google disconnect, account deletion, raw transcript fetches, and provider token access are excluded from v1 MCP tools."
+privacyNotes:
+  - "Submitted video URLs, uploaded media files, and job metadata are processed on Marly Studio servers; finished clips and share links expire after 7 days."
+  - "Pass your bearer token through an environment variable rather than committing it in config files, and grant only the scopes needed for your workflow."
+  - "Privacy policy and terms are published at https://marly.studio/privacy and https://marly.studio/terms."
+disclosure: >-
+  Marly Studio is a hosted video-clipping service with a Free Google account
+  tier (3h/week, watermarked) and paid plans starting at $9/month. Submitted by
+  the Marly Studio team.
+tags:
+  - video
+  - clipping
+  - shorts
+  - streaming
+  - twitch
+  - kick
+  - captions
+keywords:
+  - marly studio mcp server
+  - video clipping mcp claude
+  - twitch vod shorts mcp
+  - kick vod clipper mcp
+  - stream highlights mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **Marly Studio MCP Server** is a hosted Streamable HTTP Model Context
+Protocol endpoint (`https://marly.studio/api/mcp`, Official MCP Registry ID
+`studio.marly/marly-studio`). Somebody who streams on Twitch or Kick or records
+long-form video uses it to submit a VOD URL or local file, track processing
+stages, and inspect ranked clip timestamps, decision summaries, and score
+reasons from Claude instead of manually scrubbing multi-hour footage.
+
+Read-only protocol discovery (`initialize`, `notifications/initialized`,
+`tools/list`, `resources/list`, and `ping`) answers without credentials so MCP
+clients and registries can inspect schemas before sign-in. Every `tools/call`
+and `resources/read` request requires a scoped `Authorization: Bearer <token>`
+header minted from **Settings -> Agent & MCP access** after signing in with
+Google.
+
+## Key capabilities
+
+- **URL import** — queue supported public non-YouTube video URLs (such as Twitch
+  or Kick VODs) with optional clip count and interestingness thresholds.
+- **Direct & multipart file upload** — initialize short-lived upload plans for
+  local MP4, M4V, MOV, MKV, or WebM files, refresh part URLs, complete uploads,
+  or abort an open multipart upload.
+- **Job polling & structured clip evidence** — list recent jobs, poll processing
+  stage progress, and read clip titles, time ranges, score reasons, decision
+  summaries, and context excerpts when `clip.metadata.read` is granted.
+- **Safe workflow resources** — inspect `marly://agent/manifest` and
+  `marly://agent/safe-workflow` for current account limits and v1 guardrails.
+
+## Tools (10)
+
+| Category | Tools |
+| --- | --- |
+| Discovery | `marly_get_manifest` |
+| URL import | `marly_create_video_import` |
+| File upload | `marly_create_video_upload`, `marly_complete_video_upload`, `marly_complete_multipart_upload`, `marly_abort_multipart_upload`, `marly_refresh_multipart_upload` |
+| Jobs & results | `marly_list_jobs`, `marly_get_job_status`, `marly_get_job_results` |
+
+## Resources (2)
+
+- `marly://agent/manifest` — authenticated capability manifest and current
+  account limits.
+- `marly://agent/safe-workflow` — recommended call sequence and v1 boundary
+  summary.
+
+## How it compares
+
+Existing video MCP servers in this directory focus on generating new videos from
+prompts (`invideo-mcp-server`) or assembling stock clips from scene text
+(`short-video-maker-mcp-server`, archived December 2026). Marly Studio operates
+on existing long-form streams and recordings: it finds highlights, reframes to
+9:16 with captions at source frame rate up to 60 fps, and returns structured
+selection evidence for review.
+
+## Installation
+
+### Claude Code CLI
+
+```bash
+claude mcp add --transport http marly-studio https://marly.studio/api/mcp \
+  --header "Authorization: Bearer ${MARLY_AGENT_TOKEN}"
+```
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "marly-studio": {
+      "type": "http",
+      "url": "https://marly.studio/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MARLY_AGENT_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+## Pricing and quotas
+
+- **Free (Google sign-in required for MCP tokens):** 3 source hours per week
+  (free exports carry a watermark).
+- **Paid plans:** Plus ($9/month, 8h/week), Pro ($19/month, 18h/week), Studio
+  ($49/month, 50h/week). Full plan details are published at
+  [marly.studio/pricing](https://marly.studio/pricing).
+
+## Security and privacy
+
+- Tokens are scope-restricted per capability (`agent.manifest.read`,
+  `job.import.create`, `job.upload.create`, `job.list.read`, `job.status.read`,
+  `job.results.read`, `clip.metadata.read`) and revocable in Settings.
+- Publishing, billing changes, account deletion, raw transcripts, and signed
+  source media URLs are unavailable through v1 MCP tools.
+- Support: `support@marly.studio` · Legal: `https://marly.studio/legal`
+
+## Source Verification Notes
+
+Verified live on **2026-12-24**:
+
+- Official MCP Registry entry `studio.marly/marly-studio` v1.0.1 (`active`,
+  `isLatest: true`) points to `https://marly.studio/api/mcp`.
+- Live anonymous `POST https://marly.studio/api/mcp` returned HTTP 200 for
+  `initialize` (`protocolVersion: "2025-11-25"`), `tools/list` (10 tools with
+  annotations), `resources/list` (2 resources), and `ping`, HTTP 202 for
+  `notifications/initialized`, and HTTP 401 (`missing_bearer`) for unauthenticated
+  `tools/call` and `resources/read`.
+- Public discovery documents at `https://marly.studio/help/agent.json`,
+  `https://marly.studio/.well-known/mcp/server-card.json`, and
+  `https://marly.studio/llms.txt` all returned HTTP 200.
