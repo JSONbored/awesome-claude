@@ -1,0 +1,172 @@
+---
+title: RAMen MCP Server for Claude
+slug: ramen-mcp-server
+category: mcp
+description: >-
+  RAMen's own remote MCP server: one memory that Claude shares with ChatGPT,
+  Gemini and other AI apps, with the user's own words and the date on every
+  note, and long chats that can be saved and continued in another app.
+cardDescription: Tell one AI something and the others know it, with your own words and the date on every note.
+seoTitle: RAMen MCP Server for Claude - One Memory Across AI Apps
+seoDescription: >-
+  Connect Claude to RAMen, a hosted memory shared with ChatGPT, Gemini and other
+  MCP clients: dated notes in your own words, and long chats you can resume.
+author: RAMen
+authorProfileUrl: "https://github.com/MatthewLeibel"
+submittedBy: MatthewLeibel
+submittedByUrl: "https://github.com/MatthewLeibel"
+dateAdded: "2026-12-24"
+brandName: RAMen
+brandDomain: getramenai.com
+websiteUrl: "https://getramenai.com"
+documentationUrl: "https://github.com/MatthewLeibel/ramen-mcp#readme"
+repoUrl: "https://github.com/MatthewLeibel/ramen-mcp"
+disclosure: "RAMen is a commercial service with a free plan. This entry was submitted by the person who runs it."
+installable: true
+installCommand: >-
+  claude mcp add --transport http ramen https://ramen-online.matthewsleibel.workers.dev/mcp
+usageSnippet: claude mcp login ramen
+copySnippet: |-
+  {
+    "mcpServers": {
+      "ramen": {
+        "type": "http",
+        "url": "https://ramen-online.matthewsleibel.workers.dev/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "ramen": {
+        "type": "http",
+        "url": "https://ramen-online.matthewsleibel.workers.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - A RAMen account. The free plan holds 50 notes, 3 must-know facts, 2 connected apps and 3 saved chats a month. Pro is $1.99 a month or $19 a year, with a 14-day trial that asks for a card.
+  - Your RAMen license key, or a code sent to your email, for the browser sign-in.
+  - Claude Code, or Claude on the web or desktop with custom connectors.
+safetyNotes:
+  - remember, save_thread and forget write to your RAMen account. forget deletes the notes that contain the words you name, and there is no undo.
+  - What the model saves in one app is read by the model in your other connected apps, so look over your notes on your RAMen page from time to time.
+  - Notes that the model guessed, and you did not say, wait for your OK before any app gets them.
+privacyNotes:
+  - Notes and saved chats are stored in RAMen's cloud (Cloudflare) under your account. RAMen receives what Claude saves or looks up, not the rest of your conversation.
+  - Each note keeps your exact words, the date and the name of the app that saved it. You can see, edit, export and delete everything on your RAMen page.
+  - The server's address is on workers.dev under the maker's name. The privacy policy is at https://getramenai.com/privacy.html.
+tags:
+  - memory
+  - personal-memory
+  - context
+  - long-chats
+  - remote-mcp
+keywords:
+  - ramen mcp server
+  - shared memory chatgpt claude gemini
+  - cross-app ai memory mcp
+  - continue a long claude chat
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+RAMen is for somebody who uses Claude for one thing and ChatGPT or Gemini for another. A fact told to one of them is there in the others, so the background does not have to be pasted into each app again. When two notes disagree, the later one holds, and each note shows where it came from.
+
+It also saves a long chat as a thread with its goal, current values, decisions, open items and drafts. You can go on with that thread in a fresh session or in another app.
+
+## Features
+
+- Look up what matters for a message (`recall`)
+- Save a fact with your exact words, the date and the app as its receipt (`remember`)
+- Delete notes about something you name, with a check afterwards (`forget`)
+- See what is kept and what your plan includes (`memory_status`)
+- Save a long chat, continue it, or find one detail in it (`save_thread`, `resume_thread`, `recall_thread`)
+
+## Use Cases
+
+- Tell Claude Code your team's release rule, then ask Gemini CLI for a release date
+- Save a long planning chat in Claude and go on with it in ChatGPT
+- Find the version of a draft that you settled on three weeks ago
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http ramen https://ramen-online.matthewsleibel.workers.dev/mcp`
+2. Sign in: `claude mcp login ramen`. Your browser opens RAMen's sign-in page.
+3. Start Claude Code and ask: "What does RAMen know about me?" This changes nothing.
+
+### Claude on the web or desktop
+
+1. Open **Connectors** and choose **Add custom connector**.
+2. Enter `https://ramen-online.matthewsleibel.workers.dev/mcp` and sign in to RAMen.
+3. Enable the connector in your chat. On a Team or Enterprise plan, an Owner adds it first.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "ramen": {
+      "type": "http",
+      "url": "https://ramen-online.matthewsleibel.workers.dev/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Say it in one app, use it in another
+
+Tell Claude Code:
+
+```text
+Remember: we only ship on Tuesdays, and never before a holiday.
+```
+
+It calls `remember`, and the server answers:
+
+```text
+Saved to RAMen Memory.
+```
+
+Then ask Gemini CLI:
+
+```text
+When can we ship the next release?
+```
+
+It calls `recall` and gets this back:
+
+```text
+Things the user said or approved, oldest first (when two disagree, the later one is what holds now), each with its receipt (the user's words, the date, the app):
+- We only ship on Tuesdays, and never before a holiday. (your words "we only ship on Tuesdays, and never before a holiday", 2026-12-24, Claude Code)
+```
+
+These are the live server's own answers from December 24, 2026. A script made the two tool calls with a test account, signed in once under each app's name. Two unrelated facts of the test account are left out.
+
+### Take it back
+
+```text
+Forget that we only ship on Tuesdays.
+```
+
+`forget` with the words "ship on Tuesdays" returned:
+
+```text
+Deleted 1 from RAMen Memory:
+- We only ship on Tuesdays, and never before a holiday.
+Checked again: nothing in RAMen Memory contains "ship on tuesdays" now.
+```
+
+## Security
+
+- Sign-in is OAuth 2.1 in the browser with PKCE, so no key is stored in your config.
+- Every tool call needs a signed-in account. You can disconnect an app on your RAMen page.
+- Support: support@getramenai.com. Bugs: https://github.com/MatthewLeibel/ramen-mcp/issues
