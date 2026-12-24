@@ -1,0 +1,131 @@
+---
+title: Sophon MCP Server
+slug: sophon-mcp-server
+category: mcp
+description: >-
+  Zero-dependency, MIT-licensed local MCP server for auditing PDFs offline for fake black-box redaction overlays, residual /Info and XMP metadata, incremental %%EOF history, and querying open voice-agent and OOXML fidelity benchmarks.
+cardDescription: >-
+  Audit redacted PDFs locally in memory for leaked underlying text and metadata before sharing or RAG ingestion, with zero network uploads.
+seoTitle: Sophon MCP Server for Claude - Offline PDF Redaction Leak Audit
+seoDescription: >-
+  Run read-only offline PDF redaction and metadata leak audits from Claude Code or Claude Desktop using Sophon MCP, published on the Official MCP Registry.
+author: Sophon LLC
+authorProfileUrl: "https://sophoninc.com/"
+submittedBy: chatjesus
+submittedByUrl: "https://github.com/chatjesus"
+dateAdded: "2026-12-24"
+brandName: Sophon LLC
+brandDomain: sophoninc.com
+documentationUrl: "https://sophon-mcp.readthedocs.io/en/latest/"
+websiteUrl: "https://github.com/Sophon-LLC/sophon-mcp"
+sourceUrls:
+  - "https://github.com/Sophon-LLC/sophon-mcp"
+  - "https://sophon-mcp.readthedocs.io/en/latest/"
+  - "https://sophon-llc.github.io/llms.txt"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=sophon-mcp"
+retrievalSources:
+  - "https://github.com/Sophon-LLC/sophon-mcp"
+  - "https://sophon-mcp.readthedocs.io/en/latest/"
+  - "https://sophon-llc.github.io/llms.txt"
+installable: true
+installCommand: "git clone https://github.com/Sophon-LLC/sophon-mcp.git && cd sophon-mcp && npm test"
+usageSnippet: >-
+  Configure sophon-mcp over local stdio (or Streamable HTTP on 127.0.0.1:3333), then ask Claude to call audit_pdf_bytes_locally on a redacted PDF before publishing, committing, or indexing it into a RAG pipeline.
+copySnippet: |-
+  git clone https://github.com/Sophon-LLC/sophon-mcp.git && cd sophon-mcp && npm test && node src/index.mjs
+configSnippet: |-
+  {
+    "mcpServers": {
+      "sophon-mcp": {
+        "command": "node",
+        "args": ["/path/to/sophon-mcp/src/index.mjs"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 20 or newer (zero third-party runtime dependencies)."
+  - "An MCP client supporting stdio or Streamable HTTP transport, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "All 4 exposed tools (audit_pdf_bytes_locally, search_voice_agent_benchmarks, get_voice_benchmark_by_id, list_pdf_ooxml_fixtures) are strictly read-only with readOnlyHint: true, destructiveHint: false, idempotentHint: true, and openWorldHint: false."
+  - "Static inspection covers raw PDF bytes and single-stage /FlateDecode streams via built-in node:zlib. It does not decode encrypted, multi-filter, or rasterized image-only PDFs; a clean static result does not alone guarantee safe redaction."
+privacyNotes:
+  - "All PDF byte inspection runs 100% offline in local memory with zero network egress, zero telemetry, and no account or API key required."
+  - "When running in Streamable HTTP mode, file_path is disabled and only base64 payloads (capped at 5 MiB) are accepted in memory."
+tags:
+  - pdf-security
+  - redaction-audit
+  - privacy
+  - local-mcp
+  - benchmarks
+keywords:
+  - Sophon MCP server
+  - PDF redaction leak audit MCP
+  - offline PDF metadata audit Claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Sophon MCP Server** (`io.github.Sophon-LLC/sophon-mcp` on the Official MCP Registry) is a zero-dependency, MIT-licensed Node.js MCP server for offline document security auditing and open benchmark lookups. It exposes 4 read-only tools:
+
+- `audit_pdf_bytes_locally`: Inspects raw PDF bytes and standard `/FlateDecode` streams in memory for black-box overlay redaction risk (black filled rectangles co-occurring with PDF text operators), residual `/Info` and XMP metadata, incremental `%%EOF` save history, unflattened `/AcroForm` fields, `/Encrypt` flags, and optional content layers.
+- `search_voice_agent_benchmarks`: Searches 16 source-audited open voice-agent and speech benchmarks (archived on Zenodo DOI `10.5281/zenodo.25570051`).
+- `get_voice_benchmark_by_id`: Returns the 9-axis rubric, license, and source audit record for one voice-agent benchmark.
+- `list_pdf_ooxml_fixtures`: Filters the 25 deterministic synthetic PDF redaction and OOXML fidelity fixtures.
+
+## Installation
+
+```bash
+git clone https://github.com/Sophon-LLC/sophon-mcp.git
+cd sophon-mcp
+npm test
+node src/index.mjs
+```
+
+Or run locally over Streamable HTTP:
+
+```bash
+node src/index.mjs --http --port 3333
+```
+
+## Example Reproducible Run
+
+Calling `audit_pdf_bytes_locally` over local stdio against a 386-byte synthetic PDF containing text (`BT ... Tj ET`) drawn beneath a solid black rectangle (`0 0 0 rg 10 10 200 20 re f`) and an `/Author` `/Info` field returns:
+
+```json
+{
+  "valid_pdf_header": true,
+  "pdf_version": "1.4",
+  "bytes": 386,
+  "risk_level": "high",
+  "signals": {
+    "eof_markers": 1,
+    "incremental_updates": false,
+    "is_encrypted": false,
+    "info_metadata": { "Author": "Internal Draft User" },
+    "possible_overlay_redaction_risk": true
+  },
+  "findings": [
+    "HIGH: Black filled rectangle drawing operators co-occur with PDF text operators (verify redaction was burned/removed rather than drawn as an overlay)."
+  ]
+}
+```
+
+## Source Verification Notes
+
+Verified on **2026-12-24**:
+
+- Source repository **https://github.com/Sophon-LLC/sophon-mcp** (`v1.0.6`, MIT license, `SECURITY.md`, zero external runtime dependencies, `13/13` unit tests passing on Node 20/22).
+- Official MCP Registry listing: **https://registry.modelcontextprotocol.io/v0/servers?search=sophon-mcp** (`io.github.Sophon-LLC/sophon-mcp`).
+- Official documentation: **https://sophon-mcp.readthedocs.io/en/latest/** and machine-readable catalog **https://sophon-llc.github.io/llms.txt**.
+
+## Duplicate Check
+
+Checked all existing `content/mcp/` entries: the closest listing is `pdf-reader-mcp.mdx`, which focuses on general PDF text extraction rather than auditing fake black-box redaction overlays, incremental `%%EOF` save history, unflattened `/AcroForm` fields, or residual `/Info` & XMP metadata leaks. No existing entry covers Sophon MCP or `sophoninc.com`.
+
+## Editorial Disclosure
+
+Submitted by **chatjesus** (Sophon LLC team). MIT-licensed open-source software, free with no account, no paid tiers, no credit consumption, and direct HTTPS links only (no affiliate or tracking parameters).
