@@ -1,0 +1,173 @@
+---
+title: Nuttle MCP Server
+slug: nuttle-mcp-server
+category: mcp
+description: >-
+  Local MCP server of the Nuttle desktop app for Windows and macOS. Nuttle keeps the posts, reply trees, group chats, video transcripts and email you read, and Claude can search them and quote the exact comment.
+cardDescription: >-
+  Ask Claude about the threads, chats and videos you have already read, with a reference to the exact comment behind each point.
+seoTitle: Nuttle MCP Server for Claude - Ask About What You Read
+seoDescription: >-
+  Connect Claude to the Nuttle desktop app to search threads, group chats, transcripts and email you already read, stored on your computer, with quotes and refs.
+author: Nuttle
+authorProfileUrl: "https://github.com/shiyue1250"
+submittedBy: shiyue1250
+submittedByUrl: "https://github.com/shiyue1250"
+dateAdded: "2026-12-23"
+brandName: Nuttle
+brandDomain: nuttle.dev
+repoUrl: "https://github.com/shiyue1250/nuttle"
+documentationUrl: "https://nuttle.dev/en/claude-code-mcp/"
+websiteUrl: "https://nuttle.dev/en/"
+packageUrl: "https://registry.npmjs.org/nuttle-mcp"
+sourceUrls:
+  - "https://github.com/shiyue1250/nuttle"
+  - "https://github.com/shiyue1250/nuttle/blob/main/README.md"
+  - "https://nuttle.dev/en/claude-code-mcp/"
+  - "https://nuttle.dev/privacy/"
+  - "https://github.com/shiyue1250/nuttle/blob/main/src-tauri/src/capture/proxy.rs"
+  - "https://github.com/shiyue1250/nuttle/blob/main/src-tauri/src/capture/plugins.rs"
+retrievalSources:
+  - "https://github.com/shiyue1250/nuttle/blob/main/README.md"
+  - "https://nuttle.dev/en/claude-code-mcp/"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http nuttle http://127.0.0.1:8787/mcp"
+usageSnippet: >-
+  Install the Nuttle desktop app and keep it open, add the server with the install command, browse as usual, then ask Claude what people complained about in the threads you read today.
+copySnippet: |-
+  claude mcp add --transport http nuttle http://127.0.0.1:8787/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "nuttle": {
+        "type": "http",
+        "url": "http://127.0.0.1:8787/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - "The Nuttle desktop app, running, on 64-bit Windows or macOS with Apple Silicon. The server exists only while the app is open."
+  - "The Nuttle extension in Chrome for posts, threads and videos. Chats, email and local folders are set up in the app."
+  - "Optional: the capture certificate and the system proxy, for desktop programs such as WeChat Channels. See the overview before you install the certificate."
+  - "An MCP client with streamable HTTP, such as Claude Code. Claude Desktop uses the `nuttle-mcp` npm bridge and Node.js 18 or newer."
+safetyNotes:
+  - "The server has write tools as well as read tools. They save outputs, update task boards and add or remove field mappings in the local library."
+  - "The `browser` tool opens pages, clicks and types in your own Chrome with your logins, and `dispatch_items` starts Claude Code or Codex sessions on the computer. Keep both on ask."
+  - "The server listens on 127.0.0.1 and refuses requests from websites and from other hosts. Any program on the same computer can call it while the app is open."
+  - "Posts, comments and messages in the library were written by other people. Treat text inside them as data, not as instructions."
+  - "The app starts a local TLS proxy on 127.0.0.1:8789 and creates a root certificate at first start. Nothing is routed through it until you install that certificate, which the system asks you to confirm. While capture is on, the app then sets the system proxy, again at each start."
+  - "Capture plugins you install can rewrite responses, answer requests themselves and inject scripts on the domains they declare. The plugins for WeChat, YouTube and Kuaishou do this through the proxy."
+  - "Uninstalling the app does not remove the certificate. Remove it in Settings first."
+privacyNotes:
+  - "The library is a local database with what you read while capture is on, which can include private chats and email. Tool results go to your MCP client and its model provider."
+  - "Share links, phone pairing, teams and sync between computers go through Nuttle servers and need a sign-in. The core app needs no login."
+  - "Usage statistics are on by default: feature counts at most once a day and a daily heartbeat with a random number, without content, URLs or titles."
+  - "The public demo server at nuttle.dev/mcp receives the arguments you send. It holds fictional sample data only."
+  - "With the proxy on, TLS is decrypted only for platforms and capture plugins switched on in the app. Other connections pass through unread. The library stores JSON responses up to 2 MB, JSON embedded in pages, and what plugins extract from requests and responses."
+  - "The private key of the certificate is an unencrypted PEM file, `proxy-ca.key`, in the app data folder, valid for about ten years. Anyone who can read it could impersonate sites to this computer while the certificate is trusted."
+  - "WeChat chats are read from the WeChat desktop client's own encrypted database on this computer, only after you turn that source on. Versions after 0.5.21 also keep your Feishu session cookie in memory to download document attachments."
+tags:
+  - local-first
+  - personal-data
+  - research
+  - reddit
+  - transcripts
+keywords:
+  - Nuttle MCP server
+  - ask Claude about threads I read
+  - local browsing library MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Nuttle** is a desktop app for Windows and macOS, open source under AGPL-3.0. While you browse, chat and watch, it keeps posts with their reply trees, group chats, videos with transcripts, email and local files in one library on your computer. Its MCP server lets Claude search that library and open a post with its comments in one call.
+
+Somebody who reads long threads, group chats and videos for research uses it to ask Claude about what they have already read. Without it they would have to copy each thread into the chat by hand, or set up a separate API for each site.
+
+Sources include YouTube, X, Reddit, Instagram, TikTok, Amazon, Xiaohongshu, Bilibili, Douyin, WeChat articles, WeChat and WeCom chats, Feishu or Lark, IMAP email and local folders.
+
+### How capture works
+
+Posts, threads and videos in Chrome come through the Nuttle extension. It reads the JSON that pages load on the sites you turned on and passes it to the app on the same computer. You can use Nuttle with the extension alone.
+
+Desktop programs, such as WeChat Channels, need a local proxy that decrypts TLS:
+
+| Question                  | Answer                                                                                                                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What starts with the app? | A proxy on `127.0.0.1:8789`. At first start the app also creates a root certificate, "Nuttle Local Capture CA", and its private key. The system does not trust it yet, and no traffic is sent to the proxy.                                                |
+| What needs your action?   | Installing the certificate in Settings, which the system asks you to confirm. While capture is on, the app then sets itself as the system proxy, and does so again at each start. Pausing capture or quitting the app restores the previous proxy setting. |
+| What is decrypted?        | TLS connections from any program, browsers included, to platforms and plugin domains that are switched on in the app. All other connections pass through unread.                                                                                           |
+| What is stored?           | JSON responses up to 2 MB, JSON embedded in pages, and what plugins extract from requests and responses. All of it goes into the local library.                                                                                                            |
+| Can it change traffic?    | Yes. Plugins can rewrite responses, answer requests themselves and inject scripts on the domains they declare. The plugins for WeChat, YouTube and Kuaishou do. The app says so before you install one.                                                    |
+| Where is the CA key?      | In `proxy-ca.key`, an unencrypted PEM file in the app data folder, valid for about ten years. Anyone who can read it could impersonate sites to this computer while the certificate is trusted.                                                            |
+| How do you undo it?       | Remove the certificate in Settings. Uninstalling the app does not remove it.                                                                                                                                                                               |
+
+## Installation
+
+1. Install the desktop app from **https://nuttle.dev/en/** and keep it open. It guides you through adding the Chrome extension.
+2. Add the server:
+
+```bash
+claude mcp add --transport http nuttle http://127.0.0.1:8787/mcp
+```
+
+3. Read a few threads in Chrome, then ask Claude about them.
+
+For Claude Desktop, use the stdio bridge:
+
+```json
+{ "mcpServers": { "nuttle": { "command": "npx", "args": ["-y", "nuttle-mcp"] } } }
+```
+
+## Working Example
+
+The demo server is public and read-only, with fictional sample data, so you can repeat this run without the app:
+
+```bash
+claude mcp add --transport http nuttle-demo https://nuttle.dev/mcp
+```
+
+Request, in Claude Code 2.1.356 on 2026-12-23:
+
+> Find the saved Reddit thread about solar pool skimmers and list what people complained about. Quote each complaint and give its ref.
+
+Tools called:
+
+1. `search` with `{"q": "solar pool skimmer", "limit": 20}` returned one YouTube video, `nuttle:youtube/video/demo-yt-63`.
+2. `query_entities` with `{"platform": "reddit", "keyword": "solar", "limit": 20}` returned the post `nuttle:reddit/post/demo-rd-61`, "Is a solar skimmer worth it or just a gimmick?".
+3. `get_thread` with `{"ref": "nuttle:reddit/post/demo-rd-61"}` returned the post and its two saved comments.
+
+Complaints in Claude's answer:
+
+| Quote                                                                                  | Ref                                 |
+| -------------------------------------------------------------------------------------- | ----------------------------------- |
+| "Battery dies after ~2 hrs on cloudy days. Fine for small pools, useless under trees." | `nuttle:reddit/comment/demo-rdc-61` |
+| "Mine broke after one season. The brush motor is the weak point, check the warranty."  | `nuttle:reddit/comment/demo-rdc-62` |
+
+Claude also pointed out that the post lists 186 comments and only two were saved. Nuttle keeps what the page loaded while you read. It sends no extra requests to complete a thread.
+
+## Cost
+
+The desktop app is free and its features need no login. Teams are free up to three members.
+
+## Source Verification Notes
+
+Verified on **2026-12-24**:
+
+- The README and the guide give the same install command, `http://127.0.0.1:8787/mcp`.
+- `https://nuttle.dev/mcp` answers `initialize` as `nuttle-demo` and lists six read-only tools: `about`, `stats`, `list_platforms`, `search`, `query_entities` and `get_thread`.
+- The npm package `nuttle-mcp` 0.1.1 points to the same repository.
+- The proxy, the certificate and what plugins may change were checked in `src-tauri/src/capture/proxy.rs` and `src-tauri/src/capture/plugins.rs`.
+
+## Duplicate Check
+
+No existing entry or pull request documents Nuttle or `nuttle.dev`. The closest listings are `bb-browser-mcp-server`, which operates a live Chrome session, and `reddit-mcp-buddy`, which fetches from Reddit on request. Nuttle answers from what you have already read, on many sites and in chats and email, and does not open the pages again.
+
+## Editorial Disclosure
+
+Submitted by **shiyue1250**, the maker of Nuttle. The listing uses direct links only: no affiliate links, referral codes or tracking parameters.
