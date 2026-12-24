@@ -1,0 +1,235 @@
+---
+title: Uptimely MCP Server
+slug: uptimely-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for Uptimely, an uptime monitoring, incident and status page service. Claude can
+  check whether a monitored service is up, read why a check failed and when it last changed state,
+  review open incidents and alerts, see who is on call, and re-run a monitor check.
+cardDescription: >-
+  Ask Claude whether your sites and APIs are up, why a check failed, and which incidents are open, through Uptimely.
+seoTitle: Uptimely MCP Server for Claude - Uptime Monitors, Incidents and Status Pages
+seoDescription: >-
+  Connect Claude Code to Uptimely's hosted MCP server to check monitor status, read check history,
+  review incidents and alerts, and see on-call schedules. OAuth sign-in, nothing to install.
+author: Devino Solutions
+authorProfileUrl: "https://github.com/DevinoSolutions"
+submittedBy: AminDhouib
+submittedByUrl: "https://github.com/AminDhouib"
+dateAdded: "2026-12-23"
+submittedAt: "2026-12-23"
+brandName: Uptimely
+brandDomain: getuptimely.com
+documentationUrl: "https://getuptimely.com/docs/mcp-and-ai"
+websiteUrl: "https://getuptimely.com"
+retrievalSources:
+  - "https://getuptimely.com/docs/mcp-and-ai"
+  - "https://getuptimely.com/docs/mcp-tools"
+  - "https://app.getuptimely.com/.well-known/mcp.json"
+  - "https://getuptimely.com/pricing.md"
+installable: true
+installCommand: "claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code and pick uptimely to sign in, then ask something like
+  "List my Uptimely monitors and tell me which ones are down and when they last changed state."
+copySnippet: |-
+  claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "uptimely": {
+        "type": "http",
+        "url": "https://app.getuptimely.com/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "An Uptimely account. The Free plan has up to 10 monitors, 1 status page and 1-minute checks and needs no card."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth 2.1 sign-in. Uptimely's MCP guide documents OAuth tokens for the MCP endpoint; project API keys are for the separate /v1 REST API."
+safetyNotes:
+  - "The consent screen lists permission groups (read, write, destructive, billing, account, team, connections, support, keys). Grant only the read group if Claude should only look at monitors and incidents."
+  - "The billing group can cancel, refund or upgrade the project's subscription, and the account group can delete your Uptimely account. The consent screen has every group checked by default, so untick the ones Claude does not need."
+  - "With write access granted, Claude can declare, acknowledge or resolve incidents, change monitors and run checks. Deleting anything first returns a one-time confirmation that Claude must relay to you before it runs."
+  - "Monitor names, check responses and incident text come from outside sources and are untrusted. Verify important claims in the dashboard."
+privacyNotes:
+  - "Tool arguments and the monitor, incident and alert data Claude reads are sent through the Uptimely MCP endpoint and enter the model's context."
+  - "Uptimely's privacy policy (updated 2026-12-09, section 6) says that with the AI Copilot or MCP features, the relevant monitoring context, such as check results, incident data and your questions, goes to a third-party AI model provider. It does not name the provider."
+  - "The policy (section 6) says that for AI features such as the AI Copilot, Uptimely stores your messages and instructions, content you give the AI, and the AI's responses, on analytics infrastructure it runs itself, not with third-party analytics providers."
+  - "The policy (section 17) says that for each API key or AI app connection Uptimely keeps the latest IP address and user agent and when it was first and last seen, deletes the record after 90 days without use, and deletes it at once when you revoke an AI app connection."
+  - "Authorizations are listed and revocable under User Settings, Connected AI apps. Keep API keys out of shared config files and logs."
+tags:
+  - monitoring
+  - uptime
+  - incidents
+  - status-page
+  - remote-mcp
+keywords:
+  - uptimely mcp server
+  - uptime monitoring mcp
+  - incident management mcp
+  - status page mcp
+  - on-call mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+Uptimely is an uptime monitoring service with incidents, alerts, on-call schedules and hosted status
+pages. Its hosted MCP server at `https://app.getuptimely.com/api/mcp` lets Claude answer from live
+monitoring data instead of guessing: is the API up right now, why did the last check fail, which
+incidents are open, and who is on call.
+
+## What Claude can do
+
+- List monitors and read their status and check history (`uptimely_monitor_list`,
+  `uptimely_monitor_get`, `uptimely_monitor_status_history`)
+- Review open incidents and alerts, and see who is on call
+- With write access granted: declare, acknowledge or resolve an incident, mute a monitor and run a
+  check on demand
+- Manage status pages, maintenance windows, team and billing, each in its own permission group
+
+The server exposes two tools, `search_tools` and `execute_typescript`. Claude asks `search_tools`
+for the operations it can reach and calls them from a short program run by `execute_typescript`.
+
+## Installation
+
+```bash
+claude mcp add --transport http uptimely https://app.getuptimely.com/api/mcp
+```
+
+Then start `claude`, run `/mcp`, pick uptimely and choose Authenticate. A browser tab opens: sign in
+to Uptimely, choose the permission groups and click Allow access. There is no key to copy.
+In the Uptimely dashboard, Connect AI shows the same steps for Claude Code, Cursor, VS Code, Codex
+and other clients.
+
+## Actual run
+
+Run on 2026-12-24 against `https://app.getuptimely.com/api/mcp` with a free test project of mine (monitor names are throwaway test names). It was a scripted JSON-RPC client, not a Claude session: a script cannot do the browser sign-in, so it sent a project API key as the bearer token. A Claude client signs in with OAuth as described under Installation and then sees the same tools, limited to the permission groups it was granted. The key, project ID and monitor IDs are removed below.
+
+Request: `initialize` with `Authorization: Bearer <redacted>`. Result:
+
+```json
+{
+  "protocolVersion": "2025-06-18",
+  "capabilities": { "tools": { "listChanged": true } },
+  "serverInfo": { "name": "uptimely", "version": "1.0.0" }
+}
+```
+
+Request: `tools/list`. Result: two tools, `search_tools` (argument `query`) and `execute_typescript` (argument `code`).
+
+The request these calls answer: "List my Uptimely monitors and tell me which ones are down."
+
+Tool call 1, `search_tools` with `{ "query": "monitor_list" }`, returned the declaration of the operation to use:
+
+```ts
+/** List monitors [read-only] — List all monitors in a project with their current operational status. Use this to get a full inventory of what is being monitored. */
+declare function external_uptimely_monitor_list(input: {
+  projectId: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{
+  projectId: string;
+  count: number;
+  monitors: {
+    id: string;
+    name: string;
+    monitorType: string;
+    currentStatus: { id: string; name: string; color: string } | null;
+  }[];
+}>;
+```
+
+Tool call 2, `execute_typescript` with this program (`uptimely_project_list` supplies the project ID the next call needs):
+
+```ts
+const p = await external_uptimely_project_list({});
+const m = await external_uptimely_monitor_list({
+  projectId: p.defaultProjectId,
+});
+return { projects: p.projects.length, count: m.count, monitors: m.monitors };
+```
+
+Result (monitor IDs, status IDs and colors removed):
+
+```json
+{
+  "success": true,
+  "result": {
+    "projects": 1,
+    "count": 8,
+    "monitors": [
+      {
+        "name": "acme test",
+        "monitorType": "Incoming Request",
+        "currentStatus": { "name": "Offline" }
+      },
+      {
+        "name": "asdf",
+        "monitorType": "Website",
+        "currentStatus": { "name": "Operational" }
+      },
+      {
+        "name": "certs renew",
+        "monitorType": "Incoming Request",
+        "currentStatus": { "name": "Offline" }
+      },
+      {
+        "name": "certs renew cron",
+        "monitorType": "Incoming Request",
+        "currentStatus": { "name": "Offline" }
+      },
+      {
+        "name": "down test",
+        "monitorType": "Website",
+        "currentStatus": { "name": "Offline" }
+      },
+      {
+        "name": "john test 2",
+        "monitorType": "Website",
+        "currentStatus": { "name": "Operational" }
+      },
+      {
+        "name": "john test 3",
+        "monitorType": "Website",
+        "currentStatus": { "name": "Operational" }
+      },
+      {
+        "name": "test",
+        "monitorType": "Website",
+        "currentStatus": { "name": "Operational" }
+      }
+    ]
+  },
+  "logs": []
+}
+```
+
+From that result a client can answer that four monitors are Offline (`acme test`, `certs renew`, `certs renew cron`, `down test`) and four are Operational. Without a valid token the same endpoint returns 401.
+
+## How it compares with 12happy
+
+[12happy MCP](/entry/mcp/12happy-mcp) is the closest listing. Both cover uptime monitors, incidents, running a check now and maintenance windows, and both can create and change monitors. They work for different monitoring services, so the choice mostly follows which service you already use. The differences are in how the server runs and what else it covers:
+
+- Uptimely's server is hosted. Nothing is installed (12happy runs locally through `npx` and needs Node.js), and sign-in is OAuth in the browser, so no API key sits in your Claude configuration.
+- Permissions are chosen on the consent screen by group. 12happy limits what a server can do through the scopes of the API key you create.
+- Uptimely's tools also cover hosted status pages (pages, components, groups, custom domains, branding) and who is on call. 12happy's entry lists neither.
+- 12happy's entry lists uptime and percentile response-time reports and alert-channel tools. I did not compare those against Uptimely's tools one by one, so I make no claim about them.
+
+## Source Verification Notes
+
+Verified on **2026-12-24**:
+
+- https://getuptimely.com/docs/mcp-and-ai documents the endpoint, OAuth 2.1 sign-in, the Claude Code
+  command and per-client setup. It says the MCP surface accepts OAuth tokens and /v1 accepts project API keys.
+- https://app.getuptimely.com/.well-known/mcp.json lists the Streamable HTTP remote, the OAuth authorization
+  server and the permission scopes.
+- An unauthenticated request to `https://app.getuptimely.com/api/mcp` returns 401, and the run above shows
+  `initialize`, `tools/list` and a monitor list against a test project.
+- https://getuptimely.com/privacy (last updated 2026-12-09) is the source of the privacy notes: sections 6 and 17.
+- https://getuptimely.com/pricing.md lists the Free plan: up to 10 monitors, 1 status page, 1-minute checks.
+
+## Duplicate Check
+
+`grep -ri uptimely content/` finds no existing entry. The closest is [12happy MCP](/entry/mcp/12happy-mcp), compared above.
