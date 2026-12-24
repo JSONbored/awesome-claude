@@ -1,0 +1,154 @@
+---
+title: ExhibitView Legaltech Intelligence MCP Server
+slug: exhibitview-legaltech-intelligence
+category: mcp
+description: >-
+  Hosted, read-only MCP server for researching the legaltech market from Claude:
+  search sourced legaltech funding rounds and acquisitions announced in 2026,
+  follow a company's deal history, count disclosed amounts per currency and find
+  legal and legaltech conferences through 2027. No account or API key.
+cardDescription: "Sourced legaltech funding rounds, acquisitions and legal conferences, with a source link on every record."
+seoTitle: "ExhibitView Legaltech Intelligence MCP Server for Claude: Legaltech Deals and Conferences"
+seoDescription: >-
+  Connect Claude to ExhibitView Legaltech Intelligence, a free, read-only hosted
+  MCP server for sourced legaltech funding rounds, acquisitions, company deal
+  histories and legal conferences, with a source link on every record.
+author: ExhibitView
+authorProfileUrl: "https://github.com/exhibitview-net"
+submittedBy: exhibitview-net
+submittedByUrl: "https://github.com/exhibitview-net"
+dateAdded: "2026-12-24"
+brandName: ExhibitView
+brandDomain: exhibitview.net
+websiteUrl: "https://mcp.exhibitview.net/"
+documentationUrl: "https://mcp.exhibitview.net/"
+repoUrl: "https://github.com/exhibitview-net/legaltech-intelligence"
+retrievalSources:
+  - "https://raw.githubusercontent.com/exhibitview-net/legaltech-intelligence/main/README.md"
+  - "https://mcp.exhibitview.net/"
+  - "https://mcp.exhibitview.net/usage"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http exhibitview https://mcp.exhibitview.net/public/mcp"
+usageSnippet: >-
+  Ask Claude which legaltech companies raised money in December 2026 with source
+  links, what Harvey raised and acquired this year, or which legal tech
+  conferences are in Europe in the first half of 2027.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "exhibitview": {
+        "type": "http",
+        "url": "https://mcp.exhibitview.net/public/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "exhibitview": {
+        "type": "http",
+        "url": "https://mcp.exhibitview.net/public/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code, Claude Desktop or Claude.ai custom connectors."
+  - "No account, API key or token. Clients that only support stdio can bridge with `npx -y mcp-remote https://mcp.exhibitview.net/public/mcp`."
+safetyNotes:
+  - "All 7 tools are read-only. The server does not write to your files, accounts or any third-party service."
+  - "The dataset is a research collection updated every two weeks, not a census of all legaltech deals. Some records are labeled pending and undisclosed amounts stay undisclosed; check the linked sources before relying on a figure."
+privacyNotes:
+  - "Tool arguments (search terms, company names, dates) are sent to the hosted server at mcp.exhibitview.net, run by ExhibitView. The usage and privacy notice is at https://mcp.exhibitview.net/usage."
+  - "No sign-in, so no personal account data is collected by the server. Avoid putting confidential client facts into search terms."
+disclosure: >-
+  Free to use. Code is MIT licensed and the data is CC BY 4.0 (credit
+  ExhibitView with a link). Submitted by ExhibitView, which runs the server.
+tags:
+  - legal
+  - legaltech
+  - research
+  - funding
+  - acquisitions
+  - events
+keywords:
+  - ExhibitView Legaltech Intelligence
+  - legaltech funding MCP
+  - legaltech acquisitions MCP
+  - legal conferences MCP
+  - legaltech market research Claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+ExhibitView Legaltech Intelligence is a free, hosted MCP server that lets Claude
+answer questions about the legaltech market from a researched dataset instead of
+guessing. It covers legaltech funding rounds, acquisitions and related deals
+announced in 2026, each with source links, and legal and legaltech conferences
+from October 2026 to December 2027, with organizer links and notes on which
+dates are confirmed. Each result shows the dataset version, and the research is
+updated every two weeks.
+
+Somebody who tracks the legaltech market (an analyst, an investor, a vendor's
+marketing team or a law firm's innovation lead) uses it to get a sourced list of
+who raised, who was acquired and which events to attend, and without it they
+would have to read press releases and conference sites one by one and check each
+figure by hand.
+
+## Key capabilities
+
+- **search_transactions**: find funding rounds and acquisitions by keyword, company, buyer, investor, category, round or date.
+- **resolve_company**: turn a name, alias, domain or URL into the exact company and deal IDs in the dataset.
+- **get_transaction**: one deal with every milestone, source link and noted conflict.
+- **get_company_history**: a company's funding and acquisition history, as buyer or target.
+- **summarize_activity**: count deals and total disclosed amounts per currency, without estimating undisclosed ones.
+- **search_events**: find legal and legaltech conferences by date, place, topic or format.
+- **get_event**: one event with organizer links, dates and how sure the dataset is of them.
+
+It also ships 5 prompts: `legaltech_deal_brief`, `market_roundup`,
+`acquirer_activity`, `category_landscape` and `event_shortlist`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http exhibitview https://mcp.exhibitview.net/public/mcp
+```
+
+### Claude.ai and Claude Desktop
+
+Open Customize, then Connectors, then Add custom connector. Paste
+`https://mcp.exhibitview.net/public/mcp`. There is no sign-in step.
+
+### Other clients
+
+Cursor, Windsurf, VS Code, Cline and other clients take the JSON config above.
+Clients that only support stdio can use
+`npx -y mcp-remote https://mcp.exhibitview.net/public/mcp`.
+
+## Example
+
+A call to the public server on 2026-12-24, `get_company_history` with
+`{"company": "Harvey"}`, returned dataset version `2026-12-22.6`, 4 reviewed
+transactions and a note that 4 more pending records match. The first record was
+Harvey's growth round announced on 2026-03-25: US$200 million, co-led by GIC and
+Sequoia, with links to Harvey's announcement and GIC's newsroom post. The result
+ends with a reminder to describe pending records as unconfirmed.
+
+## Example prompts
+
+- "Which legaltech companies raised money in December 2026? Include source links."
+- "What has Harvey raised in 2026, and what has it acquired?"
+- "Summarize legaltech funding by month, keeping currencies separate."
+- "Which legal tech conferences are in Europe in the first half of 2027?"
+
+## Source Review
+
+- https://github.com/exhibitview-net/legaltech-intelligence
+- https://mcp.exhibitview.net/
+- https://mcp.exhibitview.net/usage
