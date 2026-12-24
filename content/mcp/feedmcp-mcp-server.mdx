@@ -1,0 +1,204 @@
+---
+title: FeedMCP MCP Server
+slug: feedmcp-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server that lets Claude search up to 16 social platforms for one phrase in a
+  single call, then read the comments, or TikTok Shop products and buyer reviews in stores
+  outside the United States.
+cardDescription: >-
+  Ask what people say about a product, and Claude searches Reddit, YouTube, TikTok and Threads
+  in one call, then reads the thread.
+seoTitle: "FeedMCP MCP Server: One Search Across Social Platforms for Claude"
+seoDescription: >-
+  Connect Claude Code or Claude to FeedMCP over Streamable HTTP with OAuth sign-in. Search
+  several social platforms in one call, read public comments, and read TikTok Shop products
+  and reviews in Mexico, Japan and Southeast Asia. Paid per successful call.
+author: FeedMCP
+authorProfileUrl: "https://github.com/FeedMCP"
+submittedBy: xiaoming-student
+submittedByUrl: "https://github.com/xiaoming-student"
+dateAdded: "2026-12-24"
+disclosure: >-
+  Submitted by the founder of FeedMCP. FeedMCP is a commercial service operated by Feedvane LLC
+  (Wyoming, United States). New accounts get a $0.10 trial without a card. After that, calls are
+  paid from a prepaid US dollar balance.
+brandName: FeedMCP
+brandDomain: feedmcp.com
+websiteUrl: "https://feedmcp.com/mcp/"
+repoUrl: "https://github.com/FeedMCP/social-media-mcp"
+documentationUrl: "https://feedmcp.com/docs/mcp/"
+retrievalSources:
+  - "https://feedmcp.com/docs/mcp/"
+  - "https://feedmcp.com/social-listening-api/"
+  - "https://feedmcp.com/prices.json"
+  - "https://feedmcp.com/terms/"
+  - "https://feedmcp.com/privacy/"
+installable: true
+installCommand: "claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp"
+usageSnippet: >-
+  Ask Claude: "Search Reddit, YouTube, TikTok and Threads for 'robot vacuum pet hair' in one
+  call, then read the comments of the busiest owner thread and list what people recommend and
+  complain about. Tell me the cost first."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "feedmcp": {
+        "type": "http",
+        "url": "https://api.feedmcp.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "feedmcp": {
+        "type": "http",
+        "url": "https://api.feedmcp.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code or Claude."
+  - "A FeedMCP account to use `call`. Sign in through the browser with OAuth, or send an API key as a Bearer header. `find` and `describe` work without an account."
+safetyNotes:
+  - "Read-only: the tools read public pages and never post, message, follow or change anything on a platform. No social media login or cookie is used."
+  - "`find`, `describe` and `account` are free. `call` spends the prepaid balance when it succeeds. A search that finds nothing still counts as an answer and is charged; a call that fails is not."
+  - "Some calls can switch to a dearer backup route. Set `max_price` on a call, or a spending cap on the key, to refuse anything above your limit."
+privacyNotes:
+  - "Tool arguments, such as keywords, links and account names, are sent to api.feedmcp.com and passed on to the data providers that answer the call. Do not put confidential text in a search."
+  - "FeedMCP keeps call records (endpoint, time, status and charge) for 12 months and the result of a call for 24 hours, so that a retry is not charged twice."
+  - "Results are public posts and comments by other people and can contain personal data. They enter the context of your AI client. The acceptable use policy forbids people search and collecting personal data."
+tags:
+  - social-media
+  - market-research
+  - social-listening
+  - tiktok-shop
+  - ecommerce
+keywords:
+  - feedmcp mcp server
+  - cross-platform social search
+  - social listening mcp
+  - tiktok shop reviews mcp
+  - reddit youtube tiktok search claude
+robotsIndex: true
+robotsFollow: true
+---
+
+## What it is for
+
+Somebody who researches a product or a brand uses it to search several social platforms for the
+same phrase in one call and then read the discussion. Without it they would run one search per
+platform and line up a different result format each time.
+
+The server is hosted at `https://api.feedmcp.com/mcp` (Streamable HTTP) and has four tools:
+
+- `find` looks up an endpoint from a plain request, with its price. Free.
+- `describe` shows one endpoint's parameters, fields and price. Free.
+- `call` runs one endpoint. Charged when it succeeds.
+- `account` shows the balance and what the key has spent. Free.
+
+## Setup
+
+```sh
+claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp
+```
+
+Run `/mcp` in Claude Code, pick feedmcp and sign in through the browser. For a headless setup,
+send an API key instead:
+
+```sh
+claude mcp add --transport http feedmcp https://api.feedmcp.com/mcp \
+  --header "Authorization: Bearer $FEEDMCP_API_KEY"
+```
+
+## Example: what owners say about robot vacuums and pet hair
+
+Run from Claude Code on 24 December 2026. The two paid calls cost $0.024 together.
+
+**1. Find the endpoint.** `find` with `{"query": "cross-platform search"}` returned
+`search.posts` first.
+
+**2. Search four platforms in one call.**
+
+```json
+{
+  "endpoint": "search.posts",
+  "params": {
+    "keyword": "robot vacuum pet hair",
+    "platforms": "reddit,youtube,tiktok,threads",
+    "sort": "relevance"
+  },
+  "max_price": "0.018"
+}
+```
+
+It returned 75 posts in one list with the same fields for every platform. The answer below is
+shortened to one item and its main fields:
+
+```json
+{
+  "code": "ok",
+  "data": {
+    "items": [
+      {
+        "platform": "reddit",
+        "type": "post",
+        "title": "Robot vacuum for long pet hair that's JUST a vacuum?!",
+        "url": "https://www.reddit.com/r/RobotVacuums/comments/1rgs3cl/robot_vacuum_for_long_pet_hair_thats_just_a_vacuum/",
+        "metrics": { "likes": 13, "comments": 32 }
+      }
+    ]
+  },
+  "meta": {
+    "fetched_at": "2026-12-24T15:12:39.860Z",
+    "billing": { "charged": true, "amount": "0.018", "currency": "USD" },
+    "platforms": [
+      { "platform": "tiktok", "status": "ok", "items": 20, "charged": "0.003" },
+      { "platform": "youtube", "status": "ok", "items": 20, "charged": "0.003" },
+      { "platform": "threads", "status": "ok", "items": 10, "charged": "0.006" },
+      { "platform": "reddit", "status": "ok", "items": 25, "charged": "0.006" }
+    ]
+  }
+}
+```
+
+**3. Read that thread.** `reddit.posts.comments.list` with the post's link returned 13
+comments, two of them deleted, for $0.006. What they say:
+
+- The most common advice is to buy a model that also mops and leave the mop off, because few
+  vacuum-only models are left.
+- Models that owners named for long hair or shedding pets include the Dreame X50 Ultra, eufy L60,
+  Mova E30 and Deebot T50.
+- One owner reports nearly two years with the Mova E30: new bags, rinsed filters and two side brushes.
+- One commenter faults Dyson's navigation and the UPet's small battery.
+
+Search results mix owner posts with ads and affiliate videos, so step 3 matters: read a discussion
+before drawing a conclusion.
+
+## Example: TikTok Shop outside the United States
+
+`tiktok.shop.products.search` with `{"keyword": "freidora de aire", "country": "MX"}` returned 25
+air fryers from the Mexican store on the same day, priced in Mexican pesos. The one with the most
+sales, a Ninja Crispi, showed 1,585 sold at MXN 3,099. `tiktok.shop.products.reviews.list` then
+returned its first 10 verified-purchase reviews and a cursor for the next page. Each call cost
+$0.006.
+
+Product details cover the stores in the United States, Mexico, Japan, Indonesia, Malaysia, the
+Philippines, Singapore, Thailand and Vietnam.
+
+## Limits
+
+- Public data only. It cannot read private accounts, messages or anything behind a login.
+- A search covers one page per platform. Pass the returned cursor for more; each page is charged.
+- Platforms change their pages, so an endpoint can be unavailable for a while. Check
+  [the status page](https://feedmcp.com/status/).
+
+## Troubleshooting
+
+- `call` asks you to sign in: run `/mcp` and authenticate again, or check that
+  `FEEDMCP_API_KEY` is set before you start Claude Code.
+- `price_above_max`: the call would cost more than your `max_price`. Nothing was charged. Raise the
+  limit or choose fewer platforms.
