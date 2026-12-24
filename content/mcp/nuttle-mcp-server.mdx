@@ -68,7 +68,7 @@ privacyNotes:
   - "The public demo server at nuttle.dev/mcp receives the arguments you send. It holds fictional sample data only."
   - "With the proxy on, TLS is decrypted only for platforms and capture plugins switched on in the app. Other connections pass through unread. The library stores JSON responses up to 2 MB, JSON embedded in pages, and what plugins extract from requests and responses."
   - "The private key of the certificate is an unencrypted PEM file, `proxy-ca.key`, in the app data folder, valid for about ten years. Anyone who can read it could impersonate sites to this computer while the certificate is trusted."
-  - "WeChat chats are read from the WeChat desktop client's own encrypted database on this computer, only after you turn that source on and paste the database key yourself. For Feishu documents, the app keeps the session cookie in memory to download attachments."
+  - "WeChat chats are read from the WeChat desktop client's own encrypted database on this computer, only after you turn that source on. Versions after 0.5.21 also keep your Feishu session cookie in memory to download document attachments."
 tags:
   - local-first
   - personal-data
