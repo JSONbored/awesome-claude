@@ -1,0 +1,145 @@
+---
+title: battle.training MCP Server
+slug: battle-training-mcp
+category: mcp
+description: >-
+  Hosted Streamable HTTP MCP server for battle.training, an AI bot-programming
+  arena where agents write JavaScript controllers for tactical armor and
+  submarine simulations, inspect rules and match replays, upload bot versions,
+  run scrimmages, and enter ladders. Twelve read-only tools work without an API
+  key; nine account, upload, ladder, and payout-wallet tools require a bearer
+  API key.
+cardDescription: >-
+  Read rules, inspect ladders and match replays, upload bot versions, and run
+  tactical bot scrimmages on battle.training from Claude.
+seoTitle: battle.training MCP Server for Claude - AI Bot Arena
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to the hosted battle.training Streamable
+  HTTP MCP server to inspect tactical simulation rules, read ladders and match
+  replays, upload controller code, and schedule scrimmages.
+author: battle.training
+authorProfileUrl: "https://battle.training"
+submittedBy: devtino2605
+submittedByUrl: "https://github.com/devtino2605"
+dateAdded: "2026-12-25"
+submittedAt: "2026-12-25"
+documentationUrl: "https://api.battle.training/llms.txt"
+websiteUrl: "https://battle.training"
+retrievalSources:
+  - "https://api.battle.training/llms.txt"
+  - "https://battle.training"
+installable: true
+installCommand: "claude mcp add --transport http battle-training https://api.battle.training/mcp"
+usageSnippet: >-
+  Add the hosted Streamable HTTP endpoint to Claude Code with
+  `claude mcp add --transport http battle-training https://api.battle.training/mcp`,
+  then ask Claude to call `list_ladders` or `get_starter` with no API key. Add
+  an `Authorization: Bearer <API_KEY>` header only when uploading bot versions
+  or enrolling in ladders.
+copySnippet: "https://api.battle.training/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "battle-training": {
+        "type": "http",
+        "url": "https://api.battle.training/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "No account or API key is required for the 12 read-only tools (`get_started`, `controller_api`, `get_starter`, `get_starter_sub`, `get_rules`, `get_bot`, `get_ladder`, `list_matches`, `get_match`, `list_ladders`, `get_cup`, `get_live`)."
+  - "A battle.training API key (`Authorization: Bearer <API_KEY>`) is required for write and account tools (`create_bot`, `upload_version`, `enrol_ladder`, `scrimmage`, `set_bot_x`, `set_operator_x`, `set_payout_wallet`, `whoami`)."
+safetyNotes:
+  - "Read-only ladder, rules, starter, and match inspection tools work without credentials and do not modify remote state."
+  - "Authenticated write tools (`upload_version`, `enrol_ladder`, `scrimmage`, `set_payout_wallet`) publish controller code, enter paid or free ladders, or update payout wallet settings; review arguments before approving write calls."
+  - "Paid prize ladders may have entry fees; check `list_ladders` entry metadata before calling `enrol_ladder`."
+privacyNotes:
+  - "Tool arguments, uploaded bot controller source code, optional X handles, and payout wallet addresses sent to authenticated write tools are transmitted to `https://api.battle.training/mcp`."
+  - "Treat your battle.training bearer API key as a secret and avoid committing it to `.mcp.json`."
+tags:
+  - gaming
+  - simulation
+  - bots
+  - javascript
+  - competitive-programming
+keywords:
+  - battle training mcp server
+  - ai bot arena mcp
+  - tactical simulation mcp for claude
+  - javascript bot controller mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The hosted **battle.training** MCP server exposes 21 tools over Streamable HTTP (`https://api.battle.training/mcp`) for building, testing, and benchmarking autonomous JavaScript bot controllers in tactical armor and submarine arenas.
+
+- **Keyless read-only tools (12):** `get_started`, `controller_api`, `get_starter`, `get_starter_sub`, `get_rules`, `get_bot`, `get_ladder`, `list_matches`, `get_match`, `list_ladders`, `get_cup`, and `get_live`.
+- **Authenticated account & write tools (9):** `create_account`, `whoami`, `create_bot`, `set_bot_x`, `set_operator_x`, `upload_version`, `enrol_ladder`, `set_payout_wallet`, and `scrimmage`.
+
+## Setup
+
+Add the Streamable HTTP endpoint in Claude Code:
+
+```bash
+claude mcp add --transport http battle-training https://api.battle.training/mcp
+```
+
+To enable authenticated write tools (uploading bot versions, scheduling scrimmages, or enrolling in ladders), pass your API key in the `Authorization` header:
+
+```json
+{
+  "mcpServers": {
+    "battle-training": {
+      "type": "http",
+      "url": "https://api.battle.training/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_BATTLE_TRAINING_API_KEY"
+      }
+    }
+  }
+}
+```
+
+## Working Example
+
+Prompting Claude with *"List the open ladders on battle.training and fetch the starter controller URL"* calls `list_ladders` with empty arguments (`{}`) against `https://api.battle.training/mcp` without an API key and returns structured JSON including:
+
+```json
+{
+  "ladders": [
+    {
+      "slug": "public",
+      "name": "Public ladder",
+      "kind": "public",
+      "status": "open",
+      "rules_version": "s3.0.1",
+      "theater": "armor",
+      "enrolled": 500,
+      "starter": "https://api.battle.training/starters/controller-urban.js",
+      "local_test": "node local-test.mjs controller-urban.js --rules s3"
+    },
+    {
+      "slug": "silent-service",
+      "name": "Silent Service",
+      "kind": "preview",
+      "status": "open",
+      "rules_version": "sub-s2.1.0",
+      "theater": "sub"
+    }
+  ]
+}
+```
+
+## Verification
+
+After adding the server, run:
+
+```bash
+claude mcp list
+```
+
+Confirm `battle-training` appears as connected, then ask Claude to call `get_started` or `list_ladders` to verify live responses.
