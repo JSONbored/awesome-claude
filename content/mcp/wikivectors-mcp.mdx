@@ -1,0 +1,228 @@
+---
+title: WikiVectors MCP Server
+slug: wikivectors-mcp
+category: mcp
+description: >-
+  Hosted remote MCP server for searching current English Wikipedia by meaning
+  and keywords, with exact revision permalinks (CC BY-SA 4.0), cited short
+  answers, structured infobox and Wikidata facts, data tables, and hourly change
+  feeds. Supports OAuth 2.1 with dynamic client registration, API keys, and
+  optional stdio via npx.
+cardDescription: >-
+  Search current English Wikipedia by meaning, pull infobox facts and tables,
+  and get cited answers with exact revision permalinks.
+seoTitle: WikiVectors MCP Server for Claude - Live Wikipedia Search
+seoDescription: >-
+  Connect Claude to WikiVectors over Streamable HTTP (OAuth 2.1 or API key) or
+  stdio to search current English Wikipedia by meaning, retrieve exact revision
+  permalinks, infobox facts, tables, and hourly edits.
+author: WikiVectors
+authorProfileUrl: "https://github.com/wikivectors"
+submittedBy: mwbidwell
+submittedByUrl: "https://github.com/mwbidwell"
+dateAdded: "2026-12-25"
+submittedAt: "2026-12-25"
+brandName: WikiVectors
+brandDomain: wikivectors.com
+websiteUrl: "https://wikivectors.com"
+repoUrl: "https://github.com/wikivectors/wikivectors-js"
+githubUrl: "https://github.com/wikivectors/wikivectors-js"
+documentationUrl: "https://wikivectors.com/docs/mcp"
+sourceUrls:
+  - "https://wikivectors.com/docs/mcp"
+  - "https://github.com/wikivectors/wikivectors-js"
+  - "https://github.com/wikivectors/wikivectors-claude-plugin"
+  - "https://wikivectors.com/terms"
+  - "https://wikivectors.com/privacy"
+  - "https://wikivectors.com/support"
+retrievalSources:
+  - "https://wikivectors.com/docs/mcp"
+  - "https://github.com/wikivectors/wikivectors-js"
+  - "https://wikivectors.com/terms"
+  - "https://wikivectors.com/privacy"
+installable: true
+installCommand: "claude mcp add --transport http wikivectors https://wikivectors.com/mcp/connect"
+usageSnippet: >-
+  In Claude Code, run the add command, then run /mcp to sign in with OAuth. In
+  Claude on the web or desktop, add https://wikivectors.com/mcp/connect as a
+  custom connector. Headless clients can connect to https://wikivectors.com/mcp
+  with Authorization: Bearer <WIKIVECTORS_KEY>, or run npx -y wikivectors for
+  keyless free tries on search_wikipedia and get_pages (20/hour).
+copySnippet: |-
+  {
+    "mcpServers": {
+      "wikivectors": {
+        "type": "http",
+        "url": "https://wikivectors.com/mcp/connect"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "wikivectors": {
+        "type": "http",
+        "url": "https://wikivectors.com/mcp/connect"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting Streamable HTTP with OAuth 2.1 or Bearer API keys, or Node.js for the optional stdio package (npx -y wikivectors)."
+  - "A free WikiVectors account for OAuth sign-in or an API key (1,000 free calls/month, no credit card). Optional prepaid credit packs start at $5 for 5,000 calls ($1 per 1,000), never expire, and have no subscription. Over stdio, search_wikipedia and get_pages also support keyless free tries (20/hour)."
+safetyNotes:
+  - "Nine of the eleven tools are read-only against English Wikipedia data (`search_wikipedia`, `answer_question`, `get_pages`, `get_page_facts`, `get_page_tables`, `identify`, `find_titles`, `find_similar`, `changes_since`). They do not modify local files."
+  - "`watch_page` creates a remote webhook subscription to notify a callback URL when a Wikipedia page changes. `get_key` emails an approval link to issue an API key. Confirm before calling either tool."
+  - "Returned passage text is unfiltered English Wikipedia content licensed under CC BY-SA 4.0 and should be treated as untrusted external data."
+privacyNotes:
+  - "Queries, page titles, and tool arguments are sent over HTTPS to `wikivectors.com` (operated by Bionics LLC). Terms: https://wikivectors.com/terms, Privacy: https://wikivectors.com/privacy."
+  - "`https://wikivectors.com/mcp/connect` uses OAuth 2.1 with dynamic client registration (answers unauthenticated requests with HTTP 401 and `WWW-Authenticate` discovery metadata). Direct API key calls use `https://wikivectors.com/mcp` with `Authorization: Bearer wv_live_...`. Keep API keys out of repositories."
+tags:
+  - wikipedia
+  - semantic-search
+  - fact-checking
+  - knowledge-base
+  - remote-mcp
+  - oauth
+keywords:
+  - WikiVectors MCP server
+  - Wikipedia MCP server
+  - semantic Wikipedia search MCP
+  - com.wikivectors/search
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**WikiVectors MCP Server** is a hosted remote MCP server operated by Bionics LLC that gives Claude access to current English Wikipedia, updated within the hour of live edits. Instead of scraping HTML or relying on general web snippets, Claude receives ranked paragraphs with exact Wikipedia revision permalinks (`oldid`), CC BY-SA 4.0 attribution, Wikidata IDs, infobox facts, data tables, and change feeds.
+
+It exposes 11 tools over Streamable HTTP (plus optional stdio via `npx -y wikivectors`), along with 5 built-in prompts (`ask-wikipedia`, `search-wikipedia`, `check-wikipedia-claims`, `wikipedia-facts`, `wikipedia-changes`), resources (`wikivectors://guide`, `wikivectors://status`, `wikipedia://en/{title}`, `wikipedia://en/{title}/facts`, `wikipedia://en/{title}/tables`), and live title autocomplete.
+
+## Setup in Claude
+
+### Claude Code (OAuth)
+
+```bash
+claude mcp add --transport http wikivectors https://wikivectors.com/mcp/connect
+```
+
+Run `/mcp` in Claude Code to complete the email-link OAuth sign-in.
+
+### Claude (Web & Desktop)
+
+1. Open **Customize → Connectors**, choose **Add**, and select **Add custom connector**.
+2. Paste `https://wikivectors.com/mcp/connect`.
+3. Press **Connect** and sign in with your email to approve the OAuth connection.
+
+### Headless / API key or keyless stdio
+
+For environments without a browser, use the direct HTTP endpoint with an API key:
+
+```bash
+claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer ${WIKIVECTORS_KEY}"
+```
+
+Or run the official stdio launcher (supports `WIKIVECTORS_KEY` or `WIKIVECTORS_API_KEY`, and allows keyless free tries of 20/hour on `search_wikipedia` and `get_pages`):
+
+```bash
+claude mcp add wikivectors -- npx -y wikivectors
+```
+
+## Tool Scope
+
+- **Read-only tools (9):** `search_wikipedia`, `answer_question`, `get_pages`, `get_page_facts`, `get_page_tables`, `identify`, `find_titles`, `find_similar`, `changes_since`.
+- **Subscription / account tools (2):** `watch_page` (registers a webhook callback when a page changes), `get_key` (emails an approval link to create an API key).
+
+## Real Example Run
+
+Both calls below were run live against `https://wikivectors.com/mcp` on 2026-12-25 using `tools/call` (API key redacted).
+
+### `search_wikipedia`
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "search_wikipedia",
+    "arguments": {
+      "query": "Who was Ada Lovelace?",
+      "limit": 1
+    }
+  }
+}
+```
+
+Response (`structuredContent.results[0]`):
+
+```json
+{
+  "passage_id": 93371593,
+  "page_id": 974,
+  "title": "Ada Lovelace",
+  "section": "",
+  "text": "Augusta Ada King, Countess of Lovelace (née Byron; 10 December 1815 – 27 November 1852), also known as Ada Lovelace, was an English mathematician and writer chiefly known for work on Charles Babbage's proposed mechanical general-purpose computer, the analytical engine. She was the first to recognise the machine had applications beyond pure calculation. Lovelace is often considered the first computer programmer.",
+  "url": "https://en.wikipedia.org/wiki/Ada_Lovelace",
+  "permalink": "https://en.wikipedia.org/w/index.php?oldid=1391368534",
+  "revision_id": 1391368534,
+  "license": "CC BY-SA 4.0",
+  "attribution": "\"Ada Lovelace\" by Wikipedia contributors, CC BY-SA 4.0, https://en.wikipedia.org/w/index.php?oldid=1391368534",
+  "score": 4.069087459996936,
+  "match": 0.927,
+  "exact_title_match": false,
+  "description": "English mathematician (1815–1852)",
+  "wikidata_id": "Q7259",
+  "revised_at": "2026-12-13T22:39:51Z",
+  "text_changed_at": null
+}
+```
+
+### `answer_question`
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "answer_question",
+    "arguments": {
+      "question": "What year was Ada Lovelace born?"
+    }
+  }
+}
+```
+
+Response (`content[0].text`):
+
+```text
+Answer: 1815
+
+Ada Lovelace was born in 1815 [1][2][3].
+
+Sources:
+[1] Ada Lovelace: https://en.wikipedia.org/wiki/Ada_Lovelace (revision 1391368534, CC BY-SA 4.0)
+[2] Ada Lovelace › Wikidata facts: https://en.wikipedia.org/wiki/Ada_Lovelace (revision 1391368534, CC BY-SA 4.0)
+[3] Ada Lovelace › Infobox: https://en.wikipedia.org/wiki/Ada_Lovelace (revision 1391368534, CC BY-SA 4.0)
+```
+
+## Source Verification Notes
+
+- Official MCP Registry ID: `com.wikivectors/search` (server version `1.3.13` returned by `initialize` on 2026-12-25).
+- OAuth endpoint: `https://wikivectors.com/mcp/connect` returns HTTP `401` with `WWW-Authenticate: Bearer resource_metadata="https://wikivectors.com/.well-known/oauth-protected-resource/mcp/connect"`.
+- Direct Streamable HTTP endpoint: `https://wikivectors.com/mcp` (`initialize` and `tools/list` return 11 tools without a key; `tools/call` requires `Authorization: Bearer wv_live_...`).
+- Client & stdio package repo (issues/source): https://github.com/wikivectors/wikivectors-js.
+- Claude Code plugin repo: https://github.com/wikivectors/wikivectors-claude-plugin.
+- Operator: Bionics LLC. Legal & support: https://wikivectors.com/terms, https://wikivectors.com/privacy, https://wikivectors.com/support.
+- Pricing: 1,000 free calls/month (no credit card), keyless stdio free tries (20/hour for search and pages), optional prepaid non-expiring credit packs starting at $5 for 5,000 calls ($1 per 1,000, no subscription).
+
+## Editorial Disclosure
+
+Submitted by the WikiVectors team (Bionics LLC). No paid placement.
