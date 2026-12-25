@@ -1,0 +1,102 @@
+---
+title: "Art Director Plugin"
+slug: art-director
+category: plugins
+description: >-
+  Art direction for websites that Claude builds. Claude first writes a short brief with a concept
+  from your subject, a type pairing, a palette and one signature move, and then codes the page. A
+  local scanner checks the finished code for patterns that make AI-built pages look alike.
+cardDescription: >-
+  Claude writes a design brief before it codes your website, then scans the result for generic
+  AI-design patterns.
+seoTitle: "Art Director Plugin for Claude Code: What It Adds"
+seoDescription: "Claude writes a design brief before it codes your website, then a local scanner checks the result for generic AI-design patterns."
+author: "Art Director Pro"
+authorProfileUrl: "https://github.com/kianp01"
+submittedBy: kianp01
+submittedByUrl: "https://github.com/kianp01"
+dateAdded: "2026-12-25"
+repoUrl: "https://github.com/kianp01/art-director"
+documentationUrl: "https://github.com/kianp01/art-director#readme"
+websiteUrl: "https://art-director-woad.vercel.app"
+installable: true
+installCommand: "claude plugin marketplace add kianp01/art-director && claude plugin install art-director@art-director"
+usageSnippet: "Use the art-director skill to scan page.html. Only report what it finds."
+prerequisites:
+  - "Claude Code, and Git so that it can fetch the plugin."
+  - "Node.js 18 or newer for the two scripts. The written guidance works without it."
+safetyNotes:
+  - "The plugin adds one skill. It has no hooks and starts no MCP server."
+  - "Claude can run two bundled Node.js scripts. One prints a set of design constraints. The other reads the files or folders that you point it to and prints findings. Both work offline and write no files."
+  - "It aims for a distinctive look. If your product has a design system, tell Claude to keep to it."
+  - "The scanner matches patterns, so it also flags deliberate choices, such as Inter in an existing brand."
+privacyNotes:
+  - "The plugin sends nothing by itself. Claude works with your files as in any other session."
+  - "Pages that Claude builds with it usually load fonts from Google Fonts or Fontshare, so visitors' browsers contact those services. Host the fonts yourself to avoid that."
+tags:
+  - design
+  - frontend
+  - ui
+  - typography
+keywords:
+  - art director plugin
+  - claude code plugin art-director
+  - ai website design
+  - ai slop scanner
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add kianp01/art-director && claude plugin install art-director@art-director
+```
+
+You can read the [plugin's source](https://github.com/kianp01/art-director/tree/103f6a3467a79c2543e34190632fa8c9e2fe7d18) first. Then start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+Save this as `page.html`, and open Claude Code in the same folder:
+
+```html
+<section class="bg-gradient-to-r from-indigo-500 to-purple-600 text-center">
+  <h1 class="font-bold">Unlock seamless productivity 🚀</h1>
+  <button class="rounded-2xl shadow-lg hover:scale-105">Get started</button>
+</section>
+```
+
+```text
+Use the art-director skill to scan page.html. Only report what it finds.
+```
+
+The skill's scanner, `scripts/slop-scan.mjs`, gives this file a score of 53 out of 100, where 0 is best. It lists seven findings:
+
+- **Type:** no typeface is loaded
+- **Colour:** a purple gradient, and Tailwind's default indigo and purple as the brand colour (line 1)
+- **Motion:** `hover:scale-105` (line 3)
+- **Decoration:** a rocket emoji (line 2)
+- **Copy:** "unlock" and "seamless" (line 2)
+- **Craft:** no focus style
+
+Each finding comes with a suggested fix. The same file always gets the same score.
+
+To build something, name the subject: "Make a landing page for a small bakery that bakes its bread dark." Claude writes the brief before the code, so you can change the direction early. The repository has a [before and after example](https://github.com/kianp01/art-director/tree/main/examples) with its brief.
+
+## What is in it
+
+- **Skills:** `art-director`
+- **Scripts:** `roll.mjs` prints a repeatable set of design constraints for a subject. `slop-scan.mjs` scans HTML, CSS, JSX, Vue, Svelte and Astro files.
+- **Reference files:** 18 art directions, 22 palettes and 24 type pairings, with guides on layout, motion and copy
+
+The skill's name and description take about 140 tokens in every session, by Claude Code's own estimate.
+
+The repository also has an MCP server for other clients. The plugin does not start it.
+
+The plugin is free and MIT-licensed. Its author also sells finished site kits, which the README links to. The plugin does not need them.
+
+## Remove it
+
+```bash
+claude plugin uninstall art-director@art-director
+```
