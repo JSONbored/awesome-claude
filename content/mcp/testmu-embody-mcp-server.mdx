@@ -1,0 +1,114 @@
+---
+title: TestMu Embody MCP Server
+slug: testmu-embody-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server that leases real machines to AI agents by the minute:
+  macOS with Xcode, iOS Simulator, Linux desktop, Android emulator, real
+  Android phones and real iPhones.
+cardDescription: >-
+  Give Claude a real phone, Mac or Linux desktop to look at, tap, type and run
+  commands on, then release it.
+seoTitle: TestMu Embody MCP Server for Claude
+seoDescription: >-
+  Connect TestMu Embody to Claude Code to lease a macOS VM, iOS Simulator,
+  Linux desktop, Android emulator, real Android phone or real iPhone, drive the
+  screen, run commands, read device logs and release the machine.
+author: TestMu AI
+authorProfileUrl: "https://github.com/LambdaTest"
+submittedBy: SparshKesari
+submittedByUrl: "https://github.com/SparshKesari"
+dateAdded: "2026-12-16"
+brandName: TestMu Embody
+brandDomain: testmuai.com
+documentationUrl: "https://www.testmuai.com/support/docs/embody-overview/"
+websiteUrl: "https://www.testmuai.com/embody/"
+installable: true
+installCommand: >-
+  claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp
+usageSnippet: claude mcp get embody
+copySnippet: |-
+  {
+    "mcpServers": {
+      "embody": {
+        "type": "http",
+        "url": "https://embody-mcp.lambdatest.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "embody": {
+        "type": "http",
+        "url": "https://embody-mcp.lambdatest.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Claude Code with HTTP MCP support."
+  - "A TestMu AI account. Sign-in happens in the browser through OAuth when you authenticate the server in /mcp."
+  - "TestMu AI credits. Machines are billed per minute from ready to release; the free plan includes TestMu Embody credits (see the setup guide at https://www.testmuai.com/embody/agents.md)."
+safetyNotes:
+  - The server leases remote machines and can tap, type, swipe, launch and install apps, and run shell commands on macOS, Linux and the Android emulator.
+  - Every minute a machine is held consumes credits until the lease is released or ends after 10 idle minutes. Ask the agent to release machines when a task ends.
+  - Require human approval before the agent starts a trial, buys credits, changes a plan, or signs in to accounts on a leased machine.
+  - "The server exposes tools that can charge real money: `buy_credits` buys credits and `subscribe_plan` starts a recurring plan."
+  - "Each of them first answers with the price and only charges after the person approves the payment in their own wallet (a one-time or recurring payment token); the agent guide says to buy only when the person asked and within the limit they set."
+  - An agent with no account can start a free trial itself (60 minutes, 100 credits, no sign-up). The guide tells the agent to ask the person first; the person then opens a claim link to keep the account.
+  - Real phones are not given a shell. The service refuses installing terminal, adb or root tools on a phone, network scanning, email sending and similar actions.
+privacyNotes:
+  - Screenshots, UI trees, typed text, command output, uploaded files and device logs pass between the leased machine, TestMu AI and the MCP client.
+  - Machines are wiped when a lease ends; the session record (logs, recordings) stays in the TestMu AI account.
+  - OAuth sign-in keeps the access key out of chat and config files. For CI, an Authorization header with a username and access key is supported; protect it in logs.
+sourceUrls:
+  - "https://www.testmuai.com/embody/"
+  - "https://www.testmuai.com/support/docs/embody-overview/"
+  - "https://www.testmuai.com/embody/agents.md"
+  - "https://github.com/LambdaTest/embody"
+tags:
+  - devices
+  - mobile
+  - macos
+  - computer-use
+  - sandbox
+keywords:
+  - TestMu Embody
+  - TestMu Embody MCP
+  - real device MCP
+  - iOS Simulator MCP
+  - Android emulator MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+TestMu Embody gives Claude its own machine for as long as a task needs it. Claude leases a macOS VM with Xcode, an iOS Simulator, a Linux desktop, an Android emulator, a real Android phone or a real iPhone, works on it, and releases it. The machine is wiped at release.
+
+## Features
+
+- Lease a machine with `lease_create`, then `look` for a screenshot and, on Android and macOS, a numbered UI tree.
+- Act on the screen with `act` (tap, type, swipe, scroll, keys, launch apps) and wait for a result with `wait_for`.
+- Run commands and move files on macOS, Linux and the Android emulator; install builds; read logcat or iOS syslog on phones and the emulator.
+- Release the machine with `lease_release`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp
+```
+
+Run `/mcp`, select `embody` and choose Authenticate to sign in to TestMu AI in the browser. Run `claude mcp get embody` to check registration. Other clients are covered in the [setup guide](https://www.testmuai.com/embody/agents.md).
+
+## Example
+
+Ask Claude: "Lease an Android emulator, install this APK, open the app, sign up with a test email and tell me where the flow breaks. Release the machine when done."
+
+## Troubleshooting
+
+If tools fail with an authorization error, open `/mcp` and authenticate `embody` again. If a real phone stays in provisioning, the shared pool is busy; use the Android emulator or iOS Simulator unless the task needs real hardware.
