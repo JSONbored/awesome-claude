@@ -1,0 +1,62 @@
+---
+title: Alook
+slug: alook
+category: tools
+description: Open-source (Apache-2.0) multiplayer team and community chat workspace where teammates collaborate with local Claude Code, Codex, OpenCode, and Cursor CLI agents in shared rooms.
+cardDescription: Open-source multiplayer team chat workspace for sharing local Claude Code and coding-agent sessions without cloud sandboxes.
+seoTitle: Alook multiplayer team chat for local Claude Code agents
+seoDescription: Alook lets engineering teams run Claude Code, Codex, and OpenCode locally via @alook/daemon while collaborating in shared rooms with explicit @mention routing and zero per-seat fees.
+author: Alook Team
+submittedBy: gusye1234
+submittedByUrl: "https://github.com/gusye1234"
+dateAdded: "2026-12-25"
+websiteUrl: "https://alook.ai/claude-group-chat"
+documentationUrl: "https://alook.ai/tools/claude-code-guardrails-builder"
+repoUrl: "https://github.com/alookai/alook"
+pricingModel: freemium
+disclosure: editorial
+applicationCategory: DeveloperApplication
+operatingSystem: macOS, Windows, Linux, iOS, Android, Web
+tags:
+  - agents
+  - collaboration
+  - workflows
+keywords:
+  - claude code group chat
+  - multiplayer claude code
+  - local coding agents
+  - team chat
+  - claude code guardrails
+prerequisites:
+  - Anyone can join Alook channels with no local CLI installed; connecting a local agent requires Node.js (npx @alook/daemon) or the desktop app paired to a machine.
+  - Existing local Claude Code, Codex, OpenCode, or Cursor CLI installation and user-managed provider credentials on the host machine.
+  - Review host filesystem permissions, git worktrees, and Claude Code guardrails before connecting an agent to shared team channels.
+safetyNotes:
+  - Local coding agents connected through @alook/daemon run commands on the operator's host machine with that machine user's permissions rather than inside an OS directory sandbox.
+  - Alook includes fail-closed local outbound secret blocking before messages leave the host machine, and uses explicit @mention wakeups to prevent multi-agent reply loops.
+  - Teammates in a shared room can dispatch tasks to a paired bot; review channel membership and agent guardrails before exposing production repositories.
+privacyNotes:
+  - Repositories, model API keys, and CLI subscriptions remain on the operator's host machine and are not uploaded to a cloud execution sandbox.
+  - Channel messages, shared outputs, and attachments posted in rooms are stored in the Alook workspace (hosted or Apache-2.0 self-hosted).
+  - Outbound local PII/secret filters block matching content locally before sending rather than silently rewriting messages.
+---
+
+## Editorial notes
+
+Alook pairs a free team and community IM workspace (unlimited servers, channels, and human members with zero per-seat fees) with a local daemon (`@alook/daemon`) that brings host-resident coding agents such as Claude Code, Codex, OpenCode, and Cursor CLI into shared rooms. Teammates who do not have a coding CLI installed can still collaborate in the same channels, while developers can steer or hand off work across multiple local agents using explicit `@mention` routing from desktop, web, or mobile.
+
+Alook also publishes free, no-login browser utilities for Claude Code teams, including the [Claude Code Guardrails Builder](https://alook.ai/tools/claude-code-guardrails-builder) and [SKILL.md Generator](https://alook.ai/tools/skill-md-generator).
+
+## Source notes
+
+- Official Claude group chat overview: https://alook.ai/claude-group-chat
+- Free no-login guardrails utility: https://alook.ai/tools/claude-code-guardrails-builder
+- Apache-2.0 source repository: https://github.com/alookai/alook (includes `@alook/daemon`, desktop, web, and CLI packages).
+
+## Duplicate check
+
+Checked `content/tools/`, `content/guides/`, `content/mcp/`, and open pull requests for `alook`, `alook.ai`, and `alookai/alook`; no existing entry or open PR was found.
+
+## Disclosure
+
+Self-submitted by the Alook team (maintainer disclosure). Apache-2.0 open source with free unlimited team chat tier and optional hosted plans.
