@@ -1,0 +1,97 @@
+---
+title: whichprogram MCP for Claude
+slug: whichprogram
+category: mcp
+description: >-
+  Search affiliate programs by country and network, inspect individual offers and compare commissions, payout conditions and cookie durations in Claude.
+cardDescription: "Compare affiliate offers for a particular country and network with the read-only whichprogram MCP server."
+seoTitle: "whichprogram MCP for Claude | Compare affiliate program terms"
+seoDescription: "Find affiliate programs by market in Claude. Check which offer applies and compare commission ranges, payout terms and cookie durations across networks."
+author: Finn Hillebrandt
+authorProfileUrl: "https://github.com/blogmojo"
+submittedBy: blogmojo
+submittedByUrl: "https://github.com/blogmojo"
+dateAdded: "2026-12-25"
+documentationUrl: "https://www.whichprogram.com/mcp/help"
+websiteUrl: "https://www.whichprogram.com/mcp/help"
+retrievalSources:
+  - "https://www.whichprogram.com/mcp/help"
+  - "https://github.com/blogmojo/whichprogram-connectors"
+  - "https://www.whichprogram.com/en/methodology"
+  - "https://www.whichprogram.com/en/privacy"
+installable: true
+installCommand: "claude mcp add --transport http whichprogram https://www.whichprogram.com/mcp"
+usageSnippet: >-
+  Use whichprogram to compare the Awin offers for AliExpress and Adidas in Italy and France. Search each country separately. Use the country-specific offers and report each cookie duration in days.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "whichprogram": {
+        "type": "http",
+        "url": "https://www.whichprogram.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "whichprogram": {
+        "type": "http",
+        "url": "https://www.whichprogram.com/mcp"
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - "Use Claude Code or another MCP client with Streamable HTTP support. The hosted connector is free and requires no account, API key or usage credits from whichprogram. Your client's normal usage limits apply."
+safetyNotes:
+  - "Setup adds one HTTP connection to the local client configuration. No package or background worker is installed. The three tools only read catalog records."
+  - "The connector cannot sign in to a network, submit applications, create referral links or process transactions."
+privacyNotes:
+  - "Your client sends the search terms, filters, language and offer identifiers used in the call to whichprogram on Cloudflare Workers. Keep personal data and credentials out of searches."
+  - "The connector does not store searches, set cookies or forward queries to affiliate networks. Cloudflare uses the connecting IP address for rate limits. The privacy policy specifies seven days for Workers Logs. Other network logs have separate retention periods."
+  - "Your AI provider handles the conversation and tool output under its own policy."
+tags:
+  - affiliate-marketing
+  - market-research
+  - e-commerce
+  - commissions
+keywords:
+  - whichprogram MCP
+  - compare affiliate programs
+  - affiliate cookie duration
+  - Awin offers
+---
+
+## Overview
+
+The same advertiser can have different terms on the same network in two countries. A publisher planning a buying guide for both markets can use whichprogram to check which offer a rate belongs to before copying it into a comparison.
+
+The server reads a filtered snapshot of the [whichprogram directory](https://www.whichprogram.com/en/methodology). It returns English or German results. The [public repository](https://github.com/blogmojo/whichprogram-connectors) contains setup examples for the hosted service. The server implementation is private.
+
+## Setup
+
+In the Claude Code project where you want the connection, run
+
+```bash
+claude mcp add --transport http whichprogram https://www.whichprogram.com/mcp
+claude mcp get whichprogram
+```
+
+Check for a connected HTTP server. In a client with a remote connector form, choose Streamable HTTP, enter `https://www.whichprogram.com/mcp` and leave authentication empty.
+
+## Example
+
+Compare the cookie durations for AliExpress and Adidas on Awin in Italy and France. Use the country-specific offers.
+
+1. Call `search_affiliate_programs` with `network: "awin"`, `country: "IT"`, `locale: "en"` and `limit: 8`. Repeat with `country: "FR"`. Country filters also admit regional offers, so check the offer IDs and countries in the results.
+2. Call `get_affiliate_program` with `slug: "aliexpress"` and `offerSlug: "aliexpress-it"` to check the Italian offer. Use `aliexpress-fr` for the French offer.
+3. Call `compare_affiliate_programs` once per market. Pass both the program slug and the selected offer slug for each brand.
+
+On 25 December 2026, the Italian comparison returned 3 days for `aliexpress-it` and 30 for `adidas-it`. In France, `aliexpress-fr` and `adidas-fr` both showed 30 days. The separate regional offer `aliexpress-eu` also showed 30 days. Using it for Italy would have changed the answer.
+
+## Limits and support
+
+Each comparison accepts two to four offers. A missing figure means it was unavailable in the catalog. Check the collection date and confirm eligibility and current conditions with the provider. If a request is rate limited, wait one minute.
+
+Finn Hillebrandt operates the service. See the [connector terms](https://www.whichprogram.com/mcp/help#terms), [privacy policy](https://www.whichprogram.com/en/privacy) and [support contact](https://www.whichprogram.com/mcp/help#support).
