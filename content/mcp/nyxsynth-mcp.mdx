@@ -1,0 +1,146 @@
+---
+title: NyxSynth MCP Server
+slug: nyxsynth-mcp
+category: mcp
+description: >-
+  Zero-dependency Python 3.12 stdio MCP server for AI agent HTTP 402 spend limits, recipient allowlists, crash-safe SQLite WAL reservations, 3-state reconciliation, and 1-call kill switches across 8 tools.
+cardDescription: >-
+  Enforce AI agent HTTP 402 spend limits, recipient allowlists, SQLite WAL crash recovery, and a 1-call kill switch over stdio.
+seoTitle: NyxSynth MCP Server for Claude - Agent Spend Limits and Kill Switch
+seoDescription: >-
+  Connect Claude to nyxsynth-mcp over stdio for HTTP 402 spend-policy checks, SQLite WAL reservation tracking, 3-state reconciliation, and instant kill switches.
+author: NyxSynth
+authorProfileUrl: "https://github.com/NyxSynth"
+submittedBy: ofraMesseJ
+submittedByUrl: "https://github.com/ofraMesseJ"
+dateAdded: "2026-12-25"
+submittedAt: "2026-12-25"
+brandName: NyxSynth
+brandDomain: nyxsynth.com
+websiteUrl: "https://nyxsynth.com"
+repoUrl: "https://github.com/NyxSynth/nyxsynth-mcp"
+documentationUrl: "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/README.md"
+disclosure: >-
+  Submitted by ofraMesseJ, maintainer of NyxSynth and nyxsynth-mcp. Public testnet NYX carries zero monetary value, and mainnet remains gated pending external security audits.
+installable: true
+installCommand: "claude mcp add nyxsynth -- uvx nyxsynth-mcp"
+usageSnippet: >-
+  Add the server with uvx (or pass --state-db /path/to/wallet.db for persistent SQLite WAL state), then dry-run a mandate check with nyx_evaluate_spend_policy or run nyxsynth-mcp --demo locally.
+copySnippet: |-
+  claude mcp add nyxsynth -- uvx nyxsynth-mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "nyxsynth": {
+        "command": "uvx",
+        "args": ["nyxsynth-mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "Python 3.11 or newer (zero external PyPI runtime dependencies) or uv (uvx), or Docker."
+  - "An MCP client with stdio transport support, such as Claude Code or Claude Desktop."
+  - "Optional local SQLite WAL database path (--state-db or NYX_WALLET_DB) for persistent cross-call wallet inspection, reconciliation, and kill-switch revocation."
+safetyNotes:
+  - "Read/telemetry tools (nyx_testnet_status, nyx_agent_economics, nyx_evaluate_spend_policy, nyx_wallet_status) are separated from state-mutating and testnet faucet/wallet tools (nyx_generate_pq_wallet, nyx_drip_testnet_faucet, nyx_reconcile_attempt, nyx_trigger_kill_switch)."
+  - "nyx_trigger_kill_switch immediately revokes the persisted SQLite WAL mandate (BEGIN IMMEDIATE) and records a KillSwitchEvent; future payments fail closed until a new mandate is bound."
+  - "nyx_reconcile_attempt only releases a pending reservation on proven_not_settled; ambiguous could_not_check results stay locked fail-closed."
+  - "Public testnet NYX has zero monetary value, and mainnet remains gated by MainnetLaunchGate pending independent external audits."
+privacyNotes:
+  - "nyx_evaluate_spend_policy, nyx_wallet_status, nyx_reconcile_attempt, and nyx_trigger_kill_switch operate locally against in-memory state or your configured SQLite WAL file without external network calls."
+  - "nyx_testnet_status, nyx_generate_pq_wallet, and nyx_drip_testnet_faucet send HTTPS requests to explorer.nyxsynth.com; generated ephemeral bcp1... testnet keys are for public testnet testing only."
+  - "Never commit local SQLite WAL wallet files or private keys into source repositories. Terms and privacy policy are published at platform.nyxsynth.com/terms and platform.nyxsynth.com/privacy."
+sourceUrls:
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/nyxsynth_mcp.py"
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/pyproject.toml"
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/README.md"
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/llms-install.md"
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/LICENSE"
+  - "https://pypi.org/project/nyxsynth-mcp/"
+retrievalSources:
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/README.md"
+  - "https://github.com/NyxSynth/nyxsynth-mcp/blob/main/llms-install.md"
+  - "https://platform.nyxsynth.com/llms.txt"
+  - "https://platform.nyxsynth.com/terms"
+  - "https://platform.nyxsynth.com/privacy"
+tags:
+  - mcp
+  - payments
+  - x402
+  - security
+  - spend-limits
+keywords:
+  - NyxSynth MCP server
+  - nyxsynth-mcp
+  - HTTP 402 agent payments
+  - SQLite WAL spend limits
+  - MCP kill switch
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**NyxSynth MCP Server** ([NyxSynth/nyxsynth-mcp](https://github.com/NyxSynth/nyxsynth-mcp), [PyPI](https://pypi.org/project/nyxsynth-mcp/)) is an MIT-licensed, zero-dependency Python 3.12 stdio MCP server and HTTP 402 SDK for enforcing AI agent spend limits, recipient allowlists, crash-safe SQLite WAL payment reservations, and 1-call kill switches.
+
+The server exposes 8 tools that separate read/policy inspection from state-mutating and testnet actions:
+
+- **Read and policy tools:** `nyx_testnet_status`, `nyx_agent_economics`, `nyx_evaluate_spend_policy`, `nyx_wallet_status`
+- **Testnet and state-mutating tools:** `nyx_generate_pq_wallet`, `nyx_drip_testnet_faucet`, `nyx_reconcile_attempt`, `nyx_trigger_kill_switch`
+
+## Installation
+
+Add the server to Claude Code with one command:
+
+```bash
+claude mcp add nyxsynth -- uvx nyxsynth-mcp
+```
+
+Or install via pip and run the local 10-second verification demo:
+
+```bash
+pip install nyxsynth-mcp
+nyxsynth-mcp --demo
+```
+
+To enable persistent cross-call inspection, 3-state attempt reconciliation, and kill-switch revocation across restarts, pass `--state-db` (or set `NYX_WALLET_DB`):
+
+```json
+{
+  "mcpServers": {
+    "nyxsynth": {
+      "command": "uvx",
+      "args": ["nyxsynth-mcp", "--state-db", "/path/to/wallet.db"]
+    }
+  }
+}
+```
+
+## Example
+
+Running `nyxsynth-mcp --demo` executes an end-to-end local HTTP 402 + SQLite WAL crash-recovery walkthrough (tested in `tests/test_cli_demo.py`):
+
+1. `step_1_http_402_settled`: settles a `1 NYX` (`0.001 NYX` fee) call with integer `70/20/10` fee splits (`700000` validator, `200000` burned, `100000` treasury `nNYX`).
+2. `step_2_sqlite_wal_crash_fail_closed`: simulates a process crash before `confirm_attempt()`, restarts from SQLite WAL on disk, blocks duplicate retry with `pending_payment_ambiguous`, and reconciles via paywall receipt lookup (`status_after_reconcile: "confirmed"`).
+3. `step_3_budget_cap_blocked`: blocks an over-budget call with `budget_exhausted`, `retryable: true`, `remaining_nnyx: 0`, and `retry_after_seconds`.
+4. `step_4_kill_switch_snapshot`: revokes the mandate via `kill_switch()` (`revoked: true`, `confirmed_attempts_count: 2`, `pending_attempts_count: 0`).
+
+## Source Verification
+
+- [nyxsynth_mcp.py](https://github.com/NyxSynth/nyxsynth-mcp/blob/main/nyxsynth_mcp.py) (v0.3.1, 8 MCP tools and `run_cli_demo()`)
+- [pyproject.toml](https://github.com/NyxSynth/nyxsynth-mcp/blob/main/pyproject.toml) (zero third-party runtime dependencies)
+- [README.md](https://github.com/NyxSynth/nyxsynth-mcp/blob/main/README.md) and [llms-install.md](https://github.com/NyxSynth/nyxsynth-mcp/blob/main/llms-install.md)
+- [tests/test_cli_demo.py](https://github.com/NyxSynth/nyxsynth-mcp/blob/main/tests/test_cli_demo.py)
+- [Terms](https://platform.nyxsynth.com/terms) and [Privacy Policy](https://platform.nyxsynth.com/privacy)
+
+## Safety and Privacy
+
+- `nyx_evaluate_spend_policy` performs dry-run policy checks in memory without modifying persisted state.
+- `nyx_trigger_kill_switch` and `nyx_reconcile_attempt` modify the configured SQLite WAL file inside `BEGIN IMMEDIATE` transactions; keep wallet database paths out of repositories.
+- `nyx_generate_pq_wallet` and `nyx_drip_testnet_faucet` communicate with `explorer.nyxsynth.com` on the public testnet where tokens carry zero monetary value.
+
+## Duplicate Check
+
+Checked `content/mcp/` and open PRs on [JSONbored/awesome-claude](https://github.com/JSONbored/awesome-claude) and found no existing NyxSynth or `nyxsynth-mcp` listing. The closest listing is `nano-currency-mcp-server`, which covers Nano (XNO) node RPC and per-send caps rather than SQLite WAL reservation locks, 3-state attempt reconciliation, and a durable kill switch.
