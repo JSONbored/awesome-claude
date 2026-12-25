@@ -1,0 +1,175 @@
+---
+title: Fair Value Calculator MCP Server
+slug: fair-value-calculator
+category: mcp
+description: >-
+  Hosted MCP server for Fair Value Calculator. Claude looks up the calculated fair value, verdict and
+  0-100 quality score of 40,000+ listed stocks, checks a whole portfolio, compares and screens stocks,
+  and reads or updates your watchlist.
+cardDescription: >-
+  Ask Claude what a stock is worth and get a calculated fair value, verdict and quality score instead of a guess.
+seoTitle: Fair Value Calculator MCP Server for Claude - Stock Fair Value and Quality
+seoDescription: >-
+  Connect Claude to Fair Value Calculator's hosted MCP server to get the fair value, verdict and quality
+  score of 40,000+ stocks, check a portfolio, compare and screen stocks. OAuth sign-in.
+author: Fair Value Calculator
+authorProfileUrl: "https://www.fairvalue-calculator.com"
+submittedBy: petz00711
+submittedByUrl: "https://github.com/petz00711"
+dateAdded: "2026-12-25"
+submittedAt: "2026-12-25"
+brandName: Fair Value Calculator
+brandDomain: fairvalue-calculator.com
+repoUrl: "https://github.com/petz00711/fair-value-calculator-mcp"
+documentationUrl: "https://www.fairvalue-calculator.com/integrations"
+websiteUrl: "https://www.fairvalue-calculator.com/mcp"
+pricingModel: freemium
+disclosure: "Fair Value Calculator is a commercial stock valuation service with a free account and a paid Pro plan. This listing covers its official hosted MCP endpoint and is submitted by the maker."
+retrievalSources:
+  - "https://www.fairvalue-calculator.com/mcp"
+  - "https://www.fairvalue-calculator.com/integrations"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=com.fairvalue-calculator/fair-value"
+installable: true
+installCommand: "claude mcp add --transport http fair-value-calculator https://www.fairvalue-calculator.com/mcp"
+usageSnippet: >-
+  Add the server, run /mcp in Claude Code to sign in with a Fair Value Calculator account, then ask
+  for example "What is Apple worth?" or "Check my portfolio: Apple 20%, SAP 15%, Allianz 10%".
+  Claude reports the figures from Fair Value Calculator with a link to the full analysis.
+copySnippet: |-
+  claude mcp add --transport http fair-value-calculator https://www.fairvalue-calculator.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "fair-value-calculator": {
+        "type": "http",
+        "url": "https://www.fairvalue-calculator.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "A Fair Value Calculator account. The free account gives 3 full verdicts a day, a portfolio check of up to 10 holdings a day (without the fair value), a comparison of 2 stocks (without the fair value) and a watchlist of up to 10 stocks. Watchlist suggestions and the email alert belong to Pro, a paid subscription that also raises the limits (https://www.fairvalue-calculator.com/pro/)."
+  - "An MCP client that supports remote Streamable HTTP servers with OAuth sign-in (OAuth 2.1 with dynamic client registration)."
+safetyNotes:
+  - "Read-only for market data: valuing, comparing, screening and portfolio checks change nothing. There is no broker connection, no trading, no custody and no payment from Claude."
+  - "Three tools change your own account, and only when you ask for it explicitly: add_to_watchlist, remove_from_watchlist and set_watchlist_alerts (email alert on or off, Pro). The previous watchlist is kept as a backup."
+  - "The figures are model-based valuations, not financial advice. The terms name the operator: https://www.fairvalue-calculator.com/legal.php?doc=agb&lang=en"
+privacyNotes:
+  - "Sign-in uses OAuth with your Fair Value Calculator account; Claude never sees your password."
+  - "Tickers and portfolio weights you send in a request are processed on fairvalue-calculator.com to return the verdicts, and tool calls are logged per account to enforce the daily limits. Privacy policy: https://www.fairvalue-calculator.com/legal.php?doc=datenschutz&lang=en"
+tags:
+  - finance
+  - stocks
+  - valuation
+  - investing
+  - remote-mcp
+keywords:
+  - fair value mcp server
+  - stock valuation mcp
+  - claude stock analysis
+robotsIndex: true
+robotsFollow: true
+---
+
+Fair Value Calculator values listed stocks with up to 26 valuation models and updates the figures
+daily. Its hosted MCP server at `https://www.fairvalue-calculator.com/mcp` lets Claude look those
+figures up instead of estimating a value itself.
+
+## What Claude can do
+
+- Find the right listing from a name, ticker or ISIN
+- Give the fair value per share with its range, the distance to the price, a verdict and a 0-100 quality score
+- Check a whole portfolio in one request: which holdings trade above fair value, median upside, average quality, largest sectors
+- Compare several stocks side by side and screen for stocks by upside, quality, sector and region
+- Show how far the stock market as a whole and its sectors trade above or below fair value
+- Read your watchlist with today's verdicts, add or remove stocks, switch the email alert, and suggest stocks that fit it
+
+## Installation
+
+```bash
+claude mcp add --transport http fair-value-calculator https://www.fairvalue-calculator.com/mcp
+```
+
+Then run `/mcp` in Claude Code and choose Fair Value Calculator to sign in. The server uses OAuth 2.1
+with dynamic client registration, so there is no key to copy. Claude.ai and Claude Desktop users can
+add it as a custom connector with the same URL; setup guides for other clients are at
+https://www.fairvalue-calculator.com/integrations.
+
+## Example from a real run
+
+Recorded on 2026-12-25 against the live server, signed in with a new free account. The requests went out as plain
+JSON-RPC `tools/call`, so this is what the server returns, not Claude's wording. The first answer is shortened to
+the main fields, no value is changed.
+
+Request:
+
+```json
+{
+  "method": "tools/call",
+  "params": {
+    "name": "get_stock_verdict",
+    "arguments": {
+      "symbol": "KO.US"
+    }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "source": "Fair Value Calculator",
+  "data_as_of": "2026-12-24",
+  "disclaimer": "Not financial advice.",
+  "result": {
+    "stock": {
+      "symbol": "KO.US",
+      "company": "The Coca-Cola Company",
+      "valuation_status": "overvalued",
+      "fair_value": 30.16,
+      "fair_value_currency": "USD",
+      "fair_value_range": {
+        "cautious": 18.21,
+        "optimistic": 46.58
+      },
+      "upside_band": "below_-30",
+      "quality_score": 69,
+      "evidence_level": "high",
+      "models_applied": 25,
+      "sell_rule_price": 46.58,
+      "calculated_at": "2026-12-24",
+      "price_as_of": "2026-12-24",
+      "main_risk": "Governments in dozens of countries could expand sugar taxes, front-of-pack labels or advertising restrictions on sweetened beverages, raising prices and reducing volumes for Coca-Cola's core sugary drinks."
+    },
+    "free_valuations_left": 2
+  }
+}
+```
+
+`compare_stocks` with `KO.US` and `PEP.US` in the same session:
+
+| Stock | Status | Quality score | Evidence | Calculated |
+| --- | --- | --- | --- | --- |
+| The Coca-Cola Company | overvalued | 69 | high | 2026-12-24 |
+| PepsiCo Inc | overvalued | 64 | high | 2026-12-25 |
+
+On the free plan `compare_stocks` takes two stocks, leaves out the fair value itself and returns a link to the paid plan;
+the single lookup above includes the fair value. `sell_rule_price` is the optimistic end of the range. A status
+such as "overvalued" is the output of a model that compares price and estimated fair value. It is not advice to buy or sell.
+
+## Source Verification Notes
+
+Verified on **2026-12-25**:
+
+- https://www.fairvalue-calculator.com/mcp describes the endpoint, the tools and the free and Pro limits.
+- An `initialize` with no token returns 401 with a `WWW-Authenticate` header pointing at
+  `https://www.fairvalue-calculator.com/.well-known/oauth-protected-resource`; the authorization
+  server metadata lists the registration endpoint `/oauth/register`.
+- The Official MCP Registry lists the server as `com.fairvalue-calculator/fair-value` with this
+  Streamable HTTP remote.
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers Fair Value Calculator.
