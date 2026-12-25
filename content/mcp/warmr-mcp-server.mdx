@@ -1,0 +1,193 @@
+---
+title: Warmr MCP Server for Claude
+slug: warmr-mcp-server
+category: mcp
+description: >-
+  Official Warmr remote MCP server for preparing and scheduling Instagram, TikTok,
+  LinkedIn and YouTube posts from Claude. It schedules only when a second
+  call repeats the exact post, account and time shown to you.
+cardDescription: Prepare a post for Instagram, TikTok, LinkedIn or YouTube, confirm the exact account and time, and let Warmr publish it.
+seoTitle: Warmr MCP Server for Claude - Schedule Social Posts
+seoDescription: >-
+  Connect Claude to Warmr's hosted MCP server with a browser sign-in. Draft posts,
+  confirm the exact time, schedule them, and answer Instagram comments.
+author: Warmr by PT-PRO
+authorProfileUrl: "https://warmr.pt-pro.ch/en/"
+submittedBy: krug-mikhail
+submittedByUrl: "https://github.com/krug-mikhail"
+dateAdded: "2026-12-26"
+brandName: Warmr
+brandDomain: warmr.pt-pro.ch
+websiteUrl: "https://warmr.pt-pro.ch/en/ai-assistant"
+documentationUrl: "https://warmr.pt-pro.ch/en/guides"
+repoUrl: "https://github.com/krug-mikhail/warmr-mcp"
+retrievalSources:
+  - "https://warmr.pt-pro.ch/en/ai-assistant"
+  - "https://warmr.pt-pro.ch/en/pricing"
+  - "https://warmr.pt-pro.ch/en/privacy"
+  - "https://github.com/krug-mikhail/warmr-mcp"
+disclosure: "Warmr is a commercial service with a free plan. The MCP server is run by its maker, Pro Digital Services Sàrl (PT-PRO) in Lausanne, Switzerland, and this entry was submitted on the maker's behalf."
+installable: true
+installCommand: >-
+  claude mcp add --transport http warmr https://warmr.pt-pro.ch/app/mcp
+usageSnippet: "What is planned on my Warmr accounts for the next 7 days? Do not change anything."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "warmr": {
+        "type": "http",
+        "url": "https://warmr.pt-pro.ch/app/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "warmr": {
+        "type": "http",
+        "url": "https://warmr.pt-pro.ch/app/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - Warmr account. The free plan includes the MCP server, one account per network and 12 posts a month on each network, with no card. Paid plans start at CHF 19 a month, excluding VAT.
+  - Instagram, TikTok, LinkedIn or YouTube accounts connected in Warmr. Claude cannot connect them for you.
+  - Claude Code, or Claude on the web or desktop with custom connectors.
+safetyNotes:
+  - Scheduling, changing the time of a post and replying to a comment act on your real accounts. Scheduling is refused unless the call repeats the title, accounts and time from the summary, and a new time must be repeated too. A comment reply needs an explicit confirm flag.
+  - The server cannot see your yes itself. It relies on Claude to ask you before it confirms, so keep tool approval on for these calls.
+  - If a workspace requires approval, an owner approves the post in the Warmr app. No tool can do that step.
+  - The cancel tool withdraws a scheduled publication and has no confirmation step of its own. It does not delete a post that is already online.
+privacyNotes:
+  - Warmr receives the tool calls that Claude sends, not the rest of your conversation.
+  - A signed-in connection can read the workspace's accounts, media list, posts, calendar, statistics and recent Instagram comments. What it reads goes to Claude.
+  - Images and videos go straight to Warmr through a single-use upload link or an upload page, not through the chat.
+  - You can revoke Claude's access in Warmr at any time.
+tags:
+  - social-media
+  - scheduling
+  - instagram
+  - tiktok
+  - remote-mcp
+keywords:
+  - warmr mcp server
+  - schedule instagram posts from claude
+  - schedule tiktok from claude
+  - social media mcp server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Somebody who runs the social accounts of a small business uses Warmr to go from "post this video on Thursday at 18:00" to a scheduled post without leaving Claude. Without it they would copy the caption into each network's own planner. Warmr publishes through the networks' official APIs at the planned time, even when the computer is off.
+
+The part that differs from other schedulers is the confirmation. A first call never schedules anything. It returns the exact title, account and time for Claude to show you, and the server accepts only a second call that repeats the same values.
+
+## Features
+
+- See what is planned on every account (`calendrier`) and what each account can do (`connexions`)
+- Prepare an image, carousel, Reel, story, video or text post as a draft (`contenu_creer`, `contenu_modifier`)
+- Submit it, then schedule it on one or several accounts (`contenu_soumettre`, `programmer`)
+- Change the time or withdraw a scheduled post (`reprogrammer`, `annuler_publication`)
+- Read statistics for Instagram, TikTok and YouTube (`statistiques`)
+- List Instagram comments that wait for an answer and reply to one (`commentaires_a_traiter`, `commentaire_repondre`)
+
+There are 18 tools. Their names are in French; titles and answers are also available in English.
+
+## Use Cases
+
+- Turn a finished video into a Reel, a TikTok and a YouTube Short at a chosen time
+- Prepare the week's posts for a shop and have the owner approve them in the app
+- Go through the Instagram comments that still need an answer
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http warmr https://warmr.pt-pro.ch/app/mcp`
+2. Run `/mcp`, choose **warmr** and sign in. The browser opens Warmr's sign-in and consent page.
+3. Ask: "What is planned on my accounts for the next 7 days?" This changes nothing.
+
+### Claude on the web or desktop
+
+1. Open **Connectors** and add a custom connector with `https://warmr.pt-pro.ch/app/mcp`.
+2. Sign in to Warmr and allow the connection.
+3. Enable the connector in your chat.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "warmr": {
+      "type": "http",
+      "url": "https://warmr.pt-pro.ch/app/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+### Schedule a Reel, with a real run
+
+```text
+Prepare a Reel from my latest video: "Open until 6 pm on 24 December, back on the 27th."
+Schedule it on my Instagram for 9 February at 18:00.
+```
+
+This run was recorded on 26 December 2026 against a local copy of the production code, with a demo workspace and simulated networks, so nothing was published. Identifiers are shortened.
+
+`contenu_creer` saves a draft:
+
+```json
+{ "contenu": { "id": "post_c85f…", "titre": "Christmas opening hours", "type": "reel", "statut": "draft" },
+  "suite": "The post is a draft. Next step: contenu_soumettre (then approval by an owner if the workspace requires it)." }
+```
+
+`contenu_soumettre`: this workspace requires approval, so the owner approved the post in the app.
+
+```json
+{ "contenu": { "id": "post_c85f…", "statut": "pending_approval" },
+  "message": "The post is waiting for the approval of a workspace owner, in the application. Give the customer this link: they can review the post there and approve it." }
+```
+
+`programmer` without a confirmation is refused, and returns the summary to show:
+
+```json
+{ "programme": false,
+  "recapitulatif": { "titre": "Christmas opening hours", "comptes": ["@acme.atelier (Instagram)"], "heure": "Tuesday, 9 February 2027 at 18:00" } }
+```
+
+`programmer` again, with the same title, account and time after the person's yes:
+
+```json
+{ "programme": true,
+  "publications": [{ "reseau": "Instagram", "compte": "@acme.atelier", "programme_pour": "Tuesday, 9 February 2027 at 18:00", "etat": "scheduled" }] }
+```
+
+### Answer comments
+
+```text
+Which Instagram comments still need a reply? Suggest an answer for each. Do not send anything yet.
+```
+
+Warmr marks the text of comments as third-party data. Read each answer before you let Claude send it: the reply is public.
+
+## Security
+
+- Sign-in uses OAuth with PKCE in the browser. There is no API key to store.
+- Every call is limited to the workspace you signed in to, and follows your role in it.
+
+## Troubleshooting
+
+### A post cannot be scheduled
+
+It is still a draft or waits for approval. An owner approves it in the Warmr app, then Claude can schedule it.
+
+### A network is missing
+
+Connect the account in Warmr first. YouTube takes Shorts only, LinkedIn has no statistics yet, and comments are for Instagram only.
