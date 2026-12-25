@@ -36,19 +36,19 @@ retrievalSources:
   - "https://www.npmjs.com/package/makersmcp"
   - "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.MakersMCP/makersmcp"
 installable: true
-installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.3.1"
+installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.3.2"
 usageSnippet: >-
   Add the server, check it with /mcp in Claude Code, then ask for what you need, like "get the brand
   kit and the fonts of stripe.com" or "make a launch film for linear.app".
 copySnippet: |-
-  claude mcp add makersmcp -- npx -y makersmcp@0.3.1
+  claude mcp add makersmcp -- npx -y makersmcp@0.3.2
 configSnippet: |-
   {
     "mcpServers": {
       "makersmcp": {
         "type": "stdio",
         "command": "npx",
-        "args": ["-y", "makersmcp@0.3.1"]
+        "args": ["-y", "makersmcp@0.3.2"]
       }
     }
   }
@@ -123,17 +123,17 @@ recording or words you give them.
 On your own machine, in Claude Code:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.3.1
+claude mcp add makersmcp -- npx -y makersmcp@0.3.2
 ```
 
 Check it with `claude mcp get makersmcp`, or `/mcp` inside Claude Code. Keep the version in the
 command: without it, `npx` can go on using an older copy it cached. The setup page always shows the
-newest one. `npx -y makersmcp@0.3.1 --check` lists the kits, the browser and the ffmpeg it found.
+newest one. `npx -y makersmcp@0.3.2 --check` lists the kits, the browser and the ffmpeg it found.
 
 For fewer tools, name only the kits you use:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.3.1 --kits easybrandkit,launch-film
+claude mcp add makersmcp -- npx -y makersmcp@0.3.2 --kits easybrandkit,launch-film
 ```
 
 For Claude Desktop, add the config on this page to `claude_desktop_config.json`, then quit the app
@@ -153,8 +153,8 @@ instead of paths on your computer, and returns links to the files it makes.
 Ask: "Make a launch film for makersmcp.com."
 
 Claude calls `make_launch_film` with the address. launch-film reads the site's logo, colors, fonts,
-words and first screen, plans the clips and renders them. A run on 2026-12-25 with `makersmcp@0.3.1`
-took 65 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
+words and first screen, plans the clips and renders them. A run on 2026-12-25 with `makersmcp@0.3.2`
+took 61 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
 
 - `film.mp4`: 20 seconds, 1920x1080, with music
 - `film.json`: the plan. Change a word there and ask for the film again
@@ -170,7 +170,7 @@ Verified on **2026-12-25**:
 
 - https://github.com/MakersMCP/makersmcp documents the kits, the tools, the setup for each client and
   the settings. The repository is MIT licensed.
-- https://www.npmjs.com/package/makersmcp has version 0.3.1, published from the tagged commit with
+- https://www.npmjs.com/package/makersmcp has version 0.3.2, published from the tagged commit with
   provenance.
 - https://makersmcp.com/setup/ documents the hosted address, the sign-in and the free account's limits.
 - An unauthenticated `initialize` request to `https://mcp.makersmcp.com/v1` returns 401 with an OAuth
