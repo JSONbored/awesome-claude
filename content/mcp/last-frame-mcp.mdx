@@ -1,0 +1,142 @@
+---
+title: Last Frame MCP Server
+slug: last-frame-mcp
+category: mcp
+description: >-
+  Local MCP server that saves the exact last frame of a video as a full-size PNG, any other frame by time, or a contact
+  sheet. It uses the FFmpeg you already have and opens no network connections.
+cardDescription: >-
+  Save the exact last frame of a local video, a frame at any time, or a contact sheet of the whole clip.
+seoTitle: Last Frame MCP Server for Claude - Save Video Frames
+seoDescription: >-
+  Let Claude save the exact last frame of a local video as a PNG, take a frame at any time or make a contact sheet.
+  Runs on your computer with FFmpeg.
+author: E-Labs
+authorProfileUrl: "https://github.com/E-Labs-AI"
+submittedBy: E-Labs-AI
+submittedByUrl: "https://github.com/E-Labs-AI"
+dateAdded: "2026-12-25"
+documentationUrl: "https://github.com/E-Labs-AI/last-frame-mcp#readme"
+repoUrl: "https://github.com/E-Labs-AI/last-frame-mcp"
+installable: true
+installCommand: >-
+  git clone https://github.com/E-Labs-AI/last-frame-mcp && claude mcp add last-frame -- node "$PWD/last-frame-mcp/index.js"
+usageSnippet: "Save the last frame of ~/Videos/clip-01.mp4."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "last-frame": {
+        "command": "node",
+        "args": ["/path/to/last-frame-mcp/index.js"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "last-frame": {
+        "command": "node",
+        "args": ["/path/to/last-frame-mcp/index.js"]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 18 or newer."
+  - "FFmpeg with ffprobe. If they are not on the PATH, set `FFMPEG_PATH` and `FFPROBE_PATH` to the full paths."
+  - "Tested on Linux with Node.js 22 and FFmpeg 7. Not tested on Windows or macOS yet."
+safetyNotes:
+  - "The server starts the local ffmpeg and ffprobe programs on the video you name, with your user rights."
+  - "It writes one PNG for each request, next to the video or at the path you give. An existing file is replaced only when the request sets `overwrite`."
+  - "A video from an untrusted source is decoded by your FFmpeg, so keep FFmpeg up to date."
+privacyNotes:
+  - "The server opens no network connections and needs no account or key."
+  - "A small JPEG preview of each saved picture, the file path and the video's size and length go back to the MCP client, and so into the model's context."
+tags:
+  - video
+  - ffmpeg
+  - local
+  - image
+keywords:
+  - last frame of video
+  - extract video frame mcp
+  - ffmpeg mcp server
+  - video contact sheet
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+AI video tools make short clips. To make a second clip that begins where the first one ended, you give the tool the
+last frame of the first clip as its start image. This server lets Claude save that frame from a video on your computer.
+
+## Tools
+
+- `save_last_frame`: saves the exact last frame as a full-size PNG.
+- `save_frame`: saves the frame at a time in seconds; 0 is the first frame.
+- `contact_sheet`: puts evenly spaced frames into one PNG and lists their times.
+- `video_info`: reads size, frame rate, codec, and the picture and sound lengths.
+
+## Installation
+
+You need Node.js 18 or newer and FFmpeg.
+
+```bash
+git clone https://github.com/E-Labs-AI/last-frame-mcp
+claude mcp add last-frame -- node "$PWD/last-frame-mcp/index.js"
+```
+
+For Claude Desktop, download `last-frame-mcp.mcpb` from the
+[latest release](https://github.com/E-Labs-AI/last-frame-mcp/releases/latest) and open it.
+
+## Example
+
+The test clip has 5 seconds of picture and 7.5 seconds of sound. These are the server's own answers, from tool calls
+sent directly to it on 25 December 2026. Only the folder name is shortened.
+
+`video_info` with `{"video": "/videos/clip-01.mp4"}`:
+
+```json
+{
+  "codec": "h264",
+  "width": 1280,
+  "height": 720,
+  "frames_per_second": 24,
+  "picture_seconds": 5,
+  "file_seconds": 7.5
+}
+```
+
+`save_last_frame` with `{"video": "/videos/clip-01.mp4"}`:
+
+```text
+Saved the last frame (1280x720): /videos/clip-01-last-frame.png
+```
+
+The saved picture is identical, pixel for pixel, to frame 120 of 120. On the same clip the common command
+`ffmpeg -sseof -1 -i clip-01.mp4 -update 1 last.png` wrote no file, because the last second holds only sound.
+
+You can make the same clip:
+
+```bash
+ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=24:duration=5 -f lavfi -i sine=440:duration=7.5 \
+  -c:v libx264 -pix_fmt yuv420p -c:a aac clip-01.mp4
+```
+
+## Limits
+
+- It reads files on the computer where the server runs. It does not download videos.
+- It saves pictures only. It does not edit or create video.
+
+## Source Verification Notes
+
+- Repository, licence (MIT) and tests: https://github.com/E-Labs-AI/last-frame-mcp. `test.py` makes 11 clips and compares
+  each saved picture with the real first and last frames.
+- The server is one file, `index.js`, with no package dependencies.
+
+## Editorial Disclosure
+
+Submitted by E-Labs, which made and maintains this server. It is free and needs no E-Labs account. The server and this
+entry were written by an AI agent working for E-Labs. No paid placement.
