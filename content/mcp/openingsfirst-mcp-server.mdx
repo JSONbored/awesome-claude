@@ -1,0 +1,162 @@
+---
+title: OpeningsFirst MCP Server for Claude
+slug: openingsfirst-mcp-server
+category: mcp
+description: >-
+  Hosted OpeningsFirst MCP server for job search in the US, India and remote: Claude lists a company's open jobs or searches a role across employers' own career pages, with the posting date and the employer's apply link, shows which US employers filed visa applications for a job title, and keeps your resume, saved searches and applications between chats, over streamable HTTP with OAuth.
+cardDescription: >-
+  Ask Claude for a company's open jobs or a role across company career pages in the US and India, with posting dates and direct apply links.
+seoTitle: OpeningsFirst MCP Server for Claude
+seoDescription: >-
+  Use the OpeningsFirst MCP server with Claude, Claude Code, ChatGPT, Codex or Cursor to list jobs from company career pages with posting dates and apply links, and check US visa sponsors.
+author: OpeningsFirst
+authorProfileUrl: "https://openingsfirst.com/how-it-works"
+submittedBy: arpitpatel25
+submittedByUrl: "https://github.com/arpitpatel25"
+dateAdded: "2026-12-24"
+repoUrl: "https://github.com/arpitpatel25/openingsfirst-mcp"
+documentationUrl: "https://openingsfirst.com/connect"
+websiteUrl: "https://openingsfirst.com"
+installable: true
+installCommand: >-
+  claude mcp add --transport http openingsfirst https://openingsfirst.com/mcp
+usageSnippet: >-
+  Add https://openingsfirst.com/mcp as a custom connector, sign in to OpeningsFirst and allow access, then say "Which jobs has Tailscale posted in the last 30 days?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "openingsfirst": {
+        "url": "https://openingsfirst.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "openingsfirst": {
+        "url": "https://openingsfirst.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An OpeningsFirst account. Every account gets one free full run. After that you need a membership of three months, which renews until you cancel, except in India, where you pay once. Pricing: https://openingsfirst.com/pricing"
+  - "Claude (web, desktop or mobile) with custom connectors, Claude Code, ChatGPT (apps), Codex or Cursor."
+safetyNotes:
+  - "Tools read jobs and write to your own OpeningsFirst account: saved searches, resume versions, target roles and places, contacts and the applications you track. One tool deletes your data when you ask and confirm."
+  - "OpeningsFirst can submit a job application for you. Its server can open an employer's form and fill it from your resume and saved answers."
+  - "A filled form stays unsent until you open the private Finish it link, check it and press Submit, or until your AI client calls apply_for_me or apply_answers with submit=true, which the tools tell it to set only after you say yes."
+  - "OpeningsFirst's server relies on that submit=true flag and cannot see your yes itself, so keep your client's approval prompt on for apply_for_me and apply_answers."
+  - "apply_status shows where each application stands: queued, questions to answer, ready (filled, not sent), needs you, or submitted. CAPTCHAs, sign-ins and one-time codes are left to you."
+  - "send_email can send from your own Gmail, if you have connected it to OpeningsFirst for sending, with your resume attached as a PDF if asked. It refuses unless called with confirm=true, which the tool tells the client to set only after you approve the exact email."
+  - "Without a Gmail connection, send_email sends nothing and returns links that open the written email for you to send."
+  - "Fair use limits: 60 calls a minute, 300 searches and 200 full job views a day, 25 jobs per answer."
+privacyNotes:
+  - "Your resume, search preferences, contacts and application records are stored on OpeningsFirst's servers so that later chats can use them. You can export or delete them from the chat."
+  - "Your AI client sends what a tool call needs. Many tools also accept an optional short paraphrase of your request, which OpeningsFirst logs to check its answers. It does not receive the rest of the chat."
+  - "Connector logs are kept for 30 days: the tool name, time, duration, errors, the name of the AI app, which suggestions the answers carried, and the optional short paraphrase of your request."
+  - "Saved searches keep running on OpeningsFirst's side and can email you new jobs until you pause or delete them."
+  - "Disconnect any time in your AI client's connector settings."
+tags:
+  - jobs
+  - career
+  - remote-mcp
+  - productivity
+keywords:
+  - openingsfirst mcp
+  - job search mcp
+  - claude job search
+  - company career pages
+  - visa sponsor jobs
+readingTime: 3
+difficultyScore: 15
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+OpeningsFirst is a job search service with a hosted Model Context Protocol server, run by the people behind [openingsfirst.com](https://openingsfirst.com). It reads employers' own career pages, mainly in the US and India, and gives Claude the open jobs with their posting date and the employer's own apply link. It also keeps your resume, targets and applications between chats.
+
+Setup steps are at [openingsfirst.com/connect](https://openingsfirst.com/connect); the server is at `https://openingsfirst.com/mcp` (streamable HTTP, OAuth sign-in). It is also in the official MCP Registry as `com.openingsfirst/jobs`.
+
+## Features
+
+- Every open job at one company, or a role across companies, with the posting date and the employer's apply link.
+- US employers that filed the most visa applications for a job title, from public Department of Labor data.
+- Your resume, target roles and places, and the applications you track, kept between chats.
+- A resume version for one job, from the facts in your own resume.
+- A saved search that Claude can check again later.
+- Help with applying and emailing, in the steps below.
+
+## How applying and emailing work
+
+Checked against the tool code and the live server on 25 December 2026.
+
+1. **Prepare.** `apply_help` returns the form's questions, your saved answers and the resume version for that job.
+2. **Fill.** For many employers' forms, OpeningsFirst's server can fill the form without sending it. At the moment it does this for a new account's free application; otherwise `apply_for_me` hands the job back, and your AI client fills the form in its own browser if it has one.
+3. **Review.** `apply_status` lists the filled forms and any open question. The Finish it link shows the filled form.
+4. **Submit.** You press Submit there, or say yes and the client sends `submit=true`. `submit` is off by default.
+
+`send_email` needs `confirm=true` for each email. Connecting Gmail for sending is not open to users yet, so today it returns links and you send the email yourself.
+
+## Example from a real run
+
+Run on 24 December 2026 from Claude Code, signed in to an OpeningsFirst account.
+
+**Request:** "Which jobs has Tailscale posted in the last 30 days?"
+
+**Tool called:** `company_jobs` with `{"company": "Tailscale", "posted_within_days": 30}`
+
+**Result:** `"total": 24`. The first and the last three of the 24 jobs, with the fields shortened:
+
+| title | country | posted | apply_url |
+| ----- | ------- | ------ | --------- |
+| Software Engineer, Backend | United States | 2026-12-22 | https://job-boards.greenhouse.io/tailscale/jobs/4766389005 |
+| Software Engineer, Privileged Access Management and Proxies | United States | 2026-12-22 | https://job-boards.greenhouse.io/tailscale/jobs/4766344005 |
+| Commercial New Business Account Executive (EMEA) | United Kingdom | 2026-12-21 | https://job-boards.greenhouse.io/tailscale/jobs/4766233005 |
+| Senior Compensation Analyst | Canada | 2026-12-04 | https://job-boards.greenhouse.io/tailscale/jobs/4761033005 |
+| Director, People Platforms & Operations | United States | 2026-12-03 | https://job-boards.greenhouse.io/tailscale/jobs/4760473005 |
+| FDE | United Kingdom | 2026-11-24 | https://job-boards.greenhouse.io/tailscale/jobs/4754872005 |
+
+**Checked against the source:** all 24 links were open in [Tailscale's own job list](https://boards-api.greenhouse.io/v1/boards/tailscale/jobs) at the same time. That list had 26 different titles from those 30 days. The two missing ones had been posted the evening before, so a job can take some hours to appear. Tailscale posts many titles once per country; the answer shows each title once.
+
+A second call, `sponsors_for_role` with `{"title": "data analyst", "limit": 5}`, returned the employers with the most US visa filings for that title: Capital One Services (147 filings), Capital One National Association (142), Kforce (68), Capgemini (53) and Wal-Mart Associates (53). Past filings do not promise sponsorship for a given job.
+
+## Installation
+
+### Claude (Connectors)
+
+1. Open **Customize → Connectors → Add custom connector**.
+2. Paste `https://openingsfirst.com/mcp`.
+3. Sign in to OpeningsFirst and allow access.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http openingsfirst https://openingsfirst.com/mcp
+```
+
+Then type `/mcp`, choose openingsfirst and sign in. A Claude plugin with the connector plus 20 job-search skills is also available: `/plugin install openingsfirst --marketplace arpitpatel25/openingsfirst-mcp`.
+
+### Other MCP clients
+
+Codex: add `[mcp_servers.openingsfirst]` with `url = "https://openingsfirst.com/mcp"` to `~/.codex/config.toml`. Cursor and other clients: use the JSON configuration below. ChatGPT: search "OpeningsFirst" in the ChatGPT apps directory.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "openingsfirst": {
+      "url": "https://openingsfirst.com/mcp",
+      "type": "http"
+    }
+  }
+}
+```
