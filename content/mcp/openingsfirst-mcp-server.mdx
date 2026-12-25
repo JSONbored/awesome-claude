@@ -47,10 +47,12 @@ prerequisites:
   - "Claude (web, desktop or mobile) with custom connectors, Claude Code, ChatGPT (apps), Codex or Cursor."
 safetyNotes:
   - "Tools read jobs and write to your own OpeningsFirst account: saved searches, resume versions, target roles and places, contacts and the applications you track. One tool deletes your data when you ask and confirm."
-  - "OpeningsFirst can submit a job application for you. Its server can open an employer's form and fill it from your resume and saved answers. A filled form stays unsent until you open the private Finish it link, check it and press Submit, or until your AI client calls apply_for_me or apply_answers with submit=true, which the tools tell it to set only after you say yes."
+  - "OpeningsFirst can submit a job application for you. Its server can open an employer's form and fill it from your resume and saved answers."
+  - "A filled form stays unsent until you open the private Finish it link, check it and press Submit, or until your AI client calls apply_for_me or apply_answers with submit=true, which the tools tell it to set only after you say yes."
   - "OpeningsFirst's server relies on that submit=true flag and cannot see your yes itself, so keep your client's approval prompt on for apply_for_me and apply_answers."
   - "apply_status shows where each application stands: queued, questions to answer, ready (filled, not sent), needs you, or submitted. CAPTCHAs, sign-ins and one-time codes are left to you."
-  - "send_email can send from your own Gmail, if you have connected it to OpeningsFirst for sending, with your resume attached as a PDF if asked. It refuses unless called with confirm=true, which the tool tells the client to set only after you approve the exact email. Without a Gmail connection it sends nothing and returns links that open the written email for you to send."
+  - "send_email can send from your own Gmail, if you have connected it to OpeningsFirst for sending, with your resume attached as a PDF if asked. It refuses unless called with confirm=true, which the tool tells the client to set only after you approve the exact email."
+  - "Without a Gmail connection, send_email sends nothing and returns links that open the written email for you to send."
   - "Fair use limits: 60 calls a minute, 300 searches and 200 full job views a day, 25 jobs per answer."
 privacyNotes:
   - "Your resume, search preferences, contacts and application records are stored on OpeningsFirst's servers so that later chats can use them. You can export or delete them from the chat."
