@@ -47,12 +47,15 @@ prerequisites:
   - "Claude (web, desktop or mobile) with custom connectors, Claude Code, ChatGPT (apps), Codex or Cursor."
 safetyNotes:
   - "Tools read jobs and write to your own OpeningsFirst account: saved searches, resume versions, target roles and places, contacts and the applications you track. One tool deletes your data when you ask and confirm."
-  - "OpeningsFirst can prepare or fill an application form with your details, but does not submit it. You submit on the employer's page, or your AI client's own browser tools do it if you tell them to."
-  - "The email tools prepare a draft and a link to open it in your mail app; you send it."
+  - "OpeningsFirst can submit a job application for you. Its server can open an employer's form and fill it from your resume and saved answers. A filled form stays unsent until you open the private Finish it link, check it and press Submit, or until your AI client calls apply_for_me or apply_answers with submit=true, which the tools tell it to set only after you say yes."
+  - "OpeningsFirst's server relies on that submit=true flag and cannot see your yes itself, so keep your client's approval prompt on for apply_for_me and apply_answers."
+  - "apply_status shows where each application stands: queued, questions to answer, ready (filled, not sent), needs you, or submitted. CAPTCHAs, sign-ins and one-time codes are left to you."
+  - "send_email can send from your own Gmail, if you have connected it to OpeningsFirst for sending, with your resume attached as a PDF if asked. It refuses unless called with confirm=true, which the tool tells the client to set only after you approve the exact email. Without a Gmail connection it sends nothing and returns links that open the written email for you to send."
   - "Fair use limits: 60 calls a minute, 300 searches and 200 full job views a day, 25 jobs per answer."
 privacyNotes:
   - "Your resume, search preferences, contacts and application records are stored on OpeningsFirst's servers so that later chats can use them. You can export or delete them from the chat."
   - "Your AI client sends what a tool call needs. Many tools also accept an optional short paraphrase of your request, which OpeningsFirst logs to check its answers. It does not receive the rest of the chat."
+  - "Connector logs are kept for 30 days: the tool name, time, duration, errors, the name of the AI app, which suggestions the answers carried, and the optional short paraphrase of your request."
   - "Saved searches keep running on OpeningsFirst's side and can email you new jobs until you pause or delete them."
   - "Disconnect any time in your AI client's connector settings."
 tags:
@@ -87,6 +90,18 @@ Setup steps are at [openingsfirst.com/connect](https://openingsfirst.com/connect
 - Your resume, target roles and places, and the applications you track, kept between chats.
 - A resume version for one job, from the facts in your own resume.
 - A saved search that Claude can check again later.
+- Help with applying and emailing, in the steps below.
+
+## How applying and emailing work
+
+Checked against the tool code and the live server on 25 December 2026.
+
+1. **Prepare.** `apply_help` returns the form's questions, your saved answers and the resume version for that job.
+2. **Fill.** For many employers' forms, OpeningsFirst's server can fill the form without sending it. At the moment it does this for a new account's free application; otherwise `apply_for_me` hands the job back, and your AI client fills the form in its own browser if it has one.
+3. **Review.** `apply_status` lists the filled forms and any open question. The Finish it link shows the filled form.
+4. **Submit.** You press Submit there, or say yes and the client sends `submit=true`. `submit` is off by default.
+
+`send_email` needs `confirm=true` for each email. Connecting Gmail for sending is not open to users yet, so today it returns links and you send the email yourself.
 
 ## Example from a real run
 
