@@ -1,0 +1,121 @@
+---
+title: Baywick Property Market
+slug: baywick-property-market
+category: mcp
+description: >-
+  Hosted, read-only MCP server for recorded house sales in England and Wales.
+  Claude can compare postcode districts, see how many recorded sales fit a
+  budget, and read the evidence behind a home estimate, with HM Land Registry
+  dates and source links in each answer. No account or API key.
+cardDescription: >-
+  Compare recorded house sales across England and Wales postcode districts from
+  Claude, with dates, sample sizes and source links.
+seoTitle: Baywick Property Market MCP Server for Claude
+seoDescription: >-
+  Connect Claude to the hosted Baywick MCP server to compare recorded house
+  sales across England and Wales postcode districts, check a budget and read
+  the evidence behind a home estimate.
+author: Baywick
+authorProfileUrl: "https://www.baywick.co.uk/about/"
+submittedBy: gaurangtorvekar
+submittedByUrl: "https://github.com/gaurangtorvekar"
+dateAdded: "2026-12-25"
+submittedAt: "2026-12-25"
+brandName: Baywick
+brandDomain: baywick.co.uk
+documentationUrl: "https://www.baywick.co.uk/developers/mcp/"
+websiteUrl: "https://www.baywick.co.uk/"
+retrievalSources:
+  - "https://www.baywick.co.uk/developers/mcp/"
+  - "https://www.baywick.co.uk/data-sources/"
+installable: true
+installCommand: "claude mcp add --transport http baywick https://www.baywick.co.uk/mcp/"
+usageSnippet: >-
+  Ask: "Compare terraced house prices in SE6, BR1 and BR3." Claude calls
+  compare_postcode_districts and returns sales counts, medians and quartiles for
+  two consecutive years.
+copySnippet: "claude mcp add --transport http baywick https://www.baywick.co.uk/mcp/"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "baywick": {
+        "type": "http",
+        "url": "https://www.baywick.co.uk/mcp/"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports Streamable HTTP. No Baywick account or API key is needed."
+safetyNotes:
+  - "All eight tools are read-only. They do not write, send messages or spend money."
+  - "Home estimates are statistical figures, not a survey or a formal valuation. Do not rely on them alone for a purchase or a mortgage."
+  - "Recent sales can be missing until HM Land Registry records them, and small samples return null instead of a median."
+privacyNotes:
+  - "Tool arguments, such as postcode districts, budgets, addresses and Baywick page links, are sent to www.baywick.co.uk."
+  - "Home tools return property-level facts from public records, which then sit in the conversation. Privacy policy: https://www.baywick.co.uk/privacy/"
+tags:
+  - real-estate
+  - property
+  - open-data
+  - uk
+  - remote-mcp
+keywords:
+  - Baywick MCP
+  - UK house prices MCP
+  - HM Land Registry MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Baywick Property Market is a hosted Streamable HTTP server at `https://www.baywick.co.uk/mcp/`. It answers questions
+about recorded house sales in England and Wales. Each answer states the sales period, the data release and the source.
+
+## Setup
+
+In Claude Code:
+
+```bash
+claude mcp add --transport http baywick https://www.baywick.co.uk/mcp/
+```
+
+## Tools
+
+- `get_coverage`: where each tool works and which facts are available.
+- `find_districts_by_budget`: ranks postcode districts by recorded sales within a budget.
+- `compare_postcode_districts`: compares prices and sales counts for up to five districts.
+- `compare_resales`: South London resales below their previous price.
+- `what_changed`: repeats a budget search with a newer data release.
+- `find_home`: finds a home's Baywick page from an address or postcode.
+- `explain_home_estimate`: reads an estimate and its evidence.
+- `compare_viewings`: compares two to four homes and suggests viewing questions.
+
+## Working Example
+
+Run on 25 December 2026. Request: "Compare terraced house prices in SE6, BR1 and BR3."
+
+Tool call: `compare_postcode_districts` with `{"districts": ["SE6", "BR1", "BR3"], "home_types": ["T"]}`
+
+Result, for sales from 1 October 2025 to 30 September 2026 and the year before:
+
+| District | Sales | Median | Middle half of sales | Median a year earlier | Change |
+| -------- | ----- | -------- | -------------------- | --------------------- | ------ |
+| SE6 | 197 | £560,000 | £480,000 to £690,000 | £595,000 | -5.9% |
+| BR1 | 194 | £461,250 | £405,000 to £553,750 | £450,000 | +2.5% |
+| BR3 | 165 | £630,000 | £550,000 to £725,000 | £630,000 | 0% |
+
+The answer also said that the mix of homes sold differs between periods, so a change in the median is not the same as a
+change in value.
+
+## Data And Limits
+
+- Sales come from HM Land Registry Price Paid Data under the Open Government Licence v3.0.
+- `compare_resales` covers South London only. `get_coverage` lists the limits of the other tools.
+- The server code is not public. Baywick runs the service.
+
+## Editorial Disclosure
+
+Submitted by the operator of Baywick. No paid placement.
