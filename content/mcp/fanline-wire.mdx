@@ -1,0 +1,119 @@
+---
+title: FanLine Wire
+slug: fanline-wire
+category: mcp
+description: >-
+  Hosted read-only MCP server that lets Claude read recently changed FanDuel odds, look up a game by name and list price drops from a public demo snapshot.
+cardDescription: >-
+  Remote read-only MCP server for recently changed FanDuel odds, game lookup and price drops. No key.
+seoTitle: FanLine Wire FanDuel Odds MCP Server
+seoDescription: >-
+  Connect Claude to a keyless, read-only MCP server for recently changed FanDuel odds, game lookup, market counts and price drops.
+author: FanLine Wire
+authorProfileUrl: "https://github.com/Fanlinewire"
+submittedBy: AiEnjoyerrrr81
+submittedByUrl: "https://github.com/AiEnjoyerrrr81"
+dateAdded: "2026-12-26"
+submittedAt: "2026-12-26"
+documentationUrl: "https://fanlinewire.com/llms.txt"
+websiteUrl: "https://fanlinewire.com"
+retrievalSources:
+  - "https://fanlinewire.com/llms.txt"
+  - "https://fanlinewire.com/docs"
+  - "https://fanlinewire.com/mcp"
+installable: true
+installCommand: >-
+  claude mcp add --transport http fanline-wire https://fanlinewire.com/mcp
+usageSnippet: >-
+  claude mcp add --transport http fanline-wire https://fanlinewire.com/mcp
+copySnippet: |-
+  claude mcp add --transport http fanline-wire https://fanlinewire.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "fanline-wire": {
+        "type": "http",
+        "url": "https://fanlinewire.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - An MCP client that supports remote servers over Streamable HTTP.
+safetyNotes:
+  - All six tools are read-only. The server cannot place bets, move money or change an account.
+  - Odds can be delayed, suspended or unavailable. Check the status and timestamp before relying on a price. Nothing returned is betting advice.
+  - Results cover about 20 recently changed markets, so a missing game does not mean FanDuel has no market for it.
+privacyNotes:
+  - Tool arguments, such as a team name or sport, are sent to fanlinewire.com. No account or API key is needed for this server.
+  - The privacy policy says the service keeps usage data and security logs. The separate REST API stores the signup email and API key.
+tags:
+  - sports
+  - odds
+  - fanduel
+  - remote-mcp
+  - read-only
+keywords:
+  - FanDuel MCP server
+  - FanDuel odds API
+  - live sports odds
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+FanLine Wire is a hosted MCP server for FanDuel odds. Developers building sports tools can ask Claude what a current price is, or inspect the data shape, before writing any code.
+
+It reads a public demo snapshot: a rolling window of about 20 recently changed markets, not the full board. It covers one sportsbook and has no price history.
+
+## Tools
+
+- `get_live_fixtures`: recently changed in-play markets
+- `get_prematch_fixtures`: recently changed pre-match markets
+- `get_fixture_by_name`: markets in the window for a team or player name
+- `get_market_summary`: live and pre-match market counts by sport
+- `get_price_drops`: recent prices that shortened
+- `get_feed_health`: whether the feed is reachable and when it last changed
+
+## Installation
+
+```bash
+claude mcp add --transport http fanline-wire https://fanlinewire.com/mcp
+```
+
+## Example
+
+This is from a real call on 2026-12-25 at 17:56 UTC, sent directly to the server and shortened here.
+
+Request:
+
+```json
+{ "name": "get_fixture_by_name", "arguments": { "name": "Knicks" } }
+```
+
+First of three markets returned:
+
+```json
+{
+  "sport": "Basketball",
+  "fixture": "San Antonio Spurs @ New York Knicks",
+  "market": "Moneyline",
+  "status": "OPEN",
+  "inplay": true,
+  "prices": [
+    { "selection_id": "237471", "american": -360 },
+    { "selection_id": "237482", "american": 260 }
+  ],
+  "updated_at": "2026-12-25T17:56:00.596Z"
+}
+```
+
+## Access and limits
+
+The MCP server is free and needs no key. A separate REST API needs a key: the free plan allows 100 requests a day, and paid plans cost $29 and $149 a month. The site states that the data is for personal use and that odds may not be stored or resold.
+
+## Disclosure
+
+Submitted by the FanLine Wire team as a free self-submission; no paid placement. FanLine Wire is independent and not affiliated with or endorsed by FanDuel.
