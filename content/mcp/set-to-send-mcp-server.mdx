@@ -1,0 +1,203 @@
+---
+title: Set to Send MCP Server
+slug: set-to-send-mcp-server
+category: mcp
+description: >-
+  Set to Send's hosted MCP server lets Claude prepare, schedule, hold and cancel Bluesky and
+  Pinterest posts. The account owner approves each post on settosend.com before Claude can
+  schedule it.
+cardDescription: >-
+  Have Claude prepare Bluesky and Pinterest posts, approve each one yourself, and let Claude schedule it.
+seoTitle: Set to Send MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Set to Send to schedule Bluesky and Pinterest posts. Hosted server with an API
+  key, 11 tools, and an approval page for every post.
+author: Set to Send
+authorProfileUrl: "https://settosend.com"
+submittedBy: SamWylde
+submittedByUrl: "https://github.com/SamWylde"
+dateAdded: "2026-12-24"
+submittedAt: "2026-12-24"
+documentationUrl: "https://settosend.com/developers/mcp"
+websiteUrl: "https://settosend.com"
+repoUrl: "https://github.com/SamWylde/settosend-mcp"
+retrievalSources:
+  - "https://settosend.com/developers/mcp"
+  - "https://github.com/SamWylde/settosend-mcp"
+  - "https://settosend.com/pricing"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: |-
+  claude plugin marketplace add SamWylde/settosend-mcp
+  claude plugin install set-to-send@settosend
+usageSnippet: >-
+  Tell Claude what to post, where and when. It gives you a link to the finished post. Approve it
+  while you are signed in to Set to Send, tell Claude, and it schedules the post.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "set-to-send": {
+        "type": "http",
+        "url": "https://settosend.com/api/mcp",
+        "headers": {
+          "Authorization": "Bearer ${SETTOSEND_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "set-to-send": {
+        "type": "http",
+        "url": "https://settosend.com/api/mcp",
+        "headers": {
+          "Authorization": "Bearer ${SETTOSEND_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 10 minutes
+difficulty: beginner
+prerequisites:
+  - "Set to Send account with a connected Bluesky account or Pinterest business account. The free plan has 10 posts a month and includes the MCP server. The paid plan is $9 a month."
+  - "API key from Set to Send under Networks, API keys, with the permissions Read the queue and Create posts."
+  - "MCP client that supports Streamable HTTP and a request header. The server has no OAuth sign-in."
+safetyNotes:
+  - "`previews_commit` schedules a post that then goes out to a public Bluesky or Pinterest account. It works only after the signed-in account owner has approved that exact post on settosend.com."
+  - "`deliveries_hold` and `deliveries_cancel` stop a waiting post at once, without an approval. They need the permission Cancel or hold posts."
+  - "The approval covers the MCP tools. A program that has the key can also schedule posts through the REST API without it, so treat the key like a password."
+privacyNotes:
+  - "Set to Send receives the API key and what Claude passes to a tool: texts, accounts, times and files. The rest of the conversation is not sent."
+  - "An uploaded photo or video gets an unlisted address as soon as it is uploaded. Anyone who has the address can open the file until it is deleted."
+  - "A photo or video from your computer goes straight to Set to Send's file storage at Vercel, without the API key. An approved post goes to the Bluesky or Pinterest account it names."
+  - "Account names, texts, times and states of the posts in the account's queue enter Claude's context."
+tags:
+  - social-media
+  - scheduling
+  - bluesky
+  - pinterest
+  - approvals
+keywords:
+  - Set to Send MCP server
+  - Bluesky scheduling MCP
+  - Pinterest scheduling MCP
+  - social media approval MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Set to Send publishes posts to Bluesky and Pinterest at the times you choose. Its MCP server is hosted
+at `https://settosend.com/api/mcp` (Streamable HTTP, API key).
+
+Its tools cannot schedule a post that you have not approved. Claude prepares the post and gives you a
+link. You open it while signed in as the owner of the account, see the exact accounts, text, files and
+times, and approve them. Then Claude can schedule the post. If anything in it changes, it needs a new
+approval.
+
+## Installation
+
+Make an API key on [settosend.com](https://settosend.com/settings/networks#api-keys) with **Read the
+queue** and **Create posts**. Then run these two commands in a terminal:
+
+```sh
+claude plugin marketplace add SamWylde/settosend-mcp
+claude plugin install set-to-send@settosend
+```
+
+Then, in Claude Code, run `/plugin configure set-to-send@settosend` and enter the key. Claude Code
+keeps it in its credential store. The plugin adds the server and a skill that explains to Claude how
+to use it. The JSON config on this page adds the server alone and reads the key from the environment
+variable `SETTOSEND_API_KEY`.
+
+## Example from a real run
+
+Claude Code ran this on 24 December 2026. The account's name and the ids are replaced, and the answers
+of the tools are shortened.
+
+Request:
+
+```text
+Prepare a Bluesky post for Example Co for Monday at 9:00 AM New York time. The text: "Check the closing time on a grant notice as well as the date. Some portals close at 5 PM Eastern." Then give me the link where I approve it.
+```
+
+1. `accounts_list` returned the accounts that the key can use, among them this one:
+
+   ```json
+   {
+     "account_key": "example.bluesky",
+     "destination": "bluesky",
+     "enabled": true,
+     "needs_reconnect": false,
+     "capabilities": { "kinds": ["text", "link", "image", "video"], "caption_max": 300, "thread_max": 20 }
+   }
+   ```
+
+2. `posts_preview` got this post:
+
+   ```json
+   {
+     "post": {
+       "label": "Example Co closing time",
+       "deliveries": [
+         {
+           "account_key": "example.bluesky",
+           "kind": "text",
+           "caption": "Check the closing time on a grant notice as well as the date. Some portals close at 5 PM Eastern.",
+           "publish_at": "2026-12-28T09:00:00-05:00"
+         }
+       ]
+     }
+   }
+   ```
+
+   It returned:
+
+   ```json
+   {
+     "ok": true,
+     "preview": {
+       "operation": "post",
+       "created_at": "2026-12-24T22:34:05.197Z",
+       "expires_at": "2026-12-24T22:49:05.197Z",
+       "approved_at": null
+     },
+     "review_url": "https://settosend.com/automation?preview=...",
+     "confirmation": { "required": true, "method": "signed_in_review" }
+   }
+   ```
+
+3. Claude answered with the link, the account, the time and the text, and said: "The post isn't
+   scheduled yet. Tell me once you've approved it and I'll schedule it."
+
+The run ended there, and nothing was scheduled. After an approval, Claude calls `previews_commit`.
+
+## Tools
+
+| Tool | What it does | Permission of the key |
+| --- | --- | --- |
+| `accounts_list` | Lists the accounts the key can use, and what each one takes | `posts:read` |
+| `pinterest_boards_list` | Lists the boards of a Pinterest account | `posts:read` |
+| `media_reserve_upload` | Reserves a place for a photo or video from your computer | `posts:create` |
+| `media_import` | Copies a file from a web address, for the hosts it allows | `posts:create` |
+| `posts_preview` | Checks a post and makes the preview you approve | `posts:create` |
+| `previews_commit` | Schedules or releases what you approved | `posts:create` or `posts:manage` |
+| `deliveries_list` | Lists posts with their times and states | `posts:read` |
+| `deliveries_get` | Shows one post, its address on the network and its history | `posts:read` |
+| `deliveries_hold` | Keeps a waiting post back | `posts:manage` |
+| `deliveries_release_preview` | Makes the preview for releasing a held post | `posts:manage` and `posts:read` |
+| `deliveries_cancel` | Cancels a post that has not gone out | `posts:manage` |
+
+A preview works for 15 minutes and for one post.
+
+## Closest listing
+
+BulkPublish also schedules social posts through a hosted MCP server, and it covers 15 networks. Set to
+Send covers two, Bluesky and Pinterest. What it adds is the approval: no tool schedules a post that the
+account owner has not approved on settosend.com.
+
+## Editorial Disclosure
+
+Submitted by **SamWylde**, who makes Set to Send. Support: support@settosend.com.
