@@ -2,12 +2,12 @@
 title: Levea MCP Server
 slug: levea-mcp-server
 category: mcp
-description: "Open-source MCP server (stdio or OAuth Streamable HTTP) for the Levea AI video editor: 37 tools for editing, 280+ animated caption templates, 9:16 speaker reframe, silence removal, B-roll and cloud MP4 export."
+description: "Open-source MCP server (stdio or OAuth Streamable HTTP) for the Levea AI video editor: 37 tools for editing, 200+ animated caption templates, 9:16 speaker reframe, silence removal, B-roll and cloud MP4 export."
 cardDescription: Connect Claude to Levea for natural-language and deterministic NLE video editing, captions, reframe, and MP4 export.
 seoTitle: Levea MCP Server for Claude
 seoDescription: >-
   Configure Levea MCP Server with Claude Code or Claude Desktop via stdio or
-  Streamable HTTP to edit videos, add 280+ animated captions, reframe 9:16
+  Streamable HTTP to edit videos, add 200+ animated captions, reframe 9:16
   active speakers, remove silences, inspect rendered GPU preview frames, and
   export cloud MP4s.
 author: brajendrak00068
@@ -57,8 +57,8 @@ prerequisites:
   - A Levea API key for stdio mode or OAuth 2.1 authorization when connecting to the hosted Streamable HTTP endpoint.
   - Approved source media URLs or uploaded project assets before running mutating timeline or export actions.
 safetyNotes:
-  - Mutating tools such as autonomous_edit, execute_action, execute_batch, update_layer, delete_layer, and trim_layer modify cloud video project timelines and can trigger asynchronous cloud MP4 render jobs.
-  - Use requirePlanApproval or Mode B read tools (list_layers, query_transcript, render_preview) before executing destructive timeline edits or final exports.
+  - Mutating tools such as execute_action, execute_batch, and apply_caption_template modify cloud video project timelines and can trigger asynchronous cloud MP4 render jobs.
+  - Check a plan with dry_run on execute_batch, and look at the result with timeline_view and render_preview, before destructive timeline edits or final exports.
   - Cloud rendering and generative media actions (voiceover, music, B-roll, SFX) consume account compute quotas on the configured Levea backend.
 privacyNotes:
   - Prompts, source media URLs, transcripts, brand kit settings, and timeline parameters are transmitted over HTTPS to the configured LEVEA_API_URL (default https://api.livecore.ai) to perform cloud video editing and rendering.
@@ -93,11 +93,10 @@ robotsFollow: true
 
 Levea MCP Server (`levea-mcp-server`) is an open-source Model Context Protocol
 adapter that connects Claude Code, Claude Desktop, and other MCP clients to the
-Levea cloud video editing engine. It supports both high-level goal delegation
-(`autonomous_edit`) and direct deterministic NLE tool control (`search_tools`,
-`get_action_schema`, `execute_action`, `execute_batch`, `render_preview`,
-`search_skills`, `load_skill`) across 37 MCP tools and 189+ canonical video
-editing actions.
+Levea cloud video editing engine. The connected agent plans the edit and runs it
+with direct tools (`search_tools`, `get_action_schema`, `source_map`,
+`execute_action`, `execute_batch`, `render_preview`, `search_skills`,
+`load_skill`): 37 MCP tools covering 200+ canonical video editing actions.
 
 ## Source Review
 
@@ -109,21 +108,27 @@ editing actions.
 - https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/mcp-server/src/client.ts
 - https://github.com/brajendrak00068/agentic-ai-video-production/blob/main/LICENSE
 
-These sources were reviewed on **2026-11-26**.
+These sources were reviewed on **2026-12-26**.
 
 ## Features
 
-- 37 annotated MCP tools covering both autonomous goal delegation and direct deterministic timeline editing.
-- Mode A goal delegation (`autonomous_edit`, `autonomous_edit_streaming`, `queue_edit`) with optional `requirePlanApproval` before mutating a project.
-- Mode B direct canonical control (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`) unlocking 189+ NLE actions and 13 read/measurement tools.
-- 280+ word-by-word animated caption templates (`list_caption_templates`, `apply_caption_template`), 9:16 active-speaker reframing, silence removal, B-roll, motion graphics, audio cleanup, and auto-ducking.
+- 37 annotated MCP tools for direct, step-by-step timeline editing.
+- Direct canonical control (`search_tools`, `get_action_schema`, `execute_action`, `execute_batch`, `render_preview`) over 200+ NLE actions plus read and measurement tools.
+- 200+ word-by-word animated caption templates (`list_caption_templates`, `apply_caption_template`), 9:16 active-speaker reframing, silence removal, B-roll, motion graphics, audio cleanup, and auto-ducking.
 - Real GPU-composited JPEG frame inspection via `render_preview` so Claude can visually verify titles, captions, and layout before exporting MP4.
 - Supports both local stdio (`npx -y levea-mcp-server`) and hosted Streamable HTTP with OAuth 2.1 + PKCE (`https://api.livecore.ai/api/v1/misc/mcp`).
 - MIT license.
 
 ## Installation
 
-Add the stdio server in Claude Code or Claude Desktop:
+Connect the hosted server in Claude Code, then run `/mcp` to sign in with your
+browser (OAuth, no API key):
+
+```sh
+claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp
+```
+
+Or run the stdio server locally with an API key:
 
 ```json
 {
@@ -140,12 +145,6 @@ Add the stdio server in Claude Code or Claude Desktop:
 }
 ```
 
-Or connect via Streamable HTTP in Claude Code:
-
-```sh
-claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp
-```
-
 ## Use Cases
 
 - Turn long-form podcasts, interviews, or demos into vertical 9:16 Shorts, Reels, and TikTok clips with active-speaker reframing and animated captions.
@@ -157,7 +156,7 @@ claude mcp add --transport http levea https://api.livecore.ai/api/v1/misc/mcp
 Levea MCP Server delegates video processing and rendering to the configured
 `LEVEA_API_URL` cloud service. Mutating calls alter remote project timelines and
 can start asynchronous MP4 export jobs that consume account render quota. Use
-`requirePlanApproval: true` or read-only inspection tools (`list_layers`,
+`dry_run: true` on `execute_batch` or inspection tools (`timeline_view`,
 `render_preview`) before committing destructive edits.
 
 Prompts, media URLs, transcripts, and brand assets passed to tool calls are sent
