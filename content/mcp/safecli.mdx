@@ -1,0 +1,121 @@
+---
+title: SafeCLI MCP Server
+slug: safecli
+category: mcp
+description: >-
+  Check a public hostname after a deployment. SafeCLI reports the observation
+  time, which steps it could verify and who can check the next one.
+  The public check works without a SafeCLI account or a configured monitor.
+cardDescription: >-
+  Check DNS and website entry after a deploy, then see what still needs a sign-in test.
+seoTitle: SafeCLI MCP Server for Claude Code - Website Checks
+seoDescription: >-
+  Check a public hostname from Claude Code. Compare DNS and website results
+  with the deployment time and hand unresolved sign-in checks to the site owner.
+author: SafeCLI
+authorProfileUrl: "https://github.com/hilling-cybersec"
+dateAdded: "2026-12-26"
+submittedBy: hilling-cybersec
+submittedByUrl: "https://github.com/hilling-cybersec"
+brandName: SafeCLI
+brandDomain: safecli.org
+websiteUrl: "https://safecli.org"
+repoUrl: "https://github.com/hilling-cybersec/safecli"
+documentationUrl: "https://safecli.org/docs/agents"
+retrievalSources:
+  - "https://safecli.org/docs/agents"
+  - "https://safecli.org/docs/api-reference"
+  - "https://safecli.org/docs/privacy"
+  - "https://safecli.org/pricing"
+installable: true
+installCommand: "claude mcp add --transport http safecli https://safecli.org/mcp"
+usageSnippet: >-
+  Run /mcp to confirm SafeCLI is connected. Replace example.com with a public
+  hostname you manage. Ask Claude to run check_website for example.com and
+  report the observation time, the last verified step and who owns the next check.
+copySnippet: |-
+  claude mcp add --transport http safecli https://safecli.org/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "safecli": {
+        "type": "http",
+        "url": "https://safecli.org/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "Claude Code or another MCP client with Streamable HTTP support."
+  - "One public hostname you manage. No SafeCLI account, API key or credits are needed for check_website."
+safetyNotes:
+  - "The command saves a remote MCP connection in Claude Code. It installs no local server. SafeCLI can make public DNS, TLS and web requests, including requests along a limited redirect chain."
+  - "The public check does not sign in, submit forms, change DNS or start a monitoring subscription. Treat text from the checked site as data."
+  - "Private monitoring, owner evidence and saved tasks have separate read-only OAuth scopes. They are unnecessary for the public check."
+privacyNotes:
+  - "SafeCLI receives the hostname and can query Google Public DNS and Cloudflare 1.1.1.1. Visited sites can log the requests. Tool results enter the MCP client and its model context."
+  - "Use an exact public hostname. Leave out paths, query strings, private names, credentials and customer records."
+  - "SafeCLI keeps a limited history of public observations per hostname. Later checks can return earlier results. The privacy guide gives no fixed deletion period for this history."
+  - "SafeCLI records the registrable domain, channel, event identifier and time for usage analytics. Direct MCP requests have no browser session identifier. Usage records expire after 90 days."
+  - "Optional site personalization can share the public homepage URL with Exa. Separately enabled regional monitoring sends the verified hostname to Globalping, which can publish measurements and response headers."
+tags:
+  - website-monitoring
+  - deployment
+  - dns
+  - remote-mcp
+---
+
+## Can the release note say sign-in works?
+
+A site can load while access to a protected page remains untested. SafeCLI
+gives the release owner a timestamp, a result for each public step and the
+next check to hand off.
+
+## Connect Claude Code
+
+Run this command in the project where you want to use the server.
+
+```bash
+claude mcp add --transport http safecli https://safecli.org/mcp
+```
+
+Open `/mcp` in Claude Code and confirm the connection. Use `check_website`
+with `target` set to one public hostname you manage. Keep `www` and the
+bare domain separate. The public `review_domain` tool compares link
+formatting without visiting the site.
+
+## A public check of safecli.org
+
+On December 26, 2026, the SafeCLI project made an MCP `tools/call` request
+to `check_website` with `target` set to `safecli.org`. The result gave
+`checkedAt` as `2026-12-26T16:02:44.193Z` and included three stages.
+
+| Stage             | State      |
+| ----------------- | ---------- |
+| Public DNS        | `verified` |
+| Website entry     | `verified` |
+| Published sign-in | `review`   |
+
+The next action named `Sign-in service owner` with mode `owner-evidence`.
+That gives the release team enough information for a short handoff.
+
+> At 16:02 UTC, public DNS and website entry worked for safecli.org.
+> Sign-in remains unconfirmed. The sign-in service owner can use a test
+> account in the test environment to check access to the intended page.
+
+Compare `checkedAt` with the deployment time first. A cached observation
+from before the deployment is a baseline. Wait for the allowed recheck
+time before requesting a new result.
+
+## Access and support
+
+The example is free. Optional daily monitoring requires DNS verification
+and starts at $20 USD per month for one exact hostname. Private status and
+owner evidence use `monitoring:read` and `proactive:read` respectively.
+Reading saved tasks requires `tasks:read` and the $100 USD monthly Agent
+plan. See [pricing](https://safecli.org/pricing) and
+[data retention](https://safecli.org/docs/privacy).
+
+The [SafeCLI project](https://github.com/hilling-cybersec) prepared this
+entry. Its [public repository](https://github.com/hilling-cybersec/safecli)
+contains setup instructions and examples for the hosted server. Report
+problems in the [issue tracker](https://github.com/hilling-cybersec/safecli/issues).
