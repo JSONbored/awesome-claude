@@ -1,0 +1,153 @@
+---
+title: Top10Gap MCP Server
+slug: top10gap-mcp
+category: mcp
+description: >-
+  Keyless, read-only remote MCP server for YouTube SEO research. Claude can search Top10Gap's audited
+  YouTube Top-10 results for 320 buyer-intent keywords across 7 niches, read each keyword's 0-100 Hijack
+  Score for stale or weak ranking videos, open one keyword's full Top-10 audit, and list niche summaries.
+cardDescription: >-
+  Find buyer-intent YouTube keywords whose Top-10 results are stale or weak, with a 0-100 Hijack Score.
+seoTitle: Top10Gap MCP Server for Claude - YouTube Top-10 SERP Audits
+seoDescription: >-
+  Connect Claude to the keyless Top10Gap remote MCP server to search audited YouTube Top-10 results for
+  320 buyer-intent keywords and read Hijack Scores, full keyword audits and niche summaries.
+author: Top10Gap
+authorProfileUrl: "https://github.com/kikao1991"
+submittedBy: kikao1991
+submittedByUrl: "https://github.com/kikao1991"
+dateAdded: "2026-12-26"
+submittedAt: "2026-12-26"
+brandName: Top10Gap
+brandDomain: top10gap.com
+repoUrl: "https://github.com/kikao1991/Top10Gap-YouTube-SERP-Dataset"
+documentationUrl: "https://top10gap.com/api/mcp"
+websiteUrl: "https://top10gap.com"
+retrievalSources:
+  - "https://top10gap.com/api/mcp"
+  - "https://top10gap.com/.well-known/mcp/server-card.json"
+  - "https://top10gap.com/dataset"
+  - "https://github.com/kikao1991/Top10Gap-YouTube-SERP-Dataset"
+installable: true
+installCommand: "claude mcp add --transport http top10gap https://top10gap.com/api/mcp"
+usageSnippet: >-
+  Add the server, then ask, for example, "Use Top10Gap to find Ecommerce & Shopify YouTube keywords with
+  a Hijack Score of 55 or higher and tell me which Top-10 results look easiest to outrank."
+copySnippet: |-
+  claude mcp add --transport http top10gap https://top10gap.com/api/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "top10gap": {
+        "type": "http",
+        "url": "https://top10gap.com/api/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "No account or API key. The endpoint accepts unauthenticated Streamable HTTP requests."
+  - "An MCP client that supports remote Streamable HTTP servers."
+safetyNotes:
+  - "All three tools are read-only. Nothing is posted, published, bought or changed on YouTube or anywhere else."
+  - "Results include YouTube video titles and channel data from public search results, which are untrusted web content. Verify important claims against the linked pages."
+privacyNotes:
+  - "Tool arguments (search text, niche, score filters and keyword slugs) are sent to top10gap.com. No credentials are used or stored."
+  - "Tool results are returned into the MCP client's model context."
+tags:
+  - youtube
+  - seo
+  - serp
+  - keyword-research
+  - remote-mcp
+keywords:
+  - top10gap mcp server
+  - youtube seo mcp
+  - youtube serp mcp
+  - youtube keyword research mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Top10Gap** audits the live YouTube Top-10 search results for commercial, buyer-intent keywords and scores how
+beatable each ranking set looks with a 0-100 Hijack Score (higher means more stale or weak-authority slots). Its
+hosted MCP server at `https://top10gap.com/api/mcp` is stateless Streamable HTTP and needs no API key. The
+underlying open dataset covers 320 keywords and 3,200 Top-10 videos across 7 niches and is published at
+https://top10gap.com/dataset, on GitHub, Kaggle and Hugging Face.
+
+## Installation
+
+```bash
+claude mcp add --transport http top10gap https://top10gap.com/api/mcp
+```
+
+Other MCP clients can add `https://top10gap.com/api/mcp` as a remote Streamable HTTP server. No sign-in step is
+needed.
+
+## Tool Scope
+
+The server has 3 read-only tools:
+
+- `search_opportunities`: search audited keywords by text, niche and minimum Hijack Score. Returns compact rows
+  sorted by Hijack Score, highest first, with the canonical top10gap.com audit URL.
+- `get_opportunity_audit`: the full Top-10 audit for one keyword slug, including the live Top-10 videos, the
+  Hijack Score and signal breakdown, stale and outdated-year counts, views, playbook steps and FAQs.
+- `list_niches`: the 7 niches with keyword count, average Hijack Score, the top-scoring opportunity in each
+  niche and the canonical niche URL.
+
+## Worked Example
+
+Real run on 2026-12-26 (UTC), calling `search_opportunities` with
+`{"niche": "ecommerce-shopify", "minScore": 55}`:
+
+```json
+{
+  "totalMatches": 9,
+  "totalDirectoryCount": 320,
+  "opportunities": [
+    {
+      "keyword": "best shipping software for ecommerce",
+      "slug": "best-shipping-software-for-ecommerce",
+      "niche": "Ecommerce & Shopify",
+      "hijackScore": 68,
+      "avgTop5AgeMonths": 30.2,
+      "stale18Count": 6,
+      "url": "https://top10gap.com/opportunities/best-shipping-software-for-ecommerce"
+    },
+    {
+      "keyword": "best 3PL for Shopify",
+      "slug": "best-3pl-for-shopify",
+      "niche": "Ecommerce & Shopify",
+      "hijackScore": 68,
+      "avgTop5AgeMonths": 37.8,
+      "stale18Count": 7,
+      "url": "https://top10gap.com/opportunities/best-3pl-for-shopify"
+    }
+  ]
+}
+```
+
+(Excerpt: the response returned 9 matching keywords.) An unauthenticated `initialize` request to the endpoint
+succeeds and reports `serverInfo.name` `top10gap`, version 1.0.0.
+
+## Source Verification Notes
+
+Verified on **2026-12-26**:
+
+- https://top10gap.com/api/mcp returns the server description: transport `streamable-http`, stateless,
+  `authentication: "none"`, and the three tools above.
+- https://top10gap.com/.well-known/mcp/server-card.json lists the same Streamable HTTP remote and
+  `"auth": { "type": "none", "required": false }`.
+- https://top10gap.com/dataset documents the 320-keyword, 3,200-video open dataset behind the tools.
+- Dataset repository: https://github.com/kikao1991/Top10Gap-YouTube-SERP-Dataset.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers Top10Gap.
+
+## Editorial Disclosure
+
+Submitted by the maintainer of Top10Gap (GitHub account kikao1991). No paid placement.
