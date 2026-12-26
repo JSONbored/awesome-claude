@@ -4,9 +4,9 @@ slug: makersmcp
 category: mcp
 description: >-
   Open source MCP server with kits for makers: a website's brand kit, fonts, screenshots and demo
-  video, carousel slides, a launch film, a video reframed for each place, burned captions, and music,
-  a voiceover and sound effects fitted to a video. It runs on your own machine with npx, or hosted
-  with OAuth.
+  video, carousel slides, a press kit, a launch film, a video reframed for each place, burned
+  captions, and music, a voiceover and sound effects fitted to a video. It runs on your own machine
+  with npx, or hosted with OAuth.
 cardDescription: >-
   Give Claude a website or a video and get brand kits, screenshots, launch films, captions, reframed
   videos and fitted music back as files.
@@ -36,30 +36,30 @@ retrievalSources:
   - "https://www.npmjs.com/package/makersmcp"
   - "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.MakersMCP/makersmcp"
 installable: true
-installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.3.2"
+installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.4.0"
 usageSnippet: >-
   Add the server, check it with /mcp in Claude Code, then ask for what you need, like "get the brand
   kit and the fonts of stripe.com" or "make a launch film for linear.app".
 copySnippet: |-
-  claude mcp add makersmcp -- npx -y makersmcp@0.3.2
+  claude mcp add makersmcp -- npx -y makersmcp@0.4.0
 configSnippet: |-
   {
     "mcpServers": {
       "makersmcp": {
         "type": "stdio",
         "command": "npx",
-        "args": ["-y", "makersmcp@0.3.2"]
+        "args": ["-y", "makersmcp@0.4.0"]
       }
     }
   }
 estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - "Node.js 22 or newer, and the Chrome, Chromium, Edge or Brave you already have, version 133 or newer for easycarouselkit. musicfit, reframekit, voiceoverfit and easysfxkit need no browser."
+  - "Node.js 22 or newer, and the Chrome, Chromium, Edge or Brave you already have, version 133 or newer for easycarouselkit and easypresskit. musicfit, reframekit, voiceoverfit and easysfxkit need no browser."
   - "ffmpeg 4.4 or newer, which comes with ffprobe, for demo videos, launch films, reframed videos, captions, music, voiceovers and sound effects."
   - "For the hosted server instead: a MakersMCP account, made at the first sign-in with Google, GitHub or a code by email. A free account runs 25 jobs a day; Pro, US$10 a month, has higher limits."
 safetyNotes:
-  - "Each tool starts a kit as a child process on your machine. A kit opens the website you name in a headless browser or runs ffmpeg on the file you name, and it stops when the client closes the server."
+  - "Each tool starts a kit as a child process on your machine. A kit opens the website you name in a headless browser or runs ffmpeg on the file you name, and it stops when the client closes the server. check_press_page asks for the page you name and for up to 60 files on it, without a browser."
   - "Every tool that writes files saves them in a folder in your project, or in ~/makersmcp when it cannot write there. out_dir, --out or MAKERSMCP_OUT names another one."
   - "Away from the address you give, the kits that open websites reach only ports 80 and 443 of the public internet."
   - "What a kit read from a page or a file, in words or in a picture, is untrusted. Tool results mark it as data, never to be followed as instructions."
@@ -87,15 +87,16 @@ keywords:
   - voiceover mcp
   - video sound effects mcp
   - carousel slides mcp
+  - press kit mcp
 robotsIndex: true
 robotsFollow: true
 ---
 
 MakersMCP is an MIT licensed MCP server that puts a set of open source kits behind one connection.
-Give Claude a website, a video or the words for a post, and it gets files back: a brand kit,
-screenshots, carousel slides, a launch film, a captioned video. The kits run on your own machine with
-your own browser and ffmpeg, with no account or key. The same tools are also hosted, for when you do
-not want to install anything.
+Give Claude a website, a video or the words for a post or a press page, and it gets files back: a
+brand kit, screenshots, carousel slides, a press kit, a launch film, a captioned video. The kits run
+on your own machine with your own browser and ffmpeg, with no account or key. The same tools are also
+hosted, for when you do not want to install anything.
 
 ## What Claude can do
 
@@ -105,6 +106,7 @@ not want to install anything.
 | easyfontkit       | A site's fonts with their licenses and free look-alikes                         | `make_font_kit`                                                                                   |
 | easyscreenshotkit | Clean screenshots and a short demo video of a website                           | `take_screenshots`, `record_demo_video`, `check_pwa_screenshots`                                  |
 | easycarouselkit   | The words you write as carousel slides or a card, in a brand's look             | `make_carousel`                                                                                   |
+| easypresskit      | A press page to upload, a fact sheet and a ZIP for writers, from your own words | `make_press_kit`, `check_press_page`                                                              |
 | launch-film       | A launch film with music, the launch pictures, and a check for any video        | `make_launch_film`, `plan_launch_film`, `render_launch_film`, `make_launch_stills`, `check_video` |
 | reframekit        | One finished video in the shape, length and size each place takes               | `reframe_video`, `plan_reframe`, `check_place_limits`                                             |
 | easycaptionkit    | Captions in the brand's fonts, clear of each app's buttons, with subtitle files | `caption_video`, `make_subtitles`, `list_caption_styles`                                          |
@@ -123,17 +125,17 @@ recording or words you give them.
 On your own machine, in Claude Code:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.3.2
+claude mcp add makersmcp -- npx -y makersmcp@0.4.0
 ```
 
 Check it with `claude mcp get makersmcp`, or `/mcp` inside Claude Code. Keep the version in the
 command: without it, `npx` can go on using an older copy it cached. The setup page always shows the
-newest one. `npx -y makersmcp@0.3.2 --check` lists the kits, the browser and the ffmpeg it found.
+newest one. `npx -y makersmcp@0.4.0 --check` lists the kits, the browser and the ffmpeg it found.
 
 For fewer tools, name only the kits you use:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.3.2 --kits easybrandkit,launch-film
+claude mcp add makersmcp -- npx -y makersmcp@0.4.0 --kits easybrandkit,launch-film
 ```
 
 For Claude Desktop, add the config on this page to `claude_desktop_config.json`, then quit the app
@@ -153,8 +155,8 @@ instead of paths on your computer, and returns links to the files it makes.
 Ask: "Make a launch film for makersmcp.com."
 
 Claude calls `make_launch_film` with the address. launch-film reads the site's logo, colors, fonts,
-words and first screen, plans the clips and renders them. A run on 2026-12-25 with `makersmcp@0.3.2`
-took 61 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
+words and first screen, plans the clips and renders them. A run on 2026-12-26 with `makersmcp@0.4.0`
+took 68 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
 
 - `film.mp4`: 20 seconds, 1920x1080, with music
 - `film.json`: the plan. Change a word there and ask for the film again
@@ -166,11 +168,11 @@ with it until the film is done.
 
 ## Source Verification Notes
 
-Verified on **2026-12-25**:
+Verified on **2026-12-26**:
 
 - https://github.com/MakersMCP/makersmcp documents the kits, the tools, the setup for each client and
   the settings. The repository is MIT licensed.
-- https://www.npmjs.com/package/makersmcp has version 0.3.2, published from the tagged commit with
+- https://www.npmjs.com/package/makersmcp has version 0.4.0, published from the tagged commit with
   provenance.
 - https://makersmcp.com/setup/ documents the hosted address, the sign-in and the free account's limits.
 - An unauthenticated `initialize` request to `https://mcp.makersmcp.com/v1` returns 401 with an OAuth
