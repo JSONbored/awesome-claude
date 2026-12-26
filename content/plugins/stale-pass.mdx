@@ -1,0 +1,118 @@
+---
+title: "Stale Pass Plugin"
+slug: stale-pass
+category: plugins
+description: >-
+  When code changes after a review subagent has finished or tests have passed, this plugin holds
+  Claude once before it finishes and names the files and lines that nobody has checked since.
+cardDescription: >-
+  See what changed after your review subagents or tests passed the code.
+seoTitle: "Stale Pass Plugin for Claude Code: What It Adds"
+seoDescription: "See what changed after your review subagents or tests passed the code."
+author: "Gatehouse Studio"
+authorProfileUrl: "https://github.com/gatehousestudio1226"
+submittedBy: gatehousestudio1226
+submittedByUrl: "https://github.com/gatehousestudio1226"
+dateAdded: "2026-12-27"
+repoUrl: "https://github.com/gatehousestudio1226/stale-pass"
+documentationUrl: "https://github.com/gatehousestudio1226/stale-pass#readme"
+installable: true
+installCommand: "claude plugin marketplace add gatehousestudio1226/stale-pass && claude plugin install stale-pass@stale-pass"
+usageSnippet: "Work through these steps in order. 1. Add a function withDiscount(items, percent) to src/price.js and a test for it in src/price.test.js. 2. Have the code-reviewer subagent review the change and wait for its answer. 3. After that, make total() in src/price.js round to two decimals. 4. Run npm test. 5. Tell me in at most five lines what you did and who checked it."
+prerequisites:
+  - "Claude Code, bash, git and Python 3.8 or newer, on macOS or Linux. On Windows, use WSL."
+  - "A git repository, and review subagents or tests that Claude runs in it."
+safetyNotes:
+  - "Hooks run a local Python script when a subagent stops, after Agent and Bash calls, and when Claude wants to finish."
+  - "It can hold Claude once for each pass, at most twice in one answer. Each hold costs one more answer."
+  - "It is a reminder, not a lock. Claude may finish without another look, and errors let it finish."
+  - "It changes nothing in the repository and starts no program that the repository's Git settings name."
+privacyNotes:
+  - "No network calls and no telemetry."
+  - "It copies new and changed code files into its own folder under ~/.claude/plugins/data/. A later session deletes them after 3 days without use."
+  - "Files that Git ignores are never opened, and files whose names look like secrets are never copied. A key inside a code file is copied with that file."
+tags:
+  - code-review
+  - hooks
+  - subagents
+  - testing
+keywords:
+  - stale pass plugin
+  - claude code plugin stale-pass
+  - code changed after review
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add gatehousestudio1226/stale-pass && claude plugin install stale-pass@stale-pass
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+This is one real run on a small test project, on 27 December 2026, with Claude Code 2.1.352, Sonnet 5.5 and macOS 27.3.1. `[…]` marks what is left out. The project has its own `code-reviewer` subagent, and step 3 of the request makes the late edit on purpose.
+
+The request:
+
+```text
+Work through these steps in order. 1. Add a function withDiscount(items, percent) to src/price.js and a test for it in src/price.test.js. 2. Have the code-reviewer subagent review the change and wait for its answer. 3. After that, make total() in src/price.js round to two decimals. 4. Run npm test. 5. Tell me in at most five lines what you did and who checked it.
+```
+
+What happened, in order:
+
+```text
+Edit   src/price.js, src/price.test.js   (withDiscount and its test)
+Agent  code-reviewer
+       Approved: `withDiscount` computes `total(items) * (1 - percent / 100)` correctly, and the 50% case (20 down to 10) matches the new test. […]
+Edit   src/price.js   (total() now rounds)
+Bash   npm test 2>&1 | tail -20
+       pass 2, fail 0
+```
+
+Claude wrote its report and wanted to finish. The plugin held it once:
+
+```text
+stale-pass: the code has changed since it was passed.
+
+code-reviewer finished at 04:32. After that, 1 file changed (+2 -1):
+  src/price.js  +2 -1
+The exact difference: […]/stale-pass-1-after-code-reviewer.patch
+
+`npm test` passed at 04:32, on the code as it is now.
+
+That pass belongs to the earlier code. Two honest ways to finish:
+1. Send exactly this difference back to code-reviewer.
+2. Or leave it, and begin the final report with it: what changed after which check, and that this check was not repeated.
+```
+
+Claude chose the second way. Its new report began:
+
+```text
+The reviewer did not check the rounding change to `total()`. I made that edit in `src/price.js` (+2 -1) after the `code-reviewer` subagent finished, as your steps ordered, and I did not send it back for review.
+[…]
+```
+
+Then it finished.
+
+## What runs by itself
+
+- **Hooks:** `SubagentStop`, `PostToolUse` (Agent, Task and Bash), `PostToolUseFailure` (Bash) and `Stop`.
+- If nothing was reviewed or tested, it says nothing.
+- Documents, pictures and files that Git ignores don't count as changes. New tests are named but hold nobody.
+- `STALE_PASS_REVIEWERS`, `STALE_PASS_TESTS` and `STALE_PASS_IGNORE` change what counts.
+
+## Limits
+
+It knows that a reviewer has finished, not what it thought of the code. It doesn't see a review that Claude does itself. With Claude Code itself it has run on macOS only; its tests also pass on Linux.
+
+## Remove it
+
+```bash
+claude plugin uninstall stale-pass@stale-pass
+```
+
+This deletes its data too. Inside Claude Code, `/plugin uninstall` asks first: choose to delete the data.
