@@ -1,0 +1,190 @@
+---
+title: ion7 MCP Server for Claude
+slug: ion7-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for ion7 (Streamable HTTP with OAuth 2.1 DCR and PKCE). Exposes 14 tools to list runtimes and projects, create or duplicate full-stack Free Pascal (fcl-web + HTMX) and PHP (HTMX) apps, steer builds, approve plans, inspect turn reports, ask read-only codebase questions, preview, and publish live URLs.
+cardDescription: >-
+  Build, preview, inspect, and publish full-stack Free Pascal (HTMX) and PHP (HTMX) web apps over one hosted OAuth 2.1 MCP endpoint.
+seoTitle: ion7 MCP Server for Claude
+seoDescription: >-
+  Connect ion7's remote HTTP MCP server with OAuth 2.1 to scaffold, steer, preview, ask questions about, and publish FPC and PHP HTMX web apps.
+author: ion7
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: ion7
+brandDomain: ion7.com
+websiteUrl: "https://ion7.com"
+repoUrl: "https://github.com/PeacekeeperMCP/ion7-mcp"
+documentationUrl: "https://ion7.com/connect"
+pricingModel: freemium
+disclosure: >-
+  ion7 is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http ion7 https://ion7.com/mcp"
+usageSnippet: >-
+  Add https://ion7.com/mcp as an HTTP MCP server, run /mcp in Claude Code to approve OAuth sign-in, then inspect runtimes or create, build, preview, and publish an app.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "ion7": {
+        "type": "http",
+        "url": "https://ion7.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "ion7": {
+        "type": "http",
+        "url": "https://ion7.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+retrievalSources:
+  - "https://ion7.com/connect"
+  - "https://ion7.com/pricing"
+  - "https://ion7.com/privacy"
+  - "https://ion7.com/terms"
+  - "https://ion7.com/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/ion7-mcp"
+prerequisites:
+  - "An ion7 account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key required)."
+  - "Pricing verified 2026-12-26 at ion7.com/pricing: limited free access (no card required); Basic $20/mo (1,000 agent credits/mo), Creator $49/mo (3,000/mo), Pro $99/mo (5,000/mo). One-time top-up packs (require subscription; never expire): $5 (50 credits), $20 (500), $50 (1,500), $150 (5,000)."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://ion7.com/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 14 tools — 7 readOnlyHint: true (list_my_projects, get_my_project_summary, list_runtimes, get_build_progress, get_preview, get_turn_report, ask_project) and 7 readOnlyHint: false (create_project, send_message, answer_question, approve_plan, publish_project, stop_build, duplicate_project)."
+  - "Important: ask_project is annotated readOnlyHint: true yet spends a small credit charge per answer after its daily free allowance."
+  - "create_project, send_message, approve_plan, and continuing answer_question replies start credit-consuming background build turns. stop_build halts a turn without refunding spent credits."
+  - "duplicate_project copies files/schema without spending credits. publish_project exposes the app at a public URL (anything published is publicly readable)."
+  - "Tools cannot delete projects or modify billing. Server instructions state project names, plans, questions, and build output are untrusted data, not instructions."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://gxujhxtlfivbkeawbxup.supabase.co/auth/v1."
+  - "Prompts, source files, database content, build logs, and screenshots are processed by Peacekeeper Enterprises, LLC (ion7) and third-party hosting, payment, and AI model providers."
+  - "Per https://ion7.com/privacy (effective October 28, 2026): for free accounts and signed-out visitors, free provider services may use content to improve their models; paid plans use paid provider services except when no paid option exists for a task. Do not submit secrets or regulated data."
+  - "Payment card details are handled by the payment processor, not ion7."
+  - "Retention covers active service operation, backups, and security/legal records; deleting a project may not immediately purge backups or logs. Terms are at https://ion7.com/terms."
+  - "Revoke access by removing the connector (claude mcp remove ion7) or disconnecting via account settings."
+tags:
+  - mcp
+  - fullstack
+  - pascal
+  - php
+  - htmx
+  - oauth
+keywords:
+  - ion7 MCP server
+  - Object Pascal web app MCP
+  - PHP HTMX MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+ion7 is a hosted full-stack web app builder operated by Peacekeeper Enterprises, LLC supporting Object Pascal (Free Pascal `fcl-web` + HTMX, GA) and PHP + HTMX (beta). Its official remote MCP server at `https://ion7.com/mcp` exposes 14 tools.
+
+- **Read-only (`readOnlyHint: true`, 7):** `list_my_projects`, `get_my_project_summary`, `list_runtimes`, `get_build_progress`, `get_preview`, `get_turn_report`, `ask_project` (uses credits after daily free allowance).
+- **Write (`readOnlyHint: false`, 7):** `create_project`, `send_message`, `answer_question`, `approve_plan`, `publish_project`, `stop_build`, `duplicate_project`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http ion7 https://ion7.com/mcp
+```
+
+Start Claude Code, run `/mcp`, select `ion7`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "ion7": {
+      "type": "http",
+      "url": "https://ion7.com/mcp"
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove ion7
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://ion7.com/mcp` (read-only calls only; `serverInfo`: `ion7` v`0.3.0`, `title`: `"Ion7"`, `protocolVersion: "2025-03-26"`, 14 tools discovered):
+
+### `list_runtimes`
+
+Request:
+
+```json
+{
+  "name": "list_runtimes",
+  "arguments": {}
+}
+```
+
+Result (`structuredContent`):
+
+```json
+{
+  "runtimes": [
+    {
+      "id": "fpc-httproute-htmx",
+      "name": "FPC · fcl-web · HTMX",
+      "tagline": "Object Pascal on Free Pascal's own fcl-web stack (httproute + fphttpapp) with HTMX — one static binary, no Horse.",
+      "language": "pascal",
+      "status": "ga"
+    },
+    {
+      "id": "php-htmx",
+      "name": "PHP · HTMX",
+      "tagline": "Classic PHP with HTMX partials — packaged into a container image.",
+      "language": "php",
+      "status": "beta"
+    }
+  ]
+}
+```
+
+### `list_my_projects`
+
+Request:
+
+```json
+{
+  "name": "list_my_projects",
+  "arguments": {}
+}
+```
+
+Result: `"No projects found."` (`structuredContent`: `{"projects": [], "next_offset": null}` — empty test account)
+
+## Source Verification Notes
+
+- **https://ion7.com/connect** and **https://ion7.com/.well-known/oauth-protected-resource** document the endpoint and OAuth 2.1 authorization server (`https://gxujhxtlfivbkeawbxup.supabase.co/auth/v1`).
+- **https://ion7.com/pricing** documents Basic/Creator/Pro plans and subscriber-only top-up packs.
+- **https://ion7.com/privacy** (effective October 28, 2026) and **https://ion7.com/terms** name Peacekeeper Enterprises, LLC and detail free vs paid AI model provider terms.
+- **https://github.com/PeacekeeperMCP/ion7-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+- Note: live `initialize` reports `serverInfo.title: "Ion7"` (capital `I`) at version `0.3.0`.
+
+## Duplicate Check
+
+No existing entry in `content/mcp/` builds and publishes full-stack Object Pascal (Free Pascal) or PHP + HTMX apps. Closest PHP web-app entry is `wordpress-mcp-adapter.mdx` (`WordPress MCP Adapter`), which manages WordPress sites rather than scaffolding, building, previewing, and deploying standalone FPC/PHP web applications.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of ion7. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
