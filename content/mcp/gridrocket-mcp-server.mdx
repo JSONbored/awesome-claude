@@ -1,0 +1,209 @@
+---
+title: GridRocket MCP Server for Claude
+slug: gridrocket-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for GridRocket (Streamable HTTP with OAuth 2.1 DCR and PKCE). Exposes 13 tools (including 6 admin-only test-harness tools) to browse 45 cloud AI agent server plans across Hermes, OpenClaw, OpenCode, Paperclip, PasClaw, and PasClaw Windows, manage server lifecycles, and send HTTP requests with server-side token injection.
+cardDescription: >-
+  Manage dedicated cloud AI agent servers, browse 45 plans across 6 agent runtimes, check health, and call deployed agents via OAuth 2.1.
+seoTitle: GridRocket MCP Server for Claude
+seoDescription: >-
+  Connect GridRocket's remote HTTP MCP server with OAuth 2.1 to browse 45 agent server plans, manage VMs, and call deployed agents without exposing tokens.
+author: GridRocket
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: GridRocket
+brandDomain: gridrocket.dev
+websiteUrl: "https://gridrocket.dev"
+repoUrl: "https://github.com/PeacekeeperMCP/gridrocket-mcp"
+documentationUrl: "https://gridrocket.dev/connect"
+pricingModel: paid
+disclosure: >-
+  GridRocket is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http gridrocket https://gridrocket.dev/mcp"
+usageSnippet: >-
+  Add https://gridrocket.dev/mcp as an HTTP MCP server, run /mcp in Claude Code to complete OAuth sign-in, then browse plans, check server health, or call your deployed agents.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "gridrocket": {
+        "type": "http",
+        "url": "https://gridrocket.dev/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "gridrocket": {
+        "type": "http",
+        "url": "https://gridrocket.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: intermediate
+retrievalSources:
+  - "https://gridrocket.dev/connect"
+  - "https://gridrocket.dev/pricing"
+  - "https://gridrocket.dev/privacy"
+  - "https://gridrocket.dev/terms"
+  - "https://gridrocket.dev/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/gridrocket-mcp"
+prerequisites:
+  - "A GridRocket account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key required). Provisioning machines requires a paid server subscription."
+  - "Pricing verified 2026-12-26 at gridrocket.dev/pricing: flat $99/mo per dedicated server across Linux/Windows plans (Hermes, OpenClaw, OpenCode, Paperclip, PasClaw, PasClaw Windows) and $199/mo for the OpenCode RTX 3090 GPU Pod; Relay is included free with any paid server."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://gridrocket.dev/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 13 tools — 5 readOnlyHint: true (list_my_servers, list_plans, list_test_options, list_server_tests, get_server) and 8 readOnlyHint: false (start_server_test, get_server_test, destroy_test_machine, destroy_all_test_machines, relaunch_server, reboot_server, destroy_server_machine, call_agent)."
+  - "Destructive VM actions: destroy_server_machine wipes machine data while keeping the paid server for relaunch; reboot_server restarts a machine keeping data; relaunch_server boots a new machine on an empty paid server."
+  - "call_agent sends arbitrary HTTP requests (e.g., GET /health, POST /v1/chat/completions) to the deployed agent, attaching the machine's gateway token server-side so the token is never exposed to the client."
+  - "6 tools are admin-only (list_test_options, start_server_test, get_server_test, list_server_tests, destroy_test_machine, destroy_all_test_machines); live non-admin calls return isError: true."
+  - "start_server_test (admin only) launches real unbilled machines that incur provider costs; destroy_all_test_machines destroys every live test-harness VM."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://ytlusyqxrcdpheegtypn.supabase.co/auth/v1."
+  - "Per https://gridrocket.dev/privacy (updated August 2, 2026): GridRocket does not read, index, or mine workloads inside your machine (accessed only for requested support, abuse/security investigation, or legal obligation)."
+  - "Machine root/admin passwords and gateway tokens are stored to enable dashboard display and management (not zero-knowledge), and excluded from audit/provisioning logs."
+  - "No personal data is sold and no third-party advertising trackers are run; card numbers are held only by the payment processor."
+  - "Contact privacy@gridrocket.dev for data requests; terms are at https://gridrocket.dev/terms."
+  - "Revoke access by removing the connector (claude mcp remove gridrocket)."
+tags:
+  - mcp
+  - cloud
+  - vps
+  - ai-agents
+  - infrastructure
+  - oauth
+keywords:
+  - GridRocket MCP server
+  - AI agent hosting MCP
+  - cloud VM MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+GridRocket is a hosted cloud AI agent server platform operated by Peacekeeper Enterprises, LLC. Its official remote MCP server at `https://gridrocket.dev/mcp` exposes 13 tools (`serverInfo` v`0.2.0`), of which 7 are user-facing and 6 are admin-only.
+
+- **Read-only (`readOnlyHint: true`, 5):** `list_my_servers`, `list_plans`, `get_server`, plus admin-only `list_test_options` and `list_server_tests`.
+- **Write / lifecycle / HTTP (`readOnlyHint: false`, 8):** `relaunch_server`, `reboot_server`, `destroy_server_machine`, `call_agent`, plus admin-only `start_server_test`, `get_server_test`, `destroy_test_machine`, and `destroy_all_test_machines`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http gridrocket https://gridrocket.dev/mcp
+```
+
+Start Claude Code, run `/mcp`, select `gridrocket`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "gridrocket": {
+      "type": "http",
+      "url": "https://gridrocket.dev/mcp"
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove gridrocket
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://gridrocket.dev/mcp` (read-only calls only; `serverInfo`: `gridrocket` v`0.2.0`, `protocolVersion: "2025-03-26"`, 13 tools discovered):
+
+### `list_plans` (excerpt)
+
+Request:
+
+```json
+{
+  "name": "list_plans",
+  "arguments": {}
+}
+```
+
+Result summary (45 plans returned in `structuredContent.plans`):
+
+```json
+{
+  "plans_count": 45,
+  "agents": [
+    "hermes",
+    "openclaw",
+    "opencode",
+    "paperclip",
+    "pasclaw",
+    "pasclaw-windows"
+  ],
+  "plans_sample": [
+    {
+      "agent": "hermes",
+      "size": "Linux · 1 vCPU · 1 GB",
+      "os": "linux",
+      "location": "sgp",
+      "monthlyPriceUsd": 99
+    },
+    {
+      "agent": "paperclip",
+      "size": "Linux · 2 vCPU · 4 GB",
+      "os": "linux",
+      "location": "nyc3",
+      "monthlyPriceUsd": 99
+    },
+    {
+      "agent": "paperclip",
+      "size": "Linux · 2 vCPU · 4 GB",
+      "os": "linux",
+      "location": "sfo3",
+      "monthlyPriceUsd": 99
+    }
+  ]
+}
+```
+
+### `list_my_servers`
+
+Request:
+
+```json
+{
+  "name": "list_my_servers",
+  "arguments": {}
+}
+```
+
+Result: `"You have no servers yet."` (`structuredContent`: `{"servers": []}` — empty test account)
+
+### Admin RBAC verification
+
+`list_test_options({})` and `list_server_tests({})` both returned `isError: true`: `"This tool is only available to GridRocket admins."`
+
+## Source Verification Notes
+
+- **https://gridrocket.dev/connect** and **https://gridrocket.dev/.well-known/oauth-protected-resource** document the endpoint and OAuth 2.1 authorization server (`https://ytlusyqxrcdpheegtypn.supabase.co/auth/v1`).
+- **https://gridrocket.dev/pricing** documents the $99/mo CPU/Windows plans and $199/mo RTX 3090 GPU Pod.
+- **https://gridrocket.dev/privacy** (updated August 2, 2026) and **https://gridrocket.dev/terms** cover credential storage (not zero-knowledge), zero ad trackers, and retention.
+- **https://github.com/PeacekeeperMCP/gridrocket-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+
+## Duplicate Check
+
+Closest existing cloud-infrastructure entry in `content/mcp/`: `digitalocean-mcp-server.mdx` (`DigitalOcean MCP Server for Claude`), which manages generic Droplets, Apps, Databases, and Kubernetes. GridRocket specifically provisions dedicated pre-configured AI agent machines (`hermes`, `openclaw`, `opencode`, `paperclip`, `pasclaw`, `pasclaw-windows`) with scheduled health checks and server-side gateway-token-injected `call_agent` requests.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of GridRocket. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
