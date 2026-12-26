@@ -1,0 +1,210 @@
+---
+title: RPG AI Selfie MCP Server for Claude
+slug: rpg-ai-selfie-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for RPG AI Selfie (Streamable HTTP with OAuth 2.1 DCR and PKCE). Exposes 9 tools to browse 39 races, 30 classes and scenes, and 8 poses, manage selfie pools and uploaded photos, check gold balance, generate face-locked fantasy RPG portrait orders, and poll job statuses and signed output links.
+cardDescription: >-
+  Manage selfie pools and generate face-locked fantasy RPG portraits across 39 races, 30 classes/scenes, and 8 poses via OAuth 2.1.
+seoTitle: RPG AI Selfie MCP Server for Claude
+seoDescription: >-
+  Connect RPG AI Selfie's remote HTTP MCP server with OAuth 2.1 to browse 39 races, 30 classes/scenes, and 8 poses, manage pools, and generate portraits.
+author: RPG AI Selfie
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: RPG AI Selfie
+brandDomain: rpgaiselfie.com
+websiteUrl: "https://rpgaiselfie.com"
+repoUrl: "https://github.com/PeacekeeperMCP/rpg-ai-selfie-mcp"
+documentationUrl: "https://rpgaiselfie.com/connect"
+pricingModel: paid
+disclosure: >-
+  RPG AI Selfie is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http rpg-ai-selfie https://rpgaiselfie.com/mcp"
+usageSnippet: >-
+  Add https://rpgaiselfie.com/mcp as an HTTP MCP server, run /mcp in Claude Code to complete OAuth sign-in, then list character options, check your gold balance, or generate RPG portraits.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "rpg-ai-selfie": {
+        "type": "http",
+        "url": "https://rpgaiselfie.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "rpg-ai-selfie": {
+        "type": "http",
+        "url": "https://rpgaiselfie.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+retrievalSources:
+  - "https://rpgaiselfie.com/connect"
+  - "https://rpgaiselfie.com/privacy-policy"
+  - "https://rpgaiselfie.com/terms-and-conditions"
+  - "https://rpgaiselfie.com/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/rpg-ai-selfie-mcp"
+prerequisites:
+  - "An RPG AI Selfie account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key required). Generating portraits requires gold credits."
+  - "Pricing: gold packs $19 / $49 / $99, Keeper $6.99/mo (extended retention), Pro $99.99/mo. A card-required 3-day Keeper trial may apply at checkout ($0 today; no gold included)."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://rpgaiselfie.com/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 9 tools — 6 readOnlyHint: true (list_selfie_pools, list_character_options, get_order, list_orders, list_recent_jobs, get_gold_balance) and 3 readOnlyHint: false (create_selfie_pool, add_selfie_to_pool, generate_portrait)."
+  - "generate_portrait debits non-refundable gold from the user's balance when an order is submitted (no direct payment/checkout tool is exposed via MCP)."
+  - "add_selfie_to_pool uploads a user photo (JPEG, PNG, or WebP up to ~10 MB; HEIC unsupported) via imageUrl or imageBase64 with mimeType; only upload photos with consent of the person depicted."
+  - "get_order returns signed URLs for completed portraits."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://ikhiarvymqsrnscissqb.supabase.co/auth/v1."
+  - "Per https://rpgaiselfie.com/privacy-policy (updated July 3, 2026): data is shared only with service providers needed to operate the service — Stripe (payments; no full card numbers stored), Replicate (AI image generation), and backend hosting/storage. No personal data is sold."
+  - "Retention: uploaded selfies and generated portraits are kept for 30 days after creation (without Keeper subscription) unless deleted earlier or the account is closed."
+  - "Per https://rpgaiselfie.com/terms-and-conditions (effective July 9, 2026, Peacekeeper Enterprises, LLC): uploaded photos are NOT sent to providers that train on data. Prompts, text inputs, and generated content may be processed by third-party model providers, some of which may use them to improve models."
+  - "Contact legal@rpgaiselfie.com for privacy/deletion requests. Revoke access by removing the connector (claude mcp remove rpg-ai-selfie)."
+tags:
+  - mcp
+  - portraits
+  - rpg
+  - image-generation
+  - fantasy
+  - oauth
+keywords:
+  - RPG AI Selfie MCP server
+  - fantasy portrait MCP
+  - character portrait MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+RPG AI Selfie is a hosted fantasy RPG portrait generator operated by Peacekeeper Enterprises, LLC. Its official remote MCP server at `https://rpgaiselfie.com/mcp` exposes 9 tools (`serverInfo.name`: `rpg-ai-selfie-mcp`, v`0.3.0`).
+
+- **Read-only (`readOnlyHint: true`, 6):** `list_character_options` (39 `races`, 30 `classes` including scenes such as `Castle hall`, 8 `poses`), `list_selfie_pools`, `list_orders`, `get_order`, `list_recent_jobs`, `get_gold_balance`.
+- **Write / credit-spending (`readOnlyHint: false`, 3):** `create_selfie_pool`, `add_selfie_to_pool`, `generate_portrait`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http rpg-ai-selfie https://rpgaiselfie.com/mcp
+```
+
+Start Claude Code, run `/mcp`, select `rpg-ai-selfie`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "rpg-ai-selfie": {
+      "type": "http",
+      "url": "https://rpgaiselfie.com/mcp"
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove rpg-ai-selfie
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://rpgaiselfie.com/mcp` (read-only calls only; `serverInfo`: `rpg-ai-selfie-mcp` v`0.3.0`, `title`: `"RPG AI Selfie"`, `protocolVersion: "2025-03-26"`, 9 tools discovered):
+
+### `list_character_options` (excerpt)
+
+Request:
+
+```json
+{
+  "name": "list_character_options",
+  "arguments": {}
+}
+```
+
+Result summary (`structuredContent` — exact live counts: **39 races, 30 classes/scenes, 8 poses**):
+
+```json
+{
+  "races_count": 39,
+  "races_sample": [
+    {
+      "name": "Elf",
+      "blurb": "Graceful, ancient, attuned to magic."
+    },
+    {
+      "name": "Royal Cat",
+      "blurb": null
+    },
+    {
+      "name": "Knight Dog",
+      "blurb": null
+    }
+  ],
+  "classes_count": 30,
+  "classes_sample": [
+    {
+      "name": "Fighter",
+      "blurb": "Master of arms and armor."
+    },
+    {
+      "name": "Castle hall",
+      "blurb": null
+    },
+    {
+      "name": "Gaslit fog",
+      "blurb": "Night in old London"
+    }
+  ],
+  "poses_count": 8,
+  "poses_sample": [
+    {
+      "name": "Selfie",
+      "blurb": "Close-up, arm outstretched — like a fantasy phone selfie."
+    },
+    {
+      "name": "Heroic Stance",
+      "blurb": "Standing tall, weapon ready, full-body hero pose."
+    },
+    {
+      "name": "Action Shot",
+      "blurb": "Mid-swing, mid-cast, mid-leap — caught in motion."
+    }
+  ]
+}
+```
+
+### Account-scoped reads
+
+- `list_selfie_pools({})` → `[]` (`structuredContent`: `{"pools": []}`)
+- `list_orders({})` → `[]` (`structuredContent`: `{"orders": []}`)
+- `list_recent_jobs({})` → `[]` (`structuredContent`: `{"jobs": []}`)
+- `get_gold_balance({})` → `"Gold balance: 0"` (`structuredContent`: `{"balance": 0}`)
+
+## Source Verification Notes
+
+- **https://rpgaiselfie.com/connect** and **https://rpgaiselfie.com/.well-known/oauth-protected-resource** document the endpoint and OAuth 2.1 authorization server (`https://ikhiarvymqsrnscissqb.supabase.co/auth/v1`).
+- **https://rpgaiselfie.com/privacy-policy** (updated July 3, 2026) documents Stripe, Replicate, 30-day retention, and `legal@rpgaiselfie.com`.
+- **https://rpgaiselfie.com/terms-and-conditions** (effective July 9, 2026) names Peacekeeper Enterprises, LLC and states uploaded photos are not sent to providers that train on data.
+- **https://github.com/PeacekeeperMCP/rpg-ai-selfie-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+- Note: live `initialize` reports `serverInfo.name: "rpg-ai-selfie-mcp"` v`0.3.0`. Note also that Node `fetch` experienced a Cloudflare connect timeout against `rpgaiselfie.com:443` during verification while Chromium's request stack succeeded cleanly.
+
+## Duplicate Check
+
+Closest existing image-generation entry in `content/mcp/`: `magic-hour-mcp-server.mdx` (`Magic Hour MCP Server for Claude`), which exposes general credit-priced video, image, and audio generation jobs. RPG AI Selfie specifically manages reusable face-locked selfie pools and fantasy RPG character portraits across 39 races, 30 classes/scenes, and 8 poses.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of RPG AI Selfie. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
