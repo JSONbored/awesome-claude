@@ -47,14 +47,14 @@ testedPlatforms:
   - Claude Code
 prerequisites:
   - "Claude Code or another agent that reads SKILL.md, and Node for `npx`."
-  - "uv, or Python 3.11 or newer with `mujoco`, `numpy` and `pillow`."
+  - "uv, or Python 3.11 or newer with the pinned packages of `scripts/requirements.txt`."
   - "ffmpeg is optional: the script calls it for the MP4 video, without it the video is a GIF."
   - "To build the robot, not to simulate it: a 3D printer, a soldering iron, servos and a board."
 safetyNotes:
   - "The agent runs the bundled Python scripts on your computer. One gait search uses the processor for 35 seconds to 14 minutes, and an agent usually runs more than one."
-  - "On first use uv or pip downloads MuJoCo, NumPy and Pillow from PyPI."
-  - "The `exam` command runs the controller file you give it as Python code. Read a file from a stranger first."
-  - "All results are simulation. Nobody has built one of these robots yet, and the board programs have only run on a PC against simulated servos. Test one servo before you wire the rest."
+  - "On first use uv or pip downloads MuJoCo, NumPy and Pillow from PyPI, in exact versions checked by hash."
+  - "The `exam` command runs a controller file as Python code only if you add `--trust`. Read a file from a stranger first."
+  - "The robots are designs at the simulation stage, not built ones. Test one servo before you wire the rest; `servo NAME --test-sketch` writes the program for that."
 privacyNotes:
   - "The scripts need no account, have no telemetry and work on local files."
   - "The agent reads your request, the rendered pictures and the reports, so a hosted model receives them from your client."
@@ -102,16 +102,14 @@ physics simulator and tests it, so mistakes show up before parts are printed.
 
 ## Example from a real run
 
-Request: "My son turns 8 and loves dinosaurs. Can we build a small one that
-walks on two legs? I have an Arduino Nano and some MG90S servos at home."
+Request: "Can you make me a walking robot cat, about hand-sized? I have a 3D
+printer and eight MG90S."
 
-Result after 29 minutes: a 13 cm dinosaur with four MG90S servos. Verdict
-"WALKS": 5 cm per second, still standing in 100 of 100 test worlds on a flat
-floor. Before the release of 0.2.0 the test changed, so that the battery now also
-counts on the bumps, and it was run again on the same robot. Now it says "WALKS,
-WITH PROBLEMS": over bumps of 6 mm it walked in only 34 of 40 worlds, and the
-skill asks for 36. It turns slowly. The [3D page](https://abdumutalipabay0.github.io/itwalks/robots/dino/)
-shows the walk.
+Result after 18 minutes: a 20 cm cat of 0.36 kg with nine print files, a
+shopping list, a building guide and the program for the board. Verdict "WALKS":
+0.69 m in ten seconds, and it kept walking in 100 of 100 test worlds. On its
+[3D page](https://abdumutalipabay0.github.io/itwalks/robots/cat/index.html#live)
+you can drive it and throw balls at it.
 
 ## Capability Scope
 
@@ -119,6 +117,6 @@ The test worlds change friction, part weights, servo strength, delay and gear
 play. A robot that walks there is worth a prototype, not more. The skill is not
 for wheels, drones, arms or full-size humanoids.
 
-The project also tested itself against Claude without the skill and found no
-clear difference in how many robots walk. What it adds is a ready gait search,
-one fixed test, the 3D page and the board program.
+itwalks is case R171 in the
+[survey of AI for 3D modeling and robotics](https://mit-cdfg.github.io/Survey-AI-for-3D-modeling-Robotics/#sub-robot-design-and-simulation)
+by MIT CSAIL's Computational Design and Fabrication Group.
