@@ -1,0 +1,185 @@
+---
+title: Pulado Arcade Studio MCP Server for Claude
+slug: pulado-arcade-studio-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for Pulado Arcade Studio (Streamable HTTP with OAuth 2.1 DCR and PKCE). Exposes 35 tools to browse games, apply templates, edit player/enemy/level/power-up specs and gameplay mods, generate AI sprites and music, play-test drafts in a browser, and publish live pulado.app links from Claude.
+cardDescription: >-
+  Create, customize, play-test, and publish HTML5 browser arcade games with 35 tools over one hosted OAuth 2.1 MCP endpoint.
+seoTitle: Pulado Arcade Studio MCP Server for Claude
+seoDescription: >-
+  Connect Pulado Arcade Studio's remote HTTP MCP server with OAuth 2.1 to build, edit, play-test, and publish HTML5 browser arcade games.
+author: Pulado Arcade Studio
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: Pulado Arcade Studio
+brandDomain: pulado.com
+websiteUrl: "https://www.pulado.com"
+repoUrl: "https://github.com/PeacekeeperMCP/pulado-arcade-studio-mcp"
+documentationUrl: "https://www.pulado.com/connect"
+pricingModel: freemium
+disclosure: >-
+  Pulado Arcade Studio is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http pulado-arcade-studio https://www.pulado.com/mcp"
+usageSnippet: >-
+  Add https://www.pulado.com/mcp as an HTTP MCP server, run /mcp in Claude Code to complete OAuth sign-in, then list your games or build and play-test an HTML5 arcade game.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "pulado-arcade-studio": {
+        "type": "http",
+        "url": "https://www.pulado.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "pulado-arcade-studio": {
+        "type": "http",
+        "url": "https://www.pulado.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+retrievalSources:
+  - "https://www.pulado.com/connect"
+  - "https://www.pulado.com/pricing"
+  - "https://www.pulado.com/privacy"
+  - "https://www.pulado.com/terms"
+  - "https://www.pulado.com/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/pulado-arcade-studio-mcp"
+prerequisites:
+  - "A Pulado account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key required). Optional BYO OpenAI key in account settings avoids spending Pulado credits on AI turns."
+  - "Pricing verified 2026-12-26 at pulado.com/pricing: free tier (pricing header states up to 3 games free; FAQ specifies 1st game free with additional games unlocked at 10, 25, and 50 real players, plus 5 free AI edits/day); founding plans Starter $10/mo (500 credits), Creator $49/mo (4,000 credits), Pro $99/mo (10,000 credits). Credits never expire."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://www.pulado.com/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 35 tools — 10 readOnlyHint: true (list_games, get_game, get_credit_balance, describe_game, describe_mods, describe_scene, describe_mechanics, search_templates, pick_asset, get_chat) and 25 readOnlyHint: false."
+  - "Destructive/spec-replacing tools include apply_template, reset_game, update_enemies, update_powerups, and clear_slot; confirm before resetting or replacing existing game specs."
+  - "Paid generation and agent tools charge credits: generate_art, generate_music, generate_art_set, and ask_agent (runs the in-app builder agent with free-tier/credit rules and locking)."
+  - "get_media_jobs, check_game (browser play-test with screenshots), and check_sprites (can mutate rotate/flip when fix: true) are annotated readOnlyHint: false."
+  - "search_templates requires game_id; calling it without a game_id fails input validation."
+  - "publish_game publishes the game publicly at a pulado.app address."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://fpbsacuqptkezjjxdmqf.supabase.co/auth/v1."
+  - "Prompts, chat messages, uploaded references, and generated assets are processed by Pulado (Peacekeeper Enterprises, LLC) and third-party AI providers (e.g., Google, OpenAI)."
+  - "Per https://www.pulado.com/privacy: free-account content may be sent to provider free tiers that may train on it; paid accounts use paid tiers that do not train on your content. Avoid submitting confidential or personal data in prompts."
+  - "The website uses OpenAI ChatGPT Ads measurement and Google Ads tags (page views, events, IP, browser, ad click ref — never name, email, or game content). Opt-in in EU/EEA/UK/CH; honors Global Privacy Control automatically; controllable via footer Cookie settings / Do not sell or share my info."
+  - "Site ad servers may collect domain type, IP, and clickstream data per pulado.com/privacy. Terms are at https://www.pulado.com/terms."
+  - "Revoke access by removing the connector (claude mcp remove pulado-arcade-studio). Privacy contact listed on pulado.com/privacy: 'webmaster at pulado'."
+tags:
+  - mcp
+  - gamedev
+  - html5
+  - arcade
+  - oauth
+keywords:
+  - Pulado Arcade Studio MCP
+  - HTML5 game MCP server
+  - browser game builder MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Pulado Arcade Studio is a hosted HTML5 browser arcade game builder operated by Peacekeeper Enterprises, LLC. Its official remote MCP server at `https://www.pulado.com/mcp` exposes 35 tools (`10` `readOnlyHint: true`, `25` `readOnlyHint: false`).
+
+- **Read-only (10):** `list_games`, `get_game`, `get_credit_balance`, `describe_game`, `describe_mods`, `describe_scene`, `describe_mechanics`, `search_templates`, `pick_asset`, `get_chat`.
+- **Write / generation / play-test (25):** `create_game`, `publish_game`, `apply_template`, `reset_game`, `update_settings`, `update_player`, `update_enemies`, `update_enemy`, `update_level`, `update_layer`, `set_mod`, `update_powerups`, `set_sound`, `set_graphic`, `set_cutscene`, `set_wardrobe`, `set_scene_profile`, `clear_slot`, `generate_art`, `generate_music`, `generate_art_set`, `get_media_jobs`, `check_game`, `check_sprites`, `ask_agent`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http pulado-arcade-studio https://www.pulado.com/mcp
+```
+
+Start Claude Code, run `/mcp`, select `pulado-arcade-studio`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "pulado-arcade-studio": {
+      "type": "http",
+      "url": "https://www.pulado.com/mcp"
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove pulado-arcade-studio
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://www.pulado.com/mcp` (read-only calls only; `serverInfo`: `pulado-arcade-studio` v`0.2.0`, `protocolVersion: "2025-03-26"`, 35 tools discovered):
+
+### `list_games`
+
+Request:
+
+```json
+{
+  "name": "list_games",
+  "arguments": {
+    "limit": 10
+  }
+}
+```
+
+Result: `[]` (`structuredContent`: `{"games": []}` — empty test account)
+
+### `get_credit_balance`
+
+Request:
+
+```json
+{
+  "name": "get_credit_balance",
+  "arguments": {}
+}
+```
+
+Result: `"10 credits remaining."` (`structuredContent`: `{"balance": 10}`)
+
+### `search_templates` (validation behavior)
+
+Request:
+
+```json
+{
+  "name": "search_templates",
+  "arguments": {
+    "limit": 3
+  }
+}
+```
+
+Result (`isError: true`): `"Input validation error: Invalid arguments for tool search_templates: game_id: Invalid input: expected string, received undefined"` (requires an existing `game_id`).
+
+## Source Verification Notes
+
+- **https://www.pulado.com/connect** and **https://www.pulado.com/.well-known/oauth-protected-resource** document the endpoint and OAuth 2.1 authorization server (`https://fpbsacuqptkezjjxdmqf.supabase.co/auth/v1`).
+- **https://www.pulado.com/pricing** documents free vs founding plans (note: the page header says "up to three games free" while the FAQ explains 1st game free with additional games unlocked at 10, 25, and 50 real players).
+- **https://www.pulado.com/privacy** and **https://www.pulado.com/terms** name Peacekeeper Enterprises, LLC, free-tier AI training, ad tags, and GPC honoring.
+- **https://github.com/PeacekeeperMCP/pulado-arcade-studio-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+
+## Duplicate Check
+
+Closest existing entry in `content/mcp/`: `ai-game-developer-unity-mcp-server.mdx` (`AI Game Developer Unity MCP Server`), which edits local Unity Editor projects. Pulado Arcade Studio is a hosted Streamable HTTP + OAuth 2.1 service that creates, edits, browser play-tests, generates sprites/music for, and publishes HTML5 arcade games to `pulado.app`.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of Pulado Arcade Studio. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
