@@ -1,0 +1,190 @@
+---
+title: GridRocket Relay MCP Server for Claude
+slug: gridrocket-relay-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for GridRocket Relay (Streamable HTTP with OAuth 2.1 DCR/PKCE or Bearer tool token). Exposes 6 tools to list paired relays, check online Delphi/Free Pascal compiler versions and target platforms, upload project source zips, trigger local compiles via an outbound-only connector, inspect diagnostics, and cancel jobs.
+cardDescription: >-
+  Compile Delphi or Free Pascal source zips on your own paired Windows machine over outbound HTTPS via one hosted MCP relay.
+seoTitle: GridRocket Relay MCP Server for Claude
+seoDescription: >-
+  Connect GridRocket Relay's remote HTTP MCP server with OAuth 2.1 or Bearer token to compile Delphi and Free Pascal projects on your own paired machine.
+author: GridRocket
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: GridRocket Relay
+brandDomain: gridrocket.dev
+websiteUrl: "https://gridrocket.dev/relay"
+repoUrl: "https://github.com/PeacekeeperMCP/gridrocket-relay-mcp"
+documentationUrl: "https://gridrocket.dev/docs/relay-connector"
+pricingModel: paid
+disclosure: >-
+  GridRocket Relay is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source relay backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http gridrocket-relay https://gridrocket.dev/mcp/relay"
+usageSnippet: >-
+  Add https://gridrocket.dev/mcp/relay with OAuth 2.1 or a relay Bearer tool token, pair your Windows Delphi/FPC host using GridRocketRelay, then check compiler_info and compile source zips.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "gridrocket-relay": {
+        "type": "http",
+        "url": "https://gridrocket.dev/mcp/relay"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "gridrocket-relay": {
+        "type": "http",
+        "url": "https://gridrocket.dev/mcp/relay",
+        "headers": {
+          "Authorization": "Bearer YOUR_TOOL_TOKEN"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: intermediate
+retrievalSources:
+  - "https://gridrocket.dev/relay"
+  - "https://gridrocket.dev/docs/relay-connector"
+  - "https://gridrocket.dev/pricing"
+  - "https://gridrocket.dev/privacy"
+  - "https://gridrocket.dev/terms"
+  - "https://gridrocket.dev/.well-known/oauth-protected-resource/mcp/relay"
+  - "https://github.com/PeacekeeperMCP/gridrocket-relay-mcp"
+prerequisites:
+  - "Your own licensed Delphi (RAD Studio) or Free Pascal compiler on a local machine running the GridRocketRelay connector (v1.0.1 zip downloads + source zip and SHA-256 checksums published at gridrocket.dev/docs/relay-connector)."
+  - "Pricing verified 2026-12-26 at gridrocket.dev/relay: $9.99/mo standalone (1 relay, 1,000 compiles/mo, 25 GB zip transfer/mo, 20 compiles/hr) or included at $0 extra with any paid GridRocket server (no monthly compile/transfer cap, up to 60 compiles/hr per relay)."
+safetyNotes:
+  - "Local connector warning: GridRocketRelay.exe (v1.0.1, built with Delphi 13 from the published source zip) is NOT code-signed yet, so Windows SmartScreen may warn on first run. Verify SHA-256 from gridrocket.dev/docs/relay-connector (or build from source) before running."
+  - "Connector commands documented at gridrocket.dev/docs/relay-connector: GridRocketRelay setup, GridRocketRelay check, and GridRocketRelay. Makes outbound HTTPS requests only (no open ports or inbound connections)."
+  - "Default relay.ini safety settings: allow_build_events = false (refuses .dproj build events, MSBuild Target/UsingTask/Exec elements, and non-Delphi imports) and scan_sources = true (keeps {$I}/{$R}/{$L}, .rc, and .dproj paths inside the project folder)."
+  - "Live tools/list exposes 6 tools — 3 readOnlyHint: true (list_relays, compiler_info, get_job) and 3 readOnlyHint: false (create_upload, compile, cancel_job)."
+  - "Source zip rules: max 50 MB zipped / 250 MB unzipped / 5,000 files; source files and .rc-embedded non-executable assets only (no executables, scripts, MSBuild files, nested archives, or '..' paths)."
+  - "Supports dual authentication: OAuth 2.1 (DCR + PKCE S256) or a per-relay Bearer tool token header. Store tool tokens securely outside repositories."
+privacyNotes:
+  - "OAuth 2.1 authenticates via Supabase Auth against https://ytlusyqxrcdpheegtypn.supabase.co/auth/v1; machine tokens are encrypted for your Windows user by GridRocketRelay setup."
+  - "Source zips and compiled result zips are transferred through GridRocket via short-lived private links and deleted after 7 days per https://gridrocket.dev/relay."
+  - "Per https://gridrocket.dev/privacy (updated August 2, 2026): GridRocket does not sell personal data, does not run third-party advertising trackers, and stores card details only at its payment processor."
+  - "Deployment/audit logs exclude secret values such as gateway tokens and root passwords; machine credentials are not zero-knowledge while active."
+  - "Contact privacy@gridrocket.dev for data requests; terms are at https://gridrocket.dev/terms."
+  - "Revoke access by removing the connector (claude mcp remove gridrocket-relay) or regenerating/revoking the relay token in the GridRocket console."
+tags:
+  - mcp
+  - delphi
+  - pascal
+  - compiler
+  - build-relay
+  - oauth
+keywords:
+  - GridRocket Relay MCP
+  - Delphi compiler MCP
+  - Free Pascal MCP
+  - remote build relay
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+GridRocket Relay connects AI assistants to your own local Windows Delphi (RAD Studio) or Free Pascal compiler without exposing inbound ports. The hosted MCP endpoint at `https://gridrocket.dev/mcp/relay` exposes 6 tools (`serverInfo` v`1.0.0`).
+
+- **Read-only (`readOnlyHint: true`, 3):** `list_relays`, `compiler_info`, `get_job`.
+- **Write (`readOnlyHint: false`, 3):** `create_upload`, `compile`, `cancel_job`.
+
+Alternative authentication uses a per-relay Bearer tool token header (`Authorization: Bearer <tool token>`) generated in the GridRocket console.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http gridrocket-relay https://gridrocket.dev/mcp/relay
+```
+
+Start Claude Code, run `/mcp`, select `gridrocket-relay`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "gridrocket-relay": {
+      "type": "http",
+      "url": "https://gridrocket.dev/mcp/relay",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOOL_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove gridrocket-relay
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://gridrocket.dev/mcp/relay` (read-only calls only; `serverInfo`: `gridrocket-relay` v`1.0.0`, `protocolVersion: "2025-03-26"`, **6 tools live including `list_relays`**):
+
+### `list_relays`
+
+Request:
+
+```json
+{
+  "name": "list_relays",
+  "arguments": {}
+}
+```
+
+Result (`structuredContent`):
+
+```json
+{
+  "relays": []
+}
+```
+
+### `compiler_info`
+
+Request:
+
+```json
+{
+  "name": "compiler_info",
+  "arguments": {}
+}
+```
+
+Result (`isError: true`, expected until a Windows Delphi/FPC host is paired):
+
+```json
+{
+  "error": "no_relays",
+  "message": "You have no relays yet. Create one in the GridRocket console (Relay), then start the connector on your machine."
+}
+```
+
+## Source Verification Notes
+
+- **https://gridrocket.dev/relay** and **https://gridrocket.dev/docs/relay-connector** document the MCP endpoint, Bearer token option, v1.0.1 connector downloads (with SHA-256 checksums and source zip), `GridRocketRelay setup` / `check` / run commands, and `relay.ini` safety defaults.
+- **https://gridrocket.dev/.well-known/oauth-protected-resource/mcp/relay** declares `authorization_servers: ["https://ytlusyqxrcdpheegtypn.supabase.co/auth/v1"]`.
+- **https://gridrocket.dev/privacy** (updated August 2, 2026) and **https://gridrocket.dev/terms** cover privacy and billing terms.
+- **https://github.com/PeacekeeperMCP/gridrocket-relay-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+
+## Duplicate Check
+
+No existing entry in `content/mcp/` relays compiles to a local Windows Delphi or Free Pascal installation. Closest developer-tooling MCPs are local IDE/binary-analysis integrations such as `jetbrains-mcp-server.mdx` (`JetBrains MCP Server`) and `ghidramcp-server.mdx`, which inspect local editors or binaries rather than relaying source-zip builds over outbound HTTPS.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of GridRocket Relay. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
