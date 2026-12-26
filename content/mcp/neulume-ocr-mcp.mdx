@@ -4,8 +4,8 @@ slug: neulume-ocr-mcp
 category: mcp
 description: >-
   Local stdio MCP server and 7 Agent Skills for NeuLume OCR: extract burned-in video subtitles
-  (MP4/MOV/MKV/WebM) to SRT/WebVTT, search text timestamps in silent recordings, and run batch
-  image/screenshot OCR (up to 1,000 files) to XLSX/JSONL via Batch OCR API v1.
+  (MP4/MOV/M4V) to SRT/WebVTT, search text timestamps in silent recordings, and run batch
+  image/screenshot OCR (PNG/JPG/WebP, up to 1,000 files) to XLSX/JSONL via Batch OCR API v1.
 cardDescription: "Extract burned-in video subtitles, search text timestamps, and batch-OCR screenshots to XLSX/JSONL."
 author: NeuLume
 authorProfileUrl: "https://github.com/neulume"
@@ -18,7 +18,7 @@ retrievalSources:
   - "https://ocr.neulume.ai/en/developers/"
   - "https://pypi.org/project/neulume-ocr-mcp/0.1.0/"
 installable: true
-installCommand: "claude mcp add neulume-ocr -e NEULUME_API_KEY=YOUR_KEY -- uvx neulume-ocr-mcp"
+installCommand: "claude mcp add neulume-ocr -e NEULUME_API_KEY=YOUR_KEY -e NEULUME_INPUT_DIR=/absolute/path/to/input -e NEULUME_OUTPUT_DIR=/absolute/path/to/output -- uvx neulume-ocr-mcp"
 usageSnippet: >-
   Ask Claude to extract burned-in subtitles from a local MP4 to SRT/WebVTT, find timestamps where
   on-screen text appears in a silent recording, or batch-OCR a folder of screenshots to XLSX/JSONL.
@@ -28,7 +28,11 @@ copySnippet: |-
       "neulume-ocr": {
         "command": "uvx",
         "args": ["neulume-ocr-mcp"],
-        "env": { "NEULUME_API_KEY": "YOUR_KEY" }
+        "env": {
+          "NEULUME_API_KEY": "YOUR_KEY",
+          "NEULUME_INPUT_DIR": "/absolute/path/to/input",
+          "NEULUME_OUTPUT_DIR": "/absolute/path/to/output"
+        }
       }
     }
   }
@@ -38,22 +42,96 @@ configSnippet: |-
       "neulume-ocr": {
         "command": "uvx",
         "args": ["neulume-ocr-mcp"],
-        "env": { "NEULUME_API_KEY": "YOUR_KEY" }
+        "env": {
+          "NEULUME_API_KEY": "YOUR_KEY",
+          "NEULUME_INPUT_DIR": "/absolute/path/to/input",
+          "NEULUME_OUTPUT_DIR": "/absolute/path/to/output"
+        }
       }
     }
   }
 prerequisites:
-  - "Python with uv/uvx (or pip install neulume-ocr-mcp)."
-  - "NEULUME_API_KEY is optional for the free trial, neulume_usage and cost quotes."
+  - "Python 3.11+ with uv/uvx (or pip install neulume-ocr-mcp)."
+  - "A NeuLume API key in NEULUME_API_KEY (required for all API requests, including usage and cost quotes)."
+  - "An absolute NEULUME_INPUT_DIR for local source files and NE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ULUME_OUTPUT_DIR for exports. Run python -m neulume_mcp.setup_local to generate the full configuration."
   - "An MCP client such as Claude Code or Claude Desktop."
 safetyNotes:
   - "Runs locally as a stdio MCP server installed from PyPI via uvx/pip; review the source before installing."
   - "Paid OCR calls use pay-as-you-go credits (from $4.99); use neulume_usage / cost quote before large batch jobs."
-  - "Batch jobs can process up to 1,000 files; confirm file lists before running."
+  - "Batch jobs can process up to 1,000 files; submitting requires explicit confirmation of the file list and the quoted point ceiling."
+  - "Cancelling a batch also requires confirmation; items that already completed may still be charged."
 privacyNotes:
-  - "Submitted video/image files are sent to the NeuLume OCR API for processing."
+  - "Submitting a batch uploads the original files, including audio tracks of videos, to the NeuLume OCR API for processing."
+  - "Originals are removed after processing or cancellation; manifests, filenames and OCR results are retained for 24 hours."
   - "NEULUME_API_KEY is read from the environment and sent only to the NeuLume API."
 disclosure: "Official connector maintained by the NeuLume team. Commercial service: free trial (300 credits / 5 files), paid credit packs from $4.99, pay-as-you-go, no subscription."
+
+
+
+
+
+
+
+
+
+
+
+
 tags:
   - ocr
   - video
@@ -69,14 +147,15 @@ robotsFollow: true
 ## Overview
 
 **NeuLume OCR MCP** is the official local stdio Model Context Protocol server from the NeuLume team,
-with 7 Agent Skills. It extracts burned-in subtitles from videos (MP4/MOV/MKV/WebM) to SRT/WebVTT,
-searches text timestamps in silent recordings, and runs batch image/screenshot OCR (up to 1,000 files)
-to XLSX/JSONL. Official MCP Registry ID: `io.github.neulume/neulume-ocr-mcp`.
+with 7 Agent Skills. It accepts PNG, JPG, WebP, MP4, MOV and M4V files. It extracts burned-in
+subtitles from videos to SRT/WebVTT, searches text timestamps in silent recordings, and runs batch
+image/screenshot OCR (up to 1,000 files) to XLSX/JSONL. Official MCP Registry ID:
+`io.github.neulume/neulume-ocr-mcp`.
 
 ## Installation
 
 ```bash
-claude mcp add neulume-ocr -e NEULUME_API_KEY=YOUR_KEY -- uvx neulume-ocr-mcp
+claude mcp add neulume-ocr -e NEULUME_API_KEY=YOUR_KEY -e NEULUME_INPUT_DIR=/absolute/path/to/input -e NEULUME_OUTPUT_DIR=/absolute/path/to/output -- uvx neulume-ocr-mcp
 ```
 
 ## Pricing
@@ -88,61 +167,6 @@ Free trial: 300 credits / 5 files. Paid credit packs start at $4.99, pay-as-you-
 - Repository: https://github.com/neulume/neulume-ocr-mcp
 - PyPI: https://pypi.org/project/neulume-ocr-mcp/0.1.0/
 - Docs: https://ocr.neulume.ai/en/developers/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
