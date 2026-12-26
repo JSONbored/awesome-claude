@@ -1,0 +1,247 @@
+---
+title: TuneSizzle MCP Server for Claude
+slug: tunesizzle-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for TuneSizzle (Streamable HTTP with OAuth 2.1 DCR and PKCE). Exposes 9 tools to search the public song feed, read full lyrics and style tags, browse your library, publish or unpublish tracks, generate AI songs and full music videos, check generation jobs, and retrieve Pro release packages.
+cardDescription: >-
+  Search published tracks, inspect lyrics, manage song visibility, and generate AI songs, music videos, and release packages via OAuth 2.1.
+seoTitle: TuneSizzle MCP Server for Claude
+seoDescription: >-
+  Connect TuneSizzle's remote HTTP MCP server with OAuth 2.1 to search songs, read lyrics, manage your library, and generate songs or music videos.
+author: TuneSizzle
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: TuneSizzle
+brandDomain: tunesizzle.com
+websiteUrl: "https://tunesizzle.com"
+repoUrl: "https://github.com/PeacekeeperMCP/tunesizzle-mcp"
+documentationUrl: "https://tunesizzle.com/connect"
+pricingModel: freemium
+disclosure: >-
+  TuneSizzle is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http tunesizzle https://tunesizzle.com/mcp"
+usageSnippet: >-
+  Add https://tunesizzle.com/mcp as an HTTP MCP server, run /mcp in Claude Code to complete OAuth sign-in, then search public songs, read lyrics, or generate tracks and music videos.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "tunesizzle": {
+        "type": "http",
+        "url": "https://tunesizzle.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "tunesizzle": {
+        "type": "http",
+        "url": "https://tunesizzle.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+retrievalSources:
+  - "https://tunesizzle.com/connect"
+  - "https://tunesizzle.com/pricing"
+  - "https://tunesizzle.com/privacy"
+  - "https://tunesizzle.com/terms"
+  - "https://tunesizzle.com/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/tunesizzle-mcp"
+prerequisites:
+  - "A TuneSizzle account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key required)."
+  - "Pricing verified 2026-12-26 at tunesizzle.com/pricing: 100 free credits on signup (no card); 50 credits ($1) per finished song, $2 per 2-version run (artwork + vertical reel included). Failed generations are automatically refunded; purchased credit packs never expire. Optional monthly plans unlock top models and remixes."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://tunesizzle.com/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 9 tools — 3 readOnlyHint: true (list_my_songs, get_song, search_public_songs) and 6 readOnlyHint: false (generate_song, check_generation, set_song_visibility, generate_music_video, check_music_video, get_release_package)."
+  - "Credit-spending tools: generate_song (two versions per run), generate_music_video (up-front credit charge; failed blocks refunded), and get_release_package (quotes credits first; passing quote_key and max_credits authorizes generation and credit spending; saved artwork is free; links expire after 1 hour)."
+  - "check_generation and check_music_video carry readOnlyHint: false because each call advances rendering state."
+  - "set_song_visibility publishes a track to the public feed or reverts it to private."
+  - "Note: get_song takes parameter song_id (not id)."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://pdqbudpbnumcpctwzuqe.supabase.co/auth/v1."
+  - "Per https://tunesizzle.com/privacy (Peacekeeper Enterprises, LLC): prompts and generated content may be processed by third-party AI model providers, which may use them to improve their services."
+  - "The TuneSizzle website uses cookies for preferences and works with third-party ad server companies that may collect domain type, IP address, and clickstream information."
+  - "Terms are published at https://tunesizzle.com/terms; privacy contact listed on tunesizzle.com/privacy is 'webmaster at TuneSizzle.com'."
+  - "Revoke access by removing the connector (claude mcp remove tunesizzle)."
+tags:
+  - mcp
+  - music
+  - audio
+  - video
+  - ai-generation
+  - oauth
+keywords:
+  - TuneSizzle MCP server
+  - AI music MCP
+  - song generation MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+TuneSizzle is a hosted AI music and music-video studio operated by Peacekeeper Enterprises, LLC. Its official remote MCP server at `https://tunesizzle.com/mcp` exposes 9 tools (`serverInfo` v`0.1.0`).
+
+- **Read-only (`readOnlyHint: true`, 3):** `search_public_songs`, `get_song` (takes `song_id`), `list_my_songs`.
+- **Write / job-advancing / credit-spending (`readOnlyHint: false`, 6):** `generate_song`, `check_generation`, `set_song_visibility`, `generate_music_video`, `check_music_video`, `get_release_package`.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http tunesizzle https://tunesizzle.com/mcp
+```
+
+Start Claude Code, run `/mcp`, select `tunesizzle`, and complete the authentication prompt.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "tunesizzle": {
+      "type": "http",
+      "url": "https://tunesizzle.com/mcp"
+    }
+  }
+}
+```
+
+### Removing the connector
+
+```bash
+claude mcp remove tunesizzle
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://tunesizzle.com/mcp` (read-only calls only; `serverInfo`: `tunesizzle` v`0.1.0`, `protocolVersion: "2025-03-26"`, 9 tools discovered):
+
+### `search_public_songs`
+
+Request:
+
+```json
+{
+  "name": "search_public_songs",
+  "arguments": {
+    "limit": 3
+  }
+}
+```
+
+Result (`structuredContent`):
+
+```json
+{
+  "songs": [
+    {
+      "id": "84a92847-c34e-4c0f-b0ab-0b0a96399cdc",
+      "title": "Centuries On The Floor",
+      "style_tags": [
+        "trance",
+        "reggaeton",
+        "eurodance",
+        "festival edm"
+      ],
+      "duration_seconds": 234,
+      "like_count": 1,
+      "play_count": 0,
+      "published_at": "2026-10-15T02:52:44.067+00:00"
+    },
+    {
+      "id": "f4db36e1-4e61-4897-aa8a-0c6755a0b117",
+      "title": "Neon Cosmic Waves",
+      "style_tags": [
+        "melodic trance",
+        "edm",
+        "uplifting",
+        "electronic"
+      ],
+      "duration_seconds": 228,
+      "like_count": 0,
+      "play_count": 0,
+      "published_at": "2026-09-17T21:53:51.266+00:00"
+    },
+    {
+      "id": "12c61192-bb62-4616-be33-0eb57b70fb81",
+      "title": "Stellar Flare Orbit",
+      "style_tags": [
+        "deep house",
+        "future bass",
+        "ambient",
+        "electronic"
+      ],
+      "duration_seconds": 304,
+      "like_count": 0,
+      "play_count": 0,
+      "published_at": "2026-09-17T21:53:48.878+00:00"
+    }
+  ]
+}
+```
+
+### `get_song` (excerpt)
+
+Request:
+
+```json
+{
+  "name": "get_song",
+  "arguments": {
+    "song_id": "84a92847-c34e-4c0f-b0ab-0b0a96399cdc"
+  }
+}
+```
+
+Result (excerpt of returned JSON text):
+
+```json
+{
+  "id": "84a92847-c34e-4c0f-b0ab-0b0a96399cdc",
+  "title": "Centuries On The Floor",
+  "style_tags": [
+    "trance",
+    "reggaeton",
+    "eurodance",
+    "festival edm"
+  ],
+  "lyrics_preview": "[Intro]\n\n[Verse 1]\nStarted by the torchlight in the Roman sand\nFelt the ancient rhythm moving hand in hand\nCenturies unravel beneath our feet\nStill the same devotion to the heavy beat\n\n[Pre-Chorus]\nFrom the marble halls ..."
+}
+```
+
+### `list_my_songs`
+
+Request:
+
+```json
+{
+  "name": "list_my_songs",
+  "arguments": {}
+}
+```
+
+Result: `[]` (`structuredContent`: `{"songs": []}` — empty test account)
+
+## Source Verification Notes
+
+- **https://tunesizzle.com/connect** and **https://tunesizzle.com/.well-known/oauth-protected-resource** document the endpoint and OAuth 2.1 authorization server (`https://pdqbudpbnumcpctwzuqe.supabase.co/auth/v1`).
+- **https://tunesizzle.com/pricing** documents 100 free signup credits, $1/song ($2 per 2-version run), and automatic refunds on failed runs.
+- **https://tunesizzle.com/privacy** and **https://tunesizzle.com/terms** name Peacekeeper Enterprises, LLC and disclose third-party AI processing and ad servers.
+- **https://github.com/PeacekeeperMCP/tunesizzle-mcp** holds MIT-licensed declarative manifests, docs, and issue tracking.
+
+## Duplicate Check
+
+Closest existing audio/media generation entries in `content/mcp/`: `elevenlabs-mcp-server.mdx` (`ElevenLabs MCP Server`) and `minimax-mcp-server.mdx` (`MiniMax MCP Server`), which provide general voice/audio/multimodal APIs. TuneSizzle specifically combines text-to-song (two versions + lyrics/cover art), public feed search/visibility, end-to-end MP4 music-video rendering, and Pro release packages over OAuth 2.1.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of TuneSizzle. The hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests, docs, and issue tracking. No affiliate links, referral codes, or cashback offers are present.
