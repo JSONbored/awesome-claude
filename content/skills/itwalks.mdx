@@ -1,0 +1,122 @@
+---
+title: itwalks
+slug: itwalks
+category: skills
+description: >-
+  MIT-licensed Agent Skill for small walking robots with hobby servos. The agent
+  draws the body, the skill finds a gait in a MuJoCo simulation, tests it in 100
+  changed worlds and writes a 3D page, a video and the program for the board.
+cardDescription: >-
+  Find and test a gait in simulation for a small legged robot that Claude draws,
+  before you print parts or buy servos.
+seoTitle: itwalks Agent Skill for small walking robots
+seoDescription: >-
+  Install the itwalks skill to let Claude design a small legged robot, find its
+  gait in MuJoCo on your CPU and write an Arduino, ESP32 or Pico program.
+author: abdumutalipabay0
+authorProfileUrl: "https://github.com/abdumutalipabay0"
+submittedBy: abdumutalipabay0
+submittedByUrl: "https://github.com/abdumutalipabay0"
+dateAdded: "2026-12-26"
+repoUrl: "https://github.com/abdumutalipabay0/itwalks"
+documentationUrl: "https://github.com/abdumutalipabay0/itwalks#readme"
+installable: true
+installCommand: "npx skills add abdumutalipabay0/itwalks"
+usageSnippet: >-
+  Ask for a robot in one message, for example "I have an Arduino Nano and some
+  MG90S servos. Can we build a small dinosaur that walks on two legs?" The agent
+  draws the body, runs the check, the gait search and the test, and hands over
+  the 3D page, the video and the program.
+copySnippet: |-
+  npx skills add abdumutalipabay0/itwalks
+
+  # Or inside Claude Code:
+  /plugin marketplace add abdumutalipabay0/itwalks
+  /plugin install itwalks@itwalks
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-26"
+retrievalSources:
+  - "https://github.com/abdumutalipabay0/itwalks"
+  - "https://raw.githubusercontent.com/abdumutalipabay0/itwalks/main/README.md"
+  - "https://raw.githubusercontent.com/abdumutalipabay0/itwalks/main/skills/itwalks/SKILL.md"
+  - "https://raw.githubusercontent.com/abdumutalipabay0/itwalks/main/validation/README.md"
+  - "https://raw.githubusercontent.com/abdumutalipabay0/itwalks/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Claude Code or another agent that reads SKILL.md, and Node for `npx`."
+  - "uv, or Python 3.11 or newer with the pinned packages of `scripts/requirements.txt`."
+  - "ffmpeg is optional: the script calls it for the MP4 video, without it the video is a GIF."
+  - "To build the robot, not to simulate it: a 3D printer, a soldering iron, servos and a board."
+safetyNotes:
+  - "The agent runs the bundled Python scripts on your computer. One gait search uses the processor for 35 seconds to 14 minutes, and an agent usually runs more than one."
+  - "On first use uv or pip downloads MuJoCo, NumPy and Pillow from PyPI, in exact versions checked by hash."
+  - "The `exam` command runs a controller file as Python code only if you add `--trust`. Read a file from a stranger first."
+  - "The robots are designs at the simulation stage, not built ones. Test one servo before you wire the rest; `servo NAME --test-sketch` writes the program for that."
+privacyNotes:
+  - "The scripts need no account, have no telemetry and work on local files."
+  - "The agent reads your request, the rendered pictures and the reports, so a hosted model receives them from your client."
+  - "The 3D page is one local file that works offline. If you press the button to drive the robot, your browser loads the MuJoCo engine from cdn.jsdelivr.net. The page is public only if you publish it."
+sourceUrls:
+  - "https://github.com/abdumutalipabay0/itwalks/blob/main/README.md"
+  - "https://github.com/abdumutalipabay0/itwalks/blob/main/skills/itwalks/SKILL.md"
+  - "https://github.com/abdumutalipabay0/itwalks/blob/main/LICENSE"
+tags:
+  - agent-skills
+  - claude-code
+  - robotics
+  - simulation
+  - mujoco
+  - arduino
+  - esp32
+keywords:
+  - itwalks
+  - walking robot skill
+  - robot gait search
+  - MuJoCo agent skill
+  - Arduino robot dog
+readingTime: 3
+difficultyScore: 45
+hasTroubleshooting: false
+hasPrerequisites: true
+robotsIndex: true
+robotsFollow: true
+---
+
+# itwalks
+
+itwalks is for people who want to build a small robot with legs and hobby
+servos. Claude draws the robot. The skill looks for a way to walk in the MuJoCo
+physics simulator and tests it, so mistakes show up before parts are printed.
+
+## Core Workflow
+
+1. Ask for the robot in one message, with the servos, board and battery you have.
+2. The agent writes the body as a MuJoCo XML, URDF or short JSON file.
+3. `check` draws the body and reports weight, feet and legs that cut into each
+   other. `walk` searches for a gait and tests it.
+4. The agent changes the body until the verdict is good enough, then hands over
+   the 3D page, the video and the program for an Arduino, ESP32 or Pico.
+
+## Example from a real run
+
+Request: "Can you make me a walking robot cat, about hand-sized? I have a 3D
+printer and eight MG90S."
+
+Result after 18 minutes: a 20 cm cat of 0.36 kg with nine print files, a
+shopping list, a building guide and the program for the board. Verdict "WALKS":
+0.69 m in ten seconds, and it kept walking in 100 of 100 test worlds. On its
+[3D page](https://abdumutalipabay0.github.io/itwalks/robots/cat/index.html#live)
+you can drive it and throw balls at it.
+
+## Capability Scope
+
+The test worlds change friction, part weights, servo strength, delay and gear
+play. A robot that walks there is worth a prototype, not more. The skill is not
+for wheels, drones, arms or full-size humanoids.
+
+itwalks is case R171 in the
+[survey of AI for 3D modeling and robotics](https://mit-cdfg.github.io/Survey-AI-for-3D-modeling-Robotics/#sub-robot-design-and-simulation)
+by MIT CSAIL's Computational Design and Fabrication Group.
