@@ -1,0 +1,98 @@
+---
+title: Frank AI Researcher
+slug: frank-ai-researcher
+category: mcp
+description: >-
+  Run customer interviews by voice, with optional participant video, and read
+  the transcripts from Claude.
+cardDescription: >-
+  Connect Claude to Frank AI Researcher to draft customer interview studies and
+  read interview transcripts.
+seoTitle: Frank AI Researcher MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Frank, the AI researcher by Prelaunch, a remote MCP server
+  for customer interviews by voice, with optional participant video, in 50+
+  languages.
+author: Prelaunch
+authorProfileUrl: "https://github.com/nar-vardanyan"
+submittedBy: nar-vardanyan
+submittedByUrl: "https://github.com/nar-vardanyan"
+dateAdded: "2026-12-26"
+brandName: Frank AI Researcher
+brandDomain: hifrank.ai
+repoUrl: "https://github.com/nar-vardanyan/frank-mcp"
+documentationUrl: "https://www.hifrank.ai/docs/frank-mcp-connector"
+websiteUrl: "https://hifrank.ai"
+installable: true
+installCommand: "claude mcp add --transport http frank https://api.hifrank.ai/mcp"
+usageSnippet: "Draft a customer interview study in Frank, show me the interview guide, and wait for my approval before publishing."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "frank": {
+        "type": "http",
+        "url": "https://api.hifrank.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "frank": {
+        "type": "http",
+        "url": "https://api.hifrank.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - Frank account (Free plan available).
+  - Claude app or Claude Code with remote MCP server support over Streamable HTTP.
+  - OAuth sign-in to Frank in the browser when Claude connects. No API key.
+safetyNotes:
+  - New studies are saved as drafts. Publishing a study is a separate step that needs the user's explicit approval.
+  - Today you bring your own customers or participants. Managed participant recruitment is coming soon.
+privacyNotes:
+  - Interview transcripts can contain participant personal data and are returned to the Claude conversation for review.
+  - Frank is SOC 2 Type II and GDPR compliant. See https://www.hifrank.ai/privacy-policy.
+tags:
+  - customer-interviews
+  - user-research
+  - voice-interviews
+  - remote-mcp
+keywords:
+  - frank ai researcher
+  - customer interview mcp server
+  - claude customer interviews
+  - user research mcp
+---
+
+## Content
+
+Frank, the AI researcher by Prelaunch (Frank AI Researcher) is a remote MCP server for customer interviews and user research at `https://api.hifrank.ai/mcp`. Frank runs voice interviews, with optional participant video, with your own customers in 50+ languages. From Claude you can draft an interview study, review and edit the interview guide, publish it only after you approve, share the interviewer link or website widget, and read transcripts.
+
+Use it for churn and exit interviews, win/loss research, onboarding drop-off, feature validation, and concept or pricing tests.
+
+## Features
+
+- Draft a customer interview study, always saved as a draft first
+- Review and edit the interview guide before anything goes live
+- Publish a study only after explicit user approval
+- Get the interviewer link or website widget snippet
+- Read completed interviews and transcripts
+- Voice interviews, with optional participant video, in 50+ languages
+
+## Setup
+
+1. Add the remote server: `claude mcp add --transport http frank https://api.hifrank.ai/mcp`.
+2. Sign in to Frank in the browser when Claude asks. No API key.
+3. Ask Claude to draft a study, review the guide, and approve publishing yourself.
+
+Works with ChatGPT, Claude, Grok and Muse. Free plan available.
+
+## Pricing and access
+
+A free plan is available. Starter costs $59/month. See [pricing](https://www.hifrank.ai/pricing) for current plan details.
+
+More connection options are listed at https://www.hifrank.ai/mcp. Frank is SOC 2 Type II and GDPR compliant.
