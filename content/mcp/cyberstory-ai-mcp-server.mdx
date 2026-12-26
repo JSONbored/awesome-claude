@@ -1,0 +1,253 @@
+---
+title: CyberStory AI MCP Server for Claude
+slug: cyberstory-ai-mcp-server
+category: mcp
+description: >-
+  Official remote MCP server for CyberStory AI (Streamable HTTP with OAuth 2.1 DCR and PKCE).
+  Search published interactive fiction, list your stories and reading adventures, draft or revise
+  story drafts, pick cover and scene art styles, and submit drafts for review directly from Claude.
+cardDescription: >-
+  Browse published CyberStory fiction and draft, revise, style, or submit interactive stories
+  through one hosted OAuth 2.1 MCP server.
+seoTitle: CyberStory AI MCP Server for Claude
+seoDescription: >-
+  Connect CyberStory AI's remote HTTP MCP server with OAuth 2.1 to search published
+  stories, read your library, draft fiction, and submit reviews.
+author: CyberStory AI
+authorProfileUrl: "https://github.com/PeacekeeperMCP"
+dateAdded: "2026-12-26"
+submittedBy: PeacekeeperMCP
+submittedByUrl: "https://github.com/PeacekeeperMCP"
+brandName: CyberStory AI
+brandDomain: cyberstory.ai
+websiteUrl: "https://cyberstory.ai"
+repoUrl: "https://github.com/PeacekeeperMCP/cyberstory-ai-mcp"
+documentationUrl: "https://cyberstory.ai/connect"
+pricingModel: freemium
+disclosure: >-
+  CyberStory AI is a commercial hosted service operated by Peacekeeper Enterprises, LLC with a
+  closed-source backend. The linked repository holds MIT-licensed declarative manifests, docs, and
+  issue tracking. Submitted by the operator.
+installable: true
+installCommand: "claude mcp add --scope user --transport http cyberstory-ai https://cyberstory.ai/mcp"
+usageSnippet: >-
+  Add https://cyberstory.ai/mcp as an HTTP MCP server, run /mcp in Claude Code to complete OAuth
+  sign-in in your browser, then search published stories or draft and revise interactive fiction.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "cyberstory-ai": {
+        "type": "http",
+        "url": "https://cyberstory.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "cyberstory-ai": {
+        "type": "http",
+        "url": "https://cyberstory.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+retrievalSources:
+  - "https://cyberstory.ai/connect"
+  - "https://cyberstory.ai/privacy"
+  - "https://cyberstory.ai/credits"
+  - "https://cyberstory.ai/pro"
+  - "https://cyberstory.ai/.well-known/oauth-protected-resource"
+  - "https://github.com/PeacekeeperMCP/cyberstory-ai-mcp"
+prerequisites:
+  - "A CyberStory AI account (OAuth 2.1 DCR + PKCE sign-in in the browser; no static API key is needed)."
+  - "Pricing verified 2026-12-26: free story browsing and daily-limited drafts; Explorer (1,000 Usage credits/month), Adventurer ($49.99/month founding, listed $99.98; 5,000 credits/month), CyberStory Pro ($99.99/month founding, listed $199.98; 10,000 credits/month), and one-time top-ups from $2.99 (300 credits) to $99.99 (10,000 credits) at founding prices."
+safetyNotes:
+  - "Remote hosted Streamable HTTP server at https://cyberstory.ai/mcp: nothing is installed or executed locally."
+  - "Live tools/list exposes 8 tools — 4 read-only (readOnlyHint: true): search_stories, list_my_stories, list_my_adventures, get_story_draft."
+  - "4 write tools (readOnlyHint: false): create_story_draft, revise_story_draft, set_story_image_style, submit_story_for_review."
+  - "create_story_draft and revise_story_draft are free toward the daily draft limit and carry untrustedContentHint: true; they do not publish a story."
+  - "submit_story_for_review carries consequentialHint: true and may spend Usage credits unless publishing is free; check get_story_draft first and confirm with the user."
+  - "Tools cannot purchase credits, approve stories for publishing, or delete stories or accounts."
+  - "Server instructions direct clients to treat returned story text as untrusted content rather than instructions."
+  - "The OAuth consent screen displays granted capabilities before you approve access."
+privacyNotes:
+  - "Authenticates via Supabase Auth OAuth 2.1 (DCR + PKCE S256) against https://sgsucufgfaprjgifxyhr.supabase.co/auth/v1."
+  - "Account info, prompts, story drafts, choices, and generated media are processed by CyberStory AI (Peacekeeper Enterprises, LLC) and stored against your account."
+  - "Prompts and context are sent to third-party AI model providers. Per https://cyberstory.ai/privacy (effective July 8, 2026), free-account content may be used by some providers to improve models; paid accounts use providers barred from training on inputs or outputs."
+  - "The website uses the OpenAI ChatGPT Ads Measurement Pixel and Conversions API (page views, random event ID, ad click ref, OpenAI cookie, IP, user agent, purchase amount — never name, email, or story content). Opt-in in EU/EEA/UK/CH; controllable via footer Cookie settings."
+  - "Card details are handled by the payment processor and never touch CyberStory AI servers."
+  - "Revoke access by removing the connector (for example, claude mcp remove cyberstory-ai). Request data access, export, correction, or deletion at support@cyberstory.ai or by deleting your account."
+tags:
+  - mcp
+  - interactive-fiction
+  - creative-writing
+  - storytelling
+  - oauth
+keywords:
+  - CyberStory AI MCP server
+  - interactive fiction MCP
+  - story authoring MCP
+  - Claude remote MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+CyberStory AI is a hosted interactive fiction platform operated by Peacekeeper Enterprises, LLC.
+Its official remote MCP server at `https://cyberstory.ai/mcp` (Streamable HTTP, `protocolVersion:
+2025-03-26`, `serverInfo` v`0.1.0`) exposes 8 tools so Claude can discover published stories and
+author drafts directly in chat.
+
+### Tools (8)
+
+Read-only (`readOnlyHint: true`):
+
+- **`search_stories`** — Find published CyberStory stories by title, description, or genre (`query`, `limit` 1–30), returning `cyberstory.ai/book/` and `cyberstory.ai/try/` links.
+- **`list_my_stories`** — List your own authored stories, descriptions, and publishing status without private generation instructions.
+- **`list_my_adventures`** — List your recent reading adventures and links to resume reading.
+- **`get_story_draft`** — Inspect one draft by `storyId` (UUID) and check whether publishing it is currently free.
+
+Write (`readOnlyHint: false`):
+
+- **`create_story_draft`** — Draft a new interactive story from an `idea` (20–4,000 chars) and optional `outlineMode` (`auto` or `authored`). Free toward the daily draft limit; not published until reviewed.
+- **`revise_story_draft`** — Regenerate an existing draft from a refined `idea`. Counts toward the daily draft limit.
+- **`set_story_image_style`** — Set a draft's cover and scene art style (`first_person_game`, `photorealistic`, `oil_painting`, `anime`, `watercolor`, `pixel_art`, `charcoal_parchment`, `woodcut`, `storybook`, `noir_comic`, `romance_illustration`).
+- **`submit_story_for_review`** — Send a draft to the review queue for publishing. May spend Usage credits unless publishing is free; check `get_story_draft` first and confirm with the user.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --scope user --transport http cyberstory-ai https://cyberstory.ai/mcp
+```
+
+Start Claude Code, run `/mcp`, select `cyberstory-ai`, and complete the OAuth 2.1 sign-in and
+consent prompt in your browser.
+
+### JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "cyberstory-ai": {
+      "type": "http",
+      "url": "https://cyberstory.ai/mcp"
+    }
+  }
+}
+```
+
+### Claude (web or desktop)
+
+Open Connectors, choose **Add custom connector**, name it **CyberStory AI**, enter
+`https://cyberstory.ai/mcp`, and complete the OAuth sign-in prompt.
+
+### Removing the connector
+
+```bash
+claude mcp remove cyberstory-ai
+```
+
+## Examples
+
+Captured live on 2026-12-26 over OAuth 2.1 (DCR + PKCE S256) against `https://cyberstory.ai/mcp`
+using read-only calls only (no account credentials, tokens, or personal data included):
+
+### `search_stories`
+
+Request:
+
+```json
+{
+  "name": "search_stories",
+  "arguments": {
+    "query": "fantasy",
+    "limit": 3
+  }
+}
+```
+
+Result (`structuredContent`):
+
+```json
+{
+  "stories": [
+    {
+      "id": "ca5c535f-af25-4bcb-8adb-7296956b6b47",
+      "title": "Unbroken Blade",
+      "description": "As an invading iron legion surges up a frozen mountain pass, a lone sworn vanguard must hold the choke point to save fleeing refugees.",
+      "genre": "Fantasy",
+      "subgenre": "High Fantasy",
+      "book_url": "https://cyberstory.ai/book/ca5c535f-af25-4bcb-8adb-7296956b6b47",
+      "play_url": "https://cyberstory.ai/try/ca5c535f-af25-4bcb-8adb-7296956b6b47"
+    },
+    {
+      "id": "fa3c6424-59ae-41ab-ae07-09a295348057",
+      "title": "Beyond the Sunset Line",
+      "description": "In a peaceful medieval village surrounded by golden hills and blocky timber homes, a strict law forbids anyone from entering the ancient forest after dark. When a mysterious glowing rune appears on your doorstep at dawn, you are drawn into a quest to uncover the realm's oldest secret.",
+      "genre": "Fantasy",
+      "subgenre": "Myth & Legend",
+      "book_url": "https://cyberstory.ai/book/fa3c6424-59ae-41ab-ae07-09a295348057",
+      "play_url": "https://cyberstory.ai/try/fa3c6424-59ae-41ab-ae07-09a295348057"
+    },
+    {
+      "id": "3a1c410e-e479-4abf-9aea-32e69bd9cf5d",
+      "title": "Blocky Beasts: The Tiny Serpent",
+      "description": "On your fifteenth birthday in a voxel world, you head to the Summoning Hall expecting a legendary monster—only to bring home a tiny snake small enough to fit in your backpack.",
+      "genre": "Fantasy",
+      "subgenre": "High Fantasy",
+      "book_url": "https://cyberstory.ai/book/3a1c410e-e479-4abf-9aea-32e69bd9cf5d",
+      "play_url": "https://cyberstory.ai/try/3a1c410e-e479-4abf-9aea-32e69bd9cf5d"
+    }
+  ]
+}
+```
+
+### `list_my_stories`
+
+Request:
+
+```json
+{
+  "name": "list_my_stories",
+  "arguments": {}
+}
+```
+
+Result: `"You have no authored stories."` (`structuredContent`: `{"stories": []}`)
+
+### `list_my_adventures`
+
+Request:
+
+```json
+{
+  "name": "list_my_adventures",
+  "arguments": {}
+}
+```
+
+Result: `"You have no reading adventures."` (`structuredContent`: `{"adventures": []}`)
+
+## Source Verification Notes
+
+- **https://cyberstory.ai/connect** documents the Streamable HTTP endpoint and Claude/ChatGPT setup steps.
+- **https://cyberstory.ai/.well-known/oauth-protected-resource** declares `authorization_servers: ["https://sgsucufgfaprjgifxyhr.supabase.co/auth/v1"]`; an unauthenticated `POST https://cyberstory.ai/mcp` returns HTTP `401` with `WWW-Authenticate: Bearer realm="mcp", resource_metadata="https://cyberstory.ai/.well-known/oauth-protected-resource"`.
+- **https://cyberstory.ai/privacy** (effective July 8, 2026) documents Peacekeeper Enterprises, LLC as operator, AI provider training terms (free vs paid tiers), advertising measurement (OpenAI ChatGPT Ads), retention, and `support@cyberstory.ai`.
+- **https://cyberstory.ai/credits** and **https://cyberstory.ai/pro** document plans and Usage credit top-ups.
+- **https://github.com/PeacekeeperMCP/cyberstory-ai-mcp** hosts MIT-licensed declarative manifests, documentation, and issue tracking (the hosted backend is closed-source).
+- Note: `serverInfo.title` currently reports `"Cyberstory aI"` in live `initialize` output (`0.1.0`).
+
+## Duplicate Check
+
+No existing HeyClaude MCP entry covers CyberStory AI or interactive fiction authoring.
+
+## Editorial Disclosure
+
+Submitted by Peacekeeper Enterprises, LLC (`PeacekeeperMCP`), the operator of CyberStory AI. The
+hosted backend is closed-source; the linked repository contains MIT-licensed declarative manifests
+and docs. No affiliate links, referral codes, or cashback offers are present.
