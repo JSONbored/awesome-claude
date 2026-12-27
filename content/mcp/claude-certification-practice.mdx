@@ -1,0 +1,117 @@
+---
+title: Claude Certification Practice MCP Server
+slug: claude-certification-practice
+category: mcp
+description: >-
+  Work through original, unofficial Claude certification questions in chat.
+  Choose an exam and domain, give your reasoning, and compare it with the
+  author's explanation.
+cardDescription: >-
+  Practise a Claude exam domain in chat with worked answers from Szymon
+  Paluch's independent question bank.
+seoTitle: Claude Certification Practice MCP Server for Claude Code
+seoDescription: >-
+  Connect Claude Code to Szymon Paluch's free remote MCP server and practise
+  unofficial Claude certification questions by exam and domain.
+author: Szymon Paluch
+authorProfileUrl: "https://github.com/hculap"
+submittedBy: hculap
+submittedByUrl: "https://github.com/hculap"
+dateAdded: "2026-12-27"
+documentationUrl: "https://szymonpaluch.com/claude-certified-architect-practice-exam#mcp"
+installable: true
+installCommand: "claude mcp add --transport http szymonpaluch https://szymonpaluch.com/mcp"
+usageSnippet: >-
+  Use practice_question for ccar-f. Show just the scenario, question and options.
+  Wait for my answer and reasoning, then compare them with the explanation.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "szymonpaluch": {
+        "type": "http",
+        "url": "https://szymonpaluch.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "szymonpaluch": {
+        "type": "http",
+        "url": "https://szymonpaluch.com/mcp"
+      }
+    }
+  }
+difficulty: beginner
+prerequisites:
+  - Claude Code or another MCP client with Streamable HTTP support.
+  - Network access to szymonpaluch.com.
+safetyNotes:
+  - The command saves an HTTP connector in your local Claude Code configuration. It installs no server package and starts no local background service.
+  - The hosted tools read public material and return links. They cannot book a call, enrol you, take payment or edit local files. Check any links before opening them.
+  - These are independent practice questions. The answer key arrives with the question and can be visible in the tool trace.
+privacyNotes:
+  - Tool arguments travel to szymonpaluch.com. Keep client names, real documents and private project details out of queries.
+  - Netlify and Cloudflare receive technical request data. The operator says the MCP server does not save requests or log tool arguments. Client history may persist.
+  - Self-hosted Umami at stats.szymonpaluch.com receives usage events including method or tool, client name and version, and user agent. It processes the source IP without storing it. It does not receive tool arguments.
+sourceUrls:
+  - "https://szymonpaluch.com/claude-certified-architect-practice-exam#mcp"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/com.szymonpaluch%2Fmcp/versions/latest"
+  - "https://szymonpaluch.com/claude-certification-practice-exams"
+  - "https://szymonpaluch.com/privacy"
+tags:
+  - claude-code
+  - study
+  - certification
+  - remote-mcp
+keywords:
+  - Claude certification practice
+  - CCAR-F practice questions
+  - Claude Code study tools
+---
+
+## Content
+
+For a short study session, choose an exam and ask for a question from the
+domain you want to revisit. The `practice_question` tool returns the scenario,
+the choices, the key and an explanation in English. You can compare your
+reasoning with an existing worked answer without preparing a flashcard deck.
+
+Szymon Paluch runs this independent service. The endpoint is free and requires
+no account, API key, subscription or credits from the operator. Your MCP
+client's own usage limits and charges still apply. The result links to a free
+browser mock and the operator's separate paid Certified AI Consultant Program.
+
+## Installation
+
+In the project where you want to practise, run the following in a terminal.
+
+```sh
+claude mcp add --transport http szymonpaluch https://szymonpaluch.com/mcp
+claude mcp get szymonpaluch
+```
+
+Check that the connection is active. For a different remote MCP client, use
+the same endpoint and the client's Streamable HTTP connector settings.
+
+## Worked example
+
+In a [live endpoint](https://szymonpaluch.com/mcp) test on 2026-12-27, calling `practice_question` with `{"exam":"ccar-f","number":55}` selected a document extraction exercise.
+
+The purchase order number was absent from the source. The tool identified D
+as the correct choice. Allow `null` for `po_number` and tell the extractor to
+return it when the source has no such value. A plausible string could pass
+a format check even if it never appeared on the document.
+
+Ask the client to pause after presenting the options. The client already has
+the explanation at that point, so opening the raw result can spoil the exercise.
+
+## Access and data
+
+The server also provides public blog search, articles, service and speaking
+information, and a booking link. This exercise needs only `practice_question`.
+No document upload is necessary. Use the exam and question selectors alone.
+The [operator's site](https://szymonpaluch.com/privacy) and the MCP client
+handle their respective traffic and history.
+
+To remove this local connection, run `claude mcp remove szymonpaluch -s local`.
