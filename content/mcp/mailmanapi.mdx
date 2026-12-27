@@ -1,0 +1,133 @@
+---
+title: Mailman API
+slug: mailmanapi
+category: mcp
+description: >-
+  Ask Claude to put a letter in the US mail. It drafts a letter, Certified Mail
+  or a postcard, gives you the exact price and a private link, and nothing is
+  printed until you have seen every page and paid there.
+cardDescription: Mail real US letters and Certified Mail from Claude. You check the pages and pay.
+seoTitle: Mailman API MCP Server for Claude
+seoDescription: >-
+  Connect Claude to Mailman API over Streamable HTTP, without an account or a
+  key, to quote, draft and track US letters, Certified Mail and postcards.
+author: Mailman API
+authorProfileUrl: "https://mailmanapi.com"
+submittedBy: mailmanapi
+submittedByUrl: "https://github.com/mailmanapi"
+dateAdded: "2026-12-27"
+repoUrl: "https://github.com/mailmanapi/postal-mail-mcp"
+documentationUrl: "https://mailmanapi.com/assistants"
+pricingModel: usage-based
+disclosure: "Official submission from the Mailman API team. Quotes and drafts are free. Each letter is paid for by card before it is printed."
+installable: true
+installCommand: "claude mcp add --transport http mailmanapi https://mailmanapi.com/mcp"
+usageSnippet: >-
+  Draft a Certified Mail letter with a return receipt to my gym at 206
+  Washington St SW, Atlanta, GA 30334: please cancel my membership, account
+  4471, and confirm the last day in writing. I live at 1700 Commerce Dr NW,
+  Atlanta, GA 30318. Show me the pages and the price.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "mailmanapi": {
+        "type": "http",
+        "url": "https://mailmanapi.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "mailmanapi": {
+        "command": "npx",
+        "args": ["-y", "postal-mail-mcp"]
+      }
+    }
+  }
+difficulty: beginner
+estimatedSetupTime: 1 minute
+retrievalSources:
+  - "https://mailmanapi.com/assistants"
+  - "https://mailmanapi.com/developers"
+  - "https://mailmanapi.com/rates"
+  - "https://mailmanapi.com/privacy"
+prerequisites:
+  - Claude Code with remote MCP support, or Node 18.17 or later for the local server
+  - A US address to mail to and a US return address
+safetyNotes:
+  - send_mail and draft_letters only make drafts. A person opens the approval link, sees every page and pays by card before anything is printed.
+  - approve_mail pays from a prepaid balance without that page. It needs an API key with money on it, which the setup here does not have.
+  - cancel_mail cancels a draft, or a paid letter within 30 minutes of paying.
+  - A printed letter can't be called back. Check the name, the address and the pages on the approval link.
+privacyNotes:
+  - The letter and both addresses go to Mailman API, its address checker, its print partner and USPS. An automated check reads each letter before it prints.
+  - Mailman API keeps a copy for two years, or deletes it sooner on request. The print partner keeps its files for at least a year.
+  - The approval link opens the letter for whoever has it, so share it only with the person who pays.
+tags:
+  - mail
+  - letters
+  - certified-mail
+  - communication
+  - claude-code
+keywords:
+  - send a letter from Claude
+  - Certified Mail MCP server
+  - postal mail API for AI agents
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Use this when a letter has to arrive on paper: a cancellation, a notice to a
+landlord, a dispute that needs a Certified Mail receipt. Claude writes the
+letter with you, checks the address, quotes the exact price and drafts it.
+You get a private link with every page as it will print. Paying there is what
+sends it. Afterwards Claude can read the status and the USPS tracking.
+
+Without it you would print the letter, buy an envelope and stand in line for
+the Certified Mail form.
+
+## Installation
+
+Run this in the project where you use Claude Code. There is no account and no
+key.
+
+```sh
+claude mcp add --transport http mailmanapi https://mailmanapi.com/mcp
+```
+
+The local server runs with `npx -y postal-mail-mcp`. Its source is in
+[mailmanapi/postal-mail-mcp](https://github.com/mailmanapi/postal-mail-mcp)
+under the MIT license.
+
+## Usage
+
+Give Claude the letter, both addresses and the kind of mail. It calls
+`quote_mail` and then `send_mail`, which makes a draft.
+
+On 27 December 2026 a one page letter by Certified Mail with an electronic
+return receipt, between two addresses in Atlanta, gave this result:
+
+```text
+Draft. USPS knows the sender's address. Does it need an apartment or suite
+number? [...] Nothing mails or charges until they do.
+USPS postage and fees: $9.28
+Printing and handling: $3.88
+Total: $13.16
+Approval link: https://mailmanapi.com/l/mp_...
+```
+
+It came with pictures of the printed pages. The draft was then canceled with
+`cancel_mail`, so nothing was printed or charged.
+
+## Access and privacy
+
+The Mailman API team submitted this entry. Quotes and drafts are free, and
+each letter is paid for by card. The prices are on the
+[rates page](https://mailmanapi.com/rates).
+
+The letter and the addresses go to Mailman API, its address checker, its print
+partner and USPS. The [privacy policy](https://mailmanapi.com/privacy) says who
+they are and how long copies are kept.
