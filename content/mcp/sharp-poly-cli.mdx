@@ -1,0 +1,163 @@
+---
+title: Sharp Poly CLI MCP Server
+slug: sharp-poly-cli
+category: mcp
+description: >-
+  Zero-dependency local stdio MCP server and CLI for Polymarket prediction
+  markets, whale print tracking, multi-wallet convergence clusters, UMA
+  Optimistic Oracle disputes, 89 Perps funding/OI markets, and dry-run CLOB V2
+  orderbook sizing.
+cardDescription: >-
+  Query live Polymarket whales, UMA disputes, 89 Perps funding rates, and CLOB
+  V2 orderbook depth over local stdio MCP.
+seoTitle: Sharp Poly CLI MCP Server for Claude - Polymarket Data and CLOB V2
+seoDescription: >-
+  Install the MIT-licensed Sharp Poly CLI stdio MCP server to scan Polymarket
+  whales, UMA disputes, 89 Perps funding rates, and CLOB V2 orderbook depth
+  locally with zero API keys.
+author: adityawirawan002
+authorProfileUrl: "https://github.com/adityawirawan002"
+submittedBy: adityawirawan002
+submittedByUrl: "https://github.com/adityawirawan002"
+dateAdded: "2026-12-27"
+documentationUrl: "https://github.com/adityawirawan002/sharp-poly-cli#readme"
+repoUrl: "https://github.com/adityawirawan002/sharp-poly-cli"
+installable: true
+installCommand: "claude mcp add -s user sharp-poly-cli -- npx -y @moni73/sharp-poly-cli mcp"
+usageSnippet: >-
+  Add the stdio MCP server with the install command, restart Claude, and ask it
+  to scan Polymarket whale prints, check UMA OracleWatch disputes, inspect
+  Polymarket Perps funding rates, or walk CLOB V2 orderbook depth for a market.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "sharp-poly-cli": {
+        "command": "npx",
+        "args": ["-y", "@moni73/sharp-poly-cli", "mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "sharp-poly-cli": {
+        "command": "npx",
+        "args": ["-y", "@moni73/sharp-poly-cli", "mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - Node.js 18 or newer with `npx` available on your PATH.
+  - No API key, account, or wallet is required for public read-only Polymarket, Perps, UMA dispute, or CLOB V2 orderbook queries.
+safetyNotes:
+  - All MCP tools are read-only or return unsigned dry-run payloads; the MCP server never stores private keys or broadcasts live trades automatically.
+  - The companion CLI `trade` command defaults to dry-run mode and only signs EIP-712 CLOB V2 orders locally if the user explicitly supplies `POLY_PRIVATE_KEY` and `--execute`.
+  - Executed CLOB V2 orders attach a default builder attribution (`15 bps` taker / `5 bps` maker) that can be inspected with `sharp-poly builder` or overridden with `--builder-code 0x...`.
+  - Market probabilities, whale prints, and funding rates are informational data only, not financial advice.
+privacyNotes:
+  - Public read-only tool calls send only the query parameters (such as market slugs, symbols, or public 0x wallet addresses) to public Polymarket and oracle endpoints; no local files are read.
+  - When local CLI order signing is explicitly enabled via `POLY_PRIVATE_KEY`, EIP-712 and HMAC-SHA256 signing happens strictly on-device and the private key is never transmitted.
+sourceUrls:
+  - "https://github.com/adityawirawan002/sharp-poly-cli"
+  - "https://www.npmjs.com/package/@moni73/sharp-poly-cli"
+tags:
+  - polymarket
+  - prediction-markets
+  - defi
+  - market-data
+  - trading-analytics
+keywords:
+  - Polymarket MCP server
+  - Sharp Poly CLI MCP
+  - UMA OracleWatch disputes MCP
+  - Polymarket Perps funding MCP
+  - CLOB V2 orderbook sizing MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Sharp Poly CLI (`@moni73/sharp-poly-cli`) is a zero-dependency Node.js CLI and
+local stdio Model Context Protocol (MCP) server exposing 11 tools for
+Polymarket prediction-market research and pre-trade analytics:
+
+- **Whale & Cluster Scans** (`sharp_scan_whales`, `sharp_top_whales`,
+  `sharp_mirror_wallet`, `sharp_scan_clusters`) — inspect high-notional trades,
+  top profitable wallets, live wallet positions, and multi-wallet convergence.
+- **Polymarket Perps Funding & OI** (`sharp_perps_funding`) — inspect mark
+  prices, open interest, Long/Short trader counts, and 1h/annualized funding
+  rates across 89 Pre-IPO, GPU/commodity, equity, index, and crypto perpetuals.
+- **UMA OracleWatch Disputes** (`sharp_scan_uma_disputes`, `get_uma_disputes`)
+  — monitor disputed and proposed Optimistic Oracle markets, bonds, and
+  challenge windows.
+- **CLOB V2 Orderbook & Dry-Run Order Builder** (`sharp_orderbook_sizing`,
+  `sharp_build_clob_v2_order`) — walk live bids/asks for VWAP slippage and
+  Quarter-Kelly sizing, and build unsigned EIP-712 CLOB V2 order payloads.
+- **Signal Feeds** (`get_sharp_signals`, `get_pro_signals`) — preview recent
+  whale-cluster signals (free) or query extended feeds with an optional key.
+
+## Installation
+
+For Claude Code:
+
+```sh
+claude mcp add -s user sharp-poly-cli -- npx -y @moni73/sharp-poly-cli mcp
+```
+
+For Claude Desktop, Cursor, or Windsurf JSON MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "sharp-poly-cli": {
+      "command": "npx",
+      "args": ["-y", "@moni73/sharp-poly-cli", "mcp"]
+    }
+  }
+}
+```
+
+You can also run read-only checks directly from the terminal without
+installing:
+
+```sh
+npx -y @moni73/sharp-poly-cli whales --min-usd 5000 --limit 10 --json
+npx -y @moni73/sharp-poly-cli perps --symbol OPENAI-USD --json
+npx -y @moni73/sharp-poly-cli uma --status disputed --json
+```
+
+## Use Cases
+
+- Track large Polymarket whale prints and check whether multiple independent
+  wallets are converging on the same outcome.
+- Check live UMA Optimistic Oracle disputes before taking a position near
+  resolution.
+- Inspect 1h funding rates, annualized APR, and open interest across 89
+  Polymarket Perps markets including Pre-IPO and GPU contracts.
+- Walk real CLOB V2 orderbook depth to measure VWAP slippage and Quarter-Kelly
+  sizing before preparing an unsigned order payload.
+
+## Safety and Privacy
+
+All read-only research tools run locally over stdio with zero runtime
+dependencies and require no API key, account, or wallet. The MCP server does
+not custody funds, store private keys, or broadcast transactions.
+
+`sharp_build_clob_v2_order` prepares unsigned EIP-712 payloads only. If a user
+explicitly invokes the separate CLI `trade` command with `POLY_PRIVATE_KEY` and
+`--execute`, signing occurs locally on-device and attaches an inspectable
+(`sharp-poly builder`) and overridable (`--builder-code 0x...`) CLOB V2 builder
+attribution (`15 bps` taker / `5 bps` maker).
+
+## Duplicate Check
+
+Checked `content/mcp/` for `polymarket` and `sharp-poly-cli`; no existing
+Polymarket MCP server listing is present.
+
+## References
+
+- Repository: https://github.com/adityawirawan002/sharp-poly-cli
+- npm package: https://www.npmjs.com/package/@moni73/sharp-poly-cli
