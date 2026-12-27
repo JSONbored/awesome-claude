@@ -2,11 +2,11 @@
 title: GRAF MCP Server for Claude
 slug: graf-mcp-server
 safetyNotes:
-  - Strictly read-only remote MCP server: all six tools declare readOnlyHint true and destructiveHint false; GRAF never modifies or deletes meetings, never exposes raw audio files, and cannot control recording over MCP.
-  - Connect only workspaces whose meeting summaries and transcripts are intended for AI review.
+  - "Strictly read-only remote MCP server — all six tools declare readOnlyHint true and destructiveHint false; GRAF never modifies or deletes meetings, never exposes raw audio files, and cannot control recording over MCP."
+  - "Connect only workspaces whose meeting summaries and transcripts are intended for AI review."
 privacyNotes:
-  - Meeting titles, speaker labels, summaries, and transcript excerpts returned by tool calls are sent into the connected AI client's model context.
-  - Users sign in via OAuth 2.1 with PKCE and explicit consent; connections can be revoked immediately in GRAF Settings -> AI Agents.
+  - "Meeting titles, speaker labels, summaries, and transcript excerpts returned by tool calls are sent into the connected AI client's model context."
+  - "Users sign in via OAuth 2.1 with PKCE and explicit consent; connections can be revoked immediately in GRAF Settings -> AI Agents."
 category: mcp
 description: Read-only remote MCP server for GRAF meeting summaries, action items, speaker-attributed transcripts, and cross-meeting search.
 cardDescription: Search and read GRAF meeting summaries, action items, and timestamped transcripts over read-only OAuth 2.1 MCP.
