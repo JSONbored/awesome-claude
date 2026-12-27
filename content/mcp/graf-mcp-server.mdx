@@ -1,0 +1,128 @@
+---
+title: GRAF MCP Server for Claude
+slug: graf-mcp-server
+safetyNotes:
+  - Strictly read-only remote MCP server: all six tools declare readOnlyHint true and destructiveHint false; GRAF never modifies or deletes meetings, never exposes raw audio files, and cannot control recording over MCP.
+  - Connect only workspaces whose meeting summaries and transcripts are intended for AI review.
+privacyNotes:
+  - Meeting titles, speaker labels, summaries, and transcript excerpts returned by tool calls are sent into the connected AI client's model context.
+  - Users sign in via OAuth 2.1 with PKCE and explicit consent; connections can be revoked immediately in GRAF Settings -> AI Agents.
+category: mcp
+description: Read-only remote MCP server for GRAF meeting summaries, action items, speaker-attributed transcripts, and cross-meeting search.
+cardDescription: Search and read GRAF meeting summaries, action items, and timestamped transcripts over read-only OAuth 2.1 MCP.
+seoTitle: GRAF MCP Server for Claude
+seoDescription: >-
+  Connect Claude to GRAF for strictly read-only access to meeting summaries,
+  action items, speaker-attributed transcripts, and full-text search.
+author: 2BRAIN.PRO
+authorProfileUrl: "https://rec.2brain.pro/"
+dateAdded: "2026-12-27"
+documentationUrl: "https://rec.2brain.pro/help/mcp"
+installable: true
+installCommand: claude mcp add --transport http --scope user graf https://rec.2brain.pro/mcp
+usageSnippet: claude mcp get graf
+copySnippet: |-
+  {
+    "mcpServers": {
+      "graf": {
+        "type": "http",
+        "url": "https://rec.2brain.pro/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "graf": {
+        "type": "http",
+        "url": "https://rec.2brain.pro/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "GRAF account (7-day free trial, no card required, at https://rec.2brain.pro)"
+  - "Streamable HTTP transport support (remote MCP server at https://rec.2brain.pro/mcp)"
+  - "OAuth 2.1 sign-in with PKCE (Dynamic Client Registration and Client ID Metadata Documents supported; no API keys needed)"
+  - "The Claude app or Claude Code"
+tags:
+  - meetings
+  - transcription
+  - transcripts
+  - meeting-notes
+  - productivity
+keywords:
+  - graf mcp server
+  - claude meeting notes mcp
+  - meeting transcripts mcp server
+  - read-only oauth mcp meetings
+readingTime: 2
+difficultyScore: 2
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Somebody who records calls in Zoom, Google Meet, Microsoft Teams, or Telegram with GRAF uses this MCP server to pull structured summaries, action items, and exact timestamped speaker quotes directly into Claude — without manually exporting notes or pasting long transcripts into chat.
+
+GRAF exposes six strictly read-only tools (`graf_status`, `graf_list_meetings`, `graf_get_meeting`, `graf_get_summary`, `graf_get_transcript`, `graf_search`) over Streamable HTTP with OAuth 2.1 (PKCE, Dynamic Client Registration, and Client ID Metadata Documents). Official MCP Registry ID: `pro.2brain.rec/graf`.
+
+## Features
+
+- Check connected GRAF workspace and available materials (`graf_status`)
+- List accessible meetings filtered by title or UTC date range (`graf_list_meetings`)
+- Inspect meeting metadata, speakers, and summary/transcript readiness (`graf_get_meeting`)
+- Read published structured summaries and action items with links back to GRAF (`graf_get_summary`)
+- Read paginated speaker-attributed transcripts with millisecond timestamps (`graf_get_transcript`)
+- Full-text search across summaries and transcripts including Russian morphology (`graf_search`)
+
+## Use Cases
+
+- Summarize a recent customer or engineering call with owners and deadlines
+- Search across past meetings to verify exact decisions and commitments with speaker quotes
+- Draft follow-up emails or technical tickets grounded in timestamped transcript excerpts
+- Prepare for a recurring sync by reviewing open action items from the previous meeting
+
+## Installation
+
+### Claude Code
+
+1. Run `claude mcp add --transport http --scope user graf https://rec.2brain.pro/mcp`
+2. Authenticate in the browser via OAuth 2.1 and approve read-only access on the GRAF consent screen
+3. Verify installation: `claude mcp get graf`
+
+Alternatively, install the official Claude Code plugin from [yshishenya/graf-mcp-plugin](https://github.com/yshishenya/graf-mcp-plugin).
+
+### Claude Desktop & Web
+
+Open [GRAF in the Claude Connectors Directory](https://claude.ai/directory/graf) and click **Connect**, or add custom connector URL `https://rec.2brain.pro/mcp` and complete OAuth sign-in.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "graf": {
+      "type": "http",
+      "url": "https://rec.2brain.pro/mcp"
+    }
+  }
+}
+```
+
+## Working Example
+
+- **Request:** "Find where we agreed on Q1 launch dates in my GRAF meetings and list action items."
+- **Tools called:** `graf_search(query="Q1 launch dates")` → `graf_get_summary(meeting_id="...")`
+- **Returned output:** Matched transcript snippets with millisecond timestamps and direct links to the GRAF meeting cards, plus structured summary sections and action items (no raw audio or write operations).
+
+## Troubleshooting
+
+- **OAuth consent screen does not open:** Confirm your client supports Streamable HTTP and OAuth 2.1 PKCE, or run `claude mcp remove graf` and re-add `https://rec.2brain.pro/mcp`.
+- **Missing transcript or summary:** Call `graf_get_meeting` to inspect `materials.summary` and `materials.transcript` readiness states.
+- **Revoking access:** Disconnect any agent immediately in GRAF at `https://rec.2brain.pro/settings/agents`.
