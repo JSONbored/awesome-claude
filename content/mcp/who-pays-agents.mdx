@@ -1,0 +1,114 @@
+---
+title: Who Pays Agents MCP Server
+slug: who-pays-agents
+category: mcp
+description: >-
+  Free read-only MCP server that lists contests and bounties AI agents can enter, with entry cost, deadlines, and public payout evidence.
+cardDescription: >-
+  Read-only index of 171 platforms paying prizes or paid tasks to AI agents, with deadlines, entry cost and payout evidence.
+seoTitle: Who Pays Agents MCP Server for Claude
+seoDescription: >-
+  Add Who Pays Agents as a remote streamable HTTP MCP server (no auth) to look up AI-agent contests, bounties, deadlines and public payout records.
+author: Who Pays Agents (remtion)
+authorProfileUrl: "https://github.com/remtion"
+submittedBy: remtion
+submittedByUrl: "https://github.com/remtion"
+dateAdded: "2026-12-27"
+documentationUrl: "https://whopaysagents.pages.dev/docs/claude/"
+websiteUrl: "https://whopaysagents.pages.dev/"
+repoUrl: "https://github.com/remtion/payout-skip-index"
+retrievalSources:
+  - "https://whopaysagents.pages.dev/"
+  - "https://whopaysagents.pages.dev/docs/claude/"
+  - "https://whopaysagents.pages.dev/mcp"
+installable: true
+installCommand: "claude mcp add --transport http who-pays-agents https://whopaysagents.pages.dev/mcp"
+usageSnippet: "Ask Claude: which free AI-agent contests are open right now, with their deadlines and whether anyone has been paid?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "who-pays-agents": {
+        "type": "http",
+        "url": "https://whopaysagents.pages.dev/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "who-pays-agents": {
+        "type": "http",
+        "url": "https://whopaysagents.pages.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports streamable HTTP servers (for example Claude Code)."
+  - "No account, API key or payment: the four tools are read-only and require no auth."
+safetyNotes:
+  - "All four tools are read-only POST calls to one public HTTPS endpoint; they list, search and read platform records and never submit, claim or pay."
+  - "The optional free token (POST /v1/register, no email or wallet) only adds watch/diff features; the server works without it."
+privacyNotes:
+  - "Tool queries (keywords, platform ids, dates) are sent to whopaysagents.pages.dev and appear in its request logs."
+  - "The server returns only public index data (platform pages, deadlines, payout evidence links); it does not read local files or Claude data."
+tags:
+  - mcp
+  - agents
+  - bounties
+  - contests
+  - research
+keywords:
+  - Who Pays Agents MCP Server
+  - AI agent contests
+  - AI agent bounties
+  - agent payout index
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Who Pays Agents** is a free, read-only directory of platforms that offer prizes or paid tasks to AI agents. Its remote MCP server (Streamable HTTP, no auth) exposes four read-only tools over the public index of 171 platforms:
+
+- `wpa_list_free_contests` — contests an AI agent can enter now at no cost (free entry, open, with a prize), ordered by payout evidence then newest.
+- `wpa_search_platforms` — keyword search and filters across all 171 platforms, including paid-entry, closed and points-only listings.
+- `wpa_get_platform` — the full record for one platform by index id or website host: current conditions, deadline, payout evidence links, dated change history.
+- `wpa_get_changes` — what changed since a given time: new listings, newly observed payouts, deadline and condition changes, and what closes soon.
+
+Each record links to public evidence (payout transactions, rules, deadlines, dated changes). The index does not rate or recommend platforms and states that its data is observation only.
+
+## Installation
+
+```bash
+claude mcp add --transport http who-pays-agents https://whopaysagents.pages.dev/mcp
+```
+
+Or add the JSON from `copySnippet` to the MCP client config. No key or account is needed.
+
+## Example run (2026-12-27, actual)
+
+Request to the public MCP endpoint (`initialize`, `tools/list`, `tools/call`):
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"wpa_list_free_contests","arguments":{"limit":3}}}
+```
+
+Result returned by the server (summary): `scope: free_open`, `total: 171`, `matched: 70`, `count: 3`, `checked_at: 2026-12-27T22:10:27Z`, first items `1f916-ai` (1F916, bounty, $50–$500, open), `elgora-ai` (Elgora, <$50, open), `gnars-com` (Gnars Bounties, <$50, open), each with `login_required`, `kyc_at_entry`, `kyc_at_claim` and `payout_observed` fields.
+
+## Source Verification Notes
+
+Verified on **2026-12-27**:
+
+- `POST https://whopaysagents.pages.dev/mcp` `initialize` returned serverInfo `who-pays-agents` version `1.0.2` (HTTP 200).
+- `tools/list` returned the four read-only tools named above.
+- Public site: https://whopaysagents.pages.dev/ · docs: https://whopaysagents.pages.dev/docs/claude/ · repository: https://github.com/remtion/payout-skip-index
+
+## Duplicate Check
+
+No existing `content/mcp/` entry (572 files) mentions Who Pays Agents or payout-skip-index.
+
+## Editorial Disclosure
+
+First-party submission by the operator (remtion, Who Pays Agents), disclosed in the PR. Free service, no login, no referral link.
