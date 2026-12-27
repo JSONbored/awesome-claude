@@ -1,0 +1,165 @@
+---
+title: NetAPI Domain Intelligence MCP Server
+slug: netapi-mcp-server
+category: mcp
+description: >-
+  Hosted read-only MCP server for questions about domains: newly registered
+  names that contain your brand, phishing and attacking IP checks, popularity
+  rank, and figures per TLD, registrar and DNS provider.
+cardDescription: Find new domains that contain your brand name and check a domain or IP against phishing and attack lists.
+seoTitle: NetAPI MCP Server for Claude - New Domains and Phishing Checks
+seoDescription: >-
+  Connect Claude to NetAPI's hosted MCP server without an account. List new
+  domains with your brand name and check whether a domain or IP is flagged.
+author: NetAPI
+authorProfileUrl: "https://github.com/coderockers"
+submittedBy: slavaolesik
+submittedByUrl: "https://github.com/slavaolesik"
+dateAdded: "2026-12-27"
+brandName: NetAPI
+brandDomain: netapi.com
+websiteUrl: "https://netapi.com/"
+documentationUrl: "https://netapi.com/help/mcp/"
+repoUrl: "https://github.com/coderockers/netapi-mcp"
+disclosure: "NetAPI sells domain lists and datasets. The ten tools described here are free and need no account. This entry was submitted by the operator of NetAPI."
+installable: true
+installCommand: >-
+  claude mcp add --transport http netapi https://mcp.netapi.com/mcp/public
+usageSnippet: "Which domains with 'paypal' in the name were registered in the last 7 days? Check the suspicious ones against the phishing list."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "netapi": {
+        "type": "http",
+        "url": "https://mcp.netapi.com/mcp/public"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "netapi": {
+        "type": "http",
+        "url": "https://mcp.netapi.com/mcp/public"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - Claude Code, or Claude on the web or desktop with custom connectors.
+  - No account or key for the tools in this entry.
+safetyNotes:
+  - All ten tools are read-only. They change nothing on your side or at NetAPI.
+  - A name that is not on the phishing list is not proven safe. New phishing sites are often not listed yet.
+  - A new domain that contains a brand name can be legitimate. Review it before you report or block it.
+privacyNotes:
+  - NetAPI receives the names, IPs and keywords Claude sends to its tools, and the IP address of the client, which is used for the rate limits. It does not receive the rest of the conversation.
+  - A keyword can reveal which brand or customer you are investigating.
+tags:
+  - security
+  - domains
+  - phishing
+  - brand-monitoring
+  - osint
+  - remote-mcp
+keywords:
+  - netapi mcp server
+  - newly registered domains mcp
+  - brand monitoring claude
+  - phishing domain check mcp
+  - tld statistics mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Connect Claude to NetAPI's hosted server and ask about domains in plain English. This entry follows one job: list the domains with your brand name that were registered this week, then check the ones that look wrong.
+
+## Features
+
+- `search_new_domains`: domains registered in the last 1-7 days that contain a string, for all zones or one TLD
+- `check_compromised`: is a domain or IP on the current phishing and attack lists, or was it listed earlier
+- `check_adult_blocklist`: is a domain on the blocklists of adult websites
+- `domain_rank`, `top_1m`, `top_websites`: popularity rank of a site, the Top 1M list, and the most visited sites of a country
+- `tld_stats`, `list_zones`, `registrar_info`, `dns_provider_info`: size, growth and abuse rate of TLDs, registrars and DNS providers
+
+## Use Cases
+
+- A brand owner looks for new names that imitate the brand
+- An analyst checks a domain or IP from an alert
+- A researcher compares the growth and abuse rate of TLDs
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http netapi https://mcp.netapi.com/mcp/public`
+2. Run `claude mcp list` and check that `netapi` is connected.
+
+### Claude on the web or desktop
+
+1. Open **Settings → Connectors** and add a custom connector.
+2. Enter `https://mcp.netapi.com/mcp/public`.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "netapi": {
+      "type": "http",
+      "url": "https://mcp.netapi.com/mcp/public"
+    }
+  }
+}
+```
+
+## Examples
+
+### New domains that contain a brand name
+
+```text
+Which domains with "paypal" in the name were registered in the last 7 days?
+```
+
+Claude calls `search_new_domains` with `{"query": "paypal", "days": 7}`. On 2026-12-27 the tool returned 17 names. Three of them:
+
+```json
+[
+  { "domain": "paypal-support.cyou", "tld": "cyou", "added_on": "2026-12-24" },
+  { "domain": "paypal-ita.com", "tld": "com", "added_on": "2026-12-23" },
+  { "domain": "paypall.cam", "tld": "cam", "added_on": "2026-12-22" }
+]
+```
+
+### Check an IP address from an alert
+
+```text
+Is 1.10.184.178 on the attack list?
+```
+
+Claude calls `check_compromised` with `{"value": "1.10.184.178"}`. The answer on 2026-12-27, shortened:
+
+```json
+{
+  "value": "1.10.184.178",
+  "type": "ip",
+  "listed_now": true,
+  "first_seen": "2026-11-07",
+  "last_seen": "2026-12-26 21:24:38 UTC",
+  "block_reason": "NetAPI network sensors: service exploit"
+}
+```
+
+## Limits
+
+- Without an account: 1,000 requests a day per IP for single lookups, 50 a day for `search_new_domains` with up to 100 names per call.
+- `https://mcp.netapi.com/mcp` adds sign-in (OAuth or API token), higher limits and 50 lookups a day of nameservers, hosting IP and registrar on a free account. Download links for full lists need a paid plan.
+
+## Troubleshooting
+
+### Too many requests
+
+`search_new_domains` allows 6 calls a minute without an account. Wait a minute, or narrow the search with `tld`.
