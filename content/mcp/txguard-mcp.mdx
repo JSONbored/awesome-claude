@@ -1,0 +1,124 @@
+---
+title: TxGuard MCP Server
+slug: txguard-mcp
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server for pre-sign Web3 transaction simulation,
+  EIP-712 typed-data firewalling, address screening, and token honeypot
+  detection across 12 EVM chains and Solana. Strictly read-only (never holds
+  keys, signs, or broadcasts transactions). Free tier needs no API key or
+  account; optional paid forensic endpoints accept x402 USDC on Base or prepaid
+  Credit Pass keys.
+cardDescription: >-
+  Simulate Web3 transactions, screen EIP-712 signatures, and check tokens for
+  honeypots across 12 EVM chains and Solana before signing.
+seoTitle: TxGuard MCP Server for Claude - Pre-Sign Web3 Transaction Firewall
+seoDescription: >-
+  Connect Claude to the hosted TxGuard remote MCP server to simulate EVM and
+  Solana transactions, audit EIP-712 typed data, and detect honeypot tokens
+  before signing, with no API key required for the free tier.
+author: idioma
+authorProfileUrl: "https://github.com/idioma"
+submittedBy: idioma
+submittedByUrl: "https://github.com/idioma"
+dateAdded: "2026-12-27"
+submittedAt: "2026-12-27"
+brandName: TxGuard
+brandDomain: txguard.aiutino-sfida.workers.dev
+documentationUrl: "https://txguard.aiutino-sfida.workers.dev/docs"
+websiteUrl: "https://txguard.aiutino-sfida.workers.dev"
+repoUrl: "https://github.com/idioma/txguard"
+githubUrl: "https://github.com/idioma/txguard"
+sourceUrls:
+  - "https://github.com/idioma/txguard"
+  - "https://txguard.aiutino-sfida.workers.dev/docs"
+  - "https://txguard.aiutino-sfida.workers.dev/.well-known/mcp/server-card.json"
+retrievalSources:
+  - "https://github.com/idioma/txguard"
+  - "https://txguard.aiutino-sfida.workers.dev/docs"
+  - "https://txguard.aiutino-sfida.workers.dev/v1/pricing"
+installable: true
+installCommand: "claude mcp add --transport http txguard https://txguard.aiutino-sfida.workers.dev/mcp"
+usageSnippet: >-
+  Add the remote HTTP server (no API key or login required for free tools), then
+  ask Claude to check a token contract, wallet address, EIP-712 signature, or
+  raw calldata before signing.
+copySnippet: |-
+  claude mcp add --transport http txguard https://txguard.aiutino-sfida.workers.dev/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "txguard": {
+        "type": "http",
+        "url": "https://txguard.aiutino-sfida.workers.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers (Claude Code, Claude Desktop, Cursor, Windsurf)."
+  - "No account or API key is required for the free read-only tools (check_transaction, check_token, check_address, check_typed_data, guard_transaction, check_x402)."
+  - "Optional paid forensic tools ($0.005-$0.03 USDC per call via x402 on Base, or prepaid Credit Pass via X-TxGuard-Key) are only invoked when explicitly requested."
+safetyNotes:
+  - "Strictly read-only pre-execution analysis: TxGuard never requests private keys, never signs transactions, never holds custody, and never broadcasts on-chain."
+  - "Verdicts (ALLOW, WARN, BLOCK) are automated heuristics and simulations, not an independent security audit or guarantee."
+  - "Paid endpoints return HTTP 402 payment requirements before any charge; no spend occurs without explicit client-side x402 authorization or a prepaid Credit Pass key."
+privacyNotes:
+  - "Submitted transaction calldata, token/wallet addresses, and EIP-712 payloads are sent to https://txguard.aiutino-sfida.workers.dev (Cloudflare Workers) for on-chain RPC simulation and risk analysis."
+  - "No personal identity, account login, or private keys are collected."
+tags:
+  - web3-security
+  - transaction-simulation
+  - honeypot-detection
+  - remote-mcp
+  - x402
+keywords:
+  - TxGuard MCP
+  - Web3 transaction firewall MCP
+  - EIP-712 security MCP
+  - token honeypot checker MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**TxGuard** (`https://txguard.aiutino-sfida.workers.dev`) is an open-source (MIT) remote Streamable HTTP MCP server providing 21 tools for pre-sign Web3 security across 12 EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, Blast, Mantle, Scroll, zkSync Era) and Solana.
+
+Before an autonomous agent or developer signs a transaction, EIP-712 permit/order, or token swap, TxGuard simulates execution and checks for unlimited approvals to untrusted spenders, EIP-7702 unverified delegations, Seaport/Permit2 drainer patterns, and honeypot/high-tax tokens, returning a deterministic `ALLOW`, `WARN`, or `BLOCK` verdict.
+
+## Installation
+
+```bash
+claude mcp add --transport http txguard https://txguard.aiutino-sfida.workers.dev/mcp
+```
+
+The repository also ships installable agent skills (`txguard-preflight`, `txguard-token-safety`, `txguard-eip712-firewall`):
+
+```bash
+npx skills add idioma/txguard
+```
+
+## Tool Scope & Custody
+
+- **Read-only analysis only:** TxGuard inspects calldata, token contracts, addresses, and EIP-712 typed data. It does **not** prepare, sign, custody, or broadcast transactions.
+- **Free tools (no key, no account):** `check_transaction`, `check_token`, `check_address`, `check_typed_data`, `guard_transaction`, `batch_guard`, `check_x402`, `get_pricing`, `credit_balance`.
+- **Optional paid forensic tools ($0.005-$0.03 USDC on Base via x402 v2 or prepaid Credit Pass):** `preflight_transaction`, `token_verdict`, `address_report`, `typed_data_report`, `guard_report`, `batch_guard_report`, `batch_token_verdict`, `x402_report`, `pump_check`, `address_screen`, `safe_swap`, `wallet_audit`, `credit_pass` — add EIP-191 signed attestations, USD value-at-risk telemetry, and live DEX liquidity/sell-tax probes.
+
+## Working Example
+
+1. Request: *"Check whether Base USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) is safe to swap on Base."*
+2. Tool called: `check_token` with `{ "chain": "base", "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }`.
+3. Returned verdict: `ALLOW` (`riskScore: 0`, verified blue-chip USDC on Base, no honeypot or fee-on-transfer flags).
+
+## Source Verification Notes
+
+- Source repository: https://github.com/idioma/txguard (MIT license, 495 unit tests).
+- Official MCP Registry: `dev.workers.aiutino-sfida.txguard/txguard`.
+- Live endpoint: `POST https://txguard.aiutino-sfida.workers.dev/mcp` (answers `initialize` and `tools/list` without authentication).
+- Pricing & free/paid split: https://txguard.aiutino-sfida.workers.dev/v1/pricing.
+
+## Editorial Disclosure
+
+Submitted by the maintainer (`@idioma`). No paid placement or affiliate links.
