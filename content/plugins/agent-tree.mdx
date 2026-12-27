@@ -1,0 +1,87 @@
+---
+title: "Agent Tree Plugin"
+slug: agent-tree
+category: plugins
+description: >-
+  Opens a side pane that shows the sub-agents of your session as a live tree. A finished agent shows
+  how many files it changed and whether its last test run passed, and gets a warning when the tests
+  failed or a change was only claimed. You can stop a running agent, write to it or switch its model.
+cardDescription: >-
+  A side pane with your sub-agents as a live tree, and a check on what each one hands back.
+seoTitle: "Agent Tree Plugin for Claude Code: What It Adds"
+seoDescription: "A side pane with your sub-agents as a live tree, and a check on what each one hands back."
+author: "Digitalroots"
+authorProfileUrl: "https://github.com/MikeGT4"
+submittedBy: "MikeGT4"
+submittedByUrl: "https://github.com/MikeGT4"
+dateAdded: "2026-12-27"
+repoUrl: "https://github.com/MikeGT4/agent-tree"
+documentationUrl: "https://github.com/MikeGT4/agent-tree/blob/main/docs/GUIDE.md"
+installable: true
+installCommand: "claude plugin install agent-tree --marketplace MikeGT4/agent-tree"
+usageSnippet: "Start two sub-agents in the background: one fixes the failing login test, one writes tests for the refund function. Each runs its tests at the end."
+prerequisites:
+  - "Claude Code 2.1.326 or newer, in a terminal. The prompt cache countdown needs 2.1.333."
+safetyNotes:
+  - "Its hooks can hold a tool call back: once when two agents edit the same file, and with a question to you when the same call has failed three times in a row or an agent has passed the cost limit you set. It never approves a tool call for you."
+  - "It updates itself once a day through Claude Code. The Auto-update option turns that off."
+  - "It counts edits made with Claude Code's edit tools. Changes made through the shell are not counted, so a missing number is not proof that nothing changed."
+privacyNotes:
+  - "No telemetry and no account. Once a day it reads its version number from raw.githubusercontent.com, so GitHub sees your IP address."
+  - "It looks for local models at 127.0.0.1:11434, 127.0.0.1:1234 and at an address you enter. If you choose a local model, the tasks for it go there."
+  - "For the list of open terminals it stores folder, branch, cost and changed file names in the local plugin storage. Entries are removed when the session ends or once they are an hour old."
+tags:
+  - subagents
+  - monitoring
+  - verification
+  - terminal
+keywords:
+  - agent tree plugin
+  - claude code plugin agent-tree
+  - claude code subagents
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin install agent-tree --marketplace MikeGT4/agent-tree
+```
+
+Start a new session. The pane opens beside the chat.
+
+## Try it
+
+```text
+Start two sub-agents in the background: one fixes the failing login test, one writes tests for the refund function. Each runs its tests at the end.
+```
+
+Use two tasks from your own project. Each agent appears as a box with its task, model and context. When it hands back, the box shows the number of changed files and the result of the last test run. Click a box to stop the agent, write to it or change its model.
+
+## A recorded run
+
+This is from a demo project with prepared tasks, recorded on 25 December 2026 with Claude Code 2.1.358 and Haiku 5.5.
+
+- **Request:** three background sub-agents called Fix login, Refund test and Tidy API.
+- **Handed back:** Fix login and Tidy API showed `1 file ✓ tests`. Refund test showed `⚠ tests failed`.
+- **Follow up:** one click on **Follow up** sent the agent back to work. Eight seconds later its box showed `2 files ✓ tests`.
+
+[Watch the recording](https://github.com/MikeGT4/agent-tree/releases/download/v1.0.0/agent-tree-demo.gif), shortened from the full take.
+
+## What is in it
+
+- **Hooks:** one module that draws the pane and watches tool calls and sub-agents
+- **Tool:** `local_model`, only after you choose a local model in the pane
+
+It has no skills, commands or agents.
+
+## What runs by itself
+
+The daily version check, the search for local models when a session starts, and `git status` every 30 seconds for the list of open terminals.
+
+## Remove it
+
+```bash
+claude plugin uninstall agent-tree@agent-tree
+```
