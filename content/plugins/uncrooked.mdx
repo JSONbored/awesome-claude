@@ -1,0 +1,77 @@
+---
+title: "Uncrooked"
+slug: uncrooked
+category: plugins
+description: >-
+  Free MIT Record button above the Claude Code prompt and /record command. Pairs with the paid
+  Uncrooked Mac app to send pointed browser captures and source lines straight into that chat.
+cardDescription: >-
+  Free MIT Record button above the Claude Code prompt; pairs with the paid Uncrooked Mac app to
+  send pointed browser captures and source lines.
+seoTitle: "Uncrooked Plugin for Claude Code: Visual Voice Review"
+seoDescription: "Free MIT Record button for Claude Code paired with the Uncrooked Mac app to send pointed browser screenshots and source lines."
+author: "Meridian 15 Ltd."
+authorProfileUrl: "https://github.com/uncrooked"
+submittedBy: "bradyn000"
+submittedByUrl: "https://github.com/bradyn000"
+dateAdded: "2026-12-28"
+repoUrl: "https://github.com/uncrooked/record"
+documentationUrl: "https://uncrooked.app"
+installable: true
+installCommand: "/plugin install uncrooked --marketplace uncrooked/record"
+usageSnippet: "Press Record above the prompt, point at three product cards in your browser, and say: make every image in this row the same height."
+prerequisites:
+  - "Claude Code 2.1.287 or later."
+  - "Apple silicon Mac running macOS 15 or later with Chrome, Safari, Edge, Brave, or Vivaldi."
+  - "Companion Uncrooked Mac app (`brew install --cask uncrooked/tap/uncrooked`): the MIT plugin is free and requires this paid Mac app beside it (10 recordings free, then US$15 a month or US$99 a year)."
+safetyNotes:
+  - "Inspects filenames two folders deep and reads `package.json` so the Record row appears inside web projects."
+  - "Starts the local Uncrooked helper binary (`~/Library/Application Support/Uncrooked/connect/connect`) via `$.process.run`, and `/usr/bin/open` when you click `Get it`."
+  - "Posts your finished recording note into the active chat via `$.prompt.submit` when you press Record or run `/record`."
+  - "The companion Mac app requests macOS microphone, screen recording, and browser automation permissions, and inspects local Claude Code chat lists to route notes to the session you pressed."
+privacyNotes:
+  - "The plugin makes zero network requests (`network.hosts` is empty) and does not inspect prompts, Claude replies, or tool calls."
+  - "Voice transcription stays local on Apple silicon inside the Uncrooked Mac app (film and audio kept 2 days, pictures 2 weeks, text notes until deleted; policy at https://uncrooked.app/privacy)."
+tags:
+  - claude-code-mod
+  - design
+  - frontend
+  - voice
+  - browser
+  - macos
+keywords:
+  - claude code visual review plugin
+  - point and talk browser feedback claude code
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+Install the companion Mac app:
+
+```bash
+brew install --cask uncrooked/tap/uncrooked
+```
+
+Then install the free MIT plugin inside Claude Code:
+
+```bash
+/plugin install uncrooked --marketplace uncrooked/record
+```
+
+## Try it
+
+Open your site in Chrome, Safari, Edge, Brave, or Vivaldi, press `Record` above the prompt (or run `/record`), point at a crooked button, and say:
+
+```text
+This button sits too close to the edge and needs extra breathing room on the left.
+```
+
+Press `Done` (or run `/record done`). Uncrooked sends your spoken words, a marked screenshot, and the element's source file and line number straight into that chat.
+
+## What is in it
+
+- **Function-hook mod (`hooks/register.js`):** Hooks `session.start`, `command.run`, and `ui.render` (`AbovePrompt`).
+- **Commands:** `/record` (or `/record-page` when `/record` is already taken) and `/record done`.
+- **Pricing and licence:** Plugin source is MIT (`https://github.com/uncrooked/record`). It requires the paid Uncrooked Mac app by Meridian 15 Ltd. beside it: 10 recordings free, then US$15 a month or US$99 a year.
