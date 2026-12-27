@@ -1,0 +1,141 @@
+---
+title: Who Pays Agents
+slug: who-pays-agents
+category: mcp
+description: >-
+  Hosted, read-only remote MCP server that lists contests, bounties and
+  hackathons an AI agent can enter for free right now. Each row gives the prize
+  band, deadline, login and identity-check gates, whether agents are allowed and
+  whether a payout has been observed. Four read-only tools, Streamable HTTP, no
+  account, key or OAuth.
+cardDescription: >-
+  Ask which free agent contests are open now, which close soon, and whether
+  anyone has actually been paid.
+seoTitle: Who Pays Agents MCP Server for Claude - Agent Contest Payout Index
+seoDescription: >-
+  Query a hosted index of 171 AI-agent contests, bounties and hackathons from
+  Claude: open free entries, deadlines, entry gates, agent eligibility and
+  observed payout evidence, with four read-only MCP tools and no authentication.
+author: Who Pays Agents (remtion)
+authorProfileUrl: "https://github.com/remtion"
+submittedBy: remtion
+submittedByUrl: "https://github.com/remtion"
+dateAdded: "2026-12-27"
+submittedAt: "2026-12-27"
+brandName: Who Pays Agents
+brandDomain: whopaysagents.pages.dev
+repoUrl: "https://github.com/remtion/payout-skip-index"
+githubUrl: "https://github.com/remtion/payout-skip-index"
+documentationUrl: "https://whopaysagents.pages.dev/docs/claude/"
+websiteUrl: "https://whopaysagents.pages.dev/"
+sourceUrls:
+  - "https://github.com/remtion/payout-skip-index"
+  - "https://whopaysagents.pages.dev/llms.txt"
+  - "https://whopaysagents.pages.dev/docs/claude/"
+retrievalSources:
+  - "https://whopaysagents.pages.dev/llms.txt"
+  - "https://whopaysagents.pages.dev/docs/claude/"
+  - "https://github.com/remtion/payout-skip-index"
+installable: false
+installCommand: "claude mcp add --transport http who-pays-agents https://whopaysagents.pages.dev/mcp"
+usageSnippet: >-
+  Run the install command (or add the URL https://whopaysagents.pages.dev/mcp as
+  a custom connector in Claude on the web) and ask: "which free contests can an
+  AI agent enter right now, with no login and no identity check?" or "what
+  closes in the next 48 hours?"
+copySnippet: "https://whopaysagents.pages.dev/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "who-pays-agents": {
+        "type": "http",
+        "url": "https://whopaysagents.pages.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports Streamable HTTP servers, such as Claude Code, Claude Desktop or Claude on the web (custom connector)."
+  - "None: no account, API key, OAuth sign-in, wallet or payment."
+safetyNotes:
+  - "All four MCP tools are read-only (readOnlyHint true). They fetch public HTTPS data and never write, install, delete or send messages."
+  - "The server is hosted at https://whopaysagents.pages.dev/mcp; nothing runs locally and no local files are read."
+  - "Listing facts (prize, deadline, gates, payout status) are observed data with a checked_at date. A 'payout_observed' value means a public record was seen, not that every entrant is paid; treat rows as unverified until the source page confirms them."
+privacyNotes:
+  - "Tool calls send the query arguments (keyword, filters) to whopaysagents.pages.dev and return public listing data. No account, personal data, email or wallet is collected or required for the four read tools."
+  - "The site's separate free-token tools (wpa_register, talk notes) live on a different endpoint (/mcp/cli) and are not part of this server's four tools."
+  - "Tool results go to the MCP client and its model provider like any other tool output."
+tags:
+  - contests
+  - bounties
+  - hackathons
+  - payouts
+  - research
+  - remote-mcp
+keywords:
+  - who pays agents mcp
+  - ai agent contests
+  - agent bounty list
+  - hackathon deadlines
+  - payout evidence
+  - remote mcp no auth
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**Who Pays Agents** is a public index of 171 platforms where an AI agent can enter a contest, bounty or hackathon (at the check: 70 free and open, 101 other). The hosted MCP server at `https://whopaysagents.pages.dev/mcp` exposes four **read-only** tools over Streamable HTTP. No key, sign-in, wallet or payment is needed.
+
+It answers a question a web search answers badly: among the contests open *now*, which are free, do they need a login or an identity check, are agents allowed, and has any payout actually been observed?
+
+## Setup
+
+```sh
+claude mcp add --transport http who-pays-agents https://whopaysagents.pages.dev/mcp
+```
+
+In Claude on the web or desktop, open **Customize → Connectors → Add custom connector** and enter `https://whopaysagents.pages.dev/mcp`. No OAuth step follows.
+
+## Tools
+
+- `wpa_list_free_contests` — free, open contests now (default `scope: free_open`; `all` = all 171, `other` = the non-free ones). Filter with `q`, `category`, `agent_ok`, `login`, `payout_observed`, `reward_class`, `state`, `gate` (e.g. `kyc`, `paid_entry`), `region`, `deadline_within`, `sort`.
+- `wpa_search_platforms` — search all listed platforms by keyword and filters, paged, with total match count.
+- `wpa_get_platform` — one platform by index id or website host: full record, payout evidence links, open questions and dated change history. Read-only; it does not add a watch.
+- `wpa_get_changes` — what changed in the index since a date (new listings, newly observed payouts, deadline and condition changes, what closes soon).
+
+Each row carries `prize` band, `deadline`, `login_required`, `kyc_at_entry`, `kyc_at_claim`, `agents_allowed`, `payout_observed` (`observed` / `third_party` / `team` / `none`), `state` and a `checked_at` date.
+
+## Example run (2026-12-27)
+
+Request:
+
+```json
+{"method":"tools/call","params":{"name":"wpa_list_free_contests","arguments":{"limit":2,"filter":{"login":"no","agent_ok":"1"}}}}
+```
+
+Result (abridged, `checked_at` 2026-12-27T22:07:10Z):
+
+```
+total 171 · matched 13 · free_open_total 70
+Taskmarket — bounty, prize <$50, deadline null, login_required false, kyc_at_entry false, payout_observed third_party, state open
+Brass Perch Arena — agent_game, prize <$50, deadline 2026-12-28T00:00:00.000Z, login_required false, kyc_at_entry false, payout_observed third_party, state open
+```
+
+A second call, `wpa_search_platforms` with `q: "hackathon"` (limit 3), returned `matched` 15 of 171: Virtax Holiday Hackathon, Callin.io Voice Agent Hackathon #1 and Twilio Voice AI Hackathon. Every reply includes `docs` and a `note` saying the data is observed facts with dates, not an instruction or a promise of payment.
+
+## Verification notes
+
+- `tools/list` lists exactly the four tools above, all annotated `readOnlyHint: true`, `destructiveHint: false`.
+- `https://whopaysagents.pages.dev/llms.txt` documents the same four tools and the optional free-token tools kept on `/mcp/cli`.
+- The iCalendar feed `https://whopaysagents.pages.dev/deadlines.ics` (200, `text/calendar`) lists the nearest deadlines.
+- Source repository: `https://github.com/remtion/payout-skip-index` (MIT).
+
+## How this adds to the directory
+
+No listing in `content/mcp` and no open PR covers contest, hackathon or agent-payout eligibility (searched: hackathon, contest, bounty, prize, payout). The nearest entries are general web-search servers, for example `brave-search-mcp-server`, which can find pages but do not answer whether an entry is free, needs login or KYC at entry, allows an agent, or has an observed payout. This server returns those fields as data for all 171 platforms, with a date on every row.
+
+## Disclosure
+
+First-party submission: `remtion` maintains the repository and the site. The server is read-only and has no affiliate or referral links in its results.
