@@ -1,0 +1,91 @@
+---
+title: NENE Video MCP Server
+slug: nene-video-mcp
+category: mcp
+description: >-
+  Hosted read-only Streamable HTTP MCP server for NENE Video, a browser-based
+  60fps AI motion graphics and storyboard video studio. Requires no API key or
+  login and exposes five stateless tools to generate a free preview keyframe
+  image, plan motion storyboards, generate motion snippets, list video
+  templates, and remake videos from a video.md spec.
+cardDescription: >-
+  Generate free preview images, plan 60fps launch storyboards, and build motion
+  graphics snippets from Claude or Cursor with zero API key.
+seoTitle: NENE Video MCP Server for Claude - 60fps Motion Graphics
+seoDescription: >-
+  Connect Claude Code, Claude Desktop, or Cursor to the hosted NENE Video
+  Streamable HTTP MCP server to plan 60fps AI motion storyboards and generate
+  free preview keyframes without an API key.
+author: NENE Video
+authorProfileUrl: "https://nene.video"
+submittedBy: tengbot
+submittedByUrl: "https://github.com/tengbot"
+dateAdded: "2026-12-29"
+submittedAt: "2026-12-29"
+documentationUrl: "https://nene.video/can-claude-make-videos"
+websiteUrl: "https://nene.video"
+retrievalSources:
+  - "https://mcp.nene.video/health"
+  - "https://github.com/tengbot/nene-video-mcp"
+  - "https://nene.video/can-claude-make-videos"
+installable: true
+installCommand: "claude mcp add --transport http nene-video https://mcp.nene.video/mcp"
+usageSnippet: >-
+  Add the hosted Streamable HTTP endpoint to Claude Code with
+  `claude mcp add --transport http nene-video https://mcp.nene.video/mcp`, then
+  ask Claude to call `list_nene_templates`, `generate_free_preview_image`, or
+  `preview_motion_storyboard`. No API key or login is required.
+copySnippet: "https://mcp.nene.video/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "nene-video": {
+        "type": "http",
+        "url": "https://mcp.nene.video/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "An MCP client supporting remote Streamable HTTP (Claude Code, Claude Desktop, Cursor, or ChatGPT connector)."
+safetyNotes:
+  - "All five tools are stateless and marked readOnly: no local files are read or modified, and no destructive actions exist."
+  - "No API key, OAuth token, or secret environment variable is required."
+privacyNotes:
+  - "Prompts passed to the five MCP tools are sent to https://mcp.nene.video/mcp for stateless preview image and storyboard generation."
+  - "Do not include confidential secrets or private customer data in storyboard or image prompts."
+tags:
+  - video
+  - motion-graphics
+  - storyboard
+  - mcp
+  - remote-http
+keywords:
+  - nene video mcp
+  - claude video generation mcp
+  - 60fps motion graphics mcp
+  - storyboard mcp server
+---
+
+## Setup
+
+Connect directly to the hosted Streamable HTTP endpoint with zero local install or API key:
+
+```bash
+claude mcp add --transport http nene-video https://mcp.nene.video/mcp
+```
+
+For Cursor, add `{"mcpServers":{"nene-video":{"url":"https://mcp.nene.video/mcp"}}}` to `.cursor/mcp.json`. For ChatGPT connectors, use `https://mcp.nene.video/mcp/chatgpt`. Full setup guide: [nene.video/can-claude-make-videos](https://nene.video/can-claude-make-videos).
+
+## Tools
+
+- `generate_free_preview_image`: generate a free preview keyframe image for a scene or product shot.
+- `preview_motion_storyboard`: plan a structured 60fps launch video storyboard from a URL or product brief.
+- `generate_motion_snippet`: output a motion graphics snippet aligned to a chosen style preset.
+- `list_nene_templates`: list available NENE Video templates and styles.
+- `remake_from_videomd`: plan a video remake from a structured `video.md` specification.
+
+## Verification
+
+Call `https://mcp.nene.video/health` (returns `"ok": true`, `"auth": "none"`, `"readOnly": true`, and `"version": "1.3.0"`), or ask Claude to run `list_nene_templates`. Sources reviewed on **2026-12-29**.
