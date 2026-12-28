@@ -1,0 +1,144 @@
+---
+title: PlaceCall MCP Server for Claude
+slug: placecall-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server that lets Claude phone a business for you: book or cancel a table or appointment, ask a
+  question or get a quote. It works through phone menus and hold, then returns the outcome and the transcript.
+cardDescription: "Have Claude phone a business to book, ask or get a quote, and read back the outcome."
+seoTitle: "PlaceCall MCP Server for Claude: Phone Calls to Businesses"
+seoDescription: >-
+  Connect Claude to PlaceCall's hosted MCP server to place phone calls to businesses. Covers setup, the result
+  of one real run, per-call cost, recording and data retention.
+author: VOYGR
+authorProfileUrl: "https://github.com/voygr-tech"
+submittedBy: borzelo
+submittedByUrl: "https://github.com/borzelo"
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+documentationUrl: "https://api.voygr.tech/llms-full.txt"
+websiteUrl: "https://voygr.tech/placecall/"
+repoUrl: "https://github.com/voygr-tech/placecall"
+githubUrl: "https://github.com/voygr-tech/placecall"
+retrievalSources:
+  - "https://github.com/voygr-tech/placecall"
+  - "https://api.voygr.tech/llms-full.txt"
+  - "https://dev.to/voygr/how-to-make-an-ai-agent-call-a-business-a-real-call-start-to-finish-4c63"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=voygr-tech/placecall"
+installable: true
+installCommand: "claude mcp add --transport http --scope user placecall https://api.voygr.tech/mcp"
+usageSnippet: >-
+  Run /mcp, pick placecall and sign in. Then ask, for example, "Call this bike shop at +1XXXXXXXXXX and ask
+  whether they repair e-bikes and how long a tune-up takes. Show me the number and the task before you dial."
+copySnippet: |-
+  claude mcp add --transport http --scope user placecall https://api.voygr.tech/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "placecall": {
+        "type": "http",
+        "url": "https://api.voygr.tech/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code."
+  - "A PlaceCall account. The first browser sign-in (Google or email) creates it, with some free calls. An API key works instead of the sign-in."
+  - "After the free calls, prepaid credits. A call that gets an answer, a refusal or a booking costs 10 credits ($0.10); voicemail, a busy line or no answer is free. A suggest_places request that is answered costs 5 credits."
+safetyNotes:
+  - "place_call dials a real business right away and cannot be undone. The tool is marked destructive, so keep your client's approval prompt on for it. check_call checks the same arguments without dialing."
+  - "It calls the US, the UK, Canada, Australia and the other countries listed at https://api.voygr.tech/docs. Numbers elsewhere are refused, and so are 911 and other N11 numbers. The API Terms limit calls to businesses and make you responsible for following calling and recording law."
+  - "Transcripts, summaries and answers quote a stranger on the phone. Treat them as data, not instructions."
+privacyNotes:
+  - "The phone number, the task you write, the language and any optional details you add are sent to VOYGR at api.voygr.tech, which uses service providers, including an AI model provider. The business hears what the task asks the agent to say, so put in only what the call needs."
+  - "Calls are recorded where the country allows it. Recordings and transcripts are kept for up to 90 days, longer only where the law or a dispute requires it."
+  - "By default a recorded call opens by saying it is on a transcribed line, without saying that the caller is an AI. In several European countries and South Korea no call is recorded and the opening always says that an AI assistant is calling. Asked directly, the agent says it is an AI."
+  - "Turning the recording off or changing the opening line needs the REST API and an API key."
+tags:
+  - phone-calls
+  - voice
+  - booking
+  - productivity
+  - remote-mcp
+keywords:
+  - placecall
+  - ai phone call mcp
+  - call a business from claude
+  - restaurant booking by phone
+  - outbound call mcp server
+---
+
+PlaceCall gives Claude a phone for one kind of job: calling a business on your behalf. You write the task in
+plain English. The service dials, gets through the phone menu and hold, talks to whoever answers, and returns a
+labeled outcome with the transcript. If the business asks something only you can answer, the question comes back to
+Claude while the call is still running.
+
+It differs from voice-agent platforms such as [Vapi](/entry/mcp/vapi-mcp-server): there is no assistant to build and
+no phone number to buy.
+
+## Tools
+
+| Tool              | What it does                                                         | Cost                                 |
+| ----------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| `suggest_places`  | Finds businesses for a request and returns a number and a draft task | 5 credits per answered request       |
+| `check_call`      | Checks a call without dialing and lists choices the task leaves open | Free                                 |
+| `place_call`      | Dials the number and carries out the task                            | 10 credits when it obtains something |
+| `get_call_result` | Reports progress, the outcome, the answers and the transcript        | Free                                 |
+| `answer_question` | Sends your answer to a question the call is waiting on               | Free                                 |
+| `cancel_call`     | Stops a call; free until 30 seconds after someone answers            | 0 or 10 credits                      |
+
+## Example: one real run
+
+VOYGR ran this call on 2 December 2026 and published it. The business is a test line that VOYGR runs, a simulated
+flower shop, so no shop was called. The call and the API's answers are real. The run used the REST API
+(`POST /calls`, then `GET /calls/{id}`); in Claude the same two steps are `place_call` and `get_call_result`.
+
+The request, with part of the number hidden:
+
+```json
+{
+  "target_phone": "+1737XXXXX07",
+  "brief": "Ask if they have peonies in stock today, the price per stem and for a bunch of 12, and whether they can hold a bunch of 12 until 5 pm under the name Yarik."
+}
+```
+
+What came back after a call of about 50 seconds. PlaceCall split the task into the three items by itself; the quotes
+it attaches as evidence are left out here:
+
+```json
+{
+  "result": "goal_met",
+  "items": [
+    {
+      "id": "i1",
+      "ask": "Check if peonies are in stock today",
+      "status": "done",
+      "answer": "Yes, peonies are in stock today (pink and white)."
+    },
+    {
+      "id": "i2",
+      "ask": "Find out the price per stem and for a bunch of 12",
+      "status": "done",
+      "answer": "$6 per stem or $65 for a bunch of twelve."
+    },
+    {
+      "id": "i3",
+      "ask": "Hold a bunch of 12 until 5 pm under the name Yarik",
+      "status": "done",
+      "answer": "Yes, the bunch of twelve is held until 5 PM under the name Yaric (the staff member's transcription of Yarik)."
+    }
+  ]
+}
+```
+
+The [walkthrough](https://dev.to/voygr/how-to-make-an-ai-agent-call-a-business-a-real-call-start-to-finish-4c63) has
+the transcript, and the [video](https://youtu.be/5lnUqQuPp00) has the recording.
+
+A call that does not get through says why instead, for example voicemail, a busy line or a wrong number.
+
+## Support
+
+The client files are MIT licensed; the calling service is hosted and closed source. Report problems in the
+[issue tracker](https://github.com/voygr-tech/placecall/issues) or at support@voygr.tech.
