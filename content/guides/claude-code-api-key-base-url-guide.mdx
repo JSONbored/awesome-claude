@@ -1,0 +1,126 @@
+---
+title: "Claude Code API Key and Base URL Configuration Guide"
+slug: claude-code-api-key-base-url-guide
+category: guides
+description: >-
+  Configure Claude Code with an Anthropic API key or a compatible Messages endpoint, verify the active settings, and troubleshoot authentication errors.
+cardDescription: Practical Claude Code API key, base URL, verification, and troubleshooting guide.
+seoTitle: "Claude Code API Key and Base URL Configuration Guide"
+seoDescription: >-
+  Configure Claude Code API keys and base URLs with settings.json, environment variables, status checks, and common error fixes.
+author: PiCode AI
+documentationUrl: "https://news.picode.ai/claude-code/claude-code-api-key-and-base-url-configuration/"
+usageSnippet: >-
+  Use this guide to configure Claude Code for Anthropic or a compatible Messages API and verify which credentials and endpoint are active.
+prerequisites:
+  - "Claude Code installed on the test machine."
+  - "An Anthropic API key or credentials for a compatible Messages API provider."
+  - "Permission to edit local Claude Code settings."
+safetyNotes:
+  - "Do not commit API keys or authentication tokens to source control."
+  - "The base URL and credential must come from the same provider."
+  - "Test configuration in a disposable project before team rollout."
+privacyNotes:
+  - "Keys are sent to the configured API endpoint for authentication."
+  - "The selected provider may retain request and usage metadata under its policy."
+  - "Keep personal tokens out of shared project settings files."
+sourceUrls:
+  - "https://news.picode.ai/claude-code/claude-code-api-key-and-base-url-configuration/"
+  - "https://docs.anthropic.com/en/docs/claude-code/overview"
+tags:
+  - claude-code
+  - api
+  - configuration
+  - settings-json
+  - troubleshooting
+keywords:
+  - "Claude Code API key"
+  - "Claude Code base URL"
+  - "Claude Code settings.json"
+readingTime: 8
+difficultyScore: 45
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## TL;DR
+
+Claude Code can use an Anthropic API key or a compatible third-party Messages endpoint. Keep the endpoint and credential from the same provider, place them in local settings or environment variables, restart Claude Code, and confirm the resolved values with `/status` before relying on the setup.
+
+## Prerequisites
+
+- Claude Code is installed and can open a test project.
+- You have a valid API key or token from the endpoint provider.
+- You can edit `~/.claude/settings.json` or set local environment variables.
+
+## Choose the authentication path
+
+| Provider | Base URL | Credential |
+| --- | --- | --- |
+| Anthropic official API | Leave the default endpoint | `ANTHROPIC_API_KEY` |
+| Compatible Messages API | Provider endpoint | `ANTHROPIC_AUTH_TOKEN` |
+| Bedrock or Vertex AI | Follow the cloud provider setup | Cloud credentials |
+
+Do not send an Anthropic key to a third-party endpoint or a third-party token to the Anthropic endpoint. A mismatch normally returns a 401 error.
+
+## Configure settings.json
+
+For a compatible Messages endpoint, add the provider values to the user-level settings file:
+
+```json
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://provider.example.com",
+    "ANTHROPIC_AUTH_TOKEN": "replace-with-your-token"
+  }
+}
+```
+
+For the official Anthropic API, omit the custom base URL and configure `ANTHROPIC_API_KEY` instead.
+
+## Verify the active configuration
+
+1. Close existing Claude Code sessions.
+2. Start Claude Code in a disposable project.
+3. Run `/status` and check the resolved endpoint and authentication method.
+4. Send a short test prompt.
+5. Confirm the request in the selected provider's usage log.
+
+Configuration has multiple layers. Shell variables, user settings, project settings, and managed settings can override one another. If a change appears to have no effect, inspect and remove stale variables before adding new ones.
+
+## Common failures
+
+### 401 authentication error
+
+Confirm that the token is current and belongs to the same provider as the base URL. Check for hidden whitespace and stale shell variables.
+
+### Connection or streaming errors
+
+A compatible provider must support the Anthropic Messages API, streaming responses, and tool use. An OpenAI-only endpoint cannot be used directly as a Claude Code Messages endpoint.
+
+### Settings changed but Claude Code still uses the old endpoint
+
+Restart all Claude Code sessions. Run `/status` again and check user-level, project-level, and environment configuration in precedence order.
+
+## Team rollout checklist
+
+- Keep personal keys out of project repositories.
+- Use separate test and production credentials.
+- Document which provider owns the endpoint and billing account.
+- Define a rotation and revocation process.
+- Verify usage logs after configuration changes.
+
+## Affiliation and cost disclosure
+
+This guide is published and maintained by the PiCode AI team. PiCode is a paid, metered compatible API option discussed alongside the official Anthropic and cloud-provider paths. Readers can follow the official Anthropic path without creating a PiCode account.
+
+## Privacy notes
+
+Prompts and tool output are sent to the endpoint configured by the user. The provider may retain request and usage metadata according to its own policy. Review that policy before sending private code or data, and avoid placing credentials in shared files.
+
+## Source and support
+
+The full guide, additional examples, and Chinese-language troubleshooting notes are available in the [PiCode AI Claude Code configuration guide](https://news.picode.ai/claude-code/claude-code-api-key-and-base-url-configuration/). Public support for the maintained guide is available at support@picode.ai.
