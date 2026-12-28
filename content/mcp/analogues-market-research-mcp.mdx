@@ -1,0 +1,121 @@
+---
+title: Analogues Market Research MCP
+slug: analogues-market-research-mcp
+category: mcp
+description: >-
+  Free, read-only, zero-auth remote Streamable HTTP MCP server providing
+  end-of-day US market regime readings, 11 sector regimes, modelled dealer
+  gamma and max pain levels for SPX/SPY/QQQ/IWM, and stock snapshots across
+  168 US stocks and ETFs.
+cardDescription: >-
+  Read-only EOD US market regime, dealer gamma, max pain, and snapshots for
+  168 US stocks and ETFs with no API key required.
+seoTitle: Analogues Market Research MCP Server for Claude
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to the free, read-only Analogues MCP
+  endpoint for end-of-day US market regimes, modelled dealer gamma levels, and
+  168 US stock and ETF snapshots.
+author: Analogues
+authorProfileUrl: "https://analogues.com"
+submittedBy: skepticalxbt
+submittedByUrl: "https://github.com/skepticalxbt"
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+brandName: Analogues
+brandDomain: analogues.com
+documentationUrl: "https://analogues.com/ai-connector/"
+websiteUrl: "https://analogues.com"
+retrievalSources:
+  - "https://analogues.com/ai-connector/"
+  - "https://analogues.com/app/api/mcp/public"
+  - "https://analogues.com/regime/"
+installable: true
+installCommand: "claude mcp add --transport http analogues https://analogues.com/app/api/mcp/public"
+usageSnippet: >-
+  Run `claude mcp add --transport http analogues https://analogues.com/app/api/mcp/public`
+  with no API key or OAuth required, then ask Claude for the latest end-of-day
+  US market regime, SPX/SPY/QQQ/IWM dealer gamma flip and wall levels, or a
+  snapshot for any covered ticker such as NVDA.
+copySnippet: "https://analogues.com/app/api/mcp/public"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "analogues": {
+        "type": "http",
+        "url": "https://analogues.com/app/api/mcp/public"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "Any MCP-compatible client supporting Streamable HTTP (Claude Code, Claude Desktop, Cursor, or custom JSON-RPC 2.0 client). No account, OAuth, or API key required."
+safetyNotes:
+  - "All 4 tools set `readOnlyHint: true`. The public server performs zero writes, zero account mutations, zero order placement, and zero wallet or transaction signing."
+  - "Analogues is a research and education tool and does not provide investment advice. Data is delayed end-of-day research data, not live execution quotes."
+privacyNotes:
+  - "The public endpoint requires no login, no API key, no cookies, and no personal data. Only structured read parameters such as a ticker symbol (`sym`) or search string (`query`) are sent."
+  - "Operated by Crentsil Khan Enterprises Ltd (UK company 17568794). Official MCP Registry ID: `com.analogues/market-research`."
+tags:
+  - mcp-server
+  - finance
+  - market-data
+  - options
+  - remote-mcp
+keywords:
+  - Analogues MCP server
+  - com.analogues/market-research
+  - dealer gamma MCP
+  - US market regime MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Somebody researching US equity index positioning uses **Analogues Market Research MCP** to pull structured end-of-day market regime labels, modelled dealer gamma levels (`put_wall`, `flip`, `call_wall`, `pin`, `max_pain`), and stock snapshots straight into Claude, and without it they would have to open multiple web hubs and transcribe delayed numbers by hand.
+
+Analogues is operated by **Crentsil Khan Enterprises Ltd** (UK company `17568794`). The public MCP endpoint is free with no account or API key required; the separate paid web terminal is optional and never required by this connector. Analogues is a research and education tool and does not provide investment advice.
+
+## Setup in Claude Code
+
+```bash
+claude mcp add --transport http analogues https://analogues.com/app/api/mcp/public
+```
+
+Or add the Streamable HTTP config snippet to your MCP client settings.
+
+## Tool Scope (4 Read-Only Tools)
+
+- `public_market_regime`: Latest end-of-day US market regime (Calm, Normal, Stressed, Panic), breadth, stress, oversold gauge, and all 11 sector regimes.
+- `public_index_gamma`: Latest end-of-day modelled dealer gamma flip, call wall, put wall, pin, net gamma, and max pain for `SPX`, `SPY`, `QQQ`, and `IWM`.
+- `public_stock_snapshot`: Latest end-of-day snapshot for a covered US stock or ETF (`sym`), including close, 200-day SMA, and modelled gamma levels.
+- `public_covered_tickers`: List or search publicly covered tickers (`query`) across 168 US stocks and ETFs.
+
+## Working Example (Live Run, 2026-12-28)
+
+Request (`POST https://analogues.com/app/api/mcp/public`):
+
+```json
+{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "public_index_gamma", "arguments": {}}}
+```
+
+Excerpt of returned JSON payload (`asof`: `2026-12-24`):
+
+```json
+{
+  "asof": "2026-12-24",
+  "source": "https://analogues.com/regime/",
+  "disclaimer": "Delayed end-of-day research and education data only. Not financial advice.",
+  "index_gamma": {
+    "SPX": {"derived_only": true, "put_wall": 7000.0, "flip": 7353.37, "call_wall": 7500.0, "pin": 7400.0, "total_gex": 29934347871.0, "max_pain": 7400.0, "max_pain_expiry": "2026-12-28"},
+    "SPY": {"spot": 737.45, "put_wall": 730.0, "flip": 730.62, "call_wall": 750.0, "pin": 750.0, "total_gex": 9108426640.0, "max_pain": 737.0, "max_pain_expiry": "2026-12-28"}
+  }
+}
+```
+
+## Permissions, Data & Affiliation Disclosure
+
+- **Permissions:** Read-only public market data (`readOnlyHint: true` on all 4 tools). No accounts, writes, orders, signing, or paid credits.
+- **Documentation & Free Browser Tools:** https://analogues.com/ai-connector/ and 11 free no-account options calculators at https://analogues.com/tools/.
+- **Affiliation:** Submitted by the Analogues team (`Crentsil Khan Enterprises Ltd`, UK `17568794`). Free listing, no affiliate or referral links.
