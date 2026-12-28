@@ -1,0 +1,76 @@
+---
+title: jpa-n1-detector
+slug: jpa-n1-detector
+category: skills
+description: "Agent skill that detects JPA N+1 query smells in Kotlin/Spring Boot services and recommends the smallest correct fix (fetch join, EntityGraph, batch fetching, projection)."
+cardDescription: "Detect JPA N+1 query smells in Kotlin/Spring Boot and get the smallest correct fix. Free, MIT; no account, no credits."
+seoTitle: jpa-n1-detector — JPA N+1 Detection Skill for Kotlin/Spring Boot
+seoDescription: "Agent skill that finds JPA N+1 query patterns in Kotlin/Spring Boot code and recommends fetch join, EntityGraph, batch fetching, or projection fixes."
+author: AddyKim0419
+authorProfileUrl: "https://github.com/AddyKim0419"
+dateAdded: "2026-12-28"
+repoUrl: "https://github.com/AddyKim0419/kotlin-spring-production-skills"
+installable: true
+installCommand: "npx skills add AddyKim0419/kotlin-spring-production-skills --skill jpa-n1-detector"
+usageSnippet: "Ask your agent to review a slow list endpoint or a change adding a @OneToMany/@ManyToMany association; the skill names where lazy loading happens in a loop, the query count before/after, the smallest correct fix, what not to do, and a Testcontainers test that proves it."
+copySnippet: |-
+  Review this Kotlin/Spring Boot code for JPA N+1 query problems. Report: (1) where a lazy association is accessed in a loop, (2) expected query count before (1 + N) and after the fix, (3) the smallest correct fix — fetch join, EntityGraph, batch fetching, or projection — with exact code, (4) what not to do (no FetchType.EAGER, no JOIN FETCH on two collections), and (5) a Testcontainers + query-counter test asserting the parent + association load stays within budget.
+skillType: general
+skillLevel: advanced
+verificationStatus: validated
+verifiedAt: "2026-12-28"
+retrievalSources:
+  - "https://github.com/AddyKim0419/kotlin-spring-production-skills"
+prerequisites:
+  - "A Kotlin/Spring Boot service using JPA/Hibernate to review"
+  - "An agent that loads SKILL.md-style skills, or copy skills/jpa-n1-detector/SKILL.md from the source repo into your project or user skills directory"
+safetyNotes:
+  - "Instruction document (SKILL.md) only, no executable code. It does not write files, use the network, or change accounts by itself; suggested code changes are applied by the user after review."
+privacyNotes:
+  - "Reads local code only within the agent session. No telemetry, no credentials, no external transmission."
+tags:
+  - kotlin
+  - spring-boot
+  - jpa
+  - hibernate
+  - n-plus-one
+  - code-review
+keywords:
+  - jpa
+  - n-plus-one
+  - kotlin
+  - spring-boot
+  - hibernate
+  - fetch-join
+---
+
+## Overview
+
+Somebody maintaining a Kotlin/Spring Boot service uses this skill to find JPA N+1 query patterns before they reach production, and without it they would have to spot lazy-loading loops by reading query logs by hand. It recommends the smallest correct fix — fetch join, EntityGraph, batch fetching, or projection — instead of rewriting the domain model. Free and MIT-licensed; no account or credits. Maintained by AddyKim0419; report problems in the source repo issue tracker.
+
+## Install
+
+Run the install command above, or copy `skills/jpa-n1-detector/SKILL.md` from the source repository into your project or user skills directory.
+
+## Working example (real run)
+
+Request: "The order list endpoint is slow. Check whether it is N+1."
+
+Input code:
+
+```kotlin
+val orders = orderRepository.findAll()
+orders.map { OrderDto(it.id, it.items.map { item -> item.name }) }
+```
+
+Skill output summary:
+
+- Where: lazy `items` collection accessed inside the DTO mapping loop.
+- Query count: 50 orders = 1 + 50 = 51 queries; a fetch join brings it to 1-2.
+- Smallest fix: `@Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.items WHERE o.id IN :ids")` — one collection only, paginate IDs first.
+- What NOT to do: switch to `FetchType.EAGER`, or `JOIN FETCH` two collections at once.
+- Test: Testcontainers + query counter asserting the parent + association load stays at 2 queries or fewer.
+
+## Safety and privacy
+
+This is an instruction document with no executable code: no file writes, network calls, or account changes by itself, and suggested code changes are applied by the user after review. It reads local code only within the agent session, with no telemetry, credentials, or external transmission.
