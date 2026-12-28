@@ -1,0 +1,182 @@
+---
+title: testbud
+slug: testbud
+category: tools
+description: >-
+  Open-source (MIT) command-line tool that tests a Claude Code setup. It checks
+  that the tools, files and lint rules named in subagents, skills and CLAUDE.md
+  exist, runs hooks on sample events in a sandbox, and can measure with a real
+  model how often a skill fires or a rule is followed.
+cardDescription: >-
+  Like ESLint and Jest for your Claude Code hooks, skills, subagents and rules.
+seoTitle: testbud, tests for Claude Code hooks, skills and CLAUDE.md
+seoDescription: >-
+  MIT command-line tool that checks a Claude Code setup, runs hooks on sample
+  events in a sandbox and measures whether skills fire and rules are followed.
+author: zernie
+authorProfileUrl: "https://github.com/zernie"
+dateAdded: "2026-12-28"
+submittedBy: zernie
+submittedByUrl: "https://github.com/zernie"
+submittedAt: "2026-12-28"
+websiteUrl: "https://testbud.dev"
+repoUrl: "https://github.com/zernie/testbud"
+documentationUrl: "https://github.com/zernie/testbud#readme"
+packageUrl: "https://registry.npmjs.org/testbud/latest"
+pricingModel: open-source
+disclosure: claimed
+applicationCategory: DeveloperApplication
+operatingSystem: macOS, Linux
+sourceUrls:
+  - "https://github.com/zernie/testbud"
+  - "https://github.com/zernie/testbud#readme"
+  - "https://registry.npmjs.org/testbud/latest"
+  - "https://testbud.dev"
+installable: true
+installCommand: "npx testbud audit"
+usageSnippet: >-
+  Run npx testbud audit in a repository that has a CLAUDE.md or a .claude
+  folder. It prints a grade from A to F, the problems it found and a fix for
+  each. To run tests as well, add it with npx testbud init, then use
+  npx testbud test.
+copySnippet: |-
+  # Grade the setup in this repository, no config needed
+  npx testbud audit
+
+  # List every file that init would add, without writing any
+  npx testbud init --dry-run
+
+  # Run your hook, skill and subagent tests, no model involved
+  npx testbud test
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 22.12 or newer."
+  - "On Linux, bubblewrap and socat for the sandbox that hook tests run in. macOS needs nothing extra."
+  - "The claude CLI, signed in, for eval only."
+safetyNotes:
+  - "audit reads your files and writes its report to .testbud/report/. At a terminal it asks before it starts your MCP servers or runs a model."
+  - "lint loads your linter configs to see which rules are on, which runs their JavaScript."
+  - "test runs your hooks in a sandbox. Where no sandbox works, it refuses to run them unless you opt out."
+  - "init adds a dev dependency, a CI workflow, a starter test, hooks and skills to the repository. --dry-run lists every file first."
+  - "A good grade means that no check found a problem. It does not prove that the setup works or is safe."
+privacyNotes:
+  - "There is no testbud server, account, upload or telemetry."
+  - "eval sends your prompts and the files the agent reads to Anthropic through your own claude CLI. It uses your Claude subscription, or bills per token if ANTHROPIC_API_KEY is set."
+tags:
+  - testing
+  - claude-code
+  - hooks
+  - skills
+  - subagents
+  - claude-md
+  - evals
+  - open-source
+keywords:
+  - testbud
+  - test Claude Code hooks
+  - test Claude Code skills
+  - CLAUDE.md linter
+  - Claude Code evals
+  - subagent tools check
+---
+
+## Overview
+
+testbud is like ESLint and Jest for a Claude Code setup. It is open source (MIT,
+npm package `testbud`) and made for people who keep hooks, skills, subagents or
+a `CLAUDE.md` in a repository and want to know whether they work. Mistakes there are usually silent: a hook with the wrong exit
+code blocks nothing, and a subagent that lists a misspelled tool never gets it.
+
+| Command | What it does                                                            | Model                |
+| ------- | ----------------------------------------------------------------------- | -------------------- |
+| `audit` | Reads the setup and grades it from A to F, with a fix for each problem  | No, it asks first    |
+| `lint`  | Runs most of the same checks in CI                                      | No                   |
+| `test`  | Runs hooks on sample events and loads skills, subagents and `CLAUDE.md` | No, a scripted one   |
+| `eval`  | Measures how often a skill fires or a rule is followed                  | Yes, your own Claude |
+
+An eval runs the same task many times with and without your skill or rule, so
+you see whether it changes what Claude does and what it costs.
+
+## Example: A Hook That Blocks Nothing
+
+From a real run with testbud 83.8.4. This hook should stop
+`git commit --no-verify`, but it exits with 1. Claude Code only blocks a tool
+call on exit code 2.
+
+```bash
+#!/usr/bin/env bash
+cmd=$(jq -r '.tool_input.command')
+if [[ "$cmd" == *"--no-verify"* ]]; then
+  echo "Do not skip the git hooks." >&2
+  exit 1
+fi
+```
+
+The test, saved as `guard.harness.mjs`:
+
+```js
+import { runHook, check, assertChecks } from "testbud";
+
+const blocked = runHook("bash hooks/guard.sh", {
+  hook_event_name: "PreToolUse",
+  tool_name: "Bash",
+  tool_input: { command: "git commit --no-verify" },
+});
+assertChecks(blocked, [check.hook("PreToolUse", { blocked: true })]);
+```
+
+`npx testbud test` fails (stack trace left out):
+
+```text
+Error: 1 of 1 check(s) failed:
+  ✗ expected the hook to block PreToolUse, but it allowed (exit 1)
+
+  ✗ guard.harness.mjs (exit 1)
+
+0 passed, 1 failed.
+```
+
+With `exit 2` in the hook, the same command prints `1 passed.`
+
+## Example: A Misspelled Tool
+
+The same project has a subagent with `tools: Read, Grep, Bassh`. Part of the
+output of `npx testbud audit`:
+
+```text
+B  89/100
+  1 agent
+
+  Integrity    92  ⚠ 1 agent tool does not exist
+  Safety      100  ✓ nothing here can leak your data
+  Tests & evals –  ○ 0/1 tested · evals not run
+
+Fix first
+  1. subagent reviewer asks for "Bassh", which is not a real
+     tool
+     → use "Bash"
+```
+
+## Install
+
+```bash
+npx testbud audit
+```
+
+`audit` needs no config. `npx testbud init` adds testbud to the repository with
+a CI workflow and a starter test. Codex support is in progress. On Windows, the
+sandbox for hook tests needs WSL2.
+
+## Duplicate Review
+
+Searched `content/` and the open and closed pull requests and issues for
+testbud and found no entry. The closest listing is Spellwarden, which scans the
+same files for security problems and never runs them. testbud runs the hooks and
+checks what they decide, and it can measure skills and rules with a real model.
+promptfoo tests prompts and LLM apps in general.
+
+## Disclosure
+
+Submitted by the author of testbud. It is free under the MIT license, with no
+paid plan and no affiliate links.
