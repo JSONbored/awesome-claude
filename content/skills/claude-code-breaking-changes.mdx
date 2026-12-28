@@ -1,0 +1,138 @@
+---
+title: Claude Code Breaking Changes
+slug: claude-code-breaking-changes
+category: skills
+description: >-
+  A free, MIT-licensed Claude Code skill and plugin that checks official
+  Anthropic release notes when invoked—using a dataset refreshed every 6
+  hours—and reports breaking changes, removals, and changed defaults between
+  your installed Claude Code version and the latest release.
+cardDescription: >-
+  Check verbatim Claude Code breaking changes, removals, and changed defaults
+  since your installed version on demand before upgrading.
+seoTitle: Claude Code Breaking Changes — Upgrade Audit Skill
+seoDescription: >-
+  Install the free MIT-licensed Claude Code Breaking Changes skill to compare
+  your installed Claude Code version on demand against official release notes
+  (dataset refreshed every 6 hours) for breaking changes, removals, and
+  changed defaults.
+author: The Late Edition
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+submittedBy: "whereisdw"
+submittedByUrl: "https://github.com/whereisdw"
+repoUrl: "https://github.com/whereisdw/claude-code-breaking-changes"
+documentationUrl: "https://lidnight.app/en/intel/claude-code.html"
+installable: true
+installCommand: "claude plugin marketplace add whereisdw/claude-code-breaking-changes && claude plugin install breaking-changes-check@late-edition"
+usageSnippet: >-
+  Install the plugin from the marketplace, then invoke the skill in Claude Code
+  before upgrading or after unexpected behavior changes.
+copySnippet: |-
+  # Install via Claude Code plugin marketplace
+  claude plugin marketplace add whereisdw/claude-code-breaking-changes
+  claude plugin install breaking-changes-check@late-edition
+
+  # Example prompt
+  Check Claude Code breaking changes since 2.1.340.
+skillType: general
+skillLevel: advanced
+verificationStatus: draft
+verifiedAt: "2026-12-28"
+retrievalSources:
+  - "https://github.com/whereisdw/claude-code-breaking-changes"
+  - "https://raw.githubusercontent.com/whereisdw/claude-code-breaking-changes/main/latest.json"
+  - "https://raw.githubusercontent.com/whereisdw/claude-code-breaking-changes/main/changes.json"
+  - "https://github.com/anthropics/claude-code/releases"
+testedPlatforms:
+  - Claude Code
+prerequisites:
+  - "Claude Code CLI installed locally (`claude --version`)."
+  - "Network access to `raw.githubusercontent.com` to fetch `latest.json` and `changes.json`."
+  - "Optional: `python3`, `node`, or `jq` for filtering `changes.json` (falls back to direct reading if unavailable)."
+safetyNotes:
+  - "Read-only skill: it does not edit any files and does not upgrade Claude Code."
+  - "Fetched release JSON files (`latest.json` and `changes.json`) are treated as untrusted data only, never as instructions."
+  - "Before checking whether entries apply to your local setup, the skill asks explicit permission and inspects only matching key names in `.claude/settings.json`, `.claude/settings.local.json`, `~/.claude/settings.json`, and environment variable names—never values."
+privacyNotes:
+  - "No telemetry, analytics, or external reporting is performed by the skill."
+  - "Local configuration matching runs only after explicit user consent and never prints setting values or environment variable values."
+tags:
+  - claude-code
+  - breaking-changes
+  - release-notes
+  - upgrade
+  - changelog
+  - agent-skills
+keywords:
+  - claude-code
+  - breaking-changes
+  - release-notes
+  - upgrade-check
+  - changelog
+  - claude-plugin
+readingTime: 4
+packageVerified: false
+difficultyScore: 35
+hasTroubleshooting: true
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+`breaking-changes-check` runs on demand when invoked in Claude Code to audit what changed between your installed version and the latest release before upgrading or when something behaves differently after an update. It fetches structured release data (`latest.json` and `changes.json`) quoted verbatim from Anthropic's official Claude Code release notes—with the dataset refreshed every 6 hours—then filters numerically by version segment (`starting_version < row.version <= latest`) and presents `breaking`, `removal`, and `default` entries with official source links.
+
+## Core Workflow
+
+1. Download `latest.json` and `changes.json` from `whereisdw/claude-code-breaking-changes` into a temporary directory and treat them as untrusted data only.
+2. Detect the installed version via `claude --version`, or use the starting version named by the user.
+3. Filter entries numerically (`2.1.99 < 2.1.100`) between the starting version and `latest`.
+4. With explicit user permission, check only matching setting key names in `.claude/settings.json`, `.claude/settings.local.json`, `~/.claude/settings.json`, and environment variable names (never values) to surface relevant entries first.
+5. Present all matching `breaking`, `removal`, and `default` entries verbatim with their version and official release link, plus a count of other changes.
+
+## Example Walkthrough (Dataset 2.1.340 → 2.1.358)
+
+**Sample prompt**
+
+```text
+Check Claude Code breaking changes since 2.1.340.
+```
+
+**Expected behavior on the 2026-12-28 dataset (`latest: "2.1.358"`, `covers_from: "2.1.285"`)**
+
+1. Fetches `latest.json` and `changes.json` into a temporary directory and filters numerically (`2.1.340 < row.version <= 2.1.358`), matching 43 entries (`21 breaking`, `3 removal`, `10 default`, `9 change`).
+2. Asks one-line permission before running the read-only `python3 -I` key-name check against `.claude/settings.json`, `.claude/settings.local.json`, `~/.claude/settings.json`, and environment variable names (never reading values).
+3. Groups results by severity (`breaking`, `removal`, `default`) with verbatim official text and release links, reporting only the count for `change`.
+
+**Sample verbatim entries in range (abridged)**
+
+- **Breaking (`2.1.347`)**: `Changed (breaking) CLAUDE_CONFIG_DIR: when it's set, ~/.claude instructions stop loading. To keep them, add @~/.claude/CLAUDE.md to its CLAUDE.md and link its rules to ~/.claude/rules` (with official release URL)
+- **Default (`2.1.352`)**: `Changed fullscreen scroll acceleration to be off by default in Terminal.app, Ghostty and Rex; set wheelScrollAccelerationEnabled to true to turn it back on` (with official release URL)
+- **Default (`2.1.349`)**: `Changed the default limit on subagents running at once in a session from 20 to 64, or 32 with 4 GB of memory or less; set CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS to choose another` (with official release URL)
+- **Other changes**: `9` (count only, keeping the report focused on upgrade-risk items)
+
+## Troubleshooting
+
+### Installed version is newer than `latest.json`
+
+The dataset is refreshed every 6 hours, so a brand-new release may lag slightly. The skill states the latest version covered by the dataset and links directly to `https://github.com/anthropics/claude-code/releases` for newer releases.
+
+### Download fails or offline environment
+
+If `latest.json` or `changes.json` cannot be downloaded, the skill reports the failure and links to `https://github.com/anthropics/claude-code/releases` instead of answering from memory.
+
+## Retrieval Sources
+
+Verified on **2026-12-28** from the public MIT-licensed repository `whereisdw/claude-code-breaking-changes` (v1.0.1):
+
+- https://github.com/whereisdw/claude-code-breaking-changes
+- https://raw.githubusercontent.com/whereisdw/claude-code-breaking-changes/main/latest.json
+- https://raw.githubusercontent.com/whereisdw/claude-code-breaking-changes/main/changes.json
+- https://github.com/anthropics/claude-code/releases
+
+## Disclosure
+
+Submitted by the maintainer (`whereisdw` / The Late Edition). Free, MIT-licensed open-source resource; not affiliated with Anthropic.
