@@ -2,10 +2,10 @@
 title: Ignav Flights
 slug: ignav-flights
 category: mcp
-description: MCP server providing live flight prices and booking links.
-cardDescription: Hosted MCP server for live flight prices and airport lookup.
+description: Compare cash fares and award flights, find airport codes and get links for checkout on the seller’s site.
+cardDescription: Look up airports, compare fares in cash or points and open airline booking links.
 seoTitle: Ignav Flights MCP Server for Claude
-seoDescription: Integrate Ignav Flights MCP server with Claude for live flight prices and booking links.
+seoDescription: Connect Claude to Ignav with OAuth. Search airports, compare cash and award flights and see how the seven tools count toward usage.
 author: Gus Gordon
 authorProfileUrl: "https://github.com/gusgordon"
 submittedBy: gusgordon
@@ -37,19 +37,25 @@ configSnippet: |-
       }
     }
   }
-estimatedSetupTime: 1 minute
+estimatedSetupTime: 5 minutes
 difficulty: beginner
 prerequisites:
-  - Claude Code or another MCP client that supports remote HTTP servers.
+  - Claude Code or an MCP client that supports remote Streamable HTTP.
+  - A verified Ignav account and an OAuth connection or private API key.
 safetyNotes:
-  - User-entered trip details are sent to Ignav to retrieve live flight prices and booking links.
+  - The client sends requests to the hosted Ignav service. Successful calls count toward the account’s usage and may incur charges.
+  - The tools do not buy, change or cancel tickets. Confirm the flights and total price on the seller’s site.
 privacyNotes:
-  - Trip data provided by users is shared with Ignav solely to retrieve flight search results.
+  - Ignav receives the search details, including airports, dates and passenger counts. Usage logs are kept for up to 90 days.
+  - The assistant and its logs may contain trip details. Keep booking URLs private and keep keys, payment details and loyalty credentials out of chat.
+disclosure: Ignav is a metered commercial API. This entry is maintained by its founder.
 retrievalSources:
   - "https://ignav.com/docs/mcp"
   - "https://github.com/gusgordon/ignav-skill"
 sourceUrls:
   - "https://ignav.com/docs/mcp"
+  - "https://ignav.com/pricing"
+  - "https://ignav.com/privacy"
   - "https://github.com/gusgordon/ignav-skill"
 tags:
   - travel
@@ -68,27 +74,19 @@ robotsFollow: true
 
 ## Content
 
-Ignav Flights is a hosted remote MCP server providing AI agents and travel apps with live flight prices, itinerary details, booking links, and airport lookup.
-
-Ignav Flights enables agents to access live flight data quickly, providing accurate pricing, booking URLs, and airport details for streamlined trip planning.
-
-## Features
-
-- Live flight prices
-- Detailed itineraries
-- Direct booking links
-- Airport search and lookup
-- Tools: `search_airports`, `search_flights`
+Ignav is a hosted flight search server. Ask Claude to check the airport codes for a city before comparing fares. For an award trip, compare the points and cash fees for the same passengers, dates and cabin.
 
 ## Installation
 
-Add Ignav Flights as a remote MCP server using the Claude CLI:
+Add the remote server in a terminal.
 
     claude mcp add --transport http ignav https://ignav.com/mcp
 
+Open `/mcp` in Claude Code, select Ignav and sign in with OAuth when prompted. A connected server can list tools before you authorize a search.
+
 ## Configuration
 
-Example Claude configuration snippet:
+For clients that accept an HTTP server in their MCP settings, use this configuration and complete sign-in in the client.
 
     {
       "mcpServers": {
@@ -101,4 +99,19 @@ Example Claude configuration snippet:
 
 ## Verification
 
-Test installation by performing a basic airport or flight search through your Claude agent and confirming results include live prices and working booking links.
+Ask for the airports serving Sapporo, Japan, with a limit of three results. Wait for the traveler to choose an airport before searching for fares.
+
+In a local MCP Inspector run on December 28, 2026, `search_airports` with `{"query":"Sapporo","limit":3}` returned two matches.
+
+- OKD — Okadama Airport
+- CTS — New Chitose Airport
+
+This lookup returns airport codes and names. It uses one successful request.
+
+## Compare and choose
+
+- For cash fares, use `search_cheapest_dates` for flexible dates and `search_flights` for itineraries.
+- For points or miles, use `search_award_cheapest_dates` for a one-way calendar and `search_awards` for exact dates.
+- After the traveler picks a result, pass its `ignav_id` to `get_booking_links` for cash or `get_award_booking_links` for awards. A link can reopen search results. Each purchase group needs a separate checkout.
+
+New accounts get 1,000 successful requests once across REST and MCP. The [published rates](https://ignav.com/pricing) start at $2 per 1,000 paid requests. A successful fare search and a successful link lookup use two requests.
