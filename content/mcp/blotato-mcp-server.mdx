@@ -1,0 +1,88 @@
+---
+title: Blotato MCP Server
+slug: blotato-mcp-server
+category: mcp
+description: >-
+  Use Blotato from Claude to check your connected social publishing destinations,
+  schedule approved posts, and retrieve post status. Remote MCP access requires
+  an active paid Blotato subscription.
+cardDescription: Check publishing destinations, schedule posts, and retrieve post status through Blotato.
+seoTitle: Blotato MCP Server for Claude Code
+seoDescription: Check which social accounts are connected to Blotato from Claude Code before planning a campaign. Requires a paid Blotato subscription.
+author: Blotato Inc.
+authorProfileUrl: "https://github.com/blotato"
+submittedBy: blotato-integrations
+submittedByUrl: "https://github.com/blotato-integrations"
+dateAdded: "2026-12-28"
+brandName: Blotato
+brandDomain: blotato.com
+websiteUrl: "https://www.blotato.com"
+documentationUrl: "https://help.blotato.com/start-with-an-ai-agent/mcp/setup"
+repoUrl: "https://github.com/blotato/blotato-mcp"
+disclosure: "Blotato Inc. operates and maintains this paid service. The Blotato team prepared this entry."
+installable: true
+installCommand: claude mcp add --transport http blotato https://mcp.blotato.com/mcp
+usageSnippet: >-
+  Use only blotato_list_accounts once. Count connected accounts by platform.
+  Omit names, handles and IDs. Do not upload, publish, schedule, message or change anything.
+configSnippet: |-
+  {
+    "mcpServers": {
+      "blotato": {
+        "type": "http",
+        "url": "https://mcp.blotato.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - Claude Code with remote MCP support and a browser for OAuth sign-in.
+  - An active paid Blotato subscription. The free trial excludes MCP access.
+  - Connect social accounts in Blotato to see them in the results.
+safetyNotes:
+  - Use /mcp in Claude Code to review and authorize Blotato access. For this example, allow only blotato_list_accounts. It reads connected accounts without posting or scheduling.
+  - The same connection can publish posts, schedule content, send replies and enable automations. Check the destination, audience, text and timing before approving a write. Schedules and automations can run later without another prompt.
+  - Remote MCP access requires an active paid Blotato subscription. The free trial excludes MCP. Generating media can use plan credits. This lookup generates no media.
+privacyNotes:
+  - Claude sends tool inputs to Blotato’s hosted MCP server. The account list can return names, handles and IDs to Claude even when you request only totals. Share only the counts.
+  - The client stores OAuth tokens. Keep tokens and raw tool responses out of shared prompts, screenshots and logs.
+  - Other tools can return analytics, comments or private messages. Uploads send files to a signed storage URL. Publishing sends approved content to the selected social platform.
+tags:
+  - social-media
+  - scheduling
+  - remote-mcp
+---
+
+## Content
+
+Before planning a campaign, ask Claude Code which platforms have accounts connected in Blotato. Claude can group the results by platform so you can spot a missing connection without copying account names into a planning document.
+
+## Installation
+
+1. Check that your [Blotato plan](https://www.blotato.com/pricing) includes MCP access.
+2. Run `claude mcp add --transport http blotato https://mcp.blotato.com/mcp` in your terminal.
+3. Start Claude Code, enter `/mcp`, select Blotato and review the access request in your browser. Sign in to the workspace you intend to check.
+
+## Examples
+
+### Count connected accounts by platform
+
+```text
+Call blotato_list_accounts exactly once. Return only the number of connected
+social accounts per platform. Omit names, handles and IDs. Do not call any
+other tool or change anything.
+```
+
+In Claude Code 2.1.346, Claude used its built-in `ToolSearch` to load the
+Blotato tool, then called `blotato_list_accounts` once. The result was 11
+connections, one each for Bluesky, Facebook, YouTube, Instagram, LinkedIn,
+Pinterest, Threads, TikTok, Twitter, Slack and Discord. The lookup made no changes.
+
+[Skryvo MCP](https://heyclau.de/entry/mcp/skryvo-mcp-server) also covers social
+scheduling. This example helps someone who already uses Blotato check the
+connections in their own Blotato workspace before planning a campaign.
+
+Compare the totals with your connected accounts in Blotato. A listed connection does not guarantee that the platform will accept a particular post.
+
+## Support
+
+See the [setup guide](https://help.blotato.com/start-with-an-ai-agent/mcp/setup#claude-code) and [data handling notes](https://github.com/blotato/blotato-mcp#privacy-permissions-and-data). Contact the Blotato team at integrations@blotato.com.
