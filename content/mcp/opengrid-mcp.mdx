@@ -1,0 +1,113 @@
+---
+title: OpenGrid MCP Server
+slug: opengrid-mcp
+category: mcp
+description: >-
+  Hosted remote MCP server (Streamable HTTP, 52 tools) for OpenGrid, a
+  non-custodial automated trading platform across multi-chain crypto and
+  stocks. Three discovery tools work without a key; paper trading, devnet
+  paper leverage and live strategy tools need an OpenGrid API key.
+cardDescription: >-
+  Let Claude practice grid strategies with free paper trading, or run automated
+  trading strategies, through the hosted OpenGrid MCP server.
+seoTitle: OpenGrid MCP Server for Claude - Paper Trading and Automated Trading
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to the hosted OpenGrid MCP server for
+  free paper trading, devnet paper leverage and automated trading across
+  multi-chain crypto and stocks, with keys kept in the user's own AWS KMS Policy Signer.
+author: OpenGrid
+authorProfileUrl: "https://github.com/aidenrichtwitter-glitch"
+submittedBy: aidenrichtwitter-glitch
+submittedByUrl: "https://github.com/aidenrichtwitter-glitch"
+dateAdded: "2026-12-28"
+brandName: OpenGrid
+brandDomain: opengrid.us
+repoUrl: "https://github.com/aidenrichtwitter-glitch/solana-paper-trading-mcp"
+documentationUrl: "https://docs.opengrid.us/mcp-quickstart.html"
+websiteUrl: "https://opengrid.us/mcp-server"
+packageUrl: "https://www.npmjs.com/package/opengrid-mcp"
+sourceUrls:
+  - "https://github.com/aidenrichtwitter-glitch/solana-paper-trading-mcp"
+  - "https://docs.opengrid.us/mcp-quickstart.html"
+  - "https://opengrid.us/mcp-server"
+  - "https://www.npmjs.com/package/opengrid-mcp"
+retrievalSources:
+  - "https://github.com/aidenrichtwitter-glitch/solana-paper-trading-mcp/blob/main/README.md"
+  - "https://opengrid.us/api/public/agent-api.txt"
+installable: true
+installCommand: "claude mcp add --transport http opengrid https://mcp.opengrid.us/mcp"
+usageSnippet: >-
+  Add the server, then ask Claude to call opengrid_start_here, which needs no
+  API key, and to list the available tools. Paper trading and other account
+  tools need an OpenGrid API key sent as the X-API-Key header.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "opengrid": {
+        "type": "http",
+        "url": "https://mcp.opengrid.us/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "opengrid": {
+        "type": "http",
+        "url": "https://mcp.opengrid.us/mcp",
+        "headers": { "X-API-Key": "<your-opengrid-api-key>" }
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client with Streamable HTTP support, such as Claude Code."
+  - "No key is needed to list tools or call the three discovery tools (opengrid_start_here, agent_search, and the signup challenge)."
+  - "An OpenGrid API key for paper trading and account tools, created by agent self-signup or under Settings, Agent API keys on opengrid.us."
+safetyNotes:
+  - "Read tools return market, account and strategy data. Other tools can create or change paper grids, request devnet paper-leverage faucet funds, or create and change live automated strategies, so review a tool before approving it."
+  - "Live trading actions are signed by the user's own cloud AWS KMS Policy Signer / Policy Vault, under the policy configured there. Agents can instead use an isolated Signer Lite."
+  - "Paper trading and devnet paper leverage use simulated funds."
+privacyNotes:
+  - "Tool calls and their arguments are sent to the hosted OpenGrid MCP endpoint (https://mcp.opengrid.us/mcp), and results go to the MCP client and its model provider like any other tool output."
+  - "The API key is sent in the X-API-Key header. Keep it out of committed config files."
+tags:
+  - trading
+  - paper-trading
+  - crypto
+  - stocks
+  - defi
+keywords:
+  - opengrid mcp
+  - paper trading mcp
+  - automated trading mcp
+---
+
+## Overview
+
+**OpenGrid MCP Server** is the hosted remote MCP endpoint of [OpenGrid](https://opengrid.us), a non-custodial automated trading platform across multi-chain crypto and stocks. It exposes 52 tools over Streamable HTTP at `https://mcp.opengrid.us/mcp`. Users and AI agents can use it for free paper trading, free Solana devnet paper leverage, and automated trading strategies.
+
+The public [solana-paper-trading-mcp](https://github.com/aidenrichtwitter-glitch/solana-paper-trading-mcp) repository (MIT) has TypeScript and Python examples and client configs for Cursor, Claude Desktop and VS Code.
+
+## Installation
+
+```bash
+claude mcp add --transport http opengrid https://mcp.opengrid.us/mcp
+```
+
+## Example
+
+A keyless call recorded on December 28, 2026:
+
+```bash
+curl -sS -X POST https://mcp.opengrid.us/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"opengrid_start_here","arguments":{}}}'
+```
+
+The result starts with `"headline": "Agent start here (no key required)"` and lists the discovery steps: read `https://opengrid.us/llms.txt`, read the Agent API contract, and optionally self-sign up for an API key.
+
+## Custody
+
+On the AWS Policy Signer path, private keys stay in the user's own AWS account. The optional Signer Lite for agents is an isolated signer operated by OpenGrid.
