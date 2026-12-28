@@ -1,0 +1,103 @@
+---
+title: Content Distributor by ZHITONG MCP Server
+slug: content-distributor-by-zhitong
+category: mcp
+description: >-
+  Hosted Streamable HTTP MCP server for drafting, pre-flight checking (dryRun), scheduling,
+  and publishing content across 15 connected social platforms via official APIs, with analytics,
+  live comment moderation, and per-target retry tools.
+cardDescription: >-
+  Connect Claude to Content Distributor by ZHITONG to draft, dryRun, schedule, and publish
+  across 15 social platforms over Streamable HTTP MCP.
+seoTitle: Content Distributor by ZHITONG MCP Server for Claude
+seoDescription: >-
+  Configure Content Distributor by ZHITONG MCP Server: Streamable HTTP OAuth endpoint with
+  dryRun pre-flight checks, account-level overrides, multipart uploads, and official API publishing.
+author: Hanwen Hu (ZHITONG)
+authorProfileUrl: "https://github.com/HUHANWEN09"
+submittedBy: HUHANWEN09
+submittedByUrl: "https://github.com/HUHANWEN09"
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+documentationUrl: "https://app.xingyuzhitong.com/developers"
+websiteUrl: "https://app.xingyuzhitong.com"
+repoUrl: "https://github.com/HUHANWEN09/zhitong-agent-plugins"
+retrievalSources:
+  - "https://app.xingyuzhitong.com/developers"
+  - "https://app.xingyuzhitong.com/.well-known/mcp.json"
+  - "https://app.xingyuzhitong.com/api/agent/v1/openapi.json"
+  - "https://github.com/HUHANWEN09/zhitong-agent-plugins"
+installable: true
+installCommand: "claude mcp add --transport http zhitong https://app.xingyuzhitong.com/api/agent/mcp"
+usageSnippet: >-
+  Add the hosted Streamable HTTP MCP URL in Claude Code with `claude mcp add --transport http
+  zhitong https://app.xingyuzhitong.com/api/agent/mcp` and complete OAuth sign-in, or add it
+  under Settings > Connectors in Claude Desktop.
+copySnippet: |-
+  claude mcp add --transport http zhitong https://app.xingyuzhitong.com/api/agent/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "zhitong": {
+        "type": "http",
+        "url": "https://app.xingyuzhitong.com/api/agent/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Content Distributor by ZHITONG account (free tier available for web workbench and MCP; paid plans add direct REST API/CLI access and higher limits)."
+  - "At least one connected social account authorized through official platform OAuth."
+  - "An MCP client supporting Streamable HTTP + OAuth (Claude Code, Claude Desktop via Settings > Connectors, Codex CLI, Cursor, or Devin Desktop)."
+safetyNotes:
+  - "publish_post, quick_publish, retry_publish_target, reply_comment, and send_message perform live writes to connected social accounts and can publish publicly."
+  - "delete_media and delete_comment are irreversible; run dryRun pre-flight checks via create_draft or use a Test API Key (which blocks live publishing with HTTP 403) before going live."
+privacyNotes:
+  - "Post text, media assets, target account metadata, and live analytics pass through the MCP client context and Content Distributor workspace."
+  - "Comments and direct message conversations are fetched live from connected platforms and are not stored inside Content Distributor; OAuth access and API keys can be revoked in workspace settings."
+tags:
+  - mcp
+  - social-media
+  - publishing
+  - scheduling
+  - youtube
+  - tiktok
+  - instagram
+  - oauth
+keywords:
+  - content distributor zhitong mcp
+  - social media publishing mcp server
+  - multi platform creator publishing mcp
+  - claude code youtube tiktok instagram mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Content Distributor by ZHITONG (`com.xingyuzhitong/content-distributor` in the official MCP Registry) is a hosted creator publishing workbench and Streamable HTTP MCP server backed by official APIs across 15 social platforms (YouTube, TikTok—supporting both direct post and inbox—Instagram, Facebook Pages, Threads, X, LinkedIn, Pinterest, Bluesky, Mastodon, Tumblr, Vimeo, Telegram, Discord, and text-only Telegraph; a single video can target up to 14 video-capable platforms).
+
+## Usage
+
+In Claude Code:
+
+```bash
+claude mcp add --transport http zhitong https://app.xingyuzhitong.com/api/agent/mcp
+```
+
+In Claude Desktop, add `https://app.xingyuzhitong.com/api/agent/mcp` under **Settings → Connectors** (do not add remote OAuth HTTP URLs to `claude_desktop_config.json`).
+
+## Example Workflow
+
+1. Call `get_setup_status` and `list_accounts` to inspect connected workspace accounts and `userTimezone`.
+2. Call `create_draft` with shared `mediaIds`, `hashtags` (without `#`), and per-account `accountOverrides`.
+3. Run a `dryRun` check with `publish_post` to verify platform rules and `checklist.required` before confirming live publication or scheduling.
+
+## Auth Requirements
+
+Supports OAuth 2.0 sign-in directly through MCP clients, or workspace Open API Bearer keys (including read/draft/dryRun-only Test API Keys that return HTTP 403 on live publishing).
+
+## Verification
+
+After adding the server in Claude Code, run `claude mcp list` and verify the endpoint responds via `https://app.xingyuzhitong.com/.well-known/mcp.json`.
