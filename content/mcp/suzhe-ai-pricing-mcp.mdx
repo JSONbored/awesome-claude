@@ -1,0 +1,102 @@
+---
+title: SuZhe AI Pricing MCP
+slug: suzhe-ai-pricing-mcp
+category: mcp
+description: >-
+  Free, zero-auth, read-only remote Streamable HTTP and local stdio MCP server
+  for Claude Code, Claude Desktop, and coding agents. Compares live 17-model
+  LLM API token rates (including >272K 2x context cliffs and 21.74% Anthropic
+  prompt-cache breakevens), subscription plans, 15-minute service uptime, and
+  28 verified HTTP/CLI error diagnostics.
+cardDescription: >-
+  Zero-auth read-only MCP server for live LLM API pricing, cache breakevens,
+  uptime status, and 28 error diagnostics.
+seoTitle: SuZhe AI Pricing MCP Server for Claude - Live LLM Pricing & Cache ROI
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to the zero-auth read-only SuZhe AI
+  Pricing MCP server (Streamable HTTP or uvx stdio) for 17-model API pricing,
+  context-cliff math, and 28 error diagnostics.
+author: SuZhe AI
+authorProfileUrl: "https://github.com/suzhe-ai"
+submittedBy: xinyanghu7
+submittedByUrl: "https://github.com/xinyanghu7"
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+documentationUrl: "https://suzhe.ai/en/mcp-config-generator"
+websiteUrl: "https://suzhe.ai/en/opensource"
+repoUrl: "https://github.com/suzhe-ai/ai-pricing-mcp"
+githubUrl: "https://github.com/suzhe-ai/ai-pricing-mcp"
+retrievalSources:
+  - "https://github.com/suzhe-ai/ai-pricing-mcp"
+  - "https://suzhe.ai/.well-known/mcp/server-card.json"
+  - "https://pypi.org/project/suzhe-ai-pricing/"
+installable: true
+installCommand: "claude mcp add --transport http suzhe-ai-pricing https://suzhe.ai/mcp"
+usageSnippet: >-
+  Run `claude mcp add --transport http suzhe-ai-pricing https://suzhe.ai/mcp`
+  (no API key or OAuth required), or run locally via stdio with
+  `uvx suzhe-ai-pricing`. Then ask Claude to compare API vs subscription spend
+  or check whether a 280K-token prompt hits a 2x context cliff.
+copySnippet: "https://suzhe.ai/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "suzhe-ai-pricing": {
+        "type": "http",
+        "url": "https://suzhe.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "Any MCP-compatible client supporting Streamable HTTP (Claude Code, Claude Desktop, Cursor, Windsurf) — no account, OAuth, or API key required."
+  - "Optional for local stdio execution: Python 3.10+ (`uvx suzhe-ai-pricing`) or Node.js 18+ (`node ./bin/server.mjs`, zero third-party dependencies)."
+safetyNotes:
+  - "All 5 tools are strictly read-only; the server never performs writes, payments, or mutations on user accounts."
+  - "Only structured query parameters (model IDs, token counts, or error strings) are sent to `https://suzhe.ai/mcp`; avoid passing API keys or private secrets in error strings."
+privacyNotes:
+  - "Zero authentication, zero cookies, and zero user request logging on the remote Streamable HTTP endpoint."
+  - "Local stdio execution via `uvx suzhe-ai-pricing` or `node ./bin/server.mjs` runs pricing and error-code math locally and only fetches public JSON feeds when live catalog/status tools are invoked."
+tags:
+  - mcp-server
+  - llm-pricing
+  - prompt-caching
+  - error-diagnostics
+  - remote-mcp
+keywords:
+  - SuZhe AI Pricing MCP
+  - LLM pricing MCP server
+  - Anthropic prompt cache breakeven
+  - io.github.suzhe-ai/ai-pricing-mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**SuZhe AI Pricing MCP** (`v1.5.0`) is an open-source (MIT code / CC BY 4.0 data), read-only Model Context Protocol server available over zero-auth Streamable HTTP (`https://suzhe.ai/mcp`) or local stdio (`uvx suzhe-ai-pricing`). It gives Claude Code and coding agents deterministic calculations for 17-model LLM API pricing, `>272K` 2x long-context cliffs, Anthropic `21.74%` (`5/23`) prompt-cache breakevens, live 15-minute provider status, and 28 verified HTTP/CLI error diagnostics.
+
+## Setup in Claude Code
+
+```bash
+claude mcp add --transport http suzhe-ai-pricing https://suzhe.ai/mcp
+```
+
+Or add the Streamable HTTP block to `.mcp.json`, or run locally over stdio via PyPI (`uvx suzhe-ai-pricing`).
+
+## Tool Scope
+
+- **All 5 tools are read-only / zero-auth:** `compare_ai_plans`, `calculate_context_cache_roi`, `check_ai_service_status`, `get_live_ai_catalog`, and `diagnose_ai_payment_error`.
+
+## Source Verification Notes
+
+- Official MCP Registry ID: `io.github.suzhe-ai/ai-pricing-mcp` (`https://suzhe.ai/mcp`).
+- Merged in `public-apis/public-apis#10672`: https://github.com/public-apis/public-apis/pull/10672.
+- Source repository (MIT / CC BY 4.0): https://github.com/suzhe-ai/ai-pricing-mcp.
+- PyPI package: https://pypi.org/project/suzhe-ai-pricing/.
+- Unauthenticated JSON-RPC 2.0 `initialize` and `tools/list` return HTTP `200` with `protocolVersion: 2025-03-26`.
+
+## Editorial Disclosure
+
+Submitted by a contributor to `suzhe-ai/ai-pricing-mcp`. Open-source listing, no paid placement.
