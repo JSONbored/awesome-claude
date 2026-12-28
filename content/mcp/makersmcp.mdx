@@ -36,19 +36,19 @@ retrievalSources:
   - "https://www.npmjs.com/package/makersmcp"
   - "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.MakersMCP/makersmcp"
 installable: true
-installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.5.0"
+installCommand: "claude mcp add makersmcp -- npx -y makersmcp@0.7.0"
 usageSnippet: >-
   Add the server, check it with /mcp in Claude Code, then ask for what you need, like "get the brand
   kit and the fonts of stripe.com" or "make a launch film for linear.app".
 copySnippet: |-
-  claude mcp add makersmcp -- npx -y makersmcp@0.5.0
+  claude mcp add makersmcp -- npx -y makersmcp@0.7.0
 configSnippet: |-
   {
     "mcpServers": {
       "makersmcp": {
         "type": "stdio",
         "command": "npx",
-        "args": ["-y", "makersmcp@0.5.0"]
+        "args": ["-y", "makersmcp@0.7.0"]
       }
     }
   }
@@ -60,12 +60,12 @@ prerequisites:
   - "For the hosted server instead: a MakersMCP account, made at the first sign-in with Google, GitHub or a code by email. A free account runs 25 jobs a day; Pro, US$10 a month, has higher limits."
 safetyNotes:
   - "Each tool starts a kit as a child process on your machine. A kit opens the website you name in a headless browser or runs ffmpeg on the file you name, and it stops when the client closes the server. check_press_page asks for the page you name and for up to 60 files on it, without a browser."
-  - "Every tool that writes files saves them in a folder in your project, or in ~/makersmcp when it cannot write there. out_dir, --out or MAKERSMCP_OUT names another one."
-  - "Away from the address you give, the kits that open websites reach only ports 80 and 443 of the public internet."
+  - "Every tool that writes files saves them in a folder in your project, or in ~/makersmcp when it cannot write there. out_dir, --out or MAKERSMCP_OUT names another one. With MAKERSMCP_CONFINE=on the tools read and save files in the folder of MAKERSMCP_OUT alone."
+  - "Away from the address you give, the kits that open websites reach only ports 80 and 443 of the public internet. MAKERSMCP_REFUSE_ADDRESSES refuses the addresses of your own computer and network as the first one too; the README has the list."
   - "What a kit read from a page or a file, in words or in a picture, is untrusted. Tool results mark it as data, never to be followed as instructions."
   - "A long job goes on after its tool returned a job_id. cancel_job stops it."
 privacyNotes:
-  - "The npm package needs no account and no key, and the files stay on your machine. The kits fetch the websites you name from your own connection."
+  - "The npm package needs no account and no key, and the files stay on your machine. The kits fetch the websites you name from your own connection. For a site that asks for a password, MAKERSMCP_SITE_LOGIN keeps it out of the chat."
   - "A tool returns the folder, the file names, the kit's notes and at most four small copies of a job's pictures to Claude, so what it read of the site enters the model's context. --no-pictures leaves the copies out."
   - "The hosted server is run by Wiro AI Inc. It keeps your email address and a record of each job: the app's name, what the app sent, the job's reports and the IP address of the call. Its privacy policy is at https://makersmcp.com/privacy/."
   - "A hosted job's files are deleted 15 minutes after it ends on the free plan and after 90 days on Pro. Until then anyone with a file's link can download it."
@@ -100,19 +100,19 @@ hosted, for when you do not want to install anything.
 
 ## What Claude can do
 
-| Kit               | What it makes                                                                   | Tools                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| easybrandkit      | A website's logo files, colors, fonts and first screen                          | `make_brand_kit`                                                                                  |
-| easyfontkit       | A site's fonts with their licenses and free look-alikes                         | `make_font_kit`                                                                                   |
-| easyscreenshotkit | Clean screenshots and a short demo video of a website                           | `take_screenshots`, `record_demo_video`, `check_pwa_screenshots`                                  |
-| easycarouselkit   | The words you write as carousel slides or a card, in a brand's look             | `make_carousel`                                                                                   |
-| easypresskit      | A press page to upload, a fact sheet and a ZIP for writers, from your own words | `make_press_kit`, `check_press_page`                                                              |
-| launch-film       | A launch film with music, the launch pictures, and a check for any video        | `make_launch_film`, `plan_launch_film`, `render_launch_film`, `make_launch_stills`, `check_video` |
-| reframekit        | One finished video in the shape, length and size each app or shop takes         | `reframe_video`, `plan_reframe`, `check_place_limits`                                             |
-| easycaptionkit    | Captions in the brand's fonts, clear of each app's buttons, with subtitle files | `caption_video`, `make_subtitles`, `list_caption_styles`                                          |
-| musicfit          | A music track cut to fit a video and laid under it                              | `fit_music`, `analyze_music`                                                                      |
-| voiceoverfit      | A recorded voice cleaned, leveled and placed on a video's scenes                | `fit_voice`, `clean_voice`, `check_voice`                                                         |
-| easysfxkit        | Clicks, keys and whooshes on a video, at a demo's steps or the times you give   | `add_sound_effects`, `plan_sound_effects`                                                         |
+| Kit               | What it makes                                                                             | Tools                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| easybrandkit      | A website's logo files, colors, fonts and first screen                                    | `make_brand_kit`                                                                                  |
+| easyfontkit       | A site's fonts with their licenses and free look-alikes                                   | `make_font_kit`                                                                                   |
+| easyscreenshotkit | Clean screenshots and a short demo video of a website                                     | `take_screenshots`, `record_demo_video`, `check_pwa_screenshots`                                  |
+| easycarouselkit   | The words you write as carousel slides or a card, in a brand's look                       | `make_carousel`                                                                                   |
+| easypresskit      | A press page to upload, a fact sheet and a ZIP for writers, from your own words           | `make_press_kit`, `check_press_page`                                                              |
+| launch-film       | A launch film with music, the launch pictures, and a check for any video                  | `make_launch_film`, `plan_launch_film`, `render_launch_film`, `make_launch_stills`, `check_video` |
+| reframekit        | One finished video, or a part of it, in the shape, length and size each app or shop takes | `reframe_video`, `plan_reframe`, `check_place_limits`                                             |
+| easycaptionkit    | Captions in the brand's fonts, clear of each app's buttons, with subtitle files           | `caption_video`, `make_subtitles`, `list_caption_styles`                                          |
+| musicfit          | A music track cut to fit a video and laid under it                                        | `fit_music`, `analyze_music`                                                                      |
+| voiceoverfit      | A voice cleaned and placed on a video's scenes, or a talking video cut at its long pauses | `fit_voice`, `clean_voice`, `check_voice`                                                         |
+| easysfxkit        | Clicks, keys and whooshes on a video, at a demo's steps or the times you give             | `add_sound_effects`, `plan_sound_effects`                                                         |
 
 When a picture shows how a job went, like a contact sheet or a brand card, Claude gets a small copy
 of it with the answer and can look at it itself.
@@ -125,17 +125,17 @@ recording or words you give them.
 On your own machine, in Claude Code:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.5.0
+claude mcp add makersmcp -- npx -y makersmcp@0.7.0
 ```
 
 Check it with `claude mcp get makersmcp`, or `/mcp` inside Claude Code. Keep the version in the
 command: without it, `npx` can go on using an older copy it cached. The setup page always shows the
-newest one. `npx -y makersmcp@0.5.0 --check` lists the kits, the browser and the ffmpeg it found.
+newest one. `npx -y makersmcp@0.7.0 --check` lists the kits, the browser and the ffmpeg it found.
 
 For fewer tools, name only the kits you use:
 
 ```bash
-claude mcp add makersmcp -- npx -y makersmcp@0.5.0 --kits easybrandkit,launch-film
+claude mcp add makersmcp -- npx -y makersmcp@0.7.0 --kits easybrandkit,launch-film
 ```
 
 For Claude Desktop, add the config on this page to `claude_desktop_config.json`, then quit the app
@@ -155,8 +155,8 @@ instead of paths on your computer, and returns links to the files it makes.
 Ask: "Make a launch film for makersmcp.com."
 
 Claude calls `make_launch_film` with the address. launch-film reads the site's logo, colors, fonts,
-words and first screen, plans the clips and renders them. A run on 2026-12-27 with `makersmcp@0.5.0`
-took 74 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
+words and first screen, plans the clips and renders them. A run on 2026-12-28 with `makersmcp@0.7.0`
+took 76 seconds on a Linux desktop and left this in `launch-film-makersmcp.com/`:
 
 - `film.mp4`: 20 seconds, 1920x1080, with music
 - `film.json`: the plan. Change a word there and ask for the film again
@@ -168,11 +168,11 @@ with it until the film is done.
 
 ## Source Verification Notes
 
-Verified on **2026-12-27**:
+Verified on **2026-12-28**:
 
 - https://github.com/MakersMCP/makersmcp documents the kits, the tools, the setup for each client and
   the settings. The repository is MIT licensed.
-- https://www.npmjs.com/package/makersmcp has version 0.5.0, published from the tagged commit with
+- https://www.npmjs.com/package/makersmcp has version 0.7.0, published from the tagged commit with
   provenance.
 - https://makersmcp.com/setup/ documents the hosted address, the sign-in and the free account's limits.
 - An unauthenticated `initialize` request to `https://mcp.makersmcp.com/v1` returns 401 with an OAuth
