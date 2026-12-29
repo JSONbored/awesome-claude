@@ -1,0 +1,111 @@
+---
+title: Altworthy MCP Server
+slug: altworthy
+category: mcp
+description: >-
+  Find replacements for Big Tech apps and compare who owns each service.
+  Check the source and date behind each ownership claim.
+cardDescription: Compare alternatives to Gmail and check who owns each service.
+seoTitle: Altworthy MCP Server for Claude
+seoDescription: >-
+  Use Claude to find alternatives to Big Tech apps. Compare prices, licenses
+  and owners, then check the dated sources behind each result.
+author: Altworthy
+authorProfileUrl: "https://altworthy.com"
+submittedBy: robertkeus
+submittedByUrl: "https://github.com/robertkeus"
+dateAdded: "2026-12-29"
+repoUrl: "https://github.com/robertkeus/altworthy-mcp"
+documentationUrl: "https://altworthy.com/agents"
+disclosure: "Submitted by the maker. Scheduled B.V. operates Altworthy. Listings and MCP use are free. Vendors can buy labeled placements on the website."
+installable: true
+installCommand: "claude mcp add --transport http altworthy https://altworthy.com/mcp"
+usageSnippet: >-
+  Find three alternatives to Gmail with a free plan. Compare Proton Mail and
+  Tuta, and show the source and date behind each ownership claim.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "altworthy": {
+        "type": "http",
+        "url": "https://altworthy.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "altworthy": {
+        "type": "http",
+        "url": "https://altworthy.com/mcp"
+      }
+    }
+  }
+difficulty: beginner
+retrievalSources:
+  - "https://altworthy.com/agents"
+  - "https://altworthy.com/privacy"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers/com.altworthy%2Fdirectory/versions/latest"
+prerequisites:
+  - Claude Code with remote HTTP MCP support
+safetyNotes:
+  - Ten tools read catalog data without an account. No local package or mailbox access is required.
+  - OAuth allows submitting a product, proposing a correction and checking submission status. Review the content before sending it for publication.
+privacyNotes:
+  - Claude sends tool arguments over HTTPS to Altworthy. Cloudflare handles the connection. For rate limiting, Altworthy retains a rotating IP-derived code for up to two days.
+  - Connected apps and submissions have separate retention periods. Keep private information out of public listing text.
+tags:
+  - search
+  - software
+  - research
+  - remote
+  - claude-code
+keywords:
+  - Altworthy MCP server
+  - Gmail alternatives
+  - software ownership
+---
+
+## Replacing one app
+
+A different email brand can still have the same parent company. Altworthy lets
+you compare up to four services and follow the evidence behind each fact.
+A company's headquarters alone cannot tell you where your mail is stored.
+
+## Installation
+
+Run the following command in your Claude Code project.
+
+```sh
+claude mcp add --transport http altworthy https://altworthy.com/mcp
+```
+
+Open `/mcp` to check the connection. The [setup repository](https://github.com/robertkeus/altworthy-mcp)
+contains client examples. Altworthy hosts the server.
+
+## Example
+
+> Find three alternatives to Gmail with a free plan. Compare Proton Mail and
+> Tuta, and show the source and date behind each ownership claim.
+
+A direct run against the public server on December 29, 2026 returned these results.
+
+1. `find_alternatives` with `{"app":"gmail","free":true,"limit":3}` returned
+   Forward Email, Infomaniak Mail and Proton Mail.
+2. `compare_products` with `{"products":["proton-mail","tuta"]}` returned
+   six sourced, dated facts for each product. The owner fields showed
+   [Proton AG](https://proton.me/legal/privacy) for Proton Mail and
+   [Tutao GmbH](https://tuta.com/imprint) for Tuta, both checked on December 29.
+
+## Access and data
+
+The daily limit is 1,000 products returned per person or address. Lookups
+need no account, key or paid credits. To submit a product or a correction,
+connect to `https://altworthy.com/mcp/add` and authorize the app. A submission
+goes to Altworthy for review. It can become public.
+
+Altworthy keeps the connected app record until disconnection or 60 days of
+inactivity, followed by 90 days in the account overview. Published contributions
+are kept while listed and rejected submissions for one year. See the
+[privacy policy](https://altworthy.com/privacy) and [terms](https://altworthy.com/terms).
+For help, contact hello@altworthy.com.
