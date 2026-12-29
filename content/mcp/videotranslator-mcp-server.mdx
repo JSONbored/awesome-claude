@@ -1,0 +1,148 @@
+---
+title: VideoTranslator.org MCP Server for Claude
+slug: videotranslator-mcp-server
+category: mcp
+description: >-
+  Upload local or remote videos (up to 2 hours / 2 GB), transcribe speech, translate subtitles
+  across 31 languages, generate cross-lingual AI voice dubbing, and render MP4 exports from
+  Claude through the hosted VideoTranslator.org Streamable HTTP MCP server.
+cardDescription: >-
+  Hosted VideoTranslator.org MCP: transcribe, translate subtitles, AI-dub videos in 31 languages, and render MP4s from Claude.
+seoTitle: "VideoTranslator.org MCP Server for Claude: Video Subtitles and 31-Language AI Dubbing"
+seoDescription: >-
+  Connect Claude, Claude Code, Cursor, or Codex to VideoTranslator.org over Streamable HTTP with
+  OAuth 2.1 to upload videos up to 2 hours, translate subtitles, synthesize 31-language AI dubbing,
+  and render MP4 files.
+author: VideoTranslator.org
+authorProfileUrl: "https://videotranslator.org"
+submittedBy: Ceelog
+submittedByUrl: "https://github.com/Ceelog"
+dateAdded: "2026-12-29"
+documentationUrl: "https://videotranslator.org/docs/mcp"
+websiteUrl: "https://videotranslator.org"
+pricingModel: freemium
+disclosure: >-
+  VideoTranslator.org is a commercial service with 100 free credits at sign-up, a free 2-minute
+  preview on longer videos, permanent pay-as-you-go credit packs from $2 (1,200 credits), and
+  optional Pro ($9.90/month) and Premium ($49/month) plans. The hosted MCP server is operated by
+  VideoTranslator.org, and this entry was submitted by its builder.
+retrievalSources:
+  - "https://videotranslator.org/docs/mcp"
+  - "https://videotranslator.org/llms.txt"
+  - "https://videotranslator.org/plans"
+  - "https://videotranslator.org/.well-known/oauth-protected-resource"
+  - "https://videotranslator.org/privacy-policy"
+  - "https://videotranslator.org/terms-of-service"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http videotranslator https://videotranslator.org/mcp"
+usageSnippet: >-
+  Add https://videotranslator.org/mcp as a Streamable HTTP MCP server, sign in via browser OAuth
+  2.1, then ask Claude to upload a local MP4 or direct media URL, transcribe and translate
+  subtitles into Spanish or Arabic, dub it with one of 12 neural voices across 31 languages, and
+  render a final MP4.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "videotranslator": {
+        "type": "http",
+        "url": "https://videotranslator.org/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "videotranslator": {
+        "type": "http",
+        "url": "https://videotranslator.org/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A VideoTranslator.org account (new accounts receive 100 free credits; permanent credit packs start at $2 for 1,200 credits at videotranslator.org/plans). Sign-in uses browser OAuth 2.1 with no static API keys."
+  - "An MCP client supporting Streamable HTTP and OAuth 2.1, such as Claude (web/desktop custom connector), Claude Code, Cursor, Codex, Gemini CLI, or VS Code."
+safetyNotes:
+  - "Remote hosted server: nothing is installed or executed locally."
+  - "A connected agent can view, create, edit, and process video tasks in your account and spend your existing credit balance. It cannot view payment details or make purchases."
+  - "Processing tools consume credits by media duration (10-second minimum; failed jobs are not charged): 1 credit/sec for core transcription and primary translation, 0.25 credits/sec for extra languages or subtitle-only MP4 renders, and 1.25 credits/sec for AI dubbing. Reading tasks and subtitles is free."
+  - "Revoke any connected client at any time at https://videotranslator.org/connections."
+privacyNotes:
+  - "Uploaded video files, extracted audio, subtitles, and dubbed tracks are processed on VideoTranslator.org infrastructure (see https://videotranslator.org/privacy-policy and https://videotranslator.org/terms-of-service)."
+  - "Source videos, extracted audio, and dubbing tracks are automatically deleted after 7 days; rendered MP4 exports are deleted after 3 days. Task records and subtitle text remain in your account for later export."
+  - "Generated artifact download links are accessible to anyone holding the link for 1 hour."
+  - "Sign-in uses OAuth 2.1 with scopes tasks:read, tasks:write, and offline_access; no static API keys are stored in your MCP client config."
+tags:
+  - video
+  - subtitles
+  - translation
+  - dubbing
+  - remote-mcp
+  - mcp
+keywords:
+  - VideoTranslator MCP server
+  - video translation MCP
+  - AI video dubbing MCP
+  - subtitle translation Claude
+  - multilingual video localization MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **VideoTranslator.org MCP Server** is a hosted Streamable HTTP Model Context Protocol server at `https://videotranslator.org/mcp` with OAuth 2.1 browser sign-in (publishing RFC 9728 metadata at `https://videotranslator.org/.well-known/oauth-protected-resource`).
+
+It gives Claude and other MCP clients 14 tools to run full video localization workflows on files up to **2 GB and 120 minutes**:
+
+- **Upload and create tasks**: Upload local files via resumable signed multipart upload (`create_video_upload`), attach files from compatible clients, or pass direct media file URLs (YouTube and TikTok webpage links are not supported).
+- **Transcribe and translate**: Generate timed subtitles and translate into **31 languages** (including English, Spanish, Portuguese, Arabic, French, German, Russian, Chinese, Japanese, Korean, and Hindi), with support for multiple target-language variants per task.
+- **Inspect and edit captions**: Read source or translated subtitles, apply manual text edits, and export `SRT`, `VTT`, or `TXT` files (single-language or bilingual).
+- **AI voice dubbing and MP4 rendering**: Synthesize dubbed audio across all 31 languages using 12 neural male and female voices, render MP4s with burned-in or embedded soft subtitles, and retrieve 1-hour download links.
+
+## Connect
+
+### Claude Code
+
+```bash
+claude mcp add --transport http videotranslator https://videotranslator.org/mcp
+```
+
+Run `/mcp`, select `videotranslator`, and approve OAuth 2.1 sign-in in your browser.
+
+### Claude (Web or Desktop Custom Connector)
+
+1. Open **Settings → Connectors → Add custom connector**.
+2. Enter `https://videotranslator.org/mcp`.
+3. Click **Connect** and approve access in the browser.
+
+## Working Example
+
+When an unauthenticated client connects to `https://videotranslator.org/mcp`, the server responds with an RFC 9728 OAuth 2.1 discovery challenge (verified 2026-12-29):
+
+```http
+HTTP/2 401
+www-authenticate: Bearer resource_metadata="https://videotranslator.org/.well-known/oauth-protected-resource/mcp", scope="tasks:read tasks:write offline_access"
+```
+
+And `GET https://videotranslator.org/.well-known/oauth-protected-resource` returns:
+
+```json
+{
+  "resource": "https://videotranslator.org/mcp",
+  "authorization_servers": ["https://videotranslator.org/api/auth"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["tasks:read", "tasks:write", "offline_access"]
+}
+```
+
+After completing OAuth sign-in, prompt Claude: *"Upload `./product-walkthrough.mp4`, translate it into Spanish and Arabic, export the bilingual SRTs, and render a Spanish AI-dubbed MP4."*
+
+## Limits and Retention
+
+- Maximum file size and length: **2 GB** and **120 minutes**, one active job at a time.
+- Sources must be uploaded media files or direct media file URLs (webpage links such as YouTube or TikTok are rejected).
+- Media retention: source videos, extracted audio, and dubbing tracks expire after 7 days; rendered MP4s expire after 3 days; subtitles remain available.
+- Support: `support@videotranslator.org`.
