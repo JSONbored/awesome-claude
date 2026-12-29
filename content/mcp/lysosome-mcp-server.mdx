@@ -1,0 +1,119 @@
+---
+title: lysosome MCP Server
+slug: lysosome-mcp-server
+category: mcp
+description: >-
+  Local stdio MCP server that finds dormant git worktrees, git-ignored build output, package caches, local AI models, Docker and Xcode data, labels what can be removed, and cleans only what a call confirms.
+cardDescription: >-
+  Ask Claude which leftover git worktrees and build folders are using your disk, and which can go without losing work.
+seoTitle: lysosome MCP Server for Claude - Developer Disk Cleanup
+seoDescription: >-
+  Let Claude find dormant git worktrees, build output, caches and local AI models on macOS or Linux, and preview a cleanup before anything is removed.
+author: Hub Labs LLC
+authorProfileUrl: "https://www.hublabsllc.com"
+submittedBy: scotthavird
+submittedByUrl: "https://github.com/scotthavird"
+dateAdded: "2026-12-28"
+brandName: lysosome
+brandDomain: lysosome.dev
+repoUrl: "https://github.com/lysosome-dev/cli"
+documentationUrl: "https://github.com/lysosome-dev/cli#mcp-server-any-agent-can-scan-and-clean-safely"
+websiteUrl: "https://lysosome.dev/mcp?utm_source=heyclaude&utm_medium=listing&utm_campaign=directory-submit-lysosome-20261228"
+sourceUrls:
+  - "https://github.com/lysosome-dev/cli"
+  - "https://crates.io/crates/lysosome"
+retrievalSources:
+  - "https://github.com/lysosome-dev/cli"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add lysosome -- lysosome mcp"
+usageSnippet: >-
+  Install the CLI, add the server, then ask Claude: "Which git worktrees under ~/code can I remove, and how much space would that free?"
+copySnippet: |-
+  brew install lysosome-dev/tap/lysosome
+  claude mcp add lysosome -- lysosome mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "lysosome": { "command": "lysosome", "args": ["mcp"] }
+    }
+  }
+estimatedSetupTime: 3 minutes
+difficulty: beginner
+prerequisites:
+  - "macOS or Linux with git on the PATH."
+  - "The lysosome CLI, 0.6.0 or later: brew install lysosome-dev/tap/lysosome, or cargo install --locked lysosome."
+safetyNotes:
+  - "scan, worktrees and caches are read-only. clean is a dry run unless the call passes confirm: true with the plan token from a dry run or exact item ids."
+  - "A confirmed clean changes your disk. Worktrees go through git worktree remove without --force, caches through each tool's own cleanup command, and folders to the Trash. Only folders moved to the Trash can be put back from it."
+  - "A worktree with uncommitted changes, untracked files, a lock, or commits neither merged nor pushed is labeled REVIEW and never removed. Items are checked again right before a clean."
+privacyNotes:
+  - "The server runs locally and needs no account. Results contain local folder paths and branch names, and go to your MCP client and its model provider."
+  - "If the GitHub CLI is installed and signed in, lysosome uses it to ask GitHub about pull requests for some branches."
+  - "Usage events are off by default. They are sent to lysosome.dev only after you run lysosome telemetry on, and hold no paths or names. Start the server with lysosome mcp --offline to keep them off."
+tags:
+  - git-worktrees
+  - disk-space
+  - cleanup
+  - developer-tools
+keywords:
+  - lysosome MCP server
+  - git worktree cleanup MCP
+  - developer disk cleanup MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+lysosome gives Claude five tools: `scan`, `worktrees`, `caches`, `clean` and `clean_status`. They find what development work leaves on disk and say why each item can or can't be removed.
+
+Hub Labs LLC makes lysosome and submitted this entry. The CLI and MCP server are free and MIT licensed. A separate paid Mac app exists; the MCP server does not need it.
+
+## Installation
+
+```bash
+brew install lysosome-dev/tap/lysosome
+claude mcp add lysosome -- lysosome mcp
+```
+
+Without Homebrew, use `cargo install --locked lysosome`. Run `claude mcp list` to check that lysosome is connected.
+
+## Working example
+
+A run of lysosome 0.6.0 on 2026-12-28, against a test repository with two worktrees idle for 38 days. The folder path is shortened to `~/code` and the results are cut to the main fields.
+
+Request: `worktrees` with `{"roots": ["~/code"]}`
+
+```json
+[
+  {
+    "id": "worktree:~/code/app-billing",
+    "size_bytes": 135286784,
+    "status": "REVIEW",
+    "reason": "1 uncommitted change"
+  },
+  {
+    "id": "worktree:~/code/app-search",
+    "size_bytes": 202391552,
+    "status": "REMOVABLE",
+    "reason": "clean, merged into main"
+  }
+]
+```
+
+Request: `clean` with `{"roots": ["~/code"], "worktrees": true}`
+
+```json
+{
+  "mode": "dry_run",
+  "plan_token": "2ec474125d57e97d",
+  "summary": { "planned_items": 1, "planned_bytes": 202391552, "freed_bytes": 0 }
+}
+```
+
+The dry run planned only the merged worktree and removed nothing. To carry it out, call `clean` again with `confirm: true` and that token as `plan`.
+
+## Support
+
+Report problems at https://github.com/lysosome-dev/cli/issues.
