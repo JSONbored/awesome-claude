@@ -1,0 +1,226 @@
+---
+title: "Airscale MCP Server"
+slug: "airscale-mcp-server"
+category: "mcp"
+description: "Airscale's remote MCP server lets Claude find companies and people, retrieve business contact details, and export prospect lists."
+cardDescription: "Find and enrich B2B prospects in Claude with Airscale."
+author: "Airscale"
+authorProfileUrl: "https://airscale.io/contact"
+dateAdded: "2026-12-29"
+submittedBy: "ViceScale"
+submittedByUrl: "https://github.com/ViceScale"
+submittedAt: "2026-12-29"
+websiteUrl: "https://airscale.io"
+documentationUrl: "https://docs.airscale.io/mcp/airscale-mcp-server"
+pricingModel: "subscription"
+disclosure: "Airscale is submitting its own product. Airscale is a commercial service with paid subscriptions and usage credits."
+installable: true
+installCommand: "Add custom connector in Claude (Customize → Connectors): https://mcp.airscale.io/mcp"
+usageSnippet: "Use airscale_check_credits to show my current Airscale credit balance. Do not call another tool."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "airscale": {
+        "type": "http",
+        "url": "https://mcp.airscale.io/mcp",
+        "headers": {
+          "Authorization": "Bearer ${AIRSCALE_API_KEY}"
+        }
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "airscale": {
+        "type": "http",
+        "url": "https://mcp.airscale.io/mcp",
+        "headers": {
+          "Authorization": "Bearer ${AIRSCALE_API_KEY}"
+        }
+      }
+    }
+  }
+retrievalSources:
+  - "https://docs.airscale.io/mcp/tools"
+  - "https://docs.airscale.io/mcp/connect-airscale-mcp-to-claude"
+  - "https://docs.airscale.io/mcp/airscale-mcp-server"
+  - "https://docs.airscale.io/mcp/how-to-use-the-airscale-mcp"
+  - "https://airscale.io/pricing"
+prerequisites:
+  - "An Airscale account with access to the intended workspace, API access enabled, and an active workspace credential."
+  - "Claude web or desktop with remote custom connector support, or Claude Code with AIRSCALE_API_KEY loaded from a protected environment."
+  - "For Claude Team and Enterprise, an Owner or Primary Owner must add the connector for the organization."
+safetyNotes:
+  - "This is a hosted remote server; Claude connects to https://mcp.airscale.io/mcp. Search and enrichment tools can consume credits from the authorized workspace."
+  - "A credit balance does not identify the workspace. Verify the workspace selected during OAuth, or the workspace that owns the configured API key, before paid actions."
+  - "Review each paid tool, its arguments, and its maximum cost before approval. Paid export starts fail unless confirm_credit_spend is explicitly true."
+  - "airscale_start_people_export and airscale_start_companies_export run fresh paid searches in the background. Results may differ from chat samples, and each export adds a charge."
+  - "airscale_create_contact_enrichment_batch and airscale_add_contacts_to_enrichment_batch create and modify a server-side contact batch before a confirmed export."
+  - "Do not automatically retry company lookalike or Google Maps searches: a search can complete and be charged even if its response is lost. Do not start a duplicate export while one is queued or running."
+  - "Use the smallest export limit that serves the task; an export can support up to 10,000 rows. Remove access when it is no longer needed."
+privacyNotes:
+  - "Claude sends tool inputs, such as names, domains, LinkedIn URLs, email addresses, and phone numbers, to Airscale's hosted MCP server. Results return to the Claude conversation."
+  - "Airscale gets data from external enrichment providers and can query several providers in order through waterfall enrichment to find contact details."
+  - "Tools can return personal data, including professional and personal emails, mobile phone numbers, profiles, and hashed identifiers."
+  - "airscale_create_contact_enrichment_batch creates a server-side batch from contact inputs. airscale_find_email_bulk delivers each result to the webhook_url supplied in the request."
+  - "With OAuth, Airscale resolves the workspace credential server-side; the client neither receives nor stores the API key. Claude Code reads AIRSCALE_API_KEY from its process environment."
+  - "Treat tokenized export URLs and exported files as sensitive. Never place them in prompts or logs, and follow your organization's access, retention, and deletion rules."
+tags:
+  - "b2b-data"
+  - "sales"
+  - "enrichment"
+  - "remote-mcp"
+keywords:
+  - "airscale mcp"
+  - "b2b prospecting"
+  - "contact enrichment"
+---
+
+## Overview
+
+Airscale's official remote MCP server uses Streamable HTTP at https://mcp.airscale.io/mcp. Its MCP registry ID is `io.airscale/airscale`. It provides tools for searching companies and people, finding and verifying contact details, researching the web, and creating CSV or JSONL exports. See the [MCP tool catalog](https://docs.airscale.io/mcp/tools).
+
+Airscale operates the service. Support is available through [Airscale contact](https://airscale.io/contact), at support@airscale.io, and through Intercom on the Airscale website and platform. See Airscale's [terms of service](https://airscale.io/terms-of-service) and [privacy policy](https://airscale.io/privacy-policy).
+
+**Disclosure:** Airscale is submitting its own product. This entry was submitted by ViceScale on behalf of Airscale.
+
+## Setup
+
+Follow the official [Connect Airscale MCP to Claude](https://docs.airscale.io/mcp/connect-airscale-mcp-to-claude) guide.
+
+### Claude web and desktop
+
+For individual Free, Pro, or Max accounts (a Free account is limited to one custom connector):
+
+1. Sign in to Claude web or desktop and open **Customize → Connectors**.
+2. Add a custom connector, name it **Airscale MCP**, and enter `https://mcp.airscale.io/mcp`.
+3. Sign in to Airscale in the browser, select the intended workspace, approve access, and return to Claude.
+4. Select Airscale MCP for a new conversation and confirm that Claude can see its tools.
+
+For Claude Team and Enterprise:
+
+1. An Owner or Primary Owner opens **Organization settings → Connectors**, chooses **Add**, hovers over **Custom**, selects **Web**, enters `https://mcp.airscale.io/mcp`, and adds the connector.
+2. Each member opens **Customize → Connectors**, finds Airscale MCP, clicks **Connect**, and authenticates with their own Airscale account.
+3. Each member selects Airscale MCP and the tools needed for the conversation.
+
+### Claude Code
+
+1. Load `AIRSCALE_API_KEY` through an OS or team secret manager or a protected runtime environment before starting Claude Code.
+2. Create a project-scoped `.mcp.json` at the project root with the configuration below. Keep the environment variable reference; do not put a literal key in the file.
+
+```json
+{
+  "mcpServers": {
+    "airscale": {
+      "type": "http",
+      "url": "https://mcp.airscale.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AIRSCALE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+3. From the project root, run `claude mcp list`. Inside Claude Code, run `/mcp` to inspect the connection and available tools.
+
+### Verify the connection
+
+Ask Claude to use `airscale_check_credits` to show the current credit balance without calling another tool. This check is free. Separately verify the workspace, because the balance does not identify it.
+
+## Recorded example
+
+Airscale's official workflow guide links to a [recorded Claude demo](https://www.youtube.com/watch?v=t4coJ0P8YVM&t=76s), published on July 9, 2026. The recording shows an earlier version of the server. The setup and credit details on this page follow the current documentation; names and contact details of people are omitted here.
+
+- **Request:** Find cybersecurity companies in France with 51–200 employees and output them to a CSV file.
+- **Tools called:** The presenter points out Airscale's find companies filter values tool and its find companies search.
+- **Result:** Claude displayed a table of 99 companies, with columns including domain, website, and country.
+- **Follow-up request:** Pull the CEO, CFO, and Head of Growth and update the CSV.
+- **Follow-up result:** The table was updated with the decision-makers found and their LinkedIn handles. The presenter did not name the specific tool used for this follow-up. The presenter then opened the full table as a CSV document.
+
+## Current workflow
+
+1. Use the free `airscale_count_find_people` or `airscale_find_companies_filter_values` tools to plan a search.
+2. Ask Claude to show the proposed tool, arguments, row limit, and maximum cost before approving a small search.
+3. Review the companies, then separately approve finding decision-makers and finding professional work emails for selected contacts.
+4. If a downloadable export is needed, review its filters, fields, format, `max_rows`, and maximum cost. Start it once with `confirm_credit_spend` set to true, poll `airscale_get_export_status`, and retrieve the completed file with `airscale_get_export_file`, using the same `export_id`.
+
+## Pricing and credits
+
+According to [Airscale pricing](https://airscale.io/pricing), Starter costs $49/month with 4,000 credits, Pro costs $99/month with 12,000 credits, and Growth costs $189/month starting at 25,000 credits. Scale has custom pricing. Airscale offers a 14-day free trial. API and MCP access are included in every paid plan.
+
+Credit behavior below is from the [MCP tool catalog](https://docs.airscale.io/mcp/tools). Some MCP costs differ from those of the equivalent modules in the Airscale web app; for example, MCP people and company searches consume credits.
+
+| Tool | Credit behavior |
+| ---- | --------------- |
+| `airscale_check_credits` | Free; checking the balance does not debit credits |
+| `airscale_find_people` | 0.1 credits per returned lead |
+| `airscale_count_find_people` | Free; no credits charged |
+| `airscale_find_companies` | 0.1 credits per returned company |
+| `airscale_find_companies_filter_values` | Free; no credits charged |
+| `airscale_company_lookalikes` | 0.5 credits per unique returned company; reserves limit × 0.5 credits and refunds unused credits |
+| `airscale_airsearch` | 0.5 credits per successful call |
+| `airscale_leads_finder` | 0.1 credits per returned lead |
+| `airscale_post_search` | 1 credit per successful non-empty page; empty pages, invalid input and failures are free |
+| `airscale_google_maps` | 0.1 credit per unique returned business; have limit × 0.1 credits available, with unused reserved credits refunded |
+| `airscale_ad_audiences` | 5 credits when found; 0 when not found |
+| `airscale_find_hashed_emails` | 5 credits when hashes are found; 0 when not found |
+| `airscale_find_email` | 2 credits per successful result |
+| `airscale_find_email_bulk` | 2 credits per successful input |
+| `airscale_find_mobile_phone` | 40 credits per successful result |
+| `airscale_find_personal_email` | 7 credits per successful result, including cache hits; 0 if not found |
+| `airscale_find_people_by_url` | 0.5 credits per successful result |
+| `airscale_extract_people_profile` | URL-selected pricing; person-profile successes cost 1 credit by default and workspace-specific pricing may differ |
+| `airscale_extract_company_profile` | URL-selected pricing; company or school-profile successes cost 0.5 credits and workspace-specific pricing may differ |
+| `airscale_reverse_email` | 2 credits per returned profile |
+| `airscale_reverse_phone` | 10 credits per returned profile |
+| `airscale_domain_to_linkedin` | 0.5 credits on success; no-result lookups are free |
+| `airscale_post_likers` | Default enrichment: 0.2 credits per successful profile, unused slots refunded. Extraction-only: 1 credit per fresh provider page, including empty terminal pages; cached slices and identical retries are free. |
+| `airscale_post_commenters` | Default enrichment: 0.2 credits per successful profile, unused slots refunded. Extraction-only: 1 credit per fresh provider page, including empty terminal pages; cached slices and identical retries are free. |
+| `airscale_profile_posts` | 1 credit per successful non-empty page; empty pages, invalid input and failures are free |
+| `airscale_company_posts` | 1 credit per successful non-empty page; empty pages, invalid input and failures are free |
+| `airscale_profile_comments` | 1 credit per successful non-empty page; empty pages, invalid input and failures are free |
+| `airscale_comment_likers` | 1 credit per successful non-empty page; empty pages, invalid input and failures are free |
+| `airscale_verify_email` | 0.5 credits per verification |
+| `airscale_domain_to_decision_makers` | 0.5 credit for a verified match, zero otherwise |
+| `airscale_check_whatsapp` | 1 credit for a definitive yes or no |
+| `airscale_get_whatsapp_check` | Free; no credits charged |
+| `airscale_check_dnc` | 1 credit per completed check |
+| `airscale_check_uk_dnc` | 1 credit per completed check, listed or not; invalid and non-UK numbers are free |
+| `airscale_meta_ads` | 1 credit when ads are found; otherwise free |
+| `airscale_business_intent_topics` | 3 credits when matching intent data is returned; no match is free |
+| `airscale_website_technologies` | 0.5 credits when technologies are found; empty results are free |
+| `airscale_google_ads` | 1 credit when ads are found; empty results are free |
+| `airscale_start_companies_export` | Up to 0.1 credits per exported company |
+| `airscale_start_people_export` | Up to 0.1 credits per exported lead |
+| `airscale_create_contact_enrichment_batch` | Free; no enrichment credits charged |
+| `airscale_add_contacts_to_enrichment_batch` | Free; no enrichment credits charged |
+| `airscale_start_contact_enrichment_export` | Up to 2 credits per contact |
+| `airscale_get_export_status` | Free; no credits charged |
+| `airscale_get_export_file` | Free; no credits charged |
+
+## Safety
+
+- This is a hosted remote server; Claude connects to https://mcp.airscale.io/mcp. Search and enrichment tools can consume credits from the authorized workspace.
+- A credit balance does not identify the workspace. Verify the workspace selected during OAuth, or the workspace that owns the configured API key, before paid actions.
+- Review each paid tool, its arguments, and its maximum cost before approval. Paid export starts fail unless confirm_credit_spend is explicitly true.
+- airscale_start_people_export and airscale_start_companies_export run fresh paid searches in the background. Results may differ from chat samples, and each export adds a charge.
+- airscale_create_contact_enrichment_batch and airscale_add_contacts_to_enrichment_batch create and modify a server-side contact batch before a confirmed export.
+- Do not automatically retry company lookalike or Google Maps searches: a search can complete and be charged even if its response is lost. Do not start a duplicate export while one is queued or running.
+- Use the smallest export limit that serves the task; an export can support up to 10,000 rows. Remove access when it is no longer needed.
+
+If a developer API key is exposed or suspected compromised, rotate it immediately, update the protected secret, and reconnect every trusted client that used it. Keep API keys out of prompts, tool arguments, source control, and shell history.
+
+## Privacy
+
+- Claude sends tool inputs, such as names, domains, LinkedIn URLs, email addresses, and phone numbers, to Airscale's hosted MCP server. Results return to the Claude conversation.
+- Airscale gets data from external enrichment providers and can query several providers in order through waterfall enrichment to find contact details.
+- Tools can return personal data, including professional and personal emails, mobile phone numbers, profiles, and hashed identifiers.
+- airscale_create_contact_enrichment_batch creates a server-side batch from contact inputs. airscale_find_email_bulk delivers each result to the webhook_url supplied in the request.
+- With OAuth, Airscale resolves the workspace credential server-side; the client neither receives nor stores the API key. Claude Code reads AIRSCALE_API_KEY from its process environment.
+- Treat tokenized export URLs and exported files as sensitive. Never place them in prompts or logs, and follow your organization's access, retention, and deletion rules.
+
+## Related listing
+
+[DataForB2B](https://heyclau.de/entry/mcp/dataforb2b-mcp-server) is the closest existing listing, with people and company search and enrichment. Airscale adds a workflow across multiple external enrichment providers, with free planning tools and explicit confirmation before paid exports. It also offers email verification, Do Not Call checks, and retrieval of people who liked or commented on LinkedIn posts.
