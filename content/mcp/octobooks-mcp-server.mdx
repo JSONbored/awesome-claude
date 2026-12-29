@@ -1,0 +1,98 @@
+---
+title: Octobooks MCP Server
+slug: octobooks-mcp-server
+category: mcp
+description: >-
+  Official hosted Streamable HTTP MCP server for Octobooks, double-entry
+  accounting software for companies and sole traders in the UK, Germany and
+  Austria. Claude can read the books, propose and post journal entries and
+  upload receipts and bank statements, under OAuth 2.1 scopes the user picks on
+  the consent screen.
+cardDescription: >-
+  Let Claude read your ledger, preview the VAT return and propose journal
+  entries in Octobooks over a hosted OAuth MCP endpoint.
+seoTitle: Octobooks MCP Server for Claude - Accounting Ledger
+seoDescription: >-
+  Connect Claude to the hosted Octobooks MCP server to read the trial balance,
+  preview VAT and propose double-entry journal entries for UK, German and
+  Austrian businesses.
+author: Octobooks Ltd
+authorProfileUrl: "https://octobooks.ai"
+submittedBy: Octobooks-AI
+submittedByUrl: "https://github.com/Octobooks-AI"
+dateAdded: "2026-12-29"
+submittedAt: "2026-12-29"
+documentationUrl: "https://octobooks.ai/docs/connector.html"
+websiteUrl: "https://octobooks.ai"
+retrievalSources:
+  - "https://octobooks.ai/docs/connector.html"
+  - "https://mcp.octobooks.ai/.well-known/oauth-protected-resource/octobooks/mcp"
+  - "https://github.com/Octobooks-AI/Octobooks-AI"
+installable: true
+installCommand: "claude mcp add --transport http octobooks https://mcp.octobooks.ai/octobooks/mcp"
+usageSnippet: >-
+  Add the hosted endpoint with
+  `claude mcp add --transport http octobooks https://mcp.octobooks.ai/octobooks/mcp`,
+  sign in to Octobooks in the browser and tick the scopes you allow, then ask
+  Claude to call `trial_balance`, `open_items` or `vat_preview`.
+copySnippet: "https://mcp.octobooks.ai/octobooks/mcp"
+configSnippet: |-
+  {
+    "mcpServers": {
+      "octobooks": {
+        "type": "http",
+        "url": "https://mcp.octobooks.ai/octobooks/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "An Octobooks account (paid plans with a free trial, see https://octobooks.ai/pricing.html)."
+  - "An MCP client supporting remote Streamable HTTP with OAuth (Claude Code, Claude Desktop or claude.ai custom connectors)."
+safetyNotes:
+  - "Three OAuth scopes chosen by the user on the consent screen: read (read the books), propose (propose and post journal entries), upload (receipts and bank statements)."
+  - "Posted entries are never overwritten; corrections are made by reversal entries."
+  - "No payments or money movement. Tax returns are prepared for the user, never filed by the AI."
+privacyNotes:
+  - "Accounting data of the connected company is sent from Octobooks to the MCP client the user connects."
+  - "The hosted service is closed source and operated by Octobooks Ltd (London)."
+tags:
+  - accounting
+  - bookkeeping
+  - finance
+  - mcp
+  - remote-http
+keywords:
+  - octobooks mcp
+  - accounting mcp server
+  - claude bookkeeping
+  - vat mcp server
+---
+
+## Setup
+
+Connect to the hosted Streamable HTTP endpoint; there is nothing to install:
+
+```bash
+claude mcp add --transport http octobooks https://mcp.octobooks.ai/octobooks/mcp
+```
+
+On first use the client opens the Octobooks sign-in and consent screen, where you choose which of the three scopes (read, propose, upload) Claude gets. In claude.ai, add the same URL as a custom connector. Full guide: [octobooks.ai/docs/connector.html](https://octobooks.ai/docs/connector.html).
+
+## Tools (selection)
+
+- `trial_balance`: the trial balance of the connected company.
+- `vat_preview`: preview a VAT return prepared from the books.
+- `open_items`: open items cleanup.
+- `quick_entries`: propose many invoices and bills at once.
+- `accruals_propose` and `depreciation_propose`: propose month and year end entries.
+- `upload_document` and `upload_bank_statement`: hand in receipts and bank statements.
+
+The full tool list is on the [connector guide](https://octobooks.ai/docs/connector.html).
+
+## Verification
+
+`https://mcp.octobooks.ai/.well-known/oauth-protected-resource/octobooks/mcp` returns the resource, its authorization server and `scopes_supported: ["read", "propose", "upload"]`. An unauthenticated `initialize` to the endpoint returns 401, as OAuth requires. Listed in the official MCP Registry as `ai.octobooks/octobooks`. Sources reviewed on **2026-12-29**.
+
+Disclosure: submitted by Octobooks Ltd, the maker of Octobooks.
