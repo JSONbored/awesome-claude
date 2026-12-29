@@ -1,0 +1,111 @@
+---
+title: Mobile Design Skills
+slug: mobile-design-skills
+category: skills
+description: >-
+  Two Agent Skills for native mobile UI, one for iOS 26 Liquid Glass and one
+  for Android 16 Material 3 Expressive. Before the agent writes a screen, it
+  picks a design direction. Then it follows the platform's rules and avoids
+  the patterns that make generated mobile UI look like a template.
+cardDescription: >-
+  Make the agent pick a design direction before it builds an iOS 26 Liquid
+  Glass or Android 16 Material 3 Expressive screen.
+seoTitle: Mobile Design Skills for Claude Code (iOS 26 and Android 16)
+seoDescription: >-
+  Agent Skills for iOS 26 Liquid Glass and Android 16 Material 3 Expressive:
+  SwiftUI, UIKit and Jetpack Compose screens that follow each platform's
+  design language.
+author: ivan-magda
+authorProfileUrl: "https://github.com/ivan-magda"
+submittedBy: ivan-magda
+submittedByUrl: "https://github.com/ivan-magda"
+dateAdded: "2026-12-29"
+submittedAt: "2026-12-29"
+repoUrl: "https://github.com/ivan-magda/mobile-design-skills"
+documentationUrl: "https://github.com/ivan-magda/mobile-design-skills#readme"
+downloadUrl: "https://github.com/ivan-magda/mobile-design-skills/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add https://github.com/ivan-magda/mobile-design-skills"
+usageSnippet: >-
+  Install the skills, then ask: "I'm making a fitness app for iPhone and need a
+  home screen for it. Most fitness apps look the same to me, so try something
+  with a bit more character. Use mobile-design-ios and build it in SwiftUI."
+copySnippet: |-
+  npx skills add https://github.com/ivan-magda/mobile-design-skills
+
+  # Only one of the two skills:
+  npx skills add https://github.com/ivan-magda/mobile-design-skills --skill mobile-design-ios
+  npx skills add https://github.com/ivan-magda/mobile-design-skills --skill mobile-design-android
+
+  # Or as a Claude Code plugin:
+  /plugin marketplace add ivan-magda/mobile-design-skills
+  /plugin install mobile-design-skills@mobile-design-skills
+skillType: general
+skillLevel: advanced
+retrievalSources:
+  - "https://github.com/ivan-magda/mobile-design-skills"
+  - "https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/README.md"
+  - "https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/skills/mobile-design-ios/SKILL.md"
+  - "https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/skills/mobile-design-android/SKILL.md"
+  - "https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/.claude-plugin/plugin.json"
+  - "https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/LICENSE"
+prerequisites:
+  - "Claude Code, Codex, Cursor or another agent that reads SKILL.md files."
+  - "An app that targets iOS 26 or Android 16. For older versions the skills tell the agent to use the regular Human Interface Guidelines or Material 3."
+safetyNotes:
+  - "Two SKILL.md files, plus a manifest and an icon for the Claude Code plugin. No scripts, hooks or package installs."
+  - "The agent writes UI code in your project. For Expressive components the Android skill points it to the Material 3 alpha artifacts, so check any dependency change."
+  - "The skills lean toward a distinctive look. If your app has its own design system, tell the agent to keep to it."
+privacyNotes:
+  - "The skills send nothing anywhere. Your model provider sees the files the agent reads."
+tags:
+  - agent-skills
+  - claude-code
+  - ios
+  - android
+  - swiftui
+  - jetpack-compose
+  - design
+keywords:
+  - Liquid Glass skill
+  - Material 3 Expressive skill
+  - iOS 26 design agent skill
+  - SwiftUI design skill
+  - Jetpack Compose design skill
+readingTime: 1
+difficultyScore: 30
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# Mobile Design Skills
+
+Two skills for coding agents that build native mobile screens.
+
+- **mobile-design-ios:** iOS 26 Liquid Glass. Glass stays on controls and
+  bars, and nearby glass is grouped in `GlassEffectContainer` so it can morph.
+  Reduce Transparency and Reduce Motion each get a fallback.
+- **mobile-design-android:** Android 16 Material 3 Expressive: spring motion
+  from `MaterialTheme.motionScheme`, shape morphing, the emphasized type
+  styles and newer components such as `ButtonGroup`.
+
+Each skill starts with a short design step: the screen's purpose, its
+personality and the one thing a user would remember. Each also lists the
+patterns that make AI-generated UI look generic on that platform.
+
+They don't include implementation code. For SwiftUI, UIKit and Compose APIs,
+use the platform docs.
+
+## Retrieval Sources
+
+Verified from `ivan-magda/mobile-design-skills` on **2026-12-29**:
+
+- https://github.com/ivan-magda/mobile-design-skills
+- https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/README.md
+- https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/skills/mobile-design-ios/SKILL.md
+- https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/skills/mobile-design-android/SKILL.md
+- https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/plugin/.claude-plugin/plugin.json
+- https://raw.githubusercontent.com/ivan-magda/mobile-design-skills/main/LICENSE
