@@ -1,0 +1,128 @@
+---
+title: Worker Planner for Claude Code
+slug: worker-planner
+category: plugins
+description: >-
+  Decide where a background job can run and how many workers will finish a burst of reports on time. Worker Planner replays arrival and run times locally before you set up a queue.
+cardDescription: See which reports finish late with one, two or three workers and when another worker cannot help.
+seoTitle: Worker Planner for Claude Code | Background job deadlines
+seoDescription: Check whether an export can outlive a request, then replay a queue with different worker counts using a local Claude Code plugin.
+author: Primitive Systems
+authorProfileUrl: "https://github.com/primitivesystemsdev"
+submittedBy: h-gunasekara
+submittedByUrl: "https://github.com/h-gunasekara"
+dateAdded: "2026-12-29"
+repoUrl: "https://github.com/primitivesystemsdev/examples"
+documentationUrl: "https://github.com/primitivesystemsdev/examples/tree/main/plugins/worker-planner"
+disclosure: "Submitted by Primitive Systems, the maintainer. Worker Planner is free and MIT licensed. The separate hosted job service is optional."
+installable: true
+installCommand: "claude plugin install --scope local worker-planner@primitive-tools"
+copySnippet: "claude plugin install --scope local worker-planner@primitive-tools"
+usageSnippet: >-
+  Two reports arrive together and take 90 and 70 seconds. A third arrives 10 seconds later and takes 40 seconds. How many workers do I need to finish each report within 100 seconds of arrival? What changes at 99 seconds?
+prerequisites:
+  - "Claude Code with plugin support, Git and Node.js 22.24.0 or newer on PATH."
+  - "A trusted project. Add primitive-tools from primitivesystemsdev/examples before using the install command. See Install for the source check."
+  - "Permission to load unsigned MCP bundles. Follow your organization's policy."
+safetyNotes:
+  - "Adding the marketplace and installing the plugin write local settings and cached files. Claude Code downloads an unsigned MCP bundle from GitHub and starts Node with your permissions when it loads the tools."
+  - "The two tools calculate answers without running jobs. The plugin adds no hooks. Optional examples can contain commands that install packages or write files if you run them separately."
+  - "No Primitive account, API key or credits are needed. Using Claude Code can incur your usual model charges."
+privacyNotes:
+  - "GitHub receives the download requests. The local server reads its bundled chart, makes no network requests and saves no job data."
+  - "Claude Code can send inputs and results to your model provider and retain them in chat history. Use synthetic timings and leave customer data out."
+tags:
+  - background-jobs
+  - queues
+  - capacity-planning
+  - local-mcp
+keywords:
+  - first background worker
+  - worker counts
+  - report deadline
+---
+
+## Will the last report finish on time?
+
+Two reports arrive together. They take 90 and 70 seconds. A third arrives 10 seconds later and takes 40 seconds. Each customer expects a report within 100 seconds of asking for it.
+
+With two workers the third customer waits 60 seconds for a worker, then 40 seconds for the report. That meets the deadline exactly. Cut the deadline by one second and the same queue needs a third worker.
+
+## Install
+
+Check `node --version` and `claude plugin list --json` in a trusted project. Skip setup if you already connected Worker Planner. Review the [plugin manifest](https://github.com/primitivesystemsdev/examples/blob/934e74b9f399bc004ae8b55825928480c5abffaf/plugins/worker-planner/.claude-plugin/plugin.json) and [server source](https://github.com/primitivesystemsdev/examples/blob/9d715cdacf1a2fa57d91de73dcea68170e370915/examples/worker-planner/server.mjs).
+
+Check `claude plugin marketplace list --json`. If `primitive-tools` points elsewhere, stop. Only add it if missing.
+
+```sh
+claude plugin marketplace add --scope local https://github.com/primitivesystemsdev/examples.git
+```
+
+Run `claude plugin list --available --json`. Check that `worker-planner@primitive-tools` is version 1.3.0 from `./plugins/worker-planner`. If the version differs, review the [current instructions](https://github.com/primitivesystemsdev/examples/tree/main/plugins/worker-planner) first. For a new local install of 1.3.0, run
+
+```sh
+claude plugin install --scope local worker-planner@primitive-tools
+```
+
+Confirm version `1.3.0` and scope `local` in `claude plugin list --json`. Look for `plugin:worker-planner:primitive-worker-planner` in `claude mcp list`. An untrusted folder can show `Not checked`. Start a new session in your trusted project and check `/mcp` for both tools below.
+
+The [build script](https://github.com/primitivesystemsdev/examples/blob/9d715cdacf1a2fa57d91de73dcea68170e370915/examples/worker-planner/build.mjs) bundles the Node server and chart with esbuild. The plugin uses the [1.3.0 bundle](https://github.com/primitivesystemsdev/examples/releases/tag/worker-planner-v1.3.0). Its [checksum and manual setup](https://github.com/primitivesystemsdev/examples/tree/934e74b9f399bc004ae8b55825928480c5abffaf/examples/worker-planner#get-the-files) let you inspect it separately.
+
+## Where should the reports run?
+
+Suppose a request times out after 10 seconds, the customer can close the tab and there is no existing queue. The app and worker can both write to the same private, persistent local disk. Each report is a small, self-contained TypeScript calculation over synthetic inputs.
+
+Here’s the input for `choose_worker_placement`.
+
+```json
+{
+  "mayRunInRequest": false,
+  "existingQueueMeetsDeadline": false,
+  "mayRunInBrowser": false,
+  "sharedPrivateDisk": true,
+  "calculation": "standalone_typescript",
+  "jobSize": "small",
+  "data": "non_sensitive"
+}
+```
+
+The tool returned `local_worker`. Save the request and its owner before returning HTTP 202. A separate process can pick up the work. With only `existingQueueMeetsDeadline` changed to `true`, the answer was `existing_queue`.
+
+## Replay the three reports
+
+The input to `compare_worker_counts` uses milliseconds. Arrival times are relative to the start of the trace.
+
+```json
+{
+  "source": "timings",
+  "deadlineMs": 100000,
+  "maxWorkers": 3,
+  "jobs": [
+    { "arrivalMs": 0, "runMs": 90000 },
+    { "arrivalMs": 0, "runMs": 70000 },
+    { "arrivalMs": 10000, "runMs": 40000 }
+  ]
+}
+```
+
+The published 1.3.0 server returned these results over standard input and output.
+
+| Workers | Longest wait | Longest time from arrival to finish | Late reports |
+| --- | --- | --- | --- |
+| 1 | 150 s | 190 s | 2 |
+| 2 | 60 s | 100 s | 0 |
+| 3 | 0 s | 90 s | 0 |
+
+Changing only `deadlineMs` to `99000` raised `firstOnTimeSlots` from 2 to 3. At `89000` it returned `null`. Even an idle worker needs 90 seconds for the first report.
+
+The calculation assumes one queue in arrival order and equally fast workers. It leaves out startup, retries and contention. Two workers have no spare time in this example. Measure those delays before committing to a deadline.
+
+## Remove it
+
+If you installed the plugin locally in this project, remove it from the same project.
+
+```sh
+claude plugin uninstall --scope local worker-planner@primitive-tools
+```
+
+Removing a marketplace can uninstall other plugins. Only if you added it locally and no other plugin uses it, run `claude plugin marketplace remove --scope local primitive-tools`.
