@@ -1,0 +1,96 @@
+---
+title: HelloClaude
+slug: helloclaude
+category: skills
+description: >-
+  HelloClaude interviews you in your language and separates preferences for all
+  your conversations from instructions for one project. Review both drafts and
+  keep the profile to change an answer later.
+cardDescription: >-
+  Turn a guided interview into personal preferences, a project CLAUDE.md draft
+  and a reusable profile. Writing samples are optional.
+seoTitle: HelloClaude | Set up Claude through a guided interview
+seoDescription: >-
+  Answer questions about your work in your own language, review personal and
+  project instructions separately, and save a profile for later changes.
+author: centollo17
+authorProfileUrl: "https://github.com/centollo17"
+submittedBy: carlostheroom
+submittedByUrl: "https://github.com/carlostheroom"
+dateAdded: "2026-12-29"
+submittedAt: "2026-12-29"
+repoUrl: "https://github.com/centollo17/helloclaude"
+documentationUrl: "https://github.com/centollo17/helloclaude#install"
+installable: true
+installCommand: "/plugin install helloclaude --marketplace centollo17/helloclaude"
+usageSnippet: "Set up my Claude. Use the quick interview and skip documents."
+copySnippet: |-
+  Set up my Claude. Use the quick interview and skip documents.
+  Keep my general preferences separate from the rules for this project.
+  Show me both drafts before writing any files.
+skillType: general
+skillLevel: foundational
+verificationStatus: draft
+verifiedAt: "2026-12-29"
+retrievalSources:
+  - "https://github.com/centollo17/helloclaude/blob/main/skills/helloclaude/SKILL.md"
+  - "https://github.com/centollo17/helloclaude/blob/main/skills/helloclaude/references/deliverables.md"
+  - "https://github.com/centollo17/helloclaude/blob/main/skills/helloclaude/references/privacy.md"
+prerequisites:
+  - "Claude Code with plugin support and access to Claude. Normal plan limits or API charges apply."
+  - "Only the optional local document analysis needs Python. PDF support depends on a PDF reader."
+safetyNotes:
+  - "Installing the plugin downloads the repository from GitHub. Review the skill and its scripts before use. The interview works without running the analyser."
+  - "Claude Code can write a global or project CLAUDE.md with permission. Check the target path, proposed changes and backup before approving."
+  - "Optional analysis reads local files and writes a Markdown report. Use a separate unsynced folder with only the intended sample files. Avoid linked files."
+privacyNotes:
+  - "Anthropic receives your interview answers and any text or report you share with Claude. Your Claude account settings and service terms govern retention."
+  - "The profile and report can contain names, work details and repeated terms. Review them before sharing. A project CLAUDE.md may be committed to Git."
+tags:
+  - claude-code
+  - onboarding
+  - personalization
+  - claude-md
+  - writing
+---
+
+# HelloClaude
+
+You might want short answers in every chat and a particular glossary only for
+one client. HelloClaude asks about both, drafts the instructions separately and
+lets you keep a profile for later changes.
+
+## Start with the interview
+
+In Claude Code, install the plugin from the [upstream repository](https://github.com/centollo17/helloclaude).
+The full folder includes the interview questions and templates.
+
+```text
+/plugin install helloclaude --marketplace centollo17/helloclaude
+```
+
+Open a new session if necessary. Ask “Set up my Claude” or “Configura mi Claude”.
+Choose the quick interview and skip documents. Give an example of a preference
+that applies everywhere and a rule for a single project.
+
+Read the two drafts separately. Keep the glossary in the project instructions.
+Claude Code can save global preferences in `~/.claude/CLAUDE.md` and project
+rules in the project's `CLAUDE.md`. The skill calls for confirmation for each
+file and a backup before editing an existing one. Keep your profile private so
+you can bring it back when a preference changes.
+
+## Optional writing samples
+
+The local Python analyser can summarise writing samples. Three fictional
+Spanish messages in a local test produced a report covering 35 words. It
+classified the greetings as two informal and one neutral. The report also
+included a repeated word from the messages, which is why the review step matters.
+
+Read the [privacy instructions](https://github.com/centollo17/helloclaude/blob/main/skills/helloclaude/references/privacy.md)
+and [Skillstore assessment](https://skillstore.io/skills/centollo17-helloclaude/audits/1)
+before choosing this route. The assessment flags dependency downloads, linked
+files and the contents of saved reports. You can complete the interview without
+providing any sample files.
+
+The skill is free to use under the author's [MIT license with the Commons Clause](https://github.com/centollo17/helloclaude/blob/main/LICENSE).
+Claude access is separate.
