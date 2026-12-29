@@ -56,6 +56,7 @@ safetyNotes:
   - "The server has write tools. They can update deals (written to the connected HubSpot CRM), create and update contacts, views, AI fields and folders, and rename recordings. Review each write before approving it."
   - "Some tools change who can see your data: they share recordings and folders, and invite people by email. Check the recipients first."
   - "Admin tools can invite, deactivate and change the role of users, and manage automations. With OAuth they need the workspace Admin role."
+  - "Generating AI field values uses your workspace's AI credits, for each recording, deal or company. Ask for an estimate first (`estimateOnly`), and check which records it will process."
   - "An API key acts as a workspace admin. Prefer OAuth, which follows your own Claap permissions, and treat a key like a password."
 privacyNotes:
   - "Requests go to Claap at api.claap.io. Transcripts, summaries, emails, contact details and deal data that the tools return enter the context of your AI client and its model provider."
