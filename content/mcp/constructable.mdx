@@ -1,0 +1,167 @@
+---
+title: Constructable MCP Server for Claude
+slug: constructable
+category: mcp
+description: >-
+  Official Constructable remote MCP server. Commercial general contractors can
+  ask Claude about their RFIs, submittals, drawings, specs and daily logs, and
+  have it draft or update records they are allowed to change.
+cardDescription: Ask Claude which RFIs and submittals are late, what the specs say and what happened on site.
+seoTitle: Constructable MCP Server for Claude - Construction Projects
+seoDescription: >-
+  Connect Claude to Constructable's hosted MCP server with a browser sign-in and
+  ask about RFIs, submittals, specs and daily logs on your construction projects.
+author: Constructable
+authorProfileUrl: 'https://github.com/constructable-ai'
+submittedBy: grahamotte
+submittedByUrl: 'https://github.com/grahamotte'
+dateAdded: '2026-12-29'
+brandName: Constructable
+brandDomain: constructable.ai
+websiteUrl: 'https://constructable.ai/'
+documentationUrl: 'https://constructable.ai/api-docs/mcp'
+repoUrl: 'https://github.com/constructable-ai/mcp'
+retrievalSources:
+  - 'https://constructable.ai/api-docs/mcp'
+  - 'https://github.com/constructable-ai/mcp'
+  - 'https://constructable.ai/help/claude-and-chatgpt'
+  - 'https://constructable.ai/pricing'
+disclosure: 'Constructable is a commercial service. It runs the MCP server, and this entry was submitted by one of its engineers.'
+installable: true
+installCommand: >-
+  claude mcp add --transport http constructable https://api.constructable.ai/mcp
+usageSnippet: 'Which RFIs on my Constructable project are past due, and what does each one ask? Only read, change nothing.'
+copySnippet: |-
+  {
+    "mcpServers": {
+      "constructable": {
+        "type": "http",
+        "url": "https://api.constructable.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "constructable": {
+        "type": "http",
+        "url": "https://api.constructable.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - A Constructable account. Constructable is a paid product, with flat monthly plans from $850. RFIs and submittals start with the $2,000 plan.
+  - A role with the permission "Use read-only MCP tools, Zapier, and IFTTT". A company administrator controls it.
+  - Claude Code, or Claude on the web, desktop or phone with connectors.
+safetyNotes:
+  - The connection has the same permissions as the person who signed in. It cannot see or change records that person cannot.
+  - "`mutate_graphql` and `execute_constructable_script` can change real project records when your role allows MCP writes. Keep Claude's approval prompt on for both."
+  - With a read-only role, `mutate_graphql` is not offered and scripts can only read.
+privacyNotes:
+  - Claude receives the project records it asks for, such as RFI text, names, daily logs and photos.
+  - Constructable logs each MCP request with its user, organization, app and session.
+  - Sign-in is OAuth 2.1 in the browser, so there is no API key to store.
+tags:
+  - construction
+  - project-management
+  - remote-mcp
+  - oauth
+keywords:
+  - constructable mcp server
+  - construction mcp server
+  - construction project management claude
+  - rfi and submittal mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Constructable is construction management software for commercial general contractors. Its hosted MCP server lets Claude read a project's RFIs, submittals, drawings, specs and daily logs as the signed-in user. If the user's role allows it, Claude can also create and update records. There is nothing to run locally.
+
+## Tools
+
+- `list_organizations` shows which companies you can use and whether each connection is read-only or can write.
+- `search_constructable_schema` looks up field names in the GraphQL schema, so Claude does not guess them.
+- `query_graphql` runs a read-only query.
+- `execute_constructable_script` runs a short JavaScript function for reads that take several steps, and for writes when allowed.
+- `get_project_photos` returns project photos as images Claude can look at.
+- `mutate_graphql` makes a change. It only appears when your role allows MCP writes.
+
+## Installation
+
+### Claude Code
+
+1. Add the server: `claude mcp add --transport http constructable https://api.constructable.ai/mcp`
+2. Run `/mcp`, choose constructable and sign in. Your browser opens **Connect MCP client**.
+3. Check the organizations listed and whether each says **Read** or **Write**, then select **Confirm**.
+
+### Claude on the web or desktop
+
+Open [Constructable in Claude's directory](https://claude.ai/directory/constructable), or add a custom connector with `https://api.constructable.ai/mcp`. Then sign in and select **Confirm**.
+
+## Example: find the late RFIs
+
+This run was in Claude Code against the live server, on a test project, on December 29, 2026. The RFIs are placeholder records, so their questions are short:
+
+```text
+Which RFIs on shrimps is sea bugs are past due, and what does each one ask? Only read, change nothing.
+```
+
+Claude called `list_organizations`, `search_constructable_schema` and `query_graphql`. It read all 25 RFIs and found three open ones past due:
+
+| RFI | Subject                 | Due               | What it asks                         |
+| --- | ----------------------- | ----------------- | ------------------------------------ |
+| 4   | Gooooo                  | November 13, 2024 | Nothing, it only mentions a teammate |
+| 6   | cellar door             | December 17, 2024 | Only the words "cellar door"         |
+| 8   | asdfasdfasdf kjhjasodjf | February 11, 2025 | Only "asdf"                          |
+
+It left out RFI 7, which was due December 11, 2024 but is closed, and the open RFIs with no due date.
+
+### The same question on a fuller sample project
+
+This earlier run used a sample project on a development copy of the server, so the RFIs are made up. The request, on December 23, 2026:
+
+```text
+Which RFIs on Riverfront Mixed-Use Development are past due, and what does each one ask? Only read, change nothing.
+```
+
+The tools called were `list_organizations`, `search_constructable_schema` and `query_graphql`, with this query:
+
+```graphql
+query ($organizationId: ID!, $projectId: ID!) {
+  organization(id: $organizationId) {
+    project(id: $projectId) {
+      name
+      rfis(first: 50) {
+        nodes {
+          number
+          subject
+          status
+          dueOn
+          question
+        }
+        pageInfo {
+          hasNextPage
+        }
+      }
+    }
+  }
+}
+```
+
+It returned all 10 RFIs. Four are open, and two of those are past due:
+
+| RFI | Subject                                       | Due         | What it asks                                                                            |
+| --- | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| 5   | Fire Suppression Head Spacing in Retail Space | December 10 | Should the sprinklers change to ESFR heads where the tenant plans high-pile storage?    |
+| 6   | Elevator Pit Waterproofing Specification      | December 16 | Should bentonite be upgraded to a dual-membrane system because of the high water table? |
+
+## Troubleshooting
+
+- **A company is missing.** Your role there doesn't include MCP access. Ask an administrator to turn it on.
+- **Claude says it can't make a change.** The connection is read-only, or your role can't edit that kind of record.
+
+Constructable answers support questions at support@constructable.ai.
