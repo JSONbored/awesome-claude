@@ -1,0 +1,90 @@
+---
+title: LocIn Clipping
+slug: locin-clipping
+category: skills
+description: >-
+  Check a translated page in Chromium with Claude Code. Find the exact label
+  that lost text, see a screenshot and repeat the check after a layout change.
+cardDescription: >-
+  Compare one screen across languages and get a CSS selector and screenshot
+  for each clipped label.
+seoTitle: Find clipped translations in Claude Code with LocIn
+seoDescription: >-
+  Run a Playwright check at phone width, compare French and German button
+  labels and use the screenshot and CSS selector to confirm the fix.
+keywords:
+  - clipped translations
+  - Claude Code localization
+  - Playwright text overflow
+author: LocIn AI
+authorProfileUrl: "https://github.com/LocIn-AI"
+submittedBy: hamitarsln
+submittedByUrl: "https://github.com/hamitarsln"
+dateAdded: "2026-12-29"
+repoUrl: "https://github.com/LocIn-AI/locin-cli"
+documentationUrl: "https://github.com/LocIn-AI/locin-cli/blob/c80a00e266914e531590a808eeeb373239117b32/skills/locin-clipping/SKILL.md"
+websiteUrl: "https://locin.dev/check-demo/"
+installable: true
+installCommand: >-
+  npx --yes skills@1.12.2 add "LocIn-AI/locin-cli#c80a00e266914e531590a808eeeb373239117b32" --project --skill locin-clipping --agent claude-code --copy -y
+usageSnippet: >-
+  Check https://locin.dev/check-demo/ at 390x440 with English as the source and
+  French and German as targets. Switch with ?lng=fr and ?lng=de. Which labels
+  lose text? Compare with ?width=auto and show the local screenshots.
+copySnippet: |-
+  npx --yes skills@1.12.2 add "LocIn-AI/locin-cli#c80a00e266914e531590a808eeeb373239117b32" --project --skill locin-clipping --agent claude-code --copy -y
+skillType: general
+skillLevel: foundational
+verificationStatus: draft
+verifiedAt: "2026-12-29"
+retrievalSources:
+  - "https://github.com/LocIn-AI/locin-cli/blob/c80a00e266914e531590a808eeeb373239117b32/skills/locin-clipping/SKILL.md"
+  - "https://github.com/LocIn-AI/locin-cli/blob/c80a00e266914e531590a808eeeb373239117b32/README.md"
+  - "https://locin.dev/check-demo/"
+testedPlatforms:
+  - Claude Code project install on macOS arm64
+  - Chromium via Playwright
+prerequisites:
+  - "Claude Code, Git, Node.js 22.20 or later and npm. Tested with Node.js 24.11.1."
+  - "A running page with a known language switch and a matching Chromium browser."
+safetyNotes:
+  - "Review the pinned Markdown before using the installer. The copy command writes the project skill and skills-lock.json. It can replace an existing copy."
+  - "Running the example requires shell, filesystem, browser and network access. npm downloads packages. Playwright may download Chromium. The page can run scripts."
+  - "Use a fresh output folder and only test pages you control or have permission to check. The skill has no background worker or bundled hooks."
+privacyNotes:
+  - "Setup can contact npm, GitHub, skills.sh and the Playwright download service. The skills installer respects DISABLE_TELEMETRY=1."
+  - "Chromium requests the page and its resources. Full screenshots, URLs and visible text stay in the local report folder until you remove it."
+  - "A coding agent may send the prompt, tool output and images it reads to its provider. Use sample data and keep the reports out of version control."
+tags:
+  - localization
+  - i18n
+  - playwright
+  - visual-testing
+---
+
+## Which button lost text?
+
+A translation file can contain every key and the page can still hide the last word. [Open the two-button example](https://locin.dev/check-demo/). Keep the button width at 120 px and change the language.
+
+I ran the CLI from the [skill](https://github.com/LocIn-AI/locin-cli/blob/c80a00e266914e531590a808eeeb373239117b32/skills/locin-clipping/SKILL.md) in Chromium at 390 × 440. English fit. In French, `#sign-out` needed 6 more pixels. In German, `#retry` needed 19 more. The command exited with code 1. With the width set to Auto, all three languages fit and the command exited with code 0. Fonts and browsers can change the measurements.
+
+## Try it in Claude Code
+
+Install the skill in a clean project. If Chromium is missing, run `npx playwright@1.66.0 install chromium`. Start Claude Code there and ask for the two checks in the usage example. To reproduce the measurements directly in a macOS or Linux shell, run these commands.
+
+```sh
+out=$(mktemp -d) || exit 1
+echo "$out"
+npx --yes --package locinai@1.6.1 --package playwright@1.66.0 locin check \
+  --url https://locin.dev/check-demo/ --locales fr,de --viewport 390x440 --out "$out"
+```
+
+Read `report.json` even when the command exits with code 1. Compare the highlighted label with the source screenshot. Repeat the command with a new directory and `--url 'https://locin.dev/check-demo/?width=auto'`.
+
+## Limits and cost
+
+Check that the language really changed. A hidden menu or a button behind a login can escape this check. Inspect ellipses before filing a bug.
+
+The local check needs no LocIn account, API key or translation credits. Claude Code usage may cost money. The hosted translation plans are separate.
+
+I co-founded LocIn AI. [Report an issue](https://github.com/LocIn-AI/locin-cli/issues) with the browser, viewport and a public reproduction.
