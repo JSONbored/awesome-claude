@@ -1,0 +1,115 @@
+---
+title: swarm-it
+slug: swarm-it
+category: skills
+description: >-
+  MIT-licensed, zero-dependency Python 3.9+ stdlib Agent Skill and CLI that
+  stops parallel Claude Code, Codex CLI, and Gemini CLI runs from colliding on
+  the same files, triggering 429 rate-limit storms, or wasting expiring quota.
+cardDescription: >-
+  Scan a repository for hotspot files and schedule conflict-free parallel lanes
+  across Claude Code, Codex CLI, and Gemini CLI with zero external dependencies.
+seoTitle: swarm-it Agent Skill for Claude Code, Codex CLI, and Gemini CLI
+seoDescription: >-
+  Install the MIT-licensed swarm-it Agent Skill (pure Python 3.9+ stdlib, zero
+  dependencies) to prevent parallel coding agents from colliding on files,
+  triggering 429 storms, or wasting expiring quota.
+author: B1lli
+authorProfileUrl: "https://github.com/B1lli"
+submittedBy: B1lli
+submittedByUrl: "https://github.com/B1lli"
+dateAdded: "2026-12-29"
+submittedAt: "2026-12-29"
+repoUrl: "https://github.com/B1lli/swarm-it"
+documentationUrl: "https://b1lli.github.io/swarm-it/"
+downloadUrl: "https://github.com/B1lli/swarm-it/archive/refs/heads/main.zip"
+installable: true
+installCommand: "npx skills add B1lli/swarm-it"
+usageSnippet: >-
+  Install with npx skills add B1lli/swarm-it, then run
+  PYTHONDONTWRITEBYTECODE=1 python3 -B ~/.claude/skills/swarm-it/scripts/swarm_it.py quickstart
+  inside any git repository to detect hotspot files, measure host headroom, and
+  generate conflict-free parallel execution lanes.
+copySnippet: |-
+  npx skills add B1lli/swarm-it
+  PYTHONDONTWRITEBYTECODE=1 python3 -B ~/.claude/skills/swarm-it/scripts/swarm_it.py quickstart
+skillType: general
+skillLevel: advanced
+verificationStatus: draft
+retrievalSources:
+  - "https://github.com/B1lli/swarm-it"
+  - "https://raw.githubusercontent.com/B1lli/swarm-it/main/README.md"
+  - "https://raw.githubusercontent.com/B1lli/swarm-it/main/skills/swarm-it/SKILL.md"
+  - "https://raw.githubusercontent.com/B1lli/swarm-it/main/LICENSE"
+testedPlatforms:
+  - Claude Code
+  - Codex
+  - Gemini CLI
+  - CLI
+prerequisites:
+  - "Python 3.9 or newer (pure stdlib only, zero third-party packages)."
+  - "A local git repository for hotspot and lane scanning."
+  - "Claude Code, Codex CLI, or Gemini CLI installed for multi-agent execution."
+safetyNotes:
+  - "Read-only by default in quickstart, capacity, census, profile, plan, and report subcommands."
+  - "Never triggers automatic quota resets, never routes to metered paid pools without explicit authorized_paid: true, and enforces renewable reserve floors and host interactive headroom."
+  - "Applies gentle 0.8x multiplicative backoff on HTTP 429 rate limits rather than abrupt halving."
+privacyNotes:
+  - "Runs locally with zero telemetry, zero remote daemon, and zero external API calls."
+  - "Outputs and ledgers strip prompts, source bodies, and credentials."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - gemini-cli
+  - parallel-agents
+  - scheduling
+  - python
+  - cli
+keywords:
+  - parallel coding agents
+  - file conflict prevention
+  - claude code swarm
+  - codex cli orchestration
+  - gemini cli scheduling
+  - expiring quota harvest
+readingTime: 3
+difficultyScore: 35
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+
+# swarm-it
+
+`B1lli/swarm-it` is an MIT-licensed, zero-dependency Python 3.9+ stdlib Agent
+Skill and CLI that prevents concurrent Claude Code, Codex CLI, and Gemini CLI
+runs from colliding on overlapping files, triggering 429 rate-limit storms, or
+leaving expiring weekly quota unused.
+
+## Core Workflow
+
+1. Install via `npx skills add B1lli/swarm-it` (or clone the repository and run
+   `skills/swarm-it/scripts/swarm_it.py` directly with Python 3.9+).
+2. Run `quickstart` inside a git repository to profile host CPU and disk
+   headroom, rank hotspot files by co-edit frequency, and partition work into
+   non-overlapping parallel lanes.
+3. Choose between `speed` mode (minimum wall-clock makespan) and `quota` mode
+   (expiring quota harvest with reserve floors and gentle 0.8x 429 backoff).
+4. Optional browser repo scanner for quick zero-install inspection:
+   https://swarm-it-showcase.pages.dev
+
+## Key Commands
+
+- `quickstart`: zero-config repository hotspot and parallel lane scan.
+- `capacity`: inspect host compute and disk headroom before launching workers.
+- `plan`: compute disjoint file-lock waves and ROI-ranked task assignments.
+- `pace` and `report`: track rate-limit backoff and summarize run outcomes.
+
+## Capability Scope
+
+Runs locally on macOS (verified), Linux (CI verified), and Windows/WSL (beta)
+using only the Python 3.9+ standard library. Documentation and interactive
+simulator live at https://b1lli.github.io/swarm-it/.
