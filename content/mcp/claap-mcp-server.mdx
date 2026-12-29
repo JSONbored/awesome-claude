@@ -1,0 +1,144 @@
+---
+title: Claap MCP Server for Claude
+slug: claap-mcp-server
+category: mcp
+description: >-
+  Search and read your Claap meeting recordings, transcripts, deals, companies, contacts and
+  emails from Claude, and update deals, contacts, views, folders and automations, through the
+  official hosted Claap MCP server.
+cardDescription: "Official Claap MCP: search calls, transcripts, deals and emails from Claude."
+seoTitle: "Claap MCP Server for Claude: Calls, Transcripts and Deals"
+seoDescription: "Connect Claude to Claap with the official hosted MCP server: search meeting recordings and transcripts, read deals, companies, contacts and emails, and update your workspace, via OAuth or API key."
+author: Claap
+authorProfileUrl: "https://github.com/claap-app"
+submittedBy: F-Madruga
+submittedByUrl: "https://github.com/F-Madruga"
+dateAdded: "2026-12-29"
+repoUrl: "https://github.com/claap-app/claap-plugin"
+documentationUrl: "https://docs.claap.io/mcp/setup"
+websiteUrl: "https://www.claap.io"
+retrievalSources:
+  - "https://docs.claap.io/mcp/setup"
+  - "https://docs.claap.io/mcp/tools"
+  - "https://github.com/claap-app/claap-plugin"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=claap"
+  - "https://www.claap.io/legal/privacy-policy"
+installable: true
+installCommand: "claude mcp add --transport http claap https://api.claap.io/mcp"
+usageSnippet: >-
+  Ask Claude to find your last call with a company, read its transcript and list the next steps
+  agreed on both sides, or to list the deals in a stage that had no call in the last two weeks.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "claap": {
+        "type": "http",
+        "url": "https://api.claap.io/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "claap": {
+        "type": "http",
+        "url": "https://api.claap.io/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Claap account with the Member or Admin role in at least one workspace. Guests cannot use the MCP server."
+  - "A Claap plan that includes the MCP server. Creating and generating AI fields also needs a plan that includes them. See https://www.claap.io/pricing."
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code or Claude Desktop."
+safetyNotes:
+  - "The server has write tools. They can update deals (written to the connected HubSpot CRM), create and update contacts, views, AI fields and folders, and rename recordings. Review each write before approving it."
+  - "Some tools change who can see your data: they share recordings and folders, and invite people by email. Check the recipients first."
+  - "Admin tools can invite, deactivate and change the role of users, and manage automations. With OAuth they need the workspace Admin role."
+  - "An API key acts as a workspace admin. Prefer OAuth, which follows your own Claap permissions, and treat a key like a password."
+privacyNotes:
+  - "Requests go to Claap at api.claap.io. Transcripts, summaries, emails, contact details and deal data that the tools return enter the context of your AI client and its model provider."
+  - "OAuth gives access to every workspace where you are a Member or Admin. An API key gives access to one workspace."
+  - "With OAuth, no Claap key is stored in your MCP configuration. Claap's privacy policy is at https://www.claap.io/legal/privacy-policy."
+tags:
+  - claap
+  - meetings
+  - transcripts
+  - sales
+  - crm
+keywords:
+  - claap mcp server
+  - claap claude
+  - meeting transcript mcp
+  - sales call mcp
+  - deal briefing mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+The **Claap MCP Server** is the official remote Model Context Protocol server from Claap, which
+records and transcribes sales and customer meetings and links them to CRM deals. Claap hosts it at
+`https://api.claap.io/mcp` (Streamable HTTP), so there is nothing to build or run locally. It is published
+in the official MCP Registry as `io.github.claap-app/claap`.
+
+## Key capabilities
+
+- **Recordings**: find calls by date, company, deal or participant (`get_recordings`), read a
+  transcript (`get_recording_transcript`) and search across transcripts by keyword or meaning
+  (`search_recording_transcripts`).
+- **Deals, companies and contacts**: search and read them with their CRM fields (`search_deals`,
+  `get_company`, `get_contact`). `update_deal` writes the change to HubSpot, the only CRM it
+  supports.
+- **Emails**: search and read emails by contact, company or deal (`search_emails`, `get_email`).
+- **Workspace**: manage saved views, AI fields, folders, access to recordings, users and
+  automations.
+
+The [tool reference](https://docs.claap.io/mcp/tools) lists every tool and marks the ones that need
+the Admin role.
+
+## Installation
+
+### Claude Code (OAuth)
+
+```bash
+claude mcp add --transport http claap https://api.claap.io/mcp
+```
+
+Run `/mcp` in Claude Code, select `claap` and click **Authorize** on the Claap page that opens.
+
+### Claude Code plugin
+
+```bash
+/plugin marketplace add claap-app/claap-plugin
+/plugin install claap@claap
+```
+
+### Claude and Claude Desktop
+
+Go to **Settings > Connectors**, click **Add custom connector** and enter
+`https://api.claap.io/mcp`. On Team and Enterprise plans, an owner adds the connector first. To use an
+API key instead of OAuth, follow the [setup guide](https://docs.claap.io/mcp/setup).
+
+## Workspaces
+
+Every request targets one workspace. If you belong to several, Claude asks which one to use.
+
+## Troubleshooting
+
+- **401 Unauthorized**: the session was revoked or the API key was deleted. Reconnect from your
+  client.
+- **A workspace is missing**: OAuth only covers workspaces where you are a Member or Admin.
+- **No results**: check which workspace Claude searched and ask it to try another one.
+
+## Source Verification Notes
+
+Verified on **2026-12-29**:
+
+- The setup guide on docs.claap.io documents the hosted endpoint, both sign-in methods and the
+  roles that can connect.
+- The tool reference on docs.claap.io lists the tools named above.
+- `https://registry.modelcontextprotocol.io/v0.1/servers?search=claap` returns
+  `io.github.claap-app/claap`.
