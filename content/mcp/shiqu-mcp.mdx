@@ -1,0 +1,123 @@
+---
+title: Shiqu MCP
+slug: shiqu-mcp
+category: mcp
+description: "Discover Chinese new-tech products, rankings, and discussions with optional OAuth product submission."
+cardDescription: "Search Chinese new-tech products and rankings from Claude."
+seoTitle: Shiqu MCP for Claude
+seoDescription: >-
+  Connect Claude to Shiqu (识趣) for Chinese new-tech product rankings, product
+  details, and site search, with optional OAuth 2.1 tools for drafting and
+  submitting product listings.
+author: reenva
+authorProfileUrl: "https://github.com/reenva"
+submittedBy: reenva
+submittedByUrl: "https://github.com/reenva"
+dateAdded: "2026-12-30"
+brandName: 识趣 Shiqu
+brandDomain: shiqu.net
+websiteUrl: "https://www.shiqu.net/mcp"
+repoUrl: "https://github.com/reenva/shiqu-MCP"
+documentationUrl: "https://www.shiqu.net/mcp"
+installable: true
+installCommand: "claude mcp add --transport http shiqu https://www.shiqu.net/api/mcp"
+usageSnippet: "Ask Claude to search Shiqu for new AI note-taking products or show this week's top products."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "shiqu": {
+        "type": "http",
+        "url": "https://www.shiqu.net/api/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "shiqu": {
+        "type": "http",
+        "url": "https://www.shiqu.net/api/mcp"
+      }
+    }
+  }
+supportedPlatforms:
+  - Claude Code
+  - Claude Desktop
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - The Claude app or Claude Code with Streamable HTTP MCP support.
+  - No account or token is required for read-only tools.
+  - An OAuth-capable client or a bearer token with the submit scope is required for product drafting and submission.
+safetyNotes:
+  - The draft_product and submit_product tools require OAuth authorization or a token with the submit scope and act under the authorized account.
+  - Submitting a product is an external write and does not guarantee publication.
+privacyNotes:
+  - Search queries, product IDs, and requested ranking periods are sent to the Shiqu MCP endpoint.
+  - Drafting or submitting a product sends the product URL and submitted product details to Shiqu.
+  - OAuth tokens are handled by the MCP client and should not be committed to configuration files or shared prompts.
+tags:
+  - product-discovery
+  - chinese-tech
+  - rankings
+  - community
+  - search
+keywords:
+  - shiqu mcp
+  - 识趣 mcp
+  - chinese product discovery mcp
+  - tech product rankings mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Shiqu MCP connects Claude to 识趣 (shiqu.net), a Chinese community for discovering newly launched tech products. Use it to search products, read daily, weekly, or monthly rankings, and fetch product details.
+
+## Features
+
+- Read daily, weekly, and monthly product rankings with `list_top`
+- Fetch product details with `get_product`
+- Search products by name, description, or website with `search`
+- Optionally draft a product from a URL with `draft_product`
+- Submit a product listing with `submit_product` after OAuth authorization
+
+## Use Cases
+
+- Ask Claude: "Show me this week's top products on Shiqu."
+- Ask Claude: "Search Shiqu for AI note-taking products."
+- Ask Claude: "Get details for a Shiqu product and summarize it."
+
+## Configuration
+
+Claude Code:
+
+```bash
+claude mcp add --transport http shiqu https://www.shiqu.net/api/mcp
+```
+
+Configuration file:
+
+```json
+{
+  "mcpServers": {
+    "shiqu": {
+      "type": "http",
+      "url": "https://www.shiqu.net/api/mcp"
+    }
+  }
+}
+```
+
+## Authentication
+
+Read-only tools (`list_top`, `get_product`, `search`) are public and need no token. The write tools (`draft_product`, `submit_product`) require OAuth 2.1 authorization or a bearer token with the `submit` scope. Clients that support remote OAuth discover the authorization server from the MCP endpoint's `401` response.
+
+## Source Review
+
+- https://github.com/reenva/shiqu-MCP
+- https://www.shiqu.net/mcp
+- https://www.shiqu.net/llms.txt
+
+These sources were reviewed on **2026-12-30**.
