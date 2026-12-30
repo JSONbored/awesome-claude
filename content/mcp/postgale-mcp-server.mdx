@@ -1,0 +1,110 @@
+---
+title: Postgale MCP Server for Claude
+slug: postgale-mcp-server
+category: mcp
+description: "Hosted remote MCP server and REST API that lets AI agents publish to Instagram (professional), Facebook Pages, Threads, TikTok Business, LinkedIn (personal), WhatsApp Business, Telegram, Discord, Bluesky and Mastodon. Human approval before posts go live is optional."
+cardDescription: "Paid hosted MCP server for publishing to ten social and messaging platforms, with optional human approval, an audit log and signed webhooks."
+seoTitle: "Postgale MCP Server for Claude"
+seoDescription: "Connect Claude to Postgale's hosted MCP server to publish to social media, with optional human approval before posts go live."
+author: Postgale
+authorProfileUrl: "https://github.com/postgale"
+submittedBy: "manuarraya"
+submittedByUrl: "https://github.com/manuarraya"
+dateAdded: "2026-12-30"
+brandName: Postgale
+brandDomain: postgale.com
+websiteUrl: "https://postgale.com"
+documentationUrl: "https://postgale.com/docs"
+repoUrl: "https://github.com/postgale/postgale-mcp"
+retrievalSources:
+  - "https://github.com/postgale/postgale-mcp"
+  - "https://postgale.com/docs"
+  - "https://postgale.com/api/v1/openapi.json"
+disclosure: "Postgale is a paid commercial service. This entry was submitted by the maintainer of Postgale."
+installable: true
+installCommand: "claude mcp add --transport http postgale https://postgale.com/mcp"
+usageSnippet: "Use Postgale to show the status of my latest post. Do not publish or change anything."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "postgale": {
+        "type": "http",
+        "url": "https://postgale.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "postgale": {
+        "type": "http",
+        "url": "https://postgale.com/mcp"
+      }
+    }
+  }
+prerequisites:
+  - "Postgale account with connected social accounts. Paid service: 7-day free trial, no card needed, then $5 per connected account/month."
+  - "Claude Code with remote HTTP MCP support, or Claude on the web or desktop with custom connectors."
+safetyNotes:
+  - "Tools can publish to the user's connected social accounts and can delete content on those accounts."
+  - "Human approval before posts go live is optional. If it is not enabled, an agent can publish directly."
+  - "Paid service: 7-day free trial, no card needed, then $5 per connected account/month."
+privacyNotes:
+  - "Post content sent by the client goes to Postgale and then to the connected social networks."
+  - "Postgale keeps an audit log and provides signed webhooks."
+  - "Authenticate with OAuth 2.1 or an API key. Do not store API keys in shared files. See https://postgale.com/privacy."
+tags:
+  - "social-media"
+  - "publishing"
+  - "remote-mcp"
+keywords:
+  - "postgale mcp server"
+  - "social media mcp server"
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Postgale is a social media MCP server and REST API for AI agents. The hosted server at https://postgale.com/mcp uses Streamable HTTP and accepts OAuth 2.1 or an API key. After a user connects their accounts, an agent can publish to Instagram (professional), Facebook Pages, Threads, TikTok Business, LinkedIn (personal), WhatsApp Business, Telegram, Discord, Bluesky and Mastodon. Users can require human approval before posts go live. An audit log and signed webhooks are also available.
+
+## Installation
+
+Create a [Postgale](https://postgale.com) account and connect the social accounts you want to use.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http postgale https://postgale.com/mcp
+```
+
+Authenticate with your Postgale account from Claude Code's MCP menu. The server uses OAuth 2.1; an API key is also supported.
+
+### Claude on the web or desktop
+
+Add a custom connector with the URL `https://postgale.com/mcp` and sign in with your Postgale account.
+
+## Configuration
+
+```json
+{
+  "mcpServers": {
+    "postgale": {
+      "type": "http",
+      "url": "https://postgale.com/mcp"
+    }
+  }
+}
+```
+
+## Examples
+
+On 2026-12-30, through the Postgale MCP connector, the request was to show the status of a previously created Postgale test post. The tool called was `get_post`. It returned the content "Prueba interna de Postgale" and the status "published". The post had one target, Instagram, also with the status "published", published on 2026-12-22 at 19:24 (America/Montevideo), with no error. Public URL: https://www.instagram.com/p/DhRHm0jIGdW/
+
+## Other interfaces
+
+Postgale also provides a [REST API](https://postgale.com/api/v1/openapi.json). The server is listed in the official MCP registry as `com.postgale/mcp`.
+
+## Support
+
+Documentation: [Postgale docs](https://postgale.com/docs). Support: [Postgale support](https://postgale.com/support).
