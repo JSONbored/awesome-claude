@@ -1,0 +1,182 @@
+---
+title: Fontsona MCP Server for Claude
+slug: fontsona-mcp-server
+category: mcp
+description: >-
+  Fontsona is a hosted MCP server that keeps the fonts and type settings you chose. Claude asks it
+  before writing a page, a slide or a document, and gets the family, weight, size and line height
+  for each role as CSS, with a font matched to each script on the page.
+cardDescription: "Keep your own fonts and type settings in what Claude makes, with a matching font for each of nine scripts."
+seoTitle: "Fontsona MCP Server for Claude: Keep Your Own Fonts"
+seoDescription: "Connect Claude to Fontsona over OAuth to use your saved fonts and type presets, check whether a font covers a text, and find the closest open-source fonts."
+author: Fontsona
+authorProfileUrl: "https://fontsona.ai"
+submittedBy: ChiZhangcn
+submittedByUrl: "https://github.com/ChiZhangcn"
+dateAdded: "2026-12-31"
+submittedAt: "2026-12-31"
+documentationUrl: "https://fontsona.ai/docs/"
+websiteUrl: "https://fontsona.ai"
+retrievalSources:
+  - "https://fontsona.ai/docs/"
+  - "https://fontsona.ai/pricing/"
+  - "https://fontsona.ai/privacy/"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=fontsona"
+  - "https://code.claude.com/docs/en/mcp"
+installable: true
+installCommand: "claude mcp add --transport http fontsona https://fontsona.ai/mcp"
+usageSnippet: >-
+  Ask Claude to make a page with your Fontsona preset, or ask it which open-source fonts are closest
+  to one you like.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "fontsona": {
+        "type": "http",
+        "url": "https://fontsona.ai/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "fontsona": {
+        "type": "http",
+        "url": "https://fontsona.ai/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "A Fontsona account, which is free and needs no card: 3 font families of your own and 3 presets. The Individual and Team plans are announced and not open yet: https://fontsona.ai/pricing/."
+  - "An MCP client that supports Streamable HTTP and OAuth, such as Claude Code, or Claude with a custom connector."
+  - "The right to use every font file you upload."
+safetyNotes:
+  - "Two tools write, both to your own Fontsona account: save_preset saves a preset you asked for, and report_usage adds a line to your activity page."
+  - "The other tools only read. Nothing here deletes, publishes, spends money or uses credits."
+  - "The stylesheet that resolve returns loads open-source fonts from Fontsona's servers (fontsona.ai and fonts.fontsona.ai), or from Google Fonts and jsDelivr for a Claude artifact. A page that uses it makes those requests when somebody opens it."
+  - "A font's presence in your account is no proof of a licence. Fontsona shows what the file says about embedding, and the decision stays yours."
+privacyNotes:
+  - "Fontsona logs each call: the time, the tool, and a line on what came back, such as the preset, the languages and the font names. When Claude reports a finished result, its title and address are kept too, if it gives them. You can read the log on your Activity page."
+  - "Text that Claude passes to check is not kept, nor are the words of a search."
+  - "Links to your own font files are signed and last 24 hours. Until then, anybody who has the link can load the file."
+  - "Uploaded fonts are visible to your account alone. Their font cards are written by Anthropic's Claude from two rendered sheets and measurements, never from the file, and you can turn that off in Settings."
+tags:
+  - fonts
+  - typography
+  - design
+  - css
+  - multilingual
+keywords:
+  - fontsona mcp server
+  - custom fonts in claude
+  - brand fonts mcp server
+  - typography mcp server
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+When nobody names a font, Claude picks one. Fontsona is for people who already have a choice: a
+brand font, a pairing they like, or a page in two scripts that has to look like one design. You save
+the fonts, sizes and line heights once, as a preset. Claude then asks for the preset through the
+connector before it writes the page, and gets a stylesheet to paste.
+
+The server is hosted at `https://fontsona.ai/mcp` (Streamable HTTP, OAuth), so there is nothing to
+build or run. It is in the official MCP Registry as `ai.fontsona/fontsona`.
+
+## Features
+
+- **Your preset, as CSS**: `get_profile` lists your presets, and `resolve` turns one into a
+  stylesheet for the languages and the medium of the job. No preset yet? Name the fonts in your
+  request, and `resolve` uses those if Fontsona has them. `get_assets` returns the font files.
+- **Several scripts on one page**: `resolve` picks a font for each script and corrects its size and
+  baseline. It covers Latin, Simplified and Traditional Chinese, Japanese, Korean, Cyrillic, Arabic,
+  Devanagari and Thai.
+- **Will this font set this text?**: `check` says which characters, weights or embedding rights a
+  font lacks.
+- **Finding fonts**: `search` looks through your fonts and 3,500+ open-source families by mood,
+  script and role. `similar` measures letter outlines and lists the closest open-source fonts.
+  `get_font_card` describes one family: its weights, x-height, the sizes it suits and its risks.
+- **Keeping a choice**: `save_preset` saves the pairing you picked, and `report_usage` notes what
+  was made with it. `get_skill` returns the instructions for a client that has no skills.
+
+An eleventh tool, `identify_font`, needs an app that hands a picture to a connector. Claude doesn't
+list it.
+
+## Installation
+
+### Claude Code
+
+```bash
+claude mcp add --transport http fontsona https://fontsona.ai/mcp
+```
+
+Run `/mcp`, choose `fontsona`, and sign in through the browser.
+
+### Claude
+
+Add a custom connector with the URL `https://fontsona.ai/mcp`, then connect it and approve the access
+on the page that opens. On Team and Enterprise plans an owner adds it first.
+
+## Working Example
+
+A run of December 22, 2026, in Claude, connected to the live server with a new free account:
+
+> Which open-source fonts are closest to Inter?
+
+Claude made one call, to `similar`, and answered with five fonts and how far each is from Inter:
+Inter Tight, Golos Text, Liter, Geist and Radio Canada Big.
+
+You can check it without an account. The tool's
+[public page](https://fontsona.ai/tools/similar-fonts/) shows the same question with the measured
+distances, where 0 is the same outline: Inter Tight 0.42, Golos Text 2.33, Liter 2.43, Geist 2.56.
+
+For a page in Simplified Chinese and English with no font named, `resolve` with
+`{"langs": ["zh-Hans", "en"], "medium": "web"}` answers an account that has no preset with one of
+Fontsona's own. Shortened, from a run of December 28, 2026, on a development copy of the server:
+
+```text
+Resolved: curated preset Corporate Clean · zh-Hans+en · web · parallel
+  heading · Simplified Chinese: Noto Sans SC 700
+  heading · Latin: Inter 700
+  body · Simplified Chinese: Noto Sans SC 400
+  body · Latin: Inter 400
+  Size match · Inter ×1.05 to look as big as the Simplified Chinese text
+  Baseline match · heading Inter down 0.02em to centre on the Simplified Chinese text
+```
+
+The stylesheet follows, with the fonts, sizes and line heights as CSS variables.
+
+## Access and Costs
+
+- The connector works on the free plan. Calls from Claude aren't charged and use no credits. Credits
+  are for tools on the website that run an AI model.
+- The free plan holds 3 font families of your own and 3 presets, and `similar` returns the five
+  closest fonts. Looking up a commercial font by its name alone, without its file, belongs to the
+  paid plans, which aren't open yet.
+- `check` can also audit a finished page against a team's Brand Kit. That belongs to the Team plan.
+
+## Source Verification Notes
+
+Checked on **2026-12-31**:
+
+- The [docs](https://fontsona.ai/docs/) list the endpoint, the sign-in, every tool and which two
+  write.
+- The MCP Registry returns `ai.fontsona/fontsona` with the Streamable HTTP remote
+  `https://fontsona.ai/mcp`.
+- The server is hosted and its source code is not public.
+
+## Duplicate Check
+
+No existing HeyClaude entry covers Fontsona. The closest is designlang, which reads the design
+system of a website that already exists. Fontsona keeps the type you chose and hands it to pages
+that don't exist yet.
+
+## Editorial Disclosure
+
+Submitted by **ChiZhangcn**, the GitHub account of Fontsona, which makes the server. The entry was
+written with the help of AI. Questions and problems: hello@fontsona.ai, or an issue in
+[fontsona-plugin](https://github.com/fontsona/fontsona-plugin/issues).
