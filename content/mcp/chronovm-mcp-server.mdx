@@ -1,0 +1,188 @@
+---
+title: ChronoVM MCP Server for Claude
+slug: chronovm-mcp-server
+category: mcp
+description: >-
+  Connect Claude over Streamable HTTP to remote Linux 6.12 KVM microVMs and
+  fuel-metered Wasm isolates without installing a local hypervisor.
+cardDescription: >-
+  Remote Streamable HTTP MCP server for running Claude tasks in bare-metal
+  Linux 6.12 KVM microVMs, Tier 0 Wasm isolates, and parallel agent swarms.
+seoTitle: ChronoVM MCP Server for Claude
+seoDescription: >-
+  Use the ChronoVM remote MCP server with Claude Code or Claude Desktop to
+  execute fuel-metered Wasm demos without signup, or run isolated Linux 6.12
+  KVM microVMs with Merkle forks, 3-way merge, and HITL freeze checkpoints.
+author: ChronoVM
+authorProfileUrl: "https://github.com/apenugon"
+submittedBy: apenugon
+submittedByUrl: "https://github.com/apenugon"
+dateAdded: "2026-12-30"
+documentationUrl: "https://chronovm.com/docs/mcp"
+repoUrl: "https://github.com/apenugon/chronovm"
+retrievalSources:
+  - "https://chronovm.com/docs/mcp"
+  - "https://chronovm.com/.well-known/mcp/server-card.json"
+  - "https://github.com/apenugon/chronovm"
+  - "https://registry.modelcontextprotocol.io/v0/servers?search=chronovm"
+installable: true
+installCommand: >-
+  claude mcp add --transport http chronovm https://chronovm.com/mcp
+usageSnippet: >-
+  Call playground_wasm_erp with price_cents=2500 and qty=4, then return the
+  computed total, elapsed latency, fuel consumed, and module SHA-256.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "chronovm": {
+        "type": "http",
+        "url": "https://chronovm.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "chronovm": {
+        "type": "http",
+        "url": "https://chronovm.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${CHRONOVM_API_KEY}"
+        }
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - MCP-capable client supporting Streamable HTTP transport (such as Claude Code, Claude Desktop, Cursor, or Windsurf).
+  - No account or API key is required for the 4 read-only playground and cost-estimation tools (`playground_wasm_erp`, `playground_swarm_merge`, `agent_swarm_cost_calculator`, `get_pricing_and_pro_upgrade`).
+  - For live Linux 6.12 KVM microVM creation, forks, and swarm execution, a ChronoVM API key (`CHRONOVM_API_KEY`) is required. Free Starter includes $5 starter credit via GitHub OAuth; paid plans (Builder $29/mo, Pro $149/mo) expand concurrency and compute credits.
+safetyNotes:
+  - >-
+    Authenticated tools execute arbitrary shell commands inside remote Linux 6.12
+    KVM microVMs and can modify sandbox filesystems, fork VMs, or dispatch
+    policy-gated actions. Keep manual confirmation enabled for mutating tools
+    (`sandbox_exec`, `swarm_run`, `gate_propose`, `outbox_dispatch`) until your
+    workflow is tested.
+  - >-
+    The four anonymous playground tools are read-only and idempotent
+    (`readOnlyHint: true`, `idempotentHint: true`) and cannot access local files
+    or external networks.
+  - >-
+    Never hardcode `CHRONOVM_API_KEY` into checked-in config files; pass it via
+    an environment variable or secret store.
+privacyNotes:
+  - >-
+    Tool arguments, commands, stdout/stderr, and files sent to authenticated
+    ChronoVM tools are processed on ChronoVM-hosted bare-metal Linux servers in
+    AWS us-east-1 and returned to your Claude session.
+  - >-
+    Do not send unredacted production secrets or regulated customer data into
+    remote sandboxes unless covered by your organization's data-handling policy.
+  - >-
+    Tenant state is isolated per org via PostgreSQL Row-Level Security and
+    per-tenant kernel-jailed VMM daemons; stop or destroy temporary sandboxes
+    when a session finishes.
+tags:
+  - chronovm
+  - sandbox
+  - code-execution
+  - microvm
+  - wasm
+  - mcp
+keywords:
+  - chronovm mcp
+  - chronovm claude
+  - remote microvm mcp server
+  - coding agent sandbox mcp
+  - streamable http mcp sandbox
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+ChronoVM exposes a remote Streamable HTTP MCP server (`https://chronovm.com/mcp`,
+registered in the Official MCP Registry as `io.github.apenugon/chronovm`) that
+lets Claude run isolated workloads in bare-metal Linux 6.12 KVM microVMs and
+fuel-metered Tier 0 Wasm isolates without installing a local hypervisor.
+
+Unlike local microVM servers that require host KVM or Apple Silicon plus local
+runtime binaries and disk images, ChronoVM runs remotely over HTTPS and provides
+four read-only zero-signup tools so you can verify connectivity before creating
+an account. With an API key, Claude can fork live microVMs via Merkle RAM+disk
+snapshots, fan out parallel coding-agent branches with 3-way filesystem merge,
+and freeze a VM at $0/hr idle compute while waiting for human approval.
+
+## Features
+
+- Remote Streamable HTTP endpoint (`https://chronovm.com/mcp`) with zero local
+  daemon or container setup.
+- Four read-only, zero-signup tools (`playground_wasm_erp`,
+  `playground_swarm_merge`, `agent_swarm_cost_calculator`,
+  `get_pricing_and_pro_upgrade`) for immediate smoke testing.
+- Authenticated Linux 6.12 KVM microVM tools (`sandbox_exec`, `sandbox_scale`,
+  `sandbox_sleep`, `sandbox_wake`) with live vCPU/RAM scaling.
+- Parallel agent swarm fan-out (`swarm_run` with `race`, `merge`, and `quorum`
+  modes) and 3-way filesystem merge.
+- Policy-enforced approval gating (`gate_propose`, `gate_approve`) that
+  Merkle-freezes a VM at $0/hr idle compute while awaiting human review.
+- Signed SHA-256 verifiable execution receipts (`verify_receipt`) and idempotent
+  outbox dispatch (`outbox_dispatch`).
+
+## Use
+
+### 1. Register the remote server in Claude Code
+
+```bash
+claude mcp add --transport http chronovm https://chronovm.com/mcp
+```
+
+For full microVM execution beyond the read-only playground tools, add your key
+in the `Authorization: Bearer ${CHRONOVM_API_KEY}` header.
+
+### 2. Reproducible example run (zero-signup read-only tool)
+
+Prompt to Claude:
+
+> Call `playground_wasm_erp` with `price_cents=2500` and `qty=4`, and report the
+> total, execution time, fuel consumed, and module SHA-256.
+
+Tool call sent by Claude (`tools/call` on `https://chronovm.com/mcp`):
+
+```json
+{
+  "name": "playground_wasm_erp",
+  "arguments": {
+    "price_cents": 2500,
+    "qty": 4
+  }
+}
+```
+
+Actual response returned by `https://chronovm.com/mcp` (verified 2026-12-30):
+
+```json
+{
+  "ok": true,
+  "tier": "Tier 0 ChronoWasm (wasmi 0.40)",
+  "result_cents": 10000,
+  "elapsed_ms": 0.073,
+  "fuel_consumed": 3,
+  "cost_per_million_calls_usd": 0.5,
+  "module_sha256": "6cee47c13d4d07e347c9611c27193a701c9122cb3745b3f5347b608c9cdb469b"
+}
+```
+
+### 3. Permissions, billing, and data boundaries
+
+- **Zero-signup read-only tools**: No account, no credit card, no compute charge.
+- **Authenticated microVM tools**: Consume usage credits from your ChronoVM
+  account (Free Starter includes $5 starter credit via GitHub OAuth; Builder is
+  $29/mo and Pro is $149/mo). Stopped/sleeping sandboxes incur $0/hr idle
+  compute.
+- **Source & issue tracker**: SDKs, MCP packaging, Agent Skill, and Open Proof
+  verification suite are Apache-2.0 at
+  [github.com/apenugon/chronovm](https://github.com/apenugon/chronovm); the
+  hosted bare-metal KVM runtime runs on `chronovm.com`.
