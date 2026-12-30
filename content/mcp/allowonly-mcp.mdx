@@ -1,0 +1,151 @@
+---
+title: AllowOnly MCP Gateway
+slug: allowonly-mcp
+category: mcp
+description: >-
+  Hosted Streamable HTTP MCP privacy gateway that connects apps like Gmail,
+  Google Calendar, Google Drive, GitHub, Slack, and Notion behind one OAuth 2.0
+  endpoint with scoped read actions, field limits, expiring access profiles, and
+  outbound privacy filtering.
+cardDescription: >-
+  Connect everyday apps to Claude through one OAuth-backed MCP URL with
+  per-action and field-level permissions plus outbound privacy rules.
+seoTitle: AllowOnly MCP Gateway for Claude - Scoped App Access
+seoDescription: >-
+  Connect Gmail, Google Calendar, Google Drive, GitHub, Slack, and Notion to
+  Claude Code and other MCP clients through AllowOnly's scoped OAuth 2.0
+  Streamable HTTP gateway with outbound privacy filtering.
+author: AllowOnly
+authorProfileUrl: "https://www.allowonly.com"
+submittedBy: subhahu2
+submittedByUrl: "https://github.com/subhahu2"
+dateAdded: "2026-12-30"
+brandName: AllowOnly
+brandDomain: allowonly.com
+repoUrl: "https://github.com/subhahu2/allowonly-plugin"
+documentationUrl: "https://github.com/subhahu2/allowonly-plugin#readme"
+websiteUrl: "https://www.allowonly.com"
+sourceUrls:
+  - "https://www.allowonly.com"
+  - "https://github.com/subhahu2/allowonly-plugin"
+  - "https://github.com/subhahu2/allowonly-plugin/blob/main/README.md"
+  - "https://github.com/subhahu2/allowonly-plugin/blob/main/server.json"
+  - "https://www.allowonly.com/.well-known/oauth-protected-resource/mcp"
+  - "https://www.allowonly.com/.well-known/oauth-authorization-server"
+  - "https://mcp.aianytime.net/s/allowonly/"
+installable: true
+installCommand: claude mcp add --transport http allowonly https://www.allowonly.com/mcp
+usageSnippet: "claude mcp add --transport http allowonly https://www.allowonly.com/mcp"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "allowonly": {
+        "type": "http",
+        "url": "https://www.allowonly.com/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "allowonly": {
+        "type": "http",
+        "url": "https://www.allowonly.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - AllowOnly account at https://www.allowonly.com with connected apps and an active access profile
+  - HTTPS access to https://www.allowonly.com/mcp (Streamable HTTP transport)
+  - Claude Code, Claude, or another MCP client with OAuth 2.0 support
+safetyNotes:
+  - Connected apps may expose both read and write tools depending on the actions enabled in your AllowOnly profile (for example, Gmail send/reply tools appear only when permitted).
+  - Verify your access profile boundaries and expiration policies before authorizing an AI client to access production or personal accounts.
+privacyNotes:
+  - AllowOnly stores third-party OAuth grants or tokens for connected apps so it can enforce access profiles and outbound filtering before returning payloads to the MCP client.
+  - Permitted response fields still enter the AI model context once released by your configured privacy rules.
+tags:
+  - mcp
+  - privacy
+  - oauth
+  - gateway
+  - security
+keywords:
+  - allowonly mcp
+  - mcp privacy gateway
+  - scoped oauth mcp
+  - claude gmail calendar github mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+AllowOnly is a hosted Streamable HTTP MCP privacy gateway (`https://www.allowonly.com/mcp`) designed to sit between AI assistants and third-party apps such as Gmail, Google Calendar, Google Drive, GitHub, Slack, and Notion. Instead of connecting each app directly to every AI client with broad scopes, you connect apps once in AllowOnly, define scoped access profiles (permitted actions, field limits, and expiration rules), and expose one OAuth-backed endpoint.
+
+Authentication uses OAuth 2.0 Authorization Code flow with PKCE (`S256`) and RFC 7591 Dynamic Client Registration (`/oauth/register`), with protected-resource metadata served at `https://www.allowonly.com/.well-known/oauth-protected-resource/mcp` (scopes `mcp:read` and `offline_access`).
+
+## Source Review
+
+- https://www.allowonly.com
+- https://www.allowonly.com/.well-known/oauth-protected-resource/mcp
+- https://www.allowonly.com/.well-known/oauth-authorization-server
+- https://github.com/subhahu2/allowonly-plugin
+- https://github.com/subhahu2/allowonly-plugin/blob/main/server.json
+- https://mcp.aianytime.net/s/allowonly/
+- https://glama.ai/mcp/connectors/io.github.subhahu2/allowonly
+
+These sources were reviewed on **2026-12-30**. The unauthenticated endpoint responds with HTTP `401` and RFC 9728 `WWW-Authenticate` discovery pointing to the OAuth protected resource metadata.
+
+## Features
+
+- Single remote Streamable HTTP endpoint (`https://www.allowonly.com/mcp`) fronting multiple connected apps.
+- OAuth 2.0 Authorization Code + PKCE (`S256`) + RFC 7591 Dynamic Client Registration (no static API keys in client config files).
+- Per-profile access boundaries limiting allowed actions, returned fields, and expiry.
+- Outbound privacy rules to mask, filter, or block sensitive values before payloads reach the AI client.
+- Policy enforcement returns clear denials (for example, `"This action is not authorized for your profile."` or `"Blocked by privacy policy."`) when a call falls outside permitted rules.
+- Multi-client manifest repository (`subhahu2/allowonly-plugin`, MIT) for Claude Code (`.claude-plugin/`), Cursor, VS Code, Codex, Gemini CLI, and Antigravity.
+
+## Installation
+
+Add AllowOnly to Claude Code over Streamable HTTP:
+
+```bash
+claude mcp add --transport http allowonly https://www.allowonly.com/mcp
+```
+
+Or add the repository as a Claude Code plugin marketplace:
+
+```text
+/plugin marketplace add subhahu2/allowonly-plugin
+/plugin install allowonly@allowonly
+```
+
+Or configure `.mcp.json` directly:
+
+```json
+{
+  "mcpServers": {
+    "allowonly": {
+      "type": "http",
+      "url": "https://www.allowonly.com/mcp"
+    }
+  }
+}
+```
+
+## Use Cases
+
+- Connect Gmail, Calendar, Drive, GitHub, Slack, or Notion to Claude through one endpoint with scoped read boundaries.
+- Mask or block sensitive text from outbound tool payloads before they reach model context.
+- Revoke or expire AI access centrally without editing configs across multiple MCP clients.
+
+## Safety and Privacy
+
+AllowOnly is a hosted, closed-source intermediary service (the client manifests repo `subhahu2/allowonly-plugin` is MIT). Review AllowOnly's privacy policy and terms before connecting sensitive accounts, keep access profiles least-privilege, and enable write tools only when needed.
+
+## Duplicate Check
+
+No `allowonly` entry or `https://www.allowonly.com/mcp` listing was found in `content/mcp/`.
