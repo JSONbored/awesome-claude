@@ -1,0 +1,82 @@
+---
+title: Stepthrough AI Tools Directory MCP Server for Claude
+slug: stepthrough-ai-tools-directory-mcp-server
+category: mcp
+description: >-
+  Hosted MCP server for the free, hand-reviewed Stepthrough AI tools directory. Submit an AI tool for listing, check listing status, search listed tools and alternatives, and look up launch directories and maker resources.
+cardDescription: >-
+  Submit an AI tool to a free, hand-reviewed directory and look up launch directories and maker resources from Claude.
+seoTitle: Stepthrough AI Tools Directory MCP Server for Claude
+seoDescription: >-
+  Use the Stepthrough MCP server with Claude to submit an AI tool to a free reviewed directory, check its status, and find launch directories.
+author: Ynteractive
+authorProfileUrl: "https://github.com/rbreen983"
+submittedBy: rbreen983
+submittedByUrl: "https://github.com/rbreen983"
+dateAdded: "2026-12-28"
+submittedAt: "2026-12-28"
+repoUrl: "https://github.com/rbreen983/stepthrough-mcp"
+documentationUrl: "https://ynteractive.com/content/ai-tools/submit-api"
+websiteUrl: "https://ynteractive.com/content/ai-tools"
+installable: true
+installCommand: >-
+  claude mcp add --transport http stepthrough https://ynteractive.com/mcp
+usageSnippet: >-
+  Add https://ynteractive.com/mcp as a remote connector. No key or OAuth. Try "find launch directories for my AI writing tool" or "check whether example.com is listed".
+copySnippet: |-
+  claude mcp add --transport http stepthrough https://ynteractive.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "stepthrough": {
+        "url": "https://ynteractive.com/mcp",
+        "type": "http"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "MCP client with Streamable HTTP remote server support."
+safetyNotes:
+  - "submit_tool writes a submission to the directory's review queue; it accepts dry_run to validate without saving."
+  - "All other tools are read-only lookups. No local files are read or written."
+privacyNotes:
+  - "Submissions send the tool name, website, description and a contact email to the directory's hosted backend."
+  - "The contact email is used to reply about the submission and is added to Maker Notes, a weekly email for makers with an unsubscribe link in every issue. Privacy policy: https://ynteractive.com/privacy-policy"
+tags:
+  - directory
+  - marketing
+  - launch
+  - remote-mcp
+keywords:
+  - ai tools directory mcp
+  - submit ai tool
+  - launch directories
+  - stepthrough
+readingTime: 2
+difficultyScore: 10
+hasTroubleshooting: false
+hasPrerequisites: true
+hasBreakingChanges: false
+robotsIndex: true
+robotsFollow: true
+---
+## Overview
+
+Stepthrough is a free AI tools directory run by Ynteractive. Every submission is reviewed by a person, and listing is free with no account, API key or link back. The hosted MCP server at `https://ynteractive.com/mcp` (stateless Streamable HTTP, no auth) exposes the directory to Claude and other MCP clients. It is also published to the official MCP Registry as `io.github.rbreen983/stepthrough-mcp`.
+
+## Tools
+
+- `submit_tool`: submit an AI tool (name, official website, description up to 300 characters, contact email). Supports `dry_run`.
+- `check_status`: check whether a website is listed or still in review.
+- `list_categories`: the exact category names.
+- `search_ai_tools`, `find_alternatives`, `ai_tools_stats`: search the listed tools.
+- `find_launch_directories`, `plan_launch_week`: checked and dated launch directories (cost, dofollow, DR) and a day-by-day launch plan.
+- `match_directories`, `check_launch_readiness`: which directories fit a product link, and a check for common reasons directories turn products away (HTTPS, speed, parked page, missing pitch).
+- `find_maker_resources`: grants, cloud credits, accelerators, communities and newsletters for makers.
+- `generate_listing_copy`, `generate_llms_txt`: draft directory listing copy and an llms.txt file for a product.
+
+## What it adds
+
+Most directory listings need a web form. This server lets an agent do the whole submission from a chat, check status later, and use the launch-directory and maker-resource lists on their own without submitting anything.
