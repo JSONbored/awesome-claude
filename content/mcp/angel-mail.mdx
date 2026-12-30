@@ -1,0 +1,61 @@
+---
+title: Angel Mail
+slug: angel-mail
+category: mcp
+description: "Search linked Gmail inboxes from Claude Code and put draft replies in Angel Mail for review."
+cardDescription: "Find unanswered Gmail threads and save draft replies for review."
+author: PirateKing44
+authorProfileUrl: "https://github.com/PirateKing44"
+submittedBy: PirateKing44
+submittedByUrl: "https://github.com/PirateKing44"
+dateAdded: "2026-12-18"
+tags: ["email", "gmail", "productivity"]
+seoTitle: "Angel Mail MCP server for Claude Code"
+seoDescription: "Connect Claude Code to Angel Mail to find Gmail conversations, prepare drafts for review and set follow-up reminders."
+repoUrl: "https://github.com/PirateKing44/Angel-Mail"
+documentationUrl: "https://angelmail.io/claude"
+websiteUrl: "https://angelmail.io"
+brandName: Angel Mail
+brandDomain: angelmail.io
+installable: true
+installCommand: "claude mcp add --scope user --transport http angel-mail https://app.angelmail.io/mcp"
+configSnippet: |
+  {
+    "mcpServers": {
+      "angel-mail": {
+        "type": "http",
+        "url": "https://app.angelmail.io/mcp"
+      }
+    }
+  }
+usageSnippet: "Find the most recent unanswered bug report in my inbox. Summarize the steps to reproduce it and save a reply asking for missing details. Leave it in Agent drafts for me to review."
+prerequisites:
+  - "Link a Gmail inbox to Angel Mail. The hosted endpoint requires a paid account. Self-hosting requires a Google OAuth client."
+safetyNotes:
+  - "A new connection can read linked inboxes, save drafts and manage reminders. Direct reminders can move mail immediately. Archive, trash and unsubscribe proposals wait for approval."
+  - "create_draft, draft_reply, revise_draft and request_send save or update Gmail drafts. None delivers mail. By default, review the recipients, message and attachments in Agent drafts and press Send yourself."
+  - "Only send_approved_email can deliver mail. Can send is off by default. Enabling it lets you approve in chat and still requires explicit approval of each exact preview. The stored request expires for chat sending after two hours."
+  - "The agent reports your approval to the server. The server cannot verify your conversation. Leave Can send off to require review in Angel Mail."
+privacyNotes:
+  - "Claude receives the mailbox data it requests. Angel Mail stores draft review information."
+  - "Open and click tracking is on by default. Each recipient gets a separate copy with a tracking image and tracked links. The server records event times, IP addresses, browser details, device and mail client."
+  - "get_read_status can show the agent who opened or clicked, when, on what device and which URL was clicked. It omits raw IP addresses."
+  - "For an individual email, switch Tracking on to Tracking off in the composer before sending, or pass track: false to request_send. Check the setting again if you reopen the composer."
+  - "Use OAuth where supported. Keep private tokens out of prompts and shared configuration."
+---
+
+## Prepare a reply to a bug report
+
+Run the install command in a terminal. In Claude Code, open `/mcp`, select `angel-mail` and authenticate. Select the linked inbox and review the requested permissions before allowing access.
+
+> Find the most recent unanswered bug report in my inbox. Summarize the steps to reproduce it and save a reply asking for missing details. Leave it in Agent drafts for me to review.
+
+Open Agent drafts in Angel Mail. Check the reply against the original report, remove any private details and send it or return it for edits.
+
+## Access and cost
+
+The command connects to the paid service. The example uses Claude Code for writing, so its normal usage limits apply. A self-hosted installation is free software and uses its own server URL ending in `/mcp`. Hosting and any separately configured model providers may cost extra.
+
+[Connection guide](https://angelmail.io/claude) · [Tool permissions](https://angelmail.io/docs/tools) · [Privacy policy](https://angelmail.io/privacy)
+
+Submitted by the project maintainer with AI assistance.
