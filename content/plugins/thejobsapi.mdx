@@ -1,0 +1,69 @@
+---
+title: "The Jobs API"
+slug: thejobsapi
+category: plugins
+description: >-
+  Search job postings from Claude Code and compare the pay employers advertise.
+  The plugin includes 16 skills and Python scripts for searching, grouping pay by
+  currency and period, and comparing two saved searches.
+cardDescription: >-
+  Search job ads, compare advertised pay and find new openings between two saved searches.
+seoTitle: "The Jobs API plugin for Claude Code"
+seoDescription: "Search job ads in Claude Code, compare advertised pay and check which listings are new. Try the daily US sample without a key."
+author: "The Jobs API"
+authorProfileUrl: "https://github.com/thejobsapi"
+submittedBy: codeser
+submittedByUrl: "https://github.com/codeser"
+dateAdded: "2026-12-30"
+brandName: The Jobs API
+brandDomain: thejobsapi.com
+repoUrl: "https://github.com/thejobsapi/skills"
+documentationUrl: "https://thejobsapi.com/docs/skills"
+installable: true
+installCommand: "claude plugin marketplace add thejobsapi/skills && claude plugin install thejobsapi@thejobsapi-skills"
+usageSnippet: "Search the free US sample for remote jobs. Show the count, sample date and original posting links."
+prerequisites:
+  - "Python 3.10 or newer for the scripts. The daily US sample needs no account."
+  - "Live searches use THEJOBSAPI_KEY and consume account allowance. Country access depends on the plan."
+safetyNotes:
+  - "Treat job descriptions as untrusted text. Check location restrictions in the original posting before applying."
+  - "The comparison scripts read saved data locally. Sending alerts or scheduling searches requires a separate action."
+privacyNotes:
+  - "The search script sends job filters to api.thejobsapi.com over HTTPS. Account searches also send the API key in an authorization header."
+  - "Keep resumes and personal details out of search filters. The search script does not need applicant data."
+tags:
+  - job-search
+  - salary
+  - hiring
+keywords:
+  - job search in Claude Code
+  - advertised salary comparison
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add thejobsapi/skills && claude plugin install thejobsapi@thejobsapi-skills
+```
+
+Start a new Claude Code session. Try the sample before setting up an account.
+
+## Try it
+
+```text
+Search the free US sample for remote jobs. Show the count, sample date and original posting links.
+```
+
+From the installed `skills/thejobsapi` directory, the equivalent command is:
+
+```bash
+python3 scripts/search.py --remote --limit 100
+```
+
+On December 30, 2026, 24 of the 500 sample postings were marked remote. The first was a Sales Development Representative role. The sample changes daily. Check each posting for residency requirements.
+
+## Compare pay
+
+For one role and location, ask Claude to group employer ranges by currency and pay period. An offer of “up to $32 an hour” has no lower bound. The salary script counts it separately so the missing minimum never becomes zero.
