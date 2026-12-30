@@ -1,0 +1,105 @@
+---
+title: "Enji Guard Plugin"
+slug: enji-guard
+category: plugins
+description: >-
+  Connects Claude Code to the code audit service Enji Guard. The MCP server lists your projects
+  and repositories, starts audits and reads their reports. The skill enji-guard-fix checks each
+  finding against your code and opens one pull request with a small batch of fixes after you
+  agree once.
+cardDescription: >-
+  Run Enji Guard code audits from Claude Code, read the reports, and turn checked findings into one pull request.
+seoTitle: "Enji Guard Plugin for Claude Code: Audits and Fixes"
+seoDescription: "Run Enji Guard code audits from Claude Code, read the reports, and turn checked findings into one pull request."
+author: "Enji Guard"
+authorProfileUrl: "https://github.com/enjiai"
+submittedBy: pythonMaks
+submittedByUrl: "https://github.com/pythonMaks"
+dateAdded: "2026-12-30"
+brandName: Enji Guard
+brandDomain: guard.enji.ai
+repoUrl: "https://github.com/enjiai/enji-guard-skills"
+documentationUrl: "https://guard.enji.ai/docs/getting-started/enji-guard-fix-skill/"
+websiteUrl: "https://guard.enji.ai/mcp/"
+installable: true
+installCommand: "claude plugin marketplace add enjiai/enji-guard-skills && claude plugin install enji-guard@enji-guard-skills"
+usageSnippet: "List my Enji Guard projects."
+prerequisites:
+  - "An Enji Guard account and a project with your repository connected. Sign-in is OAuth in the browser; there is no API key."
+  - "For the skill: git, a clone whose origin is the audited repository, and the `gh` or `glab` CLI to open the pull request."
+safetyNotes:
+  - "Starting an audit can use credits. The agent shows what the launch costs on your account before it asks you to approve."
+  - 'After one confirmation the skill works on its own: it starts the audits you agreed to, changes code in a worktree of its own, pushes a branch and opens one pull request in your name. It merges nothing unless you say "merge".'
+  - "Eight of the nine MCP tools only read. `run_audit` is the one that starts something."
+privacyNotes:
+  - "Audits run at Enji Guard on the repository you connected there. Reports and findings come back to Claude through the MCP server at `guard.enji.ai/mcp`."
+  - "The OAuth grant covers reading projects, reading audits and running audits. You can withdraw it in the Enji Guard app under Settings › MCP connections."
+  - "The skill keeps its notes in `.enji-guard/fix-memory.json` in your repository, or privately if you choose so."
+tags:
+  - code-audit
+  - security
+  - code-review
+  - mcp
+keywords:
+  - enji guard
+  - enji guard plugin
+  - claude code code audit
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add enjiai/enji-guard-skills && claude plugin install enji-guard@enji-guard-skills
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open. The server asks for a sign-in in the browser.
+
+## Try it
+
+```text
+List my Enji Guard projects.
+```
+
+This request only reads and uses no credits. Then, in a clone of a repository that is connected to Enji Guard:
+
+```text
+Use the enji-guard-fix skill: read what Enji Guard found in this repository and fix the most important things.
+```
+
+## A real run
+
+On 30 December 2026, with an account that has access to the project behind
+[this public report page](https://guard.enji.ai/app/public/projects/pub_2071d29d591743deb5e3):
+
+```text
+List my Enji Guard projects, then show what the audits found in puzanov/gstack.
+```
+
+Claude called `list_projects`, `get_project_summary` and `get_audit_report`. Nothing was started
+and no credits were used. The answer, shortened:
+
+```text
+The project "Vibecoded OSS repos" has four saved audits for puzanov/gstack:
+AI readiness 73, security 88, codebase hygiene 54, test quality 59 (May 2026).
+The security report (commit 026751e) found no critical or high risks and two medium ones:
+1. The domain limit of a scoped token covers goto and newtab only; download and scrape skip it.
+2. Some CI and Docker install steps pull public packages without a frozen lockfile.
+```
+
+The names of the account's other projects are left out. You can compare the scores with the public page.
+
+## What is in it
+
+- **Skill:** `enji-guard-fix`
+- **MCP server:** `https://guard.enji.ai/mcp` (Streamable HTTP, OAuth), nine tools
+- No hooks and no scripts
+
+Read from [its source](https://github.com/enjiai/enji-guard-skills) on 30 December 2026.
+
+## Remove it
+
+```bash
+claude plugin uninstall enji-guard@enji-guard-skills
+```
