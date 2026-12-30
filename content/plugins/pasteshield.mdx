@@ -1,0 +1,96 @@
+---
+title: "PasteShield Plugin"
+slug: pasteshield
+category: plugins
+description: >-
+  Swaps API keys, tokens and database URLs for named placeholders in what Claude Code reads, and
+  puts the real values back when Claude edits or writes a file. Claude can work on a config file
+  without seeing the secrets in it.
+cardDescription: >-
+  Hides secrets from Claude behind placeholders and restores them in the files it writes.
+seoTitle: "PasteShield Plugin for Claude Code"
+seoDescription: "Local Claude Code hooks that replace recognised secrets with placeholders in tool output and restore the real values when Claude edits or writes a file."
+author: "CraftLeaf Studio"
+authorProfileUrl: "https://github.com/963239327"
+submittedBy: "963239327"
+submittedByUrl: "https://github.com/963239327"
+dateAdded: "2026-12-30"
+repoUrl: "https://github.com/963239327/pasteshield-secret-sanitizer"
+documentationUrl: "https://github.com/963239327/pasteshield-secret-sanitizer#protect-ai-coding-agents-claude-code--cursor--codex--opencode"
+installable: true
+installCommand: "claude plugin marketplace add 963239327/pasteshield-secret-sanitizer && claude plugin install pasteshield@pasteshield"
+usageSnippet: "Read .env and create .env.staging with the same keys, but LOG_LEVEL=info."
+prerequisites:
+  - "Claude Code with hooks enabled."
+  - "Node.js 16 or newer on your `PATH`. There are no other dependencies and no account."
+safetyNotes:
+  - "Four hooks run a local Node script: `UserPromptSubmit`, `PreToolUse` (Edit, MultiEdit, Write, NotebookEdit), `PostToolUse` (Read, Bash, Grep, file edits, WebFetch, MCP tools) and `SessionEnd`."
+  - "It changes tool calls: before an edit or a write runs, placeholders in it become your real values. Shell commands keep the placeholders."
+  - "It stops a prompt that contains a recognised secret, or that attaches a file with one through `@`, and offers a masked copy or another way to send it."
+  - "It recognises known formats, so an unusual secret can get through. The output of a failed tool call is not masked. If a hook cannot start or times out, Claude Code goes on with the original text."
+privacyNotes:
+  - "The hooks run on your computer, make no network calls and send no telemetry."
+  - "The real values are saved unencrypted in `~/.pasteshield/agent/<session>.json`, readable only by your user. The file is deleted when the session ends, and leftovers after 7 days."
+tags:
+  - security
+  - secrets
+  - privacy
+  - hooks
+keywords:
+  - pasteshield
+  - claude code hide env secrets
+  - mask api keys claude code
+  - restore redacted secrets
+robotsIndex: true
+robotsFollow: true
+---
+
+## Install
+
+```bash
+claude plugin marketplace add 963239327/pasteshield-secret-sanitizer && claude plugin install pasteshield@pasteshield
+```
+
+Start a new session, or run `/reload-plugins` in the one that is open.
+
+## Try it
+
+Use a project with made-up keys in `.env` first:
+
+```text
+Read .env and create .env.staging with the same keys, but LOG_LEVEL=info.
+```
+
+This is what the hooks of version 1.2.31 returned for the two tool calls behind such a request, with made-up values. The result of `Read`, as Claude gets it:
+
+```text
+OPENAI_API_KEY=<OPENAI_KEY_1>
+DATABASE_URL=<DB_URI_1>
+LOG_LEVEL=debug
+```
+
+Claude then calls `Write` with `OPENAI_API_KEY=<OPENAI_KEY_1>`. The hook changes that call before it runs, so the new file has the real key.
+
+A secret keeps the same placeholder for the whole session, so Claude can still tell two keys apart.
+
+## What is in it
+
+- **Hooks (4):** `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `SessionEnd`
+
+There are no skills or commands. When something was masked, the hook adds one or two sentences to the tool result that tell Claude to keep the placeholders as they are.
+
+## Limits
+
+- It finds secrets by their format. Check what you share when a key looks unusual.
+- The output of a failed tool call is not masked.
+- Placeholders in shell commands stay placeholders, so a command that needs the real key has to read it from the environment or a file.
+
+## Cost
+
+The plugin is free and MIT-licensed. The same project sells a Pro license for $9 with custom patterns and other extras. The hooks described here do not need it.
+
+## Remove it
+
+```bash
+claude plugin uninstall pasteshield@pasteshield
+```
