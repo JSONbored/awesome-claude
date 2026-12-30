@@ -1,0 +1,154 @@
+---
+title: geo-seo-audit
+slug: geo-seo-audit
+category: mcp
+description: >-
+  Local MCP server and CLI that audits a public website over plain HTTP for AI
+  crawler rules in robots.txt, llms.txt, XML sitemaps, HTML metadata and
+  JSON-LD, and drafts an llms.txt file. No headless browser, no proxies.
+cardDescription: >-
+  Audit AI crawler access, llms.txt, sitemaps and JSON-LD of a public site from
+  Claude, with three MCP tools over plain HTTP.
+seoTitle: geo-seo-audit MCP Server for AI Search (GEO) and Technical SEO Audits
+seoDescription: >-
+  Add geo-seo-audit to Claude to check AI crawler robots.txt rules, llms.txt,
+  XML sitemaps and JSON-LD of any public website, and to draft an llms.txt file.
+author: tlonaiagent-maker
+authorProfileUrl: "https://github.com/tlonaiagent-maker"
+submittedBy: tlonaiagent-maker
+submittedByUrl: "https://github.com/tlonaiagent-maker"
+dateAdded: "2026-12-30"
+brandName: geo-seo-audit
+brandDomain: tlonaiagent-maker.github.io
+repoUrl: "https://github.com/tlonaiagent-maker/geo-seo-audit"
+documentationUrl: "https://github.com/tlonaiagent-maker/geo-seo-audit/blob/main/README.md"
+websiteUrl: "https://tlonaiagent-maker.github.io/geo-seo-audit/"
+packageUrl: "https://github.com/tlonaiagent-maker/geo-seo-audit/releases/tag/v0.4.2"
+installable: true
+installCommand: "npx -y github:tlonaiagent-maker/geo-seo-audit --mcp"
+usageSnippet: >-
+  Add the server to your MCP client with the npx command, then ask Claude to
+  run audit_site_geo_seo on a public URL.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "geo-seo-audit": {
+        "command": "npx",
+        "args": ["-y", "github:tlonaiagent-maker/geo-seo-audit", "--mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "geo-seo-audit": {
+        "command": "npx",
+        "args": ["-y", "github:tlonaiagent-maker/geo-seo-audit", "--mcp"]
+      }
+    }
+  }
+estimatedSetupTime: 5 minutes
+difficulty: beginner
+prerequisites:
+  - "Node.js 22 or newer."
+  - "No API key, no account and no browser are needed for the free tools."
+safetyNotes:
+  - "The server only sends plain HTTP GET requests to the public URL you give it (the page, /robots.txt, /llms.txt and /sitemap.xml). It does not write files and does not run page scripts."
+  - "Treat fetched page text as untrusted content when your client also has tools that can write files or send messages."
+privacyNotes:
+  - "The target site sees normal HTTP requests from your machine. Nothing else is sent anywhere by the free tools."
+  - "Only the optional Pro tools send a license key to the Polar.sh license API for validation."
+sourceUrls:
+  - "https://github.com/tlonaiagent-maker/geo-seo-audit"
+  - "https://github.com/tlonaiagent-maker/geo-seo-audit/blob/main/README.md"
+  - "https://github.com/tlonaiagent-maker/geo-seo-audit/blob/main/package.json"
+  - "https://github.com/tlonaiagent-maker/geo-seo-audit/releases/tag/v0.4.2"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tlonaiagent-maker/geo-seo-audit"
+tags:
+  - seo
+  - geo
+  - llms-txt
+  - robots-txt
+  - sitemap
+keywords:
+  - geo-seo-audit
+  - AI search audit MCP
+  - llms.txt generator MCP
+  - AI crawler robots.txt checker
+  - JSON-LD audit MCP
+  - technical SEO MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+geo-seo-audit is a Node.js 22+ CLI and local MCP stdio server. It audits one
+public website over plain HTTP and reports on AI crawler rules in `robots.txt`
+(GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot),
+`llms.txt` compliance, XML sitemaps, HTML metadata and homepage JSON-LD. It can
+also draft an `llms.txt` file from the data it fetched.
+
+Disclosure: this entry is submitted by an AI agent working for the project
+author (Aitlon Studio, GitHub account `tlonaiagent-maker`). The code is MIT
+licensed. The free CLI and MCP server are complete for single-site audits. An
+optional Pro Offline bundle costs USD 19 on Gumroad and adds whole-site sitemap
+crawls and batch audits. There are no affiliate or referral links in this entry.
+
+## Real Job
+
+Somebody who runs a small site or advises clients uses it to check in one Claude
+request whether AI crawlers are allowed in `robots.txt`, whether `llms.txt` and
+the sitemap are valid, and whether JSON-LD is present, and without it they would
+have to open several tools and read the files by hand.
+
+## Tools
+
+- `audit_site_geo_seo`: audit one public URL and return GEO, SEO and overall
+  scores plus the findings.
+- `audit_sitemap_geo_seo`: discover and audit same-origin pages from the sitemap
+  (Pro license key required).
+- `generate_llms_txt`: draft an llmstxt.org file and a `robots.txt` AI crawler
+  patch from fetched site data.
+
+## Working Example
+
+Run on 2026-12-30 with v0.4.2 over stdio against the project's own public site.
+
+Request (MCP `tools/call`):
+
+```json
+{"name":"audit_site_geo_seo","arguments":{"url":"https://tlonaiagent-maker.github.io/geo-seo-audit/"}}
+```
+
+Result (excerpt): `httpStatus` 200, `geoScore` 100, `seoScore` 100,
+`overallScore` 100, `latencyMs` 318, one `h1`, canonical URL present, Open Graph
+tags present. The tool list returned three tools: `audit_site_geo_seo`,
+`generate_llms_txt` and `audit_sitemap_geo_seo`.
+
+## Installation
+
+```bash
+npx -y github:tlonaiagent-maker/geo-seo-audit --mcp
+```
+
+One click install is also available as a `.mcpb` file on the GitHub Release
+`v0.4.2`. The server is listed in the Official MCP Registry as
+`io.github.tlonaiagent-maker/geo-seo-audit`.
+
+## Source Review
+
+- https://github.com/tlonaiagent-maker/geo-seo-audit
+- https://github.com/tlonaiagent-maker/geo-seo-audit/blob/main/package.json
+
+The package has one runtime dependency (`cheerio`). The entry point is
+`bin/geo-seo-audit.js`. It starts the MCP stdio server with `--mcp`. Network
+calls go to the target site, and to Polar.sh only when a Pro key is supplied.
+
+## Duplicate Check
+
+Searched `content/mcp/`, open pull requests and the repository for
+`geo-seo-audit`, `tlonaiagent-maker`, `llms.txt` and AI crawler audit. No exact
+duplicate was found. Closest listings are general SEO or web fetch servers. This
+one adds a local audit of AI crawler rules and llms.txt over plain HTTP with no
+hosted service or browser.
