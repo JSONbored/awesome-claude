@@ -1,0 +1,178 @@
+---
+title: MarsEdge MCP Server
+slug: marsedge-mcp
+category: mcp
+description: >-
+  Read-only Streamable HTTP MCP server for perpetual futures spread and
+  funding-rate carry analysis across 15 centralized and on-chain derivatives
+  venues (900+ crypto and tokenized US equity contracts). Requires no API key or
+  account and places no orders.
+cardDescription: >-
+  Inspect live cross-exchange perpetual bid/ask spreads, 8-hour normalized
+  funding carry, 30-day percentiles, and four-leg after-fee net PnL in Claude.
+seoTitle: MarsEdge MCP Server for Claude - Perpetual Spread & Funding Data
+seoDescription: >-
+  Connect MarsEdge's read-only Streamable HTTP MCP server to Claude Code or
+  Claude Desktop to inspect cross-exchange perpetual spreads, funding carry, and
+  four-leg fee simulations with no API key.
+author: MarsEdge
+authorProfileUrl: "https://github.com/akgod"
+submittedBy: akgod
+submittedByUrl: "https://github.com/akgod"
+dateAdded: "2026-12-30"
+brandName: MarsEdge
+brandDomain: marsedge.vip
+repoUrl: "https://github.com/akgod/marsedge-mcp"
+documentationUrl: "https://github.com/akgod/marsedge-mcp/blob/main/README.md"
+websiteUrl: "https://marsedge.vip/en/spread/mcp/"
+sourceUrls:
+  - "https://github.com/akgod/marsedge-mcp"
+  - "https://github.com/akgod/marsedge-mcp/blob/main/README.md"
+  - "https://github.com/akgod/marsedge-mcp/blob/main/server.json"
+  - "https://marsedge.vip/en/spread/mcp/"
+retrievalSources:
+  - "https://github.com/akgod/marsedge-mcp/blob/main/src/index.ts"
+  - "https://github.com/akgod/marsedge-mcp/blob/main/src/httpServer.ts"
+  - "https://github.com/akgod/marsedge-mcp/blob/main/LICENSE"
+  - "https://marsedge.vip/terms/"
+  - "https://marsedge.vip/privacy/"
+installable: true
+installCommand: "claude mcp add --transport http marsedge https://marsedge.vip/mcp"
+usageSnippet: |-
+  claude mcp add --transport http marsedge https://marsedge.vip/mcp
+
+  # Then ask Claude:
+  # "Use marsedge_simulate_net_pnl to check whether Long Lighter / Short Binance on BTC clears 4-leg taker fees for $5,000 per leg over 480 minutes."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "marsedge": {
+        "type": "http",
+        "url": "https://marsedge.vip/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "marsedge": {
+        "type": "http",
+        "url": "https://marsedge.vip/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 1 minute
+difficulty: beginner
+prerequisites:
+  - "Claude Code or another MCP client supporting Streamable HTTP transport (`https://marsedge.vip/mcp`), or Node.js 18+ if running from the open-source repository."
+  - "No account, API key, or wallet is required for the four public market-data and simulation tools."
+safetyNotes:
+  - "The hosted endpoint (`https://marsedge.vip/mcp`) registers only four read-only tools (`readOnlyHint: true`, `destructiveHint: false`): `marsedge_scan_spreads`, `marsedge_scan_funding_carry`, `marsedge_get_pair_history`, and `marsedge_simulate_net_pnl`."
+  - "This server only reads public order-book quotes, funding schedules, and historical spread statistics and runs deterministic fee/PnL arithmetic; it never creates unsigned transactions, holds exchange credentials, signs messages, or spends funds."
+  - "Running the repository locally via stdio exposes optional diagnostics for a user's self-hosted MarsEdge Bot only when `MARSEDGE_BOT_URL` and `MARSEDGE_BOT_MCP_TOKEN` are explicitly set by the user."
+  - "Outputs are quantitative market research on top-of-book (`Bid1/Ask1`) quotes and default VIP0 fees, not financial advice."
+privacyNotes:
+  - "Tool calls to `https://marsedge.vip/mcp` send your query arguments (such as ticker symbol, exchange IDs, lookback window, and simulated notional size) plus standard HTTP connection metadata to `marsedge.vip`."
+  - "The hosted server records anonymous JSON-RPC method names, User-Agent headers, client IP addresses, and queried ticker symbols for operational reliability; do not paste exchange API keys, wallet private keys, or personal data into prompts."
+  - "Operator terms and privacy policy are published at `https://marsedge.vip/terms/` and `https://marsedge.vip/privacy/`."
+tags:
+  - finance
+  - trading
+  - market-data
+  - crypto
+  - remote-mcp
+keywords:
+  - marsedge mcp
+  - perpetual futures spread mcp
+  - funding rate arbitrage claude
+  - hyperliquid lighter spread mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+**MarsEdge MCP Server** (`vip.marsedge/marsedge`) connects Claude to 1-second top-of-book (`Bid1/Ask1`) perpetual futures spreads, 8-hour normalized bilateral funding-rate carry, `1h–30d` historical spread percentiles, and four-leg round-trip PnL simulations across 15 centralized and on-chain perpetual venues (Binance, OKX, Bybit, Bitget, Gate, KuCoin, MEXC, HTX, Hyperliquid including HIP-3 builder pools, Lighter, Lighter RH, Aster, Arcus, Polymarket Perps, and Kalshi Perps).
+
+The public Streamable HTTP endpoint requires no API key or sign-in and exposes strictly read-only market research tools. It never accesses exchange accounts, constructs transactions, signs orders, or moves funds.
+
+## Installation
+
+### Claude Code (Streamable HTTP)
+
+```bash
+claude mcp add --transport http marsedge https://marsedge.vip/mcp
+```
+
+### `.mcp.json` Configuration
+
+```json
+{
+  "mcpServers": {
+    "marsedge": {
+      "type": "http",
+      "url": "https://marsedge.vip/mcp"
+    }
+  }
+}
+```
+
+### Run from Open-Source Repository (Stdio)
+
+```bash
+git clone https://github.com/akgod/marsedge-mcp.git
+cd marsedge-mcp
+npm install && npm run build
+claude mcp add marsedge -- node dist/index.js
+```
+
+## Public Read-Only Tools
+
+| Tool                          | Purpose                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `marsedge_scan_spreads`       | Rank live 1-second `Short Bid1 - Long Ask1` perpetual spreads against `1h–30d` same-direction historical means across crypto and tokenized US equities (`NVDA`, `TSLA`, `AAPL`, `MSFT`, `MSTR`, `COIN`, `QQQ`, `SPY`), with bilateral funding rates and `<= 45m` `FUNDING_TRAP` detection. |
+| `marsedge_scan_funding_carry` | Rank two-legged delta-neutral perpetual funding-carry routes across 13 funding feeds (`8,900+` contracts), normalizing `1h` DEX and `4h/8h` CEX clocks to an 8-hour net rate, annualized APR, and four-leg fee breakeven holding hours.                                                    |
+| `marsedge_get_pair_history`   | Return `p10/p50/p90/p99` directional spread percentiles, Z-score, and 1-second valid sample coverage for a specific contract pair over `1h` to `30d`.                                                                                                                                      |
+| `marsedge_simulate_net_pnl`   | Simulate four-leg round-trip net USDT PnL after exchange fees, top-of-book depth slippage, service costs, and discrete funding settlements crossed during `expected_holding_mins`.                                                                                                         |
+
+## Verified Live Call Example
+
+Request against `https://marsedge.vip/mcp`:
+
+```bash
+curl -sS -X POST https://marsedge.vip/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "marsedge_simulate_net_pnl",
+      "arguments": {
+        "symbol": "BTC",
+        "long_exchange": "lighter",
+        "short_exchange": "binance",
+        "per_leg_usdt": 5000,
+        "expected_holding_mins": 480
+      }
+    }
+  }'
+```
+
+Observed response excerpt (identifying when four-leg taker fees outweigh gross spread capture):
+
+```json
+{
+  "pair_id": "BTC:lighter|BTC-USDC->binance|BTCUSDT",
+  "long_quote_age_ms": 397,
+  "short_quote_age_ms": 464,
+  "leg_delta_ms": 67,
+  "verdict": "UNPROFITABLE_AFTER_FEES",
+  "verdict_reason": "4-leg fees & slippage (5.4 USDT) exceed expected gross spread capture (0.1787 USDT).",
+  "entry_spread_pct": -0.0889,
+  "exit_spread_pct": -0.0925,
+  "min_top_book_usdt": 10007.4372,
+  "coverage_24h_pct": 97.6898
+}
+```
