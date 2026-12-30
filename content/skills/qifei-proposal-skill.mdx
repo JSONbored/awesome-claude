@@ -1,0 +1,66 @@
+---
+title: qifei-proposal-skill
+slug: qifei-proposal-skill
+category: skills
+description: >-
+  Agent skill for long-form enterprise proposals and decks. Context governance
+  keeps a 100-page deck coherent with a single data source, review gates, and
+  layout red lines; one approved master produces presenter HTML, editable
+  HTML, enhanced editable PPTX, and image/animated PPTX plus PDF.
+cardDescription: >-
+  Long-form proposals and decks with context governance: 100 pages without
+  collapsing, four deliverables from one approved master.
+seoTitle: qifei-proposal-skill for Claude Code and Codex
+seoDescription: >-
+  Build long-form enterprise proposals and decks with context governance.
+  One master outputs offline presenter HTML, editable HTML, enhanced editable
+  PPTX with a native text layer, and PDF.
+author: Coordinate
+authorProfileUrl: "https://github.com/coordinate-lab"
+submittedBy: coordinate-lab
+submittedByUrl: "https://github.com/coordinate-lab"
+dateAdded: "2026-12-30"
+repoUrl: "https://github.com/coordinate-lab/qifei-proposal-skill"
+documentationUrl: "https://github.com/coordinate-lab/qifei-proposal-skill#readme"
+websiteUrl: "https://github.com/coordinate-lab/qifei-proposal-skill"
+installable: true
+installCommand: "npx skills add coordinate-lab/qifei-proposal-skill"
+usageSnippet: >-
+  Clone the repo and load the skill in your agent host, then brief the
+  proposal topic, audience, and source material; the skill governs context,
+  data, and review gates across the full deck.
+prerequisites:
+  - "An agent host that can load Agent Skills (SKILL.md), such as Claude Code or Codex."
+  - "Python 3.9+ for the build and validation scripts."
+safetyNotes:
+  - "Build scripts write deck files to the local workspace; review generated output before external delivery."
+privacyNotes:
+  - "Proposal source material is processed by the configured model provider; do not include secrets or credentials in briefs."
+tags:
+  - agent-skills
+  - claude-code
+  - codex
+  - presentations
+  - proposals
+  - pptx
+---
+
+## Overview
+
+qifei-proposal-skill is for long-form enterprise proposals and decks where
+context collapses long before page 100. Its strongest capability is context
+governance: a single data source, review gates, and layout red lines keep the
+whole deck coherent. The skill enforces the floor only; aesthetics belong to
+the individual user.
+
+## Deliverables
+
+One approved master produces four deliverables: offline dual-screen presenter
+HTML, editable HTML, enhanced editable PPTX (visual base plus native text
+layer), and image/animated PPTX plus PDF. A lite mode restyles existing decks
+without dropping core information, leaving the original visual logic, or
+adding reading pressure.
+
+## License
+
+PolyForm Noncommercial. 295 tests passing.
