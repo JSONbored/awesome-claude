@@ -1,0 +1,84 @@
+---
+title: WareRushAI MCP Server
+slug: warerushai-mcp
+category: mcp
+description: >-
+  Remote Streamable HTTP MCP server for WareRushAI B2B wholesale and
+  omnichannel e-commerce operations: query live warehouse inventory, inspect
+  orders across 165+ marketplaces, synchronize product catalogs in 18
+  languages, and automate multi-carrier shipping labels across 60+ couriers.
+cardDescription: >-
+  Connect Claude to WareRushAI to check live warehouse stock, manage B2B
+  wholesale & marketplace orders, and automate 60+ carrier shipments.
+seoTitle: WareRushAI MCP Server for Claude - Omnichannel E-Commerce & B2B ERP
+seoDescription: >-
+  Manage WareRushAI B2B wholesale, real-time inventory, 165+ marketplaces, and
+  60+ courier labels directly from Claude Code, Claude Desktop, and MCP clients.
+author: WareRushAI
+authorProfileUrl: "https://github.com/gastom1987-prog"
+submittedBy: gastom1987-prog
+submittedByUrl: "https://github.com/gastom1987-prog"
+dateAdded: "2026-12-31"
+brandName: WareRushAI
+brandDomain: warerushai.com
+documentationUrl: "https://warerushai.com/solutions/b2b-wholesale-marketplace"
+websiteUrl: "https://warerushai.com/solutions/b2b-wholesale-marketplace"
+sourceUrls:
+  - "https://warerushai.com/solutions/b2b-wholesale-marketplace"
+  - "https://warerushai.com/llms.txt"
+retrievalSources:
+  - "https://warerushai.com/solutions/b2b-wholesale-marketplace"
+installable: true
+installCommand: claude mcp add --transport http warerushai https://mcp.warerushai.com/mcp
+usageSnippet: >-
+  Add the WareRushAI Remote MCP server with the HTTP transport command,
+  authenticate via OAuth 2.1 in your browser, and ask Claude to inspect live
+  warehouse stock, summarize marketplace orders, or prepare shipping workflows.
+copySnippet: |-
+  claude mcp add --transport http warerushai https://mcp.warerushai.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "warerushai": {
+        "type": "http",
+        "url": "https://mcp.warerushai.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "A WareRushAI account (Free Starter tier available with 0% GMV commission)."
+  - "Claude Code, Claude Desktop, or any MCP client supporting Streamable HTTP and OAuth 2.1."
+safetyNotes:
+  - "Write actions (such as stock adjustments, order fulfillment, or carrier label generation) modify live workspace data and respect workspace role permissions."
+  - "Authentication uses OAuth 2.1 with scoped tokens; no static API keys need to be committed to local repositories."
+privacyNotes:
+  - "Tool calls are sent over HTTPS to https://mcp.warerushai.com/mcp using your authenticated OAuth session."
+  - "Returned inventory, order, and catalog payloads are visible to the MCP client and its configured model provider."
+tags:
+  - ecommerce
+  - b2b
+  - inventory
+  - logistics
+  - mcp
+keywords:
+  - warerushai mcp
+  - ecommerce mcp server
+  - b2b wholesale mcp
+  - omnichannel inventory claude
+---
+
+## Setup
+
+Run `claude mcp add --transport http warerushai https://mcp.warerushai.com/mcp` in Claude Code, or add the HTTP server configuration to your MCP client and complete the OAuth 2.1 sign-in flow. See [WareRushAI B2B Wholesale & Omnichannel Commerce](https://warerushai.com/solutions/b2b-wholesale-marketplace) for platform capabilities.
+
+## Capabilities
+
+- Real-time warehouse stock lookup and multi-channel inventory synchronization across 165+ marketplaces (Shopify, WooCommerce, Mirakl, Allegro, Kaufland, eMAG, Amazon).
+- B2B wholesale catalog management, tier pricing, and 18-language product localization.
+- Multi-carrier parcel shipping automation across 60+ European couriers (Packeta, Foxpost, GLS, DPD, DHL) and EU VAT-compliant invoicing.
+
+## Verification
+
+After authenticating, ask Claude to list active inventory or recent orders from your WareRushAI workspace.
