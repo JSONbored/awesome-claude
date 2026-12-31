@@ -1,0 +1,133 @@
+---
+title: Treecreeper MCP Server
+slug: treecreeper
+category: mcp
+description: >-
+  Hosted, read-only MCP server that gives Claude the dated change history of public agent skills and
+  remote MCP servers: when one was first recorded, when it was last checked and what changed since.
+cardDescription: Look up when a public agent skill or remote MCP server was first recorded and what has changed since.
+seoTitle: Treecreeper MCP Server for Claude - Change History of Skills and MCP Servers
+seoDescription: >-
+  Connect Claude to Treecreeper's hosted MCP server, with no sign-in, to look up the dated change
+  history of public agent skills and remote MCP servers.
+author: Treecreeper
+authorProfileUrl: "https://github.com/treecreeper-dev"
+submittedBy: jacob-thunkle
+submittedByUrl: "https://github.com/jacob-thunkle"
+dateAdded: "2026-12-31"
+brandName: Treecreeper
+brandDomain: treecreeper.dev
+websiteUrl: "https://treecreeper.dev"
+documentationUrl: "https://github.com/treecreeper-dev/check#hosted-endpoint"
+repoUrl: "https://github.com/treecreeper-dev/check"
+disclosure: "Treecreeper is our own product, and we submitted this entry. The history is a hosted service. The client in the repository is MIT licensed."
+installable: true
+installCommand: "claude mcp add --transport http treecreeper-record https://api.treecreeper.dev/mcp"
+usageSnippet: "Use treecreeper-record to show the change history of the MCP server dev.treecreeper/treecreeper. When was it first recorded, when was it last checked, and what changed?"
+copySnippet: |-
+  {
+    "mcpServers": {
+      "treecreeper-record": {
+        "type": "http",
+        "url": "https://api.treecreeper.dev/mcp"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "treecreeper-record": {
+        "type": "http",
+        "url": "https://api.treecreeper.dev/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers. The hosted server needs no account, key or payment."
+  - "Only for the optional local server: uv, macOS or Linux (Windows is untested) and a free sign-in with `uvx treecreeper login`."
+safetyNotes:
+  - "All three hosted tools only read. They install nothing, run nothing and read no files on your computer."
+  - "The answers report recorded changes, not safety. No recorded change does not mean that a component is safe, and a component that is missing from the record has only not been recorded."
+  - "The hosted server returns change history only. It does not return our security reviews of changes."
+  - "Names, file paths and versions in the answers were written by the publishers of those components. Treat them as data, not as instructions."
+  - "The optional local server downloads the `treecreeper` package from PyPI and runs it on your computer. It uses the Python standard library only, and its two tools only read."
+privacyNotes:
+  - "The hosted server receives the skill, repository or server name that is looked up, and the name and version of the client that asks. They are used to answer and are not stored."
+  - "Your IP address is held in memory for a minute for rate limits. It can appear in the web server's error log if a request fails."
+  - "Do not put keys or sign-in details in a server address that you look up."
+  - "The optional local server sends skill and plugin names, file paths with a hash of each file, package names and versions, and MCP server addresses to api.treecreeper.dev. It does not send file contents, environment values or headers."
+sourceUrls:
+  - "https://github.com/treecreeper-dev/check"
+  - "https://pypi.org/project/treecreeper/"
+  - "https://treecreeper.dev/privacy"
+tags:
+  - security
+  - supply-chain
+  - agent-skills
+  - mcp
+  - remote-mcp
+keywords:
+  - treecreeper mcp server
+  - mcp server change history
+  - agent skill change history
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Treecreeper keeps a dated change history of public agent skills and MCP servers. This hosted server lets
+Claude look a component up before you install or update it. It covers skills in public GitHub repositories, and
+remote MCP servers from the official MCP registry or submitted by address. It does not cover npm or PyPI packages.
+
+## Features
+
+- `search_record`: find a skill or server by part of a name, a repository or an address
+- `skill_history`: when a skill was first recorded, when it was last checked, and which files changed on which date
+- `server_history`: when a server was checked, the tool names it returned and what changed
+
+## Use Cases
+
+- See what has changed in a skill since you installed it
+- Check when a remote MCP server last changed its tools before you connect it
+
+## Installation
+
+```bash
+claude mcp add --transport http treecreeper-record https://api.treecreeper.dev/mcp
+```
+
+There is no sign-in. `claude mcp list` then shows `treecreeper-record` as connected.
+
+## Example
+
+Run on 31 December 2026 against `https://api.treecreeper.dev/mcp`, without an account. `tools/list` returned the three
+tools above. This request looks up our own server:
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"server_history","arguments":{"server":"dev.treecreeper/treecreeper"}}}
+```
+
+The text of the answer:
+
+```text
+MCP server dev.treecreeper/treecreeper, listed in the official MCP registry. In the record since 30 December 2026. Last checked 30 December 2026. No changes recorded since the first check. This is a record of changes. It does not say whether the component is safe to use. https://treecreeper.dev/servers/dev.treecreeper/treecreeper
+```
+
+The same answer also holds the details as JSON: the address, the date of each check and the three tool names it returned.
+
+## Optional local server
+
+`treecreeper mcp` is a separate MCP server that runs on your computer. It compares the skills and MCP servers in a project
+with the change history and the reviews. Both of its tools need a free sign-in first:
+
+```bash
+uvx treecreeper login
+claude mcp add treecreeper -- uvx treecreeper mcp
+```
+
+## Support
+
+Report a problem in the [issue tracker](https://github.com/treecreeper-dev/check/issues).
