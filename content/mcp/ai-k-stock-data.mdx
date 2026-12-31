@@ -1,0 +1,122 @@
+---
+title: AI K-Stock Data MCP Server
+slug: ai-k-stock-data
+category: mcp
+description: >-
+  Hosted remote MCP server for Korean listed-company data: KOSPI, KOSDAQ and KONEX T+1 confirmed closing prices, indices, DART disclosure receipt times (before, during or after the market session) and earnings. Read-only, no API key and no account; Streamable HTTP with 12 tools.
+cardDescription: >-
+  Ask Claude about Korean stocks: closing prices, indices, DART filing receipt times and earnings from a free hosted MCP server.
+seoTitle: AI K-Stock Data MCP Server for Claude - Korean Stock Data
+seoDescription: >-
+  Connect Claude Code or another MCP client to the hosted AI K-Stock Data MCP server (Streamable HTTP, no auth, 12 read-only tools) for KOSPI, KOSDAQ and KONEX closing prices, indices, DART filing receipt times and earnings.
+author: SB Co., Ltd. (주식회사 에스비)
+authorProfileUrl: "https://github.com/na77tech-creator"
+submittedBy: na77tech-creator
+submittedByUrl: "https://github.com/na77tech-creator"
+dateAdded: "2026-12-31"
+submittedAt: "2026-12-31"
+brandName: AI K-Stock Data
+brandDomain: aikstockdata.com
+repoUrl: "https://github.com/na77tech-creator/aikstockdata"
+githubUrl: "https://github.com/na77tech-creator/aikstockdata"
+documentationUrl: "https://aikstockdata.com/en/mcp"
+websiteUrl: "https://aikstockdata.com"
+retrievalSources:
+  - "https://github.com/na77tech-creator/aikstockdata"
+  - "https://aikstockdata.com/en/mcp"
+  - "https://aikstockdata.com/openapi.json"
+  - "https://aikstockdata.com/about"
+installable: true
+installCommand: "claude mcp add --transport http aikstockdata https://mcp.aikstockdata.com/mcp"
+usageSnippet: >-
+  Add the server, then ask Claude about Korean listed companies, for example "What did Samsung Electronics close at on KOSPI, and did its latest DART filing arrive before or after the market opened?" or "Search Korean stocks named Samsung and show the largest by market cap."
+copySnippet: |-
+  claude mcp add --transport http aikstockdata https://mcp.aikstockdata.com/mcp
+configSnippet: |-
+  {
+    "mcpServers": {
+      "aikstockdata": {
+        "type": "http",
+        "url": "https://mcp.aikstockdata.com/mcp"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client that supports remote Streamable HTTP servers, such as Claude Code."
+  - "No account, API key or payment is required."
+safetyNotes:
+  - "Read-only: all 12 tools only read Korean market and disclosure data; nothing is written, sent or changed."
+  - "Prices are T+1 confirmed closing prices, not real-time quotes, and results are information, not investment advice."
+privacyNotes:
+  - "Requests carry no account, API key, cookie or session ID; the server keeps no log of tool calls, arguments or prompt text and answers each request in memory."
+  - "Tool results go to the MCP client and its model provider like any other tool output."
+tags:
+  - korean-stocks
+  - finance
+  - dart-disclosures
+  - market-data
+  - remote-mcp
+keywords:
+  - AI K-Stock Data MCP
+  - Korean stock MCP server
+  - KOSPI KOSDAQ MCP
+  - DART disclosure MCP
+  - aikstockdata
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+**AI K-Stock Data** at `https://aikstockdata.com` publishes Korean listed-company data for AI agents and developers. The MCP server is a hosted Streamable HTTP endpoint at `https://mcp.aikstockdata.com/mcp` with no sign-in, no API key and no account. It covers KOSPI, KOSDAQ and KONEX listed companies (no ETFs): T+1 confirmed closing prices, indices, DART disclosure receipt times flagged as before, during or after the market session, earnings and daily history. The same data is also published as static JSON/CSV files and an OpenAPI spec.
+
+## Setup
+
+```bash
+claude mcp add --transport http aikstockdata https://mcp.aikstockdata.com/mcp
+```
+
+No OAuth or API key step follows; the first tool call answers directly.
+
+## Tools
+
+Read-only, 12 tools: `get_today`, `search_stock`, `get_stock`, `get_rankings`, `get_market_summary`, `get_data_urls`, `get_earnings`, `get_history`, `get_disclosure_impact`, `get_earnings_calendar`, `get_disclosures`, `list_stocks`.
+
+## Sample Request and Result
+
+Request (`search_stock`, `query: "삼성"`), run on 2026-12-31 with no auth:
+
+```
+'삼성' 검색 결과 전체 20건 중 시총 상위 10건 (시가총액순):
+1. 삼성전자 (005930) | KOSPI | 시총 10,587,611억원(약 1,058.8조원)
+2. 삼성전자우 (005935) | KOSPI | 시총 1,208,371억원(약 120.8조원)
+3. 삼성바이오로직스 (207940) | KOSPI | 시총 712,389억원(약 71.2조원)
+...
+기준일 2026-12-29 | 출처 https://aikstockdata.com/data/public/search_index.json | 투자 권유가 아닌 정보 제공입니다.
+```
+
+Request (`get_stock`, `code: "005930"`), same run:
+
+```
+삼성전자 (005930) — KOSPI
+기준일: 2026-12-29 · 스냅샷(실시간 아님) · 출처: 공공데이터(금융위 T+1·DART)
+[시세 · 금융위 T+1 확정 종가]
+- 종가: 181,100원 (+1.34%)
+- 시가총액: 10,587,611억원(약 1,058.8조원)
+```
+
+An MCP `initialize` call returned server `aikstockdata-mcp` v2.1.2 with HTTP 200, and `tools/list` returned the 12 tools above.
+
+## Source Verification Notes
+
+- Repository: https://github.com/na77tech-creator/aikstockdata (MIT licence; MCP server and Python helpers).
+- Documentation: https://aikstockdata.com/en/mcp and https://aikstockdata.com/openapi.json.
+- Operator: SB Co., Ltd. (주식회사 에스비), Seoul; https://aikstockdata.com/about.
+- Pricing: free, no ads. Data licence: non-commercial use with attribution; commercial redistribution not permitted.
+- The endpoint answers an unauthenticated `initialize` with 200.
+
+## Editorial Disclosure
+
+Submitted by the maintainer. No paid placement.
