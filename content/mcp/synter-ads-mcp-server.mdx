@@ -1,0 +1,162 @@
+---
+title: Synter Ads MCP Server
+slug: synter-ads-mcp-server
+category: mcp
+description: >-
+  Hosted Streamable HTTP and MIT open-source stdio MCP server connecting Claude
+  to 30+ advertising platforms (Google Ads, Meta, LinkedIn, Microsoft, Reddit,
+  TikTok, X, Amazon Ads, The Trade Desk, DV360, StackAdapt, and more) for $0
+  own-account reporting, GAQL queries, conversion tracking audits, and
+  approval-gated campaign operations.
+cardDescription: >-
+  Pull $0 cross-platform ad performance reports, run Google Ads GAQL queries,
+  audit conversion pixels/CAPI, and stage PAUSED campaign plans across 30+ ad
+  networks from Claude.
+seoTitle: Synter Ads MCP Server for Claude - Universal Ads MCP
+seoDescription: >-
+  Connect Claude Code or Claude Desktop to 30+ ad platforms via Synter Ads MCP
+  (hosted OAuth 2.1 at https://mcp.synterai.com or MIT stdio via
+  @synterai/mcp-server) for $0 own-account reads and PAUSED approval-gated writes.
+author: Synter
+authorProfileUrl: "https://github.com/Synter-Media-AI"
+submittedBy: jshorwitz
+submittedByUrl: "https://github.com/jshorwitz"
+dateAdded: "2027-01-02"
+brandName: Synter
+brandDomain: synterai.com
+websiteUrl: "https://synterai.com/mcp"
+documentationUrl: "https://docs.synterai.com/quickstart"
+repoUrl: "https://github.com/Synter-Media-AI/mcp-server"
+packageUrl: "https://www.npmjs.com/package/@synterai/mcp-server"
+disclosure: >-
+  Synter is our own product and we submitted this entry. Own-account reads are
+  $0 with zero connector fees and 0% ad spend markup; mutating write actions
+  require a paid Solo ($20/mo), Scale ($500/mo), or Custom plan. The local stdio
+  wrapper (@synterai/mcp-server) is MIT licensed; the hosted backend at
+  mcp.synterai.com is a proprietary service.
+installable: true
+installCommand: "claude mcp add --transport http synter-ads https://mcp.synterai.com"
+usageSnippet: >-
+  Call get_workspaces and list_connected_accounts, then run a $0 read-only
+  get_paid_media_report for the last 14 complete days and list any campaigns
+  spending with zero conversions.
+copySnippet: |-
+  {
+    "mcpServers": {
+      "synter-ads": {
+        "type": "http",
+        "url": "https://mcp.synterai.com"
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "synter-ads": {
+        "type": "http",
+        "url": "https://mcp.synterai.com"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - "An MCP client with Streamable HTTP and OAuth 2.1 support (Claude Code, Claude Desktop, Cursor, or Antigravity), or Node.js 18+ for the optional local stdio package."
+  - "A Synter account (free for $0 own-account reads) with at least one connected ad account, or zero credentials when evaluating with the keyless sandbox at https://docs.synterai.com/api/mcp or `npx -y @synterai/mcp-server@1.4.35 --demo`."
+  - "Paid Solo ($20/mo), Scale ($500/mo), or Custom plan only when executing write actions (campaign creation, budget changes, audience sync)."
+safetyNotes:
+  - "Read-only reporting, GAQL queries, and conversion-tracking audit tools carry `readOnlyHint: true` and do not modify live ad accounts."
+  - "Write tools (`create_campaign_plan`, `execute_campaign_plan`, `update_campaign_budget`, `pause_campaign`, `enable_campaign`, `add_keywords`, `add_negative_keywords`) can create or modify live campaigns and spend when authenticated with `tools:write` scope on a paid plan."
+  - "New campaigns always stage `PAUSED` via `create_campaign_plan` and require an explicit operator approval token before `execute_campaign_plan` activates writes; budget mutations enforce configurable daily spend caps."
+  - "Running the local stdio wrapper with `--read-only` or `SYNTER_READ_ONLY=true` strips mutating tools before registration."
+  - "Running `@synterai/mcp-server@1.4.35` via npx downloads the MIT npm package and its MCP SDK dependencies; inspect package.json and dist/ before pinning in CI."
+privacyNotes:
+  - "Tool arguments and connected ad-account metrics (campaign names, spend, clicks, conversions, search terms) transit https://mcp.synterai.com and the upstream ad-platform APIs you connect."
+  - "Hosted OAuth 2.1 + PKCE keeps upstream ad-network refresh tokens encrypted in Synter's vault so provider tokens never enter LLM context."
+  - "For headless CI usage via `X-Synter-Key` or `SYNTER_API_KEY`, store keys in environment variables or a secrets manager rather than chat prompts or committed `.mcp.json` files."
+  - "Customer ad metrics, search terms, and conversion payloads are not used to train models. Privacy policy: https://synterai.com/privacy; Terms: https://synterai.com/terms."
+sourceUrls:
+  - "https://github.com/Synter-Media-AI/mcp-server"
+  - "https://www.npmjs.com/package/@synterai/mcp-server"
+  - "https://registry.modelcontextprotocol.io/v0.1/servers?search=synter&version=latest"
+  - "https://mcp.synterai.com/.well-known/mcp/server-card.json"
+  - "https://synterai.com/privacy"
+  - "https://synterai.com/terms"
+tags:
+  - advertising
+  - marketing
+  - google-ads
+  - meta-ads
+  - analytics
+  - remote-mcp
+keywords:
+  - synter ads mcp
+  - universal ads mcp
+  - google ads mcp server
+  - meta ads mcp server
+  - cross-platform advertising mcp
+robotsIndex: true
+robotsFollow: true
+---
+
+## Overview
+
+Synter Ads MCP connects Claude to 30+ advertising networks (including Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Amazon Ads, Amazon DSP, The Trade Desk, DV360, StackAdapt, Spotify, Pinterest, and Snapchat) plus GA4, Search Console, Shopify, and CRMs through a single hosted Streamable HTTP endpoint (`https://mcp.synterai.com`) or an MIT open-source local stdio server (`@synterai/mcp-server`).
+
+## Features
+
+- **Cross-platform reporting ($0 own-account reads):** Pull normalized spend, impressions, clicks, conversions, CPA, and ROAS via `get_paid_media_report`, or run raw Google Ads GAQL queries via `run_gaql_query`.
+- **Tracking & waste diagnostics ($0):** Inspect pixel and server-side CAPI health (`get_pixel_health`), search-term waste (`get_search_term_waste_report`), account structure (`audit_account_structure`), and budget pacing (`get_budget_pacing_report`).
+- **Approval-gated campaign writes (Solo $20/mo, Scale $500/mo, Custom):** Stage net-new campaigns `PAUSED` via `create_campaign_plan` -> explicit approval token -> `execute_campaign_plan`, with budget caps and live provider readbacks (`get_ad_readback`).
+- **Keyless evaluation:** Test schemas and sample reports without an account using `https://docs.synterai.com/api/mcp` or `npx -y @synterai/mcp-server@1.4.35 --demo`.
+
+## Installation
+
+### Hosted Streamable HTTP (OAuth 2.1 + PKCE)
+
+```bash
+claude mcp add --transport http synter-ads https://mcp.synterai.com
+```
+
+Authenticate in the browser when prompted. For Claude Connectors Directory policy compliance (excluding generative media tools), use `https://mcp.synterai.com/mcp/directory`.
+
+### Local stdio (`@synterai/mcp-server@1.4.35`, MIT)
+
+```bash
+# Zero-account synthetic sandbox demo
+npx -y @synterai/mcp-server@1.4.35 --demo
+
+# Read-only mode (strips all write tools locally)
+SYNTER_API_KEY="$SYNTER_API_KEY" SYNTER_READ_ONLY=true npx -y @synterai/mcp-server@1.4.35
+```
+
+API keys for headless stdio or CI usage can be provisioned at `https://synterai.com/settings/developer`.
+
+## Example
+
+Verified on 2 January 2027 against the keyless sandbox endpoint `https://docs.synterai.com/api/mcp` (HTTP 200 JSON-RPC) and the production OAuth endpoint `https://mcp.synterai.com`:
+
+1. `POST https://mcp.synterai.com` (unauthenticated `initialize`) returns RFC 9728 HTTP `401` with `WWW-Authenticate: Bearer error="invalid_token", resource_metadata="https://mcp.synterai.com/.well-known/oauth-protected-resource", scope="tools:read tools:write"`, and `GET https://mcp.synterai.com/.well-known/mcp/server-card.json` returns HTTP `200` JSON.
+2. Keyless `tools/call` on `https://docs.synterai.com/api/mcp`:
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_sandbox_sample_report","arguments":{}}}
+```
+
+Excerpt of the returned JSON-RPC response:
+
+```json
+{
+  "sandbox": true,
+  "workspace": "Acme Outfitters (Synthetic Sandbox)",
+  "restSandboxUrl": "https://api.synterai.com/v1/sandbox",
+  "campaigns": [
+    {"platform": "GOOGLE", "campaignId": "sbx_gads_1001", "name": "US_Search_High_Intent_Brand", "status": "ENABLED", "spendUsd": 1420.5, "conversions": 48},
+    {"platform": "META", "campaignId": "sbx_meta_2004", "name": "Prospecting_Video_Creators_Q4", "status": "ENABLED", "spendUsd": 1890, "conversions": 39}
+  ]
+}
+```
+
+## Support
+
+Report issues at [Synter-Media-AI/mcp-server/issues](https://github.com/Synter-Media-AI/mcp-server/issues) or via [synterai.com/contact](https://synterai.com/contact).
