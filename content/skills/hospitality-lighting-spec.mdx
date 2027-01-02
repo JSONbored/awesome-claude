@@ -1,0 +1,105 @@
+---
+title: Hospitality Lighting Spec
+slug: hospitality-lighting-spec
+category: skills
+description: >-
+  Estimate hotel fixture counts from delivered lumens, check mounting clearance
+  and calculate crated volume with a local Python calculator that returns JSON.
+cardDescription: >-
+  Check a hotel lighting schedule against room area, fixture output and shade loss.
+seoTitle: Hospitality Lighting Spec for Claude Code
+seoDescription: >-
+  Run a local lighting calculation for a hotel lobby, compare delivered and source
+  lumens, and see how a change in fixture output affects the order quantity.
+author: Xiangpai Lighting
+authorProfileUrl: "https://github.com/shijie617"
+submittedBy: shijie617
+submittedByUrl: "https://github.com/shijie617"
+dateAdded: "2027-01-02"
+submittedAt: "2027-01-02"
+repoUrl: "https://github.com/shijie617/hospitality-lighting-spec-skill"
+documentationUrl: "https://github.com/shijie617/hospitality-lighting-spec-skill/blob/v1.2.0/README.md"
+license: MIT
+installable: true
+installCommand: "npx skills add shijie617/hospitality-lighting-spec-skill --skill hospitality-lighting-spec"
+usageSnippet: >-
+  Estimate the fixture count for a 48 m² hotel lobby using opal glass and
+  2,500 delivered lumens per fixture. Show the assumptions and the JSON result.
+copySnippet: |-
+  python3 scripts/lighting_calc.py lumen-budget --unit m2 --area 48 --space lobby --shade opal-glass --fixture-lm 2500
+skillType: general
+skillLevel: expert
+verificationStatus: validated
+verifiedAt: "2027-01-02"
+retrievalSources:
+  - "https://github.com/shijie617/hospitality-lighting-spec-skill/blob/v1.2.0/skills/hospitality-lighting-spec/SKILL.md"
+  - "https://github.com/shijie617/hospitality-lighting-spec-skill/blob/v1.2.0/skills/hospitality-lighting-spec/scripts/lighting_calc.py"
+  - "https://github.com/shijie617/hospitality-lighting-spec-skill/blob/v1.2.0/tests/test_lighting_calc.py"
+prerequisites:
+  - "A host that loads Agent Skills, such as Claude Code, and Python 3.9 or later."
+  - "Node.js with npx for the skills installer, or a local copy of the source."
+safetyNotes:
+  - "The installer runs third-party code and writes local skill files. Review the skill and Python script before allowing shell execution."
+  - "The calculator has no background worker, network calls, purchases or account writes. Its estimates need project review."
+  - "An optional supplier lookup requires a separately configured MCP client. Restrict it to search_lighting_catalog and get_product_specs. Other server actions are outside this workflow."
+privacyNotes:
+  - "The installer can contact npm and GitHub. The Python script takes arguments and prints JSON without telemetry, saved inputs or credentials. Shell history and the host may retain commands."
+  - "On an explicit lookup, public product filters or model identifiers go to Xiangpai Lighting at www.xiangpailighting.com/api/mcp. Supplier retention is unverified. Keep drawings and client details out of queries."
+tags:
+  - lighting
+  - engineering
+  - hospitality
+  - python
+  - claude-code
+---
+
+# Hospitality Lighting Spec
+
+A fixture schedule may quote the output of the complete fitting or the bare
+light source. Mixing the two can put the wrong quantity on a purchase order.
+This skill keeps those values separate and returns a JSON record for each room.
+
+## Setup
+
+Install the skill for Claude Code from the project directory.
+
+```sh
+npx skills add shijie617/hospitality-lighting-spec-skill --skill hospitality-lighting-spec
+```
+
+Alternatively, copy the entire `skills/hospitality-lighting-spec` folder from
+the source repository into `.claude/skills/` in the project. Run the example
+from the folder containing `SKILL.md`. The calculator uses the Python standard
+library and needs no supplier account, subscription or credits.
+
+## Example from a local run
+
+How many opal-glass fixtures delivering 2,500 lumens each would a 48 m² lobby
+need at the default maintained illuminance of 200 lux?
+
+```sh
+python3 scripts/lighting_calc.py lumen-budget --unit m2 --area 48 --space lobby --shade opal-glass --fixture-lm 2500
+```
+
+The calculator used a utilization coefficient of 0.60 and a light loss factor
+of 0.80. These are selected fields from the returned JSON.
+
+```json
+{
+  "luminaire_lm": 20000,
+  "source_lm": 33334,
+  "fixture_count": 8
+}
+```
+
+The rating already includes the shade loss. Dividing the required 20,000
+delivered lumens by 2,500 gives eight fixtures. Changing only the rating to
+2,499 lumens returned nine. That one-lumen difference crosses a rounding
+boundary, so check the photometric file before placing an order.
+
+## Project limits
+
+Xiangpai Lighting maintains the skill. The worked example runs offline.
+A separately enabled supplier search shares the filters described above.
+The estimate leaves glare, uniformity, structural support and local approvals
+for the project team to verify.
