@@ -180,14 +180,14 @@ jobs:
 
       - name: Upload coverage to Codecov (fork)
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && steps.coverage-scope.outputs.run_coverage == 'true' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./coverage/lcov.info
           fail_ci_if_error: false
 
       - name: Upload coverage to Codecov (trusted)
         if: ${{ github.event_name != 'pull_request' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
@@ -195,7 +195,7 @@ jobs:
 
       - name: Upload Vitest results to Codecov (fork)
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && steps.coverage-scope.outputs.run_coverage == 'true' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./reports/junit/vitest.xml
           report_type: test_results
@@ -203,7 +203,7 @@ jobs:
 
       - name: Upload Vitest results to Codecov (trusted)
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./reports/junit/vitest.xml
@@ -229,7 +229,7 @@ jobs:
           name: coverage-reports-${{ needs.coverage.outputs.attempt }}
           path: ${{ runner.temp }}/reports
       - name: Publish coverage for the tested revision
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           override_commit: ${{ github.event.pull_request.head.sha }}
@@ -237,7 +237,7 @@ jobs:
           disable_search: true
           fail_ci_if_error: true
       - name: Publish test results
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           override_commit: ${{ github.event.pull_request.head.sha }}

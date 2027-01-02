@@ -36,7 +36,7 @@ jobs:
           node-version: 24.24.0
 
       - name: Install Claude Code
-        run: npm install --global @anthropic-ai/claude-code@2.1.353
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
 
       - name: Read the plugins
         shell: bash # With pipefail, so that tee does not hide a failure.
