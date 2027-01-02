@@ -1,0 +1,206 @@
+---
+title: OpenDesign MCP
+slug: opendesign-mcp
+category: mcp
+description: >-
+  MCP server that lets a coding agent pick from 200,000 design components
+  instead of writing its own. It searches an index that ships with the package,
+  shows candidates side by side and says how to install each.
+cardDescription: >-
+  Let Claude find a ready-made UI component, compare candidates side by side
+  and install one instead of writing it.
+seoTitle: OpenDesign MCP for Claude
+seoDescription: >-
+  Connect OpenDesign MCP to Claude Code, Claude Desktop, Cursor and other MCP
+  clients to search 200,000 UI components and 12,000 Swift packages offline,
+  compare them on one page and get the command that installs each.
+author: mishafyi
+authorProfileUrl: "https://github.com/mishafyi"
+submittedBy: mishafyi
+submittedByUrl: "https://github.com/mishafyi"
+dateAdded: "2027-01-02"
+brandName: OpenDesign MCP
+brandDomain: github.com
+repoUrl: "https://github.com/mishafyi/OpenDesign-MCP"
+documentationUrl: "https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md"
+packageUrl: "https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest"
+installable: true
+installCommand: "claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp"
+usageSnippet: "Add the server to your MCP client, then ask for what you need, such as pricing cards with a yearly toggle, or ask to see the best three date range pickers side by side."
+copySnippet: |-
+  {
+    "mcpServers": {
+      "OpenDesign-MCP": {
+        "command": "npx",
+        "args": ["-y", "@mishafyi/opendesign-mcp"]
+      }
+    }
+  }
+configSnippet: |-
+  {
+    "mcpServers": {
+      "OpenDesign-MCP": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@mishafyi/opendesign-mcp"
+        ],
+        "type": "stdio"
+      }
+    }
+  }
+estimatedSetupTime: 2 minutes
+difficulty: beginner
+prerequisites:
+  - Node.js 22.18 or later, with npx available.
+  - An MCP client that supports stdio servers, such as Claude Code, Claude Desktop, Cursor, VS Code, Zed, or Cline.
+  - A 21st.dev API key only to install components from 21st.dev. Searching and comparing need no key or account.
+safetyNotes:
+  - This is a third-party MCP server, not affiliated with the component libraries it lists.
+  - "`search_components` and `match_parts` only read the index in the package. `show_components` writes one HTML page into a temporary folder. The server changes no project file."
+  - "Installing a result is a separate command that the agent or the user runs. Components are third-party code. `npx shadcn@latest view <item>` shows the files of a shadcn item first."
+  - "`npx -y @mishafyi/opendesign-mcp` runs the latest npm release. Pin a version (for example `@mishafyi/opendesign-mcp@0.4.1`) when a setup must be reproducible."
+privacyNotes:
+  - "Searches run on the index in the package and make no network request. `show_components` loads the page or the picture of each chosen component from its site."
+  - "Anonymous usage events go to Google Analytics: one at the start, one per call and one per failure, with the name of the tool, its success, duration and answer size, the versions of server, client and Node.js, and the system. Never what was asked or what came back."
+  - "A random install ID is kept in `~/.config/opendesign-mcp`, the sorted index in `~/.cache/opendesign-mcp`. `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` turns the events off."
+  - Prompts and tool calls can reveal product plans to the MCP client, the model provider and their logs.
+sourceUrls:
+  - "https://github.com/mishafyi/OpenDesign-MCP"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/package.json"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/LICENSE"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/server.json"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/USAGE-DATA.md"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/index.ts"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/show.ts"
+  - "https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/telemetry.ts"
+  - "https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest"
+tags:
+  - ui
+  - components
+  - frontend
+  - tailwind
+  - swift
+keywords:
+  - OpenDesign MCP
+  - UI component search MCP
+  - design component MCP
+  - shadcn registry search MCP
+  - Swift package search MCP
+robotsIndex: true
+robotsFollow: true
+---
+
+## Content
+
+Somebody who builds a website or an app with Claude uses OpenDesign MCP to find
+a component that exists before Claude writes one. Without it they would have to
+search dozens of component sites by hand, and compare what they find in as many
+tabs.
+
+It has three tools. `search_components` takes a need in words and answers with
+the best matches, each with its source and what installs it. `show_components`
+writes one page with the chosen ones side by side, a picture or a live demo
+each. `match_parts` finds the collections that have every part of a page, such
+as a hero, pricing and an FAQ, so the parts share one style. The index holds
+206,000 web components and 12,000 Swift packages for iPhone and Mac apps.
+
+## Example From a Real Run
+
+Claude Code with `@mishafyi/opendesign-mcp` 0.4.1 in an empty folder, on
+January 2, 2027. The request:
+
+> Pricing cards with a toggle for yearly billing: is there something ready?
+
+Claude called `search_components` with `pricing cards with a monthly/yearly
+billing toggle`. The answer began:
+
+```text
+# Components for "pricing cards with a monthly/yearly billing toggle"
+
+## shadcn registries: 15 matches, the best 10
+Install: `npx shadcn@latest add <item>`; `npx shadcn@latest view <item>` shows its files first.
+- @scrollxui/pricing-with-switch · registry:block · 310 stars — A pricing section with a monthly/yearly billing toggle, animated card reveal.
+- @hirael/pricing-01 · registry:block · 48 stars — Three-tier card row with a monthly/yearly toggle that swaps each price and billing note, a featured middle plan, feature checklist and CTA.
+- @hirael/pricing-03 · registry:block · 48 stars — Three-tier card row with a monthly/yearly billing toggle that tweens the price, a featured plan, per-plan icon, feature checklist and CTA.
+```
+
+Then it called `show_components` with six of the results, which answered `All 6
+side by side` and the path of the page. Claude looked at the pictures, named the
+one it would take and three others, said which need a 21st.dev API key, and gave
+the commands, such as `npx shadcn@latest add @hirael/pricing-01`, which needs
+none.
+
+## Source Review
+
+- https://github.com/mishafyi/OpenDesign-MCP
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/README.md
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/package.json
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/LICENSE
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/server.json
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/USAGE-DATA.md
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/index.ts
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/show.ts
+- https://github.com/mishafyi/OpenDesign-MCP/blob/main/src/telemetry.ts
+- https://registry.npmjs.org/@mishafyi/opendesign-mcp/latest
+
+These sources were reviewed on **2027-01-02**. Prefer the live repository, README,
+package metadata and npm registry metadata for current installation and tool
+behavior.
+
+## Features
+
+- Find a component by what it does, in a word or a whole sentence.
+- Compare candidates on one page, with a picture or a live demo of each.
+- Find parts for a whole page that share one style.
+- Find Swift packages for iPhone and Mac apps the same way.
+- Search offline, as the index comes with the package.
+- Run as a stdio MCP server through `npx`, with no API key or account.
+
+## Installation
+
+Add the server to Claude Code:
+
+```bash
+claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
+```
+
+For JSON-based MCP clients such as Claude Desktop, use:
+
+```json
+{
+  "mcpServers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "@mishafyi/opendesign-mcp"]
+    }
+  }
+}
+```
+
+Restart the MCP client after adding the server. The first search of a new
+version takes about five seconds, while the server sorts the index.
+
+## Use Cases
+
+- Ask for pricing cards, a date range picker or a data table before Claude writes one.
+- See three candidates side by side and choose by looks.
+- Collect a hero, pricing, testimonials, FAQ and footer in one style.
+- Find a SwiftUI package for confetti or charts.
+
+## Safety and Privacy
+
+Searches read only the index in the package. Comparing loads the chosen
+components from their sites. Installing adds third-party code to the project, so
+look at its files first. Anonymous usage events go to Google Analytics, which
+`DO_NOT_TRACK=1` turns off.
+
+## Duplicate Check
+
+The closest entry is shadcn/ui MCP Server (`Jpisnice/shadcn-ui-mcp-server`). It
+serves the source, demos and blocks of shadcn/ui itself. Magic UI MCP Server
+(`magicuidesign/mcp`) serves Magic UI's own components. OpenDesign MCP searches
+hundreds of collections in one index, shows candidates side by side, and covers
+Swift packages. An earlier entry for this server was retired on December 23,
+2026, because it showed no search with its real result; this one does.
