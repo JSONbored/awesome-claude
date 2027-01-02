@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "web": {
+      "type": "service",
+      "command": "pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter web dev --host 127.0.0.1 --port $PASEO_PORT --strictPort"
+    }
+  }
+}
